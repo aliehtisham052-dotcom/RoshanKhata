@@ -212,8 +212,8 @@
     <string name="i_gave">مون ڏنا</string>
     <string name="i_got">مون ورتا</string>
 
-    <string name="you_will_get">توهان کي ملندو</string>
-    <string name="you_will_give">توهان کي ڏيڻو</string>
+    <string name="you_will_get">مون کي وٺڻا آهن</string>
+    <string name="you_will_give">مون کي ڏيڻا آهن</string>
     <string name="settled">حساب برابر</string>
     <string name="settled_count">%1$d ادا ٿيل</string>
     <string name="all_settled">سڀ ادا ٿيل</string>
@@ -315,7 +315,7 @@
     <string name="certain_receivables">جيڪي رقمون ملڻ جي اميد آهي: %1$s</string>
     <string name="qarze_hasna_given">ڏنل قرض حسنه: %1$s</string>
     <string name="doubtful_receivables">مشڪوڪ رقمون: %1$s (شامل ناهن)</string>
-    <string name="you_owe_others">جيڪو توهان ٻين کي ڏيڻو آهي: %1$s (ڪٽيل)</string>
+    <string name="you_owe_others">جيڪو مون کي ٻين کي ڏيڻو آهي: %1$s (ڪٽيل)</string>
     <string name="include_doubtful">مشڪوڪ رقمون به ڳڻيو</string>
     <string name="include_doubtful_help">گهڻن عالمن جو چوڻ آهي ته مشڪوڪ قرض تي زڪوات تڏهن واجب ٿئي ٿي جڏهن اهو واقعي وصول ٿئي. صرف وڌيڪ احتياط چاهيو ته هي نشان لڳايو.</string>
 
@@ -552,7 +552,7 @@
     <string name="credit_limit_help">وڌ ۾ وڌ ايترو اڌار جيترو توهان هن گراهڪ کي ڏيڻ چاهيو ٿا. حد کان مٿي ويندڙ اندراج کان اڳ روشن کاتو خبردار ڪندو. حد نه هجي ته خالي ڇڏيو.</string>
     <string name="credit_limit_hint">حد</string>
     <string name="credit_limit_advisory">هي خبرداري آهي، رڪاوٽ ناهي. ڪاروبار توهان جو آهي — توهان هميشه اڳتي وڌي سگهو ٿا.</string>
-    <string name="credit_limit_current">هن وقت توهان جو %1$s باقي اٿس</string>
+    <string name="credit_limit_current">هن وقت منهنجو %1$s باقي اٿس</string>
     <string name="credit_limit_removed">اڌار جي حد هٽي وئي</string>
     <string name="credit_limit_saved">اڌار جي حد محفوظ ٿي</string>
 
@@ -803,8 +803,8 @@
 
     <string name="bill_saved">بل محفوظ ٿيو</string>
     <string name="bill_account_settled">ادا ٿيل</string>
-    <string name="bill_owe_amount">توهان کي ڏيڻا آهن %1$s</string>
-    <string name="bill_owe_overdue">توهان کي ڏيڻا آهن %1$s · وقت گذري ويو</string>
+    <string name="bill_owe_amount">مون کي ڏيڻا آهن %1$s</string>
+    <string name="bill_owe_overdue">مون کي ڏيڻا آهن %1$s · وقت گذري ويو</string>
     <string name="bill_saved_credit">بل محفوظ ٿيو ۽ کاتي ۾ داخل ٿيو</string>
     <string name="enter_supplier">مهرباني ڪري سپلائر چونڊيو</string>
     <string name="enter_product">مهرباني ڪري پراڊڪٽ جو نالو لکو</string>
@@ -1506,14 +1506,14 @@
         <item quantity="one">اڄ %d داخلا</item>
         <item quantity="other">اڄ %d داخلائون</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقي آهي (توهان کي ملندو)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (توهان کي ڏيڻو)</string>
+    <string name="copy_balance_owed">%1$s: %2$s باقي آهن (مون کي وٺڻا آهن)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (مون کي ڏيڻا آهن)</string>
     <string name="copy_balance_settled">%1$s: حساب برابر (%2$s)</string>
     <string name="copied">ڪاپي ٿيو</string>
     <string name="receipt_title">رسيد</string>
     <string name="payment_receipt">ادائيگي جي رسيد</string>
-    <string name="you_gave">توهان ڏنو</string>
-    <string name="you_got">توهان ورتو</string>
+    <string name="you_gave">مون ڏنا</string>
+    <string name="you_got">مون ورتا</string>
     <string name="details">تفصيل</string>
     <string name="party">ڌر</string>
     <string name="receipt_no">رسيد نمبر</string>
@@ -3415,7 +3415,7 @@
     <string name="calc_khata_positive">کاتي ۾ صرف صفر کان وڌيڪ رقم وجهي سگهجي ٿي.</string>
     <string name="calc_too_big">تمام وڏي رقم: وڌ ۾ وڌ %1$s تائين.</string>
     <string name="stat_bills">بل</string>
-    <string name="stat_you_owe">توهان کي ڏيڻا آهن</string>
+    <string name="stat_you_owe">مون کي ڏيڻا آهن</string>
     <string name="stat_expiring">60 ڏينهن ۾ ايڪسپائر</string>
     <string name="bills_add_first">پهريون بل داخل ڪريو</string>
     <string name="sr_open_short">اگهه ڀيٽيو</string>

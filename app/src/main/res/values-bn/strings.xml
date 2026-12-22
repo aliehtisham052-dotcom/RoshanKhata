@@ -216,8 +216,8 @@
     <string name="i_gave">আমি দিয়েছি</string>
     <string name="i_got">আমি পেয়েছি</string>
 
-    <string name="you_will_get">আপনি পাবেন</string>
-    <string name="you_will_give">আপনি দেবেন</string>
+    <string name="you_will_get">আমি পাব</string>
+    <string name="you_will_give">আমি দেব</string>
     <string name="settled">পরিশোধিত</string>
     <string name="settled_count">%1$d পরিশোধ</string>
     <string name="all_settled">সব পরিশোধ</string>
@@ -255,7 +255,7 @@
     <string name="bin_empty">বিন খালি।</string>
     <string name="bin_party_note">পার্টি (এর এন্ট্রিগুলো এর সঙ্গেই রাখা আছে)</string>
     <string name="bin_party_owed_to_me">%1$s পাওনা</string>
-    <string name="bin_party_i_owe">আপনার দেনা %1$s</string>
+    <string name="bin_party_i_owe">আমার দেনা %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d এন্ট্রি</item>
         <item quantity="other">%d এন্ট্রি</item>
@@ -319,7 +319,7 @@
     <string name="certain_receivables">যে পাওনা আদায়ের আশা আছে: %1$s</string>
     <string name="qarze_hasna_given">দেওয়া কর্জে হাসানা: %1$s</string>
     <string name="doubtful_receivables">সন্দেহজনক পাওনা: %1$s (বাদ)</string>
-    <string name="you_owe_others">অন্যদের কাছে আপনার দেনা: %1$s (বাদ দেওয়া হয়েছে)</string>
+    <string name="you_owe_others">অন্যদের কাছে আমার দেনা: %1$s (বাদ দেওয়া হয়েছে)</string>
     <string name="include_doubtful">সন্দেহজনক পাওনাও গুনুন</string>
     <string name="include_doubtful_help">অনেক আলেমের মতে সন্দেহজনক পাওনার যাকাত তখনই ফরজ হয় যখন তা সত্যিই হাতে আসে। বেশি সতর্ক থাকতে চাইলে তবেই এটি বেছে নিন।</string>
 
@@ -559,7 +559,7 @@
     <string name="credit_limit_help">এই পার্টির কাছে সর্বোচ্চ কত পাওনা থাকতে দেবেন। কোনো এন্ট্রি তা ছাড়ানোর আগে রোশন খাতা সতর্ক করবে। সীমা না চাইলে ফাঁকা রাখুন।</string>
     <string name="credit_limit_hint">সীমা</string>
     <string name="credit_limit_advisory">এটি সতর্কতা, বাধা নয়। ব্যবসা আপনার — আপনি তবুও এগোতে পারেন।</string>
-    <string name="credit_limit_current">এখন আপনার পাওনা %1$s</string>
+    <string name="credit_limit_current">এখন আমার পাওনা %1$s</string>
     <string name="credit_limit_removed">বাকির সীমা সরানো হয়েছে</string>
     <string name="credit_limit_saved">বাকির সীমা সেভ হয়েছে</string>
 
@@ -811,8 +811,8 @@
 
     <string name="bill_saved">বিল সেভ হয়েছে</string>
     <string name="bill_account_settled">পরিশোধ</string>
-    <string name="bill_owe_amount">আপনার দেনা %1$s</string>
-    <string name="bill_owe_overdue">আপনার দেনা %1$s · দেরি হয়েছে</string>
+    <string name="bill_owe_amount">আমার দেনা %1$s</string>
+    <string name="bill_owe_overdue">আমার দেনা %1$s · দেরি হয়েছে</string>
     <string name="bill_saved_credit">বিল সেভ হয়েছে এবং খাতায় উঠেছে</string>
     <string name="enter_supplier">অনুগ্রহ করে সরবরাহকারী বেছে নিন</string>
     <string name="enter_product">অনুগ্রহ করে পণ্যের নাম লিখুন</string>
@@ -1518,14 +1518,14 @@
         <item quantity="one">আজ %dটি এন্ট্রি</item>
         <item quantity="other">আজ %dটি এন্ট্রি</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s বকেয়া (আপনি পাবেন)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (আপনি দেবেন)</string>
+    <string name="copy_balance_owed">%1$s: %2$s বকেয়া (আমি পাব)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (আমি দেব)</string>
     <string name="copy_balance_settled">%1$s: হিসাব মিটেছে (%2$s)</string>
     <string name="copied">কপি হয়েছে</string>
     <string name="receipt_title">রসিদ</string>
     <string name="payment_receipt">পেমেন্ট রসিদ</string>
-    <string name="you_gave">আপনি দিয়েছেন</string>
-    <string name="you_got">আপনি পেয়েছেন</string>
+    <string name="you_gave">আমি দিয়েছি</string>
+    <string name="you_got">আমি পেয়েছি</string>
     <string name="details">বিবরণ</string>
     <string name="party">পার্টি</string>
     <string name="receipt_no">রসিদ নং</string>
@@ -3435,7 +3435,7 @@
     <string name="calc_khata_positive">খাতায় শুধু শূন্যের বেশি টাকা যোগ করা যায়।</string>
     <string name="calc_too_big">অনেক বড় অঙ্ক: সর্বোচ্চ %1$s পর্যন্ত।</string>
     <string name="stat_bills">বিল</string>
-    <string name="stat_you_owe">আপনার দেনা</string>
+    <string name="stat_you_owe">আমার দেনা</string>
     <string name="stat_expiring">60 দিনে মেয়াদ শেষ</string>
     <string name="bills_add_first">প্রথম বিল যোগ করুন</string>
     <string name="sr_open_short">দাম তুলনা</string>

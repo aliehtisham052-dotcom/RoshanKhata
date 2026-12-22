@@ -212,8 +212,8 @@
     <string name="i_gave">دادم</string>
     <string name="i_got">گرفتم</string>
 
-    <string name="you_will_get">طلب شما</string>
-    <string name="you_will_give">بدهی شما</string>
+    <string name="you_will_get">طلب من</string>
+    <string name="you_will_give">بدهی من</string>
     <string name="settled">تسویه‌شده</string>
     <string name="settled_count">%1$d تسویه‌شده</string>
     <string name="all_settled">همه تسویه‌شده</string>
@@ -250,8 +250,8 @@
     <string name="bin_read_failed">سطل خوانده نشد، پس چیزی حذف نشد. دوباره تلاش کنید.</string>
     <string name="bin_empty">سطل خالی است.</string>
     <string name="bin_party_note">طرف‌حساب (ثبت‌هایش همراه خودش نگه داشته می‌شود)</string>
-    <string name="bin_party_owed_to_me">%1$s طلب دارید</string>
-    <string name="bin_party_i_owe">%1$s بدهکارید</string>
+    <string name="bin_party_owed_to_me">طلب من %1$s</string>
+    <string name="bin_party_i_owe">بدهی من %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d ثبت</item>
         <item quantity="other">%d ثبت</item>
@@ -315,7 +315,7 @@
     <string name="certain_receivables">طلب‌هایی که انتظار وصول دارید: %1$s</string>
     <string name="qarze_hasna_given">قرض‌الحسنه پرداختی: %1$s</string>
     <string name="doubtful_receivables">طلب‌های مشکوک: %1$s (به‌حساب نیامده)</string>
-    <string name="you_owe_others">بدهی شما به دیگران: %1$s (کسر شده)</string>
+    <string name="you_owe_others">بدهی من به دیگران: %1$s (کسر شده)</string>
     <string name="include_doubtful">طلب‌های مشکوک هم حساب شود</string>
     <string name="include_doubtful_help">بسیاری از علما بر این‌اند که زکاتِ طلبِ مشکوک تنها پس از وصول واجب می‌شود. فقط اگر می‌خواهید محتاط‌تر باشید این را علامت بزنید.</string>
 
@@ -552,7 +552,7 @@
     <string name="credit_limit_help">بیشترین مبلغی که حاضرید این مشتری بدهکارتان باشد. روشن خاتا پیش از عبور از آن هشدار می‌دهد. برای بی‌سقف، خالی بگذارید.</string>
     <string name="credit_limit_hint">سقف</string>
     <string name="credit_limit_advisory">این یک هشدار است، نه مانع. کسب‌وکار خودتان است — همیشه می‌توانید ادامه دهید.</string>
-    <string name="credit_limit_current">اکنون %1$s به شما بدهکار است</string>
+    <string name="credit_limit_current">اکنون %1$s به من بدهکار است</string>
     <string name="credit_limit_removed">سقف نسیه حذف شد</string>
     <string name="credit_limit_saved">سقف نسیه ذخیره شد</string>
 
@@ -803,8 +803,8 @@
 
     <string name="bill_saved">فاکتور ذخیره شد</string>
     <string name="bill_account_settled">تسویه شده</string>
-    <string name="bill_owe_amount">شما بدهکارید %1$s</string>
-    <string name="bill_owe_overdue">شما بدهکارید %1$s · سررسید گذشته</string>
+    <string name="bill_owe_amount">بدهی من %1$s</string>
+    <string name="bill_owe_overdue">بدهی من %1$s · سررسید گذشته</string>
     <string name="bill_saved_credit">فاکتور ذخیره و در دفتر شما ثبت شد</string>
     <string name="enter_supplier">لطفاً تأمین‌کننده‌ای انتخاب کنید</string>
     <string name="enter_product">لطفاً نام محصولی وارد کنید</string>
@@ -1506,14 +1506,14 @@
         <item quantity="one">%d ثبت امروز</item>
         <item quantity="other">%d ثبت امروز</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقی است (طلب شما)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (بدهی شما)</string>
+    <string name="copy_balance_owed">%1$s: %2$s باقی است (طلب من)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (بدهی من)</string>
     <string name="copy_balance_settled">%1$s: تسویه (%2$s)</string>
     <string name="copied">کپی شد</string>
     <string name="receipt_title">رسید</string>
     <string name="payment_receipt">رسید پرداخت</string>
-    <string name="you_gave">شما دادید</string>
-    <string name="you_got">شما گرفتید</string>
+    <string name="you_gave">دادم</string>
+    <string name="you_got">گرفتم</string>
     <string name="details">جزئیات</string>
     <string name="party">طرف‌حساب</string>
     <string name="receipt_no">شماره رسید</string>
@@ -1949,8 +1949,8 @@
     <string name="quick_amount_full">کامل</string>
 
     <!-- Entry screen (dialog_add_entry) -->
-    <string name="entry_header_gave">به %1$s دادید · %2$s</string>
-    <string name="entry_header_got">از %1$s گرفتید · %2$s</string>
+    <string name="entry_header_gave">به %1$s دادم · %2$s</string>
+    <string name="entry_header_got">از %1$s گرفتم · %2$s</string>
     <string name="entry_details_chip">+ کالا / یادداشت</string>
     <string name="entry_preview_title">حساب %1$s</string>
     <string name="entry_preview_line">اکنون %1$s  ←  پس از این %2$s</string>
@@ -2896,7 +2896,7 @@
     <string name="sort_name_az_hint">به ترتیب الفبا</string>
     <string name="sort_name_za_hint">به ترتیب وارونهٔ الفبا</string>
     <string name="sort_owes_most_hint">بیشترین طلب در بالا</string>
-    <string name="sort_i_owe_most_hint">بیشترین بدهی شما در بالا</string>
+    <string name="sort_i_owe_most_hint">بیشترین بدهی من در بالا</string>
     <string name="sort_recent_activity_hint">آخرین معامله در بالا</string>
     <string name="sort_newest_hint">جدیدترین ثبت اول</string>
     <string name="sort_oldest_hint">قدیمی‌ترین ثبت اول</string>
@@ -3415,7 +3415,7 @@
     <string name="calc_khata_positive">فقط مبلغ بیشتر از صفر به حساب اضافه می‌شود.</string>
     <string name="calc_too_big">مبلغ خیلی بزرگ است: حداکثر %1$s.</string>
     <string name="stat_bills">فاکتورها</string>
-    <string name="stat_you_owe">بدهی شما</string>
+    <string name="stat_you_owe">بدهی من</string>
     <string name="stat_expiring">انقضا تا 60 روز</string>
     <string name="bills_add_first">اولین فاکتور را اضافه کنید</string>
     <string name="sr_open_short">مقایسه قیمت</string>

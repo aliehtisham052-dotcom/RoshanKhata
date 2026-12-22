@@ -212,8 +212,8 @@
     <string name="i_gave">میں نے دیا</string>
     <string name="i_got">میں نے لیا</string>
 
-    <string name="you_will_get">آپ کو ملیں گے</string>
-    <string name="you_will_give">آپ نے دینے ہیں</string>
+    <string name="you_will_get">مجھے لینے ہیں</string>
+    <string name="you_will_give">مجھے دینے ہیں</string>
     <string name="settled">حساب برابر</string>
     <string name="settled_count">%1$d ادا شدہ</string>
     <string name="all_settled">سب ادا شدہ</string>
@@ -312,7 +312,7 @@
     <string name="certain_receivables">وصولیاں جن کی امید ہے: %1$s</string>
     <string name="qarze_hasna_given">قرضِ حسنہ دیا ہوا: %1$s</string>
     <string name="doubtful_receivables">مشکوک وصولیاں: %1$s (شامل نہیں)</string>
-    <string name="you_owe_others">جو آپ نے دوسروں کو دینا ہے: %1$s (منہا)</string>
+    <string name="you_owe_others">جو مجھے دوسروں کو دینا ہے: %1$s (منہا)</string>
     <string name="include_doubtful">مشکوک وصولیاں بھی شمار کریں</string>
     <string name="include_doubtful_help">بہت سے علماء کے نزدیک مشکوک قرض کی زکوٰۃ وصول ہونے پر واجب ہوتی ہے۔ یہ صرف اس وقت لگائیں جب آپ زیادہ احتیاط چاہیں۔</string>
 
@@ -538,7 +538,7 @@
     <string name="credit_limit_help">زیادہ سے زیادہ جتنا ادھار آپ اس گاہک یا سپلائر کو دینا چاہتے ہیں۔ حد سے بڑھنے والے اندراج سے پہلے روشن کھاتہ خبردار کرے گا۔ حد نہ ہو تو خالی چھوڑ دیں۔</string>
     <string name="credit_limit_hint">حد</string>
     <string name="credit_limit_advisory">یہ صرف انتباہ ہے، رکاوٹ نہیں۔ کاروبار آپ کا ہے — آپ ہمیشہ آگے بڑھ سکتے ہیں۔</string>
-    <string name="credit_limit_current">اس وقت ان کے ذمے آپ کے %1$s ہیں</string>
+    <string name="credit_limit_current">اس وقت ان کے ذمے میرے %1$s ہیں</string>
     <string name="credit_limit_removed">ادھار کی حد ہٹا دی گئی</string>
     <string name="credit_limit_saved">ادھار کی حد محفوظ ہو گئی</string>
 
@@ -782,8 +782,8 @@
 
     <string name="bill_saved">بل محفوظ ہو گیا</string>
     <string name="bill_account_settled">حساب برابر</string>
-    <string name="bill_owe_amount">آپ نے دینے ہیں %1$s</string>
-    <string name="bill_owe_overdue">آپ نے دینے ہیں %1$s · وقت گزر گیا</string>
+    <string name="bill_owe_amount">مجھے دینے ہیں %1$s</string>
+    <string name="bill_owe_overdue">مجھے دینے ہیں %1$s · وقت گزر گیا</string>
     <string name="bill_saved_credit">بل محفوظ ہو کر کھاتے میں درج ہو گیا</string>
     <string name="enter_supplier">براہِ کرم سپلائر چنیں</string>
     <string name="enter_product">براہِ کرم پروڈکٹ کا نام لکھیں</string>
@@ -1478,14 +1478,14 @@
         <item quantity="one">آج %d اندراج</item>
         <item quantity="other">آج %d اندراجات</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقی ہیں (آپ کو ملیں گے)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (آپ نے دینے ہیں)</string>
+    <string name="copy_balance_owed">%1$s: %2$s باقی ہیں (مجھے لینے ہیں)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (مجھے دینے ہیں)</string>
     <string name="copy_balance_settled">%1$s: حساب برابر (%2$s)</string>
     <string name="copied">کاپی ہو گیا</string>
     <string name="receipt_title">رسید</string>
     <string name="payment_receipt">ادائیگی کی رسید</string>
-    <string name="you_gave">آپ نے دیے</string>
-    <string name="you_got">آپ نے لیے</string>
+    <string name="you_gave">میں نے دیا</string>
+    <string name="you_got">میں نے لیا</string>
     <string name="details">تفصیل</string>
     <string name="party">پارٹی</string>
     <string name="receipt_no">رسید نمبر</string>
@@ -3387,7 +3387,7 @@
     <string name="calc_khata_positive">کھاتے میں صرف صفر سے زیادہ رقم جا سکتی ہے۔</string>
     <string name="calc_too_big">بہت بڑی رقم: زیادہ سے زیادہ %1$s تک۔</string>
     <string name="stat_bills">بل</string>
-    <string name="stat_you_owe">آپ نے دینے ہیں</string>
+    <string name="stat_you_owe">مجھے دینے ہیں</string>
     <string name="stat_expiring">60 دن میں ایکسپائر</string>
     <string name="bills_add_first">پہلا بل درج کریں</string>
     <string name="sr_open_short">ریٹ ملائیں</string>

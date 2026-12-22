@@ -209,8 +209,8 @@
     <string name="i_gave">Saya Beri</string>
     <string name="i_got">Saya Terima</string>
 
-    <string name="you_will_get">Akan Anda terima</string>
-    <string name="you_will_give">Akan Anda bayar</string>
+    <string name="you_will_get">Harus saya terima</string>
+    <string name="you_will_give">Harus saya bayar</string>
     <string name="settled">Lunas</string>
     <string name="settled_count">%1$d lunas</string>
     <string name="all_settled">semua lunas</string>
@@ -247,7 +247,7 @@
     <string name="bin_empty">Tempat sampah kosong.</string>
     <string name="bin_party_note">Kontak (catatannya ikut tersimpan)</string>
     <string name="bin_party_owed_to_me">berutang %1$s</string>
-    <string name="bin_party_i_owe">Anda berutang %1$s</string>
+    <string name="bin_party_i_owe">Saya berutang %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="other">%d catatan</item>
     </plurals>
@@ -309,7 +309,7 @@
     <string name="certain_receivables">Piutang yang Anda perkirakan tertagih: %1$s</string>
     <string name="qarze_hasna_given">Qardhul Hasan yang diberikan: %1$s</string>
     <string name="doubtful_receivables">Piutang yang diragukan: %1$s (tidak dihitung)</string>
-    <string name="you_owe_others">Utang Anda kepada pihak lain: %1$s (dikurangkan)</string>
+    <string name="you_owe_others">Utang saya kepada pihak lain: %1$s (dikurangkan)</string>
     <string name="include_doubtful">Hitung juga piutang yang diragukan</string>
     <string name="include_doubtful_help">Banyak ulama berpendapat bahwa zakat atas piutang yang diragukan baru wajib setelah benar-benar diterima. Centang ini hanya jika Anda ingin lebih berhati-hati.</string>
 
@@ -545,7 +545,7 @@
     <string name="credit_limit_help">Jumlah utang tertinggi yang Anda izinkan untuk kontak ini. Roshan Khata akan memperingatkan Anda sebelum sebuah catatan membuatnya melewati batas itu. Kosongkan jika tanpa batas.</string>
     <string name="credit_limit_hint">Batas</string>
     <string name="credit_limit_advisory">Ini peringatan, bukan larangan. Ini usaha Anda — Anda selalu bisa tetap melanjutkan.</string>
-    <string name="credit_limit_current">Saat ini berutang kepada Anda %1$s</string>
+    <string name="credit_limit_current">Saat ini berutang kepada saya %1$s</string>
     <string name="credit_limit_removed">Batas utang dihapus</string>
     <string name="credit_limit_saved">Batas utang disimpan</string>
 
@@ -792,8 +792,8 @@
 
     <string name="bill_saved">Tagihan disimpan</string>
     <string name="bill_account_settled">Lunas</string>
-    <string name="bill_owe_amount">Anda berutang %1$s</string>
-    <string name="bill_owe_overdue">Anda berutang %1$s · terlambat</string>
+    <string name="bill_owe_amount">Saya berutang %1$s</string>
+    <string name="bill_owe_overdue">Saya berutang %1$s · terlambat</string>
     <string name="bill_saved_credit">Tagihan disimpan dan dicatat ke buku Anda</string>
     <string name="enter_supplier">Silakan pilih pemasok</string>
     <string name="enter_product">Masukkan nama produk</string>
@@ -1491,14 +1491,14 @@
     <plurals name="entries_today">
         <item quantity="other">%d catatan hari ini</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: tagihan %2$s (akan Anda terima)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (akan Anda bayar)</string>
+    <string name="copy_balance_owed">%1$s: tagihan %2$s (harus saya terima)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (harus saya bayar)</string>
     <string name="copy_balance_settled">%1$s: lunas (%2$s)</string>
     <string name="copied">Disalin</string>
     <string name="receipt_title">Kuitansi</string>
     <string name="payment_receipt">Kuitansi Pembayaran</string>
-    <string name="you_gave">Anda beri</string>
-    <string name="you_got">Anda terima</string>
+    <string name="you_gave">Saya beri</string>
+    <string name="you_got">Saya terima</string>
     <string name="details">Rincian</string>
     <string name="party">Kontak</string>
     <string name="receipt_no">No. Kuitansi</string>
@@ -2867,7 +2867,7 @@
     <string name="sort_name_az_hint">Urut abjad</string>
     <string name="sort_name_za_hint">Urut abjad terbalik</string>
     <string name="sort_owes_most_hint">Piutang terbesar di atas</string>
-    <string name="sort_i_owe_most_hint">Utang terbesar Anda di atas</string>
+    <string name="sort_i_owe_most_hint">Utang terbesar saya di atas</string>
     <string name="sort_recent_activity_hint">Transaksi terbaru di atas</string>
     <string name="sort_newest_hint">Catatan terbaru dulu</string>
     <string name="sort_oldest_hint">Catatan terlama dulu</string>
@@ -3383,7 +3383,7 @@
     <string name="calc_khata_positive">Hanya jumlah di atas nol yang bisa masuk buku.</string>
     <string name="calc_too_big">Angka terlalu besar: paling banyak %1$s.</string>
     <string name="stat_bills">Tagihan</string>
-    <string name="stat_you_owe">Utang Anda</string>
+    <string name="stat_you_owe">Utang saya</string>
     <string name="stat_expiring">Kedaluwarsa 60 hari</string>
     <string name="bills_add_first">Tambah tagihan pertama</string>
     <string name="sr_open_short">Bandingkan harga</string>

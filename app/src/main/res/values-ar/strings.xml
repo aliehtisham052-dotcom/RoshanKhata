@@ -240,8 +240,8 @@
     <string name="i_gave">أعطيت</string>
     <string name="i_got">استلمت</string>
 
-    <string name="you_will_get">مستحق لك</string>
-    <string name="you_will_give">مستحق عليك</string>
+    <string name="you_will_get">مستحق لي</string>
+    <string name="you_will_give">مستحق عليّ</string>
     <string name="settled">الحساب مسدد</string>
     <string name="settled_count">%1$d مُسوّى</string>
     <string name="all_settled">الكل مُسوّى</string>
@@ -281,8 +281,8 @@
     <string name="bin_read_failed">تعذّرت قراءة السلة، لذا لم يُحذف شيء. حاول مرة أخرى.</string>
     <string name="bin_empty">السلة فارغة.</string>
     <string name="bin_party_note">طرف (قيوده محفوظة معه)</string>
-    <string name="bin_party_owed_to_me">لك %1$s</string>
-    <string name="bin_party_i_owe">عليك %1$s</string>
+    <string name="bin_party_owed_to_me">لي %1$s</string>
+    <string name="bin_party_i_owe">عليّ %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="zero">%d قيد</item>
         <item quantity="one">قيد واحد</item>
@@ -352,7 +352,7 @@
     <string name="certain_receivables">مستحقات تتوقع تحصيلها: %1$s</string>
     <string name="qarze_hasna_given">قرض حسن مُعطى: %1$s</string>
     <string name="doubtful_receivables">مستحقات مشكوك فيها: %1$s (غير مشمولة)</string>
-    <string name="you_owe_others">ما عليك للآخرين: %1$s (مخصوم)</string>
+    <string name="you_owe_others">ما عليّ للآخرين: %1$s (مخصوم)</string>
     <string name="include_doubtful">احسب المستحقات المشكوك فيها أيضًا</string>
     <string name="include_doubtful_help">يرى كثير من العلماء أن زكاة الدين المشكوك فيه تجب عند قبضه فقط. فعّل هذا إن أردت مزيد الاحتياط.</string>
 
@@ -594,7 +594,7 @@
     <string name="credit_limit_help">أقصى ما تسمح لهذا العميل بأن يدين لك به. سينبهك روشن كهاتا قبل أن يتجاوزه قيد. اتركه فارغًا إن لم ترد حدًّا.</string>
     <string name="credit_limit_hint">الحد</string>
     <string name="credit_limit_advisory">هذا تحذير لا منع. النشاط نشاطك — يمكنك المتابعة دائمًا.</string>
-    <string name="credit_limit_current">عليه لك حاليًا %1$s</string>
+    <string name="credit_limit_current">عليه لي حاليًا %1$s</string>
     <string name="credit_limit_removed">أُزيل حد الائتمان</string>
     <string name="credit_limit_saved">حُفظ حد الائتمان</string>
 
@@ -858,8 +858,8 @@
 
     <string name="bill_saved">حُفظت الفاتورة</string>
     <string name="bill_account_settled">مُسوّى</string>
-    <string name="bill_owe_amount">عليك %1$s</string>
-    <string name="bill_owe_overdue">عليك %1$s · متأخر</string>
+    <string name="bill_owe_amount">عليّ %1$s</string>
+    <string name="bill_owe_overdue">عليّ %1$s · متأخر</string>
     <string name="bill_saved_credit">حُفظت الفاتورة وقُيدت في دفترك</string>
     <string name="enter_supplier">يرجى اختيار مورّد</string>
     <string name="enter_product">يرجى إدخال اسم المنتج</string>
@@ -1586,8 +1586,8 @@
         <item quantity="many">%d قيدًا اليوم</item>
         <item quantity="other">%d قيد اليوم</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s مستحق (لك)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (عليك)</string>
+    <string name="copy_balance_owed">%1$s: %2$s مستحق (لي)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (عليّ)</string>
     <string name="copy_balance_settled">%1$s: مسدد (%2$s)</string>
     <string name="copied">نُسخ</string>
     <string name="receipt_title">إيصال</string>
@@ -2073,8 +2073,8 @@
     <string name="quick_amount_full">الكل</string>
 
     <!-- Entry screen (dialog_add_entry) -->
-    <string name="entry_header_gave">أعطيتَ %1$s · %2$s</string>
-    <string name="entry_header_got">أخذتَ من %1$s · %2$s</string>
+    <string name="entry_header_gave">أعطيتُ %1$s · %2$s</string>
+    <string name="entry_header_got">أخذتُ من %1$s · %2$s</string>
     <string name="entry_details_chip">+ بضاعة / ملاحظة</string>
     <string name="entry_preview_title">حساب %1$s</string>
     <string name="entry_preview_line">الآن %1$s  ←  بعد هذا القيد %2$s</string>
@@ -3064,7 +3064,7 @@
     <string name="sort_name_az_hint">بالترتيب الأبجدي</string>
     <string name="sort_name_za_hint">بالترتيب الأبجدي العكسي</string>
     <string name="sort_owes_most_hint">الأكثر تحصيلًا في الأعلى</string>
-    <string name="sort_i_owe_most_hint">الأكثر دَينًا عليك في الأعلى</string>
+    <string name="sort_i_owe_most_hint">الأكثر دَينًا عليّ في الأعلى</string>
     <string name="sort_recent_activity_hint">صاحب أحدث معاملة في الأعلى</string>
     <string name="sort_newest_hint">أحدث قيد أولًا</string>
     <string name="sort_oldest_hint">أقدم قيد أولًا</string>
@@ -3595,7 +3595,7 @@
     <string name="calc_khata_positive">يمكن إضافة مبلغ أكبر من الصفر فقط.</string>
     <string name="calc_too_big">مبلغ كبير جدًا: الحد الأقصى %1$s.</string>
     <string name="stat_bills">فواتير</string>
-    <string name="stat_you_owe">عليك لهم</string>
+    <string name="stat_you_owe">عليّ لهم</string>
     <string name="stat_expiring">تنتهي خلال 60 يومًا</string>
     <string name="bills_add_first">أضف أول فاتورة</string>
     <string name="sr_open_short">قارن الأسعار</string>

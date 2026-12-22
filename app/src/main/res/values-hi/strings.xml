@@ -216,8 +216,8 @@
     <string name="i_gave">मैंने दिए</string>
     <string name="i_got">मुझे मिले</string>
 
-    <string name="you_will_get">आपको मिलेंगे</string>
-    <string name="you_will_give">आपको देने हैं</string>
+    <string name="you_will_get">मुझे लेने हैं</string>
+    <string name="you_will_give">मुझे देने हैं</string>
     <string name="settled">चुकता</string>
     <string name="settled_count">%1$d चुकता</string>
     <string name="all_settled">सब चुकता</string>
@@ -255,7 +255,7 @@
     <string name="bin_empty">बिन खाली है।</string>
     <string name="bin_party_note">पार्टी (इसकी एंट्रियाँ इसके साथ रखी हैं)</string>
     <string name="bin_party_owed_to_me">%1$s बकाया</string>
-    <string name="bin_party_i_owe">आपको %1$s देने हैं</string>
+    <string name="bin_party_i_owe">मुझे %1$s देने हैं</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d एंट्री</item>
         <item quantity="other">%d एंट्रियाँ</item>
@@ -319,7 +319,7 @@
     <string name="certain_receivables">जो रकम मिलने की उम्मीद है: %1$s</string>
     <string name="qarze_hasna_given">दिया हुआ क़र्ज़-ए-हसना: %1$s</string>
     <string name="doubtful_receivables">शक वाली वसूली: %1$s (शामिल नहीं)</string>
-    <string name="you_owe_others">जो आपको दूसरों को देना है: %1$s (घटाया गया)</string>
+    <string name="you_owe_others">जो मुझे दूसरों को देना है: %1$s (घटाया गया)</string>
     <string name="include_doubtful">शक वाली वसूली भी गिनें</string>
     <string name="include_doubtful_help">बहुत से आलिमों के मुताबिक शक वाले कर्ज़ पर ज़कात तभी वाजिब होती है जब वह सच में मिल जाए। ज़्यादा एहतियात चाहें तभी इसे चुनें।</string>
 
@@ -559,7 +559,7 @@
     <string name="credit_limit_help">इस पार्टी पर आप ज़्यादा से ज़्यादा कितना बकाया रहने देंगे। कोई एंट्री इसे पार करे उससे पहले रोशन खाता चेतावनी देगा। सीमा न चाहें तो खाली छोड़ें।</string>
     <string name="credit_limit_hint">सीमा</string>
     <string name="credit_limit_advisory">यह सिर्फ़ चेतावनी है, रोक नहीं। बिज़नेस आपका है — आप फिर भी आगे बढ़ सकते हैं।</string>
-    <string name="credit_limit_current">अभी आपका %1$s बकाया है</string>
+    <string name="credit_limit_current">अभी मेरा %1$s बकाया है</string>
     <string name="credit_limit_removed">उधार की सीमा हटा दी</string>
     <string name="credit_limit_saved">उधार की सीमा सेव हो गई</string>
 
@@ -811,8 +811,8 @@
 
     <string name="bill_saved">बिल सेव हो गया</string>
     <string name="bill_account_settled">चुकता</string>
-    <string name="bill_owe_amount">आपको %1$s देने हैं</string>
-    <string name="bill_owe_overdue">आपको %1$s देने हैं · देरी हो चुकी</string>
+    <string name="bill_owe_amount">मुझे %1$s देने हैं</string>
+    <string name="bill_owe_overdue">मुझे %1$s देने हैं · देरी हो चुकी</string>
     <string name="bill_saved_credit">बिल सेव हुआ और खाते में दर्ज हुआ</string>
     <string name="enter_supplier">कृपया सप्लायर चुनें</string>
     <string name="enter_product">कृपया प्रोडक्ट का नाम लिखें</string>
@@ -1518,14 +1518,14 @@
         <item quantity="one">आज %d एंट्री</item>
         <item quantity="other">आज %d एंट्रियाँ</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s बकाया (आपको मिलेंगे)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (आपको देने हैं)</string>
+    <string name="copy_balance_owed">%1$s: %2$s बकाया (मुझे लेने हैं)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (मुझे देने हैं)</string>
     <string name="copy_balance_settled">%1$s: चुकता (%2$s)</string>
     <string name="copied">कॉपी हो गया</string>
     <string name="receipt_title">रसीद</string>
     <string name="payment_receipt">भुगतान रसीद</string>
-    <string name="you_gave">आपने दिए</string>
-    <string name="you_got">आपको मिले</string>
+    <string name="you_gave">मैंने दिए</string>
+    <string name="you_got">मुझे मिले</string>
     <string name="details">ब्योरा</string>
     <string name="party">पार्टी</string>
     <string name="receipt_no">रसीद नं.</string>
@@ -3435,7 +3435,7 @@
     <string name="calc_khata_positive">खाते में सिर्फ़ शून्य से ज़्यादा रकम जा सकती है।</string>
     <string name="calc_too_big">बहुत बड़ी रकम: ज़्यादा से ज़्यादा %1$s तक।</string>
     <string name="stat_bills">बिल</string>
-    <string name="stat_you_owe">आपको देना है</string>
+    <string name="stat_you_owe">मुझे देना है</string>
     <string name="stat_expiring">60 दिन में एक्सपायर</string>
     <string name="bills_add_first">पहला बिल दर्ज करें</string>
     <string name="sr_open_short">रेट मिलाएँ</string>

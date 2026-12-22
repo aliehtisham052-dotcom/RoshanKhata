@@ -216,8 +216,8 @@
     <string name="i_gave">I Gave</string>
     <string name="i_got">I Got</string>
 
-    <string name="you_will_get">You will get</string>
-    <string name="you_will_give">You will give</string>
+    <string name="you_will_get">I have to get</string>
+    <string name="you_will_give">I have to give</string>
     <string name="settled">Settled</string>
     <string name="settled_count">%1$d settled</string>
     <string name="all_settled">all settled</string>
@@ -255,7 +255,7 @@
     <string name="bin_empty">The bin is empty.</string>
     <string name="bin_party_note">Account (its entries are kept with it)</string>
     <string name="bin_party_owed_to_me">owes %1$s</string>
-    <string name="bin_party_i_owe">you owe %1$s</string>
+    <string name="bin_party_i_owe">I owe %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d entry</item>
         <item quantity="other">%d entries</item>
@@ -319,7 +319,7 @@
     <string name="certain_receivables">Receivables you expect to collect: %1$s</string>
     <string name="qarze_hasna_given">Qarz-e-Hasna given out: %1$s</string>
     <string name="doubtful_receivables">Doubtful receivables: %1$s (excluded)</string>
-    <string name="you_owe_others">What you owe others: %1$s (deducted)</string>
+    <string name="you_owe_others">What I owe others: %1$s (deducted)</string>
     <string name="include_doubtful">Also count doubtful receivables</string>
     <string name="include_doubtful_help">Many scholars hold that Zakat on a doubtful debt falls due only once it is actually received. Tick this only if you wish to be more cautious.</string>
 
@@ -559,7 +559,7 @@
     <string name="credit_limit_help">The most you are willing to let this customer or supplier owe you. Roshan Khata will warn you before an entry takes them past it. Leave blank for no limit.</string>
     <string name="credit_limit_hint">Limit</string>
     <string name="credit_limit_advisory">This is a warning, not a block. It is your business — you can always proceed anyway.</string>
-    <string name="credit_limit_current">Currently owes you %1$s</string>
+    <string name="credit_limit_current">Currently owes me %1$s</string>
     <string name="credit_limit_removed">Credit limit removed</string>
     <string name="credit_limit_saved">Credit limit saved</string>
 
@@ -812,8 +812,8 @@
 
     <string name="bill_saved">Bill saved</string>
     <string name="bill_account_settled">Settled</string>
-    <string name="bill_owe_amount">You owe %1$s</string>
-    <string name="bill_owe_overdue">You owe %1$s · overdue</string>
+    <string name="bill_owe_amount">I owe %1$s</string>
+    <string name="bill_owe_overdue">I owe %1$s · overdue</string>
     <string name="bill_saved_credit">Bill saved and posted to your ledger</string>
     <string name="enter_supplier">Please choose a supplier</string>
     <string name="enter_product">Please enter a product name</string>
@@ -1522,14 +1522,14 @@
         <item quantity="one">%d entry today</item>
         <item quantity="other">%d entries today</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s outstanding (you will get)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (you will give)</string>
+    <string name="copy_balance_owed">%1$s: %2$s outstanding (I have to get)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (I have to give)</string>
     <string name="copy_balance_settled">%1$s: settled (%2$s)</string>
     <string name="copied">Copied</string>
     <string name="receipt_title">Receipt</string>
     <string name="payment_receipt">Payment Receipt</string>
-    <string name="you_gave">You gave</string>
-    <string name="you_got">You got</string>
+    <string name="you_gave">I gave</string>
+    <string name="you_got">I got</string>
     <string name="details">Details</string>
     <string name="party">Party</string>
     <string name="receipt_no">Receipt No.</string>
@@ -3002,7 +3002,7 @@
     <string name="sort_name_az_hint">In alphabetical order</string>
     <string name="sort_name_za_hint">In reverse alphabetical order</string>
     <string name="sort_owes_most_hint">Most to collect at the top</string>
-    <string name="sort_i_owe_most_hint">Most you owe at the top</string>
+    <string name="sort_i_owe_most_hint">Most I owe at the top</string>
     <string name="sort_recent_activity_hint">Latest entry at the top</string>
     <string name="sort_newest_hint">Latest entry first</string>
     <string name="sort_oldest_hint">Earliest entry first</string>
@@ -3600,7 +3600,7 @@
     <string name="calc_khata_positive">Only an amount above zero can go on a khata.</string>
     <string name="calc_too_big">Too large: the most this can take is %1$s.</string>
     <string name="stat_bills">Bills</string>
-    <string name="stat_you_owe">You owe them</string>
+    <string name="stat_you_owe">I owe them</string>
     <string name="stat_expiring">Expiring in 60 days</string>
     <string name="bills_add_first">Add the first bill</string>
     <string name="sr_open_short">Compare rates</string>
