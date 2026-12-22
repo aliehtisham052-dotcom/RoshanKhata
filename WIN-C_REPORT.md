@@ -40,10 +40,10 @@ Commit is where the main change went in; the tests are in 70d09be6. The line is 
 | RK-211 | 647adf95 | ReportPane.kt:82, RegisterPane.kt:50 | ReportWindowRowsTest |  |
 | RK-226 | 647adf95 | ReportPane.kt:261, AgingPane.kt:44 | MoneyFitTest |  |
 | RK-232 | 2d42ec94 | LiveDesk.kt:849, Automate.kt:76 | none: needs Narrator |  |
-| RK-235 | 647adf95 | AgingPane.kt:5 | none (screen) |  |
+| RK-235 | 647adf95 | AgingPane.kt:120 | none (screen) |  |
 | RK-239 | 2d42ec94 | CalculatorPane.kt:159 | ClipboardHelperTest |  |
 | RK-241 | 4533cc58 | HelpPane.kt:42 | DeskWordsTest | _pc words named by the page |
-| RK-259 | 647adf95 | PdfPreview.kt, PdfPreview.kt:262 | PreviewFailureTest |  |
+| RK-259 | 647adf95 | PdfPreview.kt:247, PdfPreview.kt:262 | PreviewFailureTest |  |
 | RK-267 | 647adf95 | PaperScale.kt:11, StatementPrint.kt:410, StatementPrint.kt:115 | PaperFitTest, PrintFailureTest, StatementPrintTest, TablePrintTest, ReportPrintTest |  |
 | RK-268 | 647adf95 | StatementPrint.kt:112 | StatementPrintTest | WORDS ONLY: QR, signature and seal on this statement not ported, see NOT DONE |
 | RK-269 | 4533cc58 | PosterPane.kt:71 | PosterTimesTest |  |
