@@ -55,7 +55,7 @@ Commits: 22f80a04 (1: plans, cheques, cashbook), eacb18b2 (2: reports, headers),
 - Ran: 41 JUnit tests (17 classes: all 16 new ones and CashFormKeepTest), all green, compiled alone with Gradle's Kotlin compiler. CashbookActivity's companion, LedgerReport.entryPattern, PlanProgress and MonthWindow.doneUpTo were lifted out of their real files; DayMath.daysBetween was a stand-in until MONEY's exists. Many of the tests read source text: they prove the wiring is written, not that the screen behaves.
 - Ran: 13 python checks clean. check_static_init could not run (needs compiled classes).
 - merge_gate.sh did not finish: stopped at the 560 s limit; the 14 steps it completed were OK.
-- Syntax: the Kotlin compiler parsed the files of commits 1 and 2 with no syntax error; commit 3's app files were only re-read. NOT type-checked against Android: CI is the first real compile. NoBrokenWordsTest's new case needs a device.
+- Syntax: the Kotlin compiler parsed every changed app file (commits 1 to 3) with no syntax error. NOT type-checked against Android: CI is the first real compile. NoBrokenWordsTest's new case needs a device.
 
 ## To check on a device
 1. Cashbook, customer report, khata report, Follow-up: portrait, landscape, 200% text, Urdu; the top scrolls away and returns.
