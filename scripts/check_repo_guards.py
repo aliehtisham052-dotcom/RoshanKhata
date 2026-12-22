@@ -39,11 +39,17 @@
       2026). Only two Cancels are plain buttons, by name: the entry form's "put the line back" and the Cancel of the
       discard question itself (AskDialog).
 
+  The sixteen guards of the 22 Dec 2026 audit round (release workflows, balances without their side, writes nobody catches and
+      others) stand in repo_guards_round3.py, each with its planted fault, and run from here.
+
     python3 scripts/check_repo_guards.py         # exit 1 and a line per fault
 """
-import pathlib, re, subprocess, sys
+import os, pathlib, re, subprocess, sys
 
 import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repo_guards_round3  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUBLISH = re.compile(r"softprops/action-gh-release|\bgh release (create|upload|edit)\b")
@@ -404,13 +410,14 @@ def main():
               + payment_voice_asks_off_main() + day_ends_by_the_calendar()
               + zero_tests_by_the_money_contract()
               + robolectric_jars_cached()
-              + no_real_shop_names() + no_conflict_markers() + kotlin_daemon_has_its_heap())
+              + no_real_shop_names() + no_conflict_markers() + kotlin_daemon_has_its_heap()
+              + repo_guards_round3.faults(ROOT))
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("repo guards: release jobs hold no secrets, nothing ignored is tracked, every CSV read is decoded, "
-          "no bitmap a view was given is recycled, every left margin names its side, every test name is a JVM name, the Gradle cache is on except for the Play bundle, every Windows Cancel asks first, the duplicate scan and the payment-voice screen's system questions run off the main thread, every day ends by the calendar, every zero test asks the money contract, Robolectric's jars are cached, no real shop name is written, no merge conflict marker is left, the Kotlin daemon has its own heap")
+          "no bitmap a view was given is recycled, every left margin names its side, every test name is a JVM name, the Gradle cache is on except for the Play bundle, every Windows Cancel asks first, the duplicate scan and the payment-voice screen's system questions run off the main thread, every day ends by the calendar, every zero test asks the money contract, Robolectric's jars are cached, no real shop name is written, no merge conflict marker is left, the Kotlin daemon has its own heap, and the %d guards of 22 Dec 2026 hold" % len(repo_guards_round3.GUARDS))
 
 
 if __name__ == "__main__":
