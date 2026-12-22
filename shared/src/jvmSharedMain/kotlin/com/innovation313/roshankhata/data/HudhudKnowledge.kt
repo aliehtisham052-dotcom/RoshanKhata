@@ -758,9 +758,18 @@ object HudhudKnowledge {
         limitOf(heard, isPerson, isGoods)?.let { return Hudhud.Ask.Knowledge(KnowKind.UNSUPPORTED, limit = it) }
         // The figures stand in by tokens before the words are spelt, so "1,000" stays one figure.
         val figures = ArrayList<Double?>()
-        val marked = AMOUNT.replace(heard) { m -> figures += amountOf(m.value); " $NUMBER${figures.size - 1} " }
+        val marked = AMOUNT.replace(heard.replace("%", " percent ").replace("٪", " percent ")) { m -> figures += amountOf(m.value); " $NUMBER${figures.size - 1} " }
         val words = VoiceQuestion.normalise(marked).split(' ').filter { it.isNotEmpty() && !calling(it) }
         if (words.isEmpty() || words.size > MAX_WORDS + 6) return null
+        // A price with a percent (22 Dec 2026), before the worked margin: "cost 800 margin 20 percent" is no cost with a sale price of 20.
+        HudhudPriceAsk.read(words, figures, NUMBER, { isPerson(it) || isGoods(it) }, LITTLE::has)?.let { return it }
+        return general(words, figures, isPerson, isGoods)
+    }
+
+    /** The general cards and the worked figures of [read]: [words] as said, [figures] by the number each stand-in token names. */
+    private fun general(
+        words: List<String>, figures: List<Double?>, isPerson: (String) -> Boolean, isGoods: (String) -> Boolean
+    ): Hudhud.Ask.Knowledge? {
         // Words to tokens, longest phrase first.
         val tokens = ArrayList<String>()
         var i = 0

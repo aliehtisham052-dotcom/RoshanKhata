@@ -1364,3 +1364,24 @@ Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 we
 ## Not done
 
 Gates and screens for several rows are INFERRED. F53-F64 (lots, units, cost, bell rows, seasons) were added 25 Nov 2026. Faults found by those rows and fixed: cost of a batch-tagged line (BC-279), three copies of the late-payers count (BC-280), two ends of the 60-day expiry window (BC-281), two copies of the low-stock test (BC-282). Season edge (E1), fixed 25 Nov 2026 (BC-284): the reading starts at the first credit tagged to a shown season, and a loan or an opening balance is no season's credit. The other balance queries (KhataDao ~152, 849, 1675) have no row of their own. The checker proves names exist, not that a row's text is true.
+
+<!-- F132-F137: 22 Dec 2026 (HK), the assistant's worked prices and small sums. Written with the code, tested in HudhudPriceAskTest and AnswerSmallSumsTest. -->
+
+### F132 to F134 A price with a percent (the sentence's own figures, never the book's)
+
+- F132: price that keeps a margin = cost / (1 - margin). 800 at 20 percent is 1,000. None at 100 percent or more.
+- F133: price a markup gives = cost x (1 + markup). 800 at 25 percent is 1,000.
+- F134: price after a discount = price x (1 - discount). 1,000 less 10 percent is 900; its margin over a cost of 800 is then F66 of the two.
+- "20 percent profit" may be F132 or F133: the assistant asks which, and gives no figure.
+
+### F135 Expenses by kind over a span
+
+The cashbook half of F17 by category, the biggest first, the kinds beyond five as "the rest". Staff pay is not in it and the card says so.
+
+### F136 Average sale over a span
+
+F07 / F08, to the shop's coin. No sale in the span: no figure.
+
+### F137 One product's margin at its cash price
+
+F66 of the product's cost (its own, else the shelf's) and its cash price, with the profit on one unit. No cost or no cash price: no figure.

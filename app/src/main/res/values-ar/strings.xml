@@ -5998,4 +5998,17 @@
     <string name="hudhud_act_on_phone">أفعل ذلك على الهاتف. هنا أجيب كتابةً.</string>
     <string name="hudhud_log_owner_only">لا يفتح سجل الأسئلة إلا المالك.</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">على ماذا ذهبت المصروفات</string>
+    <string name="hudhud_spent_none">لم يكتب أي مصروف في دفتر النقد في هذه المدة.</string>
+    <string name="hudhud_spent_most">أكثرها على %1$s: %2$s</string>
+    <string name="hudhud_spent_note">هذا دفتر النقد فقط؛ أجور الموظفين ليست فيه.</string>
+    <string name="hudhud_spent_rest">الباقي</string>
+    <string name="hudhud_t_average">متوسط البيعة</string>
+    <string name="hudhud_average_from">مجموع المبيعات %1$s، عدد البيعات %2$s</string>
+    <string name="hudhud_margin_each">ما يبقى من كل واحدة تباع بسعر النقد: %1$s</string>
+    <string name="hudhud_kn_sale_price">سعر البيع</string>
+    <string name="hudhud_kn_need_which">هل هذه النسبة من سعر البيع (هامش) أم من التكلفة (مارك أب)؟ من فضلك قل أيهما.</string>
+    <string name="hudhud_kn_after_discount">بعد خصم %1$s يصبح السعر %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
 </resources>

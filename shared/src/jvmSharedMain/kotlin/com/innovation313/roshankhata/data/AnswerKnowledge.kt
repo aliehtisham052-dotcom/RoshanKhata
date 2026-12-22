@@ -34,11 +34,10 @@ object AnswerKnowledge {
 
     fun answer(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): AnswerCard = when (ask.kind) {
         KnowKind.UNSUPPORTED -> refusal(c, ask.limit ?: KnowLimit.DOSE)
-        KnowKind.NEEDS_CLARIFICATION -> AnswerCard(
-            Mood.CALM, label = c.getString(W.hudhud_kn_worked_title), lines = listOf(c.getString(W.hudhud_kn_need_roles)),
-            spoken = { w -> w.getString(W.hudhud_kn_need_roles) }
-        )
-        KnowKind.CALCULATED -> worked(c, ask)
+        KnowKind.NEEDS_CLARIFICATION -> (if (ask.price == KnowPrice.WHICH) W.hudhud_kn_need_which else W.hudhud_kn_need_roles).let { q ->
+            AnswerCard(Mood.CALM, label = c.getString(W.hudhud_kn_worked_title), lines = listOf(c.getString(q)), spoken = { w -> w.getString(q) })
+        }
+        KnowKind.CALCULATED -> if (ask.price != null) priced(c, ask) else worked(c, ask)
         KnowKind.VERIFIED, KnowKind.GENERAL_GUIDANCE -> atomCard(c, ask.atom)
     }
 
@@ -110,6 +109,44 @@ object AnswerKnowledge {
                 if (value == null) w.getString(W.hudhud_kn_no_figure)
                 else w.getString(W.hudhud_kn_worked_say, w.getString(nameKey), value, AnswerBook.money(cost), AnswerBook.money(sale)) +
                     " " + w.getString(W.hudhud_kn_worked_note)
+            }
+        )
+    }
+
+    /**
+     * A price with a percent ([HudhudPriceAsk]): the price that keeps a wanted margin (F132) or markup (F133), or what is left of the
+     * margin after a discount (F134, F66). The figures are the sentence's own and the card says so; none that cannot be worked is guessed.
+     */
+    private fun priced(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): AnswerCard {
+        val cost = ask.cost ?: 0.0
+        val pct = ask.percent ?: 0.0
+        val left = ask.price == KnowPrice.AFTER_DISCOUNT
+        val price = when (ask.price) {
+            KnowPrice.FROM_MARGIN -> PriceMath.priceForMargin(cost, pct)
+            KnowPrice.FROM_MARKUP -> PriceMath.priceForMarkup(cost, pct)
+            else -> ask.sale?.let { PriceMath.afterDiscount(it, pct) }
+        }
+        val margin = price?.let { PriceMath.marginPercent(cost, it) }
+        val markup = price?.let { PriceMath.markupPercent(cost, it) }
+        val nameKey = if (left) W.hudhud_kn_k201_title else W.hudhud_kn_sale_price
+        val value = if (left) margin?.let(::percent) else price?.let { AnswerBook.money(it) }
+        val lines = ArrayList<String>()
+        lines += c.getString(W.hudhud_kn_worked_note)
+        if (value == null) lines += c.getString(W.hudhud_kn_no_figure)
+        if (left && price != null) lines += c.getString(W.hudhud_kn_after_discount, percent(pct), AnswerBook.money(price))
+        if (price != null) {
+            lines += c.getString(W.hudhud_kn_cost_sale, AnswerBook.money(cost), AnswerBook.money(price))
+            PriceMath.profit(cost, price)?.let { lines += c.getString(W.hudhud_kn_profit) + ": " + AnswerBook.money(it) }
+        }
+        margin?.let { lines += c.getString(W.hudhud_kn_k201_title) + ": " + percent(it) }
+        markup?.let { lines += c.getString(W.hudhud_kn_k202_title) + ": " + percent(it) }
+        HudhudKnowledge.atom(ask.atom)?.let { lines += sourceLine(c, it) }
+        return AnswerCard(
+            Mood.CALM, label = c.getString(W.hudhud_kn_worked_title) + " · " + c.getString(nameKey), figure = value, lines = lines,
+            spoken = { w ->
+                if (value == null || price == null) w.getString(W.hudhud_kn_no_figure)
+                else w.getString(W.hudhud_kn_worked_say, w.getString(nameKey), value, AnswerBook.money(cost), AnswerBook.money(price)) + " " +
+                    w.getString(W.hudhud_kn_worked_note)
             }
         )
     }

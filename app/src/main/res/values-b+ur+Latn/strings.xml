@@ -5689,4 +5689,17 @@
     <string name="hudhud_act_on_phone">Yeh main phone par dikhata hoon. Yahan main likh kar jawab deta hoon.</string>
     <string name="hudhud_log_owner_only">Sawalon ki fehrist sirf malik khol sakte hain.</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">Kharch kis cheez par hua</string>
+    <string name="hudhud_spent_none">Is arse mein cashbook mein koi kharch nahi likha gaya.</string>
+    <string name="hudhud_spent_most">Sab se zyada %1$s par: %2$s</string>
+    <string name="hudhud_spent_note">Ye sirf cashbook ke kharch hain; staff ki tankhwah is mein nahi.</string>
+    <string name="hudhud_spent_rest">Baqi sab</string>
+    <string name="hudhud_t_average">Ausat bikri</string>
+    <string name="hudhud_average_from">Kul bikri %1$s, bikri ki ginti %2$s</string>
+    <string name="hudhud_margin_each">Naqd qeemat par har ek bikne par bachta hai: %1$s</string>
+    <string name="hudhud_kn_sale_price">Sale price</string>
+    <string name="hudhud_kn_need_which">Ye feesad sale price ka hai (margin) ya cost ka (markup)? Meherbani kar ke margin ya markup keh dein.</string>
+    <string name="hudhud_kn_after_discount">%1$s discount ke baad qeemat %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
 </resources>

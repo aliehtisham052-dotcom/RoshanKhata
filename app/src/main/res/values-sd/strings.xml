@@ -5717,4 +5717,17 @@
     <string name="hudhud_act_on_phone">هي مان فون تي ڏيکاريان ٿو. هتي مان لکي جواب ڏيان ٿو.</string>
     <string name="hudhud_log_owner_only">سوالن جي فهرست رڳو مالڪ کولي سگهي ٿو.</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">خرچ ڪهڙي شيءِ تي ٿيو</string>
+    <string name="hudhud_spent_none">هن عرصي ۾ ڪيش بڪ ۾ ڪو خرچ نه لکيو ويو.</string>
+    <string name="hudhud_spent_most">سڀ کان وڌيڪ %1$s تي: %2$s</string>
+    <string name="hudhud_spent_note">اهي رڳو ڪيش بڪ جا خرچ آهن؛ اسٽاف جي پگهار ان ۾ ناهي.</string>
+    <string name="hudhud_spent_rest">باقي سڀ</string>
+    <string name="hudhud_t_average">اوسط وڪرو</string>
+    <string name="hudhud_average_from">ڪل وڪرو %1$s، وڪري جو تعداد %2$s</string>
+    <string name="hudhud_margin_each">نقد قيمت تي هر هڪ وڪامڻ تي بچي ٿو: %1$s</string>
+    <string name="hudhud_kn_sale_price">وڪري جي قيمت</string>
+    <string name="hudhud_kn_need_which">هي سيڪڙو وڪري جي قيمت جو آهي (مارجن) يا لاڳت جو (مارڪ اپ)؟ مهرباني ڪري مارجن يا مارڪ اپ چئو.</string>
+    <string name="hudhud_kn_after_discount">%1$s رعايت کان پوءِ قيمت %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
 </resources>

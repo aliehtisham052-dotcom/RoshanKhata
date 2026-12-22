@@ -53,6 +53,27 @@ object PriceMath {
     }
 
     /**
+     * F132, the sale price that keeps a wanted margin: cost ÷ (1 − margin). Null when the margin is 100 percent or more (no price keeps
+     * it), below nought, or the cost is not above nought.
+     */
+    fun priceForMargin(cost: Double, marginPercent: Double): Double? {
+        if (!usable(cost) || !usable(marginPercent) || cost <= 0.0 || marginPercent >= 100.0) return null
+        return BigDecimal.valueOf(cost).multiply(HUNDRED).divide(HUNDRED.subtract(BigDecimal.valueOf(marginPercent)), MC).toDouble()
+    }
+
+    /** F133, the sale price a markup on the cost gives: cost × (1 + markup). Null for a figure that is not usable or a cost of nought. */
+    fun priceForMarkup(cost: Double, markupPercent: Double): Double? {
+        if (!usable(cost) || !usable(markupPercent) || cost <= 0.0) return null
+        return BigDecimal.valueOf(cost).multiply(HUNDRED.add(BigDecimal.valueOf(markupPercent))).divide(HUNDRED, MC).toDouble()
+    }
+
+    /** F134, a price after a discount: price × (1 − discount). Null when the discount is over 100 percent or a figure is not usable. */
+    fun afterDiscount(price: Double, discountPercent: Double): Double? {
+        if (!usable(price) || !usable(discountPercent) || discountPercent > 100.0) return null
+        return BigDecimal.valueOf(price).multiply(HUNDRED.subtract(BigDecimal.valueOf(discountPercent))).divide(HUNDRED, MC).toDouble()
+    }
+
+    /**
      * F68, contribution per unit: price − variable cost per unit — what one unit sold leaves to pay the fixed costs, then
      * profit. Negative when the variable cost is above the price. Null for a figure that is not usable.
      */

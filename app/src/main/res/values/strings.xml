@@ -5904,4 +5904,17 @@
     <string name="hudhud_act_on_phone">I do that on the phone. Here I answer in writing.</string>
     <string name="hudhud_log_owner_only">Only the owner can open the question log.</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">What the expenses went on</string>
+    <string name="hudhud_spent_none">No expense is written in the cashbook in this time.</string>
+    <string name="hudhud_spent_most">Most went on %1$s: %2$s</string>
+    <string name="hudhud_spent_note">This is the cashbook only; staff pay is not in it.</string>
+    <string name="hudhud_spent_rest">The rest</string>
+    <string name="hudhud_t_average">Average sale</string>
+    <string name="hudhud_average_from">Total sales %1$s, number of sales %2$s</string>
+    <string name="hudhud_margin_each">Left on each one sold at the cash price: %1$s</string>
+    <string name="hudhud_kn_sale_price">Sale price</string>
+    <string name="hudhud_kn_need_which">Is that percent of the sale price (margin) or of the cost (markup)? Please say margin or markup.</string>
+    <string name="hudhud_kn_after_discount">After a %1$s discount the price is %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
 </resources>

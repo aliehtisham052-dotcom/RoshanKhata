@@ -5689,4 +5689,17 @@
     <string name="hudhud_act_on_phone">یہ میں فون پر دکھاتا ہوں۔ یہاں میں لکھ کر جواب دیتا ہوں۔</string>
     <string name="hudhud_log_owner_only">سوالوں کی فہرست صرف مالک کھول سکتے ہیں۔</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">خرچ کس چیز پر ہوا</string>
+    <string name="hudhud_spent_none">اس عرصے میں کیش بک میں کوئی خرچ نہیں لکھا گیا۔</string>
+    <string name="hudhud_spent_most">سب سے زیادہ %1$s پر: %2$s</string>
+    <string name="hudhud_spent_note">یہ صرف کیش بک کے خرچ ہیں؛ اسٹاف کی تنخواہ اس میں نہیں۔</string>
+    <string name="hudhud_spent_rest">باقی سب</string>
+    <string name="hudhud_t_average">اوسط فروخت</string>
+    <string name="hudhud_average_from">کل فروخت %1$s، فروخت کی گنتی %2$s</string>
+    <string name="hudhud_margin_each">نقد قیمت پر ہر ایک بکنے پر بچتا ہے: %1$s</string>
+    <string name="hudhud_kn_sale_price">قیمتِ فروخت</string>
+    <string name="hudhud_kn_need_which">یہ فیصد قیمتِ فروخت کا ہے (مارجن) یا لاگت کا (مارک اپ)؟ مہربانی کر کے مارجن یا مارک اپ کہہ دیں۔</string>
+    <string name="hudhud_kn_after_discount">%1$s رعایت کے بعد قیمت %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
 </resources>

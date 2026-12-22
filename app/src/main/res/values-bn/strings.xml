@@ -5737,4 +5737,17 @@
     <string name="hudhud_act_on_phone">এটি আমি ফোনে দেখাই। এখানে আমি লিখে উত্তর দিই।</string>
     <string name="hudhud_log_owner_only">প্রশ্নের তালিকা শুধু মালিক খুলতে পারেন।</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">খরচ কীসে হয়েছে</string>
+    <string name="hudhud_spent_none">এই সময়ে ক্যাশবুকে কোনো খরচ লেখা নেই।</string>
+    <string name="hudhud_spent_most">সবচেয়ে বেশি %1$s বাবদ: %2$s</string>
+    <string name="hudhud_spent_note">এটা শুধু ক্যাশবুকের খরচ; কর্মীদের বেতন এতে নেই।</string>
+    <string name="hudhud_spent_rest">বাকি সব</string>
+    <string name="hudhud_t_average">গড় বিক্রি</string>
+    <string name="hudhud_average_from">মোট বিক্রি %1$s, বিক্রির সংখ্যা %2$s</string>
+    <string name="hudhud_margin_each">নগদ দামে প্রতিটি বিক্রিতে থাকে: %1$s</string>
+    <string name="hudhud_kn_sale_price">বিক্রির দাম</string>
+    <string name="hudhud_kn_need_which">এই শতাংশ বিক্রির দামের (মার্জিন) নাকি কেনা দামের (মার্কআপ)? দয়া করে মার্জিন বা মার্কআপ বলুন।</string>
+    <string name="hudhud_kn_after_discount">%1$s ছাড়ের পর দাম %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
 </resources>
