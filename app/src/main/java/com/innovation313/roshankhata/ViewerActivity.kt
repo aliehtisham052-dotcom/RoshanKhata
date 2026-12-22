@@ -302,7 +302,7 @@ class ViewerActivity : BaseActivity() {
 
     private fun loadFromDrive(account: String, businessId: Long) {
         lifecycleScope.launch {
-            val read = DriveBackup.readForBusiness(this@ViewerActivity, account, businessId)
+            val read = DriveBackup.readForBusinessToFile(this@ViewerActivity, account, businessId)
             val pair = read.getOrNull()
             when (DriveBackup.helperReadOf(read)) {
                 DriveBackup.HelperRead.LOCKED -> {
@@ -331,16 +331,21 @@ class ViewerActivity : BaseActivity() {
             // The owner's photos, when his Drive backup carries them (his own
             // "include images" switch). None there, or a failed download, is
             // not a failed load: the book still opens, without pictures.
-            val photos: ByteArray? =
-                DriveBackup.readImagesForBusiness(this@ViewerActivity, account, businessId).getOrNull()
+            // Both are read from files, never held whole (22 Dec 2026, D-04), and the files go once they are read.
+            val book = pair.first
+            val photos: java.io.File? =
+                DriveBackup.readImagesToFile(this@ViewerActivity, account, businessId).getOrNull()
             val photoStream: (() -> InputStream?)? =
-                if (photos != null) { { photos.inputStream() } } else null
-            finishLoad(
-                ViewerSync.load(
-                    this@ViewerActivity, pair.first, ViewerMode.SOURCE_DRIVE, account, businessId,
+                if (photos != null) { { photos.inputStream().buffered(64 * 1024) } } else null
+            val outcome = try {
+                ViewerSync.loadFile(
+                    this@ViewerActivity, book, ViewerMode.SOURCE_DRIVE, account, businessId,
                     images = photoStream
                 )
-            )
+            } finally {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { book.delete(); photos?.delete() }
+            }
+            finishLoad(outcome)
         }
     }
 

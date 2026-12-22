@@ -81,12 +81,17 @@ class RecycleBinActivity : BaseActivity() {
 
     private fun purgeExpired() {
         AppScope.launch {
-            val now = System.currentTimeMillis()
+            val clock = System.currentTimeMillis()
+            // Counted from the book's own newest entry when the clock reads later than that (22 Dec 2026, H3-03, the
+            // computer's rule since 21 Oct): a clock that jumped years ahead emptied the bin as it was opened. A book that
+            // cannot be read is not swept.
+            val newest = runCatching { dao.lastEntryActivity() }.getOrNull() ?: return@launch
+            val now = com.innovation313.roshankhata.data.DeviceClock.binNow(clock, newest)
             val cutoff = RecycleBinRule.cutoff(now)
             // The cashbook lines, cheques, bills and documents the bin lists since 8 Nov 2026 were binned for months
             // before it showed them: their 30 days start the first time the bin is opened with this version, so
             // nothing the owner never saw is swept (binKindsDue).
-            val kindsDue = binKindsDue(now)
+            val kindsDue = binKindsDue(clock, now)
             // Photos of what is purged go too (BillPhoto.purgingOrphans). A deleted account and its entries are never
             // swept (D54, 3 Dec 2026): binSweep takes single entries and the other kinds only, the computer's rule too.
             BillPhoto.purgingOrphans(applicationContext, dao) {
@@ -100,13 +105,14 @@ class RecycleBinActivity : BaseActivity() {
 
     /**
      * True once 30 days have passed since this shop's bin first listed the five newer kinds (written the first time
-     * it is opened). Per shop; a device-only note, not part of the book.
+     * it is opened). Per shop; a device-only note, not part of the book. [clock] is what the phone's clock says, [now] the
+     * moment the sweep counts from; a first time noted by a clock that ran ahead is noted again.
      */
-    private fun binKindsDue(now: Long): Boolean {
+    private fun binKindsDue(clock: Long, now: Long): Boolean {
         val prefs = applicationContext.getSharedPreferences("bin_kinds" + Businesses.suffix(this), MODE_PRIVATE)
         val since = prefs.getLong("since", 0L)
-        if (since == 0L) {
-            prefs.edit().putLong("since", now).apply()
+        if (since == 0L || since > clock) {
+            prefs.edit().putLong("since", clock).apply()
             return false
         }
         return now - since >= RETENTION_DAYS * DAY_MS
@@ -131,6 +137,9 @@ class RecycleBinActivity : BaseActivity() {
             combine(older, newer) { a, b -> a to b }
                 .collectLatest { (first, more) ->
                     val (parties, entries, cash) = first
+                    // Each name asked for once, not once a row (22 Dec 2026, P5-45: a bin of 800 rows read 800 names).
+                    val names = HashMap<Long, String>()
+                    suspend fun nameOf(id: Long) = names[id] ?: dao.getPartyName(id).orEmpty().also { names[id] = it }
 
                     val partyItems = parties.map { p ->
                         BinItem.DeletedParty(
@@ -146,7 +155,7 @@ class RecycleBinActivity : BaseActivity() {
                     val entryItems = entries.map { e ->
                         BinItem.DeletedEntry(
                             id = e.id,
-                            partyName = dao.getPartyName(e.partyId).orEmpty(),
+                            partyName = nameOf(e.partyId),
                             amount = e.amount,
                             isGiven = e.isGiven,
                             entryNumber = e.entryNumber,
@@ -159,11 +168,11 @@ class RecycleBinActivity : BaseActivity() {
                     }
                     val chequeItems = more.cheques.map { c ->
                         BinItem.DeletedCheque(
-                            c.id, dao.getPartyName(c.partyId).orEmpty(), c.amount, c.isReceived, c.chequeNumber, c.deletedAt ?: 0L
+                            c.id, nameOf(c.partyId), c.amount, c.isReceived, c.chequeNumber, c.deletedAt ?: 0L
                         )
                     }
                     val billItems = more.bills.map { b ->
-                        BinItem.DeletedBill(b.id, dao.getPartyName(b.partyId).orEmpty(), b.billNumber, b.totalAmount, b.deletedAt ?: 0L)
+                        BinItem.DeletedBill(b.id, nameOf(b.partyId), b.billNumber, b.totalAmount, b.deletedAt ?: 0L)
                     }
                     val docItems = more.docs.map { d ->
                         BinItem.DeletedDoc(d.id, d.kind, d.invoiceNumber, d.customerName, d.totals(dao.invoiceItems(d.id)).grandTotal, d.deletedAt ?: 0L)
@@ -174,6 +183,8 @@ class RecycleBinActivity : BaseActivity() {
                         .sortedByDescending { it.deletedAt }
                     adapter.submit(all)
                     tvEmpty.visibility = if (all.isEmpty()) View.VISIBLE else View.GONE
+                    // Nothing to empty, no button for it (22 Dec 2026, P5-39).
+                    findViewById<View>(R.id.btnEmptyBin).visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
                 }
         }
     }
@@ -220,10 +231,10 @@ class RecycleBinActivity : BaseActivity() {
             val back = dao.restoreFromBin(tableOf(item), item.id, (item as? BinItem.DeletedParty)?.deletedAt)
             val reason: Int? = when {
                 back -> null
-                // A customer or an entry held back says "Restored" as it always did (the list shows it still there).
-                item is BinItem.DeletedParty || item is BinItem.DeletedEntry -> null
                 item is BinItem.DeletedCheque -> R.string.bin_restore_cheque_blocked
                 item is BinItem.DeletedBill -> R.string.bin_restore_bill_blocked
+                // A customer or an entry too (22 Dec 2026, P5-25): gone meanwhile, by live sync or a purge, it was told
+                // as "Restored" and was nowhere.
                 else -> R.string.bin_restore_gone
             }
             withContext(Dispatchers.Main) {

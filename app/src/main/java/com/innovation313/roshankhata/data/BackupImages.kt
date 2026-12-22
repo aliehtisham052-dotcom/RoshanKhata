@@ -321,6 +321,13 @@ object BackupImages {
      */
     class Locked(val wrong: Boolean) : java.io.IOException("photo archive locked")
 
+    /**
+     * The archive held a picture past [MAX_ENTRY] or more than [MAX_TOTAL] in all, so the unpacking stopped after [written]
+     * pictures (22 Dec 2026, H2-25: it stopped in silence and the restore was told as whole). What was written stays, its
+     * paths are set, and the caller says that photos are missing.
+     */
+    class StoppedEarly(val written: Int) : java.io.IOException("photo archive too large, stopped")
+
     /** One unpacked picture's largest size, and all of a helper copy's pictures together (L56). */
     const val MAX_ENTRY = 15L * 1024 * 1024
     const val MAX_TOTAL = 400L * 1024 * 1024
@@ -372,6 +379,7 @@ object BackupImages {
     private suspend fun restoreZip(context: Context, dao: KhataDao, input: InputStream): Int {
         var written = 0
         var total = 0L
+        var stopped = false
 
         ZipInputStream(input.buffered()).use { zin ->
             var entry: ZipEntry? = zin.nextEntry
@@ -391,7 +399,9 @@ object BackupImages {
                         // MAX_ENTRY bytes and the whole copy never past MAX_TOTAL; past either, what was written
                         // of that file is removed and the unpacking stops (the pictures before it stay). The picture
                         // already there gives way only to a whole one (22 Dec 2026, D-15).
-                        total += PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, MAX_TOTAL - total)) ?: break
+                        val size = PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, MAX_TOTAL - total))
+                        if (size == null) { stopped = true; break }
+                        total += size
                         written++
                     }
                 }
@@ -402,6 +412,7 @@ object BackupImages {
 
         remapBillPhotoPaths(context, dao)
         BusinessProfile.setImageFlagsFromDisk(context)
+        if (stopped) throw StoppedEarly(written)
 
         return written
     }

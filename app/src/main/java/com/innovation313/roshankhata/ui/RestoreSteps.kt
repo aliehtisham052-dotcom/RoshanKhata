@@ -62,6 +62,7 @@ class RestoreSteps private constructor(
         settle(i)
         detail?.let { details[i].text = it; details[i].visibility = View.VISIBLE }
         marks[i].show(StepMark.State.DONE)
+        say(i, R.string.step_done)
     }
 
     /** Step [i] had nothing to do (a backup with no photos): a dash, not a tick. */
@@ -79,6 +80,7 @@ class RestoreSteps private constructor(
         settle(i)
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.red_gave_text))
         marks[i].show(StepMark.State.FAILED)
+        say(i, R.string.na_tag_failed)
     }
 
     /** The step that is running, failed: what a thrown error reaches, whichever step it came in. */
@@ -88,6 +90,7 @@ class RestoreSteps private constructor(
         settle(i)
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.red_gave_text))
         marks[i].show(StepMark.State.FAILED)
+        say(i, R.string.na_tag_failed)
     }
 
     /**
@@ -142,6 +145,14 @@ class RestoreSteps private constructor(
 
     /** Each label's own face (Urdu's, a language's), bold only while its step runs. */
     private val faces = labels.map { it.typeface }
+
+    /** Step [i]'s row read as one, with how it ended (22 Dec 2026, P5-41): the mark beside it is a drawing TalkBack cannot say. */
+    private fun say(i: Int, words: Int) {
+        val row = labels[i].parent.parent as? View ?: return
+        row.isFocusable = true
+        androidx.core.view.ViewCompat.setScreenReaderFocusable(row, true)
+        androidx.core.view.ViewCompat.setStateDescription(row, activity.getString(words))
+    }
 
     private fun settle(i: Int) {
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.ink))

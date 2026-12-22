@@ -11,7 +11,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Named header, so ScreenInsets carries its colour up behind the clock (Android 15 on). -->
         <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/section_tools"
@@ -264,7 +266,7 @@
                     android:id="@+id/ivFileSectionChevron"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:contentDescription="@string/file_section"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_chevron_right"
                     android:rotation="90"
                     app:tint="@color/text_muted" />
