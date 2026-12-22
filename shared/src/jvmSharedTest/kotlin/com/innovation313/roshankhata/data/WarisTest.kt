@@ -867,6 +867,62 @@ class WarisTest {
     }
 
     @Test
+    fun `no, my other phone - this one asks nothing, tells nothing, and is not asked again, and can still be chosen later`() = runBlocking {
+        val a = FakeRelay(); val b = FakeRelay()
+        val relays = Waris.Relays(Both(a, b), roads) { false }
+        val oldStore = MemStore()
+        val (old, heirs) = ownerWith(2, relays, oldStore)
+        val vault = old.state()!!.vault
+        val newStore = restoredFrom(oldStore)
+        val new = Waris.Owner(newStore, relays)
+        new.status()
+        assertFalse(new.asking()!!.left)
+        val calls = a.calls.size + b.calls.size
+        new.leaveToOther()
+        assertTrue(new.asking()!!.left)
+        // Every road the app takes: the daily run, Home's check, a screen left open.
+        assertNull(new.status()); new.retry(book); new.snapshot(book); new.tellWake("made-up-address")
+        assertEquals(Waris.Result.Failed(Waris.Why.NOT_ON), new.refuse(heirs[0].first.hid))
+        assertEquals(Waris.Result.Failed(Waris.Why.NOT_ON), new.allow(heirs[0].first.hid))
+        assertNull(new.startHeir("Hina", 7, "Shop"))
+        assertTrue(new.views().isEmpty())
+        assertEquals("the relays hear nothing from it", calls, a.calls.size + b.calls.size)
+        // An app started again reads the same word: the question is answered.
+        assertTrue(Waris.Owner(newStore, relays).asking()!!.left)
+        // The other phone goes on: it sees a request and refuses it.
+        Waris.Heir(MemStore(), relays).ask(heirs[1].second)
+        assertTrue(old.status()!!.getValue(heirs[1].first.hid).pending)
+        old.refuse(heirs[1].first.hid)
+        assertNull(old.asking())
+        assertEquals(2, a.vaults[vault]!!.heirs.size)
+        // An older copy restored over this phone's book keeps the answer; another phone restored from ITS copy is asked.
+        val again = Waris.restored(newStore.map.map { (k, v) -> BookSetting(k, v) }, oldStore.map.map { (k, v) -> BookSetting(k, v) }, pairing = false)
+        assertTrue(JSONObject(again.single { it.key == Waris.K_ASK }.value!!).getBoolean("left"))
+        assertFalse(Waris.Owner(restoredFrom(newStore), relays).asking()!!.left)
+        // The other phone is lost: this one is chosen after all.
+        assertEquals(Waris.Result.Done(2, 2), new.takeOver(setOf(heirs[0].first.hid), book))
+        assertNull(new.asking())
+        assertEquals(setOf(heirs[0].first.hid), a.vaults[vault]!!.heirs.keys)
+        // Nothing to leave once it looks after them, nor on the phone that stopped.
+        new.leaveToOther(); assertNull(new.asking())
+        old.status(); old.leaveToOther()
+        assertFalse("another phone took over: it still tells a request", old.asking()!!.left)
+    }
+
+    @Test
+    fun `no taken back - the vault is read again and the question stands`() = runBlocking {
+        val a = FakeRelay(); val b = FakeRelay()
+        val relays = Waris.Relays(Both(a, b), roads) { false }
+        val oldStore = MemStore()
+        val (_, heirs) = ownerWith(1, relays, oldStore)
+        val new = Waris.Owner(restoredFrom(oldStore), relays)
+        new.leaveToOther(); new.lookAgain()
+        assertFalse(new.asking()!!.left)
+        assertTrue(new.asking()!!.restored)
+        assertEquals(2, new.status()!!.getValue(heirs[0].first.hid).onRelays)
+    }
+
+    @Test
     fun `an older copy does not put a removed heir back`() = runBlocking {
         val a = FakeRelay(); val b = FakeRelay()
         val relays = Waris.Relays(Both(a, b), roads) { false }

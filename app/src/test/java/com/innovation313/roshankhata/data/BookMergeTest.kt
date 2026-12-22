@@ -130,7 +130,7 @@ class BookMergeTest {
         try { BookMerge.plan(pc, copyOf(phone), "Al-Noor"); fail("merged another book") } catch (e: BookMerge.Refused) { assertEquals(BookMerge.Why.UNRELATED, e.why) }
         val out = java.io.StringWriter()
         BackupCodec.exportTo(pc, "Al-Noor", org.json.JSONObject(), out)
-        val old = BackupCodec.parseText(out.toString().replace("\"version\": ${BackupCodec.FORMAT_VERSION}", "\"version\": 11")).second!!
+        val old = BackupCodec.parseText(org.json.JSONObject(out.toString()).put("version", 11).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }.toString()).second!!
         try { BookMerge.plan(pc, old, "Al-Noor"); fail("merged a copy without uids") } catch (e: BookMerge.Refused) { assertEquals(BookMerge.Why.TOO_OLD, e.why) }
         // A renamed shop is said, not refused.
         BackupCodec.restoreLedger(phone, copyOf(pc))

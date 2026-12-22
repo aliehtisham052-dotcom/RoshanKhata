@@ -25,7 +25,9 @@ page, the seal's time stamps, Google's speech recogniser after the owner's yes).
   values/strings.xml (counted 14 Nov 2026; earlier counts are in git) × 9 locales — English, Urdu, Roman Urdu (`b+ur+Latn`), Sindhi,
   Arabic, Farsi, Hindi, Bengali, Indonesian (`in`)
 - Room database, version 46 (46: cashbook.createdBy and sales.heldUid with its index, 17 Nov 2026; 45: transactions.entryKind and products.otherNames, 16 Nov 2026; 44: book_seals, 5 Nov 2026; 43: a party's private note, a cashbook row's and a cheque's picture path, 4 Nov 2026; 42: one covering index in place of another, 3 Nov 2026; 41: indexes only, 30 Oct 2026; schema JSON checked in up to 31; CI writes the rest);
-  backup format 21 (the cashbook's writer and a sale's held ticket, 17 Nov 2026; 20 entry kind and a product's other names, 16 Nov 2026; 19 the seals, 5 Nov 2026; 18 the note and the two picture paths, 4 Nov 2026; 17 documents, 29 Oct 2026; 16 the payment reference; 15 the bill photo path)
+  backup format 21 (the cashbook's writer and a sale's held ticket, 17 Nov 2026; 20 entry kind and a product's other names, 16 Nov 2026; 19 the seals, 5 Nov 2026; 18 the note and the two picture paths, 4 Nov 2026; 17 documents, 29 Oct 2026; 16 the payment reference; 15 the bill photo path); every backup ends with a check sum of its own text since 22 Dec 2026
+  (`BackupSum`, no format bump: a file without one is an older release's and is read as before; a test that edits a
+  backup and expects it taken removes both of its keys)
 - CI builds the **dev** APK on every push to `main` and publishes it to the
   rolling `latest` release: the release code with R8 and resource shrinking,
   ARM only, package `.dev` ("Roshan Khata TEST"). The on-device workflow

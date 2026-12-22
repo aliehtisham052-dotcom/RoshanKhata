@@ -279,7 +279,7 @@ class BookSealsTest {
         val text = StringWriter().also { BackupCodec.exportTo(dao, "Shop", JSONObject(), it) }.toString()
         val opened = ArrayList<KhataDatabase>()
         suspend fun restored(edit: (JSONObject) -> Unit): KhataDao {
-            val root = JSONObject(text)
+            val root = JSONObject(text).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }
             val arr = root.getJSONArray("bookSeals")
             edit(arr.getJSONObject(arr.length() - 1))
             val other = DesktopDatabase.open(dir.resolve("other-${opened.size}.db")).also { opened += it }
@@ -403,7 +403,7 @@ class BookSealsTest {
         assertEquals(mine, BackupCodec.parseText(helper).second!!.bookSeals)
 
         // A copy from before format 19 has none, and restores with none.
-        val root = JSONObject(text); root.remove("bookSeals"); root.put("version", 18)
+        val root = JSONObject(text); root.remove("bookSeals"); root.put("version", 18); root.remove(BackupSum.FLAG); root.remove(BackupSum.KEY)
         assertTrue(BackupCodec.parseText(root.toString()).second!!.bookSeals.isEmpty())
     }
 

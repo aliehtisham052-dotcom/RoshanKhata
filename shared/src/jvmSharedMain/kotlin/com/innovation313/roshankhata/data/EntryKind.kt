@@ -26,7 +26,8 @@ object EntryKind {
 
     /**
      * A supplier's "I got" that was MONEY, not goods on credit (17 Nov 2026, T43, [KhataMoney]): change or a refund the
-     * supplier handed back. Written only by the entry forms' "What did you get? Money", never by [KhataDao.setEntryKind];
+     * supplier handed back. Written by the entry forms' "What did you get? Money", and on what a customer had paid when he
+     * is made a supplier ([KhataDao.changePartyType], BC-1578), never by [KhataDao.setEntryKind];
      * a cash one counts in the drawer ([KhataDao.khataCashBetween]). Never a sale (no sale figure reads a supplier's
      * "I got"), never an opening balance ([Refusal.MONEY]).
      */

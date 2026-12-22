@@ -130,6 +130,8 @@
     <string name="waris_ask_restored">این دفتر از نسخه پشتیبان آمده است. شاید گوشی قدیمی هنوز به وارثان شما رسیدگی کند، پس این گوشی فقط تماشا می‌کند: درخواست را می‌بینید و می‌توانید رد کنید، و تا انتخاب نکنید چیز دیگری از اینجا تغییر نمی‌کند.</string>
     <string name="waris_ask_moved">اکنون گوشی دیگری به وارثان شما رسیدگی می‌کند. این گوشی فقط تماشا می‌کند.</string>
     <string name="waris_take_over">این گوشی برای وارثانم</string>
+    <string name="waris_not_this_phone">نه، گوشی دیگرم</string>
+    <string name="waris_left">گوشی دیگرتان به وارثان شما رسیدگی می‌کند. این گوشی درخواستی نشان نمی‌دهد و نمی‌تواند آن را رد کند. اگر آن گوشی گم شد، در کلید وارث این گوشی را انتخاب کنید.</string>
     <string name="waris_take_over_title">چه کسی هنوز می‌تواند دفترتان را بخواهد؟</string>
     <string name="waris_take_over_help">هر که علامت ندارد برای همیشه حذف می‌شود. گوشی دیگر رسیدگی به وارثان را پایان می‌دهد.</string>
     <string name="waris_strangers">روی گوشی دیگر نام برده شده و در این دفتر نیست: %1$d. آنها هم حذف می‌شوند؛ اگر خواستید دوباره بیفزایید.</string>
@@ -2857,6 +2859,7 @@
     <string name="no_plans_general">هنوز برنامه پرداختی نیست.\n\nوقتی مشتری قرار است مبلغی را طی چند ماه قسطی تسویه کند، از این‌ها استفاده کنید.</string>
     <string name="bill_entry_note">فاکتور %1$s</string>
     <string name="backup_err_unreadable">فایل به‌عنوان پشتیبان خوانده نشد.</string>
+    <string name="backup_err_changed">این فایل پشتیبان پس از ساخته شدن تغییر کرده یا آسیب دیده است. از آن استفاده نشد و دفتر شما دست نخورده است. نسخهٔ دیگری را به کار ببرید.</string>
     <string name="backup_err_not_ours">این فایل پشتیبان روشن خاتا نیست.</string>
     <string name="backup_err_too_new">این پشتیبان با نسخهٔ جدیدتر روشن خاتا ساخته شده است. اول برنامه را به‌روز کنید.</string>
     <string name="backup_err_incomplete">این پشتیبان ناقص است. ردیف‌هایی که مشتری‌شان در فایل نیست: %1$d.</string>
@@ -3966,6 +3969,7 @@
     <string name="merge_preview">افزوده می‌شود: %1$s ثبت، %2$s ردیف صندوق، %3$s فاکتور صندوق، %4$s سابقهٔ دیگر؛ %5$s مشتری تازه، %6$s کالای تازه.</string>
     <string name="merge_changed">%1$s ردیف در نسخه هم تغییر کرده یا حذف شده: این دفتر نسخهٔ خود را نگه می‌دارد.</string>
     <string name="merge_written_twice">در هر دو نسخه تسویه شده: %1$s چک یا سفارش. یک پرداخت یا فاکتور می‌ماند و دیگری به سطل بازیافت می‌رود.</string>
+    <string name="merge_cheque_bounced">برگشت‌خورده در یکی از نسخه‌ها: %1$s چک. اینجا هم برگشتی حساب می‌شوند و پرداخت ثبت‌شده برای آن‌ها به سطل بازیافت می‌رود.</string>
     <string name="merge_returned_twice">کالای برگشتی در هر دو نسخه، بیشتر از فروش: %1$s فاکتور پیشخوان. بعداً بررسی کنید.</string>
     <string name="merge_other_shop">نام نسخه %1$s است — بررسی کنید که دفتر همین فروشگاه باشد.</string>
     <string name="merge_done">%1$s ردیف از نسخه افزوده شد (%2$s شماره‌گذاری دوباره).</string>
@@ -4231,6 +4235,7 @@
     <string name="restore_photos_missing">عکس‌های این‌ها بازگردانی نشد: %1$s</string>
     <string name="conflict_stands_twice">این پرداخت دو بار ثبت است: روی هر دو دستگاه نوشته شده. بررسی کنید و یکی را حذف کنید.</string>
     <string name="conflict_one_payment_kept">این چک روی دو دستگاه وصول شد. یک پرداخت نگه داشته شد و دیگری در سطل بازیافت است.</string>
+    <string name="conflict_cheque_bounced">این چک روی یک دستگاه وصول و روی دیگری برگشت خورد. چک برگشتی حساب شد و پرداخت آن در سطل بازیافت است.</string>
     <string name="conflict_entry">ثبت</string>
     <string name="conflict_clear_ask">این تفاوت پاک شود؟ دیگر نمی‌توانید آن را ببینید.</string>
     <string name="audit_cheque_added">چک اضافه شد</string>

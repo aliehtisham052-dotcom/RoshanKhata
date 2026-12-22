@@ -124,7 +124,11 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
         // "Counted as: Opening balance · <customer>" (schema 45): the kind it became, in words; the stored detail is "NORMAL>OPENING".
         AuditAction.ENTRY_KIND_CHANGED -> com.innovation313.roshankhata.data.EntryKind.changedTo(detail)?.let { to ->
             listOfNotNull(
-                word(W.entry_kind_line, word(if (to == com.innovation313.roshankhata.data.EntryKind.OPENING) W.pdf_stmt_opening else W.entry_kind_normal)),
+                word(W.entry_kind_line, word(when (to) {
+                    com.innovation313.roshankhata.data.EntryKind.OPENING -> W.pdf_stmt_opening
+                    com.innovation313.roshankhata.data.EntryKind.MONEY -> W.supplier_got_money
+                    else -> W.entry_kind_normal
+                })),
                 names.entryParty[a.refId]
             ).joinToString(" \u00b7 ")
         } ?: detail

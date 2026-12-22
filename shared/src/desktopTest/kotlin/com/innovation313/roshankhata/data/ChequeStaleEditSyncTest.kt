@@ -7,7 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
-/** A cheque cleared on one device stays cleared, whatever the other device wrote on it before it heard (H8-01, 22 Dec 2026). */
+/**
+ * A cheque cleared on one device stays cleared when the other only edited or cancelled it before it heard (H8-01, 22 Dec
+ * 2026). A bounce is the one word that wins over it: [ChequeBouncedWinsTest].
+ */
 class ChequeStaleEditSyncTest {
 
     private fun two(block: suspend (KhataDatabase, KhataDatabase, suspend () -> Unit) -> Unit) = runBlocking {
@@ -53,7 +56,7 @@ class ChequeStaleEditSyncTest {
         assertTrue(dao.editPendingCheque(c.copy(note = "ask on Monday")))
     }
 
-    @Test fun `a bounce on the other device does not leave the payment without its cheque`() = both { dao, id ->
-        assertTrue(dao.settleCheque(id, ChequeStatus.BOUNCED))
+    @Test fun `a cancel on the other device does not take the payment's cheque away`() = both { dao, id ->
+        assertTrue(dao.settleCheque(id, ChequeStatus.CANCELLED))
     }
 }

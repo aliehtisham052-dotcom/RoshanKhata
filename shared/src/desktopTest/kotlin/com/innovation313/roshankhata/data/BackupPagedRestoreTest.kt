@@ -164,7 +164,7 @@ class BackupPagedRestoreTest {
     @Test
     fun `a file with a hole is refused alike`() {
         val file = export("hole.txt")
-        val json = JSONObject(file.readText())
+        val json = JSONObject(file.readText()).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }
         val entries = json.getJSONArray("entries")
         // An entry of a customer the file does not carry.
         entries.put(JSONObject(entries.getJSONObject(0).toString()).put("id", 888_888L).put("uid", "made-up-uid").put("partyId", 424_242L))
@@ -178,7 +178,7 @@ class BackupPagedRestoreTest {
     @Test
     fun `a file from before goods lines gets its lines alike`() {
         val file = export("old.txt")
-        val json = JSONObject(file.readText())
+        val json = JSONObject(file.readText()).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }
         json.remove("entryItems")
         // Each sale's goods as an older file held them: on the entry itself.
         val entries = json.getJSONArray("entries")

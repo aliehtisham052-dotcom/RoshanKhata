@@ -142,6 +142,7 @@ class Schema46Test {
                 strip("cashbook", "createdBy")
                 strip("sales", "heldUid")
                 json.put("version", 20)
+                json.remove(BackupSum.FLAG); json.remove(BackupSum.KEY)
                 val old = json.toString()
                 assertTrue("heldUid" !in old)
                 val (result, data) = BackupCodec.parseText(old)

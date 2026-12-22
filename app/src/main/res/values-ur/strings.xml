@@ -130,6 +130,8 @@
     <string name="waris_ask_restored">یہ کھاتہ بیک اپ سے آیا ہے۔ ہو سکتا ہے پرانا فون اب بھی آپ کے وارثوں کو دیکھ رہا ہو، اس لیے یہ فون صرف دیکھتا ہے: درخواست نظر آتی ہے اور آپ انکار کر سکتے ہیں، باقی کچھ نہیں بدلتا جب تک آپ فیصلہ نہ کریں۔</string>
     <string name="waris_ask_moved">اب کوئی اور فون آپ کے وارثوں کو دیکھتا ہے۔ یہ فون صرف دیکھتا ہے، بدلتا کچھ نہیں۔</string>
     <string name="waris_take_over">وارثوں کے لیے یہ فون چلائیں</string>
+    <string name="waris_not_this_phone">نہیں، میرا دوسرا فون</string>
+    <string name="waris_left">آپ کے وارثوں کو آپ کا دوسرا فون دیکھتا ہے۔ یہ فون نہ کوئی درخواست دکھاتا ہے اور نہ انکار کر سکتا ہے۔ وہ فون گم ہو جائے تو وارث کی چابی میں یہ فون چن لیں۔</string>
     <string name="waris_take_over_title">کون اب بھی آپ کا کھاتہ مانگ سکتا ہے؟</string>
     <string name="waris_take_over_help">جس پر نشان نہیں وہ ہمیشہ کے لیے ہٹا دیا جائے گا۔ دوسرا فون وارثوں کو دیکھنا بند کر دے گا۔</string>
     <string name="waris_strangers">دوسرے فون پر نامزد، اس کھاتے میں نہیں: %1$d۔ وہ بھی ہٹا دیے جائیں گے؛ چاہیں تو دوبارہ شامل کریں۔</string>
@@ -2829,6 +2831,7 @@
     <string name="no_plans_general">ابھی قسطوں کا کوئی پلان نہیں۔\n\nیہ اس وقت کام آتے ہیں جب گاہک رقم چند مہینوں میں قسطوں میں ادا کرے گا۔</string>
     <string name="bill_entry_note">بل %1$s</string>
     <string name="backup_err_unreadable">فائل بیک اپ کے طور پر پڑھی نہیں جا سکی۔</string>
+    <string name="backup_err_changed">یہ بیک اپ فائل بننے کے بعد بدل گئی یا خراب ہو گئی۔ اسے استعمال نہیں کیا گیا، اور آپ کا کھاتہ بالکل نہیں چھیڑا گیا۔ کوئی اور کاپی استعمال کریں۔</string>
     <string name="backup_err_not_ours">یہ روشن کھاتہ کی بیک اپ فائل نہیں ہے۔</string>
     <string name="backup_err_too_new">یہ بیک اپ روشن کھاتہ کے نئے ورژن سے بنا ہے۔ پہلے ایپ اپ ڈیٹ کریں۔</string>
     <string name="backup_err_incomplete">یہ بیک اپ نامکمل ہے۔ ایسے اندراج جن کا گاہک فائل میں نہیں: %1$d۔</string>
@@ -3938,6 +3941,7 @@
     <string name="merge_preview">شامل ہوں گے: %1$s کھاتہ اندراجات، %2$s کیش بک، %3$s کاؤنٹر بل، %4$s دیگر ریکارڈ؛ %5$s نئے گاہک، %6$s نئی پروڈکٹس۔</string>
     <string name="merge_changed">%1$s قطاریں کاپی میں بھی بدلی یا ہٹائی گئیں: یہ کھاتہ اپنی رکھتا ہے۔</string>
     <string name="merge_written_twice">دونوں کاپیوں میں نمٹائے گئے: %1$s چیک یا آرڈر۔ ایک ادائیگی یا بل رکھا جاتا ہے، دوسرا ری سائیکل بن میں جاتا ہے۔</string>
+    <string name="merge_cheque_bounced">ایک کاپی میں باؤنس: %1$s چیک۔ یہاں بھی باؤنس مانے جاتے ہیں، اور ان کی لکھی ہوئی ادائیگی ری سائیکل بن میں جاتی ہے۔</string>
     <string name="merge_returned_twice">دونوں کاپیوں میں مال واپس لکھا گیا، بیچے ہوئے سے زیادہ: %1$s کاؤنٹر بل۔ بعد میں دیکھ لیں۔</string>
     <string name="merge_other_shop">کاپی کا نام %1$s ہے — دیکھ لیں کہ یہ اسی دکان کا کھاتہ ہے۔</string>
     <string name="merge_done">کاپی سے %1$s قطاریں شامل ہوئیں (%2$s کے نمبر بدلے)۔</string>
@@ -4203,6 +4207,7 @@
     <string name="restore_photos_missing">ان کی تصویریں بحال نہیں ہو سکیں: %1$s</string>
     <string name="conflict_stands_twice">یہ ادائیگی دو بار لکھی ہوئی ہے: دونوں ڈیوائسز پر درج ہوئی تھی۔ دیکھ کر ایک کو حذف کریں۔</string>
     <string name="conflict_one_payment_kept">یہ چیک دو ڈیوائسز پر کلیئر ہوا۔ ایک ادائیگی رکھی گئی ہے، دوسری ری سائیکل بن میں ہے۔</string>
+    <string name="conflict_cheque_bounced">یہ چیک ایک ڈیوائس پر کلیئر اور دوسری پر باؤنس ہوا۔ اسے باؤنس مانا گیا ہے، اور اس کی ادائیگی ری سائیکل بن میں ہے۔</string>
     <string name="conflict_entry">اندراج</string>
     <string name="conflict_clear_ask">یہ فرق ہٹا دیں؟ آپ اسے دوبارہ نہیں دیکھ سکیں گے۔</string>
     <string name="audit_cheque_added">چیک درج کیا گیا</string>

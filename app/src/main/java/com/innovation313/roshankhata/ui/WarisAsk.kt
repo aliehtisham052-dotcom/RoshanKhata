@@ -32,7 +32,7 @@ object WarisAsk {
     /** [takeOver]: this phone only watches the heirs, and why (22 Dec 2026, H7-05); null when it looks after them. */
     private class Found(val ask: Pair<Waris.HeirEntry, Waris.HeirView>?, val refusalOwed: Boolean, val takeOver: Waris.Owner.Ask?)
 
-    /** The take-over question is put once a start of the app; the Waris page keeps it. */
+    /** The take-over question is put once a start of the app until it is answered; the Waris page keeps it. */
     @Volatile private var askedTakeOver = false
 
     fun onHome(activity: AppCompatActivity) {
@@ -43,7 +43,8 @@ object WarisAsk {
                 runCatching {
                     val owner = WarisAndroid.owner(app)
                     val read = WarisAndroid.checkIfDue(app)
-                    if (owner.state() == null) return@runCatching null
+                    // "No, my other phone": nothing of the heirs is said here any more (the owner, 22 Dec 2026).
+                    if (owner.state() == null || owner.asking()?.left == true) return@runCatching null
                     val views = read ?: owner.views()
                     val heirs = owner.heirs()
                     Found(
@@ -98,12 +99,27 @@ object WarisAsk {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.waris_title)
             .setMessage(R.string.waris_ask_restored)
-            .setNegativeButton(R.string.close, null)
+            .setNeutralButton(R.string.close, null)
+            .setNegativeButton(R.string.waris_not_this_phone) { _, _ -> leave(activity) }
             .setPositiveButton(R.string.waris_take_over) { _, _ ->
                 activity.startActivity(android.content.Intent(activity, com.innovation313.roshankhata.WarisActivity::class.java))
             }
             .setOnDismissListener { showing = false }
             .show()
+    }
+
+    /** "No, my other phone": answered for good, and what that means said once. */
+    private fun leave(activity: AppCompatActivity) {
+        val app = activity.applicationContext
+        activity.lifecycleScope.launch {
+            val done = runCatching { AppScope.async(Dispatchers.IO) { WarisAndroid.owner(app).leaveToOther() }.await() }.isSuccess
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.waris_title)
+                .setMessage(if (done) R.string.waris_left else R.string.waris_action_failed)
+                .setPositiveButton(R.string.ok, null)
+                .show()
+        }
     }
 
     /** A refusal not on every relay yet: said every time Home opens until each has it, as a request is. */

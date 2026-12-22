@@ -22,6 +22,23 @@ object ChequeStatus {
     const val BOUNCED = 2
     /** Cancelled or returned by agreement. */
     const val CANCELLED = 3
+
+    /** Whether a cheque of this status can be made pending again ([KhataDao.settleCheque]). */
+    fun reopens(status: Int): Boolean = status == BOUNCED || status == CANCELLED
+
+    /**
+     * Two copies of the book say one cheque stands differently, and neither knew of the other's word (live sync and the merge
+     * ask this one rule). The higher stands:
+     *  - bounced over everything (the owner, 22 Dec 2026): money that did not come must not read as paid;
+     *  - cleared over cancelled and pending: it has its payment, and an edit made beside it does not take that back;
+     *  - cancelled over pending, for the same reason.
+     */
+    fun weight(status: Int?): Int = when (status) {
+        BOUNCED -> 3
+        CLEARED -> 2
+        CANCELLED -> 1
+        else -> 0
+    }
 }
 
 @Entity(

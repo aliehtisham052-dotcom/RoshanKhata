@@ -351,6 +351,7 @@ internal fun refusedCopy(words: com.innovation313.roshankhata.words.Words, faile
     val not = words.text(W.restore_not_done)
     return when (failed.why) {
         BackupCodec.ImportResult.Why.UNREADABLE -> words.text(W.snapshot_unhealthy_title) to words.text(W.snapshot_unhealthy_body)
+        BackupCodec.ImportResult.Why.CHANGED -> words.text(W.snapshot_unhealthy_title) to words.text(W.backup_err_changed)
         BackupCodec.ImportResult.Why.NOT_OURS -> not to words.text(W.backup_err_not_ours)
         BackupCodec.ImportResult.Why.TOO_NEW -> not to words.text(W.backup_err_too_new)
         BackupCodec.ImportResult.Why.INCOMPLETE -> not to words.text(W.backup_err_incomplete, failed.count)

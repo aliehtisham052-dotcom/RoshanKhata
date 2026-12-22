@@ -3983,7 +3983,8 @@ class PartyDetailActivity : BaseActivity() {
      *
      * One exception, so that no figure moves (21 Dec 2026 review, L1): a supplier made a customer loses the Cash
      * method that his old goods "I got" rows carried from the form's pre-8-Nov default (KhataDao.changePartyType);
-     * otherwise the drawer would count them as cash in on days already closed.
+     * otherwise the drawer would count them as cash in on days already closed. And a customer made a supplier: what he
+     * paid is marked as money, so closed days keep it (BC-1578, the owner, 22 Dec 2026).
      */
     private fun showPartyTypeDialog() {
         lifecycleScope.launch {

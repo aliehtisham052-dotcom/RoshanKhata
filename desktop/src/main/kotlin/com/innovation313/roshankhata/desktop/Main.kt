@@ -819,6 +819,7 @@ private const val BELL_QUIET_MS = 5 * 60_000L
 private fun reasonOf(failed: BackupCodec.ImportResult.Failed, words: Words): String {
     val text = when (failed.why) {
         BackupCodec.ImportResult.Why.UNREADABLE -> words.text(W.backup_err_unreadable)
+        BackupCodec.ImportResult.Why.CHANGED -> words.text(W.backup_err_changed)
         BackupCodec.ImportResult.Why.NOT_OURS -> words.text(W.backup_err_not_ours)
         BackupCodec.ImportResult.Why.TOO_NEW -> words.text(W.backup_err_too_new)
         BackupCodec.ImportResult.Why.INCOMPLETE -> words.text(W.backup_err_incomplete, failed.count)

@@ -132,8 +132,8 @@ When a version in a build file changes, its line here changes in the same commit
 
 ## 6. Open bug classes
 
-`python3 scripts/check_bug_classes.py` counts them on every push. On 22 Dec 2026: 1361 classes in the register, **27 open**
-(hudhud 19, money 2, release 2, backup 2, build 1, sync 1). Before a final APK the owner is told this count and these names.
+`python3 scripts/check_bug_classes.py` counts them on every push. On 23 Dec 2026: 1391 classes in the register, **25 open**
+(hudhud 19, money 1, release 2, backup 1, build 1, sync 1). Before a final APK the owner is told this count and these names.
 
 | Id | Area | What | Waits for |
 | --- | --- | --- | --- |
@@ -161,9 +161,7 @@ When a version in a build file changes, its line here changes in the same commit
 | BC-1521 | hudhud | 'Whom should I ask for money today' read as who usually pays (Farsi) | owner |
 | BC-1570 | build | Kinds of break the local gate cannot catch without a real runtime | runtimes |
 | BC-1574 | backup | A phone's book recovery may take a damaged file at the book's name for a healthy one (suspected) | device |
-| BC-1578 | money | A customer made a supplier: his old cash payments leave the drawer of closed days | owner |
 | BC-1580 | sync | A script playing both devices of a shared book can still fill a relay's store | owner |
-| BC-2307 | backup | A plain (unlocked) backup has no check sum: one changed digit is not seen | owner |
 
 One thing the count does not show: the golden-answer test skips itself on the 1st of a month, the first day of a week and near midnight, so a
 green run on such a day proves less. `aab.yml` refuses a release built then.
