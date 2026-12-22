@@ -71,7 +71,7 @@ internal class CounterJournal(val file: File) {
 
     companion object {
         private const val MARK = "roshan-counter-1"
-        private const val DAY_MS = 24L * 60 * 60 * 1000
+        private const val DAY_MS = 24L * 60 * 60 * 1000 // 24 h on purpose: a saved ticket's age is time that truly passed
         /** A ticket a week old is nobody's at the counter any more. */
         const val MAX_AGE_MS = 7 * DAY_MS
         private const val MAX_BYTES = 2_000_000L
