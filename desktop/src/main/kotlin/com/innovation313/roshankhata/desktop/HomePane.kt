@@ -224,9 +224,12 @@ private val HeroGive = LookPalette.HERO_GIVE
 @Composable
 private fun HeroCard(
     get: Double, give: Double, late: Int, parties: List<PartyWithBalance>, figures: HomeFigures?,
-    hidden: Boolean, onHidden: (Boolean) -> Unit, onOpen: (Section) -> Unit
+    eyeShut: Boolean, onHidden: (Boolean) -> Unit, onOpen: (Section) -> Unit
 ) {
     val net = get - give
+    // A cashier sees dots whatever the owner's eye says; the eye asks him for a PIN (H4-13, [ShopFigures]).
+    val totals = rememberShopFigures()
+    val hidden = if (totals.mayAlways) eyeShut else !totals.open
     fun shown(v: Double) = if (hidden) TOTALS_MASK else Format.money(v)
     BoxWithConstraints(
         Modifier.fillMaxWidth().clip(Look.card).background(Look.hero)
@@ -249,7 +252,7 @@ private fun HeroCard(
                     HoverTip(eye) {
                         Box(
                             Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.White.copy(alpha = 0.12f))
-                                .press(androidx.compose.foundation.shape.CircleShape, wash = Color.White.copy(alpha = 0.12f), name = eye) { onHidden(!hidden) },
+                                .press(androidx.compose.foundation.shape.CircleShape, wash = Color.White.copy(alpha = 0.12f), name = eye) { if (totals.mayAlways) onHidden(!eyeShut) else if (totals.open) totals.shut() else totals.ask() },
                             contentAlignment = Alignment.Center
                         ) { Glyph(if (hidden) "ic_eye_closed" else "ic_eye_open", Look.heroLabel, 18) }
                     }

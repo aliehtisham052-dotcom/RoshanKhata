@@ -89,6 +89,8 @@ fun PartyTabs(type: PartyType, counts: Map<PartyType, Int>, onType: (PartyType) 
 @Composable
 fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onSide: (PartySide) -> Unit, modifier: Modifier = Modifier) {
     val c = LocalRoshanColors.current
+    // The two halves of Home's net: dots for a cashier whatever the eye says (H4-13).
+    val dots = hidden || !rememberShopFigures().open
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         listOf(
             Triple(PartySide.TO_GET, get, W.i_have_to_get) to Triple("ic_arrow_got", c.owedToMe, Look.getTint),
@@ -107,7 +109,7 @@ fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onS
                 Box(Modifier.size(34.dp).background(tint, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { Glyph(icon, ink, 18) }
                 Column(Modifier.weight(1f)) {
                     // A long figure is set smaller rather than cut (Rs 1,234,567 on the laptop's 340 dp list).
-                    val figure = if (hidden) TOTALS_MASK else Format.money(amount)
+                    val figure = if (dots) TOTALS_MASK else Format.money(amount)
                     Text(figure, color = ink, fontSize = if (figure.length > 10) 13.sp else 16.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     Text(word(label), color = c.textMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

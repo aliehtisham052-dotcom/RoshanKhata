@@ -216,6 +216,8 @@ class KhataActivity : BaseActivity() {
     private var dateRange = DateRangeFilter.Range.ALL
     private lateinit var tvTotalGet: TextView
     private lateinit var tvTotalGive: TextView
+    /** Another person signed in, or the counter locked: the totals are drawn again by who may read them (H4-13). */
+    private var removeLock: (() -> Unit)? = null
     private lateinit var tvPartySummary: TextView
     private lateinit var backupDot: View
     private var totalGet = 0.0
@@ -437,11 +439,11 @@ class KhataActivity : BaseActivity() {
         // The eye (10 Nov 2026): the totals showed dots here with no way to open them. One setting with Home's
         // eye (BalancePrivacy), so the two screens always agree.
         findViewById<View>(R.id.btnEyeTotals).setOnClickListener {
-            BalancePrivacy.toggle(this)
-            renderPrivacy()
+            com.innovation313.roshankhata.ui.FiguresGate.eye(
+                this, { com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao() }, ::renderPrivacy)
         }
         renderPrivacy()
-
+        removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock { BalancePrivacy.takeBack(); renderPrivacy() }
 
         observeData()
 
@@ -1477,6 +1479,17 @@ class KhataActivity : BaseActivity() {
         }
     }
 
+    /** A cashier's look at the shop's totals ends as the screen is left (H4-13): before the next one draws its own. */
+    override fun onPause() {
+        BalancePrivacy.takeBack()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        removeLock?.invoke()
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         if (resumedBefore) cameBackAt = android.os.SystemClock.uptimeMillis()
@@ -1617,7 +1630,7 @@ class KhataActivity : BaseActivity() {
     }
 
     private fun renderTotals() {
-        val hidden = BalancePrivacy.isHidden(this)
+        val hidden = BalancePrivacy.totalsHidden(this)
         tvTotalGet.text = if (hidden) BalancePrivacy.MASK else Format.money(totalGet)
         tvTotalGive.text = if (hidden) BalancePrivacy.MASK else Format.money(totalGive)
     }
@@ -1628,7 +1641,7 @@ class KhataActivity : BaseActivity() {
      */
     private fun renderPrivacy() {
         renderTotals()
-        val hidden = BalancePrivacy.isHidden(this)
+        val hidden = BalancePrivacy.totalsHidden(this)
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnEyeTotals).apply {
             setIconResource(if (hidden) R.drawable.ic_eye_closed else R.drawable.ic_eye_open)
             // What a tap will do, read aloud and on a long press.

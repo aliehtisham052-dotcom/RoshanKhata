@@ -140,6 +140,8 @@ fun CashbookPane(
 
     val last by remember { dao.observeLastDayClose() }.collectAsState(null)
     var viewingCount by remember { mutableStateOf(false) }
+    // The cashbook's sums, the last count and what the drawer should hold: dots for a cashier (H4-13), a PIN for one look.
+    val totalsGate = rememberShopFigures()
     last?.let { l -> if (viewingCount) LastCountDialog(dao, l) { viewingCount = false } }
     // What should be in the drawer, by Close the day's rule — Home's "Cash in hand" and the day close's own
     // figure (25 Oct 2026, the audit: the cashbook's net, in every method, was a third "cash" that agreed with
@@ -151,13 +153,13 @@ fun CashbookPane(
     FluentPage(
         word(W.cashbook),
         // The COUNTED figure, as the phone says it (8 Nov 2026, the owner's test: it showed the difference, with a "+").
-        last?.let { word(W.dayclose_last, Format.dateOnly(it.closedAt), Format.signedIfNegative(it.counted)) } ?: word(W.cashbook_subtitle),
+        last?.let { word(W.dayclose_last, Format.dateOnly(it.closedAt), totalsGate.shown(Format.signedIfNegative(it.counted))) } ?: word(W.cashbook_subtitle),
         scroll = false,
         actions = {
             // The day's profit and the till's difference are the shop's figures (23 Oct 2026, the review).
             if (advanced) FluentButton(word(W.z_title), { Gates.need(com.innovation313.roshankhata.data.Access.Permission.REPORTS) { reporting = true } }, kind = ButtonKind.STANDARD, icon = "ic_print")
             // A count is a record: it is never binned with the cashbook rows; a wrong one is corrected from here.
-            if (last != null) FluentButton(word(W.dayclose_count_title), { viewingCount = true }, kind = ButtonKind.STANDARD)
+            if (last != null) FluentButton(word(W.dayclose_count_title), { totalsGate.ask { viewingCount = true } }, kind = ButtonKind.STANDARD)
             FluentButton(word(W.dayclose_button), { closing = true }, icon = "ic_check_plain")
         }
     ) {
@@ -166,12 +168,12 @@ fun CashbookPane(
         // The whole cashbook, every category: a walk-in's refund is money out here, while profit's expenses
         // (cashbookExpensesBetween) leave it out as a return (D9, by design; the phone's Cashbook reads the same two sums).
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FigureCard(word(W.cash_in), Format.money(income), Look.accent, Modifier.weight(1f), icon = "ic_arrow_got", tint = Look.accentTint)
-            FigureCard(word(W.cash_out), Format.money(expense), c.owedToMe, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint)
+            FigureCard(word(W.cash_in), totalsGate.shown(Format.money(income)), Look.accent, Modifier.weight(1f), icon = "ic_arrow_got", tint = Look.accentTint)
+            FigureCard(word(W.cash_out), totalsGate.shown(Format.money(expense)), c.owedToMe, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint)
             // With its sign (21 Oct 2026): more out than in printed as a plain, positive figure.
-            FigureCard(word(W.cash_net), Format.signedTotal(net), if (net < 0) c.owedToMe else c.ink, Modifier.weight(1f), icon = "ic_tile_cashbook", tint = Look.subtle)
+            FigureCard(word(W.cash_net), totalsGate.shown(Format.signedTotal(net)), if (totalsGate.open && net < 0) c.owedToMe else c.ink, Modifier.weight(1f), icon = "ic_tile_cashbook", tint = Look.subtle)
             FigureCard(
-                word(W.z_expected), drawer?.let { Format.signedIfNegative(it) } ?: "…", c.ink, Modifier.weight(1f),
+                word(W.z_expected), totalsGate.shown(drawer?.let { Format.signedIfNegative(it) } ?: "…"), c.ink, Modifier.weight(1f),
                 under = if (last == null) word(W.dayclose_never) else null, icon = "ic_check_plain", tint = Look.warnTint
             )
         }
@@ -460,6 +462,9 @@ fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
             }
         } else {
             // A count or an opening typed below nought is refused and said (BC-1411/1412), as on the phone (Calc.figure).
+            // A cashier counts blind (H4-13), as on the phone: not the opening, the books' sums or by how much it differs. A
+            // drawer that does not match still asks for its reason on Save.
+            val blind = !com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
             val open = Calc.figure(opening) ?: 0.0
             val expected = f.expectedFrom(open)
             val count = Calc.figure(counted)
@@ -498,14 +503,14 @@ fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
                 val since = f.last
                 Text(if (since == null) word(W.dayclose_since_first) else word(W.dayclose_since_last, Format.dateTime(since.closedAt)),
                     color = c.textMuted, fontSize = 12.sp)
-                FluentField(opening, { opening = it }, Modifier.fillMaxWidth(),
+                if (!blind || since == null) FluentField(opening, { opening = it }, Modifier.fillMaxWidth(),
                     label = word(if (since == null) W.dayclose_opening_first else W.dayclose_opening),
                     calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                Text(word(W.dayclose_breakdown, Format.money(f.cbIn), Format.money(f.kIn), Format.money(f.cbOut), Format.money(f.kOut), Format.signedIfNegative(expected), Format.money(f.otherOut)),
+                if (!blind) Text(word(W.dayclose_breakdown, Format.money(f.cbIn), Format.money(f.kIn), Format.money(f.cbOut), Format.money(f.kOut), Format.signedIfNegative(expected), Format.money(f.otherOut)),
                     color = c.inkSoft, fontSize = 13.sp)
                 Text(word(W.dayclose_help), color = c.textMuted, fontSize = 12.sp)
                 FluentField(counted, { counted = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.dayclose_counted), big = true, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                if (count != null) {
+                if (count != null && !blind) {
                     val d = com.innovation313.roshankhata.data.DayCloseMath.difference(count, expected)
                     // Matches, short, more than the books: each on its own wash with a mark that draws itself when
                     // the answer changes (3 Nov 2026, the owner's mockup "Close the day — the difference").
