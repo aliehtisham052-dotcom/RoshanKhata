@@ -44,6 +44,15 @@ class OrderDraft(val existing: PurchaseOrderWithLines?, val products: List<Produ
     }.filter { it.itemName.isNotEmpty() && it.quantity > 0.0 }
     val valid: Boolean get() = partyId != null && toItems().isNotEmpty()
 
+    /** Being written: Save waits, so two taps never make two orders (RK-213). The host sets it before it launches and clears it after. */
+    var saving by mutableStateOf(false)
+
+    /**
+     * The first line that would be dropped or changed without a word (RK-209), or null: a quantity or rate that cannot be
+     * read, or a line written with no name. A line added and left untouched is nobody's order and is passed over.
+     */
+    fun problem(): ReceiveMath.Problem? = ReceiveMath.problem(lines.map { ReceiveMath.Line(it.name, it.qty, it.rate) })
+
     /** The new order as typed, flat: supplier, note, then five fields a line (M88). An order being edited is not kept. */
     fun snapshot(): List<String> = listOf(partyId?.toString().orEmpty(), note) +
         lines.flatMap { listOf(it.productId?.toString().orEmpty(), it.name, it.qty, it.unit.orEmpty(), it.rate) }
@@ -59,3 +68,66 @@ class OrderDraft(val existing: PurchaseOrderWithLines?, val products: List<Produ
     }
 }
 
+/**
+ * The goods of an order as they arrived (RK-209, RK-126): each line's quantity, rate, batch and expiry, and the paper
+ * bill's number and total. Both platforms' forms may draw it; its figures and its reasons come from [ReceiveMath].
+ */
+class ReceiveDraft(val order: PurchaseOrderWithLines) {
+    class Got(val item: PurchaseOrderItem) {
+        var qty by mutableStateOf(Calc.trim(item.quantity))
+        var rate by mutableStateOf(item.rate?.let { Calc.trim(it) }.orEmpty())
+        var batch by mutableStateOf("")
+        /** The batch's expiry as it arrived; none for goods that do not expire. */
+        var expiry by mutableStateOf<Long?>(null)
+    }
+
+    val got: List<Got> = order.items.map { Got(it) }
+    var billNumber by mutableStateOf("")
+    /** The paper bill's own total as typed; blank follows the lines. */
+    var billTotal by mutableStateOf("")
+    /** Being written: Save waits. */
+    var saving by mutableStateOf(false)
+
+    private fun lines() = got.map { ReceiveMath.Line(it.item.itemName, it.qty, it.rate) }
+
+    /** What the lines come to. */
+    val linesTotal: Double get() = ReceiveMath.total(lines())
+    /** The box holds something that is not a figure. */
+    val totalUnreadable: Boolean get() = ReceiveMath.unreadable(billTotal)
+    /** What the supplier is owed: the bill's own total where one is typed, else the lines'. */
+    val total: Double get() = if (billTotal.isBlank() || totalUnreadable) linesTotal else LineMath.round(Calc.evalAmount(billTotal) ?: 0.0)
+
+    fun problem(): ReceiveMath.Problem? = ReceiveMath.problem(lines())
+    /** Goods that would be left out of what is owed: arrived with no rate, and no bill total typed to cover them. */
+    fun noRate(): List<String> = if (billTotal.isBlank()) ReceiveMath.noRate(lines()) else emptyList()
+    val arrived: Boolean get() = got.any { (Calc.evalAmount(it.qty) ?: 0.0) > 0.0 }
+
+    fun toItems(): List<BillItem> = got.mapNotNull { g ->
+        val q = Calc.evalAmount(g.qty) ?: return@mapNotNull null
+        BillItem(
+            billId = 0, productName = g.item.itemName, quantity = q, unit = g.item.unit, rate = Calc.evalAmount(g.rate),
+            batchNumber = g.batch.trim().ifBlank { null }, expiryDate = g.expiry, productId = g.item.productId
+        )
+    }
+
+    /** What is typed, flat, behind a mark that tells it from an order being written ([OrderDraft.snapshot]). */
+    fun snapshot(): List<String> = listOf(KEPT, order.order.id.toString(), billNumber, billTotal) +
+        got.flatMap { listOf(it.item.id.toString(), it.qty, it.rate, it.batch, it.expiry?.toString().orEmpty()) }
+
+    /** Puts a [snapshot] of this same order back; false when it is another's. */
+    fun restore(saved: List<String>): Boolean {
+        if (orderIdOf(saved) != order.order.id) return false
+        billNumber = saved[2]; billTotal = saved[3]
+        saved.drop(4).chunked(5).filter { it.size == 5 }.forEach { f ->
+            got.firstOrNull { it.item.id.toString() == f[0] }?.let { it.qty = f[1]; it.rate = f[2]; it.batch = f[3]; it.expiry = f[4].toLongOrNull() }
+        }
+        return true
+    }
+
+    companion object {
+        private const val KEPT = "receive1"
+
+        /** The order a kept list of received goods belongs to, or null when it is not one. */
+        fun orderIdOf(saved: List<String>): Long? = if (saved.size >= 4 && saved[0] == KEPT) saved[1].toLongOrNull() else null
+    }
+}

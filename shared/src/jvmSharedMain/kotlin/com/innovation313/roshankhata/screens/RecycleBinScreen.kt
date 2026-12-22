@@ -94,5 +94,5 @@ private fun BinRow(title: String, detail: String, stamp: String?, onRestore: () 
         if (onPurge != null) TextButton(onClick = onPurge) { Text(word(W.delete_forever), color = c.owedToMe) }
         TextButton(onClick = onRestore) { Text(word(W.restore), color = c.brandGreenText, fontWeight = FontWeight.Bold) }
     }
-    HorizontalDivider(color = c.pageBg)
+    HorizontalDivider(color = c.line)
 }

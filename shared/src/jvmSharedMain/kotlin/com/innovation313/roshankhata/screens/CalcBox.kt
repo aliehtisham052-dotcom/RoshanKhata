@@ -1,7 +1,5 @@
 package com.innovation313.roshankhata.screens
 
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +11,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -33,13 +38,22 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.innovation313.roshankhata.data.LineMath
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
@@ -88,8 +102,12 @@ object CalcText {
     private fun value(text: String, kind: CalcKind): Double? =
         if (kind == CalcKind.PERCENT) Calc.evalPercent(text) else Calc.evalPad(text)
 
-    private fun rounded(v: Double, kind: CalcKind): Double =
-        if (kind == CalcKind.QUANTITY || kind == CalcKind.SIGNED) Math.round(v * 1000) / 1000.0 else Math.round(v * 100) / 100.0
+    // Money to the shop's own coin (RK-020): two decimals for every shop cut a dinar's third and gave a rupiah paisa.
+    private fun rounded(v: Double, kind: CalcKind): Double = when (kind) {
+        CalcKind.QUANTITY, CalcKind.SIGNED -> Math.round(v * 1000) / 1000.0
+        CalcKind.PERCENT -> Math.round(v * 100) / 100.0
+        CalcKind.MONEY -> LineMath.round(v)
+    }
 
     /** The line under the box while it holds a sum: "= Rs 800", "= 12.5", "= 17%"; null otherwise. */
     fun line(text: String, kind: CalcKind): String? {
@@ -141,8 +159,23 @@ fun Modifier.calcKeys(value: () -> String, kind: CalcKind, onValueChange: (Strin
         .onFocusChanged { f -> if (!f.isFocused) CalcText.settled(value(), kind)?.let(onValueChange) }
 
 /**
+ * Tab leaves a box of several lines, Shift+Tab goes back (RK-283): on the computer it typed a gap into the note instead
+ * of moving on to Save.
+ */
+@Composable
+fun Modifier.tabLeaves(): Modifier {
+    val focus = LocalFocusManager.current
+    return onPreviewKeyEvent { e ->
+        if (e.key != Key.Tab) return@onPreviewKeyEvent false
+        if (e.type == KeyEventType.KeyDown) focus.moveFocus(if (e.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+        true
+    }
+}
+
+/**
  * The shared screens' number box in calc mode: Material's outlined box, the
  * running total under it, Enter / "=" / leaving works it out, and a pad.
+ * [error] is the form's own reason against what is typed; the box turns red and says it.
  */
 @Composable
 fun CalcField(
@@ -152,12 +185,17 @@ fun CalcField(
     kind: CalcKind = CalcKind.MONEY,
     label: String? = null,
     placeholder: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    error: String? = null
 ) {
     val c = LocalRoshanColors.current
     var pad by remember { mutableStateOf(false) }
-    val line = calcLine(value, kind)
-    val refused = CalcText.refused(value, kind)
+    val minus = CalcText.refused(value, kind)
+    val refused = minus || error != null
+    // Written without a minus is the surer advice, so it comes before the form's reason.
+    val line = if (minus) calcLine(value, kind) else error ?: calcLine(value, kind)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val calculator = word(W.cd_calculator)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -167,13 +205,18 @@ fun CalcField(
         placeholder = placeholder?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         singleLine = true,
         enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = if (kind == CalcKind.MONEY) KeyboardType.Decimal else KeyboardType.Number),
+        isError = refused,
+        // A sum runs left to right in every language (RK-215: "100÷4" was drawn "4÷100" in Urdu), on the reader's own side.
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left),
+        // Decimal for every kind (RK-215): the plain number keypad has no point on many phones, and 2.5 kg could not be typed.
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         supportingText = line?.let { { Text(it, color = if (refused) c.owedToMe else c.brandGreenText, fontWeight = FontWeight.SemiBold, maxLines = if (refused) 2 else 1) } },
         trailingIcon = if (!enabled) null else {
             {
                 // Small, so three boxes still fit a row on a phone (qty, rate, discount).
                 Box(
-                    Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).clickable { pad = true }.testTag("calcPad"),
+                    Modifier.minimumInteractiveComponentSize().size(34.dp).clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button) { pad = true }.semantics { contentDescription = calculator }.testTag("calcPad"),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("+−", color = c.brandGreenText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -202,26 +245,34 @@ fun CalcPadDialog(start: String, kind: CalcKind, onDone: (String) -> Unit, onDis
     Dialog(onDismissRequest = onDismiss) {
         Column(
             // As wide as the screen allows up to 340 dp (a fixed 300 pressed the edges of a 320 dp phone or a split screen).
-            Modifier.fillMaxWidth().widthIn(max = 340.dp).background(c.surface, RoundedCornerShape(16.dp)).padding(16.dp),
+            Modifier.fillMaxWidth().widthIn(max = 340.dp).background(c.surface, RoundedCornerShape(16.dp))
+                // Cancel and OK stay in reach on a phone held sideways (RK-215).
+                .verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text.ifEmpty { "0" }, color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.End, maxLines = 2, modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                calcLine(text, kind) ?: " ", color = if (CalcText.refused(text, kind)) c.owedToMe else c.brandGreenText, fontSize = 15.sp,
-                textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.fillMaxWidth()
-            )
-            for (row in keys) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (k in row) PadKey(k, Modifier.weight(1f)) { text += k }
+            // The sum, its total and the keys keep a calculator's order in every language, as the phone's own two do (RK-215).
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text.ifEmpty { "0" }, color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    textAlign = TextAlign.Right, maxLines = 2, modifier = Modifier.fillMaxWidth()
+                )
+                val refused = CalcText.refused(text, kind)
+                // Two lines kept free always: the sentence about a minus needs both, and the keys must not jump (RK-131).
+                Text(
+                    calcLine(text, kind) ?: " ", color = if (refused) c.owedToMe else c.brandGreenText, fontSize = 15.sp,
+                    textAlign = if (refused) TextAlign.Start else TextAlign.Right, minLines = 2, maxLines = 2, modifier = Modifier.fillMaxWidth()
+                )
+                for (row in keys) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (k in row) PadKey(k, Modifier.weight(1f)) { text += k }
+                    }
                 }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PadKey("C", Modifier.weight(1f)) { text = "" }
-                PadKey("⌫", Modifier.weight(1f)) { text = text.dropLast(1) }
-                PadKey("=", Modifier.weight(2f), strong = true) { CalcText.settled(text, kind)?.let { text = it } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PadKey("C", Modifier.weight(1f)) { text = "" }
+                    PadKey("⌫", Modifier.weight(1f)) { text = text.dropLast(1) }
+                    PadKey("=", Modifier.weight(2f), strong = true) { CalcText.settled(text, kind)?.let { text = it } }
+                }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onDismiss) { Text(word(W.cancel)) }
@@ -231,13 +282,27 @@ fun CalcPadDialog(start: String, kind: CalcKind, onDone: (String) -> Unit, onDis
     }
 }
 
+/** What a screen reader says for a key whose sign it cannot read; null for a digit, the point and %. */
+private fun padKeyWord(key: String): String? = when (key) {
+    "÷" -> W.cd_divide
+    "×" -> W.cd_multiply
+    "−" -> W.cd_minus
+    "+" -> W.cd_plus
+    "=" -> W.cd_equals
+    "⌫" -> W.calc_settled_key_delete
+    "C" -> W.filter_clear
+    else -> null
+}
+
 @Composable
 private fun PadKey(label: String, modifier: Modifier, strong: Boolean = false, onClick: () -> Unit) {
     val c = LocalRoshanColors.current
+    val spoken = padKeyWord(label)?.let { word(it) } ?: label
     Box(
         modifier.height(48.dp)
             .background(if (strong) c.brandGreen else c.pageBg, RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = spoken },
         contentAlignment = Alignment.Center
     ) {
         Text(label, color = if (strong) c.onDark else c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)

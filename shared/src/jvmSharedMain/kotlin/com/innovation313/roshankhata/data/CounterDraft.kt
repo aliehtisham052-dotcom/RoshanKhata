@@ -28,9 +28,9 @@ class CounterDraft {
         discount: String = "",
         val billItemId: Long? = null,
         /** What the shelf holds, where the book knows; null = unknown. In the product's own unit. */
-        val onHand: Double? = null,
+        onHand: Double? = null,
         /** The product rung up (schema 36): its pack and its tax. Null for a line typed free. */
-        val product: Product? = null,
+        product: Product? = null,
         /** The line's tax rate in percent, from its product; null = none of its own. */
         val taxRate: Double? = null,
         /** Whether the line's price already holds its tax (the book's setting when it was rung up). */
@@ -40,6 +40,13 @@ class CounterDraft {
         /** The shelf's rate the label was read at ([ScaleCode.Line.shelf]); for a weighed line only. */
         labelShelf: Double? = null
     ) {
+        /** This line's own number while the app runs: a list key that never repeats (RK-218; an object's hash can). */
+        val key: Long = keys.incrementAndGet()
+        /** Set again by [relink] when a kept ticket comes back before the products are read. */
+        var onHand: Double? by mutableStateOf(onHand)
+            internal set
+        var product: Product? by mutableStateOf(product)
+            internal set
         /** Moves with the ticket's list price when a customer is chosen (8 Nov 2026, L106). */
         var labelShelf: Double? = labelShelf
             internal set
@@ -330,8 +337,7 @@ class CounterDraft {
     }
 
     /** One of [product]'s own unit at this ticket's price: the counter price, or the credit price on an account. */
-    fun unitRate(product: Product): Double =
-        (if (hasParty) product.creditPrice ?: product.salePrice else product.salePrice ?: product.creditPrice) ?: 0.0
+    fun unitRate(product: Product): Double = priceOf(product, hasParty) ?: 0.0
 
     /** A line typed free, for a thing not in the products list. */
     fun addFree(name: String, unit: String? = null): Line {
@@ -379,6 +385,66 @@ class CounterDraft {
             pointsUsed = pointsSpent, heldId = heldId, lines = lines.toList(), notes = notes, now = now,
             due = due?.takeIf { hasParty && remaining > Money.halfCoin }
         )
+
+    /**
+     * The ticket as typed, flat, for the phone's [com.innovation313.roshankhata.screens.DraftKeep] (RK-087: a half-rung
+     * ticket was gone when Android ended the app behind the scanner). A mark, ten fields of the ticket, how many lines,
+     * then the lines and the payments. Not the ticket that is posted: that is [snapshot] with its cashier and time.
+     */
+    fun snapshot(): List<String> = buildList {
+        add(KEPT)
+        add(partyId?.toString().orEmpty()); add(partyName.orEmpty()); add(due?.toString().orEmpty())
+        add(discount); add(taxPercent); add(note); add(roundToWhole.toString())
+        add(heldId?.toString().orEmpty()); add(pointsUsed.toString()); add(lines.size.toString())
+        for (l in lines) {
+            add(l.productId?.toString().orEmpty()); add(l.name); add(l.qty); add(l.unit.orEmpty()); add(l.rate); add(l.discount)
+            add(l.billItemId?.toString().orEmpty()); add(l.taxRate?.toString().orEmpty()); add(l.taxIncluded.toString())
+            add(l.weighed.toString()); add(l.labelShelf?.toString().orEmpty())
+        }
+        for (p in payments) { add(p.method); add(p.amount); add(p.reference) }
+    }
+
+    /**
+     * Puts [saved] back on the till; false, with the till left as it was, when it is not a kept ticket or holds nothing.
+     * The products are found by [relink], here or once the screen has read them.
+     */
+    fun restore(saved: List<String>): Boolean {
+        if (saved.size < KEPT_HEAD || saved[0] != KEPT) return false
+        val n = saved[KEPT_HEAD - 1].toIntOrNull()?.takeIf { it in 0..(saved.size - KEPT_HEAD) / KEPT_LINE } ?: return false
+        val rest = saved.drop(KEPT_HEAD)
+        val paid = rest.drop(n * KEPT_LINE)
+        if (paid.size % KEPT_PAYMENT != 0) return false
+        if (n == 0 && paid.isEmpty() && saved[1].isEmpty()) return false
+        clear()
+        partyId = saved[1].toLongOrNull()
+        partyName = saved[2].ifEmpty { null }
+        due = saved[3].toLongOrNull()
+        discount = saved[4]; taxPercent = saved[5]; note = saved[6]
+        roundToWhole = saved[7].toBoolean()
+        heldId = saved[8].toLongOrNull()
+        pointsUsed = saved[9].toDoubleOrNull() ?: 0.0
+        rest.take(n * KEPT_LINE).chunked(KEPT_LINE).forEach { f ->
+            lines += Line(
+                f[0].toLongOrNull(), f[1], f[2], f[3].ifEmpty { null }, f[4], f[5], f[6].toLongOrNull(),
+                taxRate = f[7].toDoubleOrNull(), taxIncluded = f[8].toBoolean(), weighed = f[9].toBoolean(), labelShelf = f[10].toDoubleOrNull()
+            )
+        }
+        paid.chunked(KEPT_PAYMENT).forEach { f -> payments += Payment(f[0], f[1], f[2]) }
+        return true
+    }
+
+    /**
+     * Gives the lines of a kept ticket their products and shelf again. Without its product a line has no list price, so
+     * it would read as priced by hand and ask for the price permission. A line that has its product is left alone.
+     */
+    fun relink(products: List<Product>, onHand: Map<Long, Double?>) {
+        for (l in lines) {
+            val id = l.productId ?: continue
+            if (l.product != null) continue
+            l.product = products.firstOrNull { it.id == id } ?: continue
+            if (l.onHand == null) l.onHand = onHand[id]
+        }
+    }
 
     /** After a ticket is posted: cleared, but for the lines rung up while it was being written — the next customer's. */
     fun clearAfter(posted: Counter.Ticket) {
@@ -476,6 +542,21 @@ class CounterDraft {
     }
 
     companion object {
+        private val keys = java.util.concurrent.atomic.AtomicLong()
+
+        /** The first field of a kept ticket ([snapshot]), and the sizes of its parts. */
+        private const val KEPT = "counter1"
+        private const val KEPT_HEAD = 11
+        private const val KEPT_LINE = 11
+        private const val KEPT_PAYMENT = 3
+
+        /**
+         * The one price rule of the counter (RK-218): the counter price, or the credit price on an account, each standing
+         * in for the other; null when the product has neither. The search list, the item grid and the ticket all read it.
+         */
+        fun priceOf(product: Product, onAccount: Boolean): Double? =
+            if (onAccount) product.creditPrice ?: product.salePrice else product.salePrice ?: product.creditPrice
+
         /**
          * The products that answer a counter search: an exact barcode first,
          * then names and companies by the app's one search rule. At most

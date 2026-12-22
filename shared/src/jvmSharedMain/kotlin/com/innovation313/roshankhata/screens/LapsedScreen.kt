@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,8 +35,6 @@ import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.word
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * A customer who stopped coming (3 Nov 2026, [Lapsed]): his name, when he last bought and how long ago, how often he
@@ -46,7 +45,7 @@ import kotlinx.coroutines.withContext
 fun LapsedRow(c: Lapsed.Customer, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colours = LocalRoshanColors.current
     val words = LocalWords.current
-    Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(Format.isolate(Format.name(c.habit.name)), color = colours.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -69,23 +68,26 @@ fun LapsedRow(c: Lapsed.Customer, onClick: () -> Unit, modifier: Modifier = Modi
 @Composable
 fun LapsedScreen(dao: KhataDao, onOpen: (Long) -> Unit, modifier: Modifier = Modifier) {
     val c = LocalRoshanColors.current
-    var list by remember { mutableStateOf<List<Lapsed.Customer>?>(null) }
-    LaunchedEffect(Unit) {
-        list = withContext(Dispatchers.IO) { runCatching { Lapsed.list(dao) }.getOrDefault(emptyList()) }
+    // A list that could not be read says so (RK-128): it read "No regular customer has stopped coming".
+    var read by remember { mutableStateOf<Read<List<Lapsed.Customer>>>(Read.Loading) }
+    var again by remember { mutableStateOf(0) }
+    LaunchedEffect(again) {
+        read = Read.Loading
+        read = readOf { Lapsed.list(dao) }
     }
     LazyColumn(modifier.fillMaxSize().background(c.pageBg), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
         item(key = "help") {
             Text(word(W.lapsed_help), Modifier.padding(bottom = 10.dp), color = c.inkSoft, fontSize = 13.sp)
         }
-        val shown = list
-        if (shown == null) item(key = "wait") { Text("…", color = c.textMuted) }
+        val shown = (read as? Read.Ready)?.value
+        if (shown == null) item(key = "read") { ReadBox(read, onRetry = { again++ }) {} }
         else if (shown.isEmpty()) item(key = "none") {
             Text(word(W.lapsed_none), Modifier.fillMaxWidth().padding(vertical = 24.dp), color = c.textMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
         }
         else items(shown, key = { it.habit.partyId }) { row ->
             Column(Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp)) {
                 LapsedRow(row, onClick = { onOpen(row.habit.partyId) })
-                HorizontalDivider(color = c.textMuted.copy(alpha = 0.18f))
+                HorizontalDivider(color = c.line)
             }
         }
     }

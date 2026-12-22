@@ -23,10 +23,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,12 +43,16 @@ import com.innovation313.roshankhata.data.LineMath
 import com.innovation313.roshankhata.data.Shift
 import com.innovation313.roshankhata.data.ShiftDrawer
 import com.innovation313.roshankhata.data.ShiftMath
+import com.innovation313.roshankhata.data.ShiftRefused
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -68,25 +76,34 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
     val open by remember { dao.observeOpenShifts() }.collectAsState(emptyList())
     val recent by remember { dao.observeShifts(60) }.collectAsState(emptyList())
     val mine = open.firstOrNull { it.user == me }
-    var chosen by remember { mutableStateOf<Long?>(null) }
+    // What is typed here outlives a rotation (RK-126): a counted drawer and its reason were empty after the phone turned.
+    var chosen by rememberSaveable { mutableStateOf<Long?>(null) }
     val closing: Shift? = open.firstOrNull { it.id == chosen } ?: mine
-    var floatText by remember { mutableStateOf("") }
-    var countedText by remember(closing?.id) { mutableStateOf("") }
-    var reason by remember(closing?.id) { mutableStateOf("") }
+    var floatText by rememberSaveable { mutableStateOf("") }
+    var countedText by rememberSaveable { mutableStateOf("") }
+    var reason by rememberSaveable { mutableStateOf("") }
+    // Whose drawer the two boxes above were typed for: another shift starts them empty. Not a key of theirs, because the
+    // open shifts are not read yet in a rebuilt screen's first frame and the typing would be dropped there.
+    var typedFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    LaunchedEffect(closing?.id) {
+        val id = closing?.id ?: return@LaunchedEffect
+        if (typedFor != null && typedFor != id) { countedText = ""; reason = "" }
+        typedFor = id
+    }
     var told by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    // The live figures of the shift being closed: summed from the tickets each time the screen looks.
-    var taken by remember { mutableStateOf(0.0) }
-    var back by remember { mutableStateOf(0.0) }
-    // The cash the person moved by hand in the khata and the cashbook (17 Nov 2026, L108; 0 on the owner's shift).
-    var handIn by remember { mutableStateOf(0.0) }
-    var handOut by remember { mutableStateOf(0.0) }
-    LaunchedEffect(closing?.id, open.size, recent.size) {
+    // The close was refused for want of a reason: its box stays until the shift is closed (RK-212).
+    var askReason by remember(closing?.id) { mutableStateOf(false) }
+    // The drawer of the shift being closed (RK-212): null until it is read, so no figure stands there before it is known, and
+    // read again whenever a sale, a return, an entry or a cashbook row is written, here or by another device.
+    var drawer by remember(closing?.id) { mutableStateOf<Read<ShiftDrawer>>(Read.Loading) }
+    var again by remember { mutableStateOf(0) }
+    LaunchedEffect(closing?.id, again) {
         val s = closing ?: return@LaunchedEffect
-        withContext(Dispatchers.IO) {
-            val d = ShiftMath.drawer(dao, s, System.currentTimeMillis())
-            taken = d.taken; back = d.back; handIn = d.handIn; handOut = d.handOut
-        }
+        drawer = Read.Loading
+        dao.observeBellSources().conflate()
+            .map { ShiftMath.drawer(dao, s, System.currentTimeMillis()) }
+            .asRead().flowOn(Dispatchers.IO).collect { drawer = it }
     }
     fun who(user: String?) = user?.let { Format.name(it) } ?: words.text(W.access_owner)
     // Sums as every money box takes them (21 Oct 2026: "5000+1200" here was refused).
@@ -96,7 +113,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
         modifier.fillMaxWidth().background(c.pageBg).verticalScroll(rememberScrollState()).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        told?.let { Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        told?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
 
         // ---- The shift on the counter now: open one, or close it ----
         Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,54 +129,79 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
                             busy = true
                             scope.launch {
                                 val r = withContext(Dispatchers.IO) { runCatching { dao.openShift(Shift(user = me, device = com.innovation313.roshankhata.data.NumberMark.mark, openingFloat = LineMath.round(f))) } }
-                                told = r.fold({ words.text(W.audit_shift_opened) }, { words.text(W.shift_already_open) })
-                                floatText = ""; busy = false; onChanged()
+                                // Only the refusal that says so is "already open" (RK-142); anything else was not saved. The float stays typed.
+                                told = r.fold({ floatText = ""; words.text(W.audit_shift_opened) }, { e ->
+                                    words.text(if ((e as? ShiftRefused)?.why == ShiftRefused.Why.ALREADY_OPEN) W.shift_already_open else W.save_failed_not_saved)
+                                })
+                                busy = false; onChanged()
                             }
                         }
                     },
                     enabled = float != null && !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)
-                ) { Text(word(W.shift_open), color = Color.White, fontWeight = FontWeight.Bold) }
+                    // The words grey with the button (31 Oct 2026's lesson, RK-217): white on the disabled grey could not be read.
+                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
+                ) { Text(word(W.shift_open), fontWeight = FontWeight.Bold) }
             } else {
-                // The close's own rule ([ShiftMath.expectedOf]): the figure shown is the figure kept.
-                val expected = ShiftMath.expectedOf(ShiftDrawer(closing.openingFloat, taken, back, handIn, handOut))
                 Text(words.text(W.shift_opened_at, Format.dateTime(closing.openedAt)), color = c.textMuted, fontSize = 13.sp)
-                Figure(word(W.dc_opening), Format.money(closing.openingFloat))
-                Figure(word(W.shift_cash_sales), Format.money(taken))
-                Figure(word(W.shift_cash_refunds), if (back > 0.0) "−" + Format.money(back) else Format.money(0.0))
-                // A named person's cash by hand; the owner's shift has none to show (his rows carry no name).
-                if (closing.user != null) {
-                    Figure(word(W.z_cash_in), Format.money(handIn))
-                    Figure(word(W.z_cash_out), if (handOut > 0.0) "−" + Format.money(handOut) else Format.money(0.0))
-                }
-                HorizontalDivider(color = c.pageBg)
-                Figure(word(W.z_expected), Format.money(expected), bold = true)
-                CalcField(countedText, { countedText = it }, Modifier.fillMaxWidth(), label = word(W.dc_counted))
-                val counted = amount(countedText)
-                val difference = counted?.let { LineMath.round(it - expected) }
-                if (difference != null && com.innovation313.roshankhata.data.Money.isNotZero(difference)) {
-                    Figure(word(W.z_variance), signed(difference), color = if (difference < 0) c.owedToMe else c.iOwe, bold = true)
-                    OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth(), label = { Text(word(W.z_variance_reason)) })
-                }
-                val needsReason = counted != null && ShiftMath.needsReason(expected, counted, reason)
-                Button(
-                    onClick = {
-                        counted?.let { n ->
-                            busy = true
-                            val id = closing.id
-                            scope.launch {
-                                val r = withContext(Dispatchers.IO) { runCatching { dao.closeShift(id, n, reason) } }
-                                told = r.fold({ s -> words.text(W.shift_closed) + " · " + words.text(W.z_variance) + ": " + signed(s.difference ?: 0.0) }, { e ->
-                                    // The DAO's English messages are for logs; the owner reads his own words (8 Nov 2026, m4).
-                                    words.text(if (e.message?.contains("reason") == true) W.z_variance_reason else W.save_failed_not_saved)
-                                })
-                                chosen = null; busy = false; onChanged()
+                val now = (drawer as? Read.Ready)?.value
+                if (now == null) ReadBox(drawer, onRetry = { again++ }) {}
+                else {
+                    // The close's own rule ([ShiftMath.expectedOf]): the figure shown is the figure kept.
+                    val expected = ShiftMath.expectedOf(now)
+                    Figure(word(W.dc_opening), Format.money(closing.openingFloat))
+                    Figure(word(W.shift_cash_sales), Format.money(now.taken))
+                    Figure(word(W.shift_cash_refunds), if (now.back > 0.0) "−" + Format.money(now.back) else Format.money(0.0))
+                    // A named person's cash by hand; the owner's shift has none to show (his rows carry no name).
+                    if (closing.user != null) {
+                        Figure(word(W.z_cash_in), Format.money(now.handIn))
+                        Figure(word(W.z_cash_out), if (now.handOut > 0.0) "−" + Format.money(now.handOut) else Format.money(0.0))
+                    }
+                    HorizontalDivider(color = c.line)
+                    // With its minus, as the day report prints it (RK-210): a refund out of an empty drawer is − Rs 500.
+                    Figure(word(W.z_expected), Format.signedIfNegative(expected), bold = true)
+                    CalcField(countedText, { countedText = it }, Modifier.fillMaxWidth(), label = word(W.dc_counted))
+                    val counted = amount(countedText)
+                    val difference = counted?.let { LineMath.round(it - expected) }
+                    val differs = difference != null && com.innovation313.roshankhata.data.Money.isNotZero(difference)
+                    if (difference != null && differs) Figure(word(W.z_variance), signed(difference), color = if (difference < 0) c.owedToMe else c.iOwe, bold = true)
+                    if (differs || askReason)
+                        OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth().tabLeaves(), label = { Text(word(W.z_variance_reason)) })
+                    val needsReason = counted != null && ShiftMath.needsReason(expected, counted, reason)
+                    Button(
+                        onClick = {
+                            counted?.let { n ->
+                                busy = true
+                                val id = closing.id
+                                val shift = closing
+                                scope.launch {
+                                    // Read once more at the close: a ticket written since the figure was drawn is shown, with
+                                    // the reason's box, instead of a refusal that has no box to answer in.
+                                    val fresh = readOf { ShiftMath.drawer(dao, shift, System.currentTimeMillis()) }
+                                    if (fresh is Read.Ready) drawer = fresh
+                                    if (fresh is Read.Ready && ShiftMath.needsReason(ShiftMath.expectedOf(fresh.value), n, reason)) {
+                                        askReason = true
+                                        told = words.text(W.z_variance_reason)
+                                        busy = false
+                                        return@launch
+                                    }
+                                    val r = withContext(Dispatchers.IO) { runCatching { dao.closeShift(id, n, reason) } }
+                                    told = r.fold({ s ->
+                                        countedText = ""; reason = ""; chosen = null
+                                        words.text(W.shift_closed) + " · " + words.text(W.z_variance) + ": " + signed(s.difference ?: 0.0)
+                                    }, { e ->
+                                        // The reason by its type, never by an English sentence (RK-142); what is typed stays.
+                                        val noReason = (e as? ShiftRefused)?.why == ShiftRefused.Why.REASON_NEEDED
+                                        if (noReason) askReason = true
+                                        words.text(if (noReason) W.z_variance_reason else W.save_failed_not_saved)
+                                    })
+                                    busy = false; onChanged()
+                                }
                             }
-                        }
-                    },
-                    enabled = counted != null && !needsReason && !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)
-                ) { Text(word(W.shift_close), color = Color.White, fontWeight = FontWeight.Bold) }
+                        },
+                        enabled = counted != null && !needsReason && !busy,
+                        colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
+                    ) { Text(word(W.shift_close), fontWeight = FontWeight.Bold) }
+                }
                 if (chosen != null) OutlinedButton(onClick = { chosen = null }) { Text(word(W.cancel), color = c.ink) }
             }
         }
@@ -201,7 +243,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
                         Text(words.text(W.shift_hours, Calc.trim(Math.round((s.hours ?: 0.0) * 100.0) / 100.0)), color = c.inkSoft, fontSize = 13.sp)
                     }
                     Text(Format.dateTime(s.openedAt) + " – " + Format.dateTime(s.closedAt ?: s.openedAt), color = c.textMuted, fontSize = 12.sp)
-                    Figure(word(W.z_expected), Format.money(s.expected ?: 0.0))
+                    Figure(word(W.z_expected), Format.signedIfNegative(s.expected ?: 0.0))
                     Figure(word(W.dc_counted), Format.money(s.counted ?: 0.0))
                     val d = s.difference ?: 0.0
                     if (com.innovation313.roshankhata.data.Money.isNotZero(d)) Figure(word(W.z_variance), signed(d), color = if (d < 0) c.owedToMe else c.iOwe, bold = true)

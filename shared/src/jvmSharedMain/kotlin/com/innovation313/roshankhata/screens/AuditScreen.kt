@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +35,9 @@ import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.plural
-import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,13 +49,22 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AuditScreen(dao: KhataDao, modifier: Modifier = Modifier) {
     val c = LocalRoshanColors.current
-    val rows by remember { dao.observeAudit(500) }.collectAsState(emptyList())
+    // Loading and "could not be read" apart from "nothing yet" (RK-128): an empty log on a till is an alarm.
+    var again by remember { mutableStateOf(0) }
+    // 500 rows a time (H5-05b): the page said nothing of the older ones it left out.
+    var limit by rememberSaveable { mutableStateOf(AUDIT_PAGE) }
+    val read by remember(again, limit) { dao.observeAudit(limit).asRead() }.collectAsState(Read.Loading)
+    val rows = (read as? Read.Ready)?.value.orEmpty()
     val staff by remember { dao.observeStaff() }.collectAsState(emptyList())
     var seal by remember { mutableStateOf<AuditChain.Result?>(null) }
-    // L35: re-checked when the newest row changes (the window holds 500, so its size never moves once full), not per count.
-    LaunchedEffect(rows.firstOrNull()?.id) { seal = withContext(Dispatchers.IO) { AuditChain.verifyAll { after, n -> dao.auditSliceAfter(after, n) } } }
+    // L35: re-checked when the newest row changes (the window holds [limit], so its size never moves once full), not per count.
+    LaunchedEffect(rows.firstOrNull()?.id) { seal = withContext(Dispatchers.IO) { runCatching { AuditChain.verifyAll { after, n -> dao.auditSliceAfter(after, n) } }.getOrNull() } }
     // Who a row concerns and which way a cash row went, looked up now (8 Nov 2026): the log keeps neither.
     val names by produceState(AuditNames.None, rows) { value = withContext(Dispatchers.IO) { AuditNames.load(dao, rows) } }
+    if (read !is Read.Ready) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ReadBox(read, onRetry = { again++ }) {} }
+        return
+    }
     if (rows.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(word(W.audit_empty), color = c.textMuted) }
         return
@@ -79,10 +90,22 @@ fun AuditScreen(dao: KhataDao, modifier: Modifier = Modifier) {
                     color = c.inkSoft, fontSize = 13.sp
                 )
             }
-            HorizontalDivider(color = c.pageBg)
+            HorizontalDivider(color = c.line)
+        }
+        if (rows.size >= limit) item(key = "more") {
+            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                // How many there are in all, where the seal's check has read the whole log to its end.
+                seal?.takeIf { it.intact }?.let { it.sealed + it.beforeSeal }?.takeIf { it > rows.size }?.let { all ->
+                    Text(word(W.showing_some, rows.size, all), color = c.textMuted, fontSize = 12.sp)
+                }
+                TextButton(onClick = { limit += AUDIT_PAGE }) { Text(word(W.show_more), color = c.brandGreenText) }
+            }
         }
     }
 }
+
+/** How many rows of Who did what are read at a time. */
+private const val AUDIT_PAGE = 500
 
 /**
  * A row's detail in the app's words (23 Oct 2026, the review: an Urdu owner
@@ -105,7 +128,7 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
                 names.entryParty[a.refId]
             ).joinToString(" \u00b7 ")
         } ?: detail
-        AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED ->
+        AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED, AuditAction.STAFF_PAID ->
             AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail
         // "Cheque cleared · <customer> · Rs 5,000" (17 Nov 2026): the amount stored as "5,000.00", the party looked up.
         AuditAction.CHEQUE_CLEARED, AuditAction.CHEQUE_BOUNCED, AuditAction.CHEQUE_CANCELLED, AuditAction.CHEQUE_REOPENED,
@@ -126,6 +149,8 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
                 else -> word(W.audit_day_counted_was, Format.moneyLtr(now), Format.moneyLtr(was))
             }
         }
+        // What of the entry was changed, where the computer wrote a code for it (RK-248).
+        AuditAction.ENTRY_EDITED -> auditCodeWord(detail)?.let { word(it) } ?: detail
         AuditAction.STOCK_ADJUSTED -> {
             // "<reason> <signed quantity>", written by KhataDao.adjustStock.
             val reason = detail.substringBefore(' ')
@@ -155,6 +180,13 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
         AuditAction.PROMISE_SET -> detail.toLongOrNull()?.let { Format.dateOnly(it) } ?: detail
         else -> detail
     }
+}
+
+/** The word (a W name) for a code the computer's entry page writes as the detail of an edit; null for anything else. */
+fun auditCodeWord(detail: String): String? = when (detail) {
+    "signature" -> W.sig_label
+    "season" -> W.tile_seasons
+    else -> null
 }
 
 private fun adjustReasonName(reason: String): String = when (reason) {
@@ -266,6 +298,13 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     com.innovation313.roshankhata.data.BackupPassword.AUDIT_FILES_PROTECTED -> words.text(W.audit_backup_files_protected)
     com.innovation313.roshankhata.data.BackupPassword.AUDIT_FILES_OPEN -> words.text(W.audit_backup_files_open)
     AuditAction.GOODS_LINKED -> words.text(W.audit_goods_linked)
+    // Staff, a signature and the shop's details (H4-20, 22 Dec 2026).
+    AuditAction.STAFF_ADDED -> words.text(W.audit_staff_added)
+    AuditAction.STAFF_EDITED -> words.text(W.audit_staff_edited)
+    AuditAction.STAFF_REMOVED -> words.text(W.audit_staff_removed)
+    AuditAction.STAFF_PAID -> words.text(W.audit_staff_paid)
+    AuditAction.SIGNATURE_REPLACED -> words.text(W.audit_signature_replaced)
+    AuditAction.SHOP_DETAILS -> words.text(W.audit_shop_details)
     else -> a.action
 }
 
