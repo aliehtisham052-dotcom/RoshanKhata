@@ -21,6 +21,15 @@ object CsvImport {
     /** 8 Nov 2026 (L58): above this a balance cell is a typo or an attack, never an opening entry. */
     private const val MAX_BALANCE = 1_000_000_000_000.0
 
+    /**
+     * 22 Dec 2026 (BC-2305): a longer cell is no figure. One of 100,000 letters after a digit kept the reader's patterns busy
+     * for minutes, and 100,000 groups of digits ran them out of stack.
+     */
+    private const val MAX_FIGURE_CHARS = 200
+
+    /** 22 Dec 2026 (BC-2306): no list of people has more columns; every column is looked at in every row. */
+    private const val MAX_COLUMNS = 500
+
     /** [unreadable]: the balance cell held something that is not a figure; the row comes in at 0, and is counted. */
     data class Row(
         val name: String, val phone: String?, val balance: Double, val unreadable: Boolean = false,
@@ -171,6 +180,7 @@ object CsvImport {
     fun read(text: String): Read {
         val clean = text.replace(HIDDEN, "")
         val table = cells(clean).filter { r -> r.any { it.isNotBlank() } }
+            .map { if (it.size > MAX_COLUMNS) it.take(MAX_COLUMNS) else it }
             .let { if (it.firstOrNull()?.first()?.trim()?.lowercase()?.startsWith("sep=") == true) it.drop(1) else it }
         if (table.isEmpty()) return Read(emptyList())
         val dots = dotGroups(clean)
@@ -256,7 +266,7 @@ object CsvImport {
                 side in CREDIT_CELLS -> -kotlin.math.abs(value(balanceCol))
                 side in DEBIT_CELLS -> kotlin.math.abs(value(balanceCol))
                 else -> value(balanceCol)
-            } + 0.0
+            }.let { if (unread) 0.0 else it } + 0.0 // half of a debit and a credit is nobody's balance (BC-2304)
             // A foot row is nobody's (H2-03): named as a total, no phone, and the last row or the sum of those above.
             if (phone == null && name.lowercase().trim(':', '.', ' ') in TOTAL_CELLS) {
                 val above = rows.sumOf { it.balance }
@@ -313,6 +323,7 @@ object CsvImport {
      * as Cr and Dr are, and "1E5", as a spreadsheet writes it, is 100000.
      */
     fun amount(raw: String, groupDots: Boolean = readerGroupsWithDots()): Double? {
+        if (raw.length > MAX_FIGURE_CHARS && raw.trim().length > MAX_FIGURE_CHARS) return null
         var s = buildString {
             raw.trim().forEach { ch ->
                 append(
@@ -331,6 +342,8 @@ object CsvImport {
         }
         if (Regex("[+-]?\\d+(\\.\\d+)?[eE][+-]?\\d{1,2}").matches(s))
             return s.toDoubleOrNull()?.takeIf { it.isFinite() && kotlin.math.abs(it) <= MAX_BALANCE }
+        // The letter O typed for a nought ("5OO") was dropped as a word and read as 5 (22 Dec 2026, BC-2304).
+        if (Regex("\\d[oO]+(?!\\p{L})").containsMatchIn(s)) return null
         // Figures on both sides of a word, or parted by a space into other than thousands, are not one sum.
         if (Regex("\\d[^\\d]*\\p{L}[^\\d]*\\d").containsMatchIn(s)) return null
         if (Regex("\\d[\\s\u00A0\u202F]+\\d{1,2}(?!\\d)|\\d[\\s\u00A0\u202F]+\\d{4}").containsMatchIn(s)) return null
