@@ -46,4 +46,17 @@ class OrderPasteTest {
         assertEquals("bottle", line.unit)
         assertTrue(OrderPaste.parse("   \n , ;", shelf).isEmpty())
     }
+
+    @Test
+    fun aThousandsCommaIsNotADecimal() {
+        // H1-03, 22 Dec 2026: "1,500 kg" was drafted as 1.5.
+        fun quantity(text: String) = OrderPaste.parse(text, emptyList()).single().quantity
+        assertEquals(1500.0, quantity("Urea 1,500 kg"), 0.0)
+        assertEquals(150000.0, quantity("Urea 1,50,000 kg"), 0.0)
+        assertEquals(1.5, quantity("Urea 1,5 kg"), 0.0)
+        assertEquals(1500.0, quantity("Urea 1500 kg"), 0.0)
+        assertEquals(1500.0, quantity("Urea ۱٬۵۰۰ kg".replace('٬', ',')), 0.0)
+        // A comma with a digit after it only still parts two lines.
+        assertEquals(listOf(2.0, 3.0), OrderPaste.parse("2 Urea,3 Zinc", emptyList()).map { it.quantity })
+    }
 }

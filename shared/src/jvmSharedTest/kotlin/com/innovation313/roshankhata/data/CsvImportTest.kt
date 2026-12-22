@@ -20,7 +20,7 @@ class CsvImportTest {
     @Test
     fun `the app's own export reads back in all nine languages, its type column too`() {
         // 25 Oct 2026: the Arabic phone header "رقم الهاتف" holds "رقم", the Urdu word for an amount, and was
-        // taken for the balance column; the export's fourth column (customer or supplier) is passed over.
+        // taken for the balance column. The export's fourth column says who is a supplier (H2-06, 22 Dec 2026).
         val heads = listOf(
             listOf("Name", "Phone number", "Net balance", "Customer / Supplier"),
             listOf("نام", "فون نمبر", "کل بیلنس", "گاہک / سپلائر"),
@@ -39,7 +39,7 @@ class CsvImportTest {
             CsvCell.appendRow(sb, listOf("Seeds Co.", "", "-150.5", h[3].substringAfter("/ ")))
             assertEquals(
                 h[1],
-                listOf(CsvImport.Row("Ali", "0300 1234567", 2000.0), CsvImport.Row("Seeds Co.", null, -150.5)),
+                listOf(CsvImport.Row("Ali", "0300 1234567", 2000.0, isCustomer = true), CsvImport.Row("Seeds Co.", null, -150.5, isCustomer = false)),
                 CsvImport.parse(sb.toString())
             )
         }
@@ -163,9 +163,217 @@ class CsvImportTest {
         )
         val inc = CsvImport.incoming(rows, book)
         assertEquals(listOf("Test Customer B", "Test Customer A", "Test Customer C"), inc.fresh.map { it.name })
-        assertEquals(2, inc.skipped)
+        assertEquals(1, inc.skipped)
+        // The second one in the file is shown with its amount, not called "already in your khata" (H2-07).
+        assertEquals(listOf(10.0), inc.twice.map { it.balance })
         assertEquals(listOf(-75.5, 40.0, 0.0), CsvImport.signed(inc.fresh, positiveOwesMe = true).map { it.balance })
         assertEquals(listOf(75.5, -40.0), CsvImport.signed(inc.fresh, positiveOwesMe = false).map { it.balance }.take(2))
         assertTrue(CsvImport.signed(inc.fresh, positiveOwesMe = false).last().unreadable)
+    }
+
+    // ---- 22 Dec 2026, HP-1: every file and figure below is made up ----
+
+    private fun balances(csv: String) = CsvImport.parse(csv).associate { it.name to it.balance }
+
+    @Test
+    fun debitAndCreditColumnsKeepTheirSides() {
+        val read = CsvImport.read("Name,Phone,Debit,Credit\nKamran,03001234567,1500,\nHina,03007654321,,700\nBilal,,900,200\n")
+        assertEquals(mapOf("Kamran" to 1500.0, "Hina" to -700.0, "Bilal" to 700.0), read.rows.associate { it.name to it.balance })
+        assertEquals("Debit" to "Credit", read.sides)
+        assertNull(read.balanceFrom)
+        assertEquals(mapOf("Kamran" to 1300.0), balances("Name,You Gave,You Got\nKamran,1500,200\n"))
+        assertEquals(mapOf("Kamran" to 1500.0, "Hina" to -700.0), balances("Name,You'll Get,You'll Give\nKamran,1500,\nHina,,700\n"))
+        assertEquals(mapOf("کامران" to 1500.0, "حنا" to -700.0), balances("نام,بنام,جمع\nکامران,1500,\nحنا,,700\n"))
+        // A figure on neither side that cannot be read is still said.
+        assertTrue(CsvImport.parse("Name,Debit,Credit\nKamran,abc,\n").single().unreadable)
+    }
+
+    @Test
+    fun aTypeColumnGivesTheSide() {
+        assertEquals(mapOf("Kamran" to 1500.0, "Hina" to -700.0), balances("Name,Balance,Type\nKamran,1500,Debit\nHina,700,Credit\n"))
+        assertEquals(mapOf("Kamran" to 1500.0, "Hina" to -700.0), balances("Name,Balance,Dr/Cr\nKamran,1500,Dr.\nHina,700,Cr.\n"))
+    }
+
+    @Test
+    fun creditInWordsIsMinus() {
+        assertEquals(-700.0, CsvImport.amount("700 Credit", groupDots = false)!!, 0.0)
+        assertEquals(700.0, CsvImport.amount("700 Debit", groupDots = false)!!, 0.0)
+        assertEquals(-700.0, CsvImport.amount("700 جمع", groupDots = false)!!, 0.0)
+        assertEquals(700.0, CsvImport.amount("700 بنام", groupDots = false)!!, 0.0)
+    }
+
+    @Test
+    fun balanceBeatsTotalAmount() {
+        val read = CsvImport.read("Name,Phone,Total Amount,Paid Amount,Balance\nHina,,50000,45000,5000\n")
+        assertEquals(5000.0, read.rows.single().balance, 0.0)
+        assertEquals("Balance", read.balanceFrom)
+        assertEquals(5000.0, CsvImport.parse("Name,Credit Amount,Debit Amount,Balance\nHina,45000,50000,5000\n").single().balance, 0.0)
+        assertEquals(1500.0, CsvImport.parse("Name,Limit Amount,Balance\nHina,50000,1500\n").single().balance, 0.0)
+        assertEquals(1500.0, CsvImport.parse("Name,Credit Limit,Balance\nHina,50000,1500\n").single().balance, 0.0)
+    }
+
+    @Test
+    fun aDueDateIsNeverABalance() {
+        for (date in listOf("12 May 2026", "31.12.2026", "2026-12-31", "31/12/2026")) {
+            val r = CsvImport.parse("Name,Phone,Due Date,Balance\nKamran,03001234567,$date,1500\n").single()
+            assertEquals(date, 1500.0, r.balance, 0.0)
+            assertEquals(false, r.unreadable)
+        }
+    }
+
+    @Test
+    fun closingBalanceWinsOverOpening() {
+        assertEquals(1500.0, CsvImport.parse("Name,Opening Balance,Closing Balance\nKamran,100,1500\n").single().balance, 0.0)
+        assertEquals(1500.0, CsvImport.parse("Name,Opening Balance,Balance\nKamran,100,1500\n").single().balance, 0.0)
+        assertEquals(100.0, CsvImport.parse("Name,Opening Balance\nKamran,100\n").single().balance, 0.0)
+    }
+
+    @Test
+    fun twoFigureColumnsNobodyNamedAreRefused() {
+        val named = CsvImport.read("Name,Total Amount,Paid Amount\nHina,50000,45000\nBilal,900,100\n")
+        assertEquals(CsvImport.Why.UNCLEAR_COLUMNS, named.why)
+        assertEquals(listOf("Total Amount", "Paid Amount"), named.figureColumns)
+        assertTrue(named.rows.isEmpty())
+        assertEquals(listOf("2", "3"), CsvImport.read("Hina,50000,45000\nBilal,900,100\n").figureColumns)
+        // The row's own number is not money.
+        assertEquals(mapOf("Hina" to 500.0, "Bilal" to 900.0), balances("1,Hina,500\n2,Bilal,900\n"))
+        assertEquals(mapOf("Hina" to 500.0, "Bilal" to 900.0), balances("Sr,Name,Balance\n1,Hina,500\n2,Bilal,900\n"))
+    }
+
+    @Test
+    fun customerIdIsNotTheName() {
+        assertEquals("Kamran", CsvImport.parse("Customer ID,Customer Name,Balance\nC001,Kamran,500\n").single().name)
+        assertEquals("Kamran", CsvImport.parse("Customer Code,Customer,Balance\nC001,Kamran,500\n").single().name)
+    }
+
+    @Test
+    fun contactNameIsTheName() {
+        assertEquals(listOf(CsvImport.Row("Kamran", "03001234567", 0.0)), CsvImport.parse("Contact Name,Mobile\nKamran,03001234567\n"))
+    }
+
+    @Test
+    fun aTotalRowIsNotACustomer() {
+        val read = CsvImport.read("Name,Phone,Balance\nKamran,,1500\nHina,,700\nTotal,,2200\n")
+        assertEquals(listOf("Kamran", "Hina"), read.rows.map { it.name })
+        assertEquals(1, read.totalsLeftOut)
+        assertEquals(1, CsvImport.read("نام,بیلنس\nکامران,1500\nکل:,1500\n").totalsLeftOut)
+        // A customer of that name, with a phone or in the middle of the list, stays.
+        assertEquals(0, CsvImport.read("Name,Phone,Balance\nTotal,03001234567,50\n").totalsLeftOut)
+        assertEquals(0, CsvImport.read("Name,Phone,Balance\nKamran,,1500\nTotal,,50\nHina,,700\n").totalsLeftOut)
+    }
+
+    @Test
+    fun aHeaderWithADigitIsAHeader() {
+        assertEquals(listOf(CsvImport.Row("Kamran", "03001234567", 1500.0)), CsvImport.parse("Name,Phone 1,Balance 2026\nKamran,03001234567,1500\n"))
+    }
+
+    @Test
+    fun titleLinesAreSkipped() {
+        val want = listOf(CsvImport.Row("Kamran", null, 1500.0))
+        assertEquals(want, CsvImport.parse("Generated on Monday\nName,Phone,Balance\nKamran,,1500\n"))
+        assertEquals(want, CsvImport.parse("sep=;\nName;Phone;Balance\nKamran;;1500\n"))
+        // The heading printed again on the next page is no customer either.
+        assertEquals(want + CsvImport.Row("Hina", null, 700.0), CsvImport.parse("Name,Phone,Balance\nKamran,,1500\nName,Phone,Balance\nHina,,700\n"))
+    }
+
+    @Test
+    fun phonesInExcelsTextFormComeBackAsWritten() {
+        val sb = StringBuilder("\uFEFF")
+        CsvCell.appendRow(sb, listOf("Name", "Phone number", "Net balance"))
+        CsvCell.appendRow(sb, listOf("Kamran", "=\"03001234567\"", "1500"))
+        CsvCell.appendRow(sb, listOf("Hina", "=\"+923007654321\"", "700"))
+        assertEquals(listOf("03001234567", "+923007654321"), CsvImport.parse(sb.toString()).map { it.phone })
+        // A number a spreadsheet already turned into 3.0E+09 has lost its digits: no phone, not a wrong one.
+        assertNull(CsvImport.parse("Name,Phone,Balance\nKamran,3.00123E+09,5\n").single().phone)
+    }
+
+    @Test
+    fun sameNameTwiceIsSaidWithItsMoney() {
+        val rows = CsvImport.parse("Name,Phone,Balance\nAli,,1500\nAli,,700\nAli,03001234567,40\n")
+        val inc = CsvImport.incoming(rows, emptyList())
+        assertEquals(listOf(1500.0), inc.fresh.map { it.balance })
+        assertEquals(0, inc.skipped)
+        assertEquals(listOf(700.0, 40.0), inc.twice.map { it.balance })
+    }
+
+    @Test
+    fun someoneInTheBinIsSaidAndNotDoubled() {
+        val bin = listOf(Party(name = "Bilal Test", phone = "0300 1234567", isDeleted = true))
+        val rows = listOf(CsvImport.Row("bilal test", "03001234567", 90.0), CsvImport.Row("Bilal Test", "03007654321", 10.0))
+        val inc = CsvImport.incoming(rows, emptyList(), bin)
+        assertEquals(listOf(90.0), inc.inBin.map { it.balance })
+        assertEquals(listOf(10.0), inc.fresh.map { it.balance })
+        assertEquals(0, inc.skipped)
+    }
+
+    @Test
+    fun aQuoteInsideAWordIsALetter() {
+        assertEquals(
+            listOf(CsvImport.Row("Kamran \"KK", "03001234567", 1500.0), CsvImport.Row("Hina", null, 700.0)),
+            CsvImport.parse("Name,Phone,Balance\nKamran \"KK,03001234567,1500\nHina,,700\n")
+        )
+        // One that opens a cell and is never closed swallowed the rest of the file.
+        assertEquals(listOf(1500.0, 700.0), CsvImport.parse("Name,Phone,Balance\n\"Kamran,,1500\nHina,,700\n").map { it.balance })
+        assertEquals("Kamran\nand Sons", CsvImport.cells("\"Kamran\nand Sons\",5\n")[0][0])
+    }
+
+    @Test
+    fun anExcelFileIsNamedAsSuch() {
+        val xlsx = byteArrayOf(0x50, 0x4B, 3, 4) + ByteArray(300) { (it * 7).toByte() }
+        assertEquals(CsvImport.Why.EXCEL, CsvImport.read(xlsx).why)
+        assertEquals(CsvImport.Why.EXCEL, ProductCsv.read(xlsx).why)
+        assertEquals(CsvImport.Why.NOT_A_LIST, CsvImport.read("%PDF-1.7 and more".toByteArray()).why)
+        assertEquals(CsvImport.Why.NOT_A_LIST, CsvImport.read(ByteArray(400) { (it % 9).toByte() }).why)
+        val plain = CsvImport.read("Name,Balance\nKamran,5\n".toByteArray())
+        assertNull(plain.why)
+        assertEquals(1, plain.rows.size)
+        assertTrue(CsvImport.read(ByteArray(0)).rows.isEmpty())
+    }
+
+    @Test
+    fun marksAndDigits() {
+        val r = CsvImport.parse("Name,Phone,Balance\nKamran,\u200E۰۳۰۰۱۲۳۴۵۶۷,\u202A-1500\u202C\n").single()
+        assertEquals(CsvImport.Row("Kamran", "03001234567", -1500.0), r)
+        val text = "Name,Balance\nHina,500\n"
+        assertEquals(text, CsvImport.decode(text.toByteArray(Charsets.UTF_16LE)))
+        assertEquals(text, CsvImport.decode(text.toByteArray(Charsets.UTF_16BE)))
+        // An old Mac's line ends, and a file of names alone keeps its first name.
+        assertEquals(mapOf("Kamran" to 1500.0), balances("Name,Balance\rKamran,1500\r"))
+        assertEquals(listOf("Kamran", "Hina"), CsvImport.parse("Kamran\nHina\n").map { it.name })
+    }
+
+    /** The old rule, one row against every row: the answers must stay the same. */
+    private fun oldRule(rows: List<CsvImport.Row>, existing: List<PartyWithBalance>): Pair<List<CsvImport.Row>, Int> {
+        val seen = existing.toMutableList()
+        fun already(row: CsvImport.Row): Boolean {
+            val digits = row.phone?.filter(Char::isDigit)?.takeLast(10)
+            return seen.any { p ->
+                p.name.trim().lowercase().replace(Regex("\\s+"), " ") == row.name.lowercase().replace(Regex("\\s+"), " ") &&
+                    (digits.isNullOrEmpty() || p.phone.isNullOrBlank() || p.phone!!.filter(Char::isDigit).takeLast(10) == digits)
+            }
+        }
+        val fresh = rows.filter { r -> !already(r).also { if (!it) seen += PartyWithBalance(0, r.name, r.phone, true, null, 0.0) } }
+        return fresh to rows.size - fresh.size
+    }
+
+    @Test
+    fun theFastRuleAnswersAsTheOldOneDid() {
+        val dice = java.util.Random(7)
+        val names = listOf("Ali", "ali ", "Ali  Khan", "ali khan", "Hina", "HINA")
+        val phones = listOf(null, "", "n/a", "03001234567", "+92 300 1234567", "03007654321")
+        repeat(300) {
+            val rows = List(8) { CsvImport.Row(names[dice.nextInt(6)].trim(), phones[dice.nextInt(6)], it + 1.0) }
+            val book = List(4) { PartyWithBalance(it + 1L, names[dice.nextInt(6)], phones[dice.nextInt(6)], true, null, 0.0) }
+            val now = CsvImport.incoming(rows, book)
+            assertEquals(oldRule(rows, book), now.fresh to now.skipped + now.twice.size)
+        }
+    }
+
+    @Test(timeout = 20_000)
+    fun eightThousandRowsAreQuick() {
+        // The old rule compared 64 million pairs, cleaning both names each time: most of a minute.
+        val rows = List(8_000) { CsvImport.Row("Test Person $it", null, 1.0) }
+        val book = List(8_000) { PartyWithBalance(it + 1L, "Test Person ${it + 4_000}", null, true, null, 0.0) }
+        assertEquals(4_000, CsvImport.incoming(rows, book).fresh.size)
     }
 }

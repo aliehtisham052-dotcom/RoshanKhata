@@ -46,4 +46,16 @@ class CsvCellTest {
         )))
         assertEquals("+Urea", products.single().name)
     }
+
+    @Test
+    fun aPlusPhoneInTextFormIsNotGuarded() {
+        // H2-05, 22 Dec 2026: the cell showed as '="+923001234567" in the spreadsheet.
+        assertEquals("=\"+923001234567\"", CsvCell.guard("=\"+923001234567\""))
+        assertEquals("'=\"+92\"+A1", CsvCell.guard("=\"+92\"+A1"))
+    }
+
+    @Test
+    fun aNameWithItsOwnApostropheComesBackWhole() {
+        for (s in listOf("'-Test", "''=Test", "'Test", "-Test", "=1+1", "Test")) assertEquals(s, CsvCell.unguard(CsvCell.guard(s)))
+    }
 }

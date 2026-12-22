@@ -108,4 +108,64 @@ class ProductCsvTest {
         assertEquals(12000.0, i.costPrice!!, 0.0)
         assertEquals("kg", i.unit)
     }
+
+    // ---- 22 Dec 2026, HP-1 ----
+
+    @Test
+    fun itemCodeIsNotTheName() {
+        val read = ProductCsv.read("Item Code,Item Name,Sale Price,Cost Price\nA101,Urea 50 kg,4500,4300\n")
+        assertEquals("Urea 50 kg", read.rows.single().name)
+        assertEquals("Item Name", read.nameFrom)
+        assertEquals("Sale Price", read.priceFrom)
+        assertEquals("Urea", ProductCsv.parse("Product ID,Product Name,Price\n1,Urea,4500\n").single().name)
+        assertEquals("Urea", ProductCsv.parse("Item,Item Name,Price\nx,Urea,4500\n").single().name)
+        assertEquals(CsvImport.Why.UNCLEAR_COLUMNS, ProductCsv.read("Item Code,Price\nA101,4500\n").why)
+    }
+
+    @Test
+    fun categoryIsNotTheName() {
+        val rows = ProductCsv.parse("Item Category,Item Name,Price\nSeed,Test Maize,900\nSeed,Test Wheat,800\n")
+        assertEquals(listOf("Test Maize", "Test Wheat"), rows.map { it.name })
+        assertEquals("Seed", rows[0].category)
+    }
+
+    @Test
+    fun aNegativePriceIsRefused() {
+        val read = ProductCsv.read("Name,Price,Cost\nUrea,-4500,(50)\nZinc,4500 per bag 50kg,12 May 2026\nBoron,n/a,0\n")
+        assertEquals(listOf(null, null, null), read.rows.map { it.salePrice })
+        assertEquals(listOf(null, null, 0.0), read.rows.map { it.costPrice })
+        assertEquals(5, read.unreadable)
+    }
+
+    @Test
+    fun aHeadingWithADigitOrUnderATitleIsStillTheHeading() {
+        assertEquals(listOf("Urea"), ProductCsv.parse("Name,Price 1\nUrea,4500\n").map { it.name })
+        assertEquals(listOf("Urea"), ProductCsv.parse("Test Shop list\nName,Price\nUrea,4500\n").map { it.name })
+        // A product called after a heading's word, in a file without one, is a product.
+        assertEquals(listOf("Price Tag Gun", "Urea"), ProductCsv.parse("Price Tag Gun,900,77\nUrea,4500,78\n").map { it.name })
+    }
+
+    @Test
+    fun repeatsAreCounted() {
+        val rows = ProductCsv.parse("Name,Price,Barcode\nZinc,100,555\nzinc,120,\nBoron,90,555\n")
+        val plan = ProductCsv.plan(rows, emptyList())
+        assertEquals(listOf("Zinc", "Boron"), plan.toAdd.map { it.name })
+        assertEquals(1, plan.repeats)
+        assertEquals(1, plan.barcodeClashes)
+    }
+
+    @Test
+    fun aLeadingZeroSurvives() {
+        assertEquals("=\"00123\"", ProductCsv.asText("00123"))
+        assertEquals("4123", ProductCsv.asText("4123"))
+        assertEquals("", ProductCsv.asText(""))
+        assertEquals("00123", ProductCsv.barcodeOf(ProductCsv.asText("00123")))
+    }
+
+    @Test
+    fun anInchMarkIsKept() {
+        val rows = ProductCsv.parse("Name,Price\nPipe 4\",450\nPipe 6\",650\n")
+        assertEquals(listOf("Pipe 4\"", "Pipe 6\""), rows.map { it.name })
+        assertEquals(listOf(450.0, 650.0), rows.map { it.salePrice })
+    }
 }
