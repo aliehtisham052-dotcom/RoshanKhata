@@ -5627,39 +5627,6 @@
         <item quantity="other">%d jam</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">Alhamdulillah, semua baik, terima kasih. Silakan tanyakan apa yang perlu Anda cek.</string>
-    <string name="hudhud_chat_bye_warm">Sampai jumpa. Buku Anda tetap aman di ponsel ini.</string>
-    <string name="hudhud_chat_bye_warm_pc">Sampai jumpa. Buku Anda tetap aman di komputer ini.</string>
-    <string name="hudhud_chat_doing">Saya sedang menjaga buku Anda. Kalau ingin melihat akun seseorang, sebutkan namanya.</string>
-    <string name="hudhud_chat_small">Senang berbincang dengan Anda. Kalau ada yang perlu dicek di buku, silakan tanya.</string>
-    <string name="hudhud_can_voice">Suara saya: “ulangi”, “lebih pelan”, “lebih cepat”, “diam”, serta menyalakan atau mematikan suara</string>
-    <string name="hudhud_faith_told_tawheed_1">Dalam Islam, Allah itu Esa — tiada sekutu bagi-Nya dan tiada yang menyerupai-Nya. Inilah tauhid, dasar Islam. Surah Al-Ikhlas dibuka dengan: “Katakanlah: Dialah Allah, Yang Maha Esa.”</string>
-    <string name="hudhud_faith_told_tawheed_2">Al-Quran juga memberi bukti dari tertibnya alam: seandainya di langit dan di bumi ada tuhan-tuhan selain Allah, niscaya keduanya rusak binasa (21:22). Dan burung hud-hud berkata kepada Nabi Sulaiman alaihis salam: “Allah, tiada tuhan selain Dia, Tuhan Arsy yang agung” (27:26).</string>
-    <string name="hudhud_faith_told_hamd_1">Dalam Islam, segala puji bagi Allah, Tuhan semesta alam — Alhamdulillah. Segala yang ada di langit dan di bumi bertasbih dengan memuji-Nya, tetapi manusia tidak memahami tasbih mereka (17:44); burung-burung dengan sayap terkembang pun tahu shalat dan tasbihnya masing-masing (24:41).</string>
-    <string name="hudhud_faith_told_hamd_2">Al-Quran menceritakan sabda Nabi Syuaib alaihis salam: “Taufikku hanyalah dengan pertolongan Allah; kepada-Nya aku bertawakal dan kepada-Nya aku kembali” (11:88).</string>
-    <string name="hudhud_faith_told_risalat_1">Dalam Islam, Sayyidina Muhammad ﷺ adalah Rasulullah dan nabi terakhir. Kalimat syahadat menyatakannya: “Aku bersaksi bahwa tiada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah utusan Allah.”</string>
-    <string name="hudhud_faith_told_risalat_2">Dalam Al-Quran disebutkan: “Muhammad bukanlah ayah dari salah seorang laki-laki di antara kamu, tetapi dia adalah utusan Allah dan penutup para nabi” (33:40). Dan: “Sesungguhnya Allah dan malaikat-Nya bershalawat untuk Nabi; wahai orang-orang beriman, bershalawatlah untuknya dan ucapkanlah salam” (33:56) — karena itu umat Islam mengucapkan: Sallallahu alaihi wa sallam.</string>
-    <string name="hudhud_faith_mode_title">Konten agama dan pribadi</string>
-    <string name="hudhud_faith_mode_help">Pertanyaan agama selalu dijawab bila Anda bertanya. Di sini Anda memilih apa yang tampil tanpa ditanya. Pilihan ini hanya tersimpan di perangkat ini.</string>
-    <string name="hudhud_faith_mode_quiet">Mati</string>
-    <string name="hudhud_faith_mode_tab">Tampilkan tab</string>
-    <string name="hudhud_faith_mode_full">Lengkap</string>
-    <string name="hudhud_faith_offer">Pertanyaan seperti ini bisa punya tab Pribadi sendiri. Anda bisa mengubahnya kapan saja di pengaturan Hudhud.</string>
-    <string name="hudhud_faith_offer_yes">Tampilkan tab Pribadi</string>
-    <string name="hudhud_vm_ready">Bersiap…</string>
-    <string name="hudhud_vm_heard">Sudah terdengar…</string>
-    <string name="hudhud_vm_thinking">Mencari…</string>
-    <string name="hudhud_vm_voice">Suara menyusul…</string>
-    <string name="hudhud_vm_example">Bicara, mis. “penjualan hari ini”</string>
-    <string name="hudhud_mic_fault">Mikrofon tidak berfungsi kali ini. Coba lagi, atau ketik pertanyaan Anda.</string>
-    <string name="hudhud_mic_refused">Untuk mendengar Anda, saya perlu izin mikrofon. Izinkan di sini, atau ketik pertanyaan Anda.</string>
-    <string name="hudhud_mic_service">Layanan pengenal suara ponsel sedang tidak menjawab. Coba lagi sebentar, atau ketik pertanyaan Anda.</string>
-    <string name="hudhud_mic_again">Coba lagi</string>
-    <string name="hudhud_mic_box">Pakai pencarian suara ponsel</string>
-    <string name="hudhud_act_on_phone">Itu saya lakukan di ponsel. Di sini saya menjawab secara tertulis.</string>
-    <string name="hudhud_log_owner_only">Hanya pemilik yang dapat membuka daftar pertanyaan.</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">Pesanan disimpan</string>
     <string name="audit_order_sent">Pesanan ditandai terkirim</string>
@@ -5705,4 +5672,37 @@
     <string name="drop_one">Jatuhkan satu berkas saja sekaligus.</string>
     <string name="drop_title">Berkas yang dijatuhkan</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">Alhamdulillah, semua baik, terima kasih. Silakan tanyakan apa yang perlu Anda cek.</string>
+    <string name="hudhud_chat_bye_warm">Sampai jumpa. Buku Anda tetap aman di ponsel ini.</string>
+    <string name="hudhud_chat_bye_warm_pc">Sampai jumpa. Buku Anda tetap aman di komputer ini.</string>
+    <string name="hudhud_chat_doing">Saya sedang menjaga buku Anda. Kalau ingin melihat akun seseorang, sebutkan namanya.</string>
+    <string name="hudhud_chat_small">Senang berbincang dengan Anda. Kalau ada yang perlu dicek di buku, silakan tanya.</string>
+    <string name="hudhud_can_voice">Suara saya: “ulangi”, “lebih pelan”, “lebih cepat”, “diam”, serta menyalakan atau mematikan suara</string>
+    <string name="hudhud_faith_told_tawheed_1">Dalam Islam, Allah itu Esa — tiada sekutu bagi-Nya dan tiada yang menyerupai-Nya. Inilah tauhid, dasar Islam. Surah Al-Ikhlas dibuka dengan: “Katakanlah: Dialah Allah, Yang Maha Esa.”</string>
+    <string name="hudhud_faith_told_tawheed_2">Al-Quran juga memberi bukti dari tertibnya alam: seandainya di langit dan di bumi ada tuhan-tuhan selain Allah, niscaya keduanya rusak binasa (21:22). Dan burung hud-hud berkata kepada Nabi Sulaiman alaihis salam: “Allah, tiada tuhan selain Dia, Tuhan Arsy yang agung” (27:26).</string>
+    <string name="hudhud_faith_told_hamd_1">Dalam Islam, segala puji bagi Allah, Tuhan semesta alam — Alhamdulillah. Segala yang ada di langit dan di bumi bertasbih dengan memuji-Nya, tetapi manusia tidak memahami tasbih mereka (17:44); burung-burung dengan sayap terkembang pun tahu shalat dan tasbihnya masing-masing (24:41).</string>
+    <string name="hudhud_faith_told_hamd_2">Al-Quran menceritakan sabda Nabi Syuaib alaihis salam: “Taufikku hanyalah dengan pertolongan Allah; kepada-Nya aku bertawakal dan kepada-Nya aku kembali” (11:88).</string>
+    <string name="hudhud_faith_told_risalat_1">Dalam Islam, Sayyidina Muhammad ﷺ adalah Rasulullah dan nabi terakhir. Kalimat syahadat menyatakannya: “Aku bersaksi bahwa tiada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah utusan Allah.”</string>
+    <string name="hudhud_faith_told_risalat_2">Dalam Al-Quran disebutkan: “Muhammad bukanlah ayah dari salah seorang laki-laki di antara kamu, tetapi dia adalah utusan Allah dan penutup para nabi” (33:40). Dan: “Sesungguhnya Allah dan malaikat-Nya bershalawat untuk Nabi; wahai orang-orang beriman, bershalawatlah untuknya dan ucapkanlah salam” (33:56) — karena itu umat Islam mengucapkan: Sallallahu alaihi wa sallam.</string>
+    <string name="hudhud_faith_mode_title">Konten agama dan pribadi</string>
+    <string name="hudhud_faith_mode_help">Pertanyaan agama selalu dijawab bila Anda bertanya. Di sini Anda memilih apa yang tampil tanpa ditanya. Pilihan ini hanya tersimpan di perangkat ini.</string>
+    <string name="hudhud_faith_mode_quiet">Mati</string>
+    <string name="hudhud_faith_mode_tab">Tampilkan tab</string>
+    <string name="hudhud_faith_mode_full">Lengkap</string>
+    <string name="hudhud_faith_offer">Pertanyaan seperti ini bisa punya tab Pribadi sendiri. Anda bisa mengubahnya kapan saja di pengaturan Hudhud.</string>
+    <string name="hudhud_faith_offer_yes">Tampilkan tab Pribadi</string>
+    <string name="hudhud_vm_ready">Bersiap…</string>
+    <string name="hudhud_vm_heard">Sudah terdengar…</string>
+    <string name="hudhud_vm_thinking">Mencari…</string>
+    <string name="hudhud_vm_voice">Suara menyusul…</string>
+    <string name="hudhud_vm_example">Bicara, mis. “penjualan hari ini”</string>
+    <string name="hudhud_mic_fault">Mikrofon tidak berfungsi kali ini. Coba lagi, atau ketik pertanyaan Anda.</string>
+    <string name="hudhud_mic_refused">Untuk mendengar Anda, saya perlu izin mikrofon. Izinkan di sini, atau ketik pertanyaan Anda.</string>
+    <string name="hudhud_mic_service">Layanan pengenal suara ponsel sedang tidak menjawab. Coba lagi sebentar, atau ketik pertanyaan Anda.</string>
+    <string name="hudhud_mic_again">Coba lagi</string>
+    <string name="hudhud_mic_box">Pakai pencarian suara ponsel</string>
+    <string name="hudhud_act_on_phone">Itu saya lakukan di ponsel. Di sini saya menjawab secara tertulis.</string>
+    <string name="hudhud_log_owner_only">Hanya pemilik yang dapat membuka daftar pertanyaan.</string>
+    <!-- BATCH H: end. -->
 </resources>

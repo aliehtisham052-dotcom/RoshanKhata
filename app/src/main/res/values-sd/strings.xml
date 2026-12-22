@@ -5684,39 +5684,6 @@
         <item quantity="other">%d ڪلاڪ</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">الحمدلله، سڀ ٺيڪ آهي، مهرباني. جيڪو ڏسڻو هجي، پڇو.</string>
-    <string name="hudhud_chat_bye_warm">خدا حافظ. توهان جو کاتو هن ئي فون تي محفوظ آهي.</string>
-    <string name="hudhud_chat_bye_warm_pc">خدا حافظ. توهان جو کاتو هن ئي ڪمپيوٽر تي محفوظ آهي.</string>
-    <string name="hudhud_chat_doing">توهان جو کاتو سنڀالي رهيو آهيان. ڪنهن جو حساب ڏسڻو هجي ته نالو ٻڌايو.</string>
-    <string name="hudhud_chat_small">توهان سان ڳالهائي سٺو لڳو. کاتي جو ڪو ڪم هجي ته ٻڌايو.</string>
-    <string name="hudhud_can_voice">منهنجو آواز: “ٻيهر چئو”، “آهستي ڳالهايو”، “تيز ڳالهايو”، “چپ ڪريو”، آواز بند يا چالو</string>
-    <string name="hudhud_faith_told_tawheed_1">اسلام ۾ الله هڪ آهي — هن جو ڪو شريڪ ناهي ۽ ڪو هن جهڙو ناهي. اهو ئي توحيد آهي، اسلام جو بنياد. سورة الاخلاص جي شروعات آهي: “چئو: هو الله هڪ آهي.”</string>
-    <string name="hudhud_faith_told_tawheed_2">قرآن عقل جي دليل به ڏئي ٿو: جيڪڏهن آسمانن ۽ زمين ۾ الله کان سواءِ ٻيا معبود هجن ها ته ٻئي بگڙي وڃن ها (21:22). ۽ هُدهُد حضرت سليمان عليه السلام کي چيو: “الله، هن کان سواءِ ڪو معبود ناهي، عرش عظيم جو رب” (27:26).</string>
-    <string name="hudhud_faith_told_hamd_1">اسلام ۾ هر تعريف الله لاءِ آهي، جيڪو سڀني جهانن جو رب آهي. آسمانن ۽ زمين ۾ جيڪو ڪجهه آهي سو سڀ هن جي حمد سان تسبيح ڪري ٿو، پر ماڻهو انهن جي تسبيح کي سمجهن نٿا (17:44)؛ پکي به، پر پکيڙيل، پنهنجي نماز ۽ تسبيح ڄاڻن ٿا (24:41).</string>
-    <string name="hudhud_faith_told_hamd_2">قرآن ٻڌائي ٿو ته حضرت شعيب عليه السلام فرمايو: “منهنجي ڪاميابي رڳو الله ئي سان آهي؛ مون هن تي ڀروسو ڪيو ۽ هن ڏانهن موٽان ٿو” (11:88).</string>
-    <string name="hudhud_faith_told_risalat_1">اسلام ۾ سيدنا محمد ﷺ الله جا آخري نبي ۽ رسول آهن. ڪلمو اهو ئي چوي ٿو: “مان شاهدي ڏيان ٿو ته الله کان سواءِ ڪو معبود ناهي، ۽ مان شاهدي ڏيان ٿو ته محمد ﷺ الله جا رسول آهن.”</string>
-    <string name="hudhud_faith_told_risalat_2">قرآن ۾ آهي: “محمد اوهان جي مردن مان ڪنهن جو پيءُ ناهي، پر الله جو رسول ۽ سڀني نبين جو آخري (خاتم النبيين) آهي” (33:40). ۽: “بيشڪ الله ۽ هن جا ملائڪ نبي تي درود موڪليندا آهن؛ اي ايمان وارؤ، اوهين به مٿس درود ۽ سلام موڪليو” (33:56) — تنهنڪري مسلمان چوندا آهن: صلي الله عليه وسلم.</string>
-    <string name="hudhud_faith_mode_title">ديني ۽ ذاتي مواد</string>
-    <string name="hudhud_faith_mode_help">دين جو سوال پڇڻ تي جواب هميشه ملي ٿو. هتي توهان چونڊيو ٿا ته پڇڻ کان سواءِ ڇا نظر اچي. هي چونڊ رڳو هن ئي ڊوائيس تي رهي ٿي.</string>
-    <string name="hudhud_faith_mode_quiet">بند</string>
-    <string name="hudhud_faith_mode_tab">ٽيب ڏيکاريو</string>
-    <string name="hudhud_faith_mode_full">پورو</string>
-    <string name="hudhud_faith_offer">اهڙن سوالن لاءِ هڪ الڳ ذاتي ٽيب رکي سگهجي ٿو. هي توهان هُدهُد جي سيٽنگن ۾ ڪڏهن به بدلائي سگهو ٿا.</string>
-    <string name="hudhud_faith_offer_yes">ذاتي ٽيب ڏيکاريو</string>
-    <string name="hudhud_vm_ready">تيار ٿي رهيو آهيان…</string>
-    <string name="hudhud_vm_heard">ٻڌي ورتو…</string>
-    <string name="hudhud_vm_thinking">ڏسي رهيو آهيان…</string>
-    <string name="hudhud_vm_voice">آواز اچي رهيو آهي…</string>
-    <string name="hudhud_vm_example">ڳالهايو، مثال: اڄ جو وڪرو</string>
-    <string name="hudhud_mic_fault">هن ڀيري مائيڪ نه هليو. ٻيهر ڪوشش ڪريو، يا سوال لکو.</string>
-    <string name="hudhud_mic_refused">توهان جي ڳالهه ٻڌڻ لاءِ مائيڪ جي اجازت گهرجي. هتان ئي اجازت ڏيو، يا سوال لکو.</string>
-    <string name="hudhud_mic_service">فون جي آواز سڃاڻڻ واري سروس هاڻي جواب نٿي ڏئي. ٿوري دير کان پوءِ ڪوشش ڪريو، يا سوال لکو.</string>
-    <string name="hudhud_mic_again">ٻيهر ڪوشش</string>
-    <string name="hudhud_mic_box">فون جو وائس سرچ کوليو</string>
-    <string name="hudhud_act_on_phone">هي مان فون تي ڏيکاريان ٿو. هتي مان لکي جواب ڏيان ٿو.</string>
-    <string name="hudhud_log_owner_only">سوالن جي فهرست رڳو مالڪ کولي سگهي ٿو.</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">آرڊر محفوظ ٿيو</string>
     <string name="audit_order_sent">آرڊر موڪليل لکيو ويو</string>
@@ -5762,4 +5729,37 @@
     <string name="drop_one">هڪ وقت ۾ هڪ ئي فائل وجهو۔</string>
     <string name="drop_title">وڌل فائل</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">الحمدلله، سڀ ٺيڪ آهي، مهرباني. جيڪو ڏسڻو هجي، پڇو.</string>
+    <string name="hudhud_chat_bye_warm">خدا حافظ. توهان جو کاتو هن ئي فون تي محفوظ آهي.</string>
+    <string name="hudhud_chat_bye_warm_pc">خدا حافظ. توهان جو کاتو هن ئي ڪمپيوٽر تي محفوظ آهي.</string>
+    <string name="hudhud_chat_doing">توهان جو کاتو سنڀالي رهيو آهيان. ڪنهن جو حساب ڏسڻو هجي ته نالو ٻڌايو.</string>
+    <string name="hudhud_chat_small">توهان سان ڳالهائي سٺو لڳو. کاتي جو ڪو ڪم هجي ته ٻڌايو.</string>
+    <string name="hudhud_can_voice">منهنجو آواز: “ٻيهر چئو”، “آهستي ڳالهايو”، “تيز ڳالهايو”، “چپ ڪريو”، آواز بند يا چالو</string>
+    <string name="hudhud_faith_told_tawheed_1">اسلام ۾ الله هڪ آهي — هن جو ڪو شريڪ ناهي ۽ ڪو هن جهڙو ناهي. اهو ئي توحيد آهي، اسلام جو بنياد. سورة الاخلاص جي شروعات آهي: “چئو: هو الله هڪ آهي.”</string>
+    <string name="hudhud_faith_told_tawheed_2">قرآن عقل جي دليل به ڏئي ٿو: جيڪڏهن آسمانن ۽ زمين ۾ الله کان سواءِ ٻيا معبود هجن ها ته ٻئي بگڙي وڃن ها (21:22). ۽ هُدهُد حضرت سليمان عليه السلام کي چيو: “الله، هن کان سواءِ ڪو معبود ناهي، عرش عظيم جو رب” (27:26).</string>
+    <string name="hudhud_faith_told_hamd_1">اسلام ۾ هر تعريف الله لاءِ آهي، جيڪو سڀني جهانن جو رب آهي. آسمانن ۽ زمين ۾ جيڪو ڪجهه آهي سو سڀ هن جي حمد سان تسبيح ڪري ٿو، پر ماڻهو انهن جي تسبيح کي سمجهن نٿا (17:44)؛ پکي به، پر پکيڙيل، پنهنجي نماز ۽ تسبيح ڄاڻن ٿا (24:41).</string>
+    <string name="hudhud_faith_told_hamd_2">قرآن ٻڌائي ٿو ته حضرت شعيب عليه السلام فرمايو: “منهنجي ڪاميابي رڳو الله ئي سان آهي؛ مون هن تي ڀروسو ڪيو ۽ هن ڏانهن موٽان ٿو” (11:88).</string>
+    <string name="hudhud_faith_told_risalat_1">اسلام ۾ سيدنا محمد ﷺ الله جا آخري نبي ۽ رسول آهن. ڪلمو اهو ئي چوي ٿو: “مان شاهدي ڏيان ٿو ته الله کان سواءِ ڪو معبود ناهي، ۽ مان شاهدي ڏيان ٿو ته محمد ﷺ الله جا رسول آهن.”</string>
+    <string name="hudhud_faith_told_risalat_2">قرآن ۾ آهي: “محمد اوهان جي مردن مان ڪنهن جو پيءُ ناهي، پر الله جو رسول ۽ سڀني نبين جو آخري (خاتم النبيين) آهي” (33:40). ۽: “بيشڪ الله ۽ هن جا ملائڪ نبي تي درود موڪليندا آهن؛ اي ايمان وارؤ، اوهين به مٿس درود ۽ سلام موڪليو” (33:56) — تنهنڪري مسلمان چوندا آهن: صلي الله عليه وسلم.</string>
+    <string name="hudhud_faith_mode_title">ديني ۽ ذاتي مواد</string>
+    <string name="hudhud_faith_mode_help">دين جو سوال پڇڻ تي جواب هميشه ملي ٿو. هتي توهان چونڊيو ٿا ته پڇڻ کان سواءِ ڇا نظر اچي. هي چونڊ رڳو هن ئي ڊوائيس تي رهي ٿي.</string>
+    <string name="hudhud_faith_mode_quiet">بند</string>
+    <string name="hudhud_faith_mode_tab">ٽيب ڏيکاريو</string>
+    <string name="hudhud_faith_mode_full">پورو</string>
+    <string name="hudhud_faith_offer">اهڙن سوالن لاءِ هڪ الڳ ذاتي ٽيب رکي سگهجي ٿو. هي توهان هُدهُد جي سيٽنگن ۾ ڪڏهن به بدلائي سگهو ٿا.</string>
+    <string name="hudhud_faith_offer_yes">ذاتي ٽيب ڏيکاريو</string>
+    <string name="hudhud_vm_ready">تيار ٿي رهيو آهيان…</string>
+    <string name="hudhud_vm_heard">ٻڌي ورتو…</string>
+    <string name="hudhud_vm_thinking">ڏسي رهيو آهيان…</string>
+    <string name="hudhud_vm_voice">آواز اچي رهيو آهي…</string>
+    <string name="hudhud_vm_example">ڳالهايو، مثال: اڄ جو وڪرو</string>
+    <string name="hudhud_mic_fault">هن ڀيري مائيڪ نه هليو. ٻيهر ڪوشش ڪريو، يا سوال لکو.</string>
+    <string name="hudhud_mic_refused">توهان جي ڳالهه ٻڌڻ لاءِ مائيڪ جي اجازت گهرجي. هتان ئي اجازت ڏيو، يا سوال لکو.</string>
+    <string name="hudhud_mic_service">فون جي آواز سڃاڻڻ واري سروس هاڻي جواب نٿي ڏئي. ٿوري دير کان پوءِ ڪوشش ڪريو، يا سوال لکو.</string>
+    <string name="hudhud_mic_again">ٻيهر ڪوشش</string>
+    <string name="hudhud_mic_box">فون جو وائس سرچ کوليو</string>
+    <string name="hudhud_act_on_phone">هي مان فون تي ڏيکاريان ٿو. هتي مان لکي جواب ڏيان ٿو.</string>
+    <string name="hudhud_log_owner_only">سوالن جي فهرست رڳو مالڪ کولي سگهي ٿو.</string>
+    <!-- BATCH H: end. -->
 </resources>

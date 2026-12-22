@@ -5965,39 +5965,6 @@
         <item quantity="other">%d ساعة</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">الحمد لله، كل شيء بخير، شكرًا. اسأل عما تريد معرفته.</string>
-    <string name="hudhud_chat_bye_warm">مع السلامة. دفترك محفوظ على هذا الهاتف.</string>
-    <string name="hudhud_chat_bye_warm_pc">مع السلامة. دفترك محفوظ على هذا الحاسوب.</string>
-    <string name="hudhud_chat_doing">أعتني بدفترك. إن أردت حساب أحد، فاذكر اسمه.</string>
-    <string name="hudhud_chat_small">يسرني الحديث معك. إن احتجت شيئًا من دفترك، فاسألني.</string>
-    <string name="hudhud_can_voice">صوتي: «أعد»، «أبطأ»، «أسرع»، «اسكت»، وتشغيل الصوت أو إيقافه</string>
-    <string name="hudhud_faith_told_tawheed_1">في الإسلام، الله واحد لا شريك له ولا مثيل له، وهذا هو التوحيد أساس الإسلام. وتبدأ سورة الإخلاص بإعلان أن الله أحد.</string>
-    <string name="hudhud_faith_told_tawheed_2">والقرآن يقدّم دليلًا عقليًا أيضًا: لو كان في السماوات والأرض آلهة غير الله لفسدتا (21:22). والهدهد قال لنبي الله سليمان عليه السلام: الله لا إله إلا هو رب العرش العظيم (27:26).</string>
-    <string name="hudhud_faith_told_hamd_1">في الإسلام، الحمد لله رب العالمين. كل ما في السماوات والأرض يسبّح بحمده، ولا يدرك الناس كيف يسبّحون (17:44)؛ حتى الطير صافّات تعلم صلاتها وتسبيحها (24:41).</string>
-    <string name="hudhud_faith_told_hamd_2">ويذكر القرآن قول نبي الله شعيب عليه السلام: وما توفيقي إلا بالله عليه توكلت وإليه أنيب (11:88).</string>
-    <string name="hudhud_faith_told_risalat_1">في الإسلام، سيدنا محمد ﷺ رسول الله وخاتم النبيين. وتقول الشهادة: أشهد أن لا إله إلا الله وأشهد أن محمدًا رسول الله.</string>
-    <string name="hudhud_faith_told_risalat_2">جاء في القرآن: ما كان محمد أبا أحد من رجالكم ولكن رسول الله وخاتم النبيين (33:40)، وجاء فيه: إن الله وملائكته يصلون على النبي يا أيها الذين آمنوا صلوا عليه وسلموا تسليمًا (33:56) — ولذلك يقول المسلمون: صلى الله عليه وسلم.</string>
-    <string name="hudhud_faith_mode_title">المحتوى الديني والشخصي</string>
-    <string name="hudhud_faith_mode_help">يُجاب عن السؤال الديني متى سألت. هنا تختار ما يظهر دون سؤال. يبقى هذا الاختيار على هذا الجهاز وحده.</string>
-    <string name="hudhud_faith_mode_quiet">إيقاف</string>
-    <string name="hudhud_faith_mode_tab">إظهار التبويب</string>
-    <string name="hudhud_faith_mode_full">كامل</string>
-    <string name="hudhud_faith_offer">يمكن أن يكون لهذه الأسئلة تبويب شخصي هادئ. يمكنك تغيير ذلك متى شئت من إعدادات هُدهُد.</string>
-    <string name="hudhud_faith_offer_yes">إظهار التبويب الشخصي</string>
-    <string name="hudhud_vm_ready">أستعد…</string>
-    <string name="hudhud_vm_heard">سمعتك…</string>
-    <string name="hudhud_vm_thinking">أبحث…</string>
-    <string name="hudhud_vm_voice">الصوت قادم…</string>
-    <string name="hudhud_vm_example">تكلّم، مثلًا: مبيعات اليوم</string>
-    <string name="hudhud_mic_fault">لم يعمل الميكروفون هذه المرة. حاول مرة أخرى أو اكتب سؤالك.</string>
-    <string name="hudhud_mic_refused">لأسمعك أحتاج إلى إذن الميكروفون. اسمح به من هنا، أو اكتب سؤالك.</string>
-    <string name="hudhud_mic_service">خدمة التعرف على الكلام في الهاتف لا تستجيب الآن. حاول بعد قليل، أو اكتب سؤالك.</string>
-    <string name="hudhud_mic_again">حاول مرة أخرى</string>
-    <string name="hudhud_mic_box">استخدم البحث الصوتي في الهاتف</string>
-    <string name="hudhud_act_on_phone">أفعل ذلك على الهاتف. هنا أجيب كتابةً.</string>
-    <string name="hudhud_log_owner_only">لا يفتح سجل الأسئلة إلا المالك.</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">حُفظ أمر الشراء</string>
     <string name="audit_order_sent">عُلِّم أمر الشراء كمُرسَل</string>
@@ -6043,4 +6010,37 @@
     <string name="drop_one">أسقط ملفًا واحدًا في كل مرة.</string>
     <string name="drop_title">الملف المُسقَط</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">الحمد لله، كل شيء بخير، شكرًا. اسأل عما تريد معرفته.</string>
+    <string name="hudhud_chat_bye_warm">مع السلامة. دفترك محفوظ على هذا الهاتف.</string>
+    <string name="hudhud_chat_bye_warm_pc">مع السلامة. دفترك محفوظ على هذا الحاسوب.</string>
+    <string name="hudhud_chat_doing">أعتني بدفترك. إن أردت حساب أحد، فاذكر اسمه.</string>
+    <string name="hudhud_chat_small">يسرني الحديث معك. إن احتجت شيئًا من دفترك، فاسألني.</string>
+    <string name="hudhud_can_voice">صوتي: «أعد»، «أبطأ»، «أسرع»، «اسكت»، وتشغيل الصوت أو إيقافه</string>
+    <string name="hudhud_faith_told_tawheed_1">في الإسلام، الله واحد لا شريك له ولا مثيل له، وهذا هو التوحيد أساس الإسلام. وتبدأ سورة الإخلاص بإعلان أن الله أحد.</string>
+    <string name="hudhud_faith_told_tawheed_2">والقرآن يقدّم دليلًا عقليًا أيضًا: لو كان في السماوات والأرض آلهة غير الله لفسدتا (21:22). والهدهد قال لنبي الله سليمان عليه السلام: الله لا إله إلا هو رب العرش العظيم (27:26).</string>
+    <string name="hudhud_faith_told_hamd_1">في الإسلام، الحمد لله رب العالمين. كل ما في السماوات والأرض يسبّح بحمده، ولا يدرك الناس كيف يسبّحون (17:44)؛ حتى الطير صافّات تعلم صلاتها وتسبيحها (24:41).</string>
+    <string name="hudhud_faith_told_hamd_2">ويذكر القرآن قول نبي الله شعيب عليه السلام: وما توفيقي إلا بالله عليه توكلت وإليه أنيب (11:88).</string>
+    <string name="hudhud_faith_told_risalat_1">في الإسلام، سيدنا محمد ﷺ رسول الله وخاتم النبيين. وتقول الشهادة: أشهد أن لا إله إلا الله وأشهد أن محمدًا رسول الله.</string>
+    <string name="hudhud_faith_told_risalat_2">جاء في القرآن: ما كان محمد أبا أحد من رجالكم ولكن رسول الله وخاتم النبيين (33:40)، وجاء فيه: إن الله وملائكته يصلون على النبي يا أيها الذين آمنوا صلوا عليه وسلموا تسليمًا (33:56) — ولذلك يقول المسلمون: صلى الله عليه وسلم.</string>
+    <string name="hudhud_faith_mode_title">المحتوى الديني والشخصي</string>
+    <string name="hudhud_faith_mode_help">يُجاب عن السؤال الديني متى سألت. هنا تختار ما يظهر دون سؤال. يبقى هذا الاختيار على هذا الجهاز وحده.</string>
+    <string name="hudhud_faith_mode_quiet">إيقاف</string>
+    <string name="hudhud_faith_mode_tab">إظهار التبويب</string>
+    <string name="hudhud_faith_mode_full">كامل</string>
+    <string name="hudhud_faith_offer">يمكن أن يكون لهذه الأسئلة تبويب شخصي هادئ. يمكنك تغيير ذلك متى شئت من إعدادات هُدهُد.</string>
+    <string name="hudhud_faith_offer_yes">إظهار التبويب الشخصي</string>
+    <string name="hudhud_vm_ready">أستعد…</string>
+    <string name="hudhud_vm_heard">سمعتك…</string>
+    <string name="hudhud_vm_thinking">أبحث…</string>
+    <string name="hudhud_vm_voice">الصوت قادم…</string>
+    <string name="hudhud_vm_example">تكلّم، مثلًا: مبيعات اليوم</string>
+    <string name="hudhud_mic_fault">لم يعمل الميكروفون هذه المرة. حاول مرة أخرى أو اكتب سؤالك.</string>
+    <string name="hudhud_mic_refused">لأسمعك أحتاج إلى إذن الميكروفون. اسمح به من هنا، أو اكتب سؤالك.</string>
+    <string name="hudhud_mic_service">خدمة التعرف على الكلام في الهاتف لا تستجيب الآن. حاول بعد قليل، أو اكتب سؤالك.</string>
+    <string name="hudhud_mic_again">حاول مرة أخرى</string>
+    <string name="hudhud_mic_box">استخدم البحث الصوتي في الهاتف</string>
+    <string name="hudhud_act_on_phone">أفعل ذلك على الهاتف. هنا أجيب كتابةً.</string>
+    <string name="hudhud_log_owner_only">لا يفتح سجل الأسئلة إلا المالك.</string>
+    <!-- BATCH H: end. -->
 </resources>

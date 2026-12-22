@@ -5704,39 +5704,6 @@
         <item quantity="other">%d ঘণ্টা</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">সব ভালো আছে, ধন্যবাদ। যা দেখতে চান, জিজ্ঞাসা করুন।</string>
-    <string name="hudhud_chat_bye_warm">বিদায়। আপনার খাতা এই ফোনেই নিরাপদ।</string>
-    <string name="hudhud_chat_bye_warm_pc">বিদায়। আপনার খাতা এই কম্পিউটারেই নিরাপদ।</string>
-    <string name="hudhud_chat_doing">আপনার খাতার দেখাশোনা করছি। কারও হিসাব দেখতে চাইলে নাম বলুন।</string>
-    <string name="hudhud_chat_small">আপনার সঙ্গে কথা বলে ভালো লাগল। খাতার কোনো কাজ থাকলে বলুন।</string>
-    <string name="hudhud_can_voice">আমার কণ্ঠ: “আবার বলো”, “আস্তে বলো”, “দ্রুত বলো”, “চুপ করো”, কণ্ঠ বন্ধ বা চালু</string>
-    <string name="hudhud_faith_told_tawheed_1">ইসলামে আল্লাহ এক — তাঁর কোনো শরিক নেই, তাঁর মতো কেউ নেই। এটাই তাওহীদ, ইসলামের ভিত্তি। সূরা ইখলাসের শুরু: “বলুন: তিনি আল্লাহ, এক।”</string>
-    <string name="hudhud_faith_told_tawheed_2">কুরআন যুক্তির প্রমাণও দেয়: আসমান ও জমিনে আল্লাহ ছাড়া আরও ইলাহ থাকলে উভয়ই বিশৃঙ্খল হয়ে যেত (21:22)। আর হুদহুদ নবী সুলাইমান আলাইহিস সালামকে বলেছিল: “আল্লাহ — তিনি ছাড়া কোনো ইলাহ নেই, মহান আরশের রব” (27:26)।</string>
-    <string name="hudhud_faith_told_hamd_1">ইসলামে সমস্ত প্রশংসা আল্লাহর, যিনি সারা জাহানের রব — আলহামদুলিল্লাহ। আসমান ও জমিনে যা কিছু আছে সবই তাঁর প্রশংসাসহ তাসবীহ পাঠ করে, কিন্তু মানুষ তাদের তাসবীহ বোঝে না (17:44); ডানা মেলা পাখিরাও নিজেদের নামাজ ও তাসবীহ জানে (24:41)।</string>
-    <string name="hudhud_faith_told_hamd_2">কুরআনে আছে, নবী শুআইব আলাইহিস সালাম বলেছিলেন: “আমার সাফল্য কেবল আল্লাহরই সাহায্যে; তাঁরই ওপর আমি ভরসা করেছি এবং তাঁরই দিকে ফিরে যাই” (11:88)।</string>
-    <string name="hudhud_faith_told_risalat_1">ইসলামে সাইয়্যিদুনা মুহাম্মদ ﷺ আল্লাহর রাসূল ও শেষ নবী। কালিমা সেটাই বলে: “আমি সাক্ষ্য দিচ্ছি যে আল্লাহ ছাড়া কোনো ইলাহ নেই, এবং আমি সাক্ষ্য দিচ্ছি যে মুহাম্মদ ﷺ আল্লাহর রাসূল।”</string>
-    <string name="hudhud_faith_told_risalat_2">কুরআনে আছে: “মুহাম্মদ তোমাদের পুরুষদের কারও পিতা নন, বরং আল্লাহর রাসূল ও সর্বশেষ নবী (খাতামুন নাবিয়্যিন)” (33:40)। আরও: “নিশ্চয়ই আল্লাহ ও তাঁর ফেরেশতারা নবীর ওপর দরূদ পাঠান; হে মুমিনগণ, তোমরাও তাঁর ওপর দরূদ ও সালাম পাঠাও” (33:56) — তাই মুসলমানরা বলেন: সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম।</string>
-    <string name="hudhud_faith_mode_title">ধর্মীয় ও ব্যক্তিগত বিষয়</string>
-    <string name="hudhud_faith_mode_help">ধর্মের প্রশ্ন করলে উত্তর সব সময় পাওয়া যায়। না চাইতেই কী দেখা যাবে, তা এখানে বেছে নিন। এই পছন্দ শুধু এই ডিভাইসেই থাকে।</string>
-    <string name="hudhud_faith_mode_quiet">বন্ধ</string>
-    <string name="hudhud_faith_mode_tab">ট্যাব দেখান</string>
-    <string name="hudhud_faith_mode_full">সম্পূর্ণ</string>
-    <string name="hudhud_faith_offer">এমন প্রশ্নের জন্য আলাদা একটি ব্যক্তিগত ট্যাব রাখা যায়। হুদহুদের সেটিংসে এটি যখন খুশি বদলাতে পারবেন।</string>
-    <string name="hudhud_faith_offer_yes">ব্যক্তিগত ট্যাব দেখান</string>
-    <string name="hudhud_vm_ready">প্রস্তুত হচ্ছি…</string>
-    <string name="hudhud_vm_heard">শুনেছি…</string>
-    <string name="hudhud_vm_thinking">দেখছি…</string>
-    <string name="hudhud_vm_voice">কণ্ঠ আসছে…</string>
-    <string name="hudhud_vm_example">বলুন, যেমন: আজকের বিক্রি</string>
-    <string name="hudhud_mic_fault">এবার মাইক চলেনি। আবার চেষ্টা করুন, অথবা প্রশ্নটি লিখুন।</string>
-    <string name="hudhud_mic_refused">আপনার কথা শুনতে মাইকের অনুমতি দরকার। এখান থেকেই অনুমতি দিন, অথবা প্রশ্নটি লিখুন।</string>
-    <string name="hudhud_mic_service">ফোনের কণ্ঠ চেনার সেবা এখন সাড়া দিচ্ছে না। একটু পরে চেষ্টা করুন, অথবা প্রশ্নটি লিখুন।</string>
-    <string name="hudhud_mic_again">আবার চেষ্টা</string>
-    <string name="hudhud_mic_box">ফোনের ভয়েস সার্চ খুলুন</string>
-    <string name="hudhud_act_on_phone">এটি আমি ফোনে দেখাই। এখানে আমি লিখে উত্তর দিই।</string>
-    <string name="hudhud_log_owner_only">প্রশ্নের তালিকা শুধু মালিক খুলতে পারেন।</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">অর্ডার সেভ হয়েছে</string>
     <string name="audit_order_sent">অর্ডার পাঠানো হিসেবে লেখা হয়েছে</string>
@@ -5782,4 +5749,37 @@
     <string name="drop_one">একবারে একটি ফাইল ছাড়ুন।</string>
     <string name="drop_title">ছাড়া ফাইল</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">সব ভালো আছে, ধন্যবাদ। যা দেখতে চান, জিজ্ঞাসা করুন।</string>
+    <string name="hudhud_chat_bye_warm">বিদায়। আপনার খাতা এই ফোনেই নিরাপদ।</string>
+    <string name="hudhud_chat_bye_warm_pc">বিদায়। আপনার খাতা এই কম্পিউটারেই নিরাপদ।</string>
+    <string name="hudhud_chat_doing">আপনার খাতার দেখাশোনা করছি। কারও হিসাব দেখতে চাইলে নাম বলুন।</string>
+    <string name="hudhud_chat_small">আপনার সঙ্গে কথা বলে ভালো লাগল। খাতার কোনো কাজ থাকলে বলুন।</string>
+    <string name="hudhud_can_voice">আমার কণ্ঠ: “আবার বলো”, “আস্তে বলো”, “দ্রুত বলো”, “চুপ করো”, কণ্ঠ বন্ধ বা চালু</string>
+    <string name="hudhud_faith_told_tawheed_1">ইসলামে আল্লাহ এক — তাঁর কোনো শরিক নেই, তাঁর মতো কেউ নেই। এটাই তাওহীদ, ইসলামের ভিত্তি। সূরা ইখলাসের শুরু: “বলুন: তিনি আল্লাহ, এক।”</string>
+    <string name="hudhud_faith_told_tawheed_2">কুরআন যুক্তির প্রমাণও দেয়: আসমান ও জমিনে আল্লাহ ছাড়া আরও ইলাহ থাকলে উভয়ই বিশৃঙ্খল হয়ে যেত (21:22)। আর হুদহুদ নবী সুলাইমান আলাইহিস সালামকে বলেছিল: “আল্লাহ — তিনি ছাড়া কোনো ইলাহ নেই, মহান আরশের রব” (27:26)।</string>
+    <string name="hudhud_faith_told_hamd_1">ইসলামে সমস্ত প্রশংসা আল্লাহর, যিনি সারা জাহানের রব — আলহামদুলিল্লাহ। আসমান ও জমিনে যা কিছু আছে সবই তাঁর প্রশংসাসহ তাসবীহ পাঠ করে, কিন্তু মানুষ তাদের তাসবীহ বোঝে না (17:44); ডানা মেলা পাখিরাও নিজেদের নামাজ ও তাসবীহ জানে (24:41)।</string>
+    <string name="hudhud_faith_told_hamd_2">কুরআনে আছে, নবী শুআইব আলাইহিস সালাম বলেছিলেন: “আমার সাফল্য কেবল আল্লাহরই সাহায্যে; তাঁরই ওপর আমি ভরসা করেছি এবং তাঁরই দিকে ফিরে যাই” (11:88)।</string>
+    <string name="hudhud_faith_told_risalat_1">ইসলামে সাইয়্যিদুনা মুহাম্মদ ﷺ আল্লাহর রাসূল ও শেষ নবী। কালিমা সেটাই বলে: “আমি সাক্ষ্য দিচ্ছি যে আল্লাহ ছাড়া কোনো ইলাহ নেই, এবং আমি সাক্ষ্য দিচ্ছি যে মুহাম্মদ ﷺ আল্লাহর রাসূল।”</string>
+    <string name="hudhud_faith_told_risalat_2">কুরআনে আছে: “মুহাম্মদ তোমাদের পুরুষদের কারও পিতা নন, বরং আল্লাহর রাসূল ও সর্বশেষ নবী (খাতামুন নাবিয়্যিন)” (33:40)। আরও: “নিশ্চয়ই আল্লাহ ও তাঁর ফেরেশতারা নবীর ওপর দরূদ পাঠান; হে মুমিনগণ, তোমরাও তাঁর ওপর দরূদ ও সালাম পাঠাও” (33:56) — তাই মুসলমানরা বলেন: সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম।</string>
+    <string name="hudhud_faith_mode_title">ধর্মীয় ও ব্যক্তিগত বিষয়</string>
+    <string name="hudhud_faith_mode_help">ধর্মের প্রশ্ন করলে উত্তর সব সময় পাওয়া যায়। না চাইতেই কী দেখা যাবে, তা এখানে বেছে নিন। এই পছন্দ শুধু এই ডিভাইসেই থাকে।</string>
+    <string name="hudhud_faith_mode_quiet">বন্ধ</string>
+    <string name="hudhud_faith_mode_tab">ট্যাব দেখান</string>
+    <string name="hudhud_faith_mode_full">সম্পূর্ণ</string>
+    <string name="hudhud_faith_offer">এমন প্রশ্নের জন্য আলাদা একটি ব্যক্তিগত ট্যাব রাখা যায়। হুদহুদের সেটিংসে এটি যখন খুশি বদলাতে পারবেন।</string>
+    <string name="hudhud_faith_offer_yes">ব্যক্তিগত ট্যাব দেখান</string>
+    <string name="hudhud_vm_ready">প্রস্তুত হচ্ছি…</string>
+    <string name="hudhud_vm_heard">শুনেছি…</string>
+    <string name="hudhud_vm_thinking">দেখছি…</string>
+    <string name="hudhud_vm_voice">কণ্ঠ আসছে…</string>
+    <string name="hudhud_vm_example">বলুন, যেমন: আজকের বিক্রি</string>
+    <string name="hudhud_mic_fault">এবার মাইক চলেনি। আবার চেষ্টা করুন, অথবা প্রশ্নটি লিখুন।</string>
+    <string name="hudhud_mic_refused">আপনার কথা শুনতে মাইকের অনুমতি দরকার। এখান থেকেই অনুমতি দিন, অথবা প্রশ্নটি লিখুন।</string>
+    <string name="hudhud_mic_service">ফোনের কণ্ঠ চেনার সেবা এখন সাড়া দিচ্ছে না। একটু পরে চেষ্টা করুন, অথবা প্রশ্নটি লিখুন।</string>
+    <string name="hudhud_mic_again">আবার চেষ্টা</string>
+    <string name="hudhud_mic_box">ফোনের ভয়েস সার্চ খুলুন</string>
+    <string name="hudhud_act_on_phone">এটি আমি ফোনে দেখাই। এখানে আমি লিখে উত্তর দিই।</string>
+    <string name="hudhud_log_owner_only">প্রশ্নের তালিকা শুধু মালিক খুলতে পারেন।</string>
+    <!-- BATCH H: end. -->
 </resources>

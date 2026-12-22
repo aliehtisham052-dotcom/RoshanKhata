@@ -5656,39 +5656,6 @@
         <item quantity="other">%d گھنٹے</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">الحمدللہ، سب ٹھیک ہے، شکریہ۔ جو دیکھنا ہو، پوچھیں۔</string>
-    <string name="hudhud_chat_bye_warm">خدا حافظ۔ آپ کا کھاتہ اسی فون پر محفوظ ہے۔</string>
-    <string name="hudhud_chat_bye_warm_pc">خدا حافظ۔ آپ کا کھاتہ اسی کمپیوٹر پر محفوظ ہے۔</string>
-    <string name="hudhud_chat_doing">آپ کا کھاتہ سنبھال رہا ہوں۔ کسی کا حساب دیکھنا ہو تو نام بتائیں۔</string>
-    <string name="hudhud_chat_small">آپ سے بات کر کے اچھا لگا۔ کھاتے کا کوئی کام ہو تو بتا دیجیے۔</string>
-    <string name="hudhud_can_voice">میری آواز: “دوبارہ بولو”، “آہستہ بولو”، “تیز بولو”، “چپ ہو جاؤ”، “آواز بند کرو” یا “آواز چلاؤ”</string>
-    <string name="hudhud_faith_told_tawheed_1">اسلام میں اللہ ایک ہے — اس کا کوئی شریک نہیں اور کوئی اس جیسا نہیں۔ یہی توحید ہے، اسلام کی بنیاد۔ سورۂ اخلاص کا آغاز ہے: “فرما دیجیے: وہ اللہ ایک ہے۔”</string>
-    <string name="hudhud_faith_told_tawheed_2">قرآن عقلی دلیل بھی دیتا ہے: اگر آسمانوں اور زمین میں اللہ کے سوا اور معبود ہوتے تو دونوں بگڑ جاتے (21:22)۔ اور ہُدہُد نے حضرت سلیمان علیہ السلام سے عرض کیا: “اللہ، اس کے سوا کوئی معبود نہیں، عرشِ عظیم کا رب” (27:26)۔</string>
-    <string name="hudhud_faith_told_hamd_1">اسلام میں ہر تعریف اللہ کے لیے ہے جو سارے جہانوں کا رب ہے — الحمدللہ۔ آسمانوں اور زمین میں جو کچھ ہے سب اس کی حمد کے ساتھ تسبیح کرتا ہے، مگر لوگ ان کی تسبیح کو سمجھتے نہیں (17:44)؛ پرندے بھی، پر پھیلائے ہوئے، اپنی نماز اور تسبیح جانتے ہیں (24:41)۔</string>
-    <string name="hudhud_faith_told_hamd_2">قرآن بتاتا ہے کہ حضرت شعیب علیہ السلام نے فرمایا: “میری کامیابی صرف اللہ ہی سے ہے؛ اسی پر میں نے بھروسا کیا اور اسی کی طرف رجوع کرتا ہوں” (11:88)۔</string>
-    <string name="hudhud_faith_told_risalat_1">اسلام میں سیدنا محمد رسول اللہ ﷺ اللہ کے آخری نبی اور رسول ہیں۔ کلمہ یہی کہتا ہے: “میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں، اور میں گواہی دیتا ہوں کہ محمد ﷺ اللہ کے رسول ہیں۔”</string>
-    <string name="hudhud_faith_told_risalat_2">قرآن میں ہے: “محمد تمہارے مردوں میں سے کسی کے باپ نہیں، مگر اللہ کے رسول اور سب نبیوں کے آخری (خاتم النبیین) ہیں” (33:40)۔ اور: “بے شک اللہ اور اس کے فرشتے نبی پر درود بھیجتے ہیں؛ اے ایمان والو، تم بھی ان پر درود اور سلام بھیجو” (33:56) — اس لیے مسلمان کہتے ہیں: صلی اللہ علیہ وسلم۔</string>
-    <string name="hudhud_faith_mode_title">دینی اور ذاتی مواد</string>
-    <string name="hudhud_faith_mode_help">دین کا سوال پوچھنے پر جواب ہمیشہ ملتا ہے۔ یہاں آپ چنتے ہیں کہ پوچھے بغیر کیا نظر آئے۔ یہ انتخاب صرف اسی ڈیوائس پر رہتا ہے۔</string>
-    <string name="hudhud_faith_mode_quiet">بند</string>
-    <string name="hudhud_faith_mode_tab">ٹیب دکھائیں</string>
-    <string name="hudhud_faith_mode_full">پورا</string>
-    <string name="hudhud_faith_offer">ایسے سوالوں کے لیے ایک الگ ذاتی ٹیب رکھا جا سکتا ہے۔ یہ آپ ہُدہُد کی ترتیبات میں کبھی بھی بدل سکتے ہیں۔</string>
-    <string name="hudhud_faith_offer_yes">ذاتی ٹیب دکھائیں</string>
-    <string name="hudhud_vm_ready">تیار ہو رہا ہوں…</string>
-    <string name="hudhud_vm_heard">سن لیا…</string>
-    <string name="hudhud_vm_thinking">دیکھ رہا ہوں…</string>
-    <string name="hudhud_vm_voice">آواز آ رہی ہے…</string>
-    <string name="hudhud_vm_example">بولیے، مثلاً: آج کی سیل</string>
-    <string name="hudhud_mic_fault">اس دفعہ مائیک نہیں چلا۔ دوبارہ کوشش کریں، یا سوال لکھ دیں۔</string>
-    <string name="hudhud_mic_refused">آپ کی بات سننے کے لیے مائیک کی اجازت چاہیے۔ یہیں سے اجازت دے دیں، یا سوال لکھ دیں۔</string>
-    <string name="hudhud_mic_service">فون کی آواز پہچاننے والی سروس ابھی جواب نہیں دے رہی۔ تھوڑی دیر بعد کوشش کریں، یا سوال لکھ دیں۔</string>
-    <string name="hudhud_mic_again">دوبارہ کوشش</string>
-    <string name="hudhud_mic_box">فون کا وائس سرچ کھولیں</string>
-    <string name="hudhud_act_on_phone">یہ میں فون پر دکھاتا ہوں۔ یہاں میں لکھ کر جواب دیتا ہوں۔</string>
-    <string name="hudhud_log_owner_only">سوالوں کی فہرست صرف مالک کھول سکتے ہیں۔</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">آرڈر محفوظ ہوا</string>
     <string name="audit_order_sent">آرڈر بھیجا ہوا لکھا گیا</string>
@@ -5734,4 +5701,37 @@
     <string name="drop_one">ایک وقت میں ایک ہی فائل ڈالیں۔</string>
     <string name="drop_title">ڈالی گئی فائل</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">الحمدللہ، سب ٹھیک ہے، شکریہ۔ جو دیکھنا ہو، پوچھیں۔</string>
+    <string name="hudhud_chat_bye_warm">خدا حافظ۔ آپ کا کھاتہ اسی فون پر محفوظ ہے۔</string>
+    <string name="hudhud_chat_bye_warm_pc">خدا حافظ۔ آپ کا کھاتہ اسی کمپیوٹر پر محفوظ ہے۔</string>
+    <string name="hudhud_chat_doing">آپ کا کھاتہ سنبھال رہا ہوں۔ کسی کا حساب دیکھنا ہو تو نام بتائیں۔</string>
+    <string name="hudhud_chat_small">آپ سے بات کر کے اچھا لگا۔ کھاتے کا کوئی کام ہو تو بتا دیجیے۔</string>
+    <string name="hudhud_can_voice">میری آواز: “دوبارہ بولو”، “آہستہ بولو”، “تیز بولو”، “چپ ہو جاؤ”، “آواز بند کرو” یا “آواز چلاؤ”</string>
+    <string name="hudhud_faith_told_tawheed_1">اسلام میں اللہ ایک ہے — اس کا کوئی شریک نہیں اور کوئی اس جیسا نہیں۔ یہی توحید ہے، اسلام کی بنیاد۔ سورۂ اخلاص کا آغاز ہے: “فرما دیجیے: وہ اللہ ایک ہے۔”</string>
+    <string name="hudhud_faith_told_tawheed_2">قرآن عقلی دلیل بھی دیتا ہے: اگر آسمانوں اور زمین میں اللہ کے سوا اور معبود ہوتے تو دونوں بگڑ جاتے (21:22)۔ اور ہُدہُد نے حضرت سلیمان علیہ السلام سے عرض کیا: “اللہ، اس کے سوا کوئی معبود نہیں، عرشِ عظیم کا رب” (27:26)۔</string>
+    <string name="hudhud_faith_told_hamd_1">اسلام میں ہر تعریف اللہ کے لیے ہے جو سارے جہانوں کا رب ہے — الحمدللہ۔ آسمانوں اور زمین میں جو کچھ ہے سب اس کی حمد کے ساتھ تسبیح کرتا ہے، مگر لوگ ان کی تسبیح کو سمجھتے نہیں (17:44)؛ پرندے بھی، پر پھیلائے ہوئے، اپنی نماز اور تسبیح جانتے ہیں (24:41)۔</string>
+    <string name="hudhud_faith_told_hamd_2">قرآن بتاتا ہے کہ حضرت شعیب علیہ السلام نے فرمایا: “میری کامیابی صرف اللہ ہی سے ہے؛ اسی پر میں نے بھروسا کیا اور اسی کی طرف رجوع کرتا ہوں” (11:88)۔</string>
+    <string name="hudhud_faith_told_risalat_1">اسلام میں سیدنا محمد رسول اللہ ﷺ اللہ کے آخری نبی اور رسول ہیں۔ کلمہ یہی کہتا ہے: “میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں، اور میں گواہی دیتا ہوں کہ محمد ﷺ اللہ کے رسول ہیں۔”</string>
+    <string name="hudhud_faith_told_risalat_2">قرآن میں ہے: “محمد تمہارے مردوں میں سے کسی کے باپ نہیں، مگر اللہ کے رسول اور سب نبیوں کے آخری (خاتم النبیین) ہیں” (33:40)۔ اور: “بے شک اللہ اور اس کے فرشتے نبی پر درود بھیجتے ہیں؛ اے ایمان والو، تم بھی ان پر درود اور سلام بھیجو” (33:56) — اس لیے مسلمان کہتے ہیں: صلی اللہ علیہ وسلم۔</string>
+    <string name="hudhud_faith_mode_title">دینی اور ذاتی مواد</string>
+    <string name="hudhud_faith_mode_help">دین کا سوال پوچھنے پر جواب ہمیشہ ملتا ہے۔ یہاں آپ چنتے ہیں کہ پوچھے بغیر کیا نظر آئے۔ یہ انتخاب صرف اسی ڈیوائس پر رہتا ہے۔</string>
+    <string name="hudhud_faith_mode_quiet">بند</string>
+    <string name="hudhud_faith_mode_tab">ٹیب دکھائیں</string>
+    <string name="hudhud_faith_mode_full">پورا</string>
+    <string name="hudhud_faith_offer">ایسے سوالوں کے لیے ایک الگ ذاتی ٹیب رکھا جا سکتا ہے۔ یہ آپ ہُدہُد کی ترتیبات میں کبھی بھی بدل سکتے ہیں۔</string>
+    <string name="hudhud_faith_offer_yes">ذاتی ٹیب دکھائیں</string>
+    <string name="hudhud_vm_ready">تیار ہو رہا ہوں…</string>
+    <string name="hudhud_vm_heard">سن لیا…</string>
+    <string name="hudhud_vm_thinking">دیکھ رہا ہوں…</string>
+    <string name="hudhud_vm_voice">آواز آ رہی ہے…</string>
+    <string name="hudhud_vm_example">بولیے، مثلاً: آج کی سیل</string>
+    <string name="hudhud_mic_fault">اس دفعہ مائیک نہیں چلا۔ دوبارہ کوشش کریں، یا سوال لکھ دیں۔</string>
+    <string name="hudhud_mic_refused">آپ کی بات سننے کے لیے مائیک کی اجازت چاہیے۔ یہیں سے اجازت دے دیں، یا سوال لکھ دیں۔</string>
+    <string name="hudhud_mic_service">فون کی آواز پہچاننے والی سروس ابھی جواب نہیں دے رہی۔ تھوڑی دیر بعد کوشش کریں، یا سوال لکھ دیں۔</string>
+    <string name="hudhud_mic_again">دوبارہ کوشش</string>
+    <string name="hudhud_mic_box">فون کا وائس سرچ کھولیں</string>
+    <string name="hudhud_act_on_phone">یہ میں فون پر دکھاتا ہوں۔ یہاں میں لکھ کر جواب دیتا ہوں۔</string>
+    <string name="hudhud_log_owner_only">سوالوں کی فہرست صرف مالک کھول سکتے ہیں۔</string>
+    <!-- BATCH H: end. -->
 </resources>

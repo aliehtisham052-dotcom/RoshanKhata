@@ -5684,39 +5684,6 @@
         <item quantity="other">%d ساعت</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">خدا را شکر، همه چیز خوب است، ممنون. هر چه لازم دارید بپرسید.</string>
-    <string name="hudhud_chat_bye_warm">خدانگهدار. دفترتان در همین گوشی امن است.</string>
-    <string name="hudhud_chat_bye_warm_pc">خدانگهدار. دفترتان در همین رایانه امن است.</string>
-    <string name="hudhud_chat_doing">حواسم به دفتر شماست. اگر حساب کسی را می‌خواهید، نامش را بگویید.</string>
-    <string name="hudhud_chat_small">گفت‌وگو با شما خوب است. اگر کاری در دفتر دارید، بفرمایید.</string>
-    <string name="hudhud_can_voice">صدای من: «دوباره بگو»، «آهسته‌تر»، «تندتر»، «ساکت»، و روشن یا خاموش کردن صدا</string>
-    <string name="hudhud_faith_told_tawheed_1">در اسلام، خدا یکی است؛ هیچ شریکی ندارد و هیچ‌چیز مانند او نیست. این توحید است، بنیاد اسلام. سوره اخلاص با اعلام یگانگی خدا آغاز می‌شود.</string>
-    <string name="hudhud_faith_told_tawheed_2">قرآن دلیلی عقلی هم می‌آورد: اگر در آسمان‌ها و زمین جز خدا معبودانی دیگر بودند، هر دو تباه می‌شدند (21:22). و هدهد به حضرت سلیمان علیه‌السلام گفت: خدا، معبودی جز او نیست، پروردگار عرش بزرگ (27:26).</string>
-    <string name="hudhud_faith_told_hamd_1">در اسلام، همه ستایش‌ها از آنِ خداست، پروردگار جهانیان. هر چه در آسمان‌ها و زمین است او را با ستایش تسبیح می‌گوید، اما مردم تسبیح آنها را درنمی‌یابند (17:44)؛ حتی پرندگان بال‌گشوده نماز و تسبیح خود را می‌دانند (24:41).</string>
-    <string name="hudhud_faith_told_hamd_2">قرآن می‌گوید که حضرت شعیب علیه‌السلام فرمود: توفیق من جز به خدا نیست، بر او توکل کردم و به سوی او بازمی‌گردم (11:88).</string>
-    <string name="hudhud_faith_told_risalat_1">در اسلام، حضرت محمد ﷺ فرستاده خدا و آخرین پیامبران است. کلمه شهادت همین را می‌گوید: گواهی می‌دهم که معبودی جز خدا نیست و گواهی می‌دهم که محمد فرستاده خداست.</string>
-    <string name="hudhud_faith_told_risalat_2">در قرآن آمده است: محمد پدر هیچ‌یک از مردان شما نیست، بلکه فرستاده خدا و خاتم پیامبران است (33:40). و: خدا و فرشتگانش بر پیامبر درود می‌فرستند؛ ای مؤمنان، بر او درود و سلام بفرستید (33:56) — از این رو مسلمانان می‌گویند: صلی الله علیه و سلم.</string>
-    <string name="hudhud_faith_mode_title">محتوای دینی و شخصی</string>
-    <string name="hudhud_faith_mode_help">پرسش دینی هر وقت بپرسید پاسخ داده می‌شود. اینجا انتخاب می‌کنید بدون پرسیدن چه چیزی نشان داده شود. این انتخاب فقط در همین دستگاه می‌ماند.</string>
-    <string name="hudhud_faith_mode_quiet">خاموش</string>
-    <string name="hudhud_faith_mode_tab">نمایش زبانه</string>
-    <string name="hudhud_faith_mode_full">کامل</string>
-    <string name="hudhud_faith_offer">این پرسش‌ها می‌توانند یک زبانه شخصی جدا داشته باشند. هر وقت خواستید در تنظیمات هدهد عوضش کنید.</string>
-    <string name="hudhud_faith_offer_yes">نمایش زبانه شخصی</string>
-    <string name="hudhud_vm_ready">آماده می‌شوم…</string>
-    <string name="hudhud_vm_heard">شنیدم…</string>
-    <string name="hudhud_vm_thinking">نگاه می‌کنم…</string>
-    <string name="hudhud_vm_voice">صدا می‌آید…</string>
-    <string name="hudhud_vm_example">بگویید، مثلاً: فروش امروز</string>
-    <string name="hudhud_mic_fault">این بار میکروفون کار نکرد. دوباره امتحان کنید یا سؤالتان را بنویسید.</string>
-    <string name="hudhud_mic_refused">برای شنیدن صدای شما به اجازه میکروفون نیاز دارم. همین‌جا اجازه بدهید، یا سؤالتان را بنویسید.</string>
-    <string name="hudhud_mic_service">سرویس تشخیص گفتار گوشی الان پاسخ نمی‌دهد. کمی بعد امتحان کنید، یا سؤالتان را بنویسید.</string>
-    <string name="hudhud_mic_again">دوباره</string>
-    <string name="hudhud_mic_box">جستجوی صوتی گوشی</string>
-    <string name="hudhud_act_on_phone">این کار را در گوشی انجام می‌دهم. اینجا با نوشته پاسخ می‌دهم.</string>
-    <string name="hudhud_log_owner_only">فهرست سؤال‌ها را فقط مالک می‌تواند باز کند.</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">سفارش ذخیره شد</string>
     <string name="audit_order_sent">سفارش ارسال‌شده ثبت شد</string>
@@ -5762,4 +5729,37 @@
     <string name="drop_one">هر بار فقط یک فایل رها کنید.</string>
     <string name="drop_title">فایل رهاشده</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">خدا را شکر، همه چیز خوب است، ممنون. هر چه لازم دارید بپرسید.</string>
+    <string name="hudhud_chat_bye_warm">خدانگهدار. دفترتان در همین گوشی امن است.</string>
+    <string name="hudhud_chat_bye_warm_pc">خدانگهدار. دفترتان در همین رایانه امن است.</string>
+    <string name="hudhud_chat_doing">حواسم به دفتر شماست. اگر حساب کسی را می‌خواهید، نامش را بگویید.</string>
+    <string name="hudhud_chat_small">گفت‌وگو با شما خوب است. اگر کاری در دفتر دارید، بفرمایید.</string>
+    <string name="hudhud_can_voice">صدای من: «دوباره بگو»، «آهسته‌تر»، «تندتر»، «ساکت»، و روشن یا خاموش کردن صدا</string>
+    <string name="hudhud_faith_told_tawheed_1">در اسلام، خدا یکی است؛ هیچ شریکی ندارد و هیچ‌چیز مانند او نیست. این توحید است، بنیاد اسلام. سوره اخلاص با اعلام یگانگی خدا آغاز می‌شود.</string>
+    <string name="hudhud_faith_told_tawheed_2">قرآن دلیلی عقلی هم می‌آورد: اگر در آسمان‌ها و زمین جز خدا معبودانی دیگر بودند، هر دو تباه می‌شدند (21:22). و هدهد به حضرت سلیمان علیه‌السلام گفت: خدا، معبودی جز او نیست، پروردگار عرش بزرگ (27:26).</string>
+    <string name="hudhud_faith_told_hamd_1">در اسلام، همه ستایش‌ها از آنِ خداست، پروردگار جهانیان. هر چه در آسمان‌ها و زمین است او را با ستایش تسبیح می‌گوید، اما مردم تسبیح آنها را درنمی‌یابند (17:44)؛ حتی پرندگان بال‌گشوده نماز و تسبیح خود را می‌دانند (24:41).</string>
+    <string name="hudhud_faith_told_hamd_2">قرآن می‌گوید که حضرت شعیب علیه‌السلام فرمود: توفیق من جز به خدا نیست، بر او توکل کردم و به سوی او بازمی‌گردم (11:88).</string>
+    <string name="hudhud_faith_told_risalat_1">در اسلام، حضرت محمد ﷺ فرستاده خدا و آخرین پیامبران است. کلمه شهادت همین را می‌گوید: گواهی می‌دهم که معبودی جز خدا نیست و گواهی می‌دهم که محمد فرستاده خداست.</string>
+    <string name="hudhud_faith_told_risalat_2">در قرآن آمده است: محمد پدر هیچ‌یک از مردان شما نیست، بلکه فرستاده خدا و خاتم پیامبران است (33:40). و: خدا و فرشتگانش بر پیامبر درود می‌فرستند؛ ای مؤمنان، بر او درود و سلام بفرستید (33:56) — از این رو مسلمانان می‌گویند: صلی الله علیه و سلم.</string>
+    <string name="hudhud_faith_mode_title">محتوای دینی و شخصی</string>
+    <string name="hudhud_faith_mode_help">پرسش دینی هر وقت بپرسید پاسخ داده می‌شود. اینجا انتخاب می‌کنید بدون پرسیدن چه چیزی نشان داده شود. این انتخاب فقط در همین دستگاه می‌ماند.</string>
+    <string name="hudhud_faith_mode_quiet">خاموش</string>
+    <string name="hudhud_faith_mode_tab">نمایش زبانه</string>
+    <string name="hudhud_faith_mode_full">کامل</string>
+    <string name="hudhud_faith_offer">این پرسش‌ها می‌توانند یک زبانه شخصی جدا داشته باشند. هر وقت خواستید در تنظیمات هدهد عوضش کنید.</string>
+    <string name="hudhud_faith_offer_yes">نمایش زبانه شخصی</string>
+    <string name="hudhud_vm_ready">آماده می‌شوم…</string>
+    <string name="hudhud_vm_heard">شنیدم…</string>
+    <string name="hudhud_vm_thinking">نگاه می‌کنم…</string>
+    <string name="hudhud_vm_voice">صدا می‌آید…</string>
+    <string name="hudhud_vm_example">بگویید، مثلاً: فروش امروز</string>
+    <string name="hudhud_mic_fault">این بار میکروفون کار نکرد. دوباره امتحان کنید یا سؤالتان را بنویسید.</string>
+    <string name="hudhud_mic_refused">برای شنیدن صدای شما به اجازه میکروفون نیاز دارم. همین‌جا اجازه بدهید، یا سؤالتان را بنویسید.</string>
+    <string name="hudhud_mic_service">سرویس تشخیص گفتار گوشی الان پاسخ نمی‌دهد. کمی بعد امتحان کنید، یا سؤالتان را بنویسید.</string>
+    <string name="hudhud_mic_again">دوباره</string>
+    <string name="hudhud_mic_box">جستجوی صوتی گوشی</string>
+    <string name="hudhud_act_on_phone">این کار را در گوشی انجام می‌دهم. اینجا با نوشته پاسخ می‌دهم.</string>
+    <string name="hudhud_log_owner_only">فهرست سؤال‌ها را فقط مالک می‌تواند باز کند.</string>
+    <!-- BATCH H: end. -->
 </resources>

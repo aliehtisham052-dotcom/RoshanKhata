@@ -5704,39 +5704,6 @@
         <item quantity="other">%d घंटे</item>
     </plurals>
 
-    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
-    <string name="hudhud_chat_how_warm">सब ठीक है, शुक्रिया। जो देखना हो, पूछें।</string>
-    <string name="hudhud_chat_bye_warm">अलविदा। आपका खाता इसी मोबाइल पर सुरक्षित है।</string>
-    <string name="hudhud_chat_bye_warm_pc">अलविदा। आपका खाता इसी कंप्यूटर पर सुरक्षित है।</string>
-    <string name="hudhud_chat_doing">आपका खाता संभाल रहा हूँ। किसी का हिसाब देखना हो तो नाम बताइए।</string>
-    <string name="hudhud_chat_small">आपसे बात करके अच्छा लगा। खाते का कोई काम हो तो बताइए।</string>
-    <string name="hudhud_can_voice">मेरी आवाज: “फिर से बोलो”, “धीरे बोलो”, “तेज बोलो”, “चुप हो जाओ”, आवाज बंद या चालू</string>
-    <string name="hudhud_faith_told_tawheed_1">इस्लाम में अल्लाह एक है — उसका कोई साझी नहीं और कोई उसके जैसा नहीं। यही तौहीद है, इस्लाम की बुनियाद। सूरह अल-इखलास की शुरुआत है: “कह दीजिए: वह अल्लाह एक है।”</string>
-    <string name="hudhud_faith_told_tawheed_2">कुरआन अक्ल की दलील भी देता है: अगर आसमानों और जमीन में अल्लाह के सिवा और माबूद होते तो दोनों तबाह हो जाते (21:22)। और हुदहुद ने हजरत सुलैमान अलैहिस्सलाम से कहा: “अल्लाह, उसके सिवा कोई माबूद नहीं, अर्श-ए-अजीम का रब” (27:26)।</string>
-    <string name="hudhud_faith_told_hamd_1">इस्लाम में हर तारीफ अल्लाह के लिए है, जो सारे जहानों का रब है — अल्हम्दुलिल्लाह। आसमानों और जमीन में जो कुछ है, सब उसकी हम्द के साथ तस्बीह करता है, मगर लोग उनकी तस्बीह को समझते नहीं (17:44); परिंदे भी, पर फैलाए हुए, अपनी नमाज और तस्बीह जानते हैं (24:41)।</string>
-    <string name="hudhud_faith_told_hamd_2">कुरआन बताता है कि हजरत शुऐब अलैहिस्सलाम ने फरमाया: “मेरी कामयाबी सिर्फ अल्लाह ही से है; उसी पर मैंने भरोसा किया और उसी की तरफ रुजू करता हूँ” (11:88)।</string>
-    <string name="hudhud_faith_told_risalat_1">इस्लाम में सय्यदना मुहम्मद रसूलुल्लाह ﷺ अल्लाह के आखिरी नबी और रसूल हैं। कलिमा यही कहता है: “मैं गवाही देता हूँ कि अल्लाह के सिवा कोई माबूद नहीं, और मैं गवाही देता हूँ कि मुहम्मद ﷺ अल्लाह के रसूल हैं।”</string>
-    <string name="hudhud_faith_told_risalat_2">कुरआन में है: “मुहम्मद तुम्हारे मर्दों में से किसी के बाप नहीं, मगर अल्लाह के रसूल और सब नबियों के आखिरी (खातमुन्नबिय्यीन) हैं” (33:40)। और: “बेशक अल्लाह और उसके फरिश्ते नबी पर दरूद भेजते हैं; ऐ ईमान वालो, तुम भी उन पर दरूद और सलाम भेजो” (33:56) — इसलिए मुसलमान कहते हैं: सल्लल्लाहु अलैहि व सल्लम।</string>
-    <string name="hudhud_faith_mode_title">धार्मिक और निजी सामग्री</string>
-    <string name="hudhud_faith_mode_help">धर्म का सवाल पूछने पर जवाब हमेशा मिलता है। यहाँ आप चुनते हैं कि बिना पूछे क्या दिखे। यह चुनाव सिर्फ इसी डिवाइस पर रहता है।</string>
-    <string name="hudhud_faith_mode_quiet">बंद</string>
-    <string name="hudhud_faith_mode_tab">टैब दिखाएँ</string>
-    <string name="hudhud_faith_mode_full">पूरा</string>
-    <string name="hudhud_faith_offer">ऐसे सवालों के लिए एक अलग निजी टैब रखा जा सकता है। इसे आप हुदहुद की सेटिंग में कभी भी बदल सकते हैं।</string>
-    <string name="hudhud_faith_offer_yes">निजी टैब दिखाएँ</string>
-    <string name="hudhud_vm_ready">तैयार हो रहा हूँ…</string>
-    <string name="hudhud_vm_heard">सुन लिया…</string>
-    <string name="hudhud_vm_thinking">देख रहा हूँ…</string>
-    <string name="hudhud_vm_voice">आवाज आ रही है…</string>
-    <string name="hudhud_vm_example">बोलिए, जैसे: आज की सेल</string>
-    <string name="hudhud_mic_fault">इस बार माइक नहीं चला। फिर से कोशिश करें, या सवाल लिख दें।</string>
-    <string name="hudhud_mic_refused">आपकी बात सुनने के लिए माइक की अनुमति चाहिए। यहीं से अनुमति दें, या सवाल लिख दें।</string>
-    <string name="hudhud_mic_service">मोबाइल की आवाज पहचानने वाली सेवा अभी जवाब नहीं दे रही। थोड़ी देर बाद कोशिश करें, या सवाल लिख दें।</string>
-    <string name="hudhud_mic_again">फिर कोशिश करें</string>
-    <string name="hudhud_mic_box">मोबाइल का वॉइस सर्च खोलें</string>
-    <string name="hudhud_act_on_phone">यह मैं मोबाइल पर दिखाता हूँ। यहाँ मैं लिखकर जवाब देता हूँ।</string>
-    <string name="hudhud_log_owner_only">सवालों की सूची सिर्फ मालिक खोल सकते हैं।</string>
-    <!-- BATCH H: end. -->
     <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
     <string name="audit_order_saved">ऑर्डर सेव हुआ</string>
     <string name="audit_order_sent">ऑर्डर भेजा हुआ लिखा गया</string>
@@ -5782,4 +5749,37 @@
     <string name="drop_one">एक बार में एक ही फ़ाइल डालें।</string>
     <string name="drop_title">डाली गई फ़ाइल</string>
     <!-- BATCH WN: end. -->
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">सब ठीक है, शुक्रिया। जो देखना हो, पूछें।</string>
+    <string name="hudhud_chat_bye_warm">अलविदा। आपका खाता इसी मोबाइल पर सुरक्षित है।</string>
+    <string name="hudhud_chat_bye_warm_pc">अलविदा। आपका खाता इसी कंप्यूटर पर सुरक्षित है।</string>
+    <string name="hudhud_chat_doing">आपका खाता संभाल रहा हूँ। किसी का हिसाब देखना हो तो नाम बताइए।</string>
+    <string name="hudhud_chat_small">आपसे बात करके अच्छा लगा। खाते का कोई काम हो तो बताइए।</string>
+    <string name="hudhud_can_voice">मेरी आवाज: “फिर से बोलो”, “धीरे बोलो”, “तेज बोलो”, “चुप हो जाओ”, आवाज बंद या चालू</string>
+    <string name="hudhud_faith_told_tawheed_1">इस्लाम में अल्लाह एक है — उसका कोई साझी नहीं और कोई उसके जैसा नहीं। यही तौहीद है, इस्लाम की बुनियाद। सूरह अल-इखलास की शुरुआत है: “कह दीजिए: वह अल्लाह एक है।”</string>
+    <string name="hudhud_faith_told_tawheed_2">कुरआन अक्ल की दलील भी देता है: अगर आसमानों और जमीन में अल्लाह के सिवा और माबूद होते तो दोनों तबाह हो जाते (21:22)। और हुदहुद ने हजरत सुलैमान अलैहिस्सलाम से कहा: “अल्लाह, उसके सिवा कोई माबूद नहीं, अर्श-ए-अजीम का रब” (27:26)।</string>
+    <string name="hudhud_faith_told_hamd_1">इस्लाम में हर तारीफ अल्लाह के लिए है, जो सारे जहानों का रब है — अल्हम्दुलिल्लाह। आसमानों और जमीन में जो कुछ है, सब उसकी हम्द के साथ तस्बीह करता है, मगर लोग उनकी तस्बीह को समझते नहीं (17:44); परिंदे भी, पर फैलाए हुए, अपनी नमाज और तस्बीह जानते हैं (24:41)।</string>
+    <string name="hudhud_faith_told_hamd_2">कुरआन बताता है कि हजरत शुऐब अलैहिस्सलाम ने फरमाया: “मेरी कामयाबी सिर्फ अल्लाह ही से है; उसी पर मैंने भरोसा किया और उसी की तरफ रुजू करता हूँ” (11:88)।</string>
+    <string name="hudhud_faith_told_risalat_1">इस्लाम में सय्यदना मुहम्मद रसूलुल्लाह ﷺ अल्लाह के आखिरी नबी और रसूल हैं। कलिमा यही कहता है: “मैं गवाही देता हूँ कि अल्लाह के सिवा कोई माबूद नहीं, और मैं गवाही देता हूँ कि मुहम्मद ﷺ अल्लाह के रसूल हैं।”</string>
+    <string name="hudhud_faith_told_risalat_2">कुरआन में है: “मुहम्मद तुम्हारे मर्दों में से किसी के बाप नहीं, मगर अल्लाह के रसूल और सब नबियों के आखिरी (खातमुन्नबिय्यीन) हैं” (33:40)। और: “बेशक अल्लाह और उसके फरिश्ते नबी पर दरूद भेजते हैं; ऐ ईमान वालो, तुम भी उन पर दरूद और सलाम भेजो” (33:56) — इसलिए मुसलमान कहते हैं: सल्लल्लाहु अलैहि व सल्लम।</string>
+    <string name="hudhud_faith_mode_title">धार्मिक और निजी सामग्री</string>
+    <string name="hudhud_faith_mode_help">धर्म का सवाल पूछने पर जवाब हमेशा मिलता है। यहाँ आप चुनते हैं कि बिना पूछे क्या दिखे। यह चुनाव सिर्फ इसी डिवाइस पर रहता है।</string>
+    <string name="hudhud_faith_mode_quiet">बंद</string>
+    <string name="hudhud_faith_mode_tab">टैब दिखाएँ</string>
+    <string name="hudhud_faith_mode_full">पूरा</string>
+    <string name="hudhud_faith_offer">ऐसे सवालों के लिए एक अलग निजी टैब रखा जा सकता है। इसे आप हुदहुद की सेटिंग में कभी भी बदल सकते हैं।</string>
+    <string name="hudhud_faith_offer_yes">निजी टैब दिखाएँ</string>
+    <string name="hudhud_vm_ready">तैयार हो रहा हूँ…</string>
+    <string name="hudhud_vm_heard">सुन लिया…</string>
+    <string name="hudhud_vm_thinking">देख रहा हूँ…</string>
+    <string name="hudhud_vm_voice">आवाज आ रही है…</string>
+    <string name="hudhud_vm_example">बोलिए, जैसे: आज की सेल</string>
+    <string name="hudhud_mic_fault">इस बार माइक नहीं चला। फिर से कोशिश करें, या सवाल लिख दें।</string>
+    <string name="hudhud_mic_refused">आपकी बात सुनने के लिए माइक की अनुमति चाहिए। यहीं से अनुमति दें, या सवाल लिख दें।</string>
+    <string name="hudhud_mic_service">मोबाइल की आवाज पहचानने वाली सेवा अभी जवाब नहीं दे रही। थोड़ी देर बाद कोशिश करें, या सवाल लिख दें।</string>
+    <string name="hudhud_mic_again">फिर कोशिश करें</string>
+    <string name="hudhud_mic_box">मोबाइल का वॉइस सर्च खोलें</string>
+    <string name="hudhud_act_on_phone">यह मैं मोबाइल पर दिखाता हूँ। यहाँ मैं लिखकर जवाब देता हूँ।</string>
+    <string name="hudhud_log_owner_only">सवालों की सूची सिर्फ मालिक खोल सकते हैं।</string>
+    <!-- BATCH H: end. -->
 </resources>
