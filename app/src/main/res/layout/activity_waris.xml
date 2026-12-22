@@ -230,6 +230,16 @@
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
+                <!-- "Could not read your book" and Try again, when the heirs and the links could not be read (ui/ReadFailed). -->
+                <LinearLayout
+                    android:id="@+id/warisReadFailed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/warisOwnerOff"
                     android:layout_width="match_parent"
@@ -340,7 +350,8 @@
                     android:text="@string/waris_links_empty"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_muted"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/warisLinks"

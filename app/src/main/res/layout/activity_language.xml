@@ -58,7 +58,9 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- With the band above, moved into the list's scroll on a phone on its side (LanguageActivity). -->
     <LinearLayout
+        android:id="@+id/langTitles"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"

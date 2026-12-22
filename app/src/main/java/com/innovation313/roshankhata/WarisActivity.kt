@@ -20,6 +20,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -39,6 +41,7 @@ import com.innovation313.roshankhata.ui.ChoiceSheet
 import com.innovation313.roshankhata.ui.FormBox
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.QrImage
+import com.innovation313.roshankhata.ui.ReadFailed
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
 import kotlinx.coroutines.Dispatchers
@@ -126,7 +129,8 @@ class WarisActivity : BaseActivity() {
         findViewById<View>(R.id.warisMain).visibility = if (viewer) View.GONE else View.VISIBLE
         if (viewer) {
             findViewById<TextView>(R.id.tvWarisViewer).text = WarisAndroid.heirCopyOf(this)
-                ?.let { getString(R.string.waris_heir_copy_banner, Format.isolate(it)) + "\n\n" + getString(R.string.waris_viewer_note) }
+                // Not the banner's sentence, which ends "tap to leave": there is nothing to tap here but the button (RK-201).
+                ?.let { getString(R.string.viewer_shop, Format.isolate(it)) + "\n\n" + getString(R.string.waris_viewer_note) }
                 ?: getString(R.string.waris_viewer_note)
             return
         }
@@ -138,9 +142,13 @@ class WarisActivity : BaseActivity() {
                         owner.state(), owner.views(), WarisAndroid.heir(applicationContext).links(),
                         owner.refuseLeft().isNotEmpty(), owner.relaysRefusing().isNotEmpty()
                     )
-                }.getOrNull()
-            } ?: return@launch
+                }.onFailure { android.util.Log.e("Waris", "read failed", it) }.getOrNull()
+            }
             if (isFinishing || isDestroyed) return@launch
+            // Could not be read: said, with Try again (RK-195). It left the heading "My heirs" with nothing under it.
+            val failed = findViewById<LinearLayout>(R.id.warisReadFailed)
+            if (read == null) { ReadFailed.show(failed) { render() }; return@launch }
+            ReadFailed.clear(failed)
             paintOwner(read)
             paintLinks(read.links)
         }
@@ -222,9 +230,24 @@ class WarisActivity : BaseActivity() {
                     row.findViewById<View>(R.id.heirActions).visibility = View.GONE
                 }
             }
-            row.findViewById<View>(R.id.btnHeirRemove).setOnClickListener { askRemove(h) }
+            row.findViewById<View>(R.id.btnHeirRemove).setOnClickListener { askRemove(h, asked = v != null && (v.pending || v.allowed)) }
+            stackActions(row.findViewById(R.id.heirActions))
             TextFit.relax(row)
             heirsBox.addView(row)
+        }
+    }
+
+    /** Refuse and Allow now one above the other at larger text (RK-188): side by side each lost the word that says which is which. */
+    private fun stackActions(actions: LinearLayout) {
+        if (resources.configuration.fontScale < TextFit.STACK_SCALE) return
+        actions.orientation = LinearLayout.VERTICAL
+        for (i in 0 until actions.childCount) {
+            (actions.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
+                width = LinearLayout.LayoutParams.MATCH_PARENT
+                weight = 0f
+                marginStart = 0
+                topMargin = if (i > 0) (8 * resources.displayMetrics.density).toInt() else 0
+            }
         }
     }
 
@@ -282,9 +305,14 @@ class WarisActivity : BaseActivity() {
 
     // ------------------------------------------------------------------ helpers
 
-    /** [work] on the app's scope (never cut by leaving), then [done] here if the screen is still up. */
-    private fun <T> act(work: suspend () -> T, done: (T) -> Unit) {
-        if (busy) return
+    /**
+     * [work] on the app's scope (never cut by leaving), then [done] here if the screen is still up. [failed] is what a
+     * failure means for THIS action (RK-189): one sentence for all of them, "the book could not be opened", read after
+     * a refusal that failed as if the book were safely closed, while the heir's wait was still running.
+     */
+    private fun <T> act(work: suspend () -> T, failed: Int = R.string.waris_action_failed, done: (T) -> Unit) {
+        // Still at the last thing asked: said, not a tap that does nothing.
+        if (busy) { Toast.makeText(this, R.string.waris_working, Toast.LENGTH_SHORT).show(); return }
         busy = true
         Toast.makeText(this, R.string.waris_working, Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
@@ -293,7 +321,7 @@ class WarisActivity : BaseActivity() {
             if (isFinishing || isDestroyed) return@launch
             result.onSuccess(done).onFailure {
                 android.util.Log.e("Waris", "failed", it)
-                tell(getString(R.string.waris_open_failed))
+                tell(getString(failed))
             }
             render()
         }
@@ -303,14 +331,20 @@ class WarisActivity : BaseActivity() {
         MaterialAlertDialogBuilder(this).setMessage(message).setPositiveButton(R.string.ok, null).show()
     }
 
-    private fun say(r: Waris.Result, ok: String) = tell(
+    private fun say(r: Waris.Result, ok: String, failed: Int = R.string.waris_action_failed) = tell(
         when (r) {
             is Waris.Result.Done -> if (r.partly) ok + "\n\n" + getString(R.string.waris_partly) else ok
-            is Waris.Result.Failed -> whyWords(r.why)
+            is Waris.Result.Failed -> whyWords(r.why, failed)
         }
     )
 
-    private fun whyWords(why: Waris.Why): String = getString(
+    /** The relays' own reason in words; for a refusal that did not go through, first that it did not. */
+    private fun whyWords(why: Waris.Why, failed: Int): String {
+        val reason = whyWord(why) ?: return getString(failed)
+        return if (failed == R.string.waris_refuse_failed) getString(failed) + "\n\n" + getString(reason) else getString(reason)
+    }
+
+    private fun whyWord(why: Waris.Why): Int? =
         when (why) {
             Waris.Why.HALTED -> R.string.waris_halted
             Waris.Why.FULL -> R.string.waris_full
@@ -321,9 +355,8 @@ class WarisActivity : BaseActivity() {
             Waris.Why.WAITING -> R.string.waris_not_open_yet
             Waris.Why.NO_COPY -> R.string.waris_no_copy
             Waris.Why.OFFLINE -> R.string.waris_offline
-            else -> R.string.waris_open_failed
+            else -> null
         }
-    )
 
     private fun confirm(title: String?, body: String, yes: String, go: () -> Unit) {
         MaterialAlertDialogBuilder(this).apply { title?.let { setTitle(it) } }
@@ -361,7 +394,22 @@ class WarisActivity : BaseActivity() {
         val v = LayoutInflater.from(this).inflate(R.layout.dialog_waris_qr, null)
         v.findViewById<TextView>(R.id.tvQrTitle).text = title
         v.findViewById<TextView>(R.id.tvQrSteps).text = steps
-        v.findViewById<ImageView>(R.id.ivQrCode).setImageBitmap(picture)
+        v.findViewById<ImageView>(R.id.ivQrCode).apply {
+            setImageBitmap(picture)
+            // The whole code in sight on a tablet or a phone on its side (RK-188): as wide as the page it was taller
+            // than the screen, and a code half shown cannot be scanned.
+            val screen = resources.displayMetrics
+            val side = minOf(screen.widthPixels - (40 * screen.density).toInt(), (screen.heightPixels * QR_SHARE).toInt())
+            layoutParams = layoutParams.apply { width = side; height = side }
+        }
+        // Drawn behind the bars (Android 15+), the title sat under the clock: their room goes on the page's own padding.
+        val page = v.findViewById<View>(R.id.warisQrPage)
+        val base = intArrayOf(page.paddingLeft, page.paddingTop, page.paddingRight, page.paddingBottom)
+        ViewCompat.setOnApplyWindowInsetsListener(page) { p, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            p.setPadding(base[0] + bars.left, base[1] + bars.top, base[2] + bars.right, base[3] + bars.bottom)
+            insets
+        }
         v.findViewById<MaterialButton>(R.id.btnQrMain).apply {
             if (mainLabel == null) visibility = View.GONE
             else { text = mainLabel; setOnClickListener { onMain?.invoke() } }
@@ -406,15 +454,23 @@ class WarisActivity : BaseActivity() {
             })
             val body = FormBox.column(this@WarisActivity, box)
             TextFit.relax(body)
-            MaterialAlertDialogBuilder(this@WarisActivity)
+            val dialog = MaterialAlertDialogBuilder(this@WarisActivity)
                 .setTitle(R.string.waris_add_heir)
                 .setView(body)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.ok) { _, _ ->
-                    val name = box.text.toString().trim()
-                    if (name.isNotEmpty()) pickWait(name)
-                }
+                .setPositiveButton(R.string.ok, null)
                 .show()
+            // Wired after show(): a blank name closed the box as if the heir had been added (RK-201).
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val name = box.text.toString().trim()
+                if (name.isEmpty()) {
+                    box.error = getString(R.string.waris_heir_name)
+                    box.requestFocus()
+                } else {
+                    dialog.dismiss()
+                    pickWait(name)
+                }
+            }
         }
     }
 
@@ -438,8 +494,9 @@ class WarisActivity : BaseActivity() {
         lifecycleScope.launch {
             val code = withContext(Dispatchers.IO) {
                 runCatching { WarisAndroid.owner(applicationContext).ownerCodeOf(h.hid, WarisAndroid.shopName(applicationContext)) }.getOrNull()
-            } ?: return@launch
+            }
             if (isFinishing || isDestroyed) return@launch
+            if (code == null) { tell(getString(R.string.waris_code_unreadable)); return@launch }
             val name = Format.isolate(h.name)
             showCode(
                 getString(R.string.waris_show_code_title, name),
@@ -465,18 +522,20 @@ class WarisActivity : BaseActivity() {
         act({ WarisAndroid.owner(app).snapshot(WarisAndroid.book(app), force = true) }) { r -> say(r, getString(R.string.waris_copy_sent)) }
     }
 
-    private fun askRemove(h: Waris.HeirEntry) = confirm(
+    /** [asked]: a request of theirs is open (or allowed) now, so a removal that failed leaves it open. */
+    private fun askRemove(h: Waris.HeirEntry, asked: Boolean) = confirm(
         getString(R.string.waris_remove_heir), getString(R.string.waris_remove_heir_body, Format.isolate(h.name)), getString(R.string.waris_remove_heir)
     ) {
         val app = applicationContext
-        act({ WarisAndroid.owner(app).removeHeir(h.hid, WarisAndroid.book(app)) }) { r -> if (r is Waris.Result.Failed) say(r, "") }
+        val failed = if (asked) R.string.waris_refuse_failed else R.string.waris_action_failed
+        act({ WarisAndroid.owner(app).removeHeir(h.hid, WarisAndroid.book(app)) }, failed) { r -> if (r is Waris.Result.Failed) say(r, "", failed) }
     }
 
     private fun refuse(h: Waris.HeirEntry) {
-        act({ WarisAndroid.refuse(applicationContext, h.hid) }) { r ->
+        act({ WarisAndroid.refuse(applicationContext, h.hid) }, R.string.waris_refuse_failed) { r ->
             // Not on every relay yet: said as such; the app keeps asking them in the background (W6).
             if (r is Waris.Result.Done && r.partly) tell(getString(R.string.waris_refusal_partial))
-            else say(r, getString(R.string.waris_refused))
+            else say(r, getString(R.string.waris_refused), R.string.waris_refuse_failed)
         }
     }
 
@@ -489,6 +548,7 @@ class WarisActivity : BaseActivity() {
     private fun askTurnOff() = confirm(getString(R.string.waris_turn_off), getString(R.string.waris_turn_off_body), getString(R.string.waris_turn_off)) {
         act({ WarisAndroid.owner(applicationContext).turnOff() }) { r ->
             if (r is Waris.Result.Done && r.partly) tell(getString(R.string.waris_partly))
+            else if (r is Waris.Result.Failed) say(r, "")
         }
     }
 
@@ -508,8 +568,9 @@ class WarisActivity : BaseActivity() {
         if (code != null) { showHeirCodeOf(l, code); return }
         // The book is opened for the code (KhataDatabase.get, which waits while a restore holds it): off the main thread too.
         lifecycleScope.launch {
-            val qr = withContext(Dispatchers.IO) { runCatching { WarisAndroid.heir(applicationContext).heirCode(l) }.getOrNull() } ?: return@launch
+            val qr = withContext(Dispatchers.IO) { runCatching { WarisAndroid.heir(applicationContext).heirCode(l) }.getOrNull() }
             if (isFinishing || isDestroyed) return@launch
+            if (qr == null) { tell(getString(R.string.waris_code_unreadable)); return@launch }
             showHeirCodeOf(l, qr)
         }
     }
@@ -531,9 +592,9 @@ class WarisActivity : BaseActivity() {
     private fun askOpen(l: Waris.Link) = confirm(
         getString(R.string.waris_open), getString(R.string.waris_open_body, Format.isolate(l.shop), getString(R.string.viewer_menu)), getString(R.string.waris_open)
     ) {
-        act({ WarisAndroid.openHeirCopy(this, l) }) { r ->
+        act({ WarisAndroid.openHeirCopy(this, l) }, R.string.waris_open_failed) { r ->
             when (r) {
-                is WarisAndroid.HeirCopy.NotOpened -> tell(whyWords(r.failed.why))
+                is WarisAndroid.HeirCopy.NotOpened -> tell(whyWords(r.failed.why, R.string.waris_open_failed))
                 is WarisAndroid.HeirCopy.Loaded -> when (r.outcome) {
                     is ViewerSync.Outcome.Loaded, is ViewerSync.Outcome.LoadedWithoutPhotos ->
                         // The open book changed: every screen goes, and the app starts again through the gate (App Lock).
@@ -611,6 +672,8 @@ class WarisActivity : BaseActivity() {
     private companion object {
         /** The card's picture in the cache's receipts/ folder; never left there (W7). */
         const val CARD_FILE = "waris_card.png"
+        /** A code's tallest, as a share of the screen's height. */
+        const val QR_SHARE = 0.6f
     }
 }
 

@@ -54,6 +54,8 @@ class LanguageActivity : BaseActivity() {
         private const val PREFS = "language"
         private const val KEY_CHOSEN = "chosen"
         private const val STATE_MARKED = "marked"
+        /** A screen lower than this has no room for a fixed head over the list. */
+        private const val SHORT_DP = 480
 
         /**
          * True once the user has picked a language on first run. Read by the front door's setup step on the main
@@ -102,6 +104,7 @@ class LanguageActivity : BaseActivity() {
         setContentView(R.layout.activity_language)
         setupRunning = !SetupProgress.isDone(this)
         fitBars()
+        scrollHeadWhenShort()
 
         if (setupRunning) {
             com.innovation313.roshankhata.ui.StepDots.show(
@@ -137,6 +140,23 @@ class LanguageActivity : BaseActivity() {
         langs.firstOrNull { it.tag == marked }?.let { findViewById<View>(it.id) }?.let { row ->
             row.post { row.requestRectangleOnScreen(android.graphics.Rect(0, 0, row.width, row.height), true) }
         }
+    }
+
+    /**
+     * On a phone on its side (under [SHORT_DP] high) the band and the titles go into the list's scroll (22 Dec 2026,
+     * RK-188): fixed above it they left about one line for nine languages. Continue stays fixed at the foot.
+     */
+    private fun scrollHeadWhenShort() {
+        if (resources.configuration.screenHeightDp >= SHORT_DP) return
+        val scroll = findViewById<android.widget.ScrollView>(R.id.langScroll)
+        val page = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        for (id in intArrayOf(R.id.langHeader, R.id.langTitles, R.id.langList)) {
+            val part = findViewById<View>(id)
+            (part.parent as android.view.ViewGroup).removeView(part)
+            page.addView(part, android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        scroll.addView(page)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
