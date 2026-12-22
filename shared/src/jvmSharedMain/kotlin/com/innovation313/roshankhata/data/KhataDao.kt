@@ -2530,23 +2530,35 @@ interface KhataDao {
         return row
     }
 
-    @Query("SELECT * FROM staff_attendance WHERE day >= :from AND day < :to")
-    fun observeAttendanceBetween(from: Long, to: Long): Flow<List<StaffAttendance>>
+    /** The marks of the dates in [from, to), whatever zone each was made in ([PlainDay]); as they are stored. */
+    @Query(
+        "SELECT * FROM staff_attendance WHERE (day + 43200000) / 86400000 >= (:from + 43200000) / 86400000 " +
+            "AND (day + 43200000) / 86400000 < (:to + 43200000) / 86400000"
+    )
+    fun attendanceRowsBetween(from: Long, to: Long): Flow<List<StaffAttendance>>
+
+    /** [attendanceRowsBetween], one mark a person a day, on this device's own days. */
+    fun observeAttendanceBetween(from: Long, to: Long): Flow<List<StaffAttendance>> = attendanceRowsBetween(from, to).map(PlainDay::marks)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAttendanceRow(mark: StaffAttendance)
 
-    @Query("SELECT * FROM staff_attendance WHERE staffId = :staffId AND day = :day LIMIT 1")
+    @Query("SELECT * FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 ORDER BY uid DESC LIMIT 1")
     suspend fun attendanceOn(staffId: Long, day: Long): StaffAttendance?
 
     /** A day marked; marking the same day again changes that row, keeping its id and uid (as [saveScheme]). */
     @Transaction
     suspend fun markAttendance(mark: StaffAttendance) {
         val here = attendanceOn(mark.staffId, mark.day)
+        // The same day marked in another zone too: one row is left (H3-11).
+        if (here != null) clearOtherMarks(mark.staffId, mark.day, here.id)
         saveAttendanceRow(if (here != null) mark.copy(id = here.id, uid = here.uid) else mark)
     }
 
-    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND day = :day")
+    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 AND id != :keep")
+    suspend fun clearOtherMarks(staffId: Long, day: Long, keep: Long)
+
+    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000")
     suspend fun clearAttendance(staffId: Long, day: Long)
 
     @Query("SELECT * FROM staff_payments WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp")

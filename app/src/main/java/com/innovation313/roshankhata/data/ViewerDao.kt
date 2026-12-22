@@ -165,6 +165,7 @@ class ViewerDao(private val real: KhataDao) : KhataDao by real {
     override suspend fun writeStaffEdit(before: Staff, after: Staff, user: String?): Staff? = refused()
     override suspend fun saveAttendanceRow(mark: StaffAttendance): Unit = refused()
     override suspend fun markAttendance(mark: StaffAttendance): Unit = refused()
+    override suspend fun clearOtherMarks(staffId: Long, day: Long, keep: Long): Unit = refused()
     override suspend fun clearAttendance(staffId: Long, day: Long): Unit = refused()
     override suspend fun insertStaffPayment(payment: StaffPayment): Long = refused()
     override suspend fun insertStaffPaymentAudited(payment: StaffPayment): Long = refused()

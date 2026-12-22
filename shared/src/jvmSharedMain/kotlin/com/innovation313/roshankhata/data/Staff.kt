@@ -77,6 +77,29 @@ data class StaffAttendance(
     val uid: String? = Uid.next()
 )
 
+/**
+ * A day kept as "local midnight", told alike in every time zone (22 Dec 2026, H3-11): a mark made in Karachi stood on the
+ * day before on a computer set to Riyadh, and the same absence marked on both was two rows and cost the worker a second
+ * day's pay. Midnight of one date in any zone from UTC-11 to UTC+12 falls on one day number once half a day is added.
+ */
+object PlainDay {
+    fun number(midnight: Long): Long = Math.floorDiv(midnight + 43_200_000L, 86_400_000L) // 24 h on purpose
+
+    /** [midnight], of whatever zone, as this device's midnight of the same date. */
+    fun here(midnight: Long): Long {
+        if (DayMath.startOfDay(midnight) == midnight) return midnight
+        val utc = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = number(midnight) * 86_400_000L } // 24 h on purpose
+        val local = Calendar.getInstance().apply {
+            clear(); set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+        }
+        return DayMath.startOfDay(local.timeInMillis)
+    }
+
+    /** One mark a person a day, each on this device's own midnight; of two for one day every device keeps the same one. */
+    fun marks(rows: List<StaffAttendance>): List<StaffAttendance> =
+        rows.groupBy { it.staffId to number(it.day) }.values.map { same -> same.maxBy { it.uid.orEmpty() }.let { it.copy(day = here(it.day)) } }
+}
+
 /** Money handed over: an advance, or salary paid. Never interest — an advance is returned as it was given. */
 @Entity(tableName = "staff_payments", indices = [Index(value = ["staffId"]), Index("uid")])
 data class StaffPayment(
