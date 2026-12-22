@@ -255,6 +255,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
             com.innovation313.roshankhata.data.Access.machineId = { MachineId.read() }
             com.innovation313.roshankhata.data.Digits.nativeOnPrint = it.nativeDigits()
             RadarDesk.attach(it)
+            ZoneDesk.attach(it)
         }
     }
     // This computer's own counts of the app's openings and the calculator's sums (17 Nov 2026, the phone's UsageLog), beside
@@ -1023,7 +1024,9 @@ private fun Book(
                     StatementPrint(words, rtl, shopName() ?: words.text(W.app_name), party.name, party.phone, rows,
                         opening = opening, periodFrom = from, accountBalance = if (from == null) null else all.sumOf(sign),
                         isCustomer = party.isCustomer,
-                        shopLogo = withContext(Dispatchers.IO) { images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() } }),
+                        shopLogo = withContext(Dispatchers.IO) { images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() } },
+                        // The shop's QR, signature and seal, as on the phone's statement (RK-268).
+                        marks = withContext(Dispatchers.IO) { StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl)) }),
                     words.text(W.pdf_stmt_title, party.name)
                 )
             }
@@ -1487,7 +1490,8 @@ private fun Book(
                         // Order, the summary line with the page's tools, the parties as cards — and the chosen account
                         // beside it. The head's line counts customers and suppliers apart (the audit: it said "customers").
                         PageHeader(word(W.nav_khata), khataCountLine(parties), Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
-                            IconAction(if (totalsHidden) "ic_eye_closed" else "ic_eye_open", word(if (totalsHidden) W.balance_show else W.balance_hide), { setTotalsHidden(!totalsHidden) })
+                            // A cashier sees dots here whatever the eye says (H4-13): no eye for him.
+                            if (com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)) IconAction(if (totalsHidden) "ic_eye_closed" else "ic_eye_open", word(if (totalsHidden) W.balance_show else W.balance_hide), { setTotalsHidden(!totalsHidden) })
                         }
                         BoxWithConstraints(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp)) {
                             // The list is the mockup's 340 dp on the owner's laptop, a little wider on a wide window.
@@ -1584,9 +1588,10 @@ private fun Book(
                                         val owing = com.innovation313.roshankhata.data.NameOrder.sortedBy(parties.filter { kotlin.math.abs(it.balance) >= com.innovation313.roshankhata.data.Money.halfCoin }) { it.name }
                                         val sheets = withContext(Dispatchers.IO) {
                                             val shopLogo = images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() }
+                                            val marks = StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl))
                                             owing.map { p ->
                                                 StatementPrint(words, rtl, shopName() ?: words.text(W.app_name), p.name, p.phone,
-                                                    dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo)
+                                                    dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo, marks = marks)
                                             }
                                         }
                                         if (sheets.isNotEmpty()) {
@@ -2662,7 +2667,7 @@ private fun Book(
             }
         }
     }
-    if (reporting) ReportProblemDialog(words, home) { reporting = false }
+    if (reporting) ReportProblemDialog(words, home, { dao.totalEntryCount() }) { reporting = false }
     receipt?.let { job ->
         val lines = job.lines
         // The receipt as a picture too (the phone's EntryDetail share), for WhatsApp or a folder.
