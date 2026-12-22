@@ -29,6 +29,7 @@ HEADER = (
 IMPORTS = """package com.innovation313.roshankhata.desktop.invoice
 
 import com.innovation313.roshankhata.data.DateWords
+import com.innovation313.roshankhata.data.DaySpans
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.Fefo
 import com.innovation313.roshankhata.data.InspectorBatch
