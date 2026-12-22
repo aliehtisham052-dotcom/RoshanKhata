@@ -67,13 +67,7 @@ object BackupImages {
         val zip = File(dir, "images.zip")
 
         return try {
-            ZipOutputStream(FileOutputStream(zip).buffered()).use { out ->
-                for ((entryName, file) in sources) {
-                    out.putNextEntry(ZipEntry(entryName))
-                    file.inputStream().buffered().use { it.copyTo(out) }
-                    out.closeEntry()
-                }
-            }
+            PhotoArchive.zip(sources, FileOutputStream(zip).buffered())
             zip
         } catch (e: Exception) {
             // A half-written zip must never be uploaded as a backup. Drop it.
@@ -81,6 +75,9 @@ object BackupImages {
             null
         }
     }
+
+    /** What tells this shop's photos from the ones last sent ([PhotoArchive.signature]); null when it has none. */
+    suspend fun signature(context: Context, dao: KhataDao): String? = PhotoArchive.signature(collectFiles(context, dao))
 
     // ---------- A helper's copy: the book and its photos in one file ----------
     //
@@ -392,10 +389,9 @@ object BackupImages {
                         target.parentFile?.mkdirs()
                         // L56 (8 Nov 2026): a few KB of zip can inflate to gigabytes. One picture is never past
                         // MAX_ENTRY bytes and the whole copy never past MAX_TOTAL; past either, what was written
-                        // of that file is removed and the unpacking stops (the pictures before it stay).
-                        val room = minOf(MAX_ENTRY, MAX_TOTAL - total)
-                        val ok = FileOutputStream(target).buffered().use { o -> copyCapped(zin, o, room)?.also { total += it } != null }
-                        if (!ok) { target.delete(); break }
+                        // of that file is removed and the unpacking stops (the pictures before it stay). The picture
+                        // already there gives way only to a whole one (22 Dec 2026, D-15).
+                        total += PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, MAX_TOTAL - total)) ?: break
                         written++
                     }
                 }

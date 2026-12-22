@@ -1,7 +1,6 @@
 package com.innovation313.roshankhata.data
 
 import android.content.Context
-import androidx.room.Room
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -244,14 +243,22 @@ object Businesses {
      * ACTIVE business only, and a preview read of some other shop's numbers
      * must never be able to touch (or be confused with) the instance a
      * live screen is holding.
+     *
+     * Through [KhataDatabase.openOther] (22 Dec 2026, audit B-05): it opened the
+     * file without BookRecovery's helper, and Android's own one deletes a
+     * damaged book as it opens it, before the owner had agreed to anything.
+     * A damaged book is kept aside now and this THROWS: the caller says that
+     * the figures are unknown.
      */
     suspend fun summaryOf(context: Context, business: Business): BusinessDeleteSummary =
         withContext(Dispatchers.IO) {
-            val db = Room.databaseBuilder(
-                context.applicationContext,
-                KhataDatabase::class.java,
-                business.file
-            ).addMigrations(*ALL_MIGRATIONS).build()
+            // Never written to: there is nothing in it, and a look must not make its file.
+            if (!context.applicationContext.getDatabasePath(business.file).exists()) {
+                // Not there because it was set aside as damaged: its figures are unknown, not nought.
+                if (BookRecovery.waits(context, business.file)) error("the book was set aside as damaged")
+                return@withContext BusinessDeleteSummary(partyCount = 0, netBalance = 0.0)
+            }
+            val db = KhataDatabase.openOther(context, business) ?: error("the open shop's figures are not asked here")
             try {
                 db.khataDao().deleteSummary()
             } finally {
@@ -345,6 +352,11 @@ object Businesses {
         runCatching { forgetLeftovers(context, id, target.file) }
         // The highest id stays remembered, so this one is never given out again.
         prefs(context).edit().putLong(KEY_HIGHEST, maxOf(prefs(context).getLong(KEY_HIGHEST, 0L), id)).commit()
+
+        // A restore of this shop cut short would have left its pictures' map; and what was written to be shared
+        // (statements, invoices, receipts) may name its customers (22 Dec 2026, audit C-08).
+        runCatching { ImageReattach.forget(context, id) }
+        CacheSweep.all(context)
 
         // The registry row itself, last.
         save(context, list(context).filterNot { it.id == id })

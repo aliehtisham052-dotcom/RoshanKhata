@@ -73,7 +73,7 @@ object BackupReminder {
     fun isLapsedBackup(context: Context, businessId: Long): Boolean {
         val last = lastBackupAtOf(context, businessId)
         if (last == 0L) return false
-        return System.currentTimeMillis() - last > WEEK_MS
+        return DeviceClock.elapsed(last, System.currentTimeMillis()) > WEEK_MS
     }
 
     /**
@@ -92,8 +92,10 @@ object BackupReminder {
             val marker = key(context) + "_first_data"
             val first = prefs.getLong(marker, 0)
             if (first == 0L) { prefs.edit().putLong(marker, now).apply(); return false }
+            // First seen under a clock that ran ahead: its week starts now (22 Dec 2026, H3-04).
+            if (first > now) { prefs.edit().putLong(marker, now).apply(); return false }
             return now - first > WEEK_MS
         }
-        return now - last > WEEK_MS
+        return DeviceClock.elapsed(last, now) > WEEK_MS
     }
 }

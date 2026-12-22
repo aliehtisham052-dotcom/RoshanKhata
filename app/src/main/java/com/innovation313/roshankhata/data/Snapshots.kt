@@ -160,8 +160,36 @@ object Snapshots {
             // against this book from now on. Not on the rebuild after corruption (rebuildMissingBook), which is held.
             if (result is RestoreResult.Ok) runCatching { DriveBackup.ownerShrank(app, KhataDatabase.get(app).khataDao()) }
             synchronized(runState) { runState.value?.let { runState.value = it.copy(result = result) } }
+            // After the owner has been told: the check of the kept copy reads a whole book.
+            if (result is RestoreResult.Ok) runCatching { trimAfterRestore() }
         }
         return true
+    }
+
+    /** The copy of the book the last good [restore] kept before it replaced it. */
+    @Volatile private var lastKept: File? = null
+
+    /**
+     * Going back to a daily copy keeps the book as it was each time and nothing ever let one go (22 Dec 2026, D-16): five
+     * tries on a 200 MB book filled a gigabyte. The same three as [keepNow] leaves, and by its rule a damaged book's copy
+     * pushes no good one out. The copy just gone back to is left alone while its steps are on the screen.
+     */
+    private fun trimAfterRestore() {
+        val kept = lastKept ?: return
+        val prefix = Regex("^(khata-(?:b\\d+-)?)\\d{8}-").find(kept.name)?.groupValues?.get(1) ?: return
+        if (isHealthy(kept)) trimBeforeRestore(kept, prefix, run.value?.snapshot?.file)
+    }
+
+    /**
+     * Copies kept before a restore, trimmed to [KEEP_BEFORE_RESTORE] with [kept], the one just made: that one always stays,
+     * for by its name it is the oldest while the clock is behind (H3-02). [alsoKeep] is not touched either.
+     */
+    private fun trimBeforeRestore(kept: File, prefix: String, alsoKeep: File? = null) {
+        val mine = Regex("^" + Regex.escape(prefix) + "\\d{8}-\\d{4}(\\d{2})?(-\\d+)?\\.db$")
+        kept.parentFile?.listFiles { f -> mine.matches(f.name) && f.name != kept.name && f.name != alsoKeep?.name }
+            ?.sortedByDescending { it.name }
+            ?.drop(KEEP_BEFORE_RESTORE - 1)
+            ?.forEach { it.delete(); File(it.path + "-wal").delete(); File(it.path + "-journal").delete(); File(it.path + "-shm").delete() }
     }
 
     /** The owner has read how the restore in [run] ended: the next one may start. */
@@ -253,7 +281,10 @@ object Snapshots {
      */
     @androidx.annotation.WorkerThread
     fun rebuildMissingBook(context: Context, live: File): Snapshot? {
-        for (snap in list(context)) {
+        // A copy dated after today was made while the clock ran ahead, or the clock is behind now (22 Dec 2026, H3-01): the
+        // day in its name says nothing, so those come after the others, by the newest entry each one holds.
+        val ordered = DeviceClock.rebuildOrder(list(context), dayName(java.util.Date()), { dayName(java.util.Date(it.takenOn)) }) { newestEntryOf(it.file) }
+        for (snap in ordered) {
             // A copy a NEWER build wrote is passed over, as the owner's restore refuses it (21 Dec 2026 review, L5,
             // BC-1582): put in place, Room could not open it (no downgrade) and the book would not open at all.
             if (!canOpen(userVersionOf(snap.file))) continue
@@ -266,6 +297,16 @@ object Snapshots {
         }
         return null
     }
+
+    /** "20261222": how a daily copy names its day, always in 0-9. */
+    private fun dayName(date: java.util.Date): String = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ENGLISH).format(date)
+
+    /** The newest entry's time in the copy [file], read-only; 0 when it has none or cannot be read. */
+    private fun newestEntryOf(file: File): Long = try {
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR).use { db ->
+            db.rawQuery("SELECT COALESCE(MAX(timestamp), 0) FROM transactions", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+        }
+    } catch (_: Exception) { 0L }
 
     /**
      * The folder's list of names written out to the storage (2 Dec 2026, the review of C2): a rename is durable only
@@ -305,6 +346,7 @@ object Snapshots {
             if (!keepTmp.renameTo(keep)) { keepTmp.delete(); logs.forEach { it.second.delete() }; return RestoreResult.Failed }
             // The kept name is on the disk before the book is replaced: a power cut after the swap still finds it.
             syncDir(dir)
+            lastKept = keep
         }
         onStep(Step.KEPT)
 
@@ -472,13 +514,7 @@ object Snapshots {
                 if (wal.isFile && wal.length() > 0) wal.inputStream().use { i -> File(target.path + "-wal").outputStream().use { o -> i.copyTo(o) } }
             }
             // The sick copy does not push a good one out of the three kept.
-            if (healthy) {
-                val mine = Regex("^" + Regex.escape(prefix) + "\\d{8}-\\d{4}(\\d{2})?(-\\d+)?\\.db$")
-                dir.listFiles { f -> mine.matches(f.name) }
-                    ?.sortedByDescending { it.name }
-                    ?.drop(KEEP_BEFORE_RESTORE)
-                    ?.forEach { it.delete(); File(it.path + "-wal").delete(); File(it.path + "-journal").delete(); File(it.path + "-shm").delete() }
-            }
+            if (healthy) trimBeforeRestore(target, prefix)
             true
         } catch (_: Exception) {
             false
@@ -651,8 +687,13 @@ object Snapshots {
             val dir = File(context.filesDir, "snapshots").apply { mkdirs() }
             val target = File(dir, "$prefix$today.db")
             // Written whole and checked, then renamed — a crash mid-copy leaves a .tmp to
-            // ignore, never a half-file that looks like a snapshot.
-            if (!copyWhole(database, source, target)) return
+            // ignore, never a half-file that looks like a snapshot. One that could not be made is said in the bell from
+            // the first day on (22 Dec 2026, D-10): it was tried and dropped every day without a word.
+            if (!copyWhole(database, source, target)) {
+                BackupMarks.copyFailed(context, business.id, whyNoCopy(source, dir))
+                return
+            }
+            BackupMarks.copyMade(context, business.id)
 
             // Seven stay, the rest go — per business. Each business's
             // snapshots rotate among themselves only: Business 1's filter
@@ -674,15 +715,24 @@ object Snapshots {
             val best = prefs.getInt(bestKey, 0)
             val shrunk = best >= 10 && entries * 2 < best
             if (!shrunk) prefs.edit().putInt(bestKey, maxOf(best, entries)).apply()
-            dir.listFiles { f -> own.matches(f.name) }
-                ?.sortedByDescending { it.name }
-                ?.drop(if (shrunk) KEEP_SHRUNK else KEEP)
-                ?.forEach { it.delete() }
+            // Today's own copy never goes, and none goes while the clock is behind the book (22 Dec 2026, H3-02): by its
+            // name the copy just written was the oldest, and was deleted as soon as it was made.
+            val newest = db.query("SELECT COALESCE(MAX(timestamp), 0) FROM transactions").use { if (it.moveToFirst()) it.getLong(0) else 0L }
+            val byDay = dir.listFiles { f -> own.matches(f.name) }.orEmpty().associateBy { it.name.removeSuffix(".db").takeLast(8) }
+            DeviceClock.copiesToDrop(
+                byDay.keys.toList(), today, if (shrunk) KEEP_SHRUNK else KEEP, DeviceClock.isBehind(System.currentTimeMillis(), newest)
+            ).forEach { byDay[it]?.delete() }
 
             prefs.edit().putString(dayKey, today).apply()
         } catch (_: Exception) {
             // Insurance must never become the accident: whatever went wrong,
-            // the app carries on and tries again tomorrow.
+            // the app carries on and tries again the next time it is asked, and the bell says so meanwhile.
+            runCatching { BackupMarks.copyFailed(context, business.id, BackupMarks.WHY_OTHER) }
         }
     }
+
+    /** Why a copy of [source] could not be written into [dir]: no room for it (with a little to spare), or anything else. */
+    private fun whyNoCopy(source: File, dir: File): String =
+        if (dir.usableSpace < source.length() + File(source.path + "-wal").length() + 5L * 1024 * 1024) BackupMarks.WHY_SPACE
+        else BackupMarks.WHY_OTHER
 }

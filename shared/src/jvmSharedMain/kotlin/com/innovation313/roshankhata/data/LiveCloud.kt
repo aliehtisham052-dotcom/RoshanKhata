@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.data
 
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
@@ -702,9 +703,13 @@ object LiveCloud {
      * or the book left): its parcels there go, and with no device left the
      * relay forgets the book. Best effort; a relay not reached forgets the
      * device itself after a month unused.
+     *
+     * [who]: this device in the book as it was before live sync was paused. A restore pauses it first, and
+     * [LiveSync.identity] says nothing from then on, so without [who] nobody was told (22 Dec 2026, audit D-13). Read it
+     * before [LiveSync.pause] and call [leaveWithin] before [LiveSync.disable], which forgets which relays were greeted.
      */
-    suspend fun leaveAll(sql: SyncSql, http: Http = plain, roads: List<Road> = roads()) {
-        val id = LiveSync.identity(sql) ?: return
+    suspend fun leaveAll(sql: SyncSql, http: Http = plain, roads: List<Road> = roads(), who: LiveSync.Identity? = null) {
+        val id = who ?: LiveSync.identity(sql) ?: return
         for (road in roads) {
             if (getMeta(sql, k("hello", id.book, road.tag)) != id.device) continue
             val pass = token(id.key, id.book, road.base.trimEnd('/'))
@@ -712,6 +717,15 @@ object LiveCloud {
             runCatching { http.call("POST", road.base.trimEnd('/') + "/v1/b/${id.book}/leave", headers, null) }
             setMeta(sql, k("hello", id.book, road.tag), "")
         }
+    }
+
+    /**
+     * [leaveAll] for the end of a restore: waited for at most [limitMs], and nothing it meets (no internet, a relay that
+     * hangs) reaches the caller. The call to a relay cannot be cut short, so past the limit it ends by itself.
+     */
+    suspend fun leaveWithin(sql: SyncSql, who: LiveSync.Identity, limitMs: Long = 5_000L, http: Http = plain, roads: List<Road> = roads()) {
+        val going = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { runCatching { leaveAll(sql, http, roads, who) } }
+        kotlinx.coroutines.withTimeoutOrNull(limitMs) { going.join() }
     }
 
     /**

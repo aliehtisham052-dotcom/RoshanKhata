@@ -354,6 +354,19 @@ object Backup {
     fun parseStream(input: java.io.InputStream, passwords: List<String> = emptyList()): Pair<ImportResult, ParsedBackup?> =
         BackupCodec.parseStream(input, passwords)
 
+    /**
+     * Whether the backup just written to [file] can be read back whole (22 Dec 2026, audit B-02): asked before it takes a
+     * good one's place on Drive or is called done, with the same reading a restore makes. Only a refusal is a no: a phone
+     * that runs out of memory over it has found nothing wrong with the file, and must not stop backing up for that.
+     * Disk work, seconds on a big book: for a worker thread.
+     */
+    @androidx.annotation.WorkerThread
+    fun readsBack(file: File): Boolean = try {
+        parseFile(file).first is ImportResult.Ok
+    } catch (e: OutOfMemoryError) {
+        true
+    }
+
     // ---------- The backup password (17 Nov 2026, BackupSeal / BackupPassword) ----------
 
     /**
@@ -499,19 +512,26 @@ object Backup {
         // (they would have removed the computer's newer work); once the restore went through it stops,
         // and the owner joins again. A restore that fails changes nothing, live sync included.
         val sql = KhataDatabase.get(context).syncSql()
+        // Who this phone is in the live book, read while it still says so: paused, it answers nobody (22 Dec 2026, D-13).
+        val who = runCatching { LiveSync.identity(sql) }.getOrNull()
         val live = LiveSync.pause(sql)
         // One transaction, all-or-nothing. If any step fails, the whole thing
         // rolls back and the existing ledger is left untouched — rather than the
         // old behaviour, where a failure partway through wiped data and restored
         // nothing, losing the customer the owner was trying to bring back.
-        // The pictures kept by row id follow their rows to the copy's ids (ImageReattach).
-        val before = ImageReattach.before(dao)
+        // The pictures kept by row id follow their rows to the copy's ids (ImageReattach): what tells the rows is on the
+        // disk before the first row is touched, so an app killed right after the commit finishes it at its next start.
+        val before = ImageReattach.before(context, dao)
         try {
             BackupCodec.restoreLedger(dao, data, keepAccess)
         } catch (e: Exception) {
             // Even when the restore was cancelled (23 Oct 2026, the review): a cancelled coroutine's
             // resume threw at once and left the book paused, then turned off at its next opening.
-            if (live) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { LiveSync.resume(sql) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                if (live) LiveSync.resume(sql)
+                // Rolled back, the rows are where they were and the map only goes; thrown after the commit, it is used.
+                runCatching { ImageReattach.finishCutShort(context, dao) }
+            }
             throw e
         }
         // The ledger is replaced and committed: from here nothing may make this restore look failed (BC-245,
@@ -522,7 +542,7 @@ object Backup {
             suspend {
                 // The relays are told this device is done with the conversation (best effort: its box there goes, and no
                 // wake-up rings a phone that will never answer — 23 Oct 2026, the second review), then it ends here.
-                runCatching { LiveCloud.leaveAll(sql) }
+                if (who != null) runCatching { LiveCloud.leaveWithin(sql, who) }
                 LiveSync.disable(sql, LiveSync.OFF_RESTORED)
                 NumberMark.mark = null
             }

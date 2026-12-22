@@ -19,10 +19,42 @@ object ConflictWords {
         "creditPrice", "costPrice", "monthlySalary", "creditLimit", "installmentAmount", "paidSoFar", "openingBalance"
     )
 
+    /** Where a field stands in the list the owner reads: what is wrong, then the money, then the rest (22 Dec 2026, P5-27). */
+    internal fun first(field: String): Int = when (field) { PROBLEM -> 0; in MONEY -> 1; else -> 2 }
+
+    private const val PROBLEM = "problem"
+
+    /**
+     * A synced table as the owner knows it, in the app's own words (22 Dec 2026, P5-26 and W4-09): "sale_payments" stood as
+     * the heading of a card. Every table of [SyncSchema] is here (ConflictTableWordsTest); any other is a plain "Entry".
+     */
+    fun table(words: Words, name: String): String = words.text(
+        when (name) {
+            "parties" -> W.customer
+            "transactions", "entry_items" -> W.nav_khata
+            "cashbook", "day_close" -> W.cashbook
+            "cheques" -> W.cheques
+            "payment_plans", "installments" -> W.payment_plans
+            "invoices", "invoice_items" -> W.invoices
+            "supplier_bills", "bill_items" -> W.supplier_bills
+            "sales", "sale_items", "sale_payments", "sale_returns", "sale_return_items" -> W.pos_title
+            "products" -> W.tile_products
+            "stock_adjustments" -> W.inventory_title
+            "purchase_orders", "purchase_order_items" -> W.po_title
+            "staff", "staff_payments" -> W.staff_title
+            "staff_attendance" -> W.staff_attendance
+            "schemes" -> W.schemes_title
+            "loyalty" -> W.loyalty_section
+            "shifts" -> W.shift_title
+            "book_settings" -> W.more_settings
+            else -> W.conflict_entry
+        }
+    )
+
     /** The field's name as the owner reads it. */
     fun field(words: Words, field: String): String = when (field) {
         "amount", "totalAmount", "grandTotal" -> words.text(W.amount)
-        "note" -> words.text(W.note_label)
+        "note", PROBLEM -> words.text(W.note_label)
         "timestamp", "billDate", "invoiceDate", "date" -> words.text(W.date_label)
         "name", "itemName", "customerName", "partyName" -> words.text(W.name)
         "phone" -> words.text(W.bp_phone)
@@ -38,6 +70,12 @@ object ConflictWords {
         return when (field) {
             in TIMES -> raw.toLongOrNull()?.takeIf { it > 0 }?.let { Format.dateTime(it) } ?: raw
             in MONEY -> raw.toDoubleOrNull()?.let { Format.signedIfNegative(it) } ?: raw
+            // Written by LiveSync beside a row that needs the owner's eye; its other notes stay as they are.
+            PROBLEM -> when (raw) {
+                LiveSync.PROBLEM_TWICE -> words.text(W.conflict_stands_twice)
+                LiveSync.PROBLEM_KEPT -> words.text(W.conflict_kept_in_bin)
+                else -> raw
+            }
             "isGiven" -> when (raw) {
                 "1", "true" -> words.text(W.i_gave)
                 "0", "false" -> words.text(W.i_got)
