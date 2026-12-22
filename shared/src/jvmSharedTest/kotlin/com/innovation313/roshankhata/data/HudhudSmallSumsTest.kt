@@ -39,7 +39,7 @@ class HudhudSmallSumsTest {
 
     @Test fun `none of the three is read from another question`() {
         for (said in listOf("is mahine munafa kitna hua", "kharch kyun barha", "aaj ka kharcha 500 chai", "bijli ka bill 3000 diya", "Kamran Traders ka baqaya", "Kamran Traders ko 500 diye",
-            "aaj kitne bill bane", "aaj ka sab se bada bill", "Urea ka rate", "Urea ka stock", "Urea ki lagat kya hai", "is mahine Urea par kitna munafa hua", "Urea bik kar kitna munafa hua",
+            "aaj kitne bill bane", "aaj ka sab se bada bill", "Urea ka rate", "Urea ka stock", "Urea ki lagat kya hai", "Urea par munafa kam hai", "is mahine Urea par kitna munafa hua", "Urea bik kar kitna munafa hua",
             "average cost kya hai", "average collection period kya hai", "staff ka kharcha kitna hai", "kis ko sab se zyada dena hai", "sab se zyada kis se lena hai")) {
             val got = read(said)
             assertFalse("$said -> $got", (got as? Ask.Goods)?.margin == true || (got as? Ask.Cashbook)?.spent == true || (got as? Ask.Counter)?.average == true)

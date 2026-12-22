@@ -59,6 +59,9 @@ internal object HudhudSmallSums {
     /** Said of goods SOLD ("Urea bik kar kitna munafa hua"): a sum of the past, not what one unit leaves. */
     private val PAST_SUM = listOf("hua", "hui", "hue", "kamaya", "kamaye", "bika", "biki", "bike", "becha", "bechi", "earned", "made", "sold", "total", "kul", "ہوا", "ہوئی", "کمایا", "بکا", "بیچا", "کل", "हुआ", "कमाया", "बिका", "बेचा", "कुल")
 
+    /** The margin said to be small or large ("Cement pe munafa kam hai") is a remark, not a question of what it is (BC-1106's own case). */
+    private val REMARK = listOf("kam", "zyada", "low", "less", "high", "more", "acha", "کم", "زیادہ", "कम", "ज्यादा", "ज़्यादा")
+
     private fun has(t: String, list: List<String>) = VoiceQuestion.saysAny(t, list)
 
     /**
@@ -88,7 +91,7 @@ internal object HudhudSmallSums {
     fun margin(heard: String, product: List<Long>): Hudhud.Ask? {
         if (product.isEmpty()) return null
         val t = VoiceQuestion.normalise(heard)
-        if (t.any { it.isDigit() } || !has(t, MARGIN) || has(t, NOT_HERE) || has(t, PAST_SUM)) return null
+        if (t.any { it.isDigit() } || !has(t, MARGIN) || has(t, NOT_HERE) || has(t, PAST_SUM) || has(t, REMARK)) return null
         if (VoiceQuestion.windowOf(heard) != null || VoiceQuestion.unsupportedSpan(heard)) return null
         return Hudhud.Ask.Goods(product, Hudhud.GoodsFacet.COST, margin = true)
     }

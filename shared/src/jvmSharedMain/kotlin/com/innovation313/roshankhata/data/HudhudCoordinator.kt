@@ -53,7 +53,7 @@ object HudhudCoordinator {
         // 7 Dec 2026: no supplier to offer (BC-802), no supplier bill in the days (BC-806), no note found or none kept here (BC-807).
         W.hudhud_entry_no_supplier, W.hudhud_rank_supplier_none, W.hudhud_notebook_no_match, W.hudhud_notebook_none_here,
         W.hudhud_activity_none, W.hudhud_sent_none, W.hudhud_batches_none, W.hudhud_buyers_none, W.hudhud_buyers_none_span,
-        W.hudhud_cashbook_none, W.hudhud_cheques_none_for, W.hudhud_collected_none, W.hudhud_cost_none,
+        W.hudhud_cashbook_none, W.hudhud_spent_none, W.hudhud_cheques_none_for, W.hudhud_collected_none, W.hudhud_cost_none,
         W.hudhud_count_none, W.hudhud_counter_none, W.hudhud_cover_no_sales, W.hudhud_deliveries_none,
         W.hudhud_limit_none, W.hudhud_cheapest_no_compare, W.hudhud_no_payment, W.hudhud_no_phone, W.hudhud_none_yet, W.hudhud_note_none,
         W.hudhud_note_nobody, W.hudhud_plan_none_for, W.hudhud_plans_closed_none, W.hudhud_price_none,
