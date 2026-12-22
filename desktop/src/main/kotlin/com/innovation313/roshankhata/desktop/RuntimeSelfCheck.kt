@@ -47,7 +47,7 @@ object RuntimeSelfCheck {
             val here = java.lang.module.ModuleFinder.ofSystem().findAll().map { it.descriptor().name() }.toSet()
             val need = listOf(
                 "java.base", "java.desktop", "java.sql", "java.logging", "java.net.http",
-                "jdk.unsupported", "jdk.localedata", "jdk.crypto.ec",
+                "jdk.unsupported", "jdk.localedata", "jdk.crypto.ec", "jdk.accessibility",
             )
             val missing = need.filter { it !in here }
             check(missing.isEmpty()) { "missing " + missing.joinToString() }

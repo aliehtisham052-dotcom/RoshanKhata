@@ -92,7 +92,9 @@ compose.desktop {
             // update check, the live line) failed in the handshake. JDK 22+ moved it into java.base
             // (JDK-8308398) and keeps the module as an empty, deprecated one. desktop.yml's
             // "Packaged runtime check" runs RuntimeSelfCheck inside the app image's own Java.
-            modules("java.sql", "jdk.unsupported", "java.logging", "jdk.localedata", "java.net.http", "jdk.crypto.ec")
+            // jdk.accessibility (22 Dec 2026): the Java Access Bridge, the only way a Windows screen reader (NVDA,
+            // Narrator) reads the window; without the module there is no bridge to turn on.
+            modules("java.sql", "jdk.unsupported", "java.logging", "jdk.localedata", "java.net.http", "jdk.crypto.ec", "jdk.accessibility")
             windows {
                 menu = true
                 menuGroup = "Innovation 313"

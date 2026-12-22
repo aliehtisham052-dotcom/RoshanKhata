@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
@@ -70,6 +71,8 @@ class PageHead {
     var title: String? by mutableStateOf(null)
     var subtitle: String? by mutableStateOf(null)
     var actions: (@Composable () -> Unit)? by mutableStateOf(null)
+    /** The page's own search box, for Ctrl+F; a FluentField with the search glass names itself here. */
+    var find: androidx.compose.ui.focus.FocusRequester? = null
 }
 
 val LocalPageHead = androidx.compose.runtime.staticCompositionLocalOf<PageHead?> { null }
@@ -165,7 +168,7 @@ fun BackupChip(
     Tip("$top · $bottom", show = compact) {
         Row(
             Modifier.heightIn(min = 40.dp).clip(Look.ctl).background(Look.control).border(1.dp, Look.edge, Look.ctl)
-                .press(Look.ctl, onClick = onClick).padding(start = 6.dp, end = if (compact) 6.dp else 12.dp, top = 3.dp, bottom = 3.dp),
+                .press(Look.ctl, name = if (compact) "$top · $bottom" else null, onClick = onClick).padding(start = 6.dp, end = if (compact) 6.dp else 12.dp, top = 3.dp, bottom = 3.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(Modifier.size(28.dp).background(tint, Look.ctl), contentAlignment = Alignment.Center) {
@@ -187,7 +190,7 @@ fun BackupChip(
 @Composable
 private fun BackupRing(share: Float, ink: androidx.compose.ui.graphics.Color) {
     val shown = androidx.compose.animation.core.animateFloatAsState(
-        share, androidx.compose.animation.core.tween(120, easing = DeskMotion.Standard), label = "backupRing"
+        share, androidx.compose.animation.core.tween(DeskMotion.ms(120), easing = DeskMotion.Standard), label = "backupRing"
     ).value
     androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
         val sw = 2.4.dp.toPx()
@@ -226,10 +229,13 @@ fun AppHeader(
 ) {
     val c = LocalRoshanColors.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val roomy = maxWidth >= 760.dp
+        // The backup's words only on a wide window: at a laptop's 841 dp they, four icons and Add customer left the page's
+        // own title no room at all (22 Dec 2026, the audit).
+        val roomy = maxWidth >= 1000.dp
         // Read here: inside the Row below, BoxWithConstraints' maxWidth is not reachable (both scopes are layout
         // scopes, and Kotlin's DSL marker hides the outer one — the 1.18 build failed on it).
-        val actionsMax = maxWidth * 0.42f
+        // Never more than what the title ([TITLE_MIN]) and the app's own buttons leave.
+        val actionsMax = headerActionsMax(maxWidth, roomy, androidx.compose.ui.platform.LocalDensity.current.fontScale)
         Row(
             Modifier.fillMaxWidth().background(Look.layerAlt).padding(start = 24.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -249,7 +255,7 @@ fun AppHeader(
                 Spacer(Modifier.width(4.dp))
             }
             BackupChip(backupAt, backupOld, compact = !roomy, onClick = onBackup, progress = backupProgress, done = backupDone)
-            onHudhud?.let { IconAction("ic_search", word(W.hudhud_ask), it, size = 36) }
+            onHudhud?.let { IconAction("ic_ask_chat", word(W.hudhud_ask), it, size = 36) }
             IconAction("ic_phone", word(W.wifi_pc_button), onPhone, size = 36)
             // The bell: what needs the owner today, the phone's own list (LedgerAlerts).
             Box {
@@ -282,6 +288,19 @@ fun AppHeader(
             FluentButton(word(W.add_party), onAddParty, kind = ButtonKind.ACCENT, icon = "ic_add_plain", tall = true)
         }
     }
+}
+
+/** What the header keeps for the open page's title. */
+private val TITLE_MIN = 160.dp
+
+/**
+ * The most the open page's own buttons may take of a [width] header: 42% of it, and never the room the title and the
+ * app's buttons need (the backup, its words when [roomy]; four icons; the add button, wider with the text size).
+ */
+internal fun headerActionsMax(width: androidx.compose.ui.unit.Dp, roomy: Boolean, fontScale: Float): androidx.compose.ui.unit.Dp {
+    val own = (if (roomy) 44.dp + 110.dp * fontScale else 42.dp) + 36.dp * 4 + (36.dp + 100.dp * fontScale)
+    val gaps = 40.dp + 8.dp * 8 + 4.dp
+    return minOf(width * 0.42f, width - TITLE_MIN - own - gaps).coerceAtLeast(96.dp)
 }
 
 /** The words of an icon-only button as its hover tip; [show] false leaves the button as it is. */
@@ -393,6 +412,13 @@ object OpenDialogs {
     var count by androidx.compose.runtime.mutableIntStateOf(0)
         private set
     fun opened() { count++ }
+
+    private val guards = ArrayList<CloseGuard>()
+    internal fun watch(g: CloseGuard) { guards.add(g) }
+    internal fun unwatch(g: CloseGuard) { guards.remove(g) }
+
+    /** Whether any open dialog holds typing that closing would throw away: asked before the window closes or the shop changes. */
+    fun anyTyped(): Boolean = guards.any { it.anyTyped() }
     fun closed() { count = (count - 1).coerceAtLeast(0) }
 }
 
@@ -401,7 +427,37 @@ class DialogChrome {
     var ownHead by mutableStateOf(false)
     /** Every close of this dialog — Esc, the ✕ of the dialog or of its own head, Back — goes through it (L005). */
     val guard = CloseGuard()
+    /** The footer's own answer, for Ctrl+Enter ([DialogAnswer]). */
+    val answer = DialogAnswer()
 }
+
+/**
+ * The one accent button of a dialog's footer, pressed by Ctrl+Enter anywhere in the dialog, and by Enter alone where there
+ * is nothing to type ([plainEnter]: TellDialog's OK). A red button never registers, a footer with two accent buttons has
+ * no one answer, and a greyed one does nothing.
+ */
+class DialogAnswer {
+    private val buttons = ArrayList<() -> (() -> Unit)?>()
+    var plainEnter = false
+
+    fun add(b: () -> (() -> Unit)?) { buttons.add(b) }
+    fun remove(b: () -> (() -> Unit)?) { buttons.remove(b) }
+
+    /** Presses it; false when there is none to press. */
+    fun press(): Boolean {
+        val click = buttons.singleOrNull()?.invoke() ?: return false
+        click()
+        return true
+    }
+
+    /** Whether [k] with [ctrl] is this dialog's answer key, pressed down now. */
+    fun takes(type: androidx.compose.ui.input.key.KeyEventType, k: androidx.compose.ui.input.key.Key, ctrl: Boolean): Boolean =
+        type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (ctrl || plainEnter) &&
+            (k == androidx.compose.ui.input.key.Key.Enter || k == androidx.compose.ui.input.key.Key.NumPadEnter)
+}
+
+/** Set round a dialog's footer only: an accent button drawn there is the dialog's answer. */
+val LocalDialogAnswer = androidx.compose.runtime.staticCompositionLocalOf<DialogAnswer?> { null }
 
 /**
  * Whether a dialog's close throws typing away (17 Nov 2026, audit L005; the phone's FormGuard): the dialog's own
@@ -527,7 +583,7 @@ fun AppDialog(
         title = word(W.form_discard_title), text = word(W.form_discard_msg), confirm = word(W.bp_leave_discard),
         onConfirm = { guard.confirm() }, onDismiss = { guard.dismiss() }, danger = true
     )
-    androidx.compose.runtime.DisposableEffect(Unit) { OpenDialogs.opened(); onDispose { OpenDialogs.closed() } }
+    androidx.compose.runtime.DisposableEffect(Unit) { OpenDialogs.opened(); OpenDialogs.watch(guard); onDispose { OpenDialogs.closed(); OpenDialogs.unwatch(guard) } }
     androidx.compose.ui.window.Dialog(
         onDismissRequest = closeRequest,
         properties = androidx.compose.ui.window.DialogProperties(
@@ -550,7 +606,9 @@ fun AppDialog(
                 Modifier.size(w, h)
                     .shadow(24.dp, Look.card, clip = false)
                     .clip(Look.card).background(Look.layer).border(1.dp, Look.strokeCard, Look.card)
-                    .onPreviewKeyEvent(keys)
+                    .onPreviewKeyEvent { e ->
+                        if (chrome.answer.takes(e.type, e.key, e.isCtrlPressed) && chrome.answer.press()) true else keys(e)
+                    }
                     .focusRequester(focus).focusable()
             ) {
                 if (!chrome.ownHead) DialogHead(title, if (closable) closeRequest else null)
@@ -568,7 +626,7 @@ private fun DialogHead(title: String, onClose: (() -> Unit)?) {
     val c = LocalRoshanColors.current
     Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (onClose != null) Box(Modifier.size(32.dp).clip(Look.ctl).press(Look.ctl, onClick = onClose), contentAlignment = Alignment.Center) {
+        if (onClose != null) Box(Modifier.size(32.dp).clip(Look.ctl).press(Look.ctl, name = word(W.close), onClick = onClose), contentAlignment = Alignment.Center) {
             Glyph("ic_close", c.inkSoft, 14)
         }
     }

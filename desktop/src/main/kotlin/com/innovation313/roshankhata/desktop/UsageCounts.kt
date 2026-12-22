@@ -26,9 +26,7 @@ class UsageCounts(private val file: File) {
 
     enum class What(val key: String) { APP_OPENS("open_"), CALCULATIONS("calc_") }
 
-    private val props = Properties().apply {
-        if (file.isFile) runCatching { file.reader(Charsets.UTF_8).use { load(it) } }
-    }
+    private val props = readProps(file)
 
     @Synchronized
     fun add(what: What, now: Long = System.currentTimeMillis()) {

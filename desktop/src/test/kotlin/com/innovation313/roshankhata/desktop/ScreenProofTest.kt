@@ -63,7 +63,7 @@ class ScreenProofTest {
             com.innovation313.roshankhata.data.EntryWithParty(2, 2, "Ghulam Rasool", 2400.0, true, "Maize seed 10 kg", "E-2", now - 90 * 60 * 1000)
         )
         return HomeFigures(
-            cashIn = 184500.0, cashOut = 61200.0, drawer = 23400.0,
+            drawer = 23400.0,
             today = today,
             recent = today + listOf(
                 com.innovation313.roshankhata.data.EntryWithParty(3, 4, "Sample Seeds Co.", 20000.0, false, "Payment by cheque", "E-3", now - day - 3 * 60 * 60 * 1000),

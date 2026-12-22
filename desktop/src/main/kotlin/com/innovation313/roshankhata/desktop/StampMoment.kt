@@ -38,11 +38,12 @@ import kotlinx.coroutines.launch
  * lands on the PDF where it is printed, with the shop's name it carries there). Drawn over the last page, which is
  * [pageW] x [pageH]: the printed seal's spot is covered with paper, the stamp comes down onto it large and faint,
  * strikes in 200 ms, the cover goes and an ink ring spreads, it eases back to the seal's size and angle exactly on the
- * printed seal, and fades into it. A click ends it. Nothing bounces. Nothing is drawn when the place is not known.
+ * printed seal, and fades into it. A click ends it. Nothing bounces. Nothing is drawn when the place is not known, or
+ * where Windows' animations are off (the printed seal is already on the page).
  */
 @Composable
 fun StampMoment(mark: SealMark.Mark, ownStamp: ImageBitmap?, pageW: Dp, pageH: Dp, onDone: () -> Unit) {
-    if (!mark.placed || (mark.own && ownStamp == null)) {
+    if (!mark.placed || (mark.own && ownStamp == null) || !DeskMotion.on) {
         LaunchedEffect(mark) { onDone() }
         return
     }

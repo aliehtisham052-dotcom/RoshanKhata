@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
@@ -60,6 +68,25 @@ fun rememberProductShelf(dao: KhataDao): ProductShelf? {
     return shelf
 }
 
+/** What a key does to an open suggestion list ([suggestKey]). */
+internal sealed interface SuggestStep {
+    data class Move(val to: Int) : SuggestStep
+    data class Pick(val row: Int) : SuggestStep
+    data object None : SuggestStep
+}
+
+/**
+ * Down and Up walk the [rows] offered (from none, [at] -1; Up from the first goes back to the typing), Enter takes the
+ * one they are on. Every other key, and Enter while on none, stays the box's own.
+ */
+internal fun suggestKey(k: Key, at: Int, rows: Int): SuggestStep = when {
+    rows <= 0 -> SuggestStep.None
+    k == Key.DirectionDown -> SuggestStep.Move((at + 1).coerceAtMost(rows - 1))
+    k == Key.DirectionUp && at >= 0 -> SuggestStep.Move(at - 1)
+    (k == Key.Enter || k == Key.NumPadEnter) && at in 0 until rows -> SuggestStep.Pick(at)
+    else -> SuggestStep.None
+}
+
 /**
  * A box that offers the shop's products as their names are typed: the best [rows] by the phone's rule,
  * each with its company · unit (a starter says it is suggested for the shop), under the box; a click fills
@@ -86,6 +113,9 @@ fun SuggestBox(
         else shelf.shelf.rank(typed, rows).filterNot { it.value.trim().equals(typed, ignoreCase = true) }
     }
     val open = focused && !closed && hits.isNotEmpty()
+    // The row the arrows are on; none until Down is pressed, so Enter still belongs to the form while he only types.
+    var at by remember(typed, shelf) { mutableStateOf(-1) }
+    fun pick(item: SmartSuggest.Item) { closed = true; onPick(item) }
     DisposableEffect(open) {
         val close = { closed = true }
         if (open) EscFirst.push(close)
@@ -94,7 +124,14 @@ fun SuggestBox(
     Box(modifier) {
         Outlined(
             value, { onValueChange(it); closed = false },
-            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.onPreviewKeyEvent { e ->
+                if (!open || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (val step = suggestKey(e.key, at, hits.size)) {
+                    is SuggestStep.Move -> { at = step.to; true }
+                    is SuggestStep.Pick -> { pick(hits[step.row]); true }
+                    SuggestStep.None -> false
+                }
+            },
             label = { Text(label) },
             singleLine = true
         )
@@ -105,7 +142,7 @@ fun SuggestBox(
             properties = PopupProperties(focusable = false),
             containerColor = Look.layer
         ) {
-            hits.forEach { item ->
+            hits.forEachIndexed { i, item ->
                 DropdownMenuItem(
                     text = {
                         Column {
@@ -113,7 +150,8 @@ fun SuggestBox(
                             item.subtitle?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     },
-                    onClick = { closed = true; onPick(item) }
+                    modifier = (if (i == at) Modifier.background(Look.chosen) else Modifier).semantics { selected = i == at },
+                    onClick = { pick(item) }
                 )
             }
         }
