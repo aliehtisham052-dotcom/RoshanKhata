@@ -48,7 +48,11 @@ import java.security.SecureRandom
  *  7. the goods lines of one entry, invoice or draft order are one set: when
  *     both devices changed the same parent's lines, the device rule 3/4 picks
  *     for the parent keeps its whole set on both, and every line of the other
- *     set is kept in sync_conflict ([LINE_SETS], E8, 23 Oct 2026).
+ *     set is kept in sync_conflict ([LINE_SETS], E8, 23 Oct 2026);
+ *  8. a cheque is not decided by the device id when the two say it stands
+ *     differently: bounced, then cleared, then cancelled, then pending wins
+ *     ([ChequeStatus.weight]; the owner, 22 Dec 2026). A bounced cheque's
+ *     payment goes to the Recycle Bin ([undoBounced]).
  */
 object LiveSync {
 
@@ -659,7 +663,8 @@ object LiveSync {
         val protocol: Int = PROTOCOL,
         /**
          * Payments or bills this device found twice (G-12), as (table, one uid, the other). The device whose version won
-         * the clash gets its own pointer back and would never know. An older app does not read it.
+         * the clash gets its own pointer back and would never know. An older app does not read it. Under "cheques": a cheque
+         * that bounced and the payment binned for it ([undoBounced]).
          */
         val twice: List<Triple<String, String, String>> = emptyList()
     ) {
@@ -929,6 +934,10 @@ object LiveSync {
         conflicts += setKept
         // Two payments for one cheque, two bills for one order: looked for before this book's own pointer is written over.
         val doubles = twoFromOne(waiting, cache)
+        // A cheque cleared on one side and bounced on the other: its payment, read before the row is written over.
+        val bounced = clearedAndBounced(waiting, cache)
+        // Accounts that are customers here and suppliers there (BC-1578).
+        val madeSuppliers = madeSuppliers(waiting)
         // An account, bill or plan deleted for good there while this book has rows of it they never saw (B-03).
         val (stay, keptBack) = keepFromPurge(waiting, p.device, sentToThem, now, cache)
         conflicts += keptBack
@@ -963,10 +972,14 @@ object LiveSync {
         }
         resolvePending()
         written += retryHeld(mine, now, cache)
+        keepCashOf(madeSuppliers, sentToThem)
+        takenBeforeTheyHeard(p.changes, recv, sentToThem)
         conflicts += counterChecks(p, now, cache)
         // Only a pair of the two tables that can stand twice is read out of a parcel: the name goes into the query.
         val said = p.twice.filter { (t, _, _) -> MAKES_ONE.values.any { it.second == t } }.map { (t, a, b) -> Triple(t, localUid(t, a), b) }
         conflicts += tellTwoFromOne((doubles + said).distinct(), p.device, now, cache)
+        for ((cheque, payment) in bounced) if (undoBounced(cheque, payment, false, p.device, now, cache)) conflicts++
+        for ((t, cheque, payment) in p.twice) if (t == "cheques" && undoBounced(localUid(t, cheque), localUid("transactions", payment), true, p.device, now, cache)) conflicts++
         // A supplier bill deleted for good there takes its goods lines here, and what was sold from them pointed into
         // nothing: every later backup of this book then refused to restore (22 Dec 2026, H6-01). A pointer whose row is
         // only late is NULL already and waits in sync_pending, so nothing that is coming is cut. Muted, as the parcel is:
@@ -1019,7 +1032,7 @@ object LiveSync {
         if (sameRow(row, here)) return false
         val hereStays = when {
             inBin(row) != inBin(here) -> inBin(here)
-            c.table == "cheques" && isCleared(row) != isCleared(here) -> isCleared(here)
+            c.table == "cheques" && chequeWeight(row) != chequeWeight(here) -> chequeWeight(here) > chequeWeight(row)
             else -> writer > from
         }
         keepAside(c.table, uid, now, from, if (hereStays) KEEP_MINE else KEEP_THEIRS, (if (hereStays) row else here).toString())
@@ -1094,6 +1107,9 @@ object LiveSync {
     /** The same, once the second payment of a cheque was put in the Recycle Bin ([keepOnePayment]). */
     internal const val PROBLEM_ONE_KEPT = "one payment of this cheque kept, the other in the bin"
 
+    /** A payment binned because its cheque bounced on the other device ([undoBounced]). */
+    internal const val PROBLEM_BOUNCED = "this cheque bounced on the other device, its payment is in the bin"
+
     /** A row that makes ONE money row and points at it: the pointer, and the table it names. */
     private val MAKES_ONE: Map<String, Pair<String, String>> = mapOf(
         "cheques" to ("ledgerEntryId" to "transactions"),
@@ -1161,20 +1177,119 @@ object LiveSync {
             cheques.forEach { note("cheques", it[0] as String, "U") }
         }
         if (b[5] == 0L) {
-            // The same moment on every device, or their two binned rows would differ and clash; but never so old that the
-            // bin's thirty days are over at once.
-            val said = maxOf(k[6] as Long, b[6] as Long)
-            val at = if (now - said in 0..BIN_AS_WRITTEN_MS) said else now
+            val at = binnedAt(maxOf(k[6] as Long, b[6] as Long), now)
             exec("UPDATE transactions SET isDeleted = 1, deletedAt = ? WHERE id = ?", listOf(at, b[1]))
             note("transactions", bin, "U")
         }
         return true
     }
 
+    /**
+     * The cheques of [changes] cleared on one side and bounced on the other, with the payment the clearing made (both by
+     * this book's uids). Read before the parcel is written: whichever version loses, its pointer is gone after.
+     */
+    private suspend fun SyncTx.clearedAndBounced(changes: List<Change>, cache: MutableMap<String, List<Col>>): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        for (c in changes) {
+            if (c.table != "cheques") continue
+            val row = c.row ?: continue
+            val t = SyncSchema.table(c.table) ?: continue
+            val uid = localUid(c.table, c.uid)
+            val here = rowOut(t, uid, cache) ?: continue
+            val cleared = when {
+                chequeStatus(row) == ChequeStatus.CLEARED && chequeStatus(here) == ChequeStatus.BOUNCED -> row
+                chequeStatus(row) == ChequeStatus.BOUNCED && chequeStatus(here) == ChequeStatus.CLEARED -> here
+                else -> continue
+            }
+            jsonValue(cleared, "ledgerEntryId")?.let { out.add(uid to localUid("transactions", it.toString())) }
+        }
+        return out
+    }
+
+    /**
+     * Bounced wins (the owner, 22 Dec 2026, H8-06): [cheque] was cleared on one device and bounced on the other, so the
+     * [payment] the clearing wrote goes to the Recycle Bin, where he can still see it and put it back, and he is told once on
+     * each device. Nothing happens unless the cheque stands bounced now: one opened again and cleared after its bounce is
+     * only a newer version of the row, and keeps its payment. Both rows go into this device's log, for an older app that kept
+     * the cheque cleared. [said]: another device told of it, so a payment he has since put back is left alone.
+     */
+    private suspend fun SyncTx.undoBounced(cheque: String, payment: String, said: Boolean, from: String, now: Long, cache: MutableMap<String, List<Col>>): Boolean {
+        val stands = rows("SELECT status, ledgerEntryId FROM cheques WHERE uid = ?", listOf(cheque), "II").firstOrNull() ?: return false
+        if ((stands[0] as Long).toInt() != ChequeStatus.BOUNCED || stands[1] != null) return false
+        val p = rows("SELECT id, isDeleted, timestamp FROM transactions WHERE uid = ?", listOf(payment), "III").firstOrNull() ?: return false
+        val told = rows("SELECT 1 FROM sync_conflict WHERE tbl = 'transactions' AND uid = ? AND lost LIKE ? LIMIT 1", listOf(payment, "%$PROBLEM_BOUNCED%"), "I").isNotEmpty()
+        if (told && said) return false
+        if (p[1] == 0L) {
+            exec("UPDATE transactions SET isDeleted = 1, deletedAt = ? WHERE id = ?", listOf(binnedAt(p[2] as Long, now), p[0]))
+            note("transactions", payment, "U")
+            note("cheques", cheque, "U")
+        }
+        if (told) return false
+        // Not [noteCounter]: a payment that once stood twice has its own card, and this is another matter.
+        val row = rowOut(SyncSchema.table("transactions")!!, payment, cache) ?: JSONObject()
+        keepAside("transactions", payment, now, from, "both", row.put("problem", PROBLEM_BOUNCED).toString())
+        // Said on to whoever has not read this device's log up to here ([twiceAfter]).
+        setMeta(TWICE + listOf("cheques", cheque, payment).joinToString(":"), logCounter().toString())
+        return true
+    }
+
+    /**
+     * The same moment on every device, or their two binned rows would differ and clash; but never so old that the bin's
+     * thirty days are over at once.
+     */
+    private fun binnedAt(written: Long, now: Long): Long = if (now - written in 0..BIN_AS_WRITTEN_MS) written else now
+
+    /** Accounts [changes] make suppliers that are customers here, by local id. */
+    private suspend fun SyncTx.madeSuppliers(changes: List<Change>): List<Long> = changes.mapNotNull { c ->
+        if (c.table != "parties" || (c.row?.let { jsonValue(it, "isCustomer") } as? Number)?.toInt() != 0) return@mapNotNull null
+        rows("SELECT id FROM parties WHERE uid = ? AND isCustomer = 1", listOf(localUid(c.table, c.uid)), "I").firstOrNull()?.get(0) as Long?
+    }
+
+    /**
+     * A customer made a supplier on the other device (BC-1578): it marked every payment of his it knew as MONEY
+     * ([KhataDao.changePartyType]). One written here that it had not read yet is marked here, or it fell out of the drawer.
+     */
+    private suspend fun SyncTx.keepCashOf(parties: List<Long>, sentToThem: Long) {
+        for (id in parties) {
+            val paid = rows(
+                CUSTOMER_PAID + "WHERE t.partyId = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'transactions' AND l.uid = t.uid AND l.seq > ?)",
+                listOf(id, sentToThem), "IT"
+            )
+            for (r in paid) markPaid(r)
+        }
+    }
+
+    /**
+     * The same from the other side: this device made him a supplier (Who did what says so), the sender had not read that when
+     * it took his cash ([changes]), so its row came in as a customer's. Marked here and said back.
+     */
+    private suspend fun SyncTx.takenBeforeTheyHeard(changes: List<Change>, recv: Long, sentToThem: Long) {
+        for (c in changes) {
+            if (c.table != "transactions" || c.op != "U" || (c.seq != null && c.seq <= recv)) continue
+            val r = rows(
+                CUSTOMER_PAID + "WHERE t.uid = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'parties' AND l.uid = p.uid AND l.seq > ?) " +
+                    "AND EXISTS (SELECT 1 FROM audit_log a WHERE a.action = ? AND a.refTable = 'parties' AND a.refId = p.id AND a.detail = 'supplier')",
+                listOf(localUid(c.table, c.uid), sentToThem, AuditAction.PARTY_TYPE_CHANGED), "IT"
+            ).firstOrNull() ?: continue
+            markPaid(r)
+        }
+    }
+
+    /** [KhataDao.customerMoneyRows] on a supplier's account (its conditions, one for one). */
+    private const val CUSTOMER_PAID = "SELECT t.id, t.uid FROM transactions t JOIN parties p ON p.id = t.partyId AND p.isCustomer = 0 " +
+        "AND t.isGiven = 0 AND t.paymentMethod IS NOT NULL AND t.entryKind = 'NORMAL' " +
+        "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
+        "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) "
+
+    private suspend fun SyncTx.markPaid(r: Array<Any?>) {
+        exec("UPDATE transactions SET entryKind = ? WHERE id = ?", listOf(EntryKind.MONEY, r[0]))
+        note("transactions", r[1] as String, "U")
+    }
+
     /** How old a payment's own time may be to serve as the moment it was binned ([keepOnePayment]). */
     private const val BIN_AS_WRITTEN_MS = 14L * 24 * 60 * 60_000L // 24 h on purpose
 
-    /** sync_meta: a pair of [tellTwoFromOne], with this device's log line at that moment. */
+    /** sync_meta: a pair of [tellTwoFromOne] or [undoBounced], with this device's log line at that moment. */
     private const val TWICE = "twice:"
 
     /** The pairs a device that has read this log up to [after] was not told of yet. */
@@ -1445,7 +1560,10 @@ object LiveSync {
         }
     }
 
-    private fun isCleared(o: JSONObject): Boolean = (jsonValue(o, "status") as? Number)?.toInt() == ChequeStatus.CLEARED
+    private fun chequeStatus(o: JSONObject?): Int? = o?.let { jsonValue(it, "status") as? Number }?.toInt()
+
+    /** Rule 8: which of two versions of one cheque stands. */
+    private fun chequeWeight(o: JSONObject): Int = ChequeStatus.weight(chequeStatus(o))
 
     private suspend fun SyncTx.applyOne(
         c: Change, from: String, mine: String, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>
@@ -1536,8 +1654,9 @@ object LiveSync {
             val kept = when {
                 // Put in the bin on one side while changed on the other: the bin wins on both (rule 4).
                 theirsInBin != mineInBin -> if (mineInBin) "mine" else "theirs"
-                // A cheque cleared on one side has its payment in the khata: no edit, bounce or cancel made beside it takes that back.
-                n == "cheques" && ownRow != null && isCleared(row) != isCleared(ownRow) -> if (isCleared(ownRow)) "mine" else "theirs"
+                // A bounce wins over all; short of that, a cleared cheque has its payment in the khata and no edit or cancel made
+                // beside it takes that back (rule 8).
+                n == "cheques" && ownRow != null && chequeWeight(row) != chequeWeight(ownRow) -> if (chequeWeight(ownRow) > chequeWeight(row)) "mine" else "theirs"
                 mine > from -> "mine"
                 else -> "theirs"
             }

@@ -19,13 +19,15 @@ import java.util.Random
  * with nothing to restore, or hands over a whole copy; a restore of that copy either writes every row the copy holds and none of
  * the old book's, or throws and leaves the old book exactly as it was. A LOCKED copy is refused after any change at all.
  *
- * What a plain (unlocked) copy cannot know: one digit changed inside an amount is still a readable file. There is no check
- * sum over a plain copy today; docs/release-register.md names it as open.
+ * A plain (unlocked) copy carries a check sum since 22 Dec 2026 (BC-2307, [BackupSum]): one digit changed inside an amount
+ * is refused too. A copy of an older release has none, so the first test is run on that one: it is the harder file.
  */
 class RestoreFuzzTest {
 
     private lateinit var dir: File
     private lateinit var plain: ByteArray
+    /** [plain] as an older release wrote it: no check sum. */
+    private lateinit var old: ByteArray
     private lateinit var locked: ByteArray
     private val password = "made-up words 123"
 
@@ -36,6 +38,7 @@ class RestoreFuzzTest {
         val db = DesktopDatabase.open(dir.resolve("source.db"))
         ReportsAgreeBook.seed(db.khataDao(), MONEY_DAY)
         plain = export(db, "plain.txt", null)
+        old = withoutSum(plain)
         locked = export(db, "locked.rkb", password)
         db.close()
     }
@@ -52,6 +55,9 @@ class RestoreFuzzTest {
         BackupSeal.writer(f.outputStream(), password, BackupSeal.MIN_ITERATIONS).use { BackupCodec.exportTo(db.khataDao(), "Shop", JSONObject(), it) }
         return f.readBytes()
     }
+
+    private fun withoutSum(bytes: ByteArray): ByteArray =
+        JSONObject(String(bytes, Charsets.UTF_8)).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }.toString(2).toByteArray()
 
     private fun read(bytes: ByteArray, paged: Boolean, label: String, passwords: List<String> = emptyList()): Pair<BackupCodec.ImportResult, BackupCodec.ParsedBackup?> {
         val f = dir.resolve("damaged.rkb").apply { writeBytes(bytes) }
@@ -82,7 +88,7 @@ class RestoreFuzzTest {
     }
 
     @Test
-    fun `three hundred damaged plain copies - refused, or restored whole, or the old book stays`() = runBlocking {
+    fun `three hundred damaged plain copies of an older release - refused, or restored whole, or the old book stays`() = runBlocking {
         val db = DesktopDatabase.open(dir.resolve("target.db"))
         try {
             val dao = db.khataDao()
@@ -90,7 +96,7 @@ class RestoreFuzzTest {
             var refused = 0; var whole = 0; var rolledBack = 0
             for (seed in 1L..300L) {
                 val r = Random(seed)
-                val (how, bytes) = hurt(plain, r)
+                val (how, bytes) = hurt(old, r)
                 val label = "seed $seed, $how"
                 val (_, copy) = read(bytes, paged = r.nextBoolean(), label = label)
                 if (copy == null) { refused++; continue }
@@ -116,6 +122,16 @@ class RestoreFuzzTest {
             // The mix is a real one: a change of the seeds or of the reader that made it empty would show here.
             assertTrue("refused $refused, whole $whole, rolled back $rolledBack", refused > 100 && whole > 5)
         } finally { db.close() }
+    }
+
+    @Test
+    fun `three hundred damaged plain copies are all refused`() {
+        for (seed in 1L..300L) {
+            val r = Random(2_000 + seed)
+            val (how, bytes) = hurt(plain, r)
+            if (bytes.contentEquals(plain)) continue
+            assertTrue("seed $seed, $how", read(bytes, paged = r.nextBoolean(), label = "seed $seed, $how").first is BackupCodec.ImportResult.Failed)
+        }
     }
 
     @Test
@@ -149,7 +165,7 @@ class RestoreFuzzTest {
 
     @Test
     fun `another version, another type, a figure that is no figure - refused in plain words`() {
-        fun with(change: JSONObject.() -> Unit) = JSONObject(String(plain, Charsets.UTF_8)).apply(change).toString()
+        fun with(change: JSONObject.() -> Unit) = JSONObject(String(old, Charsets.UTF_8)).apply(change).toString()
         fun why(text: String, paged: Boolean) = (read(text.toByteArray(), paged, text.take(60)).first as BackupCodec.ImportResult.Failed).why
         for (paged in listOf(false, true)) {
             for (v in listOf<Any>(BackupCodec.FORMAT_VERSION + 1, Int.MAX_VALUE)) assertEquals("version $v", BackupCodec.ImportResult.Why.TOO_NEW, why(with { put("version", v) }, paged))
@@ -159,7 +175,7 @@ class RestoreFuzzTest {
                 assertEquals("$t is $bad", BackupCodec.ImportResult.Why.UNREADABLE, why(with { put(t, bad) }, paged))
             val row = Regex("\"amount\":\\s*[0-9.]+")
             for (figure in listOf("1e999", "-1e999", "NaN", "Infinity", "\"Infinity\"", "\"many\"", "null", "{}", "[]")) {
-                val text = row.replaceFirst(String(plain, Charsets.UTF_8), "\"amount\": $figure")
+                val text = row.replaceFirst(String(old, Charsets.UTF_8), "\"amount\": $figure")
                 assertEquals("an amount of $figure", BackupCodec.ImportResult.Why.UNREADABLE, why(text, paged))
             }
         }

@@ -63,6 +63,8 @@ class BinnedPartyFiguresRuleTest {
         "sealEntryOf" to "own", "binnedPartyBalance" to "own", "binnedPartyEntryCount" to "own",
         // L1 (21 Dec 2026, BC-1577): one party's own old rows, binned ones too on purpose so a restore cannot bring the stale Cash back
         "staleSupplierCashRows" to "own",
+        // BC-1578: the same, for what a customer paid before he was made a supplier
+        "customerMoneyRows" to "own",
         // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
         "totalEntryCount" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
         "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",
@@ -270,8 +272,9 @@ class BinnedPartyFiguresRuleTest {
         "batchesOfProduct" to "stock", "purchasesOfProduct" to "stock", "datedPurchasesOfProduct" to "stock",
         "purchaseRatesNewestFirst" to "stock", "lastPurchaseRate" to "stock", "profitPurchaseLinesBefore" to "stock",
         "schemePurchased" to "stock", "schemeUnpricedLines" to "stock",
-        // the book's housekeeping: backup, sync, photos, which record owns a khata entry, change signals
+        // the book's housekeeping: backup, sync, photos, which record owns a khata entry (a type change asks it too), change signals
         "allBillsForBackup" to "book", "billUids" to "book", "supplierBillsWithPhoto" to "book", "entryOwner" to "book",
+        "customerMoneyRows" to "book",
         "observeBellSources" to "book", "observeBatchMoves" to "book"
     )
 

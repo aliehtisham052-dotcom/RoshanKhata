@@ -79,7 +79,7 @@ class RestoreCheckTest {
     @Test
     fun anOlderCopyWithoutUidsIsMatchedByWhatItsRowsSay() = runBlocking {
         val old = copy().replace(Regex("\"uid\": ?\"[0-9a-f]{32}\""), "\"uid\": null").replace("\"version\": ${BackupCodec.FORMAT_VERSION}", "\"version\": 11")
-        val (_, parsed) = BackupCodec.parseText(old)
+        val (_, parsed) = BackupCodec.parseText(org.json.JSONObject(old).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }.toString())
         assertEquals(11, parsed!!.version)
         assertTrue("the same rows, matched by content", RestoreCheck.of(dao, parsed).none)
         dao.insertEntryNumbered(LedgerEntry(partyId = ali, amount = 10.0, isGiven = true, entryNumber = "", timestamp = 9_000L))

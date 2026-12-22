@@ -135,6 +135,7 @@ class Schema45Test {
             try {
                 fill(db.khataDao())
                 val now = StringWriter().also { BackupCodec.exportTo(db.khataDao(), "Shop", JSONObject(), it) }.toString()
+                    .let { JSONObject(it).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }.toString() }
                 // The file as a release before format 20 wrote it: no entryKind, no otherNames, version 19.
                 val old = now
                     // A JSON object's keys come in any order: each key goes with the comma after it, and one left

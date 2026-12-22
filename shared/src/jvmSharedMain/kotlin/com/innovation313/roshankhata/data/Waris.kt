@@ -73,7 +73,8 @@ object Waris {
     /**
      * Set while this phone only READS the vault, until its owner says "this phone looks after my heirs" ([Owner.takeOver],
      * the owner, 22 Dec 2026, H7-05 and H7-07): JSON, why ("restored": the book came from a copy; "moved": another phone
-     * sealed a newer copy) and the heirs the relays hold that this book does not name.
+     * sealed a newer copy) and the heirs the relays hold that this book does not name. "left" in it: he answered "No, my
+     * other phone" ([Owner.leaveToOther]), and this phone does nothing at all for the vault.
      */
     const val K_ASK = "waris_ask"
     /** The highest copy version this phone ever began to send: one above it on a relay is another phone's. */
@@ -375,13 +376,36 @@ object Waris {
             return jsonArray(store.get(K_HEIRS)).mapNotNull { HeirEntry.of(it) }.filter { it.hid !in removed }
         }
 
-        /** Why this phone only reads the vault ([K_ASK]); [strangers] = heirs the relays hold that this book does not name. */
-        class Ask(val restored: Boolean, val strangers: Set<String>)
+        /**
+         * Why this phone only reads the vault ([K_ASK]); [strangers] = heirs the relays hold that this book does not name;
+         * [left]: he said his other phone looks after them, so it does not even read ([leaveToOther]).
+         */
+        class Ask(val restored: Boolean, val strangers: Set<String>, val left: Boolean = false)
 
         /** Not null while the owner must say whether this phone looks after his heirs: until then nothing is sent from here. */
         suspend fun asking(): Ask? {
             val o = store.get(K_ASK)?.let { runCatching { JSONObject(it) }.getOrNull() ?: JSONObject() } ?: return null
-            return Ask(o.optString("why") != "moved", stringSet(o.optJSONArray("strangers")?.toString()))
+            return Ask(o.optString("why") != "moved", stringSet(o.optJSONArray("strangers")?.toString()), o.optBoolean("left", false))
+        }
+
+        /**
+         * "No, my other phone" (the owner, 22 Dec 2026): a phone whose book came from a backup leaves the heirs to the phone
+         * that has them. From then on it asks the relays nothing, tells of no request, refuses none, and does not put the
+         * question again. The relays are told nothing and nothing is deleted. The vault's keys stay in the book: if the other
+         * phone is lost, [lookAgain] and [takeOver] still work here. Only while the question stands.
+         */
+        suspend fun leaveToOther() {
+            val a = asking()?.takeIf { it.restored } ?: return
+            if (a.left) return
+            store.put(K_ASK, JSONObject().put("why", "restored").put("left", true).toString())
+            // What was last read goes: nothing here keeps it true any more. A refusal a relay still lacks is the other phone's
+            // to see and settle, the request being still open there.
+            for (k in listOf(K_STATUS, K_STATUS_AT, K_REFUSE_LEFT, K_RELAY_NO)) store.put(k, null)
+        }
+
+        /** The "No" taken back: the phone reads the vault again and the question stands, as just after the restore. */
+        suspend fun lookAgain() {
+            if (asking()?.left == true) store.put(K_ASK, JSONObject().put("why", "restored").toString())
         }
 
         /** The relays that answered the last [status], whatever they said. */
@@ -396,6 +420,7 @@ object Waris {
         suspend fun takeOver(keep: Set<String>, book: Book?, now: Long = System.currentTimeMillis()): Result {
             asking() ?: return Result.Done(0, 0)
             if (relays.halted()) return Result.Failed(Why.HALTED)
+            lookAgain()
             status(now)
             if (heard == 0) return Result.Failed(Why.OFFLINE)
             val st = state() ?: return Result.Failed(Why.NOT_ON)
@@ -711,11 +736,13 @@ object Waris {
          *
          * A copy on a relay newer than any this phone began to send is another phone's (H7-05): from then on this one only
          * reads, as it does after a restore, until the owner says which phone it is ([K_ASK], [takeOver]). A phone that
-         * only reads takes nobody off and answers no allow; a request is still seen, told and refused from it.
+         * only reads takes nobody off and answers no allow; a request is still seen, told and refused from it. One that
+         * left them to the other phone ([leaveToOther]) asks nothing: null.
          */
         suspend fun status(now: Long = System.currentTimeMillis()): Map<String, HeirView>? {
             val st = state() ?: return null
             if (relays.roads.isEmpty()) return null
+            if (asking()?.left == true) return null
             val statuses = ArrayList<RelayStatus>()
             val dirty = dirty()
             val have = relayV()
@@ -744,6 +771,8 @@ object Waris {
                 }
             }
             heard = answered.size
+            // Answered "No, my other phone" while the relays were being read: nothing read is kept.
+            if (asking()?.left == true) return null
             if (ask == null && newest > 0 && statuses.any { (it.snapV ?: 0) > newest }) ask = Ask(false, emptySet())
             setDirty(dirty)
             setRelayV(have)
@@ -791,7 +820,7 @@ object Waris {
          * never held back by live sync's kill switch (W1). A relay it did not reach is owed it ([refuseLeft], W6).
          */
         suspend fun refuse(hid: String, now: Long = System.currentTimeMillis()): Result {
-            val st = state() ?: return Result.Failed(Why.NOT_ON)
+            val st = state()?.takeIf { asking()?.left != true } ?: return Result.Failed(Why.NOT_ON)
             saveHeirs(st.heirs.map { if (it.hid == hid) it.copy(refusedAt = now, allowedAt = null) else it })
             views()[hid]?.let { v ->
                 saveViews(views() + (hid to HeirView(hid, false, null, null, false, v.lastSeen, v.onRelays)))
@@ -804,7 +833,7 @@ object Waris {
 
         /** The owner opens the book to this heir now. */
         suspend fun allow(hid: String, now: Long = System.currentTimeMillis()): Result {
-            val st = state() ?: return Result.Failed(Why.NOT_ON)
+            val st = state()?.takeIf { asking()?.left != true } ?: return Result.Failed(Why.NOT_ON)
             saveHeirs(st.heirs.map { if (it.hid == hid) it.copy(allowedAt = now) else it })
             views()[hid]?.let { v ->
                 saveViews(views() + (hid to HeirView(hid, true, v.askedAt ?: now, now, true, v.lastSeen, v.onRelays)))

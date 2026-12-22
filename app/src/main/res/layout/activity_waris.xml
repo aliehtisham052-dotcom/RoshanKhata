@@ -291,6 +291,13 @@
                         android:text="@string/waris_take_over"
                         android:visibility="gone" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnWarisNotThisPhone"
+                        style="@style/BackupOutlineButton"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/waris_not_this_phone"
+                        android:visibility="gone" />
+
                     <LinearLayout
                         android:id="@+id/warisHeirs"
                         android:layout_width="match_parent"

@@ -169,7 +169,9 @@ class WarisActivity : BaseActivity() {
         // What the owner must know first: a refusal not on every relay yet (W6), a relay that refuses this vault (W9).
         findViewById<TextView>(R.id.tvWarisNote).apply {
             val notes = listOfNotNull(
-                read.ask?.let { getString(if (it.restored) R.string.waris_ask_restored else R.string.waris_ask_moved) },
+                read.ask?.let {
+                    getString(if (it.left) R.string.waris_left else if (it.restored) R.string.waris_ask_restored else R.string.waris_ask_moved)
+                },
                 getString(R.string.waris_refusal_partial).takeIf { read.refusalOwed },
                 getString(R.string.waris_relay_refuses).takeIf { read.relayRefuses }
             )
@@ -182,7 +184,16 @@ class WarisActivity : BaseActivity() {
             visibility = if (watching) View.VISIBLE else View.GONE
             setOnClickListener { askTakeOver() }
         }
+        // "No, my other phone" (the owner, 22 Dec 2026): offered while the question stands.
+        findViewById<View>(R.id.btnWarisNotThisPhone).apply {
+            visibility = if (read.ask?.restored == true && !read.ask.left) View.VISIBLE else View.GONE
+            setOnClickListener { leaveToOther() }
+        }
         for (id in listOf(R.id.btnWarisAddHeir, R.id.btnWarisUpdate)) findViewById<View>(id).visibility = if (watching) View.GONE else View.VISIBLE
+        // Left to the other phone: this one knows nothing of them now, and turning off here would take their way in away there.
+        val left = read.ask?.left == true
+        for (id in listOf(R.id.btnWarisOff, R.id.tvWarisCopy)) findViewById<View>(id).visibility = if (left) View.GONE else View.VISIBLE
+        if (left) return
         findViewById<TextView>(R.id.tvWarisCopy).text = if (st.snapAt > 0L)
             getString(R.string.waris_copy_line, Format.dateTime(st.snapAt), android.text.format.Formatter.formatShortFileSize(this, st.snapBytes))
         else getString(R.string.waris_copy_none)
@@ -539,9 +550,14 @@ class WarisActivity : BaseActivity() {
      */
     private fun askTakeOver() {
         val app = applicationContext
+        var left = false
+        // Answered "No, my other phone" before: read again for this question, and as it was if it is not answered.
+        fun asItWas() { if (left) AppScope.launch(Dispatchers.IO) { runCatching { WarisAndroid.owner(app).leaveToOther() } } }
         act({
-            WarisAndroid.checkIfDue(app, force = true)
             val owner = WarisAndroid.owner(app)
+            left = owner.asking()?.left == true
+            owner.lookAgain()
+            WarisAndroid.checkIfDue(app, force = true)
             Triple(owner.heirs(), owner.views(), owner.asking())
         }) { (heirs, views, ask) ->
             if (ask == null) return@act
@@ -574,7 +590,8 @@ class WarisActivity : BaseActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.waris_take_over_title)
                 .setView(scroll)
-                .setNegativeButton(R.string.cancel, null)
+                .setNegativeButton(R.string.cancel) { _, _ -> asItWas() }
+                .setOnCancelListener { asItWas() }
                 .setPositiveButton(R.string.waris_take_over) { _, _ ->
                     val keep = heirs.filterIndexed { i, _ -> boxes[i].isChecked }.map { it.hid }.toSet()
                     act({ WarisAndroid.owner(app).takeOver(keep, WarisAndroid.book(app)) }) { r ->
@@ -584,6 +601,11 @@ class WarisActivity : BaseActivity() {
                 }
                 .show()
         }
+    }
+
+    private fun leaveToOther() {
+        val app = applicationContext
+        act({ WarisAndroid.owner(app).leaveToOther() }) { tell(getString(R.string.waris_left)) }
     }
 
     private fun updateCopy() {

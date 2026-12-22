@@ -195,6 +195,7 @@ class BackupCodecDesktopTest {
                 // The same file as an older release wrote it: no kind, status or source on any invoice.
                 val root = org.json.JSONObject(text)
                 root.put("version", 16)
+                root.remove(BackupSum.FLAG); root.remove(BackupSum.KEY)
                 val arr = root.getJSONArray("invoices")
                 for (i in 0 until arr.length()) arr.getJSONObject(i).apply { remove("kind"); remove("status"); remove("sourceDocId") }
                 val older = root.toString()

@@ -122,6 +122,7 @@ class OldBooksBackupFormatsTest {
         val uidless = if (v < 12) old.keys().asSequence().toList() else if (v < 14) uidAt14 else emptyList()
         for (key in uidless) old.optJSONArray(key)?.let { rows(it).forEach { r -> r.remove("uid") } }
         old.put("version", v)
+        old.remove(BackupSum.FLAG); old.remove(BackupSum.KEY)
         return old
     }
 

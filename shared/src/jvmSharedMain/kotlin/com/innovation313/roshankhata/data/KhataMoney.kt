@@ -12,8 +12,8 @@ package com.innovation313.roshankhata.data
  * [EntryKind.MONEY].
  *
  * Why a mark on the entry and not only its way of paying: rows the old forms wrote carry "cash" on a supplier's
- * "I got" by default, and they must never start counting. Only an entry the new choice wrote is MONEY — no row written
- * before this rule, in any book, backup or copy, can be — so the drawer counts a supplier's cash "I got" exactly when
+ * "I got" by default, and they must never start counting. Only an entry the new choice wrote is MONEY, and what a
+ * customer had paid before he was made a supplier (BC-1578, [KhataDao.changePartyType]), so the drawer counts a supplier's cash "I got" exactly when
  * the owner said Money. No schema change: [LedgerEntry.entryKind] (schema 45) already says what an entry is beyond its
  * direction, and a release that does not know MONEY reads it as NORMAL ([EntryKind.of]) — counted as before.
  */

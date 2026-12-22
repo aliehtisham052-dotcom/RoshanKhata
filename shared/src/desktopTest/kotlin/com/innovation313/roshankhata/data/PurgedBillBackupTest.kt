@@ -68,7 +68,7 @@ class PurgedBillBackupTest {
     @Test
     fun aCopyMadeBeforeTheFixRestores() = moneyBook { dao, db ->
         val bill = dao.soldThenBinned()
-        val before = JSONObject(copyOf(dao))
+        val before = JSONObject(copyOf(dao)).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }
         db.syncSql().dropBill(bill.id)
         // What the old build wrote: the lines still naming the batch, the batch itself not in the file.
         before.put("bills", org.json.JSONArray()); before.put("billItems", org.json.JSONArray())
@@ -78,7 +78,7 @@ class PurgedBillBackupTest {
     @Test
     fun pagedAndWholeReadAgree() = moneyBook { dao, _ ->
         dao.soldThenBinned()
-        val old = JSONObject(copyOf(dao)).put("bills", org.json.JSONArray()).put("billItems", org.json.JSONArray())
+        val old = JSONObject(copyOf(dao)).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }.put("bills", org.json.JSONArray()).put("billItems", org.json.JSONArray())
         val dir = Files.createTempDirectory("rk-paged-hole").toFile()
         try {
             val file = dir.resolve("copy.txt").apply { writeText(old.toString()) }

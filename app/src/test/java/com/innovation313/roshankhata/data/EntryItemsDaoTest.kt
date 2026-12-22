@@ -202,6 +202,7 @@ class EntryItemsDaoTest {
         val root = JSONObject(Backup.export(context, dao))
         root.put("version", 6)
         root.remove("entryItems")
+        root.remove(BackupSum.FLAG); root.remove(BackupSum.KEY)
         root.getJSONArray("entries").getJSONObject(0)
             .put("itemName", "Urea").put("quantity", 2.0).put("unit", "bori")
 
