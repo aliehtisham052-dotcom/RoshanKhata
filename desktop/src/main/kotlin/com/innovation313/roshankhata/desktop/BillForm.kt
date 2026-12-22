@@ -4,21 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +21,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.BillItem
+import com.innovation313.roshankhata.data.PartyPick
 import com.innovation313.roshankhata.data.PartyWithBalance
+import com.innovation313.roshankhata.data.PaymentMethod
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
+import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 
 /** What the bill form hands back: who, the bill's own details, and its lines. */
@@ -46,16 +42,19 @@ class NewBill(
     val total: Double,
     val billDate: Long,
     val dueDate: Long?,
+    /** Paid from the drawer at once: no khata entry. */
     val paidCash: Boolean,
     val note: String?,
-    val items: List<BillItem>
+    val items: List<BillItem>,
+    /** Paid at once another way (bank, cheque, online, wallet; RK-088): the debt and its payment, the drawer untouched. */
+    val paidBy: String? = null
 )
 
 /**
  * A new supplier bill (KMP Phase 7m), the phone's dialog_add_bill and
  * dialog_add_bill_item on one page: the supplier picked from the book (or a
  * new name, added as a supplier), bill number, total, bill and due dates,
- * paid in cash or on credit (and what that does to the khata, said before
+ * on credit or how it was paid (and what that does to the khata, said before
  * Save), a note, and the delivery's lines with batch and expiry.
  */
 @Composable
@@ -66,7 +65,9 @@ fun BillForm(
     /** The shop's products, offered in the line's name box (the phone's SmartSuggest); null offers none. */
     products: ProductShelf? = null,
     /** Told whether anything is typed, so the dialog around the form can ask before Esc throws it away (L83). */
-    typed: androidx.compose.runtime.MutableState<Boolean>? = null
+    typed: androidx.compose.runtime.MutableState<Boolean>? = null,
+    /** The bill is being written: Save and Cancel wait. */
+    busy: Boolean = false
 ) {
     val c = LocalRoshanColors.current
     var supplierId by remember { mutableStateOf<Long?>(null) }
@@ -76,7 +77,8 @@ fun BillForm(
     val focus = rememberFocusFirstEmpty(search.isNotBlank(), totalText.isNotBlank())
     var billDate by remember { mutableStateOf(System.currentTimeMillis()) }
     var dueDate by remember { mutableStateOf<Long?>(null) }
-    var paidCash by remember { mutableStateOf(false) }
+    // Null: on credit, as most supplier bills are; else how it was paid now (the phone's choices, RK-088).
+    var paidWith by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf("") }
     var items by remember { mutableStateOf<List<BillItem>>(emptyList()) }
     var picking by remember { mutableStateOf<Int?>(null) } // 0 bill date, 1 due date
@@ -84,14 +86,19 @@ fun BillForm(
     // A line typed in the item form but not added yet (25 Oct 2026, the audit: Save dropped it, with its
     // stock, batch and expiry, in silence). The phone's rule: add it or clear it first.
     var lineBusy by remember { mutableStateOf(false) }
+    // A written line brought back into the boxes to correct (W2-44): its place in the list.
+    var correcting by remember { mutableStateOf<Int?>(null) }
     val total = Calc.evalAmount(totalText)
     androidx.compose.runtime.SideEffect {
         typed?.value = supplierId != null || search.isNotBlank() || number.isNotBlank() || totalText.isNotBlank() ||
-            note.isNotBlank() || items.isNotEmpty()
+            note.isNotBlank() || items.isNotEmpty() || dueDate != null || paidWith != null || lineBusy
     }
     val needSupplier = word(W.enter_supplier)
     val needAmount = word(Calc.amountWord(totalText))     // a figure typed below nought says so (BC-1392)
     val needLine = word(W.line_editor_busy)
+    val words = LocalWords.current
+    val dueTooEarly = paidWith == null && dueBeforeBill(billDate, dueDate)
+    val needDue = word(W.due_before_bill)
 
     val chosen = parties.firstOrNull { it.id == supplierId }
     fun saveNow() {
@@ -99,10 +106,19 @@ fun BillForm(
         when {
             supplierId == null && typed.isEmpty() -> problem = needSupplier
             total == null -> problem = needAmount
-            lineBusy -> problem = needLine
+            lineBusy || correcting != null -> problem = needLine
+            dueTooEarly -> problem = needDue
             else -> {
-                // A typed name that is already in the book is that party, not a twin.
-                val existing = supplierId ?: parties.firstOrNull { it.name.trim().equals(typed, ignoreCase = true) }?.id
+                // A typed name that is already in the book is that party, not a twin — by the one rule of every form
+                // (PartyPick). A customer's name is shown chosen with its warning first, and saved on the next click
+                // (RK-252: what the shop owed was written on a customer's khata with nothing said); a name two accounts
+                // share is picked from the list.
+                if (supplierId == null) when (val who = PartyPick.resolve(parties, typed, null)) {
+                    is PartyPick.Found.One -> { supplierId = who.party.id; if (who.party.isCustomer) return }
+                    is PartyPick.Found.Many -> { problem = words.text(W.pick_which_party, who.name); return }
+                    PartyPick.Found.None -> {}
+                }
+                val existing = supplierId
                 onSave(
                     NewBill(
                         supplierId = existing,
@@ -110,10 +126,12 @@ fun BillForm(
                         billNumber = number.trim().ifEmpty { null },
                         total = total,
                         billDate = billDate,
-                        dueDate = dueDate,
-                        paidCash = paidCash,
+                        // Paid now is due no more (the phone's rule).
+                        dueDate = if (paidWith == null) dueDate else null,
+                        paidCash = paidWith == PaymentMethod.CASH,
                         note = note.trim().ifEmpty { null },
-                        items = items
+                        items = items,
+                        paidBy = paidWith?.takeIf { it != PaymentMethod.CASH }
                     )
                 )
             }
@@ -123,10 +141,10 @@ fun BillForm(
         // The ledger note in full in the body, not cut mid-word as a subtitle (25 Oct 2026, the audit).
         word(W.add_bill),
         onClose = onCancel,
-        footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) } },
+        footerStart = { problem?.let { StatusText(it, bad = true) } },
         footer = {
-            CancelButton(onCancel)
-            FluentButton(word(W.save), { saveNow() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
+            CancelButton(onCancel, enabled = !busy)
+            FluentButton(word(W.save), { saveNow() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !busy)
         }
     ) {
         Text(word(W.bill_ledger_note), color = c.textMuted, fontSize = 12.sp)
@@ -172,19 +190,25 @@ fun BillForm(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // A label and a hint that are not the same words (25 Oct 2026, the audit).
             DateBox(word(W.bill_date), Format.dateOnly(billDate), word(W.pick_date), { picking = 0 }, Modifier.weight(1f))
-            DateBox(word(W.bill_due_date), dueDate?.let { Format.dateOnly(it) }, word(W.pick_date), { picking = 1 }, Modifier.weight(1f))
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(paidCash, { paidCash = it })
-            Column {
-                Text(word(W.bill_paid_cash), color = c.ink, fontSize = 14.sp)
-                Text(word(W.bill_paid_cash_help), color = c.textMuted, fontSize = 12.sp)
+            if (paidWith == null) Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DateBox(word(W.bill_due_date), dueDate?.let { Format.dateOnly(it) }, word(W.pick_date), { picking = 1 }, Modifier.weight(1f))
+                if (dueDate != null) IconAction("ic_close", word(W.no_due_date), { dueDate = null; if (problem == needDue) problem = null })
             }
         }
-        // What Save will do to the khata, said before it is done.
+        if (dueTooEarly) StatusText(needDue, bad = true)
+        // How it was settled: on credit first and chosen, then every way of paying (it was one "paid in cash" tick, so a
+        // bank payment was taken out of the drawer).
+        Text(word(W.bill_paid_how), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        PillRow(Modifier.fillMaxWidth()) {
+            FluentPill(word(W.bill_paid_credit), paidWith == null) { paidWith = null }
+            PaymentMethod.ALL.forEach { m -> FluentPill(PaymentMethod.label(words, m), paidWith == m) { paidWith = m } }
+        }
+        // What Save will do to the khata or the drawer, said before it is done.
         val who = chosen?.name ?: search.trim()
-        if (!paidCash && total != null && who.isNotEmpty()) {
-            Text(word(W.bill_credit_note, Format.money(total), who), color = c.owedToMe, fontSize = 13.sp)
+        if (total != null) when (paidWith) {
+            null -> if (who.isNotEmpty()) Text(word(W.bill_credit_note, Format.money(total), who), color = c.owedToMe, fontSize = 13.sp)
+            PaymentMethod.CASH -> Text(word(W.bill_cash_note, Format.money(total)), color = c.inkSoft, fontSize = 13.sp)
+            else -> {}
         }
         FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.note_optional), singleLine = false)
 
@@ -203,10 +227,23 @@ fun BillForm(
                         color = c.inkSoft, fontSize = 12.sp
                     )
                 }
-                FluentButton(word(W.delete), { items = items.filterIndexed { j, _ -> j != i } }, kind = ButtonKind.DANGER)
+                // A line brought back into the boxes to correct (it could only be deleted and typed again). While one is
+                // there, or a new one is typed, the others wait: their places must not move under it.
+                FluentButton(word(W.edit), { if (lineBusy) problem = needLine else correcting = i }, kind = ButtonKind.SUBTLE, enabled = correcting == null)
+                FluentButton(word(W.delete), { items = items.filterIndexed { j, _ -> j != i } }, kind = ButtonKind.DANGER, enabled = correcting == null)
             }
         }
-        ItemForm(onBusy = { lineBusy = it; if (!it && problem == needLine) problem = null }, products = products) { items = items + it }
+        androidx.compose.runtime.key(correcting) {
+            val at = correcting
+            ItemForm(
+                at?.let { items.getOrNull(it) }, onBusy = { lineBusy = it; if (!it && problem == needLine) problem = null }, products = products,
+                onCancel = if (at == null) null else ({ correcting = null; if (problem == needLine) problem = null })
+            ) { line ->
+                items = if (at == null) items + line else items.mapIndexed { j, old -> if (j == at) line else old }
+                correcting = null
+                if (problem == needLine) problem = null
+            }
+        }
     }
     picking?.let { which ->
         DayPicker(
@@ -232,7 +269,16 @@ internal fun samePhone(phone: String, name: String): Boolean {
 
 /** One line of the delivery: product, quantity, unit, rate, batch and expiry, with why the last two matter. */
 @Composable
-internal fun ItemForm(existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}, products: ProductShelf? = null, onAdd: (BillItem) -> Unit) {
+internal fun ItemForm(
+    existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}, products: ProductShelf? = null,
+    /** False while the host writes the line. */
+    enabled: Boolean = true,
+    /** The host writes the line itself and closes the form: the boxes keep what was typed, so a failed write loses nothing. */
+    keepTyped: Boolean = false,
+    /** A Cancel beside the button (a line being corrected inside a bill): the line stays as it was. */
+    onCancel: (() -> Unit)? = null,
+    onAdd: (BillItem) -> Unit
+) {
     val c = LocalRoshanColors.current
     var name by remember { mutableStateOf(existing?.productName.orEmpty()) }
     var qty by remember { mutableStateOf(existing?.quantity?.let { Calc.trim(it) }.orEmpty()) }
@@ -243,6 +289,10 @@ internal fun ItemForm(existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}
     // A new line typed but not added yet: the bill's Save waits for it (25 Oct 2026, the audit).
     val busy = existing == null && (name.isNotBlank() || qty.isNotBlank() || rate.isNotBlank() || batch.isNotBlank() || expiry != null)
     androidx.compose.runtime.LaunchedEffect(busy) { onBusy(busy) }
+    // The dialog around this line asks before Esc throws it away (RK-256).
+    fun formNow(): List<Any?> = listOf(name, qty, unit, rate, batch, expiry)
+    val opened = rememberOpened(formNow())
+    FormTyped { enabled && typedSince(opened, formNow()) }
     var picking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     val needProduct = word(W.enter_product)
@@ -265,10 +315,15 @@ internal fun ItemForm(existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}
         Row(verticalAlignment = Alignment.CenterVertically) {
             FluentButton(word(W.pick_expiry), { picking = true }, kind = ButtonKind.SUBTLE)
             Text(expiry?.let { Format.dateOnly(it) } ?: "", color = c.ink, fontWeight = FontWeight.Bold)
+            if (expiry != null) IconAction("ic_close", word(W.filter_clear), { expiry = null })
         }
+        // Goods that came in already out of date: said, and still the owner's to write (he may be sending them back).
+        expiry?.let { daysPast(it) }?.takeIf { it > 0 }?.let { StatusText(plural(WP.expired_days, it, it), bad = true) }
         Text(word(W.expiry_why), color = c.textMuted, fontSize = 11.sp)
-        problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) }
-        FillButton(word(if (existing == null) W.add_item else W.save), c.brandGreen) {
+        problem?.let { StatusText(it, bad = true) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (onCancel != null) FluentButton(word(W.cancel), onCancel, kind = ButtonKind.STANDARD)
+        FillButton(word(if (existing == null) W.add_item else W.save), Look.accent, enabled = enabled) {
             val q = Calc.evalAmount(qty)
             when {
                 name.isBlank() -> problem = needProduct
@@ -282,10 +337,15 @@ internal fun ItemForm(existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}
                         rate = Calc.evalAmount(rate)
                     )
                     onAdd(existing?.let { line.copy(id = it.id, billId = it.billId, note = it.note) } ?: line)
-                    name = ""; qty = ""; unit = ""; rate = ""; batch = ""; expiry = null
+                    if (!keepTyped) { name = ""; qty = ""; unit = ""; rate = ""; batch = ""; expiry = null }
                 }
             }
+        }
         }
     }
     if (picking) DayPicker(expiry, onPick = { expiry = it; picking = false }, onDismiss = { picking = false })
 }
+
+/** Whole days since [day] by the calendar; nought or less when it is today or still to come. */
+internal fun daysPast(day: Long, now: Long = System.currentTimeMillis()): Int =
+    (com.innovation313.roshankhata.data.DayMath.dayNumber(now) - com.innovation313.roshankhata.data.DayMath.dayNumber(day)).toInt()
