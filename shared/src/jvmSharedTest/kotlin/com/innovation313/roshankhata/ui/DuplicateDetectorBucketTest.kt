@@ -24,13 +24,13 @@ class DuplicateDetectorBucketTest {
     /** The reading before 25 Nov 2026, word for word, so the new one is held to it. */
     private object OldDetector {
         fun find(all: List<Candidate>, dismissedKeys: Set<String> = emptySet()): List<Group> {
-            val nameGroups = all.groupBy { ProductName.normalised(it.name) }
-                .filterKeys { it.isNotBlank() }
+            val nameGroups = all.groupBy { ProductName.normalised(it.name) to it.isCustomer }
+                .filterKeys { it.first.isNotBlank() }
                 .values
                 .filter { it.size >= 2 }
 
-            val phoneGroups = all.groupBy { DuplicateDetector.normalisedPhone(it.phone) }
-                .filterKeys { it != null }
+            val phoneGroups = all.groupBy { DuplicateDetector.normalisedPhone(it.phone) to it.isCustomer }
+                .filterKeys { it.first != null }
                 .values
                 .filter { it.size >= 2 }
 

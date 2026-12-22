@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">%1$s دیگر نمی‌تواند دفترتان را درخواست کند. برای وارثان دیگر قفل تازه‌ای ساخته می‌شود.</string>
     <string name="waris_turn_off">خاموش کردن کلید وارث</string>
     <string name="waris_turn_off_body">نسخهٔ قفل‌شده و کلید هر وارث از رله‌ها پاک می‌شود. وارثانتان دیگر نمی‌توانند درخواست کنند.</string>
+    <string name="waris_restore_ask">در این پشتیبان این وارثان هستند: %1$s. آیا از این پس این گوشی مسئول آن‌ها باشد؟ تا پاسخ ندهید، درخواست وارث از این گوشی رد نمی‌شود.</string>
+    <string name="waris_restore_yes">بله، همین گوشی</string>
+    <string name="waris_restore_no">نه، گوشی دیگرم</string>
+    <string name="waris_restore_pick">چه کسانی وارث بمانند؟</string>
     <string name="waris_state_waiting_scan">در انتظار اسکن کد او</string>
     <string name="waris_state_linked">پیوند خورد</string>
     <string name="waris_state_asked">درخواست داد. اگر رد نکنید، در %1$s باز می‌شود.</string>
@@ -4220,6 +4224,7 @@
     <string name="drive_disconnect_ask">اتصال Google Drive قطع شود؟ پشتیبان‌گیری خودکار تا اتصال دوباره متوقف می‌شود. پشتیبان‌های موجود در Drive همان‌جا می‌مانند.</string>
     <string name="restore_photos_missing">عکس‌های این‌ها بازگردانی نشد: %1$s</string>
     <string name="conflict_stands_twice">این پرداخت دو بار ثبت است: روی هر دو دستگاه نوشته شده. بررسی کنید و یکی را حذف کنید.</string>
+    <string name="conflict_twice_binned">یک چک روی هر دو دستگاه وصول‌شده ثبت شد. یک پرداخت نگه داشته شد؛ این یکی در سطل بازیافت است.</string>
     <string name="conflict_entry">ثبت</string>
     <string name="conflict_clear_ask">این تفاوت پاک شود؟ دیگر نمی‌توانید آن را ببینید.</string>
     <string name="audit_cheque_added">چک اضافه شد</string>

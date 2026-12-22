@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">لن يستطيع %1$s طلب دفترك بعد الآن. يُصنع قفل جديد لبقية ورثتك.</string>
     <string name="waris_turn_off">إيقاف مفتاح الوارث</string>
     <string name="waris_turn_off_body">تُحذف النسخة المقفلة ومفتاح كل وارث من خوادم الترحيل. ولن يستطيع ورثتك الطلب بعد ذلك.</string>
+    <string name="waris_restore_ask">في هذه النسخة ورثة: %1$s. هل يتولى هذا الهاتف أمرهم من الآن؟ إلى أن تجيب لا يمكن رفض طلب أي وارث من هذا الهاتف.</string>
+    <string name="waris_restore_yes">نعم، هذا الهاتف</string>
+    <string name="waris_restore_no">لا، هاتفي الآخر</string>
+    <string name="waris_restore_pick">من يبقى وارثًا؟</string>
     <string name="waris_state_waiting_scan">بانتظار مسح رمزه</string>
     <string name="waris_state_linked">مرتبط</string>
     <string name="waris_state_asked">طلب الفتح. يُفتح في %1$s ما لم ترفض.</string>
@@ -4424,6 +4428,7 @@
     <string name="drive_disconnect_ask">فصل Google Drive؟ يتوقف النسخ التلقائي حتى تربطه من جديد. النسخ الموجودة في Drive تبقى هناك.</string>
     <string name="restore_photos_missing">تعذرت استعادة صور: %1$s</string>
     <string name="conflict_stands_twice">هذه الدفعة مسجلة مرتين: كُتبت على الجهازين. راجعها واحذف واحدة.</string>
+    <string name="conflict_twice_binned">سُجّل الشيك نفسه مصروفًا على الجهازين. أُبقيت دفعة واحدة، وهذه في سلة المحذوفات.</string>
     <string name="conflict_entry">قيد</string>
     <string name="conflict_clear_ask">إزالة هذا الاختلاف؟ لن تتمكن من رؤيته مرة أخرى.</string>
     <string name="audit_cheque_added">تمت إضافة شيك</string>

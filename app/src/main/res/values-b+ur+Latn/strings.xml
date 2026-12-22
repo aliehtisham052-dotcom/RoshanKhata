@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">%1$s ab aap ke khate ki darkhwast nahi kar sakenge. Baqi warison ke liye naya tala banaya jata hai.</string>
     <string name="waris_turn_off">Waris ki Chaabi band karein</string>
     <string name="waris_turn_off_body">Band copy aur har waris ki chaabi relays se hata di jayegi. Aap ke waris phir darkhwast nahi kar sakenge.</string>
+    <string name="waris_restore_ask">Is backup mein ye waris hain: %1$s. Kya ab se ye phone inki dekh bhaal kare? Jawab dene tak is phone se kisi waris ki darkhwast radd nahi ho sakti.</string>
+    <string name="waris_restore_yes">Ji, yehi phone</string>
+    <string name="waris_restore_no">Nahi, mera doosra phone</string>
+    <string name="waris_restore_pick">Kaun kaun waris rahega?</string>
     <string name="waris_state_waiting_scan">Un ka code scan hone ka intezar</string>
     <string name="waris_state_linked">Jur gaye</string>
     <string name="waris_state_asked">Darkhwast ki. Agar aap mana na karein to %1$s ko khulega.</string>
@@ -4192,6 +4196,7 @@
     <string name="drive_disconnect_ask">Google Drive alag karein? Dobara jorne tak khudkar backup band rahega. Jo backup Drive mein pehle se hain wo wahin rahenge.</string>
     <string name="restore_photos_missing">In ki tasveerein bahal nahi ho sakin: %1$s</string>
     <string name="conflict_stands_twice">Ye adaigi do baar likhi hui hai: dono devices par darj hui thi. Dekh kar ek ko delete karein.</string>
+    <string name="conflict_twice_binned">Ek hi cheque dono devices par clear hua tha. Ek adaigi rakhi gayi hai, ye wali Recycle Bin mein hai.</string>
     <string name="conflict_entry">Indiraaj</string>
     <string name="conflict_clear_ask">Ye farq hata dein? Aap ise dobara nahi dekh sakenge.</string>
     <string name="audit_cheque_added">Cheque darj kiya gaya</string>

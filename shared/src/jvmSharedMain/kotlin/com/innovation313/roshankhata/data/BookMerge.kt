@@ -76,14 +76,20 @@ object BookMerge {
     // person here is not guessed: the copy's customer comes in as their own.
     fun matchParty(p: Party, hereAll: List<Party>): Party? {
         val here = hereAll.filter { !it.isDeleted }
-        val named = here.filter { norm(it.name) == norm(p.name) }
+        // A customer and a supplier of one name are two accounts, never one (the owner, 22 Dec 2026): by name only an account
+        // of the same kind is his. By uid the kind does not matter: it is one row, made a supplier (or back) on one device.
+        val named = here.filter { norm(it.name) == norm(p.name) && it.isCustomer == p.isCustomer }
         // The same row by its uid first (8 Nov 2026 review, M8): a customer renamed on one device is still that
         // customer, not a new one with the old name's entries.
         return p.uid?.let { u -> here.firstOrNull { it.uid == u } }
-            ?: here.firstOrNull { it.id == p.id && norm(it.name) == norm(p.name) }
+            // The row number is a sign only for a row from before uids (H7-03): two new customers of one name, one on each
+            // device, take the same next number, and one man's debt went to the other.
+            ?: named.firstOrNull { it.id == p.id && (it.uid == null || p.uid == null) && !phonesDiffer(it.phone, p.phone) }
             ?: named.firstOrNull { phone(p.phone).isNotEmpty() && phone(it.phone) == phone(p.phone) }
             ?: named.singleOrNull()?.takeIf { phone(it.phone).isEmpty() || phone(p.phone).isEmpty() }
     }
+
+    private fun phonesDiffer(a: String?, b: String?) = phone(a).isNotEmpty() && phone(b).isNotEmpty() && phone(a) != phone(b)
 
     private suspend fun partiesHere(dao: KhataDao): List<Party> {
         val out = ArrayList<Party>()
@@ -339,6 +345,18 @@ object BookMerge {
         val entryMap = HashMap<Long, Long>()
         for (e in there.entries) e.uid?.let { h.entries[it] }?.let { entryMap[e.id] = it }
         val newEntries = ArrayList<Pair<LedgerEntry, Long>>()
+        // One cheque cleared on both copies (H7-04; the owner, 22 Dec 2026: keep one payment, the other to the Recycle Bin):
+        // this book's own payment stays, the copy's comes in binned, where the owner can see it.
+        val paidHere = HashSet<Long>()
+        for (c in there.cheques) {
+            val theirs = c.ledgerEntryId ?: continue
+            if (c.isDeleted || c.status != ChequeStatus.CLEARED) continue
+            val mine = c.uid?.let { h.cheques[it] }?.let { dao.getCheque(it) } ?: continue
+            val own = mine.ledgerEntryId?.let { dao.getEntry(it) } ?: continue
+            if (mine.isDeleted || mine.status != ChequeStatus.CLEARED || own.isDeleted) continue
+            paidHere += theirs
+        }
+        val binnedAt = System.currentTimeMillis()
         for (e in n.entries.sortedBy { it.id }) {
             val partyId = partyMap[e.partyId] ?: continue
             var number = e.entryNumber
@@ -350,7 +368,8 @@ object BookMerge {
             val id = dao.insertEntry(e.copy(
                 id = 0, partyId = partyId, entryNumber = number, note = note, pairedEntryId = null,
                 productId = e.productId?.let { productMap[it] }, billItemId = e.billItemId?.let { billItemMap[it] },
-                saleId = e.saleId?.let { saleMap[it] }
+                saleId = e.saleId?.let { saleMap[it] },
+                isDeleted = e.id in paidHere, deletedAt = if (e.id in paidHere) binnedAt else null
             ))
             entryMap[e.id] = id
             newEntries += e to id

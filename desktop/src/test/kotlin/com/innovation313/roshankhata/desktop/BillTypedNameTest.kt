@@ -39,7 +39,8 @@ class BillTypedNameTest {
 
     @Test
     fun `the form takes the one rule and stops on a customer's name`() {
-        val s = paneSource("BillForm.kt").between("fun saveNow() {", "DialogFrame(")
+        val s = paneSource("BillForm.kt").between("fun saveNow(apart: Boolean = false) {", "DialogFrame(")
+        assertTrue("a way to a supplier's own account of that name", paneSource("BillForm.kt").contains("saveNow(apart = true)"))
         assertTrue(s.contains("PartyPick.resolve(parties, typed, null)"))
         assertTrue(s.contains("supplierId = who.party.id; if (who.party.isCustomer) return"))
         assertTrue(s.contains("W.pick_which_party"))

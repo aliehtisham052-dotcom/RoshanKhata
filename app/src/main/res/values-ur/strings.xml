@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">%1$s اب آپ کے کھاتے کی درخواست نہیں کر سکیں گے۔ باقی وارثوں کے لیے نیا تالا بنایا جاتا ہے۔</string>
     <string name="waris_turn_off">وارث کی چابی بند کریں</string>
     <string name="waris_turn_off_body">بند کاپی اور ہر وارث کی چابی ریلے سے ہٹا دی جائے گی۔ آپ کے وارث پھر درخواست نہیں کر سکیں گے۔</string>
+    <string name="waris_restore_ask">اس بیک اپ میں یہ وارث ہیں: %1$s۔ کیا اب سے یہ فون ان کی دیکھ بھال کرے؟ جواب دینے تک اس فون سے کسی وارث کی درخواست رد نہیں ہو سکتی۔</string>
+    <string name="waris_restore_yes">جی، یہی فون</string>
+    <string name="waris_restore_no">نہیں، میرا دوسرا فون</string>
+    <string name="waris_restore_pick">کون کون وارث رہے گا؟</string>
     <string name="waris_state_waiting_scan">ان کا کوڈ اسکین ہونے کا انتظار</string>
     <string name="waris_state_linked">جڑ گئے</string>
     <string name="waris_state_asked">درخواست کی۔ اگر آپ منع نہ کریں تو %1$s کو کھلے گا۔</string>
@@ -4192,6 +4196,7 @@
     <string name="drive_disconnect_ask">گوگل ڈرائیو الگ کریں؟ دوبارہ جوڑنے تک خودکار بیک اپ بند رہے گا۔ جو بیک اپ ڈرائیو میں پہلے سے ہیں وہ وہیں رہیں گے۔</string>
     <string name="restore_photos_missing">ان کی تصویریں بحال نہیں ہو سکیں: %1$s</string>
     <string name="conflict_stands_twice">یہ ادائیگی دو بار لکھی ہوئی ہے: دونوں ڈیوائسز پر درج ہوئی تھی۔ دیکھ کر ایک کو حذف کریں۔</string>
+    <string name="conflict_twice_binned">ایک ہی چیک دونوں ڈیوائسز پر کلیئر ہوا تھا۔ ایک ادائیگی رکھی گئی ہے، یہ والی ری سائیکل بن میں ہے۔</string>
     <string name="conflict_entry">اندراج</string>
     <string name="conflict_clear_ask">یہ فرق ہٹا دیں؟ آپ اسے دوبارہ نہیں دیکھ سکیں گے۔</string>
     <string name="audit_cheque_added">چیک درج کیا گیا</string>

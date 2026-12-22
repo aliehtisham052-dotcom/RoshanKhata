@@ -205,6 +205,13 @@ object WarisAndroid {
         val st = owner.state()
         if (st == null) {
             if (full && owner.offPending()) owner.retry(null)
+            // Restored here and not answered yet: told each run, since nobody on this phone can refuse until it is.
+            if (full && owner.askPending()) {
+                val ctx = com.innovation313.roshankhata.ui.AppLanguage.context(app)
+                val names = owner.waitingHeirs().joinToString(", ") { com.innovation313.roshankhata.ui.Format.isolate(it.name) }
+                post(ctx, ID_BASE + 600, ctx.getString(R.string.waris_title), ctx.getString(R.string.waris_restore_ask, names),
+                    BusinessProfile.nameOf(ctx, business.id), business.id)
+            }
             return
         }
         owner.status()?.let { notifyAsked(app, business, owner, it) }

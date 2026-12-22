@@ -489,6 +489,10 @@ object AuditAction {
     const val STOCK_COUNT = "stock_count"
     const val STOCK_ADJUSTED = "stock_adjusted"
     const val ORDER_RECEIVED = "order_received"
+    /** An order written or its draft changed, a held ticket dropped, in-house barcodes given (22 Dec 2026, the owner's four). */
+    const val ORDER_SAVED = "order_saved"
+    const val HELD_DROPPED = "held_dropped"
+    const val BARCODES_GIVEN = "barcodes_given"
     // The owner's PIN and counter mode (21 Oct 2026, the critical review).
     const val OWNER_PIN_SET = "owner_pin_set"
     /** A book on a counter without an owner PIN took the one the counter keeps (22 Oct 2026, the review). */

@@ -70,13 +70,18 @@ object Waris {
     const val K_REFUSE_LEFT = "waris_refuse_left"
     /** Relays (by road tag) that answer this vault's owner pass with a refusal: someone else holds the vault id there. */
     const val K_RELAY_NO = "waris_relay_no"
+    /**
+     * "1" while a vault that came in with a restored copy waits for the owner's word (22 Dec 2026, H7-05, H7-07): this phone
+     * runs nothing of the owner's side until he says it looks after the heirs now ([Owner.takeOver]).
+     */
+    const val K_ASK = "waris_ask"
     // The heir's side.
     const val K_LINKS = "waris_links"
 
     /** Every key of the feature: none of them leaves the owner's hands (helper's copy, the Waris snapshot itself). */
     val SECRET_KEYS = setOf(
         K_VAULT, K_OWNER_SECRET, K_KEY, K_KEY_VERSION, K_KEY_SAFE, K_HEIRS, K_SNAP_V, K_SNAP_AT, K_SNAP_BYTES, K_SNAP_SIG,
-        K_SNAP_KV, K_STATUS_AT, K_STATUS, K_DIRTY, K_RELAY_V, K_GONE, K_OFF, K_REMOVED, K_REFUSE_LEFT, K_RELAY_NO, K_LINKS
+        K_SNAP_KV, K_STATUS_AT, K_STATUS, K_DIRTY, K_RELAY_V, K_GONE, K_OFF, K_REMOVED, K_REFUSE_LEFT, K_RELAY_NO, K_ASK, K_LINKS
     )
 
     /** At most this many removed ids are remembered (the oldest go first); each is a few bytes. */
@@ -316,6 +321,7 @@ object Waris {
          * a restore (no copy carries W any more): see [key].
          */
         suspend fun state(): OwnerState? {
+            if (askPending()) return null
             val vault = store.get(K_VAULT)?.takeIf { WarisCrypto.isHex(it, 32) } ?: return null
             if (vault in removed()) return null
             val secret = store.get(K_OWNER_SECRET)?.let { B64.decodeOrNull(it) }?.takeIf { it.size == 32 } ?: return null
@@ -325,6 +331,36 @@ object Waris {
                 store.get(K_SNAP_V)?.toIntOrNull() ?: 0, store.get(K_SNAP_AT)?.toLongOrNull() ?: 0L,
                 store.get(K_SNAP_BYTES)?.toLongOrNull() ?: 0L, store.get(K_SNAP_SIG), store.get(K_SNAP_KV)?.toIntOrNull()
             )
+        }
+
+        /** Whether a restored copy's vault waits for the owner's word ([K_ASK]). */
+        suspend fun askPending(): Boolean = store.get(K_ASK) == "1" && store.get(K_VAULT) != null
+
+        /** The heirs the waiting copy names, for the question: who could ask for the book. */
+        suspend fun waitingHeirs(): List<HeirEntry> = if (askPending()) heirs().filter { it.linked } else emptyList()
+
+        /**
+         * The owner's yes: this phone looks after the heirs from now on, and those of [stay] alone. Anyone else the copy
+         * named is removed for good before anything is sent, so an heir taken off after the copy was made is not put back.
+         */
+        suspend fun takeOver(stay: Set<String>, book: Book?, now: Long = System.currentTimeMillis()): Result {
+            if (!askPending()) return Result.Failed(Why.NOT_ON)
+            val drop = heirs().filter { it.linked && it.hid !in stay }.map { it.hid }
+            if (drop.isNotEmpty()) {
+                saveHeirs(heirs().filter { it.hid !in drop })
+                remember(drop)
+                store.put(K_GONE, JSONArray((stringSet(store.get(K_GONE)) + drop).toList()).toString())
+            }
+            store.put(K_ASK, null)
+            // W is made new by [state] (no copy carries one), so every relay gets the boxes and a new copy.
+            setDirty(relays.roads.map { it.tag }.toSet())
+            return push(book, now, newSnapshot = true)
+        }
+
+        /** The owner's no: another phone looks after them. This phone lets the owner's keys go and tells the relays nothing. */
+        suspend fun leaveToOther() {
+            if (!askPending()) return
+            for (k in SECRET_KEYS) if (k != K_LINKS && k != K_REMOVED && k != K_OFF) store.put(k, null)
         }
 
         /**
@@ -400,6 +436,8 @@ object Waris {
          */
         suspend fun enable(): Result {
             if (relays.roads.isEmpty() || relays.halted()) return Result.Failed(Why.HALTED)
+            // A vault waits for his word: a second one beside it would leave the first with nobody to refuse.
+            if (askPending()) return Result.Failed(Why.NOT_ON)
             state()?.let { return Result.Done(relays.roads.size, relays.roads.size) }
             // A vault turned off earlier that some relay still holds is told first.
             retryOff()
@@ -799,7 +837,7 @@ object Waris {
      *    an heir removed since, nor its own list over heirs named since;
      *  - a book without one takes the copy's (a new phone restored from the owner's backup), but never on a live
      *    pairing (one device keeps a vault: two would seal its copies under two keys), never a vault turned off, and
-     *    never a W ([K_KEY]): no copy carries one since this review, an older copy's is dropped, and the book makes a
+     *    asked of the owner first ([K_ASK]), and never a W ([K_KEY]): no copy carries one since this review, an older copy's is dropped, and the book makes a
      *    new one before anything is sealed ([Owner.state]) — every heir's box and the copy then go again;
      *  - the heirs and vaults removed ([K_REMOVED]) are both lists together, and an heir in them leaves the list;
      *  - a turn-off still to finish ([K_OFF]) and the heir's own links ([K_LINKS]): this book's, else the copy's (not
@@ -817,7 +855,8 @@ object Waris {
         }
         val owner: Map<String, String> = when {
             keeps(h) -> h
-            !pairing && keeps(c) -> c - K_KEY - K_KEY_SAFE
+            // Never taken over in silence (the owner, 22 Dec 2026): the phone asks first ([K_ASK]).
+            !pairing && keeps(c) -> c - K_KEY - K_KEY_SAFE + (K_ASK to "1")
             else -> emptyMap()
         }
         val out = LinkedHashMap<String, String>()

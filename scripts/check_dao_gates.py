@@ -277,10 +277,6 @@ def on_the_path(code, start, pos):
 WAITING = {
     # Computer only, and not new: until 22 Dec 2026 each was read as gated through Main.Book, the window's shell (RK-036), so
     # nobody was ever asked. Whether a cashier may do them alone, and whether a row is wanted, is the owner's to say.
-    "assignInternalBarcodes": (1, "in-house barcodes given while printing labels; no money"),
-    "dropHeldSale": (1, "a held ticket thrown away: nothing was sold, but nothing says it was there either"),
-    "saveOrder": (1, "a purchase order, not yet received"),
-    "setInvoiceTemplate": (1, "a document's look, no figure"),
 }
 
 

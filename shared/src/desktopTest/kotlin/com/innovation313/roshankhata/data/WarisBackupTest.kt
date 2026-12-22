@@ -147,6 +147,9 @@ class WarisBackupTest {
         }
         val relays = Waris.Relays({ _, _, _, _ -> throw java.io.IOException("no network here") },
             listOf(LiveCloud.Road("https://one.test", ""))) { false }
+        assertNull("the owner is asked first (22 Dec 2026)", Waris.Owner(store, relays).state())
+        assertTrue(Waris.Owner(store, relays).askPending())
+        store.put(Waris.K_ASK, null)
         val st = Waris.Owner(store, relays).state()
         assertNotNull(st)
         assertEquals(3, st!!.keyVersion)

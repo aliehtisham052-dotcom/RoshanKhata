@@ -63,6 +63,10 @@
     <string name="waris_remove_heir_body">%1$s tidak akan bisa lagi meminta buku Anda. Kunci baru dibuat untuk ahli waris lainnya.</string>
     <string name="waris_turn_off">Matikan Kunci Ahli Waris</string>
     <string name="waris_turn_off_body">Salinan terkunci dan kunci setiap ahli waris dihapus dari relai. Ahli waris Anda tidak bisa meminta lagi.</string>
+    <string name="waris_restore_ask">Cadangan ini memuat ahli waris: %1$s. Apakah mulai sekarang ponsel ini yang mengurus mereka? Sebelum Anda menjawab, permintaan ahli waris tidak bisa ditolak dari ponsel ini.</string>
+    <string name="waris_restore_yes">Ya, ponsel ini</string>
+    <string name="waris_restore_no">Tidak, ponsel saya yang lain</string>
+    <string name="waris_restore_pick">Siapa yang tetap ahli waris?</string>
     <string name="waris_state_waiting_scan">Menunggu kode mereka dipindai</string>
     <string name="waris_state_linked">Terhubung</string>
     <string name="waris_state_asked">Sudah meminta. Terbuka pada %1$s kecuali Anda menolak.</string>
@@ -4182,6 +4186,7 @@
     <string name="drive_disconnect_ask">Putuskan Google Drive? Cadangan otomatis berhenti sampai Anda menghubungkannya lagi. Cadangan yang sudah ada di Drive tetap di sana.</string>
     <string name="restore_photos_missing">Foto tidak dapat dipulihkan untuk: %1$s</string>
     <string name="conflict_stands_twice">Pembayaran ini tercatat dua kali: ditulis di kedua perangkat. Periksa dan hapus salah satunya.</string>
+    <string name="conflict_twice_binned">Satu cek dicairkan di kedua perangkat. Satu pembayaran disimpan; yang ini ada di Tempat Sampah.</string>
     <string name="conflict_entry">Catatan</string>
     <string name="conflict_clear_ask">Hapus perbedaan ini? Anda tidak akan bisa melihatnya lagi.</string>
     <string name="audit_cheque_added">Cek ditambahkan</string>

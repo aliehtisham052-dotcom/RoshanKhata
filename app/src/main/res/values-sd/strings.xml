@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">%1$s هاڻي توهان جي کاتي جي درخواست نه ڪري سگهندو. ٻين وارثن لاءِ نئون تالو ٺاهيو ويندو.</string>
     <string name="waris_turn_off">وارث جي چاٻي بند ڪريو</string>
     <string name="waris_turn_off_body">بند ڪاپي ۽ هر وارث جي چاٻي رلي تان هٽائي ويندي. توهان جا وارث پوءِ درخواست نه ڪري سگهندا.</string>
+    <string name="waris_restore_ask">هن بيڪ اپ ۾ هي وارث آهن: %1$s. ڇا هاڻي کان هي فون انهن جي سنڀال ڪري؟ جواب ڏيڻ تائين هن فون تان ڪنهن وارث جي درخواست رد نٿي ٿي سگهي.</string>
+    <string name="waris_restore_yes">ها، هي فون</string>
+    <string name="waris_restore_no">نه، منهنجو ٻيو فون</string>
+    <string name="waris_restore_pick">ڪير ڪير وارث رهندو؟</string>
     <string name="waris_state_waiting_scan">انهن جو ڪوڊ اسڪين ٿيڻ جو انتظار</string>
     <string name="waris_state_linked">ڳنڍيل</string>
     <string name="waris_state_asked">درخواست ڪئي. جيڪڏهن توهان انڪار نه ڪريو ته %1$s تي کلندو.</string>
@@ -4220,6 +4224,7 @@
     <string name="drive_disconnect_ask">Google Drive ڌار ڪريو؟ ٻيهر ڳنڍڻ تائين پاڻمرادو بيڪ اپ بند رهندو. جيڪي بيڪ اپ Drive ۾ اڳ ۾ ئي آهن اهي اتي ئي رهندا.</string>
     <string name="restore_photos_missing">هنن جون تصويرون بحال نه ٿي سگهيون: %1$s</string>
     <string name="conflict_stands_twice">هيءَ ادائيگي ٻه ڀيرا لکيل آهي: ٻنهي ڊوائيسن تي داخل ٿي هئي. ڏسي هڪ کي هٽايو.</string>
+    <string name="conflict_twice_binned">هڪ ئي چيڪ ٻنهي ڊوائيسن تي ڪليئر ٿيو هو. هڪ ادائيگي رکي وئي آهي، هيءَ ردي جي ٽوڪري ۾ آهي.</string>
     <string name="conflict_entry">داخلا</string>
     <string name="conflict_clear_ask">هي فرق هٽايو؟ توهان ان کي ٻيهر نه ڏسي سگهندا.</string>
     <string name="audit_cheque_added">چيڪ شامل ڪيو ويو</string>

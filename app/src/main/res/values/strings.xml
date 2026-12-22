@@ -63,6 +63,10 @@
     <string name="waris_remove_heir_body">%1$s will no longer be able to ask for your book. A new lock is made for your other heirs.</string>
     <string name="waris_turn_off">Turn off Heir Access</string>
     <string name="waris_turn_off_body">The locked copy and every heir\'s key are removed from our internet servers. Your heirs will not be able to ask any more.</string>
+    <string name="waris_restore_ask">This backup names heirs: %1$s. Does this phone look after them from now on? Until you answer, an heir\'s request cannot be refused on this phone.</string>
+    <string name="waris_restore_yes">Yes, this phone</string>
+    <string name="waris_restore_no">No, my other phone</string>
+    <string name="waris_restore_pick">Who stays an heir?</string>
     <string name="waris_state_waiting_scan">Waiting for their code to be scanned</string>
     <string name="waris_state_linked">Linked</string>
     <string name="waris_state_asked">Asked. Opens on %1$s unless you refuse.</string>
@@ -4405,6 +4409,7 @@
     <string name="drive_disconnect_ask">Disconnect Google Drive? Automatic backup stops until you connect again. Backups already in Drive stay there.</string>
     <string name="restore_photos_missing">Photos could not be restored for: %1$s</string>
     <string name="conflict_stands_twice">This payment stands twice: it was written on both devices. Check it and delete one.</string>
+    <string name="conflict_twice_binned">One cheque was marked cleared on both devices. One payment was kept; this one is in the Recycle Bin.</string>
     <string name="conflict_entry">Entry</string>
     <string name="conflict_clear_ask">Clear this difference? You will not be able to see it again.</string>
     <string name="audit_cheque_added">Cheque added</string>

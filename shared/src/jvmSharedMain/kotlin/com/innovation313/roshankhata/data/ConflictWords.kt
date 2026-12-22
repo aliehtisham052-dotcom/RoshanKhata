@@ -74,6 +74,7 @@ object ConflictWords {
             PROBLEM -> when (raw) {
                 LiveSync.PROBLEM_TWICE -> words.text(W.conflict_stands_twice)
                 LiveSync.PROBLEM_KEPT -> words.text(W.conflict_kept_in_bin)
+                LiveSync.PROBLEM_BINNED -> words.text(W.conflict_twice_binned)
                 else -> raw
             }
             "isGiven" -> when (raw) {
