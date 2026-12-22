@@ -3901,6 +3901,7 @@
     <string name="shift_week_hours">ساعت‌ها، 7 روز گذشته</string>
     <string name="shift_closed">شیفت بسته شد</string>
     <string name="shift_of">شیفت: %1$s</string>
+    <string name="shift_figures_show">نمایش ارقام</string>
     <string name="shift_cash_sales">نقد دریافتی از فروش</string>
     <string name="shift_cash_refunds">نقد پس‌داده برای مرجوعی</string>
     <string name="audit_shift_opened">شیفت باز شد</string>
@@ -4012,6 +4013,7 @@
     <string name="audit_party_merged">مشتری‌ها ادغام شدند</string>
     <string name="audit_party_added">مشتری اضافه شد</string>
     <string name="audit_product_added">محصول اضافه شد</string>
+    <string name="audit_product_edited">مشخصات محصول تغییر کرد</string>
     <string name="audit_bill_added">فاکتور تأمین‌کننده اضافه شد</string>
     <string name="audit_plan_next_due">تاریخ قسط بعدی تغییر کرد</string>
     <string name="audit_plan_added">برنامه اقساط اضافه شد</string>

@@ -267,6 +267,7 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.PARTY_MERGED -> words.text(W.audit_party_merged)
     AuditAction.PARTY_ADDED -> words.text(W.audit_party_added)
     AuditAction.PRODUCT_ADDED -> words.text(W.audit_product_added)
+    AuditAction.PRODUCT_EDITED -> words.text(W.audit_product_edited)
     AuditAction.BILL_ADDED -> words.text(W.audit_bill_added)
     AuditAction.PLAN_NEXT_DUE -> words.text(W.audit_plan_next_due)
     AuditAction.PLAN_ADDED -> words.text(W.audit_plan_added)

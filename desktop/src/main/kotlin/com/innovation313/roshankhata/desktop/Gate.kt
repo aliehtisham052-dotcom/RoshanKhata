@@ -110,6 +110,7 @@ fun whatWord(p: Access.Permission): String = word(
         Access.Permission.PRICE_EDIT -> W.audit_price_changed
         Access.Permission.CREDIT_OVER -> W.limit_warning_title
         Access.Permission.EDIT_BOOK -> W.access_need_edit
+        Access.Permission.HUDHUD -> W.hudhud_voice_title
     }
 )
 

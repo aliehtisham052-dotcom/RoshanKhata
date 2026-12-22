@@ -50,7 +50,8 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
     // The products with no price, one click from their form (the count's own rule), and the one opened.
     var pricing by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
-    editing?.let { ProductEditDialog(dao, it) { editing = null } }
+    var editingBy by remember { mutableStateOf<String?>(null) }
+    editing?.let { ProductEditDialog(dao, it, editingBy) { editing = null } }
     if (pricing && editing == null) {
         val close = { pricing = false }
         val title = word(W.rate_list_unpriced_title)
@@ -58,7 +59,7 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
             DialogFrame(title, onClose = close, scroll = false, footer = { FluentButton(word(W.close), close, kind = ButtonKind.STANDARD) }) {
                 ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     items(RateList.unpriced(products), key = { it.id }) { p ->
-                        Text(p.name, Modifier.fillMaxWidth().press { Gates.edit { editing = p } }.padding(horizontal = 8.dp, vertical = 11.dp), color = c.ink, fontSize = 14.sp)
+                        Text(p.name, Modifier.fillMaxWidth().press { Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> editingBy = by; editing = p } }.padding(horizontal = 8.dp, vertical = 11.dp), color = c.ink, fontSize = 14.sp)
                         Rule()
                     }
                 }

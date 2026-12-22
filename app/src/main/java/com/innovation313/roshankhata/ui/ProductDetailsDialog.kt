@@ -53,6 +53,19 @@ object ProductDetailsDialog {
             p.formulation.isNullOrBlank()
 
     /**
+     * Before a product the book has is opened for a change: [then] at once for the owner and a manager, else after a PIN, with
+     * whose it was (the owner's yes 22 Dec 2026; the computer's Edit has asked since RK-266). Every edit on the phone comes
+     * through here. A form put back after a rotation ([typedBefore]) keeps the name it was opened with.
+     */
+    fun edit(activity: Activity, dao: KhataDao, typedBefore: FormDraft.Saved? = null, then: (String?) -> Unit) {
+        val p = com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK
+        // Nobody signed in: what the last person had open does not come back over the sign-in.
+        if (com.innovation313.roshankhata.data.Access.locked) return
+        typedBefore?.allowedBy?.let { by -> then(by); return }
+        AccessUi.allowed(activity, dao, p, AccessUi.what(activity, p), then = then)
+    }
+
+    /**
      * @param onSaved run on the main thread after a successful save, so the
      *   calling screen can refresh its own figures — or open the next product
      *   in a queue, which is what the bill screen does.
@@ -77,7 +90,9 @@ object ProductDetailsDialog {
         step: Step? = null,
         /** What is typed, kept for a rebuilt screen (22 Dec 2026, BC-1861), and that text put back when it was. */
         keep: FormDraft? = null,
-        typedBefore: FormDraft.Saved? = null
+        typedBefore: FormDraft.Saved? = null,
+        /** Whose PIN opened an edit for a cashier ([edit]); null when the signed-in user's own right was enough. */
+        allowedBy: String? = null
     ) {
         val view = activity.layoutInflater.inflate(R.layout.dialog_edit_product, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
@@ -314,7 +329,7 @@ object ProductDetailsDialog {
                     nameHeldBy = dao.productByKey(updated.nameKey)?.takeIf { it.id != product.id }?.name
                     // A barcode names one product: the same code on two would ring the wrong one up.
                     codeHeldBy = updated.barcode?.let { dao.productByBarcode(it) }?.takeIf { it.id != product.id }?.name
-                    nameHeldBy == null && codeHeldBy == null && dao.editProduct(product, updated)
+                    nameHeldBy == null && codeHeldBy == null && dao.editProduct(product, updated, allowedBy = allowedBy)
                 }
                 val written = result.getOrDefault(false)
                 // The product is in the book whatever happens to its audit line.
@@ -383,6 +398,7 @@ object ProductDetailsDialog {
         typedBefore?.let { FormDraft.fill(boxes, it.texts) }
         if (!maySeeCost) etCostPrice.setText("")
         keep?.open(0, arg = { product.id }) { boxes }
+        keep?.allowedBy = allowedBy
         dialog.setOnDismissListener { keep?.closed(activity) }
         dialog.show()
         KeyboardFollow.dialog(dialog)

@@ -3114,9 +3114,11 @@ interface KhataDao {
      * A product's details as a form changed them: only the fields that differ between [before] (the row it opened with) and
      * [after], onto the row as it stands ([editParty]'s rule, 22 Dec 2026, RK-053: an open form brought back an old price
      * over one that had arrived). The name's search keys follow the name. False: the product is gone or removed.
+     * EDIT_BOOK's right or a PIN ([allowedBy], the owner's yes 22 Dec 2026), and one row naming the product and who allowed it.
      */
     @Transaction
-    suspend fun editProduct(before: Product, after: Product, user: String? = Access.userName): Boolean {
+    suspend fun editProduct(before: Product, after: Product, user: String? = Access.userName, allowedBy: String? = null): Boolean {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
         val now = productById(before.id)?.takeIf { !it.isDeleted } ?: return false
         val name = changed(before.name, after.name, now.name)
         val row = now.copy(
@@ -3144,7 +3146,10 @@ interface KhataDao {
             variant = changed(before.variant, after.variant, now.variant),
             otherNames = changed(before.otherNames, after.otherNames, now.otherNames)
         )
-        if (row != now) updateProduct(row)
+        if (row != now) {
+            updateProduct(row)
+            log(AuditAction.PRODUCT_EDITED, user, "products", now.id, row.name + Access.allowedNote(allowedBy))
+        }
         return true
     }
 

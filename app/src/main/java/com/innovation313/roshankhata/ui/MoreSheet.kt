@@ -79,7 +79,7 @@ object MoreSheet {
             // Hudhud's morning greeting on Home (12 Nov 2026): its one switch, on this phone.
             e(R.drawable.ic_menu_greeting, R.color.tile_bills_bg, R.string.hudhud_greet_title, display) { AccessUi.switches(activity) { HudhudGreet.settings(activity) } },
             // Hudhud's voice (13 Nov 2026): his style, the phone's voices, what he calls the owner, how he listens.
-            e(R.drawable.ic_menu_hudhud_voice, R.color.tile_insights_bg, R.string.hudhud_voice_title, display) { HudhudVoiceSheet.show(activity) },
+            e(R.drawable.ic_menu_hudhud_voice, R.color.tile_insights_bg, R.string.hudhud_voice_title, display) { AccessUi.hudhudSettings(activity) { HudhudVoiceSheet.show(activity) } },
             // Hudhud's notebook (D75, 4 Dec 2026): the owner's own notes, owner only (the screen asks the owner's PIN); not on a read-only phone.
             if (viewer) null else e(R.drawable.ic_tile_khata, R.color.tile_insights_bg, R.string.notebook_title, display) { activity.startActivity(Intent(activity, com.innovation313.roshankhata.NotebookActivity::class.java)) },
             // Reporting a problem lives inside Help, one door for "something is wrong".

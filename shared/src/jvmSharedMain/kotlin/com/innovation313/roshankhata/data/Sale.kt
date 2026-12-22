@@ -523,6 +523,8 @@ object AuditAction {
     /** Added from a screen, without a PIN, with who did it (17 Nov 2026, the owner's yes). */
     const val PARTY_ADDED = "party_added"
     const val PRODUCT_ADDED = "product_added"
+    /** A product's details changed from its form (22 Dec 2026): refId the product, detail its name (then " . who allowed it"). */
+    const val PRODUCT_EDITED = "product_edited"
     /** The tie button ([KhataDao.linkGoodsToProducts], D8, 25 Nov 2026): goods lines tied to products; detail the count (then " . who allowed it"). */
     const val GOODS_LINKED = "goods_linked"
     const val BILL_ADDED = "bill_added"

@@ -38,9 +38,10 @@ import kotlinx.coroutines.withContext
  * active ingredient, formulation, registration number). A rename onto
  * another product's name is refused, as the phone refuses it: names are
  * unique. The category the form no longer shows is carried through.
+ * [allowedBy]: whose PIN opened it for a cashier (EDIT_BOOK).
  */
 @Composable
-fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
+fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val saving = rememberSaving()
@@ -150,7 +151,7 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
                 // Only what this form changed is written, onto the row as it is now (RK-053): a price that came from the phone
                 // while the form stood open is not undone by it.
                 val there = withContext(Dispatchers.IO) {
-                    dao.editProduct(product, updated).also { ok ->
+                    dao.editProduct(product, updated, allowedBy = allowedBy).also { ok ->
                         val changes = priceChanges(product, updated, words)
                         if (ok && changes.isNotEmpty()) dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName,
                             "products", product.id, updated.name + ": " + changes.joinToString(", "))

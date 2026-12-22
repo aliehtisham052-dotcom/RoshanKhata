@@ -4086,6 +4086,7 @@
     <string name="shift_week_hours">Hours, last 7 days</string>
     <string name="shift_closed">Shift closed</string>
     <string name="shift_of">Shift: %1$s</string>
+    <string name="shift_figures_show">Show the figures</string>
     <string name="shift_cash_sales">Cash taken on sales</string>
     <string name="shift_cash_refunds">Cash given back on returns</string>
     <string name="audit_shift_opened">Shift opened</string>
@@ -4197,6 +4198,7 @@
     <string name="audit_party_merged">Customers merged</string>
     <string name="audit_party_added">Customer added</string>
     <string name="audit_product_added">Product added</string>
+    <string name="audit_product_edited">Product details changed</string>
     <string name="audit_bill_added">Supplier bill added</string>
     <string name="audit_plan_next_due">Plan\'s next day changed</string>
     <string name="audit_plan_added">Payment plan added</string>

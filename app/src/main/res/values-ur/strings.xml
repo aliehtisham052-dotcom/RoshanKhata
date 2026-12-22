@@ -3873,6 +3873,7 @@
     <string name="shift_week_hours">گھنٹے، پچھلے 7 دن</string>
     <string name="shift_closed">شفٹ بند ہو گئی</string>
     <string name="shift_of">شفٹ: %1$s</string>
+    <string name="shift_figures_show">رقمیں دکھائیں</string>
     <string name="shift_cash_sales">فروخت پر لی گئی نقدی</string>
     <string name="shift_cash_refunds">واپسی پر لوٹائی گئی نقدی</string>
     <string name="audit_shift_opened">شفٹ شروع ہوئی</string>
@@ -3984,6 +3985,7 @@
     <string name="audit_party_merged">گاہک ملا دیے گئے</string>
     <string name="audit_party_added">گاہک شامل کیا گیا</string>
     <string name="audit_product_added">پروڈکٹ شامل کی گئی</string>
+    <string name="audit_product_edited">پروڈکٹ کی تفصیل بدلی گئی</string>
     <string name="audit_bill_added">سپلائر بل شامل کیا گیا</string>
     <string name="audit_plan_next_due">قسط کی اگلی تاریخ بدلی گئی</string>
     <string name="audit_plan_added">قسطوں کا پلان شامل کیا گیا</string>
