@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import org.junit.Assert.assertTrue
 import com.innovation313.roshankhata.data.CashEntry
 import com.innovation313.roshankhata.data.DayClose
 import com.innovation313.roshankhata.data.DayCloseMath
@@ -48,6 +49,25 @@ class DrawerFigureTest {
             val (now, last) = counted.expected to counted.last
             assertEquals(900.0, last!!.counted, 0.0)
             assertEquals("the count, plus what came in after it", 1_000.0, now, 0.001)
+        } finally {
+            db.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `Home reads the same drawer, and today's entries`() = runBlocking {
+        val dir = Files.createTempDirectory("rk-home").toFile()
+        val db = DesktopDatabase.open(dir.resolve("khata.db"))
+        try {
+            val dao = db.khataDao()
+            val hina = dao.insertParty(Party(name = "Hina"))
+            dao.insertEntry(LedgerEntry(partyId = hina, amount = 300.0, isGiven = false, entryNumber = "RK-1", paymentMethod = PaymentMethod.CASH))
+            val f = homeFigures(dao)
+            assertEquals(DayCloseMath.drawerByTheBooks(dao).expected, f.drawer!!, 0.001)
+            assertEquals(1, f.today!!.size)
+            assertEquals(1, f.recent!!.size)
+            assertTrue("read, and nobody promised", f.promisedToday!!.isEmpty())
         } finally {
             db.close()
             dir.deleteRecursively()

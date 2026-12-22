@@ -6,11 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +40,10 @@ import kotlinx.coroutines.withContext
  * informs and never blocks, as on the phone.
  */
 @Composable
-fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) -> Unit, onCancel: () -> Unit, home: java.io.File? = null, businessId: Long = 1L) {
+fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) -> Unit, onCancel: () -> Unit, home: java.io.File? = null, businessId: Long = 1L,
+    /** The window is writing this party: Save waits, so a double click writes it once (RK-004). */
+    busy: Boolean = false
+) {
     val c = LocalRoshanColors.current
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var phone by remember { mutableStateOf(existing?.phone.orEmpty()) }
@@ -55,8 +54,12 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
     // The owner's private note (schema 43), on an existing party, as the phone's Edit details has it.
     var note by remember { mutableStateOf(existing?.note.orEmpty()) }
     var photo by remember { mutableStateOf(existing?.photoPath) }
+    // A face chosen here is only held; it is copied in on Save (RK-230: it was written over the old one at once, so
+    // Cancel left the wrong face, and Remove photo left the picture on the disk).
+    var photoSource by remember { mutableStateOf<java.io.File?>(null) }
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     val focus = rememberFocusFirstEmpty(name.isNotBlank(), phone.isNotBlank())
-    var photoVersion by remember { mutableStateOf(0) }
     var photoFailed by remember { mutableStateOf(false) }
     val photoTitle = word(W.set_photo)
     // The book's names and numbers worked out once, off the window's thread (25 Nov 2026, BC-306): matchExisting
@@ -66,19 +69,29 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
             DuplicateDetector.Index(book.filter { it.id != existing?.id }.map { DuplicateDetector.Candidate(it.id, it.name, it.phone, it.isCustomer, it.balance) })
         }
     }
+    // What an older book already holds is left alone; only what is typed now must look like a number.
+    val phoneRefused = phone.trim() != existing?.phone?.trim().orEmpty() && !looksLikePhone(phone)
     val similar = index?.match(name.trim(), phone.trim().ifEmpty { null })
     // In a dialog, Esc and the ✕ ask first once anything differs from how the form opened (17 Nov 2026, audit L005).
-    fun formNow(): List<Any?> = listOf(name, phone, father, village, customer, limit, note, photo, photoVersion)
+    fun formNow(): List<Any?> = listOf(name, phone, father, village, customer, limit, note, photo, photoSource)
     val opened = rememberOpened(formNow())
     FormTyped { typedSince(opened, formNow()) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // The limit box by the one rule the phone's limit dialog reads (BC-1392): a figure typed below nought, or words that are no
+    // figure, are refused with the reason under the box and Save waits; they were made 500 or "no limit" without a word.
+    val limitRead = Calc.limit(limit)
+    val limitRefused = existing != null && (limitRead is Calc.Limit.BelowZero || limitRead is Calc.Limit.Unreadable)
+    // Its buttons stay in sight under the form (RK-230): on the laptop an edit is taller than the window.
+    Column(Modifier.fillMaxSize()) {
+    ScrollBox(Modifier.weight(1f).fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 18.dp), spacing = 10) {
         // Inside a dialog its head says it (one title, Marhala 2).
         if (!inDialog()) Text(word(if (existing == null) W.add_party else W.edit_party), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         TwoWay(word(W.customer), word(W.supplier), customer) { customer = it }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FluentField(name, { name = it }, Modifier.weight(1f), label = word(W.name), focusRequester = focus[0])
-            FluentField(phone, { phone = it }, Modifier.weight(1f), label = word(W.phone_optional), leadingIcon = "ic_phone", ltr = true, focusRequester = focus[1])
+            FluentField(phone, { phone = it }, Modifier.weight(1f), label = word(W.phone_optional), leadingIcon = "ic_phone", ltr = true, focusRequester = focus[1],
+                // The example of a number is the reason (RK-109): any letters were taken as a phone number.
+                error = if (phoneRefused) word(W.bp_phone_hint) else null)
         }
         similar?.let { m ->
             Text(
@@ -92,7 +105,8 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
         }
         if (existing != null && home != null) {
             // A face to know the customer by (the phone's party photo): kept on this computer only.
-            val bmp = remember(photo, photoVersion) { Photos.bitmap(photo, 240) }
+            val shown = photoSource?.absolutePath ?: photo
+            val bmp = Photos.rememberBitmap(shown, 240)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.foundation.layout.Box(
                     Modifier.size(72.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.pageBg),
@@ -100,46 +114,83 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                 ) {
                     bmp?.let { androidx.compose.foundation.Image(it, contentDescription = word(W.party_photo), modifier = Modifier.size(72.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
-                TextButton({
+                FluentButton(word(if (shown == null) W.set_photo else W.change_photo), {
                     Photos.pick(photoTitle)?.let { src ->
-                        val target = Photos.partyFile(home, businessId, existing.id)
-                        if (Photos.save(src, target, max = 600)) { photo = target.absolutePath; photoVersion++; photoFailed = false } else photoFailed = true
+                        saving.run(scope) {
+                            val readable = withContext(Dispatchers.IO) { Photos.bitmap(src.absolutePath, 64) != null }
+                            if (readable) { photoSource = src; photoFailed = false } else photoFailed = true
+                        }
                     }
-                }) { Text(word(if (bmp == null) W.set_photo else W.change_photo), color = c.brandGreenText) }
-                if (photo != null) FluentButton(word(W.remove_photo), { photo = null }, kind = ButtonKind.DANGER)
+                }, kind = ButtonKind.SUBTLE, enabled = !saving.busy)
+                if (shown != null) FluentButton(word(W.remove_photo), { photo = null; photoSource = null; photoFailed = false }, kind = ButtonKind.DANGER)
             }
-            if (photoFailed) Text(word(W.photo_save_failed), color = c.owedToMe, fontSize = 12.sp)
             Text(word(W.photo_privacy_note), color = c.textMuted, fontSize = 11.sp)
         }
-        // The limit box by the one rule the phone's limit dialog reads (BC-1392): a figure typed below nought, or words that are no
-        // figure, are refused with the reason under the box and Save waits; they were made 500 or "no limit" without a word.
-        val limitRead = Calc.limit(limit)
-        val limitRefused = existing != null && (limitRead is Calc.Limit.BelowZero || limitRead is Calc.Limit.Unreadable)
         if (existing != null) {
             FluentField(limit, { limit = it }, Modifier.fillMaxWidth(), label = word(W.credit_limit), placeholder = word(W.credit_limit_hint),
-                help = word(when (limitRead) { is Calc.Limit.BelowZero -> W.amount_no_minus; is Calc.Limit.Unreadable -> W.enter_valid_amount; else -> W.credit_limit_help }),
+                // Below nought the box says itself (its sum line, in red); words that are no figure are an error, not a grey hint (RK-237).
+                help = word(if (limitRead is Calc.Limit.BelowZero) W.amount_no_minus else W.credit_limit_help),
+                error = if (limitRead is Calc.Limit.Unreadable) word(W.enter_valid_amount) else null,
                 calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
             FluentField(
                 note, { note = it.take(com.innovation313.roshankhata.data.PartyNote.MAX) }, Modifier.fillMaxWidth(),
                 label = word(W.party_note_label), help = word(W.party_note_help), singleLine = false
             )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+    }
+        // Beside the buttons, not up in the form: Save says it, and the form may be scrolled past the photo.
+        if (photoFailed) StatusText(word(W.photo_save_failed), bad = true, modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
+        Rule()
+        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             CancelButton(onCancel)
-            FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = name.isNotBlank() && !limitRefused, onClick = {
+            FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain",
+                enabled = name.isNotBlank() && !limitRefused && !phoneRefused && !busy && !saving.busy, onClick = {
                 fun typed(v: String) = v.trim().ifEmpty { null }
                 val base = existing ?: Party(name = name.trim(), isCustomer = customer)
-                onSave(
-                    base.copy(
-                        name = name.trim(), phone = typed(phone), fatherName = typed(father), village = typed(village),
-                        isCustomer = customer,
-                        photoPath = if (existing == null) null else photo,
-                        // A cleared limit is "no limit", never zero.
-                        creditLimit = if (existing == null) null else (limitRead as? Calc.Limit.Set)?.value,
-                        note = if (existing == null) null else com.innovation313.roshankhata.data.PartyNote.clean(note)
-                    )
+                val party = base.copy(
+                    name = name.trim(), phone = typed(phone), fatherName = typed(father), village = typed(village),
+                    isCustomer = customer,
+                    photoPath = if (existing == null) null else photo,
+                    // A cleared limit is "no limit", never zero.
+                    creditLimit = if (existing == null) null else (limitRead as? Calc.Limit.Set)?.value,
+                    note = if (existing == null) null else com.innovation313.roshankhata.data.PartyNote.clean(note)
                 )
+                val source = photoSource
+                val face = if (existing != null && home != null) Photos.partyFile(home, businessId, existing.id) else null
+                if (face == null || (source == null && photo == existing?.photoPath)) onSave(party)
+                else saving.run(scope) {
+                    when (val kept = withContext(Dispatchers.IO) { keepFace(source, party.photoPath, face) }) {
+                        // The old face is still there and nothing was written: said on the form, which stays open.
+                        FaceKept.Failed -> photoFailed = true
+                        is FaceKept.At -> onSave(party.copy(photoPath = kept.path))
+                    }
+                }
             })
         }
     }
+}
+
+/** What Save did with a party's face ([keepFace]). */
+internal sealed interface FaceKept {
+    class At(val path: String?) : FaceKept
+    object Failed : FaceKept
+}
+
+/**
+ * The face as the form leaves it, on Save only: [source] copied over this party's own file [face]; or, taken off ([path]
+ * null), that file deleted so no picture stays behind; or nothing to do. A copy that fails keeps the old face.
+ */
+internal fun keepFace(source: java.io.File?, path: String?, face: java.io.File): FaceKept = when {
+    source != null -> if (Photos.save(source, face, max = 600)) FaceKept.At(face.absolutePath) else FaceKept.Failed
+    path == null -> { face.delete(); FaceKept.At(null) }
+    else -> FaceKept.At(path)
+}
+
+/**
+ * Whether [typed] can be a phone number: blank, or digits of any keyboard with the usual marks between them ("0300 1234567",
+ * "+92-300-1234567", two numbers with a comma). Letters are refused.
+ */
+internal fun looksLikePhone(typed: String): Boolean {
+    val t = typed.filterNot { Character.getType(it) == Character.FORMAT.toInt() }.trim()
+    return t.isEmpty() || (t.count { it.isDigit() } >= 3 && t.all { it.isDigit() || it.isWhitespace() || it in "+-().,/;،*#" })
 }

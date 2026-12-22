@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,5 +32,15 @@ class TotalsHiddenTest {
     @Test
     fun `the mask gives nothing of the figure away`() {
         assertFalse(TOTALS_MASK.any { it.isDigit() })
+    }
+
+    @Test
+    fun `the eye hides the amounts in Home's notices too`() {
+        // RK-240: a cheque's row read "Hina \u00b7 Rs 45,000" beside totals shown as dots.
+        assertEquals("Hina \u00b7 $TOTALS_MASK", hideMoney("Hina \u00b7 Rs 45,000", "Rs"))
+        assertEquals("Kamran \u00b7 $TOTALS_MASK", hideMoney("Kamran \u00b7 Rs 1.250,50", "Rs"))
+        assertEquals("Short by $TOTALS_MASK, 12 Jan.", hideMoney("Short by Rs 3,751.00, 12 Jan.", "Rs"))
+        assertEquals("counts, days and names stay", "3 batches, 12 Jan, Hina", hideMoney("3 batches, 12 Jan, Hina", "Rs"))
+        assertEquals("a sign with marks of its own", "x $TOTALS_MASK", hideMoney("x $ 20", "$"))
     }
 }

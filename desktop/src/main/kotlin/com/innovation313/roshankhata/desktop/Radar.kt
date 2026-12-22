@@ -189,17 +189,22 @@ fun radarReasonsText(words: Words, r: PaymentRadar.Reading, promise: Long?, tone
     return lines.joinToString("\n") { "\u2022 $it" } + "\n\n" + words.text(W.radar_private)
 }
 
-/** The reasons, with the switch to turn the Radar off on this computer. */
+/**
+ * The reasons, read and closed with OK; Turn off stands apart and quiet (RK-238: it was the green button, so finishing the
+ * reading switched the Radar off for every customer on this computer).
+ */
 @Composable
 fun RadarDialog(r: PaymentRadar.Reading, promise: Long?, tone: Int = 0, onClose: () -> Unit) {
-    AskDialog(
-        title = word(W.radar_title),
-        text = radarReasons(r, promise, tone),
-        confirm = word(W.radar_turn_off),
-        onConfirm = { RadarDesk.set(false); onClose() },
-        onDismiss = onClose,
-        height = 420
-    )
+    val title = word(W.radar_title)
+    AppDialog(onCloseRequest = onClose, title = title, state = androidx.compose.ui.window.rememberDialogState(width = fitW(480.dp), height = fitH(420.dp))) {
+        DialogFrame(title, onClose = onClose, footerStart = {
+            FluentButton(word(W.radar_turn_off), { RadarDesk.set(false); onClose() }, kind = ButtonKind.SUBTLE)
+        }, footer = {
+            FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT)
+        }) {
+            Text(radarReasons(r, promise, tone), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+        }
+    }
 }
 
 /** More → Payment Radar: what it is, and the one switch. */

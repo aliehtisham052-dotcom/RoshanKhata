@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,9 +106,14 @@ fun EntryReceiptCard(
     // Names, never "you" (4 Nov 2026, the phone's receipt): who gave whom, and who owes whom (ReceiptBalance).
     val shopSaid = shop?.trim()?.ifEmpty { null } ?: words.text(W.app_name)
     val trade = LocalTrade.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var version by remember { mutableIntStateOf(0) }
     var entry by remember { mutableStateOf<LedgerEntry?>(null) }
+    // Read once, with no entry: it is gone (live sync took it out while its receipt was open), or could not be read. Both
+    // showed the progress bar for ever (RK-243).
+    var looked by remember { mutableStateOf(false) }
+    var unread by remember { mutableStateOf(false) }
+    var pictureLost by remember { mutableStateOf(false) }
     var items by remember { mutableStateOf<List<EntryItem>>(emptyList()) }
     var after by remember { mutableStateOf<Double?>(null) }
     var invoiceId by remember { mutableStateOf<Long?>(null) }
@@ -118,8 +122,11 @@ fun EntryReceiptCard(
     var signedAt by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(entryId, reload, version) {
         withContext(Dispatchers.IO) {
-            val e = runCatching { dao.getEntry(entryId) }.getOrNull()
+            val found = runCatching { dao.getEntry(entryId) }
+            val e = found.getOrNull()
             entry = e
+            unread = found.isFailure
+            looked = true
             if (e != null) {
                 items = runCatching { dao.itemsOfEntry(entryId) }.getOrDefault(emptyList()).sortedWith(compareBy({ it.lineNo }, { it.id }))
                 after = runCatching { dao.balanceAfterEntry(e) }.getOrNull()
@@ -154,6 +161,7 @@ fun EntryReceiptCard(
                 if (e != null && !e.isDeleted) FluentButton(word(W.delete), { if (!owner.isNullOrEmpty()) linkedSaid = true else onDelete(e) }, kind = ButtonKind.DANGER)
             },
             footer = {
+                if (e == null && looked) FluentButton(word(W.close), onClose, kind = ButtonKind.ACCENT)
                 if (e != null) {
                     IconAction("ic_print", word(W.print_receipt), { onPrint(e, items) })
                     // A supplier's "I gave" with goods is a return to him: its paper is a debit note, not an invoice.
@@ -164,7 +172,10 @@ fun EntryReceiptCard(
                 }
             }
         ) {
-            if (e == null) {
+            if (e == null && looked) {
+                StatusText(word(if (unread) W.read_failed else W.entry_removed), bad = unread)
+                if (unread) FluentButton(word(W.try_again), { looked = false; version++ }, kind = ButtonKind.STANDARD)
+            } else if (e == null) {
                 androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
             } else {
                 // Which way and how much, on the khata's own colours (red: given, the party owes; green: got).
@@ -178,7 +189,7 @@ fun EntryReceiptCard(
                         Text(com.innovation313.roshankhata.data.ReceiptBalance.way(words, e.isGiven, shopSaid, partyName), Modifier.weight(1f, fill = false),
                             color = way, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
-                    Text(Format.money(e.amount), color = c.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    MoneyText(Format.money(e.amount), c.ink, sizes = listOf(30, 24, 20, 16), weight = FontWeight.Bold)
                     Text(Format.name(partyName), color = c.inkSoft, fontSize = 14.sp, maxLines = 1)
                 }
                 // The goods as the receipt says them: each item priced, the total, the rate type, the difference.
@@ -220,11 +231,11 @@ fun EntryReceiptCard(
                 // The bill this entry came from: its picture (kept on this computer, never on a statement).
                 val bill = e.billPhotoPath?.takeIf { it.isNotBlank() }
                 if (bill != null) {
-                    val thumb = Photos.bitmap(bill, 480)
+                    val thumb = Photos.rememberBitmap(bill, 480)
                     if (thumb != null) {
                         Text(word(W.bill_photo_label), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Image(thumb, contentDescription = word(W.view_bill_photo),
-                            modifier = Modifier.heightIn(max = 160.dp).clip(Look.ctl).press(Look.ctl) { photo = true }, contentScale = ContentScale.Fit)
+                            modifier = Modifier.heightIn(max = 160.dp).clip(Look.ctl).press(Look.ctl, name = word(W.view_bill_photo)) { photo = true }, contentScale = ContentScale.Fit)
                     }
                 }
                 // The customer's signature, with when it was taken; taken or changed here as on the phone.
@@ -253,16 +264,22 @@ fun EntryReceiptCard(
         subtitle = Format.name(partyName) + "  ·  " + word(if (e.isGiven) W.you_gave else W.you_got) + " " + Format.money(e.amount),
         onDone = { picture ->
             signing = false
+            val replaced = signature != null
             scope.launch {
                 withContext(Dispatchers.IO) {
-                    runCatching { EntrySignatures.save(home, businessId, e.id, picture) }
-                    runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.ENTRY_EDITED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id, "signature") }
+                    // Who did what names a signature only when one was kept, and the owner hears when it was not (RK-057). The
+                    // detail is a code; the page says it in the reader's words (AuditScreen, RK-248).
+                    if (!EntrySignatures.save(home, businessId, e.id, picture)) { pictureLost = true }
+                    // A signature taken over an older one is its own line: the shop's proof was changed (H4-12).
+                    else if (replaced) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.SIGNATURE_REPLACED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id) } }
+                    else { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.ENTRY_EDITED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id, "signature") } }
                 }
                 version++
             }
         },
         onCancel = { signing = false }
     )
+    if (pictureLost) TellDialog(word(W.sig_label), word(W.picture_not_saved), { pictureLost = false })
     if (choosingLine && e != null) {
         val goodsLines = items.filter { !it.itemName.isNullOrBlank() }
         PickDialog(word(W.advice_pick_line), goodsLines.map { it.itemName.orEmpty() }, onPick = { i -> choosingLine = false; advising = goodsLines[i] }, onDismiss = { choosingLine = false })
@@ -342,7 +359,7 @@ fun PickDialog(
                 labels.forEachIndexed { i, label ->
                     val on = i == chosen
                     Row(
-                        Modifier.fillMaxWidth().clip(Look.ctl).background(if (on) Look.accentTint else Color.Transparent).press(Look.ctl) { onPick(i) }.padding(horizontal = 8.dp, vertical = 12.dp),
+                        Modifier.fillMaxWidth().clip(Look.ctl).background(if (on) Look.accentTint else Color.Transparent).press(Look.ctl, selected = on) { onPick(i) }.padding(horizontal = 8.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // The words keep their width and the tag sits right after them (never pushed to the far side).
@@ -373,14 +390,16 @@ private fun AdviceDialog(item: EntryItem, onDismiss: () -> Unit, onSave: (String
     var pest by remember(item.id) { mutableStateOf(item.pest.orEmpty()) }
     var dose by remember(item.id) { mutableStateOf(item.dose.orEmpty()) }
     val title = word(W.advice_title, item.itemName.orEmpty())
-    AppDialog(onCloseRequest = onDismiss, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(420.dp))) {
+    // Typed advice is asked about before Esc or the ✕ throws it away (RK-244).
+    val typed = { crop != item.crop.orEmpty() || pest != item.pest.orEmpty() || dose != item.dose.orEmpty() }
+    AppDialog(onCloseRequest = onDismiss, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(420.dp)), dirty = typed) {
         DialogFrame(title, onClose = onDismiss, footer = {
             CancelButton(onDismiss, kind = ButtonKind.STANDARD)
             FluentButton(word(W.save), { onSave(crop.trim().ifEmpty { null }, pest.trim().ifEmpty { null }, dose.trim().ifEmpty { null }) }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
         }) {
-            FluentField(crop, { crop = it }, Modifier.fillMaxWidth(), placeholder = word(W.advice_crop_hint))
-            FluentField(pest, { pest = it }, Modifier.fillMaxWidth(), placeholder = word(W.advice_pest_hint))
-            FluentField(dose, { dose = it }, Modifier.fillMaxWidth(), placeholder = word(W.advice_dose_hint))
+            FluentField(crop, { crop = it }, Modifier.fillMaxWidth(), label = word(W.advice_crop_hint))
+            FluentField(pest, { pest = it }, Modifier.fillMaxWidth(), label = word(W.advice_pest_hint))
+            FluentField(dose, { dose = it }, Modifier.fillMaxWidth(), label = word(W.advice_dose_hint))
             Text(word(W.advice_disclaimer), color = LocalRoshanColors.current.textMuted, fontSize = 12.sp)
         }
     }

@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,12 +33,17 @@ import com.innovation313.roshankhata.words.word
  * the file's sign runs — apps disagree, and a wrong guess would turn every
  * debt into a credit, so the owner sees the result and chooses.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ImportPreviewDialog(
     fresh: List<CsvImport.Row>,
     skipped: Int,
     onCancel: () -> Unit,
-    onImport: (List<CsvImport.Row>) -> Unit
+    onImport: (List<CsvImport.Row>) -> Unit,
+    /** How the file was read (which column the balance came from, total rows left out), or null when not known. */
+    read: CsvImport.Read? = null,
+    /** What was left out and why, beside [fresh] and [skipped]. */
+    incoming: CsvImport.Incoming? = null
 ) {
     val c = LocalRoshanColors.current
     var owesMe by remember { mutableStateOf(true) }
@@ -53,9 +59,29 @@ fun ImportPreviewDialog(
                 // Two figures, never one net (25 Oct 2026, the audit): what comes in to collect and what
                 // comes in owed out, each with its side, so flipping the file's sign shows on screen.
                 Text(plural(WP.customer_count, rows.size, rows.size), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // Two lines where one does not hold them (RK-277).
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(word(W.you_will_get) + "  " + Format.money(rows.filter { it.balance > 0 }.sumOf { it.balance }), color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text(word(W.you_will_give) + "  " + Format.money(rows.filter { it.balance < 0 }.sumOf { -it.balance }), color = c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+                // Which column was taken as the balance (H2-01, H2-02): said first, so a wrong one is seen before anything is written.
+                read?.let { r ->
+                    val sides = r.sides
+                    val from = r.balanceFrom
+                    when {
+                        sides != null -> Text(word(W.import_balance_sides, Format.isolate(sides.first), Format.isolate(sides.second)), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        from != null -> Text(word(W.import_balance_from, Format.isolate(from)), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    if (r.totalsLeftOut > 0) Text(word(W.import_total_rows, r.totalsLeftOut), color = c.textMuted, fontSize = 13.sp)
+                }
+                rows.count { it.isCustomer == false }.takeIf { it > 0 }?.let { n -> Text(word(W.import_suppliers, n), color = c.ink, fontSize = 13.sp) }
+                incoming?.let { left ->
+                    val twice = left.twice
+                    if (twice.isNotEmpty()) {
+                        Text(word(W.import_twice, twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.ltr(Format.money(kotlin.math.abs(it.balance))) }), color = c.owedToMe, fontSize = 13.sp)
+                        if (twice.size > 5) Text(word(W.showing_some, 5, twice.size), color = c.textMuted, fontSize = 12.sp)
+                    }
+                    if (left.inBin.isNotEmpty()) Text(word(W.import_in_bin, left.inBin.size), color = c.textMuted, fontSize = 13.sp)
                 }
                 if (skipped > 0) Text(word(W.import_csv_skipped, skipped), color = c.textMuted, fontSize = 13.sp)
                 // Balances not read as figures, said before anything is written (3 Nov 2026 audit, M40).
@@ -65,24 +91,39 @@ fun ImportPreviewDialog(
                 Text(word(W.import_csv_sign), color = c.ink, fontSize = 13.sp)
                 TwoWay(word(W.import_csv_owes_me), word(W.import_csv_i_owe), owesMe) { owesMe = it }
                 Rule()
-                rows.take(6).forEach { r ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Column(Modifier.weight(1f)) {
-                            Text(Format.name(r.name), color = c.ink, fontSize = 14.sp)
-                            r.phone?.let { Text(Format.ltr(it), color = c.textMuted, fontSize = 12.sp) }
-                        }
-                        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
-                            Text(
-                                Format.money(kotlin.math.abs(r.balance)),
-                                color = if (r.balance >= 0) c.owedToMe else c.iOwe, fontSize = 14.sp, fontWeight = FontWeight.Bold
-                            )
-                            // Its side in words too, not by colour alone.
-                            Text(word(com.innovation313.roshankhata.screens.balanceSideWord(r.balance)), color = c.textMuted, fontSize = 11.sp)
-                        }
-                    }
+                val (first, last) = previewEnds(rows)
+                first.forEach { ImportRow(it) }
+                if (last.isNotEmpty()) {
+                    if (first.size + last.size < rows.size) Text("…", color = c.textMuted)
+                    // A totals line or a wrong column shows at the file's end, which was never seen.
+                    Text(word(W.import_last_rows), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    last.forEach { ImportRow(it) }
                 }
-                if (rows.size > 6) Text("…", color = c.textMuted)
             }
+        }
+    }
+}
+
+/** The rows shown before an import: the first [head], and the last [tail] of the rest, none of them twice. */
+internal fun <T> previewEnds(rows: List<T>, head: Int = 6, tail: Int = 3): Pair<List<T>, List<T>> =
+    rows.take(head) to rows.drop(head).takeLast(tail)
+
+/** One customer as he will come in: his name and number, his balance and its side in words. */
+@Composable
+private fun ImportRow(r: CsvImport.Row) {
+    val c = LocalRoshanColors.current
+    Row(Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f)) {
+            Text(Format.name(r.name), color = c.ink, fontSize = 14.sp)
+            r.phone?.let { Text(Format.ltr(it), color = c.textMuted, fontSize = 12.sp) }
+        }
+        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
+            Text(
+                Format.money(kotlin.math.abs(r.balance)),
+                color = when { com.innovation313.roshankhata.data.Money.isZero(r.balance) -> c.ink; r.balance > 0 -> c.owedToMe; else -> c.iOwe }, fontSize = 14.sp, fontWeight = FontWeight.Bold
+            )
+            // Its side in words too, not by colour alone.
+            Text(word(com.innovation313.roshankhata.screens.balanceSideWord(r.balance)), color = c.textMuted, fontSize = 11.sp)
         }
     }
 }

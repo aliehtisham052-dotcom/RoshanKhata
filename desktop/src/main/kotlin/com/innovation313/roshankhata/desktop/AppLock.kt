@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.ui.focus.focusRequester
 import com.innovation313.roshankhata.data.PinHash
 
 import androidx.compose.foundation.Image
@@ -15,14 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,11 +38,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.word
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * App Lock on the computer (20 Oct). The phone keeps no PIN of its own — it
@@ -57,7 +58,7 @@ import kotlinx.coroutines.delay
 
 /** A PIN box: digits only, hidden as typed, Enter to go. */
 @Composable
-private fun PinField(value: String, label: String, onChange: (String) -> Unit, onEnter: () -> Unit) {
+private fun PinField(value: String, label: String, focus: androidx.compose.ui.focus.FocusRequester? = null, onChange: (String) -> Unit, onEnter: () -> Unit) {
     Outlined(
         value = value,
         onValueChange = { typed -> onChange(typed.filter { it in '0'..'9' }.take(8)) },
@@ -65,44 +66,62 @@ private fun PinField(value: String, label: String, onChange: (String) -> Unit, o
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-        modifier = Modifier.width(280.dp).onPreviewKeyEvent { e ->
+        modifier = Modifier.width(280.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier).onPreviewKeyEvent { e ->
             if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)) { onEnter(); true } else false
         }
     )
 }
 
+/** App Lock's own count of wrong PINs among [Access]'s accounts: the counter's PINs neither add to it nor clear it. */
+internal const val APP_LOCK_ACCOUNT = "app_lock"
+
+/**
+ * [pin] tried on the App Lock by the counter PIN's own rule ([Access.tryPin]): every fifth miss waits, each wait twice the
+ * last, never past 15 minutes, on the monotonic clock too. The lock had its own copy of that rule without the last two, so
+ * a clock that ran years fast locked the owner out for years and one wound forward ended the wait (22 Dec 2026, RK-038).
+ * Null while a wait runs: nothing was compared. The 120,000 rounds run off the window's thread.
+ */
+internal suspend fun tryAppLock(prefs: AppPrefs, pin: String): Boolean? = withContext(Dispatchers.Default) {
+    Access.tryPin(pin, account = APP_LOCK_ACCOUNT) { prefs.pinMatches(it) }
+}
+
+/** Seconds left of the App Lock's wait, counted down on screen; 0 when a PIN may be tried. [tick] moves after a try. */
+@Composable
+private fun appLockWait(tick: Int): Int {
+    var left by remember { mutableIntStateOf(Access.waitSeconds(account = APP_LOCK_ACCOUNT)) }
+    LaunchedEffect(tick) {
+        do {
+            left = Access.waitSeconds(account = APP_LOCK_ACCOUNT)
+            if (left > 0) delay(500)
+        } while (left > 0)
+    }
+    return left
+}
+
 /**
  * The gate before the book (the phone's LockActivity): nothing of the ledger
  * is composed until the PIN is right. Five wrong tries in a row wait 30
- * seconds, then each further miss waits again.
+ * seconds, then each further five wait longer ([tryAppLock]).
  */
 @Composable
 fun LockScreen(prefs: AppPrefs, onUnlocked: () -> Unit) {
     val c = LocalRoshanColors.current
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
-    // Wrong PINs counted in app.properties, not in memory (21 Oct 2026, the critical review): closing
-    // and reopening the app cleared the count, so five guesses could be tried again and again.
-    // Every fifth miss waits, each wait twice the last, up to fifteen minutes (the counter PIN's rule).
-    val store = prefs.accessStore
-    var misses by remember { mutableIntStateOf(store.get(KEY_LOCK_MISSES)?.toIntOrNull() ?: 0) }
-    var waitUntil by remember { mutableLongStateOf(store.get(KEY_LOCK_WAIT)?.toLongOrNull() ?: 0L) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(waitUntil) { while (System.currentTimeMillis() < waitUntil) { now = System.currentTimeMillis(); delay(500) }; now = System.currentTimeMillis() }
-    val waiting = now < waitUntil
+    // Wrong PINs are counted in app.properties, not in memory (21 Oct 2026): closing the app does not clear them.
+    var tries by remember { mutableIntStateOf(0) }
+    val left = appLockWait(tries)
+    val waiting = left > 0
+    val scope = rememberSaveScope()
+    val checking = rememberSaving()
+    val focus = rememberFocusFirstEmpty(false)
     fun tryPin() {
         if (waiting || pin.isEmpty()) return
-        if (prefs.pinMatches(pin)) {
-            store.put(KEY_LOCK_MISSES, null); store.put(KEY_LOCK_WAIT, null)
-            onUnlocked(); return
-        }
-        misses++; wrong = true; pin = ""
-        store.put(KEY_LOCK_MISSES, misses.toString())
-        if (misses % 5 == 0) {
-            val doublings = (misses / 5 - 1).coerceIn(0, 10)
-            waitUntil = System.currentTimeMillis() + (30_000L shl doublings).coerceAtMost(15 * 60_000L)
-            store.put(KEY_LOCK_WAIT, waitUntil.toString())
-            now = System.currentTimeMillis()
+        val typed = pin
+        checking.run(scope) {
+            val right = tryAppLock(prefs, typed)
+            tries++
+            if (right == true) onUnlocked() else { wrong = right == false; pin = "" }
         }
     }
     Box(Modifier.fillMaxSize().background(c.pageBg), contentAlignment = Alignment.Center) {
@@ -111,12 +130,13 @@ fun LockScreen(prefs: AppPrefs, onUnlocked: () -> Unit) {
             Text(word(W.lock_title), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(word(W.lock_subtitle), color = c.textMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
-            PinField(pin, word(W.lock_pin_label), { pin = it; wrong = false }, ::tryPin)
+            PinField(pin, word(W.lock_pin_label), focus[0], { pin = it; wrong = false }, ::tryPin)
             when {
-                waiting -> Text(((waitUntil - now) / 1000 + 1).toInt().let { com.innovation313.roshankhata.words.plural(WP.n_wait_seconds, it, it) }, color = c.owedToMe, fontSize = 13.sp)
-                wrong -> Text(word(W.lock_pin_wrong), color = c.owedToMe, fontSize = 13.sp)
+                // Not announced each second: the wrong PIN was.
+                waiting -> Text(com.innovation313.roshankhata.words.plural(WP.n_wait_seconds, left, left), color = c.owedToMe, fontSize = 13.sp)
+                wrong -> StatusText(word(W.lock_pin_wrong), bad = true)
             }
-            FillButton(word(W.lock_unlock), c.brandGreen, enabled = !waiting && pin.isNotEmpty()) { tryPin() }
+            FillButton(word(W.lock_unlock), Look.accent, enabled = !waiting && !checking.busy && pin.isNotEmpty()) { tryPin() }
             Text(word(W.lock_tagline), Modifier.padding(top = 16.dp), color = c.textMuted, fontSize = 12.sp)
         }
     }
@@ -137,31 +157,42 @@ fun AppLockSettings(prefs: AppPrefs, onDone: () -> Unit) {
     val mismatch = word(W.lock_pin_mismatch)
     // 6 to 8 digits, the owner PIN's rule (the owner, 25 Oct 2026); an older shorter one still opens.
     val tooShort = word(W.lock_pin_new_long)
+    // Turning the lock off is a door too: it counts its misses and waits with the lock itself (RK-038).
+    var tries by remember { mutableIntStateOf(0) }
+    val left = appLockWait(tries)
+    val waiting = on && left > 0
+    val scope = rememberSaveScope()
+    val checking = rememberSaving()
+    val focus = rememberFocusFirstEmpty(false)
     fun go() {
+        val typed = first
         if (on) {
-            if (prefs.pinMatches(first)) { prefs.clearPin(); onDone() } else { problem = wrongPin; first = "" }
+            if (waiting || typed.isEmpty()) return
+            checking.run(scope) {
+                val right = tryAppLock(prefs, typed)
+                tries++
+                if (right == true) { prefs.clearPin(); onDone() } else { problem = if (right == false) wrongPin else null; first = "" }
+            }
         } else when {
-            !PinHash.validOwner(first) -> problem = tooShort
-            first != second -> { problem = mismatch; second = "" }
-            else -> { prefs.setPin(first); onDone() }
+            !PinHash.validOwner(typed) -> problem = tooShort
+            typed != second -> { problem = mismatch; second = "" }
+            else -> checking.run(scope) { withContext(Dispatchers.Default) { prefs.setPin(typed) }; onDone() }
         }
     }
     Column(Modifier.fillMaxSize().background(c.surface).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(word(if (on) W.app_lock_enabled else W.app_lock_disabled), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Text(word(W.app_lock_pc_explain), color = c.textMuted, fontSize = 13.sp)
         if (on) {
-            PinField(first, word(W.lock_pin_label), { first = it; problem = null }, ::go)
+            PinField(first, word(W.lock_pin_label), focus[0], { first = it; problem = null }, ::go)
         } else {
-            PinField(first, word(W.lock_pin_new_long), { first = it; problem = null }, ::go)
-            PinField(second, word(W.lock_pin_again), { second = it; problem = null }, ::go)
+            PinField(first, word(W.lock_pin_new_long), focus[0], { first = it; problem = null }, ::go)
+            PinField(second, word(W.lock_pin_again), null, { second = it; problem = null }, ::go)
         }
-        problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) }
+        if (waiting) Text(com.innovation313.roshankhata.words.plural(WP.n_wait_seconds, left, left), color = c.owedToMe, fontSize = 13.sp)
+        else problem?.let { StatusText(it, bad = true) }
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
             CancelButton(onDone, kind = ButtonKind.STANDARD)
-            FillButton(word(if (on) W.app_lock_turn_off else W.app_lock_turn_on), if (on) c.gaveFill else c.brandGreen) { go() }
+            FillButton(word(if (on) W.app_lock_turn_off else W.app_lock_turn_on), if (on) c.gaveFill else Look.accent, enabled = !waiting && !checking.busy) { go() }
         }
     }
 }
-
-private const val KEY_LOCK_MISSES = "app_lock_misses"
-private const val KEY_LOCK_WAIT = "app_lock_wait_until"

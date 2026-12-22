@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -126,6 +128,50 @@ object KhataLinkDesk {
         if (!claim && !used(place)) return CustomerLink.Result.Idle
         return runCatching { CustomerLink.flush(dao, place, scope, look, bookKey(db), claim) }.getOrDefault(CustomerLink.Result.Unreachable)
     }
+
+    /**
+     * The customer's link taken back, and how that ended (22 Dec 2026, RK-224): a stop that threw (a full disk) was read as
+     * "he had no link" and told as stopped, while his page stayed online. Written in Who did what only when it was stopped.
+     * [remove] and [send] are the book's own; a test puts a failing one in their place.
+     */
+    suspend fun stop(
+        dao: KhataDao, partyUid: String, partyId: Long,
+        remove: suspend () -> CustomerLink.Link?,
+        send: suspend () -> CustomerLink.Result
+    ): LinkStop {
+        val link = try {
+            remove()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            DeskKit.note("Khata link stop", e)
+            return LinkStop.FAILED
+        }
+        runCatching { dao.log(AuditAction.KHATA_LINK_STOPPED, Access.userName, "parties", partyId) }
+        val r = send()
+        // Down at the hosting when the book no longer waits to tell it (the phone's rule); a note that cannot be read is no "down".
+        val waits = link != null && runCatching { dao.settingValue(CustomerLink.GONE + link.id) != null }.getOrDefault(true)
+        return when {
+            !waits -> LinkStop.DOWN
+            r == CustomerLink.Result.NotHere -> LinkStop.OTHER_COPY
+            r == CustomerLink.Result.Unreachable -> LinkStop.OFFLINE
+            else -> LinkStop.WAITING
+        }
+    }
+}
+
+/** How stopping a customer's link ended ([KhataLinkDesk.stop]). */
+enum class LinkStop {
+    /** Nothing was stopped: the link still opens. */
+    FAILED,
+    /** Taken down at the hosting: it no longer opens. */
+    DOWN,
+    /** Stopped here; another copy of the book writes the pages. */
+    OTHER_COPY,
+    /** Stopped here, taken down once there is internet. */
+    OFFLINE,
+    /** Stopped here, not yet taken down for another reason; tried again with the next round. */
+    WAITING
 }
 
 private sealed interface LinkStage {
@@ -135,6 +181,10 @@ private sealed interface LinkStage {
     class OtherCopy(val uid: String, val sendAfter: Boolean) : LinkStage
     class Stopping(val uid: String) : LinkStage
     object Busy : LinkStage
+    /** The link being stopped now (its own words: it said "Preparing the link"). */
+    object TakingDown : LinkStage
+    /** The clipboard would not take [message]: shown to be copied, and the chat waits until it is. */
+    class NotCopied(val message: String) : LinkStage
     class Told(val text: String, val retry: (() -> Unit)? = null) : LinkStage
 }
 
@@ -171,6 +221,15 @@ fun KhataLinkDialog(
         } ?: LinkStage.Told(words.text(W.clink_not_now))
     }
 
+    /** The message is on the clipboard: the chat by the number alone — the link (and its key) never goes into an address. */
+    suspend fun openChat(): LinkStage {
+        val number = party.phone?.let { WhatsAppNumber.of(it) } ?: return LinkStage.Told(words.text(W.clink_copied_no_phone_pc))
+        val opened = withContext(Dispatchers.IO) {
+            runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number")) }
+        }
+        return opened.fold({ LinkStage.Told(words.text(W.clink_copied_pc)) }, { LinkStage.Told(failText(words, it)) })
+    }
+
     fun send(uid: String, claim: Boolean) {
         stage = LinkStage.Busy
         work.launch {
@@ -183,18 +242,8 @@ fun KhataLinkDialog(
                 is CustomerLink.Shared.Ready -> {
                     val shop = settings.businessName()?.takeIf { it.isNotBlank() } ?: words.text(W.app_name)
                     val message = words.text(W.clink_message, party.name, shop, r.url)
-                    runCatching {
-                        java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(message), null)
-                    }
-                    // The chat by the number alone: the link (and its key) never goes into an address.
-                    val number = party.phone?.let { WhatsAppNumber.of(it) }
-                    if (number == null) LinkStage.Told(words.text(W.clink_copied_no_phone_pc))
-                    else {
-                        val opened = withContext(Dispatchers.IO) {
-                            runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number")) }
-                        }
-                        opened.fold({ LinkStage.Told(words.text(W.clink_copied_pc)) }, { LinkStage.Told(failText(words, it)) })
-                    }
+                    // "Copied" only when it was (RK-239): the owner would paste old words into the customer's chat.
+                    if (withContext(Dispatchers.IO) { copyText(message) }) openChat() else LinkStage.NotCopied(message)
                 }
                 is CustomerLink.Shared.NotYet ->
                     if (r.why == CustomerLink.Result.NotHere) LinkStage.OtherCopy(uid, sendAfter = true)
@@ -218,33 +267,32 @@ fun KhataLinkDialog(
     }
 
     fun stop(uid: String) {
-        stage = LinkStage.Busy
+        stage = LinkStage.TakingDown
         work.launch {
-            val said = withContext(Dispatchers.IO) {
-                val link = runCatching { CustomerLink.remove(dao, uid, place) }.getOrNull()
-                runCatching { dao.log(AuditAction.KHATA_LINK_STOPPED, Access.userName, "parties", party.id) }
-                val r = KhataLinkDesk.flush(dao, db, place, bookScope, look)
-                // Down at the hosting when the book no longer waits to tell it (the phone's rule).
-                val down = link == null || runCatching { dao.settingValue(CustomerLink.GONE + link.id) }.getOrNull() == null
-                when {
-                    down -> LinkStage.Told(words.text(W.clink_stopped_now))
-                    r == CustomerLink.Result.NotHere -> LinkStage.OtherCopy(uid, sendAfter = false)
-                    r == CustomerLink.Result.Unreachable -> LinkStage.Told(words.text(W.clink_stopped))
-                    else -> LinkStage.Told(words.text(W.clink_stopped_waiting_pc))
-                }
+            val ended = withContext(Dispatchers.IO) {
+                KhataLinkDesk.stop(dao, uid, party.id,
+                    remove = { CustomerLink.remove(dao, uid, place) },
+                    send = { KhataLinkDesk.flush(dao, db, place, bookScope, look) })
             }
-            stage = said
+            stage = when (ended) {
+                LinkStop.FAILED -> LinkStage.Told(words.text(W.link_stop_failed)) { stop(uid) }
+                LinkStop.DOWN -> LinkStage.Told(words.text(W.clink_stopped_now))
+                LinkStop.OTHER_COPY -> LinkStage.OtherCopy(uid, sendAfter = false)
+                LinkStop.OFFLINE -> LinkStage.Told(words.text(W.clink_stopped))
+                LinkStop.WAITING -> LinkStage.Told(words.text(W.clink_stopped_waiting_pc))
+            }
         }
     }
 
     val title = word(W.clink_title)
     when (val s = stage) {
-        LinkStage.Loading, LinkStage.Busy ->
+        LinkStage.Loading, LinkStage.Busy, LinkStage.TakingDown ->
             AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(240.dp))) {
                 DialogFrame(title, subtitle = party.name, onClose = onClose, footer = {
                     CancelButton(onClose, kind = ButtonKind.STANDARD)
                 }) {
-                    Text(word(W.clink_sending), color = c.textMuted, fontSize = 14.sp)
+                    Text(word(when (s) { LinkStage.Loading -> W.link_checking; LinkStage.TakingDown -> W.link_stopping; else -> W.clink_sending }), color = c.textMuted, fontSize = 14.sp)
+                    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(), color = Look.accent, trackColor = Look.subtle)
                 }
             }
         is LinkStage.Ask ->
@@ -265,6 +313,18 @@ fun KhataLinkDialog(
         is LinkStage.Stopping ->
             AskDialog(word(W.clink_stop), word(W.clink_stop_body), word(W.clink_stop), subtitle = party.name, danger = true,
                 onConfirm = { stop(s.uid) }, onDismiss = { stage = LinkStage.Ask(s.uid, sent = true) })
+        is LinkStage.NotCopied ->
+            AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(520.dp), height = fitH(360.dp))) {
+                DialogFrame(title, subtitle = party.name, onClose = onClose, footer = {
+                    CancelButton(onClose, kind = ButtonKind.STANDARD)
+                    FluentButton(word(W.copy_details), {
+                        if (copyText(s.message)) { stage = LinkStage.Busy; work.launch { stage = openChat() } }
+                    }, kind = ButtonKind.ACCENT)
+                }) {
+                    StatusText(word(W.copy_failed_clip), bad = true)
+                    androidx.compose.foundation.text.selection.SelectionContainer { Text(s.message, color = c.ink, fontSize = 14.sp) }
+                }
+            }
         is LinkStage.Told -> {
             val retry = s.retry
             if (retry == null) TellDialog(title, s.text, onClose, height = 300)

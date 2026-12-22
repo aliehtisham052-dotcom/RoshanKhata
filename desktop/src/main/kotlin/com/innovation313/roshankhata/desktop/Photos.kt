@@ -148,7 +148,7 @@ object Photos {
 
     /** [source] copied to [target] as a JPEG no larger than [max] on its long side. False when it is not a picture. */
     fun save(source: File, target: File, max: Int = 1600): Boolean {
-        val img = runCatching { ImageIO.read(source) }.getOrNull() ?: return false
+        val img = runCatching { readUpright(source) }.getOrNull() ?: return false
         val scale = minOf(1.0, max.toDouble() / maxOf(img.width, img.height))
         val w = (img.width * scale).toInt().coerceAtLeast(1)
         val h = (img.height * scale).toInt().coerceAtLeast(1)
@@ -159,12 +159,83 @@ object Photos {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
         g.drawImage(img, 0, 0, w, h, null)
         g.dispose()
-        target.parentFile?.mkdirs()
+        // The new picture whole beside the old one, then in its place in one move (RK-057): a full disk keeps the old one.
         val tmp = File(target.path + ".tmp")
-        if (!runCatching { ImageIO.write(out, "jpg", tmp) }.getOrDefault(false)) return false
-        target.delete()
+        val saved = runCatching {
+            target.parentFile?.mkdirs()
+            check(ImageIO.write(out, "jpg", tmp)) { "no JPEG writer" }
+            replaceAtomically(tmp, target)
+            // No second copy of an old face beside the new one (the move keeps one, for the app's settings).
+            File(target.path + ".bak").delete()
+        }.isSuccess
+        if (!saved) tmp.delete()
         synchronized(cache) { cache.keys.removeAll { it.startsWith(target.path) } }
-        return tmp.renameTo(target)
+        return saved
+    }
+
+    /**
+     * The picture as it was held when it was taken (RK-244): a phone keeps a photo as the sensor saw it and writes the turn
+     * beside it (EXIF), which ImageIO does not read, so a bill photographed upright lay on its side here.
+     */
+    internal fun readUpright(file: File): BufferedImage? {
+        val img = ImageIO.read(file) ?: return null
+        return turned(img, runCatching { file.inputStream().buffered().use { exifTurn(it) } }.getOrDefault(1))
+    }
+
+    /** The EXIF orientation of a JPEG, 1 to 8; 1 (as it is) for any other file, or one that says nothing. */
+    internal fun exifTurn(input: java.io.InputStream): Int {
+        val d = java.io.DataInputStream(input)
+        try {
+            if (d.readUnsignedShort() != 0xFFD8) return 1
+            while (true) {
+                if (d.readUnsignedByte() != 0xFF) return 1
+                var marker = d.readUnsignedByte()
+                while (marker == 0xFF) marker = d.readUnsignedByte()
+                // The picture itself (SOS) or its end: the turn stands before it, or nowhere.
+                if (marker == 0xDA || marker == 0xD9) return 1
+                val size = d.readUnsignedShort() - 2
+                if (size < 0) return 1
+                val block = ByteArray(size).also { d.readFully(it) }
+                if (marker == 0xE1 && size > 14 && String(block, 0, 4, Charsets.US_ASCII) == "Exif") return tiffTurn(block, 6)
+            }
+        } catch (e: java.io.EOFException) {
+            return 1
+        }
+    }
+
+    /** Tag 0x0112 of the first directory in the TIFF header at [at]; 1 when it is not there or not a turn. */
+    private fun tiffTurn(b: ByteArray, at: Int): Int {
+        val order = if (b[at] == 'I'.code.toByte()) java.nio.ByteOrder.LITTLE_ENDIAN else java.nio.ByteOrder.BIG_ENDIAN
+        val buf = java.nio.ByteBuffer.wrap(b).order(order)
+        val dir = at.toLong() + buf.getInt(at + 4)
+        if (dir < at || dir + 2 > b.size) return 1
+        val count = buf.getShort(dir.toInt()).toInt() and 0xFFFF
+        for (i in 0 until count) {
+            val e = dir.toInt() + 2 + i * 12
+            if (e + 12 > b.size) return 1
+            if ((buf.getShort(e).toInt() and 0xFFFF) == 0x0112) return (buf.getShort(e + 8).toInt() and 0xFFFF).takeIf { it in 1..8 } ?: 1
+        }
+        return 1
+    }
+
+    /** [img] turned and mirrored as EXIF orientation [turn] says; the same picture for 1. */
+    internal fun turned(img: BufferedImage, turn: Int): BufferedImage {
+        if (turn !in 2..8) return img
+        val w = img.width
+        val h = img.height
+        // Where the pixel (x, y) goes: (a·x + c·y + e, b·x + d·y + f).
+        val t = when (turn) {
+            2 -> java.awt.geom.AffineTransform(-1.0, 0.0, 0.0, 1.0, w.toDouble(), 0.0)
+            3 -> java.awt.geom.AffineTransform(-1.0, 0.0, 0.0, -1.0, w.toDouble(), h.toDouble())
+            4 -> java.awt.geom.AffineTransform(1.0, 0.0, 0.0, -1.0, 0.0, h.toDouble())
+            5 -> java.awt.geom.AffineTransform(0.0, 1.0, 1.0, 0.0, 0.0, 0.0)
+            6 -> java.awt.geom.AffineTransform(0.0, 1.0, -1.0, 0.0, h.toDouble(), 0.0)
+            7 -> java.awt.geom.AffineTransform(0.0, -1.0, -1.0, 0.0, h.toDouble(), w.toDouble())
+            else -> java.awt.geom.AffineTransform(0.0, -1.0, 1.0, 0.0, 0.0, w.toDouble())
+        }
+        val out = if (turn >= 5) BufferedImage(h, w, BufferedImage.TYPE_INT_RGB) else BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
+        out.createGraphics().apply { drawImage(img, t, null); dispose() }
+        return out
     }
 
     /**
@@ -189,7 +260,7 @@ object Photos {
         synchronized(cache) { if (cache.containsKey(key)) return cache[key] }
         val bmp = runCatching {
             if (!f.isFile) return@runCatching null
-            val img = ImageIO.read(f) ?: return@runCatching null
+            val img = readUpright(f) ?: return@runCatching null
             if (max <= 0 || maxOf(img.width, img.height) <= max) img.toComposeImageBitmap()
             else {
                 val s = max.toDouble() / maxOf(img.width, img.height)
@@ -219,7 +290,12 @@ fun PhotoDialog(
     // Last, so a trailing lambda is still the close (every caller before schema 43 passes it so).
     onClose: () -> Unit
 ) {
-    val bmp = Photos.bitmap(path, 1400)
+    // Read off the window's thread (RK-244); "not on this computer" is said only once it was looked for.
+    val read by androidx.compose.runtime.produceState<Pair<Boolean, ImageBitmap?>>(false to null, path) {
+        value = false to null
+        value = true to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Photos.bitmap(path, 1400) }
+    }
+    val (looked, bmp) = read
     // In the app's frame (Marhala 4), the picture as large as the window allows, whole (never cropped).
     AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(900.dp), height = fitH(760.dp))) {
         DialogFrame(title, onClose = onClose, scroll = false, footer = {
@@ -229,7 +305,7 @@ fun PhotoDialog(
         }) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
                 if (bmp != null) Image(bmp, contentDescription = title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                else Text(word(W.bill_photo_missing), color = com.innovation313.roshankhata.screens.LocalRoshanColors.current.inkSoft)
+                else if (looked) Text(word(W.bill_photo_missing), color = com.innovation313.roshankhata.screens.LocalRoshanColors.current.inkSoft)
             }
         }
     }
@@ -244,7 +320,9 @@ fun PhotoDialog(
 fun FormPhoto(title: String, source: File?, onChange: (File?) -> Unit) {
     val c = com.innovation313.roshankhata.screens.LocalRoshanColors.current
     var failed by remember { mutableStateOf(false) }
-    val bmp = remember(source) { source?.let { Photos.bitmap(it.path, 160) } }
+    val bmp = Photos.rememberBitmap(source?.path, 160)
+    val scope = rememberSaveScope()
+    val reading = rememberSaving()
     androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
         androidx.compose.foundation.layout.Row(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
@@ -257,9 +335,12 @@ fun FormPhoto(title: String, source: File?, onChange: (File?) -> Unit) {
             )
             FluentButton(word(if (source == null) W.attach_photo else W.change_photo), {
                 Photos.pick(title)?.let { f ->
-                    if (Photos.bitmap(f.path, 160) == null) failed = true else { failed = false; onChange(f) }
+                    reading.run(scope) {
+                        val readable = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Photos.bitmap(f.path, 160) != null }
+                        if (readable) { failed = false; onChange(f) } else failed = true
+                    }
                 }
-            }, kind = ButtonKind.STANDARD, icon = "ic_camera")
+            }, kind = ButtonKind.STANDARD, icon = "ic_camera", enabled = !reading.busy)
             if (source != null) FluentButton(word(W.remove_photo), { failed = false; onChange(null) }, kind = ButtonKind.SUBTLE)
         }
         if (failed) Text(word(W.photo_save_failed), color = c.owedToMe, fontSize = 12.sp)

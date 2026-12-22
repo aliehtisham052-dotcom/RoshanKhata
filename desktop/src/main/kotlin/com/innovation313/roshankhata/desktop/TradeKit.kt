@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -149,7 +146,8 @@ val LocalTrade = staticCompositionLocalOf { TradeKit() }
 @Composable
 fun SuggestionRow(choices: List<String>, current: String, onPick: (String) -> Unit) {
     if (choices.isEmpty()) return
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Scrolls sideways: six long words in a narrow form ran out of it, past the last one's reach (RK-277).
+    PillRow(Modifier.fillMaxWidth()) {
         choices.take(6).forEach { s -> FilterPill(s, s.equals(current.trim(), ignoreCase = true)) { onPick(s) } }
     }
 }
@@ -180,7 +178,7 @@ fun TradePicker(
         if (!inDialog()) Text(word(W.trade_pick_title), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val perRow = maxOf(2, ((maxWidth.value + 10) / 160).toInt())
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ScrollBox(Modifier.fillMaxSize(), padding = androidx.compose.foundation.layout.PaddingValues(end = 12.dp), spacing = 10) {
                 Trades.KEYS.chunked(perRow).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { key ->
@@ -190,7 +188,7 @@ fun TradePicker(
                                 Modifier.weight(1f).heightIn(min = 118.dp).clip(RoundedCornerShape(16.dp))
                                     .background(if (on) Look.chosen else c.surface)
                                     .border(if (on) 2.dp else 1.dp, if (on) c.brandGreenText else Look.line, RoundedCornerShape(16.dp))
-                                    .press { chosen = key }.padding(10.dp),
+                                    .press(RoundedCornerShape(16.dp), selected = on) { chosen = key }.padding(10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
@@ -210,14 +208,16 @@ fun TradePicker(
         if (chosen == "OTHER") {
             Text(word(W.trade_other_title), color = c.ink, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Outlined(name, { name = it }, singleLine = true, placeholder = { Text(word(W.trade_other_name_hint)) }, modifier = Modifier.weight(1f))
-                Outlined(items, { items = it }, singleLine = true, placeholder = { Text(word(W.trade_other_items_hint)) }, modifier = Modifier.weight(1f))
+                FluentField(name, { name = it }, Modifier.weight(1f), label = word(W.trade_other_name_label), placeholder = word(W.trade_other_name_hint))
+                FluentField(items, { items = it }, Modifier.weight(1f), label = word(W.trade_other_items_label), placeholder = word(W.trade_other_items_hint))
             }
+            // Why Save is still grey.
+            if (name.isBlank()) Text(word(W.trade_other_explain), color = c.textMuted, fontSize = 12.sp)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
             if (!mandatory) CancelButton(onCancel, kind = ButtonKind.STANDARD)
             val pick = chosen
-            FillButton(word(W.save), c.brandGreen, enabled = pick != null && (pick != "OTHER" || name.isNotBlank())) {
+            FillButton(word(W.save), Look.accent, enabled = pick != null && (pick != "OTHER" || name.isNotBlank())) {
                 if (pick != null) onPick(pick, name.trim().ifEmpty { null }, items.trim().ifEmpty { null })
             }
         }

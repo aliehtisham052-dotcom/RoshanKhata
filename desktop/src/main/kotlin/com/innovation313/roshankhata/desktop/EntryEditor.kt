@@ -11,12 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +54,6 @@ import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.EntryLines
 import com.innovation313.roshankhata.data.LineDraft
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -92,13 +85,71 @@ class EntryDraft(
 fun entryRateType(isSale: Boolean, goodsHaveRate: Boolean, cashRate: Boolean, paidNow: Boolean, kept: String?): String? =
     RateType.forEntry(isSale, goodsHaveRate, cashRate, paidNow, kept) // the phone's rule too (3 Nov 2026 audit, C2)
 
-/** One goods line as a short text: name, quantity with its unit, rate, and the free mark. */
-fun goodsLineText(line: EntryItem, freeWord: String): String = listOfNotNull(
-    line.itemName?.trim()?.takeIf { it.isNotEmpty() },
-    line.quantity?.let { q -> Calc.trim(q) + com.innovation313.roshankhata.data.UnitWords.label(line.unit).let { u -> if (u.isEmpty()) "" else " $u" } },
-    line.rate?.let { "@ " + Format.money(it) },
-    freeWord.takeIf { line.isBonus }
-).joinToString("  ·  ")
+/**
+ * An entry form as it stood, typing and all ([EntryKeep]). [opened] is how the form opened, so a form brought back still
+ * asks before its typing is thrown away; [by] who was typing it (Access.userName).
+ */
+class OpenEntryForm(
+    val partyId: Long,
+    val isGiven: Boolean,
+    /** The saved entry being edited, or null for a new one. */
+    val entryId: Long?,
+    val by: String?,
+    val opened: List<Any?> = emptyList(),
+    val amountText: String = "",
+    val amountOwn: Boolean = false,
+    val amountByItems: Boolean = false,
+    val at: Long = 0L,
+    val note: String = "",
+    val qarz: Boolean = false,
+    val doubtful: Boolean = false,
+    val method: String? = null,
+    val paymentRef: String = "",
+    val supplierMoney: Boolean = false,
+    val cashRate: Boolean = false,
+    val paidNow: Boolean = false,
+    val due: Long? = null,
+    val dueTouched: Boolean = false,
+    /** The goods, and the item pulled back into the boxes with the place it came from. */
+    val lines: List<LineDraft> = emptyList(),
+    val pulled: LineDraft? = null,
+    val pulledFrom: Int? = null,
+    /** The half-written item in the boxes. */
+    val name: String = "",
+    val qty: String = "",
+    val unit: String = "",
+    val rate: String = "",
+    val autoRate: Double? = null,
+    val batchId: Long? = null,
+    val photoPath: String? = null,
+    val photoSource: java.io.File? = null,
+    val signature: java.awt.image.BufferedImage? = null,
+    val signatureChanged: Boolean = false
+)
+
+/**
+ * The entry form that is open, held by the window as the counter's ticket is (22 Dec 2026, RK-228): App Lock takes the
+ * whole page away after its quiet time, and a half-typed entry went with it without a word. In memory only. The window
+ * opens it again after the unlock ([reopenFor]) and lets it go when the form is closed, saved or deleted ([clear]).
+ */
+class EntryKeep {
+    var open: OpenEntryForm? = null
+        private set
+
+    fun hold(form: OpenEntryForm) { open = form }
+
+    fun clear() { open = null }
+
+    /** What was typed on this very form (the party, the way, the entry), or null: another form starts clean. */
+    fun forForm(partyId: Long, isGiven: Boolean, entryId: Long?): OpenEntryForm? =
+        open?.takeIf { it.partyId == partyId && it.isGiven == isGiven && it.entryId == entryId }
+
+    /** The form to open again for [user] after the unlock. One that somebody else was typing is dropped, never shown. */
+    fun reopenFor(user: String?): OpenEntryForm? {
+        if (open?.by != user) clear()
+        return open
+    }
+}
 
 /**
  * A khata entry on the computer, with what the phone's entry dialog has (KMP Phase 8a; Marhala 4, part 6 the
@@ -134,50 +185,56 @@ fun EntryEditor(
     /** A new entry's moment said elsewhere (Hudhud's "kal Ali ko 500 diye"), never later than now; null: now. */
     startTime: Long? = null,
     /** A new entry's note said elsewhere (Hudhud's goods with no price, "2 bori urea"; BC-808), or null. */
-    startNote: String? = null
+    startNote: String? = null,
+    /** The window is writing this entry: Save and Delete wait, so a double click writes it once (RK-004). */
+    busy: Boolean = false,
+    /** Where the window keeps what is typed while App Lock takes the page away (RK-228), or null. */
+    keep: EntryKeep? = null
 ) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    // Read once, as the form opens: what was typed on it before the lock.
+    val kept = remember { keep?.forForm(partyId, isGiven, existing?.id) }
     val isSale = isGiven && isCustomer
     val isReturn = !isGiven && isCustomer
-    var amountText by remember { mutableStateOf((existing?.amount ?: startAmount)?.let { Calc.trim(it) }.orEmpty()) }
-    var at by remember { mutableStateOf(existing?.timestamp ?: startTime?.coerceAtMost(System.currentTimeMillis()) ?: System.currentTimeMillis()) }
-    var note by remember { mutableStateOf((existing?.note ?: startNote).orEmpty()) }
-    var qarz by remember { mutableStateOf(existing?.isQarzeHasna ?: false) }
-    var doubtful by remember { mutableStateOf(existing?.recovery == Recovery.DOUBTFUL) }
+    var amountText by remember { mutableStateOf(kept?.amountText ?: (existing?.amount ?: startAmount)?.let { Calc.trim(it) }.orEmpty()) }
+    var at by remember { mutableStateOf(kept?.at ?: existing?.timestamp ?: startTime?.coerceAtMost(System.currentTimeMillis()) ?: System.currentTimeMillis()) }
+    var note by remember { mutableStateOf(kept?.note ?: (existing?.note ?: startNote).orEmpty()) }
+    var qarz by remember { mutableStateOf(kept?.qarz ?: existing?.isQarzeHasna ?: false) }
+    var doubtful by remember { mutableStateOf(kept?.doubtful ?: (existing?.recovery == Recovery.DOUBTFUL)) }
     // A new customer's "I got" starts as Cash, as on the phone (21 Oct 2026); a supplier's has no method (goods on
     // credit were not paid by any way: 8 Nov 2026 review, C2); money PAID to a supplier starts as Cash too (M40), the one way
     // the drawer learns it left; an edited entry keeps its own.
-    var method by remember { mutableStateOf(if (existing == null) (if (isCustomer != isGiven) PaymentMethod.CASH else null) else existing.paymentMethod) }
-    var paymentRef by remember { mutableStateOf(existing?.paymentRef.orEmpty()) }
+    var method by remember { mutableStateOf(if (kept != null) kept.method else if (existing == null) (if (isCustomer != isGiven) PaymentMethod.CASH else null) else existing.paymentMethod) }
+    var paymentRef by remember { mutableStateOf(kept?.paymentRef ?: existing?.paymentRef.orEmpty()) }
     // A supplier's "I got" asks "What did you get?" (17 Nov 2026, T43, the phone's form too — KhataMoney): Goods on credit
     // (chosen to begin with: no way of paying, nothing joins the drawer) or Money he handed back (then how it was paid, Cash
     // to begin with; written as EntryKind.MONEY, the one mark the drawer counts a supplier's cash by). An edit shows what
     // the entry is; an opening balance is not asked (the DAO keeps it OPENING).
     val asksWhatCame = !isGiven && !isCustomer && EntryKind.of(existing?.entryKind) != EntryKind.OPENING
-    var supplierMoney by remember { mutableStateOf(EntryKind.of(existing?.entryKind) == EntryKind.MONEY) }
+    var supplierMoney by remember { mutableStateOf(kept?.supplierMoney ?: (EntryKind.of(existing?.entryKind) == EntryKind.MONEY)) }
     val moneyCame = asksWhatCame && supplierMoney
     var picking by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }
-    var cashRate by remember { mutableStateOf(existing?.rateType == RateType.CASH) }
+    var cashRate by remember { mutableStateOf(kept?.cashRate ?: (existing?.rateType == RateType.CASH)) }
     val rateType = if (cashRate) RateType.CASH else RateType.CREDIT
-    var paidNow by remember { mutableStateOf(false) }
-    var due by remember { mutableStateOf(promise) }
-    var dueTouched by remember { mutableStateOf(false) }
+    var paidNow by remember { mutableStateOf(kept?.paidNow ?: false) }
+    var due by remember { mutableStateOf(if (kept != null) kept.due else promise) }
+    var dueTouched by remember { mutableStateOf(kept?.dueTouched ?: false) }
     var choosingDue by remember { mutableStateOf(false) }
 
     // ---- The goods: the list, and the item being written in the boxes ----
-    val goods = remember { GoodsList.of(existingItems) }
-    var name by remember { mutableStateOf("") }
-    var qty by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("") }
-    var rate by remember { mutableStateOf("") }
+    val goods = remember { if (kept != null) GoodsList.resumed(kept.lines, kept.pulled, kept.pulledFrom) else GoodsList.of(existingItems) }
+    var name by remember { mutableStateOf(kept?.name.orEmpty()) }
+    var qty by remember { mutableStateOf(kept?.qty.orEmpty()) }
+    var unit by remember { mutableStateOf(kept?.unit.orEmpty()) }
+    var rate by remember { mutableStateOf(kept?.rate.orEmpty()) }
     // The figure the app itself last put in the Rate box: anything else there was typed by the owner.
-    var autoRate by remember { mutableStateOf<Double?>(null) }
+    var autoRate by remember { mutableStateOf(kept?.autoRate) }
     var product by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
     var batches by remember { mutableStateOf<List<BatchOption>>(emptyList()) }
-    var batchId by remember { mutableStateOf<Long?>(null) }
+    var batchId by remember { mutableStateOf(kept?.batchId) }
     var batchMenu by remember { mutableStateOf(false) }
     var lastCredit by remember { mutableStateOf<com.innovation313.roshankhata.data.LastRate?>(null) }
     var lastCash by remember { mutableStateOf<com.innovation313.roshankhata.data.LastRate?>(null) }
@@ -193,8 +250,8 @@ fun EntryEditor(
         val t = EntryLines.total(goods.lines)
         t != null && existing != null && EntryLines.compare(t, existing.amount) is EntryLines.AmountCheck.Equal
     }
-    var amountOwn by remember { mutableStateOf(goods.lines.isNotEmpty() && !savedAtTotal) }
-    var amountByItems by remember { mutableStateOf(savedAtTotal) }
+    var amountOwn by remember { mutableStateOf(kept?.amountOwn ?: (goods.lines.isNotEmpty() && !savedAtTotal)) }
+    var amountByItems by remember { mutableStateOf(kept?.amountByItems ?: savedAtTotal) }
 
     fun boxes(): LineDraft? = boxesLine(
         name, Calc.evalAmount(qty), com.innovation313.roshankhata.data.UnitWords.canonical(unit), typedRate, rateTyped,
@@ -279,9 +336,11 @@ fun EntryEditor(
         batchId = d.billItemId
         lineProblem = null
     }
+    // One press, one list: a second click while the last sale is being read added its goods twice (RK-004).
+    val repeating = rememberSaving()
     fun repeatLast(source: com.innovation313.roshankhata.data.EntryWithItems) {
         val book = dao ?: return
-        scope.launch {
+        repeating.run(scope) {
             // The same goods at TODAY's price for the chip (an item with no product keeps its old rate, as the
             // owner's); no batches — last time's may be finished; a free item comes plain, with no rate.
             val drafts = withContext(Dispatchers.IO) {
@@ -299,16 +358,18 @@ fun EntryEditor(
                     }
                 }
             }
-            drafts.forEach { goods.add(it) }
+            // Something typed meanwhile stays as it is.
+            if (goods.lines.isEmpty() && boxes() == null) drafts.forEach { goods.add(it) }
         }
     }
 
     // ---- The bill's photo and the signature: held here, written with the entry ----
-    var photoPath by remember { mutableStateOf(existing?.billPhotoPath) }
-    var photoSource by remember { mutableStateOf<java.io.File?>(null) }
+    var photoPath by remember { mutableStateOf(if (kept != null) kept.photoPath else existing?.billPhotoPath) }
+    var photoSource by remember { mutableStateOf(kept?.photoSource) }
     var photoProblem by remember { mutableStateOf<String?>(null) }
-    var sig by remember { mutableStateOf(signature) }
-    var sigChanged by remember { mutableStateOf(false) }
+    val reading = rememberSaving()
+    var sig by remember { mutableStateOf(if (kept != null) kept.signature else signature) }
+    var sigChanged by remember { mutableStateOf(kept?.signatureChanged ?: false) }
     var signing by remember { mutableStateOf(false) }
     // A return of more than this customer holds on the book: asked first, never refused (goods may predate the app).
     var overReturn by remember { mutableStateOf<Pair<EntryDraft, String>?>(null) }
@@ -356,11 +417,13 @@ fun EntryEditor(
             signatureChanged = sigChanged
         )
     }
+    val checking = rememberSaving()
     fun trySave() {
+        if (busy || checking.busy) return
         val d = draft() ?: return
         val book = dao
         if (!isReturn || book == null || d.items.none { it.productId != null && it.quantity != null }) { onSave(d); return }
-        scope.launch {
+        checking.run(scope) {
             val over = withContext(Dispatchers.IO) {
                 d.items.filter { it.productId != null && it.quantity != null }.groupBy { (it.productId ?: 0L) to it.unit }.mapNotNull { (key, group) ->
                     val returning = group.sumOf { it.quantity ?: 0.0 }
@@ -384,9 +447,24 @@ fun EntryEditor(
         amount, at, note, qarz, doubtful, method, paymentRef, supplierMoney, cashRate, paidNow, due,
         goods.lines.toList(), photoPath, photoSource, sigChanged
     )
-    val opened = rememberOpened(formNow())
+    val opened = rememberOpened(kept?.opened ?: formNow())
+    // Kept up to date after every change, so the lock may take the page at any moment. Made here, not in the effect: reading the
+    // boxes while composing is what draws this again when one of them changes.
+    if (keep != null) {
+        val now = OpenEntryForm(
+            partyId, isGiven, existing?.id, com.innovation313.roshankhata.data.Access.userName, opened,
+            amountText = amountText, amountOwn = amountOwn, amountByItems = amountByItems, at = at, note = note, qarz = qarz, doubtful = doubtful,
+            method = method, paymentRef = paymentRef, supplierMoney = supplierMoney, cashRate = cashRate, paidNow = paidNow,
+            due = due, dueTouched = dueTouched, lines = goods.lines.toList(), pulled = goods.pulled, pulledFrom = goods.editingIndex,
+            name = name, qty = qty, unit = unit, rate = rate, autoRate = autoRate, batchId = batchId,
+            photoPath = photoPath, photoSource = photoSource, signature = sig, signatureChanged = sigChanged
+        )
+        androidx.compose.runtime.SideEffect { keep.hold(now) }
+    }
     FormTyped { typedSince(opened, formNow()) || name.isNotBlank() || qty.isNotBlank() || rateTyped }
     val closeAsked = guardedClose(onCancel)
+    // Typing starts at once in the amount (RK-231): F2, then 500.
+    val focus = rememberFocusFirstEmpty(amountText.isNotBlank())
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 10.dp),
@@ -400,12 +478,12 @@ fun EntryEditor(
                 Text(word(if (isGiven) W.you_gave else W.you_got), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(Format.name(partyName), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
-            Box(Modifier.size(32.dp).clip(Look.ctl).press(Look.ctl, onClick = closeAsked), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).clip(Look.ctl).press(Look.ctl, name = word(W.close), onClick = closeAsked), contentAlignment = Alignment.Center) {
                 Glyph("ic_close", c.inkSoft, 14)
             }
         }
         Rule()
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ScrollBox(Modifier.weight(1f).fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 14.dp), spacing = 10) {
             // The amount big with its figure in money under it, the day and the time beside it.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
                 FluentField(
@@ -417,7 +495,7 @@ fun EntryEditor(
                         amountOwn = it.isNotBlank() && all.isNotEmpty()
                     },
                     Modifier.weight(1.3f), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true,
-                    help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                    help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
                 DateBox(word(W.date_label), Format.dateOnly(at), word(W.pick_date), { picking = true }, Modifier.weight(1f), tall = true)
                 DateBox(word(W.home_col_time), remember(at) { com.innovation313.roshankhata.data.DateWords.formatter("h:mm a").format(java.util.Date(at)) }, word(W.pick_time), { pickingTime = true }, Modifier.weight(0.75f), tall = true)
             }
@@ -445,7 +523,7 @@ fun EntryEditor(
                 // The same goods as last time, at today's prices, to change or remove before saving.
                 val last = lastSale
                 if (last != null && goods.lines.isEmpty() && editor == null) {
-                    FluentButton(word(W.repeat_last_sale, Format.dateOnly(last.entry.timestamp)), { repeatLast(last) }, kind = ButtonKind.SUBTLE, icon = "ic_list_all")
+                    FluentButton(word(W.repeat_last_sale, Format.dateOnly(last.entry.timestamp)), { repeatLast(last) }, kind = ButtonKind.SUBTLE, icon = "ic_list_all", enabled = !repeating.busy)
                 }
             }
             // The shop's own words (TradeVocab): a dairy's form says milk and litre, not urea and bag.
@@ -470,9 +548,9 @@ fun EntryEditor(
             SuggestBox(name, { name = it; lineProblem = null }, shelf, trade.itemHint(), Modifier.fillMaxWidth())
             if (name.isBlank() && goods.lines.isEmpty() && shelf == null) SuggestionRow(trade.starters(), name) { name = it }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FluentField(qty, { qty = it; lineProblem = null }, Modifier.weight(1f), placeholder = word(W.quantity_hint), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
-                FluentField(unit, { unit = it }, Modifier.weight(1f), placeholder = trade.unitHint())
-                FluentField(rate, { rate = it }, Modifier.weight(1f), placeholder = word(W.entry_rate_hint), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                FluentField(qty, { qty = it; lineProblem = null }, Modifier.weight(1f), label = word(W.quantity_hint), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
+                FluentField(unit, { unit = it }, Modifier.weight(1f), label = word(W.unit_short), placeholder = trade.unitHint())
+                FluentField(rate, { rate = it }, Modifier.weight(1f), label = word(W.entry_rate_hint), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
             }
             SuggestionRow(trade.units(), unit) { unit = it }
             // What the product's price says for the chosen chip, and what this customer paid last time.
@@ -492,13 +570,11 @@ fun EntryEditor(
             if (isSale && batches.isNotEmpty()) {
                 Box {
                     val chosen = batches.firstOrNull { it.id == batchId }
-                    TextButton({ batchMenu = true }) {
-                        Text(
-                            chosen?.let { word(W.batch_chosen, it.batchNumber?.takeIf { b -> b.isNotBlank() } ?: word(W.batch_none)) } ?: word(W.pick_batch),
-                            color = c.brandGreenText
-                        )
-                    }
-                    DropdownMenu(batchMenu, { batchMenu = false }) {
+                    FluentButton(
+                        chosen?.let { word(W.batch_chosen, it.batchNumber?.takeIf { b -> b.isNotBlank() } ?: word(W.batch_none)) } ?: word(W.pick_batch),
+                        { batchMenu = true }, kind = ButtonKind.SUBTLE
+                    )
+                    DropdownMenu(batchMenu, { batchMenu = false }, containerColor = Look.layer) {
                         batches.forEach { b ->
                             DropdownMenuItem(
                                 text = {
@@ -533,18 +609,13 @@ fun EntryEditor(
                     goods.reprice(if (credit) RateType.CREDIT else RateType.CASH, isCustomer)
                 }
                 if (existing == null && cashRate) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(paidNow, { paidNow = it })
-                        Text(word(W.cash_paid_now), color = c.ink, fontSize = 14.sp)
-                    }
+                    TickRow(paidNow, word(W.cash_paid_now)) { paidNow = it }
                 }
             }
             FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.note_optional), singleLine = false)
             if (isSale && !paidNow) {
                 // When the money is due: a week, a fortnight, a month, the next harvest ends, or any day.
-                TextButton({ choosingDue = true }) {
-                    Text(due?.let { word(W.entry_due_set, Format.dateOnly(it)) } ?: word(W.entry_due_none), color = c.brandGreenText)
-                }
+                FluentButton(due?.let { word(W.entry_due_set, Format.dateOnly(it)) } ?: word(W.entry_due_none), { choosingDue = true }, kind = ButtonKind.SUBTLE)
             }
 
             if (asksWhatCame) {
@@ -559,7 +630,8 @@ fun EntryEditor(
                 // How it was paid: null unless chosen, as on the phone. The day's cash count
                 // (Cashbook, Close the day) counts only khata money marked Cash. Goods coming back were not paid.
                 Text(word(W.payment_method_label), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Scrolls where the five do not fit (Indonesian, the largest text).
+                PillRow {
                     PaymentMethod.ALL.forEach { m ->
                         FluentPill(PaymentMethod.label(words, m), m == method) { method = if (m == method) null else m }
                     }
@@ -574,10 +646,7 @@ fun EntryEditor(
                 // A loan of money cannot carry a list of goods (the phone's rule). Named as what it is (16 Nov 2026, the audit's
                 // D-03): cash lent, not a sale — the one mark the sales figures, profit, the Radar and Zakat read.
                 val loanAllowed = all.isEmpty()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(qarz && loanAllowed, { qarz = it }, enabled = loanAllowed)
-                    Text(word(W.entry_cash_lent), Modifier.weight(1f), color = if (loanAllowed) c.ink else c.textMuted, fontSize = 14.sp)
-                }
+                TickRow(qarz && loanAllowed, word(W.entry_cash_lent), enabled = loanAllowed) { qarz = it }
                 Text(word(W.entry_cash_lent_help), color = c.textMuted, fontSize = 12.sp)
                 Text(word(W.recovery_label), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 TwoWay(word(W.recovery_certain), word(W.recovery_doubtful), !doubtful) { certain -> doubtful = !certain }
@@ -586,15 +655,18 @@ fun EntryEditor(
             // The bill this entry came from: its picture, kept on this computer, left off statements (the phone's rule).
             val shown = photoSource?.absolutePath ?: photoPath
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val thumb = Photos.bitmap(shown, 160)
+                val thumb = Photos.rememberBitmap(shown, 160)
                 if (thumb != null) androidx.compose.foundation.Image(thumb, contentDescription = word(W.bill_photo_label), modifier = Modifier.size(48.dp).clip(Look.ctl), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                 Text(word(if (shown != null) W.entry_bill_chip_done else W.entry_bill_chip), Modifier.weight(1f), color = if (shown != null) c.brandGreenText else c.inkSoft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 FluentButton(word(if (shown != null) W.change_photo else W.add_bill_photo), {
                     val src = Photos.pick(words.text(W.add_bill_photo)) ?: return@FluentButton
                     // Read now, so a file that is not a picture is said at once (it is copied in on Save).
-                    if (Photos.bitmap(src.absolutePath, 64) == null) photoProblem = words.text(W.bill_photo_failed)
-                    else { photoSource = src; photoProblem = null }
-                }, kind = ButtonKind.SUBTLE, icon = "ic_add_plain")
+                    reading.run(scope) {
+                        val readable = withContext(Dispatchers.IO) { Photos.bitmap(src.absolutePath, 64) != null }
+                        if (!readable) photoProblem = words.text(W.bill_photo_failed)
+                        else { photoSource = src; photoProblem = null }
+                    }
+                }, kind = ButtonKind.SUBTLE, icon = "ic_add_plain", enabled = !reading.busy)
                 if (shown != null) IconAction("ic_delete", word(W.remove_photo), { photoSource = null; photoPath = null; photoProblem = null }, tint = c.owedToMe)
             }
             photoProblem?.let { Text(it, color = c.owedToMe, fontSize = 12.sp) }
@@ -615,16 +687,16 @@ fun EntryEditor(
         }
         Rule()
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onDelete != null) FluentButton(word(W.delete), onDelete, kind = ButtonKind.DANGER)
+            if (onDelete != null) FluentButton(word(W.delete), onDelete, kind = ButtonKind.DANGER, enabled = !busy)
             // The saved entry on the thermal printer (Phase 9e); a new one is printed once saved.
             if (onPrint != null) FluentButton(word(W.print_receipt), onPrint, icon = "ic_print")
             Spacer(Modifier.weight(1f))
             CancelButton(onCancel)
-            FillButton(word(W.save), if (isGiven) c.gaveFill else Look.accent, enabled = amount != null) { trySave() }
+            FillButton(word(W.save), if (isGiven) c.gaveFill else Look.accent, enabled = amount != null && !busy && !checking.busy && !reading.busy) { trySave() }
         }
     }
     overReturn?.let { (d, text) ->
-        AskDialog(word(W.pos_return_title), text, word(W.proceed_anyway), onConfirm = { overReturn = null; onSave(d) }, onDismiss = { overReturn = null }, height = 320)
+        AskDialog(word(W.pos_return_title), text, word(W.proceed_anyway), onConfirm = { if (overReturn != null) { overReturn = null; onSave(d) } }, onDismiss = { overReturn = null }, height = 320)
     }
     if (signing) SignatureDialog(
         title = word(W.sig_title),
@@ -688,7 +760,8 @@ fun SignatureDialog(title: String, subtitle: String?, onDone: (java.awt.image.Bu
     var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     var empty by remember { mutableStateOf(false) }
     val density = androidx.compose.ui.platform.LocalDensity.current.density
-    AppDialog(onCloseRequest = onCancel, title = title, state = rememberDialogState(width = fitW(640.dp), height = fitH(460.dp))) {
+    // A drawn signature is asked about before Esc or the ✕ throws it away (RK-244), as typing is.
+    AppDialog(onCloseRequest = onCancel, title = title, state = rememberDialogState(width = fitW(640.dp), height = fitH(460.dp)), dirty = { strokes.isNotEmpty() || current.isNotEmpty() }) {
         DialogFrame(title, subtitle = subtitle, onClose = onCancel, scroll = false, footerStart = {
             FluentButton(word(W.sig_clear), { strokes.clear(); current = emptyList() }, kind = ButtonKind.SUBTLE)
         }, footer = {
@@ -768,7 +841,7 @@ internal fun DueDialog(partyName: String, current: Long?, onPick: (Long?) -> Uni
                 options.forEachIndexed { i, (label, at) ->
                     val on = current != null && kotlin.math.abs(current - at) < 60_000L
                     Row(
-                        Modifier.fillMaxWidth().clip(Look.ctl).background(if (on) Look.accentTint else Color.Transparent).press(Look.ctl) { onPick(at) }.padding(horizontal = 8.dp, vertical = 12.dp),
+                        Modifier.fillMaxWidth().clip(Look.ctl).background(if (on) Look.accentTint else Color.Transparent).press(Look.ctl, selected = on) { onPick(at) }.padding(horizontal = 8.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(label, Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)

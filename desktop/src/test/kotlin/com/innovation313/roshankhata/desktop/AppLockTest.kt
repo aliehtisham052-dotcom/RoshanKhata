@@ -49,4 +49,13 @@ class AppLockTest {
             assertTrue(AppPrefs(file).pinMatches("1234"))
         } finally { dir.deleteRecursively() }
     }
+
+    @Test
+    fun `both doors of the lock count their misses, off the window's thread`() {
+        // RK-038: turning the lock off compared the PIN directly, with no count and no wait.
+        val t = DeskSource.text("AppLock.kt")
+        assertTrue(Regex("tryAppLock\\(prefs, typed\\)").findAll(t).count() == 2)
+        assertTrue(Regex("pinMatches\\(").findAll(t).count() == 1)
+        assertTrue(t.contains("withContext(Dispatchers.Default) { prefs.setPin(typed) }"))
+    }
 }

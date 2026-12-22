@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,7 +19,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,14 +63,27 @@ import kotlinx.coroutines.withContext
 
 /** A PIN box: digits only, hidden, Enter to go. */
 @Composable
-private fun PinBox(value: String, onChange: (String) -> Unit, label: String, help: String?, onEnter: () -> Unit) {
+private fun PinBox(value: String, onChange: (String) -> Unit, label: String, problem: String?, focus: androidx.compose.ui.focus.FocusRequester? = null, onEnter: () -> Unit) {
     FluentField(
         value, { typed -> onChange(typed.filter { it in '0'..'9' }.take(8)) },
-        Modifier.fillMaxWidth(), label = label, help = help, password = true,
+        Modifier.fillMaxWidth(), label = label, error = problem, focusRequester = focus, password = true,
         // Enter goes (Marhala 4): the action is named Done, so the keyboard's Enter runs it on Windows too.
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onEnter() })
     )
+}
+
+/**
+ * The cursor in a PIN box as it appears, and again whenever [who] changes (another name chosen, the next step): the form
+ * opened with the cursor nowhere and a typed PIN went nowhere (RK-231). [shown]: the box is on screen.
+ */
+@Composable
+private fun rememberPinFocus(shown: Boolean, who: Any?): androidx.compose.ui.focus.FocusRequester {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(shown, who) {
+        if (shown) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
+    }
+    return focus
 }
 
 /** The words for a PIN that was refused: wrong, or the wait still running. */
@@ -109,10 +120,14 @@ private suspend fun checkPin(dao: KhataDao, pin: String, account: String, matche
  * owner straight back in.
  */
 @Composable
-private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClose: () -> Unit) {
+private fun SignInFrame(
+    dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClose: () -> Unit,
+    /** True while a new recovery code is on screen: the window around it does not close (RK-229). */
+    onCode: (Boolean) -> Unit = {}
+) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var staff by remember { mutableStateOf<List<Staff>>(emptyList()) }
     var owner by remember { mutableStateOf<Access.OwnerPin?>(null) }
     LaunchedEffect(Unit) {
@@ -122,9 +137,10 @@ private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClos
     var pin by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
     var recovering by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
+    // Let go however the check ends (RK-004): a failed write left the form greyed for good.
+    val saving = rememberSaving()
     if (recovering) {
-        OwnerPinFrame(dao, OwnerPinStart.RECOVER, onClose = { recovering = false }) {
+        OwnerPinFrame(dao, OwnerPinStart.RECOVER, onClose = { recovering = false }, onCode = onCode) {
             recovering = false
             Access.signInOwner()
             onDone()
@@ -132,8 +148,9 @@ private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClos
         return
     }
     val needsPin = chosen != null || owner != null
+    val focus = rememberPinFocus(needsPin, chosen?.id)
     fun go() {
-        if (busy) return
+        if (saving.busy) return
         val s = chosen
         val o = owner
         if (s == null && o == null) {
@@ -142,10 +159,8 @@ private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClos
             if (Access.counterMode) { problem = words.text(W.access_owner_pin_needed); return }
             Access.signOut(); onDone(); return
         }
-        busy = true
-        scope.launch {
+        saving.run(scope) {
             val r = checkPin(dao, pin, Access.account(s)) { typed -> if (s == null) o!!.matches(typed) else Access.pinMatches(s, typed) }
-            busy = false
             problem = pinProblem(words, r, Access.account(s))
             if (r == true) {
                 if (s == null) Access.signInOwner() else Access.signIn(s)
@@ -167,17 +182,17 @@ private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClos
         },
         footer = {
             FluentButton(word(if (gate) W.access_close_app else W.cancel), onClose, kind = ButtonKind.STANDARD)
-            FluentButton(word(W.access_sign_in), ::go, kind = ButtonKind.ACCENT, enabled = !busy && (!needsPin || pin.isNotEmpty()))
+            FluentButton(word(W.access_sign_in), ::go, kind = ButtonKind.ACCENT, enabled = !saving.busy && (!needsPin || pin.isNotEmpty()))
         }
     ) {
-        Row(Modifier.fillMaxWidth().press { chosen = null; pin = ""; problem = null }.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().press(selected = chosen == null) { chosen = null; pin = ""; problem = null }.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Avatar(word(W.access_owner), 32, 0)
             Text(word(W.access_owner), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             if (chosen == null) Tag(word(W.access_sign_in), Look.accent, Look.accentTint)
         }
         Rule()
         staff.forEachIndexed { i, s ->
-            Row(Modifier.fillMaxWidth().press { chosen = s; pin = ""; problem = null }.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().press(selected = chosen?.id == s.id) { chosen = s; pin = ""; problem = null }.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Avatar(s.name, 32, i + 1)
                 Column(Modifier.weight(1f)) {
                     Text(Format.name(s.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -187,8 +202,8 @@ private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClos
             }
             Rule()
         }
-        if (needsPin) PinBox(pin, { pin = it; problem = null }, word(W.staff_pin), problem, ::go)
-        else problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) }
+        if (needsPin) PinBox(pin, { pin = it; problem = null }, word(W.staff_pin), problem, focus, ::go)
+        else problem?.let { StatusText(it, bad = true) }
     }
 }
 
@@ -196,8 +211,10 @@ private fun SignInFrame(dao: KhataDao, gate: Boolean, onDone: () -> Unit, onClos
 @Composable
 fun SignInDialog(dao: KhataDao, onClose: () -> Unit) {
     val title = word(W.access_who)
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(460.dp), height = fitH(520.dp))) {
-        SignInFrame(dao, gate = false, onDone = onClose, onClose = onClose)
+    var codeShown by remember { mutableStateOf(false) }
+    val close = { if (!codeShown) onClose() }
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(460.dp), height = fitH(520.dp))) {
+        SignInFrame(dao, gate = false, onDone = onClose, onClose = onClose, onCode = { codeShown = it })
     }
 }
 
@@ -227,7 +244,7 @@ fun CounterGate(dao: KhataDao, shop: String?, onClose: () -> Unit) {
 fun OverrideDialog(dao: KhataDao, what: String, ownerOnly: Boolean = false, onClose: () -> Unit, allowed: (by: String) -> Unit) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var managers by remember { mutableStateOf<List<Staff>>(emptyList()) }
     var owner by remember { mutableStateOf<Access.OwnerPin?>(null) }
     var loaded by remember { mutableStateOf(false) }
@@ -243,17 +260,17 @@ fun OverrideDialog(dao: KhataDao, what: String, ownerOnly: Boolean = false, onCl
     LaunchedEffect(loaded) { if (loaded && owner == null) chosen = managers.firstOrNull()?.id }
     var pin by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    // Let go however the check ends (RK-004): a failed write left the form greyed for good.
+    val saving = rememberSaving()
     val nobody = loaded && owner == null && managers.isEmpty()
+    val focus = rememberPinFocus(loaded && !nobody, chosen)
     fun go() {
-        if (busy || pin.isEmpty() || nobody) return
-        busy = true
+        if (saving.busy || pin.isEmpty() || nobody) return
         val o = owner
         // The same account as the phone's and the sign-in's (Access.account: by the row's uid, 23 Oct 2026).
         val account = chosen?.let { id -> managers.firstOrNull { it.id == id }?.let { Access.account(it) } ?: "staff:$id" } ?: Access.OWNER
-        scope.launch {
+        saving.run(scope) {
             val r = checkPin(dao, pin, account) { typed -> Access.override(managers, chosen, typed, o?.let { p -> { t: String -> p.matches(t) } }) != null }
-            busy = false
             problem = pinProblem(words, r, account)
             if (r == true) {
                 val by = if (chosen == null) Access.OWNER else managers.first { it.id == chosen }.name
@@ -266,7 +283,7 @@ fun OverrideDialog(dao: KhataDao, what: String, ownerOnly: Boolean = false, onCl
     AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(460.dp), height = fitH(420.dp))) {
         DialogFrame(title, subtitle = what, onClose = onClose, footer = {
             CancelButton(onClose, kind = ButtonKind.STANDARD)
-            FluentButton(word(W.access_sign_in), ::go, kind = ButtonKind.ACCENT, enabled = !busy && !nobody && pin.isNotEmpty())
+            FluentButton(word(W.access_sign_in), ::go, kind = ButtonKind.ACCENT, enabled = !saving.busy && !nobody && pin.isNotEmpty())
         }) {
             if (nobody) {
                 Text(word(W.access_denied), color = c.owedToMe, fontSize = 14.sp)
@@ -274,11 +291,12 @@ fun OverrideDialog(dao: KhataDao, what: String, ownerOnly: Boolean = false, onCl
                 return@DialogFrame
             }
             Text(word(if (ownerOnly) W.access_owner_needed_help else W.access_override_help), color = c.inkSoft, fontSize = 13.sp)
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Scrolls where the owner and the managers do not fit in one row.
+            PillRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 if (owner != null) FluentPill(word(W.access_owner), chosen == null) { chosen = null; pin = ""; problem = null }
                 managers.forEach { m -> FluentPill(Format.name(m.name), chosen == m.id) { chosen = m.id; pin = ""; problem = null } }
             }
-            PinBox(pin, { pin = it; problem = null }, word(W.staff_pin), problem, ::go)
+            PinBox(pin, { pin = it; problem = null }, word(W.staff_pin), problem, focus, ::go)
         }
     }
 }
@@ -298,10 +316,15 @@ enum class OwnerPinStart {
  * recovery code shown once at the end. [onSet] after the code was seen.
  */
 @Composable
-private fun OwnerPinFrame(dao: KhataDao, start: OwnerPinStart, onClose: () -> Unit, onSet: () -> Unit) {
+private fun OwnerPinFrame(
+    dao: KhataDao, start: OwnerPinStart, onClose: () -> Unit,
+    /** True from the moment the code is on screen: it is shown once, so only "I have written it down" closes it (RK-229). */
+    onCode: (Boolean) -> Unit = {},
+    onSet: () -> Unit
+) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     // 0 = prove (current PIN or recovery code), 1 = new PIN, 2 = the recovery code to write down.
     var step by remember { mutableStateOf(if (start == OwnerPinStart.NEW) 1 else 0) }
     var recover by remember { mutableStateOf(start == OwnerPinStart.RECOVER) }
@@ -310,11 +333,11 @@ private fun OwnerPinFrame(dao: KhataDao, start: OwnerPinStart, onClose: () -> Un
     var second by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
     var code by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
+    // Let go however the check ends (RK-004): a failed write left the form greyed for good.
+    val saving = rememberSaving()
     fun prove() {
-        if (busy || proof.isBlank()) return
-        busy = true
-        scope.launch {
+        if (saving.busy || proof.isBlank()) return
+        saving.run(scope) {
             val r: Boolean? = if (recover) {
                 if (Access.waitMillis(account = Access.OWNER) > 0L) null
                 else {
@@ -326,7 +349,6 @@ private fun OwnerPinFrame(dao: KhataDao, start: OwnerPinStart, onClose: () -> Un
                 val o = withContext(Dispatchers.IO) { Access.ownerPin(dao) }
                 if (o == null) true else checkPin(dao, proof, Access.OWNER) { o.matches(it) }
             }
-            busy = false
             problem = when (r) {
                 null -> Access.waitSeconds(account = Access.OWNER).let { words.plural(WP.n_wait_seconds, it, it) }
                 false -> words.text(if (recover) W.access_recovery_wrong else W.access_wrong_pin)
@@ -336,49 +358,73 @@ private fun OwnerPinFrame(dao: KhataDao, start: OwnerPinStart, onClose: () -> Un
         }
     }
     fun save() {
-        if (busy) return
+        if (saving.busy) return
         when {
             !PinHash.validOwner(first) -> { problem = words.text(W.access_owner_pin_invalid); return }
             first != second -> { problem = words.text(W.lock_pin_mismatch); second = ""; return }
         }
-        busy = true
-        scope.launch {
+        saving.run(scope) {
             code = withContext(Dispatchers.IO) { Access.setOwnerPin(dao, first) }
-            busy = false; problem = null; step = 2
+            problem = null; onCode(true); step = 2
         }
     }
+    if (step == 2) { RecoveryCodeFrame(code) { onCode(false); onSet() }; return }
+    val focus = rememberPinFocus(true, step to recover)
     DialogFrame(
-        word(if (step == 2) W.access_recovery_title else W.access_owner_pin), onClose = onClose,
+        word(W.access_owner_pin), onClose = onClose,
         footerStart = { if (step == 0 && !recover) FluentButton(word(W.access_forgot_pin), { recover = true; proof = ""; problem = null }, kind = ButtonKind.SUBTLE) },
         footer = {
             when (step) {
-                0 -> { CancelButton(onClose, kind = ButtonKind.STANDARD); FluentButton(word(W.ok), ::prove, kind = ButtonKind.ACCENT, enabled = !busy && proof.isNotBlank()) }
-                1 -> { CancelButton(onClose, kind = ButtonKind.STANDARD); FluentButton(word(W.save), ::save, kind = ButtonKind.ACCENT, enabled = !busy && first.isNotEmpty() && second.isNotEmpty()) }
-                else -> FluentButton(word(W.access_recovery_written), onSet, kind = ButtonKind.ACCENT)
+                0 -> { CancelButton(onClose, kind = ButtonKind.STANDARD); FluentButton(word(W.ok), ::prove, kind = ButtonKind.ACCENT, enabled = !saving.busy && proof.isNotBlank()) }
+                else -> { CancelButton(onClose, kind = ButtonKind.STANDARD); FluentButton(word(W.save), ::save, kind = ButtonKind.ACCENT, enabled = !saving.busy && first.isNotEmpty() && second.isNotEmpty()) }
             }
         }
     ) {
         when (step) {
             0 -> if (recover) {
                 Text(word(W.access_recovery_ask), color = c.inkSoft, fontSize = 13.sp)
-                FluentField(proof, { proof = it.uppercase().take(12); problem = null }, Modifier.fillMaxWidth(), label = word(W.access_recovery_code), help = problem,
+                FluentField(proof, { proof = it.uppercase().take(12); problem = null }, Modifier.fillMaxWidth(), label = word(W.access_recovery_code), error = problem, focusRequester = focus,
                     keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { prove() }))
             } else {
-                PinBox(proof, { proof = it; problem = null }, word(W.access_owner_pin_current), problem, ::prove)
-            }
-            1 -> {
-                Text(word(W.access_owner_pin_help), color = c.inkSoft, fontSize = 13.sp)
-                PinBox(first, { first = it; problem = null }, word(W.lock_pin_new_long), null) {}
-                PinBox(second, { second = it; problem = null }, word(W.lock_pin_again), problem, ::save)
+                PinBox(proof, { proof = it; problem = null }, word(W.access_owner_pin_current), problem, focus, ::prove)
             }
             else -> {
-                Text(word(W.access_recovery_help), color = c.inkSoft, fontSize = 13.sp)
-                androidx.compose.foundation.text.selection.SelectionContainer {
-                    Text(code, Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
-                }
+                Text(word(W.access_owner_pin_help), color = c.inkSoft, fontSize = 13.sp)
+                PinBox(first, { first = it; problem = null }, word(W.lock_pin_new_long), null, focus) {}
+                PinBox(second, { second = it; problem = null }, word(W.lock_pin_again), problem, null, ::save)
             }
+        }
+    }
+}
+
+/**
+ * The new recovery code, shown this once (RK-229): no ✕, and the windows around it do not close on Esc while it is up. It
+ * can be copied; the one button that closes says the owner has it written down.
+ */
+@Composable
+private fun RecoveryCodeFrame(code: String, onWritten: () -> Unit) {
+    val c = LocalRoshanColors.current
+    // This frame has a title and no ✕ of its own, so the dialog draws neither.
+    OwnDialogHead()
+    // null: not pressed yet; else whether the clipboard took it.
+    var copied by remember { mutableStateOf<Boolean?>(null) }
+    Column(Modifier.fillMaxSize().background(Look.layer)) {
+        Text(word(W.access_recovery_title), Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 4.dp),
+            color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ScrollBox(Modifier.weight(1f).fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp), spacing = 14) {
+            Text(word(W.access_recovery_help), color = c.inkSoft, fontSize = 13.sp)
+            androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(code, Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center)
+            }
+            copied?.let { StatusText(word(if (it) W.copied else W.copy_failed_clip), bad = !it) }
+        }
+        Rule()
+        Row(Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            FluentButton(word(W.copy_details), { copied = copyText(code) }, kind = ButtonKind.STANDARD)
+            FluentButton(word(W.access_recovery_written), onWritten, kind = ButtonKind.ACCENT)
         }
     }
 }
@@ -387,8 +433,10 @@ private fun OwnerPinFrame(dao: KhataDao, start: OwnerPinStart, onClose: () -> Un
 @Composable
 fun OwnerPinDialog(dao: KhataDao, hasPin: Boolean, onClose: () -> Unit) {
     val title = word(W.access_owner_pin)
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(460.dp))) {
-        OwnerPinFrame(dao, if (hasPin) OwnerPinStart.CHANGE else OwnerPinStart.NEW, onClose = onClose, onSet = onClose)
+    var codeShown by remember { mutableStateOf(false) }
+    val close = { if (!codeShown) onClose() }
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(460.dp))) {
+        OwnerPinFrame(dao, if (hasPin) OwnerPinStart.CHANGE else OwnerPinStart.NEW, onClose = onClose, onCode = { codeShown = it }, onSet = onClose)
     }
 }
 
@@ -401,7 +449,7 @@ fun OwnerPinDialog(dao: KhataDao, hasPin: Boolean, onClose: () -> Unit) {
 fun CounterModeDialog(dao: KhataDao, turnOn: Boolean, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var owner by remember { mutableStateOf<Access.OwnerPin?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var reloadTick by remember { mutableStateOf(0) }
@@ -409,20 +457,23 @@ fun CounterModeDialog(dao: KhataDao, turnOn: Boolean, onClose: () -> Unit) {
     var settingPin by remember { mutableStateOf(false) }
     var pin by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    // Let go however the check ends (RK-004): a failed write left the form greyed for good.
+    val saving = rememberSaving()
     val title = word(W.access_counter_mode)
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(460.dp))) {
+    var codeShown by remember { mutableStateOf(false) }
+    val close = { if (!codeShown) onClose() }
+    val focus = rememberPinFocus(loaded && owner != null && !settingPin, null)
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(460.dp))) {
         if (settingPin) {
-            OwnerPinFrame(dao, OwnerPinStart.NEW, onClose = { settingPin = false }) { settingPin = false; reloadTick++ }
+            // Read again however the form is left: with a PIN set, "Set owner PIN" must not be offered a second time.
+            OwnerPinFrame(dao, OwnerPinStart.NEW, onClose = { settingPin = false; reloadTick++ }, onCode = { codeShown = it }) { settingPin = false; reloadTick++ }
             return@AppDialog
         }
         fun go() {
             val o = owner ?: return
-            if (busy || pin.isEmpty()) return
-            busy = true
-            scope.launch {
+            if (saving.busy || pin.isEmpty()) return
+            saving.run(scope) {
                 val r = checkPin(dao, pin, Access.OWNER) { o.matches(it) }
-                busy = false
                 problem = pinProblem(words, r, Access.OWNER)
                 if (r == true) {
                     Access.switchCounterMode(turnOn)
@@ -436,11 +487,11 @@ fun CounterModeDialog(dao: KhataDao, turnOn: Boolean, onClose: () -> Unit) {
         DialogFrame(title, onClose = onClose, footer = {
             CancelButton(onClose, kind = ButtonKind.STANDARD)
             if (loaded && owner == null) FluentButton(word(W.access_owner_pin_set), { settingPin = true }, kind = ButtonKind.ACCENT)
-            else FluentButton(word(if (turnOn) W.access_counter_turn_on else W.access_counter_turn_off), ::go, kind = ButtonKind.ACCENT, enabled = !busy && pin.isNotEmpty())
+            else FluentButton(word(if (turnOn) W.access_counter_turn_on else W.access_counter_turn_off), ::go, kind = ButtonKind.ACCENT, enabled = !saving.busy && pin.isNotEmpty())
         }) {
             Text(word(if (turnOn) W.access_counter_mode_help else W.access_counter_off_help), color = c.inkSoft, fontSize = 13.sp)
             if (loaded && owner == null) Text(word(W.access_owner_pin_needed), color = c.owedToMe, fontSize = 13.sp)
-            else PinBox(pin, { pin = it; problem = null }, word(W.access_owner_pin), problem, ::go)
+            else PinBox(pin, { pin = it; problem = null }, word(W.access_owner_pin), problem, focus, ::go)
         }
     }
 }
@@ -463,7 +514,9 @@ fun roleWord(role: String?): String = word(
 @Composable
 fun AuditPane(dao: KhataDao) {
     val c = LocalRoshanColors.current
-    val rows by remember { dao.observeAudit(500) }.collectAsState(emptyList())
+    // The newest 500, and 500 more each time the owner asks (H5-05b): the older ones could not be reached at all.
+    var limit by remember { mutableStateOf(AUDIT_PAGE) }
+    val rows by remember(limit) { dao.observeAudit(limit) }.collectAsState(emptyList())
     val staff by remember { dao.observeStaff() }.collectAsState(emptyList())
     var seal by remember { mutableStateOf<AuditChain.Result?>(null) }
     // L35: re-checked when the newest row changes (the window holds 500, so its size never moves once full), not per count.
@@ -482,7 +535,7 @@ fun AuditPane(dao: KhataDao) {
         }
         if (rows.isEmpty()) EmptyState("ic_tile_insights", word(W.audit_empty), null, Modifier.weight(1f))
         else ListCard(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxWidth()) {
+            ListBox(modifier = Modifier.fillMaxWidth()) {
                 items(rows, key = { it.id }) { a ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
@@ -495,10 +548,18 @@ fun AuditPane(dao: KhataDao) {
                     }
                     Rule()
                 }
+                if (rows.size >= limit) item(key = "more") {
+                    Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                        FluentButton(word(W.show_more), { limit += AUDIT_PAGE }, kind = ButtonKind.STANDARD)
+                    }
+                }
             }
         }
     }
 }
+
+/** How many rows of Who did what are read at a time. */
+internal const val AUDIT_PAGE = 500
 
 /** An audit row's action in words: the shared screen's own list, so both devices name it alike. */
 @Composable

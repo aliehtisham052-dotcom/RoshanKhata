@@ -25,14 +25,74 @@ object EntrySignatures {
     fun signedAt(home: File, businessId: Long, entryId: Long): Long? =
         file(home, businessId, entryId).takeIf { it.isFile }?.lastModified()?.takeIf { it > 0 }
 
-    /** Written whole or not at all. */
-    fun save(home: File, businessId: Long, entryId: Long, picture: BufferedImage) {
+    /**
+     * Written whole, then put in the old one's place in one move (22 Dec 2026, RK-057: the old proof was deleted first, so
+     * a full disk left neither). False when it could not be saved: the old signature is still there. Never throws, so a
+     * caller asks the answer and says it.
+     */
+    fun save(home: File, businessId: Long, entryId: Long, picture: BufferedImage): Boolean {
         val f = file(home, businessId, entryId)
-        f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
-        check(ImageIO.write(picture, "png", tmp)) { "no PNG writer" }
-        if (f.exists()) f.delete()
-        if (!tmp.renameTo(f)) { tmp.copyTo(f, overwrite = true); tmp.delete() }
+        return try {
+            f.parentFile?.mkdirs()
+            check(ImageIO.write(picture, "png", tmp)) { "no PNG writer" }
+            replaceAtomically(tmp, f)
+            // That move keeps the version before, for the app's settings; a signature taken off or over is not kept in a second file.
+            File(f.path + ".bak").delete()
+            true
+        } catch (e: Exception) {
+            tmp.delete()
+            false
+        }
+    }
+
+    private val NAMED = Regex("sig_(\\d+)\\.png")
+
+    /** Entry number to its uid, for the signatures kept here: asked just before a restore replaces the book (C18). */
+    suspend fun before(dao: com.innovation313.roshankhata.data.KhataDao, home: File, businessId: Long): Map<Long, String> {
+        val signed = kept(home, businessId).keys
+        if (signed.isEmpty()) return emptyMap()
+        return dao.entryUids().mapNotNull { r -> r.uid?.takeIf { r.id in signed }?.let { r.id to it } }.toMap()
+    }
+
+    /**
+     * Each signature put back on its own entry after a restore (22 Dec 2026, H4-09; the phone's ImageReattach): they are filed
+     * by entry number and the restored book numbers its entries anew, so one customer's signature showed on another's receipt.
+     * Moved through names of their own, so two that change places never meet. One whose entry is not in this book goes to the
+     * folder "unmatched" beside them: nothing is deleted. Returns how many sit with their entry.
+     */
+    suspend fun after(dao: com.innovation313.roshankhata.data.KhataDao, home: File, businessId: Long, before: Map<Long, String>): Int {
+        val folder = dir(home, businessId)
+        // Left by a run that was cut off: whose they are is no longer known.
+        folder.listFiles { f -> f.name.endsWith(MOVING) }?.forEach { setAside(folder, it) }
+        val files = kept(home, businessId)
+        if (files.isEmpty()) return 0
+        val now = dao.entryUids().mapNotNull { r -> r.uid?.let { it to r.id } }.toMap()
+        val moving = files.map { (id, f) ->
+            val aside = File(folder, f.name + MOVING)
+            java.nio.file.Files.move(f.toPath(), aside.toPath())
+            aside to before[id]?.let { now[it] }
+        }
+        var placed = 0
+        for ((aside, id) in moving) {
+            if (id == null) setAside(folder, aside)
+            else { java.nio.file.Files.move(aside.toPath(), file(home, businessId, id).toPath()); placed++ }
+        }
+        return placed
+    }
+
+    private const val MOVING = ".moving"
+
+    private fun kept(home: File, businessId: Long): Map<Long, File> = dir(home, businessId).listFiles().orEmpty()
+        .mapNotNull { f -> NAMED.matchEntire(f.name)?.groupValues?.get(1)?.toLongOrNull()?.let { it to f } }.toMap()
+
+    private fun setAside(folder: File, f: File) {
+        val unmatched = File(folder, "unmatched").apply { mkdirs() }
+        val name = f.name.removeSuffix(MOVING).removeSuffix(".png")
+        var to = File(unmatched, "$name.png")
+        var n = 2
+        while (to.exists()) to = File(unmatched, "${name}_${n++}.png")
+        java.nio.file.Files.move(f.toPath(), to.toPath())
     }
 
     fun delete(home: File, businessId: Long, entryId: Long) { file(home, businessId, entryId).delete() }

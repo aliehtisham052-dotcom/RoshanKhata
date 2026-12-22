@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,9 +61,8 @@ enum class HomePick(val word: String) { GAVE(W.you_gave), GOT(W.you_got), STATEM
 
 /** What the Home's figures and lists are read from, beyond the party list the window already holds. */
 class HomeFigures(
-    val cashIn: Double,
-    val cashOut: Double,
-    val today: List<EntryWithParty>,
+    /** Today's entries, or null when they could not be read: said as a dash, never as none (RK-243). */
+    val today: List<EntryWithParty>?,
     /**
      * What should be in the drawer, by Close the day's own rule: the last count plus
      * the cash that came in, less the cash that went out, since (cashbook rows in cash
@@ -75,16 +71,16 @@ class HomeFigures(
     val drawer: Double? = null,
     /** The last count of the drawer, or null when it was never counted. */
     val lastCount: DayClose? = null,
-    /** The book's last entries, newest first (Recent dealings), today's or older. */
-    val recent: List<EntryWithParty> = today,
-    /** The parties whose earliest open promise (a plan's next instalment or the day they named) falls today. */
-    val promisedToday: Set<Long> = emptySet()
+    /** The book's last entries, newest first (Recent dealings), today's or older; null: not read. */
+    val recent: List<EntryWithParty>? = today,
+    /** The parties whose earliest open promise (a plan's next instalment or the day they named) falls today; null: not read. */
+    val promisedToday: Set<Long>? = emptySet()
 )
 
 /** How many of the book's last entries Home lists. */
 const val HOME_RECENT = 8
 
-/** The book's figures for Home: the cashbook's two sums, the drawer by the books, today's and the last entries, today's promises. */
+/** The book's figures for Home: the drawer by the books, today's and the last entries, today's promises. */
 suspend fun homeFigures(dao: KhataDao): HomeFigures = withContext(Dispatchers.IO) {
     // Today by the calendar ([DaySpans.calendarDay], D8, BC-296): midnight + 24 h ran an hour off on a day the clocks change.
     // entriesInRange reads both ends (BETWEEN), so its end is the last moment before tomorrow.
@@ -94,20 +90,26 @@ suspend fun homeFigures(dao: KhataDao): HomeFigures = withContext(Dispatchers.IO
     // all-time net in every method, so it never matched the drawer. The rule is shared with the phone.
     val drawer = runCatching { DayCloseMath.drawerByTheBooks(dao) }.getOrNull()
     HomeFigures(
-        // The Cashbook screen's two figures, up to now (CashTotals, BC-1414).
-        cashIn = runCatching { com.innovation313.roshankhata.data.CashTotals.soFar(dao).first }.getOrDefault(0.0),
-        cashOut = runCatching { com.innovation313.roshankhata.data.CashTotals.soFar(dao).second }.getOrDefault(0.0),
-        today = runCatching { dao.entriesInRange(start, end) }.getOrDefault(emptyList()).sortedByDescending { it.timestamp },
+        today = runCatching { dao.entriesInRange(start, end) }.getOrNull()?.sortedByDescending { it.timestamp },
         drawer = drawer?.expected,
         lastCount = drawer?.last,
-        recent = runCatching { dao.recentEntries(HOME_RECENT) }.getOrDefault(emptyList()),
-        promisedToday = runCatching { dao.observePromises().first() }.getOrDefault(emptyList())
-            .filter { it.due in start..end }.map { it.partyId }.toSet()
+        recent = runCatching { dao.recentEntries(HOME_RECENT) }.getOrNull(),
+        promisedToday = runCatching { dao.observePromises().first() }.getOrNull()
+            ?.filter { it.due in start..end }?.map { it.partyId }?.toSet()
     )
 }
 
 /** The phone's BalancePrivacy.MASK: hidden money shows as these dots, never its length. */
 internal const val TOTALS_MASK = "• • • • • •"
+
+/**
+ * [text] with every amount in it as dots (RK-240): the bell's rows on Home name a cheque's, a plan's or a bill's money, and
+ * the eye hid the totals but not those. An amount is the shop's currency sign and the figure after it, as [Format.money]
+ * writes it; names, days and counts stay.
+ */
+internal fun hideMoney(text: String, sign: String = com.innovation313.roshankhata.data.Currency.symbol): String =
+    if (sign.isBlank()) text
+    else Regex(Regex.escape(sign) + "[\\s\u00A0\u200E\u200F]*[0-9][0-9.,]*(?<![.,])").replace(text) { TOTALS_MASK }
 
 /**
  * Home (Marhala 2, the owner's mockup of 25 Oct 2026): the day as the page's
@@ -141,16 +143,20 @@ fun HomePane(
      * remembered after (AppPrefs.balancesHidden, the phone's BalancePrivacy). The proof test shows figures.
      */
     hidden: Boolean = false,
-    onHidden: (Boolean) -> Unit = {}
+    onHidden: (Boolean) -> Unit = {},
+    /** Moves when the day changes under an open window (Main's): "today" is then read again (RK-227). */
+    dayTick: Int = 0
 ) {
     val sides = com.innovation313.roshankhata.data.PartyTotals.of(parties.map { it.balance })
     val get = sides.get
     val give = sides.give
     var figures by remember { mutableStateOf<HomeFigures?>(null) }
-    LaunchedEffect(reload) { figures = figuresOf() }
+    var again by remember { mutableStateOf(0) }
+    LaunchedEffect(reload, dayTick, again) { figures = figuresOf() }
     // Home rises into place once as it opens (Motion.PAGE ms, a few dp): a welcome, not a show.
-    val appear = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { appear.animateTo(1f, tween(Motion.PAGE + 100)) }
+    // In its place at once where Windows' animations are off (RK-246).
+    val appear = remember { Animatable(if (DeskMotion.on) 0f else 1f) }
+    LaunchedEffect(Unit) { if (appear.value < 1f) appear.animateTo(1f, tween(Motion.PAGE + 100)) }
     // The day as the title, weekday and month in the app's language (21 Oct 2026: DateWords has
     // every language's weekdays now; it read "Wednesday" on a Hindi screen before).
     // Read again after More → Language and past midnight (R55, 23 Oct 2026: kept from the first draw, it stayed
@@ -158,11 +164,10 @@ fun HomePane(
     val appWords = com.innovation313.roshankhata.words.LocalWords.current
     val today = java.time.LocalDate.now()
     val dayName = remember(appWords, today) { DateWords.formatter("EEEE, d MMMM").format(java.util.Date()) }
-    Column(
+    ScrollBox(
         Modifier.fillMaxSize().background(Look.layerAlt)
-            .graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 12.dp.toPx() }
-            .verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 12.dp.toPx() },
+        padding = androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 18.dp), spacing = 14
     ) {
         // The shop's name is on the rail's card now: the line under the day says what the page is.
         PageHeader(dayName, word(W.home_shop_today))
@@ -173,23 +178,29 @@ fun HomePane(
             // Three side by side when the window has the room (the mockup's laptop shows them so), else the
             // dealings above and the other two beside each other, else one under the other.
             val w = maxWidth
-            val recent = figures?.recent ?: emptyList()
+            // Still being read, or could not be: neither is an empty book (RK-243).
+            val recent: LoadState<List<EntryWithParty>> = when (val f = figures) {
+                null -> LoadState.Reading
+                else -> f.recent?.let { LoadState.Ready(it) } ?: LoadState.Failed
+            }
+            val retry = { again++; Unit }
+            val empty = word(if (parties.isEmpty()) W.no_parties_yet else W.home_no_entries)
             when {
                 w >= 760.dp -> Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    RecentCard(recent, hidden, onCustomer, onOpen, Modifier.weight(1.2f).fillMaxHeight())
-                    NeedsALook(alerts, extra, late, onOpen, Modifier.weight(1f).fillMaxHeight())
+                    RecentCard(recent, empty, retry, hidden, onCustomer, onOpen, Modifier.weight(1.2f).fillMaxHeight())
+                    NeedsALook(alerts, extra, late, hidden, onOpen, Modifier.weight(1f).fillMaxHeight())
                     QuickActions(onGave, onGot, onStatement, onNewBill, onOpen, Modifier.weight(0.95f).fillMaxHeight())
                 }
                 w >= 560.dp -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    RecentCard(recent, hidden, onCustomer, onOpen, Modifier.fillMaxWidth())
+                    RecentCard(recent, empty, retry, hidden, onCustomer, onOpen, Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        NeedsALook(alerts, extra, late, onOpen, Modifier.weight(1f).fillMaxHeight())
+                        NeedsALook(alerts, extra, late, hidden, onOpen, Modifier.weight(1f).fillMaxHeight())
                         QuickActions(onGave, onGot, onStatement, onNewBill, onOpen, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
                 else -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    RecentCard(recent, hidden, onCustomer, onOpen, Modifier.fillMaxWidth())
-                    NeedsALook(alerts, extra, late, onOpen, Modifier.fillMaxWidth())
+                    RecentCard(recent, empty, retry, hidden, onCustomer, onOpen, Modifier.fillMaxWidth())
+                    NeedsALook(alerts, extra, late, hidden, onOpen, Modifier.fillMaxWidth())
                     QuickActions(onGave, onGot, onStatement, onNewBill, onOpen, Modifier.fillMaxWidth())
                 }
             }
@@ -221,20 +232,24 @@ private fun HeroCard(
         Modifier.fillMaxWidth().clip(Look.card).background(Look.hero)
             .border(1.dp, Color.White.copy(alpha = 0.10f), Look.card)
     ) {
-        val wide = maxWidth >= 720.dp
+        // The three figures grow with the text (RK-226), so side by side needs that much more room.
+        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val wide = maxWidth >= 720.dp + 396.dp * (scale - 1f)
         val balance: @Composable (Modifier) -> Unit = { m ->
             Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(word(W.net_balance).uppercase(), color = Look.heroLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // The net carries its sign (21 Oct 2026, the phone's rule): a shop that owes more than it is owed.
-                    Text(
+                    MoneyText(
                         if (hidden) TOTALS_MASK else if (Money.isNegative(net)) Format.signedIfNegative(net) else Format.money(net),
-                        color = OnHero, fontSize = 30.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
+                        OnHero, Modifier.weight(1f, fill = false), sizes = listOf(30, 24, 20, 16), weight = FontWeight.Bold
                     )
-                    HoverTip(word(W.net_balance)) {
+                    // What a click does, in words for the tip and a screen reader (RK-240; it said "Net balance").
+                    val eye = word(if (hidden) W.balance_show else W.balance_hide)
+                    HoverTip(eye) {
                         Box(
                             Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.White.copy(alpha = 0.12f))
-                                .press(androidx.compose.foundation.shape.CircleShape, wash = Color.White.copy(alpha = 0.12f)) { onHidden(!hidden) },
+                                .press(androidx.compose.foundation.shape.CircleShape, wash = Color.White.copy(alpha = 0.12f), name = eye) { onHidden(!hidden) },
                             contentAlignment = Alignment.Center
                         ) { Glyph(if (hidden) "ic_eye_closed" else "ic_eye_open", Look.heroLabel, 18) }
                     }
@@ -256,11 +271,13 @@ private fun HeroCard(
             // since the last count; "…" while reading, "—" if it failed.
             val drawer = f?.drawer
             val last = f?.lastCount
-            val gave = f?.today?.count { it.isGiven } ?: 0
-            val got = f?.today?.count { !it.isGiven } ?: 0
-            val promised = parties.filter { it.id in (f?.promisedToday ?: emptySet()) && Money.isPositive(it.balance) }
+            val entries = f?.today
+            val gave = entries?.count { it.isGiven } ?: 0
+            val got = entries?.count { !it.isGiven } ?: 0
+            val promisedIds = f?.promisedToday
+            val promised = parties.filter { p -> promisedIds != null && p.id in promisedIds && Money.isPositive(p.balance) }
             Row(m.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val tm = if (stretch) Modifier.weight(1f).fillMaxHeight() else Modifier.width(132.dp).fillMaxHeight()
+                val tm = if (stretch) Modifier.weight(1f).fillMaxHeight() else Modifier.width(132.dp * scale).fillMaxHeight()
                 HeroFigure(
                     word(W.z_expected),
                     when { hidden -> TOTALS_MASK; f == null -> "…"; drawer == null -> "—"; else -> Format.signedIfNegative(drawer) },
@@ -272,12 +289,12 @@ private fun HeroCard(
                     tm
                 ) { onOpen(Section.CASHBOOK) }
                 HeroFigure(
-                    word(W.home_todays_entries), if (f == null) "…" else (gave + got).toString(),
-                    if (f == null) "" else word(W.home_gave_got_count, gave, got), tm
+                    word(W.home_todays_entries), if (f == null) "…" else if (entries == null) "—" else (gave + got).toString(),
+                    if (entries == null) "" else word(W.home_gave_got_count, gave, got), tm
                 ) { onOpen(Section.REPORT) }
                 HeroFigure(
-                    word(W.home_promised_today), if (f == null) "…" else shown(promised.sumOf { it.balance }),
-                    if (f == null) "" else plural(WP.customer_count, promised.size, promised.size), tm
+                    word(W.home_promised_today), if (f == null) "…" else if (promisedIds == null) "—" else shown(promised.sumOf { it.balance }),
+                    if (promisedIds == null) "" else plural(WP.customer_count, promised.size, promised.size), tm
                 ) { onOpen(Section.FOLLOWUP) }
             }
         }
@@ -301,7 +318,7 @@ private fun HeroPill(icon: String, words: String, figure: String, color: Color, 
     ) {
         Glyph(icon, color, 14)
         Text(words, color = OnHeroSoft, fontSize = 12.sp, maxLines = 1, softWrap = false)
-        Text(figure, color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        MoneyText(figure, color, sizes = listOf(13, 12, 11), weight = FontWeight.Bold)
     }
 }
 
@@ -314,7 +331,7 @@ private fun HeroFigure(label: String, figure: String, under: String, modifier: M
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(label, color = OnHeroSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(figure, color = OnHero, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        MoneyText(figure, OnHero, sizes = listOf(18, 16, 14, 12), weight = FontWeight.Bold)
         if (under.isNotEmpty()) Text(under, color = OnHeroSoft, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -326,7 +343,7 @@ private fun HeroFigure(label: String, figure: String, under: String, modifier: M
  * a click away. A click opens the party.
  */
 @Composable
-private fun RecentCard(recent: List<EntryWithParty>, hidden: Boolean, onCustomer: (Long) -> Unit, onOpen: (Section) -> Unit, modifier: Modifier) {
+private fun RecentCard(read: LoadState<List<EntryWithParty>>, empty: String, onRetry: () -> Unit, hidden: Boolean, onCustomer: (Long) -> Unit, onOpen: (Section) -> Unit, modifier: Modifier) {
     val c = LocalRoshanColors.current
     Column(modifier.clip(Look.card).background(Look.layer).border(1.dp, Look.strokeCard, Look.card)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -341,14 +358,15 @@ private fun RecentCard(recent: List<EntryWithParty>, hidden: Boolean, onCustomer
             }
         }
         Rule()
-        if (recent.isEmpty()) Text(word(W.no_parties_yet), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
+        LoadBox(read, onRetry) { recent -> Column {
+        if (recent.isEmpty()) Text(empty, Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
         recent.forEach { e ->
             Row(
                 Modifier.fillMaxWidth().press { onCustomer(e.partyId) }.padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // The party's own colour, the same wherever it is drawn (it went by the row's place before).
-                Avatar(e.partyName, 32, e.partyId.toInt(), rounded = true)
+                Avatar(e.partyName, 32, id = e.partyId, rounded = true)
                 Column(Modifier.weight(1f)) {
                     Text(Format.name(e.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -364,13 +382,16 @@ private fun RecentCard(recent: List<EntryWithParty>, hidden: Boolean, onCustomer
             }
             Rule()
         }
+        } }
     }
 }
 
 /** The bell's rows on Home (the phone's AlertsActivity): late payers, the computer's own rows, then the ledger's. */
 @Composable
-private fun NeedsALook(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert>, late: Int, onOpen: (Section) -> Unit, modifier: Modifier) {
+private fun NeedsALook(all: List<LedgerAlerts.Alert>, extra: List<ExtraAlert>, late: Int, hidden: Boolean, onOpen: (Section) -> Unit, modifier: Modifier) {
     val c = LocalRoshanColors.current
+    fun said(text: String) = if (hidden) hideMoney(text) else text
+    val alerts = alertsFor(all)
     val count = alerts.size + extra.size + (if (late > 0) 1 else 0)
     Column(modifier.clip(Look.card).background(Look.layer).border(1.dp, Look.strokeCard, Look.card)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -386,10 +407,10 @@ private fun NeedsALook(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert>
         if (late > 0) {
             LookRow(plural(WP.home_paying_late, late, late), null, Section.FOLLOWUP) { onOpen(Section.FOLLOWUP) }
         }
-        extra.forEach { x -> LookRow(x.title, x.sub, x.section, x.onClick) }
+        extra.forEach { x -> LookRow(said(x.title), said(x.sub), x.section, x.onClick) }
         alerts.forEach { a ->
             val s = alertSection(a.kind)
-            LookRow(a.title, a.sub, s) { onOpen(s) }
+            LookRow(said(a.title), said(a.sub), s) { onOpen(s) }
         }
     }
 }
@@ -458,6 +479,15 @@ private fun QuickActions(onGave: () -> Unit, onGot: () -> Unit, onStatement: () 
 
 private class Quick(val word: String, val icon: String, val color: Color, val tint: Color, val twoTone: Boolean = false, val onClick: () -> Unit)
 
+/**
+ * The bell's rows the signed-in person may see (H4-13): the cash-flow row carries the shop's own figure, so it is only for
+ * those who may open the reports, as the assistant's card already has it.
+ */
+internal fun alertsFor(
+    alerts: List<LedgerAlerts.Alert>,
+    reports: Boolean = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
+): List<LedgerAlerts.Alert> = if (reports) alerts else alerts.filter { it.kind != LedgerAlerts.Kind.CASHFLOW }
+
 /** Where an alert opens: the page that holds it, as the phone's AlertsActivity. */
 fun alertSection(kind: LedgerAlerts.Kind): Section = when (kind) {
     LedgerAlerts.Kind.CHEQUE -> Section.CHEQUES
@@ -477,8 +507,9 @@ class ExtraAlert(val section: Section, val title: String, val sub: String, val o
 /** The bell's list (the phone's AlertsActivity): each alert on its page's tile, a click opens the page. */
 @Composable
 fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = emptyList(), late: Int = 0, onOpen: (Section) -> Unit) {
+    @Suppress("NAME_SHADOWING") val alerts = alertsFor(alerts)
     val c = LocalRoshanColors.current
-    Column(Modifier.fillMaxSize().background(Look.layer).verticalScroll(rememberScrollState()).padding(8.dp)) {
+    ScrollBox(Modifier.fillMaxSize().background(Look.layer), padding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
         if (alerts.isEmpty() && extra.isEmpty() && late <= 0) Text(word(W.na_none), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
         // The late payers first, as Home and the phone's list have them (3 Nov 2026 audit, L50).
         if (late > 0) LookRow(plural(WP.home_paying_late, late, late), null, Section.FOLLOWUP) { onOpen(Section.FOLLOWUP) }
