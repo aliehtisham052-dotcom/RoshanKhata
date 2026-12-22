@@ -1,46 +1,30 @@
 package com.innovation313.roshankhata.desktop
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.Cheque
 import com.innovation313.roshankhata.data.ChequeStatus
@@ -50,7 +34,6 @@ import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
-import com.innovation313.roshankhata.ui.NameSearch
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -81,7 +64,10 @@ fun ChequesPane(
     onLedgerChanged: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val savingForm = rememberSaving()
+    // A cheque that was not cleared, bounced, cancelled or put back (RK-251): it was believed done.
+    var notSettled by remember { mutableStateOf<String?>(null) }
     // A cheque's picture (schema 43): shown large with Change and Remove, or chosen for one that has none — whatever
     // its state; a bounced cheque's picture, with the bank's memo, is the one most worth keeping.
     var viewingPhoto by remember { mutableStateOf<ChequeWithParty?>(null) }
@@ -118,16 +104,25 @@ fun ChequesPane(
     // Which stamp is the latest: an earlier one ending never cuts a later one short.
     val stampTurn = remember { intArrayOf(0) }
 
-    /** Writes [write] at once; once it is written the stamp lands, and only then does the list move on. */
+    /**
+     * Writes [write] at once; once it is written the stamp lands, and only then does the list move on. Not written —
+     * another device settled it meanwhile, or the write failed — is said, and nothing is stamped.
+     */
     fun stamped(ch: ChequeWithParty, status: Int, after: () -> Unit = {}, write: suspend () -> Boolean) {
         val turn = ++stampTurn[0]
         frozen = cheques
         scope.launch {
             try {
-                if (withContext(Dispatchers.IO) { write() }) {
+                val result = withContext(Dispatchers.IO) { runCatching { write() } }
+                val refused = settleRefusal(result)
+                if (refused != null) notSettled = words.text(refused)
+                else {
                     after()
-                    if (turn == stampTurn[0]) stamping = ch.id to status
-                    kotlinx.coroutines.delay(CHEQUE_STAMP_MS)
+                    // With Windows' animations off there is no stamp to wait for: the row moves on at once.
+                    if (DeskMotion.on) {
+                        if (turn == stampTurn[0]) stamping = ch.id to status
+                        kotlinx.coroutines.delay(CHEQUE_STAMP_MS)
+                    }
                 }
             } finally {
                 if (turn == stampTurn[0]) {
@@ -142,14 +137,21 @@ fun ChequesPane(
         // Only from the state that allows it, in one transaction (25 Oct 2026, the audit): a cheque the
         // phone cleared meanwhile is never marked bounced here, so its payment cannot be posted twice.
         if (status != null) {
-            stamped(ch, status) { runCatching { dao.settleCheque(ch.id, status) }.getOrDefault(false) }
+            stamped(ch, status) { dao.settleCheque(ch.id, status) }
             return
         }
-        scope.launch { withContext(Dispatchers.IO) { runCatching { dao.settleCheque(ch.id, null) } } }
+        scope.launch {
+            // Back to pending is refused for another reason than "no longer pending": it is said as not saved.
+            val back = withContext(Dispatchers.IO) { runCatching { dao.settleCheque(ch.id, null) }.getOrDefault(false) }
+            if (!back) notSettled = words.text(W.save_failed_not_saved)
+        }
     }
 
     val pending = cheques.count { it.status == ChequeStatus.PENDING }
+    // Due by today, received and written apart: one is a walk to the bank, the other money to have there.
+    val (toBank, toPay) = cheques.filter { it.status == ChequeStatus.PENDING && daysUntil(it.dueDate) <= 0 }.partition { it.isReceived }
     val summary = when {
+        toBank.isNotEmpty() || toPay.isNotEmpty() -> word(W.due_cheques_split, toBank.size, toPay.size)
         cheques.isEmpty() -> word(W.due_summary_empty)
         pending == 0 -> word(W.due_summary_all_settled)
         else -> word(W.due_summary_pending, pending)
@@ -184,12 +186,12 @@ fun ChequesPane(
             }), null, Modifier.weight(1f))
         } else ListCard(Modifier.weight(1f)) {
             TableHead(listOf(word(W.customer) to 0, word(W.cheque_number_hint).substringBefore("(").trim() to 160, word(W.date_label) to 170, word(W.amount) to 120), endAligned = setOf(3))
-            LazyColumn(Modifier.fillMaxSize()) {
+            ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 itemsIndexed(shown, key = { _, it -> it.id }) { i, ch ->
                     ChequeRow(ch, i, stamp = stamping?.takeIf { it.first == ch.id }?.second, modifier = Modifier.animateItem(
-                        fadeInSpec = androidx.compose.animation.core.tween(200),
-                        placementSpec = androidx.compose.animation.core.tween(260, easing = DeskMotion.Standard),
-                        fadeOutSpec = androidx.compose.animation.core.tween(200, easing = DeskMotion.StandardAccelerate)
+                        fadeInSpec = androidx.compose.animation.core.tween(DeskMotion.ms(200)),
+                        placementSpec = androidx.compose.animation.core.tween(DeskMotion.ms(260), easing = DeskMotion.Standard),
+                        fadeOutSpec = androidx.compose.animation.core.tween(DeskMotion.ms(200), easing = DeskMotion.StandardAccelerate)
                     )) { acting = ch }
                 }
             }
@@ -265,9 +267,10 @@ fun ChequesPane(
         )
     }
     form?.let { f ->
+        val closeForm = { if (!savingForm.busy) form = null }
         AppDialog(
-            onCloseRequest = { form = null },
-            onPreviewKeyEvent = escCloses { form = null },
+            onCloseRequest = closeForm,
+            onPreviewKeyEvent = escCloses(closeForm),
             title = word(if (f.existing == null) W.add_cheque else W.edit_cheque),
             state = rememberDialogState(width = fitW(620.dp), height = fitH(640.dp))
         ) {
@@ -275,23 +278,29 @@ fun ChequesPane(
                 ChequeEditor(
                     existing = f.existing,
                     parties = parties,
+                    saving = savingForm.busy,
                     onSave = { cheque, photo ->
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
+                        savingForm.run(scope) {
+                            val kept = withContext(Dispatchers.IO) {
                                 val old = f.existing
                                 if (old == null) {
                                     // The cheque's picture is copied in only now, with the cheque (a form left leaves nothing).
-                                    dao.insertCheque(cheque.copy(photoPath = photo?.let { Photos.keep(home, it) }))
+                                    // With its row in Who did what (RK-036).
+                                    val path = photo?.let { Photos.keep(home, it) }
+                                    dao.insertChequeAudited(cheque.copy(photoPath = path))
+                                    photo == null || path != null
                                 } else {
                                     // Only while it is still pending, decided in the DAO with the gate and its row in
                                     // Who did what (17 Nov 2026, L023): status, settledAt, its entry and createdAt stay.
                                     if (!dao.editPendingCheque(cheque.copy(id = old.id), f.by)) editRefused = true
+                                    true
                                 }
                             }
                             form = null
+                            if (!kept) photoProblem = words.text(W.photo_save_failed)
                         }
                     },
-                    onCancel = { form = null }
+                    onCancel = closeForm
                 )
             }
         }
@@ -304,6 +313,7 @@ fun ChequesPane(
         )
     }
     photoProblem?.let { TellDialog(word(W.cheque_photo), it, onClose = { photoProblem = null }) }
+    notSettled?.let { TellDialog(word(W.cheques), it, onClose = { notSettled = null }) }
     if (editRefused) TellDialog(word(W.edit_cheque), word(W.cheque_edit_not_pending), onClose = { editRefused = false })
 }
 
@@ -328,6 +338,13 @@ private fun chequeLine(ch: ChequeWithParty): String = listOfNotNull(
     Format.dateOnly(ch.dueDate)
 ).joinToString(" · ")
 
+/** Why a settled cheque was not: null when it was written, else the word to say (RK-251). */
+internal fun settleRefusal(result: Result<Boolean>): String? = when {
+    result.isFailure -> W.save_failed_not_saved
+    result.getOrDefault(false) -> null
+    else -> W.cheque_edit_not_pending
+}
+
 /** How long a stamp is on its row before the list moves on: it lands, is held to be read, and fades. */
 private const val CHEQUE_STAMP_MS = 180L + 560L + 180L + 40L
 
@@ -345,15 +362,16 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
     }
     Column(modifier) {
     Box {
-    // Settled cheques stay as a record, faded: history, not something to act on (not while their stamp lands).
+    // Settled cheques stay as a record: soft ink and their status tag, never faded under what can be read (RK-136).
+    val quiet = !pending && stamp == null
     Row(
-        Modifier.fillMaxWidth().alpha(if (pending || stamp != null) 1f else 0.7f).press(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
+        Modifier.fillMaxWidth().press(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Avatar(ch.partyName, 32, index, rounded = true, id = ch.partyId)
             Column {
-                Text(Format.name(ch.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(Format.name(ch.partyName), color = if (quiet) c.inkSoft else c.ink, fontSize = 14.sp, fontWeight = if (quiet) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(word(if (ch.isReceived) W.cheque_received else W.cheque_issued), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
             }
         }
@@ -380,10 +398,9 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
                 )
             } else Tag(word(statusWord), statusColour, statusTint)
         }
-        Text(
-            Format.money(ch.amount), Modifier.width(120.dp),
-            color = if (ch.isReceived) Look.accent else c.owedToMe,
-            fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, softWrap = false
+        MoneyText(
+            Format.money(ch.amount), if (quiet) c.inkSoft else if (ch.isReceived) Look.accent else c.owedToMe, Modifier.width(120.dp),
+            sizes = listOf(14, 12, 11, 10), weight = if (quiet) FontWeight.Normal else FontWeight.SemiBold, align = androidx.compose.ui.text.style.TextAlign.End
         )
     }
     if (stamp != null) ChequeStamp(stamp, Modifier.align(Alignment.Center))
@@ -450,6 +467,8 @@ private fun daysUntil(due: Long): Int {
 private fun ChequeEditor(
     existing: ChequeWithParty?,
     parties: List<PartyWithBalance>,
+    /** Being written: Save and Cancel wait. */
+    saving: Boolean,
     /** The cheque, and for a new one the picture chosen (schema 43), copied in when it is written. */
     onSave: (Cheque, java.io.File?) -> Unit,
     onCancel: () -> Unit
@@ -476,15 +495,15 @@ private fun ChequeEditor(
     // box is a way to choose, not something kept.
     fun formNow(): List<Any?> = listOf(partyId, received, amountText, number, bank, note, due, photo)
     val opened = rememberOpened(formNow())
-    FormTyped { typedSince(opened, formNow()) }
+    FormTyped { !saving && typedSince(opened, formNow()) }
     // The cheque's rule is said whole in the form (25 Oct 2026, the audit: as the subtitle it was cut to one line).
     DialogFrame(
         word(if (existing == null) W.add_cheque else W.edit_cheque), existing?.let { Format.name(it.partyName) },
         onClose = onCancel,
-        footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) } },
+        footerStart = { problem?.let { StatusText(it, bad = true) } },
         footer = {
-            CancelButton(onCancel)
-            FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", onClick = {
+            CancelButton(onCancel, enabled = !saving)
+            FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving, onClick = {
                 val pid = partyId
                 val date = due
                 when {

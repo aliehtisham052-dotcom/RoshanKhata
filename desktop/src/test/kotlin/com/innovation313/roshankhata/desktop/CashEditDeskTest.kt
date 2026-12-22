@@ -85,7 +85,7 @@ class CashEditDeskTest {
         assertTrue("no other write of a cashbook row from the form", !dialog.contains("insertCashEntryAudited") && !dialog.contains("setCashEntryFields"))
         assertTrue("it closes only after the call returned", dialog.contains(".onSuccess { refused -> if (refused == null) onClose() else onRefused(refused) }"))
         assertTrue("a failure says not saved and keeps the form", dialog.contains(".onFailure { problem = notSaved }") && dialog.contains("W.save_failed_not_saved"))
-        assertTrue("Save and the close wait while it writes", dialog.contains("enabled = !saving") && dialog.contains("if (!saving) onClose()"))
+        assertTrue("Save and the close wait while it writes", dialog.contains("enabled = !saving.busy") && dialog.contains("if (!saving.busy) onClose()"))
         assertTrue("typed words are asked about before Esc or the cross", dialog.contains("FormTyped {") && dialog.contains("typedSince(opened, formNow())"))
         assertTrue("the app's own frame", dialog.contains("AppDialog(") && dialog.contains("DialogFrame("))
         assertTrue("never the direction or the picture", !dialog.contains("TwoWay(") && !dialog.contains("FormPhoto("))

@@ -13,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -31,7 +30,6 @@ import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
@@ -57,7 +55,7 @@ fun CashEditDialog(
 ) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     // The counter's own category words are kept as stored, never as this language's word for them (the phone's rule).
     val storedWord = cashCategoryWord(existing.category)
     var amountText by remember { mutableStateOf(Calc.trim(existing.amount)) }
@@ -70,7 +68,7 @@ fun CashEditDialog(
     var pickingTime by remember { mutableStateOf(false) }
     var used by remember { mutableStateOf<List<String>>(emptyList()) }
     var problem by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val saving = rememberSaving()
     val focus = rememberFocusFirstEmpty(amountText.isNotBlank(), category.isNotBlank())
     LaunchedEffect(Unit) { used = withContext(Dispatchers.IO) { runCatching { dao.cashCategories() }.getOrDefault(emptyList()) } }
     val amount = Calc.evalAmount(amountText)
@@ -81,7 +79,7 @@ fun CashEditDialog(
     // Esc and the ✕ ask first once anything differs from how the form opened; nothing is thrown away while the write runs.
     fun formNow(): List<Any?> = listOf(amountText, category, note, method, paymentRef, at)
     val opened = rememberOpened(formNow())
-    val close = { if (!saving) onClose() }
+    val close = { if (!saving.busy) onClose() }
 
     val title = word(W.edit) + " · " + word(if (existing.isIncome) W.cash_income else W.cash_expense)
     AppDialog(
@@ -91,24 +89,22 @@ fun CashEditDialog(
     ) {
         Box(Modifier.fillMaxSize()) {
             // Said inside the dialog (its chrome is read from here), as the cheque form does.
-            FormTyped { !saving && typedSince(opened, formNow()) }
+            FormTyped { !saving.busy && typedSince(opened, formNow()) }
             DialogFrame(
                 title, word(W.cashbook),
                 onClose = close,
-                footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) } },
+                footerStart = { problem?.let { StatusText(it, bad = true) } },
                 footer = {
-                    CancelButton(close, enabled = !saving)
-                    FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving, onClick = {
+                    CancelButton(close, enabled = !saving.busy)
+                    FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving.busy, onClick = {
                         when {
                             amount == null -> problem = needAmount
                             category.isBlank() -> problem = needCategory
                             else -> {
                                 val corrected = correctedCash(existing, amount, category, storedWord, note, at, method, paymentRef)
-                                saving = true
                                 problem = null
-                                scope.launch {
+                                saving.run(scope) {
                                     val result = withContext(Dispatchers.IO) { runCatching { dao.editCashEntryAudited(corrected, by) } }
-                                    saving = false
                                     result
                                         .onSuccess { refused -> if (refused == null) onClose() else onRefused(refused) }
                                         .onFailure { problem = notSaved }
@@ -136,7 +132,7 @@ fun CashEditDialog(
                     )
                 }
                 Text(word(W.payment_method_label), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PillRow(Modifier.fillMaxWidth()) {
                     PaymentMethod.ALL.forEach { m ->
                         FluentPill(PaymentMethod.label(words, m), m == method) { method = if (m == method) null else m }
                     }
