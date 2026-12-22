@@ -5750,4 +5750,10 @@
     <string name="hudhud_kn_need_which">यह प्रतिशत बिक्री मूल्य का है (मार्जिन) या लागत का (मार्कअप)? कृपया मार्जिन या मार्कअप कह दें।</string>
     <string name="hudhud_kn_after_discount">%1$s छूट के बाद क़ीमत %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">यह ख़र्च निकालने से पहले का मुनाफ़ा है: बिक्री घटा माल की लागत।</string>
+    <string name="hudhud_basis_sales">इसमें नक़द और उधार दोनों की बिक्री शामिल है।</string>
+    <string name="hudhud_basis_get">जो आपको देना है वह इसमें से नहीं काटा गया।</string>
+    <string name="hudhud_basis_give">जो आपको लेना है वह इसमें से नहीं काटा गया।</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

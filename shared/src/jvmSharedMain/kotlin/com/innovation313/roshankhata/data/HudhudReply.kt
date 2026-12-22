@@ -98,7 +98,9 @@ object HudhudReply {
          */
         val offer: Hudhud.Ask? = null,
         /** GUIDE only: the line its card shows ([guideCard]): the guide, or after a third miss the manual route (S7). */
-        val guide: String = W.hudhud_reply_guide
+        val guide: String = W.hudhud_reply_guide,
+        /** The card holds no figure ("nothing was sold"): there is nothing for a line on what a figure rests on ([Extras.basis]). */
+        val bare: Boolean = false
     )
 
     /** Today's answer, nothing added: every clamp's plan. */
@@ -266,7 +268,7 @@ object HudhudReply {
             is Hudhud.Ask.Took -> aboutOr(one(ask.ids, person), ask, card)
             // The topics with chip words are said by them (no heading carried); the new ones without (S1.1) by the card's heading.
             else -> if (!TOPICS.any { it.isInstance(ask) }) null
-                else if (ask is Hudhud.Ask.Tally || ask is Hudhud.Ask.Compare || ask is Hudhud.Ask.Cheapest) topicOf(ask, card)
+                else if (ask::class in BY_HEADING) topicOf(ask, card)
                 else Understood(Restate.TOPIC, topic = ask)
         }
     }
@@ -292,14 +294,26 @@ object HudhudReply {
         // Track E (19 Dec 2026): whom to remind today, what to order.
         Hudhud.Ask.Remind::class, Hudhud.Ask.Reorder::class,
         // S1.1 (19 Dec 2026): advice, the goods' counts, two figures side by side (by their chip words or the card's heading).
-        Hudhud.Ask.Advise::class, Hudhud.Ask.Tally::class, Hudhud.Ask.Compare::class, Hudhud.Ask.Cheapest::class
+        Hudhud.Ask.Advise::class, Hudhud.Ask.Tally::class, Hudhud.Ask.Compare::class, Hudhud.Ask.Cheapest::class,
+        // 22 Dec 2026 (BC-2103): a ranking, the interest-free loans, the counter's books, a "why": figures answered with no word on what was read.
+        Hudhud.Ask.Rank::class, Hudhud.Ask.Qarz::class, Hudhud.Ask.Counter::class, Hudhud.Ask.Why::class
+    )
+
+    /** Of [TOPICS], those with no chip words of their own: said by the card's heading. */
+    private val BY_HEADING: Set<kotlin.reflect.KClass<out Hudhud.Ask>> = setOf(
+        Hudhud.Ask.Tally::class, Hudhud.Ask.Compare::class, Hudhud.Ask.Cheapest::class,
+        Hudhud.Ask.Rank::class, Hudhud.Ask.Qarz::class, Hudhud.Ask.Counter::class, Hudhud.Ask.Why::class
     )
 
     /**
      * The words a screen adds around the card for [Frame.understood] and [Frame.offer], in one language: the restate line ([restate])
      * and the offer's tail ([offer]). Made by [AnswerBook.extras] (the chip words are the book's); null words, no line.
      */
-    data class Extras(val restate: String? = null, val offer: String? = null)
+    data class Extras(
+        val restate: String? = null, val offer: String? = null,
+        /** What the figure rests on, in one line with no figure in it ([AnswerBook.basisOf]); said after the card, before the offer. */
+        val basis: String? = null
+    )
 
     // --------------------------------------------------------------------------------------------------------------- frame
 
@@ -330,7 +344,7 @@ object HudhudReply {
         val next = offer.takeIf {
             outcome == HudhudCoordinator.Outcome.ACCEPT && f.plan in OFFER_PLANS && HudhudDialogue.safe(it ?: Hudhud.Ask.Unknown)
         }
-        if (say == null && next == null) f else f.copy(understood = say, offer = next)
+        if (say == null && next == null) f else f.copy(understood = say, offer = next, bare = card.figure == null)
     }
 
     /** The plans an offer may follow: an answer given in full, never in a hurry, annoyed, a repeat or the guide. */
@@ -508,7 +522,8 @@ object HudhudReply {
         if (frame.replaces) return Shown(guideCard(frame.guide) { say(it, null) }, null, null)
         // The plan's lead, then what was understood (restate-first); the plan's tails, then the offer.
         val lead = listOfNotNull(frame.lead?.let { text(it, say) }, extras?.restate.takeIf { frame.understood != null })
-        val tail = frame.tails.map { text(it, say) } + listOfNotNull(extras?.offer.takeIf { frame.offer != null })
+        val basis = extras?.basis.takeIf { frame.understood != null && !frame.bare }
+        val tail = frame.tails.map { text(it, say) } + listOfNotNull(basis, extras?.offer.takeIf { frame.offer != null })
         // Live sync's freshness line (F1) on its own line, last: what the figure may not hold yet.
         val said = tail.filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null }
         val sync = card.syncNote?.takeIf { it.isNotBlank() }
@@ -521,14 +536,17 @@ object HudhudReply {
      * each in the voice's language ([say]). Nothing when the card itself says nothing (a quiet card, every amount hidden): a lead
      * alone is never said over a silence, except GUIDE's, which is all it says.
      */
-    fun speech(frame: Frame, cardSpeech: String?, extras: Extras? = null, say: (String, String?) -> String): String? {
+    fun speech(
+        frame: Frame, cardSpeech: String?, extras: Extras? = null, say: (String, String?) -> String
+    ): String? {
         val own = cardSpeech?.takeIf { it.isNotBlank() }
         if (own == null && frame.speak != Speak.LEAD_ONLY) return null
         // What was understood is said before the card when the card is said in full or by its first line; the offer only after
         // the whole card (a hurried or cut answer offers nothing aloud).
         val restate = extras?.restate?.takeIf { frame.understood != null && (frame.speak == Speak.FULL || frame.speak == Speak.FIRST) }
         val offer = extras?.offer?.takeIf { frame.offer != null && frame.speak == Speak.FULL }
-        return (listOfNotNull(frame.lead?.let { text(it, say) }, restate, own) + frame.tails.map { text(it, say) } + listOfNotNull(offer))
+        val basis = extras?.basis?.takeIf { frame.understood != null && frame.speak == Speak.FULL && !frame.bare }
+        return (listOfNotNull(frame.lead?.let { text(it, say) }, restate, own) + frame.tails.map { text(it, say) } + listOfNotNull(basis, offer))
             .filter { it.isNotBlank() }.joinToString(" ").takeIf { it.isNotBlank() }
     }
 

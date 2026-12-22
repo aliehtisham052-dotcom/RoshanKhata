@@ -5730,4 +5730,10 @@
     <string name="hudhud_kn_need_which">این درصد از قیمت فروش است (حاشیه سود) یا از هزینه خرید (مارک‌آپ)؟ لطفا یکی را بگویید.</string>
     <string name="hudhud_kn_after_discount">پس از %1$s تخفیف قیمت %2$s می‌شود</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">این سود پیش از هزینه‌هاست: فروش منهای هزینه خرید کالا.</string>
+    <string name="hudhud_basis_sales">فروش نقدی و نسیه هر دو در آن است.</string>
+    <string name="hudhud_basis_get">بدهی شما به دیگران از آن کم نشده است.</string>
+    <string name="hudhud_basis_give">طلب شما از دیگران از آن کم نشده است.</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

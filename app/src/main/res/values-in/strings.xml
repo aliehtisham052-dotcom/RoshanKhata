@@ -5673,4 +5673,10 @@
     <string name="hudhud_kn_need_which">Persen itu dari harga jual (margin) atau dari modal (markup)? Silakan sebut margin atau markup.</string>
     <string name="hudhud_kn_after_discount">Setelah diskon %1$s harganya %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">Ini untung sebelum pengeluaran: penjualan dikurangi modal barang.</string>
+    <string name="hudhud_basis_sales">Penjualan tunai dan penjualan utang keduanya termasuk.</string>
+    <string name="hudhud_basis_get">Utang Anda kepada orang lain belum dikurangi darinya.</string>
+    <string name="hudhud_basis_give">Piutang Anda dari orang lain belum dikurangi darinya.</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

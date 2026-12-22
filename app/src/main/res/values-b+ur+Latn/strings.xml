@@ -5702,4 +5702,10 @@
     <string name="hudhud_kn_need_which">Ye feesad sale price ka hai (margin) ya cost ka (markup)? Meherbani kar ke margin ya markup keh dein.</string>
     <string name="hudhud_kn_after_discount">%1$s discount ke baad qeemat %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">Ye kharch nikalne se pehle ka munafa hai: bikri minus maal ki lagat.</string>
+    <string name="hudhud_basis_sales">Is mein naqd aur udhaar dono ki bikri shamil hai.</string>
+    <string name="hudhud_basis_get">Jo aap ne dena hai wo is mein se nahi kata gaya.</string>
+    <string name="hudhud_basis_give">Jo aap ko lena hai wo is mein se nahi kata gaya.</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

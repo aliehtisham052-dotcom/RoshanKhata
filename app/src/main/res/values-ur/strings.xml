@@ -5702,4 +5702,10 @@
     <string name="hudhud_kn_need_which">یہ فیصد قیمتِ فروخت کا ہے (مارجن) یا لاگت کا (مارک اپ)؟ مہربانی کر کے مارجن یا مارک اپ کہہ دیں۔</string>
     <string name="hudhud_kn_after_discount">%1$s رعایت کے بعد قیمت %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">یہ خرچ نکالنے سے پہلے کا منافع ہے: فروخت منفی مال کی لاگت۔</string>
+    <string name="hudhud_basis_sales">اس میں نقد اور ادھار دونوں کی فروخت شامل ہے۔</string>
+    <string name="hudhud_basis_get">جو آپ نے دینا ہے وہ اس میں سے نہیں کاٹا گیا۔</string>
+    <string name="hudhud_basis_give">جو آپ کو لینا ہے وہ اس میں سے نہیں کاٹا گیا۔</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

@@ -6011,4 +6011,10 @@
     <string name="hudhud_kn_need_which">هل هذه النسبة من سعر البيع (هامش) أم من التكلفة (مارك أب)؟ من فضلك قل أيهما.</string>
     <string name="hudhud_kn_after_discount">بعد خصم %1$s يصبح السعر %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">هذا الربح قبل المصروفات: المبيعات ناقص تكلفة البضاعة.</string>
+    <string name="hudhud_basis_sales">يدخل فيها البيع نقدا والبيع بالدين.</string>
+    <string name="hudhud_basis_get">لم يطرح منه ما عليك للآخرين.</string>
+    <string name="hudhud_basis_give">لم يطرح منه ما لك عند الآخرين.</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

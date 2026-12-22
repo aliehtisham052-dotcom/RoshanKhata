@@ -5730,4 +5730,10 @@
     <string name="hudhud_kn_need_which">هي سيڪڙو وڪري جي قيمت جو آهي (مارجن) يا لاڳت جو (مارڪ اپ)؟ مهرباني ڪري مارجن يا مارڪ اپ چئو.</string>
     <string name="hudhud_kn_after_discount">%1$s رعايت کان پوءِ قيمت %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">هي خرچ ڪڍڻ کان اڳ جو منافعو آهي: وڪرو مائنس مال جي لاڳت.</string>
+    <string name="hudhud_basis_sales">ان ۾ نقد ۽ اڌار ٻنهي جو وڪرو شامل آهي.</string>
+    <string name="hudhud_basis_get">جيڪو توهان کي ڏيڻو آهي اهو ان مان نه ڪٽيو ويو آهي.</string>
+    <string name="hudhud_basis_give">جيڪو توهان کي وٺڻو آهي اهو ان مان نه ڪٽيو ويو آهي.</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

@@ -5917,4 +5917,10 @@
     <string name="hudhud_kn_need_which">Is that percent of the sale price (margin) or of the cost (markup)? Please say margin or markup.</string>
     <string name="hudhud_kn_after_discount">After a %1$s discount the price is %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">This is before expenses: sales minus the cost of the goods.</string>
+    <string name="hudhud_basis_sales">Cash sales and udhaar sales are both in it.</string>
+    <string name="hudhud_basis_get">What you owe others has not been taken off it.</string>
+    <string name="hudhud_basis_give">What others owe you has not been taken off it.</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>

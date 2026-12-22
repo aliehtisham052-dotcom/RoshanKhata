@@ -1883,8 +1883,28 @@ object AnswerBook {
     fun extras(c: AnswerEnv, ask: Hudhud.Ask, frame: HudhudReply.Frame): HudhudReply.Extras? {
         val u = frame.understood
         val o = frame.offer
+        // Only an answer that says what it understood rests on something (never a clamp, the guide or a repeat), said in full.
+        val basis = if (u != null && frame.speak == HudhudReply.Speak.FULL) basisOf(ask) else null
         if (u == null && o == null) return null
-        return HudhudReply.Extras(u?.let { restateText(c, it) }, o?.let { offerText(c, ask, it) })
+        return HudhudReply.Extras(u?.let { restateText(c, it) }, o?.let { offerText(c, ask, it) }, basis?.let { c.getString(it) })
+    }
+
+    /**
+     * The one line on what a figure rests on, where its bare number is easily taken for more than it is (22 Dec 2026, BC-2103): this app's
+     * profit is BEFORE the expenses, a sale is not cash in hand, and what is to get or to give is not the two set against each other.
+     * It holds no figure and no name, so it stays outside the card and an amount kept hidden stays hidden. Null: nothing to add.
+     */
+    internal fun basisOf(ask: Hudhud.Ask): String? = when (ask) {
+        is Hudhud.Ask.Now -> basisOf(ask.ask)
+        is Hudhud.Ask.Period -> if (ask.measure == Hudhud.Measure.PROFIT) W.hudhud_basis_profit else W.hudhud_basis_sales
+        is Hudhud.Ask.Figure -> when (ask.kind) {
+            VoiceQuestion.Kind.PROFIT_MONTH -> W.hudhud_basis_profit
+            VoiceQuestion.Kind.SALES_TODAY, VoiceQuestion.Kind.SALES_MONTH -> W.hudhud_basis_sales
+            VoiceQuestion.Kind.TO_GET -> W.hudhud_basis_get
+            VoiceQuestion.Kind.TO_GIVE -> W.hudhud_basis_give
+            else -> null
+        }
+        else -> null
     }
 
     /**

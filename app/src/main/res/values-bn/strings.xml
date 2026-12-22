@@ -5750,4 +5750,10 @@
     <string name="hudhud_kn_need_which">এই শতাংশ বিক্রির দামের (মার্জিন) নাকি কেনা দামের (মার্কআপ)? দয়া করে মার্জিন বা মার্কআপ বলুন।</string>
     <string name="hudhud_kn_after_discount">%1$s ছাড়ের পর দাম %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">এটা খরচ বাদ দেওয়ার আগের লাভ: বিক্রি বিয়োগ মালের কেনা দাম।</string>
+    <string name="hudhud_basis_sales">এতে নগদ আর বাকি দুই বিক্রিই আছে।</string>
+    <string name="hudhud_basis_get">আপনার দেনা এ থেকে বাদ দেওয়া হয়নি।</string>
+    <string name="hudhud_basis_give">আপনার পাওনা এ থেকে বাদ দেওয়া হয়নি।</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
 </resources>
