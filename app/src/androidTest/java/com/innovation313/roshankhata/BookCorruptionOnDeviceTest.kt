@@ -19,6 +19,7 @@ class BookCorruptionOnDeviceTest {
     private val file = File(context.cacheDir, "corruption-probe.db")
 
     @After fun clean() {
+        BookRecovery.forget(context, file.name)
         file.parentFile?.listFiles { f -> f.name.startsWith(file.name) }?.forEach { it.delete() }
     }
 
@@ -40,8 +41,10 @@ class BookCorruptionOnDeviceTest {
         assertTrue("the damaged file is kept", kept.isNotEmpty())
         assertTrue("the framework did not delete it", kept.first().length() == 8192L)
         assertTrue("the open book was let go", moved)
-        assertTrue("automatic Drive backup waits", BookRecovery.holdsBackup(context))
-        BookRecovery.acknowledge(context)
-        assertFalse("and runs again once read", BookRecovery.holdsBackup(context))
+        // Since B-04 (22 Dec 2026) the hold is that book's own, by its file name: the probe is a book of its own here, and the
+        // open shop's backup is not held for it.
+        assertTrue("automatic Drive backup of that book waits", BookRecovery.holdsBackup(context, file.name))
+        BookRecovery.forget(context, file.name)
+        assertFalse("and its marks are gone once the book is forgotten", BookRecovery.holdsBackup(context, file.name))
     }
 }
