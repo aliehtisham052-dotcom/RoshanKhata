@@ -142,4 +142,12 @@ class AutomationsClockTest {
         assertEquals(at(2026, 12, 1, 0), jFrom)
         assertEquals(at(2027, 1, 1, 0) - 1, jTo)
     }
+
+    @Test
+    fun `nothing is glued to the end of a printed clock`() {
+        // RK-304: the hour comes with the language's own AM/PM word, so "9:00 ... baje" was ungrammatical.
+        for (f in listOf("values-hi", "values-bn", "values-sd")) {
+            assertTrue(f, StringsFiles.text(f, "auto_at_time").endsWith("%1\$s"))
+        }
+    }
 }

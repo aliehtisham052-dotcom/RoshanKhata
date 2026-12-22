@@ -206,7 +206,7 @@
     <string name="tile_bills">الفواتير</string>
     <string name="tile_expiry">الانتهاء</string>
     <string name="tile_card">البطاقة</string>
-    <string name="tile_bin">المهملات</string>
+    <string name="tile_bin">سلة المحذوفات</string>
     <string name="tile_products">البضائع</string>
     <string name="tile_zakat">الزكاة</string>
     <string name="tile_insights">التحليل</string>
