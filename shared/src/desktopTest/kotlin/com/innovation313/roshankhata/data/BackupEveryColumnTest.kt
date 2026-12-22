@@ -40,9 +40,12 @@ class BackupEveryColumnTest {
                     val type = (c[2] as String).uppercase()
                     val special: Any? = when {
                         name == "id" -> 1L
-                        table == "payment_plans" && name == "partyId" -> 1L
                         pointer(name) -> 1L
                         table == "book_settings" && name == "key" -> "made_up_key"
+                        // Read back by a rule, so given a value the rule keeps: an entry's kind, a product's keys made from its name.
+                        table == "transactions" && name == "entryKind" -> EntryKind.OPENING
+                        table == "products" && name == "nameKey" -> ProductName.key("products-name")
+                        table == "products" && name == "normalisedName" -> ProductName.normalised("products-name")
                         name.startsWith("is") || name == "noEntryShare" || name == "taxIncluded" || name == "countsAsCash" -> 1L
                         type.contains("INT") -> 1_000L + 50 * t + i
                         type.contains("REAL") -> 10.5 + t + i / 64.0
@@ -60,7 +63,8 @@ class BackupEveryColumnTest {
         moneyBook { fresh, there ->
             BackupCodec.restoreLedger(fresh, data!!, keepAccess = false)
             val back = there.syncSql()
-            val wrong = tables.filter { sql.dump(it) != back.dump(it) }.map { t -> "$t\n  out:  ${sql.dump(t)}\n  back: ${back.dump(t)}" }
+            // The restore writes its own line in Who did what: the copy's row must be there beside it.
+            val wrong = tables.filter { if (it == "audit_log") sql.dump(it) !in back.dump(it) else sql.dump(it) != back.dump(it) }.map { t -> "$t\n  out:  ${sql.dump(t)}\n  back: ${back.dump(t)}" }
             assertEquals("columns not carried:\n" + wrong.joinToString("\n"), 0, wrong.size)
         }
     }

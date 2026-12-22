@@ -34,7 +34,7 @@ class WrittenMoneyIsWholeCoinsTest {
             assertEquals(-expected, dao.liveBalance(seller), 0.0)
             val worker = dao.saveStaffIfNameFree(Staff(name = "Test Worker", monthlySalary = typed))!!
             assertEquals(expected, dao.staffById(worker)!!.monthlySalary, 0.0)
-            assertEquals(expected, dao.staffPaymentById(dao.insertStaffPaymentAudited(StaffPayment(staffId = worker, amount = typed, kind = StaffMath.ADVANCE)))!!.amount, 0.0)
+            assertEquals(expected, dao.staffPaymentById(dao.insertStaffPaymentAudited(StaffPayment(staffId = worker, amount = typed, kind = Payroll.ADVANCE)))!!.amount, 0.0)
         }
     }
 

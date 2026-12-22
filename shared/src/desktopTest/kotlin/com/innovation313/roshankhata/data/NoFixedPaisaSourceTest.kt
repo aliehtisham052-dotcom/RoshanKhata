@@ -28,7 +28,7 @@ class NoFixedPaisaSourceTest {
         try {
             val book = SeasonBook.book(listOf(SeasonBook.Line(partyId = 1, timestamp = MONEY_DAY, amount = 0.125, isGiven = true, seasonKey = null)))
             assertEquals(0.125, book.single().given, 0.0)
-            assertEquals(33.333, StaffMath.month(100.0, 30, List(20) { StaffMath.ABSENT }, emptyList()).earned, 0.0)
+            assertEquals(33.333, Payroll.month(100.0, 30, List(20) { Payroll.ABSENT }, emptyList()).earned, 0.0)
         } finally { Currency.symbol = was }
     }
 

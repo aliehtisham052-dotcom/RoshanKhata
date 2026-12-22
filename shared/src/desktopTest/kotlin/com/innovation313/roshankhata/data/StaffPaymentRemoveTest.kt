@@ -11,9 +11,9 @@ class StaffPaymentRemoveTest {
     fun `seen, removed once, and out of the drawer`() = moneyBook { dao, _ ->
         val a = dao.saveStaffIfNameFree(Staff(name = "Test Worker", monthlySalary = 20_000.0))!!
         val b = dao.saveStaffIfNameFree(Staff(name = "Other Worker", monthlySalary = 20_000.0))!!
-        val wrong = dao.insertStaffPaymentAudited(StaffPayment(staffId = a, amount = 50_000.0, kind = StaffMath.ADVANCE, timestamp = MONEY_DAY))
-        val right = dao.insertStaffPaymentAudited(StaffPayment(staffId = a, amount = 5_000.0, kind = StaffMath.ADVANCE, timestamp = MONEY_DAY + 1))
-        dao.insertStaffPaymentAudited(StaffPayment(staffId = b, amount = 70.0, kind = StaffMath.SALARY, timestamp = MONEY_DAY))
+        val wrong = dao.insertStaffPaymentAudited(StaffPayment(staffId = a, amount = 50_000.0, kind = Payroll.ADVANCE, timestamp = MONEY_DAY))
+        val right = dao.insertStaffPaymentAudited(StaffPayment(staffId = a, amount = 5_000.0, kind = Payroll.ADVANCE, timestamp = MONEY_DAY + 1))
+        dao.insertStaffPaymentAudited(StaffPayment(staffId = b, amount = 70.0, kind = Payroll.SALARY, timestamp = MONEY_DAY))
         suspend fun seen() = dao.staffPaymentsBetween(a, MONEY_DAY, MONEY_DAY + 10).first().map { it.id }
         assertEquals(listOf(right, wrong), seen())
         assertEquals(true, dao.deleteStaffPaymentAudited(wrong))

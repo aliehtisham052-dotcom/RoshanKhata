@@ -36,7 +36,7 @@ class PurgedBillBackupTest {
     }
 
     private suspend fun KhataDao.pointers(): List<Long?> =
-        allEntryItemsForBackup().map { it.billItemId } + allAdjustmentsForBackup().map { it.billItemId } + allSaleItemsForBackup().map { it.billItemId }
+        allEntryItemsForBackup().map { it.billItemId } + allAdjustmentsForBackup().map { it.billItemId } + saleItemsPageForBackup(0, 99).map { it.billItemId }
 
     private suspend fun copyOf(dao: KhataDao): String =
         StringWriter().also { BackupCodec.exportTo(dao, "Test Shop", JSONObject(), it) }.toString()
@@ -91,7 +91,7 @@ class PurgedBillBackupTest {
                 var seen: Any? = null
                 moneyBook { fresh, _ ->
                     BackupCodec.restoreLedger(fresh, data!!)
-                    seen = listOf(fresh.allEntriesForBackup(), fresh.allEntryItemsForBackup(), fresh.allSaleItemsForBackup(), fresh.allAdjustmentsForBackup())
+                    seen = listOf(fresh.allEntriesForBackup(), fresh.allEntryItemsForBackup(), fresh.saleItemsPageForBackup(0, 99), fresh.allAdjustmentsForBackup())
                 }
                 seen
             }
