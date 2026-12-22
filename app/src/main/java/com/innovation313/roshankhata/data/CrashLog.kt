@@ -1,6 +1,9 @@
 package com.innovation313.roshankhata.data
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
+import android.os.Build
 import java.io.File
 
 /**
@@ -62,7 +65,55 @@ object CrashLog {
             // carry what was typed — a phone number, an amount, a name in a path.
             appendLine(LogText.trace(e))
         })
+        prune(dir)
+    }
+
+    private fun prune(dir: File) {
         dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(KEEP)?.forEach { it.delete() }
+    }
+
+    /** One past exit of the app's process, as the system reports it (H5-07). */
+    internal data class ExitRow(val reason: Int, val time: Long, val importance: Int)
+
+    /** The three exits that leave no stack trace in [write]: a freeze, a native crash and the system's low-memory kill. */
+    internal fun exitName(reason: Int): String? = when (reason) {
+        ApplicationExitInfo.REASON_ANR -> "ANR"
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> "CRASH_NATIVE"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY"
+        else -> null
+    }
+
+    /** Those of [rows] worth a note and newer than the last one noted ([after], a time in ms). */
+    internal fun toNote(rows: List<ExitRow>, after: Long): List<ExitRow> =
+        rows.filter { exitName(it.reason) != null && it.time > after }
+
+    /** Reason, time, importance. No trace and no system description: either could carry what was typed. */
+    internal fun exitText(r: ExitRow): String = buildString {
+        appendLine("Exit: ${exitName(r.reason)}")
+        appendLine("Time: " + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ENGLISH).format(java.util.Date(r.time)))
+        appendLine("Importance: ${r.importance}")
+    }
+
+    /**
+     * Freezes and system kills leave no record (22 Dec 2026, H5-07): the crash handler never runs for them. On Android 11+
+     * the system keeps the last exits of the process; the newest few that were an ANR, a native crash or a low-memory
+     * kill, and are newer than the last one noted, are written to the same folder (exit-<time>.txt) and under the same
+     * KEEP. Does disk work: call it off the main thread (from the Application's background start-up). Never throws.
+     */
+    fun noteExits(context: Context) {
+        if (Build.VERSION.SDK_INT < 30) return
+        try {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
+            val rows = am.getHistoricalProcessExitReasons(null, 0, 5).map { ExitRow(it.reason, it.timestamp, it.importance) }
+            val dir = File(context.filesDir, DIR).apply { mkdirs() }
+            val last = dir.listFiles()
+                ?.mapNotNull { Regex("""exit-(\d+)\.txt""").matchEntire(it.name)?.groupValues?.get(1)?.toLongOrNull() }
+                ?.maxOrNull() ?: 0L
+            for (r in toNote(rows, last).sortedBy { it.time }) File(dir, "exit-${r.time}.txt").writeText(exitText(r))
+            prune(dir)
+        } catch (_: Exception) {
+            // The recorder must never make anything worse.
+        }
     }
 
     /**
