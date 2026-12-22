@@ -49,8 +49,14 @@ object NoteDocument {
      * the rate that makes it equal the entry's amount when it is the only
      * one, else at 0 ([EntryInvoice.rows]' own rule); an entry with no lines
      * is one row at the entry's amount.
+     *
+     * The note comes to what the khata moved (22 Dec 2026, RK-016): goods of 1,000 sent back at an agreed 900 printed a
+     * note of 1,000. The difference is a discount when the amount is under the goods, else an added line named
+     * [adjustLabel] (the caller's word for it, invoice_rounding_note).
      */
-    fun debitNote(entry: LedgerEntry, lines: List<EntryItem>, party: Party?): Pair<Invoice, List<InvoiceItem>> {
+    fun debitNote(entry: LedgerEntry, lines: List<EntryItem>, party: Party?, adjustLabel: String? = null): Pair<Invoice, List<InvoiceItem>> {
+        val rows = EntryInvoice.rows(entry, lines).map { it.copy(invoiceId = entry.id) }
+        val gap = LineMath.round(entry.amount - InvoiceMath.subtotalOf(rows))
         val invoice = Invoice(
             id = entry.id,
             kind = DocKind.DEBIT_NOTE,
@@ -62,9 +68,11 @@ object NoteDocument {
             createdAt = entry.timestamp,
             note = entry.note?.takeIf { it.isNotBlank() },
             sourceEntryId = entry.id,
+            discountAmount = (-gap).takeIf { Money.isPositive(it) },
+            additionalChargeLabel = adjustLabel.takeIf { Money.isPositive(gap) },
+            additionalChargeAmount = gap.takeIf { Money.isPositive(it) },
             uid = entry.uid
         )
-        val rows = EntryInvoice.rows(entry, lines).map { it.copy(invoiceId = entry.id) }
         return invoice to rows
     }
 }

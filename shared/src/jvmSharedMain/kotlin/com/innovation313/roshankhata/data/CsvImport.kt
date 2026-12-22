@@ -22,85 +22,265 @@ object CsvImport {
     private const val MAX_BALANCE = 1_000_000_000_000.0
 
     /** [unreadable]: the balance cell held something that is not a figure; the row comes in at 0, and is counted. */
-    data class Row(val name: String, val phone: String?, val balance: Double, val unreadable: Boolean = false)
-
-    private val NAME_WORDS = listOf(
-        "name", "naam", "nama", "customer", "party", "نام", "اسم", "گاہک", "نالو", "नाम", "নাম"
+    data class Row(
+        val name: String, val phone: String?, val balance: Double, val unreadable: Boolean = false,
+        /** What the file's own column says (H2-06, 22 Dec 2026); null when it does not say. */
+        val isCustomer: Boolean? = null
     )
+
+    /** Why a file gives nothing: its figure columns cannot be told apart, it is an Excel workbook, or no list at all. */
+    enum class Why { UNCLEAR_COLUMNS, EXCEL, NOT_A_LIST }
+
+    /**
+     * What a file holds and where it was read (H2-01, H2-02, H2-03, 22 Dec 2026), so the owner sees it before anything
+     * is written: [balanceFrom], the heading of the balance's column (null when the file has none); [sides], the debit
+     * and the credit column's headings when the balance is their difference; [totalsLeftOut], foot rows such as "Total"
+     * that are nobody's; [figureColumns], the columns that could each be the balance when [why] is UNCLEAR_COLUMNS
+     * (a column without a heading by its number).
+     */
+    data class Read(
+        val rows: List<Row>,
+        val balanceFrom: String? = null,
+        val sides: Pair<String, String>? = null,
+        val totalsLeftOut: Int = 0,
+        val figureColumns: List<String> = emptyList(),
+        val why: Why? = null
+    )
+
+    private val NAME_WORDS = listOf("name", "naam", "nama", "نام", "اسم", "نالو", "नाम", "নাম")
+    /** Say whose row it is, but less surely than a word for "name" ("Customer", "Party"). */
+    private val WHO_WORDS = listOf("customer", "party", "گاہک")
     private val PHONE_WORDS = listOf(
         "phone", "mobile", "contact", "number", "nomor", "telepon", "whatsapp",
         "فون", "موبائل", "هاتف", "تلفن", "موبایل", "फ़ोन", "फोन", "मोबाइल", "ফোন", "মোবাইল"
     )
     private val BALANCE_WORDS = listOf(
-        "balance", "amount", "due", "baqaya", "baqi", "saldo", "outstanding",
-        "بیلنس", "بيلنس", "رقم", "باقی", "بقایا", "رصيد", "مانده", "بیلانس",
-        "बैलेंस", "बकाया", "शेष", "राशि", "ব্যালেন্স", "বাকি"
+        "balance", "baqaya", "baqi", "saldo", "outstanding",
+        "بیلنس", "بيلنس", "باقی", "بقایا", "رصيد", "مانده", "بیلانس",
+        "बैलेंस", "बकाया", "शेष", "ব্যালেন্স", "বাকি"
     )
+    /** A sum of money, which may be the balance when nothing better is there. */
+    private val AMOUNT_WORDS = listOf("amount", "رقم", "राशि")
+    /** A column that is never the balance, whatever else its heading says. */
+    private val NOT_BALANCE = Regex("(?<!up)date|limit|\\btype\\b|\\bdays?\\b|تاریخ|تاريخ|तारीख|তারিখ|tanggal|batas")
+    private val OLD_BALANCE = Regex("\\b(opening|previous|last|old|awal)\\b|سابقہ|پچھل|ابتدائی|افتتاحي")
+    private val NEW_BALANCE = Regex("\\b(closing|current|net|final|akhir)\\b|موجودہ|ختامي")
+    /** A code, a number or a group beside the word "customer" or "party" is not anybody's name. */
+    private val NOT_NAME = Regex("\\b(id|code|no|sr|type|group|category|kode|father|company)\\b|والد")
+    private val DEBIT_HEAD = Regex("\\b(debit|dr|gave|given|receivables?)\\b|(?:will|'ll|’ll|\\bto) get\\b|بنام|ڈیبٹ|ڊيبٽ|مدين|डेबिट|ডেবিট")
+    private val CREDIT_HEAD = Regex("\\b(credit|cr|got|payables?|kredit)\\b|(?:will|'ll|’ll|\\bto) give\\b|جمع|کریڈٹ|ڪريڊٽ|دائن|क्रेडिट|ক্রেডিট")
+    /** A cell, or the letters of a figure's cell, that say which side it is on. */
+    private val DEBIT_CELLS = setOf("dr", "debit", "بنام", "ڈیبٹ", "ڊيبٽ", "مدين", "डेबिट", "ডেবিট")
+    private val CREDIT_CELLS = setOf("cr", "credit", "kredit", "جمع", "کریڈٹ", "ڪريڊٽ", "دائن", "क्रेडिट", "ক্রেডিট")
+    /** The export's own last column in the nine languages, and what other books write there. */
+    private val CUSTOMER_CELLS = setOf("customer", "client", "debtor", "گاہک", "gahak", "گراهڪ", "عميل", "مشتری", "ग्राहक", "গ্রাহক", "pelanggan")
+    private val SUPPLIER_CELLS = setOf("supplier", "vendor", "creditor", "سپلائر", "مورّد", "مورد", "تأمین‌کننده", "सप्लायर", "সরবরাহকারী", "pemasok")
+    private val TOTAL_CELLS = setOf(
+        "total", "grand total", "sub total", "subtotal", "sum", "کل", "ٹوٹل", "مجموعہ", "کل میزان", "میزان", "kul", "ڪل",
+        "المجموع", "الإجمالي", "مجموع", "جمع کل", "कुल", "जोड़", "টোটাল", "মোট", "jumlah", "total keseluruhan"
+    )
+
+    /** Marks a word processor hides in a cell: they made "-1500" unreadable (H2-24). The joiners Persian needs stay. */
+    private val HIDDEN = Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]")
 
     /**
      * A file's text from its bytes: UTF-16 by its mark (Excel's "Unicode Text"), UTF-8 when the bytes are valid UTF-8
      * (with or without the mark), else Windows-1252, what Excel's "CSV (Comma delimited)" writes (8 Nov 2026 review L18).
+     * 22 Dec 2026 (H2-24): UTF-16 without its mark is known by where its zero bytes stand, and a reader of a language in
+     * Arabic letters gets Windows-1256, which the same Excel writes on his computer, where the machine has it.
      */
     fun decode(bytes: ByteArray): String {
         if (bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
         if (bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
+        val head = bytes.copyOf(minOf(bytes.size, 512))
+        val zeros = head.indices.filter { head[it] == 0.toByte() }
+        if (zeros.size * 4 >= head.size && zeros.isNotEmpty()) {
+            if (zeros.count { it % 2 == 1 } * 10 >= zeros.size * 9) return String(bytes, Charsets.UTF_16LE)
+            if (zeros.count { it % 2 == 0 } * 10 >= zeros.size * 9) return String(bytes, Charsets.UTF_16BE)
+        }
         val strict = Charsets.UTF_8.newDecoder()
             .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
             .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
         return try { strict.decode(java.nio.ByteBuffer.wrap(bytes)).toString() }
-        catch (e: java.nio.charset.CharacterCodingException) { String(bytes, java.nio.charset.Charset.forName("windows-1252")) }
+        catch (e: java.nio.charset.CharacterCodingException) { String(bytes, plainCharset()) }
     }
 
-    fun parse(text: String): List<Row> {
-        val table = cells(text.removePrefix("﻿")).filter { r -> r.any { it.isNotBlank() } }
-        if (table.isEmpty()) return emptyList()
-        val first = table.first().map { it.trim().lowercase() }
-        val dots = dotGroups(text)
+    private fun plainCharset(): java.nio.charset.Charset {
+        val arabicLetters = java.util.Locale.getDefault().language in setOf("ur", "ar", "fa", "sd")
+        return (if (arabicLetters) runCatching { java.nio.charset.Charset.forName("windows-1256") }.getOrNull() else null)
+            ?: java.nio.charset.Charset.forName("windows-1252")
+    }
+
+    /** What the first bytes say the file is, when it is no list of rows (H2-09: an .xlsx gave 33 "customers"); null for text. */
+    fun kindOf(bytes: ByteArray): Why? {
+        fun starts(vararg b: Int) = bytes.size >= b.size && b.indices.all { bytes[it] == b[it].toByte() }
+        if (starts(0x50, 0x4B, 0x03, 0x04) || starts(0xD0, 0xCF, 0x11, 0xE0)) return Why.EXCEL
+        if (starts(0x25, 0x50, 0x44, 0x46) || starts(0x89, 0x50, 0x4E, 0x47) || starts(0xFF, 0xD8, 0xFF) || starts(0x1F, 0x8B)) return Why.NOT_A_LIST
+        // Text holds no control characters but its tabs and line ends; UTF-16, with or without its mark, is text once decoded.
+        val head = decode(bytes.copyOf(minOf(bytes.size, 4096)))
+        val odd = head.count { it < ' ' && it != '\t' && it != '\n' && it != '\r' }
+        return if (odd * 50 > head.length) Why.NOT_A_LIST else null
+    }
+
+    /** A picked file read whole: its kind first, then its rows. */
+    fun read(bytes: ByteArray): Read = kindOf(bytes)?.let { Read(emptyList(), why = it) } ?: read(decode(bytes))
+
+    /** The rows alone; [read] also says where they were read, and why there are none. */
+    fun parse(text: String): List<Row> = read(text).rows
+
+    private fun has(head: String, words: List<String>) = words.any { head.contains(it) }
+
+    private fun isPhoneHead(h: String) = has(h, PHONE_WORDS) && !has(h, NAME_WORDS)
+
+    /** How surely [h] is the balance's heading: closing over balance, balance over due, due over any amount; 0 for none. */
+    private fun balanceScore(h: String): Int = when {
+        isPhoneHead(h) || NOT_BALANCE.containsMatchIn(h) -> 0
+        has(h, BALANCE_WORDS) -> if (OLD_BALANCE.containsMatchIn(h)) 1 else if (NEW_BALANCE.containsMatchIn(h)) 5 else 4
+        h.contains("due") -> 3
+        has(h, AMOUNT_WORDS) -> 2
+        else -> 0
+    }
+
+    private fun nameScore(h: String): Int = when {
+        NOT_NAME.containsMatchIn(h) || "بنام" in h || isPhoneHead(h) || isKindHead(h) -> 0
+        h in NAME_WORDS -> 4
+        has(h, NAME_WORDS) -> 3
+        has(h, WHO_WORDS) -> 2
+        else -> 0
+    }
+
+    /** "Customer / Supplier": the column that says which of the two a row is. */
+    private fun isKindHead(h: String) = CUSTOMER_CELLS.any { it in h } && SUPPLIER_CELLS.any { it in h }
+
+    private fun isDebitHead(h: String) = DEBIT_HEAD.containsMatchIn(h) && !CREDIT_HEAD.containsMatchIn(h) && !NOT_BALANCE.containsMatchIn(h)
+    private fun isCreditHead(h: String) = CREDIT_HEAD.containsMatchIn(h) && !DEBIT_HEAD.containsMatchIn(h) && !NOT_BALANCE.containsMatchIn(h)
+
+    /** What a heading names, or null for a word this reader does not know. */
+    private fun headKind(h: String): String? = when {
+        h.isEmpty() -> null
+        isPhoneHead(h) -> "phone"
+        isDebitHead(h) -> "debit"
+        isCreditHead(h) -> "credit"
+        balanceScore(h) > 0 -> "balance"
+        nameScore(h) > 0 -> "name"
+        else -> null
+    }
+
+    private fun phoneLike(v: String) = v.count { it.isDigit() } in 10..15 && v.all { it.isDigit() || it in "+-() " }
+
+    fun read(text: String): Read {
+        val clean = text.replace(HIDDEN, "")
+        val table = cells(clean).filter { r -> r.any { it.isNotBlank() } }
+            .let { if (it.firstOrNull()?.first()?.trim()?.lowercase()?.startsWith("sep=") == true) it.drop(1) else it }
+        if (table.isEmpty()) return Read(emptyList())
+        val dots = dotGroups(clean)
         fun figure(s: String): Double? = amount(s, dots)
-        // A header names its columns; a data row carries a figure somewhere.
-        val hasHeader = first.none { figure(it) != null } && first.any { it.isNotEmpty() }
-        val body = if (hasHeader) table.drop(1) else table
-        if (body.isEmpty()) return emptyList()
+        fun heads(r: List<String>) = r.map { it.trim().lowercase() }
+        /** A cell of somebody's row: a figure or a phone, and not a heading that holds a digit ("Phone 1", "Balance 2026"). */
+        fun data(h: String) = headKind(h) == null && (figure(h) != null || phoneLike(h))
+
+        // The heading row by its words, below a title when there is one (H2-03); else the first row when it holds no figure.
+        val named = table.take(10).indexOfFirst { r ->
+            val h = heads(r)
+            h.none(::data) && h.mapNotNull(::headKind).distinct().size >= 2
+        }.takeIf { at -> at >= 0 && table.take(at).none { r -> heads(r).any(::data) && r.count { it.isNotBlank() } >= 2 } }
+        val headAt = named ?: 0.takeIf {
+            val h = heads(table[0])
+            h.none(::data) && (h.count { it.isNotEmpty() } > 1 || h.any { headKind(it) != null })
+        }
+        val hasHeader = headAt != null
+        val shown = headAt?.let { at -> table[at].map { it.trim() } }.orEmpty()
+        val first = heads(shown)
+        val body = (if (headAt == null) table else table.drop(headAt + 1)).filter { !hasHeader || heads(it) != first }
+        if (body.isEmpty()) return Read(emptyList())
         val width = body.maxOf { it.size }
+        fun head(i: Int) = first.getOrNull(i).orEmpty()
+        fun title(i: Int) = shown.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: "${i + 1}"
+        val held = (0 until width).map { i -> body.map { it.getOrNull(i).orEmpty().trim() }.filter { it.isNotEmpty() } }
+        fun mostly(i: Int, test: (String) -> Boolean) = held[i].isNotEmpty() && held[i].count(test) * 2 >= held[i].size
+        fun best(score: (String) -> Int, taken: Set<Int> = emptySet()): Int? =
+            (0 until width).filter { it !in taken && score(head(it)) > 0 }.maxByOrNull { score(head(it)) }
 
-        fun find(words: List<String>, taken: Set<Int>): Int? =
-            if (!hasHeader) null
-            else first.indices.firstOrNull { i -> i !in taken && words.any { first[i].contains(it) } }
-
+        // Columns told by what they hold: which side a figure is on, and whether the row is a customer or a supplier.
+        val sideCol = (0 until width).firstOrNull { i ->
+            nameScore(head(i)) == 0 && held[i].isNotEmpty() && held[i].all { it.lowercase().trim('.') in DEBIT_CELLS || it.lowercase().trim('.') in CREDIT_CELLS }
+        }
+        val kindCol = (0 until width).firstOrNull { i ->
+            nameScore(head(i)) < 3 && held[i].isNotEmpty() && held[i].all { it.lowercase() in CUSTOMER_CELLS || it.lowercase() in SUPPLIER_CELLS }
+        }
+        val passed = setOfNotNull(sideCol, kindCol)
         // A header that names the phone is never the balance's (25 Oct 2026): Arabic writes the phone's column
-        // "رقم الهاتف", the phone's number, and "رقم" is also the Urdu for an amount — the app's own Arabic
-        // export came back with the phone numbers as balances.
-        val phoneHeads = if (hasHeader) first.indices.filter { i -> PHONE_WORDS.any { first[i].contains(it) } }.toSet() else emptySet()
-        var balanceCol = find(BALANCE_WORDS, phoneHeads)
-        var phoneCol = find(PHONE_WORDS, setOfNotNull(balanceCol))
-        var nameCol = find(NAME_WORDS, setOfNotNull(balanceCol, phoneCol))
-
-        fun column(i: Int) = body.map { it.getOrNull(i).orEmpty().trim() }
-        fun phoneLike(v: String) = v.count { it.isDigit() } in 10..15 && v.all { it.isDigit() || it in "+-() " }
-        if (phoneCol == null) {
-            phoneCol = (0 until width).firstOrNull { i ->
-                i != balanceCol && column(i).filter { it.isNotEmpty() }.let { vs -> vs.isNotEmpty() && vs.count(::phoneLike) * 2 >= vs.size }
-            }
+        // "رقم الهاتف", the phone's number, and "رقم" is also the Urdu for an amount.
+        var phoneCol = (0 until width).firstOrNull { it !in passed && isPhoneHead(head(it)) }
+        if (phoneCol == null) phoneCol = (0 until width).firstOrNull { i ->
+            i !in passed && nameScore(head(i)) == 0 && balanceScore(head(i)) == 0 && mostly(i, ::phoneLike)
         }
-        if (balanceCol == null) {
-            // The right-most column that is mostly figures and is not the phone.
-            balanceCol = (width - 1 downTo 0).firstOrNull { i ->
-                i != phoneCol && column(i).filter { it.isNotEmpty() }.let { vs -> vs.isNotEmpty() && vs.count { figure(it) != null } * 2 >= vs.size }
-            }
+        val debits = (0 until width).filter { it !in passed && isDebitHead(head(it)) }
+        val credits = (0 until width).filter { it !in passed && isCreditHead(head(it)) }
+        // A balance in its own column says more than the two sums beside it.
+        val own = best(::balanceScore, passed + debits + credits)?.takeIf { balanceScore(head(it)) >= 4 }
+        val sides = if (own == null && debits.size == 1 && credits.size == 1) debits[0] to credits[0] else null
+        var balanceCol = if (sides != null) null else own ?: best(::balanceScore, passed)
+        var nameCol = best(::nameScore, passed + setOfNotNull(balanceCol, phoneCol))
+        val figures = (0 until width).filter { i ->
+            i !in passed && i != phoneCol && i != nameCol && !NOT_BALANCE.containsMatchIn(head(i)) && !NOT_NAME.containsMatchIn(head(i)) &&
+                mostly(i) { figure(it) != null } &&
+                // 1, 2, 3 … down the page is the row's number, not money.
+                held[i].map(::figure) != held[i].indices.map { it + 1.0 }.takeIf { held[i].size > 1 }
         }
+        val topTie = balanceCol?.let { b -> balanceScore(head(b)).let { s -> s <= 3 && figures.count { balanceScore(head(it)) == s } > 1 } } ?: false
+        if (sides == null && (balanceCol == null || topTie)) {
+            if (figures.size > 1) return Read(emptyList(), figureColumns = figures.map(::title), why = Why.UNCLEAR_COLUMNS)
+            if (balanceCol == null) balanceCol = figures.firstOrNull()
+        }
+        val used = passed + setOfNotNull(phoneCol, balanceCol, sides?.first, sides?.second)
         if (nameCol == null) {
-            nameCol = (0 until width).firstOrNull { it != phoneCol && it != balanceCol } ?: return emptyList()
+            val free = (0 until width).filter { it !in used }
+            nameCol = free.firstOrNull { !NOT_NAME.containsMatchIn(head(it)) && !mostly(it) { c -> figure(c) != null } } ?: free.firstOrNull()
+                ?: return Read(emptyList())
         }
 
-        return body.mapNotNull { r ->
-            val name = r.getOrNull(nameCol).orEmpty().trim().replace(Regex("\\s+"), " ")
-            if (name.isEmpty()) return@mapNotNull null
-            val phone = phoneCol?.let { r.getOrNull(it) }?.trim()?.takeIf { it.any(Char::isDigit) }
-            val cell = balanceCol?.let { r.getOrNull(it) }?.trim().orEmpty()
-            val read = cell.takeIf { it.isNotEmpty() }?.let { figure(it) }
+        val rows = ArrayList<Row>()
+        var totals = 0
+        body.forEachIndexed { at, r ->
+            fun cell(i: Int?) = i?.let { r.getOrNull(it) }?.trim().orEmpty()
+            val name = cell(nameCol).replace(Regex("\\s+"), " ")
+            if (name.isEmpty()) return@forEachIndexed
+            var unread = false
             // Something written that is not a figure is said before anything is written (3 Nov 2026 audit, M40).
-            Row(name, phone, read ?: 0.0, unreadable = cell.isNotEmpty() && read == null)
+            fun value(i: Int?): Double { val c = cell(i); if (c.isEmpty()) return 0.0; return figure(c) ?: 0.0.also { unread = true } }
+            val phone = phoneOf(cell(phoneCol))
+            val side = cell(sideCol).lowercase().trim('.')
+            val balance = when {
+                sides != null -> kotlin.math.abs(value(sides.first)) - kotlin.math.abs(value(sides.second))
+                side in CREDIT_CELLS -> -kotlin.math.abs(value(balanceCol))
+                side in DEBIT_CELLS -> kotlin.math.abs(value(balanceCol))
+                else -> value(balanceCol)
+            } + 0.0
+            // A foot row is nobody's (H2-03): named as a total, no phone, and the last row or the sum of those above.
+            if (phone == null && name.lowercase().trim(':', '.', ' ') in TOTAL_CELLS) {
+                val above = rows.sumOf { it.balance }
+                val sizes = rows.sumOf { kotlin.math.abs(it.balance) }
+                val size = kotlin.math.abs(balance)
+                if (at == body.lastIndex || rows.isNotEmpty() && (kotlin.math.abs(kotlin.math.abs(above) - size) < 0.01 || kotlin.math.abs(sizes - size) < 0.01)) {
+                    totals++
+                    return@forEachIndexed
+                }
+            }
+            rows += Row(name, phone, balance, unread, cell(kindCol).takeIf { it.isNotEmpty() }?.let { it.lowercase() in CUSTOMER_CELLS })
         }
+        return Read(
+            rows,
+            balanceFrom = balanceCol?.takeIf { hasHeader }?.let(::title),
+            sides = sides?.let { title(it.first) to title(it.second) },
+            totalsLeftOut = totals
+        )
+    }
+
+    /** A phone as typed, in 0-9: Excel's ="0300…" taken off (H2-04), a number Excel turned into 3.0E+09 is lost, so nothing. */
+    private fun phoneOf(cell: String): String? {
+        val t = Digits.toLatin(ProductCsv.barcodeOf(cell).orEmpty())
+        return t.takeIf { it.any(Char::isDigit) }
     }
 
     /**
@@ -127,6 +307,10 @@ object CsvImport {
      * a lone dot before exactly three digits groups only when [groupDots] (see
      * [dotGroups]) or the cell says "Rp", and is otherwise the decimal point
      * as before.
+     *
+     * 22 Dec 2026 (H2-01, H2-02, H2-15): a date ("12 May 2026", "31.12.2026"), a price in a sentence ("4500 per bag
+     * 50kg") and a phone in groups are no figure; they were joined up into one. "Credit" and "Debit" in words are read
+     * as Cr and Dr are, and "1E5", as a spreadsheet writes it, is 100000.
      */
     fun amount(raw: String, groupDots: Boolean = readerGroupsWithDots()): Double? {
         var s = buildString {
@@ -145,9 +329,14 @@ object CsvImport {
                 )
             }
         }
+        if (Regex("[+-]?\\d+(\\.\\d+)?[eE][+-]?\\d{1,2}").matches(s))
+            return s.toDoubleOrNull()?.takeIf { it.isFinite() && kotlin.math.abs(it) <= MAX_BALANCE }
+        // Figures on both sides of a word, or parted by a space into other than thousands, are not one sum.
+        if (Regex("\\d[^\\d]*\\p{L}[^\\d]*\\d").containsMatchIn(s)) return null
+        if (Regex("\\d[\\s\u00A0\u202F]+\\d{1,2}(?!\\d)|\\d[\\s\u00A0\u202F]+\\d{4}").containsMatchIn(s)) return null
         val rupiah = Regex("(?i)rp").containsMatchIn(s)
         // A ledger's Dr / Cr (Tally and others write "1,250 Dr"): Dr is owed to the shop, Cr owed by it.
-        val credit = Regex("(?i)(^|[^\\p{L}])cr\\.?($|[^\\p{L}])").containsMatchIn(s)
+        val credit = Regex("\\p{L}+").findAll(s).any { it.value.lowercase() in CREDIT_CELLS }
         // Every currency sign and every word (3 Nov 2026 audit, M40): "$1,200.50", "1,200 AED", "SAR 1,200",
         // "۱٬۲۰۰ ریال", "Tk 1,200", "€1.200,50", "KSh 2,500" were read as nothing and came in as a 0 balance.
         // A word with dots in it ("Rs.", "ر.س") goes whole, so its dot is never taken for a decimal point.
@@ -160,13 +349,23 @@ object CsvImport {
         if (s.startsWith("(") && s.endsWith(")")) { negative = true; s = s.substring(1, s.length - 1) }
         if (s.endsWith("-")) { negative = true; s = s.dropLast(1) }
         if (credit) negative = !negative
+        if (!wellGrouped(s)) return null
         s = decimalPoint(s, groupDots || rupiah)
         if (s.isEmpty() || s.none { it.isDigit() }) return null
         val v = s.toDoubleOrNull() ?: return null
         // 8 Nov 2026 (L58): a cell of 400 digits overflows to Infinity, and a figure past any shop's money is a typo
         // or an attack; either is an unreadable balance, counted as such, never an opening entry.
-        if (!v.isFinite() || v > MAX_BALANCE) return null
+        if (!v.isFinite() || kotlin.math.abs(v) > MAX_BALANCE) return null
         return if (negative) -v else v
+    }
+
+    /** A mark used twice or more groups thousands ("1.500.000", "1,50,000"); anything else so written is a date or a list. */
+    private fun wellGrouped(s: String): Boolean {
+        val whole = s.trimStart('+', '-')
+        return listOf(',' to '.', '.' to ',').all { (mark, other) ->
+            whole.count { it == mark } < 2 ||
+                Regex("\\d{1,3}(?:[$mark]\\d{2,3})*[$mark]\\d{3}").matches(whole.substringBefore(other))
+        }
     }
 
     /** [s] with only digits, signs and at most one '.' as the decimal point; see [amount]. */
@@ -187,17 +386,23 @@ object CsvImport {
         }
     }
 
-    /** Whichever of , ; tab the first line uses most (outside quotes); a comma when none. */
+    /** Whichever of , ; tab the first line that has any uses most (outside quotes; a title line above has none); a comma when none. */
     private fun separatorOf(text: String): Char {
-        val firstLine = text.lineSequence().firstOrNull().orEmpty()
+        val firstLine = text.lineSequence().take(10).firstOrNull { l -> l.any { it == ',' || it == ';' || it == '\t' } }.orEmpty()
         var quoted = false
         val counts = mutableMapOf(',' to 0, ';' to 0, '\t' to 0)
         firstLine.forEach { ch -> if (ch == '"') quoted = !quoted else if (!quoted && ch in counts) counts[ch] = counts.getValue(ch) + 1 }
         return counts.maxByOrNull { it.value }?.takeIf { it.value > 0 }?.key ?: ','
     }
 
-    /** RFC 4180 cells; the separator is whichever of , ; tab the first line uses most. */
-    fun cells(text: String): List<List<String>> {
+    /**
+     * RFC 4180 cells; the separator is whichever of , ; tab the first line uses most. A quote opens a cell only at its
+     * start (H2-08, 22 Dec 2026: `Pipe 4"` is an inch mark), and one still open at the end of the file never was one: it
+     * swallowed every row below it, so the file is read again with its quotes as letters. A lone CR ends a row too.
+     */
+    fun cells(text: String): List<List<String>> = split(text, true) ?: split(text, false)!!
+
+    private fun split(text: String, quoting: Boolean): List<List<String>>? {
         val sep = separatorOf(text)
 
         val rows = mutableListOf<List<String>>()
@@ -212,32 +417,62 @@ object CsvImport {
                     if (i + 1 < text.length && text[i + 1] == '"') { cell.append('"'); i++ } else inQuotes = false
                 } else cell.append(ch)
             } else when (ch) {
-                '"' -> inQuotes = true
+                '"' -> if (quoting && cell.isBlank()) { cell.clear(); inQuotes = true } else cell.append(ch)
                 sep -> { row.add(CsvCell.unguard(cell.toString())); cell.clear() }
-                '\r' -> {}
+                '\r' -> if (text.getOrNull(i + 1) != '\n') { row.add(CsvCell.unguard(cell.toString())); cell.clear(); rows.add(row); row = mutableListOf() }
                 '\n' -> { row.add(CsvCell.unguard(cell.toString())); cell.clear(); rows.add(row); row = mutableListOf() }
                 else -> cell.append(ch)
             }
             i++
         }
+        if (inQuotes) return null
         // A cell this app's own export marked as text (CsvCell.guard) reads back as it was written (R153).
         if (cell.isNotEmpty() || row.isNotEmpty()) { row.add(CsvCell.unguard(cell.toString())); rows.add(row) }
         return rows
     }
 
-    /** What a file brings in: [fresh] rows, and how many were [skipped] as already in the book or twice in the file. */
-    data class Incoming(val fresh: List<Row>, val skipped: Int)
+    /**
+     * What a file brings in: [fresh] rows, how many were [skipped] as already in the book, the rows that are a second
+     * time in the file ([twice], each with its amount: two men may share a name, H2-07) and those whose account waits in
+     * the Recycle Bin ([inBin], H2-16: brought in beside it, a later restore would leave two).
+     */
+    data class Incoming(val fresh: List<Row>, val skipped: Int, val twice: List<Row> = emptyList(), val inBin: List<Row> = emptyList())
+
+    /** People by cleaned name, with the last ten digits of each one's phones; null for one without a phone. [alreadyIn]'s rule. */
+    private class Known {
+        private val byName = HashMap<String, MutableSet<String?>>()
+        fun add(name: String, phone: String?) {
+            byName.getOrPut(nameKey(name)) { HashSet() } += phone?.takeIf { it.isNotBlank() }?.let(::lastTen)
+        }
+        operator fun contains(r: Row): Boolean {
+            val phones = byName[nameKey(r.name)] ?: return false
+            val digits = r.phone?.let(::lastTen)
+            return digits.isNullOrEmpty() || null in phones || digits in phones
+        }
+    }
+
+    private val SPACES = Regex("\\s+")
+    private fun nameKey(name: String) = name.trim().lowercase().replace(SPACES, " ")
+    private fun lastTen(phone: String) = phone.filter(Char::isDigit).takeLast(10)
 
     /**
      * The rows that are new (17 Nov 2026, one rule for the phone's import and the computer's): one already in the book
-     * ([alreadyIn]), or a second time in the file, is brought in once, never doubled.
+     * ([alreadyIn]), or a second time in the file, is brought in once, never doubled. Each name is looked up, not
+     * compared with every other (H2-11: 8,000 rows took most of a minute).
      */
-    fun incoming(rows: List<Row>, existing: List<PartyWithBalance>): Incoming {
-        val seen = existing.toMutableList()
-        val fresh = rows.filter { r ->
-            !alreadyIn(r, seen).also { dup -> if (!dup) seen += PartyWithBalance(0, r.name, r.phone, true, null, 0.0) }
+    fun incoming(rows: List<Row>, existing: List<PartyWithBalance>, binned: List<Party> = emptyList()): Incoming {
+        val book = Known().apply { existing.forEach { add(it.name, it.phone) } }
+        val bin = Known().apply { binned.forEach { add(it.name, it.phone) } }
+        val file = Known()
+        val fresh = ArrayList<Row>(); val twice = ArrayList<Row>(); val inBin = ArrayList<Row>()
+        var skipped = 0
+        for (r in rows) when {
+            r in book -> skipped++
+            r in file -> twice += r
+            r in bin -> inBin += r
+            else -> { fresh += r; file.add(r.name, r.phone) }
         }
-        return Incoming(fresh, rows.size - fresh.size)
+        return Incoming(fresh, skipped, twice, inBin)
     }
 
     /** The rows as the book reads them, after the owner said what a positive figure in the file means. */
@@ -246,11 +481,6 @@ object CsvImport {
 
     /** Same person already in the book: same name (any case, any spacing) and, when both have one, the same number. */
     fun alreadyIn(row: Row, existing: List<PartyWithBalance>): Boolean {
-        val key = row.name.lowercase().replace(Regex("\\s+"), " ")
-        val digits = row.phone?.filter(Char::isDigit)?.takeLast(10)
-        return existing.any { p ->
-            p.name.trim().lowercase().replace(Regex("\\s+"), " ") == key &&
-                (digits.isNullOrEmpty() || p.phone.isNullOrBlank() || p.phone!!.filter(Char::isDigit).takeLast(10) == digits)
-        }
+        return row in Known().apply { existing.forEach { add(it.name, it.phone) } }
     }
 }

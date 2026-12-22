@@ -28,10 +28,10 @@ object OrderPaste {
     /** The longest message read: an order, not a chat history. */
     const val MAX_CHARS = 4_000
 
-    /** A line per line of the message, and per comma, semicolon, plus or "and" within one. */
+    /** A line per line of the message, and per semicolon, plus, "and" or comma (not one between two digits, "1,500") within one. */
     fun segments(text: String): List<String> =
         text.take(MAX_CHARS)
-            .split(Regex("[\\n\\r;؛+]|[,،](?!\\d)|\\s(?:and|aur|or|اور)\\s", RegexOption.IGNORE_CASE))
+            .split(Regex("[\\n\\r;؛+]|(?<!\\p{Nd})[,،]|[,،](?!\\p{Nd})|\\s(?:and|aur|or|اور)\\s", RegexOption.IGNORE_CASE))
             .map { it.trim().trim('-', '•', '*', '.', '·', ':', ')', '(').trim() }
             .filter { it.isNotBlank() }
 
@@ -41,12 +41,17 @@ object OrderPaste {
     }
 
     /** A number in any script ("2", "2.5", "۲"), never a word. */
-    private fun digits(token: String): Double? = Digits.toLatin(token).replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 && it < 1_000_000 }
+    private fun digits(token: String): Double? =
+        // By the import's comma rule (H1-03, 22 Dec 2026: "1,500 kg" became 1.5): before three digits it groups.
+        token.takeIf { isFigure(it) }?.let { CsvImport.amount(it) }?.takeIf { it > 0.0 && it < 1_000_000 }
+
+    private val FIGURE = Regex("\\p{Nd}+(?:[.,]\\p{Nd}+)*")
+    private fun isFigure(token: String) = FIGURE.matches(token)
 
     private fun unitKey(token: String): String? = UnitWords.canonical(token)?.takeIf { it in UnitWords.KEYS }
 
     private fun tokens(text: String): List<String> =
-        Regex("\\p{Nd}+(?:[.,]\\p{Nd}+)?|[\\p{L}\\p{M}\\p{Nd}]+").findAll(text).map { it.value }.toList()
+        Regex("\\p{Nd}+(?:[.,]\\p{Nd}+)*|[\\p{L}\\p{M}\\p{Nd}]+").findAll(text).map { it.value }.toList()
 
     private fun same(a: String, b: String): Boolean {
         val x = NameSearch.fold(a)
@@ -68,7 +73,7 @@ object OrderPaste {
         var bestFigures = -1
         for (p in products) {
             val name = tokens(p.name)
-            val nameWords = name.filter { digits(it) == null && unitKey(it) == null }
+            val nameWords = name.filter { !isFigure(it) && unitKey(it) == null }
             if (nameWords.isEmpty()) continue
             val used = HashSet<Int>()
             var found = 0
@@ -81,7 +86,7 @@ object OrderPaste {
             val score = found.toDouble() / nameWords.size
             if (score < 0.5) continue
             var figures = 0
-            for (f in name.filter { digits(it) != null || unitKey(it) != null }) {
+            for (f in name.filter { isFigure(it) || unitKey(it) != null }) {
                 val at = words.indices.firstOrNull { it !in used && words[it].equals(f, ignoreCase = true) } ?: continue
                 used += at
                 figures++

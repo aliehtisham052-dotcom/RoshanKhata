@@ -25,25 +25,45 @@ class BigKeysTest {
     }
 
     @Test
-    fun `a whole file has no holes`() = assertEquals(0, whole().orphans(parties, products, billLines))
+    fun `a whole file has no holes`() {
+        assertEquals(0, whole().orphans(parties))
+        assertEquals(0, whole().also { it.carries(products, billLines) }.lostLinks())
+    }
 
     @Test
     fun `each kind of hole is counted once per row`() {
         val cases = listOf<(BigKeys) -> Unit>(
             { it.entry(7, 3, null, null) },          // an entry's party the file lacks
-            { it.entry(8, 1, 11, null) },            // an entry's product
-            { it.entry(9, 1, null, 101) },           // an entry's bill line
             { it.entryItem(70, null, null) },        // a goods line's entry
-            { it.entryItem(5, 12, null) },           // a goods line's product
-            { it.entryItem(5, null, 102) },          // a goods line's bill line
             { it.saleLine(51) }                      // a ticket's line or payment with no ticket
         )
         for ((i, hole) in cases.withIndex()) {
             val k = whole().also(hole)
-            assertEquals("case $i", 1, k.orphans(parties, products, billLines))
+            assertEquals("case $i", 1, k.orphans(parties))
             hole(k)
-            assertEquals("case $i twice", 2, k.orphans(parties, products, billLines))
+            assertEquals("case $i twice", 2, k.orphans(parties))
         }
+    }
+
+    /** B-01 (22 Dec 2026): a product or a batch number that leads nowhere is cleared and counted, never a hole. */
+    @Test
+    fun `a lost product or batch is cleared, not a hole`() {
+        val cases = listOf<(BigKeys) -> Unit>(
+            { it.entry(8, 1, 11, null) },            // an entry's product
+            { it.entry(9, 1, null, 101) },           // an entry's bill line
+            { it.entryItem(5, 12, null) },           // a goods line's product
+            { it.entryItem(5, null, 102) },          // a goods line's bill line
+            { it.saleLine(50, 13, null) },           // a ticket line's product
+            { it.saleLine(50, null, 103) }           // a ticket line's bill line
+        )
+        for ((i, lost) in cases.withIndex()) {
+            val k = whole().also(lost).also { it.carries(products, billLines) }
+            assertEquals("case $i", 0, k.orphans(parties))
+            assertEquals("case $i", 1, k.lostLinks())
+        }
+        val k = whole().also { it.carries(products, billLines) }
+        assertEquals(10L, k.productKept(10)); assertNull(k.productKept(11)); assertNull(k.productKept(null))
+        assertEquals(100L, k.billLineKept(100)); assertNull(k.billLineKept(101)); assertNull(k.billLineKept(null))
     }
 
     @Test
@@ -92,16 +112,16 @@ class BigKeysTest {
                 for (s in sales) sale(s)
                 for (l in lines) saleLine(l)
             }
-            // The list path's formula before 17 Nov 2026, row by row.
+            // Row by row, as a list would count them: the missing parents, and (since 22 Dec 2026, B-01) the lost links.
             val entryIds = entries.map { it.id }.toSet()
-            val expected = lines.count { it !in sales } +
-                entries.count { it.productId != null && it.productId !in productIds } +
-                items.count { it.entryId !in entryIds } +
+            val holes = lines.count { it !in sales } + items.count { it.entryId !in entryIds } + entries.count { it.partyId !in partyIds }
+            val lost = entries.count { it.productId != null && it.productId !in productIds } +
                 items.count { it.productId != null && it.productId !in productIds } +
                 items.count { it.billItemId != null && it.billItemId !in billItemIds } +
-                entries.count { it.billItemId != null && it.billItemId !in billItemIds } +
-                entries.count { it.partyId !in partyIds }
-            assertEquals("round $round", expected, k.orphans(partyIds, productIds, billItemIds))
+                entries.count { it.billItemId != null && it.billItemId !in billItemIds }
+            k.carries(productIds, billItemIds)
+            assertEquals("round $round", holes, k.orphans(partyIds))
+            assertEquals("round $round lost", lost, k.lostLinks())
             for (e in entries) assertEquals("round $round pair", e.paired?.takeIf { it in entryIds }, k.pairKept(e.paired))
         }
     }

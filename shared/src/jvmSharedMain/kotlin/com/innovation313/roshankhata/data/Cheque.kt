@@ -105,3 +105,6 @@ data class ChequeWithParty(
     /** The cheque's picture, when one was kept (schema 43). */
     val photoPath: String? = null
 )
+
+/** Pending cheques at or past their date: [received] to bank, [issued] the shop's own, to be cashed ([KhataDao.observeDueCheques]). */
+data class DueCheques(val received: Int, val issued: Int)

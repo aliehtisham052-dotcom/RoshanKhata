@@ -44,7 +44,7 @@ object ProductCsv {
                     p.name, p.category.orEmpty(), p.company.orEmpty(), p.defaultUnit.orEmpty(),
                     p.salePrice?.let(LedgerCsv::plain).orEmpty(), p.creditPrice?.let(LedgerCsv::plain).orEmpty(),
                     p.costPrice?.let(LedgerCsv::plain).orEmpty(), p.barcode?.let(::asText).orEmpty(),
-                    p.lowStockLevel?.let(LedgerCsv::plain).orEmpty(), p.productType.orEmpty()
+                    p.lowStockLevel?.let(com.innovation313.roshankhata.ui.Format::plain).orEmpty(), p.productType.orEmpty()
                 )
             )
         }
@@ -70,32 +70,76 @@ object ProductCsv {
     )
 
     /**
+     * What a file holds and where it was read (H2-13, 22 Dec 2026): [nameFrom] and [priceFrom], the headings of the
+     * name's and the sale price's columns (null without a heading row), and how many figures were [unreadable], a price
+     * below zero among them; [why] when the file is no list at all or no column of it is a name.
+     */
+    data class Read(
+        val rows: List<Row>,
+        val nameFrom: String? = null,
+        val priceFrom: String? = null,
+        val unreadable: Int = 0,
+        val why: CsvImport.Why? = null
+    )
+
+    /** A picked file read whole: its kind first ([CsvImport.kindOf]), then its rows. */
+    fun read(bytes: ByteArray): Read = CsvImport.kindOf(bytes)?.let { Read(emptyList(), why = it) } ?: read(CsvImport.decode(bytes))
+
+    /** The rows alone; [read] also says where they were read, and why there are none. */
+    fun parse(text: String): List<Row> = read(text).rows
+
+    /**
      * Reads a file this wrote, or any sheet whose header names its columns in
      * English (name / product / item, price / rate, barcode / code, cost,
      * unit, company / brand, category). A file with no header is read as
      * name, price, barcode. Rows without a name are dropped.
      */
-    fun parse(text: String): List<Row> {
-        val table = CsvImport.cells(text.removePrefix("﻿")).filter { r -> r.any { it.isNotBlank() } }
-        if (table.isEmpty()) return emptyList()
-        val first = table.first().map { it.trim().lowercase() }
+    fun read(text: String): Read {
+        val table = CsvImport.cells(text.removePrefix("\uFEFF")).filter { r -> r.any { it.isNotBlank() } }
+        if (table.isEmpty()) return Read(emptyList())
         val dots = CsvImport.dotGroups(text)
-        fun amount(s: String): Double? = CsvImport.amount(s, dots)
-        val hasHeader = first.any { h -> h.isNotEmpty() && HEADER_WORDS.values.any { ws -> ws.any { h.contains(it) } } } && first.none { amount(it) != null }
-        val body = if (hasHeader) table.drop(1) else table
-        fun col(key: String): Int? = if (!hasHeader) DEFAULT_COLS[key] else first.indices.firstOrNull { i -> HEADER_WORDS.getValue(key).any { first[i].contains(it) } && EXCLUDE[key]?.none { first[i].contains(it) } ?: true }
-        val cols = HEADER_WORDS.keys.associateWith { col(it) }
+        fun heads(r: List<String>) = r.map { it.trim().lowercase() }
+        fun kinds(h: String) = HEADER_WORDS.keys.filter { fits(it, h) }
+        // A heading may hold a digit ("Price 1"); a row with a figure under no known word is a product's.
+        fun isHead(r: List<String>, atLeast: Int) = heads(r).let { h ->
+            h.none { kinds(it).isEmpty() && CsvImport.amount(it, dots) != null } && h.flatMap(::kinds).distinct().size >= atLeast &&
+                h.count { CsvImport.amount(it, dots) != null } * 2 <= h.size
+        }
+        val headAt = table.take(10).indexOfFirst { isHead(it, 2) }.takeIf { it >= 0 } ?: 0.takeIf { isHead(table[0], 1) }
+        val shown = headAt?.let { at -> table[at].map { it.trim() } }.orEmpty()
+        val first = heads(shown)
+        val cols = HEADER_WORDS.keys.associateWith { key ->
+            if (headAt == null) DEFAULT_COLS[key]
+            // "Item Name" over "Item": a heading with a word for "name" is the name's before any other.
+            else first.indices.filter { fits(key, first[it]) }.let { at ->
+                if (key == "name") at.firstOrNull { i -> NAME_ITSELF.any { it in first[i] } } ?: at.firstOrNull() else at.firstOrNull()
+            }
+        }
+        if (cols["name"] == null) return Read(emptyList(), why = CsvImport.Why.UNCLEAR_COLUMNS)
         fun cell(r: List<String>, key: String): String? = cols[key]?.let { r.getOrNull(it)?.trim()?.ifEmpty { null } }
-        return body.mapNotNull { r ->
+        var unread = 0
+        fun figure(r: List<String>, key: String): Double? {
+            val c = cell(r, key) ?: return null
+            return CsvImport.amount(c, dots)?.takeIf { it >= 0.0 } ?: null.also { unread++ }
+        }
+        val rows = table.drop(headAt?.plus(1) ?: 0).mapNotNull { r ->
             val name = cell(r, "name") ?: return@mapNotNull null
             Row(
                 name = name, category = cell(r, "category"), company = cell(r, "company"), unit = cell(r, "unit"),
-                salePrice = cell(r, "sale")?.let { amount(it) }, creditPrice = cell(r, "credit")?.let { amount(it) },
-                costPrice = cell(r, "cost")?.let { amount(it) }, barcode = cell(r, "barcode")?.let(::barcodeOf),
-                lowStock = cell(r, "low")?.let { amount(it) }, type = cell(r, "type")
+                salePrice = figure(r, "sale"), creditPrice = figure(r, "credit"), costPrice = figure(r, "cost"),
+                barcode = cell(r, "barcode")?.let(::barcodeOf), lowStock = figure(r, "low"), type = cell(r, "type")
             )
         }
+        return Read(rows, cols["name"]?.let(shown::getOrNull), cols["sale"]?.let(shown::getOrNull), unread)
     }
+
+    private fun fits(key: String, head: String): Boolean =
+        head.isNotEmpty() && HEADER_WORDS.getValue(key).any { it in head } && EXCLUDE[key].orEmpty().none { it in head } &&
+            !(key == "name" && NOT_NAME.containsMatchIn(head))
+
+    private val NAME_ITSELF = listOf("name", "naam", "nama", "نام", "نالو", "اسم", "नाम", "নাম")
+    /** "Item Code", "Product ID", "Item Category": about the product, not what it is called (H2-13). */
+    private val NOT_NAME = Regex("\\b(id|code|no|number|sku|ean|barcode|category|type|group|price|rate|cost|unit|qty|quantity|kode)\\b")
 
     /**
      * What a column may be called, in English and in each of the app's other
@@ -124,9 +168,10 @@ object ProductCsv {
     /**
      * A barcode written so Excel keeps it as text (21 Oct 2026, the critical
      * review): a bare 13-digit code opened in Excel became 8.96E+12, and saved
-     * back it WAS 8.96E+12. ="8964000000123" shows as the code and stays one.
+     * back it WAS 8.96E+12. ="8964000000123" shows as the code and stays one. So does a short one that begins with 0,
+     * whose zeros a spreadsheet drops (H2-18, 22 Dec 2026).
      */
-    fun asText(code: String): String = if (code.all(Char::isDigit) && code.length > 11) "=\"$code\"" else code
+    fun asText(code: String): String = if (code.isNotEmpty() && code.all(Char::isDigit) && (code.length > 11 || code[0] == '0')) "=\"$code\"" else code
 
     /** A barcode read back: Excel's ="..." undone; a code Excel already turned into 8.96E+12 is lost, so nothing. */
     fun barcodeOf(cell: String): String? {
@@ -138,22 +183,24 @@ object ProductCsv {
 
     private val DEFAULT_COLS = mapOf("name" to 0, "sale" to 1, "barcode" to 2)
 
-    /** What an import would do, for the owner to confirm. */
-    data class Plan(val toAdd: List<Row>, val toUpdate: List<Pair<Product, Row>>, val barcodeClashes: Int)
+    /** What an import would do, for the owner to confirm; [repeats]: rows left out because their name was already in the file. */
+    data class Plan(val toAdd: List<Row>, val toUpdate: List<Pair<Product, Row>>, val barcodeClashes: Int, val repeats: Int = 0)
 
     fun plan(rows: List<Row>, existing: List<Product>): Plan {
         val byKey = existing.filter { !it.isDeleted }.associateBy { it.nameKey }
         val codes = existing.filter { !it.isDeleted && it.barcode != null }.associateBy { it.barcode!! }
-        val add = ArrayList<Row>(); val update = ArrayList<Pair<Product, Row>>(); var clashes = 0
+        val add = ArrayList<Row>(); val update = ArrayList<Pair<Product, Row>>(); var clashes = 0; var repeats = 0
         val seen = HashSet<String>()
+        val fileCodes = HashSet<String>()
         for (r in rows) {
             val key = ProductName.key(r.name)
-            if (!seen.add(key)) continue
+            if (!seen.add(key)) { repeats++; continue }
             val have = byKey[key]
-            r.barcode?.let { b -> codes[b]?.let { owner -> if (owner.nameKey != key) clashes++ } }
+            // A code another product has, in the book or higher in this file (H2-17), is not taken twice.
+            r.barcode?.let { b -> val owner = codes[b]; if ((owner != null && owner.nameKey != key) || !fileCodes.add(b)) clashes++ }
             if (have == null) add += r else update += have to r
         }
-        return Plan(add, update, clashes)
+        return Plan(add, update, clashes, repeats)
     }
 
     /** The product a row updates: filled cells replace, blank cells leave the old value. */

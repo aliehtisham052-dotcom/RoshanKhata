@@ -70,7 +70,6 @@ object CashFlow {
         return items(plans, cheques, harvests, dao.cashFlowBillsOnce(), owed)
     }
 
-    private const val DAY = 24L * 60 * 60 * 1000
     /** More than nothing by the money contract ([Money.isPositive]: half the shop's coin), not a fixed 0.004 (D4, BC-294). */
     private fun pos(v: Double) = Money.isPositive(v)
 
@@ -86,11 +85,15 @@ object CashFlow {
             if (pos(c.amount)) out += Item(c.due, c.partyId, c.name, c.amount, if (c.toReceive) Kind.CHEQUE_IN else Kind.CHEQUE_OUT)
         }
         val onPlan = HashSet<Long>()
-        plans.forEach { p ->
+        // A cheque from the same customer is most likely this instalment. It pays one plan, not each of them (22 Dec 2026,
+        // RK-018): used up over his plans, the soonest due first.
+        val unused = HashMap(chequeIn)
+        plans.sortedBy { it.due ?: Long.MAX_VALUE }.forEach { p ->
             onPlan += p.partyId
             val due = p.due ?: return@forEach
-            // A cheque from the same customer is most likely this instalment.
-            val left = p.left - (chequeIn[p.partyId] ?: 0.0)
+            val cheque = minOf(unused[p.partyId] ?: 0.0, p.left.coerceAtLeast(0.0))
+            if (cheque > 0.0) unused[p.partyId] = (unused[p.partyId] ?: 0.0) - cheque
+            val left = p.left - cheque
             if (!pos(left)) return@forEach
             val next = minOf(p.instalment?.takeIf { pos(it) } ?: left, left)
             out += Item(due, p.partyId, p.name, next, Kind.PLAN)
@@ -116,13 +119,14 @@ object CashFlow {
     }
 
     fun outlook(all: List<Item>, undated: Int, today: Long, days: Int): Outlook {
-        val end = today + days * DAY
+        // Whole days by the calendar, the last of them included (22 Dec 2026, H3-23): what is due "in 30 days" is in the next 30.
+        val end = DaySpans.dayStartAfter(today, days + 1)
         val ahead = all.filter { it.date in today until end }
         val overdue = all.filter { it.date < today }
         val weeks = ArrayList<Week>()
         var from = today
         while (from < end) {
-            val to = minOf(from + 7 * DAY, end)
+            val to = minOf(DaySpans.dayStartAfter(from, 7), end)
             val inWeek = ahead.filter { it.date in from until to }
             // Bills already late are due now: they weigh on the first week.
             val lateOut = if (from == today) overdue.filter { !it.kind.isIn }.sumOf { it.amount } else 0.0

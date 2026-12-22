@@ -131,7 +131,7 @@ object Payroll {
         val leave = statuses.count { it == LEAVE }
         val days = daysInMonth.coerceAtLeast(1)
         val worked = (days - absent - 0.5 * half).coerceIn(0.0, days.toDouble())
-        val earned = Math.round(salary * worked / days * 100.0) / 100.0
+        val earned = Money.round(salary * worked / days)
         val live = payments.filter { !it.isDeleted }
         return Month(
             absent, half, leave, earned,
@@ -152,3 +152,6 @@ object Payroll {
         return Triple(from, c.timeInMillis, days)
     }
 }
+
+/** A staff member's name is not changed while he has a shift open: the shift is kept by that name (22 Dec 2026, H4-16). */
+class StaffRenameRefused : IllegalArgumentException("a shift is open under the old name")

@@ -90,7 +90,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F09 Sales report revenue
 - Function: `data/SalesReport.kt::SoldLine.revenue`
-- Reads: sale_items, entry_items, sales, transactions via soldLinesBetween/khataSaleRowsBetween/walkInSoldLinesBetween
+- Reads: sale_items, entry_items, sales, transactions via soldLinesBetween/khataSaleRowsBetween; goods brought back on the khata (khataReturnRowsBetween) join the returns line and leave the gross (A-02, 22 Dec 2026)
 - Window: [from,to) by ticket or entry day
 - Left out: held tickets; voided; Qarz-e-Hasna; refunds; suppliers; OPENING; binned parties, tickets and khata rows alike (D7, BC-981, BC-1041); revenue is EX tax
 - Rounding: TicketSpread largest-remainder per ticket; LineMath for khata lines. A returned line gives back its sold line's spread (BC-262), and a line returned in parts its running share rounded once (`ReturnedLine.backBefore`, D3, BC-293), so the parts add up to the line
@@ -130,7 +130,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F13 Profit (Insights, Hudhud)
 - Function: `data/Profit.kt::Profit.between`, `data/Profit.kt::Profit.thisMonth`, `data/Profit.kt::Profit.lastMonth`, `data/MonthWindow.kt::MonthWindow.done`
-- Reads: profitSaleLinesBetween, profitPurchaseLinesBefore, cashbookExpensesBetween, staffPaidBetween
+- Reads: profitSaleLinesBetween (khata lines only), soldLinesBetween and returnedLinesBetween (every counter ticket and return, tax out; A-01, 22 Dec 2026), profitPurchaseLinesBefore, cashbookExpensesBetween, staffPaidBetween
 - Window: [from,to); this month is the month start up to now [first, now + 1) and today the day so far [midnight, now + 1) (MonthWindow, D15-19, BC-1360 and BC-1361 fixed 16 Dec 2026: the page's and the cards' profit took the whole calendar month); last month whole
 - Left out: Qarz-e-Hasna, refunds; walk-in 'Return' refunds not expense
 - Rounding: khata revenue qty*rate*charged UNROUNDED; Money.round of totals
@@ -182,7 +182,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/KhataDao.kt::customerReceivedBetween`
 - Reads: transactions isGiven=0 customers no goods; cashbook Sale income
 - Window: [from,to)
-- Left out: goods returns; owner's own cash put in cashbook; suppliers; OPENING
+- Left out: goods returns; goods bought from a customer on a supplier bill (A-12, 22 Dec 2026); owner's own cash put in cashbook; suppliers; OPENING
 - Rounding: none
 - Gate: REPORTS (Hudhud)
 - Shown on: Insights, 21:00 notice, Hudhud 'collected'

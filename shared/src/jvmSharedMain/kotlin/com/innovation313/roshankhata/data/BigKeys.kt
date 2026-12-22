@@ -6,9 +6,12 @@ package com.innovation313.roshankhata.data
  * page at a time ([BackupCodec.readPages]) cannot hold the rows to check them; it keeps these instead, and the list
  * path feeds the very same keys from its lists ([BackupCodec]'s parseRoot), so the two can never judge a file apart.
  *
- * Two rules live here: [orphans] — a row that points at something the file does not carry is a hole, and a file with
- * holes is refused — and [pairKept] — a cash-sale pairing whose other half is not in the file is cleared, not counted
- * as a hole (3 Nov 2026 audit, C1). Plain Kotlin on purpose: the shared harness runs its test.
+ * Two rules live here. [orphans]: a row whose PARENT the file does not carry (an entry with no party, a goods line with
+ * no entry, a ticket's line with no ticket) is a hole, and a file with holes is refused. [pairKept], [productKept] and
+ * [billLineKept]: a note a row stands without — the other half of a cash sale (3 Nov 2026 audit, C1), and since
+ * 22 Dec 2026 (B-01) the product or the batch it names — is cleared when it leads nowhere, never counted as a hole.
+ * Until then a supplier bill deleted for good left its sold batches' numbers on the sales, and every copy of such a
+ * book was refused whole. Plain Kotlin on purpose: the shared harness runs its test.
  */
 class BigKeys {
     private var entryIds = LongArray(1024)
@@ -24,6 +27,10 @@ class BigKeys {
     private val itemProduct = HashMap<Long, Int>()
     private val itemBillItem = HashMap<Long, Int>()
     private val lineSale = HashMap<Long, Int>()
+    private val lineProduct = HashMap<Long, Int>()
+    private val lineBillItem = HashMap<Long, Int>()
+    private var products: Set<Long> = emptySet()
+    private var billLines: Set<Long> = emptySet()
 
     /** How many entries were taken. */
     val entries: Int get() = entryCount
@@ -51,7 +58,23 @@ class BigKeys {
     fun sale(id: Long) { saleIds += id }
 
     /** One line or payment of a ticket, by the ticket it belongs to. */
-    fun saleLine(saleId: Long) = bump(lineSale, saleId)
+    fun saleLine(saleId: Long, productId: Long? = null, billItemId: Long? = null) {
+        bump(lineSale, saleId)
+        productId?.let { bump(lineProduct, it) }
+        billItemId?.let { bump(lineBillItem, it) }
+    }
+
+    /** The products and bill lines the file carries, read before [productKept], [billLineKept] and [lostLinks] are asked. */
+    fun carries(productIds: Set<Long>, billItemIds: Set<Long>) {
+        products = productIds
+        billLines = billItemIds
+    }
+
+    /** A row's product as the restore writes it: kept when the file carries it, else cleared (B-01). */
+    fun productKept(id: Long?): Long? = id?.takeIf { it in products }
+
+    /** A row's batch (the bill line it came from) as the restore writes it: kept when the file carries it, else cleared (B-01). */
+    fun billLineKept(id: Long?): Long? = id?.takeIf { it in billLines }
 
     /** Whether the file carries the entry [id]. */
     fun hasEntry(id: Long): Boolean {
@@ -65,19 +88,17 @@ class BigKeys {
     /** A cash-sale pairing as the restore writes it: kept when its other half is in the file, else cleared (C1). */
     fun pairKept(paired: Long?): Long? = paired?.takeIf { hasEntry(it) }
 
+    private fun missing(m: Map<Long, Int>, has: (Long) -> Boolean) = m.entries.sumOf { (id, n) -> if (has(id)) 0 else n }
+
     /**
-     * The rows of the big tables that point at nothing the file carries: an entry's party (always named), product or
-     * bill line; a goods line's entry, product or bill line; a ticket's line or payment's ticket. [partyIds],
-     * [productIds] and [billItemIds] are the file's own (its parties, products and bill lines).
+     * The rows of the big tables whose parent the file does not carry: an entry's party, a goods line's entry, a
+     * ticket's line's or payment's ticket. [partyIds] are the file's own parties.
      */
-    fun orphans(partyIds: Set<Long>, productIds: Set<Long>, billItemIds: Set<Long>): Int {
-        fun missing(m: Map<Long, Int>, has: (Long) -> Boolean) = m.entries.sumOf { (id, n) -> if (has(id)) 0 else n }
-        return missing(entryParty) { it in partyIds } +
-            missing(entryProduct) { it in productIds } +
-            missing(entryBillItem) { it in billItemIds } +
-            missing(itemEntry) { hasEntry(it) } +
-            missing(itemProduct) { it in productIds } +
-            missing(itemBillItem) { it in billItemIds } +
-            missing(lineSale) { it in saleIds }
-    }
+    fun orphans(partyIds: Set<Long>): Int =
+        missing(entryParty) { it in partyIds } + missing(itemEntry) { hasEntry(it) } + missing(lineSale) { it in saleIds }
+
+    /** How many product and batch numbers of the big tables lead nowhere in the file, and are cleared ([carries] first). */
+    fun lostLinks(): Int =
+        listOf(entryProduct, itemProduct, lineProduct).sumOf { m -> missing(m) { it in products } } +
+            listOf(entryBillItem, itemBillItem, lineBillItem).sumOf { m -> missing(m) { it in billLines } }
 }

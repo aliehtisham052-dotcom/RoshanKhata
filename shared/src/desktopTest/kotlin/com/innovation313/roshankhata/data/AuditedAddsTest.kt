@@ -56,6 +56,20 @@ class AuditedAddsTest {
         assertEquals(listOf("1800000000000", null), dao.rows(AuditAction.PLAN_NEXT_DUE).map { it.detail })
     }
 
+    /** 22 Dec 2026 (RK-036): a cheque and a document typed in, and a document changed, left no name. */
+    @Test
+    fun `a cheque and a document leave their rows too`() = withBook { dao ->
+        val party = dao.insertParty(Party(name = "Audit Test Customer"))
+        val cheque = dao.insertChequeAudited(Cheque(partyId = party, amount = 1234.5, isReceived = true, dueDate = 1_800_000_000_000L))
+        assertEquals(listOf(cheque to "1,234.50"), dao.rows(AuditAction.CHEQUE_ADDED).map { it.refId to it.detail })
+        val items = listOf(InvoiceItem(invoiceId = 0, itemName = "Test Seed", quantity = 1.0, rate = 10.0))
+        val doc = dao.saveInvoiceWithItems(Invoice(customerName = "Audit Test Customer"), items)
+        val number = dao.getInvoice(doc)!!.invoiceNumber
+        assertEquals(listOf(doc to number), dao.rows(AuditAction.DOC_ADDED).map { it.refId to it.detail })
+        dao.updateInvoiceWithItems(dao.getInvoice(doc)!!, items)
+        assertEquals(listOf(doc to number), dao.rows(AuditAction.DOC_EDITED).map { it.refId to it.detail })
+    }
+
     @Test
     fun `a face or a card token never puts back the rest of the row from an old copy`() = withBook { dao ->
         val id = dao.insertPartyAudited(Party(name = "Old Name"))

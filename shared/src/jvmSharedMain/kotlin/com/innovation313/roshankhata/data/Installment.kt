@@ -89,6 +89,14 @@ data class Installment(
     val uid: String? = Uid.next()
 )
 
+/**
+ * A plan, or an instalment on one, that would go the wrong way (22 Dec 2026, RK-002): a plan is money owed to the shop.
+ * [Why.YOU_OWE]: the shop owes this party. [Why.OWES_NOTHING] is kept for the forms' own use; the book never refuses for it.
+ */
+class PlanRefused(val why: Why) : IllegalArgumentException("plan refused: $why") {
+    enum class Why { OWES_NOTHING, YOU_OWE }
+}
+
 /** A plan with its progress, for display. */
 data class PlanProgress(
     val id: Long,

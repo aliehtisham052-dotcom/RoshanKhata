@@ -43,9 +43,13 @@ object LedgerCsv {
         return sb.toString()
     }
 
-    /** A whole number stays whole; paise appear only when they exist. */
+    /**
+     * Money: a whole number stays whole; paise appear only when they exist. Never fewer decimals than the currency has
+     * (H2-12, 22 Dec 2026: a dinar's fils were rounded away, and the untouched file changed the prices when read back).
+     */
     fun plain(value: Double): String =
-        if (value % 1.0 == 0.0) "%.0f".format(Digits.FIGURES, value) else "%.2f".format(Digits.FIGURES, value)
+        if (value % 1.0 == 0.0) "%.0f".format(Digits.FIGURES, value)
+        else "%.${maxOf(2, Currency.decimals())}f".format(Digits.FIGURES, value)
 
     // Quoted, and a name or note Excel would run as a formula made text (CsvCell, R153).
     private fun row(sb: StringBuilder, cells: List<String>) = CsvCell.appendRow(sb, cells)

@@ -17,17 +17,17 @@ package com.innovation313.roshankhata.data
 object CsvCell {
 
     private val FIGURE = Regex("^[+-]?[0-9][0-9.,]*$")
-    private val BARCODE_TEXT = Regex("^=\"[0-9]+\"$")
+    private val BARCODE_TEXT = Regex("^=\"\\+?[0-9]+\"$")
 
-    private fun risky(c: Char) = c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r'
+    private fun risky(c: Char?) = c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r'
 
     /** [text] safe to open in a spreadsheet, not yet quoted. */
     fun guard(text: String): String =
-        if (text.isEmpty() || !risky(text[0]) || FIGURE.matches(text) || BARCODE_TEXT.matches(text)) text else "'$text"
+        if (!risky(text.trimStart('\'').firstOrNull()) || FIGURE.matches(text) || BARCODE_TEXT.matches(text)) text else "'$text"
 
     /** [guard] undone: a cell read from a file this app wrote. Only the mark [guard] puts is taken off. */
     fun unguard(cell: String): String =
-        if (cell.length >= 2 && cell[0] == '\'' && risky(cell[1])) cell.substring(1) else cell
+        if (cell.startsWith('\'') && risky(cell.trimStart('\'').firstOrNull())) cell.substring(1) else cell
 
     /** The cell as written in the file: guarded, quoted, its quotes doubled. */
     fun quote(text: String): String = "\"" + guard(text).replace("\"", "\"\"") + "\""

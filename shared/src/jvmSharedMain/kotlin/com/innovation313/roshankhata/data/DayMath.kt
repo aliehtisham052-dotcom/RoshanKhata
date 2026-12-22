@@ -39,4 +39,10 @@ object DayMath {
             timeInMillis = millis
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
+
+    /**
+     * Calendar days from the day of [from] to the day of [to] (22 Dec 2026, RK-146): 1 for tomorrow at any hour of today,
+     * 0 for today, minus once it is past. Dividing the milliseconds read "today" on the day before, and a 23-hour day short.
+     */
+    fun daysBetween(from: Long, to: Long): Int = (dayNumber(to) - dayNumber(from)).toInt()
 }

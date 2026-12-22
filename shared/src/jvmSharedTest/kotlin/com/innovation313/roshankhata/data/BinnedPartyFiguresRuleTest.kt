@@ -45,7 +45,7 @@ class BinnedPartyFiguresRuleTest {
     /** The money figures read across the book (the screens' and Hudhud's): each must leave a binned party out. */
     private val moneyFigures = listOf(
         "salesTotalBetween", "salesCountBetween", "firstSaleAt", "topProductsBetween", "topCustomersBetween",
-        "profitSaleLinesBetween", "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween",
+        "profitSaleLinesBetween", "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween", "khataReturnRowsBetween", "peopleInReport", "sentBackTotals",
         "salesRegister", "salesAdjustments", "productsSoldSince", "givenBetween", "receivedBetween", "entryCountBetween",
         "khataCashBetween", "khataCashBy",
         // already asked it before BC-981
@@ -139,7 +139,7 @@ class BinnedPartyFiguresRuleTest {
         // parked tickets: nothing posted yet
         "observeHeldSales" to "held", "observeHeldCount" to "held", "heldSalesOnce" to "held",
         // the book's housekeeping: numbering, backup, sync, the bin's own view, which row a ticket or return owns
-        "highestSaleNumber" to "book", "highestReturnNumber" to "book", "allSalesForBackup" to "book",
+        "highestSaleNumber" to "book", "highestReturnNumber" to "book", "returnIdByUid" to "book", "allSalesForBackup" to "book",
         "salesPageForBackup" to "book", "allReturnsForBackup" to "book", "saleUids" to "book", "returnUids" to "book",
         "saleNumberUsed" to "book", "returnNumberUsed" to "book", "observeDeletedCash" to "book", "entryOwner" to "book",
         "cashOwner" to "book", "cashbookCashBy" to "book",
@@ -254,7 +254,8 @@ class BinnedPartyFiguresRuleTest {
 
     /** The supplier-bill queries a figure, a screen's list or Hudhud reads: each must leave a binned supplier's bills out. */
     private val billFigures = listOf(
-        "observeBills", "cashFlowBillsOnce", "supplierRateLinesOnce", "purchaseRegister", "cashBillsBetween", "billsAndStaffCashBetween"
+        "observeBills", "cashFlowBillsOnce", "supplierRateLinesOnce", "purchaseRegister", "cashBillsBetween", "billsAndStaffCashBetween",
+        "purchaseBillTotals"
     )
 
     /** Queries over supplier_bills that rightly count a binned supplier's bills, by reason. A new one goes in one list or the other. */
@@ -263,7 +264,7 @@ class BinnedPartyFiguresRuleTest {
         "getBill" to "own", "latestBillId" to "own",
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
-        "batchRowsOnce" to "stock", "findByBatch" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",
+        "batchRowsOnce" to "stock", "findByBatch" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",
         "batchesOfProduct" to "stock", "purchasesOfProduct" to "stock", "datedPurchasesOfProduct" to "stock",
         "purchaseRatesNewestFirst" to "stock", "lastPurchaseRate" to "stock", "profitPurchaseLinesBefore" to "stock",
         "schemePurchased" to "stock", "schemeUnpricedLines" to "stock",

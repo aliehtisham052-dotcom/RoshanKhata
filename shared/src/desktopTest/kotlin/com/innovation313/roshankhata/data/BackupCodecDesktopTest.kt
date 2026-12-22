@@ -85,6 +85,28 @@ class BackupCodecDesktopTest {
         }
     }
 
+    /** 22 Dec 2026 (RK-030): the seal choice and the reminders' payment details were in no backup. */
+    @Test
+    fun everyShopSettingIsInTheProfile() {
+        val dir = java.nio.file.Files.createTempDirectory("rk-every-setting").toFile()
+        try {
+            val a = FileShopSettings(java.io.File(dir, "a.properties"))
+            val other = SealChoice.entries.first { it != a.sealChoice() }
+            a.setSealChoice(other)
+            a.setPaymentOnReminder(false)
+            fun copy(json: org.json.JSONObject) = org.json.JSONObject(v7).put("businessProfile", json).toString()
+            val b = FileShopSettings(java.io.File(dir, "b.properties"))
+            BackupCodec.restoreProfile(b, BackupCodec.parseText(copy(BackupCodec.profileToJson(a))).second!!.businessProfile!!)
+            assertEquals(other to false, b.sealChoice() to b.paymentOnReminder())
+            // A copy from before carries neither: the shop's own choice stays.
+            BackupCodec.restoreProfile(b, BackupCodec.parseText(v7).second!!.businessProfile!!)
+            assertEquals(other to false, b.sealChoice() to b.paymentOnReminder())
+        } finally {
+            ShopCalendar.useForTest(ShopCalendar.Kind.GREGORIAN)
+            dir.deleteRecursively()
+        }
+    }
+
     @Test
     fun `a payment's reference survives export and restore on the computer`() {
         // Format 16 (28 Oct 2026, schema 39): the transfer id, TID or cheque number a khata or

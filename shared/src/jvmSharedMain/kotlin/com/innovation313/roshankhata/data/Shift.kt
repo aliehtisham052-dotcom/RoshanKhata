@@ -107,3 +107,8 @@ object ShiftMath {
         Money.isNotZero(counted - expected) && note.isNullOrBlank()
 }
 
+
+/** Why a shift was not opened or not closed, as a kind the screen words (22 Dec 2026, RK-142), never read out of a message. */
+class ShiftRefused(val why: Why, message: String = "shift refused: $why") : IllegalArgumentException(message) {
+    enum class Why { ALREADY_OPEN, REASON_NEEDED }
+}

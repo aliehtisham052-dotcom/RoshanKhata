@@ -221,10 +221,10 @@ object InvoiceMath {
             discountAmount.coerceIn(0.0, subtotal.coerceAtLeast(0.0))
         } else {
             // A percentage past 100 or below 0 cannot make a negative total (M131 / L131).
-            discountPercent?.takeIf { it != 0.0 }?.let { LineMath.round((subtotal * it / 100.0).coerceIn(0.0, subtotal.coerceAtLeast(0.0))) } ?: 0.0
+            discountPercent?.takeIf { it != 0.0 }?.let { Money.percentOf(subtotal, it).coerceIn(0.0, subtotal.coerceAtLeast(0.0)) } ?: 0.0
         }
         val afterDiscount = LineMath.round(subtotal - discountAmount)
-        val taxAmount = taxPercent?.takeIf { it != 0.0 }?.let { LineMath.round(afterDiscount * it / 100.0) } ?: 0.0
+        val taxAmount = taxPercent?.takeIf { it != 0.0 }?.let { Money.percentOf(afterDiscount, it) } ?: 0.0
         val charge = additionalChargeAmount ?: 0.0
         val grandTotal = LineMath.round(afterDiscount + taxAmount + charge)
         val received = receivedAmount ?: 0.0

@@ -103,7 +103,7 @@ object RestoreCheck {
 
     private const val PAGE = 2_000
 
-    private fun money(v: Double) = Math.round(v * 100).toString()
+    private fun money(v: Double) = Money.minor(v).toString()
     private fun nameKey(name: String?) = name.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ")
 
     suspend fun of(dao: KhataDao, there: BackupCodec.ParsedBackup): Loss {

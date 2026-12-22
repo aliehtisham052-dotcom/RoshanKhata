@@ -280,7 +280,7 @@ object SaleMath {
         val ownRates = live.any { (it.taxRate ?: 0.0) > 0.0 }
         val (tax, included) = if (!ownRates) {
             // The ticket's tax % on the whole, as it always was.
-            (taxPercent?.takeIf { it > 0.0 }?.let { LineMath.round(taxable * it / 100.0) } ?: 0.0) to 0.0
+            (taxPercent?.takeIf { it > 0.0 }?.let { Money.percentOf(taxable, it) } ?: 0.0) to 0.0
         } else {
             val taxes = lineTaxes(live, disc, taxPercent)
             var added = 0.0
@@ -292,6 +292,12 @@ object SaleMath {
         // Half up, as counters round (22 Oct 2026, the review: Math.rint rounds half to even — 100.50 to 100, 101.50 to 102).
         val grand = if (roundToWhole) java.math.BigDecimal.valueOf(exact).setScale(0, java.math.RoundingMode.HALF_UP).toDouble() else exact
         return Totals(subtotal, disc, taxable, tax, LineMath.round(grand - exact), LineMath.round(grand), included)
+    }
+
+    /** The tax already inside [amount] at [rate] per cent, r / (100 + r) of it, in decimals and rounded once (RK-017). */
+    private fun taxInside(amount: Double, rate: Double): Double {
+        val r = BigDecimal.valueOf(rate)
+        return BigDecimal.valueOf(amount).multiply(r).divide(r.add(BigDecimal(100)), LineMath.scale(), RoundingMode.HALF_UP).toDouble()
     }
 
     /**
@@ -309,9 +315,9 @@ object SaleMath {
             val base = l.lineTotal * share
             val r = l.taxRate?.takeIf { it > 0.0 }
             when {
-                r != null && l.taxIncluded == true -> LineMath.round(base * r / (100.0 + r))
-                r != null -> LineMath.round(base * r / 100.0)
-                taxPercent != null && taxPercent > 0.0 -> LineMath.round(base * taxPercent / 100.0)
+                r != null && l.taxIncluded == true -> taxInside(base, r)
+                r != null -> Money.percentOf(base, r)
+                taxPercent != null && taxPercent > 0.0 -> Money.percentOf(base, taxPercent)
                 else -> 0.0
             }
         }
@@ -521,6 +527,24 @@ object AuditAction {
     const val PLAN_ADDED = "plan_added"
     /** A plan's next payment day changed or cleared; detail the day's millis or nothing. */
     const val PLAN_NEXT_DUE = "plan_next_due"
+    /** A plan marked complete, opened again or deleted from a screen (22 Dec 2026, RK-036, RK-129): refId the plan. */
+    const val PLAN_CLOSED = "plan_closed"
+    const val PLAN_REOPENED = "plan_reopened"
+    const val PLAN_DELETED = "plan_deleted"
+    /** A cheque typed in (22 Dec 2026, RK-036): refId the cheque, detail its amount. */
+    const val CHEQUE_ADDED = "cheque_added"
+    /** A party's details changed, and his credit limit (detail the new limit, none when taken off): refId the party (22 Dec 2026). */
+    const val PARTY_EDITED = "party_edited"
+    const val CREDIT_LIMIT = "credit_limit"
+    /** Staff: added, changed, taken off the list, paid, a payment deleted (22 Dec 2026, H4-20): refId the row, never a PIN. */
+    const val STAFF_ADDED = "staff_added"
+    const val STAFF_EDITED = "staff_edited"
+    const val STAFF_REMOVED = "staff_removed"
+    const val STAFF_PAID = "staff_paid"
+    const val STAFF_PAY_DELETED = "staff_pay_deleted"
+    /** The shop's signature taken again; its name, address or bank details changed (22 Dec 2026). Written by the screens. */
+    const val SIGNATURE_REPLACED = "signature_replaced"
+    const val SHOP_DETAILS = "shop_details"
     const val CHEQUE_DELETED = "cheque_deleted"
     /** A pending cheque corrected ([KhataDao.editPendingCheque], 17 Nov 2026): refId the cheque, detail its amount. */
     const val CHEQUE_EDITED = "cheque_edited"
@@ -548,6 +572,8 @@ object AuditAction {
     const val BILL_DELETED = "bill_deleted"
     const val BILL_EDITED = "bill_edited"
     /** The documents (schema 40, 29 Oct 2026): a step taken, a customer's yes, a document dropped. */
+    const val DOC_ADDED = "doc_added"
+    const val DOC_EDITED = "doc_edited"
     const val DOC_CONVERTED = "doc_converted"
     const val DOC_ACCEPTED = "doc_accepted"
     const val DOC_CANCELLED = "doc_cancelled"
