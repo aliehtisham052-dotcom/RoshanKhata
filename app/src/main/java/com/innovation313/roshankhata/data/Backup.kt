@@ -595,7 +595,7 @@ object Backup {
     private fun forgetReminderSteps(context: Context) {
         val app = context.applicationContext ?: context
         for (name in listOf("reminder_ladder", "reminder_log", "send_log")) {
-            app.getSharedPreferences(name + Businesses.suffix(context), Context.MODE_PRIVATE).edit().clear().apply()
+            app.deleteSharedPreferences(name + Businesses.suffix(context))
         }
         if (ViewerMode.isOn(context)) ViewerMode.forgetTraces(app)
     }
