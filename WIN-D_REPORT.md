@@ -1,5 +1,5 @@
 # WIN-D report (Windows Home, Khata, entry) - 22 Dec 2026
-Branch batch-win-d-22dec, base 940c590f. 18 owned source files, 24 new test files (one is the helper DeskSource.kt), 5 tests extended.
+Branch batch-win-d-22dec, base 940c590f. 17 of the 18 owned source files changed (KhataControls.kt needed nothing), 20 new test classes and the helper DeskSource.kt, 5 tests extended.
 
 ## Read first
 - Nothing here was compiled against Compose or Room: CI is the first real compile. This branch does not compile alone; it needs WIN-A (DeskKit, press, DeskMotion.on, FluentField error), MONEY (C12 CsvImport.Read/Incoming, AuditAction.SIGNATURE_REPLACED), SHARED-UI (auditCodeWord) and STRINGS (20 keys, all found in wt-strings).
@@ -8,7 +8,7 @@ Branch batch-win-d-22dec, base 940c590f. 18 owned source files, 24 new test file
 
 ## What ran
 - Kotlin parser over all changed .kt files: 0 syntax errors (syntax only, no types).
-- 35 JUnit tests passed on a scratch copy: 13 test classes plus some methods of 6 others, with the real function bodies cut out of the sources. It covers the EXIF turn, crop box, faces, atomic pictures, money mask, phone check, preview ends, signatures after a restore (with a fake DAO), and source rules. Run before the last small commit (.bak clean-up).
+- 35 JUnit tests passed on a scratch copy: 13 test classes, some methods of 6 others and 2 scratch-only checks, with the real function bodies cut out of the sources. It covers the EXIF turn, crop box, faces, atomic pictures, money mask, phone check, preview ends, signatures after a restore (with a fake DAO), and source rules. Run before the last small commit (.bak clean-up).
 - Not run: the tests that need Room, Compose, Access or AppPrefs (EntrySaveOnce one-row test, DesktopAppLockWait, KhataLinkDesk stop, SignatureAfterRestoreDesk, HomeStates, BellRole, EntryDraftSurvivesLock data tests, DrawerFigure, AuditDetailWords).
 - scripts: check_repo_guards, check_dao_gates --ratchet, check_main_thread, check_bug_classes pass. The full merge gate was run only on the base, and only the part of its output I looked at was read; it was not run after the edits.
 
@@ -49,7 +49,7 @@ H2-01, H2-02, H2-03, H2-06, H2-07, H2-16 import preview (ImportPreviewTest); H4-
 - NEW_STRINGS_EXTRA: none.
 
 ## HAND_OVER
-- The bell's count in Main should use alertsFor(alerts), so a cashier's badge matches the rows he sees.
+- None: WIN-A's Main.kt already hides the cash-flow row for the bell and its count (bellFor); alertsFor in HomePane does the same again and is harmless.
 
 ## A person must check on the laptop
 Tab order, focus ring and Narrator names; cursor in the amount after F2; Home, Khata and edit party at 1093x535, text size Largest, Urdu and Indonesian; ledger columns with 9-digit amounts; an entry with six goods lines through App Lock; a sideways phone photo; the recovery code with Esc; clipboard held by another program; a restore on a book with signatures.
