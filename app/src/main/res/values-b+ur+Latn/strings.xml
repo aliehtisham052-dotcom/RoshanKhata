@@ -4483,6 +4483,14 @@
         <item quantity="one">%1$d product ka stock kam hai: %2$s. Order tayyar karne ke liye tap karein.</item>
         <item quantity="other">%1$d products ka stock kam hai: %2$s. Order tayyar karne ke liye tap karein.</item>
     </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">Aaj %1$d gahak ko yaad dehani</item>
+        <item quantity="other">Aaj %1$d gahakon ko yaad dehani</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d product ka stock kam hai. Order tayyar karne ke liye tap karein.</item>
+        <item quantity="other">%1$d products ka stock kam hai. Order tayyar karne ke liye tap karein.</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">aur %1$d mazeed batch</item>
         <item quantity="other">aur %1$d mazeed batch</item>
@@ -5689,4 +5697,5 @@
     <string name="hudhud_act_on_phone">Ye main phone par dikhata hoon. Yahan main likh kar jawab deta hoon.</string>
     <string name="hudhud_log_owner_only">Sawalon ki fehrist sirf malik khol sakte hain.</string>
     <!-- BATCH H: end. -->
+    <string name="muhar_proof_merged">Muhar lagi hai. Is ke baad gahak ko doosre khate se milaya gaya; is entry mein aur kuch nahi badla.</string>
 </resources>

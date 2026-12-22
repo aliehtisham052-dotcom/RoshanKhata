@@ -550,11 +550,13 @@ object PaymentVoice {
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) return
         ensureChannel(ctx)
         val money = Format.money(payment.amount)
-        val title = payment.sender?.let { ctx.getString(R.string.paisa_notif_title, Format.isolate(it), money, appName) }
+        // App Lock on: no name and no amount in the shade (H3-07, the owner's yes 22 Dec 2026); both wait behind the lock.
+        val locked = runCatching { AppLock.required(ctx) }.getOrDefault(true)
+        val title = if (locked) ctx.getString(R.string.paisa_notif_public) + " \u00b7 " + appName else payment.sender?.let { ctx.getString(R.string.paisa_notif_title, Format.isolate(it), money, appName) }
             ?: ctx.getString(R.string.paisa_notif_title_noname, money, appName)
         val body = when {
             matched == null -> ctx.getString(R.string.paisa_notif_pick)
-            runCatching { AppLock.required(ctx) }.getOrDefault(true) -> ctx.getString(R.string.paisa_notif_match_locked)
+            locked -> ctx.getString(R.string.paisa_notif_match_locked)
             else -> ctx.getString(R.string.paisa_notif_match, Format.isolate(matched))
         }
         val target = if (ticket.partyId != null) PartyDetailActivity::class.java else KhataActivity::class.java

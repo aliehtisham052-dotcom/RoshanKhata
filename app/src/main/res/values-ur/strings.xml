@@ -4483,6 +4483,14 @@
         <item quantity="one">%1$d پروڈکٹ کا اسٹاک کم ہے: %2$s۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
         <item quantity="other">%1$d پروڈکٹس کا اسٹاک کم ہے: %2$s۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
     </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">آج %1$d گاہک کو یاد دہانی</item>
+        <item quantity="other">آج %1$d گاہکوں کو یاد دہانی</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d پروڈکٹ کا اسٹاک کم ہے۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
+        <item quantity="other">%1$d پروڈکٹس کا اسٹاک کم ہے۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">اور %1$d مزید بیچ</item>
         <item quantity="other">اور %1$d مزید بیچ</item>
@@ -5689,4 +5697,5 @@
     <string name="hudhud_act_on_phone">یہ میں فون پر دکھاتا ہوں۔ یہاں میں لکھ کر جواب دیتا ہوں۔</string>
     <string name="hudhud_log_owner_only">سوالوں کی فہرست صرف مالک کھول سکتے ہیں۔</string>
     <!-- BATCH H: end. -->
+    <string name="muhar_proof_merged">مہر لگی ہے۔ اس کے بعد گاہک کو دوسرے کھاتے سے ملایا گیا؛ اس اندراج میں اور کچھ نہیں بدلا۔</string>
 </resources>

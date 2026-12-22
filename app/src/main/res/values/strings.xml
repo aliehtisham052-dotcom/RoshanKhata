@@ -4696,6 +4696,15 @@
         <item quantity="one">%1$d product is low: %2$s. Tap to prepare the order.</item>
         <item quantity="other">%1$d products are low: %2$s. Tap to prepare the order.</item>
     </plurals>
+    <!-- With App Lock on, a notice gives counts only, no name and no amount (H3-07, 22 Dec 2026). -->
+    <plurals name="auto_collect_count">
+        <item quantity="one">%1$d customer to remind today</item>
+        <item quantity="other">%1$d customers to remind today</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d product is low. Tap to prepare the order.</item>
+        <item quantity="other">%1$d products are low. Tap to prepare the order.</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">and %1$d more batch</item>
         <item quantity="other">and %1$d more batches</item>
@@ -5904,4 +5913,6 @@
     <string name="hudhud_act_on_phone">I do that on the phone. Here I answer in writing.</string>
     <string name="hudhud_log_owner_only">Only the owner can open the question log.</string>
     <!-- BATCH H: end. -->
+    <!-- H1-05 (22 Dec 2026): an entry sealed before its customer was merged with another record -->
+    <string name="muhar_proof_merged">Sealed. The customer was merged with another record since; nothing else of this entry has changed.</string>
 </resources>

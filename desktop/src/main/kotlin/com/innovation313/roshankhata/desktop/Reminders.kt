@@ -74,10 +74,14 @@ object Reminders {
         // Nobody could see it without a tray: the day is not used up.
         if (prefs.remindedDay(businessId) == day || !SystemTray.isSupported()) return
         val appName = words.text(W.app_name)
-        val (title, text) = dailyNotice(words, alerts.map { it.title }, lastBackupAt) ?: return
+        val (title, text) = dailyNotice(words, trayRows(alerts, prefs.hasPin()), lastBackupAt) ?: return
         show(appName, title, text, open)
         prefs.setRemindedDay(day, businessId)
     }
+
+    /** The bell's rows as the tray says them: their titles (no name is in one); with App Lock on, not the cash gap, whose title is an amount (H3-07). */
+    internal fun trayRows(alerts: List<LedgerAlerts.Alert>, locked: Boolean): List<String> =
+        alerts.filter { !locked || it.kind != LedgerAlerts.Kind.CASHFLOW }.map { it.title }
 
     /** The daily notice's title and text, or null when there is nothing to say. */
     internal fun dailyNotice(words: Words, alerts: List<String>, lastBackupAt: Long?, now: Long = System.currentTimeMillis()): Pair<String, String>? {

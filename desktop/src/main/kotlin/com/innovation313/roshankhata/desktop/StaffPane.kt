@@ -155,7 +155,8 @@ fun StaffPane(dao: KhataDao) {
                                     m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> word(W.staff_overpaid, Format.money(-m.due))
                                     else -> word(W.staff_settled)
                                 },
-                                color = when { m.due > com.innovation313.roshankhata.data.Money.halfCoin -> c.owedToMe; m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> Look.accent; else -> c.ink },
+                                // The khata's own rule (RK-182, the owner's yes 22 Dec 2026): money the shop owes is green, money to get back is red.
+                                color = when { m.due > com.innovation313.roshankhata.data.Money.halfCoin -> c.iOwe; m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> c.owedToMe; else -> c.ink },
                                 fontSize = 15.sp, fontWeight = FontWeight.Bold
                             )
                             PillRow(Modifier.fillMaxWidth()) {

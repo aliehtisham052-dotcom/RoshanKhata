@@ -144,10 +144,12 @@ object Downloads {
             Intent.createChooser(open, name),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        // A file's name may hold a customer's: with App Lock on the shade says only that something was downloaded (H3-07).
+        val locked = runCatching { AppLock.required(context) }.getOrDefault(true)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setColor(ContextCompat.getColor(context, R.color.brand_green))
-            .setContentTitle(name)
+            .setContentTitle(if (locked) context.getString(R.string.notif_downloads_channel) else name)
             .setContentText(context.getString(R.string.report_download_tap_open))
             .setContentIntent(pending)
             .setAutoCancel(true)

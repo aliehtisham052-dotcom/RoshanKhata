@@ -4467,6 +4467,12 @@
     <plurals name="auto_reorder_body">
         <item quantity="other">%1$d barang stoknya menipis: %2$s. Ketuk untuk menyiapkan pesanan.</item>
     </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="other">%1$d pelanggan untuk diingatkan hari ini</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="other">%1$d barang stoknya menipis. Ketuk untuk menyiapkan pesanan.</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="other">dan %1$d batch lainnya</item>
     </plurals>
@@ -5660,4 +5666,5 @@
     <string name="hudhud_act_on_phone">Itu saya lakukan di ponsel. Di sini saya menjawab secara tertulis.</string>
     <string name="hudhud_log_owner_only">Hanya pemilik yang dapat membuka daftar pertanyaan.</string>
     <!-- BATCH H: end. -->
+    <string name="muhar_proof_merged">Tersegel. Sejak itu pelanggan digabung dengan catatan lain; tidak ada hal lain dari catatan ini yang berubah.</string>
 </resources>

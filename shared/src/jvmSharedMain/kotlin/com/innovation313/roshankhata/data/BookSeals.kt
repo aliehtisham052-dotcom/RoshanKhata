@@ -382,7 +382,9 @@ object BookSeals {
             val leafHex: String,
             val index: Int,
             val answers: List<Answer>,
-            val chain: Chain
+            val chain: Chain,
+            /** The leaf holds under the uid of a customer merged into this one since: nothing else of the entry differs (H1-05). */
+            val mergedSince: Boolean = false
         ) : Proof()
         /** In [seal]'s range, but its leaf is not there any more: edited after the seal (the audit log says how). */
         class Changed(val seal: BookSeal) : Proof()
@@ -398,7 +400,8 @@ object BookSeals {
 
     /**
      * Where entry [entryId] stands, worked out again from the book (the review's M2): the seal's digest recomputed from
-     * its header and leaves (else [Proof.Broken]), the entry's leaf by the seal's own version (else [Proof.Changed]),
+     * its header and leaves (else [Proof.Broken]), the entry's leaf by the seal's own version (else [Proof.Changed]; a
+     * customer merged into this one since is tried under his own uid first, H1-05),
      * each answer held to that digest with its time read from its token, and the chain followed back.
      */
     suspend fun proofOf(dao: KhataDao, entryId: Long): Proof {
@@ -406,15 +409,27 @@ object BookSeals {
         val seal = dao.sealCovering(entryId)
             ?: return if (dao.sealReachingId(entryId) != null) Proof.Before else Proof.NotYet
         val version = versionOf(seal) ?: return Proof.Broken(seal)
-        val text = if (version == 1) SealMath.leafText(dao.sealLineOf(entryId) ?: return Proof.Unknown)
-            else SealMath.leafTextV2(entry, dao.sealGoodsOf(entryId))
+        val line = if (version == 1) dao.sealLineOf(entryId) ?: return Proof.Unknown else null
+        val goods = if (version == 1) emptyList() else dao.sealGoodsOf(entryId)
+        fun textAs(partyUid: String?) = if (line != null) SealMath.leafText(line.copy(partyUid = partyUid))
+            else SealMath.leafTextV2(entry.copy(partyUid = partyUid), goods)
+        var text = textAs(entry.partyUid)
+        var at = SealMath.indexOf(seal.leaves, SealMath.leafHash(text))
+        var merged = false
+        if (at < 0) {
+            val party = dao.getEntry(entryId)?.partyId ?: return Proof.Changed(seal)
+            for (uid in PartyMerges.uidsInto(dao, party)) {
+                val before = textAs(uid)
+                val found = SealMath.indexOf(seal.leaves, SealMath.leafHash(before))
+                if (found >= 0) { text = before; at = found; merged = true; break }
+            }
+            if (at < 0) return Proof.Changed(seal)
+        }
         val leaf = SealMath.leafHash(text)
-        val at = SealMath.indexOf(seal.leaves, leaf)
-        if (at < 0) return Proof.Changed(seal)
         val times = answers(seal.tokens, seal.digest)
         val raw = stamps(seal)
         val held = WITNESSES.mapNotNull { w -> times[w.name]?.let { t -> Answer(w.name, w.url, t, raw.getValue(w.name).token) } }
-        return Proof.Sealed(seal, version, text, SealMath.hex(leaf), at, held, chainBefore(dao, seal))
+        return Proof.Sealed(seal, version, text, SealMath.hex(leaf), at, held, chainBefore(dao, seal), merged)
     }
 
     /** The seals before [seal], followed back along their links a few rows at a time, each recomputed. */
@@ -454,6 +469,7 @@ object BookSeals {
                 put("leafText", p.leafText)
                 put("leafSha256", p.leafHex)
                 put("indexInSeal", p.index)
+                if (p.mergedSince) put("customerMergedSince", "After this seal the customer's record was merged with another record in the book. The leaf text carries the customer uid the entry had when it was sealed; nothing else of the entry differs.")
             })
             put("seal", JSONObject().apply {
                 put("version", p.version)

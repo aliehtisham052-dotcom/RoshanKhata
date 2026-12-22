@@ -38,6 +38,8 @@ class DesktopAutomationSettings(private val prefs: AppPrefs, private val busines
     override fun isOn(kind: Automations.Kind) = prefs.prop("auto_on_${kind.key}")?.toBooleanStrictOrNull() ?: true
     override fun hour(kind: Automations.Kind) = prefs.prop("auto_hour_${kind.key}")?.toIntOrNull()?.coerceIn(0, 23) ?: kind.defaultHour
     override fun lastSaid(kind: Automations.Kind) = prefs.prop(saidKey(kind))?.toLongOrNull()
+    /** App Lock on this computer: the tray gives counts only (H3-07). */
+    override val countsOnly: Boolean get() = prefs.hasPin()
     override fun setSaid(kind: Automations.Kind, stamp: Long) = prefs.setProp(saidKey(kind), stamp.toString())
     /** "Said today" is per shop (8 Nov 2026 review, L135): shop B's notice is not silenced by shop A's. Business 1 keeps the old key. */
     private fun saidKey(kind: Automations.Kind) = if (business == 1L) "auto_said_${kind.key}" else "auto_said_${kind.key}_b$business"

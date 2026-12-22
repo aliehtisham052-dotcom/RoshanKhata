@@ -52,6 +52,8 @@ object Automations {
         /** [stamp] of the last time [kind] was said, or null. */
         fun lastSaid(kind: Kind): Long?
         fun setSaid(kind: Kind, stamp: Long)
+        /** App Lock is on (H3-07, the owner's yes 22 Dec 2026): a notice gives counts, never a name or an amount. */
+        val countsOnly: Boolean get() = false
     }
 
     /** The day (or, for [Kind.MONTH], the month) a saying belongs to: what "once" is counted by. */
@@ -294,7 +296,7 @@ object Automations {
         for (kind in Kind.values()) {
             if (!due(kind, settings, now, tz)) continue
             val notice = try {
-                noticeOf(kind, dao, words, money, date, monthName, remindedToday, now, tz, radar)
+                noticeOf(kind, dao, words, money, date, monthName, remindedToday, now, tz, radar, settings.countsOnly)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -312,13 +314,14 @@ object Automations {
 
     private suspend fun noticeOf(
         kind: Kind, dao: KhataDao, words: Words, money: (Double) -> String, date: (Long) -> String,
-        monthName: (Long) -> String, remindedToday: Set<Long>, now: Long, tz: TimeZone, radar: Boolean
+        monthName: (Long) -> String, remindedToday: Set<Long>, now: Long, tz: TimeZone, radar: Boolean, countsOnly: Boolean
     ): Notice? = when (kind) {
         Kind.COLLECT -> collect(dao, remindedToday, now, tz, radar).takeIf { it.count > 0 }?.let { c ->
             val names = c.names.joinToString(", ") { Format.isolate(it) }
             // How many of them usually pay around now (the Payment Radar) — they lead the names.
             val likely = if (c.likely > 0) "\n" + words.text(W.auto_collect_likely, c.likely.toString()) else ""
-            Notice(kind, words.text(W.auto_collect_title),
+            if (countsOnly) Notice(kind, words.text(W.auto_collect_title), words.plural(WP.auto_collect_count, c.count, c.count))
+            else Notice(kind, words.text(W.auto_collect_title),
                 words.plural(WP.auto_collect_body, c.count, c.count, money(c.total)) + "\n" + names + likely)
         }
         Kind.CHEQUES -> cheques(dao, now, tz).takeIf { it.count > 0 }?.let { c ->
@@ -328,20 +331,22 @@ object Automations {
             if (c.issued > 0) lines += words.plural(WP.auto_cheques_out_body, c.issued, c.issued, money(c.issuedTotal))
             if (c.late > 0) lines += words.plural(WP.auto_cheques_late, c.late, c.late)
             if (c.names.isNotEmpty()) lines += c.names.joinToString(", ") { Format.isolate(it) }
-            Notice(kind, words.text(W.auto_cheques_title), lines.joinToString("\n"))
+            if (countsOnly) Notice(kind, words.text(W.auto_cheques_title), words.plural(WP.notif_cheques_body, c.count, c.count))
+            else Notice(kind, words.text(W.auto_cheques_title), lines.joinToString("\n"))
         }
         Kind.DAY_END -> dayEnd(dao, now, tz).takeIf { it.moved }?.let { d ->
             val body = words.text(W.auto_dayend_body, money(d.sales), money(d.received), (if (Money.isNegative(d.drawer)) "\u2212 " else "") + money(d.drawer))
             Notice(kind, words.text(W.auto_dayend_title),
-                if (d.counted) body else body + "\n" + words.text(W.auto_dayend_uncounted))
+                if (countsOnly) words.text(W.notif_open_to_see) else if (d.counted) body else body + "\n" + words.text(W.auto_dayend_uncounted))
         }
         Kind.REORDER -> reorder(dao, now).takeIf { it.isNotEmpty() }?.let { lines ->
             val names = lines.take(3).joinToString(", ") { Format.isolate(it.name) }
-            Notice(kind, words.text(W.auto_reorder_title), words.plural(WP.auto_reorder_body, lines.size, lines.size, names))
+            Notice(kind, words.text(W.auto_reorder_title), 
+                if (countsOnly) words.plural(WP.auto_reorder_count, lines.size, lines.size) else words.plural(WP.auto_reorder_body, lines.size, lines.size, names))
         }
         Kind.MONTH -> month(dao, now, tz).takeIf { it.entries > 0 }?.let { m ->
             Notice(kind, words.text(W.auto_month_title, monthName(m.from)),
-                words.text(W.auto_month_body, money(m.gave), money(m.got)), extra = m.from)
+                if (countsOnly) words.text(W.notif_open_to_see) else words.text(W.auto_month_body, money(m.gave), money(m.got)), extra = m.from)
         }
         Kind.EXPIRY -> expiring(dao, now).takeIf { it.isNotEmpty() }?.let { list ->
             val b = list.first()
@@ -352,7 +357,8 @@ object Automations {
             val head = words.text(if (expired) W.auto_expiry_expired_body else W.auto_expiry_body, Format.isolate(b.productName),
                 b.batchNumber?.takeIf { it.isNotBlank() } ?: "-", left, date(b.expiryDate))
             val more = if (list.size > 1) "\n" + words.plural(WP.auto_expiry_more, list.size - 1, list.size - 1) else ""
-            Notice(kind, words.text(if (expired) W.auto_expiry_expired_title else W.auto_expiry_title), head + more, extra = b.itemId)
+            Notice(kind, words.text(if (expired) W.auto_expiry_expired_title else W.auto_expiry_title),
+                if (countsOnly) words.text(W.na_expiring, list.size.toString()) else head + more, extra = b.itemId)
         }
     }
 

@@ -138,6 +138,28 @@ class AutomationsBookTest {
         assertEquals("the oldest cheque's party first, each once", listOf("Test Customer", "Test Supplier"), c.names)
     }
 
+    /** H3-07: with App Lock on, a notice gives counts; no name and no amount of any kind. */
+    @Test
+    fun `with App Lock on every notice is counts only`() = runBlocking {
+        val (customer, _) = chequeBook()
+        dao.insertEntry(LedgerEntry(partyId = customer, amount = 8123.0, isGiven = true, timestamp = morning, entryNumber = "RK-1"))
+        val locked = object : Automations.Settings {
+            override fun isOn(kind: Automations.Kind) = true
+            override fun hour(kind: Automations.Kind) = 0
+            override fun lastSaid(kind: Automations.Kind): Long? = null
+            override fun setSaid(kind: Automations.Kind, stamp: Long) {}
+            override val countsOnly = true
+        }
+        val said = notices(locked)
+        val cheques = said.single { it.kind == Automations.Kind.CHEQUES }
+        assertEquals("3 cheques are due today or overdue.", cheques.body)
+        assertTrue("the day end is said too", said.any { it.kind == Automations.Kind.DAY_END })
+        for (n in said) {
+            val all = n.title + "\n" + n.body
+            assertFalse(all, all.contains("Test ") || all.contains("Rs"))
+        }
+    }
+
     @Test
     fun `the notice says it in the owner's words and once a day`() = runBlocking {
         chequeBook()

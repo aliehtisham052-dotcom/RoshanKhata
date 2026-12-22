@@ -4531,6 +4531,14 @@
         <item quantity="one">%1$d আইটেমের স্টক কম: %2$s। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
         <item quantity="other">%1$d আইটেমের স্টক কম: %2$s। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
     </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">আজ %1$d জনকে মনে করাতে হবে</item>
+        <item quantity="other">আজ %1$d জনকে মনে করাতে হবে</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d আইটেমের স্টক কম। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
+        <item quantity="other">%1$d আইটেমের স্টক কম। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">আরও %1$dটি ব্যাচ</item>
         <item quantity="other">আরও %1$dটি ব্যাচ</item>
@@ -5737,4 +5745,5 @@
     <string name="hudhud_act_on_phone">এটি আমি ফোনে দেখাই। এখানে আমি লিখে উত্তর দিই।</string>
     <string name="hudhud_log_owner_only">প্রশ্নের তালিকা শুধু মালিক খুলতে পারেন।</string>
     <!-- BATCH H: end. -->
+    <string name="muhar_proof_merged">সিল করা আছে। এরপর গ্রাহককে অন্য একটি খাতার সঙ্গে একত্র করা হয়েছে; এই এন্ট্রিতে আর কিছু বদলায়নি।</string>
 </resources>

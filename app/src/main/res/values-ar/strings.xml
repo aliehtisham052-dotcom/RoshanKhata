@@ -4739,6 +4739,22 @@
         <item quantity="many">أصناف منخفضة: %1$d · %2$s. اضغط لتجهيز الطلب.</item>
         <item quantity="other">أصناف منخفضة: %1$d · %2$s. اضغط لتجهيز الطلب.</item>
     </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="zero">للتذكير اليوم: %1$d</item>
+        <item quantity="one">للتذكير اليوم: %1$d</item>
+        <item quantity="two">للتذكير اليوم: %1$d</item>
+        <item quantity="few">للتذكير اليوم: %1$d</item>
+        <item quantity="many">للتذكير اليوم: %1$d</item>
+        <item quantity="other">للتذكير اليوم: %1$d</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="zero">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="one">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="two">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="few">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="many">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="other">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="zero">و%1$d دفعة أخرى</item>
         <item quantity="one">ودفعة أخرى</item>
@@ -5998,4 +6014,5 @@
     <string name="hudhud_act_on_phone">أفعل ذلك على الهاتف. هنا أجيب كتابةً.</string>
     <string name="hudhud_log_owner_only">لا يفتح سجل الأسئلة إلا المالك.</string>
     <!-- BATCH H: end. -->
+    <string name="muhar_proof_merged">مختوم. دُمج العميل منذ ذلك الحين مع سجل آخر؛ ولم يتغيّر شيء آخر في هذا القيد.</string>
 </resources>

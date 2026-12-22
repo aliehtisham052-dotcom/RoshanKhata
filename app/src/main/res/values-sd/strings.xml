@@ -4511,6 +4511,14 @@
         <item quantity="one">%1$d شين جو اسٽاڪ گهٽ آهي: %2$s. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
         <item quantity="other">%1$d شين جو اسٽاڪ گهٽ آهي: %2$s. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
     </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">اڄ %1$d گراهڪ کي ياد ڏيارڻو</item>
+        <item quantity="other">اڄ %1$d گراهڪن کي ياد ڏيارڻو</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d شين جو اسٽاڪ گهٽ آهي. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
+        <item quantity="other">%1$d شين جو اسٽاڪ گهٽ آهي. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
+    </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">۽ %1$d ٻيا بيچ</item>
         <item quantity="other">۽ %1$d ٻيا بيچ</item>
@@ -5717,4 +5725,5 @@
     <string name="hudhud_act_on_phone">هي مان فون تي ڏيکاريان ٿو. هتي مان لکي جواب ڏيان ٿو.</string>
     <string name="hudhud_log_owner_only">سوالن جي فهرست رڳو مالڪ کولي سگهي ٿو.</string>
     <!-- BATCH H: end. -->
+    <string name="muhar_proof_merged">مهر لڳل آهي. ان کان پوءِ گراهڪ کي ٻئي کاتي سان ملايو ويو؛ هن داخلا ۾ ٻيو ڪجهه نه بدليو آهي.</string>
 </resources>
