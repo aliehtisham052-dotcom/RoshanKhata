@@ -68,10 +68,11 @@ class MergeMatchTest {
 
     @Test
     fun `two customers of one name and no phone are not guessed into one`() {
-        val here = listOf(party(1, "Aslam", null), party(2, "Aslam", null))
-        assertEquals(null, BookMerge.matchParty(party(9, "Aslam", null), here))
+        // Rows from before uids (a row with a uid is known by its uid, never by a number that two copies may share, H7-03).
+        val here = listOf(party(1, "Aslam", null).copy(uid = null), party(2, "Aslam", null).copy(uid = null))
+        assertEquals(null, BookMerge.matchParty(party(9, "Aslam", null).copy(uid = null), here))
         // The same row (same id and name) is still the same customer.
-        assertEquals(2L, BookMerge.matchParty(party(2, "Aslam", null), here)?.id)
+        assertEquals(2L, BookMerge.matchParty(party(2, "Aslam", null).copy(uid = null), here)?.id)
     }
 
     @Test
