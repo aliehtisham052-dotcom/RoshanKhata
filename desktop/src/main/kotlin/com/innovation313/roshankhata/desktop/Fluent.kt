@@ -245,7 +245,9 @@ fun FluentField(
      */
     ltr: Boolean = false,
     /** Takes the cursor when the form opens (point 22): see [FocusFirstEmpty]. */
-    focusRequester: androidx.compose.ui.focus.FocusRequester? = null
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
+    /** What is wrong with what was typed (a wrong PIN, a refused figure): red words under a red edge, read out at once. */
+    error: String? = null
 ) {
     val c = LocalRoshanColors.current
     val source = remember { MutableInteractionSource() }
@@ -254,7 +256,7 @@ fun FluentField(
         label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
         Column(
             Modifier.fillMaxWidth().clip(Look.ctl).background(if (enabled) Look.control else Look.subtle)
-                .border(1.dp, eased(if (focused) Look.accent else Look.edge), Look.ctl)
+                .border(if (error != null) 1.5.dp else 1.dp, eased(if (error != null) c.owedToMe else if (focused) Look.accent else Look.edge), Look.ctl)
         ) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = if (big) 48.dp else 32.dp).padding(horizontal = 10.dp, vertical = if (singleLine) 0.dp else 6.dp),
@@ -298,7 +300,8 @@ fun FluentField(
         val sumLine = calc?.let { com.innovation313.roshankhata.screens.calcLine(value, it) }
         val refusedLine = calc?.let { com.innovation313.roshankhata.screens.CalcText.refused(value, it) } == true
         if (sumLine != null) Text(sumLine, color = if (refusedLine) c.owedToMe else Look.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = if (refusedLine) 2 else 1)
-        else help?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
+        else if (error == null) help?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
+        error?.let { StatusText(it, bad = true) }
     }
 }
 
@@ -525,7 +528,7 @@ fun FigureCard(label: String, amount: String, color: Color, modifier: Modifier =
             if (swatch != null) Box(Modifier.size(12.dp).background(swatch, RoundedCornerShape(3.dp)))
             Text(label, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(amount, color = color, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        MoneyText(amount, color)
         under?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }

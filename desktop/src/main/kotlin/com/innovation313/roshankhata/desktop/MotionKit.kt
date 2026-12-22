@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sun.jna.Library
+import com.sun.jna.Native
+import com.sun.jna.ptr.IntByReference
 
 /**
  * The computer's side of the 3 Nov 2026 animations (the owner: "implement all animations carefully"): the
@@ -28,6 +31,34 @@ object DeskMotion {
     val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val StandardAccelerate = CubicBezierEasing(0.3f, 0f, 1f, 1f)
+
+    /** A test's own answer in place of Windows' (null: ask Windows). */
+    @Volatile internal var forced: Boolean? = null
+
+    private val system: Boolean by lazy { WindowsAnimations.on() }
+
+    /** False where the owner turned Windows' "Animation effects" off: things then change at once. Read once a run. */
+    val on: Boolean get() = forced ?: system
+
+    /** [ms] for a tween, 0 (at once) while animations are off. */
+    fun ms(ms: Int): Int = if (on) ms else 0
+}
+
+/** Windows' Settings → Accessibility → Animation effects (SPI_GETCLIENTAREAANIMATION); on wherever it cannot be read. */
+private object WindowsAnimations {
+    private interface User32 : Library {
+        fun SystemParametersInfoW(action: Int, param: Int, value: IntByReference, winIni: Int): Boolean
+    }
+
+    fun on(): Boolean {
+        if (!System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true)) return true
+        return try {
+            val value = IntByReference(1)
+            !Native.load("user32", User32::class.java).SystemParametersInfoW(0x1042, 0, value, 0) || value.value != 0
+        } catch (_: Throwable) {
+            true
+        }
+    }
 }
 
 internal fun motionSeg(v: Float, a: Float, b: Float): Float = ((v - a) / (b - a)).coerceIn(0f, 1f)
@@ -50,7 +81,7 @@ fun DrawnCheck(
     val p = remember { Animatable(0f) }
     LaunchedEffect(key) {
         p.snapTo(0f)
-        p.animateTo(1f, tween(560, easing = DeskMotion.Standard))
+        p.animateTo(1f, tween(DeskMotion.ms(560), easing = DeskMotion.Standard))
     }
     Canvas(modifier.size(size)) {
         val w = this.size.minDimension

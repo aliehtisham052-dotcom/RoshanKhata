@@ -205,6 +205,8 @@ object Look {
     /** The accent: the phone's deep green by day, the light green by night. */
     val accent: Color @Composable get() = if (isDark()) Color(0xFF7FD1A3) else Color(0xFF1B5E3A)
     val onAccent: Color @Composable get() = if (isDark()) Color(0xFF0B2A1A) else Color.White
+    /** The keyboard ring's inner line, seen on an accent fill: gold by day, the dark ink on the night's light green. */
+    val ringOnFill: Color @Composable get() = if (isDark()) LookPalette.ON_PICKED_DARK else goldEdge
     /** Tints behind an icon or a figure: green, red (will get), blue (will give), amber (a warning). */
     val accentTint: Color @Composable get() = if (isDark()) Color(0xFF1E3A2C) else Color(0xFFE6F0EA)
     val getTint: Color @Composable get() = if (isDark()) Color(0xFF3A2824) else Color(0xFFFBEAE6)

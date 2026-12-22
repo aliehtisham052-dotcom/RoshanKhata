@@ -24,6 +24,9 @@ import com.innovation313.roshankhata.words.word
 object Gates {
     internal var ask: ((Access.Permission, (String?) -> Unit) -> Unit)? = null
 
+    /** As [ask], also told when the PIN window is closed with no PIN given ([await]). */
+    internal var askOr: ((Access.Permission, refused: () -> Unit, (String?) -> Unit) -> Unit)? = null
+
     fun need(p: Access.Permission, then: () -> Unit) = needBy(p) { then() }
 
     /**
@@ -34,21 +37,45 @@ object Gates {
         if (Access.can(p)) then(null) else ask?.invoke(p, then)
     }
 
+    /**
+     * As [need] for work already in a coroutine: true once allowed, false when the PIN window is closed without one (or no
+     * book is open), so a latch held round it is let go and nothing waits for an answer that is not coming.
+     */
+    suspend fun await(p: Access.Permission): Boolean {
+        if (Access.can(p)) return true
+        val hook = askOr ?: return false
+        return kotlinx.coroutines.suspendCancellableCoroutine { waiting ->
+            var told = false
+            fun answer(yes: Boolean) { if (!told) { told = true; if (waiting.isActive) waiting.resumeWith(Result.success(yes)) } }
+            hook(p, { answer(false) }) { answer(true) }
+        }
+    }
+
     /** A change to what is already written: an edit, a delete, the bin. */
     fun edit(then: () -> Unit) = need(Access.Permission.EDIT_BOOK, then)
 }
 
+private class PinAsk(val p: Access.Permission, val refused: () -> Unit, val then: (String?) -> Unit)
+
 /** Hosts [Gates] for [content]: the PIN window for whatever was asked. */
 @Composable
 fun GateHost(dao: KhataDao, content: @Composable () -> Unit) {
-    var pending by remember { mutableStateOf<Pair<Access.Permission, (String?) -> Unit>?>(null) }
+    var pending by remember { mutableStateOf<PinAsk?>(null) }
     DisposableEffect(dao) {
-        Gates.ask = { p, then -> pending = p to then }
-        onDispose { Gates.ask = null }
+        // A newer question takes the window: the one it replaces is answered "no".
+        val asked = { p: Access.Permission, refused: () -> Unit, then: (String?) -> Unit -> pending?.refused?.invoke(); pending = PinAsk(p, refused, then) }
+        Gates.askOr = asked
+        Gates.ask = { p, then -> asked(p, {}, then) }
+        onDispose { Gates.ask = null; Gates.askOr = null; pending?.refused?.invoke() }
     }
     content()
-    pending?.let { (p, then) ->
-        OverrideDialog(dao, whatWord(p), ownerOnly = Access.ownerOnly(p), onClose = { pending = null }) { by -> then(by) }
+    pending?.let { ask ->
+        var allowed by remember(ask) { mutableStateOf(false) }
+        OverrideDialog(dao, whatWord(ask.p), ownerOnly = Access.ownerOnly(ask.p), onClose = {
+            pending = null
+            // The PIN window closes itself just before it says yes: "no" is said only if that yes does not follow.
+            java.awt.EventQueue.invokeLater { if (!allowed) ask.refused() }
+        }) { by -> allowed = true; ask.then(by) }
     }
 }
 
