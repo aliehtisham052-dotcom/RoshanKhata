@@ -26,6 +26,7 @@ Code (by names and brackets, as the other guards: what a helper does elsewhere i
 
     python3 scripts/repo_guards_round3.py --self-test   # each guard on a planted fault
 """
+import functools
 import os
 import pathlib
 import re
@@ -43,6 +44,7 @@ APP = "app/src/main/java"
 DESK = "desktop/src/main/kotlin"
 SHARED = "shared/src/jvmSharedMain/kotlin"
 KHATA = "/com/innovation313/roshankhata/"
+code_only = functools.lru_cache(maxsize=None)(ro.code_only)   # each file is read by several guards
 
 
 # ---------------------------------------------------------------- workflows
@@ -152,7 +154,7 @@ def line_of(text, pos):
 
 def uncommented(text):
     """Comments blanked, strings kept, places kept."""
-    blank = ro.code_only(text)
+    blank = code_only(text)
     out = list(text)
     i = 0
     while i < len(text):
@@ -187,7 +189,7 @@ def closing(code, i, pair="{}"):
 def no_system_button_words(root=ROOT):
     return ["%s:%d uses the phone's own word (android.R.string): R.string.ok / R.string.cancel (RK-110)"
             % (p.relative_to(root), line_of(code, m.start()))
-            for p, text in kotlin(root, APP) for code in [ro.code_only(text)] for m in re.finditer(r"\bandroid\.R\.string\b", code)]
+            for p, text in kotlin(root, APP) for code in [code_only(text)] for m in re.finditer(r"\bandroid\.R\.string\b", code)]
 
 
 # A balance printed with no word of its side on the same line, where the page says the side another way. File: (how many, why).
@@ -212,7 +214,7 @@ def balances_say_their_side(root=ROOT):
     for p, text in kotlin(root, APP, DESK, SHARED):
         if p.name == "Format.kt" or p.name.startswith(("Hudhud", "Answer")):
             continue
-        code = ro.code_only(text)
+        code = code_only(text)
         for m in re.finditer(r"(?<!fun )\bcustomerBalance\s*\(", code):
             faults.append("%s:%d prints a bare minus for a customer who owes: customerBalanceBare and the word of balanceSideWord "
                           "(RK-009)" % (p.relative_to(root), line_of(code, m.start())))
@@ -272,7 +274,7 @@ def writes_are_caught(root=ROOT, writes=None):
     write = re.compile(r"\b(?:dao\w*|khataDao\(\)|ledgerDao\(\))\s*\.\s*(%s)\s*\(" % "|".join(sorted(map(re.escape, writes))))
     faults = []
     for p, text in kotlin(root, APP, DESK):
-        code = ro.code_only(text)
+        code = code_only(text)
         if DESK in str(p.relative_to(root)):
             names = set(re.findall(r"\bval\s+(\w+)\s*=\s*rememberCoroutineScope\s*\(", code))
             say = "a page's plain rememberCoroutineScope(): rememberSaveScope() (RK-051)"
@@ -292,7 +294,7 @@ def writes_are_caught(root=ROOT, writes=None):
 def compose_dialogs_get_the_keyboard(root=ROOT):
     faults = []
     for p, text in kotlin(root, APP):
-        code = ro.code_only(text)
+        code = code_only(text)
         for m in re.finditer(r"\bval\s+(\w+)\s*=\s*(?:[\w.]+\.)?ComposeView\s*\(", code):
             # From the view to the end of the function it is made in: the next declaration at a member's indent.
             end = re.compile(r"\n {4}(?:\w+ )*fun\b").search(code, m.end())
@@ -308,7 +310,7 @@ def type_change_has_its_own_write(root=ROOT):
     for p, text in kotlin(root, APP, DESK):
         if p.name == "ViewerDao.kt":
             continue
-        code = ro.code_only(text)
+        code = code_only(text)
         for m in re.finditer(r"\bupdateParty\s*\(", code):
             before = code[max(0, m.start() - 4000):closing(code, m.end() - 1, "()")]
             desk = DESK in str(p.relative_to(root))
@@ -327,7 +329,7 @@ def gated_screens_wait_for_the_pin(root=ROOT):
         p = root / (APP + KHATA + screen + ".kt")
         if not p.is_file():
             continue
-        code = ro.code_only(p.read_text(encoding="utf-8"))
+        code = code_only(p.read_text(encoding="utf-8"))
         for f in re.finditer(r"\boverride fun (onCreate|onStart|onResume|onPostCreate)\s*\([^)]*\)\s*\{", code):
             end = closing(code, f.end() - 1)
             body = code[f.end():end]
