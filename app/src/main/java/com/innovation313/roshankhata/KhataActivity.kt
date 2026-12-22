@@ -769,7 +769,7 @@ class KhataActivity : BaseActivity() {
             incoming.twice.take(5).joinToString(", ") {
                 val side = if (com.innovation313.roshankhata.data.Money.isPositive(it.balance)) R.string.you_will_get
                     else if (com.innovation313.roshankhata.data.Money.isNegative(it.balance)) R.string.you_will_give else R.string.settled
-                Format.isolate(it.name) + " " + Format.moneyLtr(kotlin.math.abs(it.balance)) + " \u00B7 " + getString(side)
+                "${Format.isolate(it.name)} " + Format.moneyLtr(kotlin.math.abs(it.balance)) + " \u00B7 " + getString(side)
             } +
                 if (incoming.twice.size > 5) " \u2026" else ""))
         if (incoming.skipped > 0) body.addView(line(13f, R.color.text_muted).apply {
