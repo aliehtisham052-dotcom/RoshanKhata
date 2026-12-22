@@ -79,7 +79,10 @@ class FollowUpAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_followup, parent, false)
-        return VH(v)
+        val vh = VH(v)
+        // Large text: the sum and the Message pill go under the name (RK-130).
+        TextFit.stackWhenLarge(vh.tvName.parent as ViewGroup, vh.tvAmount.parent as View)
+        return vh
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {

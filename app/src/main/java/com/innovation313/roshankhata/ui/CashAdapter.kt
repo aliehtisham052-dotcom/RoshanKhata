@@ -8,6 +8,8 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.CashEntry
+import com.innovation313.roshankhata.data.PaymentMethod
+import com.innovation313.roshankhata.data.labelOf
 
 class CashAdapter(
     private val onLongClick: (CashEntry) -> Unit,
@@ -31,7 +33,10 @@ class CashAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_cash, parent, false)
-        return VH(v)
+        val vh = VH(v)
+        // Large text: the amount goes under the words, which else broke a letter a line (RK-130).
+        TextFit.stackWhenLarge(vh.tvCategory.parent as ViewGroup, vh.tvAmount)
+        return vh
     }
 
     override fun getItemCount() = items.size
@@ -51,7 +56,9 @@ class CashAdapter(
         holder.tvNote.text = e.note.orEmpty()
         holder.tvNote.visibility = if (e.note.isNullOrBlank()) View.GONE else View.VISIBLE
 
-        holder.tvDate.text = Format.dateTime(e.timestamp)
+        // With how it moved (22 Dec 2026, RK-141): the drawer counts cash only, so the list says which lines were by bank.
+        holder.tvDate.text = listOfNotNull(Format.dateTime(e.timestamp), PaymentMethod.labelOf(ctx, e.paymentMethod))
+            .joinToString(" \u00b7 ")
         // A small camera when the row keeps its receipt's picture (schema 43).
         KeptPhoto.mark(holder.tvDate, !e.photoPath.isNullOrBlank())
 

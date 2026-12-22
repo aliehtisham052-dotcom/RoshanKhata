@@ -22,6 +22,13 @@
 
     <!-- The pad's own characters (− × ÷ %) must be in digits: Android's
          digits filter also drops text the pad adds from code. -->
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="0dp"
+        android:labelFor="@+id/etCashAmount"
+        android:text="@string/amount"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etCashAmount"
@@ -29,10 +36,11 @@
         android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/amount"
+        android:layout_marginTop="4dp"
         android:importantForAutofill="no"
         android:inputType="phone"
-        android:digits="0123456789.+−×÷*/-%" />
+        android:digits="0123456789.+−×÷*/-%"
+        android:imeOptions="actionNext" />
 
     <!-- The running total of a sum, green, under what was typed. -->
     <TextView
@@ -55,6 +63,13 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp" />
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etCashCategory"
+        android:text="@string/cash_category_hint"
+        android:textAlignment="viewStart" />
+
     <AutoCompleteTextView
         style="@style/EditorField"
         android:popupBackground="@drawable/bg_dropdown_popup"
@@ -62,11 +77,12 @@
         android:id="@+id/etCashCategory"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:completionThreshold="1"
-        android:hint="@string/cash_category_hint"
         android:importantForAutofill="no"
-        android:inputType="text" />
+        android:inputType="text"
+        android:maxLength="60"
+        android:imeOptions="actionNext" />
 
     <!--
       How the money moved (29 Oct): Cash unless the owner taps another way, as
@@ -121,17 +137,27 @@
         android:maxLines="1"
         android:textAlignment="viewStart"
         android:textDirection="ltr"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:maxLength="40"
+        android:imeOptions="actionNext" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etCashNote"
+        android:text="@string/note_optional"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
         android:id="@+id/etCashNote"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/note_optional"
+        android:layout_marginTop="4dp"
         android:importantForAutofill="no"
-        android:inputType="text" />
+        android:inputType="text"
+        android:maxLength="300"
+        android:imeOptions="actionDone" />
 
     <!--
       When the cash moved, not when it was written down. Same control as a

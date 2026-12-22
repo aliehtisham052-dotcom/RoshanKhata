@@ -37,6 +37,7 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.ui.CashAdapter
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.customerBalanceColour
+import com.innovation313.roshankhata.ui.setKept
 import com.innovation313.roshankhata.ui.signedTotalColourOnDark
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
@@ -208,14 +209,26 @@ class CashbookActivity : BaseActivity() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao, com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { correctCount(c) }) return
         val etCount = com.innovation313.roshankhata.ui.FormBox.style(EditText(this)).apply {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
-            hint = getString(R.string.dayclose_correct_amount_hint)
+            id = View.generateViewId()
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
             setText(Format.plain(c.counted))
         }
         val etWhy = com.innovation313.roshankhata.ui.FormBox.style(EditText(this)).apply {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            hint = getString(R.string.dayclose_correct_reason_hint)
+            id = View.generateViewId()
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            filters = arrayOf(android.text.InputFilter.LengthFilter(300))
         }
-        val form = com.innovation313.roshankhata.ui.FormBox.column(this, etCount, etWhy)
+        // The question stays above each box once it is filled (RK-117): a hint is gone with the first figure.
+        fun label(words: Int, box: EditText) = TextView(this).apply {
+            setText(words)
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(this@CashbookActivity, R.color.ink_soft))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            labelFor = box.id
+        }
+        val form = com.innovation313.roshankhata.ui.FormBox.column(this,
+            label(R.string.dayclose_correct_amount_hint, etCount), etCount, label(R.string.dayclose_correct_reason_hint, etWhy), etWhy)
         com.innovation313.roshankhata.ui.TextFit.relax(form)
         val opened = etCount.text.toString()
         MaterialAlertDialogBuilder(this)
@@ -268,6 +281,8 @@ class CashbookActivity : BaseActivity() {
      * not guessed at; the help line says so.
      */
     private fun showDayClose() {
+        // Reached without the button too (the closing notice's tap): a read-only phone closes no day (RK-138).
+        if (com.innovation313.roshankhata.data.ViewerMode.refuse(this)) return
         lifecycleScope.launch {
             // The figures by the one shared rule (DayCloseMath.drawerByTheBooks, 29 Oct 2026): the computer's Home,
             // Cashbook and Close the day read the same, so no two screens can disagree on the drawer.
@@ -286,6 +301,7 @@ class CashbookActivity : BaseActivity() {
             val etOpening = view.findViewById<EditText>(R.id.etOpening)
             val etCounted = view.findViewById<EditText>(R.id.etCounted)
             val etNote = view.findViewById<EditText>(R.id.etCloseNote)
+            val noteLabel = view.findViewById<TextView>(R.id.tvCloseNoteLabel)
             val rows = view.findViewById<android.widget.LinearLayout>(R.id.breakdownRows)
             val tvDiff = view.findViewById<TextView>(R.id.tvDifference)
             val resultPanel = view.findViewById<View>(R.id.dayCloseResult)
@@ -300,6 +316,9 @@ class CashbookActivity : BaseActivity() {
             if (last == null) view.findViewById<TextView>(R.id.tvOpeningLabel).setText(R.string.dayclose_opening_first)
             com.innovation313.roshankhata.ui.TextFit.relax(view)
             last?.let { etOpening.setText(Format.plain(it.counted)) }
+            // The opening as the form itself puts it, read before anything typed comes back (22 Dec 2026, RK-125): a
+            // rebuilt form took the restored typing as untouched, and Back threw it away unasked.
+            val openedOpening = etOpening.text.toString()
             // A form rebuilt after a rotation or a killed process gets back what was typed in it (M90).
             closeRestore?.let { com.innovation313.roshankhata.ui.FormDraft.fill(listOf(etOpening, etCounted, etNote), it) }
             closeRestore = null
@@ -331,11 +350,11 @@ class CashbookActivity : BaseActivity() {
                 if (counted == null) {
                     resultPanel.visibility = View.GONE
                     shownKind = null
-                    etNote.setHint(R.string.dayclose_note_hint)
+                    noteLabel.setText(R.string.dayclose_note_hint)
                 } else {
                     val d = DayCloseMath.difference(counted, expected)
                     // A difference needs its reason: the note box says so before Save is pressed (R155).
-                    etNote.hint = getString(if (kotlin.math.abs(d) >= com.innovation313.roshankhata.data.Money.halfCoin) R.string.z_variance_reason else R.string.dayclose_note_hint)
+                    noteLabel.text = getString(if (kotlin.math.abs(d) >= com.innovation313.roshankhata.data.Money.halfCoin) R.string.z_variance_reason else R.string.dayclose_note_hint)
                     // Matches in green, short in red, more than the books in gold: the line the owner acts on,
                     // each on its own wash with its mark (a check, a minus, a plus).
                     val glyph = when {
@@ -380,8 +399,6 @@ class CashbookActivity : BaseActivity() {
             etOpening.addTextChangedListener(watcher)
             etCounted.addTextChangedListener(watcher)
             refresh()
-            // The opening as the form put it (the last count's figure, or blank), to tell it from one the owner changed.
-            val openedOpening = etOpening.text.toString()
 
             MaterialAlertDialogBuilder(this@CashbookActivity)
                 .setTitle(R.string.dayclose_title)
@@ -419,7 +436,7 @@ class CashbookActivity : BaseActivity() {
                             Toast.makeText(this@CashbookActivity, R.string.z_variance_reason, Toast.LENGTH_LONG).show()
                             // The box it wants sits below the whole pad: brought on screen and given the focus.
                             etNote.requestFocus()
-                            (view as? android.widget.ScrollView)?.let { sv -> sv.post { sv.smoothScrollTo(0, etNote.top) } }
+                            (view as? android.widget.ScrollView)?.let { sv -> sv.post { sv.smoothScrollTo(0, noteLabel.top) } }
                             return@onSaveWrite
                         }
                         val close = DayClose(
@@ -549,6 +566,7 @@ class CashbookActivity : BaseActivity() {
 
     /** In or out — asked first, because it changes what the entry means. */
     private fun showDirectionChoice() {
+        if (com.innovation313.roshankhata.data.ViewerMode.refuse(this)) return
         // In on the "got" green, out on the "gave" red, with the same arrows
         // as the khata (10 Oct).
         val options = listOf(
@@ -597,9 +615,9 @@ class CashbookActivity : BaseActivity() {
         }
         editing?.let { e ->
             etAmount.setText(Format.plain(e.amount))
-            etCategory.setText(cashCategoryWord(e.category))
-            etNote.setText(e.note.orEmpty())
-            etRef.setText(e.paymentRef.orEmpty())
+            etCategory.setKept(cashCategoryWord(e.category))
+            etNote.setKept(e.note.orEmpty())
+            etRef.setKept(e.paymentRef.orEmpty())
         }
         // A new line is kept for a rebuilt screen; a correction is not (reopened as new it would write a second line).
         if (editing == null) {
@@ -643,14 +661,15 @@ class CashbookActivity : BaseActivity() {
         // the time, but the day's takings are often written up at closing.
         // The day and time picked, kept with the boxes (23 Nov 2026, audit L160: a turned screen put now back).
         var chosenTime = editing?.timestamp ?: keptTime(restore) ?: System.currentTimeMillis()
+        var timePicked = keptPicked(restore)
         if (editing == null) {
-            cashFormTexts = { keptForm(listOf(etAmount, etCategory, etNote, etRef).map { it.text.toString() }, chosenMethod(), chosenTime) }
+            cashFormTexts = { keptForm(listOf(etAmount, etCategory, etNote, etRef).map { it.text.toString() }, chosenMethod(), chosenTime, timePicked) }
         }
         DateTimeField.attach(
             activity = this,
             button = view.findViewById(R.id.btnCashDate),
             initial = chosenTime
-        ) { chosenTime = it }
+        ) { if (it != chosenTime) timePicked = true; chosenTime = it }
 
         // The receipt's picture (schema 43): one taken while the screen was rebuilt waits here for this form.
         val btnPhoto: com.google.android.material.button.MaterialButton = view.findViewById(R.id.btnCashPhoto)
@@ -674,11 +693,11 @@ class CashbookActivity : BaseActivity() {
         }
         // Written with the row, or gone with the form: a picture no row points at is nothing but bytes.
         var written = false
-        // The time the form opened with, to tell a day the owner picked from the one it started on.
-        val openedTime = chosenTime
-        // The boxes and way as the form opened (a correction opens on the line's own), to tell a change from a look.
-        val openedTexts = listOf(etAmount, etCategory, etNote, etRef).map { it.text.toString() }
-        val openedMethod = chosenMethod()
+        // The form as it opened (a correction opens on the line's own), to tell a change from a look. A form a rebuilt
+        // screen filled again is held against the BLANK one (22 Dec 2026, RK-125): taking the restored typing as
+        // untouched, Back closed it without asking.
+        val openedTexts = openedBoxes(restore, listOf(etAmount, etCategory, etNote, etRef).map { it.text.toString() })
+        val openedMethod = if (restore != null) PaymentMethod.CASH else chosenMethod()
 
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(if (isIncome) R.string.cash_income else R.string.cash_expense).let { t ->
@@ -769,7 +788,7 @@ class CashbookActivity : BaseActivity() {
                     dialog = form,
                     typed = {
                         listOf(etAmount, etCategory, etNote, etRef).map { it.text.toString() } != openedTexts ||
-                            chosenMethod() != openedMethod || chosenTime != openedTime || (editing == null && pendingPhoto != null)
+                            chosenMethod() != openedMethod || timePicked || (editing == null && pendingPhoto != null)
                     },
                     onDiscard = {
                         // The picture taken for this form goes with it, as the bill form's kept photo does.
@@ -879,6 +898,8 @@ class CashbookActivity : BaseActivity() {
     }
 
     private fun confirmDelete(entry: CashEntry) {
+        // A long press reaches this past the row's menu, which a read-only phone does not offer (RK-138).
+        if (com.innovation313.roshankhata.data.ViewerMode.refuse(this)) return
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { confirmDelete(entry) }) return
         lifecycleScope.launch {
             // A line a counter ticket or a return wrote is changed from there (22 Oct 2026, the review: deleting
@@ -923,13 +944,21 @@ class CashbookActivity : BaseActivity() {
 
         /**
          * The money form as a rebuilt screen keeps it (23 Nov 2026, audit L160, BC-241): its four boxes (amount, category,
-         * note, reference), then the way it was paid and the day and time picked — a turned screen put Cash and now back.
+         * note, reference), then the way it was paid and the day and time picked — a turned screen put Cash and now back —
+         * and whether the owner [picked] that day ("1") or it is only the moment the form opened ("").
          */
-        internal fun keptForm(boxes: List<String>, method: String?, time: Long): List<String> =
-            boxes + listOf(method.orEmpty(), time.toString())
+        internal fun keptForm(boxes: List<String>, method: String?, time: Long, picked: Boolean = false): List<String> =
+            boxes + listOf(method.orEmpty(), time.toString(), if (picked) "1" else "")
 
         /** The way paid a kept form says, or null (none, or a form kept by an older build: four boxes only). */
         internal fun keptMethod(texts: List<String>?): String? = texts?.getOrNull(4)?.takeIf { it.isNotEmpty() }
+
+        /** Whether the owner had picked that day himself; a form kept by an older build cannot say, and asks. */
+        internal fun keptPicked(texts: List<String>?): Boolean = texts != null && texts.getOrNull(6) != ""
+
+        /** The four boxes an open form is held against: blank for one a rebuilt screen filled again, else as they opened. */
+        internal fun openedBoxes(restored: List<String>?, shown: List<String>): List<String> =
+            if (restored != null) shown.map { "" } else shown
 
         /** The day and time a kept form says, or null. */
         internal fun keptTime(texts: List<String>?): Long? = texts?.getOrNull(5)?.toLongOrNull()

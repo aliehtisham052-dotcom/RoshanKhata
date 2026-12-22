@@ -21,6 +21,13 @@
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etPlanParty"
+            android:text="@string/cheque_party_hint"
+            android:textAlignment="viewStart" />
+
         <AutoCompleteTextView
             style="@style/EditorField"
             android:popupBackground="@drawable/bg_dropdown_popup"
@@ -28,11 +35,11 @@
             android:id="@+id/etPlanParty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
             android:completionThreshold="1"
-            android:hint="@string/cheque_party_hint"
             android:importantForAutofill="no"
-            android:inputType="text" />
+            android:inputType="text"
+            android:imeOptions="actionNext" />
 
         <TextView
             android:textAlignment="viewStart"
@@ -44,6 +51,13 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etPlanTotal"
+            android:text="@string/plan_total_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etPlanTotal"
@@ -51,11 +65,11 @@
             android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/plan_total_hint"
+            android:layout_marginTop="4dp"
             android:digits="0123456789.+−×÷*/-%"
             android:importantForAutofill="no"
-            android:inputType="phone" />
+            android:inputType="phone"
+            android:imeOptions="actionNext" />
 
         <TextView
             android:id="@+id/tvPlanTotalResult"
@@ -70,6 +84,13 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etPlanInstallment"
+            android:text="@string/plan_installment_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etPlanInstallment"
@@ -77,11 +98,11 @@
             android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/plan_installment_hint"
+            android:layout_marginTop="4dp"
             android:digits="0123456789.+−×÷*/-%"
             android:importantForAutofill="no"
-            android:inputType="phone" />
+            android:inputType="phone"
+            android:imeOptions="actionNext" />
 
         <TextView
             android:id="@+id/tvPlanInstallmentResult"
@@ -118,15 +139,23 @@
             android:text="@string/plan_pick_next_due"
             app:cornerRadius="8dp" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etPlanNote"
+            android:text="@string/note_optional"
+            android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etPlanNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/note_optional"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
-            android:inputType="text" />
+            android:inputType="text"
+            android:maxLength="300"
+            android:imeOptions="actionDone" />
 
     </LinearLayout>
 </ScrollView>

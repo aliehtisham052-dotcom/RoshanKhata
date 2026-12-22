@@ -139,7 +139,10 @@ class ChequeAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_cheque, parent, false)
-        return VH(v)
+        val vh = VH(v)
+        // Large text: the amount and its word go under the name, which else broke a letter a line (RK-130).
+        TextFit.stackWhenLarge(vh.tvParty.parent as ViewGroup, vh.tvAmount.parent as View)
+        return vh
     }
 
     override fun getItemCount() = items.size
@@ -202,15 +205,14 @@ class ChequeAdapter(
         holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, statusColour))
         holder.stripe.setBackgroundColor(ContextCompat.getColor(ctx, statusColour))
 
-        // Settled cheques stay visible as a record, but faded — they are
-        // history, not something needing action. The name and details fade;
-        // the status word, its stripe and the amount keep full strength (R99:
-        // the whole row at 60% put a bounced cheque's word near 2:1 by night).
-        holder.itemView.alpha = 1f
-        val faded = if (c.status == ChequeStatus.PENDING) 1f else 0.75f
-        holder.tvParty.alpha = faded
-        holder.tvDetail.alpha = faded
-        holder.tvDue.alpha = faded
+        // Settled cheques stay visible as a record, but quiet — they are
+        // history, not something needing action. The name goes muted and
+        // light; nothing is faded (22 Dec 2026, RK-136: at 75% the details
+        // measured 3.05:1 by day). The status word, its stripe and the amount
+        // keep full strength (R99).
+        val waiting = c.status == ChequeStatus.PENDING
+        holder.tvParty.setTextColor(ContextCompat.getColor(ctx, if (waiting) R.color.black else R.color.text_muted))
+        holder.tvParty.setTypeface(null, if (waiting) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
 
         holder.itemView.setOnClickListener { onClick(c) }
     }

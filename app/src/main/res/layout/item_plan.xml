@@ -39,12 +39,14 @@
         android:textColor="@color/text_muted"
         android:textSize="12sp" />
 
+    <!-- Not read out: "Paid Rs 5,000 of Rs 20,000" right under it says the same in words. -->
     <ProgressBar
         android:id="@+id/pbPlan"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="8dp"
         android:layout_marginTop="8dp"
+        android:importantForAccessibility="no"
         android:max="100"
         android:progressTint="@color/green_got_text" />
 

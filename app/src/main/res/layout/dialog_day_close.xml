@@ -43,7 +43,8 @@
             android:importantForAutofill="no"
             android:inputType="phone"
             android:textAlignment="viewStart"
-            android:textDirection="ltr" />
+            android:textDirection="ltr"
+            android:imeOptions="actionNext" />
 
         <TextView
             android:id="@+id/tvOpeningResult"
@@ -91,7 +92,8 @@
             android:importantForAutofill="no"
             android:inputType="phone"
             android:textAlignment="viewStart"
-            android:textDirection="ltr" />
+            android:textDirection="ltr"
+            android:imeOptions="actionNext" />
 
         <TextView
             android:id="@+id/tvCountedResult"
@@ -150,15 +152,24 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp" />
 
+        <TextView
+            android:id="@+id/tvCloseNoteLabel"
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etCloseNote"
+            android:text="@string/dayclose_note_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etCloseNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/dayclose_note_hint"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
-            android:inputType="textCapSentences" />
+            android:inputType="textCapSentences"
+            android:maxLength="300"
+            android:imeOptions="actionDone" />
 
         <TextView
             android:textAlignment="viewStart"

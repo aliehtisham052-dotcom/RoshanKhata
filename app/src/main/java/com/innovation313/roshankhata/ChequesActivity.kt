@@ -14,7 +14,6 @@ import com.innovation313.roshankhata.ui.Calc
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.RadioButton
@@ -32,9 +31,11 @@ import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.ChequeWithParty
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.LedgerEntry
+import com.innovation313.roshankhata.data.PartyPick
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.ui.ChequeAdapter
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.setKept
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
@@ -82,10 +83,14 @@ class ChequesActivity : BaseActivity() {
     /** A new cheque's form while it is open (M90, 8 Nov 2026): the boxes, the direction and the due day survive a rotation or a kill. */
     private val chequeDraft = com.innovation313.roshankhata.ui.FormDraft("cheque_form")
     private var chequeReopen: com.innovation313.roshankhata.ui.FormDraft.Saved? = null
+    /** The account picked in the open form (22 Dec 2026, RK-003), kept beside its boxes for a rebuilt screen. */
+    private var formParty: () -> Long? = { null }
+    private var keptParty: Long? = null
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         chequeDraft.save(outState)
+        (formParty() ?: keptParty)?.let { outState.putLong(STATE_FORM_PARTY, it) }
         photoFlow.saveState(outState, STATE_PHOTO_CAMERA)
         // A new cheque being written keeps no picture for a rebuilt screen: it lands with its row (17 Nov 2026, L003).
         if (!chequeDraft.writing) pendingPhoto?.let { outState.putString(STATE_PHOTO_PENDING, it) }
@@ -98,6 +103,7 @@ class ChequesActivity : BaseActivity() {
         pendingPhoto = savedInstanceState?.getString(STATE_PHOTO_PENDING)
         photoForCheque = savedInstanceState?.getLong(STATE_PHOTO_CHEQUE, -1L)?.takeIf { it > 0 }
         chequeReopen = chequeDraft.saved(savedInstanceState)
+        if (chequeReopen != null) keptParty = savedInstanceState?.getLong(STATE_FORM_PARTY, -1L)?.takeIf { it > 0 }
         setContentView(R.layout.activity_cheques)
         // How this works, the first time it opens on this phone (1 Nov 2026) — not when the cheque reminder
         // brought the owner here to see what is due: the sheet would stand between him and the list.
@@ -139,15 +145,18 @@ class ChequesActivity : BaseActivity() {
         lifecycleScope.launch {
             combine(
                 dao.observeCheques(),
-                dao.observeDueChequeCount(System.currentTimeMillis())
-            ) { all, dueCount -> all to dueCount }
-                .collectLatest { (all, dueCount) ->
+                dao.observeDueCheques(System.currentTimeMillis())
+            ) { all, due -> all to due }
+                .collectLatest { (all, due) ->
                     val pending = all.count { it.status == ChequeStatus.PENDING }
 
                     tvDueSummary.text = when {
                         all.isEmpty() -> getString(R.string.due_summary_empty)
-                        dueCount > 0 -> Digits.quantity(resources, 
-                            R.plurals.due_summary, dueCount, dueCount
+                        // Received ones go to the bank; for one the shop gave, the money must be IN the bank
+                        // (22 Dec 2026, RK-132: both were counted as "ready to bank").
+                        due.issued > 0 -> Digits.string(resources, R.string.due_cheques_split, due.received, due.issued)
+                        due.received > 0 -> Digits.quantity(resources,
+                            R.plurals.due_summary, due.received, due.received
                         )
                         pending > 0 -> Digits.string(resources, R.string.due_summary_pending, pending)
                         else -> getString(R.string.due_summary_all_settled)
@@ -223,13 +232,9 @@ class ChequesActivity : BaseActivity() {
             results = mapOf(etAmount to view.findViewById<TextView>(R.id.tvChequeAmountResult))
         )
 
-        etParty.setAdapter(
-            ArrayAdapter(
-                this,
-                R.layout.item_dropdown_row,
-                parties.map { it.name }
-            )
-        )
+        // The rows show the phone, and the picked account's id is what Save uses, never the first of two men with one
+        // name (22 Dec 2026, RK-003).
+        val partyBox = com.innovation313.roshankhata.ui.PartyBox(etParty, parties, parties)
 
         // arg = the due day * 2 (0: none) + 1 when "received" (M90): the two choices a text box does not hold.
         var dueDate: Long? = existing?.dueDate ?: restore?.let { r -> (r.arg / 2).takeIf { it > 0 } }
@@ -237,18 +242,22 @@ class ChequesActivity : BaseActivity() {
             com.innovation313.roshankhata.ui.FormDraft.fill(listOf(etParty, etAmount, etNumber, etBank, etNote), restore.texts)
             if (restore.arg % 2L == 0L) rbIssued.isChecked = true else rbReceived.isChecked = true
             dueDate?.let { btnDate.text = getString(R.string.due_date_set, Format.dateOnly(it)) }
+            partyBox.keep(keptParty)
         }
+        keptParty = null
 
         if (existing != null) {
             // setText(_, false) — filtering the dropdown to the name already
             // in the box would leave the owner one silent tap from an empty
             // list.
             etParty.setText(existing.partyName, false)
+            // The cheque's own account, not the first of that name: a corrected bank name moves no cheque.
+            partyBox.keep(existing.partyId)
             etAmount.setText(Format.plain(existing.amount))
             if (existing.isReceived) rbReceived.isChecked = true else rbIssued.isChecked = true
-            etNumber.setText(existing.chequeNumber.orEmpty())
-            etBank.setText(existing.bankName.orEmpty())
-            etNote.setText(existing.note.orEmpty())
+            etNumber.setKept(existing.chequeNumber.orEmpty())
+            etBank.setKept(existing.bankName.orEmpty())
+            etNote.setKept(existing.note.orEmpty())
             btnDate.text = getString(R.string.due_date_set, Format.dateOnly(existing.dueDate))
         }
 
@@ -280,6 +289,7 @@ class ChequesActivity : BaseActivity() {
         // tell what the owner changed from what he only looked at.
         val opened = if (existing == null && restore != null) List(5) { "" } else listOf(etParty, etAmount, etNumber, etBank, etNote).map { it.text.toString() }
         val openedReceived = if (existing == null && restore != null) true else rbReceived.isChecked
+        if (existing == null) formParty = { partyBox.pickedId }
         if (existing == null) chequeDraft.open(0, { (dueDate ?: 0L) * 2 + (if (rbReceived.isChecked) 1L else 0L) }) { listOf(etParty, etAmount, etNumber, etBank, etNote) }
         val openedDue = if (existing == null && restore != null) null else dueDate
 
@@ -290,6 +300,7 @@ class ChequesActivity : BaseActivity() {
             .setOnDismissListener {
                 if (existing == null) {
                     chequeDraft.closed(this)
+                    if (!isChangingConfigurations) formParty = { null }
                     photoButton = null
                     // A closed form's picture goes; one written went with its cheque.
                     if (!written && !isChangingConfigurations) { com.innovation313.roshankhata.data.BillPhoto.delete(pendingPhoto); pendingPhoto = null }
@@ -305,14 +316,18 @@ class ChequesActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormFocus.focusFirstEmpty(listOf(etParty, etAmount, etNumber, etBank, etNote), true, form.window)
                 // Closed once the cheque is in the book (17 Nov 2026, L003): a failed write keeps it typed, picture and all.
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, chequeDraft) { commit ->
-                    val partyName = etParty.text.toString().trim()
-                    val party = parties.firstOrNull { it.name.equals(partyName, ignoreCase = true) }
-
-                    if (party == null) {
-                        Toast.makeText(this@ChequesActivity, R.string.select_party_first, Toast.LENGTH_LONG).show()
+                    val found = partyBox.found()
+                    if (found !is PartyPick.Found.One) {
+                        Toast.makeText(
+                            this@ChequesActivity,
+                            if (found is PartyPick.Found.Many) getString(R.string.pick_which_party, Format.isolate(found.name))
+                            else getString(R.string.select_party_first),
+                            Toast.LENGTH_LONG
+                        ).show()
                         etParty.requestFocus()
                         return@onSaveWrite
                     }
+                    val party = found.party
 
                     val amount = Calc.evalAmount(etAmount.text.toString())
                     if (amount == null) {
@@ -324,6 +339,8 @@ class ChequesActivity : BaseActivity() {
                     val due = dueDate
                     if (due == null) {
                         Toast.makeText(this@ChequesActivity, R.string.pick_date_first, Toast.LENGTH_LONG).show()
+                        // Brought on screen: the button may sit under the pad or above the boxes being typed.
+                        btnDate.requestRectangleOnScreen(android.graphics.Rect(0, 0, btnDate.width, btnDate.height), false)
                         return@onSaveWrite
                     }
 
@@ -339,7 +356,7 @@ class ChequesActivity : BaseActivity() {
                     var editRefused = false
                     commit(com.innovation313.roshankhata.ui.FormGuard.Pending({
                         if (existing == null) {
-                            dao.insertCheque(
+                            dao.insertChequeAudited(
                                 Cheque(
                                     partyId = party.id,
                                     amount = amount,
@@ -407,7 +424,7 @@ class ChequesActivity : BaseActivity() {
             }
         }
         val delete = ChoiceSheet.delete(getString(R.string.delete_cheque)) to {
-            com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) { lifecycleScope.launch { AppScope.launch { dao.softDeleteCheque(cheque.id); dao.log(com.innovation313.roshankhata.data.AuditAction.CHEQUE_DELETED, com.innovation313.roshankhata.data.Access.userName, "cheques", cheque.id) }.join() } }
+            com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) { confirmDelete(cheque) }
         }
 
         if (cheque.status != ChequeStatus.PENDING) {
@@ -490,6 +507,26 @@ class ChequesActivity : BaseActivity() {
             }.await()
             if (done && !isFinishing && !isDestroyed) Toast.makeText(this@ChequesActivity, R.string.photo_removed, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Asked first, as the computer asks (22 Dec 2026, RK-129): a tap on the last line of the menu removed the cheque unsaid. */
+    private fun confirmDelete(cheque: ChequeWithParty) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_cheque)
+            .setMessage(R.string.cheque_delete_confirm)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                lifecycleScope.launch {
+                    val job = AppScope.launch {
+                        dao.softDeleteCheque(cheque.id)
+                        dao.log(com.innovation313.roshankhata.data.AuditAction.CHEQUE_DELETED, com.innovation313.roshankhata.data.Access.userName, "cheques", cheque.id)
+                    }
+                    job.join()
+                    // A failed write was said already ("not saved").
+                    if (!job.isCancelled) Toast.makeText(this@ChequesActivity, R.string.moved_to_bin, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 
     /** Back to waiting. settledAt clears with the status — a pending cheque was never settled. */
@@ -606,6 +643,7 @@ class ChequesActivity : BaseActivity() {
     companion object {
         /** Set by the Cheque reminders automation's notice (AutomationWorker): the screen opens straight on the list. */
         const val EXTRA_FROM_NOTICE = "from_notice"
+        private const val STATE_FORM_PARTY = "cheque_form_party"
         private const val STATE_PHOTO_CAMERA = "photo_camera_path"
         private const val STATE_PHOTO_PENDING = "photo_pending"
         private const val STATE_PHOTO_CHEQUE = "photo_cheque"
