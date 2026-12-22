@@ -55,7 +55,7 @@ STAFF
 • A record of who did what; what a cashier may not do alone waits for a manager's PIN
 
 YOUR BOOKS, YOUR PHONE
-• No account, no sign-up, no ads — the app works fully offline
+• No account, no sign-up, no ads — your khata, counter and reports work offline
 • Your ledger stays on your phone and we never collect it. It leaves only when you choose: a backup to your own Google Drive, or a copy sent to your own device. Optional features such as live sync and an heir's copy send it locked, readable only by your devices. If you send a customer a khata link, that customer's name and balance are kept on our web hosting for them to open
 • App lock with your fingerprint or PIN; hide the balance when someone is looking
 • Several shops? Each business keeps its own separate book

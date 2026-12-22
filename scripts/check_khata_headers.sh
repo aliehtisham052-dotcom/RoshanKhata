@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # After uploading web/khata (L47/L48, 8 Nov 2026): the LIVE host must send the headers web/khata/.htaccess asks for.
 # Local php -S ignores .htaccess, so test_khata_web.sh cannot see a wrong upload; this checks the real thing.
+# No workflow runs this (it asks the live host): run it by hand after every upload of web/khata.
 # Usage: scripts/check_khata_headers.sh [https://khata.ehtisham.shop]
 set -u
 BASE=${1:-https://khata.ehtisham.shop}

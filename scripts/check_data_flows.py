@@ -22,6 +22,7 @@ Run from the repository root; exit 0 when every flow is written down.
 import os, re, sys
 
 TSV = "docs/data-flows.tsv"
+CONSOLE = "store/play-console-answers.md"
 POLICIES = ["docs/privacy-policy.html", "docs/privacy-policy-ur.html"]
 ENGLISH = POLICIES[0]
 COLS = ["id", "kind", "hosts", "libs", "markers", "platform", "what_is_sent", "sealed", "feature", "default",
@@ -81,6 +82,26 @@ def section_texts(html):
     return out
 
 
+def console_errors(text, ids):
+    """The copy of the Play Console's answers: each row UNKNOWN without a day, or an answer with the day it was seen."""
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.split("\n") if l.startswith("|")]
+    rows = [r for r in rows if not set("".join(r)) <= set("- ")]
+    if not rows or rows[0] != ["Page", "Question", "Answer", "Seen on", "Compare with"]:
+        return [f"{CONSOLE}: the table's heading is not the one this check reads"]
+    out = [] if len(rows) > 1 else [f"{CONSOLE}: the table is empty"]
+    for r in rows[1:]:
+        if len(r) != 5:
+            out.append(f"{CONSOLE}: {len(r)} cells in {r[:2]}, expected 5")
+            continue
+        seen = re.fullmatch(r"\d{4}-\d{2}-\d{2}", r[3])
+        if (r[2] == "UNKNOWN") == bool(seen) or not r[2]:
+            out.append(f"{CONSOLE}: {r[1]!r}: UNKNOWN has no day; an answer has the day it was seen (YYYY-MM-DD)")
+        for f in r[4].split():
+            if f != "none" and f not in ids:
+                out.append(f"{CONSOLE}: {r[1]!r} names {f}, which is no row of {TSV}")
+    return out
+
+
 def main():
     errors = []
     if not os.path.exists(TSV):
@@ -113,6 +134,8 @@ def main():
             errors.append(f"{i}: ds_basis {r['ds_basis']!r} is not one of {sorted(BASES)}")
         if r["kind"] == "network" and not r["hosts"]:
             errors.append(f"{i}: a network flow names its hosts")
+
+    errors += console_errors(read(CONSOLE), ids) if os.path.exists(CONSOLE) else [f"missing {CONSOLE}"]
 
     # 1 and 2: hosts, libraries, markers against the code
     files = list(walk())
