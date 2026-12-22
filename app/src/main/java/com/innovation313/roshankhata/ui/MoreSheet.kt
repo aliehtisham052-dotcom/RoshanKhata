@@ -176,6 +176,7 @@ object MoreSheet {
             groups.addView(card)
         }
 
+        DialogLife.bind(activity, sheet)
         TextFit.relax(view)
         sheet.setContentView(view)
         // Open at full height: the four cards are the whole point, and a
@@ -278,20 +279,8 @@ object MoreSheet {
             // holding the open app could switch it off in two taps. ON (3 Nov 2026 audit, C3): the lock is
             // proven to answer on THIS phone before it guards the book — a lock that could not be answered
             // shut the owner out of his own ledger at the next opening.
-            val host = activity as? androidx.fragment.app.FragmentActivity
-            if (host != null) {
-                val prompt = androidx.biometric.BiometricPrompt(host, androidx.core.content.ContextCompat.getMainExecutor(host),
-                    object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
-                        override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) { flip() }
-                    })
-                prompt.authenticate(
-                    androidx.biometric.BiometricPrompt.PromptInfo.Builder()
-                        .setTitle(activity.getString(if (enabled) R.string.app_lock_turn_off else R.string.app_lock_turn_on))
-                        .setSubtitle(activity.getString(R.string.lock_subtitle))
-                        .setAllowedAuthenticators(AppLock.AUTHENTICATORS)
-                        .build()
-                )
-            }
+            // Every end of the question is answered, not the success alone (22 Dec 2026, RK-197: LockAsk).
+            LockAsk.ask(activity, activity.getString(if (enabled) R.string.app_lock_turn_off else R.string.app_lock_turn_on), flip)
         }
     }
 }

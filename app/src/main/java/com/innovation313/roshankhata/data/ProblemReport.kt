@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import com.innovation313.roshankhata.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Letting the owner tell us something is wrong.
@@ -15,8 +17,8 @@ import com.innovation313.roshankhata.BuildConfig
  * nothing — and it is the only way we ever hear about the bug that made them
  * stop trusting the app.
  *
- * WHAT THIS SENDS: the app version, the phone, the Android version. That is
- * what turns "it crashed" into something fixable.
+ * WHAT THIS SENDS: the app version, the phone, the Android version and the
+ * app's own state ([ReportFacts]). That is what turns "it crashed" into something fixable.
  *
  * WHAT THIS NEVER SENDS: a single customer name, phone number, or balance. The
  * ledger is the most private thing this app holds — a record of who owes whom,
@@ -43,6 +45,23 @@ object ProblemReport {
         appendLine("Phone: ${Build.MANUFACTURER} ${Build.MODEL}")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("---")
+    }
+
+    /**
+     * [deviceContext] with the app's own state ([ReportFacts], 22 Dec 2026): book format, free storage, language, shop
+     * type, last backup, live sync. Read off the main thread; what cannot be read is "not known", never a failure.
+     */
+    suspend fun fullContext(context: Context): String = withContext(Dispatchers.IO) {
+        val app = context.applicationContext ?: context
+        val sync = runCatching { LiveSync.state(KhataDatabase.get(app).syncSql()).on }.getOrNull()
+        deviceContext().trimEnd().removeSuffix("---") + ReportFacts.text(
+            schema = KHATA_DB_VERSION,
+            freeBytes = runCatching { app.filesDir.usableSpace }.getOrNull(),
+            language = context.resources.configuration.locales[0].toLanguageTag(),
+            tradeKey = runCatching { BusinessProfile.trade(app) }.getOrNull(),
+            lastBackupAt = runCatching { BackupReminder.lastBackupAt(app) }.getOrDefault(0L),
+            liveSync = sync
+        ) + "\n---\n"
     }
 
     fun compose(context: Context, subject: String, body: String): Intent {

@@ -124,9 +124,13 @@ object ChoiceSheet {
         // Set only for a long list: the cards are the RecyclerView's, made as they scroll into sight.
         var longList: RecyclerView? = null
 
+        // The button that decides, in that mode: it waits for a choice instead of taking a tap that does nothing (RK-201).
+        val decide = view.findViewById<MaterialButton>(R.id.btnChoicePrimary)
+
         fun mark(index: Int) {
             val before = marked
             marked = index
+            letDecide(decide, index >= 0)
             val recycler = longList
             if (recycler != null) {
                 // Only the two cards that change are bound again; the rest are not touched (or do not exist yet).
@@ -181,17 +185,17 @@ object ChoiceSheet {
 
         if (confirm != null || secondary != null) {
             view.findViewById<View>(R.id.choiceActions).visibility = View.VISIBLE
-            val primary = view.findViewById<MaterialButton>(R.id.btnChoicePrimary)
             if (confirm != null) {
-                primary.text = confirm
-                primary.setOnClickListener {
+                decide.text = confirm
+                letDecide(decide, marked >= 0)
+                decide.setOnClickListener {
                     if (marked < 0) return@setOnClickListener
                     decided = true
                     sheet.dismiss()
                     onPick(marked)
                 }
             } else {
-                primary.visibility = View.GONE
+                decide.visibility = View.GONE
             }
             if (secondary != null) {
                 view.findViewById<MaterialButton>(R.id.btnChoiceSecondary).apply {
@@ -202,7 +206,14 @@ object ChoiceSheet {
             }
         }
 
-        if (onCancel != null) sheet.setOnDismissListener { if (!decided) onCancel() }
+        // It goes with its screen (RK-202: a phone turned with the sheet open left its window behind). That is not the
+        // owner's "no": onCancel is for a sheet he closed, so what a screen keeps over the turn is not let go of.
+        var screenGone = false
+        DialogLife.bind(
+            activity, sheet,
+            onDismiss = { if (!decided && !screenGone) onCancel?.invoke() },
+            whenScreenGoes = { screenGone = true; if (sheet.isShowing) runCatching { sheet.dismiss() } }
+        )
 
         TextFit.relax(view)
         sheet.setContentView(view)
@@ -212,6 +223,12 @@ object ChoiceSheet {
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.show()
         return sheet
+    }
+
+    /** The deciding button, on or waiting (paler; Material's own disabled look needs a colour list its tint does not have). */
+    private fun letDecide(button: MaterialButton, on: Boolean) {
+        button.isEnabled = on
+        button.alpha = if (on) 1f else 0.5f
     }
 
     /**

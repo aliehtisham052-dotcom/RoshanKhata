@@ -14,6 +14,7 @@
     android:paddingEnd="4dp">
 
     <FrameLayout
+        android:id="@+id/introStepPicture"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipChildren="false">
@@ -35,8 +36,10 @@
 
         <TextView
             android:id="@+id/tvIntroNumber"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="28dp"
+            android:minHeight="28dp"
             android:layout_gravity="center_horizontal|top"
             android:background="@drawable/bg_intro_number"
             android:gravity="center"

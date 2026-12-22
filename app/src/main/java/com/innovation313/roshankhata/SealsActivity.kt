@@ -18,6 +18,7 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.SealHead
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.ReadFailed
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
 import kotlinx.coroutines.Dispatchers
@@ -52,15 +53,20 @@ class SealsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        load()
+    }
+
+    private fun load() {
         lifecycleScope.launch {
             // Each answer's signature is checked here, off the main thread: a few milliseconds each.
             val rows = withContext(Dispatchers.IO) {
                 runCatching {
                     KhataDatabase.get(this@SealsActivity).khataDao().sealsNewestFirst(SHOWN).map { Row(it, BookSeals.answers(it).keys) }
-                }.getOrDefault(emptyList())
+                }.onFailure { android.util.Log.e("Seals", "read failed", it) }.getOrNull()
             }
             if (isFinishing || isDestroyed) return@launch
-            adapter.submit(rows)
+            // A read that failed is not "no seal yet" (RK-195): the seals already shown stay, and Try again is offered.
+            if (rows == null) adapter.failed() else adapter.submit(rows)
         }
     }
 
@@ -78,11 +84,36 @@ class SealsActivity : BaseActivity() {
         }
     }
 
+    /** The same line in words, for a screen reader: the marks alone read as "black circle" and a name (RK-200). */
+    private fun witnessWords(row: Row, now: Long): String {
+        val waiting = now - row.seal.sealedAt <= BookSeals.RETRY_MS
+        return BookSeals.WITNESSES.joinToString(". ") { w ->
+            w.name + ": " + getString(
+                when {
+                    w.name in row.answered -> R.string.seal_answered
+                    waiting -> R.string.seal_waiting
+                    else -> R.string.seal_gave_up
+                }
+            )
+        }
+    }
+
+    private enum class State { LOADING, LOADED, FAILED }
+
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
         private var seals: List<Row> = emptyList()
 
+        /** "No seal yet" may be said only once the seals were read. */
+        private var state = State.LOADING
+
+        fun failed() {
+            state = State.FAILED
+            notifyDataSetChanged()
+        }
+
         fun submit(list: List<Row>) {
+            state = State.LOADED
             seals = list
             notifyDataSetChanged()
         }
@@ -101,7 +132,9 @@ class SealsActivity : BaseActivity() {
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val v = holder.itemView
             if (position == 0) {
-                v.findViewById<TextView>(R.id.tvSealsEmpty).visibility = if (seals.isEmpty()) View.VISIBLE else View.GONE
+                v.findViewById<TextView>(R.id.tvSealsEmpty).visibility =
+                    if (state == State.LOADED && seals.isEmpty()) View.VISIBLE else View.GONE
+                v.findViewById<ViewGroup>(R.id.sealsReadFailed).let { if (state == State.FAILED) ReadFailed.show(it) { load() } else ReadFailed.clear(it) }
                 v.findViewById<TextView>(R.id.tvSealLegend).visibility = if (seals.isEmpty()) View.GONE else View.VISIBLE
                 return
             }
@@ -111,7 +144,11 @@ class SealsActivity : BaseActivity() {
             // The first seal holds no entry: it marks where sealing starts.
             v.findViewById<TextView>(R.id.tvSealEntries).text = if (s.prevDigest == null) getString(R.string.muhar_first_seal)
                 else Digits.quantity(resources, R.plurals.muhar_entries, s.leafCount, s.leafCount)
-            v.findViewById<TextView>(R.id.tvSealWitnesses).text = witnessLine(row, System.currentTimeMillis())
+            v.findViewById<TextView>(R.id.tvSealWitnesses).apply {
+                val now = System.currentTimeMillis()
+                text = witnessLine(row, now)
+                contentDescription = witnessWords(row, now)
+            }
         }
     }
 

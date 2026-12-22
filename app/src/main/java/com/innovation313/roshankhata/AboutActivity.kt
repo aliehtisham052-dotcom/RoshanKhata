@@ -132,7 +132,7 @@ class AboutActivity : BaseActivity() {
         } catch (e: ActivityNotFoundException) {
             // No browser. Rare, but a button that silently does nothing is
             // worse than one that says why.
-            Toast.makeText(this, R.string.report_no_email, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.no_browser, PRIVACY_POLICY_URL), Toast.LENGTH_LONG).show()
         }
     }
 

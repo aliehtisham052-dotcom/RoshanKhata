@@ -51,12 +51,12 @@
         android:gravity="bottom|end"
         android:orientation="vertical"
         android:paddingStart="20dp"
-        android:paddingTop="16dp"
+        android:paddingTop="8dp"
         android:paddingEnd="20dp"
-        android:paddingBottom="16dp"
+        android:paddingBottom="8dp"
         app:layout_constraintBottom_toTopOf="@id/calcActions"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_min="120dp"
+        app:layout_constraintHeight_min="72dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar">
 
@@ -75,13 +75,20 @@
             tools:text="850 × 4 = 3,400"
             tools:visibility="visible" />
 
+        <!-- The sum takes the height the display has left and shrinks into it (22 Dec 2026): at one size a long sum's
+             newest digits went to a third line nobody saw. A box of its own height, because text cannot size itself
+             to a height that follows the text. -->
         <TextView
             android:id="@+id/tvExpression"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="end"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="bottom|end"
             android:maxLines="2"
+            app:autoSizeMaxTextSize="34sp"
+            app:autoSizeMinTextSize="18sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform"
             android:textColor="@color/ink"
             android:textSize="34sp"
             tools:text="1200-150" />
@@ -89,10 +96,13 @@
         <TextView
             android:id="@+id/tvResult"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="end"
+            android:layout_height="36dp"
+            android:gravity="center_vertical|end"
             android:maxLines="1"
+            app:autoSizeMaxTextSize="26sp"
+            app:autoSizeMinTextSize="14sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform"
             android:textColor="@color/brand_green_text"
             android:textSize="26sp"
             android:textStyle="bold"
@@ -161,36 +171,41 @@
             <!-- The order of the phones most shops carry (11 Nov 2026, the owner's photo of his own): AC, %, back. -->
             <Button android:id="@+id/btnClear" style="@style/CalcKeyMuted" android:text="@string/calc_clear" />
             <Button android:id="@+id/btnPercent" style="@style/CalcKeyMuted" android:text="@string/calc_percent" />
-            <Button android:id="@+id/btnBack" style="@style/CalcKeyMuted" android:text="@string/calc_backspace" />
-            <Button android:id="@+id/btnDivide" style="@style/CalcKeyOp" android:text="@string/calc_divide" />
+            <Button android:id="@+id/btnBack" style="@style/CalcKeyMuted" android:contentDescription="@string/calc_settled_key_delete" android:text="@string/calc_backspace" />
+            <Button android:id="@+id/btnDivide" style="@style/CalcKeyOp" android:contentDescription="@string/cd_divide"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="26sp" android:text="@string/calc_divide" />
         </LinearLayout>
 
         <LinearLayout style="@style/CalcRow">
             <Button android:id="@+id/btn7" style="@style/CalcKey" android:text="7" />
             <Button android:id="@+id/btn8" style="@style/CalcKey" android:text="8" />
             <Button android:id="@+id/btn9" style="@style/CalcKey" android:text="9" />
-            <Button android:id="@+id/btnMultiply" style="@style/CalcKeyOp" android:text="@string/calc_multiply" />
+            <Button android:id="@+id/btnMultiply" style="@style/CalcKeyOp" android:contentDescription="@string/cd_multiply"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="26sp" android:text="@string/calc_multiply" />
         </LinearLayout>
 
         <LinearLayout style="@style/CalcRow">
             <Button android:id="@+id/btn4" style="@style/CalcKey" android:text="4" />
             <Button android:id="@+id/btn5" style="@style/CalcKey" android:text="5" />
             <Button android:id="@+id/btn6" style="@style/CalcKey" android:text="6" />
-            <Button android:id="@+id/btnMinus" style="@style/CalcKeyOp" android:text="@string/calc_minus" />
+            <Button android:id="@+id/btnMinus" style="@style/CalcKeyOp" android:contentDescription="@string/cd_minus"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="26sp" android:text="@string/calc_minus" />
         </LinearLayout>
 
         <LinearLayout style="@style/CalcRow">
             <Button android:id="@+id/btn1" style="@style/CalcKey" android:text="1" />
             <Button android:id="@+id/btn2" style="@style/CalcKey" android:text="2" />
             <Button android:id="@+id/btn3" style="@style/CalcKey" android:text="3" />
-            <Button android:id="@+id/btnPlus" style="@style/CalcKeyOp" android:text="@string/calc_plus" />
+            <Button android:id="@+id/btnPlus" style="@style/CalcKeyOp" android:contentDescription="@string/cd_plus"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="26sp" android:text="@string/calc_plus" />
         </LinearLayout>
 
         <LinearLayout style="@style/CalcRow">
             <Button android:id="@+id/btn00" style="@style/CalcKey" android:text="@string/calc_double_zero" />
             <Button android:id="@+id/btn0" style="@style/CalcKey" android:text="0" />
             <Button android:id="@+id/btnDot" style="@style/CalcKey" android:text="@string/calc_dot" />
-            <Button android:id="@+id/btnEquals" style="@style/CalcKeyEquals" android:text="@string/calc_equals" />
+            <Button android:id="@+id/btnEquals" style="@style/CalcKeyEquals" android:contentDescription="@string/cd_equals"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="28sp" android:text="@string/calc_equals" />
         </LinearLayout>
     </LinearLayout>
 

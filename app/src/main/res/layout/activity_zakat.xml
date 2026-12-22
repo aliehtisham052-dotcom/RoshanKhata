@@ -25,6 +25,7 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/section_tools"
@@ -164,14 +165,26 @@
                     android:text="@string/per_gram" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
+            <!-- The box's own words, kept in sight once a price is in it; filled with the hint (ZakatActivity). -->
+            <TextView
+                android:id="@+id/tvPriceLabel"
+                style="@style/FormFieldLabel"
+                android:layout_marginTop="10dp"
+                android:labelFor="@+id/etSilverPrice"
+                android:text="@string/silver_price_hint"
+                android:textAlignment="viewStart" />
+
+            <!-- A sum may be long (stock added up item by item), so the limit is far above a figure's own length. -->
             <EditText
                 style="@style/EditorField"
-                android:id="@+id/etSilverPrice"
+                android:id="@id/etSilverPrice"
                 android:textDirection="ltr"
                 android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
+                android:imeOptions="actionNext"
+                android:maxLength="200"
                 android:hint="@string/silver_price_hint"
                 android:importantForAutofill="no"
                 android:inputType="phone"
@@ -188,6 +201,18 @@
                 android:textDirection="ltr"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvPriceUnread"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="2dp"
+                android:accessibilityLiveRegion="polite"
+                android:textAlignment="viewStart"
+                android:textColor="@color/red_gave_text"
+                android:textSize="13sp"
                 android:visibility="gone" />
 
             <!-- Where to get the figure, in one line. -->
@@ -227,6 +252,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
+                android:labelFor="@+id/etCashStock"
                 android:text="@string/cash_stock_section"
                 android:textColor="@color/brand_green_text"
                 android:textSize="15sp"
@@ -243,7 +269,9 @@
 
             <EditText
                 style="@style/EditorField"
-                android:id="@+id/etCashStock"
+                android:id="@id/etCashStock"
+                android:imeOptions="actionDone"
+                android:maxLength="200"
                 android:textDirection="ltr"
                 android:textAlignment="viewStart"
                 android:layout_width="match_parent"
@@ -265,6 +293,18 @@
                 android:textDirection="ltr"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvCashStockUnread"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="2dp"
+                android:accessibilityLiveRegion="polite"
+                android:textAlignment="viewStart"
+                android:textColor="@color/red_gave_text"
+                android:textSize="13sp"
                 android:visibility="gone" />
 
             <!-- From the ledger -->
@@ -393,7 +433,7 @@ android:id="@+id/tvWealth"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:textColor="@color/section_tools_soft"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <TextView

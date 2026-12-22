@@ -140,6 +140,9 @@ object FeatureIntro {
         val row = view.findViewById<LinearLayout>(R.id.introSteps)
         val tileTint = ColorStateList.valueOf(ContextCompat.getColor(activity, topic.tile))
         val glyphTint = ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.brand_green_text))
+        // Large text (22 Dec 2026, RK-188): three columns of 101 dp broke words in two, so each step is a row of its own.
+        val large = activity.resources.configuration.fontScale >= ROWS_SCALE
+        if (large) row.orientation = LinearLayout.VERTICAL
         topic.steps.forEachIndexed { i, step ->
             val cell = inflater.inflate(R.layout.item_intro_step, row, false)
             cell.findViewById<View>(R.id.introStepTile).backgroundTintList = tileTint
@@ -149,6 +152,7 @@ object FeatureIntro {
             }
             cell.findViewById<TextView>(R.id.tvIntroNumber).text = (i + 1).toString()
             cell.findViewById<TextView>(R.id.tvIntroStep).setText(step.words)
+            if (large) layAsRow(cell as LinearLayout)
             row.addView(cell)
         }
         view.findViewById<TextView>(R.id.tvIntroTitle).setText(topic.title)
@@ -176,6 +180,25 @@ object FeatureIntro {
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.show()
         return sheet
+    }
+
+    /** From this text scale up the steps stand one under another. */
+    private const val ROWS_SCALE = 1.3f
+
+    /** One step as a row: its picture at the start, its words beside it. */
+    private fun layAsRow(cell: LinearLayout) {
+        val d = cell.resources.displayMetrics.density
+        cell.orientation = LinearLayout.HORIZONTAL
+        cell.gravity = android.view.Gravity.CENTER_VERTICAL
+        cell.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        cell.findViewById<View>(R.id.introStepPicture).apply {
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { width = (96 * d).toInt() }
+        }
+        cell.findViewById<TextView>(R.id.tvIntroStep).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (12 * d).toInt() }
+            gravity = android.view.Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
     }
 
     /** Help → Feature guides: every sheet, to see again. */

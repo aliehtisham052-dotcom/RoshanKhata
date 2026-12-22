@@ -10,6 +10,7 @@ import android.widget.Toast
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.innovation313.roshankhata.data.ProblemReport
+import com.innovation313.roshankhata.ui.FoldState
 
 /**
  * Help and Support: the questions that get asked, and a way through when the
@@ -37,6 +38,7 @@ class HelpActivity : BaseActivity() {
 
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
 
+        savedInstanceState?.getIntArray(STATE_OPEN)?.let { openFaqs.addAll(it.toList()) }
         buildFaqList()
 
         findViewById<TextView>(R.id.tvSupportEmail).text = ProblemReport.SUPPORT_EMAIL
@@ -66,6 +68,18 @@ class HelpActivity : BaseActivity() {
         }
     }
 
+    /** The questions whose answers are open, by their place in the list, kept when the phone is turned. */
+    private val openFaqs = sortedSetOf<Int>()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putIntArray(STATE_OPEN, openFaqs.toIntArray())
+    }
+
+    private companion object {
+        const val STATE_OPEN = "help_open"
+    }
+
     private fun buildFaqList() {
         val faqs = listOf(
             Faq(R.string.faq_q_backup, R.string.faq_a_backup),
@@ -86,7 +100,7 @@ class HelpActivity : BaseActivity() {
         val container = findViewById<LinearLayout>(R.id.faqList)
         container.removeAllViews()
 
-        faqs.forEach { faq ->
+        faqs.forEachIndexed { at, faq ->
             val row = layoutInflater.inflate(R.layout.item_faq, container, false)
             row.findViewById<TextView>(R.id.tvQuestion).setText(faq.questionRes)
 
@@ -96,9 +110,16 @@ class HelpActivity : BaseActivity() {
             // Answers start folded away: eight of them open at once is a wall
             // of text to scroll past, and the point of a list is to let
             // someone find their own question quickly.
+            val chevron = row.findViewById<View>(R.id.ivFaqChevron)
+            fun show(open: Boolean) {
+                answer.visibility = if (open) View.VISIBLE else View.GONE
+                FoldState.show(row, open, chevron)
+            }
+            show(at in openFaqs)
             row.setOnClickListener {
-                answer.visibility =
-                    if (answer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                val open = answer.visibility != View.VISIBLE
+                if (open) openFaqs.add(at) else openFaqs.remove(at)
+                show(open)
             }
             container.addView(row)
         }

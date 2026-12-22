@@ -14,6 +14,7 @@ import com.innovation313.roshankhata.data.Zakat
 import com.innovation313.roshankhata.data.ZakatInputs
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.ZakatBox
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -57,6 +58,7 @@ class ZakatActivity : BaseActivity() {
 
     /** Latest ledger figures, refreshed reactively. */
     private var inputs = ZakatInputs(0.0, 0.0, 0.0, 0.0)
+    private var ledgerRead = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,6 +149,8 @@ class ZakatActivity : BaseActivity() {
                 else -> R.string.silver_price_hint
             }
         )
+        // The same words stay above the box once a price is in it (RK-117).
+        findViewById<TextView>(R.id.tvPriceLabel).text = etSilverPrice.hint
         findViewById<TextView>(R.id.tvNisabHelp).visibility =
             if (useGold) android.view.View.GONE else android.view.View.VISIBLE
     }
@@ -158,13 +162,12 @@ class ZakatActivity : BaseActivity() {
                 // Per customer, so money owed to the shop and money the shop
                 // owes stay two different things all the way to the screen.
                 inputs = Zakat.fromParties(rows)
+                ledgerRead = true
 
                 tvCertain.text =
                     getString(R.string.certain_receivables, Format.moneyLtr(inputs.certainReceivables))
                 tvQarzeHasna.text =
                     getString(R.string.qarze_hasna_given, Format.moneyLtr(inputs.qarzeHasnaGiven))
-                tvDoubtful.text =
-                    getString(R.string.doubtful_receivables, Format.moneyLtr(inputs.doubtfulReceivables))
                 tvPayables.text =
                     getString(R.string.you_owe_others, Format.moneyLtr(inputs.payables))
 
@@ -178,8 +181,20 @@ class ZakatActivity : BaseActivity() {
         // totals a sum typed into it — "2500+1200" or "300*40" — and this one
         // silently read the whole thing as zero, so a shopkeeper adding up
         // their stock in the box got no answer and no reason why.
-        val price = Calc.evalPad(etSilverPrice.text.toString()) ?: 0.0
-        val cashStock = Calc.evalPad(etCashStock.text.toString()) ?: 0.0
+        // Since 22 Dec 2026 (RK-181) a box that cannot be read, or holds a figure below nought, is said and gives no
+        // figure: it used to count as nought, and the page answered "no Zakat" from a mistyped sum.
+        val priceBox = ZakatBox.of(etSilverPrice.text.toString())
+        val cashBox = ZakatBox.of(etCashStock.text.toString())
+        sayUnder(R.id.tvPriceUnread, priceBox)
+        sayUnder(R.id.tvCashStockUnread, cashBox)
+        val price = (priceBox as? ZakatBox.Figure)?.value ?: 0.0
+        val cashStock = (cashBox as? ZakatBox.Figure)?.value
+
+        // "(excluded)" or "(counted)", as the box under it is ticked (RK-180). Words only.
+        if (ledgerRead) tvDoubtful.text = getString(
+            if (cbIncludeDoubtful.isChecked) R.string.doubtful_receivables_counted else R.string.doubtful_receivables,
+            Format.moneyLtr(inputs.doubtfulReceivables)
+        )
 
         val nisab = Zakat.nisab(price, gold = useGold, perTola = perTola)
 
@@ -210,6 +225,14 @@ class ZakatActivity : BaseActivity() {
                 android.view.View.GONE
             }
 
+        // Never a nought for a figure that was not worked out: a dash, and under it what is missing.
+        val dash = "\u2014"
+        if (cashStock == null) {
+            tvWealth.text = dash
+            tvZakatDue.text = dash
+            tvNisabStatus.text = whyUnread(cashBox)
+            return
+        }
         val wealth = Zakat.zakatableWealth(
             inputs = inputs,
             cashAndStock = cashStock,
@@ -217,13 +240,28 @@ class ZakatActivity : BaseActivity() {
         )
         tvWealth.text = Format.money(wealth)
 
-        val due = Zakat.zakatDue(wealth, nisab)
-        tvZakatDue.text = Format.money(due)
+        if (nisab <= 0.0) {
+            tvZakatDue.text = dash
+            tvNisabStatus.text = if (priceBox is ZakatBox.Figure) getString(R.string.nisab_needed_first) else whyUnread(priceBox)
+            return
+        }
+        tvZakatDue.text = Format.money(Zakat.zakatDue(wealth, nisab))
+        tvNisabStatus.setText(if (Zakat.meetsNisab(wealth, nisab)) R.string.above_nisab else R.string.below_nisab)
+    }
 
-        tvNisabStatus.text = when {
-            nisab <= 0.0 -> getString(R.string.nisab_needed_first)
-            Zakat.meetsNisab(wealth, nisab) -> getString(R.string.above_nisab)
-            else -> getString(R.string.below_nisab)
+    /** Why [box] gives no figure. */
+    private fun whyUnread(box: ZakatBox): String = when (box) {
+        ZakatBox.BelowZero -> getString(R.string.amount_no_minus)
+        ZakatBox.TooBig -> getString(R.string.calc_too_big, Format.signedIfNegative(Calc.MAX_ABS))
+        else -> getString(R.string.zakat_box_unreadable)
+    }
+
+    /** The red line under a box. A minus already has the pad's own line there, and a sum still being typed is no mistake. */
+    private fun sayUnder(line: Int, box: ZakatBox) {
+        val said = box == ZakatBox.Unreadable || box == ZakatBox.TooBig
+        findViewById<TextView>(line).apply {
+            if (said) text = whyUnread(box)
+            visibility = if (said) android.view.View.VISIBLE else android.view.View.GONE
         }
     }
 }

@@ -49,7 +49,8 @@ object SettingSheet {
         chip.backgroundTintList = ColorStateList.valueOf(
             ContextCompat.getColor(activity, if (on) R.color.tile_khata_bg else R.color.page_line)
         )
-        chip.setTextColor(ContextCompat.getColor(activity, if (on) R.color.brand_green_text else R.color.ink_soft))
+        // Ink on the grey chip: the softer ink was 3.99:1 at night (RK-203).
+        chip.setTextColor(ContextCompat.getColor(activity, if (on) R.color.brand_green_text else R.color.ink))
 
         // The long text, behind a Learn more that opens and closes it. Nothing to expand: no link.
         val moreText = view.findViewById<TextView>(R.id.tvSettingMore)
@@ -59,10 +60,12 @@ object SettingSheet {
         } else {
             moreText.text = more
             learn.setText(R.string.setting_learn_more)
+            FoldState.show(learn, false)
             learn.setOnClickListener {
                 val open = moreText.visibility != View.VISIBLE
                 moreText.visibility = if (open) View.VISIBLE else View.GONE
                 learn.setText(if (open) R.string.setting_learn_less else R.string.setting_learn_more)
+                FoldState.show(learn, open)
             }
         }
 
@@ -80,6 +83,7 @@ object SettingSheet {
         }
         view.findViewById<View>(R.id.btnSettingClose).setOnClickListener { sheet.dismiss() }
 
+        DialogLife.bind(activity, sheet)
         TextFit.relax(view)
         sheet.setContentView(view)
         sheet.behavior.skipCollapsed = true

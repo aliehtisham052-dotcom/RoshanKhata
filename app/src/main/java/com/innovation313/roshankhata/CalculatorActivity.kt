@@ -5,6 +5,8 @@ import android.widget.Button
 import android.widget.TextView
 import com.google.android.material.appbar.MaterialToolbar
 import com.innovation313.roshankhata.ui.Calc
+import com.innovation313.roshankhata.ui.CalcKeys
+import com.innovation313.roshankhata.ui.CalcRoom
 import com.innovation313.roshankhata.ui.Format
 
 /**
@@ -26,8 +28,11 @@ class CalculatorActivity : BaseActivity() {
     /** Sums settled with "=" on this visit, oldest first; three are shown. */
     private val history = ArrayList<String>()
 
+    /** The sum on the screen and what each key does to it. */
+    private var keys = CalcKeys()
+
     /** What the owner has typed, in evaluator syntax (* and / rather than × and ÷). */
-    private var expression = ""
+    private val expression: String get() = keys.expression
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +48,7 @@ class CalculatorActivity : BaseActivity() {
         tvResult = findViewById(R.id.tvResult)
         tvHistory = findViewById(R.id.tvHistory)
         savedInstanceState?.let {
-            expression = it.getString(STATE_EXPRESSION).orEmpty()
+            keys = CalcKeys(it.getString(STATE_EXPRESSION).orEmpty(), it.getBoolean(STATE_SETTLED))
             it.getStringArrayList(STATE_HISTORY)?.let { h -> history.addAll(h) }
         }
 
@@ -66,11 +71,11 @@ class CalculatorActivity : BaseActivity() {
         operator(R.id.btnDivide, "/")
 
         findViewById<Button>(R.id.btnClear).setOnClickListener {
-            expression = ""
+            keys.clear()
             render()
         }
         findViewById<Button>(R.id.btnBack).setOnClickListener {
-            if (expression.isNotEmpty()) expression = expression.dropLast(1)
+            keys.back()
             render()
         }
         findViewById<Button>(R.id.btnPercent).setOnClickListener { appendPercent() }
@@ -81,33 +86,14 @@ class CalculatorActivity : BaseActivity() {
 
     private fun digit(id: Int, text: String) {
         findViewById<Button>(id).setOnClickListener {
-            // One decimal point per number, or the evaluator rejects the lot.
-            if (text == "." && currentNumber().contains(".")) return@setOnClickListener
-            // A digit after "32%" would read as part of that number when the
-            // percentage is resolved; the % has to be closed off first.
-            if (expression.endsWith("%")) return@setOnClickListener
-            expression += text
+            keys.digit(text)
             render()
         }
     }
 
     private fun operator(id: Int, symbol: String) {
         findViewById<Button>(id).setOnClickListener {
-            if (expression.isEmpty()) {
-                // A leading minus is a negative number; the others have
-                // nothing to act on.
-                if (symbol == "-") {
-                    expression = symbol
-                    render()
-                }
-                return@setOnClickListener
-            }
-            // Replace a trailing operator rather than stacking a second one.
-            expression = if (expression.last() in "+-*/") {
-                expression.dropLast(1) + symbol
-            } else {
-                expression + symbol
-            }
+            keys.operator(symbol)
             render()
         }
     }
@@ -128,13 +114,14 @@ class CalculatorActivity : BaseActivity() {
      * A bare "32%" with nothing before it is 0.32.
      */
     private fun appendPercent() {
-        if (currentNumber().isEmpty()) return
-        if (expression.endsWith("%")) return
-        expression += "%"
+        keys.percent()
         render()
     }
 
-    /** Replace the expression with its result, so the next sum can build on it. */
+    /**
+     * Replace the expression with its result: an operator builds on it, a digit starts the next sum (RK-186). A sum
+     * that comes to nothing readable stays as typed.
+     */
     private fun settle() {
         val value = Calc.evalPad(expression) ?: return
         val typed = display(expression)
@@ -145,13 +132,14 @@ class CalculatorActivity : BaseActivity() {
             while (history.size > 3) history.removeAt(0)
             com.innovation313.roshankhata.data.UsageLog.calculated(this)
         }
-        expression = answer
+        keys.settle(answer)
         render()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_EXPRESSION, expression)
+        outState.putBoolean(STATE_SETTLED, keys.settled)
         outState.putStringArrayList(STATE_HISTORY, history)
     }
 
@@ -200,58 +188,93 @@ class CalculatorActivity : BaseActivity() {
         startActivity(android.content.Intent.createChooser(send, getString(R.string.share)))
     }
 
-    /** The digits typed since the last operator — what a percent key acts on. */
-    private fun currentNumber(): String =
-        expression.takeLastWhile { it.isDigit() || it == '.' }
-
     private fun render() {
         tvExpression.text = display(expression)
+        // The newest digits stay in sight when even the smallest size cannot hold the whole sum (RK-187).
+        tvExpression.post { tvExpression.bringPointIntoView(tvExpression.text.length) }
         val value = Calc.evalPad(expression)
         // signedIfNegative, not money: money() strips the sign for ledger
         // rows that state their direction in words, and this screen states
         // nothing. 75 − 80 read back as "Rs 5" — the right digits with the
         // meaning reversed, which on a shop counter is worse than no answer.
         // Past Calc.MAX_ABS a figure is no longer exact to the paisa (12 Nov 2026): say so, never a blank or a wrong last digit.
+        // A figure stays on one line and shrinks to it; the sentence may take three.
+        tvResult.maxLines = if (value != null) 1 else 3
         tvResult.text = when {
             value != null -> Format.signedIfNegative(value)
             Calc.tooBig(expression) -> getString(R.string.calc_too_big, Format.signedIfNegative(Calc.MAX_ABS))
             else -> ""
         }
-        tvHistory.text = history.joinToString("\n")
-        tvHistory.visibility = if (history.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+        showHistory()
         val usable = value != null && !value.isNaN() && !value.isInfinite()
         listOf(R.id.btnCalcToKhata, R.id.btnCalcCopy, R.id.btnCalcShare).forEach {
             findViewById<android.view.View>(it).isEnabled = usable
         }
     }
 
+    /** How many of the last sums there is room for ([shareRoom]). */
+    private var historyRoom = 3
+
+    private fun showHistory() {
+        tvHistory.maxLines = maxOf(1, historyRoom)
+        // Fewer lines than sums: the newest are the ones kept.
+        tvHistory.text = history.takeLast(maxOf(1, historyRoom)).joinToString("\n")
+        tvHistory.visibility = if (history.isEmpty() || historyRoom == 0) android.view.View.GONE else android.view.View.VISIBLE
+    }
+
     /**
      * Each key as tall as it is wide, so its full radius draws a circle (11 Nov 2026, the owner: round keys as on his
-     * phone's own calculator). A key's side is its share of the row, but never more than a tenth of the screen's
-     * height, so five rows leave the display its room on a short phone; the room a key does not take is shared
-     * equally either side of it, so the circles stay in even columns.
+     * phone's own calculator). Its side is its share of the row, never more than a tenth of the screen's height, and
+     * never so much that the display loses its room on a short phone ([CalcRoom], 22 Dec 2026); the width a key does
+     * not take is shared equally either side of it, so the circles stay in even columns. Worked out again whenever the
+     * room changes (the bars' room comes after the first layout, a split window later still).
      */
     private fun roundKeys() {
         val pad = findViewById<android.widget.LinearLayout>(R.id.keypad)
-        pad.post {
-            val d = resources.displayMetrics.density
-            val rows = (0 until pad.childCount).mapNotNull { pad.getChildAt(it) as? android.widget.LinearLayout }
-            val cell = rows.firstOrNull()?.let { (it.width - it.paddingStart - it.paddingEnd) / 4f } ?: return@post
-            val side = minOf(cell - 8 * d, resources.displayMetrics.heightPixels * 0.1f).toInt()
-            if (side <= 0) return@post
-            val sideGap = ((cell - side) / 2f).toInt()
-            rows.forEach { row ->
-                for (i in 0 until row.childCount) {
-                    val key = row.getChildAt(i)
-                    (key.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
-                        height = side
-                        marginStart = sideGap; marginEnd = sideGap
-                        topMargin = (4 * d).toInt(); bottomMargin = (4 * d).toInt()
-                    }
-                }
-                row.requestLayout()
+        val root = pad.parent as android.view.View
+        var last = ""
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val inner = root.height - root.paddingTop - root.paddingBottom
+            val now = "${pad.width}/$inner/${findViewById<android.view.View>(R.id.toolbar).height}/${findViewById<android.view.View>(R.id.calcActions).height}"
+            if (pad.width > 0 && inner > 0 && now != last) {
+                last = now
+                // Not inside the layout pass that called this: a size asked for there is dropped.
+                root.post { shareRoom(pad, inner) }
             }
         }
+    }
+
+    /** Gives the keys, the answer's box and the last sums their share of [inner] px. */
+    private fun shareRoom(pad: android.widget.LinearLayout, inner: Int) {
+        val d = resources.displayMetrics.density
+        val rows = (0 until pad.childCount).mapNotNull { pad.getChildAt(it) as? android.widget.LinearLayout }
+        val cell = rows.firstOrNull()?.let { (it.width - it.paddingStart - it.paddingEnd) / 4f } ?: return
+        val display = findViewById<android.view.View>(R.id.display)
+        fun outside(v: android.view.View): Int =
+            v.height + (v.layoutParams as android.view.ViewGroup.MarginLayoutParams).let { it.topMargin + it.bottomMargin }
+        val margins = (display.layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin + pad.paddingTop + pad.paddingBottom
+        val room = (inner - outside(findViewById(R.id.toolbar)) - outside(findViewById(R.id.calcActions)) - margins) / d
+        val sideDp = CalcRoom.keySide(cell / d, resources.displayMetrics.heightPixels / d, room)
+        val side = (sideDp * d).toInt()
+        val sideGap = ((cell - side) / 2f).toInt().coerceAtLeast(0)
+        rows.forEach { row ->
+            for (i in 0 until row.childCount) {
+                (row.getChildAt(i).layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                    height = side
+                    marginStart = sideGap; marginEnd = sideGap
+                    topMargin = (4 * d).toInt(); bottomMargin = (4 * d).toInt()
+                }
+            }
+            row.requestLayout()
+        }
+
+        val text = room - CalcRoom.padHeight(sideDp) - (display.paddingTop + display.paddingBottom) / d
+        val scale = resources.configuration.fontScale
+        val answer = CalcRoom.answerHeight(text, ANSWER_LINE * scale)
+        tvResult.layoutParams = tvResult.layoutParams.apply { height = (answer * d).toInt() }
+        historyRoom = CalcRoom.historyLines(text, answer, SUM_LINE * scale, HISTORY_LINE * scale)
+        showHistory()
+        tvExpression.post { tvExpression.bringPointIntoView(tvExpression.text.length) }
     }
 
     /** Evaluator syntax in, keypad symbols out — nobody types an asterisk. */
@@ -261,6 +284,12 @@ class CalculatorActivity : BaseActivity() {
 
     private companion object {
         const val STATE_EXPRESSION = "calc_expression"
+        const val STATE_SETTLED = "calc_settled"
         const val STATE_HISTORY = "calc_history"
+
+        /** One line of the answer (26 sp), of the sum (34 sp, with its gap) and of the history (15 sp), in dp at the normal text size. */
+        const val ANSWER_LINE = 36f
+        const val SUM_LINE = 54f
+        const val HISTORY_LINE = 24f
     }
 }
