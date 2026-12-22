@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,18 +67,21 @@ fun OtherBinKinds(
 ) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = rememberCoroutineScope()
-    var rows by remember { mutableStateOf<List<BinRow>?>(null) }
+    val scope = rememberSaveScope()
+    var load by remember { mutableStateOf<LoadState<List<BinRow>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
     var asking by remember { mutableStateOf<BinRow?>(null) }
-    LaunchedEffect(reload) {
+    LaunchedEffect(reload, again) {
+        if (load !is LoadState.Ready) load = LoadState.Reading
         val older: Flow<Triple<List<com.innovation313.roshankhata.data.CashEntry>, List<com.innovation313.roshankhata.data.Cheque>, List<com.innovation313.roshankhata.data.SupplierBill>>> =
             combine(dao.observeDeletedCash(), dao.observeDeletedCheques(), dao.observeDeletedBills()) { a, b, d -> Triple(a, b, d) }
         val newer: Flow<Pair<List<com.innovation313.roshankhata.data.Invoice>, List<com.innovation313.roshankhata.data.Scheme>>> =
             combine(dao.observeDeletedInvoices(), dao.observeDeletedSchemes()) { a, b -> a to b }
-        combine(older, newer) { a, b -> a to b }.collect { (first, second) ->
+        // The stream itself can fail too (the book busy): said with Try again, never an endless "…".
+        val ended = loadOrFail("Recycle bin") { combine(older, newer) { a, b -> a to b }.collect { (first, second) ->
             val (cash, cheques, bills) = first
             val (docs, schemes) = second
-            rows = withContext(Dispatchers.IO) {
+            load = LoadState.Ready(withContext(Dispatchers.IO) {
                 val out = ArrayList<BinRow>()
                 cash.forEach { e ->
                     out += BinRow(
@@ -134,15 +135,16 @@ fun OtherBinKinds(
                     )
                 }
                 out.sortedByDescending { it.at }
-            }
-        }
+            })
+        } }
+        if (ended is LoadState.Failed) load = LoadState.Failed
     }
-    val list = rows
+    val list = (load as? LoadState.Ready)?.value
     Column(Modifier.fillMaxSize()) {
         when {
-            list == null -> Text("…", Modifier.padding(16.dp), color = c.textMuted)
+            list == null -> LoadBox(load, { again++ }) { }
             list.isEmpty() -> Text(word(W.bin_empty), Modifier.padding(16.dp), color = c.ink, fontSize = 15.sp)
-            else -> LazyColumn(Modifier.fillMaxSize()) {
+            else -> ListBox(modifier = Modifier.fillMaxSize()) {
                 items(list, key = { it.key }) { r ->
                     Row(
                         Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 10.dp),

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,9 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +28,8 @@ import com.innovation313.roshankhata.data.DismissedDuplicate
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
+import com.innovation313.roshankhata.screens.balanceColour
+import com.innovation313.roshankhata.screens.balanceSideWord
 import com.innovation313.roshankhata.ui.DuplicateDetector
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.LocalWords
@@ -56,19 +55,23 @@ fun DuplicatesPane(
     onChanged: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
-    var dismissed by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val scope = rememberSaveScope()
+    // Null until the owner's earlier "not a duplicate" answers are read: no list is called clean, and none is offered again, before.
+    var load by remember { mutableStateOf<LoadState<List<DuplicateDetector.Group>>>(LoadState.Reading) }
     var again by remember { mutableIntStateOf(0) }
     var reviewing by remember { mutableStateOf<DuplicateDetector.Group?>(null) }
     var survivor by remember { mutableIntStateOf(0) }
     var confirming by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(again) { dismissed = withContext(Dispatchers.IO) { dao.getDismissedDuplicateKeys().toSet() } }
     // Grouped off the window's thread (25 Nov 2026, lesson 72, BC-306): the phone's screen does it on Default; on a
     // 10,000-customer book the window waited for it on every change of the list.
-    val groups by produceState(emptyList<DuplicateDetector.Group>(), parties, dismissed) {
-        value = withContext(Dispatchers.Default) {
-            DuplicateDetector.find(parties.map { DuplicateDetector.Candidate(it.id, it.name, it.phone, it.isCustomer, it.balance) }, dismissed)
+    LaunchedEffect(parties, again) {
+        if (load !is LoadState.Ready) load = LoadState.Reading
+        load = loadOrFail("Duplicate customers") {
+            val dismissed = withContext(Dispatchers.IO) { dao.getDismissedDuplicateKeys().toSet() }
+            withContext(Dispatchers.Default) {
+                DuplicateDetector.find(parties.map { DuplicateDetector.Candidate(it.id, it.name, it.phone, it.isCustomer, it.balance) }, dismissed)
+            }
         }
     }
     val doneWord = word(W.duplicate_dismissed)
@@ -78,10 +81,12 @@ fun DuplicatesPane(
     // In the page frame (Marhala 4): the head and its line, the note, the groups as cards.
     FluentPage(word(W.duplicate_customers), word(W.duplicate_customers_subtitle), scroll = false) {
         Text(word(W.duplicate_note), color = c.textMuted, fontSize = 12.sp)
-        if (groups.isEmpty()) {
+        val groups = (load as? LoadState.Ready)?.value
+        if (groups == null) LoadBox(load, { again++ }) { }
+        else if (groups.isEmpty()) {
             EmptyState("ic_tile_khata", word(W.no_duplicates), word(W.duplicate_customers_subtitle), Modifier.weight(1f))
         } else {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ListBox(modifier = Modifier.fillMaxWidth().weight(1f), spacing = 10) {
                 items(groups, key = { DuplicateDetector.groupKey(it.members) }) { g ->
                     Column(Modifier.fillMaxWidth().card().padding(14.dp)) {
                         Text(
@@ -96,7 +101,9 @@ fun DuplicatesPane(
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Avatar(m.name, size = 30, id = m.partyId)
                                 Text(Format.name(m.name), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—") + "  ·  " + Format.money(m.balance), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                                Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—"), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                                // Who owes whom, as the Khata list says it: a bare figure read an advance as a debt.
+                                Text(sidedBalance(m.balance), color = balanceColour(m.balance), fontSize = 13.sp, maxLines = 1, softWrap = false)
                             }
                         }
                         FluentButton(word(W.duplicate_review_merge), { reviewing = g; survivor = 0 }, kind = ButtonKind.SUBTLE)
@@ -135,13 +142,16 @@ fun DuplicatesPane(
                         val on = i == survivor
                         Row(
                             Modifier.fillMaxWidth().clip(Look.ctl).background(if (on) Look.accentTint else Color.Transparent)
-                                .press(Look.ctl) { survivor = i }.padding(horizontal = 8.dp, vertical = 10.dp),
+                                .press(Look.ctl, role = androidx.compose.ui.semantics.Role.RadioButton, selected = on) { survivor = i }.padding(horizontal = 8.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Avatar(m.name, size = 32, id = m.partyId)
                             Column(Modifier.weight(1f)) {
                                 Text(Format.name(m.name), color = c.ink, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—") + "  ·  " + Format.money(m.balance), color = c.inkSoft, fontSize = 12.sp, maxLines = 1)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—"), color = c.inkSoft, fontSize = 12.sp, maxLines = 1)
+                                    Text(sidedBalance(m.balance), color = balanceColour(m.balance), fontSize = 12.sp, maxLines = 1)
+                                }
                             }
                             if (on) Glyph("ic_check_plain", Look.accent, 16)
                         }
@@ -180,4 +190,11 @@ fun DuplicatesPane(
         }
     }
     notice?.let { n -> TellDialog(word(W.duplicate_customers), n, { notice = null }) }
+}
+
+/** A balance with which way it runs ("Rs 500 · You will get"), the Khata list's own words; a settled one is the word alone. */
+@Composable
+private fun sidedBalance(balance: Double): String {
+    val side = word(balanceSideWord(balance))
+    return if (com.innovation313.roshankhata.data.Money.isZero(balance)) side else Format.customerBalanceBare(balance) + " · " + side
 }

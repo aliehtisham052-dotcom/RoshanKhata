@@ -39,7 +39,9 @@ object BookExport {
 }
 
 class AllStatements(private val sheets: List<StatementPrint>) : Printable {
-    private val starts: List<Int> = sheets.runningFold(0) { acc, s -> acc + s.pageCount() }
+    // Asked first where the pages are drawn: a statement's pages follow from its measured lines (22 Dec 2026), and a whole
+    // book's were never to be measured on the window's thread.
+    private val starts: List<Int> by lazy { sheets.runningFold(0) { acc, s -> acc + s.pageCount() } }
 
     /** How many pages, without drawing any (21 Oct 2026: counting by drawing every page took minutes). */
     fun pageCount(): Int = starts.last()
