@@ -107,8 +107,17 @@ object Access {
     /** The name written on what is done now: the staff member's, or null for the owner (as every entry before). */
     val userName: String? get() = current?.name
 
-    fun signIn(staff: Staff) { current = staff; ownerIn = false; lastTouch = System.currentTimeMillis() }
-    fun signInOwner() { current = null; ownerIn = true; lastTouch = System.currentTimeMillis() }
+    /**
+     * Told after every sign-in, sign-out and change of counter mode, on the thread that made it (22 Dec 2026, RK-084,
+     * contract C9): the phone's AccessUi drops a PIN's allowance not used yet and closes what the last person had open.
+     * One listener, set once at the start; null on the computer and in tests that do not need it.
+     */
+    @Volatile var onSession: (() -> Unit)? = null
+
+    private fun sessionMoved() { runCatching { onSession?.invoke() } }
+
+    fun signIn(staff: Staff) { current = staff; ownerIn = false; lastTouch = System.currentTimeMillis(); sessionMoved() }
+    fun signInOwner() { current = null; ownerIn = true; lastTouch = System.currentTimeMillis(); sessionMoved() }
 
     /**
      * How long an owner's or a manager's session on a counter lasts with
@@ -135,7 +144,7 @@ object Access {
     }
 
     /** Back to the start: on the owner's device that is the owner; on a counter, locked. */
-    fun signOut() { current = null; ownerIn = false }
+    fun signOut() { current = null; ownerIn = false; sessionMoved() }
 
     /** True for what only the owner may allow: a manager's PIN does not open it. */
     fun ownerOnly(p: Permission): Boolean = p in OWNER_ONLY
@@ -173,6 +182,7 @@ object Access {
         counterMode = on
         current = null
         ownerIn = false
+        sessionMoved()
     }
 
     /**
@@ -244,6 +254,7 @@ object Access {
         counterMode = true
         current = null
         ownerIn = false
+        sessionMoved()
         return true
     }
 

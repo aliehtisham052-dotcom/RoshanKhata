@@ -29,7 +29,9 @@
   </Properties>
 
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+    <!-- 18362 (version 1903) is the first Windows that knows FileSystemWriteVirtualization above; an older one ignores
+         it without a word and puts the book back in the hidden copy (RK-068, scripts/check_msix_manifest.py). -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
   <Resources>
