@@ -440,7 +440,8 @@ private fun InvoiceLineForm(
     val badRate = word(W.enter_valid_amount) + " — " + word(W.invoice_item_rate_hint)
     problem?.let { StatusText(it, bad = true) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (onCancel != null) FluentButton(word(W.cancel), onCancel, kind = ButtonKind.STANDARD)
+        // Puts the line back as it was; it closes no form, so nothing is asked.
+        if (onCancel != null) IconAction("ic_close", word(W.cancel), onCancel)
         FillButton(word(if (existing == null) W.add_item else W.save), Look.accent) {
             when {
                 name.isBlank() -> problem = needName

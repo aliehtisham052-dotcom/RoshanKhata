@@ -322,7 +322,8 @@ internal fun ItemForm(
         Text(word(W.expiry_why), color = c.textMuted, fontSize = 11.sp)
         problem?.let { StatusText(it, bad = true) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (onCancel != null) FluentButton(word(W.cancel), onCancel, kind = ButtonKind.STANDARD)
+        // Puts the line back as it was; it closes no form, so nothing is asked.
+        if (onCancel != null) IconAction("ic_close", word(W.cancel), onCancel)
         FillButton(word(if (existing == null) W.add_item else W.save), Look.accent, enabled = enabled) {
             val q = Calc.evalAmount(qty)
             when {
