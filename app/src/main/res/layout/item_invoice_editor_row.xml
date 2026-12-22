@@ -4,6 +4,11 @@
   Qty / Unit / Rate, then the line's own total worked out as the owner
   types ("55 gg × 33" … "Rs 1,815"). The total row stays hidden until both
   a quantity and a rate are there to multiply.
+
+  Qty, Unit and Rate have their names above them (22 Dec 2026): a hint is
+  gone once the box is filled, and "12" and "850" said nothing. Each box
+  sits at the foot of its column, so the three stay level when one name
+  takes two lines.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -22,8 +27,10 @@
 
         <TextView
             android:id="@+id/tvRowNumber"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="26dp"
+            android:minHeight="26dp"
             android:background="@drawable/bg_row_number"
             android:gravity="center"
             android:textColor="@color/gold_on_dark"
@@ -41,16 +48,18 @@
             android:completionThreshold="1"
             android:dropDownWidth="match_parent"
             android:hint="@string/invoice_item_name_hint"
-            android:inputType="text|textCapSentences" />
+            android:imeOptions="actionNext"
+            android:inputType="text|textCapSentences"
+            android:maxLength="80" />
 
         <ImageView
             android:id="@+id/btnRemoveRow"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/delete"
-            android:padding="9dp"
+            android:padding="13dp"
             android:src="@drawable/ic_delete"
             app:tint="@color/bal_owed_to_me" />
     </LinearLayout>
@@ -62,44 +71,85 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <EditText
-            android:id="@+id/etRowQty"
-            android:textDirection="ltr"
-            android:textAlignment="viewStart"
-            style="@style/EditorField"
+        <LinearLayout
             android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
             android:layout_weight="1"
-            android:hint="@string/qty_hint"
-            android:inputType="numberDecimal"
-            android:paddingStart="10dp"
-            android:paddingEnd="8dp"
-            android:textSize="14sp" />
+            android:orientation="vertical">
 
-        <EditText
-            android:id="@+id/etRowUnit"
-            style="@style/EditorField"
+            <TextView
+                style="@style/FormFieldLabel"
+                android:labelFor="@+id/etRowQty"
+                android:text="@string/qty_hint"
+                android:textAlignment="viewStart" />
+
+            <EditText
+                android:id="@+id/etRowQty"
+                android:textDirection="ltr"
+                android:textAlignment="viewStart"
+                style="@style/EditorField"
+                android:layout_marginTop="2dp"
+                android:imeOptions="actionNext"
+                android:inputType="numberDecimal"
+                android:paddingStart="10dp"
+                android:paddingEnd="8dp"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:hint="@string/invoice_row_unit_hint"
-            android:inputType="text"
-            android:paddingStart="10dp"
-            android:paddingEnd="8dp"
-            android:textSize="14sp" />
+            android:orientation="vertical">
 
-        <EditText
-            android:id="@+id/etRowRate"
-            android:textDirection="ltr"
-            android:textAlignment="viewStart"
-            style="@style/EditorField"
+            <TextView
+                style="@style/FormFieldLabel"
+                android:labelFor="@+id/etRowUnit"
+                android:text="@string/invoice_row_unit_hint"
+                android:textAlignment="viewStart" />
+
+            <EditText
+                android:id="@+id/etRowUnit"
+                style="@style/EditorField"
+                android:layout_marginTop="2dp"
+                android:imeOptions="actionNext"
+                android:inputType="text"
+                android:paddingStart="10dp"
+                android:paddingEnd="8dp"
+                android:textSize="14sp"
+                android:maxLength="12" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowRateBox"
             android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:hint="@string/invoice_item_rate_hint"
-            android:inputType="numberDecimal"
-            android:paddingStart="10dp"
-            android:paddingEnd="8dp"
-            android:textSize="14sp" />
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FormFieldLabel"
+                android:labelFor="@+id/etRowRate"
+                android:text="@string/invoice_item_rate_hint"
+                android:textAlignment="viewStart" />
+
+            <EditText
+                android:id="@+id/etRowRate"
+                android:textDirection="ltr"
+                android:textAlignment="viewStart"
+                style="@style/EditorField"
+                android:layout_marginTop="2dp"
+                android:imeOptions="actionNext"
+                android:inputType="numberDecimal"
+                android:paddingStart="10dp"
+                android:paddingEnd="8dp"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout

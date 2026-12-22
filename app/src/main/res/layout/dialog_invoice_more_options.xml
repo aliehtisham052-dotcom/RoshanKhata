@@ -120,6 +120,7 @@
                     android:layout_marginTop="6dp"
                     android:digits="0123456789.+−×÷*/-%"
                     android:hint="@string/invoice_discount_example"
+                    android:imeOptions="actionNext"
                     android:inputType="phone"
                     android:textAlignment="viewStart"
                     android:textDirection="ltr" />
@@ -156,6 +157,7 @@
                     style="@style/EditorField"
                     android:layout_marginTop="6dp"
                     android:hint="@string/invoice_tax_example"
+                    android:imeOptions="actionNext"
                     android:inputType="numberDecimal"
                     android:textAlignment="viewStart"
                     android:textDirection="ltr" />
@@ -171,6 +173,7 @@
 
                 <TextView
                     style="@style/SheetFieldLabel"
+                    android:labelFor="@+id/etChargeLabel"
                     android:text="@string/invoice_feature_extra_charge" />
 
                 <LinearLayout
@@ -186,7 +189,9 @@
                         android:layout_width="0dp"
                         android:layout_weight="1.4"
                         android:hint="@string/invoice_charge_example"
-                        android:inputType="textCapSentences" />
+                        android:imeOptions="actionNext"
+                        android:inputType="textCapSentences"
+                        android:maxLength="60" />
 
                     <EditText
                         android:id="@+id/etChargeAmount"
@@ -196,6 +201,7 @@
                         android:layout_weight="1"
                         android:digits="0123456789.+−×÷*/-%"
                         android:hint="@string/invoice_charge_amount_hint"
+                        android:imeOptions="actionNext"
                         android:inputType="phone"
                         android:textAlignment="viewStart"
                         android:textDirection="ltr" />
@@ -257,6 +263,7 @@
                     android:layout_marginTop="6dp"
                     android:digits="0123456789.+−×÷*/-%"
                     android:hint="@string/invoice_charge_amount_hint"
+                    android:imeOptions="actionNext"
                     android:inputType="phone"
                     android:textAlignment="viewStart"
                     android:textDirection="ltr" />
@@ -293,7 +300,9 @@
                     style="@style/EditorField"
                     android:layout_marginTop="6dp"
                     android:hint="@string/invoice_note_example"
+                    android:imeOptions="actionDone"
                     android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="300"
                     android:maxLines="3" />
             </LinearLayout>
 

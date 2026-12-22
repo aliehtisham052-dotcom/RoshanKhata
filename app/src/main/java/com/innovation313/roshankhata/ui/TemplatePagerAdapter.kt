@@ -12,19 +12,35 @@ import com.innovation313.roshankhata.R
  * vertical list — each slide is that template's own live-rendered preview,
  * so choosing a design and seeing what it looks like are the same motion.
  *
+ * Every slide exists from the start (22 Dec 2026): the pager used to be empty
+ * until all ten pictures were drawn, so nothing could be chosen or read from
+ * it before that. A slide with no picture yet is blank; one that is not beside
+ * the page showing has its small picture, stretched, until its own is drawn.
+ *
  * Bitmaps are supplied already rendered (see
  * InvoiceEditorActivity.renderAllPreviews) — this adapter only displays
  * them; it does not know how a template is drawn or what invoice they
  * belong to.
  */
-class TemplatePagerAdapter : RecyclerView.Adapter<TemplatePagerAdapter.SlideHolder>() {
+class TemplatePagerAdapter(private val count: Int) : RecyclerView.Adapter<TemplatePagerAdapter.SlideHolder>() {
 
-    private var bitmaps: List<Bitmap?> = emptyList()
+    private val pages = arrayOfNulls<Bitmap>(count)
+    private val smalls = arrayOfNulls<Bitmap>(count)
 
-    /** Replaces every slide's image at once — the list is small (currently 2, at most 10), so a full refresh is simpler than diffing which slide actually changed. */
-    fun submit(newBitmaps: List<Bitmap?>) {
-        bitmaps = newBitmaps
-        notifyDataSetChanged()
+    /** Each design's name, what TalkBack reads for its page. Set before the pager is given this adapter. */
+    var names: List<String> = emptyList()
+
+    /** One slide's full picture, or null to let it go. */
+    fun setPage(index: Int, picture: Bitmap?) {
+        if (pages[index] === picture) return
+        pages[index] = picture
+        notifyItemChanged(index)
+    }
+
+    /** One slide's small picture, shown while it has no full one. */
+    fun setSmall(index: Int, picture: Bitmap?) {
+        smalls[index] = picture
+        if (pages[index] == null) notifyItemChanged(index)
     }
 
     class SlideHolder(view: android.view.View) : RecyclerView.ViewHolder(view) {
@@ -37,9 +53,9 @@ class TemplatePagerAdapter : RecyclerView.Adapter<TemplatePagerAdapter.SlideHold
     }
 
     override fun onBindViewHolder(holder: SlideHolder, position: Int) {
-        val bmp = bitmaps.getOrNull(position)
-        if (bmp != null) holder.image.setImageBitmap(bmp) else holder.image.setImageDrawable(null)
+        holder.image.setImageBitmap(pages[position] ?: smalls[position])
+        holder.image.contentDescription = names.getOrNull(position)
     }
 
-    override fun getItemCount(): Int = bitmaps.size
+    override fun getItemCount(): Int = count
 }

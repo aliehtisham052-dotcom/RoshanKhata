@@ -68,6 +68,10 @@ class InvoiceSettingsActivity : BaseActivity() {
             rowView.findViewById<TextView>(R.id.tvFeatureTitle).setText(row.titleRes)
             rowView.findViewById<TextView>(R.id.tvFeatureDesc).setText(row.descRes)
             val switch = rowView.findViewById<Switch>(R.id.switchFeature)
+            // Six rows of one layout share the switch's id, and Android's own saved state is kept by id: after a turn
+            // the last row's value was put on all six, and the listener below saved it (22 Dec 2026). The settings
+            // themselves are read just here, so Android keeps nothing.
+            switch.isSaveEnabled = false
             switch.isChecked = row.get(this)
             switch.setOnCheckedChangeListener { _, checked -> row.set(this, checked) }
         }
