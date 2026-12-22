@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.BusinessKeys
+import com.innovation313.roshankhata.data.FileReplace
 import com.innovation313.roshankhata.data.PinHash
 import java.io.File
 import java.util.Properties
@@ -13,9 +14,7 @@ import java.util.Properties
 class AppPrefs(private val file: File) {
     internal fun sameFile(canonical: String): Boolean = (runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)) == canonical
 
-    private val props = Properties().apply {
-        if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) }
-    }
+    private val props = readProps(file)
 
     init { AppPrefsLive.add(this) }
 
@@ -297,13 +296,23 @@ data class InvoiceFields(
     val dueDate: Boolean = true
 )
 
-/** [tmp] moved over [target] atomically where the disk allows, else replacing it in one move. */
-internal fun replaceAtomically(tmp: java.io.File, target: java.io.File) {
-    try {
-        java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
-    } catch (e: Exception) {
-        java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+/** [tmp] in [target]'s place in one step, on the disk before it takes the name, the version before kept as .bak ([FileReplace]). */
+internal fun replaceAtomically(tmp: java.io.File, target: java.io.File) = FileReplace.atomically(tmp, target)
+
+/**
+ * A settings file as it was last written whole: [file], or the version before it when a power cut left [file] empty or
+ * unreadable (22 Dec 2026: an empty app.properties forgot the App Lock PIN and counter mode, and a damaged one stopped
+ * the start). Empty where there is neither.
+ */
+internal fun readProps(file: File): Properties {
+    var read = Properties()
+    FileReplace.readOrBak(file) { f ->
+        val p = Properties()
+        val whole = f.length() > 0L && runCatching { f.reader(Charsets.UTF_8).use { p.load(it) } }.isSuccess
+        if (whole) read = p
+        whole
     }
+    return read
 }
 
 /**

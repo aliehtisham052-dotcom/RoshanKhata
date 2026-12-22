@@ -26,6 +26,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import com.innovation313.roshankhata.screens.RoshanPalette
 import androidx.compose.ui.draw.clip
@@ -37,6 +38,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -176,7 +179,7 @@ object Look {
     /** What a hovered control is washed with (Motion.kt's [press]). */
     val hover: Color @Composable get() = if (isDark()) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
     /** The open section and the chosen row (brand_green_soft, day and night). */
-    val chosen: Color @Composable get() = if (isDark()) Color(0xFF1E3A2C) else Color(0xFFE6F0EA)
+    val chosen: Color @Composable get() = if (isDark()) LookPalette.ACCENT_TINT_DARK else Color(0xFFE6F0EA)
     val rail: Color @Composable get() = if (isDark()) LookPalette.RAIL_DARK else LookPalette.RAIL_LIGHT
     /** The rail's edge against the page (the mockup's pale green line). */
     val railEdge: Color @Composable get() = if (isDark()) Color(0xFF26302A) else Color(0xFFD3E1D7)
@@ -208,10 +211,10 @@ object Look {
     /** The keyboard ring's inner line, seen on an accent fill: gold by day, the dark ink on the night's light green. */
     val ringOnFill: Color @Composable get() = if (isDark()) LookPalette.ON_PICKED_DARK else goldEdge
     /** Tints behind an icon or a figure: green, red (will get), blue (will give), amber (a warning). */
-    val accentTint: Color @Composable get() = if (isDark()) Color(0xFF1E3A2C) else Color(0xFFE6F0EA)
+    val accentTint: Color @Composable get() = if (isDark()) LookPalette.ACCENT_TINT_DARK else Color(0xFFE6F0EA)
     val getTint: Color @Composable get() = if (isDark()) Color(0xFF3A2824) else Color(0xFFFBEAE6)
-    val giveTint: Color @Composable get() = if (isDark()) Color(0xFF1A3238) else Color(0xFFE8EDF2)
-    val warnTint: Color @Composable get() = if (isDark()) Color(0xFF3A3222) else Color(0xFFF3EEDD)
+    val giveTint: Color @Composable get() = if (isDark()) LookPalette.GIVE_TINT_DARK else Color(0xFFE8EDF2)
+    val warnTint: Color @Composable get() = if (isDark()) LookPalette.WARN_TINT_DARK else Color(0xFFF3EEDD)
     /** The blue of "you will give" on the mockups (RoshanPalette's iOwe is a teal; the figures keep that, the tints use this). */
     val give: Color @Composable get() = if (isDark()) Color(0xFF7CC9D8) else Color(0xFF0F6CBD)
     val warn: Color @Composable get() = if (isDark()) Color(0xFFF2C66D) else Color(0xFF7A5C10)
@@ -260,17 +263,22 @@ object LookPalette {
     val HERO_GIVE = Color(0xFF9EE6B8)
     // The Khata page's tools and faces (Marhala 4): ink on tint, 5.3:1 to 8.3:1 day and night.
     val VIOLET_LIGHT = Color(0xFF514476); val VIOLET_TINT_LIGHT = Color(0xFFEDEAF2)
-    val VIOLET_DARK = Color(0xFFB9AEE0); val VIOLET_TINT_DARK = Color(0xFF2A2638)
+    val VIOLET_DARK = Color(0xFFC4B8E8); val VIOLET_TINT_DARK = Color(0xFF2C2838)
     val SLATE_LIGHT = Color(0xFF2F4C6B); val SLATE_TINT_LIGHT = Color(0xFFE8EDF2)
-    val SLATE_DARK = Color(0xFF9FBCE0); val SLATE_TINT_DARK = Color(0xFF1E2A36)
+    val SLATE_DARK = Color(0xFFA4C0E0); val SLATE_TINT_DARK = Color(0xFF232C35)
     val CLAY_LIGHT = Color(0xFF8A4B2A); val CLAY_TINT_LIGHT = Color(0xFFF5EAE4)
-    val CLAY_DARK = Color(0xFFE0A784); val CLAY_TINT_DARK = Color(0xFF3A2A22)
+    val CLAY_DARK = Color(0xFFE8A882); val CLAY_TINT_DARK = Color(0xFF3A2A22)
     val LEAF_LIGHT = Color(0xFF0F6E56); val LEAF_TINT_LIGHT = Color(0xFFE4EFE8)
     val LEAF_DARK = Color(0xFF7FD1B9); val LEAF_TINT_DARK = Color(0xFF1C3329)
     val ROSE_LIGHT = Color(0xFF8C3A3A); val ROSE_TINT_LIGHT = Color(0xFFF2E9E9)
-    val ROSE_DARK = Color(0xFFE89A9A); val ROSE_TINT_DARK = Color(0xFF3A2424)
+    val ROSE_DARK = Color(0xFFE8A0A0); val ROSE_TINT_DARK = Color(0xFF382424)
     val OLIVE_LIGHT = Color(0xFF3F6032); val OLIVE_TINT_LIGHT = Color(0xFFE9EFE3)
-    val OLIVE_DARK = Color(0xFFB5D19C); val OLIVE_TINT_DARK = Color(0xFF25301F)
+    val OLIVE_DARK = Color(0xFFB8D6A4); val OLIVE_TINT_DARK = Color(0xFF26301F)
+    // The phone's khata, insights and bills tints by night (22 Dec 2026): the night values had drifted from the phone's;
+    // PhoneWindowsPaletteTest reads both.
+    val ACCENT_TINT_DARK = Color(0xFF1F3528)
+    val GIVE_TINT_DARK = Color(0xFF232C35)
+    val WARN_TINT_DARK = Color(0xFF3A3322)
 }
 
 /** The phone's tile picture on its own tint, [size] across. */
@@ -351,7 +359,8 @@ fun SectionRail(
                 }
                 androidx.compose.foundation.VerticalScrollbar(
                     androidx.compose.foundation.rememberScrollbarAdapter(railScroll),
-                    Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = 1.dp)
+                    Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = 1.dp),
+                    style = deskScrollbarStyle()
                 )
             }
         }
@@ -369,7 +378,7 @@ private fun RailRow(s: Section, on: Boolean, badge: Int, onClick: () -> Unit) {
             .clip(Look.ctl)
             .background(eased(if (on) Look.pickedFill else Color.Transparent))
             .then(if (on) Modifier.border(1.5.dp, Look.goldEdge, Look.ctl) else Modifier)
-            .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, onClick = onClick)
+            .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on, onClick = onClick)
             .height(36.dp)
             .padding(start = 10.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -403,11 +412,13 @@ private fun RailRow(s: Section, on: Boolean, badge: Int, onClick: () -> Unit) {
 @Composable
 private fun GroupRow(g: Group, count: Int, open: Boolean, holdsOpenPage: Boolean, onClick: () -> Unit) {
     val c = LocalRoshanColors.current
+    val state = word(if (open) W.state_open else W.state_closed)
     Row(
         Modifier.fillMaxWidth()
             .padding(vertical = 1.dp)
             .clip(Look.ctl)
             .background(eased(if (holdsOpenPage) Look.chosen else Color.Transparent))
+            .semantics { stateDescription = state }
             .press(Look.ctl, onClick = onClick)
             .height(36.dp)
             .padding(start = 10.dp, end = 8.dp),
@@ -458,10 +469,11 @@ fun TwoWay(first: String, second: String, firstOn: Boolean, onPick: (Boolean) ->
             val on = isFirst == firstOn
             Text(
                 label,
-                Modifier.clip(Look.ctl).background(eased(if (on) Look.pickedFill else Color.Transparent))
-                    .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover) { onPick(isFirst) }
+                // Shares the row when both do not fit (a long word at the largest text), and says it was shortened.
+                Modifier.weight(1f, fill = false).clip(Look.ctl).background(eased(if (on) Look.pickedFill else Color.Transparent))
+                    .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on) { onPick(isFirst) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
-                color = if (on) Look.onPicked else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false
+                color = if (on) Look.onPicked else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -498,6 +510,8 @@ fun DayPicker(
     earliest: Long? = null
 ) {
     val zone = ZoneId.systemDefault()
+    // Material's own dialog, so it says itself that one is open: F2 opened a form under the calendar (BC-075's gap).
+    DisposableEffect(Unit) { OpenDialogs.opened(); onDispose { OpenDialogs.closed() } }
     // The picker's days are UTC midnights; the last allowed one is the latest day's own date there.
     val lastUtc = latest?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }
     val firstUtc = earliest?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }

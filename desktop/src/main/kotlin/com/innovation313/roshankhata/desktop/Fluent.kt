@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -43,6 +44,8 @@ import com.innovation313.roshankhata.screens.calcKeys
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,6 +98,16 @@ fun FluentButton(
     trailing: (@Composable () -> Unit)? = null
 ) {
     val c = LocalRoshanColors.current
+    // In a dialog's footer the accent button is the dialog's answer to Ctrl+Enter ([DialogAnswer]).
+    val answer = LocalDialogAnswer.current
+    if (answer != null && kind == ButtonKind.ACCENT) {
+        val click = androidx.compose.runtime.rememberUpdatedState(if (enabled) onClick else null)
+        androidx.compose.runtime.DisposableEffect(answer) {
+            val read = { click.value }
+            answer.add(read)
+            onDispose { answer.remove(read) }
+        }
+    }
     val fill = when (kind) {
         ButtonKind.ACCENT -> Look.accent
         ButtonKind.STANDARD -> Look.control
@@ -142,7 +155,7 @@ fun IconAction(icon: String, tip: String, onClick: () -> Unit, modifier: Modifie
             modifier.size(size.dp).clip(Look.ctl)
                 .background(if (filled) Look.accentTint else Look.control)
                 .border(1.dp, if (filled) Look.accent else Look.edge, Look.ctl)
-                .press(Look.ctl, onClick = onClick),
+                .press(Look.ctl, name = tip, onClick = onClick),
             contentAlignment = Alignment.Center
         ) { Glyph(icon, tint ?: if (filled) Look.accent else c.inkSoft, if (size >= 36) 19 else 18) }
     }
@@ -167,7 +180,7 @@ fun FluentPill(text: String, on: Boolean, modifier: Modifier = Modifier, onClick
     Text(
         text,
         modifier.clip(CircleShape).background(eased(if (on) Look.pickedFill else Look.subtle))
-            .press(CircleShape, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, onClick = onClick)
+            .press(CircleShape, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         color = if (on) Look.onPicked else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false
     )
@@ -272,7 +285,10 @@ fun FluentField(
                     BasicTextField(
                         value = value,
                         onValueChange = onValueChange,
-                        modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier).then(enterRunsDone(singleLine, keyboardActions)).then(
+                        modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier).then(enterRunsDone(singleLine, keyboardActions))
+                            .then(if (singleLine) Modifier else tabLeaves())
+                            // The label is a text of its own above the box: a screen reader heard "edit" and the figure, never what of.
+                            .semantics { (label ?: placeholder)?.let { contentDescription = it } }.then(
                             if (calc != null) Modifier.calcKeys({ value }, calc, onValueChange) else Modifier
                         ),
                         textStyle = TextStyle(
@@ -320,6 +336,19 @@ private fun enterRunsDone(singleLine: Boolean, actions: KeyboardActions): Modifi
     return Modifier.onPreviewKeyEvent { e ->
         val enter = e.key == androidx.compose.ui.input.key.Key.Enter || e.key == androidx.compose.ui.input.key.Key.NumPadEnter
         if (enter && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) { done.invoke(scope); true } else false
+    }
+}
+
+/** Tab leaves a box of several lines for the next control (Shift+Tab for the one before); Compose types a tab into it. */
+@Composable
+private fun tabLeaves(): Modifier {
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    return Modifier.onPreviewKeyEvent { e ->
+        if (e.key != androidx.compose.ui.input.key.Key.Tab || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) false
+        else {
+            focus.moveFocus(if (e.isShiftPressed) androidx.compose.ui.focus.FocusDirection.Previous else androidx.compose.ui.focus.FocusDirection.Next)
+            true
+        }
     }
 }
 
@@ -419,12 +448,10 @@ fun FluentPage(
     actions: @Composable () -> Unit = {},
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
-    Column(
-        modifier.fillMaxSize()
-            .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-            .padding(horizontal = 24.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    if (scroll) ScrollBox(modifier.fillMaxSize(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 18.dp), spacing = 16) {
+        PageHeader(title, subtitle, actions = actions)
+        content()
+    } else Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         PageHeader(title, subtitle, actions = actions)
         content()
     }
@@ -500,18 +527,21 @@ fun DialogFrame(
             }
             // The frame's ✕ asks first when the form holds typing, as Esc does (L005): it named the close, not the question.
             val closeAsked = guardedClose(onClose)
-            Box(Modifier.size(32.dp).clip(Look.ctl).press(Look.ctl, onClick = closeAsked), contentAlignment = Alignment.Center) { Glyph("ic_close", c.inkSoft, 14) }
+            Box(Modifier.size(32.dp).clip(Look.ctl).press(Look.ctl, name = word(W.close), onClick = closeAsked), contentAlignment = Alignment.Center) { Glyph("ic_close", c.inkSoft, 14) }
         }
-        Column(
-            Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = if (scroll) 20.dp else 8.dp),
+        if (scroll) ScrollBox(
+            Modifier.weight(1f).fillMaxWidth(),
+            padding = androidx.compose.foundation.layout.PaddingValues(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp),
+            spacing = 14, content = body
+        ) else Column(
+            Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             content = body
         )
         Rule()
         Row(Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (footerStart != null) Box(Modifier.weight(1f)) { footerStart() } else Spacer(Modifier.weight(1f))
-            footer()
+            androidx.compose.runtime.CompositionLocalProvider(LocalDialogAnswer provides LocalDialogChrome.current?.answer) { footer() }
         }
     }
 }
@@ -568,7 +598,7 @@ fun ChoiceBox(label: String?, value: String?, placeholder: String, onClick: () -
         label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
         Row(
             Modifier.fillMaxWidth().height(if (tall) 48.dp else 32.dp).clip(Look.ctl).background(Look.control).border(1.dp, Look.edge, Look.ctl)
-                .press(Look.ctl, onClick = onClick).padding(horizontal = 10.dp),
+                .press(Look.ctl, name = label?.let { it + ": " + (value ?: placeholder) }, onClick = onClick).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(value ?: placeholder, Modifier.weight(1f), color = if (value != null) c.ink else c.textMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -589,7 +619,9 @@ fun PartyPicker(
     onPick: (Long?) -> Unit,
     label: String,
     hint: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The search box takes the cursor as the form opens: only where the party is the form's first question. */
+    focusFirst: Boolean = false
 ) {
     val c = LocalRoshanColors.current
     var search by remember { mutableStateOf("") }
@@ -616,10 +648,12 @@ fun PartyPicker(
                 FluentButton(com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.edit), { onPick(null) }, kind = ButtonKind.SUBTLE)
             }
         } else {
-            FluentField(search, { search = it }, Modifier.fillMaxWidth(), placeholder = hint, leadingIcon = "ic_search")
+            val first = if (focusFirst) rememberFocusFirstEmpty(false)[0] else null
+            FluentField(search, { search = it }, Modifier.fillMaxWidth(), placeholder = hint, leadingIcon = "ic_search", focusRequester = first)
             val q = search.trim().lowercase()
-            val shown = parties.filter { com.innovation313.roshankhata.ui.NameSearch.matches(it.name, it.phone, q) }.take(50)
-            Column(Modifier.fillMaxWidth().heightIn(max = 200.dp).clip(Look.ctl).background(Look.layer).border(1.dp, Look.strokeCard, Look.ctl).verticalScroll(rememberScrollState())) {
+            val matching = parties.filter { com.innovation313.roshankhata.ui.NameSearch.matches(it.name, it.phone, q) }
+            val shown = matching.take(50)
+            ScrollBox(Modifier.fillMaxWidth().heightIn(max = 200.dp).clip(Look.ctl).background(Look.layer).border(1.dp, Look.strokeCard, Look.ctl)) {
                 shown.forEachIndexed { i, p ->
                     Row(
                         Modifier.fillMaxWidth().press { onPick(p.id) }.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -632,6 +666,8 @@ fun PartyPicker(
                     if (i < shown.lastIndex) Rule()
                 }
             }
+            // The list stops at fifty names: how many of how many, so a name not in it is searched for, not given up.
+            if (matching.size > shown.size) Note("${shown.size} / ${matching.size}")
         }
     }
 }
@@ -693,7 +729,7 @@ fun Outlined(
     val refusedLine = calc?.let { com.innovation313.roshankhata.screens.CalcText.refused(value, it) } == true
     androidx.compose.material3.OutlinedTextField(
         value = value, onValueChange = onValueChange,
-        modifier = if (calc != null) modifier.calcKeys({ value }, calc, onValueChange) else modifier,
+        modifier = (if (calc != null) modifier.calcKeys({ value }, calc, onValueChange) else modifier).then(if (singleLine) Modifier else tabLeaves()),
         enabled = enabled, readOnly = readOnly,
         textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
         supportingText = supportingText ?: sumLine?.let { line -> { Text(line, color = if (refusedLine) c.owedToMe else Look.accent, fontWeight = FontWeight.SemiBold, maxLines = if (refusedLine) 2 else 1) } },
@@ -771,6 +807,8 @@ fun AskDialog(
 @Composable
 fun TellDialog(title: String, text: String, onClose: () -> Unit, height: Int = 260) {
     AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(height.dp))) {
+        // Nothing to type here: Enter is OK.
+        LocalDialogChrome.current?.answer?.plainEnter = true
         DialogFrame(title, onClose = onClose, footer = { FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT) }) {
             Text(text, color = LocalRoshanColors.current.ink, fontSize = 14.sp)
         }

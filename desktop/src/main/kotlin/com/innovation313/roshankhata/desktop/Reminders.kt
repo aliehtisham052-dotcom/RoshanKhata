@@ -63,27 +63,31 @@ object Reminders {
     private fun today() = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date())
 
     /**
-     * Today's reminder, once: the alerts' titles in one notification, and
-     * the backup nudge in another when the newest copy is over a week old
-     * (or there is none). [prefs] remembers the day so a second opening
+     * Today's reminder, once, in one notification: the alerts' titles, then
+     * the backup nudge when the newest copy is over a week old or there is
+     * none (two notices back to back from one tray icon could leave only the
+     * second, 22 Dec 2026). [prefs] remembers the day so a second opening
      * of the app the same day says nothing again.
      */
     fun daily(prefs: AppPrefs, words: Words, alerts: List<LedgerAlerts.Alert>, lastBackupAt: Long?) {
         val day = today()
         if (prefs.remindedDay() == day) return
         val appName = words.text(W.app_name)
-        var said = false
-        if (alerts.isNotEmpty()) {
-            val lines = alerts.take(4).joinToString("\n") { it.title }
-            val more = if (alerts.size > 4) "\n+${alerts.size - 4}" else ""
-            show(appName, words.text(W.home_today), lines + more)
-            said = true
-        }
-        val old = lastBackupAt == null || System.currentTimeMillis() - lastBackupAt > BACKUP_WEEK_MS
-        if (old) {
-            show(appName, words.text(W.notif_backup_title), words.text(W.notif_backup_body_pc))
-            said = true
-        }
-        if (said) prefs.setRemindedDay(day)
+        val (title, text) = dailyNotice(words, alerts.map { it.title }, lastBackupAt) ?: return
+        show(appName, title, text)
+        prefs.setRemindedDay(day)
     }
+
+    /** The daily notice's title and text, or null when there is nothing to say. */
+    internal fun dailyNotice(words: Words, alerts: List<String>, lastBackupAt: Long?, now: Long = System.currentTimeMillis()): Pair<String, String>? {
+        val lines = alerts.take(4) + (if (alerts.size > 4) listOf("+${alerts.size - 4}") else emptyList())
+        val old = lastBackupAt == null || now - lastBackupAt > BACKUP_WEEK_MS
+        if (lines.isEmpty() && !old) return null
+        val title = words.text(if (lines.isEmpty()) W.notif_backup_title else W.home_today)
+        return title to (lines + (if (old) listOf(backupLine(words, lastBackupAt)) else emptyList())).joinToString("\n")
+    }
+
+    /** What an old or missing backup is said as: a book never backed up is not told of a week since its last one. */
+    internal fun backupLine(words: Words, lastBackupAt: Long?): String =
+        words.text(if (lastBackupAt == null) W.summary_backup_never else W.notif_backup_body_pc)
 }
