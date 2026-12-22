@@ -139,7 +139,7 @@ class BinnedPartyFiguresRuleTest {
         // parked tickets: nothing posted yet
         "observeHeldSales" to "held", "observeHeldCount" to "held", "heldSalesOnce" to "held",
         // the book's housekeeping: numbering, backup, sync, the bin's own view, which row a ticket or return owns
-        "highestSaleNumber" to "book", "highestReturnNumber" to "book", "allSalesForBackup" to "book",
+        "highestSaleNumber" to "book", "highestReturnNumber" to "book", "returnIdByUid" to "book", "allSalesForBackup" to "book",
         "salesPageForBackup" to "book", "allReturnsForBackup" to "book", "saleUids" to "book", "returnUids" to "book",
         "saleNumberUsed" to "book", "returnNumberUsed" to "book", "observeDeletedCash" to "book", "entryOwner" to "book",
         "cashOwner" to "book", "cashbookCashBy" to "book",
