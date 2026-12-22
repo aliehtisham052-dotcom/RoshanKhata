@@ -5752,5 +5752,11 @@
     <string name="palette_none">هن نالي سان ڪجهه نه مليو۔</string>
     <string name="palette_page">صفحو</string>
     <string name="palette_task">ڪم</string>
+    <string name="labels_paper">ليبل ڪهڙي ڪاغذ تي</string>
+    <string name="labels_sheet">A4 ڪاغذ، هڪ صفحي تي 44</string>
+    <string name="labels_roll">ليبل رول %1$s × %2$s mm</string>
+    <string name="labels_copies">هر هڪ جا گهڻا</string>
+    <string name="labels_total">ڪل %1$d ليبل</string>
+    <string name="labels_roll_help">ايندڙ ونڊو ۾ ليبل پرنٽر چونڊيو۔ اتي ان جي ڪاغذ جو سائيز ليبل جيترو هجڻ گهرجي۔</string>
     <!-- BATCH WN: end. -->
 </resources>

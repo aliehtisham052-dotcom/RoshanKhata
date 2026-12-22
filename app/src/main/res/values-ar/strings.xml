@@ -6033,5 +6033,11 @@
     <string name="palette_none">لا شيء بهذا الاسم.</string>
     <string name="palette_page">صفحة</string>
     <string name="palette_task">مهمة</string>
+    <string name="labels_paper">الملصقات على</string>
+    <string name="labels_sheet">ورقة A4، 44 في الصفحة</string>
+    <string name="labels_roll">لفة ملصقات %1$s × %2$s mm</string>
+    <string name="labels_copies">كم نسخة من كل منتج</string>
+    <string name="labels_total">المجموع %1$d ملصقًا</string>
+    <string name="labels_roll_help">اختر طابعة الملصقات في النافذة التالية. يجب أن يطابق مقاس ورقها الملصق.</string>
     <!-- BATCH WN: end. -->
 </resources>

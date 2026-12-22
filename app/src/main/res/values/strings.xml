@@ -5939,5 +5939,11 @@
     <string name="palette_none">Nothing by that name.</string>
     <string name="palette_page">Page</string>
     <string name="palette_task">Task</string>
+    <string name="labels_paper">Labels on</string>
+    <string name="labels_sheet">A4 sheet, 44 on a page</string>
+    <string name="labels_roll">Label roll %1$s × %2$s mm</string>
+    <string name="labels_copies">How many of each</string>
+    <string name="labels_total">%1$d labels in all</string>
+    <string name="labels_roll_help">Choose the label printer in the next window. Its paper size there must match the label.</string>
     <!-- BATCH WN: end. -->
 </resources>

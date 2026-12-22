@@ -5772,5 +5772,11 @@
     <string name="palette_none">এই নামে কিছু নেই।</string>
     <string name="palette_page">পেজ</string>
     <string name="palette_task">কাজ</string>
+    <string name="labels_paper">লেবেল কোন কাগজে</string>
+    <string name="labels_sheet">A4 কাগজ, এক পাতায় 44</string>
+    <string name="labels_roll">লেবেল রোল %1$s × %2$s mm</string>
+    <string name="labels_copies">প্রতিটির কয়টি</string>
+    <string name="labels_total">মোট %1$d টি লেবেল</string>
+    <string name="labels_roll_help">পরের উইন্ডোতে লেবেল প্রিন্টার বাছুন। সেখানে কাগজের মাপ লেবেলের সমান হতে হবে।</string>
     <!-- BATCH WN: end. -->
 </resources>

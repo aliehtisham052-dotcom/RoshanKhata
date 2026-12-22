@@ -5695,5 +5695,11 @@
     <string name="palette_none">Tidak ada dengan nama itu.</string>
     <string name="palette_page">Halaman</string>
     <string name="palette_task">Tugas</string>
+    <string name="labels_paper">Label di atas</string>
+    <string name="labels_sheet">Lembar A4, 44 per halaman</string>
+    <string name="labels_roll">Rol label %1$s × %2$s mm</string>
+    <string name="labels_copies">Berapa untuk tiap produk</string>
+    <string name="labels_total">Total %1$d label</string>
+    <string name="labels_roll_help">Pilih printer label di jendela berikutnya. Ukuran kertasnya harus sama dengan label.</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -373,12 +373,15 @@ fun ProductsPane(
     var told by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     // What a file would do, with how it was read (which column gave the name and the price, what was left out).
     var importPlan by remember { mutableStateOf<Pair<com.innovation313.roshankhata.data.ProductCsv.Plan, com.innovation313.roshankhata.data.ProductCsv.Read>?>(null) }
+    // The products whose labels are about to be printed: on what, and how many of each, is asked first (22 Dec 2026).
+    var labelling by remember { mutableStateOf<List<com.innovation313.roshankhata.data.Product>?>(null) }
+    labelling?.let { list -> LabelDialog(list, onFail = { told = words.text(W.print_failed) to true }) { labelling = null } }
     var assignCodes by remember { mutableStateOf<List<com.innovation313.roshankhata.data.Product>?>(null) }
     // A cashier is asked for a manager's PIN, as every other gated action asks (Marhala 4, part 9 — the audit:
     // these three said "access denied" and stopped).
     fun showLabels(list: List<com.innovation313.roshankhata.data.Product>) {
         if (list.isEmpty()) { told = words.text(W.products_labels_none) to true; return }
-        StatementPrint.show(LabelSheet(list), words.text(W.label_sheet_title))
+        labelling = list
     }
     fun printLabels(list: List<com.innovation313.roshankhata.data.Product>) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) { showLabels(list) }
     fun exportCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) export@{

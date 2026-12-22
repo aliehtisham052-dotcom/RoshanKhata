@@ -5772,5 +5772,11 @@
     <string name="palette_none">इस नाम से कुछ नहीं मिला।</string>
     <string name="palette_page">पेज</string>
     <string name="palette_task">काम</string>
+    <string name="labels_paper">लेबल किस काग़ज़ पर</string>
+    <string name="labels_sheet">A4 काग़ज़, एक पेज पर 44</string>
+    <string name="labels_roll">लेबल रोल %1$s × %2$s mm</string>
+    <string name="labels_copies">हर एक के कितने</string>
+    <string name="labels_total">कुल %1$d लेबल</string>
+    <string name="labels_roll_help">अगली विंडो में लेबल प्रिंटर चुनें। वहाँ उसके काग़ज़ का साइज़ लेबल जितना होना चाहिए।</string>
     <!-- BATCH WN: end. -->
 </resources>

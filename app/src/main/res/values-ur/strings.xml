@@ -5724,5 +5724,11 @@
     <string name="palette_none">اس نام سے کچھ نہیں ملا۔</string>
     <string name="palette_page">صفحہ</string>
     <string name="palette_task">کام</string>
+    <string name="labels_paper">لیبل کس کاغذ پر</string>
+    <string name="labels_sheet">A4 کاغذ، ایک صفحے پر 44</string>
+    <string name="labels_roll">لیبل رول %1$s × %2$s mm</string>
+    <string name="labels_copies">ہر ایک کے کتنے</string>
+    <string name="labels_total">کل %1$d لیبل</string>
+    <string name="labels_roll_help">اگلی ونڈو میں لیبل پرنٹر چنیں۔ وہاں اس کے کاغذ کا سائز لیبل جتنا ہونا چاہیے۔</string>
     <!-- BATCH WN: end. -->
 </resources>

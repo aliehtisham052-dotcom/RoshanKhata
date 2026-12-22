@@ -5724,5 +5724,11 @@
     <string name="palette_none">Is naam se kuch nahi mila.</string>
     <string name="palette_page">Page</string>
     <string name="palette_task">Kaam</string>
+    <string name="labels_paper">Labels kis kaghaz par</string>
+    <string name="labels_sheet">A4 kaghaz, ek safhe par 44</string>
+    <string name="labels_roll">Label roll %1$s × %2$s mm</string>
+    <string name="labels_copies">Har ek ke kitne</string>
+    <string name="labels_total">Kul %1$d labels</string>
+    <string name="labels_roll_help">Agli window mein label printer chunein. Wahan us ka kaghaz ka size label jitna hona chahiye.</string>
     <!-- BATCH WN: end. -->
 </resources>

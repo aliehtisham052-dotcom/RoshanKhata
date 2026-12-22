@@ -406,6 +406,19 @@ class StatementPrint(
             return true
         }
 
+        /**
+         * As [printDialog] for a label roll: the page is the chosen printer's own, as its driver is set (a 50 x 25 mm label), for
+         * a page of ours sent to it was put on the nearest paper Windows knows and came out across three labels.
+         */
+        fun printRoll(labels: Printable, jobName: String, onFail: ((Throwable) -> Unit)? = null): Boolean {
+            val job = PrinterJob.getPrinterJob()
+            job.jobName = jobName
+            job.setPrintable(labels)
+            if (!job.printDialog()) return false
+            printAway({ job.setPrintable(labels, job.defaultPage()); job.print() }, onFail)
+            return true
+        }
+
         /** [print] on a thread of its own; its failure is never lost. */
         internal fun printAway(print: () -> Unit, onFail: ((Throwable) -> Unit)?, note: (Throwable) -> Unit = { DeskKit.note("Print", it) }): Thread =
             Thread({

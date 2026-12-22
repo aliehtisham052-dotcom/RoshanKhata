@@ -5752,5 +5752,11 @@
     <string name="palette_none">چیزی با این نام نیست.</string>
     <string name="palette_page">صفحه</string>
     <string name="palette_task">کار</string>
+    <string name="labels_paper">برچسب روی</string>
+    <string name="labels_sheet">برگهٔ A4، هر صفحه 44 تا</string>
+    <string name="labels_roll">رول برچسب %1$s × %2$s mm</string>
+    <string name="labels_copies">از هر کدام چند تا</string>
+    <string name="labels_total">در مجموع %1$d برچسب</string>
+    <string name="labels_roll_help">در پنجرهٔ بعد چاپگر برچسب را انتخاب کنید. اندازهٔ کاغذ آن باید با برچسب یکی باشد.</string>
     <!-- BATCH WN: end. -->
 </resources>
