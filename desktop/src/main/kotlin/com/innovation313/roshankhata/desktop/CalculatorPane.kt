@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -40,8 +42,6 @@ import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
 
 /**
  * The sum on the calculator and its last three answers (the phone's calculator keeps three), kept while the
@@ -50,6 +50,33 @@ import java.awt.datatransfer.StringSelection
 internal object CalcMemory {
     var text by mutableStateOf("")
     val history = mutableStateListOf<String>()
+
+    /**
+     * The box holds the answer "=" just gave, not a figure being typed (22 Dec 2026, the audit): 850 x 4 = shows 3400, and
+     * the next sum's 5 was glued on as 34005, which "Add to a khata" would have carried.
+     */
+    var settled by mutableStateOf(false)
+        private set
+
+    /** One key of the pad. After "=" a digit or a dot starts afresh; an operator, % or ⌫ goes on from the answer. */
+    fun press(k: String) {
+        when (k) {
+            "AC" -> { text = ""; settled = false }
+            "⌫" -> { text = text.dropLast(1); settled = false }
+            "=" -> settle()
+            else -> { text = if (settled && startsAfresh(k)) k else text + k; settled = false }
+        }
+    }
+
+    /** What the keyboard made of the box: the same rule, for one character added at the end of a settled answer. */
+    fun typed(now: String) {
+        val before = text
+        val added = if (settled && now.length == before.length + 1 && now.startsWith(before)) now.substring(before.length) else null
+        text = if (added != null && startsAfresh(added)) added else now
+        settled = false
+    }
+
+    private fun startsAfresh(k: String) = k.all { it.isDigit() || it == '.' || it == '٫' }
 
     /**
      * Puts the answer in place of the sum, so the next sum can build on it; a real sum (not "3400 = 3400")
@@ -67,6 +94,7 @@ internal object CalcMemory {
             DeskUsage.calculated()
         }
         text = answer
+        settled = true
     }
 }
 
@@ -92,14 +120,12 @@ fun CalculatorPane(onKhata: ((Double) -> Unit)? = null) {
         listOf("1", "2", "3", "+"),
         listOf("00", "0", ".", "=")
     )
-    val press = { k: String ->
-        when (k) {
-            "AC" -> CalcMemory.text = ""
-            "⌫" -> CalcMemory.text = CalcMemory.text.dropLast(1)
-            "=" -> CalcMemory.settle()
-            else -> CalcMemory.text = CalcMemory.text + k
-        }
-    }
+    val press = { k: String -> CalcMemory.press(k) }
+    // Ready for the keyboard when the page opens: the box wanted a click first.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
+    /** What Copy did, until the figure changes. */
+    var copied by remember(result) { mutableStateOf<Boolean?>(null) }
     FluentPage(word(W.calculator), null) {
         // Laid out for the window it is in (25 Oct 2026, the audit: on a laptop the bottom row — % C ⌫ = —
         // and Copy were cut off, with 400 dp empty beside the pad). Left to right in every language, as the
@@ -113,26 +139,31 @@ fun CalculatorPane(onKhata: ((Double) -> Unit)? = null) {
             val keyHeight = if (wide) 54.dp else 48.dp
             val display: @Composable (Modifier) -> Unit = { m ->
                 Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Outlined(text, { CalcMemory.text = it }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+                    Outlined(text, { CalcMemory.typed(it) }, singleLine = true, label = { Text(word(W.amount)) },
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { e ->
                             val equals = (e.key == Key.Equals && !e.isShiftPressed) || e.key == Key.NumPadEquals
                             val enter = e.key == Key.Enter || e.key == Key.NumPadEnter
-                            if (e.type == KeyEventType.KeyDown && (equals || enter)) { CalcMemory.settle(); true } else false
+                            if (e.type != KeyEventType.KeyDown) false
+                            else if (equals || enter) { CalcMemory.settle(); true }
+                            // Esc clears a sum, as AC does; with nothing to clear it is the window's.
+                            else if (e.key == Key.Escape && CalcMemory.text.isNotEmpty()) { CalcMemory.press("AC"); true }
+                            else false
                         },
                         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 22.sp, textAlign = TextAlign.End))
                     // Past Calc.MAX_ABS a figure is no longer exact to the paisa (12 Nov 2026): said, never a wrong last digit.
                     val tooBig = result == null && Calc.tooBig(text)
                     if (tooBig) Text(word(W.calc_too_big, Format.signedIfNegative(Calc.MAX_ABS)), Modifier.fillMaxWidth(),
-                        color = c.iOwe, fontSize = 15.sp, textAlign = TextAlign.End)
+                        color = c.owedToMe, fontSize = 15.sp, textAlign = TextAlign.End)
                     else Text(result?.let { Format.signedIfNegative(it) } ?: "", Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
                         fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    copied?.let { ok -> StatusText(word(if (ok) W.copied else W.copy_failed_clip), bad = !ok) }
                     // The last three sums, oldest first, as the phone shows them.
                     CalcMemory.history.forEach { line ->
                         Text(line, Modifier.fillMaxWidth(), color = c.textMuted, fontSize = 13.sp, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         FluentButton(word(W.copy_details), {
-                            result?.let { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(Calc.trim(it)), null) }
+                            result?.let { copied = copyText(Calc.trim(it)) }
                         }, kind = ButtonKind.STANDARD, icon = "ic_copy", enabled = result != null)
                         if (onKhata != null) FluentButton(word(W.calc_add_to_khata), {
                             val v = result
@@ -181,7 +212,7 @@ private fun CalcPad(keys: List<List<String>>, keyHeight: androidx.compose.ui.uni
                                     }, shape
                                 )
                                 .border(1.dp, Look.line, shape)
-                                .press(shape) { onKey(k) },
+                                .press(shape, name = spoken(k)) { onKey(k) },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(k, color = if (k == "=") Look.onAccent else c.ink, fontSize = 20.sp, fontWeight = FontWeight.Medium)
@@ -191,4 +222,16 @@ private fun CalcPad(keys: List<List<String>>, keyHeight: androidx.compose.ui.uni
             }
         }
     }
+}
+
+/** A key's sign as words, for a screen reader; null for a key that says itself (a digit). */
+@Composable
+private fun spoken(k: String): String? = when (k) {
+    "⌫" -> word(W.calc_settled_key_delete)
+    "÷" -> word(W.cd_divide)
+    "×" -> word(W.cd_multiply)
+    "−" -> word(W.cd_minus)
+    "+" -> word(W.cd_plus)
+    "=" -> word(W.cd_equals)
+    else -> null
 }

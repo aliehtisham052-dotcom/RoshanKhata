@@ -31,7 +31,6 @@ import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -345,9 +344,6 @@ internal fun refusedCopy(words: com.innovation313.roshankhata.words.Words, faile
     }
 }
 
-/** How long the relays may take to be told that this device left, after a restore. */
-private const val LEAVE_MS = 5_000L
-
 /** The day a copy is of, as the owner reads it; a name with no day shows the file's own time. */
 private fun copyDay(f: File): String = DailyCopies.dayStart(f)?.let { Format.dateOnly(it) } ?: Format.dateTime(f.lastModified())
 
@@ -500,12 +496,8 @@ fun DailyCopiesPane(
                         // one before did, a failure goes to errors.log, and none of them can say "not restored".
                         RestoreAfterCommit.run(listOf(
                             RestoreAfterCommit.Step("restore tell relays") {
-                                // On its own, so a relay that does not answer is not waited for past the limit.
-                                if (wasLive && door != null && self != null) kotlinx.coroutines.withTimeoutOrNull(LEAVE_MS) {
-                                    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async {
-                                        runCatching { com.innovation313.roshankhata.data.LiveCloud.leaveAll(door, identity = self) }
-                                    }.await()
-                                }
+                                // Before live sync is turned off, which forgets the relays; waited for a few seconds at most.
+                                if (wasLive && door != null && self != null) com.innovation313.roshankhata.data.LiveCloud.leaveWithin(door, self)
                             },
                             RestoreAfterCommit.Step("restore end live sync") {
                                 if (wasLive && door != null) com.innovation313.roshankhata.data.LiveSync.disable(door, com.innovation313.roshankhata.data.LiveSync.OFF_RESTORED)

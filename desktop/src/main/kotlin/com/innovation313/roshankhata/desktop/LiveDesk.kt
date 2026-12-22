@@ -3,15 +3,11 @@ package com.innovation313.roshankhata.desktop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -20,17 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.BookSettings
 import com.innovation313.roshankhata.data.KhataDatabase
@@ -564,45 +557,72 @@ object LiveDesk {
 @Composable
 fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (File) -> Unit)? = null) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
+    val words = com.innovation313.roshankhata.words.LocalWords.current
     val secret = remember { WifiSync.newSecret() }
-    val hosts = remember { PhoneSync.lanAddresses() }
+    // The adapters and the computer's name too: with VPN adapters or a slow name lookup they held the window (22 Dec 2026).
+    var hosts by remember { mutableStateOf<List<String>>(emptyList()) }
+    var pcName by remember { mutableStateOf("") }
     // The port is opened away from the window's thread (it may wait up to two seconds for Windows to let go
     // of it, 22 Oct 2026, the review: the window froze while it did).
     var port by remember { mutableStateOf<Int?>(null) }
     var opening by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
+        val (at, name) = withContext(Dispatchers.IO) { PhoneSync.lanAddresses() to PhoneSync.computerName() }
+        hosts = at
+        pcName = name
         port = withContext(Dispatchers.IO) { LiveDesk.start() }
         opening = false
     }
-    var state by remember { mutableStateOf<LiveSync.State?>(null) }
+    // Not read yet, could not be read, or read: "Live sync is off" is said only of a book that says so itself.
+    var load by remember { mutableStateOf<LoadState<LiveSync.State>>(LoadState.Reading) }
+    // A stop, a switch or a removal that did not go through (22 Dec 2026, the audit: each looked done).
+    var problem by remember { mutableStateOf<String?>(null) }
+    suspend fun readState() {
+        load = withContext(Dispatchers.IO) {
+            try { LoadState.Ready(LiveSync.state(book.syncSql())) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
+                // Once in errors.log, not again every two seconds while it lasts.
+                if (load !is LoadState.Failed) DeskKit.note("Reading live sync", e)
+                LoadState.Failed
+            }
+        }
+    }
+    /** What the book itself says of the relay switch; null when it cannot be read. */
+    suspend fun relayStored(): Boolean? = withContext(Dispatchers.IO) { runCatching { book.khataDao().settingValue(BookSettings.LIVE_RELAY) == "1" }.getOrNull() }
     // The devices whose last parcel this version refused, by device, with the reason ("schema 47"): which one to update.
     var skews by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     // The relay on the internet: one switch for the book (BookSettings.LIVE_RELAY), off until the owner turns it on.
     var relay by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        relay = withContext(Dispatchers.IO) { runCatching { book.khataDao().settingValue(BookSettings.LIVE_RELAY) == "1" }.getOrDefault(false) }
+        relay = relayStored() ?: false
     }
     // The conflicts opened for reading (empty until "See what changed").
     var views by remember { mutableStateOf<List<LiveSync.ConflictView>>(emptyList()) }
+    // A money row's conflict the owner asked to clear: once cleared, the other version is gone.
+    var clearing by remember { mutableStateOf<LiveSync.ConflictView?>(null) }
     // A joined device the owner is about to remove: (device id, its name).
     var removing by remember { mutableStateOf<Pair<String, String>?>(null) }
-    val qr: ImageBitmap? = remember(port) {
+    var qr by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(port, hosts) {
         val p = port
-        if (p == null || hosts.isEmpty()) null
-        else runCatching {
-            PhoneSync.qr(LiveWire.inviteText(LiveWire.Invite(hosts, p, secret, PhoneSync.computerName()))).toComposeImageBitmap()
-        }.getOrNull()
+        val name = pcName
+        qr = if (p == null || hosts.isEmpty()) null else withContext(Dispatchers.Default) {
+            runCatching { PhoneSync.qr(LiveWire.inviteText(LiveWire.Invite(hosts, p, secret, name))).toComposeImageBitmap() }.getOrNull()
+        }
     }
     // Giving this computer's book to a phone: the give code in place of the join code while it is shown.
     val giving by LiveDesk.giving.collectAsState()
-    val giveQr: ImageBitmap? = remember(port, giving) {
+    var giveQr by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(port, hosts, giving) {
         val p = port
         val g = giving
-        if (p == null || hosts.isEmpty() || g !is LiveDesk.Giving.Waiting) null
-        else runCatching {
-            PhoneSync.qr(LiveWire.inviteText(LiveWire.Invite(hosts, p, g.secret, PhoneSync.computerName(), give = true))).toComposeImageBitmap()
-        }.getOrNull()
+        val name = pcName
+        // The code before it is gone at once: its secret is spent.
+        giveQr = null
+        if (p != null && hosts.isNotEmpty() && g is LiveDesk.Giving.Waiting) giveQr = withContext(Dispatchers.Default) {
+            runCatching { PhoneSync.qr(LiveWire.inviteText(LiveWire.Invite(hosts, p, g.secret, name, give = true))).toComposeImageBitmap() }.getOrNull()
+        }
     }
     // The book given: the relay was turned on for it before the copy (LiveGive.prepare).
     LaunchedEffect(giving) { if (giving is LiveDesk.Giving.Sent) relay = true }
@@ -619,7 +639,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
     }
     LaunchedEffect(Unit) {
         while (true) {
-            state = withContext(Dispatchers.IO) { runCatching { LiveSync.state(book.syncSql()) }.getOrNull() }
+            readState()
             skews = withContext(Dispatchers.IO) { runCatching { LiveSync.skewed(book.syncSql()) }.getOrDefault(emptyMap()) }
             delay(2000)
         }
@@ -628,21 +648,29 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
     removing?.let { (device, name) ->
         AskDialog(word(W.live_remove), word(W.live_remove_confirm, name), word(W.live_remove), onConfirm = {
             removing = null
-            scope.launch {
-                state = withContext(Dispatchers.IO) {
-                    runCatching { LiveForget.device(book.syncSql(), device); LiveSync.state(book.syncSql()) }.getOrNull()
-                }
+            saving.run(scope, onFail = { problem = words.text(W.save_failed_not_saved) }) {
+                problem = null
+                withContext(Dispatchers.IO) { LiveForget.device(book.syncSql(), device) }
+                readState()
             }
         }, onDismiss = { removing = null }, danger = true)
+    }
+    fun clear(v: LiveSync.ConflictView) = saving.run(scope, onFail = { problem = words.text(W.save_failed_not_saved) }) {
+        withContext(Dispatchers.IO) { LiveSync.clearConflict(book.syncSql(), v.id) }
+        views = views.filter { it.id != v.id }
+        readState()
     }
     // Turning live sync off asks first, as the phone does (Marhala 4, part 10 — the audit: one click stopped it).
     var stopping by remember { mutableStateOf(false) }
     if (stopping) AskDialog(word(W.live_stop), word(W.live_stop_confirm), word(W.live_stop), onConfirm = {
         stopping = false
-        scope.launch {
+        // The window closes only once the book itself is off: a stop that failed looked done, and the shop still synced.
+        saving.run(scope, onFail = { problem = words.text(W.save_failed_not_saved) }) {
+            problem = null
             withContext(Dispatchers.IO) {
                 runCatching { LiveCloud.leaveAll(book.syncSql()) }
-                runCatching { LiveSync.disable(book.syncSql()) }
+                LiveSync.disable(book.syncSql())
+                check(!LiveSync.state(book.syncSql()).on) { "Live sync did not stop" }
             }
             NumberMark.mark = null
             LiveDesk.stop()
@@ -650,7 +678,14 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
         }
     }, onDismiss = { stopping = false }, danger = true)
 
-    val s = state
+    clearing?.let { v ->
+        AskDialog(word(W.live_conflict_clear), word(W.conflict_clear_ask), word(W.live_conflict_clear), onConfirm = {
+            clearing = null
+            clear(v)
+        }, onDismiss = { clearing = null }, danger = true)
+    }
+
+    val s = (load as? LoadState.Ready)?.value
     val peers = s?.peers.orEmpty()
     // The QR to join or to give, with its steps. First while nothing is joined; after the devices once they are
     // (the audit: a syncing book opened on the code, its devices and their state below the fold).
@@ -659,7 +694,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
             val g = giving
             if (g is LiveDesk.Giving.Idle) {
                 Text(word(W.live_pc_steps), color = c.ink, fontSize = 14.sp)
-                qr?.let { Image(it, contentDescription = word(W.live_title), modifier = Modifier.size(260.dp)) }
+                qr?.let { Image(it, contentDescription = word(W.live_title_pc), modifier = Modifier.size(260.dp)) }
                 if (export != null && port != null && hosts.isNotEmpty()) {
                     FluentButton(word(W.live_give), { LiveDesk.openGive(export) }, kind = ButtonKind.STANDARD)
                 }
@@ -707,8 +742,9 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
             if (s != null && s.on && s.identity == null && lock != null) Text(
                 word(W.live_status_key_busy, lock), color = c.owedToMe, fontSize = 15.sp, fontWeight = FontWeight.Medium
             )
-            else if (s == null || !s.on) Text(
-                word(if (s?.offWhy == LiveSync.OFF_RESTORED) W.live_status_rejoin else W.live_status_off),
+            else if (s == null) LoadBox(load, { scope.launch { readState() } }) { }
+            else if (!s.on) Text(
+                word(if (s.offWhy == LiveSync.OFF_RESTORED) W.live_status_rejoin else W.live_status_off),
                 color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium
             )
             else if (peers.isEmpty()) Text(word(W.live_pc_none), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
@@ -786,20 +822,16 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
             }
             if (s != null && s.on) {
                 // Also through the internet: the owner's choice, said plainly (22 Oct 2026, the review).
-                Row(
-                    Modifier.fillMaxWidth().clip(Look.ctl).press(Look.ctl) {
-                        val next = !relay
-                        relay = next
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                runCatching { book.khataDao().setSetting(BookSettings.LIVE_RELAY, if (next) "1" else null) }
-                            }
+                // The box shows what the book holds after the write, never what was only asked for.
+                TickRow(relay, word(W.live_relay), enabled = !saving.busy) { next ->
+                    saving.run(scope, onFail = { problem = words.text(W.save_failed_not_saved) }) {
+                        problem = null
+                        val written = withContext(Dispatchers.IO) {
+                            runCatching { book.khataDao().setSetting(BookSettings.LIVE_RELAY, if (next) "1" else null) }
                         }
-                    },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    androidx.compose.material3.Checkbox(relay, onCheckedChange = null)
-                    Text(word(W.live_relay), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        relayStored()?.let { relay = it }
+                        written.getOrThrow()
+                    }
                 }
                 Text(word(W.live_relay_help), color = c.textMuted, fontSize = 12.sp)
                 if (s.held > 0) Text(word(W.live_held, s.held), color = c.owedToMe, fontSize = 13.sp)
@@ -812,57 +844,40 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
             }
             // What changed on both at once: each field as it is now and as the other version had it, in the
             // owner's words (ConflictWords, shared with the phone: it showed the book's column names and values).
-            val words = com.innovation313.roshankhata.words.LocalWords.current
             views.forEach { v ->
                 Column(
                     Modifier.fillMaxWidth().background(Look.subtle, Look.card).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(tableWord(v.table) + "  \u00b7  " + Format.dateTime(v.at), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    v.fields.take(8).forEach { (field, now, saved) ->
+                    Text(com.innovation313.roshankhata.data.ConflictWords.table(words, v.table) + "  \u00b7  " + Format.dateTime(v.at), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    // Every field, as they come (what is wrong and the money first): eight were shown, and the rest went unseen on the clear.
+                    v.fields.forEach { (field, now, saved) ->
                         Text(com.innovation313.roshankhata.data.ConflictWords.field(words, field), color = c.textMuted, fontSize = 12.sp)
                         Text(word(W.live_conflict_now, com.innovation313.roshankhata.data.ConflictWords.value(words, field, now) ?: "—"), color = c.ink, fontSize = 13.sp)
                         Text(word(W.live_conflict_saved, com.innovation313.roshankhata.data.ConflictWords.value(words, field, saved) ?: "—"), color = c.owedToMe, fontSize = 13.sp)
                     }
                     FluentButton(word(W.live_conflict_clear), {
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { LiveSync.clearConflict(book.syncSql(), v.id) } }
-                            views = views.filter { it.id != v.id }
-                            state = withContext(Dispatchers.IO) { runCatching { LiveSync.state(book.syncSql()) }.getOrNull() }
-                        }
+                        if (v.table in LiveSync.MONEY_TABLES) clearing = v else clear(v)
                     }, kind = ButtonKind.SUBTLE)
                 }
             }
         }
     }
 
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = word(W.live_title), state = rememberDialogState(width = fitW(620.dp), height = fitH(860.dp))) {
-        DialogFrame(word(W.live_title), onClose = onClose, footerStart = {
-            if (s?.on == true) FluentButton(word(W.live_stop), { stopping = true }, kind = ButtonKind.DANGER)
+    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = word(W.live_title_pc), state = rememberDialogState(width = fitW(620.dp), height = fitH(860.dp))) {
+        DialogFrame(word(W.live_title_pc), onClose = onClose, footerStart = {
+            if (s?.on == true) FluentButton(word(W.live_stop), { stopping = true }, kind = ButtonKind.DANGER, enabled = !saving.busy)
         }, footer = {
             FluentButton(word(W.close), onClose, kind = ButtonKind.STANDARD)
         }) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(word(W.live_explain), color = c.textMuted, fontSize = 13.sp)
+                problem?.let { StatusText(it, bad = true) }
                 if (s != null && s.on && peers.isNotEmpty()) { statusPart(); joinPart() }
                 else { joinPart(); statusPart() }
             }
         }
     }
-}
-
-/** A synced table in the owner's words where the app has them; otherwise its own name. */
-@Composable
-private fun tableWord(table: String): String = when (table) {
-    "parties" -> word(W.customer)
-    "transactions" -> word(W.nav_khata)
-    "cashbook" -> word(W.cashbook)
-    "cheques" -> word(W.cheques)
-    "invoices" -> word(W.invoices)
-    "supplier_bills" -> word(W.supplier_bills)
-    "products" -> word(W.tile_products)
-    "staff" -> word(W.staff_title)
-    else -> table
 }
 
 /**
