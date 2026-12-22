@@ -71,6 +71,7 @@ EXTRA_COMMANDS = [
     ("No KhataDao method without a caller (extra)", "python3 -I scripts/check_dao_callers.py"),
     ("No new 24-hour day arithmetic: self-test (extra)", "python3 -I scripts/check_day_arithmetic.py --self-test"),
     ("No new 24-hour day arithmetic (extra)", "python3 -I scripts/check_day_arithmetic.py"),
+    ("Day arithmetic and data-flow words: planted faults (extra)", "python3 -I scripts/test_day_and_flow_checks.py"),
 ]
 # (label, command, tools it needs on PATH, full gate only). BC-1570: a guard that needs a tool this machine may lack is SKIPPED with the
 # reason, and one that is slow (the review sweep compiles the engine) runs only in the full gate; both are printed, never dropped.

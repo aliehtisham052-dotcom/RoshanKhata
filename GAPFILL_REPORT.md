@@ -13,14 +13,15 @@
 | NW-12 | Two scripts say they are run by hand | check_khata_headers.sh, pack_khata_web.sh |
 
 Both guards run in `scripts/merge_gate.sh` (merge_gate_steps.py).
-Patch HP-1 is separate: /home/claude/work/audit/gapfill-handover/HP-1.patch with HP-1_README.md.
+Patch HP-1 is separate, and MONEY has applied it unchanged (its commit 925f5809, the five files compared byte for byte): /home/claude/work/audit/gapfill-handover/HP-1.patch with HP-1_README.md.
 
 ## Tests run here
 - Merge gate, `--fast`: the run was cut by a 10-minute limit after 33 steps (30 OK, 3 SKIPPED). The 33 left were then run one by one: all exit 0.
 - KhataLinkModePolicyTest: compiled alone with a stub of CustomerLink, `OK (2 tests)`; with a planted line in UsageCounts.kt it failed as it should.
 - check_dao_callers, check_day_arithmetic: self-tests OK, repository OK. The 29 names equal H1's own list.
 - HP-1: `OK (66 tests)`.
-- BC_ROWS.tsv: accepted by check_bug_classes.py on the base with this branch and HP-1.
+- test_day_and_flow_checks.py (planted faults for the two script checks): OK.
+- BC_ROWS.tsv against check_bug_classes.py on this branch: the only 5 complaints are files and symbols that HP-1 brings. Append the rows after MONEY is merged.
 
 ## Not verified
 - WritesNoTestNamedTest was type-checked against the real KhataDao with Room stubs (no error in it), **never run**: it needs Room, so CI.
