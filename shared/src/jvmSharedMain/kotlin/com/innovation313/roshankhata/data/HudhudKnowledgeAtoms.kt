@@ -816,6 +816,294 @@ internal object HudhudKnowledgeAtoms {
             tiers = listOf(1), dateRead = "2026-12-16",
             reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
             reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K901", module = 9, concept = "the app's net balance",
+            title = W.hudhud_kn_k901_title, definition = W.hudhud_kn_k901_def, example = W.hudhud_kn_k901_ex, exception = null,
+            formulas = listOf("F01"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K902", module = 9, concept = "the app's to get and to give",
+            title = W.hudhud_kn_k902_title, definition = W.hudhud_kn_k902_def, example = null, exception = null,
+            formulas = listOf("F02", "F03"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K903", module = 9, concept = "one party's balance and its side",
+            title = W.hudhud_kn_k903_title, definition = W.hudhud_kn_k903_def, example = null, exception = W.hudhud_kn_k903_exc,
+            formulas = listOf("F04"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K904", module = 9, concept = "the running balance",
+            title = W.hudhud_kn_k904_title, definition = W.hudhud_kn_k904_def, example = null, exception = null,
+            formulas = listOf("F05"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K905", module = 9, concept = "the app's profit",
+            title = W.hudhud_kn_k905_title, definition = W.hudhud_kn_k905_def, example = W.hudhud_kn_k905_ex, exception = W.hudhud_kn_k905_exc,
+            formulas = listOf("F13", "F17"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K906", module = 9, concept = "gross and net profit in the sales report",
+            title = W.hudhud_kn_k906_title, definition = W.hudhud_kn_k906_def, example = null, exception = null,
+            formulas = listOf("F10", "F11"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K907", module = 9, concept = "a dash in place of profit",
+            title = W.hudhud_kn_k907_title, definition = W.hudhud_kn_k907_def, example = null, exception = null,
+            formulas = listOf("F10"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K908", module = 9, concept = "expenses counted in profit",
+            title = W.hudhud_kn_k908_title, definition = W.hudhud_kn_k908_def, example = null, exception = null,
+            formulas = listOf("F17"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K909", module = 9, concept = "the app's stock value",
+            title = W.hudhud_kn_k909_title, definition = W.hudhud_kn_k909_def, example = W.hudhud_kn_k909_ex, exception = W.hudhud_kn_k909_exc,
+            formulas = listOf("F32"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K910", module = 9, concept = "how long the stock lasts",
+            title = W.hudhud_kn_k910_title, definition = W.hudhud_kn_k910_def, example = W.hudhud_kn_k910_ex, exception = null,
+            formulas = listOf("F33"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K911", module = 9, concept = "the suggested order quantity",
+            title = W.hudhud_kn_k911_title, definition = W.hudhud_kn_k911_def, example = null, exception = W.hudhud_kn_k911_exc,
+            formulas = listOf("F34"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K912", module = 9, concept = "cheque states",
+            title = W.hudhud_kn_k912_title, definition = W.hudhud_kn_k912_def, example = null, exception = null,
+            formulas = listOf("F70", "F71"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K913", module = 9, concept = "a cheque and the balance",
+            title = W.hudhud_kn_k913_title, definition = W.hudhud_kn_k913_def, example = null, exception = W.hudhud_kn_k913_exc,
+            formulas = listOf("F72"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K914", module = 9, concept = "instalment plan progress",
+            title = W.hudhud_kn_k914_title, definition = W.hudhud_kn_k914_def, example = null, exception = null,
+            formulas = listOf("F73", "F75"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K915", module = 9, concept = "a plan that is due",
+            title = W.hudhud_kn_k915_title, definition = W.hudhud_kn_k915_def, example = null, exception = null,
+            formulas = listOf("F74"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K916", module = 9, concept = "dues by age",
+            title = W.hudhud_kn_k916_title, definition = W.hudhud_kn_k916_def, example = null, exception = null,
+            formulas = listOf("F29"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K917", module = 9, concept = "the Payment Radar",
+            title = W.hudhud_kn_k917_title, definition = W.hudhud_kn_k917_def, example = null, exception = W.hudhud_kn_k917_exc,
+            formulas = listOf("F39", "F40"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K918", module = 9, concept = "who is a late payer",
+            title = W.hudhud_kn_k918_title, definition = W.hudhud_kn_k918_def, example = null, exception = null,
+            formulas = listOf("F63"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K919", module = 9, concept = "one party's share of all owed",
+            title = W.hudhud_kn_k919_title, definition = W.hudhud_kn_k919_def, example = W.hudhud_kn_k919_ex, exception = null,
+            formulas = listOf("F65"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K920", module = 9, concept = "the drawer by the books",
+            title = W.hudhud_kn_k920_title, definition = W.hudhud_kn_k920_def, example = null, exception = W.hudhud_kn_k920_exc,
+            formulas = listOf("F20", "F21", "F22", "F23"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K921", module = 9, concept = "the day close difference",
+            title = W.hudhud_kn_k921_title, definition = W.hudhud_kn_k921_def, example = W.hudhud_kn_k921_ex, exception = W.hudhud_kn_k921_exc,
+            formulas = listOf("F24", "F78"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K922", module = 9, concept = "cashbook in, out and net",
+            title = W.hudhud_kn_k922_title, definition = W.hudhud_kn_k922_def, example = null, exception = null,
+            formulas = listOf("F19", "F77"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K923", module = 9, concept = "still owed to suppliers",
+            title = W.hudhud_kn_k923_title, definition = W.hudhud_kn_k923_def, example = null, exception = W.hudhud_kn_k923_exc,
+            formulas = listOf("F83"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K924", module = 9, concept = "a purchase order and a bill",
+            title = W.hudhud_kn_k924_title, definition = W.hudhud_kn_k924_def, example = null, exception = null,
+            formulas = listOf("F79", "F80"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K925", module = 9, concept = "loyalty points",
+            title = W.hudhud_kn_k925_title, definition = W.hudhud_kn_k925_def, example = null, exception = null,
+            formulas = listOf("F47"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K926", module = 9, concept = "goods brought back",
+            title = W.hudhud_kn_k926_title, definition = W.hudhud_kn_k926_def, example = null, exception = null,
+            formulas = listOf("F46", "F110"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K927", module = 9, concept = "a staff month",
+            title = W.hudhud_kn_k927_title, definition = W.hudhud_kn_k927_def, example = W.hudhud_kn_k927_ex, exception = null,
+            formulas = listOf("F96"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K928", module = 9, concept = "the cash outlook of 30 days",
+            title = W.hudhud_kn_k928_title, definition = W.hudhud_kn_k928_def, example = null, exception = W.hudhud_kn_k928_exc,
+            formulas = listOf("F49", "F62"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K929", module = 9, concept = "this month against last month so far",
+            title = W.hudhud_kn_k929_title, definition = W.hudhud_kn_k929_def, example = null, exception = null,
+            formulas = listOf("F93"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K930", module = 9, concept = "the Recycle Bin and the totals",
+            title = W.hudhud_kn_k930_title, definition = W.hudhud_kn_k930_def, example = null, exception = W.hudhud_kn_k930_exc,
+            formulas = listOf("F01", "F70"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K931", module = 9, concept = "what the bell tells",
+            title = W.hudhud_kn_k931_title, definition = W.hudhud_kn_k931_def, example = null, exception = null,
+            formulas = listOf("F58", "F59", "F60", "F61", "F62"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K932", module = 9, concept = "an estimate and a recorded figure",
+            title = W.hudhud_kn_k932_title, definition = W.hudhud_kn_k932_def, example = null, exception = null,
+            formulas = listOf("F33", "F39", "F49"),
+            sources = listOf("Roshan Khata, Formula Book (the app's own rules)"),
+            tiers = listOf(4), dateRead = "2026-12-22",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = null
         )
     )
 }

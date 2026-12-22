@@ -120,3 +120,9 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKept.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSmallTalk.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPose.kt
+# 22 Dec 2026 (HK): the app's own figures explained (HudhudAppFigures.kt, the strict reader of module 9), the three small sums' reader and the price-with-a-percent
+# reader decide what a sentence asks (parser); AnswerSmallSums.kt makes their cards (guards, as the whole Answer layer).
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAppFigures.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSmallSums.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPriceAsk.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerSmallSums.kt

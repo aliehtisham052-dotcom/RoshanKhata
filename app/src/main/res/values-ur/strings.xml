@@ -5739,4 +5739,107 @@
     <string name="hudhud_act_on_phone">یہ میں فون پر دکھاتا ہوں۔ یہاں میں لکھ کر جواب دیتا ہوں۔</string>
     <string name="hudhud_log_owner_only">سوالوں کی فہرست صرف مالک کھول سکتے ہیں۔</string>
     <!-- BATCH H: end. -->
+    <!-- HK 22 Dec 2026, small sums: begin. -->
+    <string name="hudhud_t_spent">خرچ کس چیز پر ہوا</string>
+    <string name="hudhud_spent_none">اس عرصے میں کیش بک میں کوئی خرچ نہیں لکھا گیا۔</string>
+    <string name="hudhud_spent_most">سب سے زیادہ %1$s پر: %2$s</string>
+    <string name="hudhud_spent_note">یہ صرف کیش بک کے خرچ ہیں؛ اسٹاف کی تنخواہ اس میں نہیں۔</string>
+    <string name="hudhud_spent_rest">باقی سب</string>
+    <string name="hudhud_t_average">اوسط فروخت</string>
+    <string name="hudhud_average_from">کل فروخت %1$s، فروخت کی گنتی %2$s</string>
+    <string name="hudhud_margin_each">نقد قیمت پر ہر ایک بکنے پر بچتا ہے: %1$s</string>
+    <string name="hudhud_kn_sale_price">قیمتِ فروخت</string>
+    <string name="hudhud_kn_need_which">یہ فیصد قیمتِ فروخت کا ہے (مارجن) یا لاگت کا (مارک اپ)؟ مہربانی کر کے مارجن یا مارک اپ کہہ دیں۔</string>
+    <string name="hudhud_kn_after_discount">%1$s رعایت کے بعد قیمت %2$s</string>
+    <!-- HK 22 Dec 2026, small sums: end. -->
+    <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
+    <string name="hudhud_basis_profit">یہ خرچ نکالنے سے پہلے کا منافع ہے: فروخت منفی مال کی لاگت۔</string>
+    <string name="hudhud_basis_sales">اس میں نقد اور ادھار دونوں کی فروخت شامل ہے۔</string>
+    <string name="hudhud_basis_get">جو آپ نے دینا ہے وہ اس میں سے نہیں کاٹا گیا۔</string>
+    <string name="hudhud_basis_give">جو آپ کو لینا ہے وہ اس میں سے نہیں کاٹا گیا۔</string>
+    <!-- HK 22 Dec 2026, what a figure rests on: end. -->
+    <!-- HK 22 Dec 2026, module 9, the app's own figures: begin. -->
+    <string name="hudhud_kn_k901_title">اس ایپ میں خالص بقایا</string>
+    <string name="hudhud_kn_k901_def">خالص بقایا = جو آپ کو لینا ہے منفی جو آپ کو دینا ہے، گاہک اور سپلائر ملا کر۔ ابتدائی بیلنس اور قرضِ حسنہ اس میں شامل ہیں۔</string>
+    <string name="hudhud_kn_k901_ex">لینا 50,000 اور دینا 20,000: خالص 30,000 لینا ہے۔</string>
+    <string name="hudhud_kn_k902_title">لینا ہے اور دینا ہے</string>
+    <string name="hudhud_kn_k902_def">لینا ہے: ان سب کا جوڑ جن سے آپ کو پیسے لینے ہیں۔ دینا ہے: ان سب کا جوڑ جن کو آپ نے پیسے دینے ہیں۔ جس کا بقایا صفر ہے وہ کسی میں نہیں۔</string>
+    <string name="hudhud_kn_k903_title">ایک شخص کا بقایا</string>
+    <string name="hudhud_kn_k903_def">ایک شخص کا بقایا اس کے سب اندراجات سے بنتا ہے: جو آپ نے دیا منفی جو آپ نے لیا۔ کارڈ ہمیشہ بتاتا ہے کہ یہ رقم لینا ہے یا دینا ہے۔</string>
+    <string name="hudhud_kn_k903_exc">اگر دو لوگوں کا نام ایک جیسا ہو تو ایپ پوچھتی ہے کہ کون سا؛ اندازہ نہیں لگاتی۔</string>
+    <string name="hudhud_kn_k904_title">چلتا ہوا بقایا</string>
+    <string name="hudhud_kn_k904_def">بقایا صرف اندراجات سے بدلتا ہے: ہر میں نے دیا یا میں نے لیا اس کو ایک قدم بدلتا ہے۔ چلتا ہوا بقایا ہر اندراج کے بعد کا بقایا ہے، اس سے پتہ چلتا ہے کہ کس دن کیا بدلا۔</string>
+    <string name="hudhud_kn_k905_title">اس ایپ میں منافع کیسے بنتا ہے</string>
+    <string name="hudhud_kn_k905_def">جائزہ صفحے پر اور یہاں جواب میں منافع = فروخت منفی بکے ہوئے مال کی لاگت۔ خرچ ابھی نہیں کٹا ہوتا: اس کے نیچے “اخراجات کے بعد” وہ ہے جو کیش بک کے خرچ اور اسٹاف کی ادائیگی نکال کر بچتا ہے۔</string>
+    <string name="hudhud_kn_k905_ex">فروخت 180,000 - لاگت 118,000 = منافع 62,000۔ خرچ 20,800: خرچ کے بعد 41,200۔</string>
+    <string name="hudhud_kn_k905_exc">قرضِ حسنہ نہ فروخت ہے نہ خرچ، اس لیے اس میں نہیں آتا۔ جس مال کی لاگت معلوم نہیں وہ بھی شامل نہیں۔</string>
+    <string name="hudhud_kn_k906_title">سیلز رپورٹ کا منافع</string>
+    <string name="hudhud_kn_k906_def">سیلز رپورٹ دو منافعے دکھاتی ہے۔ مجموعی منافع = فروخت منفی مال کی لاگت۔ خالص منافع = اس میں سے کیش بک کے خرچ اور اسٹاف کی ادائیگی نکال کر جو بچے۔</string>
+    <string name="hudhud_kn_k907_title">منافع کی جگہ ڈیش</string>
+    <string name="hudhud_kn_k907_def">اگر بکے ہوئے کچھ مال کی لاگت معلوم نہ ہو تو سیلز رپورٹ ڈیش دکھاتی ہے، کیونکہ اندازے کا منافع غلط ہوتا۔ ان پروڈکٹس کی لاگت لکھ دیں تو رقم آ جاتی ہے۔</string>
+    <string name="hudhud_kn_k908_title">منافع سے کون سا خرچ کٹتا ہے</string>
+    <string name="hudhud_kn_k908_def">خرچ جائزہ کے “اخراجات کے بعد” میں اور سیلز رپورٹ کے خالص منافع میں کٹتا ہے۔ دو چیزیں گنی جاتی ہیں: کیش بک میں لکھے خرچ اور اسٹاف کو دی گئی رقم۔ واپس آئے مال کے لوٹائے ہوئے پیسے خرچ نہیں گنے جاتے۔</string>
+    <string name="hudhud_kn_k909_title">اسٹاک کی مالیت کیسے بنتی ہے</string>
+    <string name="hudhud_kn_k909_def">اسٹاک کی مالیت = ہر چیز کا موجود اسٹاک ضرب اس کی لاگت، سب کا جوڑ۔ یہ لاگت پر ہے، فروخت کی قیمت پر نہیں۔</string>
+    <string name="hudhud_kn_k909_ex">40 بوری، ہر بوری کی لاگت 3,000: مالیت 120,000۔</string>
+    <string name="hudhud_kn_k909_exc">جس چیز کی نہ لاگت لکھی ہو نہ خرید کا ریٹ، وہ جوڑ میں نہیں آتی۔ صفر سے کم اسٹاک کو صفر گنا جاتا ہے۔</string>
+    <string name="hudhud_kn_k910_title">اسٹاک کتنے دن چلے گا، یہ کیسے نکلتا ہے</string>
+    <string name="hudhud_kn_k910_def">اندازہ: موجود اسٹاک کو پچھلے 30 دن کی روزانہ اوسط فروخت پر تقسیم کیا جاتا ہے۔ فروخت تیز یا سست ہو تو دن بھی بدل جاتے ہیں۔</string>
+    <string name="hudhud_kn_k910_ex">30 دن میں 60 بوری بکیں، یعنی روز 2؛ موجود 40 بوری 20 دن چلیں گی۔</string>
+    <string name="hudhud_kn_k911_title">آرڈر کی مقدار کیسے نکلتی ہے</string>
+    <string name="hudhud_kn_k911_def">جو چیز اپنی کم اسٹاک کی حد پر یا اس سے نیچے ہو، اس کے لیے ایپ پچھلے 30 دن کی فروخت اور اس حد سے مقدار بتاتی ہے۔ یہ صرف مشورہ ہے: فیصلہ اور آرڈر آپ کا ہے۔</string>
+    <string name="hudhud_kn_k911_exc">جو مال پہلے سے کھلے آرڈر پر ہے وہ دوبارہ نہیں بتایا جاتا۔</string>
+    <string name="hudhud_kn_k912_title">چیک کی حالت</string>
+    <string name="hudhud_kn_k912_def">چیک کی چار حالتیں ہیں: باقی، کلیئر، باؤنس یا کینسل۔ ڈیو چیک وہ باقی چیک ہے جس کی تاریخ آج کی یا اس سے پہلے کی ہو۔</string>
+    <string name="hudhud_kn_k913_title">چیک سے بقایا کب بدلتا ہے</string>
+    <string name="hudhud_kn_k913_def">چیک لکھنے سے بقایا نہیں بدلتا۔ جب آپ اسے کلیئر کرتے ہیں تب ہی کھاتے میں ایک اندراج لکھا جاتا ہے، صرف ایک بار۔</string>
+    <string name="hudhud_kn_k913_exc">باؤنس یا کینسل چیک سے بقایا وہی رہتا ہے۔</string>
+    <string name="hudhud_kn_k914_title">قسط پلان کا حساب</string>
+    <string name="hudhud_kn_k914_def">پلان دکھاتا ہے کہ اب تک کتنا ادا ہوا اور کل میں سے کتنا باقی ہے۔ پلان خود بقایا نہیں بدلتا؛ ہر ملی ہوئی قسط کھاتے میں ایک وصولی ہے۔</string>
+    <string name="hudhud_kn_k915_title">ڈیو قسط پلان</string>
+    <string name="hudhud_kn_k915_def">پلان تب ڈیو ہے جب اس کی اگلی تاریخ آج کی یا اس سے پہلے کی ہو اور کچھ دینا باقی ہو۔ جس پلان کی تاریخ نہ ہو، یا جو پورا ادا ہو چکا ہو، وہ ڈیو نہیں گنا جاتا۔</string>
+    <string name="hudhud_kn_k916_title">ادھار کتنا پرانا ہے، یہ کیسے گنا جاتا ہے</string>
+    <string name="hudhud_kn_k916_def">گاہکوں کا بقایا عمر کے چار حصوں میں آتا ہے: 0 سے 30 دن، 31 سے 60، 61 سے 90 اور 90 سے زیادہ۔ ہر وصولی پہلے سب سے پرانا حصہ اتارتی ہے۔ سپلائر اس میں نہیں۔</string>
+    <string name="hudhud_kn_k917_title">پیمنٹ ریڈار کیسے کام کرتا ہے</string>
+    <string name="hudhud_kn_k917_def">اندازہ، صرف کھاتے سے: یہ دیکھتا ہے کہ گاہک کے پچھلے ادھار کتنے دن میں واپس آئے، کم سے کم 3 اور زیادہ سے زیادہ 12، اور اسے آپ کی دکان کے عام دنوں سے ملاتا ہے۔</string>
+    <string name="hudhud_kn_k917_exc">قرضِ حسنہ اور ابتدائی بیلنس اس رفتار میں نہیں گنے جاتے۔ یہ وعدہ نہیں کہ گاہک ضرور دے گا۔</string>
+    <string name="hudhud_kn_k918_title">دیر سے دینے والوں میں کون گنا جاتا ہے</string>
+    <string name="hudhud_kn_k918_def">وہ گاہک جس کا بقایا ابھی ہے اور جو اپنی عام ادائیگی کے وقفے سے آگے نکل چکا ہے۔ جس کا وعدے کا دن ابھی آنا ہے وہ اس میں نہیں گنا جاتا۔</string>
+    <string name="hudhud_kn_k919_title">ادھار میں ایک شخص کا حصہ</string>
+    <string name="hudhud_kn_k919_def">جس سے آپ کو سب سے زیادہ لینا ہے، اس کی رقم کل لینے کا کتنا حصہ ہے۔ حصہ بڑا ہو تو آپ کا بہت پیسہ ایک ہی شخص پر ٹکا ہے۔</string>
+    <string name="hudhud_kn_k919_ex">کل 100,000 میں سے 40,000 ایک شخص کے پاس: حصہ 40 فیصد۔</string>
+    <string name="hudhud_kn_k920_title">گلے میں کتنا ہونا چاہیے، یہ کیسے بنتا ہے</string>
+    <string name="hudhud_kn_k920_def">آخری گنتی، اس کے بعد آیا ہوا نقد جمع، اور گیا ہوا نقد منفی: کیش بک، کھاتہ، کاؤنٹر، اور نقد دیے گئے بل اور اسٹاف کی ادائیگی۔</string>
+    <string name="hudhud_kn_k920_exc">بینک، والٹ یا چیک کا پیسہ گلے میں نہیں گنا جاتا۔ اگر کبھی گنتی نہ ہوئی ہو تو حساب دن کے شروع سے چلتا ہے۔</string>
+    <string name="hudhud_kn_k921_title">گلہ کم یا زیادہ نکلا</string>
+    <string name="hudhud_kn_k921_def">فرق = جو آپ نے گنا منفی جو کتاب کے حساب سے ہونا چاہیے۔ صفر سے کم ہو تو گلہ کم ہے؛ صفر سے زیادہ ہو تو گلہ زیادہ ہے۔</string>
+    <string name="hudhud_kn_k921_ex">گنتی 41,700 اور کتاب کے حساب سے 44,000: گلہ 2,300 کم۔</string>
+    <string name="hudhud_kn_k921_exc">وجہ ایپ نہیں جانتی۔ پہلے دیکھیں کہ کوئی خرچ یا وصولی لکھنی تو نہیں رہ گئی۔</string>
+    <string name="hudhud_kn_k922_title">کیش بک کا آنا، جانا اور فرق</string>
+    <string name="hudhud_kn_k922_def">کیش بک آپ کے پوچھے ہوئے دنوں میں آیا ہوا اور گیا ہوا پیسہ جوڑتی ہے؛ فرق = آیا منفی گیا۔ کھاتے کا ادھار اس سے الگ ہے۔</string>
+    <string name="hudhud_kn_k923_title">سپلائر کو دینا کیسے گنا جاتا ہے</string>
+    <string name="hudhud_kn_k923_def">یہ ہر سپلائر کے کھاتے سے آتا ہے: ادھار لیا ہوا مال اسے بڑھاتا ہے، آپ کی ادائیگی اسے گھٹاتی ہے۔ جو بل اسی وقت نقد یا بینک سے دے دیا، اس کا کچھ دینا نہیں رہتا۔</string>
+    <string name="hudhud_kn_k923_exc">جس سپلائر کو آپ پہلے ہی زیادہ دے چکے ہیں وہ اس جوڑ میں نہیں۔</string>
+    <string name="hudhud_kn_k924_title">آرڈر اور سپلائر بل</string>
+    <string name="hudhud_kn_k924_def">آرڈر صرف وہ ہے جو آپ نے منگوایا: اس سے نہ اسٹاک بدلتا ہے نہ بقایا۔ مال آنے پر جب آپ وصول کا نشان لگاتے ہیں تو اس سے ایک سپلائر بل بنتا ہے، صرف ایک بار۔</string>
+    <string name="hudhud_kn_k925_title">پوائنٹس کا حساب</string>
+    <string name="hudhud_kn_k925_def">ہر بل پر پوائنٹس آپ کی دکان کے طے کیے ہوئے ریٹ سے ملتے ہیں، اور خرچ کیے ہوئے پوائنٹس گھٹ جاتے ہیں۔ ان کی قیمت بھی دکان کے ریٹ سے ہے۔ پوائنٹس ادھار نہیں ہیں۔</string>
+    <string name="hudhud_kn_k926_title">واپسی کا حساب</string>
+    <string name="hudhud_kn_k926_def">واپس آئے مال کی رقم اسی ریٹ پر لگتی ہے جو واقعی ادا ہوا تھا، رعایت نکال کر۔ جتنا اس لائن پر بیچا گیا، اس سے زیادہ واپس نہیں ہو سکتا۔</string>
+    <string name="hudhud_kn_k927_title">مہینے کی تنخواہ کیسے بنتی ہے</string>
+    <string name="hudhud_kn_k927_def">کمائی = تنخواہ ضرب کام کے دن، تقسیم مہینے کے دن؛ آدھا دن آدھا گنا جاتا ہے، پیڈ لیو کام گنی جاتی ہے۔ باقی = کمائی منفی اس مہینے دی گئی ایڈوانس اور تنخواہ۔</string>
+    <string name="hudhud_kn_k927_ex">تنخواہ 30,000، مہینہ 30 دن، 2 غیر حاضری: کمائی 28,000؛ ایڈوانس 5,000: باقی 23,000۔</string>
+    <string name="hudhud_kn_k928_title">اگلے 30 دن کا کیش اندازہ</string>
+    <string name="hudhud_kn_k928_def">اندازہ، ان دنوں سے جو آپ نے لکھے ہیں: چیک، پلان کی قسطیں، گاہکوں کے وعدے کے دن، اور سپلائر کے بل۔ کمی کا مطلب: اس ہفتے تک آنے والے سے زیادہ جانا ہے۔</string>
+    <string name="hudhud_kn_k928_exc">جو تاریخ کے ساتھ لکھا نہیں گیا وہ اس میں نہیں۔</string>
+    <string name="hudhud_kn_k929_title">اس مہینے کا پچھلے مہینے سے مقابلہ</string>
+    <string name="hudhud_kn_k929_def">اس مہینے کے اب تک کے دن پچھلے مہینے کے اتنے ہی دنوں سے ملائے جاتے ہیں، پورے مہینے سے نہیں، تاکہ مقابلہ برابر کا ہو۔</string>
+    <string name="hudhud_kn_k930_title">ری سائیکل بن اور کل رقم</string>
+    <string name="hudhud_kn_k930_def">جو اندراج، پارٹی یا چیک ری سائیکل بن میں ہے وہ کسی بقایے یا رقم کے جوڑ میں نہیں۔ واپس نکالیں تو پھر گنا جاتا ہے۔</string>
+    <string name="hudhud_kn_k930_exc">اسٹاک الگ ہے: بن میں گئے گاہک کو بیچا ہوا مال شیلف سے جا ہی چکا ہے۔</string>
+    <string name="hudhud_kn_k931_title">گھنٹی کیا بتاتی ہے</string>
+    <string name="hudhud_kn_k931_def">گھنٹی وہ بتاتی ہے جس پر آپ کا دھیان چاہیے: ڈیو چیک اور قسطیں، جلد ڈیو سپلائر بل، ایکسپائری کے قریب بیچ، کم اسٹاک، کل کا گلہ جو گنا نہیں گیا، اور آگے کیش کی کمی۔</string>
+    <string name="hudhud_kn_k932_title">اندازہ اور درج حساب</string>
+    <string name="hudhud_kn_k932_def">بقایا، فروخت اور نقد کا جوڑ آپ کے لکھے ہوئے اندراجات سے بنتا ہے۔ اندازہ پچھلے دنوں کے طریقے سے نکلتا ہے: اسٹاک کتنے دن چلے گا، گاہک کب دے سکتا ہے، اگلے 30 دن۔ یہ فیصلے میں مدد ہے، وعدہ نہیں۔</string>
+    <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
 </resources>

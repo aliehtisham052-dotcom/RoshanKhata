@@ -175,4 +175,42 @@ class HudhudReplyRestateTest {
             }
         }
     }
+
+    /** BC-2103 (22 Dec 2026): what a figure rests on is said after the card, before the offer, and never over a card with no figure. */
+    @Test fun `what a figure rests on - after the card, before the offer, only in a full answer that has a figure`() {
+        val withBasis = extras.copy(basis = "BASIS")
+        val sales = Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)
+        val f = frame(sig, sales)
+        assertEquals("BASIS OFFER", HudhudReply.shown(f, CARD, withBasis, say).tail)
+        assertEquals("RESTATE card BASIS OFFER", HudhudReply.speech(f, "card", withBasis, say))
+        val none = CARD.copy(figure = null, money = false)
+        val bare = HudhudReply.frame(sig, sales, none, Outcome.NO_DATA, null, true, emptyList(), understood(sales, none, Outcome.NO_DATA), null)
+        assertFalse(HudhudReply.shown(bare, none, withBasis, say).tail.orEmpty().contains("BASIS"))
+        assertFalse(HudhudReply.speech(bare, "card", withBasis, say).orEmpty().contains("BASIS"))
+        val brief = frame(sig.copy(said = setOf(HudhudReply.Signal.HURRY)), sales)
+        assertEquals("card", HudhudReply.speech(brief, "card", withBasis, say))
+        val same = frame(sig.copy(repeat = 1), sales)
+        assertFalse(HudhudReply.shown(same, CARD, withBasis, say).tail.orEmpty().contains("BASIS"))
+    }
+
+    /** Each basis is the side's or the measure's own: a profit never told as a sale, what is to get never as what is to give. */
+    @Test fun `the basis of a figure is its own, and holds no figure in any language`() {
+        assertEquals(W.hudhud_basis_profit, AnswerBook.basisOf(Ask.Figure(VoiceQuestion.Kind.PROFIT_MONTH)))
+        assertEquals(W.hudhud_basis_profit, AnswerBook.basisOf(Ask.Period(Hudhud.Measure.PROFIT, VoiceQuestion.Window.LAST_MONTH)))
+        assertEquals(W.hudhud_basis_sales, AnswerBook.basisOf(Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.TODAY)))
+        assertEquals(W.hudhud_basis_get, AnswerBook.basisOf(Ask.Now(Ask.Figure(VoiceQuestion.Kind.TO_GET))))
+        assertEquals(W.hudhud_basis_give, AnswerBook.basisOf(Ask.Figure(VoiceQuestion.Kind.TO_GIVE)))
+        for (a in listOf(Ask.Parties(listOf(1L)), Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST), Ask.Drawer, Ask.Entry(500.0, true, listOf(1L), listOf("adnan")))) assertNull(AnswerBook.basisOf(a))
+        for (dir in File("../app/src/main/res").listFiles()!!.filter { it.name.startsWith("values") && File(it, "strings.xml").exists() }) {
+            val lines = File(dir, "strings.xml").readLines().filter { it.contains("name=\"hudhud_basis_") }
+            if (lines.isEmpty()) continue
+            assertEquals(dir.name, 4, lines.size)
+            for (l in lines) assertFalse("${dir.name}: $l", l.substringAfter('>').any { it.isDigit() || it == '%' })
+        }
+    }
+
+    @Test fun `a ranking, the loans, the counter's books and a why say what was understood by the card's heading`() {
+        for (a in listOf(Ask.Qarz, Ask.Counter(Hudhud.CounterFacet.BIGGEST), Ask.Why(Hudhud.WhyOf.PROFIT, VoiceQuestion.Window.THIS_MONTH)))
+            assertEquals("$a", HudhudReply.Understood(Restate.TOPIC, topic = a, label = CARD.label), understood(a))
+    }
 }

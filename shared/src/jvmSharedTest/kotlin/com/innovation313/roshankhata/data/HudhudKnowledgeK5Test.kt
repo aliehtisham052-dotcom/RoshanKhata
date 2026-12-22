@@ -86,7 +86,7 @@ class HudhudKnowledgeK5Test {
     @Test fun `the 60 cards are in the table and the 13 held back are not`() {
         assertEquals(60, questions.size)
         val ids = HudhudKnowledgeAtoms.ALL.map { it.id }
-        assertEquals(90, ids.size)
+        assertEquals(90, ids.count { it[1] in '1'..'8' })
         assertEquals(ids.size, ids.toSet().size)
         for (q in questions) assertTrue(q.id, q.id in ids)
         for (h in held) assertFalse(h, h in ids)

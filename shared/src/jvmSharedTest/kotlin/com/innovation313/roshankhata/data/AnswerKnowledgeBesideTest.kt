@@ -40,8 +40,8 @@ class AnswerKnowledgeBesideTest {
         assertEquals(listOf("K903"), AnswerKnowledge.beside(few.first(), few) { it.answers })
     }
 
-    @Test fun `by default the shipped table decides, and today all 30 answer so nothing changes`() {
-        for (a in HudhudKnowledgeAtoms.ALL) {
+    @Test fun `by default the shipped table decides, and in modules 1 to 8 all but the DRAFT answer`() {
+        for (a in HudhudKnowledgeAtoms.ALL.filter { it.module != 9 }) {
             val got = AnswerKnowledge.beside(a)
             assertEquals(a.id, HudhudKnowledgeAtoms.ALL.filter { it.module == a.module && it.id != a.id }.map { it.id }.take(3), got)
         }

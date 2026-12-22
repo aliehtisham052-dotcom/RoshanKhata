@@ -130,7 +130,13 @@ object Hudhud {
         data class Person(val ids: List<Long>, val facet: Facet) : Ask()
 
         /** A product the question names: its price, stock, purchase rate, suppliers, last delivery, buyers, sale. */
-        data class Goods(val ids: List<Long>, val facet: GoodsFacet, val window: VoiceQuestion.Window? = null) : Ask()
+        data class Goods(
+            val ids: List<Long>, val facet: GoodsFacet, val window: VoiceQuestion.Window? = null,
+            /** With [GoodsFacet.COST] only: what one unit leaves at its cash price ([HudhudSmallSums.margin]). */
+            val margin: Boolean = false
+        ) : Ask() {
+            override fun toString(): String = "Goods(ids=$ids, facet=$facet, window=$window" + (if (margin) ", margin=true)" else ")")
+        }
 
         /** The shop's own profile: its name, address, phone, tax number… */
         data class Shop(val facet: ShopFacet) : Ask()
@@ -202,7 +208,13 @@ object Hudhud {
         data class NeedName(val facet: Facet? = null, val heard: String? = null) : Ask()
 
         /** What the cashbook took in and paid out over a span of days (13 Nov 2026, the owner: every page's day). */
-        data class Cashbook(val window: VoiceQuestion.Window? = null) : Ask()
+        data class Cashbook(
+            val window: VoiceQuestion.Window? = null,
+            /** Only what was spent, by kind ([HudhudSmallSums.read]). */
+            val spent: Boolean = false
+        ) : Ask() {
+            override fun toString(): String = "Cashbook(window=$window" + (if (spent) ", spent=true)" else ")")
+        }
 
         /** Goods that came back at the counter over a span of days. */
         data class Returns(val window: VoiceQuestion.Window? = null) : Ask()
@@ -213,7 +225,13 @@ object Hudhud {
          * (the bank has no meaning for them, so [decide] never turns it). [window] is the span of days, null for "the last one"; [ids] are
          * the customers named (only the loyalty points of one customer carry them).
          */
-        data class Counter(val facet: CounterFacet, val window: VoiceQuestion.Window? = null, val ids: List<Long> = emptyList()) : Ask()
+        data class Counter(
+            val facet: CounterFacet, val window: VoiceQuestion.Window? = null, val ids: List<Long> = emptyList(),
+            /** With [CounterFacet.BIGGEST] only: the average sale in place of the biggest bill ([HudhudSmallSums.read]). */
+            val average: Boolean = false
+        ) : Ask() {
+            override fun toString(): String = "Counter(facet=$facet, window=$window, ids=$ids" + (if (average) ", average=true)" else ")")
+        }
 
         /** One of his little acts on the screen (13 Nov 2026, the owner: "urr ke dikhao"): he flies, dances or hops. */
         data class Act(val move: Move) : Ask()
@@ -436,8 +454,13 @@ object Hudhud {
          */
         data class Knowledge(
             val kind: KnowKind, val atom: String? = null, val limit: KnowLimit? = null, val cost: Double? = null,
-            val sale: Double? = null, val asked: KnowMeasure? = null
-        ) : Ask()
+            val sale: Double? = null, val asked: KnowMeasure? = null,
+            /** A price question with a percent ([HudhudPriceAsk]): which rule, and the percent said. */
+            val percent: Double? = null, val price: KnowPrice? = null
+        ) : Ask() {
+            override fun toString(): String = "Knowledge(kind=$kind, atom=$atom, limit=$limit, cost=$cost, sale=$sale, asked=$asked" +
+                (if (price == null) ")" else ", percent=$percent, price=$price)")
+        }
     }
 
     /**
@@ -3842,7 +3865,8 @@ object Hudhud {
         if (has(joined, W_PROFIT) || has(joined, W_SALE) || has(joined, W_NET) || has(joined, W_STAFF_WORDS)) return null
         if (!has(joined, W_EXPENSE) && !(has(joined, W_UTILITY) && has(joined, W_BILL))) return null
         if (!has(joined, W_HOW_MUCH)) return null
-        return Ask.Cashbook(VoiceQuestion.windowOf(clean) ?: VoiceQuestion.Window.THIS_MONTH)
+        // The word for expense with what it was on ("bijli ka kharch"): told by kind, not as the cashbook's net (22 Dec 2026).
+        return HudhudSmallSums.read(clean) { false } ?: Ask.Cashbook(VoiceQuestion.windowOf(clean) ?: VoiceQuestion.Window.THIS_MONTH)
     }
 
     private val W_NET by lazy { listOf("bacha", "bachi", "bache", "bachat", "nikal kar", "nikal ke", "nikaal kar", "nikaal ke", "net", "saving", "left",
@@ -6155,6 +6179,8 @@ object Hudhud {
         // and the sense, which learnt "details" and "number" from sentences with a name in them, would turn "Ali ka note"
         // into his details. Before anything else, so no branch below can reach it.
         if (isNoteAsk(ruled)) return ruled
+        // The three small sums (22 Dec 2026): only the rules read them; the sense learnt no meaning for them.
+        if ((ruled is Ask.Goods && ruled.margin) || (ruled is Ask.Cashbook && ruled.spent) || (ruled is Ask.Counter && ruled.average)) return ruled
         // The word for today said alone is the day's summary, whatever a shuffle of the sense makes of one word (25 Nov 2026, H4: 0.51 against 0.44).
         if (ruled == Ask.Unknown && said.size == 1 && VoiceQuestion.windowOf(heard) == VoiceQuestion.Window.TODAY) return Ask.Today
         // A product's own record, a paper's fields (15 Nov 2026): only the rules read them, the sense learnt no meaning for them.
@@ -7159,6 +7185,8 @@ object Hudhud {
         // paise dene ki umeed hai" (TO whom) is the shop's paying: not read here.
         if (has(joined, EXPECTED) && has(joined, WHO_EXPECTED) && has(joined, TO_PAY) && !has(joined, NOT_SAID) && said.none { it in KO_MARKS } &&
             said.none { w -> w.any { it.isDigit() } || knownName(w, names) } && !VoiceQuestion.shopWillPay(heard)) return Ask.WhenPays(emptyList())
+        // What the expenses went on, and the average sale (22 Dec 2026): before the everyday words, which know only the total and the count.
+        HudhudSmallSums.read(heard) { w -> knownName(w, names) || knownName(w, goods) }?.let { return it }
         if (!totalStated(heard, joined)) {
             HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let {
                 // BC-1352: "how many sales invoices this week" counts the invoices, never the counter's tickets the everyday "how many
@@ -7262,6 +7290,8 @@ object Hudhud {
         val kind = SentenceKind(said, mind)
         val named = whoIsNamed(said, names, topics, mind, window, kind)
         val product = if (named.isEmpty()) whoIsNamed(said, goods, topics, mind, window, kind) else emptyList()
+        // One product's margin (22 Dec 2026): "Urea par kitna munafa hota hai" was the whole shop's profit.
+        if (named.isEmpty() && !how) HudhudSmallSums.margin(heard, product)?.let { return it }
         // Engine batch E (16 Dec 2026): a benefit, a sales document, what is left — each read by its own words before any money figure.
         batchE(heard, said, topics, named, product, window)?.let { return it }
         // "When did he last pay" is the past: only a payment still to come is the Radar's.
@@ -8777,7 +8807,7 @@ object Hudhud {
             }
         }
         if (product.isNotEmpty() && named.isEmpty() && plain && before is Ask.Goods) {
-            return Ask.Goods(product, before.facet, window ?: before.window)
+            return Ask.Goods(product, before.facet, window ?: before.window, before.margin)
         }
         return null
     }
@@ -8803,11 +8833,12 @@ object Hudhud {
         is Ask.Deliveries -> Ask.Deliveries(window)
         is Ask.Activity -> Ask.Activity(window)
         is Ask.Collected -> Ask.Collected(window)
-        is Ask.Cashbook -> Ask.Cashbook(window)
+        is Ask.Cashbook -> Ask.Cashbook(window, before.spent)
         is Ask.Returns -> Ask.Returns(window)
         is Ask.TopGoods -> Ask.TopGoods(window)
-        is Ask.Counter -> if (spanMatters(before)) Ask.Counter(before.facet, window, before.ids) else null
-        is Ask.Goods -> Ask.Goods(before.ids, before.facet, window)
+        is Ask.Counter -> if (spanMatters(before)) Ask.Counter(before.facet, window, before.ids, before.average) else null
+        // One unit's margin has no span to carry on to (22 Dec 2026).
+        is Ask.Goods -> if (before.margin) null else Ask.Goods(before.ids, before.facet, window)
         else -> null
     }
 

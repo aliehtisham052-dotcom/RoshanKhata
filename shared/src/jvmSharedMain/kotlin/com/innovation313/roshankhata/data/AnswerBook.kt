@@ -266,7 +266,7 @@ object AnswerBook {
             is Hudhud.Ask.OffTopic -> offTopic(context, ask)
             // Brain v2 (13 Nov 2026): the wider knowledge, each by its screen's own rule (AnswerFacts).
             is Hudhud.Ask.Person -> AnswerFacts.person(context, dao, ask.ids, ask.facet, parties)
-            is Hudhud.Ask.Goods -> AnswerFacts.goods(context, dao, ask.ids, ask.facet, ask.window)
+            is Hudhud.Ask.Goods -> if (ask.margin) AnswerSmallSums.margin(context, dao, ask.ids) else AnswerFacts.goods(context, dao, ask.ids, ask.facet, ask.window)
             is Hudhud.Ask.Shop -> AnswerFacts.shop(context, ask.facet)
             is Hudhud.Ask.About -> AnswerFacts.about(context, ask.topic, parties)
             Hudhud.Ask.Clock -> AnswerFacts.clock(context)
@@ -276,9 +276,9 @@ object AnswerBook {
             is Hudhud.Ask.Activity -> AnswerFacts.activity(context, dao, ask.window)
             is Hudhud.Ask.Collected -> AnswerFacts.collected(context, dao, ask.window)
             is Hudhud.Ask.NeedName -> AnswerFacts.needName(context, dao, ask.facet, parties, ask.heard)
-            is Hudhud.Ask.Cashbook -> AnswerFacts.cashbook(context, dao, ask.window)
+            is Hudhud.Ask.Cashbook -> if (ask.spent) AnswerSmallSums.expenses(context, dao, ask.window) else AnswerFacts.cashbook(context, dao, ask.window)
             is Hudhud.Ask.Returns -> AnswerFacts.returns(context, dao, ask.window)
-            is Hudhud.Ask.Counter -> AnswerCounterFacts.answer(context, dao, ask)
+            is Hudhud.Ask.Counter -> if (ask.average) AnswerSmallSums.average(context, dao, ask.window) else AnswerCounterFacts.answer(context, dao, ask)
             is Hudhud.Ask.Act -> act(context, ask.move)
             is Hudhud.Ask.Voice -> voiceChange(context, ask.change)
             is Hudhud.Ask.TopGoods -> AnswerFacts.topGoods(context, dao, ask.window)
@@ -711,10 +711,10 @@ object AnswerBook {
         is Hudhud.Ask.Deliveries -> c.getString(W.hudhud_t_deliveries)
         is Hudhud.Ask.Activity -> c.getString(W.hudhud_t_activity)
         is Hudhud.Ask.Collected -> c.getString(W.hudhud_t_collected)
-        is Hudhud.Ask.Cashbook -> c.getString(W.hudhud_t_cashbook)
+        is Hudhud.Ask.Cashbook -> c.getString(if (a.spent) W.hudhud_t_spent else W.hudhud_t_cashbook)
         is Hudhud.Ask.Returns -> c.getString(W.hudhud_t_returns)
         is Hudhud.Ask.TopGoods -> c.getString(W.hudhud_t_top_goods)
-        is Hudhud.Ask.Counter -> AnswerCounterFacts.titleOf(c, a.facet)
+        is Hudhud.Ask.Counter -> if (a.average) c.getString(W.hudhud_t_average) else AnswerCounterFacts.titleOf(c, a.facet)
         is Hudhud.Ask.Moved -> c.getString(if (a.got) W.i_got else W.i_gave)
         is Hudhud.Ask.Goods -> if (a.facet == Hudhud.GoodsFacet.SOLD) c.getString(W.hudhud_l_sold) else null
         is Hudhud.Ask.Trend -> c.getString(W.hudhud_t_trend)
@@ -1695,7 +1695,7 @@ object AnswerBook {
             else -> null
         }
         is Hudhud.Ask.NeedName -> c.getString(W.hudhud_chip_someone)
-        is Hudhud.Ask.Cashbook -> c.getString(W.hudhud_chip_cashbook)
+        is Hudhud.Ask.Cashbook -> c.getString(if (ask.spent) W.hudhud_t_spent else W.hudhud_chip_cashbook)
         is Hudhud.Ask.Returns -> c.getString(W.hudhud_chip_returns)
         is Hudhud.Ask.Guessed -> chipLabel(c, ask.ask)
         is Hudhud.Ask.Now -> chipLabel(c, ask.ask)
@@ -1723,7 +1723,7 @@ object AnswerBook {
                 Hudhud.GoodsFacet.OVERVIEW -> W.hudhud_chip_details
                 Hudhud.GoodsFacet.PRICE -> W.hudhud_l_price
                 Hudhud.GoodsFacet.STOCK -> W.hudhud_l_stock
-                Hudhud.GoodsFacet.COST -> W.hudhud_l_cost
+                Hudhud.GoodsFacet.COST -> if (ask.margin) W.hudhud_kn_k201_title else W.hudhud_l_cost
                 Hudhud.GoodsFacet.SUPPLIERS -> W.hudhud_chip_suppliers
                 Hudhud.GoodsFacet.LAST_IN -> W.hudhud_l_last_in
                 Hudhud.GoodsFacet.BUYERS -> W.hudhud_chip_buyers
@@ -1883,8 +1883,28 @@ object AnswerBook {
     fun extras(c: AnswerEnv, ask: Hudhud.Ask, frame: HudhudReply.Frame): HudhudReply.Extras? {
         val u = frame.understood
         val o = frame.offer
+        // Only an answer that says what it understood rests on something (never a clamp, the guide or a repeat), said in full.
+        val basis = if (u != null && frame.speak == HudhudReply.Speak.FULL) basisOf(ask) else null
         if (u == null && o == null) return null
-        return HudhudReply.Extras(u?.let { restateText(c, it) }, o?.let { offerText(c, ask, it) })
+        return HudhudReply.Extras(u?.let { restateText(c, it) }, o?.let { offerText(c, ask, it) }, basis?.let { c.getString(it) })
+    }
+
+    /**
+     * The one line on what a figure rests on, where its bare number is easily taken for more than it is (22 Dec 2026, BC-2103): this app's
+     * profit is BEFORE the expenses, a sale is not cash in hand, and what is to get or to give is not the two set against each other.
+     * It holds no figure and no name, so it stays outside the card and an amount kept hidden stays hidden. Null: nothing to add.
+     */
+    internal fun basisOf(ask: Hudhud.Ask): String? = when (ask) {
+        is Hudhud.Ask.Now -> basisOf(ask.ask)
+        is Hudhud.Ask.Period -> if (ask.measure == Hudhud.Measure.PROFIT) W.hudhud_basis_profit else W.hudhud_basis_sales
+        is Hudhud.Ask.Figure -> when (ask.kind) {
+            VoiceQuestion.Kind.PROFIT_MONTH -> W.hudhud_basis_profit
+            VoiceQuestion.Kind.SALES_TODAY, VoiceQuestion.Kind.SALES_MONTH -> W.hudhud_basis_sales
+            VoiceQuestion.Kind.TO_GET -> W.hudhud_basis_get
+            VoiceQuestion.Kind.TO_GIVE -> W.hudhud_basis_give
+            else -> null
+        }
+        else -> null
     }
 
     /**

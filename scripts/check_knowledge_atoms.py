@@ -182,8 +182,8 @@ def check(head, data):
         if not re.fullmatch(r"K\d{3}", aid) or aid in seen:
             problems.append(f"{aid}: malformed or repeated id")
         seen.add(aid)
-        if not d["module"].isdigit() or not (1 <= int(d["module"]) <= 8) or aid[1:2] != d["module"]:
-            problems.append(f"{aid}: module {d['module']!r} is not 1 to 8 or not the id's hundreds")
+        if not d["module"].isdigit() or not (1 <= int(d["module"]) <= 9) or aid[1:2] != d["module"]:
+            problems.append(f"{aid}: module {d['module']!r} is not 1 to 9 or not the id's hundreds")
         for col in ("title", "definition", "example", "exception"):
             k = d[col]
             if k == "-" and col in ("example", "exception"):
