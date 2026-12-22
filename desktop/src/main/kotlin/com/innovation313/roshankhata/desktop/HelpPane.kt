@@ -96,7 +96,7 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
 /** The counter's keys, in the words of the buttons they press (CounterSalePane's own list). */
 private val COUNTER_KEYS = listOf(
     "F2" to W.pos_search_hint, "F4" to W.pos_col_qty, "F6" to W.pos_discount, "F8" to W.pos_choose_customer,
-    "F9" to W.pos_pay_full_cash, "F12" to W.pos_post, "Ctrl + H" to W.pos_hold
+    "F9" to W.pos_pay_full_cash, "F12" to W.pos_post, "Ctrl + H" to W.pos_hold, "Ctrl + Shift + P" to W.receipt_reprint
 )
 
 /** The app's support address (the owner's rule: support mail goes here). */

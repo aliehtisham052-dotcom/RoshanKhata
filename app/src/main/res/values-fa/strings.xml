@@ -5758,5 +5758,8 @@
     <string name="labels_copies">از هر کدام چند تا</string>
     <string name="labels_total">در مجموع %1$d برچسب</string>
     <string name="labels_roll_help">در پنجرهٔ بعد چاپگر برچسب را انتخاب کنید. اندازهٔ کاغذ آن باید با برچسب یکی باشد.</string>
+    <string name="drop_unknown">روشن خاتا نمی‌تواند این فایل را بخواند. پشتیبان دفتر یا فهرست CSV مشتریان یا کالاها را اینجا رها کنید.</string>
+    <string name="drop_one">هر بار فقط یک فایل رها کنید.</string>
+    <string name="drop_title">فایل رهاشده</string>
     <!-- BATCH WN: end. -->
 </resources>

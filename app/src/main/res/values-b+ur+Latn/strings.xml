@@ -5730,5 +5730,8 @@
     <string name="labels_copies">Har ek ke kitne</string>
     <string name="labels_total">Kul %1$d labels</string>
     <string name="labels_roll_help">Agli window mein label printer chunein. Wahan us ka kaghaz ka size label jitna hona chahiye.</string>
+    <string name="drop_unknown">Roshan Khata ye file nahi parh sakti. Khate ka backup, ya gahakon ya products ki CSV list yahan daalein.</string>
+    <string name="drop_one">Ek waqt mein ek hi file daalein.</string>
+    <string name="drop_title">Daali gayi file</string>
     <!-- BATCH WN: end. -->
 </resources>

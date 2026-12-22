@@ -1099,6 +1099,61 @@ private fun Book(
     var showPalette by remember { mutableStateOf(false) }
     var productAsked by remember { mutableStateOf<String?>(null) }
     keys.palette = { showPalette = true }
+    /** A list of customers and what they owe, read and compared; its preview asks before anything is written. The caller has asked for the PIN. */
+    fun readCustomers(file: File) {
+        val known = parties
+        importReading?.cancel()
+        importReading = scope.launch {
+            val job = coroutineContext[kotlinx.coroutines.Job]
+            // Read and compared off the window's thread. A file that cannot be read, one that is no list and
+            // one with no names in it are three answers (22 Dec 2026: all three said "no customers").
+            val got = withContext(Dispatchers.IO) {
+                runCatching {
+                    val read = com.innovation313.roshankhata.data.CsvImport.read(file.readBytes())
+                    // Already in the book, in its bin, or twice in the file: brought in once, never doubled
+                    // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming).
+                    read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.observeDeletedParties().first())
+                }
+            }
+            // Closed while it was read: nothing more is said.
+            currentCoroutineContext().ensureActive()
+            if (importReading === job) importReading = null
+            got.onSuccess { (read, inc) ->
+                val refused = importRefusal(read.why, read.figureColumns, words)
+                when {
+                    refused != null -> told = words.text(W.import_csv) to refused
+                    read.rows.isEmpty() -> told = words.text(W.import_csv) to words.text(W.import_csv_empty)
+                    else -> importing = read to inc
+                }
+            }.onFailure { told = words.text(W.import_csv) to failText(words, it) }
+        }
+    }
+    /** A backup file opened: its password asked where it has one, then the restore's own question ([picked]). The caller has asked for the PIN. */
+    fun openBackup(file: File) {
+        scope.launch {
+            // A locked backup asks its password (17 Nov 2026, readBackup); a plain one reads as before.
+            val (result, data) = readBackup(file)
+            picked = when {
+                result is BackupCodec.ImportResult.Ok && data != null -> Picked.Ready(file, data, result)
+                result is BackupCodec.ImportResult.Failed -> Picked.Refused(reasonOf(result, words))
+                else -> Picked.Refused(words.text(W.backup_err_unreadable))
+            }
+        }
+    }
+    // A file dropped on the window goes where its button would have taken it (22 Dec 2026).
+    var productFile by remember { mutableStateOf<File?>(null) }
+    fun dropped(files: List<File>) {
+        if (files.size != 1) { told = words.text(W.drop_title) to words.text(W.drop_one); return }
+        val file = files.first()
+        scope.launch {
+            when (withContext(Dispatchers.IO) { FileDrop.kindOf(file) }) {
+                FileDrop.Kind.BACKUP -> Gates.need(com.innovation313.roshankhata.data.Access.Permission.BACKUP) { openBackup(file) }
+                FileDrop.Kind.LIST -> if (section == Section.PRODUCTS) productFile = file
+                    else Gates.need(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { readCustomers(file) }
+                FileDrop.Kind.UNKNOWN -> told = words.text(W.drop_title) to words.text(W.drop_unknown)
+            }
+        }
+    }
     LaunchedEffect(section) { if (section != Section.COUNTER) keys.page = null }
     // Each open page's head, for the window's one top row (Marhala 2, the owner's mockup of 25 Oct 2026).
     val pageHeads = remember { androidx.compose.runtime.mutableStateMapOf<Section, PageHead>() }
@@ -1417,15 +1472,7 @@ private fun Book(
             dialog.isVisible = true
             val name = dialog.file ?: return
             val file = File(dialog.directory, name)
-            scope.launch {
-                // A locked backup asks its password (17 Nov 2026, readBackup); a plain one reads as before.
-                val (result, data) = readBackup(file)
-                picked = when {
-                    result is BackupCodec.ImportResult.Ok && data != null -> Picked.Ready(file, data, result)
-                    result is BackupCodec.ImportResult.Failed -> Picked.Refused(reasonOf(result, words))
-                    else -> Picked.Refused(words.text(W.backup_err_unreadable))
-                }
-            }
+            openBackup(file)
         }
         // The shop on top of the rail: its logo, its name, Profile · Switch shop.
         val shopCard: @Composable () -> Unit = {
@@ -1500,7 +1547,7 @@ private fun Book(
             onAddParty = { addParty = true }
         ) }
 
-        Row(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize().takesFiles({ OpenDialogs.count == 0 && !keys.busy() && !keys.shut() }) { dropped(it) }) {
             SectionRail(section, { section = it }, badges = mapOf(Section.FOLLOWUP to late), top = shopCard)
             Column(Modifier.weight(1f).fillMaxHeight()) {
             header()
@@ -1597,7 +1644,7 @@ private fun Book(
                     Section.EXPIRY -> Box(Modifier.fillMaxSize()) { ExpiryPane(dao) }
                     Section.BILLS -> Box(Modifier.fillMaxSize()) { BillsPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }, startAdding = newBill, onStarted = { newBill = false }, onExpiry = { section = Section.EXPIRY }) { reload++ } }
                     Section.PRODUCTS -> Box(Modifier.fillMaxSize()) {
-                        ProductsPane(dao, words, startQuery = productAsked, onStartedQuery = { productAsked = null }, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
+                        ProductsPane(dao, words, startQuery = productAsked, onStartedQuery = { productAsked = null }, startFile = productFile, onStartedFile = { productFile = null }, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
                     }
                     Section.INVOICES -> Box(Modifier.fillMaxSize()) { InvoicesPane(dao, parties, words, rtl, shop, settings.businessAddress(), designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }, fields = invoiceFields, onFields = onInvoiceFields, openId = invoiceToOpen) }
                     Section.INSIGHTS -> Box(Modifier.fillMaxSize()) { InsightsPane(dao, reload) { id -> selected = id; section = Section.KHATA } }
@@ -1755,32 +1802,8 @@ private fun Book(
                                     dialog.isVisible = true
                                     val name = dialog.file ?: return@importCsv
                                     val file = File(dialog.directory, name)
-                                    val known = parties
-                                    importReading?.cancel()
-                                    importReading = scope.launch {
-                                        val job = coroutineContext[kotlinx.coroutines.Job]
-                                        // Read and compared off the window's thread. A file that cannot be read, one that is no list and
-                                        // one with no names in it are three answers (22 Dec 2026: all three said "no customers").
-                                        val got = withContext(Dispatchers.IO) {
-                                            runCatching {
-                                                val read = com.innovation313.roshankhata.data.CsvImport.read(file.readBytes())
-                                                // Already in the book, in its bin, or twice in the file: brought in once, never doubled
-                                                // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming).
-                                                read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.observeDeletedParties().first())
-                                            }
-                                        }
-                                        // Closed while it was read: nothing more is said.
-                                        currentCoroutineContext().ensureActive()
-                                        if (importReading === job) importReading = null
-                                        got.onSuccess { (read, inc) ->
-                                            val refused = importRefusal(read.why, read.figureColumns, words)
-                                            when {
-                                                refused != null -> told = words.text(W.import_csv) to refused
-                                                read.rows.isEmpty() -> told = words.text(W.import_csv) to words.text(W.import_csv_empty)
-                                                else -> importing = read to inc
-                                            }
-                                        }.onFailure { told = words.text(W.import_csv) to failText(words, it) }
-                                    } } },
+                                    readCustomers(file)
+                                    } },
                                         onChoose = { selecting = true; chosenIds = emptySet() }
                                     )
                                 }

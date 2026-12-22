@@ -5730,5 +5730,8 @@
     <string name="labels_copies">ہر ایک کے کتنے</string>
     <string name="labels_total">کل %1$d لیبل</string>
     <string name="labels_roll_help">اگلی ونڈو میں لیبل پرنٹر چنیں۔ وہاں اس کے کاغذ کا سائز لیبل جتنا ہونا چاہیے۔</string>
+    <string name="drop_unknown">روشن کھاتہ یہ فائل نہیں پڑھ سکتا۔ کھاتے کا بیک اپ، یا گاہکوں یا پروڈکٹس کی CSV لسٹ یہاں ڈالیں۔</string>
+    <string name="drop_one">ایک وقت میں ایک ہی فائل ڈالیں۔</string>
+    <string name="drop_title">ڈالی گئی فائل</string>
     <!-- BATCH WN: end. -->
 </resources>

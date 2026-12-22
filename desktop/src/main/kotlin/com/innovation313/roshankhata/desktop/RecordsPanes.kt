@@ -348,7 +348,10 @@ fun ProductsPane(
     onStartedBuyers: () -> Unit = {},
     /** A product asked for by name (Ctrl+K): the page opens with it in the search box. */
     startQuery: String? = null,
-    onStartedQuery: () -> Unit = {}
+    onStartedQuery: () -> Unit = {},
+    /** A list of products dropped on the page: read as the import's own chosen file. */
+    startFile: java.io.File? = null,
+    onStartedFile: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
     val products by remember { dao.observeProducts() }.collectAsState(emptyList())
@@ -400,12 +403,7 @@ fun ProductsPane(
             }.map { words.text(W.report_saved_to, file.absolutePath) to false }.getOrElse { failText(words, it) to true }
         }
     }
-    fun importCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) pick@{
-        val dialog = java.awt.FileDialog(null as java.awt.Frame?, words.text(W.products_import), java.awt.FileDialog.LOAD)
-        startIn(dialog, "Downloads")
-        dialog.isVisible = true
-        val name = dialog.file ?: return@pick
-        val file = java.io.File(dialog.directory, name)
+    fun readProducts(file: java.io.File) {
         scope.launch {
             // An Excel file or a page of text is said as that (H2-09): its bytes were read as names.
             val read = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.ProductCsv.read(file.readBytes()) } }
@@ -418,6 +416,18 @@ fun ProductsPane(
                 else -> importPlan = com.innovation313.roshankhata.data.ProductCsv.plan(read.rows, products) to read
             }
         }
+    }
+    LaunchedEffect(startFile) {
+        val f = startFile ?: return@LaunchedEffect
+        onStartedFile()
+        Gates.need(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) { readProducts(f) }
+    }
+    fun importCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) pick@{
+        val dialog = java.awt.FileDialog(null as java.awt.Frame?, words.text(W.products_import), java.awt.FileDialog.LOAD)
+        startIn(dialog, "Downloads")
+        dialog.isVisible = true
+        val name = dialog.file ?: return@pick
+        readProducts(java.io.File(dialog.directory, name))
     }
     importPlan?.let { (plan, read) ->
         // In the app's frame (Marhala 4, the audit: Material's dialogs remained on this page).

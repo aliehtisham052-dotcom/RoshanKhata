@@ -5778,5 +5778,8 @@
     <string name="labels_copies">প্রতিটির কয়টি</string>
     <string name="labels_total">মোট %1$d টি লেবেল</string>
     <string name="labels_roll_help">পরের উইন্ডোতে লেবেল প্রিন্টার বাছুন। সেখানে কাগজের মাপ লেবেলের সমান হতে হবে।</string>
+    <string name="drop_unknown">রোশন খাতা এই ফাইলটি পড়তে পারে না। খাতার ব্যাকআপ, বা গ্রাহক বা পণ্যের CSV তালিকা এখানে ছাড়ুন।</string>
+    <string name="drop_one">একবারে একটি ফাইল ছাড়ুন।</string>
+    <string name="drop_title">ছাড়া ফাইল</string>
     <!-- BATCH WN: end. -->
 </resources>

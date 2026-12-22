@@ -5758,5 +5758,8 @@
     <string name="labels_copies">هر هڪ جا گهڻا</string>
     <string name="labels_total">ڪل %1$d ليبل</string>
     <string name="labels_roll_help">ايندڙ ونڊو ۾ ليبل پرنٽر چونڊيو۔ اتي ان جي ڪاغذ جو سائيز ليبل جيترو هجڻ گهرجي۔</string>
+    <string name="drop_unknown">روشن کاتو هي فائل نٿو پڙهي سگهي۔ کاتي جو بيڪ اپ، يا گراهڪن يا پروڊڪٽس جي CSV لسٽ هتي وجهو۔</string>
+    <string name="drop_one">هڪ وقت ۾ هڪ ئي فائل وجهو۔</string>
+    <string name="drop_title">وڌل فائل</string>
     <!-- BATCH WN: end. -->
 </resources>
