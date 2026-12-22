@@ -773,8 +773,31 @@ object Hudhud {
         // The whole-sentence frames ([FRAMES], tried in order, the first that turns the reading wins): only for a kind that may read the
         // book; the readers' own reading is kept for every other sentence.
         val framed = if (kd.data) FRAMES.firstNotNullOfOrNull { it.turn(quiet.text, read, names, language) } else null
-        return (framed ?: read) to kd
+        return (framed ?: (if (kd.data) wholeNameAlone(quiet.text, read, names, goods) else null) ?: read) to kd
     }
+
+    /**
+     * The whole sentence is somebody's or something's whole name, two words or more, and nothing else (22 Dec 2026, F-11, BC-2453): it is his
+     * account or its card, whatever its words mean apart. "Udhaar Wala" was the shop's money to get and "Cash Traders" the drawer, because
+     * a figure's word is read before a name that holds one. A name made only of words of a question ("Aaj Ki Sale") said alone stays
+     * the question (BC-036), and a name both a customer and a product have is left to the readers.
+     */
+    private fun wholeNameAlone(said: String, read: Ask, names: List<Name>, goods: List<Name>): Ask? {
+        val w = words(said)
+        if (w.size < 2 || w.all { askingWord(it) }) return null
+        val who = names.filter { nameWords(it.name) == w }.map { it.id }
+        val what = goods.filter { nameWords(it.name) == w }.map { it.id }
+        if (who.isEmpty() == what.isEmpty()) return null
+        if (read is Ask.Goods && read.ids.any { it in what } || HudhudDialogue.peopleOf(read).orEmpty().any { it in who }) return null
+        return if (who.isNotEmpty()) Ask.Parties(who) else Ask.Goods(what, GoodsFacet.OVERVIEW)
+    }
+
+    /** A word that only asks: a figure's, a concept's or a day's own word, an order's, or the little word that links them ([wholeNameAlone]). */
+    private fun askingWord(w: String): Boolean = w !in NAME_WALA && (HudhudMind.isHardWord(w) || VoiceQuestion.keywordsIn(w).isNotEmpty() ||
+        VoiceQuestion.windowOf(w) != null || w in LINK_AFTER || w in STOP_SET || w in ERASE_FIRST)
+
+    /** "Wala" makes a man of what stands before it ("Udhaar Wala", "Doodh Wala"), so a name that ends with it is a name. */
+    private val NAME_WALA: Set<String> by lazy { listOf("wala", "wale", "wali", "walay", "والا", "والے", "والی", "वाला", "वाले", "वाली", "ওয়ালা").map { norm(it) }.toSet() }
 
     /** A frame over the WHOLE sentence after the readers: the reading it turns [read] into, or null (the readers' reading stands). */
     internal fun interface SentenceFrame {
@@ -6449,7 +6472,7 @@ object Hudhud {
                     ruled is Ask.NeedName && ask is Ask.NeedName -> ruled
                     // Its score is no proof (22 Dec 2026, BC-1603: "dil nahi lag raha" was 0.87 sure of who has not paid): a reading of the book
                     // is given plainly only when some word of the sentence asks the book; else the card says what it was taken for.
-                    p >= SENSE_SURE && (!readsBook(ask) || said.any { it in SPENT_WORDS || asksBook(it, names, goods) }) -> ask
+                    p >= SENSE_SURE && (!readsBook(ask) || asksOwnBook(said, names, goods)) -> ask
                     p >= SENSE_MAYBE -> Ask.Guessed(ask)
                     else -> ruled
                 }
@@ -6457,10 +6480,33 @@ object Hudhud {
             Ground.WEAK, Ground.MEDIUM -> if (p >= SENSE_MAYBE) {
                 val ask = theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) }
                 // A page of its own vocabulary stands against a middling sense that answers anything but a figure of money (25 Nov 2026, H4).
-                if (ruled is Ask.Help && ruled.key in OWN_VOCABULARY_PAGES && ask !is Ask.Figure && p < OWN_PAGE_SENSE) ruled else ask ?: ruled
+                when {
+                    ruled is Ask.Help && ruled.key in OWN_VOCABULARY_PAGES && ask !is Ask.Figure && p < OWN_PAGE_SENSE -> ruled
+                    ask == null -> ruled
+                    // The rules read something else, so the sense alone chose this figure or this man: told plainly only as over no ground
+                    // (22 Dec 2026, F-06, BC-2454: a page or a choice of two was turned into a plain figure from 0.30).
+                    // "Whose?" is a question itself, and the book's own word said alone ("cash", "qisten", "aur stock?") is the thing it names.
+                    ask is Ask.Guessed || ask is Ask.NeedName || !readsBook(ask) || oneBookWord(said, p, names, goods) -> ask
+                    p < SENSE_SURE || !asksOwnBook(said, names, goods) -> Ask.Guessed(ask)
+                    else -> ask
+                }
             } else ruled
             Ground.FIRM -> if (p >= SENSE_FIRM_TURN) (theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: ruled) else ruled
         }
+    }
+
+    /** Whether some word of the sentence asks the book ([asksBook]), a word of spending among them. */
+    private fun asksOwnBook(said: List<String>, names: List<Name>, goods: List<Name>): Boolean =
+        said.any { it in SPENT_WORDS || asksBook(it, names, goods) }
+
+    /**
+     * Whether the sentence is one word of the book's own, with at most a little word beside it: nothing else is there to be read wrong. A
+     * word no concept holds ("cash", "qisten") counts when the sense is [SENSE_OVERRULE] sure of it: the rules had found a page by it, so it
+     * is a word of the app's.
+     */
+    private fun oneBookWord(said: List<String>, p: Double, names: List<Name>, goods: List<Name>): Boolean {
+        val w = said.filter { it !in QUIET_SET && it !in VOCATIVE_SET }.singleOrNull() ?: return false
+        return w in SPENT_WORDS || asksBook(w, names, goods) || p >= SENSE_OVERRULE
     }
 
     /** Words of spending: the book's own ("aaj ka kharcha"), though no rule reads them and only the sense knows where they stand. */
