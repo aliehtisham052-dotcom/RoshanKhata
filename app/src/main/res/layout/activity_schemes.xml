@@ -9,6 +9,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/section_bills"
@@ -64,7 +65,9 @@
         android:layout_height="wrap_content"
         android:layout_margin="12dp"
         android:minHeight="52dp"
+        android:letterSpacing="0"
         android:text="@string/schemes_add"
+        android:textAllCaps="false"
         android:textColor="@color/white"
         app:backgroundTint="@color/section_bills"
         app:cornerRadius="12dp" />

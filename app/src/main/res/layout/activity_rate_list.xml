@@ -54,21 +54,43 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/header" />
 
-    <TextView
-        android:id="@+id/tvRateListEmpty"
+    <!-- No product has a price: the reason, and the way to add one from here (22 Dec 2026: the list that held the
+         only such control was hidden with it). -->
+    <LinearLayout
+        android:id="@+id/rateListEmpty"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        android:gravity="center"
-        android:text="@string/rate_list_none"
-        android:textColor="@color/text_muted"
-        android:textSize="14sp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header" />
+        app:layout_constraintTop_toBottomOf="@id/header">
+
+        <TextView
+            android:id="@+id/tvRateListEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/rate_list_none"
+            android:textColor="@color/text_muted"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRateAddPrices"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:letterSpacing="0"
+            android:minHeight="48dp"
+            android:text="@string/add_prices"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            app:backgroundTint="@color/section_bills" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/rateListBar"

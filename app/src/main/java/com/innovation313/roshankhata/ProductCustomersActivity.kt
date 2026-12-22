@@ -133,6 +133,8 @@ class ProductCustomersActivity : BaseActivity() {
         }
     }
 
+    private var reading: kotlinx.coroutines.Job? = null
+
     private fun load() {
         btnWindow.text = windowLabels[choice]
 
@@ -144,8 +146,12 @@ class ProductCustomersActivity : BaseActivity() {
             else -> SeasonWindow.everything(now)
         }
 
-        lifecycleScope.launch {
-            val list = dao.customersWhoBought(productId, window.from, window.to)
+        // One reading at a time: of two quick taps on the period, the older answer could land last (22 Dec 2026).
+        reading?.cancel()
+        reading = lifecycleScope.launch {
+            val list = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductCustomersActivity, retry = { load() }) {
+                dao.customersWhoBought(productId, window.from, window.to)
+            } ?: return@launch
             adapter.submitList(list)
             tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         }

@@ -13,27 +13,44 @@
         android:paddingEnd="24dp"
         android:paddingBottom="8dp">
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="0dp"
+            android:labelFor="@+id/etProductName"
+            android:text="@string/product_name_hint"
+            android:textAlignment="viewStart" />
+
         <AutoCompleteTextView
             android:popupBackground="@drawable/bg_dropdown_popup"
             android:dropDownVerticalOffset="4dp"
             android:id="@+id/etProductName"
+            android:layout_marginTop="4dp"
+            android:imeOptions="actionNext"
+            android:maxLength="80"
             style="@style/EditorField"
             android:drawableStart="@drawable/ic_search"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/product_name_hint"
             android:importantForAutofill="no"
             android:inputType="text"
             android:completionThreshold="1" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etBatchNumber"
+            android:text="@string/batch_number_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             android:id="@+id/etBatchNumber"
+            android:imeOptions="actionNext"
+            android:maxLength="40"
             style="@style/EditorField"
             android:drawableStart="@drawable/ic_hash"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:hint="@string/batch_number_hint"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
             android:inputType="text" />
 
@@ -72,42 +89,82 @@
             android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
-            <EditText
-                android:id="@+id/etItemQty"
-                style="@style/EditorField"
-                android:textDirection="ltr"
-                android:textAlignment="viewStart"
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
                 android:layout_weight="1"
-                android:hint="@string/qty_hint"
-                android:importantForAutofill="no"
-                android:inputType="numberDecimal" />
+                android:orientation="vertical">
 
-            <AutoCompleteTextView
-                android:popupBackground="@drawable/bg_dropdown_popup"
-                android:dropDownVerticalOffset="4dp"
-                android:id="@+id/etItemUnit"
-                style="@style/EditorField"
+                <TextView
+                    style="@style/FormFieldLabel"
+                    android:layout_marginTop="0dp"
+                    android:labelFor="@+id/etItemQty"
+                    android:text="@string/qty_hint"
+                    android:textAlignment="viewStart" />
+
+                <EditText
+                    android:id="@+id/etItemQty"
+                    android:layout_marginTop="4dp"
+                    android:imeOptions="actionNext"
+                    android:maxLength="40"
+                    style="@style/EditorField"
+                    android:textDirection="ltr"
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:layout_gravity="bottom"
                 android:layout_weight="1"
-                android:completionThreshold="1"
-                android:hint="@string/unit_short"
-                android:importantForAutofill="no"
-                android:inputType="text" />
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FormFieldLabel"
+                    android:layout_marginTop="0dp"
+                    android:labelFor="@+id/etItemUnit"
+                    android:text="@string/unit_short"
+                    android:textAlignment="viewStart" />
+
+                <AutoCompleteTextView
+                    android:popupBackground="@drawable/bg_dropdown_popup"
+                    android:dropDownVerticalOffset="4dp"
+                    android:id="@+id/etItemUnit"
+                    android:layout_marginTop="4dp"
+                    android:imeOptions="actionNext"
+                    android:maxLength="40"
+                    style="@style/EditorField"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:completionThreshold="1"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
+            </LinearLayout>
         </LinearLayout>
+
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etItemRate"
+            android:text="@string/rate_hint"
+            android:textAlignment="viewStart" />
 
         <EditText
             android:id="@+id/etItemRate"
+            android:imeOptions="actionDone"
+            android:maxLength="40"
             style="@style/EditorField"
             android:textDirection="ltr"
             android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:hint="@string/rate_hint"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
             android:inputType="numberDecimal" />
 

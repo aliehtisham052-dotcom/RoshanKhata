@@ -49,8 +49,10 @@ class PromoAdapter(
         // so rather than opening WhatsApp to nothing.
         val hasPhone = !p.phone.isNullOrBlank()
         holder.tvSend.text = ctx.getString(
-            if (hasPhone) R.string.promo_send else R.string.no_phone_number
+            // Two words beside the name (22 Dec 2026, BC-1869): the whole sentence took the row and left the name no width.
+            if (hasPhone) R.string.promo_send else R.string.no_number_short
         )
+        holder.tvSend.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, if (hasPhone) R.color.green_got_text else R.color.text_muted))
         holder.tvSend.isEnabled = hasPhone
         holder.itemView.isEnabled = hasPhone
         holder.itemView.setOnClickListener { if (hasPhone) onSend(p) }

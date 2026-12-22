@@ -24,7 +24,10 @@ object SaleSavedSheet {
         change: Double,
         receipt: String,
         onPrint: () -> Unit,
-        onShare: () -> Unit
+        onShare: () -> Unit,
+        /** False when the sheet is put back after the screen was rebuilt (22 Dec 2026): all there at once, no second arrival. */
+        arriving: Boolean = true,
+        onClosed: () -> Unit = {}
     ): BottomSheetDialog {
         val view = LayoutInflater.from(activity).inflate(R.layout.sheet_sale_saved, null)
         val tick = view.findViewById<View>(R.id.saleTick)
@@ -42,7 +45,7 @@ object SaleSavedSheet {
         view.findViewById<MaterialButton>(R.id.btnSaleShare).setOnClickListener { onShare() }
         view.findViewById<MaterialButton>(R.id.btnSaleClose).setOnClickListener { sheet.dismiss() }
         // Closed with the screen, and let go of once closed: a counter shows one per sale all day.
-        DialogLife.bind(activity, sheet)
+        DialogLife.bind(activity, sheet, onDismiss = onClosed)
 
         TextFit.relax(view)
         sheet.setContentView(view)
@@ -50,6 +53,13 @@ object SaleSavedSheet {
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.show()
 
+        if (!arriving) {
+            view.findViewById<android.widget.ImageView>(R.id.ivSaleTick).apply {
+                setImageResource(R.drawable.ic_check_plain)
+                imageTintList = android.content.res.ColorStateList.valueOf(activity.getColor(R.color.white))
+            }
+            return sheet
+        }
         // The arrival, in the mockup's order: tick, number, receipt, then the change.
         MotionKit.popIn(tick, delay = 60, duration = 240)
         MotionKit.drawCheck(view.findViewById(R.id.ivSaleTick), R.drawable.avd_save_check, R.drawable.ic_check_plain, R.color.white)

@@ -87,11 +87,16 @@ class BillAdapter(
             holder.tvStatus.visibility = View.VISIBLE
             val owed = Format.money(onBill.getValue(b.id))
             val due = b.dueDate
-            if (due != null && due < System.currentTimeMillis()) {
+            // By the day, not the moment (22 Dec 2026, BC-1868): the day is kept as its first moment, so a bill due
+            // today read "overdue" from midnight on. On the day itself it says so.
+            if (com.innovation313.roshankhata.data.BillOwed.isOverdue(due)) {
                 holder.tvStatus.text = ctx.getString(R.string.bill_owe_overdue, owed)
                 holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.red_gave_text))
             } else {
-                holder.tvStatus.text = ctx.getString(R.string.bill_owe_amount, owed)
+                val today = due != null && com.innovation313.roshankhata.data.DayMath.dayNumber(due) ==
+                    com.innovation313.roshankhata.data.DayMath.dayNumber(System.currentTimeMillis())
+                holder.tvStatus.text = ctx.getString(R.string.bill_owe_amount, owed) +
+                    if (today) " \u00b7 " + ctx.getString(R.string.due_today) else ""
                 holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.ink))
             }
         }

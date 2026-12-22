@@ -74,7 +74,8 @@
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPriceCash"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="34dp"
                     android:layout_marginTop="2dp"
                     android:maxLines="1"
                     android:textAlignment="viewStart"
@@ -108,7 +109,8 @@
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPriceCredit"
                     android:layout_width="match_parent"
-                    android:layout_height="34dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="34dp"
                     android:layout_marginTop="2dp"
                     android:maxLines="1"
                     android:textAlignment="viewStart"

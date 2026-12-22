@@ -49,7 +49,8 @@ object RegisterReport {
     private val dateFmt get() = DateWords.formatter("dd MMM yyyy, HH:mm")
     private val dayFmt get() = DateWords.formatter("dd MMM yyyy")
     private val rowDayFmt get() = DateWords.formatter("dd MMM yy")
-    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
+    /** Made afresh each time: the format keeps working state, and two PDFs built together would share it. */
+    private val fileFmt get() = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
 
     data class ReportData(
         val businessName: String?,
@@ -89,9 +90,21 @@ object RegisterReport {
             // the difference row stays right after its own items.
             // Walk-in counter tickets too (22 Oct 2026, the review), each with its batch.
             sales = dao.registerSales(from, to, context.getString(R.string.register_adjustment), context.getString(R.string.pos_walk_in)),
-            purchases = dao.purchaseRegister(from, to)
+            // With what the item lines leave out (22 Dec 2026, H5-02): a bill's own difference, a bill with no items, and
+            // goods sent back to a supplier as a minus row (they were counted as a sale).
+            purchases = dao.registerPurchases(
+                from, to, context.getString(R.string.register_adjustment),
+                context.getString(R.string.register_bill_no_items), context.getString(R.string.register_sent_back)
+            )
         )
     }
+
+    /** Format.money drops the sign; goods sent back are a minus, and the paper must say so. */
+    fun signed(amount: Double): String = Format.signedIfNegative(amount)
+
+    /** A purchase row that stands for an amount, not for goods counted: its quantity of one and its rate are only the sum's. */
+    internal fun isAmountRow(row: PurchaseRegisterRow, amountWords: Set<String>): Boolean =
+        row.unit == null && row.itemName in amountWords
 
     private fun render(context: Context, d: ReportData): File? {
         val doc = PdfDocument()
@@ -186,7 +199,7 @@ object RegisterReport {
         line(context.getString(R.string.pdf_reg_sales_lines), d.sales.size.toString())
         line(context.getString(R.string.pdf_reg_total_sales), Format.money(d.salesTotal), bodyBold)
         line(context.getString(R.string.pdf_reg_purchase_lines), d.purchases.size.toString())
-        line(context.getString(R.string.pdf_reg_total_purchases), Format.money(d.purchaseTotal), bodyBold)
+        line(context.getString(R.string.pdf_reg_total_purchases), signed(d.purchaseTotal), bodyBold)
         if (d.purchasesMissingRate > 0) {
             line(context.getString(R.string.pdf_reg_no_rate_lines), d.purchasesMissingRate.toString(), mutedBig)
         }
@@ -286,6 +299,8 @@ object RegisterReport {
                 y += 18f
             }
             purchaseHeader()
+            val amountWords = setOf(R.string.register_adjustment, R.string.register_bill_no_items, R.string.register_sent_back)
+                .map { context.getString(it) }.toSet()
 
             d.purchases.forEachIndexed { index, s ->
                 if (y + 30f > PAGE_H - 60f) {
@@ -302,7 +317,7 @@ object RegisterReport {
 
                 val amount = s.lineAmount
                 if (amount != null) {
-                    val a = Format.money(amount)
+                    val a = signed(amount)
                     PdfRtl.drawText(canvas, a, xAmtRight - body.measureText(a), baseline, body)
                 } else {
                     PdfRtl.drawText(canvas, "\u2014", xAmtRight - mutedBig.measureText("\u2014"), baseline, mutedBig)
@@ -310,8 +325,10 @@ object RegisterReport {
 
                 val sub = buildList {
                     add(s.itemName)
-                    add(Format.qty(s.quantity, s.unit))
-                    s.rate?.let { add("@ ${Format.money(it)}") }
+                    if (!isAmountRow(s, amountWords)) {
+                        add(Format.qty(s.quantity, s.unit))
+                        s.rate?.let { add("@ ${Format.money(it)}") }
+                    }
                     s.batchNumber?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.pdf_reg_batch, it)) }
                     s.expiryDate?.let { add(context.getString(R.string.pdf_reg_expiry, rowDayFmt.format(Date(it)))) }
                     s.billNumber?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.pdf_reg_bill, it)) }
@@ -325,7 +342,7 @@ object RegisterReport {
             canvas.drawLine(MARGIN, y, PAGE_W - MARGIN, y, rule)
             y += 16f
             PdfRtl.drawText(canvas, context.getString(R.string.pdf_reg_total_purchases), MARGIN + 4f, y, bodyBold)
-            val pt = Format.money(d.purchaseTotal)
+            val pt = signed(d.purchaseTotal)
             PdfRtl.drawText(canvas, pt, PAGE_W - MARGIN - 4f - bodyBold.measureText(pt), y, bodyBold)
             y += 8f
             if (d.purchasesMissingRate > 0) {

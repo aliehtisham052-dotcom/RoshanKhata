@@ -17,6 +17,7 @@
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etRateHeading"
             style="@style/ProfileFieldInput"
+            android:imeOptions="actionDone"
             android:inputType="textCapSentences"
             android:maxLength="80" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -103,6 +104,8 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
         android:padding="10dp"
         android:textColor="@color/note_text"
         android:textSize="12sp"
@@ -121,7 +124,8 @@
             android:id="@+id/etRateSearch"
             style="@style/ProfileFieldInput"
             android:imeOptions="actionSearch"
-            android:inputType="text" />
+            android:inputType="text"
+            android:maxLength="80" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout

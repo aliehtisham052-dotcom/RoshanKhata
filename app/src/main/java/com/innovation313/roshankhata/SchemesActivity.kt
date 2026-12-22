@@ -29,8 +29,10 @@ import com.innovation313.roshankhata.data.SchemeMath
 import com.innovation313.roshankhata.data.DayMath
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -64,16 +66,32 @@ class SchemesActivity : BaseActivity() {
         val empty = findViewById<TextView>(R.id.tvSchemesEmpty)
         val summary = findViewById<TextView>(R.id.tvSchemesSummary)
         findViewById<MaterialButton>(R.id.btnAddScheme).setOnClickListener { showForm(null) }
+        savedInstanceState?.getStringArrayList(STATE_FORM)?.let { kept ->
+            val id = savedInstanceState.getLong(STATE_FORM_ID)
+            window.decorView.post { if (!isFinishing && !isDestroyed) reopenForm(id, kept) }
+        }
+        watch(list, empty, summary)
+    }
 
-        lifecycleScope.launch {
-            dao.observeSchemes().combine(tick) { schemes, _ -> schemes }.collectLatest { schemes ->
-                val suppliers = dao.suppliersOnce().associate { it.id to it.name }
-                val rows = schemes.map { s ->
-                    val byValue = s.measure == SchemeMath.BY_VALUE
-                    val bought = dao.schemePurchased(byValue, s.startDate, s.endDate, s.partyId, s.company, s.unit)
-                    val unpriced = if (byValue) dao.schemeUnpricedLines(s.startDate, s.endDate, s.partyId, s.company) else 0
-                    Row(s, SchemeMath.progress(s, bought), unpriced, s.partyId?.let { suppliers[it] })
-                }
+    private var reading: kotlinx.coroutines.Job? = null
+
+    private fun watch(list: LinearLayout, empty: TextView, summary: TextView) {
+        // A read that failed is said, with a way to try again; a blank page read as "no schemes" (22 Dec 2026, BC-1870).
+        val again = { watch(list, empty, summary) }
+        reading?.cancel()
+        reading = lifecycleScope.launch {
+            dao.observeSchemes().combine(tick) { schemes, _ -> schemes }
+                .catch { com.innovation313.roshankhata.ui.ReadFailed.say(this@SchemesActivity, it, again) }
+                .collectLatest { schemes ->
+                val rows = com.innovation313.roshankhata.ui.ReadFailed.read(this@SchemesActivity, again) {
+                    val suppliers = dao.suppliersOnce().associate { it.id to it.name }
+                    schemes.map { s ->
+                        val byValue = s.measure == SchemeMath.BY_VALUE
+                        val bought = dao.schemePurchased(byValue, s.startDate, s.endDate, s.partyId, s.company, s.unit)
+                        val unpriced = if (byValue) dao.schemeUnpricedLines(s.startDate, s.endDate, s.partyId, s.company) else 0
+                        Row(s, SchemeMath.progress(s, bought), unpriced, s.partyId?.let { suppliers[it] })
+                    }
+                } ?: return@collectLatest
                 while (list.childCount > 1) list.removeViewAt(1)
                 empty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
                 val now = System.currentTimeMillis()
@@ -83,6 +101,40 @@ class SchemesActivity : BaseActivity() {
                 rows.forEach { list.addView(card(list, it, now)) }
             }
         }
+    }
+
+    // ---------- The form kept when the screen is rebuilt (22 Dec 2026, BC-1861) ----------
+    //
+    // Every choice with the boxes, not the boxes alone: a form that came back with its supplier, dates or reward kind
+    // set back to the defaults would be saved wrong. The choices first, in this order, then the boxes in reading order.
+
+    /** The open form as it reads now, its choices then its boxes; null when none is open. */
+    private var openForm: (() -> ArrayList<String>)? = null
+    private var openFormId = 0L
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        openForm?.invoke()?.let {
+            outState.putStringArrayList(STATE_FORM, it)
+            outState.putLong(STATE_FORM_ID, openFormId)
+        }
+    }
+
+    private fun reopenForm(id: Long, kept: List<String>) {
+        if (id == 0L) { showForm(null, kept); return }
+        // A correction asks its permission again, then comes back as it was typed.
+        com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) {
+            lifecycleScope.launch {
+                dao.observeSchemes().first().firstOrNull { it.id == id }?.let { showForm(it, kept) }
+            }
+        }
+    }
+
+    private companion object {
+        const val STATE_FORM = "scheme_form"
+        const val STATE_FORM_ID = "scheme_form_id"
+        /** Supplier, first day, last day, what is counted, the reward's kind. */
+        const val KEPT_CHOICES = 5
     }
 
     private fun amountText(s: Scheme, value: Double): String =
@@ -145,7 +197,7 @@ class SchemesActivity : BaseActivity() {
                 // BC-223: here only the delete asked, so anyone at the till could edit, claim or unclaim a scheme).
                 0 -> com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) { showForm(s) }
                 1 -> com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) {
-                    if (s.claimedAmount == null) askClaim(s) else AppScope.launch { dao.setSchemeClaim(s.id, null, null) }
+                    if (s.claimedAmount == null) askClaim(s) else askUnclaim(s)
                 }
                 2 -> MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.scheme_delete)
@@ -160,6 +212,16 @@ class SchemesActivity : BaseActivity() {
                     .show()
             }
         }
+    }
+
+    /** The amount that came is erased with the mark, so it is asked first, naming it (22 Dec 2026: one tap lost it). */
+    private fun askUnclaim(s: Scheme) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.scheme_unmark_claimed)
+            .setMessage(getString(R.string.scheme_unclaim_ask, Format.moneyLtr(s.claimedAmount ?: 0.0)))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.scheme_unmark_claimed) { _, _ -> AppScope.launch { dao.setSchemeClaim(s.id, null, null) } }
+            .show()
     }
 
     /** "Claim received" — what actually came (credit note, rebate, free bags' value). */
@@ -177,7 +239,8 @@ class SchemesActivity : BaseActivity() {
         val result = com.innovation313.roshankhata.ui.CalcPad.resultLine(this)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 16, 48, 0)
+            val d = resources.displayMetrics.density
+            setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
             addView(et)
             addView(result)
         }
@@ -217,7 +280,7 @@ class SchemesActivity : BaseActivity() {
             }
     }
 
-    private fun showForm(existing: Scheme?) {
+    private fun showForm(existing: Scheme?, kept: List<String>? = null) {
         lifecycleScope.launch {
             val suppliers: List<Party> = dao.suppliersOnce()
             val view = layoutInflater.inflate(R.layout.dialog_scheme, null)
@@ -227,7 +290,7 @@ class SchemesActivity : BaseActivity() {
             // other trade is shown a festival offer instead (9 Oct).
             // "Syngenta Rabi 2026" only where the shop has Rabi/Kharif (31 Oct 2026: an Egyptian agri shop has none).
             if (!com.innovation313.roshankhata.data.TradeFeatures.seasons(this@SchemesActivity)) {
-                etName.setHint(R.string.scheme_name_hint_general)
+                view.findViewById<TextView>(R.id.tvSchemeNameLabel).setText(R.string.scheme_name_hint_general)
             }
             val btnSupplier = view.findViewById<MaterialButton>(R.id.btnSchemeSupplier)
             val etCompany = view.findViewById<EditText>(R.id.etSchemeCompany)
@@ -257,6 +320,7 @@ class SchemesActivity : BaseActivity() {
             fun syncMeasure() {
                 val byQty = rgMeasure.checkedRadioButtonId == R.id.rbQty
                 etUnit.visibility = if (byQty) View.VISIBLE else View.GONE
+                view.findViewById<View>(R.id.tvSchemeUnitLabel).visibility = etUnit.visibility
                 rbPercent.isEnabled = !byQty
                 if (byQty && rbPercent.isChecked) rgReward.check(R.id.rbAmount)
                 // The boxes say what they hold: the target by value or quantity, the reward as % / amount / free units.
@@ -273,10 +337,10 @@ class SchemesActivity : BaseActivity() {
             }
 
             existing?.let { s ->
-                etName.setText(s.name)
-                etCompany.setText(s.company)
+                com.innovation313.roshankhata.ui.BoxLimits.put(etName, s.name)
+                com.innovation313.roshankhata.ui.BoxLimits.put(etCompany, s.company)
                 rgMeasure.check(if (s.measure == SchemeMath.BY_QTY) R.id.rbQty else R.id.rbValue)
-                etUnit.setText(UnitWords.label(s.unit))
+                com.innovation313.roshankhata.ui.BoxLimits.put(etUnit, UnitWords.label(s.unit))
                 rgReward.check(when (s.rewardKind) {
                     SchemeMath.AMOUNT -> R.id.rbAmount
                     SchemeMath.UNITS -> R.id.rbUnits
@@ -287,7 +351,7 @@ class SchemesActivity : BaseActivity() {
                     t?.let { targets[i].setText(Format.plain(it)) }
                     r?.let { rewards[i].setText(Format.plain(it)) }
                 }
-                etNote.setText(s.note)
+                com.innovation313.roshankhata.ui.BoxLimits.put(etNote, s.note)
             }
             showSupplier(); showDates(); syncMeasure()
             rgMeasure.setOnCheckedChangeListener { _, _ -> syncMeasure() }
@@ -315,6 +379,38 @@ class SchemesActivity : BaseActivity() {
             val openedMeasure = rgMeasure.checkedRadioButtonId
             val openedReward = rgReward.checkedRadioButtonId
 
+            // The reading order, for the keyboard's Next; the unit's box is passed over while it is hidden.
+            com.innovation313.roshankhata.ui.FormFocus.chain(
+                listOf(etName, etCompany, etUnit) + targets.indices.flatMap { listOf(targets[it], rewards[it]) } + etNote
+            )
+            etNote.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+
+            fun measureKey() = if (rgMeasure.checkedRadioButtonId == R.id.rbQty) SchemeMath.BY_QTY else SchemeMath.BY_VALUE
+            fun rewardKey() = when (rgReward.checkedRadioButtonId) {
+                R.id.rbAmount -> SchemeMath.AMOUNT
+                R.id.rbUnits -> SchemeMath.UNITS
+                else -> SchemeMath.PERCENT
+            }
+            // What was typed before the screen was rebuilt, over the form as it opened: leaving still asks.
+            if (kept != null && kept.size == KEPT_CHOICES + boxes.size) {
+                partyId = kept[0].toLongOrNull()
+                start = kept[1].toLongOrNull() ?: start
+                end = kept[2].toLongOrNull() ?: end
+                rgMeasure.check(if (kept[3] == SchemeMath.BY_QTY) R.id.rbQty else R.id.rbValue)
+                rgReward.check(when (kept[4]) {
+                    SchemeMath.AMOUNT -> R.id.rbAmount
+                    SchemeMath.UNITS -> R.id.rbUnits
+                    else -> R.id.rbPercent
+                })
+                boxes.forEachIndexed { i, box -> com.innovation313.roshankhata.ui.BoxLimits.put(box, kept[KEPT_CHOICES + i]) }
+                showSupplier(); showDates(); syncMeasure()
+            }
+            val reading: () -> ArrayList<String> = {
+                ArrayList(listOf(partyId?.toString().orEmpty(), start.toString(), end.toString(), measureKey(), rewardKey()) + boxes.map { it.text.toString() })
+            }
+            openForm = reading
+            openFormId = existing?.id ?: 0L
+
             MaterialAlertDialogBuilder(this@SchemesActivity)
                 .setTitle(if (existing == null) R.string.schemes_add else R.string.scheme_edit)
                 .setView(view)
@@ -325,23 +421,33 @@ class SchemesActivity : BaseActivity() {
                 .show().also { form ->
                     com.innovation313.roshankhata.ui.KeyboardFollow.dialog(form)
                     // Closed once the scheme is in the book (17 Nov 2026, L003): a failed write keeps every box.
-                    com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
+                    form.setOnDismissListener { if (openForm === reading) openForm = null }
+                    com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, busy = { on ->
+                        // Being written: a screen rebuilt in this moment does not offer the same scheme again.
+                        if (on) { if (openForm === reading) openForm = null } else if (form.isShowing) openForm = reading
+                    }) { commit ->
                         val name = etName.text.toString().trim()
-                        val slabs = targets.indices.mapNotNull { i ->
-                            val t = Digits.parse(targets[i].text.toString())
-                            val r = Digits.parse(rewards[i].text.toString())
-                            if (t != null && t > 0 && r != null && r > 0) t to r else null
-                        }.sortedBy { it.first }
+                        val levels = com.innovation313.roshankhata.ui.SchemeSlabs.read(
+                            targets.map { it.text.toString() }, rewards.map { it.text.toString() }, percent = rewardKey() == SchemeMath.PERCENT
+                        )
+                        val slabs = levels.slabs
+                        val fault = levels.fault
                         when {
                             name.isEmpty() -> {
                                 Toast.makeText(this@SchemesActivity, R.string.scheme_need_name, Toast.LENGTH_SHORT).show()
                                 etName.requestFocus()
                             }
+                            // Half a level, or a percentage above 100: said on its own box (BC-1873).
+                            fault != null -> {
+                                val box = if (fault.why == com.innovation313.roshankhata.ui.SchemeSlabs.Why.TARGET_MISSING) targets[fault.level] else rewards[fault.level]
+                                box.error = getString(
+                                    if (fault.why == com.innovation313.roshankhata.ui.SchemeSlabs.Why.PERCENT_OVER_100) R.string.percent_over_100 else R.string.fill_both_or_clear
+                                )
+                                box.requestFocus()
+                            }
                             slabs.isEmpty() -> {
                                 Toast.makeText(this@SchemesActivity, R.string.scheme_need_slab, Toast.LENGTH_SHORT).show()
-                                // The first slab's box that is missing: its target, else its reward.
-                                val firstTarget = Digits.parse(targets[0].text.toString())
-                                (if (firstTarget == null || firstTarget <= 0) targets[0] else rewards[0]).requestFocus()
+                                targets[0].requestFocus()
                             }
                             end < start -> {
                                 Toast.makeText(this@SchemesActivity, R.string.scheme_bad_dates, Toast.LENGTH_SHORT).show()
@@ -355,13 +461,9 @@ class SchemesActivity : BaseActivity() {
                                     company = etCompany.text.toString().trim().ifEmpty { null },
                                     startDate = start,
                                     endDate = end,
-                                    measure = if (byQty) SchemeMath.BY_QTY else SchemeMath.BY_VALUE,
+                                    measure = measureKey(),
                                     unit = if (byQty) UnitWords.canonical(etUnit.text.toString()) else null,
-                                    rewardKind = when (rgReward.checkedRadioButtonId) {
-                                        R.id.rbAmount -> SchemeMath.AMOUNT
-                                        R.id.rbUnits -> SchemeMath.UNITS
-                                        else -> SchemeMath.PERCENT
-                                    },
+                                    rewardKind = rewardKey(),
                                     target1 = slabs[0].first, reward1 = slabs[0].second,
                                     target2 = slabs.getOrNull(1)?.first, reward2 = slabs.getOrNull(1)?.second,
                                     target3 = slabs.getOrNull(2)?.first, reward3 = slabs.getOrNull(2)?.second,
