@@ -62,6 +62,7 @@ class OwnerDecisionsSourceTest {
     @Test fun `the device's switches ask the owner's PIN`() {
         val more = phone("ui/MoreSheet.kt")
         assertTrue(more.contains("AccessUi.switches(activity) { appLock(activity) }"))
+        assertTrue(more.contains("AccessUi.hudhudSettings(activity) { HudhudVoiceSheet.show(activity) }"))
         assertTrue(more.contains("AccessUi.switches(activity) { HudhudGreet.settings(activity) }"))
         assertTrue(more.contains("AccessUi.switches(activity) { AutomationsDialog.open(activity) }"))
         // Hudhud's door: refused for a cashier, with no PIN asked behind him.
@@ -82,6 +83,71 @@ class OwnerDecisionsSourceTest {
         val add = phone("ProductsActivity.kt").substringAfter("private fun addProduct(").substringBefore("val named =")
         assertTrue(add.contains("AccessUi.may(this, dao) { addProduct(barcode) }"))
         assertTrue(pc("RecordsPanes.kt").contains("Gates.edit { editing = com.innovation313.roshankhata.data.Product(name = query.trim()"))
+    }
+
+    /**
+     * RK-111, the owner's yes for both (22 Dec 2026): the Khata list has no day filter. A customer's own entries keep theirs.
+     * The phone's half: PhoneEntryAndHomeSourceTest.
+     */
+    @Test fun `the computer's Khata list has no day filter`() {
+        for (f in listOf("Main.kt", "KhataList.kt", "KhataControls.kt")) assertFalse(f, Regex("PartyWhen|filter_by_date").containsMatchIn(pc(f)))
+        assertTrue(pc("KhataCustomer.kt").contains("PartyWhen.entries.forEach"))
+    }
+
+    /** 22 Dec 2026: every door to a product's form for a change asks first, and hands on whose PIN it was. The computer's: ProductPriceAuditTest. */
+    @Test fun `changing a product asks on the phone, by every door`() {
+        val doors = listOf("ProductsActivity.kt", "RateListActivity.kt", "BillsActivity.kt")
+        File(StringsFiles.root, "app/src/main/java").walkTopDown().filter { it.name.endsWith(".kt") && it.name != "ProductDetailsDialog.kt" }.forEach { f ->
+            if (f.readText().contains(Regex("ProductDetailsDialog\\.show\\("))) assertTrue("${f.name}: a new door to a product's form", f.name in doors)
+        }
+        val products = phone("ProductsActivity.kt")
+        val edit = products.substringAfter("private fun openEditForm(").substringBefore("/**")
+        assertTrue(edit.indexOf("ProductDetailsDialog.edit(this, dao, typed) { by ->") in 0 until edit.indexOf("ProductDetailsDialog.show("))
+        assertTrue(edit.contains("allowedBy = by"))
+        assertEquals("the edit and Add", 2, Regex("ProductDetailsDialog\\.show\\(").findAll(products).count())
+        val price = phone("RateListActivity.kt").substringAfter("private fun editPrice(").substringBefore("private fun restore()")
+        assertTrue(price.contains("ProductDetailsDialog.edit(this, dao, typed) { by ->") && price.contains("allowedBy = by"))
+        val bills = phone("BillsActivity.kt")
+        assertTrue(bills.contains("ProductDetailsDialog.edit(this, dao) { by -> fillLabelDetails(incomplete, 0, guesses, by) }"))
+        assertTrue(bills.contains("ProductDetailsDialog.edit(this@BillsActivity, dao, sv) { by ->"))
+        assertEquals(2, Regex("ProductDetailsDialog\\.show\\(").findAll(bills).count())
+        val form = phone("ui/ProductDetailsDialog.kt")
+        assertTrue(form.contains("dao.editProduct(product, updated, allowedBy = allowedBy)") && form.contains("keep?.allowedBy = allowedBy"))
+    }
+
+    /** 22 Dec 2026: a cashier's shift is dots and closed blind; a PIN shows it for one look, which each platform ends. */
+    @Test fun `a cashier's shift figures ask who is looking`() {
+        val s = File(StringsFiles.root, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/screens/ShiftScreen.kt").readText()
+        assertTrue(s.contains("val figuresOpen = seeAll || lent"))
+        val bare = s.lines().filter { "Figure(word(W." in it && "shown(" !in it }
+        // The two differences alone are drawn as they are, and only when the figures are open.
+        assertEquals(bare.toString(), 2, bare.size)
+        assertTrue(bare.all { "W.z_variance)" in it } && s.contains("val differs = figuresOpen && difference != null") && s.contains("if (figuresOpen && com.innovation313.roshankhata.data.Money.isNotZero(d)) Figure("))
+        assertTrue("a shut Save would tell him his count is off", s.contains("(!needsReason || !figuresOpen)"))
+        assertTrue(s.contains("words.text(W.shift_closed) + if (figuresOpen)"))
+        val page = phone("ShiftActivity.kt")
+        assertTrue(page.contains("onLook = { FiguresGate.look(this, dao) { lent = true } }"))
+        assertTrue(page.substringAfter("override fun onPause()").substringBefore("}").contains("shut()") && page.contains("AccessUi.onLock { shut() }"))
+        assertTrue(pc("CounterSalePane.kt").contains("lent = shiftFigures.open, onLook = { shiftFigures.ask() }"))
+    }
+
+    /** 22 Dec 2026: Close the day is blind for a cashier on both, and shows the books' figures while a PIN's look lasts, on both. */
+    @Test fun `a PIN's look opens Close the day on both`() {
+        assertTrue(phone("CashbookActivity.kt").contains("val blind = !com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()"))
+        val pane = pc("CashbookPane.kt")
+        assertTrue(pane.contains("DayCloseDialog(dao, figuresOpen = totalsGate.open)") && pane.contains("val blind = !figuresOpen"))
+        assertTrue(pane.contains("if (totalsGate.open) Modifier else Modifier.press { totalsGate.ask() }"))
+    }
+
+    /** 22 Dec 2026: Hudhud's settings ask a manager's or the owner's PIN by every door, his words "speak slower" included. */
+    @Test fun `Hudhud's settings ask who is changing them`() {
+        val sheet = phone("ui/HudhudSheet.kt")
+        assertTrue(sheet.substringAfter("private fun openSettings()").substringBefore("HudhudVoiceSheet.show(").contains("AccessUi.hudhudSettings(host)"))
+        assertTrue(sheet.substringAfter("private fun show(a: HudhudBook.Answer").trimStart().substringBefore("return").contains("if (paceRefused(a.voice))"))
+        assertTrue(sheet.contains("mayPersonal || !Access.can(Access.Permission.HUDHUD)"))
+        val pane = pc("HudhudPane.kt")
+        assertEquals("each choice is asked for", 2, Regex("Gates\\.need\\(Access\\.Permission\\.HUDHUD\\) \\{\\s*env\\.setFaithMode\\(").findAll(pane).count())
+        assertEquals(2, Regex("env\\.setFaithMode\\(").findAll(pane).count())
     }
 
     /** H3-07: with App Lock on, a notice holds no name and no amount. The automations' words: AutomationsBookTest. */

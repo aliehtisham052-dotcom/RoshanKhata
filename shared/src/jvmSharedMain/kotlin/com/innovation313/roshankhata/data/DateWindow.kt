@@ -6,7 +6,7 @@ import java.util.TimeZone
 
 /*
  * "Show me a particular stretch of days" — the one arithmetic for both platforms
- * (29 Oct 2026, the cleanup: the phone's DateRangeFilter, the computer's Khata
+ * (29 Oct 2026, the cleanup: the phone's DateRangeFilter, the computer's day
  * filter and its report chips each worked today, yesterday, this week and this
  * month out on their own). The week starts where the shop's country starts it
  * (ShopCountry.weekStart, 21 Oct 2026): Saturday in Iran, Sunday in the Gulf.
@@ -28,8 +28,8 @@ fun dayBefore(start: Long, tz: TimeZone = TimeZone.getDefault()): Long =
     Calendar.getInstance(tz).apply { timeInMillis = start; add(Calendar.DAY_OF_YEAR, -1) }.timeInMillis
 
 /**
- * The phone's date filter (DateRangeFilter): who was dealt with today,
- * yesterday, this week or this month, by their last dealing.
+ * The day filter's named choices: a customer's own entries of today, yesterday, this week or this month (the phone's
+ * DateRangeFilter, the computer's open customer). The Khata list itself has no day filter any more (RK-111, 22 Dec 2026).
  */
 enum class PartyWhen(val word: String) {
     ALL(W.range_all), TODAY(W.range_today), YESTERDAY(W.range_yesterday), THIS_WEEK(W.range_this_week), THIS_MONTH(W.range_this_month);

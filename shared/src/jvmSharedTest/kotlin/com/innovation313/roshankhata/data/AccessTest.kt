@@ -32,6 +32,7 @@ class AccessTest {
         Access.signIn(staff("Asad", Role.MANAGER, "1234"))
         assertTrue(Access.can(Access.Permission.VOID)); assertTrue(Access.can(Access.Permission.PRICE_EDIT))
         assertFalse(Access.can(Access.Permission.BACKUP)); assertFalse(Access.can(Access.Permission.STAFF)); assertFalse(Access.can(Access.Permission.SETTINGS))
+        assertTrue("Hudhud's settings are a manager's too", Access.can(Access.Permission.HUDHUD))
         assertEquals("Asad", Access.userName)
         Access.signIn(staff("Imran", Role.CASHIER, "5678"))
         Access.Permission.values().forEach { assertFalse(it.name, Access.can(it)) }

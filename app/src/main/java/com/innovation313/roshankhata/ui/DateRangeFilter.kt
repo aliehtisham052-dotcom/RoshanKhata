@@ -140,7 +140,7 @@ object DateRangeFilter {
     }
 
     /*
-     * The four named windows are the shared arithmetic (PartyWhen.window, 29 Oct 2026: the computer's Khata
+     * The four named windows are the shared arithmetic (PartyWhen.window, 29 Oct 2026: the computer's day
      * filter and report chips compute the same days). The phone's Range is inclusive and CLOSED — this week and
      * this month run from their first day to now — where the computer's ReportWindow leaves them open (to = null).
      */

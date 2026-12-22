@@ -38,6 +38,25 @@ class OwnerDecidedGatesTest {
     }
 
     @Test
+    fun `a product is changed with a PIN and a name, and an unchanged one writes no row`() = moneyBook { dao, _ ->
+        val id = dao.product("Test Spray")
+        val was = dao.productById(id)!!
+        cashier()
+        refused("a product") { dao.editProduct(was, was.copy(company = "Test Company")) }
+        assertEquals("nothing written", was, dao.productById(id))
+        assertTrue(dao.editProduct(was, was, allowedBy = "Test Manager"))
+        assertTrue(rows(dao, AuditAction.PRODUCT_EDITED).isEmpty())
+        assertTrue(dao.editProduct(was, was.copy(company = "Test Company"), allowedBy = "Test Manager"))
+        assertEquals("Test Company", dao.productById(id)!!.company)
+        Access.signOut()
+        val now = dao.productById(id)!!
+        assertTrue("the owner is not asked", dao.editProduct(now, now.copy(name = "Test Spray 1L")))
+        assertEquals(listOf("Test Cashier" to "Test Spray \u00b7 Test Manager", null to "Test Spray 1L"),
+            rows(dao, AuditAction.PRODUCT_EDITED).map { it.user to it.detail })
+        assertTrue(rows(dao, AuditAction.PRODUCT_EDITED).all { it.refTable == "products" && it.refId == id })
+    }
+
+    @Test
     fun `own barcodes - only the ones given are counted`() = moneyBook { dao, _ ->
         val bare = dao.product("Test Spray"); val coded = dao.product("Test Seed")
         dao.assignInternalBarcodes(listOf(coded))
