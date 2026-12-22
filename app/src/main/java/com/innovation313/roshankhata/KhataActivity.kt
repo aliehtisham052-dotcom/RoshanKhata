@@ -435,7 +435,7 @@ class KhataActivity : BaseActivity() {
         // eye (BalancePrivacy), so the two screens always agree.
         findViewById<View>(R.id.btnEyeTotals).setOnClickListener {
             com.innovation313.roshankhata.ui.FiguresGate.eye(
-                this, { com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao() }, ::renderPrivacy)
+                this, { com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao() }) { renderPrivacy() }
         }
         renderPrivacy()
         removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock { BalancePrivacy.takeBack(); renderPrivacy() }
