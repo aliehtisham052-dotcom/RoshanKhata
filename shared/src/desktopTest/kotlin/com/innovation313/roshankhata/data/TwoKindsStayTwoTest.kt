@@ -4,7 +4,6 @@ import com.innovation313.roshankhata.ui.DuplicateDetector
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
@@ -63,7 +62,8 @@ class TwoKindsStayTwoTest {
         fun cand(id: Long, phone: String?, customer: Boolean) = DuplicateDetector.Candidate(id, "Nayab", phone, customer, 0.0)
         val groups = DuplicateDetector.find(listOf(cand(c, "0300 1234567", true), cand(s, "0300 1234567", false), cand(c2, null, true)))
         assertEquals(listOf(setOf(c, c2)), groups.map { g -> g.members.map { it.partyId }.toSet() })
-        for ((lose, keep) in listOf(c to s, s to c)) assertTrue(runCatching { pc.mergeParties(listOf(lose), keep) }.exceptionOrNull() is IllegalArgumentException)
+        for ((lose, keep) in listOf(c to s, s to c)) assertEquals(0, pc.mergeParties(listOf(lose), keep))
+        assertEquals("an account that is not there", 0, pc.mergeParties(listOf(c), 999L) + pc.mergeParties(listOf(999L), c))
         assertEquals("nothing moved", 3, pc.partiesWithBalanceOnce().size)
         assertEquals(s, pc.findSupplierByName(" nayab ")!!.id)
         assertNull(pc.findSupplierByName("Hina"))

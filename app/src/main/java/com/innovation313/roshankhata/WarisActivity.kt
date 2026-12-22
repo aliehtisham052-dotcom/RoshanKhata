@@ -30,8 +30,10 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.string
+import com.innovation313.roshankhata.data.syncSql
 import com.innovation313.roshankhata.data.ViewerMode
 import com.innovation313.roshankhata.data.ViewerSync
 import com.innovation313.roshankhata.data.Waris
@@ -121,8 +123,8 @@ class WarisActivity : BaseActivity() {
         val refusalOwed: Boolean = false,
         /** Some relay refuses this vault's owner pass: someone else holds the vault id there (W9). */
         val relayRefuses: Boolean = false,
-        /** The heirs of a restored copy whose vault waits for the owner's word; null when none waits. */
-        val takeOver: List<Waris.HeirEntry>? = null
+        /** This phone only watches until its owner takes the heirs over (22 Dec 2026, H7-05, H7-07). */
+        val ask: Waris.Owner.Ask? = null
     )
 
     private fun render() {
@@ -142,8 +144,7 @@ class WarisActivity : BaseActivity() {
                     val owner = WarisAndroid.owner(applicationContext)
                     Read(
                         owner.state(), owner.views(), WarisAndroid.heir(applicationContext).links(),
-                        owner.refuseLeft().isNotEmpty(), owner.relaysRefusing().isNotEmpty(),
-                        if (owner.askPending()) owner.waitingHeirs() else null
+                        owner.refuseLeft().isNotEmpty(), owner.relaysRefusing().isNotEmpty(), owner.asking()
                     )
                 }.onFailure { android.util.Log.e("Waris", "read failed", it) }.getOrNull()
             }
@@ -164,20 +165,24 @@ class WarisActivity : BaseActivity() {
         findViewById<View>(R.id.warisOwnerOff).visibility = if (st == null) View.VISIBLE else View.GONE
         findViewById<View>(R.id.warisOwnerOn).visibility = if (st == null) View.GONE else View.VISIBLE
         heirsBox.removeAllViews()
-        // Turning on beside a vault that waits would leave its heirs with nobody: the button asks the question instead.
-        findViewById<View>(R.id.btnWarisOn).setOnClickListener {
-            read.takeOver?.let { com.innovation313.roshankhata.ui.WarisAsk.askWho(this, it) { render() } } ?: askTurnOn()
-        }
         if (st == null) return
         // What the owner must know first: a refusal not on every relay yet (W6), a relay that refuses this vault (W9).
         findViewById<TextView>(R.id.tvWarisNote).apply {
             val notes = listOfNotNull(
+                read.ask?.let { getString(if (it.restored) R.string.waris_ask_restored else R.string.waris_ask_moved) },
                 getString(R.string.waris_refusal_partial).takeIf { read.refusalOwed },
                 getString(R.string.waris_relay_refuses).takeIf { read.relayRefuses }
             )
             text = notes.joinToString("\n\n")
             visibility = if (notes.isEmpty()) View.GONE else View.VISIBLE
         }
+        // Watching only: what would send anything is put away, and the one choice stands first.
+        val watching = read.ask != null
+        findViewById<View>(R.id.btnWarisTakeOver).apply {
+            visibility = if (watching) View.VISIBLE else View.GONE
+            setOnClickListener { askTakeOver() }
+        }
+        for (id in listOf(R.id.btnWarisAddHeir, R.id.btnWarisUpdate)) findViewById<View>(id).visibility = if (watching) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.tvWarisCopy).text = if (st.snapAt > 0L)
             getString(R.string.waris_copy_line, Format.dateTime(st.snapAt), android.text.format.Formatter.formatShortFileSize(this, st.snapBytes))
         else getString(R.string.waris_copy_none)
@@ -236,6 +241,10 @@ class WarisActivity : BaseActivity() {
                     state.setTextColor(ContextCompat.getColor(this, R.color.brand_green_text))
                     row.findViewById<View>(R.id.heirActions).visibility = View.GONE
                 }
+            }
+            if (watching) {
+                row.findViewById<View>(R.id.btnHeirRemove).visibility = View.GONE
+                if (!h.linked) row.findViewById<View>(R.id.heirActions).visibility = View.GONE
             }
             row.findViewById<View>(R.id.btnHeirRemove).setOnClickListener { askRemove(h, asked = v != null && (v.pending || v.allowed)) }
             stackActions(row.findViewById(R.id.heirActions))
@@ -524,6 +533,59 @@ class WarisActivity : BaseActivity() {
         }
     }
 
+    /**
+     * "This phone looks after my heirs" (the owner's answer, 22 Dec 2026): who may still ask for the book, each with a
+     * tick, read from the relays first. One no relay holds any more was removed after this copy was made: no tick.
+     */
+    private fun askTakeOver() {
+        val app = applicationContext
+        act({
+            WarisAndroid.checkIfDue(app, force = true)
+            val owner = WarisAndroid.owner(app)
+            Triple(owner.heirs(), owner.views(), owner.asking())
+        }) { (heirs, views, ask) ->
+            if (ask == null) return@act
+            val dp = resources.displayMetrics.density
+            val body = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                val side = (22 * dp).toInt()
+                setPadding(side, (8 * dp).toInt(), side, (8 * dp).toInt())
+            }
+            val boxes = heirs.map { h ->
+                android.widget.CheckBox(this).apply {
+                    text = Format.name(h.name)
+                    isChecked = h.linked && views[h.hid]?.onRelays != 0
+                    minHeight = (48 * dp).toInt()
+                    setTextColor(ContextCompat.getColor(this@WarisActivity, R.color.ink))
+                }.also { body.addView(it) }
+            }
+            val help = listOfNotNull(
+                getString(R.string.waris_take_over_help),
+                ask.strangers.size.takeIf { it > 0 }?.let { Digits.string(resources, R.string.waris_strangers, it) }
+            ).joinToString("\n\n")
+            body.addView(TextView(this).apply {
+                text = help
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                setTextColor(ContextCompat.getColor(this@WarisActivity, R.color.text_muted))
+                setPadding(0, (10 * dp).toInt(), 0, 0)
+            })
+            val scroll = android.widget.ScrollView(this).apply { addView(body) }
+            TextFit.relax(scroll)
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.waris_take_over_title)
+                .setView(scroll)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.waris_take_over) { _, _ ->
+                    val keep = heirs.filterIndexed { i, _ -> boxes[i].isChecked }.map { it.hid }.toSet()
+                    act({ WarisAndroid.owner(app).takeOver(keep, WarisAndroid.book(app)) }) { r ->
+                        if (r is Waris.Result.Done) askNotifications()
+                        say(r, getString(R.string.waris_took_over))
+                    }
+                }
+                .show()
+        }
+    }
+
     private fun updateCopy() {
         val app = applicationContext
         act({ WarisAndroid.owner(app).snapshot(WarisAndroid.book(app), force = true) }) { r -> say(r, getString(R.string.waris_copy_sent)) }
@@ -553,7 +615,13 @@ class WarisActivity : BaseActivity() {
     }
 
     private fun askTurnOff() = confirm(getString(R.string.waris_turn_off), getString(R.string.waris_turn_off_body), getString(R.string.waris_turn_off)) {
-        act({ WarisAndroid.owner(applicationContext).turnOff() }) { r ->
+        act({
+            WarisAndroid.owner(applicationContext).turnOff().also {
+                val sql = com.innovation313.roshankhata.data.KhataDatabase.get(applicationContext).syncSql()
+                val live = runCatching { com.innovation313.roshankhata.data.LiveCloud.allowed(sql) }.getOrDefault(true)
+                runCatching { com.innovation313.roshankhata.data.PushWake.forHeirs(applicationContext, on = false, liveHere = live) }
+            }
+        }) { r ->
             if (r is Waris.Result.Done && r.partly) tell(getString(R.string.waris_partly))
             else if (r is Waris.Result.Failed) say(r, "")
         }

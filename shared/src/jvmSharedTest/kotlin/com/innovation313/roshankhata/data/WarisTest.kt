@@ -676,17 +676,19 @@ class WarisTest {
             .forEach { restored.map[it.key] = it.value!! }
         assertNull(restored.map[Waris.K_KEY])
         val owner = Waris.Owner(restored, relays)
-        // Asked first (the owner, 22 Dec 2026): until his yes this phone runs nothing and sends nothing.
-        assertTrue(owner.askPending())
-        assertNull(owner.state()); assertNull(owner.status())
-        assertEquals(Waris.Result.Failed(Waris.Why.NOT_ON), owner.enable())
-        assertNull(restored.map[Waris.K_KEY])
-        restored.map.remove(Waris.K_ASK)
+        // Asked first (the owner, 22 Dec 2026), and no second vault is turned on beside the one that waits.
+        assertTrue(owner.asking()!!.restored)
+        val calls = a.calls.size + b.calls.size
+        owner.enable()
+        assertEquals(store.map[Waris.K_VAULT], restored.map[Waris.K_VAULT])
+        assertEquals("nothing sent", calls, a.calls.size + b.calls.size)
         val st = owner.state()!!
         assertEquals(store.map.getValue(Waris.K_KEY_VERSION).toInt() + 1, st.keyVersion)
         val dirty = JSONArray(restored.map.getValue(Waris.K_DIRTY))
         assertEquals(setOf("", "hs"), (0 until dirty.length()).map { dirty.getString(it) }.toSet())
-        assertEquals(Waris.Result.Done(2, 2), owner.retry(book))
+        // Not before its owner says this phone looks after his heirs (22 Dec 2026, H7-05).
+        assertEquals(Waris.Result.Failed(Waris.Why.ASK_FIRST), owner.retry(book))
+        assertEquals(Waris.Result.Done(2, 2), owner.takeOver(setOf(heirs[0].first.hid), book))
         owner.allow(heirs[0].first.hid)
         assertEquals(Waris.Opened.Done, Waris.Heir(MemStore(), relays).open(heirs[0].second, ByteArrayOutputStream()))
     }
@@ -701,33 +703,16 @@ class WarisTest {
         val restored = MemStore()
         Waris.restored(emptyList(), copy, pairing = false).forEach { restored.map[it.key] = it.value!! }
         val owner = Waris.Owner(restored, relays)
-        assertEquals(2, owner.waitingHeirs().size)
+        assertEquals(2, owner.heirs().size)
         val (stays, goes) = heirs[0].first.hid to heirs[1].first.hid
         assertEquals(Waris.Result.Done(2, 2), owner.takeOver(setOf(stays), book))
-        assertFalse(owner.askPending())
+        assertNull(owner.asking())
         assertEquals(listOf(stays), owner.heirs().map { it.hid })
         for (r in listOf(a, b)) assertEquals(setOf(stays), r.vaults.getValue(heirs[0].second.vault).heirs.keys.toSet())
         assertTrue(goes in owner.removed())
         // The one who stays opens the copy this phone sealed.
         owner.allow(stays)
         assertEquals(Waris.Opened.Done, Waris.Heir(MemStore(), relays).open(heirs[0].second, ByteArrayOutputStream()))
-    }
-
-    @Test
-    fun `after a restore the owner's no leaves the relays as they are`() = runBlocking {
-        val a = FakeRelay(); val b = FakeRelay()
-        val relays = Waris.Relays(Both(a, b), roads) { false }
-        val store = MemStore()
-        val (_, heirs) = ownerWith(1, relays, store)
-        val restored = MemStore()
-        Waris.restored(emptyList(), store.map.map { (k, v) -> BookSetting(k, v) }, pairing = false).forEach { restored.map[it.key] = it.value!! }
-        val owner = Waris.Owner(restored, relays)
-        owner.leaveToOther()
-        assertFalse(owner.askPending()); assertNull(owner.state())
-        assertTrue(restored.map.keys.none { it == Waris.K_OWNER_SECRET || it == Waris.K_VAULT })
-        assertEquals(setOf(heirs[0].first.hid), a.vaults.getValue(heirs[0].second.vault).heirs.keys.toSet())
-        // The first phone goes on as before.
-        assertEquals(1, Waris.Owner(store, relays).status()!!.size)
     }
 
     @Test
@@ -760,7 +745,7 @@ class WarisTest {
         // A new phone: the copy's vault and heirs, never its W, and never a removed heir.
         val taken = map(Waris.restored(emptyList(), copy, pairing = false))
         assertEquals(v1, taken[Waris.K_VAULT])
-        assertEquals("asked first", "1", taken[Waris.K_ASK]); assertNull("this phone's own is not asked about", kept[Waris.K_ASK])
+        assertEquals("asked first", "restored", JSONObject(taken.getValue(Waris.K_ASK)).getString("why")); assertNull("this phone's own is not asked about", kept[Waris.K_ASK])
         assertNull(taken[Waris.K_KEY]); assertNull(taken[Waris.K_KEY_SAFE])
         assertEquals(listOf(heirA), JSONArray(taken.getValue(Waris.K_HEIRS)).let { j -> (0 until j.length()).map { j.getJSONObject(it).getString("hid") } })
         assertEquals("links-copy", taken[Waris.K_LINKS])
@@ -830,5 +815,126 @@ class WarisTest {
             { _, _, _, _ -> code to JSONObject().put("ok", false).put("why", why).toString().toByteArray() }, roads) { false }
         assertEquals(Waris.Result.Failed(Waris.Why.BUSY), Waris.Owner(MemStore(), answering(429, "waris-day")).enable())
         assertEquals(Waris.Result.Failed(Waris.Why.FULL), Waris.Owner(MemStore(), answering(507, "waris-full")).enable())
+    }
+
+    // ---- two phones, an older copy, a full relay (22 Dec 2026: H7-05, H7-07, H7-09, H3-09) ----
+
+    private fun restoredFrom(store: MemStore) = MemStore().also { m ->
+        Waris.restored(emptyList(), store.map.map { (k, v) -> BookSetting(k, v) }, pairing = false).forEach { m.map[it.key] = it.value!! }
+    }
+
+    @Test
+    fun `two phones - the restored one only reads until it takes over, then the old one stops`() = runBlocking {
+        val a = FakeRelay(); val b = FakeRelay()
+        val relays = Waris.Relays(Both(a, b), roads) { false }
+        val oldStore = MemStore()
+        val (old, heirs) = ownerWith(2, relays, oldStore)
+        val vault = old.state()!!.vault
+        val new = Waris.Owner(restoredFrom(oldStore), relays)
+        // Danish is named on the old phone after the copy was made; the new phone's runs do not take him off.
+        val (danish, q) = old.startHeir("Danish", 7, "Shop")!!
+        assertTrue(old.finishHeir(danish.hid, Waris.Heir(MemStore(), relays).take(q)!!.second, book) is Waris.Result.Done)
+        val before = a.calls.size
+        new.status(); new.retry(book); new.snapshot(book)
+        assertTrue(a.calls.drop(before).toString(), a.calls.drop(before).all { it.startsWith("GET") })
+        assertEquals(3, a.vaults[vault]!!.heirs.size)
+        assertTrue(new.asking()!!.restored)
+        assertEquals(setOf(danish.hid), new.asking()!!.strangers)
+        assertNull(new.startHeir("Hina", 7, "Shop"))
+        // The old phone's Allow stands, whatever the new one's list says.
+        old.allow(heirs[0].first.hid)
+        assertTrue(new.status()!!.getValue(heirs[0].first.hid).allowed)
+        assertNotNull(a.vaults[vault]!!.heirs[heirs[0].first.hid]!!.allowedAt)
+        // A request is told and can be refused from it.
+        Waris.Heir(MemStore(), relays).ask(heirs[1].second)
+        assertTrue(new.status()!!.getValue(heirs[1].first.hid).pending)
+        new.refuse(heirs[1].first.hid)
+        assertNull(a.vaults[vault]!!.heirs[heirs[1].first.hid]!!.askedAt)
+        // Offline nothing is taken over.
+        a.down = true; b.down = true
+        assertEquals(Waris.Result.Failed(Waris.Why.OFFLINE), new.takeOver(setOf(heirs[0].first.hid), book))
+        assertNotNull(new.asking())
+        a.down = false; b.down = false
+        assertEquals(Waris.Result.Done(2, 2), new.takeOver(setOf(heirs[0].first.hid), book))
+        assertNull(new.asking())
+        for (r in listOf(a, b)) assertEquals(setOf(heirs[0].first.hid), r.vaults[vault]!!.heirs.keys)
+        // The old phone sees a newer copy than its own: it stops, and puts nobody back.
+        old.status()
+        assertFalse(old.asking()!!.restored)
+        repeat(3) { old.retry(book); old.status(); new.status(); new.retry(book) }
+        for (r in listOf(a, b)) assertEquals(setOf(heirs[0].first.hid), r.vaults[vault]!!.heirs.keys)
+        assertNull("the new one goes on", new.asking())
+    }
+
+    @Test
+    fun `an older copy does not put a removed heir back`() = runBlocking {
+        val a = FakeRelay(); val b = FakeRelay()
+        val relays = Waris.Relays(Both(a, b), roads) { false }
+        val store = MemStore()
+        val (owner, heirs) = ownerWith(2, relays, store)
+        val june = restoredFrom(store)
+        val vault = owner.state()!!.vault
+        owner.removeHeir(heirs[1].first.hid, book)
+        val new = Waris.Owner(june, relays)
+        val views = new.status()!!
+        assertEquals("the relays no longer hold him: the screen leaves him unticked", 0, views.getValue(heirs[1].first.hid).onRelays)
+        assertEquals(2, views.getValue(heirs[0].first.hid).onRelays)
+        new.retry(book)
+        assertEquals(setOf(heirs[0].first.hid), a.vaults[vault]!!.heirs.keys)
+        new.takeOver(setOf(heirs[0].first.hid), book)
+        new.status(); new.retry(book)
+        assertEquals(setOf(heirs[0].first.hid), a.vaults[vault]!!.heirs.keys)
+        assertTrue(heirs[1].first.hid in new.removed())
+    }
+
+    @Test
+    fun aRelayThatIsFullDoesNotResendToTheOthers() = runBlocking {
+        val a = FakeRelay(); val b = FakeRelay()
+        var full = true
+        val both = Both(a, b)
+        val http = LiveCloud.Http { method, url, headers, body ->
+            if (full && url.startsWith("https://two.test") && url.contains("/snap?")) 507 to """{"ok":false,"why":"waris-full"}""".toByteArray()
+            else both.call(method, url, headers, body)
+        }
+        val relays = Waris.Relays(http, roads) { false }
+        val (owner, heirs) = ownerWith(1, relays)
+        val now = System.currentTimeMillis()
+        val v = owner.state()!!.snapV
+        fun sent(r: FakeRelay) = r.calls.count { it.startsWith("PUT") && it.endsWith("/snap") }
+        val first = sent(a)
+        repeat(6) { owner.status(now + it); owner.retry(book, now + it) }
+        assertEquals("the working relay is not sent the copy again", first, sent(a))
+        assertEquals(v, owner.state()!!.snapV)
+        // A week on the full one is tried again, alone, under the same version.
+        full = false
+        assertEquals(Waris.Result.Done(2, 2), owner.retry(book, now + Waris.HOLD_MS + 10))
+        assertEquals(first, sent(a))
+        assertEquals(v, b.vaults[owner.state()!!.vault]!!.snap!![0])
+        owner.allow(heirs[0].first.hid)
+        a.down = true
+        val out = ByteArrayOutputStream()
+        assertEquals(Waris.Opened.Done, Waris.Heir(MemStore(), relays).open(heirs[0].second, out))
+        assertEquals(bookJson, out.toString("UTF-8"))
+    }
+
+    @Test
+    fun `the relays are told this phone's push address once, and never by a phone that only reads`() = runBlocking {
+        val told = ArrayList<String>()
+        val a = FakeRelay(); val b = FakeRelay()
+        val both = Both(a, b)
+        val relays = Waris.Relays({ method, url, headers, body ->
+            if (url.endsWith("/wake")) { told.add(String(body!!)); 200 to """{"ok":true}""".toByteArray() } else both.call(method, url, headers, body)
+        }, roads) { false }
+        val store = MemStore()
+        val (owner, _) = ownerWith(1, relays, store)
+        owner.tellWake("addr-1"); owner.tellWake("addr-1")
+        assertEquals(2, told.size)
+        assertEquals("addr-1", JSONObject(told[0]).getString("t"))
+        val restored = restoredFrom(store)
+        assertNull("another phone's address is not this one's", restored.map[Waris.K_WAKE])
+        Waris.Owner(restored, relays).tellWake("addr-2")
+        assertEquals(2, told.size)
+        owner.tellWake(null)
+        assertTrue(JSONObject(told.last()).isNull("t"))
     }
 }

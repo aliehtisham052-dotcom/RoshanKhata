@@ -73,8 +73,8 @@ object ConflictWords {
             // Written by LiveSync beside a row that needs the owner's eye; its other notes stay as they are.
             PROBLEM -> when (raw) {
                 LiveSync.PROBLEM_TWICE -> words.text(W.conflict_stands_twice)
+                LiveSync.PROBLEM_ONE_KEPT -> words.text(W.conflict_one_payment_kept)
                 LiveSync.PROBLEM_KEPT -> words.text(W.conflict_kept_in_bin)
-                LiveSync.PROBLEM_BINNED -> words.text(W.conflict_twice_binned)
                 else -> raw
             }
             "isGiven" -> when (raw) {

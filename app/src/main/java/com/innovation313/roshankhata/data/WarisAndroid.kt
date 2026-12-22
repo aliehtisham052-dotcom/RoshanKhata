@@ -182,6 +182,28 @@ object WarisAndroid {
         }
     }
 
+    /** The status of the shop that keeps [vault], read now and told ([PushWake.heirAsked]). */
+    suspend fun readNow(context: Context, vault: String) = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        runLock.withLock {
+            for (business in Businesses.list(app)) {
+                val open = !ViewerMode.isOn(app) && Businesses.active(app).id == business.id
+                if (open) {
+                    val store = BookStore(dao(app))
+                    if (store.get(Waris.K_VAULT) != vault) continue
+                    ownerSteps(app, business, Waris.Owner(store), book(app), full = false)
+                } else {
+                    val keys = keysOf(app, business) ?: continue
+                    if (keys[Waris.K_VAULT] != vault) continue
+                    val held = HeldKeys(keys)
+                    ownerSteps(app, business, Waris.Owner(held), bookOf(app, business), full = false)
+                    writeBack(app, business, held)
+                }
+                return@withLock
+            }
+        }
+    }
+
     /** One shop's run ([full]: the daily one; else only a refusal still owed); true while a refusal is owed there. */
     private suspend fun runFor(app: Context, business: Businesses.Business, full: Boolean): Boolean {
         if (!ViewerMode.isOn(app) && Businesses.active(app).id == business.id) {
@@ -205,17 +227,12 @@ object WarisAndroid {
         val st = owner.state()
         if (st == null) {
             if (full && owner.offPending()) owner.retry(null)
-            // Restored here and not answered yet: told each run, since nobody on this phone can refuse until it is.
-            if (full && owner.askPending()) {
-                val ctx = com.innovation313.roshankhata.ui.AppLanguage.context(app)
-                val names = owner.waitingHeirs().joinToString(", ") { com.innovation313.roshankhata.ui.Format.isolate(it.name) }
-                post(ctx, ID_BASE + 600, ctx.getString(R.string.waris_title), ctx.getString(R.string.waris_restore_ask, names),
-                    BusinessProfile.nameOf(ctx, business.id), business.id)
-            }
             return
         }
         owner.status()?.let { notifyAsked(app, business, owner, it) }
         if (!full) return
+        // The relays know where to say that an heir asked (H3-09); a phone that only reads leaves no address.
+        if (owner.asking() == null) PushWake.forHeirs(app, on = true)?.let { owner.tellWake(it) }
         // A new locked copy once a week went by; else what a relay missed (W moved, a copy a relay lacks: retry sees it).
         if (System.currentTimeMillis() - st.snapAt >= Waris.SNAP_EVERY_MS) owner.snapshot(book, force = false)
         else owner.retry(book)

@@ -309,7 +309,7 @@
   installation ID, the app's version and basic device information. No name,
   figure or other part of the book is sent to Google in a form it can read.
   None of this happens until you turn the relay on, and turning it off on the
-  phone deletes the token.
+  phone deletes the token (unless Heir Access is on, section 22).
 </p>
 
 <h2>18. Staff sign-in and the activity log</h2>
@@ -376,7 +376,12 @@
   key; turning Waris off deletes the copy from the relays. The wait itself is kept by
   the relay's clock: it is the relay, not your phone, that holds the locked key back
   until the wait is over. The heir's "Waris card"
-  holds their key: keep it as you would keep a key.
+  holds their key: keep it as you would keep a key. So that you hear of a request
+  even when the app has not been opened for weeks, your phone leaves its Firebase
+  token (section 17) with the relay, and when an heir asks the relay may have
+  Google's Firebase Cloud Messaging deliver one word ("rk-waris") and the locked
+  copy's random number to your phone: no name and nothing of the book. Turning Heir
+  Access off removes it.
 </p>
 
 <h2>23. Customer khata link and Mera Khata (optional, off until you send a link)</h2>
@@ -416,7 +421,7 @@
       the contents. Sealed changes wait there for at most 7 days; an heir's copy waits until
       you turn Waris off.</li>
   <li><strong>Firebase Cloud Messaging</strong> (Google) — only with live sync's internet
-      option, as described in section 17.</li>
+      option, as described in section 17, or with Heir Access, as described in section 22.</li>
   <li><strong>Our web hosting</strong> — customer khata pages (section 23).</li>
   <li><strong>Time-stamping services</strong> (FreeTSA, Sectigo, DigiCert) — only the
       fingerprint, only if you turn on Kitab ki Muhar (section 20).</li>

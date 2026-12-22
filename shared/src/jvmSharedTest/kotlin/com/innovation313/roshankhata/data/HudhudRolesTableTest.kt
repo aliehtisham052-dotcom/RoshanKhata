@@ -241,7 +241,7 @@ class HudhudRolesTableTest {
         }
 
         val count = body("AnswerFacts.kt", "count")
-        assertTrue("count: the staff head count must need staff()", "Hudhud.Thing.STAFF -> if (!staff())" in count)
+        assertTrue("count: the staff head count must need staff(), and is not a helper's", "Hudhud.Thing.STAFF -> if (!staff() || c.viewer())" in count)
         for (key in HudhudRolesTable.COUNT_PARTLY) {
             val name = key.substringAfter('.')
             val c = count.split("\n")

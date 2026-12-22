@@ -59,10 +59,6 @@
     <string name="waris_remove_heir_body">لن يستطيع %1$s طلب دفترك بعد الآن. يُصنع قفل جديد لبقية ورثتك.</string>
     <string name="waris_turn_off">إيقاف مفتاح الوارث</string>
     <string name="waris_turn_off_body">تُحذف النسخة المقفلة ومفتاح كل وارث من خوادم الترحيل. ولن يستطيع ورثتك الطلب بعد ذلك.</string>
-    <string name="waris_restore_ask">في هذه النسخة ورثة: %1$s. هل يتولى هذا الهاتف أمرهم من الآن؟ إلى أن تجيب لا يمكن رفض طلب أي وارث من هذا الهاتف.</string>
-    <string name="waris_restore_yes">نعم، هذا الهاتف</string>
-    <string name="waris_restore_no">لا، هاتفي الآخر</string>
-    <string name="waris_restore_pick">من يبقى وارثًا؟</string>
     <string name="waris_state_waiting_scan">بانتظار مسح رمزه</string>
     <string name="waris_state_linked">مرتبط</string>
     <string name="waris_state_asked">طلب الفتح. يُفتح في %1$s ما لم ترفض.</string>
@@ -143,6 +139,13 @@
     <string name="waris_relay_refuses">أحد خوادم الترحيل لم يعد يقبل مفتاح هذا الهاتف لنسختك المقفلة: ربما يحتفظ بها شخص آخر هناك. إن لم يزل هذا فأوقف مفتاح الوارث ثم شغّله من جديد وأضف ورثتك مرة أخرى.</string>
     <string name="waris_busy_today">أحد خوادم الترحيل لا يقبل المزيد اليوم. حاول غدًا؛ وسيحاول التطبيق من تلقاء نفسه أيضًا.</string>
     <string name="waris_refusal_partial">لم يصل رفضك إلى جميع خوادم الترحيل بعد. سيواصل التطبيق المحاولة من تلقاء نفسه؛ أبقِ الإنترنت متصلًا.</string>
+    <string name="waris_ask_restored">جاء هذا الدفتر من نسخة احتياطية. قد يكون هاتفك القديم ما زال يتابع ورثتك، لذلك هذا الهاتف يراقب فقط: ترى الطلب ويمكنك رفضه، ولا يتغير شيء آخر من هنا حتى تختار.</string>
+    <string name="waris_ask_moved">هاتف آخر يتابع ورثتك الآن. هذا الهاتف يراقب فقط.</string>
+    <string name="waris_take_over">استخدم هذا الهاتف لورثتي</string>
+    <string name="waris_take_over_title">من يستطيع أن يطلب دفترك حتى الآن؟</string>
+    <string name="waris_take_over_help">من لم تُحدّده يُزال نهائيًا. ويتوقف هاتفك الآخر عن متابعة ورثتك.</string>
+    <string name="waris_strangers">سُمّوا على هاتف آخر وليسوا في هذا الدفتر: %1$d. يُزالون أيضًا؛ أضفهم من جديد إن أردت.</string>
+    <string name="waris_took_over">هذا الهاتف يتابع ورثتك الآن.</string>
     <string name="coach_title_products">المنتجات والمخزون</string>
     <string name="coach_desc_products">المخزون الحالي، تاريخ انتهاء كل دفعة، وسجل المخزون — تُبنى تلقائيًا من نفس الفواتير التي تُسجّلها.</string>
     <string name="followup_title">المتابعة</string>
@@ -2369,6 +2372,7 @@
     <string name="bill_scan_total">الإجمالي: %1$s</string>
     <string name="bill_scan_item_line">%1$s — %2$s × %3$s = %4$s</string>
     <string name="bill_scan_expiry">الانتهاء: %1$s</string>
+    <string name="bill_scan_check_qty">راجع هذا السطر: قد تكون الكمية والسعر معكوسين.</string>
     <string name="bill_scan_sum_matches">✓ مجموع البنود يساوي إجمالي الفاتورة</string>
     <string name="bill_scan_sum_differs">مجموع البنود %1$s؛ والفاتورة تذكر %2$s. قد يكون هناك بند ناقص — تحقق قبل الحفظ.</string>
     <string name="bill_scan_no_items">لم يُقرأ أي بند من البضاعة؛ أضفها يدويًا.</string>
@@ -4145,6 +4149,8 @@
     <string name="merge_help">يبقى كل ما في هذا الدفتر، ويُضاف ما في النسخة وليس هنا — القيود والصندوق والفواتير والمرتجعات وفواتير الموردين والشيكات — بمطابقة معرّف كل سطر، لا بالمبلغ أبدًا. لا يُغيَّر هنا شيء ولا يُحذف.</string>
     <string name="merge_preview">سيُضاف: %1$s قيود، %2$s سطور صندوق، %3$s فواتير كاشير، %4$s سجلات أخرى؛ %5$s عملاء جدد، %6$s منتجات جديدة.</string>
     <string name="merge_changed">%1$s سطور غُيّرت أو حُذفت في النسخة أيضًا: يحتفظ هذا الدفتر بنسخته.</string>
+    <string name="merge_written_twice">سُوّيت في النسختين: %1$s من الشيكات أو الطلبات. تبقى دفعة أو فاتورة واحدة، وتذهب الأخرى إلى سلة المحذوفات.</string>
+    <string name="merge_returned_twice">بضاعة مرتجعة في النسختين أكثر مما بيع: %1$s من فواتير الكاونتر. راجعها بعد ذلك.</string>
     <string name="merge_other_shop">اسم النسخة %1$s — تأكد أنها دفتر هذا المتجر.</string>
     <string name="merge_done">أُضيف %1$s سطرًا من النسخة (أُعيد ترقيم %2$s).</string>
     <string name="merge_nothing">لا تحوي النسخة شيئًا ليس في هذا الدفتر.</string>
@@ -4428,7 +4434,7 @@
     <string name="drive_disconnect_ask">فصل Google Drive؟ يتوقف النسخ التلقائي حتى تربطه من جديد. النسخ الموجودة في Drive تبقى هناك.</string>
     <string name="restore_photos_missing">تعذرت استعادة صور: %1$s</string>
     <string name="conflict_stands_twice">هذه الدفعة مسجلة مرتين: كُتبت على الجهازين. راجعها واحذف واحدة.</string>
-    <string name="conflict_twice_binned">سُجّل الشيك نفسه مصروفًا على الجهازين. أُبقيت دفعة واحدة، وهذه في سلة المحذوفات.</string>
+    <string name="conflict_one_payment_kept">صُرف هذا الشيك على جهازين. أُبقيت دفعة واحدة، والأخرى في سلة المحذوفات.</string>
     <string name="conflict_entry">قيد</string>
     <string name="conflict_clear_ask">إزالة هذا الاختلاف؟ لن تتمكن من رؤيته مرة أخرى.</string>
     <string name="audit_cheque_added">تمت إضافة شيك</string>
@@ -4560,6 +4566,13 @@
     <string name="import_not_a_list">هذا الملف ليس قائمة يستطيع التطبيق قراءتها. اختر ملف CSV.</string>
     <string name="import_total_rows">سطور المجموع المستبعدة: %1$d</string>
     <string name="import_twice">الاسم نفسه مرتان في هذا الملف، استُبعد: %1$s</string>
+    <string name="import_ask_kind">من هم الأشخاص في هذا الملف؟</string>
+    <string name="import_same_name">الاسم نفسه مرة أخرى في هذا الملف، فأُضيف رقم، مثل “Ali (2)”: %1$d</string>
+    <string name="import_undo">تراجع عن الاستيراد</string>
+    <string name="import_undo_body">الأشخاص الذين أضافهم آخر استيراد (%1$d) يذهبون إلى سلة المحذوفات مع أرصدتهم الافتتاحية. ومن له قيد أحدث يبقى.</string>
+    <string name="import_undone_title">تم التراجع عن الاستيراد</string>
+    <string name="import_undone">أُرسل إلى سلة المحذوفات: %1$d</string>
+    <string name="import_undone_left">بقوا في الدفتر، لهم قيود أحدث: %1$d</string>
     <string name="import_in_bin">في سلة المحذوفات، استُبعد: %1$d</string>
     <string name="import_suppliers">المورّدون بينهم: %1$d</string>
     <string name="import_last_rows">آخر سطور الملف</string>

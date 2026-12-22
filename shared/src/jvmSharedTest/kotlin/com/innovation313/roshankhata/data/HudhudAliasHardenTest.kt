@@ -173,7 +173,7 @@ class HudhudAliasHardenTest {
         val desk = java.io.File(requireNotNull(dir) { "the repository root" }, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop")
         val main = java.io.File(desk, "Main.kt").readText()
         // The one restore of a file or a phone's book: right after the ledger, for the open business's list.
-        assertTrue(Regex("""BackupCodec\.restoreLedger\(db\.khataDao\(\), data, keepAccess\)\s*\n(\s*//[^\n]*\n)*\s*aliases\?\.unconfirmAll\(\)""").containsMatchIn(main))
+        assertTrue(Regex("""BackupCodec\.restoreLedger\(db\.khataDao\(\), data, keepAccess\)\s*\n(\s*(//|CounterJournal\.bookReplaced\()[^\n]*\n)*\s*aliases\?\.unconfirmAll\(\)""").containsMatchIn(main))
         assertEquals("every call of restore() passes the business's list", 0,
             Regex("""restore\(data, db, settings, keepAccess(?: = false)?\)""").findAll(main).count())
         assertEquals(2, Regex("""restore\(data, db, settings, keepAccess[^)]*DeskAliases\.store\(businesses, active\)\)""").findAll(main).count())

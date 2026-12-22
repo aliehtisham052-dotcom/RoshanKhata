@@ -59,10 +59,6 @@
     <string name="waris_remove_heir_body">%1$s هاڻي توهان جي کاتي جي درخواست نه ڪري سگهندو. ٻين وارثن لاءِ نئون تالو ٺاهيو ويندو.</string>
     <string name="waris_turn_off">وارث جي چاٻي بند ڪريو</string>
     <string name="waris_turn_off_body">بند ڪاپي ۽ هر وارث جي چاٻي رلي تان هٽائي ويندي. توهان جا وارث پوءِ درخواست نه ڪري سگهندا.</string>
-    <string name="waris_restore_ask">هن بيڪ اپ ۾ هي وارث آهن: %1$s. ڇا هاڻي کان هي فون انهن جي سنڀال ڪري؟ جواب ڏيڻ تائين هن فون تان ڪنهن وارث جي درخواست رد نٿي ٿي سگهي.</string>
-    <string name="waris_restore_yes">ها، هي فون</string>
-    <string name="waris_restore_no">نه، منهنجو ٻيو فون</string>
-    <string name="waris_restore_pick">ڪير ڪير وارث رهندو؟</string>
     <string name="waris_state_waiting_scan">انهن جو ڪوڊ اسڪين ٿيڻ جو انتظار</string>
     <string name="waris_state_linked">ڳنڍيل</string>
     <string name="waris_state_asked">درخواست ڪئي. جيڪڏهن توهان انڪار نه ڪريو ته %1$s تي کلندو.</string>
@@ -131,6 +127,13 @@
     <string name="waris_relay_refuses">هڪ رلي هاڻي توهان جي بند ڪاپي لاءِ هن فون جي چاٻي قبول نٿو ڪري: ٿي سگهي ٿو اتي اها ڪنهن ٻئي وٽ هجي. جيڪڏهن اهو ٺيڪ نه ٿئي ته وارث جي چاٻي بند ڪري ٻيهر چالو ڪريو ۽ پنهنجا وارث ٻيهر شامل ڪريو.</string>
     <string name="waris_busy_today">هڪ رلي اڄ وڌيڪ ڪجهه نٿو وٺي. سڀاڻي ٻيهر ڪوشش ڪريو؛ ايپ پاڻ به ٻيهر ڪوشش ڪندي.</string>
     <string name="waris_refusal_partial">توهان جو انڪار اڃا هر رلي تائين نه پهتو آهي. ايپ پاڻ ڪوشش ڪندي رهندي؛ انٽرنيٽ چالو رکو.</string>
+    <string name="waris_ask_restored">هي کاتو بيڪ اپ مان آيو آهي. ٿي سگهي ٿو پراڻو فون اڃا به توهان جي وارثن کي ڏسي رهيو هجي، ان ڪري هي فون رڳو ڏسي ٿو: درخواست نظر اچي ٿي ۽ توهان انڪار ڪري سگهو ٿا، باقي ڪجهه نٿو بدلجي جيستائين توهان فيصلو نه ڪريو.</string>
+    <string name="waris_ask_moved">هاڻي ڪو ٻيو فون توهان جي وارثن کي ڏسي ٿو. هي فون رڳو ڏسي ٿو، بدلائي ڪجهه نٿو.</string>
+    <string name="waris_take_over">وارثن لاءِ هي فون هلايو</string>
+    <string name="waris_take_over_title">ڪير اڃا به توهان جو کاتو گهري سگهي ٿو؟</string>
+    <string name="waris_take_over_help">جنهن تي نشان ناهي اهو هميشه لاءِ هٽايو ويندو. ٻيو فون وارثن کي ڏسڻ بند ڪندو.</string>
+    <string name="waris_strangers">ٻئي فون تي نامزد، هن کاتي ۾ ناهن: %1$d. اهي به هٽايا ويندا؛ چاهيو ته ٻيهر شامل ڪريو.</string>
+    <string name="waris_took_over">هاڻي هي فون توهان جي وارثن کي ڏسي ٿو.</string>
     <string name="coach_title_products">پراڊڪٽس ۽ اسٽاڪ</string>
     <string name="coach_desc_products">موجود اسٽاڪ، بيچ جي ختم ٿيڻ جي تاريخ ۽ اسٽاڪ رجسٽر — اهي ئي بل جيڪي توهان اڳ ۾ ئي لکو ٿا، انهن مان پاڻمرادو ٺهي وڃن ٿا.</string>
     <string name="followup_title">وصولي</string>
@@ -2237,6 +2240,7 @@
     <string name="bill_scan_total">ڪل: %1$s</string>
     <string name="bill_scan_item_line">%1$s — %2$s × %3$s = %4$s</string>
     <string name="bill_scan_expiry">ميعاد: %1$s</string>
+    <string name="bill_scan_check_qty">هي سٽ ڏسي وٺو: مقدار ۽ ريٽ ابتا ٿي سگهن ٿا.</string>
     <string name="bill_scan_sum_matches">✓ سٽن جو جوڙ بل جي ڪل جي برابر آهي</string>
     <string name="bill_scan_sum_differs">سٽن جو جوڙ %1$s آهي؛ بل تي %2$s لکيل آهي. ڪا سٽ رهجي وئي هجي — محفوظ ڪرڻ کان اڳ ڏسي وٺو.</string>
     <string name="bill_scan_no_items">ڪا به مال جي سٽ نه پڙهي سگهي؛ هٿ سان شامل ڪريو.</string>
@@ -3961,6 +3965,8 @@
     <string name="merge_help">هن کاتي جي هر شيءِ رهي ٿي ۽ ڪاپي جون اهي شيون شامل ٿين ٿيون جيڪي هتي ناهن — داخلائون، ڪيش بڪ، بل، واپسيون، سپلائر بل، چيڪ، انوائس — انهن جي پنهنجي ID سان ملائي، رقم سان ڪڏهن به نه. هتي ڪجهه بدلجي يا هٽي نٿو.</string>
     <string name="merge_preview">شامل ٿيندا: %1$s کاتي داخلائون، %2$s ڪيش بڪ، %3$s ڪائونٽر بل، %4$s ٻيا رڪارڊ؛ %5$s نوان گراهڪ، %6$s نيون پراڊڪٽس.</string>
     <string name="merge_changed">%1$s قطارون ڪاپي ۾ به بدليون يا هٽايون ويون: هي کاتو پنهنجيون رکي ٿو.</string>
+    <string name="merge_written_twice">ٻنهي ڪاپين ۾ نبيريل: %1$s چيڪ يا آرڊر. هڪ ادائيگي يا بل رکيو وڃي ٿو، ٻيو ردي جي ٽوڪري ۾ وڃي ٿو.</string>
+    <string name="merge_returned_twice">ٻنهي ڪاپين ۾ مال واپس لکيو ويو، وڪڻيل کان وڌيڪ: %1$s ڪائونٽر بل. پوءِ ڏسي وٺو.</string>
     <string name="merge_other_shop">ڪاپي جو نالو %1$s آهي — ڏسي وٺو ته هي ان ئي دڪان جو کاتو آهي.</string>
     <string name="merge_done">ڪاپي مان %1$s قطارون شامل ٿيون (%2$s جا نمبر بدليا).</string>
     <string name="merge_nothing">ڪاپي ۾ اهڙو ڪجهه ناهي جيڪو هن کاتي ۾ نه هجي.</string>
@@ -4224,7 +4230,7 @@
     <string name="drive_disconnect_ask">Google Drive ڌار ڪريو؟ ٻيهر ڳنڍڻ تائين پاڻمرادو بيڪ اپ بند رهندو. جيڪي بيڪ اپ Drive ۾ اڳ ۾ ئي آهن اهي اتي ئي رهندا.</string>
     <string name="restore_photos_missing">هنن جون تصويرون بحال نه ٿي سگهيون: %1$s</string>
     <string name="conflict_stands_twice">هيءَ ادائيگي ٻه ڀيرا لکيل آهي: ٻنهي ڊوائيسن تي داخل ٿي هئي. ڏسي هڪ کي هٽايو.</string>
-    <string name="conflict_twice_binned">هڪ ئي چيڪ ٻنهي ڊوائيسن تي ڪليئر ٿيو هو. هڪ ادائيگي رکي وئي آهي، هيءَ ردي جي ٽوڪري ۾ آهي.</string>
+    <string name="conflict_one_payment_kept">هي چيڪ ٻن ڊوائيسن تي ڪليئر ٿيو. هڪ ادائيگي رکي وئي آهي، ٻي ردي جي ٽوڪري ۾ آهي.</string>
     <string name="conflict_entry">داخلا</string>
     <string name="conflict_clear_ask">هي فرق هٽايو؟ توهان ان کي ٻيهر نه ڏسي سگهندا.</string>
     <string name="audit_cheque_added">چيڪ شامل ڪيو ويو</string>
@@ -4356,6 +4362,13 @@
     <string name="import_not_a_list">هيءَ اهڙي لسٽ ناهي جيڪا ايپ پڙهي سگهي. CSV فائل چونڊيو.</string>
     <string name="import_total_rows">ڪل جوڙ واريون سٽون ڇڏيون ويون: %1$d</string>
     <string name="import_twice">هن فائل ۾ ساڳيو نالو ٻه ڀيرا، ڇڏيا ويا: %1$s</string>
+    <string name="import_ask_kind">هن فائل ۾ ڪير ماڻهو آهن؟</string>
+    <string name="import_same_name">هن فائل ۾ ساڳيو نالو ٻيهر، ان ڪري نمبر لڳايو ويو، جيئن “Ali (2)”: %1$d</string>
+    <string name="import_undo">امپورٽ واپس وٺو</string>
+    <string name="import_undo_body">پوئين امپورٽ سان آيل ماڻهو (%1$d) پنهنجي شروعاتي بقايا سميت ردي جي ٽوڪري ۾ ويندا. جنهن جي ڪا نئين داخلا آهي اهو رهندو.</string>
+    <string name="import_undone_title">امپورٽ واپس ورتو ويو</string>
+    <string name="import_undone">ردي جي ٽوڪري ۾ موڪليل: %1$d</string>
+    <string name="import_undone_left">کاتي ۾ رهيا، انهن جون نيون داخلائون آهن: %1$d</string>
     <string name="import_in_bin">ردي جي ٽوڪري ۾ آهن، ڇڏيا ويا: %1$d</string>
     <string name="import_suppliers">انهن ۾ سپلائر: %1$d</string>
     <string name="import_last_rows">فائل جون آخري سٽون</string>

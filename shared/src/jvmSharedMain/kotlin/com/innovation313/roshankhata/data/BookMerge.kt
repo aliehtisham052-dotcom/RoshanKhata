@@ -23,7 +23,9 @@ data class IdUid(val id: Long, val uid: String?)
  * S-, R-, PO-, INV-) takes the next free one and keeps the old in its note.
  * Rows in the copy's bin are left out (a book's purged bin must not come
  * back); held tickets too. Payment plans, seasons, schemes, attendance and
- * day closes carry no uid and are not merged.
+ * day closes carry no uid and are not merged. A cheque cleared, or an order
+ * received, on both copies is one payment, one bill: this book's stays and
+ * the copy's goes to the Recycle Bin (the owner, 22 Dec 2026, H7-04).
  *
  * All of it is one transaction ([KhataDao.mergeBook]): it lands whole or
  * not at all. The screens keep a copy of the book first, as before a restore.
@@ -44,18 +46,24 @@ object BookMerge {
         val changed: Int = 0,
         /** New rows whose number was already used here, given the next free one. */
         val renumbered: Int = 0,
+        /** Cheques cleared, or orders received, on both copies: this book's payment or bill stays, the copy's goes to the Recycle Bin (H7-04). */
+        val twice: Int = 0,
+        /** Tickets whose goods both copies took back, more than was sold: both returns come in, and the owner is told (H7-04). */
+        val overReturned: Int = 0,
         /** The copy's shop name, when it is not this book's (said, not refused: a shop may be renamed). */
         val otherShop: String? = null
     ) {
         val others: Int get() = returns + cheques + bills + invoices + adjustments + orders + staffPayments + loyalty + shifts
         val rows: Int get() = entries + cash + sales + others
-        val none: Boolean get() = rows == 0 && parties == 0 && products == 0
+        val none: Boolean get() = rows == 0 && parties == 0 && products == 0 && twice == 0
     }
 
     /** What a merge would add, in the app's words, one line each — the phone and the computer say it alike. */
     fun lines(plan: Plan, words: Words): List<String> = buildList {
         add(words.text(W.merge_preview, plan.entries, plan.cash, plan.sales, plan.others, plan.parties, plan.products))
         if (plan.changed > 0) add(words.text(W.merge_changed, plan.changed))
+        if (plan.twice > 0) add(words.text(W.merge_written_twice, plan.twice))
+        if (plan.overReturned > 0) add(words.text(W.merge_returned_twice, plan.overReturned))
         plan.otherShop?.let { add(words.text(W.merge_other_shop, it)) }
         add(words.text(W.merge_not_carried))
     }
@@ -69,27 +77,30 @@ object BookMerge {
     private fun money(v: Double) = Money.minor(v)
     private fun List<IdUid>.byUid(): Map<String, Long> = mapNotNull { r -> r.uid?.let { it to r.id } }.toMap()
 
-    /** A customer of the copy, found here: the same id and name, else the same name and phone, else the one of that name when a phone is missing. */
+    /**
+     * A customer of the copy, found here: by uid, else (only when a row carries none) the same id and name, else the same
+     * name and phone, else the one of that name when a phone is missing. Beyond the uid, a customer is never taken for a
+     * supplier of the same name nor the other way round (the owner, 22 Dec 2026: they stay two accounts).
+     */
     // Only customers still in the book are matched, and two blank phones are not "the same phone"
     // (21 Oct 2026, the critical review: two Aslams with no number became one, and a binned
     // customer took the copy's entries and was then purged with them). A name that is not one
     // person here is not guessed: the copy's customer comes in as their own.
     fun matchParty(p: Party, hereAll: List<Party>): Party? {
         val here = hereAll.filter { !it.isDeleted }
-        // A customer and a supplier of one name are two accounts, never one (the owner, 22 Dec 2026): by name only an account
-        // of the same kind is his. By uid the kind does not matter: it is one row, made a supplier (or back) on one device.
         val named = here.filter { norm(it.name) == norm(p.name) && it.isCustomer == p.isCustomer }
         // The same row by its uid first (8 Nov 2026 review, M8): a customer renamed on one device is still that
         // customer, not a new one with the old name's entries.
         return p.uid?.let { u -> here.firstOrNull { it.uid == u } }
-            // The row number is a sign only for a row from before uids (H7-03): two new customers of one name, one on each
-            // device, take the same next number, and one man's debt went to the other.
-            ?: named.firstOrNull { it.id == p.id && (it.uid == null || p.uid == null) && !phonesDiffer(it.phone, p.phone) }
+            // Row numbers meet by chance: the next new customer gets the same one on each copy, so two Aslams with two
+            // numbers became one man owing both debts (22 Dec 2026, H7-03).
+            ?: named.firstOrNull {
+                it.id == p.id && (it.uid == null || p.uid == null) &&
+                    (phone(it.phone).isEmpty() || phone(p.phone).isEmpty() || phone(it.phone) == phone(p.phone))
+            }
             ?: named.firstOrNull { phone(p.phone).isNotEmpty() && phone(it.phone) == phone(p.phone) }
             ?: named.singleOrNull()?.takeIf { phone(it.phone).isEmpty() || phone(p.phone).isEmpty() }
     }
-
-    private fun phonesDiffer(a: String?, b: String?) = phone(a).isNotEmpty() && phone(b).isNotEmpty() && phone(a) != phone(b)
 
     private suspend fun partiesHere(dao: KhataDao): List<Party> {
         val out = ArrayList<Party>()
@@ -106,10 +117,26 @@ object BookMerge {
     private class News(there: BackupCodec.ParsedBackup, val here: Here) {
         fun <T> fresh(rows: List<T>, uid: (T) -> String?, live: (T) -> Boolean, known: Map<String, Long>) =
             rows.filter { r -> val u = uid(r); u != null && u !in known && live(r) }
-        val entries = fresh(there.entries, { it.uid }, { !it.isDeleted }, here.entries)
+        /** The copy's second bill of an order both received (its id there, to the bill kept here), H7-04. */
+        val secondBills: Map<Long, Long> = there.orders.filter { !it.isDeleted }
+            .mapNotNull { o -> val kept = here.receivedOrders[o.uid] ?: return@mapNotNull null; o.billId?.let { it to kept } }.toMap()
+            .filterKeys { id -> there.bills.any { it.id == id && it.uid != null && it.uid !in here.bills && !it.isDeleted } }
+        /** The copy's clearing payment of a cheque that has its payment here, and the khata rows of [secondBills]. */
+        private val secondEntries: Set<Long> = buildSet {
+            there.cheques.forEach { c -> if (!c.isDeleted && c.uid in here.clearedCheques) c.ledgerEntryId?.let(::add) }
+            val own = there.bills.filter { it.id in secondBills }.mapNotNull { it.ledgerEntryId }.toSet()
+            addAll(own)
+            there.entries.forEach { e -> if (e.id in own) e.pairedEntryId?.let(::add) }
+        }
+        val entries = fresh(there.entries.filter { it.id !in secondEntries }, { it.uid }, { !it.isDeleted }, here.entries)
+        /** Written into the Recycle Bin here: one cheque is paid once, and the owner can still see and restore the other. */
+        val binnedEntries = fresh(there.entries.filter { it.id in secondEntries }, { it.uid }, { !it.isDeleted }, here.entries)
+        /** Cheques and orders, not rows: what the owner is told. */
+        val twice: Int = there.cheques.count { c -> !c.isDeleted && c.uid in here.clearedCheques && binnedEntries.any { it.id == c.ledgerEntryId } } + secondBills.size
         val cash = fresh(there.cash, { it.uid }, { !it.isDeleted }, here.cash)
         val cheques = fresh(there.cheques, { it.uid }, { !it.isDeleted }, here.cheques)
-        val bills = fresh(there.bills, { it.uid }, { !it.isDeleted }, here.bills)
+        val bills = fresh(there.bills.filter { it.id !in secondBills }, { it.uid }, { !it.isDeleted }, here.bills)
+        val binnedBills = there.bills.filter { it.id in secondBills }
         val invoices = fresh(there.invoices, { it.uid }, { !it.isDeleted }, here.invoices)
         // A posted customer ticket comes only with its khata row (22 Oct 2026, the review: one whose row was in the
         // copy's bin arrived with none, was counted as a walk-in's — its goods out of stock — and its credit nowhere).
@@ -129,29 +156,33 @@ object BookMerge {
     private class Here(
         val entries: Map<String, Long>, val cash: Map<String, Long>, val cheques: Map<String, Long>, val bills: Map<String, Long>,
         val invoices: Map<String, Long>, val sales: Map<String, Long>, val returns: Map<String, Long>, val adjustments: Map<String, Long>,
-        val orders: Map<String, Long>, val staffPayments: Map<String, Long>, val loyalty: Map<String, Long>, val shifts: Map<String, Long>
+        val orders: Map<String, Long>, val staffPayments: Map<String, Long>, val loyalty: Map<String, Long>, val shifts: Map<String, Long>,
+        /** Cheques here whose payment stands in the khata, and orders whose bill does (to that bill). */
+        val clearedCheques: Set<String?>, val receivedOrders: Map<String?, Long>
     )
 
     private suspend fun here(dao: KhataDao) = Here(
         dao.entryUids().byUid(), dao.cashUids().byUid(), dao.chequeUids().byUid(), dao.billUids().byUid(),
         dao.invoiceUids().byUid(), dao.saleUids().byUid(), dao.returnUids().byUid(), dao.adjustmentUids().byUid(),
-        dao.orderUids().byUid(), dao.staffPaymentUids().byUid(), dao.loyaltyUids().byUid(), dao.shiftUids().byUid()
+        dao.orderUids().byUid(), dao.staffPaymentUids().byUid(), dao.loyaltyUids().byUid(), dao.shiftUids().byUid(),
+        dao.allChequesForBackup().filter { c -> !c.isDeleted && c.uid != null && c.ledgerEntryId?.let { dao.getEntry(it) }?.isDeleted == false }.map { it.uid }.toSet(),
+        dao.allOrdersForBackup().filter { o -> !o.isDeleted && o.uid != null && o.billId?.let { dao.getBill(it) }?.isDeleted == false }.associate { it.uid to it.billId!! }
     )
 
     /** The customers the new rows point at, and the copy's live ones this book lacks. */
     private fun partiesWanted(n: News, there: BackupCodec.ParsedBackup): Set<Long> =
-        (n.entries.map { it.partyId } + n.cheques.map { it.partyId } + n.bills.map { it.partyId } + n.sales.mapNotNull { it.partyId } +
+        ((n.entries + n.binnedEntries).map { it.partyId } + n.cheques.map { it.partyId } + (n.bills + n.binnedBills).map { it.partyId } + n.sales.mapNotNull { it.partyId } +
             n.returns.mapNotNull { it.partyId } + n.orders.map { it.partyId } + n.loyalty.map { it.partyId } +
             there.parties.filter { !it.isDeleted }.map { it.id }).toSet()
 
     /** The products the new rows point at, and the copy's live ones this book lacks. */
     private fun productsWanted(n: News, there: BackupCodec.ParsedBackup): Set<Long> {
-        val newEntryIds = n.entries.map { it.id }.toSet()
-        val newBillIds = n.bills.map { it.id }.toSet()
+        val newEntryIds = (n.entries + n.binnedEntries).map { it.id }.toSet()
+        val newBillIds = (n.bills + n.binnedBills).map { it.id }.toSet()
         val newSaleIds = n.sales.map { it.id }.toSet()
         val newReturnIds = n.returns.map { it.id }.toSet()
         val newOrderIds = n.orders.map { it.id }.toSet()
-        return (n.entries.mapNotNull { it.productId } +
+        return ((n.entries + n.binnedEntries).mapNotNull { it.productId } +
             there.entryItems.filter { it.entryId in newEntryIds }.mapNotNull { it.productId } +
             there.billItems.filter { it.billId in newBillIds }.mapNotNull { it.productId } +
             there.saleItems.filter { it.saleId in newSaleIds }.mapNotNull { it.productId } +
@@ -207,8 +238,27 @@ object BookMerge {
             cheques = n.cheques.size, bills = n.bills.size, invoices = n.invoices.size, adjustments = n.adjustments.size,
             orders = n.orders.size, staffPayments = n.staffPayments.size, loyalty = n.loyalty.size, shifts = n.shifts.size,
             parties = newParties, products = newProducts, changed = changedEntries + changedCash + changedSales,
+            twice = n.twice, overReturned = overReturned(dao, n, there),
             otherShop = there.businessName?.takeIf { !shopHere.isNullOrBlank() && it.isNotBlank() && norm(it) != norm(shopHere) }
         )
+    }
+
+    /** Shared tickets of which more would have come back than was sold once the copy's new returns are in (LiveSync.counterChecks' rule). */
+    private suspend fun overReturned(dao: KhataDao, n: News, there: BackupCodec.ParsedBackup): Int {
+        val coming = n.returns.filter { it.status == SaleStatus.DONE && it.saleId != null }
+        if (coming.isEmpty()) return 0
+        val sales = there.sales.associateBy { it.id }
+        val lines = there.saleItems.associateBy { it.id }
+        val itemsOf = there.returnItems.filter { !it.isDeleted }.groupBy { it.returnId }
+        return coming.groupBy { it.saleId!! }.count { (saleId, returns) ->
+            val hereId = sales[saleId]?.uid?.let { n.here.sales[it] } ?: return@count false
+            val back = dao.returnedOfSale(hereId).associate { it.saleItemId to it.qty }
+            val mine = dao.saleItems(hereId).associateBy { it.lineNo }
+            returns.flatMap { itemsOf[it.id].orEmpty() }.filter { it.saleItemId != null }.groupBy { lines[it.saleItemId]?.lineNo }.any { (lineNo, items) ->
+                val line = mine[lineNo] ?: return@any false
+                (back[line.id] ?: 0.0) + items.sumOf { it.quantity } > line.quantity + 0.000001
+            }
+        }
     }
 
     /**
@@ -222,6 +272,7 @@ object BookMerge {
         val h = here(dao)
         val n = News(there, h)
         var renumbered = 0
+        val now = System.currentTimeMillis()
 
         // ---- Who: customers and suppliers ----
         val partiesHere = partiesHere(dao)
@@ -301,13 +352,21 @@ object BookMerge {
             else theirs.forEach { t -> mine.firstOrNull { m -> m.productName == t.productName && m.batchNumber == t.batchNumber }?.let { billItemMap[t.id] = it.id } }
         }
         val newBills = ArrayList<Pair<SupplierBill, Long>>()
-        for (b in n.bills) {
+        for (b in n.bills + n.binnedBills) {
             val partyId = partyMap[b.partyId] ?: continue
-            val id = dao.insertBill(b.copy(id = 0, partyId = partyId, ledgerEntryId = null))
-            billMap[b.id] = id
+            val kept = n.secondBills[b.id]
+            val id = dao.insertBill(if (kept == null) b.copy(id = 0, partyId = partyId, ledgerEntryId = null)
+                else b.copy(id = 0, partyId = partyId, ledgerEntryId = null, isDeleted = true, deletedAt = now))
+            billMap[b.id] = kept ?: id
             newBills += b to id
+            // What the copy sold out of its own bill of a shared order was sold out of the one kept here (H7-04).
+            val free = kept?.let { dao.billItems(it) }.orEmpty().toMutableList()
             for (i in itemsByBill[b.id].orEmpty().sortedBy { it.id }) {
-                billItemMap[i.id] = dao.insertBillItem(i.copy(id = 0, billId = id, productId = i.productId?.let { productMap[it] }))
+                val written = dao.insertBillItem(i.copy(id = 0, billId = id, productId = i.productId?.let { productMap[it] }))
+                val twin = free.firstOrNull { norm(it.productName) == norm(i.productName) && it.batchNumber == i.batchNumber }
+                    ?: free.firstOrNull { norm(it.productName) == norm(i.productName) }
+                if (twin != null) free -= twin
+                billItemMap[i.id] = twin?.id ?: written
             }
         }
 
@@ -345,19 +404,7 @@ object BookMerge {
         val entryMap = HashMap<Long, Long>()
         for (e in there.entries) e.uid?.let { h.entries[it] }?.let { entryMap[e.id] = it }
         val newEntries = ArrayList<Pair<LedgerEntry, Long>>()
-        // One cheque cleared on both copies (H7-04; the owner, 22 Dec 2026: keep one payment, the other to the Recycle Bin):
-        // this book's own payment stays, the copy's comes in binned, where the owner can see it.
-        val paidHere = HashSet<Long>()
-        for (c in there.cheques) {
-            val theirs = c.ledgerEntryId ?: continue
-            if (c.isDeleted || c.status != ChequeStatus.CLEARED) continue
-            val mine = c.uid?.let { h.cheques[it] }?.let { dao.getCheque(it) } ?: continue
-            val own = mine.ledgerEntryId?.let { dao.getEntry(it) } ?: continue
-            if (mine.isDeleted || mine.status != ChequeStatus.CLEARED || own.isDeleted) continue
-            paidHere += theirs
-        }
-        val binnedAt = System.currentTimeMillis()
-        for (e in n.entries.sortedBy { it.id }) {
+        for (e in (n.entries + n.binnedEntries.map { it.copy(isDeleted = true, deletedAt = now) }).sortedBy { it.id }) {
             val partyId = partyMap[e.partyId] ?: continue
             var number = e.entryNumber
             var note = e.note
@@ -368,8 +415,7 @@ object BookMerge {
             val id = dao.insertEntry(e.copy(
                 id = 0, partyId = partyId, entryNumber = number, note = note, pairedEntryId = null,
                 productId = e.productId?.let { productMap[it] }, billItemId = e.billItemId?.let { billItemMap[it] },
-                saleId = e.saleId?.let { saleMap[it] },
-                isDeleted = e.id in paidHere, deletedAt = if (e.id in paidHere) binnedAt else null
+                saleId = e.saleId?.let { saleMap[it] }
             ))
             entryMap[e.id] = id
             newEntries += e to id
@@ -544,5 +590,6 @@ object BookMerge {
 
     /** The audit row's detail: what came in. */
     fun detail(done: Plan): String =
-        "entries ${done.entries} · cash ${done.cash} · sales ${done.sales} · other ${done.others} · parties ${done.parties} · products ${done.products} · renumbered ${done.renumbered}"
+        "entries ${done.entries} · cash ${done.cash} · sales ${done.sales} · other ${done.others} · parties ${done.parties} · products ${done.products} · renumbered ${done.renumbered}" +
+            if (done.twice > 0) " · twice ${done.twice}" else ""
 }

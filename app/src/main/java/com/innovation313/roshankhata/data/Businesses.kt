@@ -405,7 +405,9 @@ object Businesses {
             kotlinx.coroutines.runBlocking {
                 kotlinx.coroutines.withTimeoutOrNull(20_000L) {
                     val dao = db.khataDao()
-                    runCatching { Waris.Owner(WarisAndroid.BookStore(dao)).turnOff() }
+                    // A phone that only watches the heirs (22 Dec 2026, H7-05) leaves the copy to the phone that looks after
+                    // them: erasing it must not take their way in away. Its vault stays set here, so the answer is false.
+                    runCatching { Waris.Owner(WarisAndroid.BookStore(dao)).let { if (it.asking() == null) it.turnOff() } }
                     runCatching {
                         if (CustomerLink.stopAll(dao) > 0 || dao.allSettingsForBackup().any { it.key.startsWith(CustomerLink.GONE) }) {
                             val scope = db.openHelper.databaseName ?: return@runCatching
@@ -413,8 +415,6 @@ object Businesses {
                         }
                     }
                     !Waris.Owner(WarisAndroid.BookStore(dao)).offPending() && Waris.Owner(WarisAndroid.BookStore(dao)).state() == null &&
-                        // A vault this phone never took over is not taken back by it: said, not counted as done.
-                        !Waris.Owner(WarisAndroid.BookStore(dao)).askPending() &&
                         dao.allSettingsForBackup().none { it.key.startsWith(CustomerLink.GONE) }
                 } ?: false
             }

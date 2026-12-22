@@ -32,10 +32,22 @@ import java.util.Properties
 /**
  * Where the computer keeps the reminder ladder ([ReminderLadder], Marhala 4, 25 Oct 2026): one small file per
  * business beside the books, one line per customer in the ladder's own stored form — this computer's count of
- * reminders opened, as the phone keeps its own. Never in the book or a backup.
+ * reminders opened, as the phone keeps its own. Not in the book; the owner's backup carries it (22 Dec 2026, RK-030,
+ * FileShopSettings.habits), so a restore writes this file: it is read again when it changed under the window.
  */
 class ReminderStore(private val file: File) {
-    private val props = Properties().apply { runCatching { if (file.exists()) file.inputStream().use { load(it) } } }
+    private var readAt = -1L
+    private val held = Properties()
+    private val props: Properties
+        get() {
+            val at = file.lastModified()
+            if (at != readAt) {
+                readAt = at
+                held.clear()
+                runCatching { if (file.exists()) file.inputStream().use { held.load(it) } }
+            }
+            return held
+        }
 
     @Synchronized
     fun state(partyId: Long): ReminderLadder.State? = ReminderLadder.decode(props.getProperty(partyId.toString()))
@@ -50,6 +62,7 @@ class ReminderStore(private val file: File) {
             tmp.outputStream().use { props.store(it, "Roshan Khata: reminders opened on this computer") }
             // In one move: the old counts stay when the new ones cannot be put in place (RK-057).
             replaceAtomically(tmp, file)
+            readAt = file.lastModified()
         }
     }
 

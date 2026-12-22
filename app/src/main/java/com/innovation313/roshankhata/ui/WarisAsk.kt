@@ -29,7 +29,11 @@ object WarisAsk {
 
     @Volatile private var showing = false
 
-    private class Found(val ask: Pair<Waris.HeirEntry, Waris.HeirView>?, val refusalOwed: Boolean, val takeOver: List<Waris.HeirEntry>? = null)
+    /** [takeOver]: this phone only watches the heirs, and why (22 Dec 2026, H7-05); null when it looks after them. */
+    private class Found(val ask: Pair<Waris.HeirEntry, Waris.HeirView>?, val refusalOwed: Boolean, val takeOver: Waris.Owner.Ask?)
+
+    /** The take-over question is put once a start of the app; the Waris page keeps it. */
+    @Volatile private var askedTakeOver = false
 
     fun onHome(activity: AppCompatActivity) {
         if (!WarisAndroid.ownerMay(activity)) return
@@ -38,8 +42,6 @@ object WarisAsk {
             val found = withContext(Dispatchers.IO) {
                 runCatching {
                     val owner = WarisAndroid.owner(app)
-                    // A vault that came with a restored copy (the owner, 22 Dec 2026): asked before anything of it runs here.
-                    if (owner.askPending()) return@runCatching Found(null, false, owner.waitingHeirs())
                     val read = WarisAndroid.checkIfDue(app)
                     if (owner.state() == null) return@runCatching null
                     val views = read ?: owner.views()
@@ -47,59 +49,26 @@ object WarisAsk {
                     Found(
                         views.values.filter { it.pending }.sortedBy { it.openAt ?: Long.MAX_VALUE }
                             .firstNotNullOfOrNull { v -> heirs.firstOrNull { it.hid == v.hid && it.linked }?.let { it to v } },
-                        owner.refuseLeft().isNotEmpty()
+                        owner.refuseLeft().isNotEmpty(), owner.asking()
                     )
                 }.getOrNull()
             } ?: return@launch
             if (showing || activity.isFinishing || activity.isDestroyed ||
                 !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
             val ask = found.ask
-            if (found.takeOver != null) askWho(activity, found.takeOver)
-            else if (ask != null) show(activity, ask.first, ask.second)
+            val watching = found.takeOver
+            if (ask != null) show(activity, ask.first, ask.second)
+            // A book restored on a new phone: it asks before it looks after the heirs (the owner, 22 Dec 2026).
+            else if (watching != null && watching.restored && !askedTakeOver) {
+                askedTakeOver = true
+                askTakeOver(activity)
+            }
             else if (found.refusalOwed) {
                 // A retry is waiting (one that was cut short, by a phone restarted or cleared, is queued again).
                 WarisWorker.retryRefusal(app, restart = false)
                 tellOwed(activity)
             }
         }
-    }
-
-    /**
-     * "This backup names heirs. Does this phone look after them now?" - every time Home opens until it is answered: while it
-     * waits, nobody on this phone can refuse an heir. Yes asks which of them stay (one taken off after the copy was made is
-     * still in it); no lets the keys go and leaves the other phone in charge.
-     */
-    fun askWho(activity: AppCompatActivity, heirs: List<Waris.HeirEntry>, done: () -> Unit = {}) {
-        val names = heirs.map { Format.isolate(it.name) }
-        fun run(work: suspend () -> Waris.Result?) {
-            val app = activity.applicationContext
-            activity.lifecycleScope.launch {
-                val r = runCatching { AppScope.async { work() }.await() }
-                if (activity.isFinishing || activity.isDestroyed) return@launch
-                if (r.isFailure || r.getOrNull() is Waris.Result.Failed) Toast.makeText(app, R.string.waris_offline, Toast.LENGTH_LONG).show()
-                done()
-            }
-        }
-        val app = activity.applicationContext
-        showing = true
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.waris_title)
-            .setMessage(activity.getString(R.string.waris_restore_ask, names.joinToString(", ").ifEmpty { "\u2014" }))
-            .setPositiveButton(R.string.waris_restore_yes) { _, _ ->
-                val stay = BooleanArray(heirs.size) { true }
-                fun go() = run { WarisAndroid.owner(app).takeOver(heirs.filterIndexed { i, _ -> stay[i] }.map { it.hid }.toSet(), WarisAndroid.book(app)) }
-                if (heirs.isEmpty()) go()
-                else MaterialAlertDialogBuilder(activity)
-                    .setTitle(R.string.waris_restore_pick)
-                    .setMultiChoiceItems(names.toTypedArray(), stay) { _, i, on -> stay[i] = on }
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.ok) { _, _ -> go() }
-                    .show()
-            }
-            .setNegativeButton(R.string.waris_restore_no) { _, _ -> run { WarisAndroid.owner(app).leaveToOther(); null } }
-            .setNeutralButton(R.string.close, null)
-            .setOnDismissListener { showing = false }
-            .show()
     }
 
     private fun show(activity: AppCompatActivity, heir: Waris.HeirEntry, v: Waris.HeirView) {
@@ -120,6 +89,19 @@ object WarisAsk {
                     .show()
             }
             .setNegativeButton(R.string.close, null)
+            .setOnDismissListener { showing = false }
+            .show()
+    }
+
+    private fun askTakeOver(activity: AppCompatActivity) {
+        showing = true
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.waris_title)
+            .setMessage(R.string.waris_ask_restored)
+            .setNegativeButton(R.string.close, null)
+            .setPositiveButton(R.string.waris_take_over) { _, _ ->
+                activity.startActivity(android.content.Intent(activity, com.innovation313.roshankhata.WarisActivity::class.java))
+            }
             .setOnDismissListener { showing = false }
             .show()
     }

@@ -65,6 +65,7 @@ object PaymentScan {
         "jul" to 7, "aug" to 8, "sep" to 9, "oct" to 10, "nov" to 11, "dec" to 12
     )
     private val DMY = Regex("""\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})\b""")
+    private val DAY_SHAPE = Regex("""\d{1,2}-\d{1,2}-(\d{2}|\d{4})|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-?[A-Za-z]{3,9}-?\d{4}""")
     private val D_MON_Y = Regex("""\b(\d{1,2})[\s\-]*([A-Za-z]{3})[a-z]*[\s\-,]*(\d{4})\b""")
     private val MON_D_Y = Regex("""\b([A-Za-z]{3})[a-z]*\s+(\d{1,2}),?\s+(\d{4})\b""")
 
@@ -128,6 +129,8 @@ object PaymentScan {
         if (!token.all { it.isLetterOrDigit() || it == '-' }) return null
         if (!token.any { it.isDigit() }) return null
         // A mobile number (03xx…) or a CNIC is somebody's identity, not a reference.
+        // Nor is a day ("Transaction 22-12-2026", H1-07): every payment of that day would share the reference.
+        if (DAY_SHAPE.matches(token)) return null
         val digits = token.filter { it.isDigit() }
         if (token.all { it.isDigit() } && digits.length == 11 && digits.startsWith("03")) return null
         if (digits.length == 13 && token.count { it == '-' } == 2) return null

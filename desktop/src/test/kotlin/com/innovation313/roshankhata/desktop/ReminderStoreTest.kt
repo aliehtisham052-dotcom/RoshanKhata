@@ -35,6 +35,26 @@ class ReminderStoreTest {
     }
 
     @Test
+    fun `reminders a restore put beside the book are seen by the open window`() {
+        // 22 Dec 2026, RK-030: the owner's backup carries them, written by FileShopSettings under a window already open.
+        val home = Files.createTempDirectory("rk-reminders-restored").toFile()
+        try {
+            val store = ReminderStore.forBusiness(home, 1L)
+            store.record(7L, 5_000.0, now = 1_795_000_000_000L)
+            val settings = com.innovation313.roshankhata.data.FileShopSettings(java.io.File(home, "shop.properties"))
+            assertEquals(setOf("7"), settings.habits().files.getValue("reminder_ladder").keys)
+            val later = "s:" + ReminderLadder.encode(ReminderLadder.State(4, 1L, 1_796_000_000_000L, 900.0))
+            settings.setHabits(com.innovation313.roshankhata.data.ShopHabits(mapOf("reminder_ladder" to mapOf("7" to later, "9" to later))))
+            java.io.File(home, "reminders_b1.properties").setLastModified(1_790_000_000_000L)
+            assertEquals(4, store.state(7L)!!.count)
+            store.record(9L, 900.0, now = 1_796_000_100_000L)
+            assertEquals("and the next one is written over them, not over the old", 4, ReminderStore.forBusiness(home, 1L).state(7L)!!.count)
+        } finally {
+            home.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `a customer reminded today on this computer is known to be reminded today`() {
         // Follow-up's "to remind today" never went down on Windows (25 Oct 2026, the audit).
         val home = Files.createTempDirectory("rk-reminded").toFile()

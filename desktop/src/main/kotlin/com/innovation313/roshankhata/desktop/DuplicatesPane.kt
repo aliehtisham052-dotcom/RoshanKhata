@@ -181,7 +181,8 @@ fun DuplicatesPane(
                         notice = runCatching {
                             withContext(Dispatchers.IO) {
                                 val losers = g.members.filter { it.partyId != keep.partyId }.map { it.partyId }
-                                dao.mergeParties(losers, keep.partyId)
+                                // One left out (a customer made a supplier meanwhile, or gone) keeps his own photo: said as failed.
+                                check(dao.mergeParties(losers, keep.partyId) == losers.size) { "not all merged" }
                                 // The face follows the account; a picture that cannot move never fails the merge.
                                 if (home != null) runCatching { Photos.moveOnMerge(dao, home, businessId, losers, keep.partyId) }
                             }

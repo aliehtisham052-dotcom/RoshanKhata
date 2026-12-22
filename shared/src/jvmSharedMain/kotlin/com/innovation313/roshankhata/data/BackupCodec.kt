@@ -323,7 +323,8 @@ object BackupCodec {
         // (because the image backup is the separate opt-in that has not run)
         // would make a statement claim a QR it cannot draw. Those flags come
         // back with the images, in Part B, or they stay false and honest.
-        root.put("businessProfile", profile)
+        // Who was reminded, and what the owner typed on his card, are his own: not in a helper's copy or an heir's.
+        root.put("businessProfile", if (secrets || !profile.has(HABITS_KEY)) profile else JSONObject(profile.toString()).apply { remove(HABITS_KEY) })
         // The shop's notebook for Hudhud (D75): kept on the phone in SharedPreferences like the profile, so it rides beside it.
         // Never in a copy that leaves the owner's hands (secrets = false: the helper's copy, the Waris snapshot; BC-813): the notes are
         // the owner's own, as his private notes on a customer are.
@@ -1271,7 +1272,9 @@ object BackupCodec {
         val country: String? = null,
         /** [SealChoice]'s name, and whether reminders carry the payment details (22 Dec 2026); null in older copies. */
         val sealChoice: String? = null,
-        val paymentOnReminder: Boolean? = null
+        val paymentOnReminder: Boolean? = null,
+        /** Reminder history and the card, poster and invoice choices (22 Dec 2026, [ShopHabits]); null in older copies. */
+        val habits: ShopHabits? = null
     )
 
     /**
@@ -1879,6 +1882,8 @@ object BackupCodec {
 
     // ---------- Business Profile (the shop's ShopSettings) ----------
 
+    private const val HABITS_KEY = "habits"
+
     /** The shop Profile's TEXT for a backup (no image flags: see exportSmall). */
     fun profileToJson(s: ShopSettings) = JSONObject().apply {
         put("businessName", s.businessName() ?: JSONObject.NULL)
@@ -1902,6 +1907,7 @@ object BackupCodec {
         // 22 Dec 2026 (RK-030): the shop's seal choice and the payment details under reminders, in no backup until then.
         put("sealChoice", s.sealChoice().name)
         put("paymentOnReminder", s.paymentOnReminder())
+        put(HABITS_KEY, s.habits().toJson())
     }
 
     fun restoreProfile(s: ShopSettings, p: BusinessProfileData) {
@@ -1927,6 +1933,7 @@ object BackupCodec {
         // A copy from before these two were carried says nothing of them: the shop's own choice stays.
         p.sealChoice?.let { s.setSealChoice(SealChoice.parse(it)) }
         p.paymentOnReminder?.let { s.setPaymentOnReminder(it) }
+        p.habits?.let { s.setHabits(it) }
     }
 
     private fun jsonToBusinessProfile(o: JSONObject) = BusinessProfileData(
@@ -1949,7 +1956,8 @@ object BackupCodec {
         businessEmail = o.optNullableString("businessEmail"),
         country = o.optNullableString("country"),
         sealChoice = o.optNullableString("sealChoice"),
-        paymentOnReminder = if (o.isNull("paymentOnReminder")) null else o.optBoolean("paymentOnReminder", true)
+        paymentOnReminder = if (o.isNull("paymentOnReminder")) null else o.optBoolean("paymentOnReminder", true),
+        habits = ShopHabits.of(o.optJSONObject(HABITS_KEY))
     )
 
     private fun JSONObject.optNullableString(key: String): String? =

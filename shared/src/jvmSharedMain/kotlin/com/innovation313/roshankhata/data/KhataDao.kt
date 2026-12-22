@@ -1065,7 +1065,7 @@ interface KhataDao {
      * of the (isDeleted, timestamp) index, never the whole book.
      */
     @Query(
-        "SELECT t.timestamp AS timestamp, p.name AS partyName FROM transactions t " +
+        "SELECT t.timestamp AS timestamp, p.name AS partyName, t.amount AS amount FROM transactions t " +
             "LEFT JOIN parties p ON p.id = t.partyId " +
             "WHERE t.isDeleted = 0 AND t.timestamp >= :since AND t.paymentRef IS NOT NULL " +
             "AND LOWER(TRIM(t.paymentRef)) = LOWER(TRIM(:ref)) " +
@@ -1149,7 +1149,7 @@ interface KhataDao {
     @Query(
         """
         SELECT t.id, t.partyId, p.name AS partyName, t.amount, t.isGiven,
-               t.note, t.entryNumber, t.timestamp
+               t.note, t.entryNumber, t.timestamp, p.isCustomer, t.paymentMethod, t.entryKind
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
         WHERE t.isDeleted = 0 AND p.isDeleted = 0
@@ -1166,7 +1166,7 @@ interface KhataDao {
     @Query(
         """
         SELECT t.id, t.partyId, p.name AS partyName, t.amount, t.isGiven,
-               t.note, t.entryNumber, t.timestamp
+               t.note, t.entryNumber, t.timestamp, p.isCustomer, t.paymentMethod, t.entryKind
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
         WHERE t.isDeleted = 0 AND p.isDeleted = 0
@@ -1280,7 +1280,7 @@ interface KhataDao {
     @Query(
         """
         SELECT t.id, t.partyId, p.name AS partyName, t.amount, t.isGiven,
-               t.note, t.entryNumber, t.timestamp
+               t.note, t.entryNumber, t.timestamp, p.isCustomer, t.paymentMethod, t.entryKind
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
         WHERE t.isDeleted = 0 AND p.isDeleted = 0
@@ -1828,11 +1828,12 @@ interface KhataDao {
      * [EntryKind.OPENING] entry (schema 45, D-02): owed, in the balance and on
      * the statement, but no sale on the day of the import.
      * A file that says who is a supplier brings him back as one (22 Dec 2026, H2-06); one that does not say brings customers.
+     * Every party of one import bears its moment ([Party.createdAt]), kept in [BookSettings.LAST_IMPORT] for [undoImport].
      */
     @Transaction
     suspend fun importOpeningBalances(rows: List<CsvImport.Row>, note: String, now: Long = System.currentTimeMillis(), user: String? = Access.userName): Int {
         rows.forEach { r ->
-            val id = insertParty(Party(name = r.name, phone = r.phone, isCustomer = r.isCustomer ?: true))
+            val id = insertParty(Party(name = r.name, phone = r.phone, isCustomer = r.isCustomer ?: true, createdAt = now))
             if (Money.isNotZero(r.balance)) {
                 // Who brought them in, on each entry and in the log (22 Oct 2026, the review: they read as the owner's).
                 insertEntryNumbered(
@@ -1841,9 +1842,63 @@ interface KhataDao {
                 )
             }
         }
+        if (rows.isNotEmpty()) putSetting(BookSetting(BookSettings.LAST_IMPORT, now.toString()))
         log(AuditAction.IMPORT, user, "parties", detail = rows.size.toString())
         return rows.size
     }
+
+    @Query("SELECT * FROM parties WHERE createdAt = :at AND isDeleted = 0 ORDER BY id")
+    suspend fun partiesOfImport(at: Long): List<Party>
+
+    /** Rows of [partyId] other than the opening balance an import wrote: his own dealings since. */
+    @Query(
+        """
+        SELECT (SELECT COUNT(*) FROM transactions WHERE partyId = :partyId AND NOT (entryKind = 'OPENING' AND timestamp = :at))
+             + (SELECT COUNT(*) FROM cheques WHERE partyId = :partyId) + (SELECT COUNT(*) FROM payment_plans WHERE partyId = :partyId)
+             + (SELECT COUNT(*) FROM supplier_bills WHERE partyId = :partyId) + (SELECT COUNT(*) FROM sales WHERE partyId = :partyId)
+             + (SELECT COUNT(*) FROM sale_returns WHERE partyId = :partyId) + (SELECT COUNT(*) FROM purchase_orders WHERE partyId = :partyId)
+             + (SELECT COUNT(*) FROM schemes WHERE partyId = :partyId)
+        """
+    )
+    suspend fun dealingsSinceImport(partyId: Long, at: Long): Int
+
+    /** The last import's people still in the book: what "Undo import" offers to take back; 0 when there is nothing to undo. */
+    suspend fun lastImportCount(): Int =
+        settingValue(BookSettings.LAST_IMPORT)?.toLongOrNull()?.let { partiesOfImport(it).size } ?: 0
+
+    /**
+     * The last import taken back (the owner, 22 Dec 2026, H2-22): the people it brought in go to the Recycle Bin with their
+     * opening balances. Nobody with a dealing written since is touched. Nothing is erased, and the file can be brought in
+     * again at once ([partiesHoldingImport]). One transaction, one row in Who did what. Returns (taken back, left).
+     */
+    @Transaction
+    suspend fun undoImport(now: Long = System.currentTimeMillis(), user: String? = Access.userName): Pair<Int, Int> {
+        val at = settingValue(BookSettings.LAST_IMPORT)?.toLongOrNull() ?: return 0 to 0
+        val people = partiesOfImport(at)
+        val (left, back) = people.partition { dealingsSinceImport(it.id, at) > 0 }
+        for (p in back) {
+            softDeleteEntriesOfParty(p.id, now)
+            softDeleteParty(p.id, now)
+        }
+        dropSetting(BookSettings.LAST_IMPORT)
+        if (back.isEmpty()) return 0 to left.size
+        val undone = settingValue(BookSettings.UNDONE_IMPORTS).orEmpty().split(',').filter { it.isNotBlank() } + at.toString()
+        putSetting(BookSetting(BookSettings.UNDONE_IMPORTS, undone.takeLast(50).joinToString(",")))
+        log(AuditAction.IMPORT_UNDONE, user, "parties", detail = back.size.toString())
+        return back.size to left.size
+    }
+
+    /**
+     * The Recycle Bin's people as an import must see them ([CsvImport.incoming]): without those an undone import left there,
+     * or the same file, corrected, would bring nobody in.
+     */
+    suspend fun partiesHoldingImport(): List<Party> {
+        val undone = settingValue(BookSettings.UNDONE_IMPORTS).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.toSet()
+        return binnedParties().filter { it.createdAt !in undone }
+    }
+
+    @Query("SELECT * FROM parties WHERE isDeleted = 1")
+    suspend fun binnedParties(): List<Party>
 
     /**
      * A bill's own details corrected (the phone's Edit Bill): number, total,
@@ -2497,23 +2552,33 @@ interface KhataDao {
         return row
     }
 
-    @Query("SELECT * FROM staff_attendance WHERE day >= :from AND day < :to")
-    fun observeAttendanceBetween(from: Long, to: Long): Flow<List<StaffAttendance>>
+    /** The marks as they are stored, a day more on each side: one made in another zone stands on another millisecond. */
+    @Query("SELECT * FROM staff_attendance WHERE day >= :from - 86400000 AND day < :to + 86400000") // 24 h on purpose
+    fun attendanceRowsBetween(from: Long, to: Long): Flow<List<StaffAttendance>>
+
+    /** The marks of the days in [from, to), one a person a day, on this device's own days ([PlainDay], H3-11). */
+    fun observeAttendanceBetween(from: Long, to: Long): Flow<List<StaffAttendance>> =
+        attendanceRowsBetween(from, to).map { rows -> PlainDay.marks(rows).filter { it.day in from until to } }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAttendanceRow(mark: StaffAttendance)
 
-    @Query("SELECT * FROM staff_attendance WHERE staffId = :staffId AND day = :day LIMIT 1")
+    @Query("SELECT * FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 ORDER BY uid DESC LIMIT 1") // 24 h on purpose
     suspend fun attendanceOn(staffId: Long, day: Long): StaffAttendance?
 
     /** A day marked; marking the same day again changes that row, keeping its id and uid (as [saveScheme]). */
     @Transaction
     suspend fun markAttendance(mark: StaffAttendance) {
         val here = attendanceOn(mark.staffId, mark.day)
+        // The same day marked in another zone too: one row is left (H3-11).
+        if (here != null) clearOtherMarks(mark.staffId, mark.day, here.id)
         saveAttendanceRow(if (here != null) mark.copy(id = here.id, uid = here.uid) else mark)
     }
 
-    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND day = :day")
+    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 AND id != :keep") // 24 h on purpose
+    suspend fun clearOtherMarks(staffId: Long, day: Long, keep: Long)
+
+    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000") // 24 h on purpose
     suspend fun clearAttendance(staffId: Long, day: Long)
 
     @Query("SELECT * FROM staff_payments WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp")
@@ -4517,12 +4582,12 @@ interface KhataDao {
      * under the old id.
      */
     @Transaction
-    suspend fun mergeParty(loserId: Long, survivorId: Long, now: Long = System.currentTimeMillis()) {
-        // A customer and a supplier are never made one account, whatever the screen offered (the owner, 22 Dec 2026).
-        val loser = getParty(loserId)
-        val survivor = getParty(survivorId)
-        require(loser != null && survivor != null) { "merge refused: an account is gone" }
-        require(loser.isCustomer == survivor.isCustomer) { "merge refused: a customer and a supplier" }
+    suspend fun mergeParty(loserId: Long, survivorId: Long, now: Long = System.currentTimeMillis()): Boolean {
+        // A customer and a supplier are never made one (the owner, 22 Dec 2026, H7-03): what "I got" means in the drawer
+        // hangs on which of the two he is, so a merge moved cash on days already closed (H4-07, BC-1578).
+        val loser = getParty(loserId) ?: return false
+        val survivor = getParty(survivorId) ?: return false
+        if (loser.isCustomer != survivor.isCustomer) return false
         // The owner's note on the merged-away record joins the kept one's (schema 43): nothing he wrote about either
         // goes into the bin unseen.
         val loserNote = getParty(loserId)?.note
@@ -4543,6 +4608,7 @@ interface KhataDao {
         reassignOrdersToParty(loserId, survivorId)
         reassignSchemesToParty(loserId, survivorId)
         softDeleteParty(loserId, now)
+        return true
     }
 
     /**
@@ -4552,16 +4618,16 @@ interface KhataDao {
      * [softDeleteParties] batches its parties under one: a group of three or
      * four found together should merge together, not leave the owner with
      * two folded in and a third stuck half-done by a crash between them.
+     * One of the other kind (customer, supplier) stays as he is; returns how many were folded in.
      */
     @Transaction
-    suspend fun mergeParties(loserIds: List<Long>, survivorId: Long, now: Long = System.currentTimeMillis()) {
+    suspend fun mergeParties(loserIds: List<Long>, survivorId: Long, now: Long = System.currentTimeMillis()): Int {
         // Each one's lasting id is read first: an old seal's proof needs it after he is purged ([PartyMerges], H1-05).
-        val merged = loserIds.map { it to getParty(it)?.uid }
-        for (loserId in loserIds) {
-            mergeParty(loserId, survivorId, now)
-        }
+        val merged = loserIds.map { it to getParty(it)?.uid }.filter { mergeParty(it.first, survivorId, now) }
+        if (merged.isEmpty()) return 0
         // Who merged whom, in the same transaction (3 Nov 2026 audit, L14): the customers merged away, by id and uid.
         log(AuditAction.PARTY_MERGED, Access.userName, "parties", survivorId, PartyMerges.detail(merged))
+        return merged.size
     }
 
     /**

@@ -283,6 +283,14 @@
                         android:textSize="14sp"
                         android:visibility="gone" />
 
+                    <!-- This phone only watches (a book from a backup, or another phone took over): the one choice. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnWarisTakeOver"
+                        style="@style/BackupPrimaryButton"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/waris_take_over"
+                        android:visibility="gone" />
+
                     <LinearLayout
                         android:id="@+id/warisHeirs"
                         android:layout_width="match_parent"

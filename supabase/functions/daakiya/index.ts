@@ -237,10 +237,12 @@ async function handle(request: Request): Promise<Response> {
                       FROM rk_relay.books b2) s
                 WHERE b.book = s.book AND b.bytes <> s.n`;
       // Waris vaults are not books: one with no owner or heir call for WARIS_IDLE_DAYS (1095) goes, and one still bare
-      // WARIS_JUNK_DAYS DAYs after its setup — no heir, no snapshot — is junk (7 Nov 2026, R1: anyone may make one).
+      // WARIS_JUNK_DAYS DAYs after its setup — no heir — is junk (7 Nov 2026, R1: anyone may make one); with a copy in it
+      // (22 Dec 2026, H7-13: nobody can ever open that copy), that long after its owner's last call.
       await sql`DELETE FROM rk_relay.waris_vaults WHERE last_any < ${now - WARIS_IDLE_DAYS * 86_400_000}`;
       await sql`DELETE FROM rk_relay.waris_vaults v WHERE v.created <= ${now - WARIS_JUNK_DAYS * WARIS_DAY_MS}
-                AND v.snap_v IS NULL AND NOT EXISTS (SELECT 1 FROM rk_relay.waris_heirs h WHERE h.vault = v.vault)`;
+                AND (v.snap_v IS NULL OR v.last_owner <= ${now - WARIS_JUNK_DAYS * WARIS_DAY_MS})
+                AND NOT EXISTS (SELECT 1 FROM rk_relay.waris_heirs h WHERE h.vault = v.vault)`;
     }
     // "push": this relay sends no push itself (R70: said, as cloud/worker says whether it can).
     return json({ ok: true, live, push: false });

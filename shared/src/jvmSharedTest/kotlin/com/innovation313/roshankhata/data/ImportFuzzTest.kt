@@ -103,7 +103,7 @@ class ImportFuzzTest {
         for (seed in 1L..100L) {
             val r = Random(seed)
             val entries = List(30) { EntryWithParty(id = it + 1L, partyId = 1, partyName = "Person $it", amount = (1 + r.nextInt(900_000)) / 100.0, isGiven = r.nextBoolean(), note = pieces[r.nextInt(pieces.size)], entryNumber = "", timestamp = 1_795_000_000_000L + it * 60_000L) }
-            val cells = CsvImport.cells(LedgerCsv.text(entries, listOf("Date", "Name", "Note", "Gave", "Got")).removePrefix("\uFEFF")).drop(1)
+            val cells = CsvImport.cells(LedgerCsv.text(entries, LedgerCsvWords).removePrefix("\uFEFF")).drop(1)
             assertEquals(entries.size, cells.size)
             cells.zip(entries).forEach { (c, e) ->
                 assertEquals("seed $seed", if (e.isGiven) e.amount else null, c[3].toDoubleOrNull()); assertEquals("seed $seed", if (e.isGiven) null else e.amount, c[4].toDoubleOrNull())

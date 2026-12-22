@@ -20,6 +20,9 @@ import com.innovation313.roshankhata.data.ProductName
  * the kind of two-screens-two-rules problem [NameSearch] itself was written
  * to avoid.
  *
+ * A customer and a supplier are never in one group (the owner, 22 Dec 2026):
+ * the man the shop buys from and sells to keeps his two accounts.
+ *
  * Grouping is one pass, not a transitive chain across signals — a party that
  * shares a name with one record and a phone with a different, unrelated one
  * shows up in two group cards rather than one merged three-way suggestion.
@@ -71,7 +74,6 @@ object DuplicateDetector {
         members.map { it.partyId }.sorted().joinToString(",")
 
     fun find(all: List<Candidate>, dismissedKeys: Set<String> = emptySet()): List<Group> {
-        // Within one kind only (the owner, 22 Dec 2026): a customer and a supplier are two accounts, never offered as one.
         val nameGroups = all.groupBy { ProductName.normalised(it.name) to it.isCustomer }
             .filterKeys { it.first.isNotBlank() }
             .values

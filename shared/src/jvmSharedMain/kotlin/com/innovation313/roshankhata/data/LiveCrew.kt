@@ -34,6 +34,11 @@ object LiveCrew {
     private const val HOLD = "live_crew_hold:"       // + device → the line of its log this device says it has read, at most
     private const val WAITS = "live_crew_waits:"     // + device → joiners that device has not shown it knows (comma list)
     private const val PAIR_WAIT = "live_crew_pairwait" // on a joiner: "pair|sender" until the sender is heard
+    private const val NEW = "live_crew_new:"         // + device → {"name", "t"}: learned of within [NEW_MS]
+    private const val MISS = "live_crew_miss:"       // + device → the new ones it does not name yet (comma list)
+    private const val GONE = "live_crew_gone:"       // + device → when the owner removed it here: no other device's word brings it back
+    /** How long a device is still told to those that do not name it: long enough for every phone to come online once. */
+    private const val NEW_MS = 7L * 24 * 60 * 60_000L // 24 h on purpose
     private const val P_PEERS = "live_crew_p_peers"  // on a sender: the copy's {device: line} while a pairing waits
 
     private suspend fun SyncTx.meta(k: String): String? =
@@ -100,6 +105,8 @@ object LiveCrew {
         exec("INSERT OR IGNORE INTO sync_peers (device) VALUES (?)", listOf(device))
         exec("UPDATE sync_peers SET sent = MAX(sent, ?) WHERE device = ?", listOf(from, device))
         if (name != null) exec("UPDATE sync_peers SET name = ? WHERE device = ?", listOf(name, device))
+        setMeta(GONE + device, null)
+        setMeta(NEW + device, JSONObject().put("name", name ?: "").put("t", System.currentTimeMillis()).toString())
         val copy = meta(P_PEERS)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         setMeta(P_PEERS, null)
         val at = JSONObject()
@@ -121,10 +128,15 @@ object LiveCrew {
     /** The joiners still to be announced, for this device's messages; null when there are none. */
     suspend fun joinsOut(sql: SyncSql): JSONObject? = sql.read {
         if (!hasTables()) return@read null
-        val j = metaLike(JOIN)
-        if (j.isEmpty()) return@read null
         val out = JSONObject()
-        for ((d, v) in j) runCatching { out.put(d, JSONObject(v)) }
+        for ((d, v) in metaLike(JOIN)) runCatching { out.put(d, JSONObject(v)) }
+        // One that another device brought in, for those that do not name it yet (22 Dec 2026, H7-12): two phones joined at
+        // the same time through two devices each knew the old ones and never heard of each other.
+        val news = metaLike(NEW)
+        for (d in metaLike(MISS).values.flatMap { it.split(',') }.toSet()) {
+            val n = news[d]?.let { runCatching { JSONObject(it) }.getOrNull() } ?: continue
+            if (!out.has(d)) out.put(d, JSONObject().put("name", n.optString("name")).put("at", JSONObject()))
+        }
         out.takeIf { it.length() > 0 }
     }
 
@@ -137,6 +149,12 @@ object LiveCrew {
         if (!hasTables()) return@write
         // A joiner that speaks for itself is heard: the pairing it waited on is answered.
         meta(PAIR_WAIT)?.split('|')?.let { if (it.size == 2 && it[1] == from) setMeta(PAIR_WAIT, null) }
+        val now = System.currentTimeMillis()
+        val news = metaLike(NEW).filter { (d, v) ->
+            (now - (runCatching { JSONObject(v).optLong("t") }.getOrDefault(0L)) in 0..NEW_MS).also { if (!it) setMeta(NEW + d, null) }
+        }
+        val missing = news.keys.filter { it != from && it !in knows }
+        setMeta(MISS + from, missing.takeIf { it.isNotEmpty() }?.joinToString(","))
         val w = meta(WAITS + from) ?: return@write
         val left = w.split(',').filter { it.isNotBlank() && it !in knows }
         if (left.isEmpty()) {
@@ -160,7 +178,7 @@ object LiveCrew {
         val known = peers().keys
         val floor = meta("floor")?.toLongOrNull() ?: 0L
         for (d in joins.keys()) {
-            if (d == me || d in known) continue
+            if (d == me || d in known || meta(GONE + d) != null) continue
             if (!d.matches(Regex("[0-9a-f]{8,64}"))) continue
             val j = joins.optJSONObject(d) ?: continue
             val at = j.optJSONObject("at")
@@ -168,6 +186,7 @@ object LiveCrew {
             exec("INSERT OR IGNORE INTO sync_peers (device) VALUES (?)", listOf(d))
             exec("UPDATE sync_peers SET sent = ?, recv = 0 WHERE device = ?", listOf(line, d))
             j.optString("name").takeIf { it.isNotBlank() }?.let { exec("UPDATE sync_peers SET name = ? WHERE device = ?", listOf(it.take(60), d)) }
+            setMeta(NEW + d, JSONObject().put("name", j.optString("name").take(60)).put("t", System.currentTimeMillis()).toString())
         }
     }
 
@@ -243,6 +262,9 @@ object LiveCrew {
         setMeta(JOIN + device, null)
         setMeta(WAITS + device, null)
         setMeta(HOLD + device, null)
+        setMeta(NEW + device, null)
+        setMeta(MISS + device, null)
+        setMeta(GONE + device, System.currentTimeMillis().toString())
         meta(PAIR_WAIT)?.split('|')?.let { if (it.size == 2 && it[1] == device) setMeta(PAIR_WAIT, null) }
         val copy = meta(P_PEERS)?.let { runCatching { JSONObject(it) }.getOrNull() }
         if (copy != null && copy.has(device)) {

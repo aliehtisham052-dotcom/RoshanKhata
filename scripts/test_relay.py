@@ -544,6 +544,15 @@ def waris():
     x = {y["hid"]: y for y in o.get("heirs", [])}.get(h1, {})
     check("waris: the status shows askedAt and openAt", x.get("askedAt") == asked and x.get("openAt") == asked + day
           and isinstance(x.get("lastSeen"), int), x)
+    # The owner's push address (22 Dec 2026, H3-09): the Worker keeps it; the others say they have no such call.
+    s, o = wcall("POST", w + "/wake", owner, {"t": "a-test-address"})
+    check("waris: the owner's push address is kept, or the relay has no such call",
+          (s == 200 and o.get("wake") is True) or (s == 404 and o.get("why") == "no-such-path"), (s, o))
+    if s == 200:
+        s, o = wcall("POST", w + "/wake", secrets.token_hex(32), {"t": "other"})
+        check("waris: a wrong pass leaves no address", s == 403 and o.get("why") == "pass", (s, o))
+        s, o = wcall("POST", w + "/wake", owner, {"t": None})
+        check("waris: and it is taken away again", s == 200 and o.get("wake") is False, (s, o))
     s, o = wcall("GET", w + "/heir/" + h1 + "/open", p1)
     check("waris: open before the wait is 403 waiting", s == 403 and o.get("why") == "waiting" and o.get("openAt") == asked + day, (s, o))
     s, b, ct = wcall("GET", w + "/heir/" + h1 + "/snap?v=9&i=0", p1, raw=True)
@@ -656,7 +665,7 @@ def wlimits():
     s, o = wcall("POST", va + "/setup", secrets.token_hex(32))
     check("wlimits: and a wrong pass there is still refused pass", s == 403 and o.get("why") == "pass", (s, o))
 
-    # The vaults the junk sweep must keep or take: va an heir, vs a snapshot, vd an heir put and taken away again.
+    # The vaults the junk sweep must keep or take: va an heir (stays); vs a snapshot and no heir, vd an heir put and taken away again (both go).
     ha, pa = secrets.token_hex(8), secrets.token_hex(32)
     s, o = wcall("PUT", va + "/heir/" + ha, owner, {"passHash": sha(pa), "box": box, "wait": 1})
     check("wlimits: an heir is put", s == 200, (s, o))
@@ -699,7 +708,7 @@ def wlimits():
           (s, o.get("why"), o.get("seq"), len(o.get("parcels", []))))
 
     # Junk: a vault still bare 14 DAYs after its setup goes (PHP at a health call, Supabase at the keep-alive health
-    # call, the Worker at the vault's alarm); one with an heir or a snapshot stays.
+    # call, the Worker at the vault's alarm); one with an heir stays.
     if not 0 < day <= 2000:
         print("--   wlimits: the relay's DAY is not short; the junk checks need WARIS_DAY_MS")
         return
@@ -718,8 +727,14 @@ def wlimits():
     check("wlimits: so is one whose only heir was taken away", vd in gone, gone)
     s, o = wcall("GET", va + "/status", owner)
     check("wlimits: a vault with an heir stays", s == 200 and [h.get("hid") for h in o.get("heirs", [])] == [ha], (s, o))
+    # A copy nobody can open (22 Dec 2026, H7-13): gone 14 DAYs after the owner's last call, so it is not called meanwhile.
+    quiet = time.time()
+    time.sleep(14 * day / 1000.0 + 1.5)
+    health(keep)
+    time.sleep(1)
     s, o = wcall("GET", vs + "/status", owner)
-    check("wlimits: a vault with a snapshot stays", s == 200 and (o.get("snap") or {}).get("v") == 1, (s, o))
+    check("wlimits: a vault with a snapshot and no heir goes %d DAYs after its owner's last call" % 14,
+          s == 404 and o.get("why") == "unknown", (s, o, round(time.time() - quiet, 1)))
 
 
 def main():

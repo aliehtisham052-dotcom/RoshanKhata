@@ -47,5 +47,7 @@ class AndroidShopSettings(private val context: Context) : ShopSettings {
     override fun setSealChoice(choice: SealChoice) = BusinessProfile.setSealChoice(context, choice)
     override fun paymentOnReminder() = BusinessProfile.paymentOnReminder(context)
     override fun setPaymentOnReminder(enabled: Boolean) = BusinessProfile.setPaymentOnReminder(context, enabled)
+    override fun habits() = PhoneHabits.of(context, Businesses.active(context).id)
+    override fun setHabits(habits: ShopHabits) = PhoneHabits.put(context, Businesses.active(context).id, habits)
     override fun refreshDisplay() = ShopCalendar.refresh(context)
 }

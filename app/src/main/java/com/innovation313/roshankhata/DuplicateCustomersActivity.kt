@@ -167,7 +167,8 @@ class DuplicateCustomersActivity : BaseActivity() {
     private fun runMerge(loserIds: List<Long>, survivorId: Long, survivorName: String) {
         AppScope.launch {
             try {
-                dao.mergeParties(loserIds, survivorId)
+                // One left out (a customer made a supplier meanwhile, or gone) keeps his own photo: said as failed.
+                check(dao.mergeParties(loserIds, survivorId) == loserIds.size) { "not all merged" }
                 // File IO, not part of the DB transaction — deliberately
                 // after it succeeds, and harmless to repeat if this activity
                 // were ever re-entered mid-way, since it is a no-op once the

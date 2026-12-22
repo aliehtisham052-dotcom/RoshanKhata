@@ -361,7 +361,11 @@ data class EntryWithParty(
     val isGiven: Boolean,
     val note: String?,
     val entryNumber: String,
-    val timestamp: Long
+    val timestamp: Long,
+    /** For the accountant's file ([LedgerCsv], H2-21): whose account, how it was paid, and whether it is an opening balance. */
+    val isCustomer: Boolean = true,
+    val paymentMethod: String? = null,
+    val entryKind: String = EntryKind.NORMAL
 )
 
 /**

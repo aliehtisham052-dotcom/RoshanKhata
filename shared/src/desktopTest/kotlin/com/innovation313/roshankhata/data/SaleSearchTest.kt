@@ -22,4 +22,15 @@ class SaleSearchTest {
         assertEquals(listOf(1L), SaleSearch.matchingReturns(rows, "s-000101").map { it.id })
         assertEquals(listOf(2L), SaleSearch.matchingReturns(rows, "r-000002").map { it.id })
     }
+
+    /** A spelling that finds a customer in the Khata list finds his tickets (22 Dec 2026, H5-15). */
+    @Test
+    fun searchRuleIsTheKhataLists() {
+        val rows = listOf(sale(1, "S-000101-A", "Muhammad Aslam"), sale(2, "S-000102-A", "کامران"), sale(3, "S-000103-A", "Hina"))
+        for (q in listOf("mohammad", "aslm", "aslam", "کامران", "kamran")) {
+            assertEquals(q, rows.filter { com.innovation313.roshankhata.ui.NameSearch.matches(it.customerName!!, null, q) }, SaleSearch.matching(rows, q))
+        }
+        assertEquals(listOf(1L), SaleSearch.matching(rows, "Mohammad").map { it.id })
+        assertEquals(listOf(9L), SaleSearch.matchingReturns(listOf(ret(9, "R-000001-A", null, "Muhammad Aslam")), "mohammad").map { it.id })
+    }
 }

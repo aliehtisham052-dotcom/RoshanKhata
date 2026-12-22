@@ -59,10 +59,6 @@
     <string name="waris_remove_heir_body">%1$s دیگر نمی‌تواند دفترتان را درخواست کند. برای وارثان دیگر قفل تازه‌ای ساخته می‌شود.</string>
     <string name="waris_turn_off">خاموش کردن کلید وارث</string>
     <string name="waris_turn_off_body">نسخهٔ قفل‌شده و کلید هر وارث از رله‌ها پاک می‌شود. وارثانتان دیگر نمی‌توانند درخواست کنند.</string>
-    <string name="waris_restore_ask">در این پشتیبان این وارثان هستند: %1$s. آیا از این پس این گوشی مسئول آن‌ها باشد؟ تا پاسخ ندهید، درخواست وارث از این گوشی رد نمی‌شود.</string>
-    <string name="waris_restore_yes">بله، همین گوشی</string>
-    <string name="waris_restore_no">نه، گوشی دیگرم</string>
-    <string name="waris_restore_pick">چه کسانی وارث بمانند؟</string>
     <string name="waris_state_waiting_scan">در انتظار اسکن کد او</string>
     <string name="waris_state_linked">پیوند خورد</string>
     <string name="waris_state_asked">درخواست داد. اگر رد نکنید، در %1$s باز می‌شود.</string>
@@ -131,6 +127,13 @@
     <string name="waris_relay_refuses">یکی از رله‌ها دیگر کلید این گوشی را برای نسخهٔ قفل‌شدهٔ شما نمی‌پذیرد: شاید کس دیگری آن را آنجا در دست دارد. اگر این برطرف نشد، کلید وارث را خاموش و دوباره روشن کنید و وارثان خود را دوباره اضافه کنید.</string>
     <string name="waris_busy_today">یکی از رله‌ها امروز چیز بیشتری نمی‌پذیرد. لطفاً فردا دوباره امتحان کنید؛ برنامه هم خودش دوباره تلاش می‌کند.</string>
     <string name="waris_refusal_partial">رد شما هنوز به همهٔ رله‌ها نرسیده است. برنامه خودش به تلاش ادامه می‌دهد؛ اینترنت را روشن نگه دارید.</string>
+    <string name="waris_ask_restored">این دفتر از نسخه پشتیبان آمده است. شاید گوشی قدیمی هنوز به وارثان شما رسیدگی کند، پس این گوشی فقط تماشا می‌کند: درخواست را می‌بینید و می‌توانید رد کنید، و تا انتخاب نکنید چیز دیگری از اینجا تغییر نمی‌کند.</string>
+    <string name="waris_ask_moved">اکنون گوشی دیگری به وارثان شما رسیدگی می‌کند. این گوشی فقط تماشا می‌کند.</string>
+    <string name="waris_take_over">این گوشی برای وارثانم</string>
+    <string name="waris_take_over_title">چه کسی هنوز می‌تواند دفترتان را بخواهد؟</string>
+    <string name="waris_take_over_help">هر که علامت ندارد برای همیشه حذف می‌شود. گوشی دیگر رسیدگی به وارثان را پایان می‌دهد.</string>
+    <string name="waris_strangers">روی گوشی دیگر نام برده شده و در این دفتر نیست: %1$d. آنها هم حذف می‌شوند؛ اگر خواستید دوباره بیفزایید.</string>
+    <string name="waris_took_over">اکنون این گوشی به وارثان شما رسیدگی می‌کند.</string>
     <string name="coach_title_products">محصولات و موجودی</string>
     <string name="coach_desc_products">موجودی فعلی، تاریخ انقضای هر بچ و دفتر موجودی — همان که از فاکتورهایی که می‌نویسید خودکار ساخته می‌شود.</string>
     <string name="followup_title">پیگیری وصول</string>
@@ -2237,6 +2240,7 @@
     <string name="bill_scan_total">جمع: %1$s</string>
     <string name="bill_scan_item_line">%1$s — %2$s × %3$s = %4$s</string>
     <string name="bill_scan_expiry">انقضا: %1$s</string>
+    <string name="bill_scan_check_qty">این سطر را بررسی کنید: مقدار و نرخ شاید جابه‌جا باشند.</string>
     <string name="bill_scan_sum_matches">✓ جمع سطرها با جمع فاکتور برابر است</string>
     <string name="bill_scan_sum_differs">جمع سطرها %1$s است؛ فاکتور %2$s نوشته است. ممکن است سطری جا مانده باشد — پیش از ذخیره بررسی کنید.</string>
     <string name="bill_scan_no_items">هیچ سطر کالایی خوانده نشد؛ آن‌ها را دستی اضافه کنید.</string>
@@ -3961,6 +3965,8 @@
     <string name="merge_help">همه‌چیز این دفتر می‌ماند و آنچه نسخه دارد و اینجا نیست افزوده می‌شود — ثبت‌ها، صندوق، فاکتورها، مرجوعی‌ها، فاکتورهای تأمین‌کننده، چک‌ها — با تطبیق شناسهٔ هر ردیف، هرگز با مبلغ. اینجا چیزی تغییر نمی‌کند یا حذف نمی‌شود.</string>
     <string name="merge_preview">افزوده می‌شود: %1$s ثبت، %2$s ردیف صندوق، %3$s فاکتور صندوق، %4$s سابقهٔ دیگر؛ %5$s مشتری تازه، %6$s کالای تازه.</string>
     <string name="merge_changed">%1$s ردیف در نسخه هم تغییر کرده یا حذف شده: این دفتر نسخهٔ خود را نگه می‌دارد.</string>
+    <string name="merge_written_twice">در هر دو نسخه تسویه شده: %1$s چک یا سفارش. یک پرداخت یا فاکتور می‌ماند و دیگری به سطل بازیافت می‌رود.</string>
+    <string name="merge_returned_twice">کالای برگشتی در هر دو نسخه، بیشتر از فروش: %1$s فاکتور پیشخوان. بعداً بررسی کنید.</string>
     <string name="merge_other_shop">نام نسخه %1$s است — بررسی کنید که دفتر همین فروشگاه باشد.</string>
     <string name="merge_done">%1$s ردیف از نسخه افزوده شد (%2$s شماره‌گذاری دوباره).</string>
     <string name="merge_nothing">نسخه چیزی ندارد که این دفتر نداشته باشد.</string>
@@ -4224,7 +4230,7 @@
     <string name="drive_disconnect_ask">اتصال Google Drive قطع شود؟ پشتیبان‌گیری خودکار تا اتصال دوباره متوقف می‌شود. پشتیبان‌های موجود در Drive همان‌جا می‌مانند.</string>
     <string name="restore_photos_missing">عکس‌های این‌ها بازگردانی نشد: %1$s</string>
     <string name="conflict_stands_twice">این پرداخت دو بار ثبت است: روی هر دو دستگاه نوشته شده. بررسی کنید و یکی را حذف کنید.</string>
-    <string name="conflict_twice_binned">یک چک روی هر دو دستگاه وصول‌شده ثبت شد. یک پرداخت نگه داشته شد؛ این یکی در سطل بازیافت است.</string>
+    <string name="conflict_one_payment_kept">این چک روی دو دستگاه وصول شد. یک پرداخت نگه داشته شد و دیگری در سطل بازیافت است.</string>
     <string name="conflict_entry">ثبت</string>
     <string name="conflict_clear_ask">این تفاوت پاک شود؟ دیگر نمی‌توانید آن را ببینید.</string>
     <string name="audit_cheque_added">چک اضافه شد</string>
@@ -4356,6 +4362,13 @@
     <string name="import_not_a_list">این فایل فهرستی نیست که برنامه بتواند بخواند. یک فایل CSV انتخاب کنید.</string>
     <string name="import_total_rows">ردیف‌های جمع کل کنار گذاشته شد: %1$d</string>
     <string name="import_twice">نام تکراری در این فایل، کنار گذاشته شد: %1$s</string>
+    <string name="import_ask_kind">افراد این فایل چه کسانی هستند؟</string>
+    <string name="import_same_name">نام تکراری در این فایل، پس شماره‌ای افزوده شد، مانند “Ali (2)”: %1$d</string>
+    <string name="import_undo">لغو ورود</string>
+    <string name="import_undo_body">افرادی که آخرین ورود آورد (%1$d) با مانده آغازین خود به سطل بازیافت می‌روند. هر که ثبت تازه‌تری دارد می‌ماند.</string>
+    <string name="import_undone_title">ورود لغو شد</string>
+    <string name="import_undone">به سطل بازیافت رفت: %1$d</string>
+    <string name="import_undone_left">در دفتر ماندند، ثبت تازه‌تر دارند: %1$d</string>
     <string name="import_in_bin">در سطل بازیافت، کنار گذاشته شد: %1$d</string>
     <string name="import_suppliers">تأمین‌کنندگان در میان آن‌ها: %1$d</string>
     <string name="import_last_rows">آخرین ردیف‌های فایل</string>

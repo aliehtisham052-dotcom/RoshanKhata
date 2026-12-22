@@ -525,6 +525,62 @@ class LiveCloudTest {
     }
 
     /**
+     * Two phones joined at the same moment through two different devices (22 Dec 2026, H7-12): each knew the two old ones
+     * and nobody told either of the other, so what one wrote never came to the other. Each device now tells the ones it
+     * learned of to whoever does not name them; one the owner removed is not brought back by that.
+     */
+    @Test
+    fun `two phones that join at once through two devices hear of each other`() = runBlocking {
+        both(2)
+        val b = DesktopDatabase.open(dir.resolve("phone-b.db"))
+        val d = DesktopDatabase.open(dir.resolve("phone-d.db"))
+        try {
+            val aSql = phone.syncSql(); val cSql = pc.syncSql(); val bSql = b.syncSql(); val dSql = d.syncSql()
+            suspend fun give(from: KhataDatabase, to: KhataDatabase, install: String, name: String) {
+                val fSql = from.syncSql(); val tSql = to.syncSql()
+                val peersAtCopy = LiveCrew.offerPeers(fSql)
+                LiveCrew.holdForCopy(fSql, peersAtCopy)
+                val seq = LiveSync.lastSeq(fSql)
+                val text = java.io.StringWriter().also { BackupCodec.exportTo(from.khataDao(), "Shop", JSONObject(), it) }.toString()
+                val fId = LiveSync.identity(fSql)!!
+                val pair = LiveSync.newHex(8)
+                val offer = LiveWire.Offer(fId.book, fId.key, fId.device, "Sender", seq, ByteArray(0), LiveSync.nextJoinerMark(fSql), pair, peers = peersAtCopy)
+                LiveRound.setPending(fSql, LiveRound.Target(listOf("192.168.1.9"), 47313, seq, name, pair = pair, phone = true), wasOff = false)
+                BackupCodec.restoreLedger(to.khataDao(), BackupCodec.parseText(text).second!!)
+                to.khataDao().setSetting(BookSettings.LIVE_RELAY, "1")
+                LiveCrew.join(tSql, install, name, offer, offer.peers)
+            }
+            give(phone, b, "install-b", "Phone B")
+            give(pc, d, "install-d", "Phone D")
+            suspend fun all(times: Int) = repeat(times) {
+                clock += 1000
+                for (s in listOf(aSql, cSql, bSql, dSql)) {
+                    val res = LiveCloud.round(s, relay, "https://relay.test", clock) { false }
+                    assertTrue("$res", res is LiveCloud.Result.Done)
+                }
+            }
+            all(8)
+            b.khataDao().insertParty(Party(name = "Written on B"))
+            d.khataDao().insertParty(Party(name = "Written on D"))
+            all(8)
+            for (s in listOf(aSql, cSql, bSql, dSql)) assertEquals(3, LiveSync.state(s).peers.size)
+            for (db in listOf(phone, pc, b, d)) {
+                val names = db.khataDao().allPartiesForBackup().map { it.name }
+                for (n in listOf("Written on B", "Written on D")) assertEquals(n, 1, names.count { it == n })
+            }
+            assertEquals(1, listOf(aSql, cSql, bSql, dSql).map { LiveSync.fingerprint(it) }.toSet().size)
+            assertEquals("everyone knows everyone: nothing more is announced", listOf(null, null), listOf(aSql, cSql).map { LiveCrew.joinsOut(it) })
+            // Phone D is lost and removed on the computer: the others still name it, and it does not come back there.
+            val lost = LiveSync.identity(dSql)!!.device
+            LiveForget.device(cSql, lost)
+            repeat(4) { clock += 1000; for (s in listOf(aSql, cSql, bSql)) LiveCloud.round(s, relay, "https://relay.test", clock) { false } }
+            assertTrue(LiveSync.state(cSql).peers.none { it.device == lost })
+        } finally {
+            b.close(); d.close()
+        }
+    }
+
+    /**
      * Letters in a chain of pairings (23 Oct 2026, the review report R05): the owner's phone gives the book to a
      * second phone, which gives it to a third; each joiner's letter is new to every device, so no two devices print
      * the same S- number. Two devices that come to one letter anyway (an older pairing) are moved apart by the

@@ -47,15 +47,34 @@ fun ImportPreviewDialog(
 ) {
     val c = LocalRoshanColors.current
     var owesMe by remember { mutableStateOf(true) }
+    // Customers or suppliers, asked when the file does not say (the owner, 22 Dec 2026): null until answered.
+    val asks = read != null && incoming != null && CsvImport.asksKind(read.rows)
+    var customers by remember { mutableStateOf<Boolean?>(null) }
+    val chosen = customers
+    @Suppress("NAME_SHADOWING")
+    val incoming = if (asks && chosen != null) remember(chosen, incoming) { incoming!!.asKind(chosen) } else incoming
+    @Suppress("NAME_SHADOWING")
+    val fresh = if (asks) incoming!!.fresh else fresh
+    @Suppress("NAME_SHADOWING")
+    val skipped = if (asks) incoming!!.skipped else skipped
     val rows = CsvImport.signed(fresh, owesMe)
     val title = word(W.import_csv)
     // In the app's frame (Marhala 4): the figures and the sign's choice first, Import the one accent button.
     AppDialog(onCloseRequest = onCancel, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(600.dp))) {
         DialogFrame(title, onClose = onCancel, footer = {
             CancelButton(onCancel, kind = ButtonKind.STANDARD)
-            FluentButton(word(W.import_csv_go), { onImport(rows) }, kind = ButtonKind.ACCENT, enabled = rows.isNotEmpty())
+            FluentButton(word(W.import_csv_go), { onImport(rows) }, kind = ButtonKind.ACCENT, enabled = rows.isNotEmpty() && (!asks || chosen != null))
         }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (asks) {
+                    Text(word(W.import_ask_kind), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        for (one in listOf(true, false)) FluentButton(
+                            word(if (one) W.filter_type_customers else W.filter_type_suppliers), { customers = one },
+                            kind = if (chosen == one) ButtonKind.ACCENT else ButtonKind.STANDARD
+                        )
+                    }
+                }
                 // Two figures, never one net (25 Oct 2026, the audit): what comes in to collect and what
                 // comes in owed out, each with its side, so flipping the file's sign shows on screen.
                 Text(plural(WP.customer_count, rows.size, rows.size), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -81,6 +100,7 @@ fun ImportPreviewDialog(
                         Text(word(W.import_twice, twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.ltr(Format.money(kotlin.math.abs(it.balance))) }), color = c.owedToMe, fontSize = 13.sp)
                         if (twice.size > 5) Text(word(W.showing_some, 5, twice.size), color = c.textMuted, fontSize = 12.sp)
                     }
+                    if (left.sameName > 0) Text(word(W.import_same_name, left.sameName), color = c.ink, fontSize = 13.sp)
                     if (left.inBin.isNotEmpty()) Text(word(W.import_in_bin, left.inBin.size), color = c.textMuted, fontSize = 13.sp)
                 }
                 if (skipped > 0) Text(word(W.import_csv_skipped, skipped), color = c.textMuted, fontSize = 13.sp)

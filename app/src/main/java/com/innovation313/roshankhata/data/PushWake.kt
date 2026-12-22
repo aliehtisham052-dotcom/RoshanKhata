@@ -33,6 +33,7 @@ object PushWake {
 
     private const val PREFS = "push_wake"
     private const val TOKEN = "token"
+    private const val HEIRS = "heirs"
     /** At most one ask for a token in this long, when Firebase could not give one. */
     private const val ASK_GAP_MS = 10 * 60_000L
 
@@ -69,8 +70,37 @@ object PushWake {
         return null
     }
 
+    /**
+     * The heirs' door needs the token too (22 Dec 2026, H3-09): with [on] this phone's address for the relays, asked for
+     * when there is none yet (null until it came); off, the token goes when live sync does not hold it.
+     */
+    fun forHeirs(context: Context, on: Boolean, liveHere: Boolean = false): String? {
+        if (on) {
+            if (available(context)) prefs(context).edit().putBoolean(HEIRS, true).apply()
+            return address(context)
+        }
+        if (prefs(context).getBoolean(HEIRS, false)) {
+            prefs(context).edit().remove(HEIRS).apply()
+            if (!liveHere) off(context)
+        }
+        return null
+    }
+
+    /** An heir asked, says the relay: his shop's status is read now and told, within Firebase's time for a message. */
+    fun heirAsked(context: Context, vault: String) {
+        if (!WakeRoute.validBook(vault)) return
+        val app = context.applicationContext
+        try {
+            within<Unit>(9_000L, Unit) { withTimeoutOrNull(8_000L) { WarisAndroid.readNow(app, vault) } }
+        } catch (e: Exception) {
+            // The twice-daily run reads it.
+        }
+    }
+
     /** The relay turned off on this phone: Firebase forgets this phone's token, and it is not asked again. */
-    fun off(context: Context) {
+    fun off(context: Context, erasing: Boolean = false) {
+        // A phone that looks after heirs keeps its address: without it nobody tells the owner that one asked.
+        if (!erasing && prefs(context).getBoolean(HEIRS, false)) return
         // Offline, deleteToken fails: the deletion stays owed and is tried again from [tell] (8 Nov 2026 review L40).
         prefs(context).edit().remove(TOKEN).putBoolean("delete_owed", true).apply()
         deleteOwed(context)

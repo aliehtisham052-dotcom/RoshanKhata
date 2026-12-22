@@ -220,6 +220,7 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.PRICE_CHANGED -> words.text(W.audit_price_changed)
     AuditAction.SIGN_IN -> words.text(W.audit_sign_in)
     AuditAction.RESTORE -> words.text(W.audit_restore)
+    AuditAction.IMPORT_UNDONE -> words.text(W.import_undone_title)
     AuditAction.EXPORT -> {
         // Older khata-link rows were written as an export of a customer's page; the menu's words in the detail tell which.
         val d = a.detail.orEmpty()

@@ -320,4 +320,16 @@ class AnswerFiguresStaffTest : AnswerFigureBase() {
         }
         Access.signOut()
     }
+
+    /** A helper's phone has nobody signed in, so every permission reads true there: "how many staff" gave him the count (22 Dec 2026). */
+    @Test
+    fun aHelperIsNotToldHowManyWorkHere() = blocking {
+        val p = people("staff-helper")
+        val q = Hudhud.Ask.Count(Hudhud.Thing.STAFF)
+        assertEquals("the control: the owner is told", 3.0, num(ask(p.dao, q).figure), 0.0)
+        val card = AnswerFacts.count(HudhudRolesEnv(now, viewer = true), p.dao, Hudhud.Thing.STAFF, null, p.dao.partiesWithBalanceOnce())
+        assertNull(card.figure)
+        assertTrue(card.rows.isEmpty())
+        assertEquals(listOf(env().getString(W.hudhud_owner_only_exact)), card.lines)
+    }
 }

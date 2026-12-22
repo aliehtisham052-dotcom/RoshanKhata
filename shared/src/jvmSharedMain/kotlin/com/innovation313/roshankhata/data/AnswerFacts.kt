@@ -1032,8 +1032,9 @@ object AnswerFacts {
                         v.low.size.takeIf { it > 0 }?.let { line(c, W.hudhud_t_low, n(it)) }),
                     ScreenId.PRODUCTS)
             }
-            // Staff is the owner's screen (STAFF): who works here is his to know, not a cashier's or a manager's.
-            Hudhud.Thing.STAFF -> if (!staff()) ownerExact(c, c.getString(W.hudhud_t_staff))
+            // Staff is the owner's screen (STAFF): who works here is his to know, not a cashier's or a manager's, nor a helper's (nobody
+            // is signed in on his read-only phone, so STAFF reads true there).
+            Hudhud.Thing.STAFF -> if (!staff() || c.viewer()) ownerExact(c, c.getString(W.hudhud_t_staff))
             else counted(c, W.hudhud_t_staff, null, dao.staffCardsOnce().count { it.isActive }, emptyList(), ScreenId.STAFF)
             Hudhud.Thing.ENTRIES -> {
                 val shown = dao.entryCountBetween(from, to)

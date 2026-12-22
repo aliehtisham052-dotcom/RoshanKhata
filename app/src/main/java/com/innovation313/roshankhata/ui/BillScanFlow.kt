@@ -382,6 +382,7 @@ class BillScanFlow(
                         ))
                         item.batch?.let { append("\n").append(activity.getString(R.string.batch_label, it)) }
                         item.expiry?.let { append("\n").append(activity.getString(R.string.bill_scan_expiry, Format.dateOnly(it))) }
+                        if (item.checkQuantity) append("\n").append(activity.getString(R.string.bill_scan_check_qty))
                     }
                     setTextColor(activity.getColor(R.color.ink))
                     setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
