@@ -90,6 +90,14 @@ class RowLayoutGuardsTest {
         }
     }
 
+    /** The entry rows of the customer page too (22 Dec 2026): a big amount and balance squeezed the date to a few letters. */
+    @Test
+    fun `the entry row's adapter stacks its figures`() {
+        val root = listOf("src/main/java", "app/src/main/java").map { java.io.File(it) }.first { it.isDirectory }
+        val row = java.io.File(root, "com/innovation313/roshankhata/ui/EntryAdapter.kt").readText()
+        org.junit.Assert.assertTrue(row.contains("TextFit.stackWhenLarge(v.findViewById(R.id.colEntryText), figures)"))
+    }
+
     @Test
     fun `asked twice it moves the figure once`() {
         val r = Row(scaled(TextFit.STACK_SCALE + 0.3f))

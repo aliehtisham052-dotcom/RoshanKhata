@@ -11,10 +11,18 @@ class ContactsTest {
     @Test
     fun `blanks are dropped and one number shows once however it is written`() {
         val out = Contacts.fromRows(
-            listOf("Aslam" to "0300-1234567", "Aslam Home" to "+92 300 1234567", "" to "0311", "Bilal" to null, "Rashid" to "0321 7654321"),
+            listOf("Aslam" to "0300-1234567", "aslam" to "+92 300 1234567", "" to "0311", "Bilal" to null, "Rashid" to "0321 7654321"),
             existingPhones = emptyList()
         )
         assertEquals(listOf("Aslam", "Rashid"), out.map { it.name })
+    }
+
+    /** Two people on one phone are two contacts (H2-23): the second was missing from the list with nothing said. */
+    @Test
+    fun fatherAndSonOnOnePhone() {
+        val out = Contacts.fromRows(listOf("Kamran" to "0300 1234567", "Bilal" to "03001234567"), existingPhones = emptyList())
+        assertEquals(listOf("Bilal", "Kamran"), out.map { it.name })
+        assertEquals(2, out.map { it.key }.toSet().size)
     }
 
     @Test

@@ -624,6 +624,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="top|start"
+            android:hint="@string/note_optional"
             android:maxLength="500"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textCapSentences"
