@@ -14,6 +14,8 @@ internal object HudhudGate {
 
     fun settings() = AnswerGate.settings()
 
+    fun hudhud() = AnswerGate.hudhud()
+
     /** The words (a resource) that say who may open [screen] on a counter phone; null: anyone signed in may open it. */
     fun pageLimit(screen: Class<*>?): Int? {
         val p = AccessUi.needs(screen ?: return null) ?: return null

@@ -53,7 +53,9 @@ object Access {
         /** Changing or removing what is already written: entries, parties, cashbook rows, cheques, bills, the bin. */
         EDIT_BOOK,
         /** The shop's figures: sales report, profit, insights, cash flow, zakat, the khata report. */
-        REPORTS
+        REPORTS,
+        /** Hudhud's own settings on this device: his voice, pace and sounds, what he calls the owner, matters of faith (22 Dec 2026). */
+        HUDHUD
     }
 
     /** Of the subtotal: what a cashier may give off a ticket without asking. */

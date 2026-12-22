@@ -194,7 +194,7 @@ class ViewerDao(private val real: KhataDao) : KhataDao by real {
     override suspend fun restoreBillItems(items: List<BillItem>): Unit = refused()
     override suspend fun insertProduct(product: Product): Long = refused()
     override suspend fun updateProduct(product: Product): Unit = refused()
-    override suspend fun editProduct(before: Product, after: Product, user: String?): Boolean = refused()
+    override suspend fun editProduct(before: Product, after: Product, user: String?, allowedBy: String?): Boolean = refused()
     override suspend fun restoreProduct(id: Long): Unit = refused()
     override suspend fun findOrCreateProduct(name: String, category: String?, defaultUnit: String?): Product = refused()
     override suspend fun addProduct(product: Product): ProductAdd = refused()

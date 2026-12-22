@@ -457,7 +457,7 @@ more	auto_title	group=data;target=AccessUi.switches	ANSWERED	tier=OPEN;ask=Autom
 more	duplicate_customers	group=data;target=DuplicateCustomersActivity	ANSWERED	tier=NEVER;ask=Help;why=the screen_duplicates page says where it is and what it does, he never opens it and never does it
 more	help_support	group=help;target=HelpActivity	OPEN	tier=OPEN
 more	hudhud_greet_title	group=display;target=AccessUi.switches	NOT-ASKED	tier=NEVER;why=by the owner's decision D3 (25 Nov 2026) he changes only the text size and the theme, so his morning greeting is switched by the owner's own tap (More > Morning greeting, or the greeting's own close button for the day)
-more	hudhud_voice_title	group=display;target=HudhudVoiceSheet.show	ANSWERED	tier=LOOK;ask=Voice;why=the voice questions change his own voice, pace and switch
+more	hudhud_voice_title	group=display;target=AccessUi.hudhudSettings	ANSWERED	tier=LOOK;ask=Voice;why=the voice questions change his own voice, pace and switch
 more	language	group=display;target=LanguageActivity	OPEN	tier=OPEN
 more	mera_khata_title	group=data;target=MeraKhataActivity	OPEN	tier=OPEN
 more	notebook_title	group=display;target=NotebookActivity	NOT-ASKED	tier=NEVER;why=a door to the owner's notebook screen (owner only), he never opens it and never writes a note himself

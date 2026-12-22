@@ -168,11 +168,13 @@ fun CounterSalePane(
     val openShifts by remember { dao.observeOpenShifts() }.collectAsState(emptyList())
     val myShift = openShifts.firstOrNull { it.user == com.innovation313.roshankhata.data.Access.userName }
     if (shifting) {
+        // A cashier's shift figures are dots; a manager's or the owner's PIN shows them until this window closes.
+        val shiftFigures = rememberShopFigures()
         AppDialog(onCloseRequest = { shifting = false }, onPreviewKeyEvent = escCloses { shifting = false }, title = word(W.shift_title), state = rememberDialogState(width = fitW(560.dp), height = fitH(720.dp))) {
             DialogFrame(word(W.shift_title), onClose = { shifting = false }, scroll = false, footer = {
                 FluentButton(word(W.close), { shifting = false }, kind = ButtonKind.STANDARD)
             }) {
-                com.innovation313.roshankhata.screens.ShiftScreen(dao, Modifier.fillMaxSize(), onChanged = { tick++ })
+                com.innovation313.roshankhata.screens.ShiftScreen(dao, Modifier.fillMaxSize(), lent = shiftFigures.open, onLook = { shiftFigures.ask() }, onChanged = { tick++ })
             }
         }
     }

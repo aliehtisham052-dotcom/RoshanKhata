@@ -371,7 +371,8 @@ fun ProductsPane(
         onStartedBuyers()
     }
     var editing by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
-    editing?.let { ProductEditDialog(dao, it) { editing = null } }
+    var editingBy by remember { mutableStateOf<String?>(null) }
+    editing?.let { ProductEditDialog(dao, it, editingBy) { editing = null } }
     // The list as a spreadsheet and back, and the labels (POS Phase 2).
     val scope = rememberSaveScope()
     val importing = rememberSaving()
@@ -522,7 +523,7 @@ fun ProductsPane(
                         Spacer(Modifier.width(12.dp))
                         p.salePrice?.let { Text(Format.money(it), color = c.ink, fontSize = 14.sp) }
                         // A change to the book: a cashier is asked for a PIN, as Add asks (RK-266).
-                        FluentButton(word(W.edit), { Gates.edit { editing = p } }, kind = ButtonKind.SUBTLE)
+                        FluentButton(word(W.edit), { Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> editingBy = by; editing = p } }, kind = ButtonKind.SUBTLE)
                     }
                 }
                 Rule()

@@ -38,7 +38,13 @@ class ProductPriceAuditTest {
         assertTrue(s.contains("costPrice = if (seesCost) typed(cost)?.let { Calc.evalPad(it) } else product.costPrice"))
         assertTrue(s.contains("mutableStateOf(product.costPrice?.takeIf { seesCost }"))
         assertFalse("the whole old row is never written back (RK-053)", s.contains("dao.updateProduct("))
-        assertTrue("Edit asks as Add asks (RK-266)", paneSource("RecordsPanes.kt").contains("Gates.edit { editing = p }"))
+        for (page in listOf("RecordsPanes.kt", "RateListPane.kt")) {
+            val p = paneSource(page)
+            assertTrue("$page: Edit asks as Add asks (RK-266), and hands on whose PIN it was",
+                p.contains("Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> editingBy = by; editing = p }"))
+            assertTrue(page, p.contains("ProductEditDialog(dao, it, editingBy)"))
+        }
+        assertTrue(s.contains("dao.editProduct(product, updated, allowedBy = allowedBy)"))
     }
 
     @Test

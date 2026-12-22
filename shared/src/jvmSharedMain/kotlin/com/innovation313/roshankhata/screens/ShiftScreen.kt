@@ -65,14 +65,20 @@ import kotlinx.coroutines.withContext
  * the day's close does ([KhataDao.closeShift] refuses it otherwise). The owner
  * and a manager see every open shift and may close one left open; the hours
  * on the clock come from the same rows (the time clock).
+ *
+ * A cashier sees dots for his shift's figures and closes it blind (the owner's yes 22 Dec 2026, as the drawer of Close the
+ * day, H4-13): what should be there and by how much his count differs are not said, only that a reason is needed once he
+ * closes. [lent]: a manager's or the owner's PIN showed them for this look; [onLook] asks for it (null: no way to ask).
  */
 @Composable
-fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> Unit = {}) {
+fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = false, onLook: (() -> Unit)? = null, onChanged: () -> Unit = {}) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
     val scope = rememberCoroutineScope()
     val me = Access.userName
     val seeAll = Access.can(Access.Permission.REPORTS)
+    val figuresOpen = seeAll || lent
+    fun shown(figure: String) = if (figuresOpen) figure else FIGURE_DOTS
     val open by remember { dao.observeOpenShifts() }.collectAsState(emptyList())
     val recent by remember { dao.observeShifts(60) }.collectAsState(emptyList())
     val mine = open.firstOrNull { it.user == me }
@@ -148,21 +154,23 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
                 else {
                     // The close's own rule ([ShiftMath.expectedOf]): the figure shown is the figure kept.
                     val expected = ShiftMath.expectedOf(now)
-                    Figure(word(W.dc_opening), Format.money(closing.openingFloat))
-                    Figure(word(W.shift_cash_sales), Format.money(now.taken))
-                    Figure(word(W.shift_cash_refunds), if (now.back > 0.0) "−" + Format.money(now.back) else Format.money(0.0))
+                    Figure(word(W.dc_opening), shown(Format.money(closing.openingFloat)))
+                    Figure(word(W.shift_cash_sales), shown(Format.money(now.taken)))
+                    Figure(word(W.shift_cash_refunds), shown(if (now.back > 0.0) "−" + Format.money(now.back) else Format.money(0.0)))
                     // A named person's cash by hand; the owner's shift has none to show (his rows carry no name).
                     if (closing.user != null) {
-                        Figure(word(W.z_cash_in), Format.money(now.handIn))
-                        Figure(word(W.z_cash_out), if (now.handOut > 0.0) "−" + Format.money(now.handOut) else Format.money(0.0))
+                        Figure(word(W.z_cash_in), shown(Format.money(now.handIn)))
+                        Figure(word(W.z_cash_out), shown(if (now.handOut > 0.0) "−" + Format.money(now.handOut) else Format.money(0.0)))
                     }
                     HorizontalDivider(color = c.line)
                     // With its minus, as the day report prints it (RK-210): a refund out of an empty drawer is − Rs 500.
-                    Figure(word(W.z_expected), Format.signedIfNegative(expected), bold = true)
+                    Figure(word(W.z_expected), shown(Format.signedIfNegative(expected)), bold = true)
+                    if (!figuresOpen && onLook != null) LookButton(onLook)
                     CalcField(countedText, { countedText = it }, Modifier.fillMaxWidth(), label = word(W.dc_counted))
                     val counted = amount(countedText)
                     val difference = counted?.let { LineMath.round(it - expected) }
-                    val differs = difference != null && com.innovation313.roshankhata.data.Money.isNotZero(difference)
+                    // Not while he may not read the figures: the row, or the reason's box coming and going as he types, would tell him.
+                    val differs = figuresOpen && difference != null && com.innovation313.roshankhata.data.Money.isNotZero(difference)
                     if (difference != null && differs) Figure(word(W.z_variance), signed(difference), color = if (difference < 0) c.owedToMe else c.iOwe, bold = true)
                     if (differs || askReason)
                         OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth().tabLeaves(), label = { Text(word(W.z_variance_reason)) })
@@ -187,7 +195,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
                                     val r = withContext(Dispatchers.IO) { runCatching { dao.closeShift(id, n, reason) } }
                                     told = r.fold({ s ->
                                         countedText = ""; reason = ""; chosen = null
-                                        words.text(W.shift_closed) + " · " + words.text(W.z_variance) + ": " + signed(s.difference ?: 0.0)
+                                        words.text(W.shift_closed) + if (figuresOpen) " · " + words.text(W.z_variance) + ": " + signed(s.difference ?: 0.0) else ""
                                     }, { e ->
                                         // The reason by its type, never by an English sentence (RK-142); what is typed stays.
                                         val noReason = (e as? ShiftRefused)?.why == ShiftRefused.Why.REASON_NEEDED
@@ -198,7 +206,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
                                 }
                             }
                         },
-                        enabled = counted != null && !needsReason && !busy,
+                        enabled = counted != null && (!needsReason || !figuresOpen) && !busy,
                         colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
                     ) { Text(word(W.shift_close), fontWeight = FontWeight.Bold) }
                 }
@@ -236,6 +244,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
         val closed = shown.filter { !it.isOpen }
         if (closed.isNotEmpty()) {
             Section(word(W.shift_recent))
+            if (closing == null && !figuresOpen && onLook != null) LookButton(onLook)
             closed.forEach { s ->
                 Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(10.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,16 +252,24 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, onChanged: () -> U
                         Text(words.text(W.shift_hours, Calc.trim(Math.round((s.hours ?: 0.0) * 100.0) / 100.0)), color = c.inkSoft, fontSize = 13.sp)
                     }
                     Text(Format.dateTime(s.openedAt) + " – " + Format.dateTime(s.closedAt ?: s.openedAt), color = c.textMuted, fontSize = 12.sp)
-                    Figure(word(W.z_expected), Format.signedIfNegative(s.expected ?: 0.0))
-                    Figure(word(W.dc_counted), Format.money(s.counted ?: 0.0))
+                    Figure(word(W.z_expected), shown(Format.signedIfNegative(s.expected ?: 0.0)))
+                    Figure(word(W.dc_counted), shown(Format.money(s.counted ?: 0.0)))
                     val d = s.difference ?: 0.0
-                    if (com.innovation313.roshankhata.data.Money.isNotZero(d)) Figure(word(W.z_variance), signed(d), color = if (d < 0) c.owedToMe else c.iOwe, bold = true)
+                    if (figuresOpen && com.innovation313.roshankhata.data.Money.isNotZero(d)) Figure(word(W.z_variance), signed(d), color = if (d < 0) c.owedToMe else c.iOwe, bold = true)
                     s.note?.let { Text(it, color = c.inkSoft, fontSize = 12.sp) }
                 }
             }
         }
     }
 }
+
+/** Three dots, for a figure the person signed in may not read (the phone's BalancePrivacy.MASK_SHORT). */
+private const val FIGURE_DOTS = "\u2022 \u2022 \u2022"
+
+/** A cashier's way to the figures: a manager's or the owner's PIN for one look. */
+@Composable
+private fun LookButton(onLook: () -> Unit) =
+    OutlinedButton(onClick = onLook) { Text(word(W.shift_figures_show), color = LocalRoshanColors.current.ink) }
 
 /** A difference with its sign: short is "−", over is "+". */
 private fun signed(d: Double): String = (if (d < 0) "−" else if (d > 0) "+" else "") + Format.money(kotlin.math.abs(d))

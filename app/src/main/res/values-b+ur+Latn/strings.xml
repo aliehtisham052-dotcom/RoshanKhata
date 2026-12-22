@@ -3876,6 +3876,7 @@
     <string name="shift_week_hours">Ghante, pichhle 7 din</string>
     <string name="shift_closed">Shift band ho gayi</string>
     <string name="shift_of">Shift: %1$s</string>
+    <string name="shift_figures_show">Raqmein dikhayein</string>
     <string name="shift_cash_sales">Sale par li gayi naqdi</string>
     <string name="shift_cash_refunds">Wapsi par lautayi gayi naqdi</string>
     <string name="audit_shift_opened">Shift shuru hui</string>
@@ -3988,6 +3989,7 @@
     <string name="audit_party_merged">Gahak mila diye gaye</string>
     <string name="audit_party_added">Gahak shamil kiya gaya</string>
     <string name="audit_product_added">Product shamil ki gayi</string>
+    <string name="audit_product_edited">Product ki tafseel badli gayi</string>
     <string name="audit_bill_added">Supplier bill shamil kiya gaya</string>
     <string name="audit_plan_next_due">Qist ki agli tareekh badli gayi</string>
     <string name="audit_plan_added">Qiston ka plan shamil kiya gaya</string>

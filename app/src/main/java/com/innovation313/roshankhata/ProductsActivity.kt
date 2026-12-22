@@ -629,9 +629,10 @@ class ProductsActivity : BaseActivity() {
      * the best moment to answer these questions, and two forms asking them
      * would eventually ask them differently.
      */
-    private fun openEditForm(id: Long, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
+    private fun openEditForm(id: Long, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) = ProductDetailsDialog.edit(this, dao, typed) { by ->
         lifecycleScope.launch {
             val product = dao.productById(id) ?: return@launch
+            if (isFinishing || isDestroyed) return@launch
             ProductDetailsDialog.show(
                 activity = this@ProductsActivity,
                 product = product,
@@ -640,7 +641,8 @@ class ProductsActivity : BaseActivity() {
                 // save can change.
                 onSaved = { refresh() },
                 keep = formKeep,
-                typedBefore = typed
+                typedBefore = typed,
+                allowedBy = by
             )
         }
     }

@@ -602,7 +602,8 @@ fun HudhudPanel(
                 aliasCard = result.aliasCard
                 // The Personal questions follow a matter of faith where he chose to see them; elsewhere they are offered once, quietly.
                 personal = result.card.reverent && faith.showsPersonal
-                if (result.card.reverent && !faith.showsPersonal && env.faithOfferDue()) {
+                // It changes one of his settings: not offered to a cashier (22 Dec 2026).
+                if (result.card.reverent && !faith.showsPersonal && AnswerGate.hudhud() && env.faithOfferDue()) {
                     env.faithOfferTold()
                     offering = true
                 }
@@ -676,10 +677,12 @@ fun HudhudPanel(
         if (offering) {
             Text(word(W.hudhud_faith_offer), color = c.textMuted, fontSize = 13.sp)
             FluentButton(word(W.hudhud_faith_offer_yes), {
-                env.setFaithMode(FaithMode.REVEALED)
-                faith = FaithMode.REVEALED
-                personal = true
-                offering = false
+                Gates.need(Access.Permission.HUDHUD) {
+                    env.setFaithMode(FaithMode.REVEALED)
+                    faith = FaithMode.REVEALED
+                    personal = true
+                    offering = false
+                }
             }, kind = ButtonKind.SUBTLE)
         }
         val shownChips = if (personal && faith.showsPersonal) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else chips
@@ -692,7 +695,8 @@ fun HudhudPanel(
         }
         // The shop's words (P155-4): the owner's own list, under the panel.
         if (aliases != null && DeskAliases.mayTeach()) AliasListSection(aliases, env.words, names, products, staff)
-        FaithChoice(faith) { env.setFaithMode(it); faith = it; if (!it.showsPersonal) personal = false }
+        // On a counter a cashier needs a manager's or the owner's PIN, as for the phone's Hudhud settings (22 Dec 2026).
+        FaithChoice(faith) { Gates.need(Access.Permission.HUDHUD) { env.setFaithMode(it); faith = it; if (!it.showsPersonal) personal = false } }
     }
 }
 

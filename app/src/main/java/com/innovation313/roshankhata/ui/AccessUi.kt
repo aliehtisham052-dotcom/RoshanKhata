@@ -283,6 +283,15 @@ object AccessUi {
         allowed(activity, dao(activity), Access.Permission.SETTINGS, what(activity, Access.Permission.SETTINGS)) { open() }
     }
 
+    /**
+     * Hudhud's settings, from More: on a counter a cashier is asked for a manager's or the owner's PIN (the owner's yes
+     * 22 Dec 2026). The gear in his own sheet says so in words.
+     */
+    fun hudhudSettings(activity: Activity, open: () -> Unit) {
+        if (Access.can(Access.Permission.HUDHUD)) { open(); return }
+        allowed(activity, dao(activity), Access.Permission.HUDHUD, what(activity, Access.Permission.HUDHUD)) { open() }
+    }
+
     /** Screens a cashier may not open alone, by simple name (as ViewerMode matches them), and what each needs. */
     private val SCREENS = mapOf(
         "BackupActivity" to Access.Permission.BACKUP,
@@ -381,6 +390,7 @@ object AccessUi {
             Access.Permission.SETTINGS -> R.string.access_need_settings
             Access.Permission.STAFF -> R.string.access_need_staff
             Access.Permission.REPORTS -> R.string.access_need_reports
+            Access.Permission.HUDHUD -> R.string.hudhud_voice_title
             else -> R.string.access_need_edit
         }
     )

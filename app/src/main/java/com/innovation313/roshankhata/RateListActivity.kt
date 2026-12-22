@@ -204,9 +204,11 @@ class RateListActivity : BaseActivity() {
     }
 
     private fun editPrice(product: Product, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) =
-        com.innovation313.roshankhata.ui.ProductDetailsDialog.show(
-            activity = this, product = product, dao = dao, onSaved = { load() }, keep = formKeep, typedBefore = typed
-        )
+        com.innovation313.roshankhata.ui.ProductDetailsDialog.edit(this, dao, typed) { by ->
+            com.innovation313.roshankhata.ui.ProductDetailsDialog.show(
+                activity = this, product = product, dao = dao, onSaved = { load() }, keep = formKeep, typedBefore = typed, allowedBy = by
+            )
+        }
 
     private fun restore() {
         excluded.clear()

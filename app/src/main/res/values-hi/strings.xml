@@ -3924,6 +3924,7 @@
     <string name="shift_week_hours">घंटे, पिछले 7 दिन</string>
     <string name="shift_closed">शिफ़्ट बंद हो गई</string>
     <string name="shift_of">शिफ़्ट: %1$s</string>
+    <string name="shift_figures_show">रकमें दिखाएँ</string>
     <string name="shift_cash_sales">बिक्री पर ली गई नकदी</string>
     <string name="shift_cash_refunds">वापसी पर लौटाई गई नकदी</string>
     <string name="audit_shift_opened">शिफ़्ट शुरू हुई</string>
@@ -4036,6 +4037,7 @@
     <string name="audit_party_merged">ग्राहक मिला दिए गए</string>
     <string name="audit_party_added">ग्राहक जोड़ा गया</string>
     <string name="audit_product_added">प्रोडक्ट जोड़ा गया</string>
+    <string name="audit_product_edited">प्रोडक्ट की जानकारी बदली गई</string>
     <string name="audit_bill_added">सप्लायर बिल जोड़ा गया</string>
     <string name="audit_plan_next_due">क़िस्त की अगली तारीख़ बदली गई</string>
     <string name="audit_plan_added">क़िस्तों का प्लान जोड़ा गया</string>

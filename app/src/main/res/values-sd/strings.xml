@@ -3904,6 +3904,7 @@
     <string name="shift_week_hours">ڪلاڪ، پوئين 7 ڏينهن</string>
     <string name="shift_closed">شفٽ بند ٿي وئي</string>
     <string name="shift_of">شفٽ: %1$s</string>
+    <string name="shift_figures_show">رقمون ڏيکاريو</string>
     <string name="shift_cash_sales">وڪري تي ورتل نقدي</string>
     <string name="shift_cash_refunds">واپسي تي موٽايل نقدي</string>
     <string name="audit_shift_opened">شفٽ شروع ٿي</string>
@@ -4016,6 +4017,7 @@
     <string name="audit_party_merged">گراهڪ گڏ ڪيا ويا</string>
     <string name="audit_party_added">گراهڪ شامل ڪيو ويو</string>
     <string name="audit_product_added">پراڊڪٽ شامل ڪئي وئي</string>
+    <string name="audit_product_edited">پراڊڪٽ جا تفصيل بدلايا ويا</string>
     <string name="audit_bill_added">سپلائر بل شامل ڪيو ويو</string>
     <string name="audit_plan_next_due">قسط جي ايندڙ تاريخ بدلائي وئي</string>
     <string name="audit_plan_added">قسطن جو پلان شامل ڪيو ويو</string>

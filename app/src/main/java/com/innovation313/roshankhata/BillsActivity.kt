@@ -249,7 +249,9 @@ class BillsActivity : BaseActivity() {
         labelKeep.saved(state)?.let { sv ->
             lifecycleScope.launch {
                 val product = dao.productById(sv.arg) ?: return@launch
-                if (!isFinishing && !isDestroyed) ProductDetailsDialog.show(this@BillsActivity, product, dao, keep = labelKeep, typedBefore = sv)
+                if (!isFinishing && !isDestroyed) ProductDetailsDialog.edit(this@BillsActivity, dao, sv) { by ->
+                    ProductDetailsDialog.show(this@BillsActivity, product, dao, keep = labelKeep, typedBefore = sv, allowedBy = by)
+                }
             }
         }
         if (state.containsKey(STATE_EDIT_ID)) {
@@ -1254,7 +1256,8 @@ class BillsActivity : BaseActivity() {
             // lost by saying no here.
             .setNegativeButton(R.string.label_details_later, null)
             .setPositiveButton(R.string.label_details_fill) { _, _ ->
-                fillLabelDetails(incomplete, 0, guesses)
+                // One PIN for the whole run of forms (a cashier's; the owner and a manager are not asked).
+                ProductDetailsDialog.edit(this, dao) { by -> fillLabelDetails(incomplete, 0, guesses, by) }
             }
             .show()
     }
@@ -1270,10 +1273,11 @@ class BillsActivity : BaseActivity() {
     private fun fillLabelDetails(
         queue: List<Product>,
         index: Int,
-        guesses: Map<Long, com.innovation313.roshankhata.data.LabelGuess.Guess> = emptyMap()
+        guesses: Map<Long, com.innovation313.roshankhata.data.LabelGuess.Guess>,
+        allowedBy: String?
     ) {
         if (index < 0 || index >= queue.size || isFinishing || isDestroyed) return
-        val next = { fillLabelDetails(queue, index + 1, guesses) }
+        val next = { fillLabelDetails(queue, index + 1, guesses, allowedBy) }
         lifecycleScope.launch {
             // Read fresh: after Back, the owner must see what he saved a
             // moment ago, not the copy the queue was built from.
@@ -1287,10 +1291,11 @@ class BillsActivity : BaseActivity() {
                 onDismissed = next,
                 guess = guesses[product.id],
                 keep = labelKeep,
+                allowedBy = allowedBy,
                 step = ProductDetailsDialog.Step(
                     position = index,
                     total = queue.size,
-                    onBack = if (index > 0) ({ fillLabelDetails(queue, index - 1, guesses) }) else null
+                    onBack = if (index > 0) ({ fillLabelDetails(queue, index - 1, guesses, allowedBy) }) else null
                 )
             )
         }
