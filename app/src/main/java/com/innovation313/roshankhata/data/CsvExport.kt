@@ -35,16 +35,7 @@ object CsvExport {
         return try {
             // The column names in the app's language, like every other word the
             // owner reads; the text itself is shared with the computer (LedgerCsv).
-            val text = LedgerCsv.text(
-                entries,
-                listOf(
-                    context.getString(R.string.date_label),
-                    context.getString(R.string.name),
-                    context.getString(R.string.note_label),
-                    context.getString(R.string.i_gave),
-                    context.getString(R.string.i_got)
-                )
-            )
+            val text = LedgerCsv.text(entries, AndroidWords(context))
             val dir = File(context.cacheDir, "statements").apply { mkdirs() }
             val file = File(dir, "RoshanKhata_Report_${fileFmt.format(Date())}.csv")
             file.writeText(text, Charsets.UTF_8)

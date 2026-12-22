@@ -189,8 +189,7 @@ fun ReportPane(
         scope.launch {
             notice = runCatching {
                 withContext(Dispatchers.IO) {
-                    val headers = listOf(W.date_label, W.name, W.note_label, W.i_gave, W.i_got).map { words.text(it) }
-                    writeWhole(file) { it.writeText(LedgerCsv.text(rows, headers), Charsets.UTF_8) }
+                    writeWhole(file) { it.writeText(LedgerCsv.text(rows, words), Charsets.UTF_8) }
                     runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = file.name) }
                 }
                 words.text(W.report_saved_to, file.absolutePath)

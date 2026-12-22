@@ -472,8 +472,8 @@ object CsvImport {
      * The rows that are new (17 Nov 2026, one rule for the phone's import and the computer's): one already in the book
      * ([alreadyIn]), or a second time in the file, is brought in once, never doubled. Each name is looked up, not
      * compared with every other (H2-11: 8,000 rows took most of a minute).
-     * Two rows of one name are one person only when both carry the same number. Else the second is another man: with a
-     * number of his own he keeps his name, without one he comes in as "Ali (2)" (H2-07). The numbers follow the file, so
+     * Two rows of one name are one person only when both carry the same number. Else the second is another man: when each
+     * has his own number both keep the name, when one of them has none he comes in as "Ali (2)" (H2-07). The numbers follow the file, so
      * the same file brought in again finds "Ali (2)" already in the book.
      */
     fun incoming(rows: List<Row>, existing: List<PartyWithBalance>, binned: List<Party> = emptyList()): Incoming {
@@ -486,7 +486,7 @@ object CsvImport {
         var skipped = 0
         var sameName = 0
         for (row in rows) {
-            val digits = row.phone?.takeIf { it.isNotBlank() }?.let(::lastTen)
+            val digits = row.phone?.let(::lastTen)?.takeIf { it.isNotEmpty() }
             val earlier = file.phones(row)
             if (digits != null && earlier != null && digits in earlier) { twice += row; continue }
             // A name this file has had already, and nothing to tell the two apart by.

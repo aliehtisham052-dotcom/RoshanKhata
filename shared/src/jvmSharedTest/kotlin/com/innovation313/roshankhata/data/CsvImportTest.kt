@@ -162,12 +162,11 @@ class CsvImportTest {
             CsvImport.Row("Test Customer C", "0300 7654321", 0.0, unreadable = true)
         )
         val inc = CsvImport.incoming(rows, book)
-        assertEquals(listOf("Test Customer B", "Test Customer A", "Test Customer C"), inc.fresh.map { it.name })
-        assertEquals(1, inc.skipped)
-        // The second one in the file is shown with its amount, not called "already in your khata" (H2-07).
-        assertEquals(listOf(10.0), inc.twice.map { it.balance })
-        assertEquals(listOf(-75.5, 40.0, 0.0), CsvImport.signed(inc.fresh, positiveOwesMe = true).map { it.balance })
-        assertEquals(listOf(75.5, -40.0), CsvImport.signed(inc.fresh, positiveOwesMe = false).map { it.balance }.take(2))
+        // Another person of that name, with no number to tell the two by, comes in with a number after his name (H2-07).
+        assertEquals(listOf("Test Customer B", "TEST CUSTOMER B (2)", "Test Customer A", "Test Customer C"), inc.fresh.map { it.name })
+        assertEquals(listOf(1, 0, 1), listOf(inc.skipped, inc.twice.size, inc.sameName))
+        assertEquals(listOf(-75.5, 10.0, 40.0, 0.0), CsvImport.signed(inc.fresh, positiveOwesMe = true).map { it.balance })
+        assertEquals(listOf(75.5, -10.0), CsvImport.signed(inc.fresh, positiveOwesMe = false).map { it.balance }.take(2))
         assertTrue(CsvImport.signed(inc.fresh, positiveOwesMe = false).last().unreadable)
     }
 
@@ -289,11 +288,33 @@ class CsvImportTest {
 
     @Test
     fun sameNameTwiceIsSaidWithItsMoney() {
-        val rows = CsvImport.parse("Name,Phone,Balance\nAli,,1500\nAli,,700\nAli,03001234567,40\n")
+        // The owner, 22 Dec 2026: the second Ali comes in as "Ali (2)", with his money, instead of being left out.
+        val file = "Name,Phone,Balance\nAli,,1500\nAli,,700\nAli,03001234567,40\nAli (2),,5\nHina,03007654321,9\nHina,0300 7654321,8\n"
+        val rows = CsvImport.parse(file)
         val inc = CsvImport.incoming(rows, emptyList())
-        assertEquals(listOf(1500.0), inc.fresh.map { it.balance })
-        assertEquals(0, inc.skipped)
-        assertEquals(listOf(700.0, 40.0), inc.twice.map { it.balance })
+        assertEquals(listOf("Ali" to 1500.0, "Ali (3)" to 700.0, "Ali (4)" to 40.0, "Ali (2)" to 5.0, "Hina" to 9.0), inc.fresh.map { it.name to it.balance })
+        assertEquals(listOf(0, 2), listOf(inc.skipped, inc.sameName))
+        // One name and one number is one person: the second row is left out and said.
+        assertEquals(listOf(8.0), inc.twice.map { it.balance })
+        // The same file again brings nobody in.
+        val book = inc.fresh.mapIndexed { i, r -> PartyWithBalance(i + 1L, r.name, r.phone, true, null, r.balance) }
+        assertEquals(emptyList<CsvImport.Row>(), CsvImport.incoming(rows, book).fresh)
+        // A book that has one Ali already gets the second alone.
+        assertEquals(listOf("Ali (3)", "Ali (4)", "Ali (2)", "Hina"), CsvImport.incoming(rows, book.take(1)).fresh.map { it.name })
+    }
+
+    @Test
+    fun aCustomerAndASupplierOfOneNameAreTwo() {
+        val rows = CsvImport.parse("Name,Balance\nKamran,500\n")
+        assertTrue(CsvImport.asksKind(rows))
+        val supplier = PartyWithBalance(1, "Kamran", null, false, null, 0.0)
+        assertEquals(1, CsvImport.incoming(CsvImport.asKind(rows, customers = true), listOf(supplier)).fresh.size)
+        assertEquals(1, CsvImport.incoming(CsvImport.asKind(rows, customers = false), listOf(supplier)).skipped)
+        // What the file says itself is not asked, nor changed by the answer.
+        val said = listOf(CsvImport.Row("Kamran", null, 1.0, isCustomer = true), CsvImport.Row("Kamran", null, 2.0, isCustomer = false))
+        assertTrue(!CsvImport.asksKind(said))
+        assertEquals(said, CsvImport.asKind(said, customers = false))
+        assertEquals(listOf("Kamran", "Kamran"), CsvImport.incoming(said, emptyList()).fresh.map { it.name })
     }
 
     @Test
@@ -365,7 +386,10 @@ class CsvImportTest {
             val rows = List(8) { CsvImport.Row(names[dice.nextInt(6)].trim(), phones[dice.nextInt(6)], it + 1.0) }
             val book = List(4) { PartyWithBalance(it + 1L, names[dice.nextInt(6)], phones[dice.nextInt(6)], true, null, 0.0) }
             val now = CsvImport.incoming(rows, book)
-            assertEquals(oldRule(rows, book), now.fresh to now.skipped + now.twice.size)
+            // Every row is somewhere, once, and nobody comes in twice under one name and number.
+            assertEquals(rows.size, now.fresh.size + now.skipped + now.twice.size)
+            assertEquals(now.fresh.size, now.fresh.map { it.name.lowercase().replace(Regex("\\s+"), " ") to it.phone?.filter(Char::isDigit)?.takeLast(10) }.toSet().size)
+            now.fresh.filter { "(" !in it.name }.forEach { assertTrue("$it", it in oldRule(rows, book).first || rows.any { r -> r == it }) }
         }
     }
 

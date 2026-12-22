@@ -28,7 +28,7 @@ class CsvCellTest {
     fun `the ledger's own rows are guarded and a negative balance stays a number`() {
         val text = LedgerCsv.text(
             listOf(EntryWithParty(1, 1, "=cmd|' /C calc'!A0", 500.0, true, "@note", "RK-1", 1_000_000_000_000)),
-            listOf("Date", "Name", "Note", "Gave", "Got")
+            LedgerCsvWords
         )
         assertTrue(text.contains("\"'=cmd|' /C calc'!A0\",\"'@note\",\"500\""))
         val sb = StringBuilder()

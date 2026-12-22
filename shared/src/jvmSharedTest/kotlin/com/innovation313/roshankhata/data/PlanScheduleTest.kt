@@ -24,6 +24,18 @@ class PlanScheduleTest {
     }
 
     @Test
+    fun `a day on the month's last day goes to the next month's last day`() {
+        // 22 Dec 2026, H3-22: 28 Feb suggested 28 Mar, then 28 Apr, and never came back to month-end.
+        assertEquals(day(2027, 3, 31), PlanSchedule.suggestNext(day(2027, 2, 28), day(2027, 2, 28)))
+        assertEquals(day(2027, 5, 31), PlanSchedule.suggestNext(day(2027, 4, 30), day(2027, 4, 30)))
+        assertEquals(day(2028, 2, 29), PlanSchedule.suggestNext(day(2028, 1, 31), day(2028, 1, 31)))
+        assertEquals("28 Feb of a leap year is not its last day", day(2028, 3, 28), PlanSchedule.suggestNext(day(2028, 2, 28), day(2028, 2, 28)))
+        assertEquals("paid three months late", day(2027, 5, 31), PlanSchedule.suggestNext(day(2027, 2, 28), day(2027, 5, 10)))
+        // No day agreed: a month from today, whatever day today is.
+        assertEquals(day(2027, 5, 30), PlanSchedule.suggestNext(null, day(2027, 4, 30) + 5_000))
+    }
+
+    @Test
     fun `no day agreed - a month from today`() {
         assertEquals(day(2026, 11, 21), PlanSchedule.suggestNext(null, day(2026, 10, 21) + 5_000))
     }
@@ -60,6 +72,23 @@ class MergeMatchTest {
         assertEquals(null, BookMerge.matchParty(party(9, "Aslam", null), here))
         // The same row (same id and name) is still the same customer.
         assertEquals(2L, BookMerge.matchParty(party(2, "Aslam", null), here)?.id)
+    }
+
+    @Test
+    fun `two new Aslams who happen to have one row number stay two`() {
+        // 22 Dec 2026, H7-03: each copy gave its next new customer number 57.
+        val here = listOf(party(57, "Aslam", "0300 1234567").copy(uid = "u-pc"))
+        assertEquals(null, BookMerge.matchParty(party(57, "Aslam", "0300 7654321").copy(uid = "u-phone"), here))
+        assertEquals("a row from before uids is still known by its number", 57L, BookMerge.matchParty(party(57, "Aslam", null).copy(uid = null), here)?.id)
+        assertEquals(null, BookMerge.matchParty(party(57, "Aslam", "0300 7654321").copy(uid = null), here))
+    }
+
+    @Test
+    fun `a customer is not taken for a supplier of the same name`() {
+        val here = listOf(party(4, "Nayab Seeds", "0300 1234567").copy(isCustomer = false, uid = null))
+        assertEquals(null, BookMerge.matchParty(party(4, "Nayab Seeds", "0300 1234567").copy(uid = null), here))
+        // The same row by its uid is the same man, whatever each copy calls him.
+        assertEquals(4L, BookMerge.matchParty(party(9, "Nayab Seeds", null).copy(uid = "u-7"), listOf(here[0].copy(uid = "u-7")))?.id)
     }
 
     @Test

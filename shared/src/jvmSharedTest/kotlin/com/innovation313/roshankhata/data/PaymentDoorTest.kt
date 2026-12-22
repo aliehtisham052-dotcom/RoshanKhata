@@ -130,6 +130,14 @@ class PaymentDoorTest {
 
     // ------------------------------------------------------------------ what the tap opens (P3, P7)
 
+    @Test
+    fun sameReferenceOtherAmountIsAnotherPayment() {
+        // 22 Dec 2026, H1-07: a date read as the reference said every payment of the day was already in the book.
+        val t = ticket()
+        assertEquals(Opening.Customer(12L), PaymentNotice.opening(t, PartyNow("u-12", "Ahmed Ali", false), PaymentRefUse(123L, "Ahmed Ali", t.amount + 100)))
+        assertEquals(Opening.Already(123L, "Ahmed Ali"), PaymentNotice.opening(t, PartyNow("u-12", "Ahmed Ali", false), PaymentRefUse(123L, "Ahmed Ali", t.amount)))
+    }
+
     @Test fun aReferenceAlreadyInTheBookIsSaidNotFormedAgain() {
         val o = PaymentNotice.opening(ticket(), PartyNow("u-12", "Ahmed Ali", false), PaymentRefUse(123L, "Ahmed Ali"))
         assertEquals(Opening.Already(123L, "Ahmed Ali"), o)

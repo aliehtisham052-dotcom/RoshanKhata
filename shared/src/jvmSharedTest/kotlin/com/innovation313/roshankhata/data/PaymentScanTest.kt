@@ -69,6 +69,12 @@ class PaymentScanTest {
         assertNull(PaymentScan.referenceIn(listOf("Ref: 1234")))
     }
 
+    @Test fun aDateIsNotAReference() {
+        for (d in listOf("22-12-2026", "2026-12-22", "22-Dec-2026", "22Dec2026", "22-12-26")) assertNull(d, PaymentScan.referenceIn(listOf("Transaction $d")))
+        assertEquals("FT26-274-99", PaymentScan.referenceIn(listOf("Transaction FT26-274-99")))
+        assertEquals("202612220001", PaymentScan.referenceIn(listOf("Ref: 202612220001")))
+    }
+
     @Test fun referenceOnTheNextRow() {
         assertEquals("88A7731920", PaymentScan.referenceIn(listOf("Transaction ID", "88A7731920")))
     }
