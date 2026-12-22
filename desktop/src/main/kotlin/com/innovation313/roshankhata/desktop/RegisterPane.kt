@@ -78,6 +78,8 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     var again by remember { mutableStateOf(0) }
     val adjustment = word(W.register_adjustment)
     val walkIn = word(W.pos_walk_in)
+    val noItems = word(W.register_bill_no_items)
+    val sentBack = word(W.register_sent_back)
     val asked = RegisterAsk(from, till)
     LaunchedEffect(asked, reload, again) {
         if (load !is LoadState.Ready) load = LoadState.Reading
@@ -85,7 +87,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         load = loadOrFail("Register") {
             withContext(Dispatchers.IO) {
                 // Walk-in counter tickets too (22 Oct 2026, the review), each with its batch.
-                Windowed(asked, RegisterRead(dao.registerSales(asked.from, to, adjustment, walkIn), dao.purchaseRegister(asked.from, to), to))
+                Windowed(asked, RegisterRead(dao.registerSales(asked.from, to, adjustment, walkIn), dao.registerPurchases(asked.from, to, adjustment, noItems, sentBack), to))
             }
         }
     }
@@ -109,7 +111,8 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         s.company?.takeIf { it.isNotBlank() }, s.refNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }
     ).joinToString(" · ")
     fun buySub(p: PurchaseRegisterRow) = listOfNotNull(
-        p.itemName, Format.qty(p.quantity, p.unit), p.rate?.let { "@ " + Format.money(it) },
+        // A row for a whole bill, a difference or goods sent back counts no goods of its own: no "1 @ …".
+        p.itemName, p.unit?.let { Format.qty(p.quantity, it) }, p.rate?.takeIf { p.unit != null }?.let { "@ " + Format.money(it) },
         p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
         p.expiryDate?.let { words.text(W.pdf_reg_expiry, DateWords.formatter("d MMM yyyy").format(Date(it))) },
         p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, Format.ltr(it)) }
@@ -150,7 +153,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
             // In ink: what was sold is no debt (it wore the red of money owed).
             FigureCard(word(W.pdf_reg_total_sales), Format.money(salesTotal), c.ink, Modifier.weight(1f),
                 under = word(W.pdf_reg_sales_lines) + ": " + sales.size, icon = "ic_arrow_gave", tint = Look.getTint)
-            FigureCard(word(W.pdf_reg_total_purchases), Format.money(purchaseTotal), Look.accent, Modifier.weight(1f),
+            FigureCard(word(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), Look.accent, Modifier.weight(1f),
                 under = if (missing > 0) plural(WP.register_missing_rate, missing, missing) else word(W.pdf_reg_purchase_lines) + ": " + purchases.size,
                 icon = "ic_arrow_got", tint = Look.accentTint)
         }
@@ -164,9 +167,9 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
                 if (sales.isNotEmpty()) item(key = "sales-total") { RegTotal(word(W.pdf_reg_total_sales), Format.money(salesTotal)) }
                 item(key = "purchases") { RegHeading(word(W.pdf_reg_section_purchases), word(W.pdf_reg_col_supplier)) }
                 if (purchases.isEmpty()) item(key = "no-purchases") { RegNote(word(W.pdf_reg_no_purchases)) }
-                items(purchases) { p -> RegLine(rowDay.format(Date(p.date)), p.supplierName, buySub(p), p.lineAmount?.let { Format.money(it) }) }
+                items(purchases) { p -> RegLine(rowDay.format(Date(p.date)), p.supplierName, buySub(p), p.lineAmount?.let { Format.signedIfNegative(it) }) }
                 if (purchases.isNotEmpty()) item(key = "purchase-total") {
-                    RegTotal(word(W.pdf_reg_total_purchases), Format.money(purchaseTotal))
+                    RegTotal(word(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal))
                     if (missing > 0) RegNote(word(W.pdf_reg_missing_rate, missing))
                 }
             }

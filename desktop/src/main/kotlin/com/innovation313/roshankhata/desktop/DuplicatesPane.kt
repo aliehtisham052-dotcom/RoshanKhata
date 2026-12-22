@@ -100,13 +100,14 @@ fun DuplicatesPane(
                         g.members.forEach { m ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Avatar(m.name, size = 30, id = m.partyId)
+                                Text(word(if (m.isCustomer) W.customer else W.supplier), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
                                 Text(Format.name(m.name), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—"), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
                                 // Who owes whom, as the Khata list says it: a bare figure read an advance as a debt.
                                 Text(sidedBalance(m.balance), color = balanceColour(m.balance), fontSize = 13.sp, maxLines = 1, softWrap = false)
                             }
                         }
-                        FluentButton(word(W.duplicate_review_merge), { reviewing = g; survivor = 0 }, kind = ButtonKind.SUBTLE)
+                        FluentButton(word(W.duplicate_review_merge), { reviewing = g; survivor = keepable(g.members).first() }, kind = ButtonKind.SUBTLE)
                     }
                 }
             }
@@ -137,18 +138,21 @@ fun DuplicatesPane(
                 FluentButton(word(W.duplicate_next), { confirming = true }, kind = ButtonKind.ACCENT)
             }) {
                 Text(word(W.duplicate_pick_primary_message), color = c.inkSoft, fontSize = 13.sp)
+                val keepable = keepable(g.members)
+                if (keepable.size < g.members.size) Text(word(W.merge_different_kinds), color = Look.warn, fontSize = 13.sp)
                 Column {
                     g.members.forEachIndexed { i, m ->
                         val on = i == survivor
                         Row(
                             Modifier.fillMaxWidth().clip(Look.ctl).background(if (on) Look.accentTint else Color.Transparent)
-                                .press(Look.ctl, role = androidx.compose.ui.semantics.Role.RadioButton, selected = on) { survivor = i }.padding(horizontal = 8.dp, vertical = 10.dp),
+                                .press(Look.ctl, enabled = i in keepable, role = androidx.compose.ui.semantics.Role.RadioButton, selected = on) { survivor = i }.padding(horizontal = 8.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Avatar(m.name, size = 32, id = m.partyId)
                             Column(Modifier.weight(1f)) {
                                 Text(Format.name(m.name), color = c.ink, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(word(if (m.isCustomer) W.customer else W.supplier), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
                                     Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—"), color = c.inkSoft, fontSize = 12.sp, maxLines = 1)
                                     Text(sidedBalance(m.balance), color = balanceColour(m.balance), fontSize = 12.sp, maxLines = 1)
                                 }
@@ -190,6 +194,15 @@ fun DuplicatesPane(
         }
     }
     notice?.let { n -> TellDialog(word(W.duplicate_customers), n, { notice = null }) }
+}
+
+/**
+ * Which of a group may be the one kept: of a customer and a supplier only the customer (22 Dec 2026, the audit, H4-07). His
+ * entries moved under a supplier became goods taken and money paid, and the cash of days already closed changed.
+ */
+internal fun keepable(members: List<DuplicateDetector.Candidate>): List<Int> {
+    val customers = members.indices.filter { members[it].isCustomer }
+    return if (customers.isEmpty()) members.indices.toList() else customers
 }
 
 /** A balance with which way it runs ("Rs 500 · You will get"), the Khata list's own words; a settled one is the word alone. */

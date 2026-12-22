@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.BackupCodec
 import com.innovation313.roshankhata.data.BackupSeal
+import com.innovation313.roshankhata.data.DeviceClock
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.screens.LocalRoshanColors
@@ -190,17 +191,31 @@ object DailyCopies {
     fun list(dir: File): List<File> =
         dir.listFiles { f -> f.isFile && f.name.endsWith(".txt") }?.sortedWith(byNewest) ?: emptyList()
 
-    /** The newest copy across [dirs] — what a rebuilt book is taken from first. */
+    /** The newest copy across [dirs]. */
     fun newestFirst(dirs: List<File>): List<File> = dirs.flatMap { list(it) }.sortedWith(byNewest)
+
+    /**
+     * The copies of [dirs] in the order a damaged book is rebuilt from ([DeviceClock.rebuildOrder], the phone's rule): those
+     * dated up to today, newest first, then those a clock running ahead dated in the future, by the newest entry each really
+     * holds ([newestEntryOf]). By its name alone such a copy stood first for months, and the book was rebuilt from it with
+     * every newer day beside it (22 Dec 2026, the audit, H3-01).
+     */
+    fun rebuildOrder(dirs: List<File>, now: Long = System.currentTimeMillis(), newestEntryOf: (File) -> Long): List<File> =
+        DeviceClock.rebuildOrder(newestFirst(dirs), clockDay(dayText(now)), { clockDay(dayOf(it)) }, newestEntryOf)
+
+    /** A copy's day as [DeviceClock] compares them: "yyyyMMdd". */
+    private fun clockDay(day: String) = day.replace("-", "")
 
     private fun dayText(now: Long) = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date(now))
 
     /**
      * True when this computer's clock reads a day earlier than the newest copy
      * in [dir] was made for: the clock went back. Copies are still written,
-     * but none is deleted until the clock is right again.
+     * but none is deleted until the clock is right again. With the book's own [newestEntry] known it goes by that
+     * ([DeviceClock.isBehind]): one copy dated in the future says nothing of the clock today.
      */
-    fun clockBehind(dir: File, now: Long = System.currentTimeMillis()): Boolean {
+    fun clockBehind(dir: File, now: Long = System.currentTimeMillis(), newestEntry: Long = 0L): Boolean {
+        if (newestEntry > 0L) return DeviceClock.isBehind(now, newestEntry)
         val newest = list(dir).map { dayOf(it) }.filter { it.isNotEmpty() }.maxOrNull() ?: return false
         return newest > dayText(now)
     }
@@ -257,8 +272,9 @@ object DailyCopies {
                     BackupCodec.exportTo(dao, settings.businessName(), BackupCodec.profileToJson(settings), it)
                 }
                 bytes = written.length()
+                val newestEntry = runCatching { dao.lastEntryActivity() }.getOrDefault(0L)
                 check(BackupCodec.parseFile(written, opens).first is BackupCodec.ImportResult.Ok) { "The copy did not read back" }
-                onFolder(dir, deadlineMs) { keep(written, dir, target, opens, label, now); true } ?: return@withLock null
+                onFolder(dir, deadlineMs) { keep(written, dir, target, opens, label, now, newestEntry); true } ?: return@withLock null
                 if (deadlineMs == null) clearFailed(dir)
                 target
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -275,7 +291,7 @@ object DailyCopies {
     }
 
     /** [local] copied into [dir] as [target], read back there and only then given its name; then the old copies go. */
-    private fun keep(local: File, dir: File, target: File, opens: List<String>, label: String?, now: Long) {
+    private fun keep(local: File, dir: File, target: File, opens: List<String>, label: String?, now: Long, newestEntry: Long) {
         val tmp = File(dir, "${target.name}.${System.nanoTime()}.tmp")
         try {
             java.nio.file.Files.copy(local.toPath(), tmp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
@@ -287,11 +303,11 @@ object DailyCopies {
         }
         // The week's copies, and a few safety copies: the newest by their day. Never the
         // copy just written, and nothing at all while the clock reads behind the copies.
-        if (!clockBehind(dir, now)) {
-            val (labelled, days) = list(dir).filter { it != target }.partition { isLabelled(it) }
-            days.drop(KEEP - (if (label == null) 1 else 0)).forEach { it.delete() }
-            labelled.drop(KEEP_LABELLED - (if (label != null) 1 else 0)).forEach { it.delete() }
-        }
+        val behind = clockBehind(dir, now, newestEntry)
+        val (labelled, days) = list(dir).partition { isLabelled(it) }
+        val gone = DeviceClock.copiesToDrop(days.map { clockDay(dayOf(it)) }.filter { it.isNotEmpty() }.distinct(), clockDay(dayText(now)), KEEP, behind).toSet()
+        days.filter { it != target && clockDay(dayOf(it)) in gone }.forEach { it.delete() }
+        if (!behind) labelled.filter { it != target }.drop(KEEP_LABELLED - (if (label != null) 1 else 0)).forEach { it.delete() }
     }
 
     /**

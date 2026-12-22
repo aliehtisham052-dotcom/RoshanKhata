@@ -76,7 +76,7 @@ class RegisterPrint(
         line(words.text(W.pdf_reg_sales_lines), sales.size.toString())
         line(words.text(W.pdf_reg_total_sales), Format.money(salesTotal), font(11f, true))
         line(words.text(W.pdf_reg_purchase_lines), purchases.size.toString())
-        line(words.text(W.pdf_reg_total_purchases), Format.money(purchaseTotal), font(11f, true))
+        line(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), font(11f, true))
         if (missingRate > 0) line(words.text(W.pdf_reg_no_rate_lines), missingRate.toString(), font(11f), GREY)
         divider()
 
@@ -157,15 +157,16 @@ class RegisterPrint(
                 val p = purchases[i]
                 val sub = listOfNotNull(
                     p.itemName,
-                    Format.qty(p.quantity, p.unit),
-                    p.rate?.let { "@ " + Format.money(it) },
+                    // A whole bill, a difference or goods sent back has no quantity of its own (22 Dec 2026, H5-02).
+                    p.unit?.let { Format.qty(p.quantity, it) },
+                    p.rate?.takeIf { p.unit != null }?.let { "@ " + Format.money(it) },
                     p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
                     p.expiryDate?.let { words.text(W.pdf_reg_expiry, rowDay.format(Date(it))) },
                     p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, it) }
                 ).joinToString(" · ")
-                Triple(p.date, p.supplierName, p.lineAmount?.let { Format.money(it) } to sub)
+                Triple(p.date, p.supplierName, p.lineAmount?.let { Format.signedIfNegative(it) } to sub)
             }
-            total(words.text(W.pdf_reg_total_purchases), Format.money(purchaseTotal))
+            total(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal))
             if (missingRate > 0) {
                 y += 12.0
                 text(words.text(W.pdf_reg_missing_rate, missingRate), MARGIN + 4.0, y, font(9f), GREY)

@@ -195,12 +195,35 @@ object LiveDesk {
     val joined = MutableStateFlow(0L)
 
     /** A phone's book the owner chose to keep as a new business: taken by that business's book when it opens. */
-    @Volatile private var pending: Pair<LiveWire.Offer, com.innovation313.roshankhata.data.BackupCodec.ParsedBackup>? = null
+    private var pending: Pair<LiveWire.Offer, com.innovation313.roshankhata.data.BackupCodec.ParsedBackup>? = null
+    /** The business made for [pending]; null when none was named. */
+    private var pendingFor: Long? = null
 
-    fun keepPending(offer: LiveWire.Offer, data: com.innovation313.roshankhata.data.BackupCodec.ParsedBackup) { pending = offer to data }
+    /** A waiting book was let go because another business opened than the one it was for; the phone is asked to join again. */
+    @Volatile var droppedPending = false
+        private set
 
     @Synchronized
-    fun takePending(): Pair<LiveWire.Offer, com.innovation313.roshankhata.data.BackupCodec.ParsedBackup>? = pending.also { pending = null }
+    fun keepPending(offer: LiveWire.Offer, data: com.innovation313.roshankhata.data.BackupCodec.ParsedBackup, forBusiness: Long? = null) {
+        pending = offer to data
+        pendingFor = forBusiness
+        droppedPending = false
+    }
+
+    /**
+     * The waiting book, once, for the business it was kept for ([open]: the one asking). Any other business gets nothing
+     * and the book is let go (22 Dec 2026, the audit, H4-03): when the new shop could not be opened, the shop the owner
+     * went back to took the phone's book and was replaced by it.
+     */
+    @Synchronized
+    fun takePending(open: Long? = null): Pair<LiveWire.Offer, com.innovation313.roshankhata.data.BackupCodec.ParsedBackup>? {
+        val book = pending ?: return null
+        val mine = pendingFor == null || pendingFor == open
+        pending = null
+        pendingFor = null
+        if (!mine) droppedPending = true
+        return book.takeIf { mine }
+    }
 
     /** This computer's own install id, made once and kept beside the books. */
     fun install(home: File): String {

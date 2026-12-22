@@ -66,13 +66,19 @@ object CrashLog {
         f.writeText(text, Charsets.UTF_8)
     }
 
-    /** The newest record, or null when nothing has ever crashed. */
-    fun latest(home: File): String? {
+    /** How old a record may be and still be sent: an old crash, long mended, went with every report (22 Dec 2026, H5-11). */
+    private const val SEND_MS = 7L * 24 * 60 * 60 * 1000
+
+    /** The newest record, or null when nothing crashed in the last week. */
+    fun latest(home: File, now: Long = System.currentTimeMillis()): String? {
         val f = file(home)
         if (!f.isFile) return null
         val text = f.readText(Charsets.UTF_8)
         val i = text.lastIndexOf("=== ")
-        return if (i < 0) null else text.substring(i).take(6000)
+        if (i < 0) return null
+        // "=== 2026-12-22 09:15:00  v…": a head that cannot be read is not held back.
+        val at = runCatching { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH).parse(text.substring(i + 4).take(19)).time }.getOrNull()
+        return if (at != null && now - at > SEND_MS) null else text.substring(i).take(6000)
     }
 }
 

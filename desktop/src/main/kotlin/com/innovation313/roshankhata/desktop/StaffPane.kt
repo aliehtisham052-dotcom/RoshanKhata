@@ -188,6 +188,8 @@ fun StaffPane(dao: KhataDao) {
         var badPin by remember(person) { mutableStateOf(false) }
         // Two staff of one name would share a shift and a drawer (23 Oct 2026, the review).
         var nameTaken by remember(person) { mutableStateOf(false) }
+        // His open shift is under the old name; renamed, no one could close it (the DAO refuses).
+        var shiftOpen by remember(person) { mutableStateOf(false) }
         val mayEditLogin = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.STAFF)
         val close = { adding = false; editing = null }
         val title = word(if (person == null) W.staff_add else W.staff_edit)
@@ -212,12 +214,15 @@ fun StaffPane(dao: KhataDao) {
             // The second click of a double click does nothing (two workers of one name, two salaries); a new name is checked
             // and written in one transaction, an edit writes only what this form changed.
             saving.run(scope) {
-                val taken = withContext(Dispatchers.IO) {
+                val taken = try { withContext(Dispatchers.IO) {
                     if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s))) == null
                     else dao.staffNameTaken(n, person.id) || run {
                         check(dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)))) { "This worker is no longer in the book" }
                         false
                     }
+                } } catch (e: com.innovation313.roshankhata.data.StaffRenameRefused) {
+                    shiftOpen = true
+                    return@run
                 }
                 if (taken) nameTaken = true else close()
             }
@@ -233,9 +238,10 @@ fun StaffPane(dao: KhataDao) {
             }) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val focus = rememberFocusFirstEmpty(name.isNotBlank(), phone.isNotBlank())
-                    FluentField(name, { name = it; nameTaken = false; noName = false }, Modifier.fillMaxWidth(), label = word(W.staff_name), focusRequester = focus[0])
+                    FluentField(name, { name = it; nameTaken = false; noName = false; shiftOpen = false }, Modifier.fillMaxWidth(), label = word(W.staff_name), focusRequester = focus[0])
                     if (noName) StatusText(word(W.enter_name), bad = true)
                     if (nameTaken) StatusText(word(W.staff_name_taken), bad = true)
+                    if (shiftOpen) StatusText(word(W.staff_rename_open_shift, person?.name.orEmpty()), bad = true)
                     FluentField(phone, { phone = it }, Modifier.fillMaxWidth(), label = word(W.staff_phone), ltr = true, focusRequester = focus[1])
                     Outlined(salary, { salary = it; badSalary = false }, label = { Text(word(W.staff_salary)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                     if (badSalary) StatusText(word(if (Calc.typedBelowZero(salary)) W.amount_no_minus else W.invalid_amount), bad = true)
@@ -280,7 +286,7 @@ fun StaffPane(dao: KhataDao) {
                     else saving.run(scope) {
                         val at = paidMoment(paidOn, System.currentTimeMillis())
                         withContext(Dispatchers.IO) {
-                            dao.insertStaffPayment(StaffPayment(staffId = person.id, amount = v, kind = kind, timestamp = at, note = note.trim().ifEmpty { null }))
+                            dao.insertStaffPaymentAudited(StaffPayment(staffId = person.id, amount = v, kind = kind, timestamp = at, note = note.trim().ifEmpty { null }))
                         }
                         close()
                     }

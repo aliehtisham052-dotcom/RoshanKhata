@@ -193,7 +193,9 @@ object BookHealth {
         // A copy in the outside folder may be locked with this computer's backup password (17 Nov 2026): it is
         // tried, so a book is rebuilt from it too; one locked with another password is passed over, as a damaged one is.
         val passwords = runCatching { DeskBackupPassword.toTry(null) }.getOrDefault(emptyList())
-        val copy = DailyCopies.newestFirst(copyDirs).firstOrNull { good ->
+        // A copy a clock running ahead dated in the future comes after the others, by the entries it really holds (H3-01).
+        val newestIn: (File) -> Long = { f -> BackupCodec.parseFile(f, passwords).second?.entries?.maxOfOrNull { it.timestamp } ?: 0L }
+        val copy = DailyCopies.rebuildOrder(copyDirs, newestEntryOf = newestIn).firstOrNull { good ->
             val (result, data) = BackupCodec.parseFile(good, passwords)
             result is BackupCodec.ImportResult.Ok && data != null
         }

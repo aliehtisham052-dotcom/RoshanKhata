@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.Aging
 import com.innovation313.roshankhata.data.KhataDao
+import com.innovation313.roshankhata.data.LedgerCsv
 import com.innovation313.roshankhata.screens.AGING_WORDS
 import com.innovation313.roshankhata.screens.AgingBar
 import com.innovation313.roshankhata.screens.LocalRoshanColors
@@ -73,7 +74,7 @@ fun AgingPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, relo
     fun exportCsv() = Gates.need(Access.Permission.EXPORT) export@{
         val file = saveAs(words.text(W.export_excel), "RoshanKhata_Dues_" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date()), "csv") ?: return@export
         // Figures plain in the file (no currency sign), so Excel adds them up.
-        val plain = rows.map { row -> listOf(row.name) + row.buckets.map { "%.2f".format(java.util.Locale.US, it) } + "%.2f".format(java.util.Locale.US, row.balance) }
+        val plain = rows.map { row -> listOf(row.name) + row.buckets.map { LedgerCsv.plain(it) } + LedgerCsv.plain(row.balance) }
         val csv = StringBuilder("\ufeff")
         (listOf(head) + plain).forEach { line -> com.innovation313.roshankhata.data.CsvCell.appendRow(csv, line) }
         scope.launch {

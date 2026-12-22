@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.BusinessDeleteSummary
+import com.innovation313.roshankhata.data.CustomerLink
 import com.innovation313.roshankhata.data.DesktopDatabase
 import com.innovation313.roshankhata.data.FileReplace
 import com.innovation313.roshankhata.data.FileShopSettings
@@ -208,6 +209,8 @@ class Businesses(private val home: File) {
         if (isBook(db)) runCatching {
             val book = DesktopDatabase.open(db)
             try {
+                // Its customers' pages first (22 Dec 2026, H4-10): they stayed online for 180 days with nobody able to stop them.
+                runCatching { stopLinks(book, KhataLinkDesk.place(home), db.absolutePath, KhataLinkDesk.look(FileShopSettings(settingsFile(id)), null)) }
                 kotlinx.coroutines.runBlocking {
                     kotlinx.coroutines.withTimeoutOrNull(5_000L) { LiveCloud.leaveAll(book.syncSql()) }
                 }
@@ -239,6 +242,27 @@ class Businesses(private val home: File) {
         runCatching { save() }
     }
 
+    /**
+     * Every customer's page of [book] taken back and the server told once, waited for [LINKS_MS] at most; then this
+     * computer's own notes of them go. Offline, the pages go by themselves after their time: it never stops the delete.
+     */
+    internal fun stopLinks(
+        book: com.innovation313.roshankhata.data.KhataDatabase, place: CustomerLink.Place, scope: String, look: CustomerLink.Look,
+        http: CustomerLink.Http = CustomerLink.plain, root: String? = CustomerLink.base
+    ) = kotlinx.coroutines.runBlocking {
+        val dao = book.khataDao()
+        CustomerLink.stopAll(dao)
+        val ids = dao.allSettingsForBackup().map { it.key }.filter { it.startsWith(CustomerLink.GONE) }.map { it.removePrefix(CustomerLink.GONE) }
+        if (ids.isEmpty()) return@runBlocking
+        val going = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            runCatching { CustomerLink.flush(dao, place, scope, look, KhataLinkDesk.bookKey(book), http = http, root = root) }
+        }
+        kotlinx.coroutines.withTimeoutOrNull(LINKS_MS) { going.join() }
+        // CustomerLink's note keys: what was sent, its counter, its stop mark; and this book's own two.
+        ids.forEach { id -> listOf("clinksent|", "clinkq|", "clinkstop|").forEach { place.put(it + id, null) } }
+        listOf("clinkclaim|", "clinkother|").forEach { place.put(it + scope, null) }
+    }
+
     @Synchronized
     private fun save() {
         home.mkdirs()
@@ -255,6 +279,7 @@ class Businesses(private val home: File) {
         const val KEY_ACTIVE = "active"
         const val KEY_HIGHEST = "highest"
         const val KEY_DELETED = "deleted"
+        const val LINKS_MS = 20_000L
     }
 }
 
