@@ -68,62 +68,40 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
         val businessId = com.innovation313.roshankhata.data.Businesses.active(ctx).id
         val dao = KhataDatabase.get(ctx).khataDao()
 
-        // Automatic backup first: if it is enabled, connected, due, and the
-        // ledger has changed, this uploads silently. Success is deliberately
-        // quiet — the backup screen shows the new "last backup" time; there is
-        // no notification for a routine save. Only a genuine failure is worth
-        // interrupting the owner, and a due-but-failed backup also asks the
-        // system to retry with backoff.
-        var autoBackupFailed = false
-        // Offline: no backup this run, and no word of one (the change-triggered backup waits for a network itself).
-        // A backup that throws — the phone's storage full, the commonest real failure — is a failed backup, said
-        // as one; it no longer ends the sweep before the cheque, plan and expiry notices (3 Nov 2026 audit, M18).
-        val autoResult = if (!com.innovation313.roshankhata.data.AutoBackup.online(ctx)) DriveBackup.AutoResult.Skipped
-            else try { DriveBackup.autoBackupIfDue(ctx, dao, businessId = businessId) }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { DriveBackup.AutoResult.Failed(e) }
-        when (val auto = autoResult) {
-            is DriveBackup.AutoResult.Failed -> {
-                autoBackupFailed = true
-                AlertNotes.backupFailed(ctx, businessId)
-                if (canNotify) notify(
-                    ctx, ID_BACKUP, AlertsActivity::class.java,
-                    ctx.getString(R.string.notif_backup_failed_title),
-                    ctx.getString(R.string.notif_backup_failed_body)
-                )
-            }
-            is DriveBackup.AutoResult.OtherPhone -> {
-                // Not a failure to retry: another phone wrote this shop's
-                // backup last, and only the owner may replace it. Said once
-                // per occurrence; the backup screen explains and asks.
-                if (DriveBackup.firstNoticeOf(ctx, auto.conflict, businessId)) {
-                    AlertNotes.otherPhone(ctx, businessId)
-                    if (canNotify) notify(
-                        ctx, ID_BACKUP, AlertsActivity::class.java,
-                        ctx.getString(R.string.notif_backup_other_phone_title),
-                        ctx.getString(R.string.notif_backup_other_phone_body)
-                    )
-                    // Same notification slot as the weekly backup nudge below:
-                    // this run has said the more important thing, so the
-                    // nudge must not replace it.
-                    autoBackupFailed = true
-                }
-            }
-            else -> Unit // Skipped or BackedUp — stay silent.
+        // Automatic backup last, and as a job of its own (22 Dec 2026, audit D-06): the notices below need no network and
+        // take a moment; an upload can take minutes and be cut short by the system. Offline, with it switched off or with
+        // no account, there is none this run (the change-triggered backup waits for a network itself).
+        val backupNext = com.innovation313.roshankhata.data.AutoBackup.online(ctx) && DriveBackup.autoBackup(ctx, businessId) &&
+            com.innovation313.roshankhata.data.DriveAuth.accountName(ctx) != null
+        try {
+            // The owner said no to notifications (or has not said yes yet): the rest are notifications.
+            if (canNotify) sweep(ctx, dao, businessId)
+        } finally {
+            if (backupNext) com.innovation313.roshankhata.data.AutoBackup.daily(ctx)
         }
-        // The owner said no to notifications (or has not said yes yet): the rest are notifications.
-        if (!canNotify) return Result.success()
+        // With a backup on its way the nudge is that job's to give, after it: it may be needless by then.
+        if (canNotify && !backupNext) nudge(ctx, dao, businessId)
+        return Result.success()
+    }
 
+    /** The notices read from the phone's own books: cheques, plans and stock near expiry, the open shop's and the others'. */
+    private suspend fun sweep(ctx: Context, dao: KhataDao, businessId: Long) {
         // The shop that is open: its own screens can show every one of these,
         // so each notification lands on the list it is about.
         val here = countDue(dao)
         // A count gone to nothing takes its notice with it (3 Nov 2026 audit, M21): yesterday's "2 cheques" stood.
         // Said by the Cheque reminders automation when it is on, with the amounts and who (the same sentence
         // the Expiry one fixed, M14: the daily sweep and the automation each said it); then the sweep's own
-        // line is taken down too, so a notice posted before the owner turned the automation on does not stay.
-        val chequesByAutomation = AndroidAutomationSettings(ctx).isOn(com.innovation313.roshankhata.data.Automations.Kind.CHEQUES)
+        // line is taken down too, so a notice posted before the owner turned the automation on does not stay. Only when
+        // the automation has said it today or still will (22 Dec 2026, H3-06): a phone asleep through its hours heard neither.
+        val automations = AndroidAutomationSettings(ctx, businessId)
+        val canSpeak = AutomationWorker.canSpeak(ctx)
+        val now = System.currentTimeMillis()
+        val chequesByAutomation = com.innovation313.roshankhata.data.SweepRule
+            .automationSpeaks(com.innovation313.roshankhata.data.Automations.Kind.CHEQUES, automations, now, canSpeak)
         cancelIfNone(ctx, ID_CHEQUES, if (chequesByAutomation) 0 else here.cheques)
-        val expiryByAutomation = AndroidAutomationSettings(ctx).isOn(com.innovation313.roshankhata.data.Automations.Kind.EXPIRY)
+        val expiryByAutomation = com.innovation313.roshankhata.data.SweepRule
+            .automationSpeaks(com.innovation313.roshankhata.data.Automations.Kind.EXPIRY, automations, now, canSpeak)
         cancelIfNone(ctx, ID_PLANS, here.plans)
         cancelIfNone(ctx, ID_EXPIRY, if (expiryByAutomation) 0 else here.expiring)
         if (here.cheques > 0 && !chequesByAutomation) notify(
@@ -204,47 +182,6 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
                 )
             )
         }
-
-        // Backup: same rule the home screen uses — data exists, and a week of
-        // silence since the last backup (or never backed up at all). Skipped
-        // when auto-backup already notified a failure this run, so the owner is
-        // not told twice about the same thing; and auto-backup's own success
-        // moves the last-backup time, so this naturally goes quiet once the
-        // daily upload is doing its job.
-        val hasData = dao.totalEntryCount() > 0
-        if (!autoBackupFailed) {
-            val businesses = Businesses.list(ctx)
-
-            // The open shop keeps the fuller rule, because its book can
-            // actually be counted here.
-            if (BackupReminder.isReminderDue(ctx, hasData)) notify(
-                ctx, ID_BACKUP, AlertsActivity::class.java,
-                ctx.getString(R.string.notif_backup_title),
-                backupBody(ctx, businesses, openId)
-            )
-
-            // Every other shop is asked only for its timestamp — opening each
-            // database from a background worker to count entries is not worth
-            // the risk. Without this a closed shop could sit unprotected for
-            // months and never be mentioned, which is the whole reason the
-            // owner asked. Each gets its own notification id so one shop's
-            // nudge cannot replace another's.
-            for (biz in businesses) {
-                if (biz.id == openId) continue
-                if (!BackupReminder.isLapsedBackup(ctx, biz.id)) continue
-                val shop = Businesses.displayName(ctx, biz)
-                    ?: Digits.string(ctx.resources, R.string.business_numbered, biz.id)
-                // The switcher, not Backup (3 Nov 2026 audit, M20): Backup backs up the OPEN shop, so the shop
-                // named here stayed unprotected while another was backed up.
-                notify(
-                    ctx, ID_BACKUP_BUSINESS + biz.id.toInt(), BusinessSwitchActivity::class.java,
-                    ctx.getString(R.string.notif_backup_title),
-                    ctx.getString(R.string.notif_backup_body_named, shop)
-                )
-            }
-        }
-
-        return Result.success()
     }
 
     /** Takes a notice down when what it counted is gone. */
@@ -269,74 +206,13 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
         return Due(due.cheques, due.plans, due.expiring)
     }
 
-    /**
-     * The nudge's wording for the open shop.
-     *
-     * With one shop the plain sentence is right and naming it would be noise.
-     * With several it is the only useful part: "your last backup" leaves the
-     * owner unable to tell which book is unprotected, which is exactly the
-     * confusion reported.
-     */
-    private fun backupBody(
-        ctx: Context,
-        businesses: List<Businesses.Business>,
-        openId: Long
-    ): String {
-        if (businesses.size <= 1) return ctx.getString(R.string.notif_backup_body)
-        val shop = businesses.firstOrNull { it.id == openId }
-            ?.let { Businesses.displayName(ctx, it) }
-            ?: Digits.string(ctx.resources, R.string.business_numbered, openId)
-        return ctx.getString(R.string.notif_backup_body_named, shop)
-    }
-
-    private fun notify(
-        ctx: Context, id: Int, target: Class<*>, title: String, body: String,
-        /** The shop the notice is about, when it opens that shop's own screen (3 Nov 2026 audit, M19). */
-        business: Long? = null
-    ) {
-        // Through the gate, never straight to the screen. Opened directly, the
-        // screen skipped App Lock (Backup, with Erase all data, opened with no
-        // fingerprint) and stood alone in its task, so Back closed the app.
-        // The gate checks the lock, the home screen opens, and the screen the
-        // reminder is about opens on top of it: Back lands on the home screen.
-        // Not CLEAR_TASK (3 Nov 2026 audit, M16): it wiped a half-rung ticket or a half-typed entry under it.
-        val intent = Intent(ctx, GateActivity::class.java)
-            .putExtra(MainActivity.EXTRA_OPEN, target.name)
-            .apply { if (business != null) putExtra(MainActivity.EXTRA_OPEN_BUSINESS, business) }
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val pending = PendingIntent.getActivity(
-            ctx, id, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_notify)
-            .setColor(ContextCompat.getColor(ctx, R.color.brand_green))
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setContentIntent(pending)
-            .setAutoCancel(true)
-            // A shop's name and counts only behind the lock (3 Nov 2026 audit, M22): its public face is the title.
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(
-                NotificationCompat.Builder(ctx, CHANNEL_ID).setSmallIcon(R.drawable.ic_stat_notify)
-                    .setColor(ContextCompat.getColor(ctx, R.color.brand_green)).setContentTitle(title).build()
-            )
-            .build()
-        try {
-            NotificationManagerCompat.from(ctx).notify(id, notification)
-        } catch (_: SecurityException) {
-            // Permission revoked between the check and the post; nothing to do.
-        }
-    }
-
     companion object {
         private const val CHANNEL_ID = "reminders"
         private const val WORK_NAME = "daily_reminders"
         private const val ID_CHEQUES = 1001
         private const val ID_PLANS = 1002
         private const val ID_EXPIRY = 1003
-        private const val ID_BACKUP = 1004
+        internal const val ID_BACKUP = 1004
 
         /**
          * Base for the per-business backup nudges. Well clear of the fixed ids
@@ -354,6 +230,120 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
         private const val ID_CHEQUES_BUSINESS = 2000
         private const val ID_PLANS_BUSINESS = 3000
         private const val ID_EXPIRY_BUSINESS = 4000
+
+        /** The open shop's own notices, for a shop switch that takes them down. */
+        internal val OPEN_SHOP_IDS = listOf(ID_CHEQUES, ID_PLANS, ID_EXPIRY, ID_BACKUP)
+
+        /** The notices given of shop [id] while another was open. */
+        internal fun otherShopIds(id: Long): List<Int> =
+            listOf(ID_CHEQUES_BUSINESS, ID_PLANS_BUSINESS, ID_EXPIRY_BUSINESS, ID_BACKUP_BUSINESS).map { it + id.toInt() }
+
+        /**
+         * The nudge's wording for the open shop.
+         *
+         * With one shop the plain sentence is right and naming it would be noise.
+         * With several it is the only useful part: "your last backup" leaves the
+         * owner unable to tell which book is unprotected, which is exactly the
+         * confusion reported.
+         */
+        private fun backupBody(
+            ctx: Context,
+            businesses: List<Businesses.Business>,
+            openId: Long
+        ): String {
+            if (businesses.size <= 1) return ctx.getString(R.string.notif_backup_body)
+            val shop = businesses.firstOrNull { it.id == openId }
+                ?.let { Businesses.displayName(ctx, it) }
+                ?: Digits.string(ctx.resources, R.string.business_numbered, openId)
+            return ctx.getString(R.string.notif_backup_body_named, shop)
+        }
+
+        internal fun notify(
+            ctx: Context, id: Int, target: Class<*>, title: String, body: String,
+            /** The shop the notice is about, when it opens that shop's own screen (3 Nov 2026 audit, M19). */
+            business: Long? = null
+        ) {
+            // Through the gate, never straight to the screen. Opened directly, the
+            // screen skipped App Lock (Backup, with Erase all data, opened with no
+            // fingerprint) and stood alone in its task, so Back closed the app.
+            // The gate checks the lock, the home screen opens, and the screen the
+            // reminder is about opens on top of it: Back lands on the home screen.
+            // Not CLEAR_TASK (3 Nov 2026 audit, M16): it wiped a half-rung ticket or a half-typed entry under it.
+            val intent = Intent(ctx, GateActivity::class.java)
+                .putExtra(MainActivity.EXTRA_OPEN, target.name)
+                .apply { if (business != null) putExtra(MainActivity.EXTRA_OPEN_BUSINESS, business) }
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val pending = PendingIntent.getActivity(
+                ctx, id, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_notify)
+                .setColor(ContextCompat.getColor(ctx, R.color.brand_green))
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                // A shop's name and counts only behind the lock (3 Nov 2026 audit, M22): its public face is the title.
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(
+                    NotificationCompat.Builder(ctx, CHANNEL_ID).setSmallIcon(R.drawable.ic_stat_notify)
+                        .setColor(ContextCompat.getColor(ctx, R.color.brand_green)).setContentTitle(title).build()
+                )
+                .build()
+            try {
+                NotificationManagerCompat.from(ctx).notify(id, notification)
+            } catch (_: SecurityException) {
+                // Permission revoked between the check and the post; nothing to do.
+            }
+        }
+
+        /**
+         * The weekly nudge. The same rule the home screen uses: data exists, and a week of silence since the last backup
+         * (or never backed up at all). Given by the sweep, or after the daily backup by [DailyBackupWorker], so it goes
+         * quiet once the uploads do their job.
+         */
+        internal suspend fun nudge(ctx: Context, dao: KhataDao, openId: Long) {
+            val businesses = Businesses.list(ctx)
+
+            // The open shop keeps the fuller rule, because its book can
+            // actually be counted here.
+            if (BackupReminder.isReminderDue(ctx, dao.totalEntryCount() > 0)) notify(
+                ctx, ID_BACKUP, AlertsActivity::class.java,
+                ctx.getString(R.string.notif_backup_title),
+                backupBody(ctx, businesses, openId),
+                business = openId
+            )
+
+            // Every other shop is asked only for its timestamp — opening each
+            // database from a background worker to count entries is not worth
+            // the risk. Without this a closed shop could sit unprotected for
+            // months and never be mentioned, which is the whole reason the
+            // owner asked. Each gets its own notification id so one shop's
+            // nudge cannot replace another's.
+            for (biz in businesses) {
+                if (biz.id == openId) continue
+                if (!BackupReminder.isLapsedBackup(ctx, biz.id)) continue
+                val shop = Businesses.displayName(ctx, biz)
+                    ?: Digits.string(ctx.resources, R.string.business_numbered, biz.id)
+                // The switcher, not Backup (3 Nov 2026 audit, M20): Backup backs up the OPEN shop, so the shop
+                // named here stayed unprotected while another was backed up.
+                notify(
+                    ctx, ID_BACKUP_BUSINESS + biz.id.toInt(), BusinessSwitchActivity::class.java,
+                    ctx.getString(R.string.notif_backup_title),
+                    ctx.getString(R.string.notif_backup_body_named, shop)
+                )
+            }
+        }
+
+        /** [body] under the open shop's name when there is more than one shop (22 Dec 2026, H3-19). */
+        internal fun ofShop(ctx: Context, businessId: Long, body: String): String {
+            val all = Businesses.list(ctx)
+            if (all.size <= 1) return body
+            val biz = all.firstOrNull { it.id == businessId } ?: return body
+            return (Businesses.displayName(ctx, biz) ?: Digits.string(ctx.resources, R.string.business_numbered, businessId)) + " \u00b7 " + body
+        }
 
         fun ensureChannel(ctx: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -389,5 +379,64 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
                 WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request
             )
         }
+    }
+}
+
+/**
+ * The daily automatic backup, asked for by the sweep once its notices are out ([com.innovation313.roshankhata.data.AutoBackup.daily]).
+ * If it is enabled, connected, due, and the ledger has changed, this uploads silently. Success is deliberately quiet: the
+ * backup screen shows the new "last backup" time. Only a genuine failure is worth interrupting the owner. It is not
+ * retried by itself: the next closing of the app and the next day's sweep ask again (22 Dec 2026, H1-11).
+ */
+class DailyBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val ctx = com.innovation313.roshankhata.ui.AppLanguage.context(applicationContext)
+        if (com.innovation313.roshankhata.data.ViewerMode.isOn(ctx)) return Result.success()
+        val canNotify = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+        if (canNotify) ReminderWorker.ensureChannel(ctx)
+        // The shop, then its book: the backup and its bell notes are this shop's (23 Oct 2026, the review).
+        val businessId = Businesses.active(ctx).id
+        val dao = KhataDatabase.get(ctx).khataDao()
+        // A backup that throws — the phone's storage full, the commonest real failure — is a failed backup, said as one.
+        val result = try { DriveBackup.autoBackupIfDue(ctx, dao, businessId = businessId) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) {
+                com.innovation313.roshankhata.data.BackupMarks.driveFailed(ctx, businessId, DriveBackup.failureOf(e))
+                DriveBackup.AutoResult.Failed(e)
+            }
+        when (result) {
+            is DriveBackup.AutoResult.Failed -> {
+                AlertNotes.backupFailed(ctx, businessId)
+                if (canNotify) ReminderWorker.notify(
+                    ctx, ReminderWorker.ID_BACKUP, AlertsActivity::class.java,
+                    ctx.getString(R.string.notif_backup_failed_title),
+                    ReminderWorker.ofShop(ctx, businessId, failedWords(ctx, result.cause)),
+                    business = businessId
+                )
+            }
+            is DriveBackup.AutoResult.OtherPhone ->
+                // Not a failure to retry: another phone wrote this shop's
+                // backup last, and only the owner may replace it. Said once
+                // per occurrence; the backup screen explains and asks.
+                if (DriveBackup.firstNoticeOf(ctx, result.conflict, businessId)) {
+                    AlertNotes.otherPhone(ctx, businessId)
+                    if (canNotify) ReminderWorker.notify(
+                        ctx, ReminderWorker.ID_BACKUP, AlertsActivity::class.java,
+                        ctx.getString(R.string.notif_backup_other_phone_title),
+                        ReminderWorker.ofShop(ctx, businessId, ctx.getString(R.string.notif_backup_other_phone_body)),
+                        business = businessId
+                    )
+                } else if (canNotify) ReminderWorker.nudge(ctx, dao, businessId)
+            // Skipped or backed up: nothing to say of it; the weekly nudge where it is still due.
+            else -> if (canNotify) ReminderWorker.nudge(ctx, dao, businessId)
+        }
+        return Result.success()
+    }
+
+    /** The reason, when it is one the owner can act on; else the notice's own sentence, as before. */
+    private fun failedWords(ctx: Context, cause: Throwable?): String = when {
+        cause is DriveBackup.Unreadable -> ctx.getString(R.string.backup_unreadable_body)
+        cause is com.innovation313.roshankhata.data.BackupPassword.Unavailable -> ctx.getString(R.string.notif_backup_failed_body)
+        else -> com.innovation313.roshankhata.data.DriveFailureWords.text(ctx, DriveBackup.failureOf(cause))
     }
 }

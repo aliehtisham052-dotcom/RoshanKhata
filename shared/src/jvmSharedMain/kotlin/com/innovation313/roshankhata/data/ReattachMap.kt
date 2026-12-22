@@ -8,8 +8,11 @@ package com.innovation313.roshankhata.data
  */
 object ReattachMap {
 
-    /** What identifies the book's rows: an entry's uid, a customer's name and phone ([partyKey]), each by row id. */
-    class Rows(val entryUid: Map<Long, String>, val partyKey: Map<Long, String>)
+    /** A customer or supplier: his own uid ("" when the row has none) and his name and phone as one key ([partyKey]). */
+    data class Who(val uid: String, val key: String)
+
+    /** What identifies the book's rows, by row id: an entry's uid, and who each customer or supplier is. */
+    class Rows(val entryUid: Map<Long, String>, val parties: Map<Long, Who>)
 
     fun partyKey(name: String?, phone: String?): String =
         name.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ") + "|" + phone.orEmpty().filter(Char::isDigit).takeLast(10)
@@ -18,21 +21,25 @@ object ReattachMap {
 
     fun encode(rows: Rows): String = buildString {
         for ((id, uid) in rows.entryUid) append("e\t").append(id).append('\t').append(uid).append('\n')
-        for ((id, key) in rows.partyKey) append("p\t").append(id).append('\t').append(key).append('\n')
+        for ((id, who) in rows.parties) append("p\t").append(id).append('\t').append(who.uid).append('\t').append(who.key).append('\n')
         append(END).append('\n')
     }
 
     /** Null when [text] is not a whole map (its last line is missing). */
     fun decode(text: String): Rows? {
         val entries = HashMap<Long, String>()
-        val parties = HashMap<Long, String>()
+        val parties = HashMap<Long, Who>()
         var whole = false
         for (line in text.lineSequence()) {
             if (line == END) { whole = true; break }
             val parts = line.split('\t', limit = 3)
             val id = parts.getOrNull(1)?.toLongOrNull() ?: return null
             val value = parts.getOrNull(2) ?: return null
-            when (parts[0]) { "e" -> entries[id] = value; "p" -> parties[id] = value; else -> return null }
+            when (parts[0]) {
+                "e" -> entries[id] = value
+                "p" -> parties[id] = Who(value.substringBefore('\t'), value.substringAfter('\t', ""))
+                else -> return null
+            }
         }
         return if (whole) Rows(entries, parties) else null
     }
@@ -42,7 +49,17 @@ object ReattachMap {
      * same rows back. No picture has to move then. (This is why no mark inside the restore's transaction is needed.)
      */
     fun unmoved(before: Rows, now: Rows): Boolean =
-        before.entryUid.all { now.entryUid[it.key] == it.value } && before.partyKey.all { now.partyKey[it.key] == it.value }
+        before.entryUid.all { now.entryUid[it.key] == it.value } && before.parties.all { now.parties[it.key] == it.value }
+
+    /**
+     * Whether [now] is the same shop's book as [before], older or newer: a customer or supplier stands in both, by uid. A
+     * book with nobody in it, or one from before uids were kept, is taken for the same.
+     */
+    fun sameBook(before: Rows, now: Rows): Boolean {
+        val were = before.parties.values.map { it.uid }.filter { it.isNotEmpty() }.toSet()
+        val are = now.parties.values.map { it.uid }.filter { it.isNotEmpty() }
+        return were.isEmpty() || are.isEmpty() || are.any { it in were }
+    }
 
     /** An entry's number in [now] for its number in [before], by its uid; null when it is not there. */
     fun entryIds(before: Rows, now: Rows): (Long) -> Long? {
@@ -50,10 +67,14 @@ object ReattachMap {
         return { old -> before.entryUid[old]?.let { at[it] } }
     }
 
-    /** The same for a customer, by name and phone; a key two customers share is a match for neither. */
+    /**
+     * The same for a customer: by his uid (22 Dec 2026, H4-23: one renamed since the backup lost his photo), else, in a book
+     * without them, by name and phone; a key two customers share is a match for neither.
+     */
     fun partyIds(before: Rows, now: Rows): (Long) -> Long? {
-        val at = now.partyKey.entries.groupBy { it.value }.filterValues { it.size == 1 }.mapValues { it.value.single().key }
-        return { old -> before.partyKey[old]?.let { at[it] } }
+        val byUid = now.parties.entries.filter { it.value.uid.isNotEmpty() }.associate { it.value.uid to it.key }
+        val byKey = now.parties.entries.groupBy { it.value.key }.filterValues { it.size == 1 }.mapValues { it.value.single().key }
+        return { old -> before.parties[old]?.let { byUid[it.uid] ?: byKey[it.key] } }
     }
 
     /**

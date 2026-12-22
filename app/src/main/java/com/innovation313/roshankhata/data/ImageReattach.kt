@@ -35,7 +35,7 @@ object ImageReattach {
     /** What identifies the book's rows as they stand. */
     private suspend fun rowsOf(dao: KhataDao) = ReattachMap.Rows(
         entryUid = dao.entryUids().mapNotNull { r -> r.uid?.let { r.id to it } }.toMap(),
-        partyKey = parties(dao).associate { it.id to ReattachMap.partyKey(it.name, it.phone) }
+        parties = parties(dao).associate { it.id to ReattachMap.Who(it.uid.orEmpty(), ReattachMap.partyKey(it.name, it.phone)) }
     )
 
     /** The open shop's map while its restore runs (22 Dec 2026, D-14); one there at a start means the restore was cut short. */
@@ -67,14 +67,19 @@ object ImageReattach {
         rows
     }.getOrNull()
 
-    /** After the restore: every picture renamed to its row's new id, or set aside. */
-    suspend fun after(context: Context, dao: KhataDao, before: ReattachMap.Rows) = attach(context, dao, before, Long.MAX_VALUE)
+    /**
+     * After the restore: every picture renamed to its row's new id, or set aside. False when the restored book is another
+     * one altogether ([ReattachMap.sameBook]); true too when that could not be read, so nothing is forgotten on a guess.
+     */
+    suspend fun after(context: Context, dao: KhataDao, before: ReattachMap.Rows): Boolean = attach(context, dao, before, Long.MAX_VALUE)
 
     /** [after], for the pictures last written up to [until] (one made since is on its right row already). */
-    private suspend fun attach(context: Context, dao: KhataDao, before: ReattachMap.Rows, until: Long) {
+    private suspend fun attach(context: Context, dao: KhataDao, before: ReattachMap.Rows, until: Long): Boolean {
+        var same = true
         // A failure is written down (23 Oct 2026, review R39): it used to be swallowed in silence.
         runCatching {
             val now = rowsOf(dao)
+            same = ReattachMap.sameBook(before, now)
             val signatures = EntrySignature.folder(context)
             val faces = PartyPhoto.folder(context)
             plan(signatures, Regex("^sig_(\\d+)\\.png$"), "sig_%d.png", until, ReattachMap.entryIds(before, now))
@@ -87,6 +92,7 @@ object ImageReattach {
             finish(faces)
             PartyPhoto.dropCaches()
         }.onFailure { CrashLog.record(context, it) }
+        return same
     }
 
     /**

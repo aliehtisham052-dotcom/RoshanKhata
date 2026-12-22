@@ -32,7 +32,8 @@ object Backup {
     /** Raised with the format; see [BackupCodec.FORMAT_VERSION]. */
     const val FORMAT_VERSION = BackupCodec.FORMAT_VERSION
 
-    private val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
+    /** A new one each time: a SimpleDateFormat shared by two exports at once can give either the other's date (H3-24). */
+    private val stamp get() = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
 
     /**
      * Named .txt, not .json.
@@ -131,6 +132,7 @@ object Backup {
      */
     fun saveToDownloads(context: Context, json: String): String? {
         val name = suggestedFileName(context)
+        var pending: Uri? = null // taken away again when the copy fails (22 Dec 2026, H2-20)
 
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -150,14 +152,16 @@ object Backup {
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                     values
                 ) ?: return null
+                pending = uri
 
                 resolver.openOutputStream(uri)?.use { out ->
                     out.write(json.toByteArray())
-                } ?: return null
+                } ?: throw java.io.IOException("no way to write the download")
 
                 values.clear()
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
+                pending = null
 
                 "Downloads/$name"
             } else {
@@ -174,6 +178,7 @@ object Backup {
                 file.absolutePath
             }
         } catch (e: Exception) {
+            pending?.let { runCatching { context.contentResolver.delete(it, null, null) } }
             null
         }
     }
@@ -247,6 +252,7 @@ object Backup {
     /** [saveToDownloads], from a file — streamed, never held as one string. A locked backup says so in its name. */
     fun saveToDownloads(context: Context, source: File): String? {
         val name = suggestedFileName(context).let { if (BackupSeal.isSealed(source)) lockedName(it) else it }
+        var pending: Uri? = null // taken away again when the copy fails (22 Dec 2026, H2-20)
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
@@ -256,12 +262,14 @@ object Backup {
                 }
                 val resolver = context.contentResolver
                 val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+                pending = uri
                 resolver.openOutputStream(uri)?.use { out ->
                     source.inputStream().buffered().use { it.copyTo(out) }
-                } ?: return null
+                } ?: throw java.io.IOException("no way to write the download")
                 values.clear()
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
+                pending = null
                 "Downloads/$name"
             } else {
                 @Suppress("DEPRECATION")
@@ -274,6 +282,7 @@ object Backup {
                 file.absolutePath
             }
         } catch (e: Exception) {
+            pending?.let { runCatching { context.contentResolver.delete(it, null, null) } }
             null
         }
     }
@@ -552,7 +561,11 @@ object Backup {
         // Bookkeeping only, after the commit: a slip here never makes the restore look failed.
         runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { DriveBackup.ownerShrank(context, dao) } }
         val reattach: (suspend () -> Unit)? = if (before != null) {
-            suspend { ImageReattach.after(context, dao, before) }
+            suspend {
+                // Another book altogether: its rows carry the old one's numbers, and the reminder steps kept by number were
+                // about other people (22 Dec 2026, H4-18). The same book put back keeps them.
+                if (!ImageReattach.after(context, dao, before)) forgetReminderSteps(context)
+            }
         } else null
         val profile = data.businessProfile
         // The shop's notebook for Hudhud (D75) rides with the profile: SharedPreferences, written after the ledger committed, and
@@ -576,6 +589,15 @@ object Backup {
         return kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             RestoreAfterCommit.run(endLive, reattach, writeProfile)
         }
+    }
+
+    /** The open shop's reminder steps, who was reminded and the send list; on a helper's phone what it noted beside the copy too. */
+    private fun forgetReminderSteps(context: Context) {
+        val app = context.applicationContext ?: context
+        for (name in listOf("reminder_ladder", "reminder_log", "send_log")) {
+            app.getSharedPreferences(name + Businesses.suffix(context), Context.MODE_PRIVATE).edit().clear().apply()
+        }
+        if (ViewerMode.isOn(context)) ViewerMode.forgetTraces(app)
     }
 
     /** Whether this book syncs live with the computer now (a restore would stop it: said in its confirmation). */

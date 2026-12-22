@@ -662,6 +662,7 @@ object Snapshots {
         val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ENGLISH).format(java.util.Date())
         if (prefs.getString(dayKey, null) == today) return
 
+        var made = false
         try {
             val database = KhataDatabase.get(context)
             val db = database.openHelper.writableDatabase
@@ -693,6 +694,7 @@ object Snapshots {
                 BackupMarks.copyFailed(context, business.id, whyNoCopy(source, dir))
                 return
             }
+            made = true
             BackupMarks.copyMade(context, business.id)
 
             // Seven stay, the rest go — per business. Each business's
@@ -727,7 +729,7 @@ object Snapshots {
         } catch (_: Exception) {
             // Insurance must never become the accident: whatever went wrong,
             // the app carries on and tries again the next time it is asked, and the bell says so meanwhile.
-            runCatching { BackupMarks.copyFailed(context, business.id, BackupMarks.WHY_OTHER) }
+            if (!made) runCatching { BackupMarks.copyFailed(context, business.id, BackupMarks.WHY_OTHER) }
         }
     }
 

@@ -15,6 +15,9 @@ object BackupMarks {
     private const val KEY_FAILED_AT = "copy_failed_at"
     private const val KEY_FAILED_WHY = "copy_failed_why"
 
+    private const val KEY_DRIVE_WHY = "drive_failed_why"
+    private const val KEY_DRIVE_CODE = "drive_failed_code"
+
     /** Storage is full / anything else: the names of the sentences that say so. */
     const val WHY_SPACE = "copy_failed_space"
     const val WHY_OTHER = "copy_failed_other"
@@ -38,6 +41,24 @@ object BackupMarks {
     /** The name of a shop that is not open and whose book was found damaged (BookRecovery rebuilds it when it is opened). */
     fun damagedShop(ctx: Context): String? = BookRecovery.damagedClosedShop(ctx)?.let {
         Businesses.displayName(ctx, it) ?: Digits.string(ctx.resources, R.string.business_numbered, it.id)
+    }
+
+    /**
+     * Why the open shop's last backup to Drive failed: the string key of the sentence, and the short code
+     * [DriveFailure.OTHER]'s sentence takes; null when the last one went up (22 Dec 2026, H5-08).
+     */
+    fun driveFailure(ctx: Context): Pair<String, String>? {
+        val id = Businesses.active(ctx).id
+        val why = prefs(ctx).getString(key(KEY_DRIVE_WHY, id), null) ?: return null
+        return why to prefs(ctx).getString(key(KEY_DRIVE_CODE, id), null).orEmpty()
+    }
+
+    /** Shop [businessId]'s upload failed with [why], or (null) went up. */
+    internal fun driveFailed(ctx: Context, businessId: Long, why: DriveFailure?) {
+        val w = key(KEY_DRIVE_WHY, businessId)
+        val c = key(KEY_DRIVE_CODE, businessId)
+        if (why != null) prefs(ctx).edit().putString(w, why.key).putString(c, why.code).apply()
+        else if (prefs(ctx).contains(w)) prefs(ctx).edit().remove(w).remove(c).apply()
     }
 
     /** How the read-back of shop [businessId]'s new backup ended; the first bad day is kept until a good one. */

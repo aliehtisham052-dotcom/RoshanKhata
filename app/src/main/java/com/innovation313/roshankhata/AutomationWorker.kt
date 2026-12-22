@@ -45,6 +45,9 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         Currency.refresh(ctx)
         ShopCalendar.refresh(ctx)
         ensureChannel(ctx)
+        // The owner blocked this one channel: nothing he could see, so nothing is marked as said (22 Dec 2026, H3-20);
+        // the daily sweep then speaks of the cheques and the expiry itself.
+        if (!canSpeak(ctx)) return Result.success()
         dropStaleDailyNotices(ctx)
         // The shop this run is about, read ONCE before the book is opened (24 Nov 2026, stage 4, BC-NEW): the said-marks
         // and the notice's shop were read from the active shop later, so a switch in between wrote one shop's notices
@@ -52,6 +55,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val shop = com.innovation313.roshankhata.data.Businesses.active(ctx).id
         val dao = KhataDatabase.get(ctx).khataDao()
         if (com.innovation313.roshankhata.data.Businesses.active(ctx).id != shop) return Result.success()
+        dropSettled(ctx, dao)
         // L96 (8 Nov 2026 review): the words come from ctx, but DateWords reads the default locale — a phone in English
         // with the app in Urdu said last month's name in English. The default follows the app's language for this run.
         val previous = java.util.Locale.getDefault()
@@ -98,7 +102,29 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         }
     }
 
+    /**
+     * A cheque cleared or a batch written off after its notice was given takes the notice with it (22 Dec 2026, H3-17), by
+     * the count the daily sweep and the bell go by. A count that cannot be read takes nothing down.
+     */
+    private suspend fun dropSettled(ctx: Context, dao: com.innovation313.roshankhata.data.KhataDao) {
+        val due = runCatching { com.innovation313.roshankhata.data.LedgerAlerts.dueCounts(dao) }.getOrNull() ?: return
+        val shade = NotificationManagerCompat.from(ctx)
+        if (due.cheques == 0) runCatching { shade.cancel(ID_BASE + Automations.Kind.CHEQUES.ordinal) }
+        if (due.expiring == 0) runCatching { shade.cancel(ID_BASE + Automations.Kind.EXPIRY.ordinal) }
+    }
+
+    /**
+     * What the notice says. The closing summary and the month's report are figures of the whole shop: on a phone whose
+     * user may not see the reports (a counter with a cashier or nobody signed in) the notice only says to open the app
+     * (22 Dec 2026, H4-13).
+     */
+    private fun bodyOf(ctx: Context, n: Automations.Notice): String =
+        if ((n.kind == Automations.Kind.DAY_END || n.kind == Automations.Kind.MONTH) &&
+            !com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
+        ) ctx.getString(R.string.notif_open_to_see) else n.body
+
     private fun post(ctx: Context, n: Automations.Notice, shop: Long) {
+        val body = bodyOf(ctx, n)
         val args = Bundle()
         val target = when (n.kind) {
             Automations.Kind.COLLECT -> { args.putBoolean(FollowUpActivity.EXTRA_START_QUEUE, true); FollowUpActivity::class.java }
@@ -128,8 +154,8 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setColor(ContextCompat.getColor(ctx, R.color.brand_green))
             .setContentTitle(n.title)
-            .setContentText(n.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(n.body))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending)
             .setAutoCancel(true)
             // Names and cash stay off the lock screen (3 Nov 2026 audit, M22): its public face is the title alone.
@@ -139,7 +165,8 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
                     .setColor(ContextCompat.getColor(ctx, R.color.brand_green)).setContentTitle(n.title).build()
             )
             // A day's notice is gone with its working day (04:00): yesterday's "to collect" is not today's (M21).
-            .apply { if (!n.kind.monthly) setTimeoutAfter(untilDayEnds()) }
+            // The month's stays three days (22 Dec 2026, H3-17).
+            .setTimeoutAfter(if (n.kind.monthly) MONTH_STAYS_MS else untilDayEnds())
             .build()
         try {
             NotificationManagerCompat.from(ctx).notify(id, notification)
@@ -153,6 +180,14 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         private const val WORK_NAME = "automations_hourly"
         /** Clear of ReminderWorker's bands (1001-4999). */
         private const val ID_BASE = 6001
+        private const val MONTH_STAYS_MS = 3L * 24 * 60 * 60 * 1000
+
+        /** The ids these notices are given under, for a shop switch that takes them down. */
+        internal val IDS: List<Int> get() = Automations.Kind.values().map { ID_BASE + it.ordinal }
+
+        /** False when the owner blocked this channel in the phone's settings; one not made yet is not blocked. */
+        internal fun canSpeak(ctx: Context): Boolean =
+            NotificationManagerCompat.from(ctx).getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
         fun ensureChannel(ctx: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

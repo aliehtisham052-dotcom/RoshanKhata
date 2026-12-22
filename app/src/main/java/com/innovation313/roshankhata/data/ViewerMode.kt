@@ -57,6 +57,7 @@ object ViewerMode {
     private const val KEY_SHOP = "shop_name"
     private const val KEY_DATA_AT = "data_at"
     private const val KEY_REFRESHED_AT = "refreshed_at"
+    private const val KEY_WAS_COUNTER = "was_counter"
 
     /** The business [Businesses.active] reports while this phone is a viewer. */
     val business = Businesses.Business(VIEWER_ID, null, VIEWER_FILE)
@@ -90,9 +91,17 @@ object ViewerMode {
      * Turn the role on BEFORE the copy is written, so the database that opens
      * next is the viewer's file and not this phone's own book. Committed, not
      * applied: the very next line opens the database and must see it.
+     *
+     * A counter set up on this phone is put aside first (22 Dec 2026, H4-04): the owner's copy brings no PINs, so the
+     * counter's sign-in sheet could never be passed on a helper's phone and it stayed locked for good. That it was one is
+     * on the disk before the role changes; [leave] brings the counter back.
      */
     internal fun switchOn(context: Context) {
-        prefs(context).edit().putBoolean(KEY_ON, true).commit()
+        prefs(context).edit().apply {
+            if (Access.counterMode) putBoolean(KEY_WAS_COUNTER, true)
+            putBoolean(KEY_ON, true)
+        }.commit()
+        if (Access.counterMode) Access.switchCounterMode(false)
         KhataDatabase.closeActive()
         PartyPhoto.dropCaches()
     }
@@ -128,6 +137,9 @@ object ViewerMode {
      */
     fun leave(context: Context) {
         val ctx = context.applicationContext
+        // The phone's own counter comes back, locked, before its own book can open and before the note that it was one goes
+        // (H4-04): cut short in between, it is a locked phone, never an open till.
+        if (prefs(ctx).getBoolean(KEY_WAS_COUNTER, false)) Access.switchCounterMode(true)
         prefs(ctx).edit().clear().commit()
         KhataDatabase.closeActive()
         PartyPhoto.dropCaches()
@@ -140,6 +152,17 @@ object ViewerMode {
         ctx.deleteSharedPreferences("invoice_feature_settings$suffix")
         DriveBackup.clearLocalState(ctx, VIEWER_ID)
         BackupReminder.clear(ctx, VIEWER_ID)
+        forgetTraces(ctx)
+    }
+
+    /**
+     * What this phone noted beside the copy it held: whom it reminded and when, the poster's and the rate list's choices
+     * (22 Dec 2026, H4-21). On leaving, and when the copy of another shop takes this one's place.
+     */
+    internal fun forgetTraces(ctx: Context) {
+        val suffix = Businesses.suffixFor(VIEWER_ID)
+        for (name in listOf("reminder_log", "send_log", "reminder_ladder")) ctx.deleteSharedPreferences(name + suffix)
+        runCatching { Businesses.forgetLeftovers(ctx, VIEWER_ID, VIEWER_FILE) }
     }
 
     /**

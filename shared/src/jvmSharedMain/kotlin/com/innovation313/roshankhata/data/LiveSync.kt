@@ -903,6 +903,7 @@ object LiveSync {
         // An account, bill or plan deleted for good there while this book has rows of it they never saw (B-03).
         val (stay, keptBack) = keepFromPurge(waiting, p.device, sentToThem, now, cache)
         conflicts += keptBack
+        waiting = returningFirst(waiting)
         if (stay.isNotEmpty()) waiting = waiting.filter { it.op != "D" || (it.table + "\u0000" + it.uid) !in stay }
         while (waiting.isNotEmpty()) {
             val next = ArrayList<Change>()
@@ -925,6 +926,11 @@ object LiveSync {
         written += retryHeld(mine, now, cache)
         conflicts += counterChecks(p, now, cache)
         conflicts += tellTwoFromOne(doubles, p.device, now, cache)
+        // A supplier bill deleted for good there takes its goods lines here, and what was sold from them pointed into
+        // nothing: every later backup of this book then refused to restore (22 Dec 2026, H6-01). A pointer whose row is
+        // only late is NULL already and waits in sync_pending, so nothing that is coming is cut. Muted, as the parcel is:
+        // the other device mends its own.
+        PointerMend.SQL.forEach { exec(it) }
         exec("DELETE FROM sync_mute")
         return Applied.Done(written, conflicts, p.to)
     }
@@ -1101,6 +1107,18 @@ object LiveSync {
             }
         }
         return stay to kept
+    }
+
+    /**
+     * On the device that deleted it: an account, bill or plan the other one kept ([keepFromPurge]) comes back, and it must
+     * be written before what hangs under it, which would else be passed over as belonging to a row removed here (rule 4).
+     */
+    private suspend fun SyncTx.returningFirst(changes: List<Change>): List<Change> {
+        if (rows("SELECT 1 FROM sync_log WHERE op = 'D' AND tbl IN ('parties', 'payment_plans', 'supplier_bills') LIMIT 1", types = "I").isEmpty()) return changes
+        val order = SyncSchema.tables.map { it.name }
+        val back = changes.filter { it.op == "U" && it.table in GOES_WITH && idOf(it.table, it.uid) == null && removedEver(it.table, it.uid) }
+            .sortedBy { order.indexOf(it.table) }
+        return if (back.isEmpty()) changes else back + (changes - back.toSet())
     }
 
     /** Whether the parent [id] of [table] has a row here that its removal elsewhere never counted ([keepFromPurge]). */
@@ -1707,7 +1725,7 @@ object LiveSync {
                     val a = text(now, k); val b = text(lost, k)
                     val same = a == b || (a?.toDoubleOrNull() != null && a.toDoubleOrNull() == b?.toDoubleOrNull())
                     // A payment that stands twice, or an account kept back: nothing differs, so what tells the owner WHICH one is shown too.
-                    if (same && !(a != null && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_KEPT })) null else Triple(k, a, b)
+                    if (same && !(!a.isNullOrBlank() && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_KEPT })) null else Triple(k, a, b)
                 }
             } else listOf(Triple(if (lostText != null) "value" else "row", text(now, "name") ?: text(now, "value"), lostText?.take(200)))
             ConflictView(r[0] as Long, table, r[3] as Long, fields)

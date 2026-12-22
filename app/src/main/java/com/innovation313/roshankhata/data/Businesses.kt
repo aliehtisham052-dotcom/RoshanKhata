@@ -200,8 +200,14 @@ object Businesses {
         // customers. See PartyPhoto.dropCaches.
         PartyPhoto.dropCaches()
         // The notices in the shade were the left shop's (3 Nov 2026 audit, M21): its counts, its names, under the
-        // other shop's screens. The next sweep says the open shop's own.
-        runCatching { androidx.core.app.NotificationManagerCompat.from(context).cancelAll() }
+        // other shop's screens. The next sweep says the open shop's own. Only the sweep's and the automations' (22 Dec 2026,
+        // H3-18): a payment heard a minute ago, an heir's request or a finished download is not the left shop's to take down.
+        runCatching {
+            val shade = androidx.core.app.NotificationManagerCompat.from(context)
+            (com.innovation313.roshankhata.ReminderWorker.OPEN_SHOP_IDS + com.innovation313.roshankhata.AutomationWorker.IDS).forEach { shade.cancel(it) }
+            // The shop now open is no longer one of "the others", whose notices send the owner to the switcher.
+            com.innovation313.roshankhata.ReminderWorker.otherShopIds(id).forEach { shade.cancel(it) }
+        }
     }
 
     /**
