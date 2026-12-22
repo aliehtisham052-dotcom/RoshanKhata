@@ -13,7 +13,7 @@ class OwnerDecidedGatesTest {
 
     @After fun out() = Access.signOut()
 
-    private fun cashier() = Access.signIn(Staff(id = 7, name = "Test Cashier", role = Role.CASHIER))
+    private fun cashier() = Access.signIn(Staff(id = 7, name = "Test Cashier", role = Role.CASHIER, monthlySalary = 0.0))
 
     private inline fun refused(what: String, write: () -> Unit) {
         try { write() } catch (e: CounterRefused) { assertEquals(CounterRefused.Why.NOT_ALLOWED, e.why); return }

@@ -6007,5 +6007,9 @@
     <string name="audit_doc_design">تم تغيير تصميم المستند</string>
     <string name="audit_scheme_claimed">سُجّل استلام مطالبة العرض</string>
     <string name="audit_scheme_unclaimed">أُزيلت علامة مطالبة العرض</string>
+    <string name="ticket_found_title">عُثر على فاتورة غير مكتملة</string>
+    <string name="ticket_found_text">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d أصناف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</string>
+    <string name="ticket_found_back">إعادتها</string>
+    <string name="ticket_found_drop">تجاهلها</string>
     <!-- BATCH WN: end. -->
 </resources>

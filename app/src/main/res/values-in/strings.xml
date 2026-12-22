@@ -5669,5 +5669,9 @@
     <string name="audit_doc_design">Desain dokumen diubah</string>
     <string name="audit_scheme_claimed">Klaim program ditandai diterima</string>
     <string name="audit_scheme_unclaimed">Tanda klaim program dihapus</string>
+    <string name="ticket_found_title">Ada nota yang belum selesai</string>
+    <string name="ticket_found_text">Nota ini masih terbuka saat aplikasi tertutup (%2$s). Isinya %1$d barang dan belum disimpan. Kembalikan ke kasir?</string>
+    <string name="ticket_found_back">Kembalikan</string>
+    <string name="ticket_found_drop">Buang</string>
     <!-- BATCH WN: end. -->
 </resources>

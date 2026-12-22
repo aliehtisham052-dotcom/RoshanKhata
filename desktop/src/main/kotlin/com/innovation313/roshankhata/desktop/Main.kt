@@ -360,6 +360,34 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // A counter computer opens on its own sign-in (CounterGate), a PIN already: App Lock is not asked as well.
     // The counter's open ticket survives App Lock and a counter sign-out (8 Nov 2026 review, M84); a shop switch starts a new one.
     val counterDraft = remember(active) { com.innovation313.roshankhata.data.CounterDraft() }
+    // And on the disk (22 Dec 2026, BC-2202): a power cut lost a half-rung ticket. What was found on opening is asked about
+    // before the till's own changes are written over it.
+    val ticketJournal = remember(active) { CounterJournal.of(home, active) }
+    var ticketFound by remember(active) { mutableStateOf<CounterJournal.Kept?>(null) }
+    var ticketAnswered by remember(active) { mutableStateOf(false) }
+    LaunchedEffect(active) {
+        val kept = withContext(Dispatchers.IO) {
+            ticketJournal.read()?.takeUnless { k ->
+                // Written to the book just as the power went: it is a sale (or a held bill) already.
+                k.postingAt?.let { at -> runCatching { db.khataDao().salesBetween(at, at + 1).isNotEmpty() || db.khataDao().heldSalesOnce().any { it.timestamp == at } }.getOrDefault(false) } ?: false
+            }
+        }
+        if (kept == null || !counterDraft.isEmpty) ticketAnswered = true else ticketFound = kept
+    }
+    LaunchedEffect(active, ticketAnswered) {
+        if (ticketAnswered) androidx.compose.runtime.snapshotFlow {
+            Triple(CounterJournal.worth(counterDraft), counterDraft.posting, counterDraft.snapshot())
+        }.collectLatest { (worth, posting, typed) ->
+            if (posting) return@collectLatest
+            ticketJournal.settled()
+            if (worth) kotlinx.coroutines.delay(700)
+            withContext(Dispatchers.IO) { if (worth) ticketJournal.keep(typed) else ticketJournal.forget() }
+        }
+    }
+    DisposableEffect(active) {
+        CounterJournal.listen(home, active) { java.awt.EventQueue.invokeLater { counterDraft.clear() } }
+        onDispose { CounterJournal.listen(home, active, null) }
+    }
     // And the entry form that was open, typing and all (RK-228): App Lock takes the page away, the window keeps this.
     val entryKeep = remember(active) { EntryKeep() }
     var unlocked by remember { mutableStateOf(!appPrefs.hasPin() || com.innovation313.roshankhata.data.Access.counterMode) }
@@ -430,7 +458,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     }
     switchingTo?.let { to ->
         LaunchedEffect(to) {
-            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { leaveBook() }
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget(); leaveBook() }
             com.innovation313.roshankhata.data.Access.signOut()
             previous = active
             switchingTo = null
@@ -455,7 +483,8 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     val closeApp: () -> Unit = { leaveAsked { closing = true } }
     if (closing) LaunchedEffect(Unit) {
         Reminders.remove()
-        withContext(Dispatchers.IO) { leaveBook() }
+        // A bill found and not answered yet stays for the next opening.
+        withContext(Dispatchers.IO) { if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget(); leaveBook() }
         runCatching { LiveDesk.detach(db) }
         runCatching { db.close() }
         exitApplication()
@@ -550,10 +579,14 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         counterDraft, settings.businessName() ?: words.text(W.app_name),
                         images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR).takeIf { it.isFile }
                     )
+                    if (unlocked && !com.innovation313.roshankhata.data.Access.locked) ticketFound?.let { kept ->
+                        TicketFoundQuestion(kept, counterDraft, db.khataDao()) { ticketFound = null; ticketAnswered = true }
+                    }
                     leaving?.let { go ->
                         LeaveQuestion(
-                            counterDraft, db.khataDao(),
-                            onLeave = { leaving = null; go() },
+                            counterDraft, db.khataDao(), onPosting = ticketJournal::posting,
+                            // Thrown away on the owner's word: it is not offered again tomorrow.
+                            onLeave = { leaving = null; counterDraft.clear(); go() },
                             // The ticket is held; anything typed elsewhere is still asked about.
                             onHeld = { leaving = null; leaveAsked(go) },
                             onStay = { leaving = null }
@@ -658,6 +691,8 @@ private suspend fun restore(
         RestoreAfterCommit.noteToLog("restore signatures (before)", e); null
     }
     BackupCodec.restoreLedger(db.khataDao(), data, keepAccess)
+    // An open bill's customer and products are row numbers of the book that is gone (BC-2203).
+    CounterJournal.bookReplaced(home, businessId)
     // BC-1062 (the review's C2): the ids the shop's words were confirmed for may now be other rows, and the computer keeps its
     // own list (the copy's is not read here): every word names nobody until the owner says yes to it again. Never throws.
     aliases?.unconfirmAll()
@@ -688,7 +723,7 @@ internal fun nothingUnfinished(ticketEmpty: Boolean, typed: Boolean, kept: Boole
 /** Leaving with something unfinished: a ticket may be held first, a form's typing is only kept by staying. */
 @Composable
 private fun LeaveQuestion(
-    draft: com.innovation313.roshankhata.data.CounterDraft, dao: KhataDao,
+    draft: com.innovation313.roshankhata.data.CounterDraft, dao: KhataDao, onPosting: (Long, List<String>) -> Unit,
     onLeave: () -> Unit, onHeld: () -> Unit, onStay: () -> Unit
 ) {
     val words = com.innovation313.roshankhata.words.LocalWords.current
@@ -705,7 +740,8 @@ private fun LeaveQuestion(
                 holding.run(scope) {
                     // The ticket as it stands now, taken once; it leaves the counter only when it is written.
                     val parked = com.innovation313.roshankhata.data.Counter.holdTicket(draft)
-                    val held = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Counter.hold(dao, parked) } }
+                    val typed: List<String> = draft.snapshot()
+                    val held = withContext(Dispatchers.IO) { onPosting(parked.now, typed); runCatching { com.innovation313.roshankhata.data.Counter.hold(dao, parked) } }
                     held.onSuccess { draft.clearAfter(parked); onHeld() }.onFailure { e ->
                         DeskKit.note("Hold before leaving", e)
                         problem = words.text(W.pos_hold_failed)
@@ -715,6 +751,44 @@ private fun LeaveQuestion(
         }) {
             Text(word(if (ticket) W.pos_hold_loses else W.form_discard_msg), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
             problem?.let { StatusText(it, bad = true) }
+        }
+    }
+}
+
+/**
+ * A bill was on the counter when the app last went, by a power cut or a crash ([CounterJournal]): brought back, or thrown
+ * away. The cross brings it back: nothing is lost by closing a question.
+ */
+@Composable
+private fun TicketFoundQuestion(kept: CounterJournal.Kept, draft: com.innovation313.roshankhata.data.CounterDraft, dao: KhataDao, onDone: () -> Unit) {
+    val scope = rememberSaveScope()
+    val working = rememberSaving()
+    // How many lines it has, read off a copy of its own; one that cannot be read is let go at once.
+    val lines = remember(kept) { com.innovation313.roshankhata.data.CounterDraft().let { d -> if (d.restore(kept.fields)) d.lines.size else -1 } }
+    if (lines < 0) { LaunchedEffect(kept) { onDone() }; return }
+    fun back() {
+        working.run(scope) {
+            val book = withContext(Dispatchers.IO) {
+                runCatching {
+                    val products = dao.productsOnce()
+                    val onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+                    val names = dao.partiesWithBalanceOnce().associate { it.id to it.name }
+                    val held = dao.heldSalesOnce().map { it.id }.toSet()
+                    val rule = com.innovation313.roshankhata.data.Loyalty.rule(dao)
+                    { CounterJournal.bringBack(kept, draft, products, onHand, { names[it] }, { it in held }); draft.loyalty = rule }
+                }.getOrNull()
+            }
+            // The book could not be read just now: the question stays, the bill is still on the disk.
+            if (book != null) { book(); onDone() }
+        }
+    }
+    val title = word(W.ticket_found_title)
+    AppDialog(onCloseRequest = ::back, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(300.dp))) {
+        DialogFrame(title, onClose = ::back, footer = {
+            FluentButton(word(W.ticket_found_drop), onDone, kind = ButtonKind.DANGER, enabled = !working.busy)
+            FluentButton(word(W.ticket_found_back), ::back, kind = ButtonKind.ACCENT, enabled = !working.busy)
+        }) {
+            Text(word(W.ticket_found_text, lines, Format.dateTime(kept.at)), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
         }
     }
 }
@@ -1432,6 +1506,7 @@ private fun Book(
                                 }
                             },
                             draft = counterDraft,
+                            onPosting = { at, typed -> CounterJournal.of(home, activeBusiness).posting(at, typed) },
                             shopPhone = settings.businessPhone()?.trim()?.takeIf { it.isNotEmpty() }
                         )
                     }
@@ -1476,7 +1551,7 @@ private fun Book(
                     Section.HELP -> Box(Modifier.fillMaxSize()) { HelpPane(words) { reporting = true } }
                     Section.REGISTER -> Box(Modifier.fillMaxSize()) { RegisterPane(dao, words, rtl, shop, reload, settings) }
                     Section.STOCK -> Box(Modifier.fillMaxSize()) { StockPane(dao, words, rtl, shop, reload, designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }) }
-                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { shop = shopName(); reload++ } }
+                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness), onBookReplaced = { CounterJournal.bookReplaced(home, activeBusiness) }) { shop = shopName(); reload++ } }
                     Section.REPORT -> Box(Modifier.fillMaxSize()) { ReportPane(dao, words, rtl, shop, reload, parties, startWindow = reportWindowAsked, onStartedWindow = { reportWindowAsked = null }) }
                     Section.SHOP -> Box(Modifier.fillMaxSize()) { ShopDetailsPane(settings, images) { shop = shopName() } }
                     Section.CARD -> Box(Modifier.fillMaxSize()) { BusinessCardPane(settings, images, home, activeBusiness, words) { shop = shopName() } }

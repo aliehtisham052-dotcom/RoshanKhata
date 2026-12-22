@@ -5726,5 +5726,9 @@
     <string name="audit_doc_design">دستاويز جو ڊزائن بدلايو ويو</string>
     <string name="audit_scheme_claimed">اسڪيم جو ڪليم مليل لکيو ويو</string>
     <string name="audit_scheme_unclaimed">اسڪيم جي ڪليم جو نشان هٽايو ويو</string>
+    <string name="ticket_found_title">هڪ اڌورو بل مليو آهي</string>
+    <string name="ticket_found_text">هي بل کليل هو جڏهن ايپ بند ٿي (%2$s)۔ هن ۾ %1$d شيون آهن ۽ هي محفوظ نه ٿيو۔ هن کي ڪائونٽر تي واپس آڻيو؟</string>
+    <string name="ticket_found_back">واپس آڻيو</string>
+    <string name="ticket_found_drop">ڦٽو ڪريو</string>
     <!-- BATCH WN: end. -->
 </resources>

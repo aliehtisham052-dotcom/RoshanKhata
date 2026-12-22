@@ -114,7 +114,9 @@ fun CounterSalePane(
      */
     draft: CounterDraft = remember { CounterDraft() },
     /** The shop's phone, printed under its name on the receipt; null prints none. */
-    shopPhone: String? = null
+    shopPhone: String? = null,
+    /** Told just before the ticket is written to the book, off the window's thread: the sale's own moment and the ticket as typed ([CounterJournal.posting]). */
+    onPosting: (Long, List<String>) -> Unit = { _, _ -> }
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
@@ -321,12 +323,14 @@ fun CounterSalePane(
             priceDetail?.let { com.innovation313.roshankhata.data.AuditLog(user = priceBy ?: access.userName, action = com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, detail = it) }
         )
         val ticket = draft.snapshot(notes = notes)
+        val typed: List<String> = draft.snapshot()
         draft.posting = true
         // The write lives on the app's own scope and clears the till the moment it is written (8 Nov review L110: F12 then
         // F1 at once left the page's scope, the ticket was written but never cleared, and F12 on return posted it again).
         val work = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
             try {
                 runCatching {
+                    onPosting(ticket.now, typed)
                     val id = Counter.post(dao, ticket)
                     val sale = dao.saleWithLines(id)!!
                     // The customer's balance alone (23 Oct 2026, the review: the whole book's balances were summed for it).
@@ -376,9 +380,10 @@ fun CounterSalePane(
         draft.posting = true
         // Taken here, on the window's thread, before anything is written (23 Oct 2026, the review).
         val ticket = Counter.holdTicket(draft)
+        val typed: List<String> = draft.snapshot()
         scope.launch {
             try {
-                val held = withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, ticket) } }
+                val held = withContext(Dispatchers.IO) { runCatching { onPosting(ticket.now, typed); Counter.hold(dao, ticket) } }
                 held.onSuccess { draft.clearAfter(ticket); tick++ }
                     .onFailure { e -> fail(counterFail(e)) }
             } finally {

@@ -5726,5 +5726,9 @@
     <string name="audit_doc_design">طرح سند تغییر کرد</string>
     <string name="audit_scheme_claimed">دریافت مطالبهٔ طرح ثبت شد</string>
     <string name="audit_scheme_unclaimed">علامت مطالبهٔ طرح برداشته شد</string>
+    <string name="ticket_found_title">یک فاکتور ناتمام پیدا شد</string>
+    <string name="ticket_found_text">این فاکتور هنگام بسته شدن برنامه باز بود (%2$s). %1$d قلم دارد و ذخیره نشده است. به صندوق برگردانیم؟</string>
+    <string name="ticket_found_back">برگردان</string>
+    <string name="ticket_found_drop">دور بریز</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -5746,5 +5746,9 @@
     <string name="audit_doc_design">दस्तावेज़ का डिज़ाइन बदला गया</string>
     <string name="audit_scheme_claimed">स्कीम का क्लेम मिला हुआ लिखा गया</string>
     <string name="audit_scheme_unclaimed">स्कीम के क्लेम का निशान हटाया गया</string>
+    <string name="ticket_found_title">एक अधूरा बिल मिला है</string>
+    <string name="ticket_found_text">यह बिल खुला था जब ऐप बंद हुआ (%2$s)। इसमें %1$d चीज़ें हैं और यह सेव नहीं हुआ। इसे काउंटर पर वापस लाएँ?</string>
+    <string name="ticket_found_back">वापस लाएँ</string>
+    <string name="ticket_found_drop">हटा दें</string>
     <!-- BATCH WN: end. -->
 </resources>

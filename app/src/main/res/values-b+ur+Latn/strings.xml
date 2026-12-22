@@ -5698,5 +5698,9 @@
     <string name="audit_doc_design">Document ka design badla gaya</string>
     <string name="audit_scheme_claimed">Scheme ka claim mila hua likha gaya</string>
     <string name="audit_scheme_unclaimed">Scheme ke claim ka nishan hataya gaya</string>
+    <string name="ticket_found_title">Ek adhoora bill mila hai</string>
+    <string name="ticket_found_text">Ye bill khula tha jab app band hui (%2$s). Is mein %1$d items hain aur ye save nahi hua. Ise counter par wapas layein?</string>
+    <string name="ticket_found_back">Wapas layein</string>
+    <string name="ticket_found_drop">Phenk dein</string>
     <!-- BATCH WN: end. -->
 </resources>

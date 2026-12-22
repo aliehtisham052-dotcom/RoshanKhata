@@ -5746,5 +5746,9 @@
     <string name="audit_doc_design">নথির ডিজাইন বদলানো হয়েছে</string>
     <string name="audit_scheme_claimed">স্কিমের ক্লেইম পাওয়া হিসেবে লেখা হয়েছে</string>
     <string name="audit_scheme_unclaimed">স্কিমের ক্লেইমের চিহ্ন সরানো হয়েছে</string>
+    <string name="ticket_found_title">একটি অসমাপ্ত বিল পাওয়া গেছে</string>
+    <string name="ticket_found_text">অ্যাপ বন্ধ হওয়ার সময় এই বিলটি খোলা ছিল (%2$s)। এতে %1$d টি পণ্য আছে এবং এটি সেভ হয়নি। কাউন্টারে ফিরিয়ে আনবেন?</string>
+    <string name="ticket_found_back">ফিরিয়ে আনুন</string>
+    <string name="ticket_found_drop">ফেলে দিন</string>
     <!-- BATCH WN: end. -->
 </resources>

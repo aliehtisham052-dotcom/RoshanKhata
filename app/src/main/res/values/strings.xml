@@ -5913,5 +5913,9 @@
     <string name="audit_doc_design">Document design changed</string>
     <string name="audit_scheme_claimed">Scheme claim marked received</string>
     <string name="audit_scheme_unclaimed">Scheme claim unmarked</string>
+    <string name="ticket_found_title">An unfinished bill was found</string>
+    <string name="ticket_found_text">The app closed while this bill was open (%2$s). It has %1$d items and was not saved. Bring it back to the counter?</string>
+    <string name="ticket_found_back">Bring it back</string>
+    <string name="ticket_found_drop">Throw it away</string>
     <!-- BATCH WN: end. -->
 </resources>
