@@ -65,33 +65,58 @@
             android:orientation="vertical"
             android:visibility="gone" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etBillSupplier"
+            android:text="@string/bill_supplier_hint"
+            android:textAlignment="viewStart" />
+
         <AutoCompleteTextView
             android:popupBackground="@drawable/bg_dropdown_popup"
             android:dropDownVerticalOffset="4dp"
             android:id="@+id/etBillSupplier"
+            android:imeOptions="actionNext"
+            android:maxLength="80"
             style="@style/EditorField"
             android:drawableStart="@drawable/ic_truck"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:completionThreshold="1"
-            android:hint="@string/bill_supplier_hint"
             android:importantForAutofill="no"
             android:inputType="text" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etBillNumber"
+            android:text="@string/bill_number_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             android:id="@+id/etBillNumber"
+            android:imeOptions="actionNext"
+            android:maxLength="40"
             style="@style/EditorField"
             android:drawableStart="@drawable/ic_hash"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/bill_number_hint"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
             android:inputType="text" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etBillTotal"
+            android:text="@string/bill_total_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             android:id="@+id/etBillTotal"
+            android:imeOptions="actionNext"
+            android:maxLength="40"
             style="@style/EditorField"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -99,8 +124,7 @@
             android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/bill_total_hint"
+            android:layout_marginTop="4dp"
             android:digits="0123456789.+−×÷*/-%"
             android:importantForAutofill="no"
             android:inputType="phone" />
@@ -206,14 +230,22 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etBillNote"
+            android:text="@string/note_optional"
+            android:textAlignment="viewStart" />
+
         <EditText
             android:id="@+id/etBillNote"
+            android:imeOptions="actionDone"
+            android:maxLength="300"
             style="@style/EditorField"
             android:drawableStart="@drawable/ic_edit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/note_optional"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
             android:inputType="text" />
 

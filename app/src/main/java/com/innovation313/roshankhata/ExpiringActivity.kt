@@ -12,6 +12,7 @@ import com.innovation313.roshankhata.data.ExpiryWindow
 import com.innovation313.roshankhata.data.Fefo
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.ui.ExpiringAdapter
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -76,7 +77,9 @@ class ExpiringActivity : BaseActivity() {
     private fun watch(cutoff: Long) {
         reading?.cancel()
         reading = lifecycleScope.launch {
-            dao.observeBatchMoves().collectLatest {
+            dao.observeBatchMoves()
+                .catch { com.innovation313.roshankhata.ui.ReadFailed.say(this@ExpiringActivity, it) { watch(cutoff) } }
+                .collectLatest {
                 // A read that failed is said, never a quiet page (22 Dec 2026, BC-1870): here silence reads as "nothing expiring".
                 val list = com.innovation313.roshankhata.ui.ReadFailed.read(this@ExpiringActivity, retry = { watch(cutoff) }) { Fefo.expiring(dao, cutoff) }
                     ?: return@collectLatest

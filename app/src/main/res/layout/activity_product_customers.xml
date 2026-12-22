@@ -36,6 +36,8 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnWindow"
+        android:letterSpacing="0"
+        android:textAllCaps="false"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"

@@ -23,6 +23,7 @@ import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.SeasonText
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -53,15 +54,25 @@ class SeasonsActivity : BaseActivity() {
 
         val list = findViewById<LinearLayout>(R.id.seasonList)
         val empty = findViewById<TextView>(R.id.tvSeasonEmpty)
+        watch(list, empty)
+    }
 
-        lifecycleScope.launch {
+    private var reading: kotlinx.coroutines.Job? = null
+
+    private fun watch(list: LinearLayout, empty: TextView) {
+        val again = { watch(list, empty) }
+        reading?.cancel()
+        reading = lifecycleScope.launch {
             // The current season and the one before it (9 Oct, the owner's
             // choice): only their lines are read, with each customer's
             // balance on the first day carried in, so the figures are the
             // same as reading the whole book and a long book costs nothing.
             val first = SeasonBook.window(System.currentTimeMillis())
             // From the window's first day, or earlier for a credit tagged to a season shown (E1, SeasonBook.readFrom).
-            val since = SeasonBook.readFrom(first, dao.seasonTagStarts(SeasonBook.seasonStart(first)))
+            // Read that failed: said, with a way to try again (22 Dec 2026, BC-1870).
+            val since = com.innovation313.roshankhata.ui.ReadFailed.read(this@SeasonsActivity, again) {
+                SeasonBook.readFrom(first, dao.seasonTagStarts(SeasonBook.seasonStart(first)))
+            } ?: return@launch
             dao.observeSeasonLinesSince(since)
                 .combine(dao.observeSeasonCarriedIn(since)) { lines, carried ->
                     SeasonBook.book(lines, carriedIn = carried.associate { it.partyId to it.net })
@@ -71,6 +82,7 @@ class SeasonsActivity : BaseActivity() {
                     Shown(SeasonBook.summaries(rows), rows, names)
                 }
                 .flowOn(Dispatchers.Default)
+                .catch { com.innovation313.roshankhata.ui.ReadFailed.say(this@SeasonsActivity, it, again) }
                 .collectLatest { shown ->
                     // Keep the empty-state view (child 0), redraw the cards.
                     while (list.childCount > 1) list.removeViewAt(1)

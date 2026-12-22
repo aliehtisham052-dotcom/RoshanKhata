@@ -19,12 +19,13 @@ import com.innovation313.roshankhata.data.RegisterReport
 import com.innovation313.roshankhata.ui.DateRangeFilter
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.PdfShare
+import com.innovation313.roshankhata.ui.ReadFailed
+import com.innovation313.roshankhata.ui.RegisterWindow
 import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Calendar
 
 /**
  * The sales-and-purchase register for a period the owner names.
@@ -50,8 +51,13 @@ class RegisterReportActivity : BaseActivity() {
     private lateinit var tvSummary: TextView
     private lateinit var tvEmpty: TextView
 
-    private var range: DateRangeFilter.Range = thisMonth()
-    private var data: RegisterReport.ReportData? = null
+    /** Which period, and its days as last worked out ([RegisterWindow]): a named one is worked out again on every return. */
+    private var kind = RegisterWindow.Kind.MONTH
+    private var range: DateRangeFilter.Range = DateRangeFilter.thisMonth()
+    /** There is something to print, so the buttons are live; they wait while a PDF is being built. */
+    private var hasRows = false
+    private var building = false
+    private var reading: kotlinx.coroutines.Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,8 +72,15 @@ class RegisterReportActivity : BaseActivity() {
             DateRangeFilter.choose(this, range) { picked ->
                 // "All time" is not a meaningful register window; fall back to
                 // this month rather than printing the whole book undated.
-                range = if (picked == DateRangeFilter.Range.ALL) thisMonth() else picked
-                paintRange()
+                kind = when (picked.labelRes) {
+                    R.string.range_today -> RegisterWindow.Kind.TODAY
+                    R.string.range_yesterday -> RegisterWindow.Kind.YESTERDAY
+                    R.string.range_this_week -> RegisterWindow.Kind.WEEK
+                    R.string.range_custom -> RegisterWindow.Kind.CUSTOM
+                    else -> RegisterWindow.Kind.MONTH
+                }
+                range = picked
+                refreshRange()
                 load()
             }
         }
@@ -75,29 +88,68 @@ class RegisterReportActivity : BaseActivity() {
         btnPreview = findViewById(R.id.btnRegPreview)
         btnDownload = findViewById(R.id.btnRegDownload)
         btnShare = findViewById(R.id.btnRegShare)
-        btnPreview.setOnClickListener { buildPdf { file -> PdfShare.open(this, file) } }
-        btnDownload.setOnClickListener { withDownloadsAccess { buildPdf { file -> saveToDownloads(file) } } }
-        btnShare.setOnClickListener { buildPdf { file -> PdfShare.shareDirect(this, file) } }
+        btnPreview.setOnClickListener { needExport { buildPdf { file -> PdfShare.open(this, file) } } }
+        btnDownload.setOnClickListener { needExport { withDownloadsAccess { buildPdf { file -> saveToDownloads(file) } } } }
+        btnShare.setOnClickListener { needExport { buildPdf { file -> PdfShare.shareDirect(this, file) } } }
 
-        paintRange()
+        savedInstanceState?.getString(STATE_KIND)?.let { name ->
+            kind = RegisterWindow.Kind.entries.firstOrNull { it.name == name } ?: RegisterWindow.Kind.MONTH
+            range = DateRangeFilter.Range(savedInstanceState.getLong(STATE_FROM), savedInstanceState.getLong(STATE_TO), wordOf(kind))
+        }
+        refreshRange()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_KIND, kind.name)
+        outState.putLong(STATE_FROM, range.from)
+        outState.putLong(STATE_TO, range.to)
     }
 
     override fun onResume() {
         super.onResume()
+        refreshRange()
         load()
     }
 
-    private fun paintRange() {
+    private fun wordOf(k: RegisterWindow.Kind): Int = when (k) {
+        RegisterWindow.Kind.TODAY -> R.string.range_today
+        RegisterWindow.Kind.YESTERDAY -> R.string.range_yesterday
+        RegisterWindow.Kind.WEEK -> R.string.range_this_week
+        RegisterWindow.Kind.MONTH -> R.string.range_this_month
+        RegisterWindow.Kind.CUSTOM -> R.string.range_custom
+    }
+
+    private fun refreshRange() {
+        val days = RegisterWindow.of(kind, range.from, range.to)
+        range = DateRangeFilter.Range(days.first, days.last, wordOf(kind))
         btnRange.text = DateRangeFilter.label(this, range)
+    }
+
+    /**
+     * The register names every customer, every supplier and what was paid them, so taking it out of the app asks EXPORT and
+     * is written in Who did what, as the ledger report does (22 Dec 2026, BC-1872: here all three asked nothing).
+     */
+    private fun needExport(then: () -> Unit) {
+        val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
+        val go = {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "sales and purchase register") } }
+            }
+            then()
+        }
+        if (com.innovation313.roshankhata.data.Access.can(p)) go()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
     }
 
     private fun load() {
         val r = range
-        lifecycleScope.launch {
-            val d = withContext(Dispatchers.IO) {
-                RegisterReport.gather(this@RegisterReportActivity, dao, r.from, r.to)
-            }
-            data = d
+        // One reading at a time: of two quick taps on the period, the older answer could land last (22 Dec 2026).
+        reading?.cancel()
+        reading = lifecycleScope.launch {
+            val d = ReadFailed.read(this@RegisterReportActivity, retry = { load() }) {
+                withContext(Dispatchers.IO) { RegisterReport.gather(this@RegisterReportActivity, dao, r.from, r.to) }
+            } ?: return@launch
             render(d)
         }
     }
@@ -119,24 +171,37 @@ class RegisterReportActivity : BaseActivity() {
         val has = !d.isEmpty
         tvEmpty.visibility = if (has) View.GONE else View.VISIBLE
         tvSummary.visibility = if (has) View.VISIBLE else View.GONE
-        // Preview follows the same rule as the other two: with nothing to
-        // report there is nothing to preview either, and a live button that
-        // opens an empty document is worse than a grey one.
-        btnPreview.isEnabled = has
-        btnDownload.isEnabled = has
-        btnShare.isEnabled = has
-        btnPreview.alpha = if (has) 1f else 0.5f
-        btnDownload.alpha = if (has) 1f else 0.5f
-        btnShare.alpha = if (has) 1f else 0.5f
+        hasRows = has
+        paintButtons()
+    }
+
+    /**
+     * Preview follows the same rule as the other two: with nothing to
+     * report there is nothing to preview either, and a live button that
+     * opens an empty document is worse than a grey one. All three wait
+     * while a PDF is being built, so a second tap does not build it twice.
+     */
+    private fun paintButtons() {
+        val live = hasRows && !building
+        for (b in listOf(btnPreview, btnDownload, btnShare)) {
+            b.isEnabled = live
+            b.alpha = if (live) 1f else 0.5f
+        }
     }
 
     /** Built fresh on each tap, from the same range the screen is showing. */
     private fun buildPdf(then: (File) -> Unit) {
+        if (building) return
+        building = true
+        paintButtons()
         Toast.makeText(this, R.string.register_generating, Toast.LENGTH_SHORT).show()
         val r = range
         lifecycleScope.launch {
-            val file = withContext(Dispatchers.IO) {
-                RegisterReport.build(this@RegisterReportActivity, dao, r.from, r.to)
+            val file = try {
+                withContext(Dispatchers.IO) { RegisterReport.build(this@RegisterReportActivity, dao, r.from, r.to) }
+            } finally {
+                building = false
+                paintButtons()
             }
             if (file == null) {
                 Toast.makeText(this@RegisterReportActivity, R.string.register_failed, Toast.LENGTH_LONG).show()
@@ -154,19 +219,15 @@ class RegisterReportActivity : BaseActivity() {
             Toast.makeText(
                 this@RegisterReportActivity,
                 if (where != null) getString(R.string.report_saved_to, where)
-                else getString(R.string.register_failed),
+                else getString(R.string.file_save_failed),
                 Toast.LENGTH_LONG
             ).show()
         }
     }
 
-    /** First day of the current month, 00:00, through this very moment. */
-    private fun thisMonth(): DateRangeFilter.Range {
-        val c = Calendar.getInstance()
-        val from = Calendar.getInstance().apply {
-            set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), 1, 0, 0, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        return DateRangeFilter.Range(from, System.currentTimeMillis(), R.string.range_this_month)
+    private companion object {
+        const val STATE_KIND = "register_kind"
+        const val STATE_FROM = "register_from"
+        const val STATE_TO = "register_to"
     }
 }

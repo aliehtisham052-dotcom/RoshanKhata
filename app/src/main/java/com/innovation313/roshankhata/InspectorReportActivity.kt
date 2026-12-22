@@ -67,7 +67,10 @@ class InspectorReportActivity : BaseActivity() {
     /** How far ahead to warn. The middle option is the default. */
     private var windowDays = 60
 
-    private var data: InspectorReport.ReportData? = null
+    /** There is something to print, so the buttons are live; they wait while a PDF is being built. */
+    private var hasRows = false
+    private var building = false
+    private var reading: kotlinx.coroutines.Job? = null
 
     /** Every shop's register; an agri or medical shop's carries the inspector's label details (31 Oct 2026). */
     private fun registerStyle() = com.innovation313.roshankhata.data.RegisterStyle.of(com.innovation313.roshankhata.data.BusinessProfile.trade(this))
@@ -100,11 +103,33 @@ class InspectorReportActivity : BaseActivity() {
         btnShare = findViewById(R.id.btnInsShare)
         // Read it before it leaves your hands: the register is the one
         // document here that gets handed to an inspector.
-        btnPreview.setOnClickListener { buildPdf { file -> PdfShare.open(this, file) } }
-        btnDownload.setOnClickListener { withDownloadsAccess { buildPdf { file -> saveToDownloads(file) } } }
-        btnShare.setOnClickListener { buildPdf { file -> PdfShare.shareDirect(this, file) } }
+        btnPreview.setOnClickListener { needExport { buildPdf { file -> PdfShare.open(this, file) } } }
+        btnDownload.setOnClickListener { needExport { withDownloadsAccess { buildPdf { file -> saveToDownloads(file) } } } }
+        btnShare.setOnClickListener { needExport { buildPdf { file -> PdfShare.shareDirect(this, file) } } }
 
+        savedInstanceState?.getInt(STATE_WINDOW)?.takeIf { it in listOf(30, 60, 90) }?.let { windowDays = it }
         paintWindow()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_WINDOW, windowDays)
+    }
+
+    /**
+     * Taking the register out of the app asks EXPORT and is written in Who did what, as the sales and purchase register
+     * (22 Dec 2026, BC-1872): it names every supplier.
+     */
+    private fun needExport(then: () -> Unit) {
+        val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
+        val go = {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "stock register") } }
+            }
+            then()
+        }
+        if (com.innovation313.roshankhata.data.Access.can(p)) go()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
     }
 
     /**
@@ -131,6 +156,9 @@ class InspectorReportActivity : BaseActivity() {
             view.setTextColor(
                 ContextCompat.getColor(this, if (on) R.color.white else R.color.ink)
             )
+            // Said too, not only painted (22 Dec 2026): TalkBack could not tell which window was chosen.
+            view.isSelected = on
+            androidx.core.view.ViewCompat.setStateDescription(view, if (on) getString(R.string.state_selected) else null)
         }
         dress(btn30, windowDays == 30)
         dress(btn60, windowDays == 60)
@@ -138,11 +166,13 @@ class InspectorReportActivity : BaseActivity() {
     }
 
     private fun load() {
-        lifecycleScope.launch {
-            val d = withContext(Dispatchers.IO) {
-                InspectorReport.gather(this@InspectorReportActivity, dao, windowDays, registerStyle())
-            }
-            data = d
+        val days = windowDays
+        // One reading at a time: of two quick taps on a window, the older answer could land last (22 Dec 2026).
+        reading?.cancel()
+        reading = lifecycleScope.launch {
+            val d = com.innovation313.roshankhata.ui.ReadFailed.read(this@InspectorReportActivity, retry = { load() }) {
+                withContext(Dispatchers.IO) { InspectorReport.gather(this@InspectorReportActivity, dao, days, registerStyle()) }
+            } ?: return@launch
             render(d)
         }
     }
@@ -178,16 +208,27 @@ class InspectorReportActivity : BaseActivity() {
         tvGaps.visibility = if (notes.isEmpty()) View.GONE else View.VISIBLE
 
         val has = d.batches.isNotEmpty() || d.stock.any { !it.isUntouched }
-        tvEmpty.visibility = if (has) View.GONE else View.VISIBLE
-        // Preview follows the same rule as the other two: with nothing to
-        // report there is nothing to preview either, and a live button that
-        // opens an empty document is worse than a grey one.
-        btnPreview.isEnabled = has
-        btnDownload.isEnabled = has
-        btnShare.isEnabled = has
-        btnPreview.alpha = if (has) 1f else 0.5f
-        btnDownload.alpha = if (has) 1f else 0.5f
-        btnShare.alpha = if (has) 1f else 0.5f
+        // Stock with no batches: the PDF has it, this list has nothing to show, and the page says which (22 Dec 2026: the
+        // column heads stood over nothing).
+        tvEmpty.visibility = if (d.batches.isEmpty()) View.VISIBLE else View.GONE
+        tvEmpty.setText(if (has) R.string.bin_register_no_batches else R.string.inspector_empty)
+        findViewById<View>(R.id.insColumnHeader).visibility = if (d.batches.isEmpty()) View.GONE else View.VISIBLE
+        hasRows = has
+        paintButtons()
+    }
+
+    /**
+     * Preview follows the same rule as the other two: with nothing to
+     * report there is nothing to preview either, and a live button that
+     * opens an empty document is worse than a grey one. All three wait
+     * while a PDF is being built, so a second tap does not build it twice.
+     */
+    private fun paintButtons() {
+        val live = hasRows && !building
+        for (b in listOf(btnPreview, btnDownload, btnShare)) {
+            b.isEnabled = live
+            b.alpha = if (live) 1f else 0.5f
+        }
     }
 
     /**
@@ -195,11 +236,17 @@ class InspectorReportActivity : BaseActivity() {
      * never a window chosen earlier and never a cached file.
      */
     private fun buildPdf(then: (File) -> Unit) {
+        if (building) return
+        building = true
+        paintButtons()
         Toast.makeText(this, R.string.inspector_generating, Toast.LENGTH_SHORT).show()
         val days = windowDays
         lifecycleScope.launch {
-            val file = withContext(Dispatchers.IO) {
-                InspectorReport.build(this@InspectorReportActivity, dao, days, registerStyle())
+            val file = try {
+                withContext(Dispatchers.IO) { InspectorReport.build(this@InspectorReportActivity, dao, days, registerStyle()) }
+            } finally {
+                building = false
+                paintButtons()
             }
             if (file == null) {
                 Toast.makeText(this@InspectorReportActivity, R.string.inspector_failed, Toast.LENGTH_LONG).show()
@@ -217,7 +264,7 @@ class InspectorReportActivity : BaseActivity() {
             Toast.makeText(
                 this@InspectorReportActivity,
                 if (where != null) getString(R.string.report_saved_to, where)
-                else getString(R.string.inspector_failed),
+                else getString(R.string.file_save_failed),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -246,6 +293,10 @@ class InspectorReportActivity : BaseActivity() {
             VH(
                 LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_inspector_batch, parent, false)
+                    .also { row ->
+                        // With large text the two figures go under the name, where they have the width (22 Dec 2026).
+                        com.innovation313.roshankhata.ui.TextFit.stackWhenLarge(row.findViewById(R.id.insRowNames), row.findViewById(R.id.insRowFigures))
+                    }
             )
 
         override fun getItemCount() = items.size
@@ -289,5 +340,9 @@ class InspectorReportActivity : BaseActivity() {
                 append(b.partyName)
             }
         }
+    }
+
+    private companion object {
+        const val STATE_WINDOW = "inspector_window"
     }
 }

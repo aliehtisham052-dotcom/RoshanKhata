@@ -98,7 +98,7 @@
                 android:layout_marginStart="8dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:contentDescription="@string/products_export"
+                android:contentDescription="@string/more_options"
                 app:backgroundTint="@color/header_tile_fill"
                 app:cornerRadius="14dp"
                 app:icon="@drawable/ic_more_vert"

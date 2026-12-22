@@ -450,13 +450,14 @@ class BillsActivity : BaseActivity() {
         renderPendingItems(tvPending, llItems)
 
         etSupplier.setAdapter(supplierRows())
+        com.innovation313.roshankhata.ui.BoxLimits.roomFor(etSupplier, parties.maxOfOrNull { it.name.length } ?: 0)
         (restore?.supplierName ?: prefillSupplier)?.let { etSupplier.setText(it, false) }
         // The account itself, not its name (BC-1860): set by a tap in the list, let go once the box says another name.
         var pickedId: Long? = if (restore != null) restore.supplierId else prefillId
-        restore?.billNumber?.let { etNumber.setText(it) }
+        restore?.billNumber?.let { com.innovation313.roshankhata.ui.BoxLimits.put(etNumber, it) }
         restore?.totalText?.takeIf { it.isNotBlank() }?.let { etTotal.setText(it) }
             ?: restore?.total?.let { etTotal.setText(com.innovation313.roshankhata.ui.Calc.trim(it)) }
-        restore?.note?.let { etNote.setText(it) }
+        restore?.note?.let { com.innovation313.roshankhata.ui.BoxLimits.put(etNote, it) }
         // How it was settled (4 Nov 2026): On credit first and chosen, as most supplier bills are; paid now in cash
         // (the drawer), or by bank, wallet, cheque or online (not the drawer). The old single "paid in cash" tick was
         // easy to leave on by mistake, and then the bill was "Complete" and its total came out of the drawer.
@@ -848,7 +849,9 @@ class BillsActivity : BaseActivity() {
         // spelled a second way here creates a second product that the sale
         // side will never find.
         lifecycleScope.launch {
-            SmartSuggest.attach(etProduct, dao.productsOnce().withStarters(this@BillsActivity))
+            val known = dao.productsOnce().withStarters(this@BillsActivity)
+            com.innovation313.roshankhata.ui.BoxLimits.roomFor(etProduct, known.maxOfOrNull { it.name.length } ?: 0)
+            SmartSuggest.attach(etProduct, known)
         }
 
         var expiry: Long? = existing?.expiryDate
@@ -857,10 +860,10 @@ class BillsActivity : BaseActivity() {
             // Filtering off for a pre-fill: setText on a suggestion field asks the
             // adapter to match, and an Edit Item dialog would open with the dropdown
             // already covering the fields it just filled in.
-            etProduct.setText(existing.productName, false)
-            etBatch.setText(existing.batchNumber ?: "")
+            com.innovation313.roshankhata.ui.BoxLimits.put(etProduct, existing.productName)
+            com.innovation313.roshankhata.ui.BoxLimits.put(etBatch, existing.batchNumber)
             etQty.setText(Format.plain(existing.quantity))
-            etUnit.setText(UnitWords.label(existing.unit), false)
+            com.innovation313.roshankhata.ui.BoxLimits.put(etUnit, UnitWords.label(existing.unit))
             etRate.setText(existing.rate?.let { Format.plain(it) } ?: "")
         } else {
             // One is what an empty box was saved as, unseen (BC-1862): now it stands in the box to be read and changed.
@@ -1405,12 +1408,12 @@ class BillsActivity : BaseActivity() {
         // debt from one party's account to another's — a different and much
         // riskier operation than correcting this bill's own details, so it is
         // not offered here.
-        etSupplier.setText(supplierName)
+        com.innovation313.roshankhata.ui.BoxLimits.put(etSupplier, supplierName)
         etSupplier.isEnabled = false
 
-        etNumber.setText(existing.billNumber ?: "")
+        com.innovation313.roshankhata.ui.BoxLimits.put(etNumber, existing.billNumber)
         etTotal.setText(Format.plain(existing.totalAmount))
-        etNote.setText(existing.note ?: "")
+        com.innovation313.roshankhata.ui.BoxLimits.put(etNote, existing.note)
 
         // The corrected total on the app's own calculator pad (21 Oct).
         com.innovation313.roshankhata.ui.CalcPad.bindAll(

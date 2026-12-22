@@ -15,7 +15,15 @@
 
         <TextView android:id="@+id/tvSchemeHelp" style="@style/FormFieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scheme_help" android:textAlignment="viewStart" android:textColor="@color/ink_soft" android:textSize="13sp" />
 
-        <EditText style="@style/EditorField" android:id="@+id/etSchemeName" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/scheme_name_hint" android:importantForAutofill="no" android:inputType="textCapSentences" />
+        <TextView
+            android:id="@+id/tvSchemeNameLabel"
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etSchemeName"
+            android:text="@string/scheme_name_hint"
+            android:textAlignment="viewStart" />
+
+        <EditText style="@style/EditorField" android:id="@+id/etSchemeName" android:imeOptions="actionNext" android:maxLength="80" android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no" android:inputType="textCapSentences" />
 
         <TextView style="@style/FormFieldLabel" android:layout_marginTop="10dp" android:text="@string/scheme_label_supplier" android:textAlignment="viewStart" />
         <com.google.android.material.button.MaterialButton
@@ -24,7 +32,14 @@
             android:layout_marginTop="4dp"
             app:icon="@drawable/ic_truck" />
 
-        <EditText style="@style/EditorField" android:id="@+id/etSchemeCompany" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:hint="@string/scheme_company_hint" android:importantForAutofill="no" android:inputType="textCapWords" />
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etSchemeCompany"
+            android:text="@string/scheme_company_hint"
+            android:textAlignment="viewStart" />
+
+        <EditText style="@style/EditorField" android:id="@+id/etSchemeCompany" android:imeOptions="actionNext" android:maxLength="80" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:importantForAutofill="no" android:inputType="textCapWords" />
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
@@ -38,38 +53,54 @@
         </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/scheme_measure" android:textColor="@color/text_muted" android:textSize="13sp" />
-        <RadioGroup android:id="@+id/rgMeasure" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <RadioButton android:id="@+id/rbValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:checked="true" android:text="@string/scheme_by_value" />
-            <RadioButton android:id="@+id/rbQty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:minHeight="48dp" android:text="@string/scheme_by_qty" />
+        <RadioGroup android:id="@+id/rgMeasure" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <RadioButton android:id="@+id/rbValue" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:checked="true" android:text="@string/scheme_by_value" />
+            <RadioButton android:id="@+id/rbQty" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/scheme_by_qty" />
         </RadioGroup>
-        <EditText style="@style/EditorField" android:id="@+id/etSchemeUnit" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/scheme_unit_hint" android:importantForAutofill="no" android:inputType="text" android:visibility="gone" />
+        <TextView
+            android:id="@+id/tvSchemeUnitLabel"
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etSchemeUnit"
+            android:text="@string/scheme_unit_hint"
+            android:textAlignment="viewStart"
+            android:visibility="gone" />
+
+        <EditText style="@style/EditorField" android:id="@+id/etSchemeUnit" android:imeOptions="actionNext" android:maxLength="40" android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:importantForAutofill="no" android:inputType="text" android:visibility="gone" />
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/scheme_reward" android:textColor="@color/text_muted" android:textSize="13sp" />
-        <RadioGroup android:id="@+id/rgReward" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-            <RadioButton android:id="@+id/rbPercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:checked="true" android:text="@string/scheme_reward_percent" />
-            <RadioButton android:id="@+id/rbAmount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:minHeight="48dp" android:text="@string/scheme_reward_amount" />
-            <RadioButton android:id="@+id/rbUnits" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:minHeight="48dp" android:text="@string/scheme_reward_units" />
+        <RadioGroup android:id="@+id/rgReward" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <RadioButton android:id="@+id/rbPercent" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:checked="true" android:text="@string/scheme_reward_percent" />
+            <RadioButton android:id="@+id/rbAmount" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/scheme_reward_amount" />
+            <RadioButton android:id="@+id/rbUnits" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/scheme_reward_units" />
         </RadioGroup>
 
         <TextView style="@style/FormFieldLabel" android:layout_marginTop="14dp" android:text="@string/scheme_slabs_title" android:textAlignment="viewStart" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
         <TextView style="@style/FormFieldLabel" android:layout_marginTop="2dp" android:text="@string/scheme_slabs_help" android:textAlignment="viewStart" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
-            <TextView android:id="@+id/tvTargetCol" style="@style/FormFieldLabel" android:layout_width="0dp" android:layout_weight="1" android:text="@string/scheme_hint_target_value" android:textAlignment="viewStart" />
-            <TextView android:id="@+id/tvRewardCol" style="@style/FormFieldLabel" android:layout_width="0dp" android:layout_marginStart="8dp" android:layout_weight="1" android:text="@string/scheme_hint_reward_pct" android:textAlignment="viewStart" />
+            <TextView android:id="@+id/tvTargetCol" android:labelFor="@+id/etT1" style="@style/FormFieldLabel" android:layout_width="0dp" android:layout_weight="1" android:text="@string/scheme_hint_target_value" android:textAlignment="viewStart" />
+            <TextView android:id="@+id/tvRewardCol" android:labelFor="@+id/etR1" style="@style/FormFieldLabel" android:layout_width="0dp" android:layout_marginStart="8dp" android:layout_weight="1" android:text="@string/scheme_hint_reward_pct" android:textAlignment="viewStart" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
-            <EditText style="@style/EditorField" android:id="@+id/etT1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_target_value" android:importantForAutofill="no" android:inputType="numberDecimal" />
-            <EditText style="@style/EditorField" android:id="@+id/etR1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_reward_pct" android:importantForAutofill="no" android:inputType="numberDecimal" />
+            <EditText style="@style/EditorField" android:id="@+id/etT1" android:imeOptions="actionNext" android:maxLength="40" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_target_value" android:importantForAutofill="no" android:inputType="numberDecimal" />
+            <EditText style="@style/EditorField" android:id="@+id/etR1" android:imeOptions="actionNext" android:maxLength="40" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_reward_pct" android:importantForAutofill="no" android:inputType="numberDecimal" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
-            <EditText style="@style/EditorField" android:id="@+id/etT2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_target_value" android:importantForAutofill="no" android:inputType="numberDecimal" />
-            <EditText style="@style/EditorField" android:id="@+id/etR2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_reward_pct" android:importantForAutofill="no" android:inputType="numberDecimal" />
+            <EditText style="@style/EditorField" android:id="@+id/etT2" android:imeOptions="actionNext" android:maxLength="40" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_target_value" android:importantForAutofill="no" android:inputType="numberDecimal" />
+            <EditText style="@style/EditorField" android:id="@+id/etR2" android:imeOptions="actionNext" android:maxLength="40" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_reward_pct" android:importantForAutofill="no" android:inputType="numberDecimal" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
-            <EditText style="@style/EditorField" android:id="@+id/etT3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_target_value" android:importantForAutofill="no" android:inputType="numberDecimal" />
-            <EditText style="@style/EditorField" android:id="@+id/etR3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_reward_pct" android:importantForAutofill="no" android:inputType="numberDecimal" />
+            <EditText style="@style/EditorField" android:id="@+id/etT3" android:imeOptions="actionNext" android:maxLength="40" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_target_value" android:importantForAutofill="no" android:inputType="numberDecimal" />
+            <EditText style="@style/EditorField" android:id="@+id/etR3" android:imeOptions="actionNext" android:maxLength="40" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:minWidth="100dp" android:hint="@string/scheme_hint_reward_pct" android:importantForAutofill="no" android:inputType="numberDecimal" />
         </LinearLayout>
 
-        <EditText style="@style/EditorField" android:id="@+id/etSchemeNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/scheme_note_hint" android:importantForAutofill="no" android:inputType="textCapSentences" />
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etSchemeNote"
+            android:text="@string/scheme_note_hint"
+            android:textAlignment="viewStart" />
+
+        <EditText style="@style/EditorField" android:id="@+id/etSchemeNote" android:imeOptions="actionDone" android:maxLength="300" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:importantForAutofill="no" android:inputType="textCapSentences" />
     </LinearLayout>
 </ScrollView>

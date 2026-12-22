@@ -83,9 +83,9 @@ object ProductDetailsDialog {
         com.innovation313.roshankhata.ui.TextFit.relax(view)
         fun field(id: Int) = view.findViewById<EditText>(id)
 
-        val etName = field(R.id.etProductName).apply { setText(product.name) }
-        val etCompany = field(R.id.etProductCompany).apply { setText(product.company ?: guess?.company) }
-        val etUnit = field(R.id.etProductUnit).apply { setText(UnitWords.label(product.defaultUnit ?: guess?.unit)) }
+        val etName = field(R.id.etProductName).apply { BoxLimits.put(this, product.name) }
+        val etCompany = field(R.id.etProductCompany).apply { BoxLimits.put(this, product.company ?: guess?.company) }
+        val etUnit = field(R.id.etProductUnit).apply { BoxLimits.put(this, UnitWords.label(product.defaultUnit ?: guess?.unit)) }
         // The guessed kind in the app's language, like the field's own hint.
         // LabelGuess keeps its three kinds in English for its own reasoning.
         val guessedType = when (guess?.type) {
@@ -95,7 +95,7 @@ object ProductDetailsDialog {
             else -> guess?.type
         }
         val etType = view.findViewById<android.widget.AutoCompleteTextView>(R.id.etProductType).apply {
-            setText(product.productType ?: guessedType)
+            BoxLimits.put(this, product.productType ?: guessedType)
             // The trade's own types (9 Oct): a dairy is offered Milk, Packaged,
             // Feed; a pharmacy Tablet, Syrup, Injection. Typed words still save.
             setAdapter(android.widget.ArrayAdapter(activity, R.layout.item_dropdown_row, TradeVocab.types(activity)))
@@ -117,10 +117,10 @@ object ProductDetailsDialog {
             view.findViewById<android.widget.TextView>(R.id.tvFormulationLabel).setText(R.string.formulation_hint_medical)
             view.findViewById<android.widget.TextView>(R.id.tvRegistrationLabel).setText(R.string.registration_number_hint_medical)
         }
-        val etTechnical = field(R.id.etTechnicalName).apply { setText(product.technicalName) }
-        val etFormulation = field(R.id.etFormulation).apply { setText(product.formulation ?: guess?.formulation) }
+        val etTechnical = field(R.id.etTechnicalName).apply { BoxLimits.put(this, product.technicalName) }
+        val etFormulation = field(R.id.etFormulation).apply { BoxLimits.put(this, product.formulation ?: guess?.formulation) }
         val etRegistration =
-            field(R.id.etRegistrationNumber).apply { setText(product.registrationNumber) }
+            field(R.id.etRegistrationNumber).apply { BoxLimits.put(this, product.registrationNumber) }
 
         // Shown trimmed rather than as a raw double: a rate of 1850 should
         // read "1850", not "1850.0", and the owner should get back exactly
@@ -135,12 +135,12 @@ object ProductDetailsDialog {
         val mayPrice = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)
         etSalePrice.isEnabled = mayPrice; etCreditPrice.isEnabled = mayPrice
         // The counter (POS Phase 2): barcode (typed, or read by the camera), cost, warning level.
-        val etBarcode = field(R.id.etBarcode).apply { setText(product.barcode ?: "") }
+        val etBarcode = field(R.id.etBarcode).apply { BoxLimits.put(this, product.barcode) }
         // Where it is kept, or a word about it (3 Nov 2026): the product's note, on a form for the first time.
-        val etNote = field(R.id.etProductNote).apply { setText(product.note ?: "") }
+        val etNote = field(R.id.etProductNote).apply { BoxLimits.put(this, product.note) }
         // The names the shop also knows it by (schema 45, the audit's T34): the same goods in another script, found by the search,
         // the price check and Hudhud.
-        val etOtherNames = field(R.id.etProductOtherNames).apply { setText(product.otherNames ?: "") }
+        val etOtherNames = field(R.id.etProductOtherNames).apply { BoxLimits.put(this, product.otherNames) }
         // What the shop paid is not a cashier's to see (22 Dec 2026, BC-1872): the box says whose it is instead of the
         // figure, and a save leaves the product's cost as it was (fromForm).
         val maySeeCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
@@ -151,7 +151,7 @@ object ProductDetailsDialog {
         }
         val etLowStock = field(R.id.etLowStock).apply { setText(product.lowStockLevel?.let { Format.plain(it) } ?: "") }
         // Packs and tax (schema 36). The pack price and the tax are prices: a cashier sees them, the owner sets them.
-        val etPackUnit = field(R.id.etPackUnit).apply { setText(product.packUnit ?: "") }
+        val etPackUnit = field(R.id.etPackUnit).apply { BoxLimits.put(this, product.packUnit) }
         val etPackSize = field(R.id.etPackSize).apply { setText(product.packSize?.let { Format.plain(it) } ?: "") }
         val etPackPrice = field(R.id.etPackPrice).apply { setText(product.packPrice?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
         val etTaxRate = field(R.id.etTaxRate).apply { setText(product.taxRate?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
@@ -159,7 +159,7 @@ object ProductDetailsDialog {
         // never this one, nor one of its own variants (a loop has no main product).
         var mains: List<com.innovation313.roshankhata.data.Product> = emptyList()
         val etVariantOf = view.findViewById<android.widget.AutoCompleteTextView>(R.id.etVariantOf)
-        val etVariant = field(R.id.etVariant).apply { setText(product.variant ?: "") }
+        val etVariant = field(R.id.etVariant).apply { BoxLimits.put(this, product.variant) }
         // The box as the main products filled it: until then, and while it still says that, the link stays (BC-1871).
         var mainsLoaded = false
         var openedMain = ""
@@ -170,6 +170,7 @@ object ProductDetailsDialog {
             val list = all.filter { it.id != product.id && !it.isDeleted && com.innovation313.roshankhata.data.ItemGroups.rootOf(it, byId).id != product.id }
             activity.runOnUiThread {
                 mains = list
+                BoxLimits.roomFor(etVariantOf, list.maxOfOrNull { it.name.length } ?: 0)
                 etVariantOf.setAdapter(android.widget.ArrayAdapter(activity, R.layout.item_dropdown_row, list.map { it.name }))
                 openedMain = product.parentId?.let { pid -> list.firstOrNull { it.id == pid }?.name }.orEmpty()
                 // Never over a name typed, or put back, before the list was in.

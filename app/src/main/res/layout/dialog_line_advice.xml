@@ -8,32 +8,57 @@
     android:paddingTop="8dp"
     android:paddingEnd="24dp">
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="0dp"
+        android:labelFor="@+id/etAdviceCrop"
+        android:text="@string/advice_crop_hint"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etAdviceCrop"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionNext"
+        android:maxLength="300"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/advice_crop_hint"
         android:importantForAutofill="no"
         android:inputType="textCapSentences" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etAdvicePest"
+        android:text="@string/advice_pest_hint"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
         android:id="@+id/etAdvicePest"
+        android:imeOptions="actionNext"
+        android:maxLength="300"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/advice_pest_hint"
+        android:layout_marginTop="4dp"
         android:importantForAutofill="no"
         android:inputType="textCapSentences" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etAdviceDose"
+        android:text="@string/advice_dose_hint"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
         android:id="@+id/etAdviceDose"
+        android:imeOptions="actionDone"
+        android:maxLength="300"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/advice_dose_hint"
+        android:layout_marginTop="4dp"
         android:importantForAutofill="no"
         android:inputType="textCapSentences" />
 </LinearLayout>
