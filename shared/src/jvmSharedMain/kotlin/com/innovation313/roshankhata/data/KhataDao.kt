@@ -1061,7 +1061,7 @@ interface KhataDao {
      * of the (isDeleted, timestamp) index, never the whole book.
      */
     @Query(
-        "SELECT t.timestamp AS timestamp, p.name AS partyName FROM transactions t " +
+        "SELECT t.timestamp AS timestamp, p.name AS partyName, t.amount AS amount FROM transactions t " +
             "LEFT JOIN parties p ON p.id = t.partyId " +
             "WHERE t.isDeleted = 0 AND t.timestamp >= :since AND t.paymentRef IS NOT NULL " +
             "AND LOWER(TRIM(t.paymentRef)) = LOWER(TRIM(:ref)) " +
@@ -1145,7 +1145,7 @@ interface KhataDao {
     @Query(
         """
         SELECT t.id, t.partyId, p.name AS partyName, t.amount, t.isGiven,
-               t.note, t.entryNumber, t.timestamp
+               t.note, t.entryNumber, t.timestamp, p.isCustomer, t.paymentMethod, t.entryKind
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
         WHERE t.isDeleted = 0 AND p.isDeleted = 0
@@ -1162,7 +1162,7 @@ interface KhataDao {
     @Query(
         """
         SELECT t.id, t.partyId, p.name AS partyName, t.amount, t.isGiven,
-               t.note, t.entryNumber, t.timestamp
+               t.note, t.entryNumber, t.timestamp, p.isCustomer, t.paymentMethod, t.entryKind
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
         WHERE t.isDeleted = 0 AND p.isDeleted = 0
@@ -1276,7 +1276,7 @@ interface KhataDao {
     @Query(
         """
         SELECT t.id, t.partyId, p.name AS partyName, t.amount, t.isGiven,
-               t.note, t.entryNumber, t.timestamp
+               t.note, t.entryNumber, t.timestamp, p.isCustomer, t.paymentMethod, t.entryKind
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
         WHERE t.isDeleted = 0 AND p.isDeleted = 0
@@ -1824,11 +1824,12 @@ interface KhataDao {
      * [EntryKind.OPENING] entry (schema 45, D-02): owed, in the balance and on
      * the statement, but no sale on the day of the import.
      * A file that says who is a supplier brings him back as one (22 Dec 2026, H2-06); one that does not say brings customers.
+     * Every party of one import bears its moment ([Party.createdAt]), kept in [BookSettings.LAST_IMPORT] for [undoImport].
      */
     @Transaction
     suspend fun importOpeningBalances(rows: List<CsvImport.Row>, note: String, now: Long = System.currentTimeMillis(), user: String? = Access.userName): Int {
         rows.forEach { r ->
-            val id = insertParty(Party(name = r.name, phone = r.phone, isCustomer = r.isCustomer ?: true))
+            val id = insertParty(Party(name = r.name, phone = r.phone, isCustomer = r.isCustomer ?: true, createdAt = now))
             if (Money.isNotZero(r.balance)) {
                 // Who brought them in, on each entry and in the log (22 Oct 2026, the review: they read as the owner's).
                 insertEntryNumbered(
@@ -1837,9 +1838,63 @@ interface KhataDao {
                 )
             }
         }
+        if (rows.isNotEmpty()) putSetting(BookSetting(BookSettings.LAST_IMPORT, now.toString()))
         log(AuditAction.IMPORT, user, "parties", detail = rows.size.toString())
         return rows.size
     }
+
+    @Query("SELECT * FROM parties WHERE createdAt = :at AND isDeleted = 0 ORDER BY id")
+    suspend fun partiesOfImport(at: Long): List<Party>
+
+    /** Rows of [partyId] other than the opening balance an import wrote: his own dealings since. */
+    @Query(
+        """
+        SELECT (SELECT COUNT(*) FROM transactions WHERE partyId = :partyId AND NOT (entryKind = 'OPENING' AND timestamp = :at))
+             + (SELECT COUNT(*) FROM cheques WHERE partyId = :partyId) + (SELECT COUNT(*) FROM payment_plans WHERE partyId = :partyId)
+             + (SELECT COUNT(*) FROM supplier_bills WHERE partyId = :partyId) + (SELECT COUNT(*) FROM sales WHERE partyId = :partyId)
+             + (SELECT COUNT(*) FROM sale_returns WHERE partyId = :partyId) + (SELECT COUNT(*) FROM purchase_orders WHERE partyId = :partyId)
+             + (SELECT COUNT(*) FROM schemes WHERE partyId = :partyId)
+        """
+    )
+    suspend fun dealingsSinceImport(partyId: Long, at: Long): Int
+
+    /** The last import's people still in the book: what "Undo import" offers to take back; 0 when there is nothing to undo. */
+    suspend fun lastImportCount(): Int =
+        settingValue(BookSettings.LAST_IMPORT)?.toLongOrNull()?.let { partiesOfImport(it).size } ?: 0
+
+    /**
+     * The last import taken back (the owner, 22 Dec 2026, H2-22): the people it brought in go to the Recycle Bin with their
+     * opening balances. Nobody with a dealing written since is touched. Nothing is erased, and the file can be brought in
+     * again at once ([partiesHoldingImport]). One transaction, one row in Who did what. Returns (taken back, left).
+     */
+    @Transaction
+    suspend fun undoImport(now: Long = System.currentTimeMillis(), user: String? = Access.userName): Pair<Int, Int> {
+        val at = settingValue(BookSettings.LAST_IMPORT)?.toLongOrNull() ?: return 0 to 0
+        val people = partiesOfImport(at)
+        val (left, back) = people.partition { dealingsSinceImport(it.id, at) > 0 }
+        for (p in back) {
+            softDeleteEntriesOfParty(p.id, now)
+            softDeleteParty(p.id, now)
+        }
+        dropSetting(BookSettings.LAST_IMPORT)
+        if (back.isEmpty()) return 0 to left.size
+        val undone = settingValue(BookSettings.UNDONE_IMPORTS).orEmpty().split(',').filter { it.isNotBlank() } + at.toString()
+        putSetting(BookSetting(BookSettings.UNDONE_IMPORTS, undone.takeLast(50).joinToString(",")))
+        log(AuditAction.IMPORT_UNDONE, user, "parties", detail = back.size.toString())
+        return back.size to left.size
+    }
+
+    /**
+     * The Recycle Bin's people as an import must see them ([CsvImport.incoming]): without those an undone import left there,
+     * or the same file, corrected, would bring nobody in.
+     */
+    suspend fun partiesHoldingImport(): List<Party> {
+        val undone = settingValue(BookSettings.UNDONE_IMPORTS).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.toSet()
+        return binnedParties().filter { it.createdAt !in undone }
+    }
+
+    @Query("SELECT * FROM parties WHERE isDeleted = 1")
+    suspend fun binnedParties(): List<Party>
 
     /**
      * A bill's own details corrected (the phone's Edit Bill): number, total,
@@ -4495,10 +4550,10 @@ interface KhataDao {
      * under the old id.
      */
     @Transaction
-    suspend fun mergeParty(loserId: Long, survivorId: Long, now: Long = System.currentTimeMillis()) {
-        // A supplier's old goods rows saved as Cash would count in closed days' drawers once they are a customer's (22 Dec 2026,
-        // H4-07), so he becomes a customer by the rule that clears them first.
-        if (getParty(survivorId)?.isCustomer == true && getParty(loserId)?.isCustomer == false) changePartyType(loserId, true)
+    suspend fun mergeParty(loserId: Long, survivorId: Long, now: Long = System.currentTimeMillis()): Boolean {
+        // A customer and a supplier are never made one (the owner, 22 Dec 2026, H7-03): what "I got" means in the drawer
+        // hangs on which of the two he is, so a merge moved cash on days already closed (H4-07, BC-1578).
+        if (getParty(survivorId)?.isCustomer != getParty(loserId)?.isCustomer) return false
         // The owner's note on the merged-away record joins the kept one's (schema 43): nothing he wrote about either
         // goes into the bin unseen.
         val loserNote = getParty(loserId)?.note
@@ -4519,6 +4574,7 @@ interface KhataDao {
         reassignOrdersToParty(loserId, survivorId)
         reassignSchemesToParty(loserId, survivorId)
         softDeleteParty(loserId, now)
+        return true
     }
 
     /**
@@ -4528,14 +4584,15 @@ interface KhataDao {
      * [softDeleteParties] batches its parties under one: a group of three or
      * four found together should merge together, not leave the owner with
      * two folded in and a third stuck half-done by a crash between them.
+     * One of the other kind (customer, supplier) stays as he is; returns how many were folded in.
      */
     @Transaction
-    suspend fun mergeParties(loserIds: List<Long>, survivorId: Long, now: Long = System.currentTimeMillis()) {
-        for (loserId in loserIds) {
-            mergeParty(loserId, survivorId, now)
-        }
+    suspend fun mergeParties(loserIds: List<Long>, survivorId: Long, now: Long = System.currentTimeMillis()): Int {
+        val merged = loserIds.filter { mergeParty(it, survivorId, now) }
+        if (merged.isEmpty()) return 0
         // Who merged whom, in the same transaction (3 Nov 2026 audit, L14): the customers merged away, by id.
-        log(AuditAction.PARTY_MERGED, Access.userName, "parties", survivorId, loserIds.joinToString(","))
+        log(AuditAction.PARTY_MERGED, Access.userName, "parties", survivorId, merged.joinToString(","))
+        return merged.size
     }
 
     /**

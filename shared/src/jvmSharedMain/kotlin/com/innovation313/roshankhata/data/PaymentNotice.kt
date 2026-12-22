@@ -515,12 +515,13 @@ object PaymentNotice {
      * [ticket], the matched customer's row as the book has it now ([party], null when there was none or it is
      * gone), and the newest entry or cashbook row already carrying the payment's reference ([earlier], null when
      * none):
-     *  - a reference already in the book is said, and no second form is opened;
+     *  - a reference already in the book with this amount is said, and no second form is opened (another amount is
+     *    another payment, 22 Dec 2026, H1-07);
      *  - the customer the notice matched opens only while he is still in the book as he was — not binned, the same
      *    uid (or, for a row without one, the same name) — else the list to choose from, narrowed to the sender.
      */
     fun opening(ticket: PaymentTicket, party: PartyNow?, earlier: PaymentRefUse?): Opening {
-        if (earlier != null) return Opening.Already(earlier.timestamp, earlier.partyName)
+        if (earlier != null && (earlier.amount == null || Money.same(earlier.amount, ticket.amount))) return Opening.Already(earlier.timestamp, earlier.partyName)
         val id = ticket.partyId
         if (id != null && party != null && !party.deleted && sameParty(ticket, party)) return Opening.Customer(id)
         return Opening.Choose(if (ticket.narrow || id != null) ticket.sender else null)
@@ -666,4 +667,4 @@ class PaymentTickets(private val store: Store) {
  * The newest live entry already carrying a payment's reference (7 Nov 2026, the review's P3): when it was written and
  * whose it is. Read by [KhataDao.entryWithPaymentRef].
  */
-data class PaymentRefUse(val timestamp: Long, val partyName: String?)
+data class PaymentRefUse(val timestamp: Long, val partyName: String?, val amount: Double? = null)

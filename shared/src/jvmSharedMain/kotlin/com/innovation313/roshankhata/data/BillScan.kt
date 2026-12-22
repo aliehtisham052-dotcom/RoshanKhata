@@ -22,7 +22,9 @@ data class ScannedItem(
     val amount: Double,
     val batch: String? = null,
     val expiry: Long? = null,
-    val unit: String? = null
+    val unit: String? = null,
+    /** No heading said which figure is the quantity, and this one is far above the rate: the two may be the other way round. */
+    val checkQuantity: Boolean = false
 )
 
 /** Everything read off one bill. Any field may be missing; nothing here is saved as-is. */
@@ -117,11 +119,12 @@ object BillScan {
         val billDate = billDateIn(rows, tz)
         val total = totalIn(rows)
         val rateBeforeQty = rows.any { headerSaysRateFirst(it) }
+        val headed = rateBeforeQty || rows.any { QTY_HEAD.containsMatchIn(it) && RATE_HEAD.containsMatchIn(it) }
 
         val items = rows
             .filterNot { isSummaryRow(it) }
             .mapNotNull { itemIn(it, rateBeforeQty, billDate ?: now, tz) }
-            .map { it.copy(name = knownName(it.name, knownProducts)) }
+            .map { it.copy(name = knownName(it.name, knownProducts), checkQuantity = !headed && it.quantity > it.rate * 5) }
 
         return ScannedBill(supplier, billNumber, billDate, total, items)
     }
@@ -308,7 +311,7 @@ object BillScan {
 
     /** The book's own spelling when this supplier is already in it; else the heading in Title Case. */
     private fun tidyName(read: String, known: List<String>): String {
-        val matched = knownName(read, known)
+        val matched = knownName(read, known, company = true)
         if (matched != read) return matched
         val letters = read.filter { it.isLetter() }
         return if (letters.isNotEmpty() && letters.all { it.isUpperCase() }) {
@@ -365,7 +368,8 @@ object BillScan {
                 val x = nums[i].value
                 val y = nums[j].value
                 if (x <= 0 || y <= 0) continue
-                if (abs(x * y - a) <= maxOf(1.0, a * 0.01)) {
+                // A rupee either way only where a rupee is little: "1 Block 2 Street 3" was a line (1 x 2 = 3, H1-12).
+                if (abs(x * y - a) <= if (a > 100) maxOf(1.0, a * 0.01) else a * 0.01) {
                     best = Triple(nums[i], nums[j], nums[k])
                     break@search
                 }
@@ -518,12 +522,31 @@ object BillScan {
         return prev[b.length]
     }
 
-    fun knownName(read: String, known: List<String>): String {
+    fun knownName(read: String, known: List<String>, company: Boolean = false): String {
         val r = norm(read)
         if (r.length < 4) return read
-        return known
-            .filter { k -> norm(k).length >= 4 && (r.startsWith(norm(k)) || norm(k).startsWith(r)) }
-            .maxByOrNull { norm(it).length }
-            ?: read
+        known.firstOrNull { norm(it) == r }?.let { return it }
+        val spare = if (company) COMPANY_TAIL else GOODS_TAIL
+        // The bill prints more than the book: only a pack size, a strength or a "(Pvt) Ltd" may be left over, or "Urea" took
+        // "UREA PHOSPHATE" and "Shah" took "SHAHEEN AGRO" (22 Dec 2026, H1-06). The longest such name is the closest.
+        known.filter { k -> norm(k).length >= 4 && leftOver(read, k)?.all { spare.matches(it) } == true }
+            .maxByOrNull { norm(it).length }?.let { return it }
+        // The book says more than the bill: taken only when one name does, or 250 ml would be sold as the 1 litre pack.
+        return known.filter { k ->
+            val rest = leftOver(k, read) ?: return@filter false
+            rest.all { spare.matches(it) } || (company && read.trim().split(SPACES).size >= 2)
+        }.singleOrNull() ?: read
+    }
+
+    private val SPACES = Regex("""\s+""")
+    private val GOODS_TAIL = Regex("""[\d.,%]+|(?:[\d.]+%?)?(?:ml|l|ltrs?|lit(?:re|er)s?|g|gms?|grams?|kgs?|sc|ec|wp|wg|wdg|sl|gr|sp|cs|od|btl|bottles?|bags?|pkts?|packets?|pcs|box)""", RegexOption.IGNORE_CASE)
+    private val COMPANY_TAIL = Regex("""\(?(?:pvt|private|ltd|limited|co|company)\.?\)?\.?,?""", RegexOption.IGNORE_CASE)
+
+    /** The words of [long] after those that say [short], or null when [long] does not begin with it, whole words only. */
+    private fun leftOver(long: String, short: String): List<String>? {
+        val words = long.trim().split(SPACES)
+        val want = norm(short)
+        for (n in 1 until words.size) if (norm(words.take(n).joinToString("")) == want) return words.drop(n)
+        return null
     }
 }

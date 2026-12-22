@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.Words
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -20,10 +22,17 @@ import java.util.Locale
 object LedgerCsv {
 
     /**
-     * [headers]: date, name, note, gave, got — in the app's language. Rows go
-     * oldest first, the order a book is read and a spreadsheet summed.
+     * Date, name, note, gave, got, and since 22 Dec 2026 (the owner, H2-21) four more at the END of each row, so a sheet
+     * made for the old file keeps working: the entry's number, customer or supplier, how it was paid, and a mark on an
+     * opening balance (an imported one looked like a sale). All in the app's language. Rows go oldest first, the order
+     * a book is read and a spreadsheet summed.
      */
-    fun text(entries: List<EntryWithParty>, headers: List<String>): String {
+    fun text(entries: List<EntryWithParty>, words: Words): String {
+        val headers = listOf(
+            W.date_label, W.name, W.note_label, W.i_gave, W.i_got,
+            W.hudhud_l_entry_no, "", W.hudhud_l_entry_paid, W.pdf_stmt_opening
+        ).map { if (it.isEmpty()) words.text(W.customer) + " / " + words.text(W.supplier) else words.text(it) }
+        val customer = words.text(W.customer); val supplier = words.text(W.supplier); val opening = headers.last()
         val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH)
         val sb = StringBuilder()
         sb.append('﻿')
@@ -36,7 +45,11 @@ object LedgerCsv {
                     e.partyName,
                     e.note.orEmpty(),
                     if (e.isGiven) plain(e.amount) else "",
-                    if (!e.isGiven) plain(e.amount) else ""
+                    if (!e.isGiven) plain(e.amount) else "",
+                    e.entryNumber,
+                    if (e.isCustomer) customer else supplier,
+                    e.paymentMethod?.let { m -> PaymentMethod.label(words, m) }.orEmpty(),
+                    if (e.entryKind == EntryKind.OPENING) opening else ""
                 )
             )
         }

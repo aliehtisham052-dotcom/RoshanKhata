@@ -517,6 +517,8 @@ object AuditAction {
     const val PARTY_DELETED = "party_deleted"
     /** Customers merged into one (3 Nov 2026 audit, L14): money moved between accounts, with nothing written down. */
     const val PARTY_MERGED = "party_merged"
+    /** The last import's people sent back to the bin ([KhataDao.undoImport]); detail how many. */
+    const val IMPORT_UNDONE = "import_undone"
     const val PARTY_TYPE_CHANGED = "party_type_changed"
     /** Added from a screen, without a PIN, with who did it (17 Nov 2026, the owner's yes). */
     const val PARTY_ADDED = "party_added"

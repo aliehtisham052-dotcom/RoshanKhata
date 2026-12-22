@@ -1087,6 +1087,9 @@ object LiveSync {
     /** What the owner reads beside a payment or bill that stands twice ([ConflictWords] says it in his language). */
     internal const val PROBLEM_TWICE = "this payment stands twice"
 
+    /** The same, once the second payment of a cheque was put in the Recycle Bin ([keepOnePayment]). */
+    internal const val PROBLEM_ONE_KEPT = "one payment of this cheque kept, the other in the bin"
+
     /** A row that makes ONE money row and points at it: the pointer, and the table it names. */
     private val MAKES_ONE: Map<String, Pair<String, String>> = mapOf(
         "cheques" to ("ledgerEntryId" to "transactions"),
@@ -1111,12 +1114,21 @@ object LiveSync {
     }
 
     /**
-     * The pairs of [twoFromOne] of which both still stand are told to the owner, once each: the higher uid of the two, so
-     * every device names the same row. Nothing is deleted here: which one is right is his to say.
+     * The pairs of [twoFromOne] are told to the owner, once each: the higher uid of the two, so every device names the
+     * same row. A cheque's second payment goes to the Recycle Bin ([keepOnePayment]); two bills of one order, or two
+     * payments that do not say the same, both stay: which one is right is his to say.
      */
     private suspend fun SyncTx.tellTwoFromOne(pairs: List<Triple<String, String, String>>, from: String, now: Long, cache: MutableMap<String, List<Col>>): Int {
         var told = 0
         for ((table, a, b) in pairs) {
+            val other = localUid(table, b)
+            if (table == "transactions" && keepOnePayment(minOf(a, other), maxOf(a, other), now)) {
+                if (noteCounter(table, maxOf(a, other), PROBLEM_ONE_KEPT, from, now, cache)) {
+                    told++
+                    setMeta(TWICE + listOf(table, a, other).joinToString(":"), logCounter().toString())
+                }
+                continue
+            }
             val live = rows("SELECT COUNT(*) FROM `$table` WHERE uid IN (?, ?) AND isDeleted = 0", listOf(a, localUid(table, b)), "I").first()[0] as Long
             if (live == 2L && noteCounter(table, maxOf(a, localUid(table, b)), PROBLEM_TWICE, from, now, cache)) {
                 told++
@@ -1126,6 +1138,37 @@ object LiveSync {
         }
         return told
     }
+
+    /**
+     * One cheque is paid once (the owner, 22 Dec 2026, H7-04): of its two payments [keep], the LOWER uid, stays and [bin]
+     * goes to the Recycle Bin, where he can still see and restore it. By uid, never by whose parcel came first or whose
+     * cheque row won, so two or three devices that each settle it alone settle it alike and never bin both. The cheque is
+     * pointed at the payment kept. Only when the two say the same (party, side, amount) and [keep] stands: anything else
+     * is his to decide, and false is returned. Both rows go into this device's log, so an older app hears of it too.
+     */
+    private suspend fun SyncTx.keepOnePayment(keep: String, bin: String, now: Long): Boolean {
+        val found = rows("SELECT uid, id, partyId, isGiven, amount, isDeleted, timestamp FROM transactions WHERE uid IN (?, ?)", listOf(keep, bin), "TIIIRII")
+        val k = found.firstOrNull { it[0] == keep } ?: return false
+        val b = found.firstOrNull { it[0] == bin } ?: return false
+        if (k[5] != 0L || k[2] != b[2] || k[3] != b[3] || !Money.same(k[4] as Double, b[4] as Double)) return false
+        val cheques = rows("SELECT uid FROM cheques WHERE ledgerEntryId = ? AND uid IS NOT NULL", listOf(b[1]), "T")
+        if (cheques.isNotEmpty()) {
+            exec("UPDATE cheques SET ledgerEntryId = ? WHERE ledgerEntryId = ?", listOf(k[1], b[1]))
+            cheques.forEach { note("cheques", it[0] as String, "U") }
+        }
+        if (b[5] == 0L) {
+            // The same moment on every device, or their two binned rows would differ and clash; but never so old that the
+            // bin's thirty days are over at once.
+            val said = maxOf(k[6] as Long, b[6] as Long)
+            val at = if (now - said in 0..BIN_AS_WRITTEN_MS) said else now
+            exec("UPDATE transactions SET isDeleted = 1, deletedAt = ? WHERE id = ?", listOf(at, b[1]))
+            note("transactions", bin, "U")
+        }
+        return true
+    }
+
+    /** How old a payment's own time may be to serve as the moment it was binned ([keepOnePayment]). */
+    private const val BIN_AS_WRITTEN_MS = 14L * 24 * 60 * 60_000L // 24 h on purpose
 
     /** sync_meta: a pair of [tellTwoFromOne], with this device's log line at that moment. */
     private const val TWICE = "twice:"
@@ -1827,7 +1870,7 @@ object LiveSync {
                     val a = text(now, k); val b = text(lost, k)
                     val same = a == b || (a?.toDoubleOrNull() != null && a.toDoubleOrNull() == b?.toDoubleOrNull())
                     // A payment that stands twice, or an account kept back: nothing differs, so what tells the owner WHICH one is shown too.
-                    if (same && !(!a.isNullOrBlank() && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_KEPT })) null else Triple(k, a, b)
+                    if (same && !(!a.isNullOrBlank() && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_ONE_KEPT || it == PROBLEM_KEPT })) null else Triple(k, a, b)
                 }
             } else listOf(Triple(if (lostText != null) "value" else "row", text(now, "name") ?: text(now, "value"), lostText?.take(200)))
             ConflictView(r[0] as Long, table, r[3] as Long, fields)

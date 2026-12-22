@@ -433,19 +433,32 @@ object CsvImport {
 
     /**
      * What a file brings in: [fresh] rows, how many were [skipped] as already in the book, the rows that are a second
-     * time in the file ([twice], each with its amount: two men may share a name, H2-07) and those whose account waits in
-     * the Recycle Bin ([inBin], H2-16: brought in beside it, a later restore would leave two).
+     * time in the file with the same phone number ([twice], each with its amount) and those whose account waits in
+     * the Recycle Bin ([inBin], H2-16: brought in beside it, a later restore would leave two). [sameName] of the fresh
+     * ones share a name with an earlier row and come in as "Ali (2)" (the owner, 22 Dec 2026, H2-07).
      */
-    data class Incoming(val fresh: List<Row>, val skipped: Int, val twice: List<Row> = emptyList(), val inBin: List<Row> = emptyList())
+    data class Incoming(
+        val fresh: List<Row>, val skipped: Int, val twice: List<Row> = emptyList(), val inBin: List<Row> = emptyList(), val sameName: Int = 0
+    )
 
-    /** People by cleaned name, with the last ten digits of each one's phones; null for one without a phone. [alreadyIn]'s rule. */
+    /** Whether the owner must say who the file's people are: it does not say so for every one of them (22 Dec 2026). */
+    fun asksKind(rows: List<Row>): Boolean = rows.any { it.isCustomer == null }
+
+    /** The owner's answer on every row the file is silent about; what the file says itself stays. */
+    fun asKind(rows: List<Row>, customers: Boolean): List<Row> = rows.map { if (it.isCustomer == null) it.copy(isCustomer = customers) else it }
+
+    /**
+     * People by cleaned name and kind, with the last ten digits of each one's phones; null for one without a phone.
+     * [alreadyIn]'s rule. A customer is never a supplier of the same name (the owner, 22 Dec 2026).
+     */
     private class Known {
         private val byName = HashMap<String, MutableSet<String?>>()
-        fun add(name: String, phone: String?) {
-            byName.getOrPut(nameKey(name)) { HashSet() } += phone?.takeIf { it.isNotBlank() }?.let(::lastTen)
+        fun add(name: String, phone: String?, customer: Boolean) {
+            byName.getOrPut(nameKey(name) + if (customer) "" else "\u0000") { HashSet() } += phone?.takeIf { it.isNotBlank() }?.let(::lastTen)
         }
+        fun phones(r: Row): Set<String?>? = byName[nameKey(r.name) + if (r.isCustomer ?: true) "" else "\u0000"]
         operator fun contains(r: Row): Boolean {
-            val phones = byName[nameKey(r.name)] ?: return false
+            val phones = phones(r) ?: return false
             val digits = r.phone?.let(::lastTen)
             return digits.isNullOrEmpty() || null in phones || digits in phones
         }
@@ -459,20 +472,39 @@ object CsvImport {
      * The rows that are new (17 Nov 2026, one rule for the phone's import and the computer's): one already in the book
      * ([alreadyIn]), or a second time in the file, is brought in once, never doubled. Each name is looked up, not
      * compared with every other (H2-11: 8,000 rows took most of a minute).
+     * Two rows of one name are one person only when both carry the same number. Else the second is another man: with a
+     * number of his own he keeps his name, without one he comes in as "Ali (2)" (H2-07). The numbers follow the file, so
+     * the same file brought in again finds "Ali (2)" already in the book.
      */
     fun incoming(rows: List<Row>, existing: List<PartyWithBalance>, binned: List<Party> = emptyList()): Incoming {
-        val book = Known().apply { existing.forEach { add(it.name, it.phone) } }
-        val bin = Known().apply { binned.forEach { add(it.name, it.phone) } }
+        val book = Known().apply { existing.forEach { add(it.name, it.phone, it.isCustomer) } }
+        val bin = Known().apply { binned.forEach { add(it.name, it.phone, it.isCustomer) } }
         val file = Known()
+        val taken = rows.mapTo(HashSet()) { nameKey(it.name) }
+        val nextNumber = HashMap<String, Int>()
         val fresh = ArrayList<Row>(); val twice = ArrayList<Row>(); val inBin = ArrayList<Row>()
         var skipped = 0
-        for (r in rows) when {
-            r in book -> skipped++
-            r in file -> twice += r
-            r in bin -> inBin += r
-            else -> { fresh += r; file.add(r.name, r.phone) }
+        var sameName = 0
+        for (row in rows) {
+            val digits = row.phone?.takeIf { it.isNotBlank() }?.let(::lastTen)
+            val earlier = file.phones(row)
+            if (digits != null && earlier != null && digits in earlier) { twice += row; continue }
+            // A name this file has had already, and nothing to tell the two apart by.
+            val again = earlier != null && row in file
+            val r = if (!again) row else {
+                var n = nextNumber[nameKey(row.name)] ?: 2
+                while (nameKey("${row.name} ($n)") in taken) n++
+                nextNumber[nameKey(row.name)] = n + 1
+                row.copy(name = "${row.name} ($n)")
+            }
+            file.add(row.name, row.phone, row.isCustomer ?: true)
+            when (r) {
+                in book -> skipped++
+                in bin -> inBin += r
+                else -> { fresh += r; if (again) sameName++ }
+            }
         }
-        return Incoming(fresh, skipped, twice, inBin)
+        return Incoming(fresh, skipped, twice, inBin, sameName)
     }
 
     /** The rows as the book reads them, after the owner said what a positive figure in the file means. */
@@ -481,6 +513,6 @@ object CsvImport {
 
     /** Same person already in the book: same name (any case, any spacing) and, when both have one, the same number. */
     fun alreadyIn(row: Row, existing: List<PartyWithBalance>): Boolean {
-        return row in Known().apply { existing.forEach { add(it.name, it.phone) } }
+        return row in Known().apply { existing.forEach { add(it.name, it.phone, it.isCustomer) } }
     }
 }

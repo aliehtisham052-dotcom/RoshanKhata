@@ -51,6 +51,10 @@ object BookSettings {
      */
     const val COUNTER_ADVANCED = "counter_advanced"
 
+    /** The moment of the last import of people from a file ([KhataDao.undoImport]), and of those already undone, by commas. */
+    const val LAST_IMPORT = "last_import"
+    const val UNDONE_IMPORTS = "undone_imports"
+
     /**
      * Whether the counter shows its big-shop tools: the owner's word when he
      * gave one, else on only for a book already using any of them — loyalty,
