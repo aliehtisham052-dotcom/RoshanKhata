@@ -1823,11 +1823,12 @@ interface KhataDao {
      * Returns how many parties were added. Each balance is written as an
      * [EntryKind.OPENING] entry (schema 45, D-02): owed, in the balance and on
      * the statement, but no sale on the day of the import.
+     * A file that says who is a supplier brings him back as one (22 Dec 2026, H2-06); one that does not say brings customers.
      */
     @Transaction
     suspend fun importOpeningBalances(rows: List<CsvImport.Row>, note: String, now: Long = System.currentTimeMillis(), user: String? = Access.userName): Int {
         rows.forEach { r ->
-            val id = insertParty(Party(name = r.name, phone = r.phone, isCustomer = true))
+            val id = insertParty(Party(name = r.name, phone = r.phone, isCustomer = r.isCustomer ?: true))
             if (Money.isNotZero(r.balance)) {
                 // Who brought them in, on each entry and in the log (22 Oct 2026, the review: they read as the owner's).
                 insertEntryNumbered(
