@@ -928,7 +928,7 @@
     <string name="invoice_template_thermal">Thermal Receipt — narrow, counter sale</string>
     <string name="invoice_pdf_failed">Could not create the PDF. Nothing was shared.</string>
     <string name="invoice_preview_label">Preview — updates as you fill this in</string>
-    <string name="invoice_step_customer">Step 1 of 3 — Who is this bill for?</string>
+    <string name="invoice_step_customer">Step 1 of 3 — Who is this document for?</string>
     <string name="invoice_step_items">Step 2 of 3 — What are you billing?</string>
     <string name="invoice_step_design">Step 3 of 3 — Pick the design</string>
     <string name="invoice_next">Next</string>
@@ -4562,6 +4562,15 @@
     <string name="register_sent_back">Sent back to supplier</string>
     <string name="bills_with_bill_only">Suppliers with a bill</string>
     <string name="live_pending_not_taken">The phone\'s book was not joined, and no shop was changed. Pair the phone again.</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">Deleted for good on the other device. It is kept here, in the Recycle Bin.</string>
+    <string name="erase_sharing_left">Copies you shared from these shops could not be taken back yet: %1$s. Check the internet and try again. If you erase now, an heir or a customer may still be able to open them, and this phone will no longer be able to stop it.</string>
+    <string name="contacts_read_failed">Your contacts could not be read. Try again.</string>
+    <string name="stock_nothing_low">Nothing is low on stock.</string>
+    <string name="picture_rotate">Turn the picture</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="zoom_fit">Fit the page</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d correction written</item>
         <item quantity="other">%1$d corrections written</item>

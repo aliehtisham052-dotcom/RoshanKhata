@@ -908,7 +908,7 @@
     <string name="invoice_template_thermal">Struk Termal — sempit, penjualan di kasir</string>
     <string name="invoice_pdf_failed">PDF tidak dapat dibuat. Tidak ada yang dibagikan.</string>
     <string name="invoice_preview_label">Pratinjau — berubah seiring Anda mengisi</string>
-    <string name="invoice_step_customer">Langkah 1 dari 3 — Nota ini untuk siapa?</string>
+    <string name="invoice_step_customer">Langkah 1 dari 3 — Dokumen ini untuk siapa?</string>
     <string name="invoice_step_items">Langkah 2 dari 3 — Apa yang Anda tagihkan?</string>
     <string name="invoice_step_design">Langkah 3 dari 3 — Pilih desain</string>
     <string name="invoice_next">Lanjut</string>
@@ -4339,6 +4339,15 @@
     <string name="register_sent_back">Dikembalikan ke pemasok</string>
     <string name="bills_with_bill_only">Pemasok yang punya tagihan</string>
     <string name="live_pending_not_taken">Buku ponsel tidak jadi digabungkan, dan tidak ada toko yang berubah. Pasangkan ponselnya lagi.</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">Sudah dihapus selamanya di perangkat lain. Di sini disimpan di Tempat Sampah.</string>
+    <string name="erase_sharing_left">Salinan yang Anda bagikan dari toko-toko ini belum dapat ditarik kembali: %1$s. Periksa internet dan coba lagi. Jika Anda menghapus sekarang, ahli waris atau pelanggan mungkin masih bisa membukanya, dan ponsel ini tidak bisa lagi menghentikannya.</string>
+    <string name="contacts_read_failed">Kontak Anda tidak dapat dibaca. Coba lagi.</string>
+    <string name="stock_nothing_low">Tidak ada stok yang menipis.</string>
+    <string name="picture_rotate">Putar gambar</string>
+    <string name="zoom_in">Perbesar</string>
+    <string name="zoom_out">Perkecil</string>
+    <string name="zoom_fit">Paskan halaman</string>
     <plurals name="stock_count_saved">
         <item quantity="other">%1$d koreksi dicatat</item>
     </plurals>

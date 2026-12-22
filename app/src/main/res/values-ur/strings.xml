@@ -898,7 +898,7 @@
     <string name="invoice_template_thermal">تھرمل رسید — تنگ، کاؤنٹر سیل</string>
     <string name="invoice_pdf_failed">PDF نہیں بن سکی۔ کچھ بھی نہیں بھیجا گیا۔</string>
     <string name="invoice_preview_label">پیش منظر — جیسے آپ بھرتے ہیں ویسے اپڈیٹ ہوتا ہے</string>
-    <string name="invoice_step_customer">قدم 1 از 3 — یہ بل کس کے لیے ہے؟</string>
+    <string name="invoice_step_customer">قدم 1 از 3 — یہ دستاویز کس کے لیے ہے؟</string>
     <string name="invoice_step_items">قدم 2 از 3 — کس چیز کا بل ہے؟</string>
     <string name="invoice_step_design">قدم 3 از 3 — ڈیزائن چنیں</string>
     <string name="invoice_next">آگے</string>
@@ -4349,6 +4349,15 @@
     <string name="register_sent_back">سپلائر کو واپس بھیجا</string>
     <string name="bills_with_bill_only">بل والے سپلائر</string>
     <string name="live_pending_not_taken">فون کا کھاتہ شامل نہیں ہوا، اور کوئی دکان نہیں بدلی۔ فون کو دوبارہ جوڑیں۔</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">دوسری ڈیوائس پر ہمیشہ کے لیے حذف ہو چکا ہے۔ یہاں ری سائیکل بن میں رکھا گیا ہے۔</string>
+    <string name="erase_sharing_left">ان دکانوں کی شیئر کی ہوئی کاپیاں ابھی واپس نہیں لی جا سکیں: %1$s۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔ اگر ابھی سب مٹا دیں تو وارث یا گاہک انہیں پھر بھی کھول سکتا ہے، اور یہ فون اسے روک نہیں سکے گا۔</string>
+    <string name="contacts_read_failed">آپ کے رابطے پڑھے نہیں جا سکے۔ دوبارہ کوشش کریں۔</string>
+    <string name="stock_nothing_low">کسی چیز کا اسٹاک کم نہیں۔</string>
+    <string name="picture_rotate">تصویر گھمائیں</string>
+    <string name="zoom_in">بڑا کریں</string>
+    <string name="zoom_out">چھوٹا کریں</string>
+    <string name="zoom_fit">پورا صفحہ دکھائیں</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d درستگی لکھی گئی</item>
         <item quantity="other">%1$d درستگیاں لکھی گئیں</item>

@@ -898,7 +898,7 @@
     <string name="invoice_template_thermal">Thermal Receipt — tang, counter sale</string>
     <string name="invoice_pdf_failed">PDF nahi ban saki. Kuch bhi nahi bheja gaya.</string>
     <string name="invoice_preview_label">Preview — jaise aap bharte hain waise update hota hai</string>
-    <string name="invoice_step_customer">Qadam 1 az 3 — Ye bill kis ke liye hai?</string>
+    <string name="invoice_step_customer">Qadam 1 az 3 — Ye document kis ke liye hai?</string>
     <string name="invoice_step_items">Qadam 2 az 3 — Kis cheez ka bill hai?</string>
     <string name="invoice_step_design">Qadam 3 az 3 — Design chunein</string>
     <string name="invoice_next">Aagay</string>
@@ -4349,6 +4349,15 @@
     <string name="register_sent_back">Supplier ko wapas bheja</string>
     <string name="bills_with_bill_only">Bill wale supplier</string>
     <string name="live_pending_not_taken">Phone ka khata shamil nahi hua, aur koi dukaan nahi badli. Phone ko dobara jorein.</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">Doosri device par hamesha ke liye delete ho chuka hai. Yahan Recycle Bin mein rakha gaya hai.</string>
+    <string name="erase_sharing_left">In dukaanon ki share ki hui copies abhi wapas nahi li ja sakin: %1$s. Internet dekh kar dobara koshish karein. Agar abhi sab mita dein to waris ya gahak unhein phir bhi khol sakta hai, aur ye phone use rok nahi sakega.</string>
+    <string name="contacts_read_failed">Aap ke contacts parhe nahi ja sake. Dobara koshish karein.</string>
+    <string name="stock_nothing_low">Kisi cheez ka stock kam nahi.</string>
+    <string name="picture_rotate">Tasveer ghumayein</string>
+    <string name="zoom_in">Bara karein</string>
+    <string name="zoom_out">Chhota karein</string>
+    <string name="zoom_fit">Poora safha dikhayein</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d durustgi likhi gayi</item>
         <item quantity="other">%1$d durustgiyan likhi gayin</item>

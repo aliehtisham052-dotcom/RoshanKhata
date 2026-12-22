@@ -919,7 +919,7 @@
     <string name="invoice_template_thermal">رسید حرارتی — باریک، فروش نقدی</string>
     <string name="invoice_pdf_failed">PDF ساخته نشد. چیزی ارسال نشد.</string>
     <string name="invoice_preview_label">پیش‌نمایش — با پر کردن فرم به‌روز می‌شود</string>
-    <string name="invoice_step_customer">گام 1 از 3 — این فاکتور برای کیست؟</string>
+    <string name="invoice_step_customer">گام 1 از 3 — این سند برای کیست؟</string>
     <string name="invoice_step_items">گام 2 از 3 — بابت چه چیزی؟</string>
     <string name="invoice_step_design">گام 3 از 3 — طرح را انتخاب کنید</string>
     <string name="invoice_next">بعدی</string>
@@ -4377,6 +4377,15 @@
     <string name="register_sent_back">برگشت به تأمین‌کننده</string>
     <string name="bills_with_bill_only">تأمین‌کنندگان دارای فاکتور</string>
     <string name="live_pending_not_taken">دفتر گوشی اضافه نشد و هیچ مغازه‌ای تغییر نکرد. گوشی را دوباره وصل کنید.</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">در دستگاه دیگر برای همیشه حذف شده است. اینجا در سطل بازیافت نگه داشته شده است.</string>
+    <string name="erase_sharing_left">نسخه‌هایی که از این مغازه‌ها به اشتراک گذاشته‌اید هنوز پس گرفته نشده است: %1$s. اینترنت را بررسی و دوباره تلاش کنید. اگر اکنون پاک کنید، شاید وارث یا مشتری همچنان بتواند آن‌ها را باز کند و این گوشی دیگر نمی‌تواند جلویش را بگیرد.</string>
+    <string name="contacts_read_failed">مخاطبان شما خوانده نشد. دوباره تلاش کنید.</string>
+    <string name="stock_nothing_low">موجودی هیچ کالایی کم نیست.</string>
+    <string name="picture_rotate">چرخاندن تصویر</string>
+    <string name="zoom_in">بزرگ‌نمایی</string>
+    <string name="zoom_out">کوچک‌نمایی</string>
+    <string name="zoom_fit">نمایش کل صفحه</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d اصلاح ثبت شد</item>
         <item quantity="other">%1$d اصلاح ثبت شد</item>

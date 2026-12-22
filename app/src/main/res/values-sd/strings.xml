@@ -919,7 +919,7 @@
     <string name="invoice_template_thermal">ٿرمل رسيد — تنگ، ڪائونٽر سيل</string>
     <string name="invoice_pdf_failed">PDF نه ٺهي سگهي. ڪجهه به نه موڪليو ويو.</string>
     <string name="invoice_preview_label">اڳوڻو نظارو — جيئن توهان ڀريو ٿا تيئن اپڊيٽ ٿيندو</string>
-    <string name="invoice_step_customer">قدم 1 مان 3 — هي بل ڪنهن لاءِ آهي؟</string>
+    <string name="invoice_step_customer">قدم 1 مان 3 — هي دستاويز ڪنهن لاءِ آهي؟</string>
     <string name="invoice_step_items">قدم 2 مان 3 — ڪهڙي شيءِ جو بل آهي؟</string>
     <string name="invoice_step_design">قدم 3 مان 3 — ڊيزائن چونڊيو</string>
     <string name="invoice_next">اڳتي</string>
@@ -4377,6 +4377,15 @@
     <string name="register_sent_back">سپلائر کي واپس موڪليو</string>
     <string name="bills_with_bill_only">بل وارا سپلائر</string>
     <string name="live_pending_not_taken">فون جو کاتو شامل نه ٿيو، ۽ ڪو به دڪان نه بدليو. فون کي ٻيهر ڳنڍيو.</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">ٻئي ڊوائيس تي هميشه لاءِ ختم ٿي چڪو آهي. هتي ردي جي ٽوڪري ۾ رکيل آهي.</string>
+    <string name="erase_sharing_left">هنن دڪانن جون شيئر ڪيل ڪاپيون اڃا واپس نه وٺي سگهيون: %1$s. انٽرنيٽ جانچي ٻيهر ڪوشش ڪريو. جيڪڏهن هاڻي سڀ ختم ڪيو ته وارث يا گراهڪ انهن کي پوءِ به کولي سگهي ٿو، ۽ هي فون ان کي روڪي نه سگهندو.</string>
+    <string name="contacts_read_failed">توهان جا رابطا پڙهي نه سگهيا. ٻيهر ڪوشش ڪريو.</string>
+    <string name="stock_nothing_low">ڪنهن به شيءِ جو اسٽاڪ گهٽ ناهي.</string>
+    <string name="picture_rotate">تصوير ڦيرايو</string>
+    <string name="zoom_in">وڏو ڪريو</string>
+    <string name="zoom_out">ننڍو ڪريو</string>
+    <string name="zoom_fit">پورو صفحو ڏيکاريو</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d درستي لکي وئي</item>
         <item quantity="other">%1$d درستيون لکيون ويون</item>
