@@ -122,7 +122,9 @@ fun CashbookPane(
     // The line was binned meanwhile: its correction is not written, and the owner is told.
     var editGone by remember { mutableStateOf(false) }
     var closing by remember { mutableStateOf(false) }
-    if (closing) DayCloseDialog(dao) { closing = false }
+    // The cashbook's sums, the last count and what the drawer should hold: dots for a cashier (H4-13), a PIN for one look.
+    val totalsGate = rememberShopFigures()
+    if (closing) DayCloseDialog(dao, figuresOpen = totalsGate.open) { closing = false }
     var reporting by remember { mutableStateOf(false) }
     var reportDay by remember { mutableStateOf<Long?>(null) }
     if (reporting) ZReportDialog(dao, startDay = reportDay) { reporting = false; reportDay = null }
@@ -140,8 +142,6 @@ fun CashbookPane(
 
     val last by remember { dao.observeLastDayClose() }.collectAsState(null)
     var viewingCount by remember { mutableStateOf(false) }
-    // The cashbook's sums, the last count and what the drawer should hold: dots for a cashier (H4-13), a PIN for one look.
-    val totalsGate = rememberShopFigures()
     last?.let { l -> if (viewingCount) LastCountDialog(dao, l) { viewingCount = false } }
     // What should be in the drawer, by Close the day's rule — Home's "Cash in hand" and the day close's own
     // figure (25 Oct 2026, the audit: the cashbook's net, in every method, was a third "cash" that agreed with
@@ -167,13 +167,15 @@ fun CashbookPane(
         // The cashbook's own sums say "money" (every method); the drawer's figure is the one that says cash.
         // The whole cashbook, every category: a walk-in's refund is money out here, while profit's expenses
         // (cashbookExpensesBetween) leave it out as a return (D9, by design; the phone's Cashbook reads the same two sums).
+        // A cashier's click on one of them asks the PIN, as a tap does on the phone.
+        val look = if (totalsGate.open) Modifier else Modifier.press { totalsGate.ask() }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FigureCard(word(W.cash_in), totalsGate.shown(Format.money(income)), Look.accent, Modifier.weight(1f), icon = "ic_arrow_got", tint = Look.accentTint)
-            FigureCard(word(W.cash_out), totalsGate.shown(Format.money(expense)), c.owedToMe, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint)
+            FigureCard(word(W.cash_in), totalsGate.shown(Format.money(income)), Look.accent, look.weight(1f), icon = "ic_arrow_got", tint = Look.accentTint)
+            FigureCard(word(W.cash_out), totalsGate.shown(Format.money(expense)), c.owedToMe, look.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint)
             // With its sign (21 Oct 2026): more out than in printed as a plain, positive figure.
-            FigureCard(word(W.cash_net), totalsGate.shown(Format.signedTotal(net)), if (totalsGate.open && net < 0) c.owedToMe else c.ink, Modifier.weight(1f), icon = "ic_tile_cashbook", tint = Look.subtle)
+            FigureCard(word(W.cash_net), totalsGate.shown(Format.signedTotal(net)), if (totalsGate.open && net < 0) c.owedToMe else c.ink, look.weight(1f), icon = "ic_tile_cashbook", tint = Look.subtle)
             FigureCard(
-                word(W.z_expected), totalsGate.shown(drawer?.let { Format.signedIfNegative(it) } ?: "…"), c.ink, Modifier.weight(1f),
+                word(W.z_expected), totalsGate.shown(drawer?.let { Format.signedIfNegative(it) } ?: "…"), c.ink, look.weight(1f),
                 under = if (last == null) word(W.dayclose_never) else null, icon = "ic_check_plain", tint = Look.warnTint
             )
         }
@@ -419,9 +421,12 @@ private fun CashForm(dao: KhataDao, income: Boolean, typed: androidx.compose.run
  * cashbook's money in and out plus khata money marked Cash, what should be
  * in the drawer, and what was counted — over, short or matching. The last
  * count's figure is the next opening.
+ *
+ * [figuresOpen]: whoever is signed in may read the shop's totals, or a PIN shows them for this look ([ShopFigures.open]),
+ * the phone's rule (BalancePrivacy.figuresOpen). Without it the drawer is counted blind.
  */
 @Composable
-fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
+fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     var figures by remember { mutableStateOf<DrawerFigures?>(null) }
@@ -464,7 +469,7 @@ fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
             // A count or an opening typed below nought is refused and said (BC-1411/1412), as on the phone (Calc.figure).
             // A cashier counts blind (H4-13), as on the phone: not the opening, the books' sums or by how much it differs. A
             // drawer that does not match still asks for its reason on Save.
-            val blind = !com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
+            val blind = !figuresOpen
             val open = Calc.figure(opening) ?: 0.0
             val expected = f.expectedFrom(open)
             val count = Calc.figure(counted)
