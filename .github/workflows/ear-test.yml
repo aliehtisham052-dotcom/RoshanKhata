@@ -1,0 +1,75 @@
+# "Ear test" (wp29, 23 Dec 2026): offline Urdu speech models tried on a free runner. Test only: nothing goes into the app, no secret, no
+# release, no voice or data of any person of the shop. Sound = synthetic speech of 150 invented sentences, and FLEURS (Google, CC BY 4.0).
+# Starts only when the branch ear-test is pushed. A private repository spends its free monthly minutes on it.
+name: Ear test
+on:
+  push:
+    branches: [ear-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ear-test
+  cancel-in-progress: true
+env:
+  CACTUS_TELEMETRY: "0"
+  HF_HUB_DISABLE_TELEMETRY: "1"
+jobs:
+  ears:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Tools
+        run: |
+          python3 -m venv v && v/bin/pip -q install numpy==2.2.6 soundfile==0.14.0 huggingface_hub sherpa-onnx==2.0.4 transcribe-cpp==0.6.0 shruti-onnx==0.2.0 "onnx-asr[cpu,hub]==0.13.0"
+          python3 -m venv t && t/bin/pip -q install piper-tts==1.9.2 soundfile==0.14.0
+      - name: Sound (synthetic, clean and with noise) and real clips
+        run: |
+          mkdir -p m w heard
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -sSfL $B/tts-models/vits-piper-ur_PK-fasih-medium.tar.bz2 -o a.tbz
+          echo "de64e03109f3c896b7cf910db6d9ffd2703e3d665580d9a19bedbf3e0760d0e4  a.tbz" | sha256sum -c && tar -xjf a.tbz -C m
+          curl -sSfL $B/asr-models/sherpa-onnx-whisper-small.tar.bz2 -o a.tbz && tar -xjf a.tbz -C m && rm a.tbz
+          git init -q esc && git -C esc fetch -q --depth 1 https://github.com/karolpiczak/ESC-50 33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6 && git -C esc checkout -q FETCH_HEAD
+          t/bin/python eartest/make_sound.py m/vits-piper-ur_PK-fasih-medium w esc
+          v/bin/python eartest/fleurs.py fl 120
+      - name: Every model hears the same sound, one at a time
+        run: |
+          set +e
+          hf() { v/bin/python -c "import sys;from huggingface_hub import hf_hub_download as g, list_repo_files as l;r,p=sys.argv[1:];n=[f for f in l(r) if f.endswith('.gguf') and f.startswith('rights-clear/')==(p=='clear')];print(g(r,sorted(n,key=lambda f:'Q8' not in f)[0]))" "$1" "$2"; }
+          go() { for c in clean noise10 noise5; do v/bin/python eartest/hear.py "$2" "$3" w/$c heard/$1.$c.tsv 2 || echo "FAILED $1 $c"; done
+                 v/bin/python eartest/hear.py "$2" "$3" fl/wav heard/fleurs.$1.tsv 2 || echo "FAILED fleurs $1"; }
+          go fastconformer gguf "$(hf umairmukati/urdu-fastconformer main)"
+          go fastconformer-clear gguf "$(hf umairmukati/urdu-fastconformer clear)"
+          go gigaam gguf "$(hf umairmukati/urdu-gigaam main)"
+          go gigaam-clear gguf "$(hf umairmukati/urdu-gigaam clear)"
+          go shruti shruti urdu
+          go indicconformer onnxasr OpenVoiceOS/ai4bharat-indicconformer-ur-onnx
+          go whisper-small whisper m/sherpa-onnx-whisper-small
+          true
+      - name: Figures from the text
+        run: |
+          { v/bin/python eartest/score.py $(ls heard/*.tsv | grep -v fleurs); v/bin/python eartest/score.py --ref fl/ref.tsv heard/fleurs.*.tsv; tail -qn1 heard/*.tsv; } | tee heard/figures.txt
+          { echo '```'; cat heard/figures.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          cache-read-only: true
+          gradle-version: 8.14.3
+      - name: The assistant's own reader on what was heard
+        env:
+          EAR_DIR: ${{ github.workspace }}
+          EAR_SENTENCES: ${{ github.workspace }}/eartest/sentences.tsv
+        run: |
+          cp eartest/EarReadTest.kt shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/
+          gradle :shared:desktopTest --tests '*EarReadTest' --info | tee g.log | grep -E "EAR |FAILED|error:|BUILD" || true
+          grep "EAR " g.log | tee heard/reader.txt; test -s heard/reader.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: ear-test
+          path: heard/
