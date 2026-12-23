@@ -75,7 +75,7 @@ object BookRecovery {
     /** The damaged book never left its name: the note of a move goes, and the hold with it unless an older notice waits. */
     private fun notMoved(context: Context, name: String) {
         val p = prefs(context)
-        p.edit().remove(pendingKey(name)).apply { if (!p.getBoolean(keyOf(KEY_NOTICE, name), false)) remove(keyOf(KEY_HOLD, name)) }.commit()
+        p.edit().remove(pendingKey(name)).apply { if (!p.getBoolean(keyOf(KEY_NOTICE, name), false)) remove(keyOf(KEY_HOLD, name)) }.apply()
     }
 
     /** Moves the damaged book (and its log files) aside. Returns where it went, or null when it could not be moved. */
@@ -98,9 +98,10 @@ object BookRecovery {
             val f = File(file.path + side)
             if (f.isFile) f.renameTo(File(kept.path + side))
         }
-        // The newest few are enough; each is a whole book.
+        // The FIRST one and the newest two (23 Dec 2026, R3b-33): on a storage going bad each rebuilt copy is damaged in its turn,
+        // and only the first holds what was written since the last daily copy.
         file.parentFile?.listFiles { f -> f.name.startsWith(file.name + ".corrupt-") && SIDES.none { f.name.endsWith(it) } }
-            ?.sortedByDescending { it.name }?.drop(KEEP_DAMAGED)
+            ?.sortedBy { it.name }?.let { all -> DamagedBooks.toDrop(all, KEEP_DAMAGED) }
             ?.forEach { old -> old.delete(); SIDES.forEach { File(old.path + it).delete() } }
         return kept
     }
@@ -143,7 +144,7 @@ object BookRecovery {
             Snapshots.rebuildMissingBook(context, live) { p.edit().putLong(keyOf(KEY_COPY_AT, dbName), it.takenOn).commit() }
         } catch (_: Exception) { null }
         val left = if (used != null) null else try { Snapshots.bestCopy(context) } catch (_: Exception) { null }
-        p.edit().apply { if (left != null) putBoolean(keyOf(KEY_RETRY, dbName), true) else remove(keyOf(KEY_RETRY, dbName)) }.commit()
+        p.edit().apply { if (left != null) putBoolean(keyOf(KEY_RETRY, dbName), true) else remove(keyOf(KEY_RETRY, dbName)) }.apply()
         told(p, dbName, used?.takenOn ?: -1L)
     }
 
@@ -153,7 +154,8 @@ object BookRecovery {
             .putBoolean(keyOf(KEY_NOTICE, dbName), true)
             .putBoolean(keyOf(KEY_HOLD, dbName), true)
             .putLong(keyOf(KEY_COPY_AT, dbName), copyAt)
-            .commit()
+            // Lost with a phone that dies now, the next opening finds the same marks and says it then.
+            .apply()
     }
 
     /** The open shop's notice, or null. */

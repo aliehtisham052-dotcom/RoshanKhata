@@ -1767,6 +1767,9 @@ object LiveSync {
             if (t.fks[col.name] != null) v?.let { idOf(PRODUCTS, it.toString()) }?.takeIf { it != keptId } else typed(v, col.type)
         }
         exec("UPDATE products SET " + cols.joinToString(", ") { "`${it.name}` = ?" } + " WHERE id = ?", values + keptId)
+        // Its main product may still be on the way.
+        for (col in cols) if (t.fks[col.name] != null) jsonValue(stands, col.name)?.toString()?.takeIf { idOf(PRODUCTS, it) == null }
+            ?.let { exec("INSERT OR REPLACE INTO sync_pending (tbl, uid, col, target, tuid) VALUES (?, ?, ?, ?, ?)", listOf(PRODUCTS, keptUid, col.name, PRODUCTS, it)) }
         return One.Wrote(true, mineKept = otherStays)
     }
 

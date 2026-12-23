@@ -25,6 +25,14 @@ class LivePeersAndRoadTest {
         assertTrue("stamped a year ahead", DeviceClock.since(now + 365 * 24 * hour, now) > 100 * 365 * 24 * hour)
     }
 
+    @Test fun `a customer's page sealed by a clock of 2036 holds back no page of today`() {
+        fun page(q: Long, owes: Double) = CustomerPage.Page("Shop", "Bilal", false, owes, "Rs", 2, "en", 0L, false, emptyList(), q)
+        val wrong = page(now + 9 * 365 * 24 * hour, 500.0)
+        assertEquals(CustomerPage.Fresh.NEWER, CustomerPage.fresh(wrong, page(now, 200.0), now))
+        assertEquals("an old page is still an old page", CustomerPage.Fresh.OLDER, CustomerPage.fresh(page(now, 200.0), page(now - hour, 500.0), now))
+        assertEquals("a customer's own phone a month behind", CustomerPage.Fresh.OLDER, CustomerPage.fresh(page(now, 200.0), page(now - hour, 500.0), now - 720 * hour))
+    }
+
     @Test fun `a device last heard under a wrong clock is not called live`() {
         assertEquals(PeerState.STALE, LivePeers.standing(now + 40 * 24 * hour, now))
         assertEquals(PeerState.LIVE, LivePeers.standing(now + 2_000, now))

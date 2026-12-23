@@ -292,11 +292,10 @@ object Backup {
         return try {
             val dir = internalDir(context).apply { mkdirs() }
             val file = File(dir, suggestedFileName(context).let { if (BackupSeal.isSealed(source)) lockedName(it) else it })
-            source.copyTo(file, overwrite = true)
-            dir.listFiles()
-                ?.sortedByDescending { it.lastModified() }
-                ?.drop(5)
-                ?.forEach { it.delete() }
+            // Under its name only when whole: a copy cut by a full phone stood among the good ones (BC-3019).
+            val part = File(dir, file.name + ".part")
+            try { source.copyTo(part, overwrite = true); if (!part.renameTo(file)) return null } finally { part.delete() }
+            DeviceClock.beyond(dir.listFiles().orEmpty().toList(), file, 5) { it.lastModified() }.forEach { it.delete() }
             file
         } catch (e: Exception) {
             null
@@ -311,10 +310,7 @@ object Backup {
 
             // Keep the last few, then stop. An unbounded pile of backups would
             // quietly eat the phone's storage.
-            dir.listFiles()
-                ?.sortedByDescending { it.lastModified() }
-                ?.drop(5)
-                ?.forEach { it.delete() }
+            DeviceClock.beyond(dir.listFiles().orEmpty().toList(), file, 5) { it.lastModified() }.forEach { it.delete() }
 
             file
         } catch (e: Exception) {

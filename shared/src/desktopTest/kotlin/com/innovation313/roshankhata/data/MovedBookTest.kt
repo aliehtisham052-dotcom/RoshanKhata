@@ -40,6 +40,12 @@ class MovedBookTest {
         assertFalse(MovedBook.isHis(1L, placed = false) { 40L })
     }
 
+    @Test fun `of the damaged books the first stays, with the newest two`() {
+        assertEquals(listOf("2", "3"), DamagedBooks.toDrop(listOf("1", "2", "3", "4", "5"), 3))
+        assertEquals(emptyList<String>(), DamagedBooks.toDrop(listOf("1", "2", "3"), 3))
+        assertEquals(emptyList<String>(), DamagedBooks.toDrop(emptyList<String>(), 3))
+    }
+
     @Test fun `the rebuilt book is his, told or not`() {
         val n = rowsOf(3)
         assertEquals(3L, n)

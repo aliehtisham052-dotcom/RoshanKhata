@@ -3,16 +3,17 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1605 kinds of mistake, 991 tests and checks.
+1616 kinds of mistake, 1000 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
-96 kinds, 0 open. Run first:
+101 kinds, 0 open. Run first:
 
 - `GoldenStoriesTest` (6)
 - `LiveSyncReviewTest` (4)
 - `WarisTest` (4)
 - `test_relay.py` (4)
+- `LivePeersAndRoadTest` (3)
 - `PartyTypeAnswerTest` (3)
 - `AnrImagesOffMainTest` (2)
 - `AnrLows2OffMainTest` (2)
@@ -20,11 +21,10 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `BookMergeTwiceTest` (2)
 - `ChequeClearedTwiceSyncTest` (2)
 - `HudhudKnowledgeLifecycleTest` (2)
-- `HudhudMicSheetSourceTest` (2)
 
 ## Backup and restore
 
-111 kinds, 1 open. Run first:
+116 kinds, 0 open. Run first:
 
 - `BackupSealTest` (9)
 - `BackupLockDesktopTest` (4)
@@ -109,7 +109,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Profit, cost, stock value
 
-42 kinds, 1 open. Run first:
+43 kinds, 1 open. Run first:
 
 - `PremiumLookTest` (4)
 - `PosterInkTest` (3)

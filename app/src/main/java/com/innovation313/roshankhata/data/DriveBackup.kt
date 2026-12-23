@@ -324,20 +324,12 @@ object DriveBackup {
      */
     private fun contentSignature(file: java.io.File): String {
         // Streamed (8 Nov 2026 review, L144): a 197 MB backup was read whole into memory for every automatic run.
-        // The export time sits in the head of the file, so only the first 8 KB is read as text (byte for byte,
-        // ISO-8859-1) to take it out; the rest goes through the digest as it is.
-        val md = java.security.MessageDigest.getInstance("SHA-256")
-        file.inputStream().buffered().use { input ->
-            val head = ByteArray(8192)
-            var n = 0
-            while (n < head.size) { val r = input.read(head, n, head.size - n); if (r < 0) break; n += r }
-            val cleaned = String(head, 0, n, Charsets.ISO_8859_1).replace(Regex("\"exportedAt\"\\s*:\\s*\\d+"), "")
-            md.update(cleaned.toByteArray(Charsets.ISO_8859_1))
+        val content = BackupSum.Content()
+        file.inputStream().use { input ->
             val buf = ByteArray(65536)
-            while (true) { val r = input.read(buf); if (r < 0) break; md.update(buf, 0, r) }
+            while (true) { val r = input.read(buf); if (r < 0) break; content.write(buf, 0, r) }
         }
-        val digest = md.digest()
-        return "sha256:" + digest.joinToString("") { "%02x".format(it) }
+        return content.done()
     }
 
     /** The MD5 of a file, streamed, as Drive writes its md5Checksum. */
@@ -634,7 +626,11 @@ object DriveBackup {
         val signature = contentSignature(file) + Backup.passwordMark(context)
         // The text unchanged, but the photos failed last time (8 Nov 2026 review, L10): only the photos go again.
         val textSame = signature == lastSignature(context, businessId)
-        if (textSame) {
+        // "The same as last time" says nothing of what Drive holds NOW (23 Dec 2026, BC-3018): it is asked before he is told
+        // his book is backed up. Gone there, the book goes up again; not answered, nothing is recorded.
+        val stands = if (textSame) standsOnDrive(context, account, businessId) else null
+        if (textSame && stands == null) { file.delete(); return@withContext AutoResult.Skipped }
+        if (textSame && stands == true) {
             file.delete()
             // What Drive holds is this very book: as good as backed up now (22 Dec 2026, H7-14). A quiet shop was told after
             // a week that its backup is old, and wrote its whole book out at every run to find out.
@@ -747,7 +743,8 @@ object DriveBackup {
             // Opened again (or deleted) while the copy was written: the open shop's run owns it now.
             if (stillLeft() == null) return AutoResult.Skipped
             val signature = contentSignature(file) + Backup.passwordMark(context)
-            if (signature == lastSignature(context, businessId)) {
+            val stands = if (signature == lastSignature(context, businessId)) standsOnDrive(context, account, businessId) ?: return AutoResult.Skipped else false
+            if (stands) {
                 BackupReminder.recordBackupOf(context, businessId)
                 return AutoResult.Skipped
             }
@@ -912,7 +909,9 @@ object DriveBackup {
     /** [text] cut to at most [maxBytes] UTF-8 bytes, never in the middle of a character. */
     internal fun fitProperty(text: String, maxBytes: Int): String {
         var out = text
-        while (out.isNotEmpty() && out.toByteArray(Charsets.UTF_8).size > maxBytes) out = out.dropLast(1)
+        while (out.isNotEmpty() && out.toByteArray(Charsets.UTF_8).size > maxBytes) {
+            out = out.dropLast(if (out.length > 1 && out.last().isLowSurrogate() && out[out.length - 2].isHighSurrogate()) 2 else 1)
+        }
         return out
     }
 
@@ -1146,6 +1145,28 @@ object DriveBackup {
             .setFields("files(id, modifiedTime, appProperties, md5Checksum)")
             .execute()
             .files?.firstOrNull()
+
+    /**
+     * Whether Drive still holds the backup this phone last put there: true, false (gone, or another one stands there: the
+     * upload that follows asks its usual question), null when Drive did not answer.
+     */
+    private fun standsOnDrive(context: Context, account: String, businessId: Long): Boolean? = try {
+        val at = findBackup(driveFor(context, account), businessId)?.modifiedTime?.value ?: 0L
+        at > 0L && at == seenAt(context, businessId)
+    } catch (e: Exception) { null }
+
+    /**
+     * Another Google account is this phone's from now on: what was put on the last one's Drive says nothing of this one's
+     * (BC-3018). Every shop's record of it goes, so the next backup is a whole one, photos too.
+     */
+    fun accountChanged(context: Context) {
+        prefs(context).edit().apply {
+            for (b in Businesses.list(context)) {
+                for (k in listOf(KEY_LAST_SIG, KEY_IMAGES_SIG, KEY_LAST_COUNT, KEY_SEEN_AT, KEY_CONFLICT_TOLD, KEY_PENDING_MD5)) remove(key(b.id, k))
+                putBoolean(key(b.id, KEY_IMAGES_DIRTY), true)
+            }
+        }.apply()
+    }
 
     private fun findBackupId(drive: Drive, businessId: Long): String? {
         val result = drive.files().list()

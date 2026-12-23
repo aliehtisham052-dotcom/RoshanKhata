@@ -2,6 +2,11 @@ package com.innovation313.roshankhata.data
 
 import java.io.File
 
+/** Which damaged books, [oldestFirst], go when [keep] stay: never the first, nor the newest of the rest. */
+object DamagedBooks {
+    fun <T> toDrop(oldestFirst: List<T>, keep: Int): List<T> = oldestFirst.drop(1).dropLast((keep - 1).coerceAtLeast(0))
+}
+
 /**
  * The file found at a book's name after that book was moved aside as damaged (23 Dec 2026, BC-1574).
  *
