@@ -7,7 +7,6 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
-import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
@@ -257,8 +256,9 @@ class HudhudSheetOverlapOnDeviceTest(
     @Test
     fun theChipsRowOpensAtItsStart() = asked(R.string.vq_who_owes_most) { sheet ->
         onMain {
-            val first = sheet.findViewById<ViewGroup>(R.id.hudChips)!!.getChildAt(0)
-            val row = sheet.findViewById<HorizontalScrollView>(R.id.hudChipsScroll)!!
+            val row = sheet.findViewById<ViewGroup>(R.id.hudChips)!!
+            val first = row.getChildAt(0)
+            assertTrue("$name: more than two lines of chips", (0 until row.childCount).map { row.getChildAt(it).top }.distinct().size <= 2)
             // Under the card at large text: scrolled down to, never sideways.
             sheet.findViewById<NestedScrollView>(R.id.hudScroll)!!.let { it.scrollTo(0, it.getChildAt(0).height) }
             val seen = Rect()

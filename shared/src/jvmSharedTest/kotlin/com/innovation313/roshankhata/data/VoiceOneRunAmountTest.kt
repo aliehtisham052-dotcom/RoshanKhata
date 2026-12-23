@@ -73,4 +73,31 @@ class VoiceOneRunAmountTest {
         assertEquals(1, VoiceEntry.figuresSaid("Zubair ko 2 lakh 50 hazar diye").figures.size)
         assertEquals(2, VoiceEntry.figuresSaid("Zubair ko 2 lakh diye, 50 hazar baqi").figures.size)
     }
+
+    @Test fun `a count, a day, an hour or a percent after a sum is no part of it`() {
+        val units = listOf("bori", "kilo", "litre", "packet", "dabba", "peti", "din", "baje", "percent", "tareekh")
+        for (u in units) for (n in listOf("20", "12", "bees", "barah")) {
+            assertEquals("$n $u", 5_000.0, amount("Zubair ko 5 hazar $n $u diye")!!, 0.0)
+            assertEquals("words $n $u", 5_000.0, amount("Zubair ko paanch hazar $n $u diye")!!, 0.0)
+        }
+        for (u in listOf("بوری", "کلو", "لیٹر", "پیکٹ", "ڈبہ", "پیٹی", "دن", "بجے", "فیصد", "تاریخ")) for (n in listOf("20", "12", "بیس")) for (five in listOf("5", "پانچ"))
+            assertEquals("$five $n $u", 5_000.0, amount("زبیر کو $five ہزار $n $u دیے")!!, 0.0)
+        for (u in listOf("बोरी", "किलो", "लीटर", "पैकेट", "पेटी", "दिन", "बजे", "प्रतिशत", "तारीख")) for (n in listOf("20", "12", "बीस")) for (five in listOf("5", "पांच"))
+            assertEquals("$five $n $u", 5_000.0, amount("ज़ुबैर को $five हज़ार $n $u दिए")!!, 0.0)
+        assertEquals(5_000.0, amount("Zubair 0300 1234567 ko 5 hazar diye")!!, 0.0)
+        assertEquals(5_000.0, amount("Zubair ko 5 hazar 0300 1234567 par bheje")!!, 0.0)
+        assertEquals(500.0, amount("Zubair ko paanch sau das din pehle diye")!!, 0.0)
+        assertEquals(5_200.0, amount("Zubair ko 5 hazar 200 rupay 3 din pehle diye")!!, 0.0)
+    }
+
+    @Test fun `a product's name after the small part makes it a count`() {
+        val goods: (String) -> Boolean = { it == "urea" || it == "یوریا" || it == "यूरिया" }
+        for (s in listOf("Zubair ko 5 hazar 50 urea diya", "Zubair ko paanch hazar pachas urea diya", "زبیر کو 5 ہزار 50 یوریا دیا", "ज़ुबैर को पांच हज़ार पचास यूरिया दिया"))
+            assertEquals(s, 5_000.0, VoiceEntry.parse(s, emptyList(), null, goods).amount!!, 0.0)
+        // The Khata microphone has no products: a word it cannot place there leaves the amount to the owner; a name or grammar does not.
+        val book = listOf("Zubair Khan")
+        assertNull(VoiceEntry.parse("Zubair ko 5 hazar 50 urea diya", book).amount)
+        assertEquals(5_050.0, VoiceEntry.parse("Zubair ko 5 hazar 50 diye", book).amount!!, 0.0)
+        assertEquals(5_050.0, VoiceEntry.parse("5 hazar 50 Zubair ko udhaar diye", book).amount!!, 0.0)
+    }
 }

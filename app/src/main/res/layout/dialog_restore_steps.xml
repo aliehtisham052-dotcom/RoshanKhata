@@ -100,6 +100,6 @@
         android:textSize="15sp"
         android:textStyle="bold"
         android:visibility="gone"
-        app:backgroundTint="@color/brand_green"
+        app:backgroundTint="@color/button_green"
         app:cornerRadius="14dp" />
 </LinearLayout>

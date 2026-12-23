@@ -123,7 +123,8 @@ object HudhudGolden {
         "dost is mahine ki sale batao" to "Figure(kind=SALES_MONTH)",
         "ustad kal ki sale" to "Period(measure=SALES, window=YESTERDAY)",
         "chacha aaj ki wasooli batao" to "Collected(window=TODAY)",
-        "munafa kya hota hai" to "Unknown",
+        // K905 (23 Dec 2026): how the app makes its profit is explained now; it read Unknown before.
+        "munafa kya hota hai" to "Knowledge(kind=GENERAL_GUIDANCE, atom=K905, limit=null, cost=null, sale=null, asked=null)",
     )
 
     private fun rows3(): List<Pair<String, String>> = listOf(
@@ -170,7 +171,7 @@ object HudhudGolden {
         "یوریا کا ریٹ" to "Goods(ids=[101], facet=PRICE, window=null)",
         "السلام علیکم" to "Salaam",
         "آپ کیا کر سکتے ہیں" to "Abilities",
-        "منافع کیا ہوتا ہے" to "Unknown",
+        "منافع کیا ہوتا ہے" to "Knowledge(kind=GENERAL_GUIDANCE, atom=K905, limit=null, cost=null, sale=null, asked=null)",
         "بھائی آج کی سیل بتاؤ" to "Figure(kind=SALES_TODAY)",
         "سب سے زیادہ ادھار کس کا ہے" to "Figure(kind=WHO_OWES_MOST)",
     )
@@ -190,7 +191,7 @@ object HudhudGolden {
         "यूरिया का रेट" to "Goods(ids=[101], facet=PRICE, window=null)",
         "नमस्ते" to "Hello",
         "आप क्या कर सकते हैं" to "Abilities",
-        "मुनाफा क्या होता है" to "Unknown",
+        "मुनाफा क्या होता है" to "Knowledge(kind=GENERAL_GUIDANCE, atom=K905, limit=null, cost=null, sale=null, asked=null)",
         "भाई आज की सेल बताओ" to "Figure(kind=SALES_TODAY)",
         "सबसे ज्यादा उधार किसका है" to "Figure(kind=WHO_OWES_MOST)",
         "gave Kamran Ali 500" to "Entry(amount=500.0, isGiven=true, ids=[1], nameWords=[kamran, ali], day=null)",

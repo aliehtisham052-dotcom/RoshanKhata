@@ -117,7 +117,7 @@
                         android:textColor="@color/white"
                         android:textStyle="bold"
                         android:visibility="gone"
-                        app:backgroundTint="@color/red_gave"
+                        app:backgroundTint="@color/button_gave"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_expiring_hourglass"
                         app:iconGravity="textStart"
@@ -256,7 +256,7 @@
             android:text="@string/add_bill"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:icon="@drawable/ic_add_plain"
             app:iconTint="@color/white" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -76,7 +76,7 @@
         android:letterSpacing="0"
         android:text="@string/empty_bin"
         android:textAllCaps="false"
-        app:backgroundTint="@color/red_gave"
+        app:backgroundTint="@color/button_gave"
         app:cornerRadius="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

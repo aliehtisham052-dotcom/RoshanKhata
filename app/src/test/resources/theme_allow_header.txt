@@ -6,7 +6,6 @@ activity_business_card
 activity_image_crop
 activity_insights
 activity_lock
-activity_poster
 activity_report_problem
 activity_schemes
 activity_seasons

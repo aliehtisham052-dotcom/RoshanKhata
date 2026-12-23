@@ -68,7 +68,8 @@ class Planted(unittest.TestCase):
         self.assertTrue(C.workflows(change(C.FLOW, "gh release upload khata-lab", "gh release upload kmp-test")))
         self.assertTrue(C.workflows(change(C.FLOW, "--prerelease --latest=false", "--latest")))
         self.assertTrue(C.workflows(change(C.FLOW, "    env:\n      GH_TOKEN: ${{ github.token }}", "    env:\n      K: ${{ secrets.RELEASE_KEY_ALIAS }}\n      GH_TOKEN: ${{ github.token }}")))
-        self.assertTrue(C.workflows(change(C.FLOW, "  sign:\n    needs: build\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n", "  sign:\n    needs: build\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v5\n")))
+        # The sign job holds no secret now; one that comes back beside a checkout is still a fault.
+        self.assertTrue(C.workflows(change(C.FLOW, "  sign:\n    needs: build\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n", "  sign:\n    needs: build\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    env:\n      K: ${{ secrets.RELEASE_KEY_ALIAS }}\n    steps:\n      - uses: actions/checkout@v5\n")))
 
     def pack(self, entries):
         d = tempfile.mkdtemp()

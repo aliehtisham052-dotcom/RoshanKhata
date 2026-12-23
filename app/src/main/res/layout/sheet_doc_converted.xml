@@ -90,7 +90,7 @@
             android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="14dp" />
 
         <!-- The new document to the customer's own chat (3 Nov 2026): a sales order made into a challan is the moment

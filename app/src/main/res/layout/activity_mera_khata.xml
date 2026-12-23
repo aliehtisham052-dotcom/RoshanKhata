@@ -123,7 +123,7 @@
                     android:text="@string/mera_khata_own_button"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    app:backgroundTint="@color/brand_green"
+                    app:backgroundTint="@color/button_green"
                     app:cornerRadius="12dp" />
             </LinearLayout>
         </LinearLayout>

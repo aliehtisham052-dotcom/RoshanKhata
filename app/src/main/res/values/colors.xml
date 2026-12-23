@@ -101,6 +101,11 @@
       headers.
     -->
     <color name="brand_green">#1B5E3A</color>
+    <!-- The fill of a button with white words (23 Dec 2026, BC-2952): by day the brand's own colours; at night a lighter shade of the
+         same hue, 3:1 and more on the page and a card (they were 2.1 to 3.0, a dark button on a dark page), white words 5:1. -->
+    <color name="button_green">#1B5E3A</color>
+    <color name="button_gave">#A32D2D</color>
+    <color name="button_got">#0F6E56</color>
     <color name="brand_green_soft">#E7F2EA</color>  <!-- status strip fill on white cards -->
     <color name="brand_green_dark">#134228</color>
     <color name="brand_gold">#D4A02A</color>

@@ -150,7 +150,7 @@
             android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="14dp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

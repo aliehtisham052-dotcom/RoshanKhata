@@ -180,7 +180,7 @@
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="15sp"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="14dp"
             app:icon="@drawable/ic_check_plain"
             app:iconGravity="textStart"

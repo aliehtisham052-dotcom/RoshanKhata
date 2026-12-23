@@ -54,7 +54,15 @@ class HudhudActsTest {
 
     @After fun close() { acts.stop(); speed(0f) }
 
-    private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    /** Time goes by as on a phone, a frame at a time: one long jump gave the animation its first frame only, and "he did not move" (CI, 23 Dec 2026). */
+    private fun pass(ms: Long) {
+        var left = ms
+        while (left > 0) {
+            val step = minOf(16L, left)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(step))
+            left -= step
+        }
+    }
 
     private fun inHisPlace() {
         assertEquals(0f, stage.translationX, 0.001f)

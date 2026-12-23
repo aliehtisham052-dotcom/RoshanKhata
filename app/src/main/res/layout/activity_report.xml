@@ -256,7 +256,7 @@
             android:layout_gravity="bottom"
             android:layout_margin="16dp"
             android:text="@string/share_report"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="10dp" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </LinearLayout>

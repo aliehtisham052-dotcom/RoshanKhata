@@ -37,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -234,7 +235,9 @@ object HudhudSheet {
         val aliasButtons: View = view.findViewById(R.id.hudAliasButtons)
         val btnAliasYes: View = view.findViewById(R.id.btnHudAliasYes)
         val btnAliasNo: View = view.findViewById(R.id.btnHudAliasNo)
-        val chips: LinearLayout = view.findViewById(R.id.hudChips)
+        val chips: ViewGroup = view.findViewById(R.id.hudChips)
+        /** Every question on offer now, in order: the first of them stand as chips, the rest behind "More" ([drawChips]). */
+        var offered: List<Pair<String, Hudhud.Ask>> = emptyList()
         val etAsk: EditText = view.findViewById(R.id.etHudAsk)
         val btnMic: ImageButton = view.findViewById(R.id.btnHudMic)
         val btnSettings: ImageButton = view.findViewById(R.id.btnHudSettings)
@@ -276,6 +279,9 @@ object HudhudSheet {
         var voiceJob: Job? = null
         /** The Stop chip in front of the chips while a long answer is spoken ([showStopChip]); null when none is shown. */
         var stopChip: View? = null
+        private var chipsWait = false
+        /** The places in [offered] of the chips on show. */
+        private var onShow: List<Int> = emptyList()
         /** His movements on his one perch ([HudhudActs]); his wings during an act are the glad drawing (up) and the quiet one (down). */
         val acts = HudhudActs(stage, view.findViewById(R.id.hudShadow)) { up ->
             wingsHeld = up
@@ -1713,31 +1719,14 @@ object HudhudSheet {
          * stop it but the speaker switch or a word). A tap ends the speaking and the conversation's listening after it; the card stays.
          */
         private fun showStopChip() {
-            hideStopChip()
-            val density = ctx.resources.displayMetrics.density
-            val chip = TextView(ctx).apply {
-                text = ctx.getString(R.string.followup_queue_stop)
-                textSize = 14f
-                maxLines = 1
-                gravity = Gravity.CENTER
-                minHeight = (48 * density).toInt()
-                setPaddingRelative((14 * density).toInt(), (6 * density).toInt(), (14 * density).toInt(), (6 * density).toInt())
-                setTextColor(ContextCompat.getColor(ctx, R.color.brand_green_text))
-                background = ContextCompat.getDrawable(ctx, R.drawable.bg_hudhud_chip)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { stopSpeaking() }
-            }
-            chips.addView(chip, 0, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = (8 * density).toInt() })
-            (chips.parent as? android.widget.HorizontalScrollView)?.let { RowStart.show(it) }
-            stopChip = chip
+            stopChip = chipView(ctx.getString(R.string.followup_queue_stop)) { stopSpeaking() }
+            drawChips()
         }
 
         private fun hideStopChip() {
-            stopChip?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            if (stopChip == null) return
             stopChip = null
+            drawChips()
         }
 
         /** A tap on Hudhud (13 Nov 2026, the owner): the finger's own light tap, his glad drawing a moment and one small hop. */
@@ -1835,7 +1824,6 @@ object HudhudSheet {
          * usual ones; each once, each with its own words.
          */
         private fun showChips(first: List<Hudhud.Ask>) {
-            chips.removeAllViews()
             showChoices(first)
             val list = LinkedHashMap<Hudhud.Ask, String>()
             if (personal && mayPersonal) {
@@ -1854,33 +1842,58 @@ object HudhudSheet {
                     (last?.optionLabels?.get(a) ?: HudhudBook.chipLabel(ctx, a))?.let { list[a] = it }
                 }
             }
+            offered = list.map { (ask, words) -> words to ask }
+            drawChips()
+        }
+
+        /**
+         * The chips in two lines at most (23 Dec 2026, BC-2951; one row of up to fifteen ran off the edge with no sign of it): four while
+         * he only greets, three under an answer, fewer where the words are long ([ChipRows]); every other question is in the list "More" opens.
+         */
+        private fun drawChips() {
+            val room = chips.width - chips.paddingLeft - chips.paddingRight
+            if (room <= 0) {
+                // Not laid out yet: drawn once it is.
+                if (!chipsWait) { chipsWait = true; chips.doOnNextLayout { chips.post { chipsWait = false; if (!closed) drawChips() } } }
+                return
+            }
+            val gap = (8 * ctx.resources.displayMetrics.density).toInt()
+            fun wide(v: View): Int {
+                v.measure(View.MeasureSpec.makeMeasureSpec(room, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED)
+                return v.measuredWidth
+            }
+            val max = if (last == null || last === helloCard) ChipRows.OPENING else ChipRows.ANSWER
+            val views = offered.take(ChipRows.CONSIDERED).map { (words, ask) -> chipView(words) { chip(words, ask) } }
+            // The rest is what is not on show, whatever its place.
+            val more = chipView(ctx.getString(R.string.more_options), muted = true) { moreQuestions() }
+            onShow = ChipRows.pick(views.map(::wide), wide(more), gap, room, max, stopChip?.let(::wide) ?: 0)
+            chips.removeAllViews()
+            val row = listOfNotNull(stopChip) + onShow.map { views[it] } + (if (onShow.size < offered.size) listOf(more) else emptyList())
+            for (v in row) chips.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+
+        /** The questions not on a chip, as the app's one list ([ChoiceSheet]); one picked is asked as its chip would be. */
+        private fun moreQuestions() {
+            val rest = offered.filterIndexed { i, _ -> i !in onShow }
+            ChoiceSheet.show(host, ctx.getString(R.string.hudhud_ask), rest.map { ChoiceSheet.Option(it.first, icon = R.drawable.ic_menu_help) }) { i ->
+                if (!closed) rest[i].let { (words, ask) -> chip(words, ask) }
+            }
+        }
+
+        private fun chipView(words: String, muted: Boolean = false, tap: () -> Unit) = TextView(ctx).apply {
             val density = ctx.resources.displayMetrics.density
-            for ((ask, words) in list) {
-                val chip = TextView(ctx).apply {
-                    text = words
-                    textSize = 14f
-                    maxLines = 1
-                    gravity = Gravity.CENTER
-                    minHeight = (48 * density).toInt()
-                    setPaddingRelative((14 * density).toInt(), (6 * density).toInt(), (14 * density).toInt(), (6 * density).toInt())
-                    setTextColor(ContextCompat.getColor(ctx, R.color.brand_green_text))
-                    background = ContextCompat.getDrawable(ctx, R.drawable.bg_hudhud_chip)
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener { chip(words, ask) }
-                }
-                chips.addView(chip, LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = (8 * density).toInt() })
-            }
-            // A Stop chip still wanted while he speaks stays in front of the new set (L036).
-            stopChip?.let { stop ->
-                if (stop.parent == null) chips.addView(stop, 0, LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = (8 * density).toInt() })
-            }
-            // A new set is read from its start.
-            (chips.parent as? android.widget.HorizontalScrollView)?.let { RowStart.show(it) }
+            text = words
+            textSize = 14f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
+            minHeight = (48 * density).toInt()
+            setPaddingRelative((14 * density).toInt(), (6 * density).toInt(), (14 * density).toInt(), (6 * density).toInt())
+            setTextColor(ContextCompat.getColor(ctx, if (muted) R.color.text_muted else R.color.brand_green_text))
+            background = ContextCompat.getDrawable(ctx, if (muted) R.drawable.bg_hudhud_leave else R.drawable.bg_hudhud_chip)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { tap() }
         }
 
         /**
@@ -2284,7 +2297,6 @@ object HudhudSheet {
                 }
             }
             stand(more, if (next.chips) group else column, after = if (next.chips) tvState else column.getChildAt(column.childCount - 1))
-            (chips.parent as? android.widget.HorizontalScrollView)?.let { RowStart.show(it) }
             view.requestLayout()
             refresh()
         }

@@ -831,7 +831,7 @@
             android:textAllCaps="false"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="14dp"
             app:icon="@drawable/ic_add_plain"
             app:iconGravity="textStart"

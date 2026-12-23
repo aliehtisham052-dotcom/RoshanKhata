@@ -9,8 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Module 9, how this app works out its own figures (22 Dec 2026, BC-2100). The cards wait for a person (DRAFT), so most tests put a copy
- * of the table with them ACTIVE in its place; the first ones hold whatever their status is. Names and goods are invented.
+ * Module 9, how this app works out its own figures (22 Dec 2026, BC-2100). Released on 23 Dec 2026 after an AI's
+ * review (never a person's: the card says so); most tests put a copy of the table with them ACTIVE in its place, so they hold whatever the status is. Names and goods are invented.
  */
 class HudhudAppFiguresTest {
 

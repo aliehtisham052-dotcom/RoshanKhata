@@ -708,10 +708,15 @@ fun HudhudPanel(
         }
         val shownChips = if (personal && faith.showsPersonal) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else chips
         if (!waiting && shownChips.isNotEmpty()) {
-            PillRow(Modifier.fillMaxWidth()) {
+            // Four while he only greets, three under an answer, the rest behind "More" (BC-2951, the phone's rule): they wrap, and
+            // none stands past the edge.
+            var all by remember(shownChips) { mutableStateOf(false) }
+            val few = if (asked == null) com.innovation313.roshankhata.ui.ChipRows.OPENING else com.innovation313.roshankhata.ui.ChipRows.ANSWER
+            WrapRow(Modifier.fillMaxWidth()) {
                 // No tab on the computer: one quiet pill turns the row to his own questions and back, only where it was chosen.
                 if (faith.showsPersonal) FluentPill(word(W.hudhud_tab_personal), personal) { personal = !personal }
-                shownChips.forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
+                (if (all) shownChips else shownChips.take(few)).forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
+                if (!all && shownChips.size > few) FluentButton(word(W.more_options), { all = true }, kind = ButtonKind.SUBTLE)
             }
         }
         // The shop's words (P155-4): the owner's own list, under the panel.

@@ -299,7 +299,10 @@ object VoiceEntry {
      * [knownNames] is passed in rather than looked up, so this stays pure and
      * can be checked without a database behind it.
      */
-    fun parse(spoken: String, knownNames: List<String>, language: String? = null): Parsed {
+    fun parse(spoken: String, knownNames: List<String>, language: String? = null): Parsed = parse(spoken, knownNames, language) { false }
+
+    /** [parse] with the shop's products ([isGoods]): a small figure before one, after a sum, is how many ([withoutCountAfterSum]). */
+    internal fun parse(spoken: String, knownNames: List<String>, language: String?, isGoods: (String) -> Boolean): Parsed {
         // The figures of a date are no amount (16 Nov 2026): "Ali ko 12/11 ko 500 diye" was 12 rupees on today's page, on the Khata
         // screen's microphone as on Hudhud's. A word of a name the book holds is never a month ("June Traders").
         val nameWords = knownNames.flatMap { n -> n.split(' ').map { VoiceQuestion.normalise(it) } }.toSet()
@@ -318,7 +321,8 @@ object VoiceEntry {
         val unsure = correctedOrSecondDoer(tw) || saysWaived(spoken) || spaceSplitFigure(spoken)
         return Parsed(
             partyName = findParty(text, knownNames),
-            amount = if (question || unsure) null else findAmount(withoutOtherNumbers(text), persian, dotGroups),
+            amount = if (question || unsure) null else if (knownNames.isNotEmpty() && unplacedAfterSum(text, nameWords)) null
+                else findAmount(withoutOtherNumbers(text, isGoods), persian, dotGroups),
             isGiven = if (heGot(tw)) null else findDirection(text),
             day = VoiceQuestion.entryDay(spoken, isName),
             question = question,
@@ -603,8 +607,10 @@ object VoiceEntry {
      * Figures are only blanked (a space), never moved, so the amount reader reads the rest as before. All numbers in tests are
      * invented (lesson 80).
      */
-    internal fun withoutOtherNumbers(text: String): String {
-        var t = withoutTimeCounts(withoutGoodsCounts(text))
+    internal fun withoutOtherNumbers(text: String): String = withoutOtherNumbers(text) { false }
+
+    private fun withoutOtherNumbers(text: String, isGoods: (String) -> Boolean): String {
+        var t = withoutTimeCounts(withoutGoodsCounts(withoutCountAfterSum(text, isGoods)))
         for (rx in PHONE_LIKE) t = rx.replace(t) { m -> " ".repeat(m.value.length) }
         t = SERIES.replace(t) { m -> " ".repeat(m.value.length) }
         // The word for "number" goes with its figure: Roman Urdu's "no" is also nine ("no sau"), and "receipt no 77" read Rs 9.
@@ -916,13 +922,66 @@ object VoiceEntry {
                 if (n < 1 || n > max) continue
                 for (k in tokens[i - 1].range) sb.setCharAt(k, ' ')
                 changed = true
-            } else if (isNumberWord(before)) {
+            } else if (isNumberWord(before) && (MULTIPLIERS[before] ?: HINDI_SCALES[before] ?: 0.0) < 1000.0) {
                 var k = i - 1
                 while (k >= 0 && isNumberWord(words[k])) { for (c in tokens[k].range) sb.setCharAt(c, ' '); k-- }
                 changed = true
             }
         }
         return if (changed) sb.toString() else text
+    }
+
+    /**
+     * [text] with a count said straight after a sum blanked, and its unit with it (23 Dec 2026, BC-2970): "5 hazaar 20 bori" is 5,000 and twenty
+     * bags, "paanch hazaar das din pehle" 5,000 ten days ago, never 5,020 or 5,010. The count is what stands between the sum's thousand (lakh,
+     * crore) and a unit of goods, a word of time, a percent, or a product of the book ([isGoods]); a span of time longer than is ever said
+     * ("paanch sau das din") is cut after its hundred.
+     */
+    private fun withoutCountAfterSum(text: String, isGoods: (String) -> Boolean): String {
+        val tokens = Regex("\\S+").findAll(text).toList()
+        if (tokens.size < 3) return text
+        val ws = tokens.map { it.value.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }
+        fun figure(w: String) = w.isNotEmpty() && w.all { it.isDigit() || it == ',' || it == '.' } && w.any { it.isDigit() }
+        fun scale(w: String) = MULTIPLIERS[w] ?: DIGIT_MULTIPLIERS[w] ?: HINDI_SCALES[w]
+        fun thousands(w: String) = (scale(w) ?: joinedScale(w.dropWhile { it.isDigit() || it == '.' || it == ',' }).takeIf { w.isNotEmpty() && w[0].isDigit() } ?: 0.0) >= 1000.0
+        val sb = StringBuilder(text)
+        for (i in 2 until ws.size) {
+            val w = VoiceQuestion.normalise(ws[i])
+            val time = TIME_MAX[w]
+            if (time == null && w !in UNIT_KEYS && w !in PERCENT_KEYS && !(w !in STOPWORDS && !isNumberWord(ws[i]) && !figure(ws[i]) && isGoods(w))) continue
+            var k = i
+            while (k > 0 && (figure(ws[k - 1]) || isNumberWord(ws[k - 1])) && !thousands(ws[k - 1])) k--
+            if (k == i || k == 0) continue
+            if (!thousands(ws[k - 1])) {
+                // "Paanch sau das din pehle": no span is that long, so the hundred closes the sum.
+                val hundred = (k until i - 1).lastOrNull { scale(ws[it]) == 100.0 }
+                val n = if (hundred != null) valueOf(ws.subList(k, i), if (HINDI_NUMBERS.has(ws[k])) HINDI_NUMBERS else SPOKEN_NUMBERS) else null
+                if (time == null || n == null || n <= time) continue
+                k = hundred!! + 1
+            }
+            for (t in k..i) for (c in tokens[t].range) sb.setCharAt(c, ' ')
+        }
+        return sb.toString()
+    }
+
+    private val PERCENT_KEYS by lazy { listOf("percent", "fisad", "feesad", "pc", "%", "فیصد", "पर्सेंट", "प्रतिशत", "फीसदी").map { VoiceQuestion.normalise(it) }.toSet() - "" + "%" }
+
+    /**
+     * The Khata microphone has no list of the shop's products: a word it cannot place straight after the small last part of a sum ("5 hazaar 50
+     * urea") may be goods, and the 50 a count. Then no amount is read and the owner types it. A name of the book, grammar, a verb, a rupee word
+     * or the ledger's words after it leave the sum whole.
+     */
+    private fun unplacedAfterSum(text: String, nameWords: Set<String>): Boolean {
+        val ws = text.split(' ').map { it.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }.filter { it.isNotEmpty() }
+        fun scale(w: String) = MULTIPLIERS[w] ?: DIGIT_MULTIPLIERS[w] ?: HINDI_SCALES[w]
+        return (2 until ws.size).any { i ->
+            val w = ws[i]
+            if (w in STOPWORDS || w in GAVE || w in GOT || w in RUPEE_WORDS || w in GIVE_AFTER || w in NUMBER_JOINS || w in BACK_WORDS || VoiceQuestion.normalise(w) in nameWords ||
+                isNumberWord(w) || w[0].isDigit() || VoiceQuestion.keywordsIn(w).isNotEmpty() || isGoodsUnit(w) || VoiceQuestion.normalise(w) in TIME_MAX) return@any false
+            val small = ws[i - 1]
+            if (!(small.all { it.isDigit() } || (isNumberWord(small) && scale(small) == null)) || orderGive(ws, i - 1, SPOKEN_NUMBERS)) return@any false
+            (scale(ws[i - 2]) ?: 0.0) >= 1000.0
+        }
     }
 
     /** "Bill 500 ka": the figure is the bill's sum ([withoutOtherNumbers]). */
@@ -1451,10 +1510,13 @@ object VoiceEntry {
      * reader sees — a date, a phone, a document's number and a count of goods already blanked ([withoutOtherNumbers]) — each with a
      * scale said after it ("5 hazaar"). Number words are not read here: a sentence of them keeps its one amount.
      */
-    internal fun figuresSaid(spoken: String, isName: (String) -> Boolean = { false }, language: String? = null): Figures {
+    internal fun figuresSaid(spoken: String, isName: (String) -> Boolean = { false }, language: String? = null): Figures =
+        figuresSaid(spoken, isName, language) { false }
+
+    internal fun figuresSaid(spoken: String, isName: (String) -> Boolean, language: String?, isGoods: (String) -> Boolean): Figures {
         val lang = language?.lowercase().orEmpty()
         val dotGroups = lang.startsWith("id") || lang.startsWith("in")
-        val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(spoken, isName)))
+        val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(spoken, isName)), isGoods)
         val rx = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
         // The figures of one sum ("2 lakh 50 hazaar", "5 hazaar 300") are one figure (BC-2970): the later ones stand inside the first.
         val found = ArrayList<MatchResult>()
@@ -1522,7 +1584,7 @@ object VoiceEntry {
                 val digits = digitsOf(next.value, false) ?: break
                 val own = scaleAfter(text, next)
                 val value = digits * (own?.first ?: 1.0)
-                if (digits % 1.0 != 0.0 || value < 10.0 || value >= scale) break
+                if (digits % 1.0 != 0.0 || next.value[0] == '0' || value < 10.0 || value >= scale) break
                 more += value
                 end = own?.second ?: (next.range.last + 1)
                 if (own == null) break

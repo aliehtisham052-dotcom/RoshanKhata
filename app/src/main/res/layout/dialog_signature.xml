@@ -84,7 +84,7 @@
 
                 <TextView
                     android:id="@+id/tvSigDirection"
-                android:backgroundTint="@color/red_gave"
+                android:backgroundTint="@color/button_gave"
                 android:textColor="@color/white"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -252,7 +252,7 @@
             android:layout_width="0dp"
             android:layout_marginStart="12dp"
             android:layout_weight="1.4"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             android:text="@string/sig_save"
             android:textAllCaps="false"
             android:textColor="@color/white"

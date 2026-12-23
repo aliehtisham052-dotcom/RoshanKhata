@@ -67,6 +67,10 @@
     <!-- Dark buttons with white text: a lighter green at night, so the pill
          stands out from the page and white text still reads on it. -->
     <color name="button_dark">#2E7D52</color>
+    <!-- The computer's own night shades of the green and the red (LookPalette); the customer page's teal the same step lighter. -->
+    <color name="button_green">#2E7D52</color>
+    <color name="button_gave">#B84545</color>
+    <color name="button_got">#1A7D64</color>
     <!-- Text versions of the dark brand colours (see values/colors.xml). -->
     <color name="brand_green_text">#7FD1A3</color>
     <color name="red_gave_text">#FF8A80</color>

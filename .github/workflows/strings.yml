@@ -106,6 +106,9 @@ on:
       - 'scripts/review_sweep_check.py'
       - 'scripts/relay_php_check.sh'
       - 'scripts/test_check_bug_classes.py'
+      - 'scripts/bug_finder.py'
+      - 'scripts/check_method_size.py'
+      - 'docs/test-map.md'
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
@@ -240,6 +243,9 @@ on:
       - 'scripts/review_sweep_check.py'
       - 'scripts/relay_php_check.sh'
       - 'scripts/test_check_bug_classes.py'
+      - 'scripts/bug_finder.py'
+      - 'scripts/check_method_size.py'
+      - 'docs/test-map.md'
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
@@ -362,7 +368,7 @@ jobs:
       # The owner's rule (16 Nov 2026): every bug class found is kept with its guard and the test that holds it, so the same kind
       # of mistake is caught next time. Names only, not a run (lesson 125); a class with NONE is the honest backlog, printed here.
       - name: The bug-class register names guards and tests that exist
-        run: python3 scripts/check_bug_classes.py && python3 -I scripts/test_check_bug_classes.py
+        run: python3 scripts/check_bug_classes.py && python3 -I scripts/test_check_bug_classes.py && python3 scripts/bug_finder.py --check && python3 scripts/audit_ledger.py --check && python3 -I scripts/check_method_size.py --self-test
       # Lesson 80 (BC-077): five customers' numbers from the owner's photo once reached a public comment. Every Pakistani
       # mobile number in a tracked file is the invented family or listed as made up after a person read it.
       - name: No real phone number in the repository (only the invented family or listed made-up numbers)

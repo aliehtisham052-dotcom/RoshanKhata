@@ -79,7 +79,7 @@ class PremiumLookTest {
     fun `a register has one main button, Share, and two quiet ones beside it`() {
         for ((layout, p) in listOf("activity_inspector_report" to "Ins", "activity_register_report" to "Reg")) {
             for (quiet in listOf("Preview", "Download")) assertTrue("$layout $quiet", button(layout, "btn$p$quiet").getAttribute("style").endsWith("OutlinedButton"))
-            assertEquals("@color/brand_green", button(layout, "btn${p}Share").getAttributeNS(ThemeRes.APP, "backgroundTint"))
+            assertEquals("@color/button_green", button(layout, "btn${p}Share").getAttributeNS(ThemeRes.APP, "backgroundTint"))
         }
     }
 
@@ -106,5 +106,22 @@ class PremiumLookTest {
         val quiet = code.substringAfter("if (!Money.isPositive(w.coming) && !Money.isPositive(w.going)) {").substringBefore("weeks.addView(v)")
         assertTrue(quiet.contains("R.id.weekFigures).visibility = View.GONE"))
         assertTrue(quiet.contains("signed(\"\", net)"))
+    }
+
+    /** BC-2953: the four pages that stood furthest from the rest wear the common head, card and button. */
+    @Test
+    fun `the profile, the khata report, the stock register and the poster look like the other pages`() {
+        val common = Regex("""<LinearLayout\s[^>]*@\+id/header"[^>]*>""")
+        for (page in listOf("activity_business_settings", "activity_ledger_report", "activity_inspector_report", "activity_poster")) {
+            val xml = ThemeRes.text("layout/$page.xml")
+            val head = common.find(xml)!!
+            // The profile keeps its green (the owner's word, 23 Dec 2026).
+            assertTrue("$page: a band", head.value.contains(if (page == "activity_business_settings") "@drawable/bg_header_gradient\"" else "android:background=\"@color/section_"))
+            assertTrue("$page: title 20 sp", xml.substring(head.range.last).substringBefore("/>").contains("android:textSize=\"20sp\""))
+            for (m in Regex("cardCornerRadius=\"([^\"]+)\"").findAll(xml)) assertEquals(page, "14dp", m.groupValues[1])
+            for (m in Regex("cardElevation=\"([^\"]+)\"").findAll(xml)) assertEquals(page, "0dp", m.groupValues[1])
+        }
+        for (b in listOf("btnInsPreview", "btnInsDownload", "btnInsShare")) assertEquals("12dp", button("activity_inspector_report", b).getAttributeNS(ThemeRes.APP, "cornerRadius"))
+        assertEquals("12dp", button("activity_business_settings", "btnSaveProfile").getAttributeNS(ThemeRes.APP, "cornerRadius"))
     }
 }

@@ -99,6 +99,9 @@ jobs:
           EXIT=${PIPESTATUS[0]}
           exit $EXIT
 
+      - name: No compiled method near the 64 KB limit (BC-2980)
+        run: python3 -I scripts/check_method_size.py shared/build/classes/kotlin/desktop/main
+
       - name: Publish test failures
         if: failure()
         run: |

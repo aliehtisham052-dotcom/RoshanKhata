@@ -107,7 +107,7 @@
             android:text="@string/duplicate_review_merge"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="12dp" />
     </LinearLayout>
 </LinearLayout>

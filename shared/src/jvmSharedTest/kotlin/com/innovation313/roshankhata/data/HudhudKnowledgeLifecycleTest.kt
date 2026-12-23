@@ -87,7 +87,9 @@ class HudhudKnowledgeLifecycleTest {
             for ((id, said) in own) {
                 HudhudKnowledge.withTable(withStatus(id, status)) {
                     assertNull("$id as $status is no atom", HudhudKnowledge.atom(id))
-                    assertNull("$id as $status must not answer: $said", HudhudKnowledge.read(said))
+                    // Its own words are not told; the app's own card of the same figure may be (K103 asleep: "net balance kya hota hai" is K901).
+                    val got = HudhudKnowledge.read(said)?.atom
+                    assertTrue("$id as $status must not answer: $said -> $got", got == null || got != id && got.startsWith("K9"))
                     // The rest of the table is untouched: another card still answers its own question.
                     val other = own.entries.first { it.key != id && it.key[1] != id[1] }
                     assertEquals("${other.key} while $id is $status", other.key, HudhudKnowledge.read(other.value)?.atom)
