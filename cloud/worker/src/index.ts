@@ -51,6 +51,8 @@ export interface Env {
   DEVICE_IDLE_MS?: string;
   PRUNE_EVERY_MS?: string;
   NEW_BOOKS_DAY?: string;
+  /** Of those, from one internet address in a UTC day (default NEW_BOOKS_ADDR below). */
+  NEW_BOOKS_ADDR?: string;
   MAX_BOOKS?: string;
   /** Bytes every book of the account may hold together (default ACCOUNT_BYTES below). */
   ACCOUNT_BYTES?: string;
@@ -147,6 +149,42 @@ const SEEN_EVERY_MS = 3_600_000;
  * 100 a day since 23 Oct (was 300): each new book may hold BOOK_BYTES, and the free plan's storage is shared.
  */
 const NEW_BOOKS_DAY = 100;
+
+/**
+ * New books from one internet address in a UTC day (BC-1580, 23 Dec 2026): two device ids of one script grow a book as
+ * two phones do, so only what a caller cannot choose bounds it. Cloudflare sets CF-Connecting-IP itself. The address
+ * is never kept: the ledger holds its hash under a random key made each day and thrown away with it (fromKey). The
+ * same rule is in web/relay and supabase/functions/daakiya.
+ */
+const NEW_BOOKS_ADDR = 10;
+
+/**
+ * What of [ip] is counted: an IPv4 address whole, an IPv6 one by its /64 (one home's or one phone's whole network).
+ * null when it tells nothing of a caller: no address, or one of this machine or a private network ([local] counts
+ * those too, for a test instance that sets the limit).
+ */
+export function networkOf(ip: string | null, local = false): string | null {
+  const text = (ip ?? "").trim().toLowerCase().replace(/%.*$/, "");
+  const v4 = text.match(/^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/)?.[1];
+  if (v4) {
+    const p = v4.split(".").map(Number);
+    if (p.some((n) => n > 255)) return null;
+    const own = p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 || (p[0] === 169 && p[1] === 254)
+      || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168);
+    return own && !local ? null : p.join(".");
+  }
+  if (!text.includes(":") || !/^[0-9a-f:]+$/.test(text)) return null;
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const gap = 8 - head.length - tail.length;
+  if (halves.length === 2 ? gap < 1 : gap !== 0) return null;
+  const all = [...head, ...Array<string>(gap).fill("0"), ...tail].map((h) => parseInt(h, 16));
+  if (all.some((n) => !Number.isFinite(n) || n > 0xffff)) return null;
+  const own = all.slice(0, 7).every((n) => n === 0) || (all[0] & 0xfe00) === 0xfc00 || (all[0] & 0xffc0) === 0xfe80;
+  return own && !local ? null : all.slice(0, 4).map((n) => n.toString(16)).join(":") + "::/64";
+}
 const MAX_BOOKS = 20_000;
 /** Waris vaults the ledger takes (each holds at most 2 x 8 MiB of chunks while a version replaces another). */
 const MAX_VAULTS = 20_000;
@@ -209,7 +247,9 @@ export default {
       // One box for the whole Worker counts the books and their bytes: a stranger opening boxes at will meets a
       // limit before the plan's does (one extra request per hello only).
       const ledger = env.BOOKS.get(env.BOOKS.idFromName("!ledger"));
-      const ok = await ledger.fetch(new Request("https://ledger/" + book, { method: "POST" }));
+      // The caller's address goes along, for the ledger alone (it keeps no address: fromKey).
+      const from = networkOf(request.headers.get("cf-connecting-ip"), env.NEW_BOOKS_ADDR != null);
+      const ok = await ledger.fetch(new Request("https://ledger/" + book, { method: "POST", headers: from ? { "x-rk-from": from } : {} }));
       if (ok.status !== 200) return ok;
       // The ledger's word on the account goes to the book with the hello, set here and only here (a device's own
       // header of that name is overwritten or dropped): a book learns at each hello whether there is room.
@@ -497,7 +537,11 @@ export class Daakiya extends DurableObject<Env> {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    if (url.hostname === "ledger") return this.ledger(url, request.method);
+    if (url.hostname === "ledger") {
+      // Hashed before the ledger's count is read: nothing is awaited between its check and its write.
+      const from = request.headers.get("x-rk-from");
+      return this.ledger(url, request.method, from ? await this.fromKey(from) : null);
+    }
     if (url.pathname.startsWith("/v1/w/")) return this.waris(request, url);
     const parts = url.pathname.split("/");
     const action = parts.pop()!;
@@ -558,7 +602,7 @@ export class Daakiya extends DurableObject<Env> {
    * from reportIfDue) and the account's sum of them, each book at no less than BOOK_FLOOR: past ACCOUNT_BYTES a
    * new book is refused 507 "full", and every answer says {"full": true|false} for the book to keep.
    */
-  private ledger(url: URL, method: string): Response {
+  private ledger(url: URL, method: string, from: string | null = null): Response {
     if (!this.ledgerReady) {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS books (book TEXT PRIMARY KEY, at INTEGER NOT NULL)`);
       this.sql.exec(`CREATE INDEX IF NOT EXISTS books_at ON books (at)`);
@@ -619,10 +663,32 @@ export class Daakiya extends DurableObject<Env> {
     if (bytes + BOOK_FLOOR > Math.floor(cap / 2)) return refuse(507, "full");
     const today = this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n FROM books WHERE at > ?`, now - 86_400_000).one().n;
     if (today >= limit(this.env.NEW_BOOKS_DAY, NEW_BOOKS_DAY)) return refuse(429, "new-books");
+    if (from != null) {
+      const [d, k] = from.split("/");
+      const n = this.sql.exec<{ n: number }>(`SELECT n FROM addr WHERE day = ? AND k = ?`, d, k).toArray()[0]?.n ?? 0;
+      if (n >= limit(this.env.NEW_BOOKS_ADDR, NEW_BOOKS_ADDR)) return refuse(429, "new-books");
+      this.sql.exec(`INSERT INTO addr (day, k, n) VALUES (?, ?, 1) ON CONFLICT(day, k) DO UPDATE SET n = n + 1`, d, k);
+    }
     this.sql.exec(`INSERT INTO books (book, at, bytes) VALUES (?, ?, 0)`, book, now);
     this.sql.exec(`UPDATE counts SET n = n + 1 WHERE k = 'books'`);
     this.sql.exec(`UPDATE counts SET n = ? WHERE k = 'bytes'`, bytes + BOOK_FLOOR);
     return json({ ok: true, full: bytes + BOOK_FLOOR >= cap, young: bytes + BOOK_FLOOR >= Math.floor(cap / 2) });
+  }
+
+  /**
+   * "<day>/<hash>" for a caller's network: the ledger's only word on an address. The key (the row k = '') is random,
+   * made for the day and deleted with the day's counts, so yesterday's hashes can be tied to no address by anybody.
+   */
+  private async fromKey(from: string): Promise<string> {
+    const day = utcDay(Date.now());
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS addr (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, secret TEXT, PRIMARY KEY (day, k))`);
+    let key = this.sql.exec<{ secret: string }>(`SELECT secret FROM addr WHERE day = ? AND k = ''`, day).toArray()[0]?.secret;
+    if (!key) {
+      key = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      this.sql.exec(`DELETE FROM addr`);
+      this.sql.exec(`INSERT INTO addr (day, k, n, secret) VALUES (?, '', 0, ?)`, day, key);
+    }
+    return day + "/" + (await sha256Hex(key + ":" + from)).slice(0, 16);
   }
 
   /**

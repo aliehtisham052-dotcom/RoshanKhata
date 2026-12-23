@@ -6126,6 +6126,7 @@
     <string name="hudhud_chat_scold">عذرًا. أخبرني مرة أخرى بما تريد، وسأبحث من جديد.</string>
     <string name="hudhud_chat_low">أرجو أن تتحسن الأمور قريبًا. إن احتجت شيئًا من دفترك، فأخبرني.</string>
     <string name="hudhud_chat_wish">شكرًا، ولك مثل ذلك.</string>
+    <string name="hudhud_chat_morning">هل أعرض لك حساب اليوم؟</string>
     <string name="hudhud_can_voice">صوتي: «أعد»، «أبطأ»، «أسرع»، «اسكت»، وتشغيل الصوت أو إيقافه</string>
     <string name="hudhud_faith_told_tawheed_1">في الإسلام، الله واحد لا شريك له ولا مثيل له، وهذا هو التوحيد أساس الإسلام. وتبدأ سورة الإخلاص بإعلان أن الله أحد.</string>
     <string name="hudhud_faith_told_tawheed_2">والقرآن يقدّم دليلًا عقليًا أيضًا: لو كان في السماوات والأرض آلهة غير الله لفسدتا (21:22). والهدهد قال لنبي الله سليمان عليه السلام: الله لا إله إلا هو رب العرش العظيم (27:26).</string>

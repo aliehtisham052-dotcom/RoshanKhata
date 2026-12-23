@@ -7,10 +7,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 php -l web/relay/index.php
 S=$(mktemp -d); PID=""
-trap '[ -n "$PID" ] && kill "$PID" 2>/dev/null; rm -rf "$S"' EXIT
+stop() { [ -n "$PID" ] && kill "$PID" 2>/dev/null; wait "$PID" 2>/dev/null || true; PID=""; }
+trap 'stop; rm -rf "$S"' EXIT
+# serve <store> [NAME=value ...]: the relay on a free port, answering.
+serve() {
+local D=$1; shift
 PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
 # WARIS_DAY_MS: the heirs' DAY made 2 s here so one check waits a real wait (tests only; never from a request).
-RK_RELAY_DATA=$S WARIS_DAY_MS=2000 php -S 127.0.0.1:"$PORT" web/relay/index.php > "$S/php.log" 2>&1 &
+env RK_RELAY_DATA="$D" WARIS_DAY_MS=2000 "$@" php -S 127.0.0.1:"$PORT" web/relay/index.php > "$S/php.log" 2>&1 &
 PID=$!
 up=0
 for _ in $(seq 1 40); do
@@ -25,4 +29,13 @@ P
   sleep 0.3
 done
 [ "$up" = 1 ] || { echo "the PHP relay did not answer on port $PORT"; tail -5 "$S/php.log"; exit 1; }
+}
+serve "$S"
 python3 scripts/test_relay.py "http://127.0.0.1:$PORT/r"
+# One address's new books in a day (BC-1580), and that the address itself is nowhere in the store.
+stop; mkdir -p "$S/addr"
+serve "$S/addr" RK_RELAY_NEW_BOOKS_ADDR=3
+python3 scripts/test_relay.py "http://127.0.0.1:$PORT/r" --addr
+[ -s "$S/addr/addr.json" ] || { echo "the relay counted no address"; exit 1; }
+if grep -rqaF 127.0.0.1 "$S/addr"; then echo "the relay kept an address"; exit 1; fi
+echo "no address is kept"

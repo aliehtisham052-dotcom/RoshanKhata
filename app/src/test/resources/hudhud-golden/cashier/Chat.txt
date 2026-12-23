@@ -110,6 +110,14 @@ speech: Thank you, and the same to you.
 speechHidden: Thank you, and the same to you.
 ask: Chat(talk=WISH, salaam=false)
 
+=== Chat(talk=MORNING, salaam=false)
+mood: GOOD
+line: Good morning! Would you like to see today's account?
+spoken: Good morning! Would you like to see today's account?
+speech: Good morning! Would you like to see today's account?
+speechHidden: Good morning! Would you like to see today's account?
+ask: Chat(talk=MORNING, salaam=false)
+
 === Chat(talk=HOW_ARE_YOU, salaam=true)
 mood: GOOD
 line: Wa alaikum assalam! All is well, thank you. Ask whatever you need to check.

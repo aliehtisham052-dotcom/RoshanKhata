@@ -218,7 +218,7 @@ object HudhudGolden {
         "what can you do" to "Abilities",
         "who are you" to "Chat(talk=WHO_ARE_YOU, salaam=false)",
         "thank you" to "Chat(talk=THANKS, salaam=false)",
-        "good morning" to "Hello",
+        "good morning" to "Chat(talk=MORNING, salaam=false)",
         "what does credit mean" to "Unknown",
         "how do I add a customer" to "Abilities",
     )

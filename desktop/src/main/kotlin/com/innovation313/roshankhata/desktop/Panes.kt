@@ -218,6 +218,12 @@ object Look {
     val warnTint: Color @Composable get() = if (isDark()) LookPalette.WARN_TINT_DARK else Color(0xFFF3EEDD)
     /** The blue of "you will give" on the mockups (RoshanPalette's iOwe is a teal; the figures keep that, the tints use this). */
     val give: Color @Composable get() = if (isDark()) Color(0xFF7CC9D8) else Color(0xFF0F6CBD)
+    /**
+     * "I gave" and "I got" (and the cashbook's Money in / out), under white words: the phone's red and green by day; by
+     * night the same two hues lighter, for the dark ones sank into the dark card (the owner's yes, 23 Dec 2026).
+     */
+    val gaveFill: Color @Composable get() = if (isDark()) LookPalette.GAVE_FILL_DARK else LocalRoshanColors.current.gaveFill
+    val gotFill: Color @Composable get() = if (isDark()) LookPalette.GOT_FILL_DARK else LocalRoshanColors.current.brandGreen
     val warn: Color @Composable get() = if (isDark()) Color(0xFFF2C66D) else Color(0xFF7A5C10)
 
     // The mockup's tool and face colours (Marhala 4, 25 Oct 2026: the Khata page's tool buttons and the parties'
@@ -260,6 +266,8 @@ object LookPalette {
     val GROUP_TEXT_LIGHT = Color(0xFF3F6032)
     val GROUP_TEXT_DARK = Color(0xFF9CC5A8)
     /** Home's green card's halves: a soft red and a soft green, 5:1 and 5.9:1 on their pills (Marhala 2). */
+    val GAVE_FILL_DARK = Color(0xFFB84545)
+    val GOT_FILL_DARK = Color(0xFF2E7D52)
     val HERO_GET = Color(0xFFFFB4AD)
     val HERO_GIVE = Color(0xFF9EE6B8)
     // The Khata page's tools and faces (Marhala 4): ink on tint, 5.3:1 to 8.3:1 day and night.

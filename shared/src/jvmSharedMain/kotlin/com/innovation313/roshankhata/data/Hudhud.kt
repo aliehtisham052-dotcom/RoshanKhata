@@ -101,7 +101,7 @@ object Hudhud {
         /** When the named customer is likely to pay, by the Payment Radar; none named: who is likely to pay now. */
         data class WhenPays(val ids: List<Long>) : Ask()
 
-        /** What needs the owner today: the morning's summary, and "good morning". */
+        /** What needs the owner today: the day's summary. "Good morning" only offers it ([Talk.MORNING]). */
         object Today : Ask()
 
         /** "What can you tell me?" (13 Nov 2026, the owner): the list of what Hudhud knows, so nobody has to guess. */
@@ -623,7 +623,9 @@ object Hudhud {
         /** Small talk that asks nothing of the shop: eaten, sleepy, bored, the rain (22 Dec 2026, BC-1587; [HudhudSmallTalk]). */
         CHAT,
         /** An apology, a scolding, a low mood, a wish ("eid mubarak") said to him (23 Dec 2026, BC-2654; [HudhudCourtesy]): each has its own answer. */
-        SORRY, SCOLD, LOW, WISH
+        SORRY, SCOLD, LOW, WISH,
+        /** "Good morning", "subah bakhair" (23 Dec 2026, BC-2912; [HudhudCourtesy]): greeted back, and today's account offered, one tap away. */
+        MORNING
     }
 
     /**
@@ -7343,6 +7345,7 @@ object Hudhud {
             Talk.THANKS -> "thanks"
             Talk.BYE -> "bye"
             Talk.PRAISE -> "praise"
+            Talk.MORNING -> "hello"
         }
         Ask.Abilities -> "abilities"
         Ask.Salaam -> "salaam"
@@ -7893,6 +7896,7 @@ object Hudhud {
         book(mind, window)?.let { return if (goodsLeft && (it is Ask.Collected || it is Ask.Figure || it is Ask.Period)) Ask.NeedGoods(GoodsFacet.STOCK) else it }
         if (goodsLeft) return Ask.NeedGoods(GoodsFacet.STOCK)
         if (has(joined, TODAY_ASK)) return Ask.Today
+        if (has(joined, GOOD_MORNING)) return Ask.Chat(Talk.MORNING)
         // BC-1354: the benefit of a thing that is not a feature of the app ("هن ٻج جو ڪهڙو فائدو آهي", the seed's) gets no page by its little words.
         // BC-1400 (16 Dec 2026, batch H): how many times something happened on a day ("اڄ ڪيترا ڀيرا وصولي ٿي", "aaj kitni baar wasooli hui")
         // asks the book, never a page by a word of its title; the rules make no money amount in a frame of times (BC-1345): nothing.
@@ -11831,20 +11835,26 @@ object Hudhud {
     private val WHO by lazy { listOf("kaun", "kon", "who", "کون", "कौन", "কে", "কারা", "ڪير", "من", "چه کسی", "siapa",
         "از کی", "کدام مشتری", "کدام مشتریان", "کدام مشتری‌ها", "کدام مشتریها", "কোন কাস্টমার", "কোন গ্রাহক", "which customer", "which customers") }
 
-    /**
-     * Today's summary, and "good morning": the morning greeting answered with what needs the owner today. The app's own
-     * chip says it in each language ("Aaj ka khulasa", "Ringkasan hari ini").
-     */
     private val CASHBOOK_NAMES by lazy { listOf("دفتر النقد", "دفتر الصندوق", "دفتر صندوق", "دفتر نقدی", "buku kas") }
 
+    /**
+     * Today's summary: what needs the owner today. The app's own chip says it in each language ("Aaj ka khulasa", "Ringkasan hari ini").
+     */
     private val TODAY_ASK by lazy { listOf(
-        "khulasa", "khulaasa", "kholasa", "aaj kya hai", "aaj ka kaam", "aaj kya karna", "subah bakhair", "subha bakhair",
-        "summary", "briefing", "agenda", "what's on today", "whats on today", "today's work", "good morning",
-        "خلاصہ", "آج کیا ہے", "آج کا کام", "صبح بخیر", "सारांश", "खुलासा", "आज क्या है", "आज का काम", "सुप्रभात",
-        "गुड मॉर्निंग", "সারসংক্ষেপ", "আজ কী আছে", "আজকের কাজ", "সুপ্রভাত", "শুভ সকাল", "خلاصو", "اڄ ڇا آهي", "اڄ جو ڪم",
-        "صبح بخير", "ملخص", "ماذا لدي اليوم", "صباح الخير", "خلاصه", "کارهای امروز", "امروز چه خبر",
-        "ringkasan", "rangkuman", "apa hari ini", "agenda hari ini", "selamat pagi"
+        "khulasa", "khulaasa", "kholasa", "aaj kya hai", "aaj ka kaam", "aaj kya karna",
+        "summary", "briefing", "agenda", "what's on today", "whats on today", "today's work",
+        "خلاصہ", "آج کیا ہے", "آج کا کام", "सारांश", "खुलासा", "आज क्या है", "आज का काम",
+        "সারসংক্ষেপ", "আজ কী আছে", "আজকের কাজ", "خلاصو", "اڄ ڇا آهي", "اڄ جو ڪم",
+        "ملخص", "ماذا لدي اليوم", "خلاصه", "کارهای امروز", "امروز چه خبر",
+        "ringkasan", "rangkuman", "apa hari ini", "agenda hari ini"
     ) }
+
+    /**
+     * The morning's own greeting, for a sentence that is not wholly talk ([HudhudCourtesy] reads the bare one): greeted, with today's
+     * account offered (BC-2912). It opened the summary by itself until 23 Dec 2026.
+     */
+    private val GOOD_MORNING by lazy { listOf("subah bakhair", "subha bakhair", "good morning", "صبح بخیر", "सुप्रभात", "गुड मॉर्निंग", "সুপ্রভাত",
+        "শুভ সকাল", "صبح بخير", "صباح الخير", "selamat pagi") }
 
     /** "Assalam-o-Alaikum", in the ways it is written and heard. */
     private val SALAAM by lazy { listOf(
@@ -12343,7 +12353,7 @@ object Hudhud {
 
     /** The single words of the intents above, and the words for money moving: never taken for a name either. */
     private val INTENT_SET: Set<String> by lazy {
-        listOf(HOW, BACKUP, DRAWER, SALAAM, SALAAM_TAIL, HELLO, WILL_PAY, PAY, WHEN, WHO, TODAY_ASK, VoiceEntry.directionWords())
+        listOf(HOW, BACKUP, DRAWER, SALAAM, SALAAM_TAIL, HELLO, WILL_PAY, PAY, WHEN, WHO, TODAY_ASK, GOOD_MORNING, VoiceEntry.directionWords())
             .flatten().flatMap { words(it) }.toSet()
     }
 

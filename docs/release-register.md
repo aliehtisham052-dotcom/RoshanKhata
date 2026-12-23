@@ -161,7 +161,7 @@ When a version in a build file changes, its line here changes in the same commit
 | BC-1521 | hudhud | 'Whom should I ask for money today' read as who usually pays (Farsi) | done 23 Dec under his general instruction; he may reverse it |
 | BC-1570 | build | Kinds of break the local gate cannot catch without a real runtime | runtimes |
 | BC-1574 | backup | A phone's book recovery may take a damaged file at the book's name for a healthy one (suspected) | device |
-| BC-1580 | sync | A script playing both devices of a shared book can still fill a relay's store | owner |
+| BC-1580 | sync | A script playing both devices of a shared book can still fill a relay's store | bounded in code 23 Dec; the relays in use need his upload (web/relay) and deploy (Worker, Supabase) |
 | BC-2100 | hudhud | The 32 cards on how the app makes its own figures are drafts and answer nothing | review of each card |
 
 One thing the count does not show: the golden-answer test skips itself on the 1st of a month, the first day of a week and near midnight, so a

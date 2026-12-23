@@ -121,7 +121,7 @@ object CardTemplates {
         }
 
         /** The card on step [at], drawn onto a recorder that paints nothing (see [CardInk]). */
-        private fun recorded(d: CardData, w: Int, h: Int, at: Int): CardInk.Recorder {
+        private fun recorded(d: CardData, w: Int, h: Int, at: CardInk.Fit): CardInk.Recorder {
             val own = look.get()!!
             val before = own.step
             own.step = at
@@ -131,20 +131,14 @@ object CardTemplates {
         }
 
         /**
-         * The first step on which nothing on this card touches anything it
-         * should not: 0, the design as drawn, for a card that fits. Kept per
-         * card, so a preview asks once and not on every frame.
+         * The layout on which nothing on this card touches anything it should
+         * not (see [CardInk.fit]): the design as drawn, for a card that fits.
+         * Kept per card, so a preview asks once and not on every frame.
          */
-        private fun fitted(d: CardData, w: Int, h: Int): Int {
+        private fun fitted(d: CardData, w: Int, h: Int): CardInk.Fit {
             val key = listOf(id, w, h, d.copy(logo = null))
             synchronized(steps) { steps[key] }?.let { return it }
-            var best = 0
-            var least = Float.MAX_VALUE
-            for (at in 0..CardInk.STEPS) {
-                val wrong = recorded(d, w, h, at).faults().fold(0f) { sum, f -> sum + f.area }
-                if (wrong < least) { least = wrong; best = at }
-                if (wrong == 0f) break
-            }
+            val best = CardInk.fit { at -> recorded(d, w, h, at).faults().fold(0f) { sum, f -> sum + f.area } }
             synchronized(steps) { steps[key] = best }
             return best
         }
@@ -156,8 +150,8 @@ object CardTemplates {
             try { recorded(d, w, h, fitted(d, w, h)) } finally { nastaliq = before }
         }
 
-        /** The step this card is drawn on, for the tests: 0 is the design untouched. */
-        internal fun step(d: CardData, w: Int, h: Int): Int = with(look.get()!!) {
+        /** The layout this card is drawn on, for the tests: [CardInk.DRAWN]'s numbers are the design untouched. */
+        internal fun step(d: CardData, w: Int, h: Int): CardInk.Fit = with(look.get()!!) {
             val before = nastaliq
             nastaliq = d.nastaliq
             try { fitted(d, w, h) } finally { nastaliq = before }
@@ -185,8 +179,8 @@ object CardTemplates {
         var mirrored = false
         /** True while a card whose Arabic-script words are Nastaliq is being drawn (see [CardData.nastaliq]). */
         var nastaliq = true
-        /** How tightly the card is laid out (see [CardInk]); 0 is the design as drawn. */
-        var step = 0
+        /** How tightly the card is laid out (see [CardInk]). */
+        var step = CardInk.DRAWN
     }
 
     private val look = object : ThreadLocal<Look>() {
@@ -194,12 +188,15 @@ object CardTemplates {
     }
     private val mirrored: Boolean get() = look.get()!!.mirrored
     private val nastaliqCard: Boolean get() = look.get()!!.nastaliq
-    private val nameScale: Float get() = CardInk.nameScale(look.get()!!.step)
-    private val rowScale: Float get() = CardInk.rowScale(look.get()!!.step)
+    private val nameScale: Float get() = look.get()!!.step.nameScale
+    private val rowScale: Float get() = look.get()!!.step.rowScale
+    /** Of the contact lines' size, the part by which they stand larger than first drawn; 1 when none of it is left. */
+    private val growth: Float get() = look.get()!!.step.growth
+    private val grown: Boolean get() = look.get()!!.step.grown
 
     /** The step each card was fitted on; the oldest goes when there are more than two pickers' worth. */
-    private val steps = object : LinkedHashMap<List<Any>, Int>() {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<List<Any>, Int>) = size > 64
+    private val steps = object : LinkedHashMap<List<Any>, CardInk.Fit>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<List<Any>, CardInk.Fit>) = size > 64
     }
 
     const val W = 1200
@@ -819,8 +816,20 @@ object CardTemplates {
         return out
     }
 
-    /** One contact line as it will stand: its words and their baselines under the block's first. */
-    private class Row(val ico: Ico, val parts: List<String>, val at: FloatArray)
+    /**
+     * From a contact line's edge to its words, in type sizes: the mark, one
+     * type size wide, and a small clear gap (23 Dec 2026: at 1.15 the envelope
+     * and the handset all but touched the first letter).
+     */
+    private const val MARK = 1.32f
+
+    /**
+     * One contact line as it will stand: its words, their size and their
+     * baselines under the block's first. [spoilt]: at the size asked for it
+     * would have lost letters, or gone onto a second line only because the
+     * lines are set larger than drawn.
+     */
+    private class Row(val ico: Ico, val parts: List<String>, val size: Float, val at: FloatArray, val spoilt: Boolean)
 
     /** [rows] measured: each line and, past the last one, where the next would stand. */
     private class Rows(val list: List<Row>, val next: Float, val up: Float, val foot: Float)
@@ -831,7 +840,7 @@ object CardTemplates {
      * standing [overGap] over it, for the owner's name.
      */
     private fun setRows(list: List<Pair<Ico, String>>, max: Float, size: Float, gap: Float, bold: Boolean, last: Float): Rows {
-        val p = paint(size, WHITE, bold = bold)
+        val plain = paint(size, WHITE, bold = bold)
         val out = ArrayList<Row>()
         var y = 0f
         var before: CardInk.Span? = null
@@ -840,15 +849,23 @@ object CardTemplates {
         var foot = 0f
         for ((ico, value) in list) {
             val both = ico == Ico.PHONE_WA
-            val room = max - size * 1.15f - (if (both) size * 0.5f + size * 1.1f else 0f)
+            val room = max - size * MARK - (if (both) size * 0.5f + size * 1.1f else 0f)
             val latin = latinOnly(value)
+            // A long line comes down in size by itself before it loses its end.
+            var p = plain
             // Latin keeps the plain gap to the pixel; its lines never meet at it.
             before?.let { b ->
                 if (!latin || !latinBefore) y = CardInk.below(y - gap, b, span(value, p), gap)
             }
             if (y > last) break
             val two = ico == Ico.PIN && y + gap * 0.75f <= last
-            val parts = if (two) wrap(value, p, room, 2) else listOf(ellipsise(value, p, room))
+            fun set() = if (two) wrap(value, p, room, 2) else listOf(ellipsise(value, p, room))
+            var parts = set()
+            while (parts.last().endsWith("…") && !value.endsWith("…") && p.textSize - 1f >= MIN_READABLE) {
+                p = paint(p.textSize - 1f, WHITE, bold = bold)
+                parts = set()
+            }
+            val spoilt = grown && (p !== plain || (parts.size > 1 && wide(value, plain) / growth <= room))
             val at = FloatArray(parts.size)
             for (i in parts.indices) {
                 val ink = span(parts[i], p)
@@ -859,7 +876,7 @@ object CardTemplates {
                 before = ink
             }
             latinBefore = latin
-            out += Row(ico, parts, at)
+            out += Row(ico, parts, p.textSize, at, spoilt)
             y += gap
         }
         return Rows(out, y, up, foot)
@@ -885,13 +902,16 @@ object CardTemplates {
     ): Float {
         val right = align == Paint.Align.RIGHT
         val set = setRows(list, max, size, gap, bold, bottom - top)
-        (c as? CardInk.Recorder)?.let { it.dropped += list.size - set.list.size }
-        val p = paint(size, text, bold = bold, align = align)
+        (c as? CardInk.Recorder)?.let {
+            it.dropped += list.size - set.list.size
+            it.squeezed += set.list.count { r -> r.spoilt }
+        }
         for (row in set.list) {
+            val p = paint(row.size, text, bold = bold, align = align)
             // One number for call and WhatsApp (PHONE_WA): the handset, a gap, the number, then a small
             // WhatsApp mark after it (8 Nov 2026 — the two marks used to sit glued together before the number).
             val both = row.ico == Ico.PHONE_WA
-            val iconW = size * 1.15f
+            val iconW = size * MARK
             val waGap = size * 0.5f
             // 9 Nov 2026: at 0.8 of the text size the mark was a 19 px ring that read as "©"; now the handset mark's
             // size, a bubble about as tall as the digits, so the tail and the handset inside it can be seen.
@@ -938,6 +958,11 @@ object CardTemplates {
         return p
     }
 
+    /** Notes an owner's name that the larger letters trimmed, or pushed under the size of the lines below it. */
+    private fun squeezed(c: Canvas, said: String, p: Paint, size: Float) {
+        if (grown && (said.endsWith("…") || p.textSize < size)) (c as? CardInk.Recorder)?.let { it.squeezed++ }
+    }
+
     /** From the owner's baseline to the first contact line's: a little over a gap, or what their ink asks for. */
     private fun ownerStep(d: CardData, size: Float, gap: Float, max: Float): Float {
         val first = rows(d).firstOrNull()?.second ?: return gap * 1.05f
@@ -967,7 +992,9 @@ object CardTemplates {
         val g = gap * rowScale
         if (d.owner.isNotEmpty()) {
             val p = fitDown(d.owner, ownerPaint(z, ownerColour, align), min(max, ownerMax))
-            text(c, ellipsise(d.owner, p, min(max, ownerMax)), x, y, p)
+            val said = ellipsise(d.owner, p, min(max, ownerMax))
+            squeezed(c, said, p, z)
+            text(c, said, x, y, p)
             y += ownerStep(d, z, g, max)
         }
         return rowList(c, rows(d), x, y, max, text, icon, z, g, align, bottom)
@@ -983,7 +1010,7 @@ object CardTemplates {
         val g = gap * rowScale
         val list = rows(d)
         val set = setRows(list, max, z, g, false, Float.MAX_VALUE)
-        if (rowScale == 1f && latinOnly(d.owner) && list.all { latinOnly(it.second) }) {
+        if (rowScale >= 1f && latinOnly(d.owner) && list.all { latinOnly(it.second) }) {
             val n = list.size + if (d.owner.isNotEmpty()) 1 else 0
             // A short address of wide letters wraps too: its second line used to be cut to an ellipsis.
             val twoLineAddress = d.address.length > 34 || set.list.any { it.parts.size > 1 }
@@ -1125,17 +1152,19 @@ object CardTemplates {
         val gap = 42f * rowScale
         val latin = latinOnly(d.owner) && all.all { latinOnly(it.second) }
         // Taller lines start higher under the ring, so that the last one still stands on the card.
-        val lead = if (d.owner.isEmpty()) 0f else 44f + (if (latin) 0f else 24f)
+        val step = 44f * growth
+        val lead = if (d.owner.isEmpty()) 0f else step + (if (latin) 0f else 24f)
         val top = if (latin) 520f else
             min(520f, h - 40f - max(lead + setRows(left, 500f, size, gap, false, 900f).foot, setRows(right, 500f, size, gap, false, 900f).foot))
         var ly = top
         if (d.owner.isNotEmpty()) {
-            val op = fitDown(d.owner, paint(30f, GOLD_PALE, true), 500f)
+            val op = fitDown(d.owner, paint(30f * growth, GOLD_PALE, true), 500f)
             val owner = ellipsise(d.owner, op, 500f)
+            squeezed(c, owner, op, size)
             text(c, owner, 70f, ly, op)
             val first = left.firstOrNull()?.second
-            ly = if (first == null || (latinOnly(owner) && latinOnly(first))) ly + 44f
-                else CardInk.below(ly, span(owner, op), span(first, paint(size, WHITE)), 44f)
+            ly = if (first == null || (latinOnly(owner) && latinOnly(first))) ly + step
+                else CardInk.below(ly, span(owner, op), span(first, paint(size, WHITE)), step)
         }
         rowList(c, left, 70f, ly, 500f, WHITE, GOLD, size = size, gap = gap, bottom = h - 30f)
         rowList(c, right, w - 70f, top, 500f, WHITE, GOLD, size = size, gap = gap, align = Paint.Align.RIGHT, bottom = h - 30f)
@@ -1173,10 +1202,11 @@ object CardTemplates {
         }
         // No QR on this card: a code big enough to print would leave the
         // contact column no room.
-        rowList(c, list, w - 70f, 110f, 420f, Color.parseColor("#5F5E5A"), red, size = 24f, gap = 38f, align = Paint.Align.RIGHT, bottom = h - 120f)
+        rowList(c, list, w - 70f, 110f, 420f, Color.parseColor("#5F5E5A"), red,
+            size = 24f * growth, gap = 38f * growth, align = Paint.Align.RIGHT, bottom = h - 120f)
         c.drawRect(70f, h - 92f, w - 70f, h - 89f, fill(INK))
         keepOff(c, 70f, h - 92f, w - 70f, h - 89f)
-        inBand(c, d.owner, 70f, h - 46f, h - 82f, h - 18f, fitDown(d.owner, paint(28f, INK), 700f), 700f)
+        inBand(c, d.owner, 70f, h - 46f, h - 82f, h - 18f, fitDown(d.owner, paint(28f * growth, INK), 700f), 700f)
         caps(c, d.tagline, w - 70f, h - 46f, 380f, red, align = Paint.Align.RIGHT, floor = h - 18f)
         watermark(c, d, w - 70f, 52f, onDark = false)
     }

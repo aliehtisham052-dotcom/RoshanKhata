@@ -73,6 +73,12 @@ const MAX_SMALL = 64 * 1024;
 /** Books this relay holds at most, and new ones it takes in a UTC day (anyone may open a book: a limit before the plan's). */
 const MAX_BOOKS = Number(Deno.env.get("RK_MAX_BOOKS") ?? "5000");
 const NEW_BOOKS_DAY = Number(Deno.env.get("RK_NEW_BOOKS_DAY") ?? "300");
+/**
+ * New books from one internet address in a UTC day (BC-1580, 23 Dec 2026): two device ids of one script grow a book as
+ * two phones do, so only what a caller cannot choose bounds it. The address is never kept: only its hash, under a
+ * random key made each day and thrown away with it (addressRoom). The same rule is in web/relay and cloud/worker.
+ */
+const NEW_BOOKS_ADDR = Number(Deno.env.get("RK_NEW_BOOKS_ADDR") ?? "10");
 /** A quiet call writes "seen" at most this often. */
 const SEEN_EVERY_MS = 3_600_000;
 const HEX32 = /^[0-9a-f]{32}$/;
@@ -99,6 +105,9 @@ function setup(): Promise<void> {
       CREATE INDEX IF NOT EXISTS parcels_book_seq ON rk_relay.parcels (book, seq);
       ALTER TABLE rk_relay.books ADD COLUMN IF NOT EXISTS day_bytes BIGINT NOT NULL DEFAULT 0;
       ALTER TABLE rk_relay.books ADD COLUMN IF NOT EXISTS grown SMALLINT NOT NULL DEFAULT 1;
+      CREATE TABLE IF NOT EXISTS rk_relay.addr (
+        day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, secret TEXT, PRIMARY KEY (day, k));
+      ALTER TABLE rk_relay.addr ENABLE ROW LEVEL SECURITY;
       ALTER TABLE rk_relay.books ENABLE ROW LEVEL SECURITY;
       ALTER TABLE rk_relay.devices ENABLE ROW LEVEL SECURITY;
       ALTER TABLE rk_relay.parcels ENABLE ROW LEVEL SECURITY;
@@ -302,6 +311,7 @@ async function handle(request: Request): Promise<Response> {
       // New books wait once the store holds half its bytes (C1): the other half stays for the shops already syncing.
       if (Number(counts.bytes) + NEW_BOOK_ROOM > Math.floor(STORE_BYTES / 2)) throw new Answer(refuse(507, "full"));
       if (Number(counts.d) >= NEW_BOOKS_DAY) throw new Answer(refuse(429, "new-books"));
+      if (!await addressRoom(tx, request, now)) throw new Answer(refuse(429, "new-books"));
       // Young until it grows (M1, 21 Dec 2026): a second hello alone no longer lifts its limits.
       await tx`INSERT INTO rk_relay.books (book, pass, created, seen, grown) VALUES (${book}, ${pass}, ${now}, ${now}, 0)
                ON CONFLICT (book) DO NOTHING`;
@@ -398,6 +408,51 @@ async function handle(request: Request): Promise<Response> {
     }
     throw new Answer(refuse(404, "no-such-path"));
   });
+}
+
+/**
+ * What of the caller's address is counted: an IPv4 address whole, an IPv6 one by its /64. null when it tells nothing of
+ * a caller. Cloudflare, in front of Supabase, sets CF-Connecting-IP itself. X-Forwarded-For's first entry is read only
+ * without it; a caller can write that one, which only leaves him uncounted here as before (NEW_BOOKS_DAY still holds)
+ * and can never charge the gateway's own address with every shop's books.
+ */
+function callerNetwork(request: Request): string | null {
+  const text = (request.headers.get("cf-connecting-ip") ?? (request.headers.get("x-forwarded-for") ?? "").split(",")[0]).trim().toLowerCase();
+  const v4 = text.match(/^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/)?.[1];
+  if (v4) {
+    const p = v4.split(".").map(Number);
+    const own = p.some((n) => n > 255) || p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 || (p[0] === 169 && p[1] === 254)
+      || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168);
+    return own ? null : p.join(".");
+  }
+  if (!text.includes(":") || !/^[0-9a-f:]+$/.test(text)) return null;
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const gap = 8 - head.length - tail.length;
+  if (halves.length === 2 ? gap < 1 : gap !== 0) return null;
+  const all = [...head, ...Array<string>(gap).fill("0"), ...tail].map((h) => parseInt(h, 16));
+  if (all.some((n) => !Number.isFinite(n) || n > 0xffff)) return null;
+  const own = all.slice(0, 7).every((n) => n === 0) || (all[0] & 0xfe00) === 0xfc00 || (all[0] & 0xffc0) === 0xfe80;
+  return own ? null : all.slice(0, 4).map((n) => n.toString(16)).join(":") + "::/64";
+}
+
+/** Counts a new book to the caller's address; false when that address made its day's books (the caller rolls back). */
+// deno-lint-ignore no-explicit-any
+async function addressRoom(tx: any, request: Request, now: number): Promise<boolean> {
+  const from = callerNetwork(request);
+  if (from == null) return true;
+  const day = new Date(now).toISOString().slice(0, 10);
+  // The day's key is the row k = ''; made once, and the days before go with their keys.
+  const fresh = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await tx`INSERT INTO rk_relay.addr (day, k, n, secret) VALUES (${day}, '', 0, ${fresh}) ON CONFLICT (day, k) DO NOTHING`;
+  const key = (await tx`SELECT secret FROM rk_relay.addr WHERE day = ${day} AND k = ''`)[0].secret as string;
+  await tx`DELETE FROM rk_relay.addr WHERE day < ${day}`;
+  const k = (await sha256Hex(key + ":" + from)).slice(0, 16);
+  const n = Number((await tx`INSERT INTO rk_relay.addr (day, k, n) VALUES (${day}, ${k}, 1)
+                             ON CONFLICT (day, k) DO UPDATE SET n = rk_relay.addr.n + 1 RETURNING n`)[0].n);
+  return n <= NEW_BOOKS_ADDR;
 }
 
 /**

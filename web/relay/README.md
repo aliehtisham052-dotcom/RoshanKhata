@@ -25,7 +25,8 @@ app passes over to the next relay; the books on the devices are untouched).
 ## Limits (top of index.php)
 
 1 MB a parcel, 40 parcels / 4 MB an answer, 3,000 parcels and 32 MB a book a
-UTC day, 16 MB a book, 8 devices a book, 2,000 books, 300 new books a day,
+UTC day, 16 MB a book, 8 devices a book, 2,000 books, 300 new books a day
+(at most 10 of them from one internet address, BC-1580),
 1 GB for every book's files together, 200 MB of disk always kept free. Parcels
 go once every other device took them, or after 7 days; a book nobody touched
 for 30 days goes. The heirs' vaults have limits of their own (below) and never
@@ -61,6 +62,18 @@ then raise the limit to at least 1 MB in hPanel → PHP Configuration.
 Nothing to set by hand for the heirs: `WARIS_DAY_MS` is for tests only and
 must NOT be set on the hosting (the wait, and a bare vault's 14 days, are then
 real days).
+
+## One address, ten new books a day (BC-1580)
+
+The address is the connection's own (`REMOTE_ADDR`), never a header a caller
+can write, and is never kept: `addr.json` in the store holds only the day's
+counts by keyed hash, and its key is thrown away with the day. If the hosting
+puts its own proxy or CDN in front (`REMOTE_ADDR` is then the proxy's), every
+shop would share that proxy's ten a day: a private address is therefore not
+counted, but a public CDN one would be. So after uploading, open `addr.json`
+once a day or two later: one code with 10 beside it, and no other, means the
+proxy is being counted. Then raise `NEW_BOOKS_ADDR` in index.php to 300 (which
+switches the rule off) and say so in docs/bug-classes.tsv, BC-1580.
 
 ## Updating it
 

@@ -100,7 +100,7 @@ class CardInkOnDeviceTest {
     fun an_ordinary_english_card_is_not_tightened_and_every_shop_draws() {
         val bmp = Bitmap.createBitmap(CardTemplates.W, CardTemplates.H, Bitmap.Config.ARGB_8888)
         for (t in CardTemplates.all) {
-            assertEquals("${t.id}", 0, t.step(data(ordinary.first { it.lang == CardLanguage.ENGLISH }), CardTemplates.W, CardTemplates.H))
+            assertEquals("${t.id}", 0, t.step(data(ordinary.first { it.lang == CardLanguage.ENGLISH }), CardTemplates.W, CardTemplates.H).tight)
             for (s in everyone) t.draw(Canvas(bmp), data(s), CardTemplates.W, CardTemplates.H, -1f)
         }
         bmp.recycle()

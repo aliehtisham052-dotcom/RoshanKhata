@@ -34,7 +34,6 @@ internal object HudhudCourtesy {
         if (main >= P.NO && P.LITTLE in parts) return null
         // A thanks in front is set aside when more is said after it ("shukriya, assalam o alaikum", "thanks, hello"); behind, it closes the
         // talk and is what was said ("theek hai, shukriya"; HudhudBatchCTest, HudhudReplyMoodWrapTest).
-        if (main == P.THANKS && P.MORNING in parts) return null
         if (main == P.THANKS) afterThanks(ws)?.let { return it }
         val salaam = P.SALAAM in parts
         fun chat(t: Hudhud.Talk) = Hudhud.Ask.Chat(t, salaam)
@@ -60,8 +59,9 @@ internal object HudhudCourtesy {
             P.PRAISE -> chat(Hudhud.Talk.PRAISE)
             P.CHAT -> chat(Hudhud.Talk.CHAT)
             P.FINE -> chat(Hudhud.Talk.FINE)
-            // The morning's greeting is the engine's own (what the day needs, HudhudTest); with a salaam, the salaam.
-            P.MORNING -> if (salaam) Hudhud.Ask.Salaam else null
+            // The morning's greeting is greeted, and today's account offered, never opened (BC-2912, the owner's yes of 23 Dec 2026);
+            // with a salaam, the salaam.
+            P.MORNING -> if (salaam) Hudhud.Ask.Salaam else chat(Hudhud.Talk.MORNING)
             P.SALAAM -> Hudhud.Ask.Salaam
             P.HELLO -> Hudhud.Ask.Hello
             // "Theek hai" alone is "all is well", as it always was (HudhudGolden).
@@ -109,7 +109,7 @@ internal object HudhudCourtesy {
     }
 
     private val BESIDE_THANKS = setOf(P.THANKS, P.CALL, P.LITTLE)
-    private val SAID_AFTER = setOf(P.SALAAM, P.HELLO, P.BYE)
+    private val SAID_AFTER = setOf(P.SALAAM, P.HELLO, P.MORNING, P.BYE)
 
     /**
      * What is said after a thanks that opens [ws]: a greeting, a goodbye or "all is well"; null when nothing is. A yes or what the thanks is
@@ -286,8 +286,10 @@ internal object HudhudCourtesy {
             अस्सलाम|असलाम|सलाम|अस्सलामु|असलम (ओ|ओ|उ|व) अलैकुम|अलेकुम|वालेकुम|वालैकुम|आलेकुम; अस्सलामुअलैकुम; अस्सलाम; सलाम; वालेकुम|वालैकुम|वअलैकुम (अस्सलाम|असलाम|सलाम); आदाब
             আসসালামু আলাইকুম; আসসালামুয়ালাইকুম; সালাম; ওয়ালাইকুম আসসালাম|সালাম; السلام عليڪم; وعليڪم السلام; waalaikumsalam; assalamualaikum""",
         P.HELLO to """hello; helo; hallo; hi; hey; hi|hey|hello there; halo; good afternoon|evening; shaam|sham bakhair|bakher|bakhair; greetings; namaste; namaskar
-            ہیلو; ہائے ہائے; شام بخیر; گڈ ایوننگ|آفٹرنون|مارننگ; نمستے; ہیلو جی; हेलो; हैलो; हाय; नमस्ते; नमस्कार; प्रणाम; राम राम; शुभ संध्या; مرحبا; أهلا; مساء الخير; درود; হ্যালো; নমস্কার; selamat siang|sore""",
-        P.MORNING to """good morning; subah|subha bakhair|bakher; صبح بخیر; सुप्रभात; गुड मॉर्निंग; صباح الخير; صبح بخير; শুভ সকাল; সুপ্রভাত; selamat pagi""",
+            ہیلو; ہائے ہائے; شام بخیر; گڈ ایوننگ|آفٹرنون; نمستے; ہیلو جی; हेलो; हैलो; हाय; नमस्ते; नमस्कार; प्रणाम; राम राम; शुभ संध्या; مرحبا; أهلا; مساء الخير; درود; হ্যালো; নমস্কার; selamat siang|sore""",
+        P.MORNING to """(a) (very) good|gud morning (to) (you|all|everyone|everybody) (all|too); morning; subah|subha|subh bakhair|bakher|bakhayr|bukhair|bakheir; subah|subha|subh ba|bah khair|kher; suprabhat; shubh|shub prabhat
+            صبح بخیر|بخير; صبح بہ خیر; گڈ مارننگ; सुप्रभात; शुभ प्रभात; गुड मॉर्निंग|मॉर्निङ|मार्निंग; सुबह बख़ैर|बखैर; صباح الخير|النور|الخیر; صبح بخير; صبح شما بخیر|بخير; সুপ্রভাত; শুভ সকাল|প্রভাত; গুড মর্নিং
+            selamat|met pagi (semua|semuanya); pagi""",
         P.HOW to """(aur) (aap|tum|ap|hudhud) kaise|kese|kaisay|kaisi|kaisa ($YOU) $BE ($YOU); (aur) ($WHAT) haal|hal (chaal|chal) ($BE) (aap|ap|tumhara|tumhare) (ka) ($BE); haal chaal sunao; aur sunao
             (aap|tum|ap|sab) theek|thik|thek (thaak|thak) ho|hain|hen (na); sab theek|thik|thek $BE na; sab khairiyat|khair ($BE) (na); khairiyat (se) ho|hain|hen|hai; (sab|aur|aaj) kya chal $RAH $BE
             (aap|ap) (ki) ($YOUR) tabiyat|tabiat|sehat kaisi|kesi|theek ($RAH) $BE; mizaaj|mizaj kaise|kaisa|kese $BE; kaise|kese mizaaj|mizaj $BE; (aap) (ji) sunaein|sunayein|sunaiye; kaisi guzar rahi hai; din kaisa ja raha hai

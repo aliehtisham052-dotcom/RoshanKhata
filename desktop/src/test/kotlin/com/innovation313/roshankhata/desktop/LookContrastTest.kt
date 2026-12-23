@@ -79,6 +79,24 @@ class LookContrastTest {
         }
     }
 
+    /** BC-2911 (23 Dec 2026): the two buttons he presses most sank into the dark card. */
+    @Test
+    fun `I gave and I got read by night, in the phone's two hues`() {
+        val dark = RoshanPalette.dark
+        for ((name, day, night) in listOf(
+            Triple("I gave", RoshanPalette.light.gaveFill, LookPalette.GAVE_FILL_DARK),
+            Triple("I got", RoshanPalette.light.brandGreen, LookPalette.GOT_FILL_DARK)
+        )) {
+            atLeast(4.5, "$name: white words by night", Color.White, night)
+            atLeast(4.5, "$name: white words under the pointer", Color.White, over(night, Color.Black, 0.12f))
+            atLeast(3.0, "$name on the dark card", night, dark.surface)
+            assertTrue("$name is no lighter than by day", night.luminance() > day.luminance() * 1.4f)
+            assertTrue("$name left its hue: ${hue(day)} to ${hue(night)}", kotlin.math.abs(hue(day) - hue(night)) <= 4f)
+        }
+    }
+
+    private fun hue(c: Color): Float = java.awt.Color.RGBtoHSB((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), null)[0] * 360
+
     @Test
     fun `text keeps its contrast under the hover wash`() {
         // The wash (Look.hover) laid over the card: ink must still read at 4.5:1 or better.

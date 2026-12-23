@@ -54,6 +54,11 @@ define('MAX_BOOKS', limit('MAX_BOOKS', 2000));         // books on this server
 define('IDLE_DAYS', 30);                               // a book nobody touched this long goes
 define('MIN_FREE', limit('MIN_FREE', 200 * 1048576));  // free bytes kept: below them nothing new is written
 define('NEW_BOOKS_DAY', limit('NEW_BOOKS_DAY', 300));  // new books taken in a UTC day, all together
+// Of those, from one internet address (BC-1580, 23 Dec 2026): two device ids of one script grow a book as two phones
+// do, so only what a caller cannot choose bounds it. The address is never kept: see from_address(). An address of
+// this machine or a private network is the hosting's own proxy, not a caller, and is not counted (a test instance
+// that sets the limit counts it). The same rule is in cloud/worker and supabase/functions/daakiya.
+define('NEW_BOOKS_ADDR', limit('NEW_BOOKS_ADDR', 10));
 define('SEEN_EVERY_MS', 3600000);                      // a quiet call writes "seen" at most this often
 // Bytes (23 Oct 2026, the review): counts alone let one book store 3,000 MB a day, and the hosting
 // account's quota is not the disk's free space (MIN_FREE). Every limit may be lowered by the environment.
@@ -403,6 +408,43 @@ function sweep_idle($store, $now, $force = false) {
     }
     store_bytes($store, true);
     waris_bytes($store, true);
+}
+
+/**
+ * The caller's address as this UTC day's keyed hash; null when it tells nothing of a caller. An IPv6 address counts by
+ * its /64 (one home's or one phone's whole network), an IPv4 one whole. The key is random, made each day and thrown
+ * away with it, so yesterday's hashes can be tied to no address by anybody, this server included.
+ */
+function from_address($key) {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $public = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+    if (!$public && getenv('RK_RELAY_NEW_BOOKS_ADDR') === false) return null;
+    $raw = @inet_pton($ip);
+    if (!is_string($raw)) return null;
+    if (strlen($raw) === 16) {
+        $raw = substr($raw, 0, 12) === "\0\0\0\0\0\0\0\0\0\0\xff\xff" ? substr($raw, 12) : substr($raw, 0, 8);
+    }
+    return substr(hash_hmac('sha256', $raw, $key), 0, 16);
+}
+
+/**
+ * Whether the caller's address may make one more book today; with $count that book is counted. Called under the
+ * new-book lock. A file that cannot be read or written refuses nobody (NEW_BOOKS_DAY still holds).
+ */
+function address_room($store, $now, $count) {
+    $f = $store . '/addr.json';
+    $today = gmdate('Y-m-d', intdiv($now, 1000));
+    $c = json_decode((string)@file_get_contents($f), true);
+    if (!is_array($c) || ($c['day'] ?? '') !== $today || !is_string($c['key'] ?? null) || !is_array($c['n'] ?? null)) {
+        $c = ['day' => $today, 'key' => bin2hex(random_bytes(32)), 'n' => []];
+    }
+    $from = from_address($c['key']);
+    if ($from === null) return true;
+    $n = (int)($c['n'][$from] ?? 0);
+    if (!$count) return $n < NEW_BOOKS_ADDR;
+    $c['n'][$from] = $n + 1;
+    if (@file_put_contents($f, json_encode($c), LOCK_EX) !== false) @chmod($f, 0600);
+    return true;
 }
 
 /**
@@ -807,8 +849,10 @@ try {
         if ($free !== false && $free < MIN_FREE) refuse(507, 'full');
         // New books in a day, all together: a stranger opening books at will meets a limit (22 Oct 2026).
         if (new_books_today($store) >= NEW_BOOKS_DAY) refuse(429, 'new-books');
+        if (!address_room($store, $now, false)) refuse(429, 'new-books');
         $db = open_book($store, $book, true);
         @touch($store . '/new/' . $book);
+        address_room($store, $now, true);
     }
     $db->exec('BEGIN IMMEDIATE');
     $known = meta($db, 'pass');

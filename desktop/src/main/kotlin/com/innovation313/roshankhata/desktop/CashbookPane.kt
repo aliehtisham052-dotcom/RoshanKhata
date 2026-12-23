@@ -189,8 +189,8 @@ fun CashbookPane(
         }
         // Money in and out as the phone's two coloured buttons (Marhala 4: in the head they pushed its title off).
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WayButton(word(W.cash_income), null, "ic_arrow_got", c.brandGreen, Modifier.weight(1f)) { adding = true }
-            WayButton(word(W.cash_expense), null, "ic_arrow_gave", c.gaveFill, Modifier.weight(1f)) { adding = false }
+            WayButton(word(W.cash_income), null, "ic_arrow_got", Look.gotFill, Modifier.weight(1f)) { adding = true }
+            WayButton(word(W.cash_expense), null, "ic_arrow_gave", Look.gaveFill, Modifier.weight(1f)) { adding = false }
         }
         val rest = if (tight) Modifier.height(400.dp) else Modifier.weight(1f)
         if (entries.isEmpty()) {

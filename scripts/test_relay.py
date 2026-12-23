@@ -42,6 +42,11 @@ run them against a deployed relay, whose limits are the real ones):
              unset: 3 days.
     (the plain run also checks that a book of one device holds only about 256 KiB until a second device
      joins; the store-wide modes below add nothing for it: half the store is kept for books of two or more)
+    --addr   one internet address may make 3 new books a day (BC-1580; PHP: RK_RELAY_NEW_BOOKS_ADDR=3;
+             Supabase: RK_NEW_BOOKS_ADDR=3; the Worker: --var NEW_BOOKS_ADDR:3): the 4th is refused 429
+             new-books, a book already there says hello and joins as before. A relay whose own limit is set
+             counts this machine's address too; every deployed relay leaves it unset (10 a day), and the plain
+             run makes fewer books than that, so it passes against a deployed relay once a day from one address.
     --wlimits  the heirs' vaults with their limits lowered (7 Nov 2026): 6 new vaults a
              day, the vaults' own bytes 3,000,000, the books' store 2,000,000 and a DAY
              of 500 ms (PHP: RK_RELAY_NEW_VAULTS_DAY=6 RK_RELAY_WARIS_BYTES=3000000
@@ -72,10 +77,11 @@ MODE = sys.argv[2] if len(sys.argv) > 2 else ""
 FAILED = []
 LAST = ["(none yet)"]
 STEP = ["start"]
+EXTRA = {}
 
 
 def call(method, path, token=None, device=None, body=None, how="both", ctype=None):
-    headers = {}
+    headers = dict(EXTRA)
     if token is not None:
         if how in ("both", "auth"):
             headers["Authorization"] = "RK " + token
@@ -273,6 +279,38 @@ def store():
     check("its devices leave", s == 200, (s, o))
     s, o = call("POST", other + "hello", other_token, a)
     check("once the full book went, a new book is taken again", s == 200, (s, o))
+
+
+def addr():
+    """One address's new books in a day (BC-1580): two made-up devices cannot fill the store book after book."""
+    # Supabase learns the address from its gateway's header; the other two from the connection, and never from this one.
+    EXTRA["X-Forwarded-For"] = "203.0.113.7"
+    books = [("/v1/b/" + secrets.token_hex(16) + "/", secrets.token_hex(32)) for _ in range(5)]
+    a, b = (secrets.token_hex(8) for _ in range(2))
+    for i, (p, t) in enumerate(books[:3]):
+        s, o = call("POST", p + "hello", t, a)
+        check("addr: new book %d of this address is taken" % (i + 1), s == 200, (s, o))
+    p, t = books[3]
+    s, o = call("POST", p + "hello", t, a)
+    check("addr: the next one is refused for the day (429 new-books)", s == 429 and o.get("why") == "new-books", (s, o))
+    s, o = call("POST", p + "send", t, a, b"x")
+    check("addr: and was not made", s == 403 and o.get("why") == "say-hello-first", (s, o))
+    p, t = books[0]
+    s, o = call("POST", p + "hello", t, b)
+    check("addr: a second device still joins a book already there", s == 200, (s, o))
+    s, o = call("POST", p + "hello", t, a)
+    check("addr: and its first device still says hello", s == 200, (s, o))
+    s, o = call("POST", p + "send", t, a, b"sealed")
+    check("addr: and sends", s == 200, (s, o))
+    call("POST", p + "leave", t, a)
+    call("POST", p + "leave", t, b)
+    p, t = books[4]
+    s, o = call("POST", p + "hello", t, a)
+    check("addr: a book let go gives the address no new one the same day", s == 429 and o.get("why") == "new-books", (s, o))
+    if BASE.endswith("/daakiya"):
+        EXTRA["X-Forwarded-For"] = "203.0.113.8"
+        s, o = call("POST", p + "hello", t, a)
+        check("addr: another address makes its own", s == 200, (s, o))
 
 
 def young():
@@ -746,6 +784,8 @@ def main():
         return idle()
     if MODE == "--store":
         return store()
+    if MODE == "--addr":
+        return addr()
     if MODE == "--wlimits":
         return wlimits()
     if MODE == "--sweep":

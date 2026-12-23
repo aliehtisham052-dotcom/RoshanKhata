@@ -897,6 +897,8 @@ object AnswerBook {
                 Hudhud.Talk.PRAISE -> w.getString(W.hudhud_chat_praise)
                 Hudhud.Talk.FINE -> w.getString(W.hudhud_chat_fine)
                 Hudhud.Talk.CAN_TALK -> w.getString(W.hudhud_chat_can_talk)
+                // His own greeting back, at any hour and in every country, then the offer; the day's summary is the chip under it.
+                Hudhud.Talk.MORNING -> closed(called(w, w.getString(W.hudhud_greet_morning))) + " " + w.getString(W.hudhud_chat_morning)
                 // Only called ("bhai jaan", "Hudhud"): he answers to it, with the owner's name when he gave one.
                 Hudhud.Talk.ADDRESS -> addressed(w, W.hudhud_chat_address)
             }
@@ -1452,6 +1454,11 @@ object AnswerBook {
                 Hudhud.Greeting.EVENING -> W.hudhud_greet_evening
             }
         )
+        return called(context, word)
+    }
+
+    /** The greeting [word] with the owner's name when he gave one. */
+    private fun called(context: AnswerEnv, word: String): String {
         val name = context.callMe() ?: return word
         return context.getString(W.hudhud_greet_named, word.trimEnd('!', '\uFF01', ' '), Format.isolate(name))
     }
@@ -1462,7 +1469,10 @@ object AnswerBook {
      * straight into what he says next.
      */
     private fun spokenGreeting(context: AnswerEnv, now: Long = context.now()): String =
-        greeting(context, now).trimEnd().let { g -> if (g.last() in "!\uFF01.\u06D4\u0964") g else "$g!" }
+        closed(greeting(context, now))
+
+    /** [greeting] ended as a sentence, for words that follow it. */
+    private fun closed(greeting: String): String = greeting.trimEnd().let { g -> if (g.last() in "!\uFF01.\u06D4\u0964") g else "$g!" }
 
     /** An amount with its heading: glad of more than nothing unless it is what the shop owes ([calm]). */
     /** [user]'s own counter sales today (the owner's T5): his tickets' total and count; the shop's total stays the owner's. */
@@ -2252,6 +2262,8 @@ object AnswerBook {
             is Hudhud.Ask.Chat -> if (ask.talk == Hudhud.Talk.WHO_ARE_YOU) {
                 listOf(Hudhud.Ask.Abilities, Hudhud.Ask.About(Hudhud.AboutTopic.MAKER), Hudhud.Ask.About(Hudhud.AboutTopic.HUDHUD_ADDED),
                     Hudhud.Ask.About(Hudhud.AboutTopic.PRIVACY))
+            } else if (ask.talk == Hudhud.Talk.MORNING) {
+                listOf(Hudhud.Ask.Today, Hudhud.Ask.Abilities)
             } else {
                 listOf(Hudhud.Ask.Abilities, Hudhud.Ask.Today)
             }

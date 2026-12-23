@@ -33,6 +33,9 @@ class CardInkTest {
         assertEquals("a card that fits is not touched", 1f, CardInk.nameScale(0), 0f)
         assertEquals(1f, CardInk.rowScale(0), 0f)
         assertEquals(1f, CardInk.rowScale(4), 0f)
+        assertEquals("the contact lines stand 22% larger", 1.22f, CardInk.DRAWN.rowScale, 0.0001f)
+        assertEquals("a full card gives that back before anything else", "3/2",
+            CardInk.fit { if (it.tight >= 3 && it.given >= 2) 0f else 9f }.let { "${it.tight}/${it.given}" })
         for (k in 1..CardInk.STEPS) {
             assertTrue(CardInk.nameScale(k) <= CardInk.nameScale(k - 1) && CardInk.nameScale(k) >= 0.42f)
             assertTrue(CardInk.rowScale(k) <= CardInk.rowScale(k - 1) && CardInk.rowScale(k) >= 0.8f)

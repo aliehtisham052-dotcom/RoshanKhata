@@ -224,8 +224,8 @@ fun CustomerPane(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                WayButton(word(W.i_gave), "F2", "ic_arrow_gave", c.gaveFill, Modifier.weight(1f), onGave)
-                WayButton(word(W.i_got), "F3", "ic_arrow_got", c.brandGreen, Modifier.weight(1f), onGot)
+                WayButton(word(W.i_gave), "F2", "ic_arrow_gave", Look.gaveFill, Modifier.weight(1f), onGave)
+                WayButton(word(W.i_got), "F3", "ic_arrow_got", Look.gotFill, Modifier.weight(1f), onGot)
                 TintAction("ic_action_whatsapp", word(W.send_reminder), Look.leaf, Look.leafTint, size = 40, onClick = onRemind)
                 TintAction("ic_pdf_doc", word(W.statement_pdf), Look.clay, Look.clayTint, size = 40, onClick = onStatement)
                 TintAction("ic_edit", word(W.edit_party), c.inkSoft, Look.subtle, size = 40, onClick = onEdit)
@@ -520,9 +520,10 @@ private fun AccountChip(text: String, ink: Color, tint: Color, icon: String?, on
 internal fun WayButton(text: String, key: String?, icon: String, fill: Color, modifier: Modifier, onClick: () -> Unit) {
     Row(
         modifier.atLeastTall(40.dp).clip(RoundedCornerShape(12.dp)).background(fill)
-            // The way's own colour is dark by night too: an edge keeps the button's shape on the dark card (RK-247).
+            // By night an edge keeps the button's shape on the dark card (RK-247), and the hover darkens the lighter fill
+            // instead of paling it, so that the white words stay at 4.5:1 and more.
             .then(if (isDark()) Modifier.border(1.dp, Look.edge, RoundedCornerShape(12.dp)) else Modifier)
-            .press(RoundedCornerShape(12.dp), wash = Color.White.copy(alpha = 0.12f), onClick = onClick).padding(horizontal = 10.dp),
+            .press(RoundedCornerShape(12.dp), wash = if (isDark()) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.12f), onClick = onClick).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
     ) {
         Glyph(icon, Color.White, 16)
@@ -531,7 +532,7 @@ internal fun WayButton(text: String, key: String?, icon: String, fill: Color, mo
         if (key != null) {
             Spacer(Modifier.width(8.dp))
             Text(key, Modifier.border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(5.dp)).padding(horizontal = 5.dp),
-                color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                color = if (isDark()) Color.White else Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         }
     }
 }

@@ -26,7 +26,8 @@ import kotlin.math.min
  * the ink. Then the whole card is drawn once onto a [Recorder], which paints
  * nothing and notes each line's ink and each shape words must stay off. When
  * anything still touches, the card is laid out again a step tighter
- * ([nameScale], [rowScale]) until nothing does. A card that already fits, as
+ * ([nameScale], [rowScale]) until nothing does, and the contact lines keep of
+ * their extra size what there is room for ([fit]). A card that already fits, as
  * nearly every Latin one does, is drawn exactly as it always was.
  */
 object CardInk {
@@ -37,8 +38,52 @@ object CardInk {
     /** Words stay this far inside the card's cut edge. */
     const val EDGE = 12f
 
+    /**
+     * The owner's name and the contact lines stand this much larger than the
+     * designs first had them (the owner's choice, 23 Dec 2026): 27 px printed
+     * at about 5.7 points on a 3.5 inch card, 33 px at about 6.9.
+     */
+    const val LARGER = 1.22f
+
+    /** Parts in which that extra size can be given back: 0 keeps all of it, [GIVES] none. */
+    const val GIVES = 4
+
     /** Steps a card may be tightened by, 0 being the design as drawn. */
     const val STEPS = 14
+
+    /**
+     * How a card is laid out: [tight] of [STEPS] steps tighter than drawn, its
+     * contact lines having given back [given] of [GIVES] parts of [LARGER].
+     */
+    class Fit(val tight: Int, val given: Int) {
+        /** True while the contact lines keep some of their extra size. */
+        val grown: Boolean get() = given < GIVES
+        /** What is left of it: 1.22 down to 1. */
+        val growth: Float get() = 1f + (LARGER - 1f) * (GIVES - given) / GIVES
+        val nameScale: Float get() = nameScale(tight)
+        val rowScale: Float get() = growth * rowScale(tight)
+    }
+
+    /** The design as drawn. */
+    val DRAWN = Fit(0, 0)
+
+    /**
+     * The best [Fit] for a card, [wrong] saying how much touches on one: the
+     * least tightening on which nothing does with the lines at their first
+     * size, and of the extra size as much as still leaves it so. The larger
+     * letters therefore never cost a card its name's size or a word.
+     */
+    fun fit(wrong: (Fit) -> Float): Fit {
+        var tight = 0
+        var least = Float.MAX_VALUE
+        for (at in 0..STEPS) {
+            val w = wrong(Fit(at, GIVES))
+            if (w < least) { least = w; tight = at }
+            if (w == 0f) break
+        }
+        for (given in 0 until GIVES) Fit(tight, given).let { if (wrong(it) <= least) return it }
+        return Fit(tight, GIVES)
+    }
 
     /** The ink of one line about its baseline: [top] is negative above it. */
     class Span(val top: Float, val bottom: Float) {
@@ -71,6 +116,8 @@ object CardInk {
         val holds = ArrayList<RectF>()
         /** Contact lines left out for want of room. */
         var dropped = 0
+        /** Lines that lost letters, or shrank under their neighbours, only because they are set larger than drawn (see [LARGER]). */
+        var squeezed = 0
         /** Set while a letter is drawn as art (the hardware card's great initial). */
         var art = false
 
@@ -142,6 +189,7 @@ object CardInk {
                 val a = overlap(holds[i], holds[j])
                 if (a > 0f) out += Fault("two shapes meet", a)
             }
+            if (squeezed > 0) out += Fault("$squeezed lines too long for the larger letters", 1_000f * squeezed)
             if (dropped > 0) out += Fault("$dropped contact lines left out", 20_000f * dropped)
             return out
         }

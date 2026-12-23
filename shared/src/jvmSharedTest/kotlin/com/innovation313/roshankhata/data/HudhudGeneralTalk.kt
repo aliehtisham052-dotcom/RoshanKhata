@@ -61,7 +61,7 @@ object HudhudGeneralTalk {
         val v = (a as? Hudhud.Ask.Voice)?.change
         return when (want) {
             "SALAAM" -> a == Hudhud.Ask.Salaam || chat?.salaam == true
-            "HELLO" -> a == Hudhud.Ask.Hello
+            "HELLO" -> a == Hudhud.Ask.Hello || chat?.talk == Hudhud.Talk.MORNING
             "HOW" -> chat?.talk == Hudhud.Talk.HOW_ARE_YOU
             "THANKS" -> chat?.talk == Hudhud.Talk.THANKS
             "BYE" -> chat?.talk == Hudhud.Talk.BYE
@@ -103,11 +103,7 @@ object HudhudGeneralTalk {
         else -> HudhudDialogue.peopleOf(a).orEmpty()
     }
 
-    fun right(r: Row, a: Hudhud.Ask, b: Book): Boolean = r.expected.any { is1(it, a, b) } || (a == Hudhud.Ask.Today && morning(r))
-
-    /** "Good morning" is answered with what the day needs: the app's design since 2026 ([HudhudTest]), no miss of this suite. */
-    private fun morning(r: Row) = r.kind in setOf("greet", "other") && MORNING.any { r.said.contains(it) }
-    private val MORNING = listOf("good morning", "subah bakhair", "صبح بخیر", "صبح بخير", "گڈ مارننگ", "सुप्रभात", "শুভ সকাল", "صباح الخير", "selamat pagi")
+    fun right(r: Row, a: Hudhud.Ask, b: Book): Boolean = r.expected.any { is1(it, a, b) }
 
     /** One wrong reading, as it is reported. [opened]: talk that opened the shop's book. */
     data class Miss(val row: Row, val where: String, val got: String, val opened: Boolean) {

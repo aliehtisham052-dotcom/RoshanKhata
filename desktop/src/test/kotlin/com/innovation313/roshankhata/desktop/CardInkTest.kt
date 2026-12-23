@@ -107,7 +107,7 @@ class CardInkTest {
         for (w in intArrayOf(CardTemplates.W, 1225)) for (s in everyone) for (t in CardTemplates.all) {
             val rec = t.ink(data(s), w, CardTemplates.H)
             assertTrue("${t.id} ${s.lang.code} ${s.label}: the recorder heard no words", rec.lines.isNotEmpty())
-            for (f in rec.faults()) wrong += "${t.id} ${s.lang.code} ${s.label} w$w step ${t.step(data(s), w, CardTemplates.H)}: ${f.what}"
+            for (f in rec.faults()) wrong += "${t.id} ${s.lang.code} ${s.label} w$w: ${f.what}"
         }
         assertTrue("${wrong.size} faults:\n" + wrong.joinToString("\n"), wrong.isEmpty())
     }
@@ -138,9 +138,32 @@ class CardInkTest {
     }
 
     @Test
-    fun `a card that fits is drawn as it was designed`() {
-        for (s in ordinary.filter { it.lang.latin }) for (t in CardTemplates.all) {
-            assertEquals("${t.id} ${s.lang.code} was tightened", 0, t.step(data(s), CardTemplates.W, CardTemplates.H))
+    fun `a card that fits is drawn as it was designed, its contact lines 22 percent larger`() {
+        for (s in ordinary) for (t in CardTemplates.all) {
+            val fit = t.step(data(s), CardTemplates.W, CardTemplates.H)
+            val which = "${t.id} ${s.lang.code}"
+            if (s.lang.latin) assertEquals("$which was tightened", 0, fit.tight)
+            // Two cards are too full for all of it: English on Glass, whose address would go onto a second line, and Urdu on Auto.
+            val most = if (which == "104 en" || which == "117 ur") 2 else 0
+            assertTrue("$which gave back ${fit.given} of ${CardInk.GIVES} parts", fit.given <= most)
+        }
+    }
+
+    /** The owner's yes of 23 Dec 2026: every design, and never at the price of a word. */
+    @Test
+    fun `the owner's name and the contact lines are larger on every design, and no line loses its end for it`() {
+        val before = mapOf(103 to 24f, 104 to 32f)
+        for (s in ordinary.take(2)) for (t in CardTemplates.all) {
+            val c = Sizes()
+            t.draw(c, data(s), CardTemplates.W, CardTemplates.H, -1f)
+            val was = before[t.id] ?: 27f
+            val mail = c.of["shop@example.com"] ?: error("${t.id}: no email line")
+            assertTrue("${t.id} ${s.lang.code}: the email is $mail px, was $was", mail >= was * 1.1f)
+        }
+        for (s in long) for (t in CardTemplates.all) {
+            val said = t.ink(data(s), CardTemplates.W, CardTemplates.H).lines.map { it.words }
+            for (whole in listOf("0300 0000000", "0300 7654321", "shop@example.com", "facebook.com/sampleshop"))
+                assertTrue("${t.id} ${s.lang.code}: '$whole' is not whole", whole in said)
         }
     }
 
@@ -166,6 +189,12 @@ class CardInkTest {
         assertEquals("as much above the ink as below it", y + tall.top, 100f - (y + tall.bottom), 0.001f)
         assertEquals(1f, CardInk.nameScale(0), 0f)
         assertEquals(1f, CardInk.rowScale(4), 0f)
+        assertEquals("the contact lines stand 22% larger", 1.22f, CardInk.DRAWN.rowScale, 0.0001f)
+        assertEquals("and can give all of that back", 1f, CardInk.Fit(0, CardInk.GIVES).rowScale, 0f)
+        // A card on which nothing ever touches keeps it all; one that is tight at any size is laid out by the least tightening.
+        assertEquals("0/0", CardInk.fit { 0f }.let { "${it.tight}/${it.given}" })
+        assertEquals("3/2", CardInk.fit { if (it.tight >= 3 && it.given >= 2) 0f else 9f }.let { "${it.tight}/${it.given}" })
+        assertEquals("a fault no layout mends costs no size", "0/0", CardInk.fit { 5f }.let { "${it.tight}/${it.given}" })
         for (k in 1..CardInk.STEPS) {
             assertTrue(CardInk.nameScale(k) <= CardInk.nameScale(k - 1) && CardInk.nameScale(k) >= 0.42f)
             assertTrue(CardInk.rowScale(k) <= CardInk.rowScale(k - 1) && CardInk.rowScale(k) >= 0.8f)

@@ -165,11 +165,11 @@ class HudhudTest {
         assertEquals(Ask.Moved(listOf(2L), Window.THIS_WEEK, got = false), ask("Bashir ko is hafte kitna diya"))
     }
 
-    @Test fun `today's summary and good morning`() {
+    @Test fun `today's summary, and a good morning that only offers it`() {
         assertEquals(Ask.Today, ask("aaj ka khulasa"))
         assertEquals(Ask.Today, ask("What's on today?"))
-        assertEquals(Ask.Today, ask("good morning"))
-        assertEquals(Ask.Today, ask("صبح بخیر"))
+        assertEquals(Ask.Chat(Hudhud.Talk.MORNING), ask("good morning"))
+        assertEquals(Ask.Chat(Hudhud.Talk.MORNING), ask("صبح بخیر"))
     }
 
     @Test fun `salaam in Pakistan, the hour's own greeting elsewhere`() {
@@ -224,7 +224,7 @@ class HudhudTest {
 
     @Test fun `small talk never takes a figure, today's summary or an entry`() {
         assertEquals(Ask.Figure(Kind.SALES_TODAY), ask("shukriya, aaj ki bikri kitni hai"))
-        assertEquals(Ask.Today, ask("good morning"))
+        assertEquals(Ask.Chat(Hudhud.Talk.MORNING), ask("good morning"))
         val entry = ask("shukriya Bashir ko 500 diye")
         assertTrue("$entry", entry is Ask.Entry)
     }

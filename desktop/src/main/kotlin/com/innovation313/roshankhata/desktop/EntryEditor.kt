@@ -708,7 +708,7 @@ fun EntryEditor(
             }
         }) {
             CancelButton(onCancel)
-            FillButton(word(W.save), if (isGiven) c.gaveFill else Look.accent, enabled = amount != null && !busy && !checking.busy && !reading.busy) { trySave() }
+            FillButton(word(W.save), if (isGiven) Look.gaveFill else Look.accent, enabled = amount != null && !busy && !checking.busy && !reading.busy) { trySave() }
         }
     }
     overReturn?.let { (d, text) ->

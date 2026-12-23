@@ -299,7 +299,9 @@
   your phone, your staff's phone and the computer) share the same book this
   way. The book's key stays on your devices, sealed by the phone's own key
   store and, on the computer, by Windows for your user account; it is never
-  sent to a relay. While the app is closed, the relay may ask Google's Firebase
+  sent to a relay. So that nobody can fill the relay with false books, it counts
+  how many new books come from one internet address in a day; it keeps no address
+  for this, only a scrambled code made from it, which is useless the next day. While the app is closed, the relay may ask Google's Firebase
   Cloud Messaging to deliver a message to your phone: either one word
   ("rk-wake"), so the phone picks up what is waiting, or a small change itself,
   still sealed with the book's key, which Google carries but cannot read. Each

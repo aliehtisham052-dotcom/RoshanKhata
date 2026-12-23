@@ -90,6 +90,9 @@ object HudhudDialogue {
         val taken = (asked as? Hudhud.Ask.Guessed)?.ask ?: asked
         if (taken is Hudhud.Ask.Voice) return s
         if (taken is Hudhud.Ask.Look || taken is Hudhud.Ask.LookDone) return s.copy(pending = null)
+        // Today's account is offered under a "good morning" (BC-2912): "haan" takes it, as the tap does.
+        if (taken is Hudhud.Ask.Chat && taken.talk == Hudhud.Talk.MORNING)
+            return State(s.book, s.who, now).copy(pending = Hudhud.Ask.DidYouMean(listOf(Hudhud.Ask.Today)))
         if (ends(taken)) return State(s.book, s.who, now)
         // The reply plan's counts ([State.same], [State.misses]): a detour was answered, so no miss is owed after it.
         if (reverent || detour(taken)) return s.copy(pending = null, same = 0, misses = 0,
@@ -157,7 +160,7 @@ object HudhudDialogue {
 
     /** A greeting or a goodbye: the talk before is over. */
     private fun ends(a: Hudhud.Ask): Boolean =
-        a == Hudhud.Ask.Salaam || a == Hudhud.Ask.Hello || (a is Hudhud.Ask.Chat && (a.talk == Hudhud.Talk.BYE || a.salaam))
+        a == Hudhud.Ask.Salaam || a == Hudhud.Ask.Hello || (a is Hudhud.Ask.Chat && (a.talk == Hudhud.Talk.BYE || a.talk == Hudhud.Talk.MORNING || a.salaam))
 
     /** The question an answer asks back, which the next turn may answer: a choice, "whose?", which way, a guess. */
     private fun asksBack(a: Hudhud.Ask): Hudhud.Ask? = when (a) {
