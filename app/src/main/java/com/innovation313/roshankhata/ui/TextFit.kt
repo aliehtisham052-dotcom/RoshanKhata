@@ -172,7 +172,8 @@ object TextFit {
         if (view is TextView) {
             // A button's words are never cut once they are larger than designed (23 Dec 2026, BC-2563): it grows instead.
             // An auto-sized one keeps its one line, and WholeButton sets its own.
-            if (view is android.widget.Button && view !is WholeButton && view.maxLines == 1 &&
+            // Never a Chip: it is a Button to Android, but more than one line in it throws and closes the app (BC-2920).
+            if (view is android.widget.Button && view !is WholeButton && view !is com.google.android.material.chip.Chip && view.maxLines == 1 &&
                 androidx.core.widget.TextViewCompat.getAutoSizeTextType(view) == androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
                 view.maxLines = Int.MAX_VALUE
                 view.ellipsize = null

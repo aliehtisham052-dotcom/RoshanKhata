@@ -94,7 +94,8 @@ class PartyTypeDrawerTest {
         assertEquals("his balance does not move", balance, dao.liveBalance(zahid), 0.0)
         assertEquals(PaymentMethod.CASH, dao.getEntry(cash)!!.paymentMethod)
         for (id in listOf(cash, bank, sale!!)) assertEquals(EntryKind.MONEY, dao.getEntry(id)!!.entryKind)
-        for (id in listOf(back, unsaid)) assertEquals(EntryKind.NORMAL, dao.getEntry(id)!!.entryKind)
+        assertEquals(EntryKind.NORMAL, dao.getEntry(unsaid)!!.entryKind)
+        assertEquals("goods of his that came back stay a sale taken back (BC-2624)", EntryKind.SOLD, dao.getEntry(back)!!.entryKind)
         dao.restoreEntry(binned)
         assertEquals("put back from the bin it is in the drawer", 1_060.0, drawer(), 0.0)
         val kinds = dao.auditInOrder().filter { it.action == AuditAction.ENTRY_KIND_CHANGED }

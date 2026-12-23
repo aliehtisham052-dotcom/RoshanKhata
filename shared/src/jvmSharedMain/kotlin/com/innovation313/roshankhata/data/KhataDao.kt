@@ -245,10 +245,10 @@ interface KhataDao {
     @Transaction
     suspend fun setEntryKind(id: Long, kind: String, user: String? = Access.userName, allowedBy: String? = null): EntryKind.Refusal? {
         Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
-        val to = EntryKind.of(kind)
+        val to = EntryKind.shown(kind)
         val e = getEntry(id) ?: return EntryKind.Refusal.BINNED
         val from = EntryKind.of(e.entryKind)
-        if (from == to) return null
+        if (EntryKind.shown(from) == to) return null
         if (from == EntryKind.MONEY || to == EntryKind.MONEY) return EntryKind.Refusal.MONEY
         if (to == EntryKind.OPENING) {
             EntryKind.refusal(e, itemsOfEntry(id).isNotEmpty(), entryOwner(id))?.let { return it }
@@ -1296,7 +1296,7 @@ interface KhataDao {
                MIN(t.timestamp) AS firstAt, MAX(t.timestamp) AS lastAt, SUM(t.amount) AS total
         FROM transactions t
         JOIN parties p ON p.id = t.partyId
-        WHERE t.isDeleted = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' AND p.isDeleted = 0 AND p.isCustomer = 1
+        WHERE t.isDeleted = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind IN ('NORMAL', 'SOLD') AND p.isDeleted = 0 AND p.isCustomer = 1
         GROUP BY t.partyId
         HAVING COUNT(DISTINCT (t.timestamp + :zoneOffset) / 86400000) >= 3
         """
@@ -2851,6 +2851,17 @@ interface KhataDao {
     suspend fun clearEntryMethod(id: Long)
 
     /**
+     * What was sold to a customer, and the goods he brought back, marked [EntryKind.SOLD] as he is made a supplier (BC-2624):
+     * every row of his the sale figures count now, in the bin too. Not a loan, an opening balance or a return's refund, and
+     * not goods bought from him on a bill. [LiveSync] and [BookMerge] ask the same of a row that lands on his account later.
+     */
+    @Query("UPDATE transactions SET entryKind = 'SOLD' WHERE partyId = :partyId AND entryKind = 'NORMAL' AND isQarzeHasna = 0 " +
+        "AND id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND (isGiven = 1 OR (EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = transactions.id) " +
+        "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = transactions.id)))")
+    suspend fun keepSoldRows(partyId: Long): Int
+
+    /**
      * A party made a customer or a supplier (21 Dec 2026 review, L1, BC-1577), with its PARTY_TYPE_CHANGED row, in one
      * transaction. The drawer ([khataCashBetween]) counts an "I got" as cash for a customer, or for a supplier only when
      * it is MONEY; a supplier's old goods "I got" rows stored as Cash by the old default would, once he is a customer,
@@ -2863,6 +2874,9 @@ interface KhataDao {
      * with an ENTRY_KIND_CHANGED row; left as they were, they fell out of the cash-in of days already closed. Made a
      * customer again they keep the mark: a customer's "I got" is in the drawer and in money received with or without it.
      *
+     * And what was sold to him stays sold (BC-2624, the owner, 23 Dec 2026): [keepSoldRows]. The type change's own row in Who did
+     * what stands for these marks; no amount, date or balance moves.
+     *
      * Nothing else of the money changes. Returns how many rows were changed, or null when the party is gone or already of
      * that type (nothing written).
      */
@@ -2873,6 +2887,7 @@ interface KhataDao {
         updateParty(party.copy(isCustomer = toCustomer))
         log(AuditAction.PARTY_TYPE_CHANGED, user, "parties", partyId, if (toCustomer) "customer" else "supplier")
         if (!toCustomer) {
+            keepSoldRows(partyId)
             val paid = customerMoneyRows(partyId)
             for (e in paid) {
                 writeEntryKind(e.id, EntryKind.MONEY)
@@ -3006,7 +3021,7 @@ interface KhataDao {
         JOIN parties p ON p.id = t.partyId
         LEFT JOIN products pr ON pr.id = ei.productId
         LEFT JOIN bill_items bi ON bi.id = ei.billItemId
-        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isGiven = 1 AND t.isQarzeHasna = 0
           AND (ei.quantity IS NOT NULL OR ei.productId IS NOT NULL)
           AND t.timestamp >= :from AND t.timestamp <= :to
         ORDER BY t.timestamp ASC, t.id ASC, ei.lineNo ASC, ei.id ASC
@@ -3840,6 +3855,10 @@ interface KhataDao {
     // day it was brought in. Balances, statements and dues by age read every kind. And the counter's walk-in tickets ARE sales, though
     // they never touch a customer's khata: they are added from the sales table.
     //
+    // Nor lost when he is made a supplier (BC-2624, the owner, 23 Dec 2026): what was sold to him while he was a customer carries
+    // EntryKind.SOLD from the type change on and is a sale whatever he is now; what he is given after it is not. So every sale
+    // figure asks (a customer's NORMAL row, or a SOLD one), and a row is one or the other, never both.
+    //
     // Nor a customer in the recycle bin (BC-981, 14 Dec 2026): every money figure read across the book asks the party's own
     // flag (p.isDeleted = 0, or partyId NOT IN the binned parties where nothing joins them), as the balances, the day book and
     // the whole-ledger report always did. Binning a customer bins his entries here, but live sync is row by row: an entry
@@ -3850,7 +3869,7 @@ interface KhataDao {
     /** Total value of sales between two timestamps: khata sales and the counter's walk-in tickets. */
     @Query("SELECT (SELECT COALESCE(SUM(t.amount), 0) FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0 " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to) + " +
            "(SELECT COALESCE(SUM(grandTotal), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' AND partyId IS NULL " +
@@ -3865,7 +3884,7 @@ interface KhataDao {
      */
     @Query("SELECT COUNT(*) AS count, COALESCE(SUM(t.amount), 0) AS total FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0 " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND NOT EXISTS (SELECT 1 FROM entry_items g WHERE g.entryId = t.id AND (g.quantity IS NOT NULL OR g.productId IS NOT NULL)) " +
            "AND (SELECT COUNT(*) FROM entry_items c WHERE c.entryId = t.id) < 2 " +
@@ -3875,7 +3894,7 @@ interface KhataDao {
     /** How many sales (entry count, and walk-in tickets) between two timestamps. */
     @Query("SELECT (SELECT COUNT(*) FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0 " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to) + " +
            "(SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'done' AND partyId IS NULL " +
@@ -3890,7 +3909,7 @@ interface KhataDao {
     @Query("SELECT MIN(firstAt) FROM (" +
            "SELECT MIN(t.timestamp) AS firstAt FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0 " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "UNION ALL " +
            "SELECT MIN(timestamp) AS firstAt FROM sales WHERE isDeleted = 0 AND status = 'done' AND partyId IS NULL)")
@@ -3910,7 +3929,7 @@ interface KhataDao {
            "SELECT COALESCE(pr.name, ei.itemName) AS name, ei.quantity AS qty, ei.unit AS unit, 1 AS lines " +
            "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
            "JOIN parties p ON p.id = t.partyId LEFT JOIN products pr ON pr.id = ei.productId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0 " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "AND ei.itemName IS NOT NULL AND ei.itemName != '' AND ei.quantity IS NOT NULL " +
            "UNION ALL " +
@@ -3968,7 +3987,7 @@ interface KhataDao {
      */
     @Query("SELECT p.name AS name, SUM(t.amount) AS total " +
            "FROM transactions t JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0 " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "GROUP BY t.partyId ORDER BY total DESC LIMIT :limit")
@@ -3989,7 +4008,7 @@ interface KhataDao {
                ei.isBonus AS isBonus
         FROM transactions t JOIN parties p ON p.id = t.partyId
         LEFT JOIN entry_items ei ON ei.entryId = t.id
-        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0
           AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
           AND t.timestamp >= :from AND t.timestamp < :to
         ORDER BY t.partyId, t.timestamp, t.id
@@ -4155,6 +4174,8 @@ interface KhataDao {
         // copy of the stored row or the form's choice), and only on a supplier's "I got" with no goods.
         val kind = EntryKind.of(stored?.entryKind ?: entry.entryKind).let { was ->
             when {
+                // Sold to him while he was a customer (BC-2624): an amount or a rate put right does not unsell it.
+                was == EntryKind.SOLD && (entry.isGiven || items.isNotEmpty()) -> EntryKind.SOLD
                 items.isNotEmpty() -> EntryKind.NORMAL
                 was == EntryKind.OPENING -> EntryKind.OPENING
                 !entry.isGiven && EntryKind.of(entry.entryKind) == EntryKind.MONEY -> EntryKind.MONEY
@@ -4187,7 +4208,7 @@ interface KhataDao {
         FROM entry_items ei
         JOIN transactions t ON t.id = ei.entryId
         JOIN parties p ON p.id = t.partyId
-        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isGiven = 1 AND t.isQarzeHasna = 0
           AND t.timestamp >= :from AND t.timestamp <= :to
         GROUP BY t.id
         HAVING COUNT(*) > 1
@@ -6112,7 +6133,7 @@ interface KhataDao {
                s.taxPercent AS taxPercent, i.productId AS productId, COALESCE(p.name, i.itemName) AS itemName, p.category AS category,
                i.quantity AS quantity, i.unit AS unit, i.rate AS rate, i.discount AS discount, i.costRate AS costRate,
                i.taxRate AS taxRate, i.taxAmount AS taxAmount, i.taxIncluded AS taxIncluded,
-               s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount, NULL AS spread
+               s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount, NULL AS spread, s.roundOff AS saleRoundOff, NULL AS roundShare
         FROM sale_items i JOIN sales s ON s.id = i.saleId LEFT JOIN products p ON p.id = i.productId
         WHERE s.isDeleted = 0 AND s.status = 'done' AND i.isDeleted = 0 AND s.timestamp >= :from AND s.timestamp < :to
           AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
@@ -6136,7 +6157,7 @@ interface KhataDao {
         FROM transactions t JOIN parties p ON p.id = t.partyId
         LEFT JOIN entry_items ei ON ei.entryId = t.id
         LEFT JOIN products pr ON pr.id = ei.productId
-        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0
           AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
           AND t.id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL AND isDeleted = 0 AND status = 'done')
           AND t.timestamp >= :from AND t.timestamp < :to
@@ -6158,7 +6179,7 @@ interface KhataDao {
         FROM transactions t JOIN parties p ON p.id = t.partyId
         JOIN entry_items ei ON ei.entryId = t.id
         LEFT JOIN products pr ON pr.id = ei.productId
-        WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0
           AND t.id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL)
           AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
           AND t.timestamp >= :from AND t.timestamp < :to
@@ -6175,7 +6196,7 @@ interface KhataDao {
         """
         SELECT ri.quantity AS quantity, si.quantity AS soldQuantity, si.rate AS rate, si.discount AS discount, si.costRate AS costRate,
                si.taxAmount AS taxAmount, si.taxIncluded AS taxIncluded, s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount,
-               si.id AS saleItemId, s.id AS saleId, si.productId AS productId, NULL AS spread,
+               si.id AS saleItemId, s.id AS saleId, si.productId AS productId, NULL AS spread, s.roundOff AS saleRoundOff, NULL AS roundShare,
                (SELECT COALESCE(SUM(ri2.quantity), 0) FROM sale_return_items ri2 JOIN sale_returns r2 ON r2.id = ri2.returnId
                  WHERE ri2.saleItemId = ri.saleItemId AND ri2.isDeleted = 0 AND r2.isDeleted = 0 AND r2.status = 'done'
                    AND (r2.timestamp < r.timestamp OR (r2.timestamp = r.timestamp AND ri2.id < ri.id))) AS backBefore
@@ -6194,7 +6215,7 @@ interface KhataDao {
                s.taxPercent AS taxPercent, i.productId AS productId, COALESCE(p.name, i.itemName) AS itemName, p.category AS category,
                i.quantity AS quantity, i.unit AS unit, i.rate AS rate, i.discount AS discount, i.costRate AS costRate,
                i.taxRate AS taxRate, i.taxAmount AS taxAmount, i.taxIncluded AS taxIncluded,
-               s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount, NULL AS spread
+               s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount, NULL AS spread, s.roundOff AS saleRoundOff, NULL AS roundShare
         FROM sale_items i JOIN sales s ON s.id = i.saleId LEFT JOIN products p ON p.id = i.productId
         WHERE s.isDeleted = 0 AND s.status = 'done' AND i.isDeleted = 0 AND s.partyId IS NULL
           AND s.timestamp >= :from AND s.timestamp < :to
@@ -6208,7 +6229,7 @@ interface KhataDao {
         """
         SELECT ri.quantity AS quantity, si.quantity AS soldQuantity, si.rate AS rate, si.discount AS discount, si.costRate AS costRate,
                si.taxAmount AS taxAmount, si.taxIncluded AS taxIncluded, s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount,
-               si.id AS saleItemId, s.id AS saleId, si.productId AS productId, NULL AS spread,
+               si.id AS saleItemId, s.id AS saleId, si.productId AS productId, NULL AS spread, s.roundOff AS saleRoundOff, NULL AS roundShare,
                (SELECT COALESCE(SUM(ri2.quantity), 0) FROM sale_return_items ri2 JOIN sale_returns r2 ON r2.id = ri2.returnId
                  WHERE ri2.saleItemId = ri.saleItemId AND ri2.isDeleted = 0 AND r2.isDeleted = 0 AND r2.status = 'done'
                    AND (r2.timestamp < r.timestamp OR (r2.timestamp = r.timestamp AND ri2.id < ri.id))) AS backBefore
@@ -6273,7 +6294,7 @@ interface KhataDao {
             UNION
             SELECT ei.productId AS productId FROM entry_items ei JOIN transactions t ON t.id = ei.entryId
             JOIN parties pt ON pt.id = t.partyId
-            WHERE t.isDeleted = 0 AND t.isGiven = 1 AND pt.isDeleted = 0 AND pt.isCustomer = 1 AND ei.productId IS NOT NULL AND t.timestamp >= :since
+            WHERE t.isDeleted = 0 AND t.isGiven = 1 AND pt.isDeleted = 0 AND (pt.isCustomer = 1 OR t.entryKind = 'SOLD') AND ei.productId IS NOT NULL AND t.timestamp >= :since
         )
         """
     )

@@ -9,7 +9,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
-import android.provider.Settings
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -48,11 +47,7 @@ class CardPreviewView @JvmOverloads constructor(
         }
     }
 
-    private fun motionOn(): Boolean = try {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    } catch (e: Exception) {
-        true
-    }
+    private fun motionOn(): Boolean = Motion.enabled(context)
 
     /** Show [t] filled with [d]. A change of design plays the turn-in. */
     fun show(t: CardTemplates.Template, d: CardTemplates.CardData) {

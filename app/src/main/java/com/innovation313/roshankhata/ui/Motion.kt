@@ -56,8 +56,12 @@ object Motion {
         }.start()
     }
 
-    /** False when the owner turned animations off on the phone. */
-    fun enabled(context: Context): Boolean = runCatching {
+    /**
+     * False when the owner turned animations off on the phone, or when the phone did so itself: a battery saver takes every
+     * animation's time to nothing without touching the setting (23 Dec 2026, BC-2921), and one that starts again when it ends
+     * would then start again on every frame.
+     */
+    fun enabled(context: Context): Boolean = (android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()) && runCatching {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
     }.getOrDefault(true)
 

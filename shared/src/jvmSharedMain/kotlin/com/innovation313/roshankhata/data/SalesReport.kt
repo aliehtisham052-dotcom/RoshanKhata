@@ -33,7 +33,10 @@ data class SoldLine(
      * BC-252): set, [revenue] is this figure; null (a ticket with no discount, or a line read alone) and [revenue]
      * works the share out as before. Lines of one ticket then add up to the ticket's own total exactly.
      */
-    val spread: Double? = null
+    val spread: Double? = null,
+    /** The ticket's round-off (1,003.40 taken as 1,003: -0.40), and this line's share of it once cut over all its lines ([SoldLines.spread]). */
+    val saleRoundOff: Double? = null,
+    val roundShare: Double? = null
 ) {
     /**
      * What the line brought in: its share of the ticket's own discount taken
@@ -52,12 +55,24 @@ data class SoldLine(
         val inside = if (taxIncluded == true) taxAmount ?: 0.0 else 0.0
         return LineMath.round(SaleMath.lineTotal(quantity, rate, discount) * share - inside)
     }
+    /**
+     * The line's share of its ticket's rounding (the owner, 23 Dec 2026, BC-2902): money he did or did not take, so it is in every
+     * profit, and in no revenue, tax or register: those say what the goods were sold at.
+     */
+    val rounding: Double get() = roundShare ?: run {
+        val sub = saleSubtotal ?: 0.0; val off = saleRoundOff ?: 0.0
+        if (sub > 0.0 && off != 0.0) LineMath.round(off * SaleMath.lineTotal(quantity, rate, discount) / sub) else 0.0
+    }
+    /** What a profit is worked out from: [revenue] and [rounding]. */
+    val earned: Double get() = LineMath.round(revenue + rounding)
+    /** Goods given free (marked free, a rate of nought, or no rate where the priced goods made the whole bill) whose cost is known. */
+    val givenFree: Boolean get() = rate == 0.0 && cost != null
     /** Multiplied in decimals, as every line's price is (BC-2791): 2.25 x 20.42 is 45.945, and as a binary product it fell to 45.94. */
     val cost: Double? get() = LineMath.lineTotal(quantity, costRate)
 }
 
 /**
- * The counter's sold lines with each ticket's discount shared over its lines to the coin (BC-252). [KhataSales] does
+ * The counter's sold lines with each ticket's discount, and its round-off (BC-2902), shared over its lines to the coin (BC-252). [KhataSales] does
  * the same for a khata entry's goods as it builds them.
  */
 object SoldLines {
@@ -65,7 +80,8 @@ object SoldLines {
     /**
      * [lines] in the same order, each ticket's lines carrying [SoldLine.spread] when the ticket has a discount: the
      * ticket's own goods less its discount, shared over its lines by their worth (largest remainder, [TicketSpread]),
-     * then any tax that was inside a line's price taken off it. Lines of a ticket with no discount, or with nothing
+     * then any tax that was inside a line's price taken off it; and [SoldLine.roundShare] when the ticket was rounded, cut
+     * the same way. Lines of a ticket with neither, or with nothing
      * sound to share, and lines that already carry a spread, are returned as they are.
      */
     fun spread(lines: List<SoldLine>): List<SoldLine> {
@@ -76,12 +92,17 @@ object SoldLines {
             val head = ls.first().value
             val sub = head.saleSubtotal ?: continue
             val off = (head.saleDiscount ?: 0.0).coerceAtLeast(0.0)
-            if (sub <= 0.0 || off <= 0.0) continue
-            val taxable = Money.minor(sub, d) - Money.minor(off.coerceAtMost(sub), d)
+            val round = Money.minor(head.saleRoundOff ?: 0.0, d)
+            if (sub <= 0.0 || off <= 0.0 && round == 0L) continue
             val weights = ls.map { Money.minor(SaleMath.lineTotal(it.value.quantity, it.value.rate, it.value.discount), d) }
+            if (round != 0L) TicketSpread.shares(kotlin.math.abs(round), weights)?.forEachIndexed { k, coins ->
+                out[ls[k].index] = out[ls[k].index].copy(roundShare = TicketSpread.figure(if (round < 0) -coins else coins, d))
+            }
+            if (off <= 0.0) continue
+            val taxable = Money.minor(sub, d) - Money.minor(off.coerceAtMost(sub), d)
             val shares = TicketSpread.shares(taxable, weights) ?: continue
             ls.forEachIndexed { k, iv ->
-                val l = iv.value
+                val l = out[iv.index]
                 val inside = if (l.taxIncluded == true) l.taxAmount ?: 0.0 else 0.0
                 out[iv.index] = l.copy(spread = Money.round(TicketSpread.figure(shares[k], d) - inside, d))
             }
@@ -112,8 +133,10 @@ data class KhataSaleRow(
  * amount — what Sale Insights counts — spread over its goods. Priced goods take their share of it (an
  * amount under the goods' value is a discount spread over them; one over it leaves the rest as a line of
  * no item); a lone goods line with no rate takes the whole amount; free goods and goods with no rate count
- * their quantity at nothing (a rate written as 0 is free goods too, and their cost counts; several unpriced lines cannot be told apart, so their money is a line of no
- * item, and their cost is not said either: a cost beside no money reads as a loss, BC-2623); a sale with no goods
+ * their quantity at nothing. A rate written as 0 is free goods too, and so is an item with no rate when the priced goods already
+ * make up the whole amount (the owner, 23 Dec 2026, BC-2901): nothing was asked for it, and its cost counts. Where they do not,
+ * what is left over is its price or somebody's freight, nobody can say which: that money is a line of no item, and the cost of
+ * the unpriced goods is not said either (a cost beside no money reads as a loss, BC-2623). A sale with no goods
  * is one line of no item ("" — the views word it, srep_no_goods). A line's cost
  * is its product's ([Cost.perUnit]) in the product's own unit, else unknown.
  * Each sale is its own ticket in the counts (a negative id, never a counter ticket's).
@@ -207,7 +230,7 @@ object KhataSales {
                         val q = r.quantity ?: 0.0
                         if ((r.quantity ?: 0.0) > 0.0 && (r.rate ?: 0.0) > 0.0 && r.isBonus != true) {
                             out += line(r, q, r.rate!!, costRate(r, q), sub = value, off = off, spread = TicketSpread.figure(cut.shares[k++], d))
-                        } else out += line(r, q, 0.0, if (r.isBonus == true || r.rate == 0.0) costRate(r, q) else null)   // a rate of nought is a price: given free, and it cost what it cost
+                        } else out += line(r, q, 0.0, if (r.isBonus == true || r.rate == 0.0 || r.rate == null && priced.isNotEmpty() && cut.rest == 0L) costRate(r, q) else null)   // given free, and it cost what it cost
                     }
                     if (cut.rest > 0L) out += line(null, 1.0, TicketSpread.figure(cut.rest, d), null, spread = TicketSpread.figure(cut.rest, d))
                 }
@@ -250,7 +273,10 @@ data class ReturnedLine(
      */
     val backBefore: Double = 0.0,
     /** The product that came back, for Insights' figure per product; null for goods of no product. */
-    val productId: Long? = null
+    val productId: Long? = null,
+    /** The ticket's round-off, and the sold line's share of it ([SoldLine.roundShare]). */
+    val saleRoundOff: Double? = null,
+    val roundShare: Double? = null
 ) {
     val revenue: Double get() {
         if (soldQuantity <= 0.0) return 0.0
@@ -259,6 +285,17 @@ data class ReturnedLine(
         val through = ((backBefore + quantity) / soldQuantity).coerceIn(0.0, 1.0)
         return LineMath.round(LineMath.round(line * through) - LineMath.round(line * before))
     }
+    /** Its share of the rounding its sold line carried, cumulative as [revenue] is: a rounded ticket all brought back leaves no profit and no loss. */
+    val rounding: Double get() {
+        if (soldQuantity <= 0.0) return 0.0
+        val line = soldLine().rounding
+        if (line == 0.0) return 0.0
+        val before = (backBefore / soldQuantity).coerceIn(0.0, 1.0)
+        val through = ((backBefore + quantity) / soldQuantity).coerceIn(0.0, 1.0)
+        return LineMath.round(LineMath.round(line * through) - LineMath.round(line * before))
+    }
+    /** What comes off a profit's money: [revenue] and [rounding]. */
+    val earned: Double get() = LineMath.round(revenue + rounding)
     /** Its share of what the sold line cost, cumulative as [revenue] is (BC-2622): the parts of a line give back its cost, not a coin more or less. */
     val cost: Double? get() {
         val rate = costRate ?: return null
@@ -273,7 +310,8 @@ data class ReturnedLine(
     internal fun soldLine(): SoldLine = SoldLine(
         saleId = saleId, timestamp = 0, customerName = null, createdBy = null, taxPercent = null, productId = null, itemName = "",
         category = null, quantity = soldQuantity, unit = null, rate = rate, discount = discount, costRate = costRate,
-        taxAmount = taxAmount, taxIncluded = taxIncluded, saleSubtotal = saleSubtotal, saleDiscount = saleDiscount
+        taxAmount = taxAmount, taxIncluded = taxIncluded, saleSubtotal = saleSubtotal, saleDiscount = saleDiscount,
+        saleRoundOff = saleRoundOff, roundShare = roundShare
     )
 }
 
@@ -297,23 +335,26 @@ object ReturnedLines {
 
     /**
      * [line] with the spread of its own sold line, found by cutting its ticket's discount over [ticket] (every line of the
-     * ticket, [SoldLines.spread]'s way). Unchanged when the ticket had no discount, the sold line is not among [ticket],
+     * ticket, [SoldLines.spread]'s way), and its share of the ticket's round-off. Unchanged when the ticket had neither, the sold line is not among [ticket],
      * or there is nothing sound to share.
      */
     fun spreadOf(line: ReturnedLine, ticket: List<TicketLine>): ReturnedLine {
-        val off = line.saleDiscount ?: 0.0
-        if (line.soldQuantity <= 0.0 || off <= 0.0 || (line.saleSubtotal ?: 0.0) <= 0.0) return line
+        if (line.soldQuantity <= 0.0 || plain(line) || (line.saleSubtotal ?: 0.0) <= 0.0) return line
         val whole = ticket.map { t ->
             SoldLine(
                 saleId = line.saleId, timestamp = 0, customerName = null, createdBy = null, taxPercent = null, productId = null,
                 itemName = "", category = null, quantity = t.quantity, unit = null, rate = t.rate, discount = t.discount, costRate = null,
-                taxAmount = t.taxAmount, taxIncluded = t.taxIncluded, saleSubtotal = line.saleSubtotal, saleDiscount = line.saleDiscount
+                taxAmount = t.taxAmount, taxIncluded = t.taxIncluded, saleSubtotal = line.saleSubtotal, saleDiscount = line.saleDiscount,
+                saleRoundOff = line.saleRoundOff
             )
         }
         val at = ticket.indexOfFirst { it.saleItemId == line.saleItemId }
         if (at < 0) return line
-        return line.copy(spread = SoldLines.spread(whole)[at].revenue)
+        return SoldLines.spread(whole)[at].let { line.copy(spread = it.revenue, roundShare = it.rounding) }
     }
+
+    /** A ticket with no discount and no round-off: its lines are what they say. */
+    private fun plain(line: ReturnedLine): Boolean = (line.saleDiscount ?: 0.0) <= 0.0 && (line.saleRoundOff ?: 0.0) == 0.0
 
     /**
      * What is left of a sold line to come back: [sold] less [back], a quantity kept to six places by the units contract
@@ -325,7 +366,7 @@ object ReturnedLines {
     suspend fun spread(returned: List<ReturnedLine>, ticketLines: suspend (Long) -> List<TicketLine>): List<ReturnedLine> {
         val tickets = HashMap<Long, List<TicketLine>>()
         return returned.map { r ->
-            if ((r.saleDiscount ?: 0.0) <= 0.0) r
+            if (plain(r)) r
             else spreadOf(r, tickets.getOrPut(r.saleId) { ticketLines(r.saleId) })
         }
     }
@@ -346,18 +387,22 @@ class SalesReport(
     /** What the returned goods had cost (where known): they are back on the shelf. */
     val returnedCost: Double = 0.0,
     /** What those same goods (the ones whose cost is known) had brought in when sold ([ReturnedLine.revenue]). */
-    val returnedRevenue: Double = 0.0
+    val returnedRevenue: Double = 0.0,
+    /** The rounding those goods' tickets carried, their share of it ([ReturnedLine.rounding]). */
+    val returnedRounding: Double = 0.0
 ) {
 
-    data class Row(val key: String, val count: Int, val quantity: Double, val revenue: Double, val cost: Double?) {
-        val profit: Double? get() = cost?.let { LineMath.round(revenue - it) }
+    data class Row(val key: String, val count: Int, val quantity: Double, val revenue: Double, val cost: Double?,
+                   /** Its share of its tickets' rounding: in the profit, not in the revenue (BC-2902). */
+                   val rounding: Double = 0.0) {
+        val profit: Double? get() = cost?.let { LineMath.round(revenue + rounding - it) }
     }
 
     private fun group(key: (SoldLine) -> String): List<Row> =
         lines.groupBy(key).map { (k, ls) ->
             val costKnown = ls.all { it.cost != null }
             Row(k, ls.map { it.saleId }.distinct().size, ls.sumOf { it.quantity }, LineMath.round(ls.sumOf { it.revenue }),
-                if (costKnown) LineMath.round(ls.sumOf { it.cost!! }) else null)
+                if (costKnown) LineMath.round(ls.sumOf { it.cost!! }) else null, LineMath.round(ls.sumOf { it.rounding }))
         }.sortedByDescending { it.revenue }
 
     /**
@@ -405,9 +450,12 @@ class SalesReport(
      * its sale was counted, and only where its cost is known (22 Oct 2026, the
      * review: the whole refund, tax and unknown-cost goods included, came off
      * a revenue that held none of them). The report says how much of the
-     * revenue this covers ([costKnownRevenue]); nothing is guessed for the rest.
+     * revenue this covers ([costKnownRevenue]); nothing is guessed for the rest. The rounding of those goods' tickets
+     * is in it ([rounding], BC-2902).
      */
-    val grossProfit: Double get() = LineMath.round(costKnownRevenue - cost - (returnedRevenue - returnedCost))
+    val grossProfit: Double get() = LineMath.round(costKnownRevenue + rounding - cost - (returnedRevenue - returnedCost))
+    /** What rounding the tickets to a whole figure took or gave, on the goods whose cost is known, less what went back with a return. */
+    val rounding: Double get() = LineMath.round(lines.filter { it.cost != null }.sumOf { it.rounding } - returnedRounding)
     /** Gross profit less the expenses in the window: the cashbook's and the staff's pay (the walk-ins' refunds are not expenses — they are the returns). */
     val netProfit: Double get() = LineMath.round(grossProfit - expenses)
 
@@ -500,7 +548,8 @@ class SalesReport(
                 from, to, lines, LineMath.round(expenses),
                 LineMath.round(returns + khataBack.distinctBy { it.entryId }.sumOf { it.amount }), dead,
                 returnedCost = LineMath.round(returned.sumOf { it.cost!! } + khataBackLines.sumOf { it.cost!! }),
-                returnedRevenue = LineMath.round(returned.sumOf { it.revenue } + khataBackLines.sumOf { it.revenue })
+                returnedRevenue = LineMath.round(returned.sumOf { it.revenue } + khataBackLines.sumOf { it.revenue }),
+                returnedRounding = LineMath.round(returned.sumOf { it.rounding })
             )
         }
     }

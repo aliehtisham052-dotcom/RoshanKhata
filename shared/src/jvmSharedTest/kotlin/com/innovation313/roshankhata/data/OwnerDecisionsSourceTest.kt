@@ -125,7 +125,7 @@ class OwnerDecisionsSourceTest {
         assertTrue(form.contains("changes.joinToString(\", \") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy)"))
         assertTrue(form.contains("dao.addProduct(fresh, allowedBy)"))
         // What the shop paid stays shut with the PIN too: a cashier would read it.
-        assertTrue(form.contains("isEnabled = mayPrice && maySeeCost") && form.contains("val maySeeCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)\n"))
+        assertTrue(form.contains("isEnabled = mayPrice && maySeeCost") && form.lines().any { it.trim() == "val maySeeCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)" })
         assertTrue(phone("ProductsActivity.kt").contains("keep = formKeep, typedBefore = typed, allowedBy = by)"))
         assertEquals("both of the bill's doors", 2, Regex("pinOpensPrices = false").findAll(phone("BillsActivity.kt")).count())
     }

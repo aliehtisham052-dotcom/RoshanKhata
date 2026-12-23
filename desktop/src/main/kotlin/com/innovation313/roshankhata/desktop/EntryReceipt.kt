@@ -298,7 +298,7 @@ fun EntryReceiptCard(
     }
     if (choosingKind && e != null) {
         val kinds = listOf(com.innovation313.roshankhata.data.EntryKind.NORMAL, com.innovation313.roshankhata.data.EntryKind.OPENING)
-        val now = com.innovation313.roshankhata.data.EntryKind.of(e.entryKind)
+        val now = com.innovation313.roshankhata.data.EntryKind.shown(e.entryKind)
         PickDialog(word(W.entry_kind_title), listOf(word(W.entry_kind_normal), word(W.pdf_stmt_opening)), chosen = kinds.indexOf(now), onPick = { i ->
             choosingKind = false
             val to = kinds[i]

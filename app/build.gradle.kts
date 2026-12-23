@@ -455,3 +455,20 @@ val generateWordIds by tasks.registering {
 android.sourceSets.getByName("main").java.srcDir(generateWordIds.map { it.outputs.files.singleFile })
 
 tasks.named("preBuild") { dependsOn(generateWordIds) }
+
+// A test that never ends once held CI for over an hour and no line said which (23 Dec 2026, BC-2921): each class is named as it
+// begins, a failure says its own message, as in the shared and desktop modules, and the whole set is stopped after 45 minutes.
+tasks.withType<Test>().configureEach {
+    timeout.set(java.time.Duration.ofMinutes(45))
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStackTraces = false
+    }
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) { suite.className?.let { println("begins: $it") } }
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) = Unit
+        override fun beforeTest(testDescriptor: TestDescriptor) = Unit
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) = Unit
+    })
+}

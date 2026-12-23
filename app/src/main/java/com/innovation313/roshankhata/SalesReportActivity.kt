@@ -157,6 +157,7 @@ class SalesReportActivity : BaseActivity() {
             getString(R.string.srep_col_count) + ": " + r.saleCount + "\n" +
             getString(R.string.srep_returns) + ": " + Format.money(r.returnsTotal) + "\n" +
             getString(R.string.srep_cost) + ": " + Format.money(r.cost) + "\n" +
+            (if (com.innovation313.roshankhata.data.Money.isZero(r.rounding)) "" else getString(R.string.pos_round_off) + ": " + Format.ltr(Format.signedIfNegative(r.rounding)) + "\n") +
             getString(R.string.srep_gross) + ": " + (r.grossOrNull?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "–") + "\n" +
             getString(R.string.srep_expenses) + ": " + Format.money(r.expenses) + "\n" +
             // Only when every item sold has its cost (25 Oct 2026, the audit; SalesReport.costComplete).

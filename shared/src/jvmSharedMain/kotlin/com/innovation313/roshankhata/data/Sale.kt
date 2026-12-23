@@ -405,8 +405,8 @@ object SaleMath {
             val c = i.costRate ?: return null
             cost = cost.add(BigDecimal.valueOf(c).multiply(BigDecimal.valueOf(i.quantity)))
         }
-        // Tax inside the prices is the government's, not the shop's.
-        return LineMath.round(totals.taxable - totals.taxIncluded - cost.toDouble())
+        // Tax inside the prices is the government's, not the shop's; the ticket's rounding is the shop's (BC-2902).
+        return LineMath.round(totals.taxable - totals.taxIncluded + totals.roundOff - cost.toDouble())
     }
 }
 

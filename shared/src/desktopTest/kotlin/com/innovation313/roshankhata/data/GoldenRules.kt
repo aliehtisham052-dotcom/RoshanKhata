@@ -99,7 +99,7 @@ internal object GoldenRules {
         // The day report's profit is the counter's: the same tickets' profit on the sales report's own lines.
         whole.profit?.let { z ->
             val sold = SoldLines.spread(dao.soldLinesBetween(whole.from, whole.to)); val back = ReturnedLines.spread(dao, dao.returnedLinesBetween(whole.from, whole.to))
-            same("$label: the counter's profit, the day report and the sales report", sold.sumOf { it.revenue - it.cost!! } - back.sumOf { it.revenue - it.cost!! }, z)
+            same("$label: the counter's profit, the day report and the sales report", sold.sumOf { it.earned - it.cost!! } - back.sumOf { it.earned - it.cost!! }, z)
         }
     }
 }

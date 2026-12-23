@@ -11,7 +11,6 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
-import android.provider.Settings
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.AttributeSet
@@ -317,11 +316,7 @@ class PosterMotionView @JvmOverloads constructor(context: Context, attrs: Attrib
     private var spec = PosterMotion.Spec()
     private val cache = PosterMotion.Cache()
     private val start = SystemClock.uptimeMillis()
-    private val animate = try {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    } catch (e: Exception) {
-        true
-    }
+    private val animate = Motion.enabled(context)
 
     fun show(s: PosterMotion.Spec) {
         spec = s

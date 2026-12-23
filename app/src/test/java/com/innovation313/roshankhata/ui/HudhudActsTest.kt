@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.ui
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.os.Looper
 import android.provider.Settings
@@ -33,7 +34,11 @@ class HudhudActsTest {
     private lateinit var acts: HudhudActs
     private val wings = ArrayList<Boolean?>()
 
+    /** The phone's own speed of animations; the test runner has them off, as a battery saver has. */
+    private fun speed(scale: Float) = ValueAnimator::class.java.getDeclaredMethod("setDurationScale", Float::class.javaPrimitiveType).run { isAccessible = true; invoke(null, scale) }
+
     @Before fun open() {
+        speed(1f)
         activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         stage = View(activity)
         shadow = View(activity)
@@ -47,7 +52,7 @@ class HudhudActsTest {
         acts = HudhudActs(stage, shadow) { wings += it }
     }
 
-    @After fun close() { acts.stop() }
+    @After fun close() { acts.stop(); speed(0f) }
 
     private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
@@ -120,6 +125,16 @@ class HudhudActsTest {
         } finally {
             Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         }
+    }
+
+    /** A battery saver leaves the setting at 1 and gives every animation no time: a loop that starts again at its end never rested (BC-2921). */
+    @Test fun `with a battery saver nothing moves and nothing starts over`() {
+        speed(0f)
+        acts.loop(HudhudActs.Loop.LOOK)
+        acts.play(HudhudMotion.Act.FLAP)
+        pass(500)
+        assertFalse(acts.busy)
+        inHisPlace()
     }
 
     @Test fun `each act he is asked for has its movement`() {

@@ -1051,7 +1051,8 @@
     <string name="insights_up">\u25b2 Pichhle mahine ke inhi dinon se %1$d%% zyada (%2$s)</string>
     <string name="insights_down">\u25bc Pichhle mahine ke inhi dinon se %1$d%% kam (%2$s)</string>
     <string name="insights_no_compare">Farokht ka pehla mahina \u2014 muwazne ke liye abhi kuch nahi.</string>
-    <string name="insights_amount_only">Is mein se sirf raqam wale indiraaj, jin mein maal nahi likha: %1$d · %2$s. Khareed o farokht ka register inhein shumar nahi karta.</string>
+    <string name="insights_two_sales">Maal wali farokht (register ka total): %1$s\nBaghair maal likhi farokht, sirf raqam (%2$d): %3$s</string>
+    <string name="insights_free_goods">Muft diya gaya maal: is ki lagat %1$s munafe mein se kaat li gayi. Jis cheez ka rate na likha ho aur baqi cheezein poora bill bana dein, wo muft gini jati hai.</string>
     <string name="insights_no_products">Is mahine koi product darj nahi. Entry karte waqt product ka naam likhein to ye nazar aayega.</string>
     <string name="insights_no_sales">Is mahine abhi koi farokht darj nahi.</string>
     <string name="insights_privacy_note">Ye hisaab aap ke phone par hi nikala jata hai.</string>

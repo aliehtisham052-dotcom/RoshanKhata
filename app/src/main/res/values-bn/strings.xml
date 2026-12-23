@@ -1091,7 +1091,8 @@
     <string name="insights_up">\u25b2 গত মাসের একই দিনগুলোর চেয়ে %1$d%% বেশি (%2$s)</string>
     <string name="insights_down">\u25bc গত মাসের একই দিনগুলোর চেয়ে %1$d%% কম (%2$s)</string>
     <string name="insights_no_compare">বিক্রির প্রথম মাস \u2014 এখনো তুলনা করার কিছু নেই।</string>
-    <string name="insights_amount_only">এর মধ্যে শুধু টাকার অঙ্কের এন্ট্রি, পণ্য লেখা নেই: %1$d · %2$s। কেনা-বেচার রেজিস্টার এগুলো গোনে না।</string>
+    <string name="insights_two_sales">পণ্যসহ বিক্রি (রেজিস্টারের মোট): %1$s\nপণ্য লেখা নেই এমন বিক্রি, শুধু টাকা (%2$d): %3$s</string>
+    <string name="insights_free_goods">বিনামূল্যে দেওয়া পণ্য: এর খরচ %1$s এই লাভ থেকে বাদ দেওয়া হয়েছে। দর লেখা নেই এমন পণ্য বিনামূল্যে ধরা হয়, যখন বাকি পণ্যেই পুরো বিল হয়ে যায়।</string>
     <string name="insights_no_products">এই মাসে কোনো পণ্য লেখা হয়নি। এটি দেখতে এন্ট্রি করার সময় পণ্যের নাম দিন।</string>
     <string name="insights_no_sales">এই মাসে এখনো কোনো বিক্রি লেখা হয়নি।</string>
     <string name="insights_privacy_note">এই হিসাব আপনার ফোনেই বের করা হয়।</string>

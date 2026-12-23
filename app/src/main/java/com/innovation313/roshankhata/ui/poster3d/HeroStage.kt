@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.util.Log
 import android.view.Choreographer
 import android.view.Surface
@@ -390,11 +389,7 @@ class HeroStage private constructor(
 
     companion object {
         /** Whether the heroes move on this phone: nothing does with the phone's animations off. */
-        fun moves(context: Context): Boolean = try {
-            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-        } catch (e: Exception) {
-            true
-        }
+        fun moves(context: Context): Boolean = com.innovation313.roshankhata.ui.Motion.enabled(context)
 
         /** Stages made and not yet buried (main thread; for the on-device test: no stage is left behind). */
         var alive = 0

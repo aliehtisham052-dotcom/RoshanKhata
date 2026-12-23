@@ -23,8 +23,9 @@ package com.innovation313.roshankhata.data
  *    guessed cost would look exact and be wrong; "worked out from 70% of
  *    sales" is a true sentence.
  *
- * Bonus lines (goods given free, [isBonus]) earn nothing and still cost what
- * they cost, so they lower the profit. Goods the customer brought back
+ * Goods given free (marked free, a rate of nought, or no rate on a bill whose
+ * priced goods already make up the whole amount: BC-2901) earn nothing and still
+ * cost what they cost, so they lower the profit; [ProfitReport.freeCost] says by how much. Goods the customer brought back
  * (isGiven = 0 with a quantity) reverse both the sale and its cost.
  *
  * The counter's tickets, a customer's and a walk-in's alike, are read from
@@ -112,8 +113,13 @@ object Profit {
         /** Sale lines that had to be left out (no product, rate, or cost). */
         val skippedLines: Int,
         /** Sale lines that went in. */
-        val countedLines: Int
+        val countedLines: Int,
+        /** What the goods given free had cost, less those brought back: it is off [grossProfit], and the page says so (BC-2901). */
+        val freeCost: Double = 0.0
     ) {
+        /** The page names [freeCost] only when it took something off. */
+        val saysFree: Boolean get() = Money.isPositive(freeCost)
+
         val netAfterExpenses: Double get() = grossProfit - expenses
 
         /** Nothing could be worked out at all. */
@@ -186,6 +192,7 @@ object Profit {
         var covered = 0.0
         var counted = 0
         var skipped = 0
+        var free = 0.0
         val perProduct = LinkedHashMap<Long, ProductProfit>()
 
         for (line in sales) {
@@ -200,6 +207,7 @@ object Profit {
             val sign = if (line.isGiven) 1.0 else -1.0
             val revenue = sign * qty * rate * line.charged
             val lineCost = sign * qty * cost
+            if (rate == 0.0) free += lineCost
             gross += revenue - lineCost
             covered += revenue
             counted++
@@ -221,7 +229,8 @@ object Profit {
             val known = line.cost
             if (line.quantity <= 0.0 || known == null) { skipped++; continue }
             val lineCost = sign * known
-            val revenue = sign * line.revenue
+            val revenue = sign * line.earned   // the ticket's rounding is in it (BC-2902)
+            if (line.givenFree) free += lineCost
             gross += revenue - lineCost
             covered += revenue
             counted++
@@ -238,7 +247,8 @@ object Profit {
         }
         for (back in ticketReturns) {
             val backCost = back.cost ?: continue
-            val revenue = back.revenue
+            val revenue = back.earned
+            if (back.rate == 0.0) free -= backCost
             gross -= revenue - backCost
             covered -= revenue
             // Off the product too, as goods brought back on the khata are, so the products add up to the gross.
@@ -261,7 +271,8 @@ object Profit {
             expenses = expenses,
             products = perProduct.values.sortedByDescending { it.profit },
             skippedLines = skipped,
-            countedLines = counted
+            countedLines = counted,
+            freeCost = LineMath.round(free)
         )
     }
 

@@ -1079,7 +1079,8 @@
     <string name="insights_up">\u25b2 گذريل مهيني جي انهن ئي ڏينهن کان %1$d%% وڌيڪ (%2$s)</string>
     <string name="insights_down">\u25bc گذريل مهيني جي انهن ئي ڏينهن کان %1$d%% گهٽ (%2$s)</string>
     <string name="insights_no_compare">وڪري جو پهريون مهينو \u2014 اڃا ڀيٽ لاءِ ڪجهه ناهي.</string>
-    <string name="insights_amount_only">ان مان رڳو رقم واريون داخلائون، جن ۾ مال لکيل ناهي: %1$d · %2$s. خريد و فروخت جو رجسٽر انهن کي شمار نٿو ڪري.</string>
+    <string name="insights_two_sales">مال واري وڪري (رجسٽر جو ٽوٽل): %1$s\nمال لکڻ کان سواءِ وڪري، رڳو رقم (%2$d): %3$s</string>
+    <string name="insights_free_goods">مفت ڏنل مال: ان جي لاڳت %1$s نفعي مان ڪٽي وئي. جنهن شيءِ جو اگهه لکيل نه هجي ۽ باقي شيون پورو بل ٺاهي ڇڏين، اها مفت ڳڻي ويندي آهي.</string>
     <string name="insights_no_products">هن مهيني ڪو پراڊڪٽ نه لکيو ويو. داخلا وقت پراڊڪٽ جو نالو لکو ته هي ڏسي سگهو.</string>
     <string name="insights_no_sales">هن مهيني اڃا ڪو وڪرو نه لکيو ويو.</string>
     <string name="insights_privacy_note">هي حساب توهان جي فون تي ئي ڪڍيو وڃي ٿو.</string>

@@ -474,14 +474,17 @@ object BookMerge {
         // here, so a row of the copy takes the mark a type change gives it (KhataDao.changePartyType: BC-1578, BC-1577).
         val customerHere = partiesHere(dao).associate { it.id to it.isCustomer }
         val customerThere = there.parties.associate { it.id to it.isCustomer }
-        val withGoods = there.entryItems.mapTo(HashSet()) { it.entryId }.apply { there.bills.forEach { b -> b.ledgerEntryId?.let(::add) } }
+        val carries = there.entryItems.mapTo(HashSet()) { it.entryId }
+        val onBill = there.bills.mapNotNullTo(HashSet()) { it.ledgerEntryId }
         fun asHere(e: LedgerEntry, partyId: Long): LedgerEntry {
             val was = customerThere[e.partyId] ?: return e
             val now = customerHere[partyId] ?: return e
-            if (e.isGiven || was == now || EntryKind.of(e.entryKind) != EntryKind.NORMAL) return e
+            if (was == now || EntryKind.of(e.entryKind) != EntryKind.NORMAL) return e
             return when {
-                was && e.paymentMethod != null && e.id !in withGoods -> e.copy(entryKind = EntryKind.MONEY)
-                !was && e.paymentMethod == PaymentMethod.CASH && e.pairedEntryId == null -> e.copy(paymentMethod = null)
+                // Sold to him, or brought back by him, while he was a customer there (BC-2624).
+                was && !e.isQarzeHasna && (e.isGiven || e.id in carries && e.id !in onBill) -> e.copy(entryKind = EntryKind.SOLD)
+                was && !e.isGiven && e.paymentMethod != null && e.id !in carries && e.id !in onBill -> e.copy(entryKind = EntryKind.MONEY)
+                !was && !e.isGiven && e.paymentMethod == PaymentMethod.CASH && e.pairedEntryId == null -> e.copy(paymentMethod = null)
                 else -> e
             }
         }

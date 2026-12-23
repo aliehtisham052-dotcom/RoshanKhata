@@ -116,10 +116,10 @@ class InsightsActivity : BaseActivity() {
             Digits.quantity(resources, R.plurals.entries_today, data.todayCount, data.todayCount)
 
         findViewById<TextView>(R.id.tvTotalSale).text = Format.money(data.thisMonthTotal)
-        // What of it has no goods written: the register leaves that out, so the two pages explain each other (BC-2508).
+        // Its two parts by name: the sales with goods, which are the register's own total, and the ones with none (BC-2508, BC-2903).
         findViewById<TextView>(R.id.tvAmountOnly).apply {
             visibility = if (data.amountOnly.any) View.VISIBLE else View.GONE
-            if (data.amountOnly.any) text = Digits.string(resources, R.string.insights_amount_only, data.amountOnly.count, Format.moneyLtr(data.amountOnly.total))
+            if (data.amountOnly.any) text = Digits.string(resources, R.string.insights_two_sales, Format.moneyLtr(data.goodsSales), data.amountOnly.count, Format.moneyLtr(data.amountOnly.total))
         }
 
         // Trend line: green up / red down / neutral when there's no prior month.
@@ -309,6 +309,8 @@ class InsightsActivity : BaseActivity() {
             val pct = now.coveragePercent
             coverage.text = if (pct == null) getString(R.string.insights_profit_none)
                 else Digits.string(resources, R.string.insights_profit_coverage, pct)
+            // Goods given free earn nothing and cost what they cost: said, so a lower profit is not a riddle (BC-2901).
+            if (now.saysFree) coverage.append("\n" + getString(R.string.insights_free_goods, Format.moneyLtr(now.freeCost)))
         }
 
         if (last.isEmpty) {

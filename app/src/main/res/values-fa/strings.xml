@@ -1079,7 +1079,8 @@
     <string name="insights_up">\u25b2 %1$d%% بیشتر از همین روزهای ماه گذشته (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% کمتر از همین روزهای ماه گذشته (%2$s)</string>
     <string name="insights_no_compare">نخستین ماه فروش \u2014 هنوز چیزی برای مقایسه نیست.</string>
-    <string name="insights_amount_only">از این، ثبت‌هایی که فقط مبلغ دارند و کالا ندارند: %1$d · %2$s. دفتر خرید و فروش این‌ها را حساب نمی‌کند.</string>
+    <string name="insights_two_sales">فروش با کالا (جمع دفتر): %1$s\nفروش بدون کالا، فقط مبلغ (%2$d): %3$s</string>
+    <string name="insights_free_goods">کالای رایگان: بهای آن، %1$s، از این سود کم شده است. کالایی که نرخ ندارد، وقتی بقیه کالاها کل صورت‌حساب را می‌سازند، رایگان حساب می‌شود.</string>
     <string name="insights_no_products">این ماه محصولی ثبت نشده. هنگام ثبت، نام محصول را بنویسید تا این را ببینید.</string>
     <string name="insights_no_sales">این ماه هنوز فروشی ثبت نشده.</string>
     <string name="insights_privacy_note">این ارقام روی گوشی خودتان محاسبه می‌شود.</string>

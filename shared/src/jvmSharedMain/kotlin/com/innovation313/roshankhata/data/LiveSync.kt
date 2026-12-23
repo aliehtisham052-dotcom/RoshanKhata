@@ -1300,7 +1300,12 @@ object LiveSync {
                 CUSTOMER_PAID + "WHERE t.partyId = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'transactions' AND l.uid = t.uid AND l.seq > ?)",
                 listOf(id, sentToThem), "IT"
             )
-            for (r in paid) markPaid(r)
+            for (r in paid) mark(r, EntryKind.MONEY)
+            val sold = rows(
+                CUSTOMER_BOUGHT + "WHERE t.partyId = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'transactions' AND l.uid = t.uid AND l.seq > ?)",
+                listOf(id, sentToThem), "IT"
+            )
+            for (r in sold) mark(r, EntryKind.SOLD)
         }
     }
 
@@ -1311,12 +1316,11 @@ object LiveSync {
     private suspend fun SyncTx.takenBeforeTheyHeard(changes: List<Change>, recv: Long, sentToThem: Long) {
         for (c in changes) {
             if (c.table != "transactions" || c.op != "U" || (c.seq != null && c.seq <= recv)) continue
-            val r = rows(
-                CUSTOMER_PAID + "WHERE t.uid = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'parties' AND l.uid = p.uid AND l.seq > ?) " +
+            for ((his, kind) in listOf(CUSTOMER_PAID to EntryKind.MONEY, CUSTOMER_BOUGHT to EntryKind.SOLD)) rows(
+                his + "WHERE t.uid = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'parties' AND l.uid = p.uid AND l.seq > ?) " +
                     "AND EXISTS (SELECT 1 FROM audit_log a WHERE a.action = ? AND a.refTable = 'parties' AND a.refId = p.id AND a.detail = 'supplier')",
                 listOf(localUid(c.table, c.uid), sentToThem, AuditAction.PARTY_TYPE_CHANGED), "IT"
-            ).firstOrNull() ?: continue
-            markPaid(r)
+            ).firstOrNull()?.let { mark(it, kind) }
         }
     }
 
@@ -1326,8 +1330,15 @@ object LiveSync {
         "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) "
 
-    private suspend fun SyncTx.markPaid(r: Array<Any?>) {
-        exec("UPDATE transactions SET entryKind = ? WHERE id = ?", listOf(EntryKind.MONEY, r[0]))
+    /** [KhataDao.keepSoldRows] on a supplier's account (its conditions, one for one): what was sold to him as a customer (BC-2624). */
+    private const val CUSTOMER_BOUGHT = "SELECT t.id, t.uid FROM transactions t JOIN parties p ON p.id = t.partyId AND p.isCustomer = 0 " +
+        "AND t.entryKind = 'NORMAL' AND t.isQarzeHasna = 0 " +
+        "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND (t.isGiven = 1 OR (EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
+        "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id))) "
+
+    private suspend fun SyncTx.mark(r: Array<Any?>, kind: String) {
+        exec("UPDATE transactions SET entryKind = ? WHERE id = ?", listOf(kind, r[0]))
         note("transactions", r[1] as String, "U")
     }
 

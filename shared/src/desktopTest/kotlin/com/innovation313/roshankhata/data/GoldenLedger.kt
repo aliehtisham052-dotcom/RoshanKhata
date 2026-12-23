@@ -81,7 +81,7 @@ internal object GoldenLedger {
         val refunds = dao.allReturnsForBackup().mapNotNull { it.refundEntryId }.toSet()
         val tickets = dao.allSalesForBackup().filter { it.status == SaleStatus.DONE && !it.isDeleted && it.timestamp in from until to }
         val walkIns = tickets.filter { it.partyId == null }.sumOf { it.grandTotal }
-        fun isSale(e: LedgerEntry) = e.isGiven && live.getValue(e.partyId).isCustomer && !e.isQarzeHasna && e.entryKind == EntryKind.NORMAL && e.id !in refunds
+        fun isSale(e: LedgerEntry) = e.isGiven && (live.getValue(e.partyId).isCustomer && e.entryKind == EntryKind.NORMAL || e.entryKind == EntryKind.SOLD) && !e.isQarzeHasna && e.id !in refunds
         same("$label: sales, raw rows", sales, raw.filter(::isSale).sumOf { it.amount } + walkIns)
         // The sales report leaves the government's tax and the round-off out (formula book D2): with them its revenue is the sales.
         val z0 = ZReport.compute(dao, from, to)
@@ -95,8 +95,10 @@ internal object GoldenLedger {
         // The register lists goods: a sale written with none is not in it (salesRegister's own rule).
         same("$label: sales with goods, the register", raw.filter { isSale(it) && it.id in goodsOn }.sumOf { it.amount } + walkIns, dao.registerSales(from, to - 1, "difference", "walk-in").sumOf { it.amount })
         val book = DayBook.rows(dao, from, to)
+        // The day book says what each party is now; what was sold to him before that carries its own mark (BC-2624).
+        val soldBefore = raw.filter { it.entryKind == EntryKind.SOLD }.map { it.id }.toSet()
         same("$label: sales, the day book", sales,
-            book.filter { it.kind == DayBook.Kind.GAVE && it.customer && !it.loan && !it.opening && it.ref !in refunds }.sumOf { it.amount } + walkIns)
+            book.filter { it.kind == DayBook.Kind.GAVE && (it.customer || it.ref in soldBefore) && !it.loan && !it.opening && it.ref !in refunds }.sumOf { it.amount } + walkIns)
         // Each ticket on a khata is the khata's row, to the coin.
         for (t in tickets) t.ledgerEntryId?.let { id -> raw.firstOrNull { it.id == id }?.let { same("$label: ${t.saleNumber} on the khata", t.grandTotal, it.amount) } }
 

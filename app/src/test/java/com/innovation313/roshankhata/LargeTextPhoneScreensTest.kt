@@ -7,8 +7,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The screens of 22 and 23 Dec 2026 at 150% and 200% text, on 360 and 320 dp phones (BC-2561, BC-2562), and a price's audit line (BC-2560). */
+@RunWith(RobolectricTestRunner::class)
 class LargeTextPhoneScreensTest {
 
     /** The room each box has: [sides] outside the line, [gap] between its [n] boxes. */

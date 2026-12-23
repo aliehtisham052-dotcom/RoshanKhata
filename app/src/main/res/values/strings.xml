@@ -1093,7 +1093,8 @@
     <string name="insights_up">\u25b2 %1$d%% more than the same days last month (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% less than the same days last month (%2$s)</string>
     <string name="insights_no_compare">First month of sales \u2014 nothing to compare yet.</string>
-    <string name="insights_amount_only">Of this, written as an amount only, no goods: %1$d · %2$s. The sales and purchase register leaves these out.</string>
+    <string name="insights_two_sales">Sales with goods (the register\'s total): %1$s\nSales with no goods written, amount only (%2$d): %3$s</string>
+    <string name="insights_free_goods">Goods given free: their cost, %1$s, is taken off this profit. An item with no rate counts as free when the other items make up the whole bill.</string>
     <string name="insights_no_products">No products recorded this month. Add a product name when you make an entry to see this.</string>
     <string name="insights_no_sales">No sales recorded this month yet.</string>
     <string name="insights_privacy_note">These figures are worked out on your phone.</string>

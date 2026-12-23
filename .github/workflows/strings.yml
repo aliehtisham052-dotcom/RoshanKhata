@@ -323,7 +323,7 @@ jobs:
         run: python3 scripts/check_label_map.py
       # Marhala 8: the training cycle's gate, verdict and apply refusals, without training (BC-389..394).
       - name: Hudhud training cycle self-test
-        run: sudo apt-get install -y -q python3-numpy && bash scripts/hudhud_cycle.sh --self-test
+        run: sudo apt-get update -q && sudo apt-get install -y -q python3-numpy && bash scripts/hudhud_cycle.sh --self-test
       # Plan v1, Marhala 11 item 5: docs/hudhud-glossary.tsv is HudhudMind.kt's LEXICON by concept and language (the language
       # read from the letters, never guessed), with a reviewed_by column a native reader fills; stale against the code = fail.
       - name: Hudhud's glossary is current against HudhudMind.kt
@@ -395,7 +395,7 @@ jobs:
       # picture, a size change, a shift, a tint, a small spot) and says "could not compare", never "no change", when it cannot read a set.
       # Runs on made-up pictures it draws itself; numpy and OpenCV come from the runner's own apt packages (no download of pictures).
       - name: The screen-picture comparer finds each planted fault
-        run: sudo apt-get install -y -q python3-numpy python3-opencv && python3 -I scripts/test_screen_diff.py
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends python3-numpy python3-opencv && python3 -I scripts/test_screen_diff.py
       # BC-2643 (23 Dec 2026): screen-proof.sh puts the emulator's status bar in demo mode before the pictures and gives it back, and
       # its verdict is still the first failing Gradle run's; run here against stand-ins for adb and gradle.
       - name: The phone proof script fixes the status bar and keeps its verdict

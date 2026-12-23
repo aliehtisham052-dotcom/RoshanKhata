@@ -1139,7 +1139,8 @@
     <string name="insights_up">\u25b2 %1$d%% أكثر من الأيام نفسها في الشهر الماضي (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% أقل من الأيام نفسها في الشهر الماضي (%2$s)</string>
     <string name="insights_no_compare">أول شهر مبيعات \u2014 لا شيء للمقارنة بعد.</string>
-    <string name="insights_amount_only">منها ما كُتب بمبلغ فقط دون بضاعة: %1$d · %2$s. سجل المبيعات والمشتريات لا يحسبها.</string>
+    <string name="insights_two_sales">مبيعات ببضاعة (مجموع السجل): %1$s\nمبيعات بلا بضاعة، مبلغ فقط (%2$d): %3$s</string>
+    <string name="insights_free_goods">بضاعة أُعطيت مجانًا: خُصمت تكلفتها %1$s من هذا الربح. الصنف بلا سعر يُعد مجانيًا إذا كانت بقية الأصناف تساوي الفاتورة كلها.</string>
     <string name="insights_no_products">لا منتجات مسجلة هذا الشهر. اكتب اسم المنتج عند القيد ليظهر هذا.</string>
     <string name="insights_no_sales">لا مبيعات مسجلة هذا الشهر بعد.</string>
     <string name="insights_privacy_note">تُحسب هذه الأرقام على هاتفك.</string>

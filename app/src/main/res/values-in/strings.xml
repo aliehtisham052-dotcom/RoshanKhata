@@ -1069,7 +1069,8 @@
     <string name="insights_up">\u25b2 %1$d%% lebih tinggi dari hari yang sama bulan lalu (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% lebih rendah dari hari yang sama bulan lalu (%2$s)</string>
     <string name="insights_no_compare">Bulan pertama penjualan \u2014 belum ada pembanding.</string>
-    <string name="insights_amount_only">Dari jumlah ini, catatan dengan jumlah uang saja, tanpa barang: %1$d · %2$s. Register penjualan dan pembelian tidak menghitungnya.</string>
+    <string name="insights_two_sales">Penjualan dengan barang (total register): %1$s\nPenjualan tanpa barang, jumlah uang saja (%2$d): %3$s</string>
+    <string name="insights_free_goods">Barang yang diberikan gratis: modalnya, %1$s, sudah dikurangi dari laba ini. Barang tanpa harga dihitung gratis bila barang lain sudah mencakup seluruh tagihan.</string>
     <string name="insights_no_products">Tidak ada produk tercatat bulan ini. Tambahkan nama produk saat membuat catatan untuk melihat ini.</string>
     <string name="insights_no_sales">Belum ada penjualan tercatat bulan ini.</string>
     <string name="insights_privacy_note">Angka-angka ini dihitung di ponsel Anda.</string>

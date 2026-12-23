@@ -50,6 +50,12 @@ data class SaleInsights(
     val amountOnly: AmountOnlySales = AmountOnlySales()
 ) {
     /**
+     * This month's sales that name their goods: the Sales & purchase register's own total. Beside [amountOnly] on the page, two
+     * figures with two names that make [thisMonthTotal] (the owner, 23 Dec 2026, BC-2903).
+     */
+    val goodsSales: Double get() = Money.round(thisMonthTotal - amountOnly.total)
+
+    /**
      * The month-on-month change as a whole percentage, or null when there is nothing
      * to compare against (no sales last month). Showing "+∞%" against a zero
      * base would be noise, not insight. The rounding is [Insights.wholePercent], the one rule the

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.LineMath
+import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.SalesReport
 import com.innovation313.roshankhata.ui.Calc
@@ -104,6 +105,8 @@ fun reportRows(r: SalesReport, view: ReportView): Pair<List<String>, List<List<S
             listOf(word(W.srep_revenue), Format.money(r.revenue)),
             listOf(word(W.srep_returns), "−" + Format.money(r.returnsTotal)),
             listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.money(r.costKnownRevenue)) + ")", "−" + Format.money(r.cost)),
+            // What rounding the tickets took or gave: without this line the three above do not make the gross (BC-2902).
+            if (Money.isZero(r.rounding)) null else listOf(word(W.pos_round_off), Format.signedIfNegative(r.rounding)),
             listOf(word(W.srep_gross), r.grossOrNull?.let { Format.signedIfNegative(it) } ?: "–"),
             listOf(word(W.srep_expenses), "−" + Format.money(r.expenses)),
             listOf(word(W.srep_net), r.netOrNull?.let { Format.signedIfNegative(it) } ?: "–"),
@@ -140,6 +143,7 @@ fun reportCells(r: SalesReport, view: ReportView): Pair<List<String>, List<List<
             listOf(word(W.srep_revenue), plain(r.revenue)),
             listOf(word(W.srep_returns), plain(-r.returnsTotal)),
             listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.money(r.costKnownRevenue)) + ")", plain(-r.cost)),
+            if (Money.isZero(r.rounding)) null else listOf(word(W.pos_round_off), plain(r.rounding)),
             listOf(word(W.srep_gross), r.grossOrNull?.let { plain(it) }.orEmpty()),
             listOf(word(W.srep_expenses), plain(-r.expenses)),
             listOf(word(W.srep_net), r.netOrNull?.let { plain(it) }.orEmpty()),

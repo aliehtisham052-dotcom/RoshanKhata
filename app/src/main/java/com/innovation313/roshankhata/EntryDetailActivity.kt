@@ -213,7 +213,7 @@ class EntryDetailActivity : BaseActivity() {
                 ChoiceSheet.show(this@EntryDetailActivity, getString(R.string.entry_kind_title), options, if (opening) 1 else 0,
                     message = getString(R.string.entry_kind_help)) { i ->
                     val to = kinds[i]
-                    if (to == com.innovation313.roshankhata.data.EntryKind.of(e.entryKind)) return@show
+                    if (to == com.innovation313.roshankhata.data.EntryKind.shown(e.entryKind)) return@show
                     com.innovation313.roshankhata.ui.AccessUi.allowed(
                         this@EntryDetailActivity, dao, com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK,
                         com.innovation313.roshankhata.ui.AccessUi.what(this@EntryDetailActivity, com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK)

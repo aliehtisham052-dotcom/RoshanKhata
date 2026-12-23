@@ -1185,7 +1185,9 @@ object AnswerFacts {
         if (!reports()) return ownerOnly(c, label)
         if (q.by == VoiceQuestion.RankBy.TOP_SUPPLIER) return topSuppliers(c, dao, q, label)
         val names = parties.filter { it.isCustomer }.associateBy { it.id }
-        fun nameOf(id: Long) = names[id]?.name
+        // Who bought is told by the sale: a customer made a supplier since keeps his place, as on Insights (BC-2624).
+        val bought = parties.associateBy { it.id }
+        fun nameOf(id: Long) = bought[id]?.name
         val now = c.now()
         if (q.by == VoiceQuestion.RankBy.QUICKEST_PAYER) {
             // His habit over his whole book: no span is read (the newest credits paid back are his pace now).
@@ -1210,7 +1212,7 @@ object AnswerFacts {
                 rows = top.map { (id, n) -> Row(id, nameOf(id) ?: "", c.getString(W.hudhud_rank_dealings_row, n), null) },
                 lines = listOf(daysLine), open = ScreenId.KHATA)
         }
-        val lines = dao.customerSaleLinesBetween(from, to).filter { names.containsKey(it.partyId) }
+        val lines = dao.customerSaleLinesBetween(from, to).filter { bought.containsKey(it.partyId) }
         val creditOnly = q.credit || q.by == VoiceQuestion.RankBy.MOST_CREDIT
         val notes = listOfNotNull(daysLine, if (creditOnly) c.getString(W.hudhud_rank_credit_only) else null)
         if (q.by == VoiceQuestion.RankBy.ONE_ITEM) {

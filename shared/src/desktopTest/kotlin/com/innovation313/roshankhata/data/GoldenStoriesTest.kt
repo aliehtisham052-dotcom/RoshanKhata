@@ -128,8 +128,8 @@ class GoldenStoriesTest {
                 val i = any(products); val was = dao.productById(i)!!; val name = "Test Item ${i} new ${facts.size}"
                 assertTrue(dao.editProduct(was, was.copy(name = name))); "renamed"
             }
-            else -> if (customers.size > 2 && chance(2)) { // a customer is made a supplier: one who never bought at the counter (BC-2624 is open)
-                val p = customers.filter { c -> tickets.none { it.party == c } }.ifEmpty { return "-" }.let(::any); val was = dao.getParty(p)!!
+            else -> if (customers.size > 2 && chance(2)) { // a customer is made a supplier, whatever he bought and wherever (BC-2624)
+                val p = any(customers); val was = dao.getParty(p)!!
                 assertTrue(dao.editParty(was, was.copy(isCustomer = false)))
                 customers -= p; suppliers += p; turned += p; "$p made a supplier"
             } else "-"
@@ -149,7 +149,8 @@ class GoldenStoriesTest {
                 lines.map { (i, q, rate) -> goods("x", q, money(rate), i) } + bare.map { (i, q) -> goods("x", q, null, i) }, now)
             assertEquals(now, got != null)
             val f = tell(Fact(clock, p, if (now) 0 else a, a, if (now) a else 0, if (now) a else 0, sum(lines.map { it.first to -it.second } + bare.map { (i, q) -> i to -q }), sum(lines.map { it.first to it.second } + bare),
-                minOf(a, value) - lines.sumOf { worth(it.second, cost.getValue(it.first)) }))
+                // The priced goods make the whole of it: what stands beside them with no rate went free, at its cost (BC-2901).
+                minOf(a, value) - (lines.map { it.first to it.second } + if (a <= value) bare else emptyList()).sumOf { (i, q) -> worth(q, cost.getValue(i)) }))
             if (!now) entries += id to f
             return "khata sale $a of $value now=$now $lines bare=$bare"
         }
@@ -184,9 +185,9 @@ class GoldenStoriesTest {
                 taxPercent = if (how == 1) rate else null), lines, pays.map { SalePayment(saleId = 0, method = it.first, amount = money(it.second)) }, roundToWhole = whole)
             assertEquals("the ticket's total", total, coins(dao.getSale(id)!!.grandTotal))
             val kept = LinkedHashMap<Long, Line>()
-            dao.saleItems(id).forEachIndexed { n, l -> kept[l.id] = Line(l.productId!!, l.quantity, l.quantity, share(worths[n]) - BigDecimal(inside[n]), worth(l.quantity, cost.getValue(l.productId!!))) }
+            dao.saleItems(id).forEachIndexed { n, l -> kept[l.id] = Line(l.productId!!, l.quantity, l.quantity, share(worths[n]) - BigDecimal(inside[n]) + BigDecimal(total - exact).multiply(BigDecimal(worths[n])).divide(BigDecimal(sub), 20, RoundingMode.HALF_UP), worth(l.quantity, cost.getValue(l.productId!!))) }
             val f = tell(Fact(clock, party, if (party == null) 0 else total - paid, total, paid, inCash, sum(lines.map { it.productId!! to -it.quantity }), sum(lines.map { it.productId!! to it.quantity })))
-            tickets += Ticket(id, party, f, kept, sub - off - inside.sum())
+            tickets += Ticket(id, party, f, kept, sub - off - inside.sum() + (total - exact))   // rounded to a whole figure, the ticket earned that much more or less (BC-2902)
             return "ticket $total paid $paid tax=$how whole=$whole off=$off ${lines.map { "${it.quantity} x ${it.rate} - ${it.discount}" }}"
         }
 
@@ -319,16 +320,16 @@ class GoldenStoriesTest {
             clock += 60_000
             val live = facts.filter { it.live }
             val balances = HashMap<Long, Long>(); live.forEach { f -> f.party?.let { balances.merge(it, f.balance, Long::plus) } }
-            // A khata row is a sale, and money received, by what its party is NOW (BC-2624: whether that is right is the owner's to say).
+            // What was sold stays sold (BC-2624, the owner, 23 Dec 2026). What he paid counts as a customer's money by what he is now.
             fun counts(f: Fact) = f.party !in turned
             val figures = GoldenLedger.agree(dao, clock, label, GoldenLedger.Want(
                 balances = (customers + suppliers).associateWith { money(balances[it] ?: 0L) },
                 get = money(balances.values.filter { it > 0 }.sum()), give = money(-balances.values.filter { it < 0 }.sum()),
-                sales = money(live.filter(::counts).sumOf { it.sale }), received = money(live.filter(::counts).sumOf { it.received }),
+                sales = money(live.sumOf { it.sale }), received = money(live.filter(::counts).sumOf { it.received }),
                 drawer = money(drawer()), expenses = money(live.sumOf { it.expense }), stock = sum(live.flatMap { it.goods.toList() })
             ))
             // The gross by hand: exact, but for the coin a line returned in parts may round to.
-            var gross = BigDecimal(live.filter(::counts).sumOf { it.margin }); var slack = 0
+            var gross = BigDecimal(live.sumOf { it.margin }); var slack = 0
             for (t in tickets) if (t.fact.live) {
                 if (t.returns == 0) gross += BigDecimal(t.revenue - t.lines.values.sumOf { it.cost })
                 else for (l in t.lines.values) if (l.left > 0) {
@@ -338,7 +339,7 @@ class GoldenStoriesTest {
             val out = kotlin.math.abs(gross.toDouble() - coins(figures.gross)); assertTrue("$label: gross profit by hand ${gross.toDouble() / 100}, the book ${figures.gross}", out <= slack + 0.01)
             GoldenRules.check(dao, clock, label, from)
             // Best sellers, by hand.
-            val sold = sum(live.filter(::counts).flatMap { it.sold.toList() })
+            val sold = sum(live.flatMap { it.sold.toList() })
             val names = dao.productsOnce().associate { it.name to it.id }
             assertEquals("$label: the best sellers by hand", sold.toSortedMap().toString(), dao.topProductsBetween(from, clock + 1, 100).associate { names.getValue(it.name) to it.qty }.toSortedMap().toString())
             // A counted day stays as it was counted.

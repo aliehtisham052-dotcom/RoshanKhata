@@ -1091,7 +1091,8 @@
     <string name="insights_up">\u25b2 पिछले महीने के इन्हीं दिनों से %1$d%% ज़्यादा (%2$s)</string>
     <string name="insights_down">\u25bc पिछले महीने के इन्हीं दिनों से %1$d%% कम (%2$s)</string>
     <string name="insights_no_compare">बिक्री का पहला महीना \u2014 अभी तुलना के लिए कुछ नहीं।</string>
-    <string name="insights_amount_only">इसमें से सिर्फ़ रकम वाली एंट्रियाँ, जिनमें माल नहीं लिखा: %1$d · %2$s। ख़रीद-बिक्री का रजिस्टर इन्हें नहीं गिनता।</string>
+    <string name="insights_two_sales">माल वाली बिक्री (रजिस्टर का टोटल): %1$s\nबिना माल लिखी बिक्री, सिर्फ़ रकम (%2$d): %3$s</string>
+    <string name="insights_free_goods">मुफ़्त दिया गया माल: उसकी लागत %1$s मुनाफ़े में से काट ली गई। जिस चीज़ का रेट न लिखा हो और बाकी चीज़ें पूरा बिल बना दें, वह मुफ़्त गिनी जाती है।</string>
     <string name="insights_no_products">इस महीने कोई प्रोडक्ट दर्ज नहीं। इसे देखने के लिए एंट्री करते समय प्रोडक्ट का नाम जोड़ें।</string>
     <string name="insights_no_sales">इस महीने अभी कोई बिक्री दर्ज नहीं।</string>
     <string name="insights_privacy_note">ये आँकड़े आपके फ़ोन पर ही निकाले जाते हैं।</string>

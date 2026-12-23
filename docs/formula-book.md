@@ -70,7 +70,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F07 Sales total
 - Function: `data/KhataDao.kt::salesTotalBetween`
-- Reads: transactions(isGiven=1,isCustomer,entryKind='NORMAL'); sales(grandTotal)
+- Reads: transactions(isGiven=1, isCustomer and entryKind='NORMAL', or entryKind='SOLD': sold to him before he was made a supplier, BC-2624); sales(grandTotal)
 - Window: [from,to)
 - Left out: Qarz-e-Hasna; refunds; suppliers; OPENING; voided sales; binned entries; binned parties (D7, BC-981)
 - Rounding: none in SQL; grand total includes tax and round-off
@@ -103,7 +103,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Reads: as F09 plus products.costPrice, bill_items, entry_items
 - Window: as F09
 - Left out: lines with unknown cost give a dash until all costs known (costComplete)
-- Rounding: per-line revenue minus qty*cost, Money.round at the end
+- Rounding: per-line revenue and its share of the ticket's round-off (BC-2902) minus qty*cost, Money.round at the end; an unpriced item on a bill its priced goods make up is free, at its cost (BC-2901)
 - Gate: REPORTS
 - Shown on: Sales report
 - Confidence: VERIFIED
@@ -280,7 +280,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F28 Z report profit
 - Function: `data/ZReport.kt::ZReport.profit`
-- Reads: counter tickets only: counterSales minus round-off (BC-2621) minus tax minus cost
+- Reads: counter tickets only: counterSales (round-off in it, BC-2902) minus tax minus cost
 - Window: working day
 - Left out: khata sales not included (by design)
 - Rounding: Money.round

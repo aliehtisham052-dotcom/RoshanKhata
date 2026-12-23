@@ -154,8 +154,8 @@ private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
             },
             color = when { pct == null -> c.textMuted; pct >= 0 -> Look.accent; else -> c.owedToMe }, fontSize = 13.sp
         )
-        // What of it has no goods written: the register leaves that out, so the two pages explain each other (BC-2508).
-        if (d.amountOnly.any) Text(word(W.insights_amount_only, d.amountOnly.count, Format.moneyLtr(d.amountOnly.total)), color = c.textMuted, fontSize = 12.sp)
+        // Its two parts by name: the sales with goods, which are the register's own total, and the ones with none (BC-2508, BC-2903).
+        if (d.amountOnly.any) Text(word(W.insights_two_sales, Format.moneyLtr(d.goodsSales), d.amountOnly.count, Format.moneyLtr(d.amountOnly.total)), color = c.textMuted, fontSize = 12.sp)
     }
 }
 
@@ -180,6 +180,8 @@ private fun ProfitCard(load: LoadState<Pair<Profit.ProfitReport, Profit.ProfitRe
             Text(word(W.insights_profit_after_expenses, signed(now.netAfterExpenses), Format.money(now.expenses)), color = c.ink, fontSize = 13.sp)
             val pct = now.coveragePercent
             Text(if (pct == null) word(W.insights_profit_none) else word(W.insights_profit_coverage, pct), color = c.textMuted, fontSize = 12.sp)
+            // Goods given free earn nothing and cost what they cost: said, so a lower profit is not a riddle (BC-2901).
+            if (now.saysFree) Text(word(W.insights_free_goods, Format.moneyLtr(now.freeCost)), color = c.textMuted, fontSize = 12.sp)
         }
         if (!last.isEmpty) Text(word(W.insights_profit_last_month, signed(last.grossProfit)), color = c.inkSoft, fontSize = 12.sp)
     }

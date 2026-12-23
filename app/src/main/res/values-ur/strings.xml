@@ -1051,7 +1051,8 @@
     <string name="insights_up">\u25b2 پچھلے مہینے کے انہی دنوں سے %1$d%% زیادہ (%2$s)</string>
     <string name="insights_down">\u25bc پچھلے مہینے کے انہی دنوں سے %1$d%% کم (%2$s)</string>
     <string name="insights_no_compare">فروخت کا پہلا مہینہ \u2014 موازنے کے لیے ابھی کچھ نہیں۔</string>
-    <string name="insights_amount_only">اس میں سے صرف رقم والے اندراج، جن میں مال نہیں لکھا: %1$d · %2$s۔ خرید و فروخت کا رجسٹر انہیں شمار نہیں کرتا۔</string>
+    <string name="insights_two_sales">مال والی فروخت (رجسٹر کا ٹوٹل): %1$s\nبغیر مال لکھی فروخت، صرف رقم (%2$d): %3$s</string>
+    <string name="insights_free_goods">مفت دیا گیا مال: اس کی لاگت %1$s منافع میں سے کاٹ لی گئی۔ جس چیز کا ریٹ نہ لکھا ہو اور باقی چیزیں پورا بل بنا دیں، وہ مفت گنی جاتی ہے۔</string>
     <string name="insights_no_products">اس مہینے کوئی مصنوعات درج نہیں۔ اندراج کرتے وقت مصنوعات کا نام لکھیں تو یہ نظر آئے گا۔</string>
     <string name="insights_no_sales">اس مہینے ابھی کوئی فروخت درج نہیں۔</string>
     <string name="insights_privacy_note">یہ حساب آپ کے فون پر ہی نکالا جاتا ہے۔</string>

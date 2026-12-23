@@ -33,13 +33,24 @@ object EntryKind {
      */
     const val MONEY = KhataMoney.MONEY
 
-    val ALL: List<String> = listOf(NORMAL, OPENING, MONEY)
+    /**
+     * What was sold to a man while he was a customer, or brought back by him, once he is made a supplier (BC-2624, the owner,
+     * 23 Dec 2026). Written only by [KhataDao.changePartyType] (and by a sync or a merge that finds such a row late): the sale
+     * figures count it whatever its party is now. An ordinary entry in every other way ([shown]). No schema change; a release
+     * that does not know the word reads it as [NORMAL], as [MONEY].
+     */
+    const val SOLD = "SOLD"
+
+    val ALL: List<String> = listOf(NORMAL, OPENING, MONEY, SOLD)
+
+    /** The kind as the owner is shown it, and chooses it: a [SOLD] row is an ordinary entry to him. */
+    fun shown(raw: String?): String = of(raw).let { if (it == SOLD) NORMAL else it }
 
     /** The stored value as one this release knows: anything else (null, blank, a newer release's word) is [NORMAL]. */
     fun of(raw: String?): String = raw?.trim()?.uppercase()?.takeIf { it in ALL } ?: NORMAL
 
-    /** Whether an entry of this kind counts in the sales figures (the one rule the DAO's `t.entryKind = 'NORMAL'` writes). */
-    fun countsAsSale(kind: String?): Boolean = of(kind) == NORMAL
+    /** Whether an entry of this kind counts in the sales figures (the DAO's rule: a customer's `NORMAL` row, or a `SOLD` one). */
+    fun countsAsSale(kind: String?): Boolean = shown(kind) == NORMAL
 
     /**
      * Why [e] may not be an opening balance, or null when it may (the rule [KhataDao.setEntryKind] keeps, and the

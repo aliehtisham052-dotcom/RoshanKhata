@@ -7,8 +7,8 @@ import org.junit.Test
 import java.util.TimeZone
 
 /**
- * "Sale" means two things (BC-2508, 23 Dec 2026): Sale Insights counts every "I gave" to a customer, the register only what had goods. Until
- * the owner chooses, both say the part between them, and the register's total plus that part is Insights' total. Invented names and figures.
+ * "Sale" means two things (BC-2508, 23 Dec 2026): Sale Insights counts every "I gave" to a customer, the register only what had goods. The
+ * owner's choice (23 Dec 2026): Insights names both parts beside each other, the register keeps its own total and says what it left out, and the register's total plus that part is Insights' total. Invented names and figures.
  */
 class RegisterAndInsightsAddUpTest {
     private val from = MONEY_DAY - 1_000
@@ -78,5 +78,8 @@ class RegisterAndInsightsAddUpTest {
         val page = Insights.thisMonth(dao, MONEY_DAY, TimeZone.getTimeZone("UTC"))
         assertEquals(1_000.0, page.thisMonthTotal, 0.0)
         assertEquals(AmountOnlySales(1, 700.0), page.amountOnly)
+        // Two figures with two names (BC-2903): the first is the register's own total, and nothing written without goods is in it.
+        assertEquals(300.0, page.goodsSales, 0.0)
+        assertEquals(register(dao), page.goodsSales, 0.0)
     }
 }
