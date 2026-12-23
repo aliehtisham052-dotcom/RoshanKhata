@@ -1904,6 +1904,18 @@
     <string name="bill_new_supplier_yes">أضف المورّد واحفظ</string>
     <string name="change_party_type">عميل أم مورد</string>
     <string name="change_party_type_help">هذا يصحح نوع الطرف فقط. دفتر الحساب والرصيد وكل فاتورة تبقى كما هي — لا تنتقل أي أموال. لكنه يحدد من يظهر في قوائم ترويج المنتجات، وهي تضم العملاء فقط.</string>
+    <plurals name="party_type_given_before">
+        <item quantity="zero">أُعطي له قبل اليوم %1$s في %2$d قيد. هل كان ذلك بيعًا؟</item>
+        <item quantity="one">أُعطي له قبل اليوم %1$s في قيد واحد. هل كان ذلك بيعًا؟</item>
+        <item quantity="two">أُعطي له قبل اليوم %1$s في قيدين. هل كان ذلك بيعًا؟</item>
+        <item quantity="few">أُعطي له قبل اليوم %1$s في %2$d قيود. هل كان ذلك بيعًا؟</item>
+        <item quantity="many">أُعطي له قبل اليوم %1$s في %2$d قيدًا. هل كان ذلك بيعًا؟</item>
+        <item quantity="other">أُعطي له قبل اليوم %1$s في %2$d قيد. هل كان ذلك بيعًا؟</item>
+    </plurals>
+    <string name="party_type_money_back">إن كان بيعًا، يُحسب أيضًا %1$s الذي أعاده إليك من المال المستلم.</string>
+    <string name="party_type_no_answer">إذا أغلقت هذا دون جواب، تبقى الأرقام السابقة كما هي.</string>
+    <string name="party_type_was_sale">نعم، كان بيعًا</string>
+    <string name="party_type_was_payment">لا، كان دفعة</string>
     <string name="now_a_customer">حُفظ كعميل</string>
     <string name="now_a_supplier">حُفظ كمورد</string>
 

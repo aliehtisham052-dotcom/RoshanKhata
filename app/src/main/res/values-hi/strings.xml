@@ -1804,6 +1804,14 @@
     <string name="bill_new_supplier_yes">सप्लायर जोड़ें और सेव करें</string>
     <string name="change_party_type">ग्राहक या सप्लायर</string>
     <string name="change_party_type_help">यह सिर्फ़ ठीक करता है कि वे किस तरह की पार्टी हैं। खाता, बैलेंस और हर बिल जस का तस रहता है — कोई पैसा नहीं हिलता। इससे यह ज़रूर तय होता है कि प्रोडक्ट प्रचार की सूची में कौन आएगा, जिसमें सिर्फ़ ग्राहक होते हैं।</string>
+    <plurals name="party_type_given_before">
+        <item quantity="one">आज से पहले इन्हें %2$d एंट्री में %1$s दिए गए। क्या यह बिक्री थी?</item>
+        <item quantity="other">आज से पहले इन्हें %2$d एंट्रियों में %1$s दिए गए। क्या यह बिक्री थी?</item>
+    </plurals>
+    <string name="party_type_money_back">अगर यह बिक्री थी, तो जो %1$s इन्होंने आपको वापस दिए, वे भी मिले हुए पैसों में गिने जाएँगे।</string>
+    <string name="party_type_no_answer">जवाब दिए बिना बंद करेंगे तो पिछले आँकड़े जैसे हैं वैसे ही रहेंगे।</string>
+    <string name="party_type_was_sale">हाँ, बिक्री थी</string>
+    <string name="party_type_was_payment">नहीं, भुगतान था</string>
     <string name="now_a_customer">ग्राहक के रूप में सेव हुआ</string>
     <string name="now_a_supplier">सप्लायर के रूप में सेव हुआ</string>
 

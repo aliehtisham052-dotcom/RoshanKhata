@@ -420,7 +420,7 @@ class StatementPrint(
             // An opening balance brought into the book (schema 45) says so, as the phone's statement does.
             if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING) add(words.text(W.pdf_stmt_opening))
             // Money a supplier handed back (T43): the row says it was money and how it came, as the phone's does.
-            if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.MONEY) {
+            if (com.innovation313.roshankhata.data.EntryKind.shown(e.entryKind) == com.innovation313.roshankhata.data.EntryKind.MONEY) {
                 add(words.text(W.supplier_got_money))
                 if (e.paymentRef.isNullOrBlank()) e.paymentMethod?.let { add(PaymentMethod.label(words, it)) }
             }

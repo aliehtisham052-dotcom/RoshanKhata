@@ -41,9 +41,9 @@ interface KhataDao {
      * nothing is written.
      */
     @Transaction
-    suspend fun editParty(before: Party, after: Party, user: String? = Access.userName): Boolean {
+    suspend fun editParty(before: Party, after: Party, user: String? = Access.userName, answer: TypeAnswer = TypeAnswer.KEEP): Boolean {
         val stored = getParty(before.id)?.takeIf { !it.isDeleted } ?: return false
-        if (before.isCustomer != after.isCustomer) changePartyType(stored.id, after.isCustomer, user)
+        if (before.isCustomer != after.isCustomer) changePartyType(stored.id, after.isCustomer, user, answer)
         val now = getParty(stored.id) ?: return false
         val details = now.copy(
             name = changed(before.name, after.name, now.name),
@@ -183,7 +183,7 @@ interface KhataDao {
     @Query(
         "SELECT t.partyId AS partyId, t.timestamp AS timestamp, t.amount AS amount, " +
             "t.isGiven AS isGiven, t.season AS seasonKey, t.id AS id, t.pairedEntryId AS pairedEntryId, " +
-            "CASE WHEN t.isQarzeHasna = 1 OR t.entryKind = 'OPENING' THEN 0 ELSE 1 END AS seasonal FROM transactions t " +
+            "CASE WHEN t.isQarzeHasna = 1 OR t.entryKind IN ('OPENING', 'SUPPLIER') THEN 0 ELSE 1 END AS seasonal FROM transactions t " +
             "JOIN parties p ON p.id = t.partyId " +
             "WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.timestamp >= :since"
     )
@@ -215,7 +215,7 @@ interface KhataDao {
     @Query(
         "SELECT t.partyId AS partyId, t.timestamp AS timestamp, t.amount AS amount, " +
             "t.isGiven AS isGiven, t.season AS seasonKey, t.id AS id, t.pairedEntryId AS pairedEntryId, " +
-            "CASE WHEN t.isQarzeHasna = 1 OR t.entryKind = 'OPENING' THEN 0 ELSE 1 END AS seasonal FROM transactions t " +
+            "CASE WHEN t.isQarzeHasna = 1 OR t.entryKind IN ('OPENING', 'SUPPLIER') THEN 0 ELSE 1 END AS seasonal FROM transactions t " +
             "WHERE t.isDeleted = 0 AND t.partyId = :partyId"
     )
     suspend fun seasonLinesOf(partyId: Long): List<SeasonBook.Line>
@@ -249,7 +249,7 @@ interface KhataDao {
         val e = getEntry(id) ?: return EntryKind.Refusal.BINNED
         val from = EntryKind.of(e.entryKind)
         if (EntryKind.shown(from) == to) return null
-        if (from == EntryKind.MONEY || to == EntryKind.MONEY) return EntryKind.Refusal.MONEY
+        if (EntryKind.shown(from) == EntryKind.MONEY || to == EntryKind.MONEY) return EntryKind.Refusal.MONEY
         if (to == EntryKind.OPENING) {
             EntryKind.refusal(e, itemsOfEntry(id).isNotEmpty(), entryOwner(id))?.let { return it }
         }
@@ -1381,7 +1381,10 @@ interface KhataDao {
                 paymentMethod = PaymentMethod.CHEQUE,
                 // The cheque's own number is the payment's reference, as the entry form writes one (8 Nov review m40).
                 paymentRef = PaymentRef.clean(PaymentMethod.CHEQUE, cheque.chequeNumber),
-                createdBy = user
+                createdBy = user,
+                // A cheque the shop wrote is a payment. On a customer's khata its "I gave" read as a sale: a supplier's cheque,
+                // cleared after he was made a customer (BC-2931).
+                entryKind = if (!cheque.isReceived && getParty(cheque.partyId)?.isCustomer == true) EntryKind.SUPPLIER else EntryKind.NORMAL
             )
         )
         updateCheque(cheque.copy(status = ChequeStatus.CLEARED, settledAt = now, ledgerEntryId = entryId))
@@ -1857,7 +1860,10 @@ interface KhataDao {
         val paid = Money.round(amount)
         val entryId = insertEntryNumbered(
             LedgerEntry(partyId = partyId, amount = paid, isGiven = false, note = entryNote, entryNumber = "", timestamp = now,
-                paymentMethod = method, paymentRef = PaymentRef.clean(method, reference), createdBy = user)
+                paymentMethod = method, paymentRef = PaymentRef.clean(method, reference), createdBy = user,
+                // An instalment is money. A man made a supplier since he took the plan: his "I got" with no mark is goods, and
+                // the cash was in no drawer (BC-2932).
+                entryKind = if (getParty(partyId)?.isCustomer == false) EntryKind.MONEY else EntryKind.NORMAL)
         )
         log(AuditAction.ENTRY_ADDED, user, "transactions", entryId, auditAmount(paid))
         insertInstallment(Installment(planId = planId, amount = paid, ledgerEntryId = entryId, paidAt = now, note = note))
@@ -2454,7 +2460,7 @@ interface KhataDao {
         JOIN transactions t ON t.id = ei.entryId
         JOIN parties p ON p.id = t.partyId
         WHERE ei.billItemId = :billItemId AND t.isGiven = 1 AND t.isDeleted = 0
-          AND p.isCustomer = 1
+          AND ((p.isCustomer = 1 AND t.entryKind != 'SUPPLIER') OR t.entryKind = 'SOLD')
         GROUP BY p.id
         ORDER BY quantity DESC
         """
@@ -2467,7 +2473,7 @@ interface KhataDao {
         JOIN transactions t ON t.id = ei.entryId
         JOIN parties p ON p.id = t.partyId
         WHERE ei.productId = :productId AND ei.billItemId IS NULL
-          AND t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1
+          AND t.isGiven = 1 AND t.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind != 'SUPPLIER') OR t.entryKind = 'SOLD')
         """
     )
     suspend fun untaggedSalesOfProduct(productId: Long): Int
@@ -2825,24 +2831,24 @@ interface KhataDao {
      * [EntryKind.MONEY], which no row written before carries), so cash a supplier handed back is in the drawer.
      */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE isDeleted = 0 AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND isGiven = :given AND paymentMethod = 'cash' " +
-        "AND (:given = 1 OR entryKind = 'MONEY' OR partyId IN (SELECT id FROM parties WHERE isCustomer = 1)) AND timestamp > :from AND timestamp <= :to")
+        "AND (:given = 1 OR entryKind IN ('MONEY', 'PAID') OR partyId IN (SELECT id FROM parties WHERE isCustomer = 1)) AND timestamp > :from AND timestamp <= :to")
     suspend fun khataCashBetween(given: Boolean, from: Long, to: Long): Double
 
     /**
      * A supplier's "I got" rows that still carry Cash from the form's old default (before 8 Nov 2026, the C2 cause):
-     * goods or an opening, not MONEY, and not the paired cash of a cash sale (that one is real cash). Read for
+     * goods or an opening, not MONEY or PAID, and not the paired cash of a cash sale (that one is real cash). Read for
      * [changePartyType].
      */
     @Query("SELECT * FROM transactions WHERE partyId = :partyId AND isGiven = 0 AND paymentMethod = 'cash' " +
-        "AND entryKind != 'MONEY' AND pairedEntryId IS NULL ORDER BY id")
+        "AND entryKind NOT IN ('MONEY', 'PAID') AND pairedEntryId IS NULL ORDER BY id")
     suspend fun staleSupplierCashRows(partyId: Long): List<LedgerEntry>
 
     /**
-     * What a customer paid: his "I got" rows that say how the money came and carry no goods and no bill. Read for
-     * [changePartyType] when he is made a supplier (BC-1578). [LiveSync] and [BookMerge] ask the same of a row that lands on
+     * What a customer paid: the rows [customerReceivedBetween] counts, his "I got" with no goods and no bill. Read for
+     * [changePartyType] when he is made a supplier (BC-1578, BC-2900). [LiveSync] and [BookMerge] ask the same of a row that lands on
      * an account made a supplier on the other device.
      */
-    @Query("SELECT * FROM transactions WHERE partyId = :partyId AND isGiven = 0 AND paymentMethod IS NOT NULL AND entryKind = 'NORMAL' " +
+    @Query("SELECT * FROM transactions WHERE partyId = :partyId AND isGiven = 0 AND entryKind = 'NORMAL' " +
         "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = transactions.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = transactions.id) ORDER BY id")
     suspend fun customerMoneyRows(partyId: Long): List<LedgerEntry>
@@ -2862,6 +2868,64 @@ interface KhataDao {
     suspend fun keepSoldRows(partyId: Long): Int
 
     /**
+     * What was given to him and could be a sale or a payment, by the owner's word only: his "I gave" rows with no mark yet. Not a
+     * loan, an opening balance or a return's refund; not a counter ticket or a cash sale with its cash, which are sales; not a
+     * bill, a cheque or an instalment, which say what they are. In the bin too ([givenBeforeTypeChange] counts the live ones).
+     */
+    @Query("UPDATE transactions SET entryKind = :kind WHERE partyId = :partyId AND isGiven = 1 AND entryKind = 'NORMAL' AND isQarzeHasna = 0 " +
+        "AND saleId IS NULL AND pairedEntryId IS NULL " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM supplier_bills WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM cheques WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM installments WHERE ledgerEntryId IS NOT NULL)")
+    suspend fun markGivenBefore(partyId: Long, kind: String): Int
+
+    /** The live rows [markGivenBefore] would mark, counted and summed: what the one question at a type change says (BC-2904). */
+    @Query("SELECT COUNT(*) AS count, COALESCE(SUM(amount), 0) AS total FROM transactions WHERE partyId = :partyId AND isDeleted = 0 AND isGiven = 1 AND entryKind = 'NORMAL' AND isQarzeHasna = 0 " +
+        "AND saleId IS NULL AND pairedEntryId IS NULL " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM supplier_bills WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM cheques WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM installments WHERE ledgerEntryId IS NOT NULL)")
+    suspend fun givenBeforeTypeChange(partyId: Long): GivenBefore
+
+    /** Money he handed back while a supplier ([EntryKind.MONEY]), live: said in the question, as a yes counts it as received (BC-2904). */
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE partyId = :partyId AND isDeleted = 0 AND isGiven = 0 AND entryKind = 'MONEY'")
+    suspend fun moneyBackBefore(partyId: Long): Double
+
+    @Query("UPDATE transactions SET entryKind = 'PAID' WHERE partyId = :partyId AND isGiven = 0 AND entryKind = 'MONEY'")
+    suspend fun countMoneyBack(partyId: Long): Int
+
+    /**
+     * Goods got from a man whose "sales" the owner says were none: bought from him, not a sale taken back. Not the counter's own
+     * returns, which came back from its tickets.
+     */
+    @Query("UPDATE transactions SET entryKind = 'SUPPLIER' WHERE partyId = :partyId AND isGiven = 0 AND entryKind = 'NORMAL' AND isQarzeHasna = 0 " +
+        "AND EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = transactions.id) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL)")
+    suspend fun keepBoughtRows(partyId: Long): Int
+
+    /**
+     * Everything written on his account while he was a supplier, marked [EntryKind.SUPPLIER] as he is made a customer (BC-2904), in
+     * the bin too: payments to him, goods sent back to him and goods he gave stay out of sales, sales taken back and money
+     * received; so does the payment of a bill paid as it came, which is half of a pair with the bill. Not what is a customer's
+     * by its own record: a counter ticket and its money, a cash sale with its cash, a return. [LiveSync] and [BookMerge] ask the same of a row that lands on his account later.
+     */
+    @Query("UPDATE transactions SET entryKind = 'SUPPLIER' WHERE partyId = :partyId AND entryKind = 'NORMAL' " +
+        "AND saleId IS NULL AND (pairedEntryId IS NULL OR pairedEntryId IN (SELECT ledgerEntryId FROM supplier_bills WHERE ledgerEntryId IS NOT NULL)) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM sale_payments WHERE ledgerEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL)")
+    suspend fun keepSupplierRows(partyId: Long): Int
+
+    /** What the last change of his type wrote in Who did what ("supplier", "customer:sale"), or null: [TypeAnswer.of] reads it. */
+    @Query("SELECT detail FROM audit_log WHERE action = 'party_type_changed' AND refTable = 'parties' AND refId = :partyId ORDER BY id DESC LIMIT 1")
+    suspend fun lastTypeChange(partyId: Long): String?
+
+    /**
      * A party made a customer or a supplier (21 Dec 2026 review, L1, BC-1577), with its PARTY_TYPE_CHANGED row, in one
      * transaction. The drawer ([khataCashBetween]) counts an "I got" as cash for a customer, or for a supplier only when
      * it is MONEY; a supplier's old goods "I got" rows stored as Cash by the old default would, once he is a customer,
@@ -2870,28 +2934,35 @@ interface KhataDao {
      * restore from the bin cannot bring the stale Cash back.
      *
      * The other way (BC-1578, the owner, 22 Dec 2026): what a customer paid stays money received once he is a supplier. His
-     * payments ([customerMoneyRows]) are marked [EntryKind.MONEY], the mark the drawer counts a supplier's "I got" by, each
-     * with an ENTRY_KIND_CHANGED row; left as they were, they fell out of the cash-in of days already closed. Made a
-     * customer again they keep the mark: a customer's "I got" is in the drawer and in money received with or without it.
+     * payments ([customerMoneyRows]) are marked [EntryKind.PAID], which the drawer and money received count whatever he is
+     * (BC-2900), each with an ENTRY_KIND_CHANGED row; left as they were, they fell out of the cash-in of days already closed.
+     * Made a customer again they keep the mark, and are counted once.
      *
      * And what was sold to him stays sold (BC-2624, the owner, 23 Dec 2026): [keepSoldRows]. The type change's own row in Who did
-     * what stands for these marks; no amount, date or balance moves.
+     * what stands for these marks; no amount, date or balance moves. And a supplier made a customer: what was written while
+     * he was one stays a supplier's ([keepSupplierRows], BC-2904), so no old payment to him turns into a sale.
+     *
+     * [answer] is the owner's word on what was given to him before ([givenBeforeTypeChange], asked once by both platforms):
+     * a sale ([TypeAnswer.SALE]: those rows are sales, and money he handed back is money received), or a payment
+     * ([TypeAnswer.PAYMENT]: they are no sales, and goods got from him are no sale taken back). With no answer nothing in the
+     * figures of the past moves.
      *
      * Nothing else of the money changes. Returns how many rows were changed, or null when the party is gone or already of
      * that type (nothing written).
      */
     @Transaction
-    suspend fun changePartyType(partyId: Long, toCustomer: Boolean, user: String? = Access.userName): Int? {
+    suspend fun changePartyType(partyId: Long, toCustomer: Boolean, user: String? = Access.userName, answer: TypeAnswer = TypeAnswer.KEEP): Int? {
         val party = getParty(partyId) ?: return null
         if (party.isCustomer == toCustomer) return null
         updateParty(party.copy(isCustomer = toCustomer))
-        log(AuditAction.PARTY_TYPE_CHANGED, user, "parties", partyId, if (toCustomer) "customer" else "supplier")
+        log(AuditAction.PARTY_TYPE_CHANGED, user, "parties", partyId, (if (toCustomer) "customer" else "supplier") + answer.said)
         if (!toCustomer) {
+            if (answer == TypeAnswer.PAYMENT) { markGivenBefore(partyId, EntryKind.SUPPLIER); keepBoughtRows(partyId) }
             keepSoldRows(partyId)
             val paid = customerMoneyRows(partyId)
             for (e in paid) {
-                writeEntryKind(e.id, EntryKind.MONEY)
-                log(AuditAction.ENTRY_KIND_CHANGED, user, "transactions", e.id, EntryKind.auditDetail(EntryKind.NORMAL, EntryKind.MONEY))
+                writeEntryKind(e.id, EntryKind.PAID)
+                log(AuditAction.ENTRY_KIND_CHANGED, user, "transactions", e.id, EntryKind.auditDetail(EntryKind.NORMAL, EntryKind.PAID))
             }
             return paid.size
         }
@@ -2900,6 +2971,8 @@ interface KhataDao {
             clearEntryMethod(e.id)
             log(AuditAction.ENTRY_EDITED, user, "transactions", e.id, auditAmount(e.amount))
         }
+        if (answer == TypeAnswer.SALE) { markGivenBefore(partyId, EntryKind.SOLD); countMoneyBack(partyId) }
+        keepSupplierRows(partyId)
         return stale.size
     }
 
@@ -3081,7 +3154,7 @@ interface KhataDao {
         """
         SELECT t.timestamp AS date, t.entryNumber AS billNumber, t.id AS billId, p.name AS supplierName, t.amount AS total
         FROM transactions t JOIN parties p ON p.id = t.partyId
-        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 0 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SUPPLIER') AND t.isGiven = 1 AND t.isQarzeHasna = 0
           AND EXISTS (SELECT 1 FROM entry_items ei WHERE ei.entryId = t.id AND (ei.quantity IS NOT NULL OR ei.productId IS NOT NULL))
           AND t.timestamp >= :from AND t.timestamp <= :to
         ORDER BY t.timestamp ASC, t.id ASC
@@ -3391,7 +3464,7 @@ interface KhataDao {
         "0.0 AS balance, MAX(t.timestamp) AS lastActivity, p.creditLimit " +
         "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
         "JOIN parties p ON p.id = t.partyId " +
-        "WHERE ei.productId = :productId AND t.isGiven = 1 " +
+        "WHERE ei.productId = :productId AND t.isGiven = 1 AND t.entryKind != 'SUPPLIER' " +
         "AND p.isCustomer = 1 AND t.timestamp >= :from AND t.timestamp < :to " +
         "AND t.isDeleted = 0 AND p.isDeleted = 0 " +
         "GROUP BY p.id ORDER BY MAX(t.timestamp) DESC"
@@ -4036,11 +4109,12 @@ interface KhataDao {
      * "Received 40,000" in the closing summary, while walk-in takings were missing. Nor an opening balance (schema 45): a
      * customer's advance brought in from another app's file came in before the book, not on the day of the import. Nor goods
      * bought from a customer on a bill (22 Dec 2026, RK-019): the bill's own khata row carries no lines, so it read as money.
-     * A row marked [EntryKind.MONEY] while he was a supplier is money all the same (BC-1578).
+     * What he paid while he was a customer is marked [EntryKind.PAID] when he is made a supplier and stays here (BC-2900);
+     * a supplier's own money back ([EntryKind.MONEY]) never was money from a customer, whatever he is now (BC-2904).
      */
     @Query(
         "SELECT COALESCE((SELECT SUM(t.amount) FROM transactions t JOIN parties p ON p.id = t.partyId " +
-            "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind IN ('NORMAL', 'MONEY') " +
+            "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'PAID') " +
             "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
             "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) " +
             "AND t.timestamp >= :from AND t.timestamp < :to), 0) + " +
@@ -4172,13 +4246,18 @@ interface KhataDao {
         // Money a supplier handed back (MONEY, 17 Nov 2026, T43) is the one kind the entry form itself says: its
         // Goods / Money choice — so the edited row's own kind decides between MONEY and NORMAL (every editor passes a
         // copy of the stored row or the form's choice), and only on a supplier's "I got" with no goods.
+        val said = EntryKind.shown(entry.entryKind)
         val kind = EntryKind.of(stored?.entryKind ?: entry.entryKind).let { was ->
             when {
+                // Written while he was a supplier, or said to be no sale (BC-2904): it stays so, unless the form says Money.
+                was == EntryKind.SUPPLIER && (entry.isGiven || items.isNotEmpty() || said != EntryKind.MONEY) -> EntryKind.SUPPLIER
                 // Sold to him while he was a customer (BC-2624): an amount or a rate put right does not unsell it.
                 was == EntryKind.SOLD && (entry.isGiven || items.isNotEmpty()) -> EntryKind.SOLD
                 items.isNotEmpty() -> EntryKind.NORMAL
                 was == EntryKind.OPENING -> EntryKind.OPENING
-                !entry.isGiven && EntryKind.of(entry.entryKind) == EntryKind.MONEY -> EntryKind.MONEY
+                // What he paid as a customer (BC-2900), or handed back as a supplier: only a supplier's form can say it was goods.
+                !entry.isGiven && EntryKind.shown(was) == EntryKind.MONEY && (said == EntryKind.MONEY || getParty(entry.partyId)?.isCustomer == true) -> was
+                !entry.isGiven && said == EntryKind.MONEY -> EntryKind.MONEY
                 else -> EntryKind.NORMAL
             }
         }
@@ -6268,7 +6347,7 @@ interface KhataDao {
      * opening balance) in [from, to). The walk-in half is the rest of that figure (the counter's Sale income).
      */
     @Query("SELECT p.name AS name, COALESCE(SUM(t.amount), 0) AS total FROM transactions t JOIN parties p ON p.id = t.partyId " +
-        "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind IN ('NORMAL', 'MONEY') " +
+        "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'PAID') " +
         "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) " +
         "AND t.timestamp >= :from AND t.timestamp < :to GROUP BY t.partyId")
@@ -6294,7 +6373,7 @@ interface KhataDao {
             UNION
             SELECT ei.productId AS productId FROM entry_items ei JOIN transactions t ON t.id = ei.entryId
             JOIN parties pt ON pt.id = t.partyId
-            WHERE t.isDeleted = 0 AND t.isGiven = 1 AND pt.isDeleted = 0 AND (pt.isCustomer = 1 OR t.entryKind = 'SOLD') AND ei.productId IS NOT NULL AND t.timestamp >= :since
+            WHERE t.isDeleted = 0 AND t.isGiven = 1 AND pt.isDeleted = 0 AND ((pt.isCustomer = 1 AND t.entryKind != 'SUPPLIER') OR t.entryKind = 'SOLD') AND ei.productId IS NOT NULL AND t.timestamp >= :since
         )
         """
     )
@@ -6701,7 +6780,7 @@ interface KhataDao {
      */
     @Query(
         "SELECT COALESCE(SUM(t.amount), 0) FROM transactions t WHERE t.isDeleted = 0 AND t.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND t.isGiven = :given AND t.paymentMethod = 'cash' " +
-        "AND (:given = 1 OR t.entryKind = 'MONEY' OR t.partyId IN (SELECT id FROM parties WHERE isCustomer = 1)) " +
+        "AND (:given = 1 OR t.entryKind IN ('MONEY', 'PAID') OR t.partyId IN (SELECT id FROM parties WHERE isCustomer = 1)) " +
         "AND t.createdBy = :user AND t.saleId IS NULL " +
         "AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.refundEntryId = t.id OR r.ledgerEntryId = t.id) " +
         "AND t.timestamp >= :from AND t.timestamp < :to"

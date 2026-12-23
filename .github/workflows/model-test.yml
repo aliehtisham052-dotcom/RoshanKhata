@@ -1,0 +1,143 @@
+# "Model Test": a separate small app that tries one open language model on a real phone (modeltest/, 23 Dec 2026).
+# By hand only. It never runs on a push, holds no secret, does not touch the ledger app's builds or releases, and publishes to its own
+# tag, model-test. No model file is fetched here or anywhere in the app: the person testing downloads it and picks it.
+name: Model test app
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Put the APK on the model-test release (off: only build and try it)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-test
+  cancel-in-progress: false
+
+env:
+  # llama.cpp v1.2.0, 16 Dec 2026, MIT. A commit id, not a tag: a tag can be moved.
+  LLAMA_COMMIT: 7b923e60af99239b876f33c192b736623ab573cf
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: The test app stands apart from the main app
+        run: |
+          pip install --quiet pyyaml==6.0.2 numpy==2.2.6
+          python3 -I scripts/check_modeltest.py
+
+      - name: llama.cpp at its pinned commit
+        run: |
+          mkdir -p third_party/llama.cpp
+          cd third_party/llama.cpp
+          git init -q
+          git fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "$LLAMA_COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$LLAMA_COMMIT"
+
+      # The native code on this machine, with two small models of random numbers: loading, the grammar, stop, time-out.
+      - name: Native test (no real model)
+        run: bash modeltest/native-test/run.sh third_party/llama.cpp "$RUNNER_TEMP/native"
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/kmp-') }}
+          gradle-version: 8.14.3
+
+      - name: NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.14206865" "cmake;3.31.5" > /dev/null || true
+          ls "$ANDROID_HOME/ndk/29.0.14206865/source.properties" "$ANDROID_HOME/cmake/3.31.5/bin/cmake"
+
+      - name: Unit tests and the APK
+        run: |
+          set -o pipefail
+          gradle -PmodelTest=true :modeltest:testReleaseUnitTest :modeltest:assembleDebug :modeltest:assembleDebugAndroidTest \
+            --no-daemon --stacktrace 2>&1 | tee /tmp/build_output.txt
+
+      - name: Publish the failure
+        if: failure()
+        run: |
+          [ -f /tmp/build_output.txt ] || exit 0
+          grep -iE "^e: |error:|FAILED|AssertionError|What went wrong|CMake Error|not found" /tmp/build_output.txt | head -9 \
+            | while IFS= read -r l; do echo "::error::$(echo "$l" | tr -d '\r' | sed 's/%/%25/g')"; done
+
+      - name: What is in the APK
+        run: |
+          mkdir -p out
+          cp modeltest/build/outputs/apk/debug/*.apk out/ModelTest.apk
+          python3 scripts/check_16kb.py out/ModelTest.apk
+          python3 -I modeltest/tools/check_apk.py out/ModelTest.apk "$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+
+      # A small random model for the emulator's try-out; not published.
+      - name: Hand over
+        run: |
+          mkdir -p handover && cp out/ModelTest.apk handover/
+          cp modeltest/build/outputs/apk/androidTest/debug/*.apk handover/ModelTest-androidTest.apk
+          cp "$RUNNER_TEMP"/native/random-qwen3.gguf "$RUNNER_TEMP"/native/random-qwen35.gguf handover/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: model-test
+          path: handover/
+          retention-days: 7
+
+  # The very APK that is published, opened on an Android emulator with the two random models: it loads, answers, stops, closes.
+  tryout:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: model-test
+          path: handover
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 4096M
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          disable-animations: true
+          script: sh modeltest/tools/tryout.sh handover
+
+  # Apart from the build: this job may write to the release and runs nothing from the repository.
+  publish:
+    needs: [build, tryout]
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: model-test
+          path: handover
+      - name: Its own release
+        run: |
+          gh release view model-test >/dev/null 2>&1 || gh release create model-test --prerelease --latest=false \
+            --title "Model Test" --notes "A separate test app." 
+          gh release upload model-test handover/ModelTest.apk --clobber
+          gh release edit model-test --notes "Test app for trying a small open language model on a phone. No internet permission; the model file is picked by hand. Commit ${GITHUB_SHA}. SHA-256 of the APK: $(sha256sum handover/ModelTest.apk | cut -d' ' -f1). Contains llama.cpp v1.2.0 (MIT, The ggml authors)."

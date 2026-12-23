@@ -284,6 +284,59 @@ if (versionCodeOverride != null) {
     }
 }
 
+// KHATA-LAB-BEGIN (23 Dec 2026, w23/wp22_LAB.md): the owner's own test build with a language model beside today's reader. It exists
+// only with -PkhataLab=true, given by .github/workflows/khata-lab.yml alone; without it nothing between these two marks runs and the
+// app is what it always was (scripts/check_khata_lab.py reads the sources, and every APK and bundle built for people).
+if ((project.findProperty("khataLab") as String?) == "true") {
+    val llamaDir = (project.findProperty("llamaDir") as String?) ?: rootProject.file("third_party/llama.cpp").path
+    val hooked = layout.buildDirectory.dir("khataLab/java")
+    val words = layout.buildDirectory.dir("khataLab/assets")
+    // The app's sources with the lab's six lines in the assistant's sheet: a copy, made anew at each build.
+    val hookSheet = tasks.register<Exec>("khataLabHookSheet") {
+        inputs.dir("src/main/java"); inputs.file("src/lab/tools/patch_sheet.py")
+        outputs.dir(hooked)
+        commandLine("python3", "-I", file("src/lab/tools/patch_sheet.py").path, file("src/main/java").path, hooked.get().asFile.path)
+    }
+    val prepareWords = tasks.register<Exec>("khataLabWords") {
+        inputs.files(rootProject.file("modeltest/tools/prepare.py"), rootProject.file("scripts/experiments/v2_bakeoff"), rootProject.file("docs/hudhud-label-map.tsv"))
+        outputs.dir(words)
+        commandLine("python3", "-I", rootProject.file("modeltest/tools/prepare.py").path, "--lab", words.get().asFile.path)
+        // MIT asks that the whole notice goes with the program.
+        doLast { file("$llamaDir/LICENSE").copyTo(words.get().file("lab/llama.cpp-LICENSE.txt").asFile, overwrite = true) }
+    }
+    android {
+        ndkVersion = "29.0.14206865"
+        defaultConfig {
+            // llama.cpp's Android guide builds for android-28; the phone's heat is read from 29.
+            minSdk = 29
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+            externalNativeBuild { cmake { arguments += listOf("-DLLAMA_DIR=$llamaDir", "-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared") } }
+        }
+        externalNativeBuild { cmake { path = rootProject.file("modeltest/src/main/cpp/CMakeLists.txt"); version = "3.31.5" } }
+        packaging { jniLibs { useLegacyPackaging = true } }
+        buildTypes {
+            // Release code without R8: the native code calls back by name, and the lab goes to one phone.
+            create("lab") {
+                initWith(getByName("release"))
+                matchingFallbacks += listOf("release")
+                applicationIdSuffix = ".lab"
+                manifestPlaceholders["appLabel"] = "Khata Lab"
+                isMinifyEnabled = false
+                isShrinkResources = false
+                // This run's own key: the steady one is put on afterwards, in a job where no code of this build runs (khata-lab.yml).
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
+        sourceSets.getByName("main").java.setSrcDirs(listOf(hooked))
+        sourceSets.maybeCreate("lab").apply {
+            java.srcDir(rootProject.file("modeltest/src/reader/java"))
+            assets.srcDir(words)
+        }
+    }
+    tasks.named("preBuild") { dependsOn(hookSheet, prepareWords) }
+}
+// KHATA-LAB-END
+
 dependencies {
     // QR generation only — pure Java, no camera, ~0.5 MB. Scanning is a
     // later step and uses Play Services so no camera permission is needed.

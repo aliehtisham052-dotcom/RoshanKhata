@@ -1808,6 +1808,14 @@
     <string name="bill_new_supplier_yes">Add supplier and save</string>
     <string name="change_party_type">Customer or supplier</string>
     <string name="change_party_type_help">This only corrects whether they are a customer or a supplier. The ledger, the balance and every bill stay exactly as they are — no money moves. It does decide who appears in product promotion lists, which include customers only.</string>
+    <plurals name="party_type_given_before">
+        <item quantity="one">%1$s in %2$d entry was given to him before today. Was this a sale?</item>
+        <item quantity="other">%1$s in %2$d entries was given to him before today. Was this a sale?</item>
+    </plurals>
+    <string name="party_type_money_back">If it was a sale, the %1$s he gave you back is counted as money received too.</string>
+    <string name="party_type_no_answer">If you close this without an answer, past figures stay as they are.</string>
+    <string name="party_type_was_sale">Yes, it was a sale</string>
+    <string name="party_type_was_payment">No, it was a payment</string>
     <string name="now_a_customer">Saved as a customer</string>
     <string name="now_a_supplier">Saved as a supplier</string>
 

@@ -65,6 +65,8 @@ class BinnedPartyFiguresRuleTest {
         "staleSupplierCashRows" to "own",
         // BC-1578: the same, for what a customer paid before he was made a supplier
         "customerMoneyRows" to "own",
+        // BC-2904: the question at a type change, of the one man whose page is open
+        "givenBeforeTypeChange" to "own", "moneyBackBefore" to "own",
         // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
         "totalEntryCount" to "book", "binnedEntryUids" to "book", "emptiedPartyUids" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
         "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",
@@ -145,7 +147,7 @@ class BinnedPartyFiguresRuleTest {
         // the book's housekeeping: numbering, backup, sync, the bin's own view, which row a ticket or return owns
         "highestSaleNumber" to "book", "highestReturnNumber" to "book", "returnIdByUid" to "book", "allSalesForBackup" to "book",
         "salesPageForBackup" to "book", "allReturnsForBackup" to "book", "saleUids" to "book", "returnUids" to "book",
-        "saleNumberUsed" to "book", "returnNumberUsed" to "book", "observeDeletedCash" to "book", "entryOwner" to "book",
+        "saleNumberUsed" to "book", "returnNumberUsed" to "book", "observeDeletedCash" to "book", "entryOwner" to "book", "givenBeforeTypeChange" to "book",
         "cashOwner" to "book", "cashbookCashBy" to "book",
         // walk-in tickets only (no customer, so never a binned one)
         "walkInSalesRegister" to "walkin", "walkInSalesAdjustments" to "walkin", "walkInSoldLinesBetween" to "walkin",
@@ -208,7 +210,7 @@ class BinnedPartyFiguresRuleTest {
         "getCheque" to "own", "dealingsSinceImport" to "own",
         // the book's housekeeping: backup, sync, photos, which record owns a khata entry, which binned parties may be purged
         "allChequesForBackup" to "book", "backupStreamedRows" to "book", "chequeUids" to "book", "chequesWithPhoto" to "book",
-        "entryOwner" to "book",
+        "entryOwner" to "book", "givenBeforeTypeChange" to "book",
         // the bell's change signal: it only says that a table changed, no cheque is counted off it
         "observeBellSources" to "book"
     )
@@ -274,7 +276,7 @@ class BinnedPartyFiguresRuleTest {
         "schemePurchased" to "stock", "schemeUnpricedLines" to "stock",
         // the book's housekeeping: backup, sync, photos, which record owns a khata entry (a type change asks it too), change signals
         "allBillsForBackup" to "book", "billUids" to "book", "supplierBillsWithPhoto" to "book", "entryOwner" to "book",
-        "customerMoneyRows" to "book",
+        "customerMoneyRows" to "book", "givenBeforeTypeChange" to "book",
         "observeBellSources" to "book", "observeBatchMoves" to "book"
     )
 

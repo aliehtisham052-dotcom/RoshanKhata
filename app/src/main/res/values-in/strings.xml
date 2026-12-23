@@ -1769,6 +1769,13 @@
     <string name="bill_new_supplier_yes">Tambah pemasok dan simpan</string>
     <string name="change_party_type">Pelanggan atau pemasok</string>
     <string name="change_party_type_help">Ini hanya membetulkan jenis kontaknya. Buku, saldo, dan setiap tagihan tetap persis seperti semula — tidak ada uang yang berpindah. Ini memang menentukan siapa yang muncul di daftar promosi produk, yang hanya memuat pelanggan.</string>
+    <plurals name="party_type_given_before">
+        <item quantity="other">%1$s dalam %2$d catatan sudah diberikan kepadanya sebelum hari ini. Apakah ini penjualan?</item>
+    </plurals>
+    <string name="party_type_money_back">Jika ini penjualan, %1$s yang dia kembalikan kepada Anda juga dihitung sebagai uang diterima.</string>
+    <string name="party_type_no_answer">Jika ditutup tanpa jawaban, angka yang lalu tetap seperti semula.</string>
+    <string name="party_type_was_sale">Ya, ini penjualan</string>
+    <string name="party_type_was_payment">Bukan, ini pembayaran</string>
     <string name="now_a_customer">Disimpan sebagai pelanggan</string>
     <string name="now_a_supplier">Disimpan sebagai pemasok</string>
 

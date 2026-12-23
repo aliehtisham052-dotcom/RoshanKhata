@@ -12781,7 +12781,7 @@ object Hudhud {
     private val NOT_SAID by lazy { listOf("nahi", "nahin", "nhi", "نہیں", "نہی", "नहीं", "not", "never", "no", "لم", "لا", "نه", "نمی", "نکرد", "tidak", "belum", "না", "নি", "ڪونه", "unpaid", "baqi", "pending") }
 
     private val TWO_WORDS by lazy { setOf("do", "دو", "दो") }
-    private val ORDER_STEMS by lazy { setOf("kar", "bhej", "de", "dikha", "bata", "hata", "mita", "maaf", "likh", "daal", "dal", "nikal", "bana",
+    internal val ORDER_STEMS by lazy { setOf("kar", "bhej", "de", "dikha", "bata", "hata", "mita", "maaf", "likh", "daal", "dal", "nikal", "bana",
         "samjha", "sun", "کر", "بھیج", "دے", "دکھا", "بتا", "ہٹا", "مٹا", "معاف", "لکھ", "ڈال", "نکال", "بنا", "कर", "भेज", "दे", "दिखा",
         "बता", "हटा", "मिटा", "माफ", "लिख", "डाल", "निकाल", "बना") }
 

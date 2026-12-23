@@ -1,0 +1,178 @@
+# "Khata Lab": the owner's own test build of the whole app, with a small open language model beside today's reader (app/src/lab,
+# shared/src/lab; w23/wp22_LAB.md, 23 Dec 2026). On a push to the branch khata-lab or by hand; its own package, name, icon and release tag. It is never the
+# app that goes to people: that build does not know the switch passed here (scripts/check_khata_lab.py). No model file is fetched: the
+# owner downloads it and picks it.
+name: Khata Lab
+
+on:
+  # A push to the branch of exactly this name builds it: nothing has to stand on the default branch, and no other branch starts it.
+  push:
+    branches: [khata-lab]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Put the APK on the khata-lab release (off: only build and try it)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: khata-lab
+  cancel-in-progress: false
+
+env:
+  # llama.cpp v1.2.0, 16 Dec 2026, MIT. A commit id, not a tag: a tag can be moved.
+  LLAMA_COMMIT: 7b923e60af99239b876f33c192b736623ab573cf
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: The app that goes to people holds nothing of the lab
+        run: |
+          pip install --quiet pyyaml==6.0.2 numpy==2.2.6
+          python3 -I scripts/check_khata_lab.py
+
+      - name: llama.cpp at its pinned commit
+        run: |
+          mkdir -p third_party/llama.cpp
+          cd third_party/llama.cpp
+          git init -q
+          git fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "$LLAMA_COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$LLAMA_COMMIT"
+
+      - name: Native test (small models of random numbers)
+        run: bash modeltest/native-test/run.sh third_party/llama.cpp "$RUNNER_TEMP/native"
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/kmp-') }}
+          gradle-version: 8.14.3
+
+      - name: NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.14206865" "cmake;3.31.5" > /dev/null || true
+          ls "$ANDROID_HOME/ndk/29.0.14206865/source.properties" "$ANDROID_HOME/cmake/3.31.5/bin/cmake"
+
+      - name: The joining rule's tests, and the APK
+        run: |
+          set -o pipefail
+          gradle -PkhataLab=true :shared:desktopTest --tests '*HudhudLabTest' :app:assembleLab --no-daemon --stacktrace 2>&1 | tee /tmp/build_output.txt
+
+      - name: Publish the failure
+        if: failure()
+        run: |
+          [ -f /tmp/build_output.txt ] || exit 0
+          grep -iE "^e: |error:|FAILED|AssertionError|What went wrong|CMake Error|not found" /tmp/build_output.txt | head -9 \
+            | while IFS= read -r l; do echo "::error::$(echo "$l" | tr -d '\r' | sed 's/%/%25/g')"; done
+
+      - name: What is in the APK
+        run: |
+          mkdir -p handover
+          cp app/build/outputs/apk/lab/*.apk handover/KhataLab.apk
+          ls -lh handover
+          python3 scripts/check_16kb.py handover/KhataLab.apk
+          python3 -I scripts/check_khata_lab.py --archive handover/KhataLab.apk --expect lab
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)" dump badging handover/KhataLab.apk | tee /tmp/badging.txt | head -3
+          grep -q "^package: name='com.innovation313.roshankhata.lab'" /tmp/badging.txt
+          grep -q "^application-label:'Khata Lab'" /tmp/badging.txt
+          if unzip -l handover/KhataLab.apk | grep -i "\.gguf"; then echo "::error::a model file is inside"; exit 1; fi
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: khata-lab-unsigned
+          path: handover/
+          retention-days: 7
+
+  # One steady key, so that a newer lab APK installs over the older one and its book stays: the key the owner's kmp-test APK has, from the
+  # secrets that are there already (no new one). Alone in this job, which checks nothing out and runs no code of the repository or of
+  # llama.cpp: neither can see the key. Without the secrets the APK keeps this run's throwaway key, and the run says so.
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: khata-lab-unsigned
+          path: handover
+      - name: The steady key
+        # On purpose without the owner's key: a trial app with foreign native code does not carry the signature of the app people use.
+        env:
+          RELEASE_KEYSTORE_BASE64: ""
+        run: |
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/lab.jks"
+            "$signer" sign --ks "$RUNNER_TEMP/lab.jks" --ks-key-alias "$RELEASE_KEY_ALIAS" --ks-pass env:RELEASE_STORE_PASSWORD \
+              --key-pass env:RELEASE_KEY_PASSWORD handover/KhataLab.apk
+            rm -f "$RUNNER_TEMP/lab.jks" handover/*.idsig
+          else
+            echo "::warning::No key in the secrets: this APK has a throwaway key; the older lab app must be removed before it installs."
+          fi
+          "$signer" verify --print-certs handover/KhataLab.apk | grep "SHA-256"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: khata-lab
+          path: handover/
+          retention-days: 7
+
+  # The very APK that is published opens on an Android emulator, and so does the lab's own page. The model's side is tried on Android by
+  # model-test.yml, whose native code and reader are the same files.
+  tryout:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: khata-lab
+          path: handover
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 4096M
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          disable-animations: true
+          script: sh app/src/lab/tools/tryout.sh handover/KhataLab.apk
+
+  # Apart from the build: this job may write to the release and runs nothing from the repository.
+  publish:
+    needs: [sign, tryout]
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: khata-lab
+          path: handover
+      - name: Its own release
+        run: |
+          gh release view khata-lab >/dev/null 2>&1 || gh release create khata-lab --prerelease --latest=false \
+            --title "Khata Lab" --notes "The owner's own test build."
+          gh release upload khata-lab handover/KhataLab.apk --clobber
+          gh release edit khata-lab --notes "The owner's own test build; not the app, not for customers. Commit ${GITHUB_SHA}. SHA-256 of the APK: $(sha256sum handover/KhataLab.apk | cut -d' ' -f1). Contains llama.cpp v1.2.0 (MIT, The ggml authors)."

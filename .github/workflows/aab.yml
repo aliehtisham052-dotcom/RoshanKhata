@@ -232,6 +232,13 @@ jobs:
           AAB=$(find app/build/outputs/bundle/release -name '*.aab' | head -1)
           python3 scripts/check_phone_pack.py --bundle "$AAB" --expect absent
 
+      # Khata Lab (23 Dec 2026), the owner's own test build with a language model, never reaches people without his approval: read from
+      # the bundle itself. Blocking.
+      - name: Nothing of the lab build is in the Play bundle
+        run: |
+          AAB=$(find app/build/outputs/bundle/release -name '*.aab' | head -1)
+          python3 -I scripts/check_khata_lab.py --archive "$AAB" --expect none
+
       - id: aab_up
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

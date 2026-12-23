@@ -1,0 +1,17 @@
+# engine.cpp and its test for this computer (run.sh). The same llama.cpp switches as the app's, but this machine's own CPU code only.
+cmake_minimum_required(VERSION 3.22)
+project(modeltest_native C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
+foreach (off LLAMA_BUILD_COMMON LLAMA_BUILD_TESTS LLAMA_BUILD_TOOLS LLAMA_BUILD_EXAMPLES LLAMA_BUILD_SERVER LLAMA_BUILD_APP LLAMA_OPENSSL
+        GGML_NATIVE GGML_OPENMP GGML_LLAMAFILE)
+    set(${off} OFF CACHE BOOL "" FORCE)
+endforeach ()
+set(GGML_BACKEND_DL ON CACHE BOOL "" FORCE)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+add_subdirectory("${LLAMA_DIR}" llama-build)
+find_package(Threads REQUIRED)
+add_executable(engine_test engine_test.cpp ../src/main/cpp/engine.cpp)
+target_link_libraries(engine_test PRIVATE llama ggml ggml-base Threads::Threads)

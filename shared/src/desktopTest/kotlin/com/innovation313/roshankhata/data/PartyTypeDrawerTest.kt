@@ -87,20 +87,21 @@ class PartyTypeDrawerTest {
         assertEquals("before: 700 + 300", 1_000.0, drawer(), 0.0)
         assertEquals("money received: 700 + 1,200 + 300 + 90", 2_290.0, dao.customerReceivedBetween(at - day, at + day), 0.0)
 
-        assertEquals("the three payments and the one in the bin", 4, dao.changePartyType(zahid, toCustomer = false, user = "Owner"))
+        assertEquals("the four payments and the one in the bin", 5, dao.changePartyType(zahid, toCustomer = false, user = "Owner"))
         // Before the fix this was 0: Rs 1,000 gone from a day already counted.
         assertEquals("after: the same", 1_000.0, drawer(), 0.0)
         assertEquals("the day report's cash in is the closed count's", closed.cashIn, ZReport.compute(dao, at - day, at + day).khataCashIn, 0.0)
         assertEquals("his balance does not move", balance, dao.liveBalance(zahid), 0.0)
         assertEquals(PaymentMethod.CASH, dao.getEntry(cash)!!.paymentMethod)
-        for (id in listOf(cash, bank, sale!!)) assertEquals(EntryKind.MONEY, dao.getEntry(id)!!.entryKind)
-        assertEquals(EntryKind.NORMAL, dao.getEntry(unsaid)!!.entryKind)
+        for (id in listOf(cash, bank, sale!!, unsaid)) assertEquals(EntryKind.PAID, dao.getEntry(id)!!.entryKind)
+        // Before 23 Dec 2026 (BC-2900) this was 0: his 2,290 left "received" of its day.
+        assertEquals("money received stays received", 2_290.0, dao.customerReceivedBetween(at - day, at + day), 0.0)
         assertEquals("goods of his that came back stay a sale taken back (BC-2624)", EntryKind.SOLD, dao.getEntry(back)!!.entryKind)
         dao.restoreEntry(binned)
         assertEquals("put back from the bin it is in the drawer", 1_060.0, drawer(), 0.0)
         val kinds = dao.auditInOrder().filter { it.action == AuditAction.ENTRY_KIND_CHANGED }
-        assertEquals(4, kinds.size)
-        assertTrue(kinds.all { it.user == "Owner" && it.detail == "NORMAL>MONEY" })
+        assertEquals(5, kinds.size)
+        assertTrue(kinds.all { it.user == "Owner" && it.detail == "NORMAL>PAID" })
 
         // And a customer again: the same drawer, and what he paid is money received from a customer as before.
         assertEquals(0, dao.changePartyType(zahid, toCustomer = true, user = "Owner"))

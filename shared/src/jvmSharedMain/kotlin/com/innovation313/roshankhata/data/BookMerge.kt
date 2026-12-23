@@ -471,20 +471,37 @@ object BookMerge {
         for (e in there.entries) e.uid?.let { h.entries[it] }?.let { entryMap[e.id] = it }
         val newEntries = ArrayList<Pair<LedgerEntry, Long>>()
         // An account that is a customer in one book and was made a supplier in the other: his cash is read by what he is
-        // here, so a row of the copy takes the mark a type change gives it (KhataDao.changePartyType: BC-1578, BC-1577).
+        // here, so a row of the copy takes the mark a type change gives it (KhataDao.changePartyType: BC-1578, BC-1577, BC-2904),
+        // by the owner's answer here when it was asked.
         val customerHere = partiesHere(dao).associate { it.id to it.isCustomer }
         val customerThere = there.parties.associate { it.id to it.isCustomer }
         val carries = there.entryItems.mapTo(HashSet()) { it.entryId }
         val onBill = there.bills.mapNotNullTo(HashSet()) { it.ledgerEntryId }
-        fun asHere(e: LedgerEntry, partyId: Long): LedgerEntry {
+        val onTicket = there.sales.mapNotNullTo(HashSet()) { it.ledgerEntryId }.apply { there.salePayments.mapNotNullTo(this) { it.ledgerEntryId } }
+        val refunds = there.returns.mapNotNullTo(HashSet()) { it.refundEntryId }
+        val onReturn = there.returns.mapNotNullTo(HashSet()) { it.ledgerEntryId }
+        val onPaper = onBill + there.cheques.mapNotNull { it.ledgerEntryId } + there.installments.mapNotNull { it.ledgerEntryId }
+        val answers = HashMap<Long, TypeAnswer>()
+        suspend fun asHere(e: LedgerEntry, partyId: Long): LedgerEntry {
             val was = customerThere[e.partyId] ?: return e
             val now = customerHere[partyId] ?: return e
-            if (was == now || EntryKind.of(e.entryKind) != EntryKind.NORMAL) return e
+            if (was == now) return e
+            val answer = answers.getOrPut(partyId) { TypeAnswer.of(dao.lastTypeChange(partyId)) }
+            if (now && answer == TypeAnswer.SALE && !e.isGiven && EntryKind.of(e.entryKind) == EntryKind.MONEY) return e.copy(entryKind = EntryKind.PAID)
+            if (EntryKind.of(e.entryKind) != EntryKind.NORMAL) return e
+            // A ticket, its money, a cash sale with its cash and a return are a customer's by their own record.
+            val counter = e.saleId != null || e.pairedEntryId != null && e.pairedEntryId !in onBill || e.id in onTicket || e.id in refunds
+            // What only the owner's word makes a sale or a payment (KhataDao.markGivenBefore).
+            val asked = e.isGiven && !e.isQarzeHasna && !counter && e.pairedEntryId == null && e.id !in onPaper
+            val goodsBack = !e.isGiven && !e.isQarzeHasna && e.id in carries
             return when {
+                was && answer == TypeAnswer.PAYMENT && (asked || goodsBack && e.id !in onReturn) -> e.copy(entryKind = EntryKind.SUPPLIER)
                 // Sold to him, or brought back by him, while he was a customer there (BC-2624).
-                was && !e.isQarzeHasna && (e.isGiven || e.id in carries && e.id !in onBill) -> e.copy(entryKind = EntryKind.SOLD)
-                was && !e.isGiven && e.paymentMethod != null && e.id !in carries && e.id !in onBill -> e.copy(entryKind = EntryKind.MONEY)
-                !was && !e.isGiven && e.paymentMethod == PaymentMethod.CASH && e.pairedEntryId == null -> e.copy(paymentMethod = null)
+                was && !e.isQarzeHasna && e.id !in refunds && (e.isGiven || goodsBack && e.id !in onBill) -> e.copy(entryKind = EntryKind.SOLD)
+                was && !e.isGiven && e.id !in carries && e.id !in onBill -> e.copy(entryKind = EntryKind.PAID)
+                !was && answer == TypeAnswer.SALE && asked -> e.copy(entryKind = EntryKind.SOLD)
+                !was && !counter && e.id !in onReturn -> e.copy(entryKind = EntryKind.SUPPLIER,
+                    paymentMethod = e.paymentMethod.takeUnless { !e.isGiven && it == PaymentMethod.CASH })
                 else -> e
             }
         }

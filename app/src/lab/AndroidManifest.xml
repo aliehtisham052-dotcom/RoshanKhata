@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khata Lab only (-PkhataLab=true; w23/wp22_LAB.md): the lab's own page. No permission is asked for beyond the app's own. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.innovation313.roshankhata.lab.LabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/lab_title" />
+    </application>
+</manifest>

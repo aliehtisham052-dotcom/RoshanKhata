@@ -1804,6 +1804,14 @@
     <string name="bill_new_supplier_yes">সরবরাহকারী যোগ করে সেভ করুন</string>
     <string name="change_party_type">গ্রাহক বা সরবরাহকারী</string>
     <string name="change_party_type_help">এটি শুধু ঠিক করে তারা কোন ধরনের পার্টি। খাতা, ব্যালেন্স ও প্রতিটি বিল যেমন আছে তেমনই থাকে — কোনো টাকা নড়ে না। তবে পণ্য প্রচারের তালিকায় কে আসবে তা এতে ঠিক হয়, যেখানে শুধু গ্রাহকরা থাকেন।</string>
+    <plurals name="party_type_given_before">
+        <item quantity="one">আজকের আগে তাঁকে %2$dটি এন্ট্রিতে %1$s দেওয়া হয়েছে। এটি কি বিক্রি ছিল?</item>
+        <item quantity="other">আজকের আগে তাঁকে %2$dটি এন্ট্রিতে %1$s দেওয়া হয়েছে। এটি কি বিক্রি ছিল?</item>
+    </plurals>
+    <string name="party_type_money_back">বিক্রি হলে তিনি যে %1$s আপনাকে ফেরত দিয়েছেন, তাও পাওয়া টাকা হিসেবে গোনা হবে।</string>
+    <string name="party_type_no_answer">উত্তর না দিয়ে বন্ধ করলে আগের হিসাব যেমন আছে তেমনই থাকবে।</string>
+    <string name="party_type_was_sale">হ্যাঁ, বিক্রি ছিল</string>
+    <string name="party_type_was_payment">না, পেমেন্ট ছিল</string>
     <string name="now_a_customer">গ্রাহক হিসেবে সেভ হয়েছে</string>
     <string name="now_a_supplier">সরবরাহকারী হিসেবে সেভ হয়েছে</string>
 

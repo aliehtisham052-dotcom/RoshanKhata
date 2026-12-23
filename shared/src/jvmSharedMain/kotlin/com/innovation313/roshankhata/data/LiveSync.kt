@@ -197,7 +197,7 @@ object LiveSync {
         // The phone's target (LiveRound's live_*), the relay's cursors, each device's pairing and the let-go line.
         exec(
             "DELETE FROM sync_meta WHERE k LIKE 'live\\_%' ESCAPE '\\' OR k LIKE 'cloud\\_%' ESCAPE '\\' " +
-                "OR k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'"
+                "OR k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%' OR k LIKE 'types:%'"
         )
         setMeta("on", "0")
         setMeta("off_why", why)
@@ -273,7 +273,7 @@ object LiveSync {
             val copied = meta("install") != null && meta("install") != install
             if (meta("install") != install) {
                 for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_mute", "sync_writer")) exec("DELETE FROM $t")
-                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'")
+                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%' OR k LIKE 'types:%'")
                 setMeta("install", install)
                 setMeta("device", newHex(8))
                 setMeta("mark", null)
@@ -283,7 +283,7 @@ object LiveSync {
             if (adopt != null && !sameBook) {
                 // Another book from now on: what was said about the old one no longer applies.
                 for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_writer")) exec("DELETE FROM $t")
-                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'")
+                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%' OR k LIKE 'types:%'")
                 setMeta("next_mark", null)
             }
             // A pairing made after live sync was turned off is a new conversation: a new book id, so the relay's box
@@ -938,8 +938,9 @@ object LiveSync {
         val bounced = clearedAndBounced(waiting, cache)
         // A cheque cleared on one side and pending on the other, with that payment (B-10).
         val takenBack = clearedAndPending(waiting, cache)
-        // Accounts that are customers here and suppliers there (BC-1578).
-        val madeSuppliers = madeSuppliers(waiting)
+        // Accounts that are customers here and suppliers there, or the other way (BC-1578, BC-2904).
+        val turned = turned(waiting)
+        noteTypeChanges(p.device)
         // An account, bill or plan deleted for good there while this book has rows of it they never saw (B-03).
         val (stay, keptBack) = keepFromPurge(waiting, p.device, sentToThem, now, cache)
         conflicts += keptBack
@@ -974,7 +975,7 @@ object LiveSync {
         }
         resolvePending()
         written += retryHeld(mine, now, cache)
-        keepCashOf(madeSuppliers, sentToThem)
+        keepWhatHeWas(turned, sentToThem)
         takenBeforeTheyHeard(p.changes, recv, sentToThem)
         conflicts += counterChecks(p, now, cache)
         // Only a pair of the two tables that can stand twice is read out of a parcel: the name goes into the query.
@@ -1284,55 +1285,123 @@ object LiveSync {
      */
     private fun binnedAt(written: Long, now: Long): Long = if (now - written in 0..BIN_AS_WRITTEN_MS) written else now
 
-    /** Accounts [changes] make suppliers that are customers here, by local id. */
-    private suspend fun SyncTx.madeSuppliers(changes: List<Change>): List<Long> = changes.mapNotNull { c ->
-        if (c.table != "parties" || (c.row?.let { jsonValue(it, "isCustomer") } as? Number)?.toInt() != 0) return@mapNotNull null
-        rows("SELECT id FROM parties WHERE uid = ? AND isCustomer = 1", listOf(localUid(c.table, c.uid)), "I").firstOrNull()?.get(0) as Long?
-    }
+    /** An account whose type [changes] change here: its local id, what it becomes, and the owner's answer there on what was given before. */
+    private class Turned(val id: Long, val toCustomer: Boolean, val answer: TypeAnswer)
 
     /**
-     * A customer made a supplier on the other device (BC-1578): it marked every payment of his it knew as MONEY
-     * ([KhataDao.changePartyType]). One written here that it had not read yet is marked here, or it fell out of the drawer.
+     * Read before the parcel is written. The answer (BC-2904) is not in the account's row: the rows it marked travel right behind
+     * it and say it ([KhataDao.changePartyType] writes them in that order). None among them: he did not say, or nothing was asked.
      */
-    private suspend fun SyncTx.keepCashOf(parties: List<Long>, sentToThem: Long) {
-        for (id in parties) {
-            val paid = rows(
-                CUSTOMER_PAID + "WHERE t.partyId = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'transactions' AND l.uid = t.uid AND l.seq > ?)",
-                listOf(id, sentToThem), "IT"
-            )
-            for (r in paid) mark(r, EntryKind.MONEY)
-            val sold = rows(
-                CUSTOMER_BOUGHT + "WHERE t.partyId = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'transactions' AND l.uid = t.uid AND l.seq > ?)",
-                listOf(id, sentToThem), "IT"
-            )
-            for (r in sold) mark(r, EntryKind.SOLD)
+    private suspend fun SyncTx.turned(changes: List<Change>): List<Turned> = changes.mapNotNull { c ->
+        val now = (c.row?.takeIf { c.table == "parties" }?.let { jsonValue(it, "isCustomer") } as? Number)?.toInt() ?: return@mapNotNull null
+        val here = rows("SELECT id, isCustomer FROM parties WHERE uid = ?", listOf(localUid(c.table, c.uid)), "II").firstOrNull() ?: return@mapNotNull null
+        if ((here[1] as Long).toInt() == now) return@mapNotNull null
+        val said = if (now == 1) EntryKind.SOLD else EntryKind.SUPPLIER
+        val answered = changes.any { e ->
+            val r = e.row
+            e.table == "transactions" && r != null && jsonValue(r, "partyId")?.toString() == c.uid && jsonValue(r, "entryKind")?.toString() == said &&
+                (jsonValue(r, "isGiven") as? Number)?.toInt() == 1
         }
+        Turned(here[0] as Long, now == 1, if (!answered) TypeAnswer.KEEP else if (now == 1) TypeAnswer.SALE else TypeAnswer.PAYMENT)
     }
 
     /**
-     * The same from the other side: this device made him a supplier (Who did what says so), the sender had not read that when
-     * it took his cash ([changes]), so its row came in as a customer's. Marked here and said back.
+     * A man whose type was changed on the other device (BC-1578, BC-2624, BC-2900, BC-2904): it marked every row of his it knew
+     * ([KhataDao.changePartyType]). One written here that it had not read yet is marked here by the same rule, or it fell out of
+     * the drawer and the sales of its day, or into them.
+     */
+    private suspend fun SyncTx.keepWhatHeWas(turned: List<Turned>, sentToThem: Long) {
+        for (t in turned) for ((his, kind) in marksOf(t.toCustomer, t.answer)) rows(
+            his + "AND t.partyId = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'transactions' AND l.uid = t.uid AND l.seq > ?)",
+            listOf(t.id, sentToThem), "IT"
+        ).forEach { mark(it, kind) }
+    }
+
+    /**
+     * The same from the other side: this device changed his type, the sender had not read that when it wrote on his account
+     * ([changes]), so its row came in as if he were still what he was. Marked here and said back. What the sender had not read is
+     * told by [noteTypeChanges]; two changes it never read leave him what it takes him for.
      */
     private suspend fun SyncTx.takenBeforeTheyHeard(changes: List<Change>, recv: Long, sentToThem: Long) {
         for (c in changes) {
             if (c.table != "transactions" || c.op != "U" || (c.seq != null && c.seq <= recv)) continue
-            for ((his, kind) in listOf(CUSTOMER_PAID to EntryKind.MONEY, CUSTOMER_BOUGHT to EntryKind.SOLD)) rows(
-                his + "WHERE t.uid = ? AND EXISTS (SELECT 1 FROM sync_log l WHERE l.tbl = 'parties' AND l.uid = p.uid AND l.seq > ?) " +
-                    "AND EXISTS (SELECT 1 FROM audit_log a WHERE a.action = ? AND a.refTable = 'parties' AND a.refId = p.id AND a.detail = 'supplier')",
-                listOf(localUid(c.table, c.uid), sentToThem, AuditAction.PARTY_TYPE_CHANGED), "IT"
-            ).firstOrNull()?.let { mark(it, kind) }
+            val uid = localUid(c.table, c.uid)
+            val his = rows("SELECT p.id, p.uid, p.isCustomer FROM transactions t JOIN parties p ON p.id = t.partyId WHERE t.uid = ?", listOf(uid), "ITI").firstOrNull() ?: continue
+            val unread = meta(TYPES + his[1])?.split(',').orEmpty().count { (it.toLongOrNull() ?: 0L) > sentToThem }
+            if (unread % 2 == 0) continue
+            val said = rows("SELECT detail FROM audit_log WHERE action = ? AND refTable = 'parties' AND refId = ? ORDER BY id DESC LIMIT 1",
+                listOf(AuditAction.PARTY_TYPE_CHANGED, his[0]), "T").firstOrNull()?.get(0) as String?
+            for ((which, kind) in marksOf(his[2] == 1L, TypeAnswer.of(said))) rows(which + "AND t.uid = ?", listOf(uid), "IT").firstOrNull()?.let { mark(it, kind) }
         }
     }
 
-    /** [KhataDao.customerMoneyRows] on a supplier's account (its conditions, one for one). */
-    private const val CUSTOMER_PAID = "SELECT t.id, t.uid FROM transactions t JOIN parties p ON p.id = t.partyId AND p.isCustomer = 0 " +
-        "AND t.isGiven = 0 AND t.paymentMethod IS NOT NULL AND t.entryKind = 'NORMAL' " +
+    /** sync_meta: the lines of this device's log by which a man's type was changed here, one a change; a device that has not read a line does not know of it. */
+    private const val TYPES = "types:"
+
+    /**
+     * Every type change written in Who did what since the last time, with the line of the log it had been told by: a later edit of
+     * the account (his number, his limit) is another line, so it never makes an old change look unread. [from]: the device whose
+     * parcel is being read, asked only the first time.
+     */
+    private suspend fun SyncTx.noteTypeChanges(from: String) {
+        val last = rows("SELECT COALESCE(MAX(id), 0) FROM audit_log", types = "I").first()[0] as Long
+        val known = meta(TYPES_READ)?.toLongOrNull()
+        val seen = if (known != null) 0L else (rows("SELECT seen FROM sync_peers WHERE device = ?", listOf(from), "I").firstOrNull()?.get(0) as Long?) ?: 0L
+        val fresh = rows(
+            "SELECT p.uid, COALESCE((SELECT MAX(l.seq) FROM sync_log l WHERE l.tbl = 'parties' AND l.uid = p.uid), 0) FROM audit_log a JOIN parties p ON p.id = a.refId " +
+                "WHERE a.action = ? AND a.refTable = 'parties' AND a.id > ? AND a.timestamp >= ? ORDER BY a.id",
+            listOf(AuditAction.PARTY_TYPE_CHANGED, known ?: 0L, seen), "TI"
+        )
+        val floor = meta("floor")?.toLongOrNull() ?: 0L
+        for ((uid, his) in fresh.groupBy { it[0] as String }) {
+            val before = meta(TYPES + uid)?.split(',').orEmpty().filter { (it.toLongOrNull() ?: 0L) > floor }
+            setMeta(TYPES + uid, (before + his.map { it[1].toString() }).joinToString(","))
+        }
+        if (known != last) setMeta(TYPES_READ, last.toString())
+    }
+
+    /** sync_meta: how far of Who did what [noteTypeChanges] has read. */
+    private const val TYPES_READ = "types_read"
+
+    private const val HIS_ROW = "SELECT t.id, t.uid FROM transactions t WHERE t.entryKind = 'NORMAL' "
+
+    /** What [KhataDao.changePartyType] marks and in its order, each with the mark (its conditions, one for one). */
+    private fun marksOf(toCustomer: Boolean, answer: TypeAnswer): List<Pair<String, String>> = when {
+        toCustomer -> (if (answer == TypeAnswer.SALE) listOf(GIVEN_BEFORE to EntryKind.SOLD, MONEY_BACK to EntryKind.PAID) else emptyList()) + (SUPPLIERS_ROW to EntryKind.SUPPLIER)
+        answer == TypeAnswer.PAYMENT -> listOf(GIVEN_BEFORE to EntryKind.SUPPLIER, GOT_GOODS to EntryKind.SUPPLIER, CUSTOMER_BOUGHT to EntryKind.SOLD, CUSTOMER_PAID to EntryKind.PAID)
+        else -> listOf(CUSTOMER_BOUGHT to EntryKind.SOLD, CUSTOMER_PAID to EntryKind.PAID)
+    }
+
+    /** [KhataDao.markGivenBefore]. */
+    private const val GIVEN_BEFORE = HIS_ROW + "AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.saleId IS NULL AND t.pairedEntryId IS NULL " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM supplier_bills WHERE ledgerEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM cheques WHERE ledgerEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM installments WHERE ledgerEntryId IS NOT NULL) "
+
+    /** [KhataDao.countMoneyBack]. */
+    private const val MONEY_BACK = "SELECT t.id, t.uid FROM transactions t WHERE t.entryKind = 'MONEY' AND t.isGiven = 0 "
+
+    /** [KhataDao.keepBoughtRows]. */
+    private const val GOT_GOODS = HIS_ROW + "AND t.isGiven = 0 AND t.isQarzeHasna = 0 " +
+        "AND EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL) "
+
+    /** [KhataDao.keepSupplierRows]. */
+    private const val SUPPLIERS_ROW = HIS_ROW + "AND t.saleId IS NULL AND (t.pairedEntryId IS NULL OR t.pairedEntryId IN (SELECT ledgerEntryId FROM supplier_bills WHERE ledgerEntryId IS NOT NULL)) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM sale_payments WHERE ledgerEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
+        "AND t.id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL) "
+
+    /** [KhataDao.customerMoneyRows]. */
+    private const val CUSTOMER_PAID = HIS_ROW + "AND t.isGiven = 0 " +
         "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) "
 
-    /** [KhataDao.keepSoldRows] on a supplier's account (its conditions, one for one): what was sold to him as a customer (BC-2624). */
-    private const val CUSTOMER_BOUGHT = "SELECT t.id, t.uid FROM transactions t JOIN parties p ON p.id = t.partyId AND p.isCustomer = 0 " +
-        "AND t.entryKind = 'NORMAL' AND t.isQarzeHasna = 0 " +
+    /** [KhataDao.keepSoldRows]: what was sold to him as a customer (BC-2624). */
+    private const val CUSTOMER_BOUGHT = HIS_ROW + "AND t.isQarzeHasna = 0 " +
         "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
         "AND (t.isGiven = 1 OR (EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id))) "

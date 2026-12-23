@@ -34,7 +34,7 @@ class PartyTypeDeskTest {
     @Test
     fun `the window never writes a whole party row back`() {
         val main = DeskSource.of("Main.kt")
-        assertTrue("dao.editParty(existing, p)" in main)
+        assertTrue("dao.editParty(existing, p, answer = answer)" in main)
         assertFalse("dao.updateParty(" in main)
     }
 }

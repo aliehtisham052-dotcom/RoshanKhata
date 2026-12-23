@@ -26,8 +26,7 @@ object EntryKind {
 
     /**
      * A supplier's "I got" that was MONEY, not goods on credit (17 Nov 2026, T43, [KhataMoney]): change or a refund the
-     * supplier handed back. Written by the entry forms' "What did you get? Money", and on what a customer had paid when he
-     * is made a supplier ([KhataDao.changePartyType], BC-1578), never by [KhataDao.setEntryKind];
+     * supplier handed back. Written by the entry forms' "What did you get? Money", never by [KhataDao.setEntryKind];
      * a cash one counts in the drawer ([KhataDao.khataCashBetween]). Never a sale (no sale figure reads a supplier's
      * "I got"), never an opening balance ([Refusal.MONEY]).
      */
@@ -41,16 +40,41 @@ object EntryKind {
      */
     const val SOLD = "SOLD"
 
-    val ALL: List<String> = listOf(NORMAL, OPENING, MONEY, SOLD)
+    /**
+     * What a customer PAID, once he is made a supplier (BC-2900, the owner, 23 Dec 2026): money received on its day whatever he is
+     * now, and in the drawer when it was cash (BC-1578). It had been [MONEY], which a supplier's own money back wears too, so
+     * the two could not be told apart. To the owner it reads as Money ([shown]).
+     */
+    const val PAID = KhataMoney.PAID
 
-    /** The kind as the owner is shown it, and chooses it: a [SOLD] row is an ordinary entry to him. */
-    fun shown(raw: String?): String = of(raw).let { if (it == SOLD) NORMAL else it }
+    /**
+     * Written while he was a supplier, once he is made a customer; or given to a "customer" the owner then says was no sale
+     * (BC-2904, the owner, 23 Dec 2026). Never a sale, a sale taken back or money received, whatever he is now; goods given are
+     * goods sent back to a supplier, as they were. An ordinary entry in every other way.
+     */
+    const val SUPPLIER = "SUPPLIER"
+
+    val ALL: List<String> = listOf(NORMAL, OPENING, MONEY, SOLD, PAID, SUPPLIER)
+
+    /** The kind as the owner is shown it, and chooses it: [SOLD] and [SUPPLIER] are ordinary entries to him, [PAID] is money. */
+    fun shown(raw: String?): String = when (val kind = of(raw)) {
+        SOLD, SUPPLIER -> NORMAL
+        PAID -> MONEY
+        else -> kind
+    }
+
+    /** Whether the row reads as a customer's: by its own mark when a type change left one, else by what its party is now. */
+    fun asCustomer(raw: String?, isCustomer: Boolean): Boolean = when (of(raw)) {
+        SOLD, PAID -> true
+        SUPPLIER, MONEY -> false
+        else -> isCustomer
+    }
 
     /** The stored value as one this release knows: anything else (null, blank, a newer release's word) is [NORMAL]. */
     fun of(raw: String?): String = raw?.trim()?.uppercase()?.takeIf { it in ALL } ?: NORMAL
 
     /** Whether an entry of this kind counts in the sales figures (the DAO's rule: a customer's `NORMAL` row, or a `SOLD` one). */
-    fun countsAsSale(kind: String?): Boolean = shown(kind) == NORMAL
+    fun countsAsSale(kind: String?): Boolean = of(kind).let { it == NORMAL || it == SOLD }
 
     /**
      * Why [e] may not be an opening balance, or null when it may (the rule [KhataDao.setEntryKind] keeps, and the
@@ -68,7 +92,7 @@ object EntryKind {
         // Money a supplier handed back is changed on the entry form (Goods / Money), never by the kind chooser: the
         // chooser is hidden for it (it is shown only where this is null), and NORMAL or OPENING would drop the mark
         // the drawer counts it by.
-        of(e.entryKind) == MONEY -> Refusal.MONEY
+        shown(e.entryKind) == MONEY -> Refusal.MONEY
         hasGoods || !e.itemName.isNullOrBlank() || e.productId != null -> Refusal.GOODS
         e.isQarzeHasna -> Refusal.LOAN
         e.saleId != null || !owner.isNullOrEmpty() -> Refusal.LINKED
@@ -88,3 +112,21 @@ object EntryKind {
     fun changedTo(detail: String?): String? =
         detail?.substringBefore(" \u00b7 ")?.split('>')?.takeIf { it.size == 2 }?.get(1)?.trim()?.uppercase()?.takeIf { it in ALL }
 }
+
+/**
+ * The owner's one answer as a man's type is changed (BC-2904, 23 Dec 2026): what was given to him before, was it a sale?
+ * [KEEP] is no answer (the question was closed, or there was nothing to ask): no figure of the past moves.
+ */
+enum class TypeAnswer(
+    /** What stands after the type in the change's own row of Who did what: a late row of a sync or a merge reads it there. */
+    val said: String
+) {
+    KEEP(""), SALE(":sale"), PAYMENT(":payment");
+
+    companion object {
+        fun of(detail: String?): TypeAnswer = entries.firstOrNull { it != KEEP && detail.orEmpty().endsWith(it.said) } ?: KEEP
+    }
+}
+
+/** What was given to a man before his type is changed, for the one question: [count] entries of [total] ([KhataDao.givenBeforeTypeChange]). */
+data class GivenBefore(val count: Int, val total: Double)

@@ -125,7 +125,7 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
         // "Counted as: Opening balance · <customer>" (schema 45): the kind it became, in words; the stored detail is "NORMAL>OPENING".
         AuditAction.ENTRY_KIND_CHANGED -> com.innovation313.roshankhata.data.EntryKind.changedTo(detail)?.let { to ->
             listOfNotNull(
-                word(W.entry_kind_line, word(when (to) {
+                word(W.entry_kind_line, word(when (com.innovation313.roshankhata.data.EntryKind.shown(to)) {
                     com.innovation313.roshankhata.data.EntryKind.OPENING -> W.pdf_stmt_opening
                     com.innovation313.roshankhata.data.EntryKind.MONEY -> W.supplier_got_money
                     else -> W.entry_kind_normal
@@ -133,6 +133,15 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
                 names.entryParty[a.refId]
             ).dotted()
         } ?: detail
+        // "Supplier · No, it was a payment": what he became, and the owner's answer when he gave one (BC-2904); stored "supplier:payment".
+        AuditAction.PARTY_TYPE_CHANGED -> {
+            val became = when (detail.substringBefore(':')) { "customer" -> W.customer; "supplier" -> W.supplier; else -> null }
+            if (became == null) detail else listOfNotNull(word(became), when (com.innovation313.roshankhata.data.TypeAnswer.of(detail)) {
+                com.innovation313.roshankhata.data.TypeAnswer.SALE -> word(W.party_type_was_sale)
+                com.innovation313.roshankhata.data.TypeAnswer.PAYMENT -> word(W.party_type_was_payment)
+                com.innovation313.roshankhata.data.TypeAnswer.KEEP -> null
+            }).dotted()
+        }
         AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED, AuditAction.STAFF_PAID ->
             AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail
         // "Cheque cleared · <customer> · Rs 5,000" (17 Nov 2026): the amount stored as "5,000.00", the party looked up.

@@ -180,7 +180,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F18 Money received
 - Function: `data/KhataDao.kt::customerReceivedBetween`
-- Reads: transactions isGiven=0 customers no goods; cashbook Sale income
+- Reads: transactions isGiven=0 no goods: customers' NORMAL, or PAID (a customer's before he was made a supplier, BC-2900); cashbook Sale income
 - Window: [from,to)
 - Left out: goods returns; goods bought from a customer on a supplier bill (A-12, 22 Dec 2026); owner's own cash put in cashbook; suppliers; OPENING
 - Rounding: none
@@ -210,7 +210,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F21 Khata cash
 - Function: `data/KhataDao.kt::khataCashBetween`
-- Reads: transactions cash; customers; MONEY kind for suppliers
+- Reads: transactions cash; customers; MONEY and PAID kinds for suppliers
 - Window: (from,to] via DaySpans.khataCashOver
 - Left out: suppliers' old Cash default rows; binned
 - Rounding: none

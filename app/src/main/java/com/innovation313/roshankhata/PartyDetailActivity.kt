@@ -2015,7 +2015,7 @@ class PartyDetailActivity : BaseActivity() {
             }
             val prevKnown = onCustomerKnown
             val settleGot: () -> Unit = {
-                val kept = com.innovation313.roshankhata.data.EntryKind.of(editing?.entry?.entryKind)
+                val kept = com.innovation313.roshankhata.data.EntryKind.shown(editing?.entry?.entryKind)
                 if (!partyIsCustomer && kept != com.innovation313.roshankhata.data.EntryKind.OPENING) {
                     val money = restore?.takeIf { it.containsKey(F_SUPPLIER_MONEY) }?.getBoolean(F_SUPPLIER_MONEY)
                         ?: if (editing != null) kept == com.innovation313.roshankhata.data.EntryKind.MONEY
@@ -2024,6 +2024,8 @@ class PartyDetailActivity : BaseActivity() {
                     // The chip first, then the listener (lesson 4): the listener only follows the chip.
                     cgSupplierGot.check(if (money) R.id.chipGotMoney else R.id.chipGotGoods)
                     showSupplierMoney(money)
+                    // Money he paid with no way of paying written keeps none: Cash put in here would join a counted day's drawer (BC-2900).
+                    if (money && restore == null && editing != null && editing.entry.paymentMethod == null) cgPaymentMethod.clearCheck()
                     cgSupplierGot.setOnCheckedStateChangeListener { _, _ -> showSupplierMoney(supplierMoney()) }
                 } else if (!partyIsCustomer) {
                     // An opening balance owed to a supplier: goods or money, it was no way of paying.
@@ -3990,6 +3992,9 @@ class PartyDetailActivity : BaseActivity() {
      * method that his old goods "I got" rows carried from the form's pre-8-Nov default (KhataDao.changePartyType);
      * otherwise the drawer would count them as cash in on days already closed. And a customer made a supplier: what he
      * paid is marked as money, so closed days keep it (BC-1578, the owner, 22 Dec 2026).
+     *
+     * And one question, only when something was given to him before that may have been a sale or a payment (BC-2904, the
+     * owner, 23 Dec 2026): [askGivenBefore].
      */
     private fun showPartyTypeDialog() {
         lifecycleScope.launch {
@@ -4010,13 +4015,14 @@ class PartyDetailActivity : BaseActivity() {
 
                     // L79 (8 Nov 2026 review): changing the type is a change to the book — EDIT_BOOK, and written down, as on Windows.
                     com.innovation313.roshankhata.ui.AccessUi.edit(this@PartyDetailActivity, dao) {
+                    askGivenBefore(party.id, nowCustomer) { answer ->
                     // AppScope: a deliberate correction the owner made, not a
                     // repeatable command — see AppScope's own comment.
                     AppScope.launch {
                         // One transaction with its row in Who did what; a supplier made a customer also loses the Cash his
                         // old goods "I got" rows carried from the form's old default, so closed days' cash-in does not
                         // rise (21 Dec 2026 review, L1, BC-1577).
-                        dao.changePartyType(party.id, nowCustomer)
+                        dao.changePartyType(party.id, nowCustomer, answer = answer)
                         withContext(Dispatchers.Main) {
                             partyIsCustomerAccount = nowCustomer
                             if (!isFinishing && !isDestroyed) {
@@ -4030,7 +4036,36 @@ class PartyDetailActivity : BaseActivity() {
                         }
                     }
                     }
+                    }
                 }
+                .show()
+        }
+    }
+
+    /**
+     * "Rs 5,000 in 2 entries was given to him before today. Was this a sale?" (BC-2904), asked once as the type is changed and
+     * only when such entries stand on the khata. [then] gets the answer; closed without one, no figure of the past moves
+     * (TypeAnswer.KEEP), and the type is changed all the same, as the text says.
+     */
+    private fun askGivenBefore(partyId: Long, nowCustomer: Boolean, then: (com.innovation313.roshankhata.data.TypeAnswer) -> Unit) {
+        lifecycleScope.launch {
+            val (given, back) = withContext(Dispatchers.IO) {
+                dao.givenBeforeTypeChange(partyId) to (if (nowCustomer) dao.moneyBackBefore(partyId) else 0.0)
+            }
+            if (given.count == 0 || isFinishing || isDestroyed) { then(com.innovation313.roshankhata.data.TypeAnswer.KEEP); return@launch }
+            var answer = com.innovation313.roshankhata.data.TypeAnswer.KEEP
+            val text = listOfNotNull(
+                Digits.quantity(resources, R.plurals.party_type_given_before, given.count, Format.moneyLtr(given.total), given.count),
+                if (com.innovation313.roshankhata.data.Money.isPositive(back)) getString(R.string.party_type_money_back, Format.moneyLtr(back)) else null,
+                getString(R.string.party_type_no_answer)
+            ).joinToString("\n\n")
+            MaterialAlertDialogBuilder(this@PartyDetailActivity)
+                .setTitle(R.string.change_party_type)
+                .setMessage(text)
+                .setPositiveButton(R.string.party_type_was_sale) { _, _ -> answer = com.innovation313.roshankhata.data.TypeAnswer.SALE }
+                .setNegativeButton(R.string.party_type_was_payment) { _, _ -> answer = com.innovation313.roshankhata.data.TypeAnswer.PAYMENT }
+                // Last of all, whichever way it closed: a button's own listener runs before it.
+                .setOnDismissListener { then(answer) }
                 .show()
         }
     }

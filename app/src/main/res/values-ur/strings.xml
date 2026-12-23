@@ -1764,6 +1764,14 @@
     <string name="bill_new_supplier_yes">سپلائر بنا کر محفوظ کریں</string>
     <string name="change_party_type">گاہک یا سپلائر</string>
     <string name="change_party_type_help">یہ صرف یہ درست کرتا ہے کہ پارٹی کس قسم کی ہے۔ کھاتہ، بیلنس اور ہر بل جیسے ہیں ویسے ہی رہیں گے — کوئی رقم اِدھر اُدھر نہیں ہوتی۔ ہاں، یہ طے کرتا ہے کہ پروڈکٹ پروموشن لسٹ میں کون آئے گا، کیونکہ اس میں صرف گاہک آتے ہیں۔</string>
+    <plurals name="party_type_given_before">
+        <item quantity="one">آج سے پہلے انہیں %2$d اندراج میں %1$s دیے گئے۔ کیا یہ فروخت تھی؟</item>
+        <item quantity="other">آج سے پہلے انہیں %2$d اندراجات میں %1$s دیے گئے۔ کیا یہ فروخت تھی؟</item>
+    </plurals>
+    <string name="party_type_money_back">اگر یہ فروخت تھی تو جو %1$s انہوں نے آپ کو واپس دیے، وہ بھی وصولی میں گنے جائیں گے۔</string>
+    <string name="party_type_no_answer">جواب دیے بغیر بند کریں گے تو پچھلے حساب جیسے ہیں ویسے ہی رہیں گے۔</string>
+    <string name="party_type_was_sale">جی ہاں، فروخت تھی</string>
+    <string name="party_type_was_payment">نہیں، ادائیگی تھی</string>
     <string name="now_a_customer">گاہک کے طور پر محفوظ</string>
     <string name="now_a_supplier">سپلائر کے طور پر محفوظ</string>
 

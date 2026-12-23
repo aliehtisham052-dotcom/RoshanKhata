@@ -176,3 +176,10 @@ tasks.withType<Test>().configureEach {
         showStackTraces = false
     }
 }
+
+// KHATA-LAB-BEGIN: the lab build's door to the engine (src/lab) and its tests, only with -PkhataLab=true (see app/build.gradle.kts).
+if ((project.findProperty("khataLab") as String?) == "true") {
+    kotlin.sourceSets.getByName("jvmSharedMain").kotlin.srcDir("src/lab/kotlin")
+    kotlin.sourceSets.getByName("jvmSharedTest").kotlin.srcDir("src/labTest/kotlin")
+}
+// KHATA-LAB-END

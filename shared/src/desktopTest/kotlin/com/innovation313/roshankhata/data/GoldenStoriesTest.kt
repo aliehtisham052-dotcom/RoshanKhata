@@ -14,7 +14,7 @@ import java.util.Random
  * beside a second bookkeeper who knows nothing of the app ([Shop.Fact], in whole coins). [GoldenRandomBooksTest] tells
  * longer books; these add what it leaves out: parts of a bag, tax inside a price and line by line, a rounded ticket, goods
  * brought back on the khata, goods sent back to a supplier, corrections, counted days, a product renamed, a customer made a
- * supplier, and the gross profit by hand. A failure names its seed and act: run that seed again and it is the same.
+ * supplier and a supplier a customer (with each of the owner's three answers), and the gross profit by hand. A failure names its seed and act: run that seed again and it is the same.
  */
 class GoldenStoriesTest {
 
@@ -35,8 +35,13 @@ class GoldenStoriesTest {
     private class Shop(val dao: KhataDao, val seed: Long) {
         /** What one act wrote, in whole coins; [margin] null: worked out from its ticket when asked. */
         class Fact(val at: Long, val party: Long?, var balance: Long = 0, var sale: Long = 0, var received: Long = 0, var cash: Long = 0,
-                   val goods: Map<Long, Double> = emptyMap(), val sold: Map<Long, Double> = emptyMap(), val margin: Long = 0, var expense: Long = 0,
-                   var live: Boolean = true)
+                   val goods: Map<Long, Double> = emptyMap(), var sold: Map<Long, Double> = emptyMap(), var margin: Long = 0, var expense: Long = 0,
+                   var live: Boolean = true, val how: How = How.OTHER) {
+            /** His type was changed since, so what it was is settled: it is not asked again and nothing changes it. */
+            var settled = false
+        }
+        /** What only the owner's word can call a sale or a payment, and what goes with it. */
+        enum class How { SOLD_ON_KHATA, BROUGHT_BACK, PAID_TO_HIM, SENT_BACK, HANDED_BACK, OTHER }
         class Line(val product: Long, val quantity: Double, var left: Double, val revenue: BigDecimal, val cost: Long)
         class Ticket(val id: Long, val party: Long?, val fact: Fact, val lines: LinkedHashMap<Long, Line>, val revenue: Long, var returns: Int = 0)
         class Back(val id: Long, val ticket: Ticket, val fact: Fact, val took: Map<Long, Double>)
@@ -45,7 +50,7 @@ class GoldenStoriesTest {
         var clock = MONEY_DAY
         val from = MONEY_DAY - 1
         val facts = ArrayList<Fact>()
-        val customers = ArrayList<Long>(); val suppliers = ArrayList<Long>(); val turned = HashSet<Long>()
+        val customers = ArrayList<Long>(); val suppliers = ArrayList<Long>()
         val products = ArrayList<Long>(); val cost = HashMap<Long, Long>()
         val tickets = ArrayList<Ticket>(); val backs = ArrayList<Back>()
         val entries = ArrayList<Pair<Long, Fact>>(); val bills = ArrayList<Pair<Long, Fact>>(); val cheques = ArrayList<Long>()
@@ -93,7 +98,7 @@ class GoldenStoriesTest {
                 val p = any(customers); val i = any(products); val q = quantity(); val rate = some(90_000); val a = worth(q, rate)
                 if (a == 0L) "-" else {
                     val id = dao.insertEntryWithItemsAudited(LedgerEntry(partyId = p, amount = money(a), isGiven = false, entryNumber = "", timestamp = at()), listOf(goods("x", q, money(rate), i)), false).first
-                    entries += id to tell(Fact(clock, p, -a, goods = mapOf(i to q), margin = worth(q, cost.getValue(i)) - a)); "khata return $a"
+                    entries += id to tell(Fact(clock, p, -a, goods = mapOf(i to q), margin = worth(q, cost.getValue(i)) - a, how = How.BROUGHT_BACK)); "khata return $a"
                 }
             }
             4 -> { // a loan, or what he owed before the book
@@ -110,13 +115,13 @@ class GoldenStoriesTest {
                 val p = any(suppliers); val a = some(); val m = way(); val hands = chance(4)
                 val id = dao.insertEntryWithItems(LedgerEntry(partyId = p, amount = money(a), isGiven = !hands, entryNumber = "", timestamp = at(), paymentMethod = m,
                     entryKind = if (hands) EntryKind.MONEY else EntryKind.NORMAL), emptyList())
-                entries += id to tell(Fact(clock, p, if (hands) -a else a, cash = cashOf(m, if (hands) a else -a))); "supplier $a $m back=$hands"
+                entries += id to tell(Fact(clock, p, if (hands) -a else a, cash = cashOf(m, if (hands) a else -a), how = if (hands) How.HANDED_BACK else How.PAID_TO_HIM)); "supplier $a $m back=$hands"
             }
             14 -> { // goods sent back to a supplier
                 val p = any(suppliers); val i = any(products); val q = quantity(); val rate = some(5_000); val a = worth(q, rate)
                 if (a == 0L) "-" else {
                     val id = dao.insertEntryWithItemsAudited(LedgerEntry(partyId = p, amount = money(a), isGiven = true, entryNumber = "", timestamp = at()), listOf(goods("x", q, money(rate), i)), false).first
-                    entries += id to tell(Fact(clock, p, a, goods = mapOf(i to -q))); "sent back $a"
+                    entries += id to tell(Fact(clock, p, a, goods = mapOf(i to -q), how = How.SENT_BACK)); "sent back $a"
                 }
             }
             15 -> changedBill()
@@ -129,10 +134,28 @@ class GoldenStoriesTest {
                 assertTrue(dao.editProduct(was, was.copy(name = name))); "renamed"
             }
             else -> if (customers.size > 2 && chance(2)) { // a customer is made a supplier, whatever he bought and wherever (BC-2624)
-                val p = any(customers); val was = dao.getParty(p)!!
-                assertTrue(dao.editParty(was, was.copy(isCustomer = false)))
-                customers -= p; suppliers += p; turned += p; "$p made a supplier"
+                val p = any(customers); val said = asked(p, false)
+                customers -= p; suppliers += p; "$p made a supplier, $said"
+            } else if (suppliers.size > 1) { // and a supplier a customer (BC-2904)
+                val p = any(suppliers); val said = asked(p, true)
+                suppliers -= p; customers += p; "$p made a customer, $said"
             } else "-"
+        }
+
+        /** His type changed with one of the three answers, and what that makes of the old entries, by hand. */
+        suspend fun asked(p: Long, toCustomer: Boolean): TypeAnswer {
+            val his = facts.filter { it.party == p }; val open = his.filter { !it.settled }
+            val given = open.filter { it.how == How.SOLD_ON_KHATA || it.how == How.PAID_TO_HIM || it.how == How.SENT_BACK }
+            assertEquals("what the question says", given.filter { it.live }.let { l -> l.size to l.sumOf { kotlin.math.abs(it.balance) } }, dao.givenBeforeTypeChange(p).let { it.count to coins(it.total) })
+            val said = any(TypeAnswer.entries); val was = dao.getParty(p)!!
+            assertTrue(dao.editParty(was, was.copy(isCustomer = toCustomer), answer = said))
+            if (said == TypeAnswer.SALE && toCustomer) {
+                for (f in given) { f.sale = f.balance; if (f.how == How.SENT_BACK) { f.sold = f.goods.mapValues { -it.value }; f.margin = f.balance - f.goods.entries.sumOf { (i, q) -> worth(-q, cost.getValue(i)) } } }
+                for (f in his) if (f.how == How.HANDED_BACK) f.received = -f.balance
+            }
+            if (said == TypeAnswer.PAYMENT && !toCustomer) for (f in open) if (f.how == How.SOLD_ON_KHATA || f.how == How.BROUGHT_BACK) { f.sale = 0; f.margin = 0; f.sold = emptyMap() }
+            open.forEach { it.settled = true }
+            return said
         }
 
         suspend fun khataSale(): String {
@@ -150,7 +173,7 @@ class GoldenStoriesTest {
             assertEquals(now, got != null)
             val f = tell(Fact(clock, p, if (now) 0 else a, a, if (now) a else 0, if (now) a else 0, sum(lines.map { it.first to -it.second } + bare.map { (i, q) -> i to -q }), sum(lines.map { it.first to it.second } + bare),
                 // The priced goods make the whole of it: what stands beside them with no rate went free, at its cost (BC-2901).
-                minOf(a, value) - (lines.map { it.first to it.second } + if (a <= value) bare else emptyList()).sumOf { (i, q) -> worth(q, cost.getValue(i)) }))
+                minOf(a, value) - (lines.map { it.first to it.second } + if (a <= value) bare else emptyList()).sumOf { (i, q) -> worth(q, cost.getValue(i)) }, how = if (now) How.OTHER else How.SOLD_ON_KHATA))
             if (!now) entries += id to f
             return "khata sale $a of $value now=$now $lines bare=$bare"
         }
@@ -271,7 +294,7 @@ class GoldenStoriesTest {
             if (r.nextBoolean()) {
                 val done = dao.clearCheque(id, "cleared", at())
                 assertEquals("only a pending one clears", c.status == ChequeStatus.PENDING, done != null)
-                if (done != null) tell(Fact(clock, c.partyId, if (c.isReceived) -a else a, received = if (c.isReceived) a else 0))
+                if (done != null) tell(Fact(clock, c.partyId, if (c.isReceived) -a else a, received = if (c.isReceived && c.partyId in customers) a else 0))   // on the day it clears: a supplier's is his own money back
                 return "cheque $a cleared=${done != null}"
             }
             if (c.status == ChequeStatus.PENDING && chance(3)) { assertTrue(dao.editPendingCheque(c.copy(amount = money(some())))); return "cheque put right" }
@@ -320,12 +343,12 @@ class GoldenStoriesTest {
             clock += 60_000
             val live = facts.filter { it.live }
             val balances = HashMap<Long, Long>(); live.forEach { f -> f.party?.let { balances.merge(it, f.balance, Long::plus) } }
-            // What was sold stays sold (BC-2624, the owner, 23 Dec 2026). What he paid counts as a customer's money by what he is now.
-            fun counts(f: Fact) = f.party !in turned
+            // What was sold stays sold (BC-2624), what he paid stays received (BC-2900) and what a supplier was given is no sale
+            // (BC-2904, all the owner's, 23 Dec 2026), unless he says otherwise as the type is changed.
             val figures = GoldenLedger.agree(dao, clock, label, GoldenLedger.Want(
                 balances = (customers + suppliers).associateWith { money(balances[it] ?: 0L) },
                 get = money(balances.values.filter { it > 0 }.sum()), give = money(-balances.values.filter { it < 0 }.sum()),
-                sales = money(live.sumOf { it.sale }), received = money(live.filter(::counts).sumOf { it.received }),
+                sales = money(live.sumOf { it.sale }), received = money(live.sumOf { it.received }),
                 drawer = money(drawer()), expenses = money(live.sumOf { it.expense }), stock = sum(live.flatMap { it.goods.toList() })
             ))
             // The gross by hand: exact, but for the coin a line returned in parts may round to.

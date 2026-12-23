@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Roman Urdu only: a test tool for one person, not one of the ledger app's nine languages. -->
+<resources>
+    <string name="app_name">Model Test</string>
+    <string name="intro">Ye sirf test app hai. Internet ki ijazat hi nahi: kuch bahar nahi jata. Aap ka asli hisaab is mein nahi hai, sab naam banaye hue hain.</string>
+    <string name="choose">1. Model file chunein</string>
+    <string name="again">Pichli file dobara kholein: %1$s</string>
+    <string name="threads">Threads: %1$d (badalne ke liye dabayein)</string>
+    <string name="limit">Waqt ki hadd: %1$d second (badalne ke liye dabayein)</string>
+    <string name="hint">Yahan jumla likhein, misaal: Karim ne 500 diye</string>
+    <string name="ask">2. Dono se poochein</string>
+    <string name="ready_list">Tayyar jumle</string>
+    <string name="run_all">3. Sab chalayein (%1$d jumle)</string>
+    <string name="stop">ROKEIN</string>
+    <string name="copy">4. Report copy karein</string>
+    <string name="copied">Report copy ho gayi. Ab chat mein paste kar dein.</string>
+    <string name="s_start">Pehle model file chunein.</string>
+    <string name="s_hash">File jaanchi ja rahi hai: %1$d%%</string>
+    <string name="s_load">Model khul raha hai: %1$d%%</string>
+    <string name="s_prompt">Model hidayat parh raha hai (sirf ek dafa, ek do minute lag sakte hain): %1$d%%</string>
+    <string name="s_ready">Tayyar. Khulne mein %1$.1f s, hidayat parhne mein %2$.1f s.</string>
+    <string name="s_asking">Model soch raha hai…</string>
+    <string name="s_running">%1$d / %2$d jumle. App khuli rehne dein.</string>
+    <string name="s_done_one">Ho gaya. Neeche dono ka jawab dekhein.</string>
+    <string name="s_stopped">Rok diya.</string>
+    <string name="s_done">Sab jumle ho gaye. Neeche report copy karein.</string>
+    <string name="s_failed">Nahi chala: %1$s</string>
+    <string name="e_not_gguf">Ye model file nahi hai (naam ke aakhir mein .gguf hona chahiye).</string>
+    <string name="e_no_file">File nahi khuli. Dobara chunein; file phone ke Downloads mein honi chahiye.</string>
+    <string name="e_memory">Phone ki khali memory kam hai: %1$d MB khali, taqreeban %2$d MB chahiye. Doosri apps band karke dobara koshish karein.</string>
+    <string name="e_died">Pichli dafa kaam ke dauran (%1$s) app band ho gayi thi. Aksar wajah kam memory hoti hai, ya app khud band ki gayi thi. Ye baat bhi mujhe bata dein.</string>
+    <string name="file_facts">File: %1$s\nSize: %2$d bytes (%3$.0f MB)\nSHA-256: %4$s</string>
+    <string name="file_known">Sahi file: %1$s (nishan website wale se milta hai)</string>
+    <string name="file_other">Dhyan: is file ka nishan hamari do files se nahi milta. Download adhoora ho sakta hai, ya website par nayi file aa gayi hai.</string>
+    <string name="licences">Is app mein llama.cpp v1.2.0 hai (MIT, Copyright 2023-2026 The ggml authors).</string>
+    <string name="by_model">MODEL</string>
+    <string name="by_engine">MAUJOODA ENGINE</string>
+    <string name="r_meaning">Matlab: %1$s</string>
+    <string name="r_none">koi nahi</string>
+    <string name="r_answer">Karega: jawab dega</string>
+    <string name="r_clarify">Karega: pehle poochega</string>
+    <string name="r_unsupported">Karega: mana karega (is ka kaam nahi)</string>
+    <string name="r_in">Paisa: dukaan mein aaya / aana hai</string>
+    <string name="r_out">Paisa: dukaan se gaya / dena hai</string>
+    <string name="r_word">%1$s: %2$s</string>
+    <string name="r_hidden">%1$s: (chhupaya: ye lafz jumle mein nahi tha)</string>
+    <string name="r_bad">Jawab kaam ka nahi tha (%1$s)</string>
+    <string name="r_guess">(andaza)</string>
+    <string name="r_time">Waqt: %1$s</string>
+</resources>

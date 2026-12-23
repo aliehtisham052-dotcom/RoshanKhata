@@ -5,6 +5,7 @@
 /app/build/
 /shared/build/
 /desktop/build/
+/modeltest/build/
 /captures/
 .externalNativeBuild/
 .cxx/
@@ -46,3 +47,7 @@ __pycache__/
 **/*reserve*.tsv
 **/*reserve*.csv
 docs/hudhud-k2-excluded-situations.txt
+
+# The model test app (modeltest/): llama.cpp's source is fetched by its workflow, and no model file is ever committed.
+/third_party/
+*.gguf

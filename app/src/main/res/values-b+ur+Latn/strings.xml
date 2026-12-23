@@ -1764,6 +1764,14 @@
     <string name="bill_new_supplier_yes">Supplier bana kar save karein</string>
     <string name="change_party_type">Gahak ya supplier</string>
     <string name="change_party_type_help">Ye sirf ye durust karta hai ke party kis qism ki hai. Khata, balance aur har bill jaise hain waise hi rahenge — koi raqam idhar udhar nahi hoti. Haan, ye tay karta hai ke product promotion list mein kaun aayega, kyunki us mein sirf gahak aate hain.</string>
+    <plurals name="party_type_given_before">
+        <item quantity="one">Aaj se pehle inhein %2$d entry mein %1$s diye gaye. Kya ye farokht thi?</item>
+        <item quantity="other">Aaj se pehle inhein %2$d entries mein %1$s diye gaye. Kya ye farokht thi?</item>
+    </plurals>
+    <string name="party_type_money_back">Agar ye farokht thi to jo %1$s inhon ne aap ko wapas diye, wo bhi wusooli mein gine jayenge.</string>
+    <string name="party_type_no_answer">Jawab diye baghair band karenge to pichhle hisaab jaise hain waise hi rahenge.</string>
+    <string name="party_type_was_sale">Ji haan, farokht thi</string>
+    <string name="party_type_was_payment">Nahi, adaigi thi</string>
     <string name="now_a_customer">Gahak ke taur par mehfooz</string>
     <string name="now_a_supplier">Supplier ke taur par mehfooz</string>
 

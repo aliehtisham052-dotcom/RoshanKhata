@@ -1456,13 +1456,21 @@ object VoiceEntry {
         val dotGroups = lang.startsWith("id") || lang.startsWith("in")
         val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(spoken, isName)))
         val rx = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
-        val found = rx.findAll(t).toList()
+        // The figures of one sum ("2 lakh 50 hazaar", "5 hazaar 300") are one figure (BC-2970): the later ones stand inside the first.
+        val found = ArrayList<MatchResult>()
+        var inside = -1
+        for (m in rx.findAll(t)) if (m.range.first >= inside) { found += m; inside = restOfSum(t, m, dotGroups).second }
         val out = ArrayList<Figure>()
         for ((i, m) in found.withIndex()) {
             val end = found.getOrNull(i + 1)?.range?.first ?: t.length
             val v = figureValue(t, m, dotGroups) ?: continue
             // The digits without a comma that ends them ("3000, baqi 2000": the comma closes the clause), then the scale word said
             // after them ("25 hazaar"), which is the figure's own.
+            val (more, sumEnd) = restOfSum(t, m, dotGroups)
+            if (more > 0.0) {
+                out += Figure(v, v.toLong().toString() + " " + t.substring(sumEnd, end).trim(), t.substring(sumEnd, end).trim())
+                continue
+            }
             val digitsEnd = m.range.first + m.value.trimEnd(',').length
             var rest = t.substring(digitsEnd, end)
             val joined = rest.takeWhile { it.isLetter() }
@@ -1475,40 +1483,76 @@ object VoiceEntry {
         return Figures(if (found.isEmpty()) t.trim() else t.substring(0, found.first().range.first).trim(), out)
     }
 
-    /** The value of the digits [m] found in [text], with a scale joined to it or said after it ([findAmount]'s own reading). */
+    /** The value of the digits [m] found in [text], with a scale joined to it or said after it and the smaller parts after that ([restOfSum]). */
     private fun figureValue(text: String, m: MatchResult, dotGroups: Boolean): Double? {
+        // A figure whose commas group no thousands ("25,0000", "2,5000", "1,2,3"): which sum was meant, nothing says — no amount
+        // (10 Dec 2026, BC-923, the review's C3: round 3's grouping cut "25,0000" to 25).
         if (!dotGroups && !wellGrouped(m.value)) return null
-        val cleaned = if (dotGroups) m.value.replace(".", "").replace(',', '.') else m.value.replace(",", "")
-        val digits = cleaned.toDoubleOrNull() ?: return null
-        val rest = text.substring(m.range.last + 1)
-        joinedScale(rest.takeWhile { it.isLetter() })?.let { return digits * it }
-        val after = rest.trim().split(" ").firstOrNull()?.trimEnd('.', ',', '।', '؟', '?', '!', '،')
-        val mult = MULTIPLIERS[after] ?: DIGIT_MULTIPLIERS[after]
-        return if (mult != null) digits * mult else digits
+        val digits = digitsOf(m.value, dotGroups) ?: return null
+        // "5k", "2lac": a scale joined to the figure, then a non-letter or the end. "5 hazaar" — a digit followed by a multiplier word.
+        return digits * (scaleAfter(text, m)?.first ?: 1.0) + restOfSum(text, m, dotGroups).first
+    }
+
+    private fun digitsOf(run: String, dotGroups: Boolean): Double? =
+        (if (dotGroups) run.replace(".", "").replace(',', '.') else run.replace(",", "")).toDoubleOrNull()
+
+    /** The scale joined to the digits [m] or said straight after them, and where it ends in [text]; null with none. */
+    private fun scaleAfter(text: String, m: MatchResult): Pair<Double, Int>? {
+        var from = m.range.last + 1
+        val joined = text.substring(from).takeWhile { it.isLetter() }
+        joinedScale(joined)?.let { return it to from + joined.length }
+        while (from < text.length && text[from] == ' ') from++
+        val word = text.substring(from).takeWhile { it != ' ' }.trimEnd('.', ',', '।', '؟', '?', '!', '،')
+        return (MULTIPLIERS[word] ?: DIGIT_MULTIPLIERS[word])?.let { it to from + word.length }
+    }
+
+    /**
+     * The smaller parts of one sum said straight after its scale (23 Dec 2026, BC-2970): "2 lakh 50 hazaar" is 2,50,000 and "5 hazaar do sau"
+     * 5,200, where the first part alone was the amount. Their value and where they end; (0, 0) with none. Only with no comma between, each
+     * part smaller than the scale before it, in digits (ten or more) or in number words.
+     */
+    private fun restOfSum(text: String, m: MatchResult, dotGroups: Boolean): Pair<Double, Int> {
+        var (scale, at) = scaleAfter(text, m) ?: return 0.0 to 0
+        var more = 0.0
+        var end = 0
+        while (at < text.length && text[at] == ' ') {
+            val next = GROUPED_FIGURE.find(text, at)?.takeIf { text.substring(at, it.range.first).isBlank() }
+            if (next != null) {
+                if (dotGroups || !wellGrouped(next.value) || next.value.endsWith(",")) break
+                val digits = digitsOf(next.value, false) ?: break
+                val own = scaleAfter(text, next)
+                val value = digits * (own?.first ?: 1.0)
+                if (digits % 1.0 != 0.0 || value < 10.0 || value >= scale) break
+                more += value
+                end = own?.second ?: (next.range.last + 1)
+                if (own == null) break
+                scale = own.first
+                at = own.second
+            } else {
+                val ws = text.substring(at).split(' ', ',', '،').filter { it.isNotEmpty() }
+                val lex = if (ws.firstOrNull()?.let { HINDI_NUMBERS.has(it) } == true) HINDI_NUMBERS else SPOKEN_NUMBERS
+                if (ws.isEmpty() || !lex.has(ws[0]) || text.substring(at).trimStart().first() in ",،") break
+                val run = numberRuns(ws, lex)?.firstOrNull()?.takeIf { it.from == 0 } ?: break
+                val value = run.value ?: break
+                if (value < 10.0 || value >= scale) break
+                more += value
+                end = at
+                repeat(run.to) { k -> end = text.indexOf(ws[k], end) + ws[k].length }
+                break
+            }
+        }
+        return more to end
     }
 
     private fun findAmount(text: String, persian: Boolean = false, dotGroups: Boolean = false): Double? {
         val figure = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
         figure.find(text)?.let { m ->
-            // A figure whose commas group no thousands ("25,0000", "2,5000", "1,2,3"): which sum was meant, nothing says — no amount
-            // (10 Dec 2026, BC-923, the review's C3: round 3's grouping cut "25,0000" to 25).
             if (!dotGroups && !wellGrouped(m.value)) return null
-            val cleaned = if (dotGroups) m.value.replace(".", "").replace(',', '.') else m.value.replace(",", "")
-            cleaned.toDoubleOrNull()?.let { digits ->
-                // "5k", "2lac": a scale joined to the figure, then a non-letter or the end.
-                val rest = text.substring(m.range.last + 1)
-                val joined = rest.takeWhile { it.isLetter() }
-                joinedScale(joined)?.let { return digits * it }
-                // "5 hazaar" — a digit followed by a multiplier word.
-                val after = text.substring(m.range.last + 1).trim().split(" ").firstOrNull()
-                    ?.trimEnd('.', ',', '।', '؟', '?', '!', '،')
-                val mult = MULTIPLIERS[after] ?: DIGIT_MULTIPLIERS[after]
-                return if (mult != null) digits * mult else digits
-            }
+            figureValue(text, m, dotGroups)?.let { return it }
         }
         // Number words in Hindi and Indonesian (16 Nov 2026, audit T35): their own readers, which say nothing when unsure.
         val ws = text.split(' ', ',', '،').map { it.trim('।', '.', '?', '!', '؟', '،') }.filter { it.isNotEmpty() }
-        if (ws.any { it in HINDI_UNITS || it in HINDI_SCALES || it in HINDI_MODIFIERS }) return fromHindi(ws)
+        if (ws.any { it in HINDI_UNITS || it in HINDI_SCALES || it in HINDI_MODIFIERS }) return fromHindi(text)
         if (dotGroups && ws.any { it in ID_WORDS }) return fromIndonesian(ws)
         return fromWords(text, persian)
     }
@@ -1519,51 +1563,7 @@ object VoiceEntry {
      * straight after it, and a scale that starts the run must stand after a word that is grammar or a verb — a number word this
      * list does not have ("पच्चीस हज़ार") is never read as a bare thousand. Unsure: no amount (the owner types it).
      */
-    private fun fromHindi(ws: List<String>): Double? {
-        val start = ws.indexOfFirst { it in HINDI_UNITS || it in HINDI_SCALES || it in HINDI_MODIFIERS }
-        if (start < 0) return null
-        var total = 0.0
-        var current = 0.0
-        var pending = 0.0
-        var scaled = false
-        var counted = false
-        var j = start
-        while (j < ws.size) {
-            val w = ws[j]
-            val mod = HINDI_MODIFIERS[w]
-            val unit = HINDI_UNITS[w]
-            val scale = HINDI_SCALES[w]
-            if (mod != null) {
-                pending = mod
-            } else if (unit != null) {
-                if (counted && current != 0.0 && !scaled) return null // two numbers side by side: unsure
-                current += unit + pending
-                pending = 0.0
-                counted = true
-            } else if (scale != null) {
-                if (j == start) {
-                    val before = ws.getOrNull(start - 1)
-                    if (before != null && before !in STOPWORDS && before !in GAVE && before !in GOT) return null
-                }
-                val take = if (current == 0.0) 1.0 + pending else current
-                pending = 0.0
-                scaled = true
-                counted = true
-                if (scale >= 1000.0) {
-                    total += take * scale
-                    current = 0.0
-                } else {
-                    current = take * scale
-                }
-            } else {
-                break
-            }
-            j++
-        }
-        if (!counted) return null
-        if (!scaled && ws.getOrNull(j) !in HINDI_RUPEES) return null
-        return (total + current).takeIf { it > 0.0 }
-    }
+    private fun fromHindi(text: String): Double? = amountOfRuns(text, HINDI_NUMBERS)
 
     /**
      * Indonesian number words (16 Nov 2026, audit T35): "lima ribu" 5,000, "dua puluh lima ribu" 25,000, "seratus lima puluh
@@ -1623,66 +1623,157 @@ object VoiceEntry {
         return (total + group + (unit ?: 0)).takeIf { it > 0.0 }
     }
 
+    /** The number words of one language, for [amountOfRuns]. [money]: a run is a sum only with a scale in it or a rupee word after it. */
+    private class NumberWordsOf(
+        val unit: (String) -> Double?, val scale: (String) -> Double?, val part: (String) -> Double?, val money: Boolean = false
+    ) {
+        fun has(w: String) = unit(w) != null || scale(w) != null || part(w) != null
+    }
+
+    private val SPOKEN_NUMBERS by lazy { NumberWordsOf({ UNITS[it] ?: URDU_TENS[it] }, { MULTIPLIERS[it] }, { MODIFIERS[it] }) }
+    private val PERSIAN_NUMBERS by lazy {
+        NumberWordsOf({ UNITS[it] ?: PERSIAN_UNITS[it] }, { MULTIPLIERS[it] ?: PERSIAN_MULTIPLIERS[it] }, { MODIFIERS[it] })
+    }
+    private val HINDI_NUMBERS by lazy { NumberWordsOf({ HINDI_UNITS[it] }, { HINDI_SCALES[it] }, { HINDI_MODIFIERS[it] }, money = true) }
+
+    /** One unbroken run of number words: its words [from] until [to], its value (null: the words make no one figure). */
+    private class NumberRun(val from: Int, val to: Int, val value: Double?, val scaled: Boolean, val rupees: Boolean)
+
+    private fun fromWords(text: String, persian: Boolean = false): Double? =
+        amountOfRuns(text, if (persian) PERSIAN_NUMBERS else SPOKEN_NUMBERS)
+
     /**
-     * Spoken numbers: "paanch hazaar" is 5000, "do lakh" is 200000, and a
-     * bare "hazaar" on its own is 1000.
+     * Spoken numbers: "paanch hazaar" is 5000, "do lakh" is 200000, a bare "hazaar" 1000, "one hundred thousand" 100,000.
      *
-     * A multiplier of a thousand or more closes off what came before it and
-     * banks the result; a smaller one — a hundred — folds into what is being
-     * built. This is what lets English say a figure the way English says it.
-     * "One hundred thousand" is a hundred thousands, not a hundred and then a
-     * thousand: reading it as the latter, which the earlier version did, gave
-     * 1,100 for a figure a shopkeeper meant as 100,000.
+     * An amount is ONE unbroken run of number words (23 Dec 2026, BC-2970). Every number word of the sentence was added up wherever it
+     * stood, so the "do" of an order ("likh do") made 700 into 702, "ek" of "ek gahak" one rupee more, and two men's sums one sum. Now:
+     * - the order's "do" is no number ([orderGive]);
+     * - a run with a scale in it, or a rupee word after it, is money; beside one, a small count ("ek gahak", "do dafa") is not;
+     * - two sums, or a run whose words make no one figure ("do teen hazaar", "das hazaar bees hazaar"), are no amount: the owner is asked.
      */
-    private fun fromWords(text: String, persian: Boolean = false): Double? {
+    private fun amountOfRuns(text: String, n: NumberWordsOf): Double? {
+        val ws = text.split(' ', ',', '،').map { it.trim('।', '.', '?', '!', '؟', '،', '۔') }.filter { it.isNotEmpty() }
+        val runs = numberRuns(ws, n) ?: return null
+        val sums = runs.filter { it.scaled || it.rupees }
+        // A bare count beside a sum is none of it; a bare "pachas" there is a second sum nobody can place.
+        if (sums.isNotEmpty()) return if (sums.size == 1 && runs.all { it in sums || (it.value ?: 0.0) in 1.0..9.0 }) sums[0].value else null
+        if (n.money) return null
+        val bare = if (runs.size > 1) runs.filter { it.value != 1.0 } else runs
+        return bare.singleOrNull()?.value
+    }
+
+    /** The runs of number words of [ws] ([amountOfRuns]); null where a scale follows a number word this reader does not have. */
+    private fun numberRuns(ws: List<String>, n: NumberWordsOf): List<NumberRun>? {
+        // Whether the word at [i] is a number here: not the order's "do", nor "no" (nine, and also "no") without its scale.
+        fun number(i: Int): Boolean {
+            val w = ws.getOrNull(i) ?: return false
+            return n.has(w) && !orderGive(ws, i, n) && !(w == "no" && ws.getOrNull(i + 1)?.let { n.scale(it) } == null)
+        }
+        val out = ArrayList<NumberRun>()
+        var i = 0
+        while (i < ws.size) {
+            if (!number(i)) { i++; continue }
+            // A scale with no number before it, straight after a word that is no grammar and no verb (16 Nov 2026, audit T35):
+            // "sattar hazar" — a number word this list does not have — was read as a bare thousand. Unsure: no amount.
+            if (n.scale(ws[i]) != null && i > 0) {
+                val before = ws[i - 1]
+                if (before !in STOPWORDS && before !in GAVE && before !in GOT && before !in RUPEE_WORDS && !before.all { it.isDigit() } &&
+                    !orderGive(ws, i - 1, n)) return null
+            }
+            var j = i
+            while (number(j) || (j > i && ws[j] in NUMBER_JOINS && n.scale(ws[j - 1]) != null && number(j + 1) && smallerAfter(ws, i, j, n))
+                || (n === PERSIAN_NUMBERS && j > i && ws.getOrNull(j) == "و" && number(j + 1))) {
+                j++
+                if (j >= ws.size) break
+            }
+            val said = ws.subList(i, j).filter { n.has(it) }
+            // "Sawa" with no number after it is a word of its own (Urdu سوا is also "apart from"), no number.
+            if (said.any { n.unit(it) != null || n.scale(it) != null })
+                out += NumberRun(i, j, valueOf(said, n), said.any { n.scale(it) != null }, ws.getOrNull(j) in RUPEE_WORDS)
+            i = j
+        }
+        return out
+    }
+
+    /** "Ek hazaar aur do sau": whether the number after the joining word at [j] is a smaller part of the one before it (never a second sum). */
+    private fun smallerAfter(ws: List<String>, from: Int, j: Int, n: NumberWordsOf): Boolean {
+        val scale = n.scale(ws[j - 1]) ?: return false
+        var k = j + 1
+        while (k < ws.size && n.has(ws[k]) && !orderGive(ws, k, n)) k++
+        val next = valueOf(ws.subList(j + 1, k), n) ?: return false
+        return next < scale && valueOf(ws.subList(from, j), n) != null
+    }
+
+    /**
+     * Whether the "do" at [i] is the order's "give" ("likh do", "paise do", "paanch hazaar do"), not the number two: straight after a
+     * verb's stem, a rupee word or a finished number, and with no scale, rupee word or number after it.
+     */
+    private fun orderGive(ws: List<String>, i: Int, n: NumberWordsOf): Boolean {
+        if (ws.getOrNull(i) !in GIVE_DO) return false
+        val next = ws.getOrNull(i + 1)
+        val before = ws.getOrNull(i - 1) ?: return false
+        if (next != null && (n.scale(next) != null || next in RUPEE_WORDS)) return false
+        return before in GIVE_AFTER || before in RUPEE_WORDS || n.scale(before) != null || n.unit(before) != null
+    }
+
+    /**
+     * The value of one run: digits of a smaller place may follow ("twenty five", "do hazaar teen sau", "pachas"), a scale of a thousand
+     * or more closes what came before it, and a hundred folds into it ("one hundred thousand"). Null where the words are two figures.
+     */
+    private fun valueOf(said: List<String>, n: NumberWordsOf): Double? {
         var total = 0.0
         var current = 0.0
-        var seen = false
-        // "sawa", "saade", "paune": waits for the very next word, which must be a number word or a scale.
-        var pending = 0.0
-
-        var before: String? = null
-        for (w in text.split(" ", "،", ",")) {
-            if (w.isEmpty()) continue
-            val prev = before
-            before = w
-            val mod = MODIFIERS[w]
-            if (mod != null) {
-                pending = mod
+        var part: Double? = null
+        var last = Double.MAX_VALUE   // the thousand, lakh or crore already closed: the next one must be smaller
+        for ((k, w) in said.withIndex()) {
+            val unit = n.unit(w)
+            val scale = n.scale(w)
+            if (scale == null && unit == null) {
+                part = n.part(w)
                 continue
             }
-            val unit = UNITS[w] ?: (if (persian) PERSIAN_UNITS[w] else URDU_TENS[w])
             if (unit != null) {
-                current += unit + pending
-                pending = 0.0
-                seen = true
-                continue
+                // Two numbers side by side ("do teen"): only a smaller part may stand after a round one ("twenty five", "do sau pachas").
+                if (current != 0.0 && !fitsAfter(current, unit, said[k - 1], n)) return null
+                current += unit + (part ?: 0.0)
+            } else if (scale != null) {
+                if (current == 0.0 && k > 0 && part == null) return null // "hazaar sau", "lakh hazaar": two sums, or a range
+                val take = if (current == 0.0) 1.0 + (part ?: 0.0) else current
+                if (scale >= 1000.0) {
+                    if (scale >= last) return null
+                    total += take * scale
+                    last = scale
+                    current = 0.0
+                } else {
+                    if (current >= 100.0) return null
+                    current = take * scale
+                }
             }
-            val mult = MULTIPLIERS[w] ?: (if (persian) PERSIAN_MULTIPLIERS[w] else null)
-            if (mult == null) {
-                pending = 0.0
-                continue
-            }
-            // A scale with no number before it, straight after a word that is no grammar and no verb (16 Nov 2026, audit T35):
-            // "pachees hazar" — a number word this list does not have — was read as a bare thousand, 1,000 for 25,000. Unsure:
-            // no amount, the owner types it.
-            if (current == 0.0 && pending == 0.0 && prev != null && prev !in STOPWORDS && prev !in GAVE && prev !in GOT &&
-                !prev.all { it.isDigit() } && !(persian && PERSIAN_UNITS.containsKey(prev))
-            ) return null
-            seen = true
-            // A multiplier with nothing before it counts once: "hazaar" is one
-            // thousand, not none; "sawa sau" is one and a quarter hundreds.
-            val take = if (current == 0.0) 1.0 + pending else current
-            pending = 0.0
-            if (mult >= 1000.0) {
-                total += take * mult
-                current = 0.0
-            } else {
-                current = take * mult
-            }
+            part = null
         }
-        return if (seen) total + current else null
+        return (total + current).takeIf { it > 0.0 && (last == Double.MAX_VALUE || current < last) }
     }
+
+    /** Whether [unit] is the smaller part of the round [current] said before it: after a hundred, or after a round ten where the language joins them. */
+    private fun fitsAfter(current: Double, unit: Double, before: String, n: NumberWordsOf): Boolean = when {
+        current % 100.0 == 0.0 && (n.scale(before) != null || current >= 100.0) -> unit < 100.0
+        current % 10.0 == 0.0 && (before in ENGLISH_TENS || (n === PERSIAN_NUMBERS && before in PERSIAN_UNITS)) -> unit < 10.0
+        else -> false
+    }
+
+    private val ENGLISH_TENS = setOf("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+    private val NUMBER_JOINS = setOf("aur", "and", "or", "اور", "और")
+    private val GIVE_DO = setOf("do", "دو", "दो")
+
+    /** The verbs' stems and the words of a request an order's "do" stands after ([orderGive]). */
+    private val GIVE_AFTER by lazy { Hudhud.ORDER_STEMS + setOf("kr", "rakh", "laga", "lga", "chadha", "charha", "dal", "daal", "dalwa",
+        "karwa", "karva", "likhwa", "likha", "pakra", "pahuncha", "chuka", "chhor", "chor", "khol", "jor", "bol", "keh", "ginwa", "utar", "save",
+        "add", "note", "entry", "record", "udhaar", "udhar", "qarz", "paise", "paisay", "paisa", "raqam", "usko", "usay", "use", "isko", "inko", "unko",
+        "رکھ", "لگا", "چڑھا", "کروا", "لکھوا", "لکھا", "پہنچا", "چکا", "چھوڑ", "کھول", "جوڑ", "بول", "کہہ", "اتار", "ادھار", "قرض", "پیسے", "پیسہ", "رقم", "اسے",
+        "रख", "लगा", "चढ़ा", "करवा", "लिखवा", "पहुंचा", "पहुँचा", "चुका", "छोड़", "खोल", "जोड़", "बोल", "कह", "उतार", "उधार", "पैसे", "पैसा", "रकम", "उसे").map { nfc(it) } }
+
+    private val RUPEE_WORDS by lazy { setOf("rupay", "rupaye", "rupees", "rupee", "rupe", "rupya", "rupaya", "rupiya", "rs", "روپے", "روپیہ", "روپیے", "روپئے", "روپیه",
+        "تومان", "টাকা") + HINDI_RUPEES }
 
     /**
      * Which way the money went.

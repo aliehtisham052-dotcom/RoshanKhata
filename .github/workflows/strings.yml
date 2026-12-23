@@ -89,6 +89,15 @@ on:
       # Gates only tighten; release jobs hold no secrets; nothing ignored is tracked; CSV reads are decoded (BC-192..195, 223, 225).
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
+      # The model test app stays apart from the ledger app (check_modeltest.py).
+      - 'modeltest/**'
+      - 'settings.gradle.kts'
+      - 'app/src/lab/**'
+      - 'shared/build.gradle.kts'
+      - 'scripts/check_khata_lab.py'
+      - 'scripts/test_check_khata_lab.py'
+      - 'scripts/check_modeltest.py'
+      - 'scripts/test_check_modeltest.py'
       - 'scripts/merge_bug_classes.py'
       - 'scripts/merge_gate.sh'
       - 'scripts/merge_gate_steps.py'
@@ -214,6 +223,15 @@ on:
       # Gates only tighten; release jobs hold no secrets; nothing ignored is tracked; CSV reads are decoded (BC-192..195, 223, 225).
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
+      # The model test app stays apart from the ledger app (check_modeltest.py).
+      - 'modeltest/**'
+      - 'settings.gradle.kts'
+      - 'app/src/lab/**'
+      - 'shared/build.gradle.kts'
+      - 'scripts/check_khata_lab.py'
+      - 'scripts/test_check_khata_lab.py'
+      - 'scripts/check_modeltest.py'
+      - 'scripts/test_check_modeltest.py'
       - 'scripts/merge_bug_classes.py'
       - 'scripts/merge_gate.sh'
       - 'scripts/merge_gate_steps.py'
@@ -380,6 +398,13 @@ jobs:
       # is still tracked, and every CSV import reads its text through CsvImport.decode (Excel's encodings).
       - name: Release jobs hold no secrets, nothing ignored is tracked, CSV reads are decoded
         run: python3 scripts/repo_guards_round3.py --self-test && python3 scripts/check_repo_guards.py
+      # 23 Dec 2026: the separate model test app (modeltest/) is unknown to this app's build, asks for no permission, names neither the
+      # app nor its assistant, runs by hand only, and reads an answer as the bake-off does.
+      - name: The model test app stands apart from this app
+        run: python3 -I scripts/test_check_modeltest.py && python3 -I scripts/check_modeltest.py
+      # 23 Dec 2026: the owner's lab build (his own test app with a language model) leaves no trace in the app that goes to people.
+      - name: The app that goes to people holds nothing of the lab build
+        run: python3 -I scripts/test_check_khata_lab.py && python3 -I scripts/check_khata_lab.py
       # BC-1301: a late merge of an older branch must not reopen a closed bug class.
       - name: Bug-class merge keeps closed rows closed
         run: python3 scripts/merge_bug_classes.py --self-test

@@ -1792,6 +1792,14 @@
     <string name="bill_new_supplier_yes">افزودن تأمین‌کننده و ذخیره</string>
     <string name="change_party_type">مشتری یا تأمین‌کننده</string>
     <string name="change_party_type_help">این فقط نوع طرف را اصلاح می‌کند. دفتر، مانده و هر فاکتور دقیقاً همان‌طور می‌ماند — هیچ پولی جابه‌جا نمی‌شود. اما تعیین می‌کند چه کسی در فهرست‌های تبلیغ محصول بیاید، چون آن فهرست فقط مشتریان را دارد.</string>
+    <plurals name="party_type_given_before">
+        <item quantity="one">پیش از امروز %1$s در %2$d ثبت به او داده شده است. آیا این فروش بود؟</item>
+        <item quantity="other">پیش از امروز %1$s در %2$d ثبت به او داده شده است. آیا این فروش بود؟</item>
+    </plurals>
+    <string name="party_type_money_back">اگر فروش بود، %1$s که او به شما پس داده هم جزو پول دریافتی حساب می‌شود.</string>
+    <string name="party_type_no_answer">اگر بدون پاسخ ببندید، رقم‌های گذشته همان‌طور می‌ماند.</string>
+    <string name="party_type_was_sale">بله، فروش بود</string>
+    <string name="party_type_was_payment">نه، پرداخت بود</string>
     <string name="now_a_customer">به‌عنوان مشتری ذخیره شد</string>
     <string name="now_a_supplier">به‌عنوان تأمین‌کننده ذخیره شد</string>
 

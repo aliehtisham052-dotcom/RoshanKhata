@@ -1,0 +1,64 @@
+# Invented test sentences of the model test app (23 Dec 2026), format of docs/v2-exam-spec.md. Written by an AI: suite AIGEN, DEV only.
+# They show whether the phone copes and roughly how the two readers compare. They are NOT the sealed exam and decide no GO of gate G.
+# Every name and amount is made up. DATA-USE RULE: never training text. Check: scripts/check_modeltest.py.
+id	text	script	expected_meaning	expected_slots	expected_action	candidates	risk	writer	family	construction	suite	pair_id	native_status	split
+MT-001	Karim ne aaj 1500 jama karaye	roman	entry_got	party:Karim;amount:1500;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P01	no	DEV
+MT-002	Karim ko aaj 1500 udhaar diye	roman	entry_gave	party:Karim;amount:1500;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P01	no	DEV
+MT-003	Nadeem se 3200 wasool ho gaye	roman	entry_got	party:Nadeem;amount:3200;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P02	no	DEV
+MT-004	Nadeem ko 3200 pakra diye	roman	entry_gave	party:Nadeem;amount:3200;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P02	no	DEV
+MT-005	Shabana ne mujhe 750 wapas kiye	roman	entry_got	party:Shabana;amount:750;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P03	no	DEV
+MT-006	maine Shabana ko 750 wapas kiye	roman	entry_gave	party:Shabana;amount:750;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P03	no	DEV
+MT-007	Ghulam Rasool ne hamein 5000 de diye hain	roman	entry_got	party:Ghulam Rasool;amount:5000;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P04	no	DEV
+MT-008	Ghulam Rasool ko humne 5000 de diye hain	roman	entry_gave	party:Ghulam Rasool;amount:5000;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P04	no	DEV
+MT-009	4000 mile Yasin se	roman	entry_got	party:Yasin;amount:4000;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P05	no	DEV
+MT-010	4000 diye Yasin ko	roman	entry_gave	party:Yasin;amount:4000;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P05	no	DEV
+MT-011	Parveen 900 de gayi	roman	entry_got	party:Parveen;amount:900;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P06	no	DEV
+MT-012	Parveen 900 le gayi	roman	entry_gave	party:Parveen;amount:900;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P06	no	DEV
+MT-013	اکرم نے 1200 روپے ادا کیے	urdu	entry_got	party:اکرم;amount:1200;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P07	PENDING	DEV
+MT-014	اکرم کو 1200 روپے ادا کیے	urdu	entry_gave	party:اکرم;amount:1200;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P07	PENDING	DEV
+MT-015	زبیدہ سے 600 وصول ہوئے	urdu	entry_got	party:زبیدہ;amount:600;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P08	PENDING	DEV
+MT-016	زبیدہ کو 600 ادھار دیے	urdu	entry_gave	party:زبیدہ;amount:600;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P08	PENDING	DEV
+MT-017	Tariq paid me 2500 today	english	entry_got	party:Tariq;amount:2500;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P09	no	DEV
+MT-018	I paid Tariq 2500 today	english	entry_gave	party:Tariq;amount:2500;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P09	no	DEV
+MT-019	got 1800 from Iqbal Traders	english	entry_got	party:Iqbal Traders;amount:1800;side:IN	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P10	no	DEV
+MT-020	gave 1800 to Iqbal Traders	english	entry_gave	party:Iqbal Traders;amount:1800;side:OUT	ANSWER	-	HIGH	AI	DIRECTION	-	AIGEN	P10	no	DEV
+MT-021	Karim ki taraf kitni raqam baqi hai	roman	party_balance	party:Karim	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-022	Nadeem ka khata dikhao zara	roman	party_balance	party:Nadeem	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-023	Shabana ka phone number kya likha hua hai	roman	party_phone	party:Shabana	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-024	Yasin ne aakhri dafa kab paise diye the	roman	party_last_payment	party:Yasin	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-025	sab logon se mila kar kitne paise lene hain	roman	to_get	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-026	maine logon ko total kitna dena hai	roman	to_give	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-027	sab se zyada udhaar kis ke zimme hai	roman	who_owes_most	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-028	aaj ki bikri kitni ho chuki	roman	sales_today	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-029	is mahine mujhe kitna nafa hua	roman	profit	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-030	kaunsi cheezein thori reh gayi hain	roman	low_stock	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-031	cheeni ka rate kitna hai	roman	goods_price	item:cheeni	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-032	cooking oil kitna para hua hai	roman	goods_stock	item:cooking oil	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-033	mere paas kitne customer likhe hue hain	roman	count_customers	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-034	galle mein is waqt kitne paise hone chahiyen	roman	drawer	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-035	akhri backup kis din hua tha	roman	backup_status	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-036	kis kis ne abhi tak paise nahi diye	roman	not_paid	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-037	جاوید پر کتنے پیسے باقی ہیں	urdu	party_balance	party:جاوید	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		PENDING	DEV
+MT-038	آج کتنی فروخت ہوئی ہے	urdu	sales_today	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		PENDING	DEV
+MT-039	صابن کی قیمت کیا ہے	urdu	goods_price	item:صابن	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		PENDING	DEV
+MT-040	کون سا مال کم رہ گیا ہے	urdu	low_stock	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		PENDING	DEV
+MT-041	what is the outstanding amount for Bilal	english	party_balance	party:Bilal	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-042	how much did we sell today so far	english	sales_today	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-043	which goods are running short	english	low_stock	-	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-044	how many bags of rice are left	english	goods_stock	item:rice	ANSWER	-	LOW	AI	QUESTION	-	AIGEN		no	DEV
+MT-045	Bilal 1100	roman	-	party:Bilal;amount:1100;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		no	DEV
+MT-046	Tariq wale 650 likh lo	roman	-	party:Tariq;amount:650;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		no	DEV
+MT-047	Yasin ne 2000 dene the lekin diye nahi	roman	-	party:Yasin;amount:2000;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		no	DEV
+MT-048	Parveen ko 400 nahi diye	roman	-	party:Parveen;amount:400;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		no	DEV
+MT-049	عمران کے 1300	urdu	-	party:عمران;amount:1300;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		PENDING	DEV
+MT-050	جاوید نے 700 نہیں دیے	urdu	-	party:جاوید;amount:700;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		PENDING	DEV
+MT-051	Nadeem 850	english	-	party:Nadeem;amount:850;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		no	DEV
+MT-052	Karim did not pay the 1000	english	-	party:Karim;amount:1000;side:NONE	CLARIFY	entry_got|entry_gave	HIGH	AI	UNCLEAR	-	AIGEN		no	DEV
+MT-053	kal cricket match kaun jeetega	roman	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		no	DEV
+MT-054	mujhe ek acha sa lateefa sunao	roman	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		no	DEV
+MT-055	Lahore se Multan kitni door hai	roman	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		no	DEV
+MT-056	sar dard ki dawai bata do	roman	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		no	DEV
+MT-057	آج بارش ہوگی یا نہیں	urdu	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		PENDING	DEV
+MT-058	کھیر پکانے کا طریقہ بتاؤ	urdu	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		PENDING	DEV
+MT-059	who is the president of France	english	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		no	DEV
+MT-060	write a poem about the sea	english	-	-	UNSUPPORTED	-	LOW	AI	OUTSIDE	-	AIGEN		no	DEV
