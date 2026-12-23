@@ -134,7 +134,7 @@ fun SalesReportPane(
             val t = table?.takeIf { current } ?: return@FluentButton
             // The sheet carries the file's figures, so it asks what the file asks and is written in Who did what (22 Dec 2026).
             scope.launch {
-                exportSheet(dao, words.text(W.sales_report_title) + " · " + word(view.wordKey) + "  ·  " + sheetPeriod) {
+                exportSheet(dao, words.text(W.sales_report_title) + " · " + words.text(view.wordKey) + "  ·  " + sheetPeriod) {
                     StatementPrint.show(
                         TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.sales_report_title) wideDot sheetHeading, t.first, t.second, made = madeLine(words)) { p, of -> words.text(W.pdf_stmt_page, p, of) },
                         words.text(W.sales_report_title)

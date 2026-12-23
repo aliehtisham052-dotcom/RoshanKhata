@@ -21,6 +21,7 @@ nothing must not pass). Standard library only; no network; steps run one after a
 
 Extra steps (not in strings.yml, or in it under another spelling; a duplicate of a workflow command is not run twice):
   - python3 -I scripts/shared_harness/patch_gates.py --check
+  - python3 -I scripts/hudhud_version_parts.py --check (CI runs it only inside the slow cycle self-test, which --fast skips: a push went red, 23 Dec 2026)
   - the v2 exam builder's and the v2 bake-off's unit tests (strings.yml runs them too; kept here so removing them from the
     workflow cannot drop them from the gate)
   - no KhataDao method without a caller (scripts/check_dao_callers.py, H1-10): the list of 22 Dec 2026 may only get shorter
@@ -65,6 +66,7 @@ RUNNABLE = {"python3", "python", "bash", "sh"}
 FAST_SKIPS = ("hudhud_cycle.sh --self-test",)
 EXTRA_COMMANDS = [
     ("Calibration gates match decide (extra)", "python3 -I scripts/shared_harness/patch_gates.py --check"),
+    ("Every assistant file is in the version list (extra)", "python3 -I scripts/hudhud_version_parts.py --check"),
     ("The v2 exam builder's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_exam"),
     ("The v2 bake-off's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_bakeoff"),
     ("No KhataDao method without a caller: self-test (extra)", "python3 -I scripts/check_dao_callers.py --self-test"),

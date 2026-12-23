@@ -127,3 +127,12 @@ parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSmallSums.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPriceAsk.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerSmallSums.kt
+# 23 Dec 2026 (BC-2650..2695): general talk before any name, the shop's everyday frames, 'explain' and the shop's own card, tax at a rate he says: each
+# decides what a sentence asks (parser); the first three also keep a sentence from opening the book or the private card (guards).
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCourtesy.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCourtesy.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudExplain.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudExplain.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudShopFrames.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudShopFrames.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTaxAsk.kt

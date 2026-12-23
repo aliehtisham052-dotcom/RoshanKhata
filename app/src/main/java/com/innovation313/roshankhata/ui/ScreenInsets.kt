@@ -164,9 +164,12 @@ object ScreenInsets {
      * scrolls away with the page, the page's own words then ran under the clock and its white figures stood on white.
      * Once the header has moved, a strip of its colour stays behind the clock; at rest nothing is drawn.
      */
-    private fun keepClockReadable(root: ViewGroup, header: View) {
+    private fun keepClockReadable(root: View, header: View) {
+        // Drawn on the window's content frame, which never scrolls: the page itself is often the ScrollView, and a strip
+        // laid on it would leave the clock together with the header.
+        val frame = root.parent as? ViewGroup ?: return
         val strip = ColorDrawable(headerColour(header) ?: ContextCompat.getColor(root.context, R.color.section_khata))
-        root.overlay.add(strip)
+        frame.overlay.add(strip)
         val at = IntArray(2)
         val place = {
             header.getLocationInWindow(at)
@@ -175,7 +178,7 @@ object ScreenInsets {
             val bar = ViewCompat.getRootWindowInsets(root)?.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )?.top ?: 0
-            strip.setBounds(0, 0, root.width, stripHeight(headerTop, at[1], bar))
+            strip.setBounds(root.left, root.top, root.right, root.top + stripHeight(headerTop, at[1], bar))
             strip.invalidateSelf()
         }
         root.viewTreeObserver.addOnScrollChangedListener { place() }
