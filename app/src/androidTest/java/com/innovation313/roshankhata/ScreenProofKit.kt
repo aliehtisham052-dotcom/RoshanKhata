@@ -110,15 +110,23 @@ object ScreenProofKit {
      */
     fun setPhoneFontScale(app: Context, scale: Float) {
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
-        ui.executeShellCommand("settings put system font_scale $scale").use { fd ->
+        fun put(value: Float) = ui.executeShellCommand("settings put system font_scale $value").use { fd ->
             android.os.ParcelFileDescriptor.AutoCloseInputStream(fd).readBytes()
         }
-        val until = SystemClock.elapsedRealtime() + 15_000
+        val until = SystemClock.elapsedRealtime() + 60_000
         while (SystemClock.elapsedRealtime() < until) {
-            if (Math.abs(app.resources.configuration.fontScale - scale) < 0.005f) return
-            SystemClock.sleep(200)
+            put(scale)
+            val told = SystemClock.elapsedRealtime() + 8_000
+            while (SystemClock.elapsedRealtime() < told) {
+                if (Math.abs(app.resources.configuration.fontScale - scale) < 0.005f) return
+                SystemClock.sleep(200)
+            }
+            // The setting stood but this process was not told (23 Dec 2026, CI run of ae81860c: still 1.0 after 15 s on a busy
+            // emulator). Writing the same value again is no change and tells nobody, so another value goes in between.
+            put(if (scale == 1.0f) 1.05f else 1.0f)
+            SystemClock.sleep(1_000)
         }
-        throw AssertionError("the phone's text size did not become $scale in 15 s (is ${app.resources.configuration.fontScale})")
+        throw AssertionError("the phone's text size did not become $scale in 60 s (is ${app.resources.configuration.fontScale})")
     }
 
     /** The old @After: the phone's size, theme and language back to the plain ones. */

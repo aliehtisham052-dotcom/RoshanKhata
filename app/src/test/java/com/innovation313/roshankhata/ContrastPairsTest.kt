@@ -26,4 +26,17 @@ class ContrastPairsTest {
         assertTrue(BatchSource.code("ui/SettingSheet.kt").contains("if (on) R.color.brand_green_text else R.color.ink))"))
     }
 
+    /** BC-2952: a filled button is seen on the page and on a card by night as by day, and its white words are read. */
+    @Test fun `a filled button stands off the page`() {
+        for (night in listOf(false, true)) {
+            fun c(n: String) = BatchSource.colour(n, night)
+            for (b in listOf("button_green", "button_gave", "button_got")) {
+                assertTrue("$b words, night=$night", BatchSource.contrast(c("white"), c(b)) >= 4.5)
+                for (under in listOf("page_bg", "surface")) assertTrue("$b on $under, night=$night", BatchSource.contrast(c(b), c(under)) >= 3.0)
+            }
+        }
+        // By day nothing changed: the buttons are the brand's colours.
+        for ((b, was) in mapOf("button_green" to "brand_green", "button_gave" to "red_gave", "button_got" to "green_got"))
+            assertEquals(b, BatchSource.colour(was, false), BatchSource.colour(b, false))
+    }
 }

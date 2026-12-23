@@ -58,7 +58,8 @@ object DayBook {
         val ref: Long = 0,
         /**
          * A khata row's party is a customer (13 Nov 2026, Hudhud's "money in"): a supplier's "I got" is goods that came
-         * on credit, not money. True for every row that is not a khata entry.
+         * on credit, not money. A row marked when his type was changed is read by its mark (BC-2900, BC-2904). True for
+         * every row that is not a khata entry.
          */
         val customer: Boolean = true
     ) {
@@ -71,7 +72,7 @@ object DayBook {
         dao.dayBookEntries(from, to).forEach { e ->
             out += Row(e.timestamp, if (e.isGiven) Kind.GAVE else Kind.GOT, e.partyName, e.paymentMethod, e.amount,
                 listOfNotNull(e.entryNumber.takeIf { it.isNotBlank() }, e.note?.takeIf { it.isNotBlank() }).dotted().ifEmpty { null },
-                loan = e.isQarzeHasna, opening = e.entryKind == EntryKind.OPENING, ref = e.id, customer = e.isCustomer)
+                loan = e.isQarzeHasna, opening = e.entryKind == EntryKind.OPENING, ref = e.id, customer = EntryKind.asCustomer(e.entryKind, e.isCustomer))
         }
         dao.cashbookRowsBetween(from, to).forEach { c ->
             out += Row(c.timestamp, if (c.isIncome) Kind.CASH_IN else Kind.CASH_OUT, c.category, c.paymentMethod, c.amount,

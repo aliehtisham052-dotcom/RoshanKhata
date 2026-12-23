@@ -405,7 +405,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:visibility="gone"
-                    app:chipSpacing="8dp" />
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="0dp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </FrameLayout>
@@ -538,19 +539,13 @@
             android:layout_marginTop="4dp"
             android:clipChildren="true">
 
-            <HorizontalScrollView
-                android:id="@+id/hudChipsScroll"
+            <!-- Two lines at most, the rest behind "More" (BC-2951, HudhudSheet.drawChips). -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/hudChips"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipToPadding="false"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/hudChips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="0dp" />
         </FrameLayout>
     </LinearLayout>
 

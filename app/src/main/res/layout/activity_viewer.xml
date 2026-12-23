@@ -113,7 +113,7 @@
                     android:textAllCaps="false"
                     android:text="@string/viewer_refresh"
                     android:textSize="15sp"
-                    app:backgroundTint="@color/brand_green"
+                    app:backgroundTint="@color/button_green"
                     app:cornerRadius="10dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -164,7 +164,7 @@
                 android:textAllCaps="false"
                 android:text="@string/viewer_send_file"
                 android:textSize="15sp"
-                app:backgroundTint="@color/brand_green"
+                app:backgroundTint="@color/button_green"
                 app:cornerRadius="10dp" />
 
             <TextView

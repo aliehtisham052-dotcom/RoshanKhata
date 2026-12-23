@@ -83,7 +83,7 @@ class ReportPrint(
         val dayFmt = DateWords.formatter(rowDayPattern(rows.first().timestamp, rows.last().timestamp))
         rows.forEachIndexed { i, e ->
             val note = e.note?.trim()?.takeIf { it.isNotEmpty() }
-            val h = if (note != null) 30.0 else 20.0
+            val h = if (note != null) 32.0 else 20.0
             if (turnFor(h)) {
                 text(words.text(W.pdf_rep_entries_continued), MARGIN, y, font(14f, true), BAND)
                 y += 18.0
@@ -100,7 +100,7 @@ class ReportPrint(
             val money = Format.money(e.amount)
             if (e.isGiven) text(money, xGave, base, font(11f, true), RED, end = true, widest = widestGave)
             else text(money, xGot, base, font(11f, true), GREEN, end = true, widest = widestGot)
-            if (note != null) text(fit(note, font(10f), xGave - xParty - 8.0), xParty, base + 12.0, font(10f), GREY)
+            if (note != null) text(fit(note, font(10f), xGave - xParty - 8.0), xParty, base + 13.5, font(10f), GREY)
             y += h
         }
     }

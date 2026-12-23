@@ -191,7 +191,7 @@ object DateWords {
     // safe to share between threads (lists format on the main thread, PDFs on
     // a background one), and building one for every row of a list is waste.
     // The language is part of the key, so a change of language is followed
-    // at once, with nothing to clear.
+    // at once, with nothing to clear. The time zone is asked again each time ([here], BC-2930).
     private val cache = object : ThreadLocal<HashMap<String, SimpleDateFormat>>() {
         override fun initialValue(): HashMap<String, SimpleDateFormat> = HashMap()
     }
@@ -229,6 +229,12 @@ object DateWords {
 
     private val ARABIC_COMMA = setOf("ur", "sd", "ar", "fa")
 
+    /**
+     * A kept formatter with the device's time zone as it is now (BC-2930, 23 Dec 2026): it had kept the zone it was made in, so a
+     * phone that changed its zone with the app open (a flight, summer time set by hand) went on printing the old hours.
+     */
+    private fun here(f: SimpleDateFormat): SimpleDateFormat = f.apply { val now = java.util.TimeZone.getDefault(); if (timeZone != now) timeZone = now }
+
     private fun formatterFor(pattern: String, key: String, roman: Boolean = false): SimpleDateFormat {
         val kind = ShopCalendar.current
         // The shop's calendar (5 Oct) applies to dates that name a DAY. A
@@ -237,11 +243,11 @@ object DateWords {
         // a Gregorian month would be a wrong label, so those stay as they are.
         if (kind != ShopCalendar.Kind.GREGORIAN && hasDay(pattern)) {
             val country = ShopCountry.current
-            return cache.get()!!.getOrPut("$key|$roman|$pattern|${kind.key}|${country.code}") {
+            return here(cache.get()!!.getOrPut("$key|$roman|$pattern|${kind.key}|${country.code}") {
                 CalendarDateFormat(pattern, gregorian(pattern, key, roman), kind, ShopCalendar.monthNames(kind, key, country))
-            }
+            })
         }
-        return cache.get()!!.getOrPut("$key|$roman|$pattern") { gregorian(pattern, key, roman) }
+        return here(cache.get()!!.getOrPut("$key|$roman|$pattern") { gregorian(pattern, key, roman) })
     }
 
     /** True when [pattern] has a day-of-month letter outside quotes. */

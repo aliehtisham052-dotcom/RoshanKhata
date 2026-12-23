@@ -513,7 +513,7 @@ object PdfExport {
                 if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING) add(context.getString(R.string.pdf_stmt_opening))
                 // Money a supplier handed back (T43) stands in the "I got" column by its side of the balance; the row says it
                 // was money and how it came, so it never reads as goods supplied (17 Nov 2026).
-                if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.MONEY) {
+                if (com.innovation313.roshankhata.data.EntryKind.shown(e.entryKind) == com.innovation313.roshankhata.data.EntryKind.MONEY) {
                     add(context.getString(R.string.supplier_got_money))
                     if (e.paymentRef.isNullOrBlank()) e.paymentMethod?.let { add(PaymentMethod.label(AndroidWords(context), it)) }
                 }

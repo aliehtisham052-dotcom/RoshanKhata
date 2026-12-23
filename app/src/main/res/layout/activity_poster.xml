@@ -19,16 +19,31 @@
     android:background="@color/page_bg"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- The band every page of the tools has (23 Dec 2026, BC-2953): its title stood bare on the page at a size of its own. -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="16dp"
-        android:text="@string/poster_title"
-        android:textColor="@color/ink"
-        android:textSize="21sp"
-        android:textStyle="bold" />
+        android:background="@color/section_tools"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/poster_title"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/poster_subtitle"
+            android:textColor="@color/section_tools_soft"
+            android:textSize="12sp" />
+    </LinearLayout>
 
     <!-- The three steps; each can be tapped. Styled in code (PosterActivity.styleStepper). -->
     <LinearLayout
@@ -944,7 +959,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="48dp"
                         android:layout_marginTop="10dp"
-                        android:backgroundTint="@color/brand_green"
+                        android:backgroundTint="@color/button_green"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:letterSpacing="0"
@@ -1042,7 +1057,7 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/brand_green"
+            android:backgroundTint="@color/button_green"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"
@@ -1060,7 +1075,7 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/brand_green"
+            android:backgroundTint="@color/button_green"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"

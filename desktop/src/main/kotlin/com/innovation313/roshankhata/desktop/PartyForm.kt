@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.Party
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
@@ -193,4 +194,39 @@ internal fun keepFace(source: java.io.File?, path: String?, face: java.io.File):
 internal fun looksLikePhone(typed: String): Boolean {
     val t = typed.filterNot { Character.getType(it) == Character.FORMAT.toInt() }.trim()
     return t.isEmpty() || (t.count { it.isDigit() } >= 3 && t.all { it.isDigit() || it.isWhitespace() || it in "+-().,/;،*#" })
+}
+
+/**
+ * What the one question at a type change says (BC-2904, the owner, 23 Dec 2026): [after] is the form's row, [given] what was
+ * given to him before that may have been a sale or a payment, [back] the money he handed back while a supplier.
+ */
+class TypeQuestion(val after: Party, val given: com.innovation313.roshankhata.data.GivenBefore, val back: Double) {
+    companion object {
+        /** Null: his type is not changed, or there is nothing to ask. */
+        suspend fun of(dao: com.innovation313.roshankhata.data.KhataDao, before: Party?, after: Party): TypeQuestion? {
+            if (before == null || before.isCustomer == after.isCustomer) return null
+            val given = dao.givenBeforeTypeChange(before.id)
+            return if (given.count == 0) null else TypeQuestion(after, given, if (after.isCustomer) dao.moneyBackBefore(before.id) else 0.0)
+        }
+    }
+}
+
+/** The phone's question, word for word; closed without an answer it says [TypeAnswer.KEEP][com.innovation313.roshankhata.data.TypeAnswer.KEEP]: no figure of the past moves. */
+@Composable
+fun TypeQuestionDialog(ask: TypeQuestion, onAnswer: (com.innovation313.roshankhata.data.TypeAnswer) -> Unit) {
+    val close = { onAnswer(com.innovation313.roshankhata.data.TypeAnswer.KEEP) }
+    val title = word(W.change_party_type)
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(520.dp), height = fitH(340.dp))) {
+        DialogFrame(title, onClose = close, footer = {
+            FluentButton(word(W.party_type_was_payment), { onAnswer(com.innovation313.roshankhata.data.TypeAnswer.PAYMENT) }, kind = ButtonKind.STANDARD)
+            FluentButton(word(W.party_type_was_sale), { onAnswer(com.innovation313.roshankhata.data.TypeAnswer.SALE) }, kind = ButtonKind.ACCENT)
+        }) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(com.innovation313.roshankhata.words.plural(com.innovation313.roshankhata.words.WP.party_type_given_before, ask.given.count, Format.moneyLtr(ask.given.total), ask.given.count),
+                    color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+                if (com.innovation313.roshankhata.data.Money.isPositive(ask.back)) Text(word(W.party_type_money_back, Format.moneyLtr(ask.back)), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+                Text(word(W.party_type_no_answer), color = LocalRoshanColors.current.textMuted, fontSize = 13.sp)
+            }
+        }
+    }
 }

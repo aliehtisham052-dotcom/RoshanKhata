@@ -2846,6 +2846,21 @@ private fun Book(
     }
     if (addParty || editingParty != null) {
         val existing = editingParty
+        // A changed type asks once what was given to him before (BC-2904), over the form, which waits.
+        var askingType by remember { mutableStateOf<TypeQuestion?>(null) }
+        suspend fun saveParty(p: Party, answer: com.innovation313.roshankhata.data.TypeAnswer) {
+            // An edit writes only what this form changed onto the row as it is now, and a customer made a supplier
+            // (or back) goes through the one rule that keeps closed days' cash as it was (editParty, RK-053, RK-078).
+            val id = withContext(Dispatchers.IO) {
+                if (existing == null) dao.insertPartyAudited(p) else p.id.takeIf { dao.editParty(existing, p, answer = answer) }
+            }
+            addParty = false; editingParty = null
+            reload++
+            // Deleted on another device while the form was open: there is no row to write.
+            if (id == null) { told = words.text(W.edit_party) to words.text(W.save_failed_not_saved); return }
+            selected = id
+            section = Section.KHATA
+        }
         AppDialog(
             onCloseRequest = { addParty = false; editingParty = null },
             onPreviewKeyEvent = escCloses { addParty = false; editingParty = null },
@@ -2856,20 +2871,11 @@ private fun Book(
                 PartyForm(
                     existing = existing,
                     book = parties,
-                    busy = savingParty.busy,
+                    busy = savingParty.busy || askingType != null,
                     onSave = { p ->
                         savingParty.run(scope) {
-                            // An edit writes only what this form changed onto the row as it is now, and a customer made a supplier
-                            // (or back) goes through the one rule that keeps closed days' cash as it was (editParty, RK-053, RK-078).
-                            val id = withContext(Dispatchers.IO) {
-                                if (existing == null) dao.insertPartyAudited(p) else p.id.takeIf { dao.editParty(existing, p) }
-                            }
-                            addParty = false; editingParty = null
-                            reload++
-                            // Deleted on another device while the form was open: there is no row to write.
-                            if (id == null) { told = words.text(W.edit_party) to words.text(W.save_failed_not_saved); return@run }
-                            selected = id
-                            section = Section.KHATA
+                            val ask = withContext(Dispatchers.IO) { TypeQuestion.of(dao, existing, p) }
+                            if (ask != null) askingType = ask else saveParty(p, com.innovation313.roshankhata.data.TypeAnswer.KEEP)
                         }
                     },
                     onCancel = { addParty = false; editingParty = null },
@@ -2878,6 +2884,7 @@ private fun Book(
                 )
             }
         }
+        askingType?.let { ask -> TypeQuestionDialog(ask) { answer -> askingType = null; savingParty.run(scope) { saveParty(ask.after, answer) } } }
     }
     if (reporting) ReportProblemDialog(words, home, { dao.totalEntryCount() }) { reporting = false }
     receipt?.let { job ->

@@ -638,7 +638,7 @@ class BusinessSettingsActivity : BaseActivity() {
         val header = findViewById<View>(R.id.header) ?: return
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(header, null)
         header.setPaddingRelative(
-            header.paddingStart, (22 * resources.displayMetrics.density).toInt(),
+            header.paddingStart, (16 * resources.displayMetrics.density).toInt(),
             header.paddingEnd, header.paddingBottom
         )
         val band = View(this).apply {

@@ -751,7 +751,7 @@ class EntryDetailActivity : BaseActivity() {
         methods.entries.firstOrNull { it.value == firstMethod }?.let { cgMethod.check(it.key) }
         cgMethod.setOnCheckedStateChangeListener { _, _ -> showRef() }
         showRef()
-        val kind = com.innovation313.roshankhata.data.EntryKind.of(e.entryKind)
+        val kind = com.innovation313.roshankhata.data.EntryKind.shown(e.entryKind)
         // Whose account it is, once read; null until then, and the row stays hidden.
         var isCustomer: Boolean? = null
         fun carries(hasGoods: Boolean): Boolean = isCustomer?.let {

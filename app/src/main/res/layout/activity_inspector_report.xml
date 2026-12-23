@@ -75,7 +75,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         app:cardBackgroundColor="@color/surface"
-                        app:cardCornerRadius="12dp"
+                        app:cardCornerRadius="14dp"
                         app:cardElevation="0dp">
 
                         <LinearLayout
@@ -183,7 +183,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/white"
-                            android:textSize="17sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -205,7 +205,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/white"
-                            android:textSize="17sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -227,7 +227,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/red_gave_on_dark"
-                            android:textSize="17sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -324,7 +324,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnInsPreview"
@@ -351,7 +354,7 @@
             android:textColor="@color/ink"
             app:iconTint="@color/ink"
             app:strokeColor="@color/text_muted"
-            app:cornerRadius="14dp" />
+            app:cornerRadius="12dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnInsDownload"
@@ -379,7 +382,7 @@
             android:textColor="@color/ink"
             app:iconTint="@color/ink"
             app:strokeColor="@color/text_muted"
-            app:cornerRadius="14dp" />
+            app:cornerRadius="12dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnInsShare"
@@ -391,7 +394,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="@string/share"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:icon="@drawable/ic_share"
             android:layout_marginStart="6dp"
             android:insetTop="0dp"
@@ -403,6 +406,6 @@
             app:iconGravity="top"
             app:iconPadding="2dp"
             app:iconSize="18dp"
-            app:cornerRadius="14dp" />
+            app:cornerRadius="12dp" />
     </LinearLayout>
 </LinearLayout>

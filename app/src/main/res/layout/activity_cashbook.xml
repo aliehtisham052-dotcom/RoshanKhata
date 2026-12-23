@@ -29,6 +29,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvCashPeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
@@ -138,6 +139,48 @@
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
                     android:paddingBottom="16dp">
+
+                    <!-- The period (BC-2950): the figures over it and the list under it are that period's; the line under the title
+                         says its days. They wrap at large text, and roll away with the band. -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipsCashPeriod"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="0dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCashToday"
+                            style="@style/ChoiceChip.OnBand"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/range_today" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCashWeek"
+                            style="@style/ChoiceChip.OnBand"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/range_this_week" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCashMonth"
+                            style="@style/ChoiceChip.OnBand"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/range_this_month" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCashAll"
+                            style="@style/ChoiceChip.OnBand"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="@string/range_all" />
+                    </com.google.android.material.chip.ChipGroup>
 
                     <!-- Staff (v29): wages belong next to the cash they are paid from. -->
                     <com.google.android.material.button.MaterialButton
@@ -264,7 +307,7 @@
             android:letterSpacing="0"
             android:text="@string/add_cash_entry"
             android:textColor="@color/white"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:icon="@drawable/ic_add_plain"
             app:iconTint="@color/white" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

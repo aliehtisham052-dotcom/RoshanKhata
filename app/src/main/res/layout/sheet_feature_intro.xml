@@ -65,7 +65,7 @@
             android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/brand_green"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="14dp" />
 
         <!-- Back, a swipe down or a tap above close the sheet as Got it does (Android's rule for a sheet: Back

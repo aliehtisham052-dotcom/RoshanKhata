@@ -156,6 +156,6 @@
         android:text="@string/notebook_add"
         android:textAllCaps="false"
         android:textColor="@color/white"
-        app:backgroundTint="@color/brand_green"
+        app:backgroundTint="@color/button_green"
         app:cornerRadius="12dp" />
 </LinearLayout>

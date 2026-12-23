@@ -2183,9 +2183,12 @@ object Hudhud {
         listOf("galla", "galle", "gallay", "gulla", "gale", "drawer", "till", "गल्ला", "गल्ले", "گلہ", "گلے", "গল্লা", "ড্রয়ার").map { norm(it) }.toSet()
     }
 
+    /** Whether a word is a product of the book and nobody's name: a small figure before it, after a sum, is how many (BC-2970). */
+    private fun productOf(names: List<Name>, goods: List<Name>): (String) -> Boolean = { w -> goods.isNotEmpty() && wholeNameWord(w, goods) && !knownName(w, names) }
+
     /** The figures of money of [clean], as [manyFigures] counts them: not a span, a count of goods, a day or a phone's start. */
     private fun moneyFigures(clean: String, n: List<Name>, g: List<Name>, language: String?): Int {
-        val said = VoiceEntry.figuresSaid(clean, { w -> knownName(w, n) || knownName(w, g) }, language)
+        val said = VoiceEntry.figuresSaid(clean, { w -> knownName(w, n) || knownName(w, g) }, language, productOf(n, g))
         return said.figures.count { f ->
             f.value > 0.0 && f.value !in VoiceQuestion.spanFigures(f.clause) && words(f.tail).firstOrNull() !in NOT_A_SUM_AFTER
         }
@@ -3118,7 +3121,7 @@ object Hudhud {
      * diye, 500 wapas liye" is two figures.
      */
     private fun manyFigures(clean: String, one: Ask.Entry, n: List<Name>, g: List<Name>, language: String?): Ask? {
-        val said = VoiceEntry.figuresSaid(clean, { w -> knownName(w, n) || knownName(w, g) }, language)
+        val said = VoiceEntry.figuresSaid(clean, { w -> knownName(w, n) || knownName(w, g) }, language, productOf(n, g))
         // A span's count ("10 din pehle") by its own place: the span read in that figure's clause alone.
         val figs = said.figures.filter { f -> f.value > 0.0 && f.value !in VoiceQuestion.spanFigures(f.clause) }
         if (figs.size < 2) return null
@@ -3511,7 +3514,7 @@ object Hudhud {
         if (credit && paid) return null
         val rest = said.filter { it !in CREDIT_SIDE && it !in PAID_SIDE }.joinToString(" ")
         if (!nameAndAmountOnly(rest, n)) return null
-        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language).amount
+        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language, productOf(n, g)).amount
         if (amount == null || amount <= 0.0) return null
         val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
         val ids = partiesOf(n, nameWords, clean)
@@ -3672,7 +3675,7 @@ object Hudhud {
      */
     private fun twoWayAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, language: String?): Ask {
         if (read is Ask.DidYouMean || !twoWayOnly(clean, n)) return read
-        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language).amount ?: return read
+        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language, productOf(n, g)).amount ?: return read
         if (amount <= 0.0) return read
         val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
         val ids = partiesOf(n, nameWords, clean)
@@ -3778,7 +3781,7 @@ object Hudhud {
         val unknownName = rest.count { w -> w.none { it.isDigit() } } in 1..2 && rest.count { w -> w.any { it.isDigit() } } == 1 &&
             rest.all { w -> w.any { it.isDigit() } || (HudhudMind.meaningOf(w).isEmpty() && w !in QUIET_SET && w !in VOCATIVE_SET && w !in STOP_SET) }
         if (!unknownName && !nameAndAmountOnly(restJoined, n)) return read
-        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(restJoined) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language)
+        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(restJoined) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language, productOf(n, g))
             .amount ?: return read
         if (amount <= 0.0) return read
         val nameWords = VoiceEntry.nameWords(restJoined, n.map { it.name })
@@ -3852,7 +3855,7 @@ object Hudhud {
         if (read is Ask.DidYouMean) return read
         orderPair(clean, n, g)?.let { return it }
         val side = orderSide(clean, n) ?: return read
-        val parsed = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language)
+        val parsed = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language, productOf(n, g))
         if (parsed.isGiven != null) return read
         val amount = parsed.amount?.takeIf { it > 0.0 } ?: return read
         val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
@@ -7525,7 +7528,7 @@ object Hudhud {
             "party_when_pays" -> Ask.WhenPays(named)
             "entry_gave", "entry_got" -> {
                 // The figures of a date are no amount ("Ali ko 12 November ko 500 diye" is 500, never 12).
-                val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language)
+                val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language, productOf(names, goods))
                 val amount = entry.amount
                 // The count of a span ("6" of "pichle 6 mahine") is no amount of money: the rules' reading stands.
                 if (amount != null && amount in VoiceQuestion.spanFigures(heard)) return null
@@ -7719,7 +7722,7 @@ object Hudhud {
         val mind = mindOf(said, joined, names, goods, language)
         aboutHim(mind, joined) { w -> knownName(w, names) || knownName(w, goods) }?.let { return it }
         // The figures of a date are no amount ("Ali ko 12 November ko 500 diye" is 500, never 12).
-        val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language)
+        val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language, productOf(names, goods))
             // BC-1444: with a man's whole name said, the side is the one read with his name stood in, even where the name's own word
             // gave a side ("Mila Bibi 500 de do" was "I got 500" by the "mila" of his name).
             .let { e -> nameMaskedRead(heard, names, language, e.amount)?.let { m -> e.copy(isGiven = m.side) } ?: e }
@@ -10224,7 +10227,7 @@ object Hudhud {
             if (r == null && l != null && sameMark && rightNamed) sharedVerb(left)?.let { right = "$right $it" }
             val entries = listOf(left, right).mapIndexed { k, half ->
                 val noDate = VoiceQuestion.withoutDate(half) { w -> knownName(w, names) || knownName(w, goods) }
-                val e = VoiceEntry.parse(noDate, emptyList(), language)
+                val e = VoiceEntry.parse(noDate, emptyList(), language, productOf(names, goods))
                 val amount = e.amount?.takeUnless { it in VoiceQuestion.spanFigures(half) || orderDo(half, it) }
                 val given = sindhiToMe(half, e.isGiven)
                 // (A half that is a promise, a denial or a debt still owed is no entry: the whole sentence is refused first when it says
@@ -12781,7 +12784,7 @@ object Hudhud {
     private val NOT_SAID by lazy { listOf("nahi", "nahin", "nhi", "نہیں", "نہی", "नहीं", "not", "never", "no", "لم", "لا", "نه", "نمی", "نکرد", "tidak", "belum", "না", "নি", "ڪونه", "unpaid", "baqi", "pending") }
 
     private val TWO_WORDS by lazy { setOf("do", "دو", "दो") }
-    private val ORDER_STEMS by lazy { setOf("kar", "bhej", "de", "dikha", "bata", "hata", "mita", "maaf", "likh", "daal", "dal", "nikal", "bana",
+    internal val ORDER_STEMS by lazy { setOf("kar", "bhej", "de", "dikha", "bata", "hata", "mita", "maaf", "likh", "daal", "dal", "nikal", "bana",
         "samjha", "sun", "کر", "بھیج", "دے", "دکھا", "بتا", "ہٹا", "مٹا", "معاف", "لکھ", "ڈال", "نکال", "بنا", "कर", "भेज", "दे", "दिखा",
         "बता", "हटा", "मिटा", "माफ", "लिख", "डाल", "निकाल", "बना") }
 

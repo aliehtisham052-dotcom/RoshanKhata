@@ -215,7 +215,7 @@ fun EntryEditor(
     // to begin with; written as EntryKind.MONEY, the one mark the drawer counts a supplier's cash by). An edit shows what
     // the entry is; an opening balance is not asked (the DAO keeps it OPENING).
     val asksWhatCame = !isGiven && !isCustomer && EntryKind.of(existing?.entryKind) != EntryKind.OPENING
-    var supplierMoney by remember { mutableStateOf(kept?.supplierMoney ?: (EntryKind.of(existing?.entryKind) == EntryKind.MONEY)) }
+    var supplierMoney by remember { mutableStateOf(kept?.supplierMoney ?: (EntryKind.shown(existing?.entryKind) == EntryKind.MONEY)) }
     val moneyCame = asksWhatCame && supplierMoney
     var picking by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }

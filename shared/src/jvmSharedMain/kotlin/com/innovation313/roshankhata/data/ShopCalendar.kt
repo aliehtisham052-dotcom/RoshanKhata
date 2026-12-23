@@ -191,6 +191,9 @@ class CalendarDateFormat(
     private val monthNames: Array<String>
 ) : SimpleDateFormat(datePattern, Locale.ENGLISH) {
 
+    /** The hours are [base]'s: a new time zone is its own too (BC-2930). */
+    override fun setTimeZone(zone: java.util.TimeZone) { super.setTimeZone(zone); base.timeZone = zone }
+
     override fun format(date: Date, toAppendTo: StringBuffer, pos: FieldPosition): StringBuffer {
         val (y, m, d) = ShopCalendar.ymd(kind, date.time)
         val p = datePattern

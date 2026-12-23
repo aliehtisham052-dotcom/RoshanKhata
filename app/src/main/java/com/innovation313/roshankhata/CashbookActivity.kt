@@ -61,7 +61,9 @@ class CashbookActivity : BaseActivity() {
 
     private lateinit var adapter: CashAdapter
     private lateinit var tvIn: TextView
-    /** The whole cashbook's money in and out, as last read; drawn by [paintTotals]. */
+    /** The period on show (23 Dec 2026, BC-2950): its chip, the three figures and the list. The drawer's line is not its. */
+    private val period = kotlinx.coroutines.flow.MutableStateFlow(com.innovation313.roshankhata.data.PartyWhen.ALL)
+    /** The period's money in and out, as last read; drawn by [paintTotals]. */
     private var totals: Pair<Double, Double>? = null
     /** The last count of the drawer, as last read; drawn by [paintLastClose]. */
     private var shownClose: DayClose? = null
@@ -116,6 +118,7 @@ class CashbookActivity : BaseActivity() {
         photoFlow.saveState(outState, STATE_PHOTO_CAMERA)
         if (!cashFormWriting) pendingPhoto?.let { outState.putString(STATE_PHOTO_PENDING, it) }
         photoForRow?.let { outState.putLong(STATE_PHOTO_ROW, it) }
+        outState.putString(STATE_PERIOD, period.value.name)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -156,7 +159,7 @@ class CashbookActivity : BaseActivity() {
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
         // The newest page first, more as the owner scrolls (23 Oct 2026, the review: every row was read).
-        com.innovation313.roshankhata.ui.GrowingList.attach(rv, listLimit) { listShown }
+        com.innovation313.roshankhata.ui.GrowingList.attach(rv, listLimit, ahead = { listAhead }) { listShown }
 
         com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddCash, R.id.rvCash)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddCash).setOnClickListener {
@@ -192,6 +195,19 @@ class CashbookActivity : BaseActivity() {
                 closeRead = true
                 paintLastClose()
             }
+        }
+
+        com.innovation313.roshankhata.data.CashTotals.PERIODS.firstOrNull { it.name == savedInstanceState?.getString(STATE_PERIOD) }?.let { period.value = it }
+        // Set from [period], never by the rebuilt screen on its own (as the customer's report does).
+        PERIOD_CHIPS.keys.forEach { findViewById<View>(it).isSaveEnabled = false }
+        val chips = findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipsCashPeriod)
+        chips.check(PERIOD_CHIPS.entries.first { it.value == period.value }.key)
+        chips.setOnCheckedStateChangeListener { _, ids ->
+            val p = ids.firstOrNull()?.let { PERIOD_CHIPS[it] } ?: return@setOnCheckedStateChangeListener
+            if (p == period.value) return@setOnCheckedStateChangeListener
+            listLimit.value = com.innovation313.roshankhata.data.ListWindow.PAGE
+            period.value = p
+            rv.scrollToPosition(0)
         }
 
         observe()
@@ -551,22 +567,40 @@ class CashbookActivity : BaseActivity() {
 
     private val listLimit = kotlinx.coroutines.flow.MutableStateFlow(com.innovation313.roshankhata.data.ListWindow.PAGE)
     private var listShown = 0
+    private var listAhead = 0
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun observe() {
         lifecycleScope.launch {
-            listLimit.flatMapLatest { dao.observeCashPage(it) }.collectLatest { list ->
-                listShown = list.size
-                adapter.submit(list)
-                tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+            combine(listLimit, period) { n, p -> n to p }.flatMapLatest { (n, p) ->
+                com.innovation313.roshankhata.data.CashTotals.observePage(dao, n, p)
+            }.collectLatest { page ->
+                listShown = page.read
+                listAhead = page.ahead
+                adapter.submit(page.rows)
+                tvEmpty.setText(if (page.read == 0) R.string.no_cash_entries else R.string.no_entries_in_range)
+                tvEmpty.visibility = if (page.rows.isEmpty()) View.VISIBLE else View.GONE
+                paintPeriod()
             }
         }
 
         lifecycleScope.launch {
             // Every live row up to now, re-read on a change and each minute (CashTotals, D15-25, BC-1414): a row dated ahead counts
             // once its time comes.
-            com.innovation313.roshankhata.data.CashTotals.observe(dao)
+            period.flatMapLatest { com.innovation313.roshankhata.data.CashTotals.observe(dao, period = it) }
                 .collectLatest { totals = it; paintTotals() }
+        }
+    }
+
+    /** Under the title: the days the figures and the list are of, always in sight; for the whole book, what the page is for. */
+    private fun paintPeriod() {
+        val now = System.currentTimeMillis()
+        val from = com.innovation313.roshankhata.data.CashTotals.start(period.value, now)
+        val (first, today) = Format.dateOnly(from ?: now) to Format.dateOnly(now)
+        findViewById<TextView>(R.id.tvCashPeriod).text = when {
+            from == null -> getString(R.string.cashbook_subtitle)
+            first == today -> today
+            else -> getString(R.string.range_label, first, today)
         }
     }
 
@@ -588,8 +622,8 @@ class CashbookActivity : BaseActivity() {
         // already said by a label or a + / − beside it. Here it
         // was the whole meaning, so Rs 50,000 short read as
         // Rs 50,000 in hand. Sign and colour both now say which
-        // way the book went. These are the whole cashbook's sums, every way of paying and
-        // every category (a walk-in's refund is money out): not a month's, and not the
+        // way the book went. These are the period's sums, every way of paying and
+        // every category (a walk-in's refund is money out): not the
         // profit's expenses (cashbookExpensesBetween leaves refunds out). D9, by design,
         // as the computer's Cashbook (CashbookPane) says them.
         val net = income - expense
@@ -615,6 +649,7 @@ class CashbookActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         paintFigures()
+        paintPeriod()
     }
 
     /** A cashier's look at the totals ends as the screen is left. */
@@ -1003,6 +1038,9 @@ class CashbookActivity : BaseActivity() {
         private const val STATE_PHOTO_CAMERA = "photo_camera_path"
         private const val STATE_PHOTO_PENDING = "photo_pending"
         private const val STATE_PHOTO_ROW = "photo_row"
+        private const val STATE_PERIOD = "cash_period"
+        private val PERIOD_CHIPS = listOf(R.id.chipCashToday, R.id.chipCashWeek, R.id.chipCashMonth, R.id.chipCashAll)
+            .zip(com.innovation313.roshankhata.data.CashTotals.PERIODS).toMap()
         private const val STATE_FORM_INCOME = "form_income"
         private const val STATE_FORM_TEXTS = "form_texts"
 

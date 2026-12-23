@@ -1769,6 +1769,13 @@
     <string name="bill_new_supplier_yes">Tambah pemasok dan simpan</string>
     <string name="change_party_type">Pelanggan atau pemasok</string>
     <string name="change_party_type_help">Ini hanya membetulkan jenis kontaknya. Buku, saldo, dan setiap tagihan tetap persis seperti semula — tidak ada uang yang berpindah. Ini memang menentukan siapa yang muncul di daftar promosi produk, yang hanya memuat pelanggan.</string>
+    <plurals name="party_type_given_before">
+        <item quantity="other">%1$s dalam %2$d catatan sudah diberikan kepadanya sebelum hari ini. Apakah ini penjualan?</item>
+    </plurals>
+    <string name="party_type_money_back">Jika ini penjualan, %1$s yang dia kembalikan kepada Anda juga dihitung sebagai uang diterima.</string>
+    <string name="party_type_no_answer">Jika ditutup tanpa jawaban, angka yang lalu tetap seperti semula.</string>
+    <string name="party_type_was_sale">Ya, ini penjualan</string>
+    <string name="party_type_was_payment">Bukan, ini pembayaran</string>
     <string name="now_a_customer">Disimpan sebagai pelanggan</string>
     <string name="now_a_supplier">Disimpan sebagai pemasok</string>
 
@@ -5813,87 +5820,113 @@
     <!-- HK 22 Dec 2026, what a figure rests on: end. -->
     <!-- HK 22 Dec 2026, module 9, the app's own figures: begin. -->
     <string name="hudhud_kn_k901_title">Saldo bersih di aplikasi ini</string>
-    <string name="hudhud_kn_k901_def">Saldo bersih adalah semua yang akan Anda terima dikurangi semua yang harus Anda bayar, pelanggan dan pemasok digabung. Saldo awal dan qardhul hasan termasuk di dalamnya.</string>
+    <string name="hudhud_kn_k901_def">Saldo bersih adalah semua yang akan Anda terima dikurangi semua yang harus Anda bayar, pelanggan dan pemasok digabung. Saldo awal juga termasuk.</string>
     <string name="hudhud_kn_k901_ex">Akan diterima 50,000 dan harus dibayar 20,000: bersih 30,000 akan diterima.</string>
     <string name="hudhud_kn_k902_title">Akan diterima dan harus dibayar</string>
     <string name="hudhud_kn_k902_def">Akan diterima menjumlahkan semua pihak yang berutang kepada Anda. Harus dibayar menjumlahkan semua pihak yang Anda utangi. Pihak bersaldo nol tidak masuk keduanya.</string>
+    <string name="hudhud_kn_k902_ex">Aslam berutang 30,000 dan Bilal 20,000: akan diterima 50,000. Anda berutang 20,000 ke satu pemasok: harus dibayar 20,000.</string>
     <string name="hudhud_kn_k903_title">Saldo satu orang</string>
     <string name="hudhud_kn_k903_def">Saldo satu orang adalah yang Anda beri dikurangi yang Anda terima, dari semua catatannya. Kartu selalu menyebut sisinya: akan diterima atau harus dibayar.</string>
+    <string name="hudhud_kn_k903_ex">Anda memberi Aslam barang 12,000 dan menerima 5,000 darinya: 7,000 akan diterima.</string>
     <string name="hudhud_kn_k903_exc">Jika dua orang bernama sama, aplikasi bertanya yang mana; tidak menebak.</string>
     <string name="hudhud_kn_k904_title">Saldo berjalan</string>
     <string name="hudhud_kn_k904_def">Saldo hanya berubah lewat catatan: setiap Saya beri atau Saya terima menggesernya satu langkah. Saldo berjalan adalah saldo setelah tiap catatan, jadi terlihat hari mana yang mengubahnya.</string>
+    <string name="hudhud_kn_k904_ex">Akan diterima 7,000, lalu Saya Terima 2,000: saldo setelah catatan itu 5,000.</string>
     <string name="hudhud_kn_k905_title">Cara aplikasi ini menghitung untung</string>
-    <string name="hudhud_kn_k905_def">Untung di halaman Wawasan dan di jawaban ini = penjualan dikurangi modal barang yang terjual. Pengeluaran belum dikurangi: “Setelah pengeluaran” di bawahnya adalah sisa setelah pengeluaran buku kas dan gaji staf.</string>
+    <string name="hudhud_kn_k905_def">Untung di halaman Analisis Penjualan dan di jawaban ini = harga barang terjual (setelah diskon dan pembulatan, tanpa pajak) dikurangi modalnya. Pengeluaran belum dikurangi: “Setelah pengeluaran” di bawahnya adalah sisa setelah pengeluaran buku kas dan gaji staf.</string>
     <string name="hudhud_kn_k905_ex">Penjualan 180,000 - modal 118,000 = untung 62,000. Pengeluaran 20,800: setelah pengeluaran 41,200.</string>
-    <string name="hudhud_kn_k905_exc">Qardhul hasan bukan penjualan dan bukan pengeluaran, jadi tidak termasuk. Barang yang modalnya tidak diketahui juga tidak dihitung.</string>
+    <string name="hudhud_kn_k905_exc">Barang gratis tidak menghasilkan uang, jadi modalnya mengurangi untung. Barang yang modalnya tidak diketahui, dan penjualan yang ditulis jumlah uangnya saja tanpa barang, tidak dihitung.</string>
     <string name="hudhud_kn_k906_title">Untung di laporan penjualan</string>
-    <string name="hudhud_kn_k906_def">Laporan penjualan menampilkan dua untung. Laba kotor adalah penjualan dikurangi modal barang. Laba bersih adalah sisanya setelah pengeluaran buku kas dan gaji staf.</string>
+    <string name="hudhud_kn_k906_def">Laporan penjualan menampilkan dua untung. Laba kotor adalah penjualan tanpa pajak dikurangi modal barang. Laba bersih adalah sisanya setelah pengeluaran buku kas dan gaji staf.</string>
+    <string name="hudhud_kn_k906_ex">Penjualan 180,000, modal 118,000: laba kotor 62,000. Pengeluaran 20,800: laba bersih 41,200.</string>
     <string name="hudhud_kn_k907_title">Untung tampil sebagai garis</string>
-    <string name="hudhud_kn_k907_def">Laporan penjualan menampilkan garis bila modal sebagian barang terjual tidak diketahui, karena untung tebakan akan salah. Tulis harga modal produk itu dan angkanya muncul.</string>
+    <string name="hudhud_kn_k907_def">Di laporan penjualan, laba bersih tampil sebagai garis sampai modal semua barang yang terjual pada hari-hari itu diketahui, karena untung tebakan akan salah. Laba kotor dihitung dari barang yang modalnya diketahui, dan menjadi garis hanya bila tidak ada satu pun yang diketahui.</string>
+    <string name="hudhud_kn_k907_ex">10 barang terjual dan modal 1 barang tidak ditulis: laba kotor dari 9 barang lainnya, laba bersih berupa garis.</string>
+    <string name="hudhud_kn_k907_exc">Tulis harga modal pada produknya: penjualan di buku utang langsung memakainya, tetapi nota kasir tetap memakai modal pada harinya. Penjualan tanpa barang tertulis tidak punya modal, jadi garisnya tetap ada.</string>
     <string name="hudhud_kn_k908_title">Pengeluaran mana yang mengurangi untung</string>
-    <string name="hudhud_kn_k908_def">Pengeluaran dikurangi pada “Setelah pengeluaran” di Wawasan dan pada laba bersih laporan penjualan. Dua hal dihitung: pengeluaran yang ditulis di buku kas dan yang dibayar ke staf. Uang yang dikembalikan untuk barang retur bukan pengeluaran.</string>
+    <string name="hudhud_kn_k908_def">Pengeluaran dikurangi pada “Setelah pengeluaran” di Analisis Penjualan dan pada laba bersih laporan penjualan. Dua hal dihitung: pengeluaran yang ditulis di buku kas dan yang dibayar ke staf. Uang yang dikembalikan untuk barang retur di kasir bukan pengeluaran.</string>
+    <string name="hudhud_kn_k908_ex">Sewa 15,000 di buku kas dan 5,800 dibayar ke staf: 20,800 dikurangi.</string>
     <string name="hudhud_kn_k909_title">Cara menghitung nilai stok</string>
-    <string name="hudhud_kn_k909_def">Nilai stok = jumlah tiap produk di rak dikali modalnya, lalu dijumlahkan. Nilainya memakai harga modal, bukan harga jual.</string>
+    <string name="hudhud_kn_k909_def">Nilai stok = jumlah tiap produk di rak dikali modalnya, lalu dijumlahkan. Modalnya adalah harga modal yang Anda tulis, atau rata-rata harga beli Anda. Bukan harga jual.</string>
     <string name="hudhud_kn_k909_ex">40 karung dengan modal 3,000 per karung: nilainya 120,000.</string>
     <string name="hudhud_kn_k909_exc">Produk tanpa modal dan tanpa harga beli tidak masuk jumlah. Stok di bawah nol dihitung nol.</string>
     <string name="hudhud_kn_k910_title">Berapa hari stok akan cukup</string>
-    <string name="hudhud_kn_k910_def">Perkiraan: stok yang ada dibagi rata-rata penjualan per hari selama 30 hari terakhir. Bila penjualan makin cepat atau lambat, harinya ikut berubah.</string>
+    <string name="hudhud_kn_k910_def">Perkiraan: stok yang ada dibagi rata-rata penjualan per hari selama 30 hari terakhir. Buku yang lebih baru memakai jumlah harinya sendiri. Bila penjualan makin cepat atau lambat, harinya ikut berubah.</string>
     <string name="hudhud_kn_k910_ex">60 karung terjual dalam 30 hari berarti 2 per hari; 40 karung yang ada cukup 20 hari.</string>
     <string name="hudhud_kn_k911_title">Cara jumlah pesanan disarankan</string>
-    <string name="hudhud_kn_k911_def">Untuk produk yang berada di batas stok rendah atau di bawahnya, aplikasi menyarankan jumlah dari penjualan 30 hari terakhir dan batas itu. Ini hanya saran: Anda yang memutuskan dan mengirim pesanan.</string>
+    <string name="hudhud_kn_k911_def">Untuk produk yang berada di batas stok rendah atau di bawahnya, aplikasi mengambil penjualan 30 hari terakhir, atau dua kali batas itu bila lebih besar, lalu mengurangi stok di rak. Ini hanya saran: Anda yang memutuskan dan mengirim pesanan.</string>
+    <string name="hudhud_kn_k911_ex">60 terjual dalam 30 hari, batas 20, di rak 15: 60 - 15 = 45.</string>
     <string name="hudhud_kn_k911_exc">Barang yang sudah ada di pesanan terbuka tidak disarankan lagi.</string>
     <string name="hudhud_kn_k912_title">Status cek</string>
-    <string name="hudhud_kn_k912_def">Cek bisa tertunda, cair, ditolak, atau dibatalkan. Cek jatuh tempo adalah cek tertunda yang tanggalnya hari ini atau sebelumnya.</string>
+    <string name="hudhud_kn_k912_def">Cek bisa menunggu, cair, ditolak, atau dibatalkan. Cek jatuh tempo adalah cek menunggu yang tanggalnya hari ini atau sebelumnya.</string>
+    <string name="hudhud_kn_k912_ex">Hari ini 10 Maret: cek menunggu bertanggal 8 Maret sudah jatuh tempo; yang 15 Maret belum.</string>
     <string name="hudhud_kn_k913_title">Kapan cek mengubah saldo</string>
     <string name="hudhud_kn_k913_def">Mencatat cek tidak mengubah saldo. Baru ketika Anda menandainya cair, satu catatan ditulis di buku, sekali saja.</string>
+    <string name="hudhud_kn_k913_ex">Akan diterima 50,000 dan ada cek 20,000 darinya: tetap 50,000. Tandai cair: 30,000.</string>
     <string name="hudhud_kn_k913_exc">Cek yang ditolak atau dibatalkan membiarkan saldo seperti semula.</string>
     <string name="hudhud_kn_k914_title">Hitungan rencana cicilan</string>
     <string name="hudhud_kn_k914_def">Rencana cicilan menunjukkan yang sudah dibayar dan sisa dari totalnya. Rencana itu sendiri tidak mengubah saldo; tiap cicilan yang diterima adalah satu pembayaran di buku.</string>
+    <string name="hudhud_kn_k914_ex">Rencana 20,000, sudah dibayar 5,000: sisa 15,000.</string>
     <string name="hudhud_kn_k915_title">Rencana cicilan jatuh tempo</string>
     <string name="hudhud_kn_k915_def">Rencana jatuh tempo bila tanggal berikutnya hari ini atau sebelumnya dan masih ada sisa. Rencana tanpa tanggal, atau yang sudah lunas, tidak dihitung jatuh tempo.</string>
+    <string name="hudhud_kn_k915_ex">Tanggal berikutnya 5 Maret, hari ini 6 Maret, sisa 2,000: rencana itu jatuh tempo.</string>
     <string name="hudhud_kn_k916_title">Cara umur piutang dihitung</string>
-    <string name="hudhud_kn_k916_def">Utang pelanggan dibagi empat kelompok umur: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Tiap pembayaran melunasi yang paling lama dulu. Pemasok tidak termasuk.</string>
+    <string name="hudhud_kn_k916_def">Utang yang masih tersisa dibagi empat kelompok umur: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Tiap pembayaran melunasi yang paling lama dulu. Yang harus Anda bayar ada di halaman yang sama, dalam daftar sendiri.</string>
+    <string name="hudhud_kn_k916_ex">Ia berutang 10,000 sejak 70 hari lalu dan 5,000 sejak 10 hari lalu, lalu membayar 4,000: tersisa 6,000 di 61 sampai 90 dan 5,000 di 0 sampai 30.</string>
     <string name="hudhud_kn_k917_title">Cara kerja Radar Pembayaran</string>
-    <string name="hudhud_kn_k917_def">Perkiraan dari buku saja: melihat berapa hari utang terakhir pelanggan kembali, paling sedikit 3 dan paling banyak 12, lalu membandingkannya dengan hari yang biasa di toko Anda.</string>
-    <string name="hudhud_kn_k917_exc">Qardhul hasan dan saldo awal tidak dihitung dalam kecepatan ini. Ini bukan janji bahwa ia akan membayar.</string>
+    <string name="hudhud_kn_k917_def">Perkiraan dari buku saja: melihat berapa hari utang terakhir pelanggan kembali, paling sedikit 3 dan paling banyak 12, lalu membandingkannya dengan hari yang biasa di toko Anda. Berapa lama utang tertua menunggu dan hari yang dijanjikannya juga dilihat.</string>
+    <string name="hudhud_kn_k917_ex">3 utang terakhirnya kembali dalam 10, 12, dan 14 hari: biasanya 12 hari. Kebiasaan toko Anda 20, jadi ia membayar tepat waktu.</string>
+    <string name="hudhud_kn_k917_exc">Saldo awal tidak dihitung dalam kecepatan ini. Ini bukan janji bahwa ia akan membayar.</string>
     <string name="hudhud_kn_k918_title">Siapa yang dihitung telat bayar</string>
-    <string name="hudhud_kn_k918_def">Pelanggan yang masih berutang dan sudah melewati jarak bayar kebiasaannya sendiri. Yang hari janjinya belum tiba tidak dihitung.</string>
+    <string name="hudhud_kn_k918_def">Pelanggan yang masih berutang dan sudah menunggu lebih dari satu setengah kali jarak bayar kebiasaannya, dan paling sedikit 7 hari lebih lama. Jarak itu perlu pembayaran pada 3 hari berbeda. Yang hari janjinya belum tiba tidak dihitung.</string>
+    <string name="hudhud_kn_k918_ex">Ia biasanya membayar tiap 20 hari dan kini sudah 35 hari: ia dihitung.</string>
     <string name="hudhud_kn_k919_title">Porsi satu orang dalam piutang</string>
     <string name="hudhud_kn_k919_def">Piutang terbesar pada satu orang sebagai porsi dari seluruh piutang Anda. Porsi besar berarti banyak uang Anda bergantung pada satu orang.</string>
     <string name="hudhud_kn_k919_ex">40,000 dari 100,000 ada pada satu orang: porsinya 40 persen.</string>
     <string name="hudhud_kn_k920_title">Berapa seharusnya di laci</string>
-    <string name="hudhud_kn_k920_def">Hitungan terakhir, ditambah uang tunai yang masuk sejak itu, dikurangi yang keluar: buku kas, buku utang, kasir, serta tagihan dan staf yang dibayar tunai.</string>
+    <string name="hudhud_kn_k920_def">Hitungan terakhir, ditambah uang tunai yang masuk sejak itu, dikurangi yang keluar: buku kas, kasir, catatan buku utang yang ditandai Tunai, serta tagihan dan staf yang dibayar tunai.</string>
+    <string name="hudhud_kn_k920_ex">Hitungan terakhir 20,000, tunai masuk 15,000, tunai keluar 5,000: seharusnya ada 30,000.</string>
     <string name="hudhud_kn_k920_exc">Uang lewat bank, dompet, atau cek tidak ada di laci. Bila belum pernah dihitung, hitungannya mulai dari awal hari kerja.</string>
     <string name="hudhud_kn_k921_title">Laci kurang atau lebih</string>
     <string name="hudhud_kn_k921_def">Selisih adalah yang Anda hitung dikurangi yang ada di buku. Di bawah nol berarti laci kurang; di atas nol berarti lebih.</string>
     <string name="hudhud_kn_k921_ex">Dihitung 41,700, menurut buku 44,000: kurang 2,300.</string>
     <string name="hudhud_kn_k921_exc">Aplikasi tidak tahu sebabnya. Periksa dulu pengeluaran atau pembayaran yang belum ditulis.</string>
     <string name="hudhud_kn_k922_title">Masuk, keluar, dan bersih buku kas</string>
-    <string name="hudhud_kn_k922_def">Buku kas menjumlahkan uang masuk dan keluar pada hari yang Anda tanyakan; bersih adalah masuk dikurangi keluar. Utang di buku utang terpisah darinya.</string>
+    <string name="hudhud_kn_k922_def">Uang masuk dan uang keluar dijumlahkan; bersih adalah masuk dikurangi keluar. Halaman Buku Kas menampilkan seluruh buku; tanyakan di sini untuk satu hari, minggu, atau bulan. Utang di buku utang tidak termasuk.</string>
+    <string name="hudhud_kn_k922_ex">Masuk 40,000, keluar 25,000: bersih 15,000.</string>
     <string name="hudhud_kn_k923_title">Cara utang ke pemasok dihitung</string>
     <string name="hudhud_kn_k923_def">Asalnya dari buku tiap pemasok: barang yang diambil secara utang menambahnya, yang Anda bayar menguranginya. Tagihan yang langsung dibayar tunai atau lewat bank tidak menyisakan utang.</string>
+    <string name="hudhud_kn_k923_ex">Barang 50,000 secara utang dan 30,000 dibayar: 20,000 harus dibayar.</string>
     <string name="hudhud_kn_k923_exc">Pemasok yang sudah Anda bayar di muka tidak masuk jumlah ini.</string>
     <string name="hudhud_kn_k924_title">Pesanan pembelian dan tagihan pemasok</string>
     <string name="hudhud_kn_k924_def">Pesanan hanyalah yang Anda minta: tidak mengubah stok atau saldo. Saat barang tiba dan Anda menandainya diterima, satu tagihan pemasok dibuat darinya, sekali saja.</string>
+    <string name="hudhud_kn_k924_ex">Anda memesan 50 karung dan 45 datang: tagihannya untuk 45 karung.</string>
     <string name="hudhud_kn_k925_title">Hitungan poin</string>
-    <string name="hudhud_kn_k925_def">Struk mendapat poin menurut tarif yang ditetapkan toko Anda, dan poin yang dipakai dikurangi. Nilainya juga mengikuti tarif toko Anda. Poin bukan utang.</string>
+    <string name="hudhud_kn_k925_def">Nota kasir pelanggan yang punya akun mendapat poin sesuai tarif yang ditetapkan toko Anda. Poin yang dipakai berkurang, dan poin barang retur ditarik kembali. Nilainya juga mengikuti tarif toko. Poin bukan utang.</string>
+    <string name="hudhud_kn_k925_ex">2 poin untuk setiap 100: nota 1,500 mendapat 30 poin.</string>
     <string name="hudhud_kn_k926_title">Hitungan retur</string>
-    <string name="hudhud_kn_k926_def">Barang retur dihitung dengan harga yang benar-benar dibayar, setelah diskon. Tidak bisa mengembalikan lebih dari yang terjual di baris itu.</string>
+    <string name="hudhud_kn_k926_def">Barang retur dari nota kasir dikreditkan dengan harga yang benar-benar dibayar, setelah diskon. Tidak bisa mengembalikan lebih dari yang terjual di baris itu.</string>
+    <string name="hudhud_kn_k926_ex">2 karung seharga 1,000 dengan diskon nota 200: tiap karung dibayar 900, jadi satu karung kembali bernilai 900.</string>
     <string name="hudhud_kn_k927_title">Cara gaji sebulan dihitung</string>
-    <string name="hudhud_kn_k927_def">Diperoleh = gaji dikali hari kerja, dibagi jumlah hari sebulan; setengah hari dihitung setengah, cuti berbayar dihitung kerja. Sisa = diperoleh dikurangi kasbon dan gaji yang dibayar bulan itu.</string>
+    <string name="hudhud_kn_k927_def">Upah = gaji dikali hari kerja, dibagi jumlah hari dalam bulan. Setengah hari dihitung setengah; cuti berbayar dan hari tanpa tanda dihitung bekerja. Sisa = upah dikurangi uang muka dan gaji yang sudah dibayar bulan itu.</string>
     <string name="hudhud_kn_k927_ex">Gaji 30,000, sebulan 30 hari, 2 absen: diperoleh 28,000; kasbon 5,000: sisa 23,000.</string>
     <string name="hudhud_kn_k928_title">Perkiraan kas 30 hari ke depan</string>
     <string name="hudhud_kn_k928_def">Perkiraan dari tanggal yang Anda tulis: cek, cicilan, hari janji pelanggan, dan tagihan pemasok. Kekurangan berarti sampai minggu itu lebih banyak keluar daripada masuk.</string>
-    <string name="hudhud_kn_k928_exc">Yang tidak ditulis dengan tanggal tidak termasuk.</string>
+    <string name="hudhud_kn_k928_ex">Sampai minggu itu 20,000 akan masuk dan 35,000 keluar: kekurangan 15,000.</string>
+    <string name="hudhud_kn_k928_exc">Yang tidak ditulis dengan tanggal tidak termasuk, dan janji yang harinya sudah lewat tidak dihitung.</string>
     <string name="hudhud_kn_k929_title">Bulan ini dibanding bulan lalu</string>
     <string name="hudhud_kn_k929_def">Bulan ini sejauh ini dibandingkan dengan jumlah hari yang sama di bulan lalu, bukan sebulan penuh, supaya adil.</string>
+    <string name="hudhud_kn_k929_ex">Pada 10 Maret, 1 sampai 10 Maret dibandingkan dengan 1 sampai 10 Februari.</string>
     <string name="hudhud_kn_k930_title">Tempat Sampah dan jumlah total</string>
-    <string name="hudhud_kn_k930_def">Catatan, pihak, atau cek di Tempat Sampah tidak ada di saldo atau jumlah uang mana pun. Pulihkan dan ia dihitung lagi.</string>
-    <string name="hudhud_kn_k930_exc">Stok berbeda: barang yang terjual ke pelanggan di Tempat Sampah tetap sudah keluar dari rak.</string>
+    <string name="hudhud_kn_k930_def">Catatan, pihak, atau cek di Tempat Sampah tidak masuk saldo atau jumlah uang mana pun, dan barang yang dijual dalam catatan itu dihitung kembali ke stok. Pulihkan dan ia dihitung lagi.</string>
+    <string name="hudhud_kn_k930_ex">Penjualan 5,000 masuk Tempat Sampah: saldonya berkurang 5,000. Dipulihkan: bertambah 5,000 lagi.</string>
+    <string name="hudhud_kn_k930_exc">Pelanggan yang punya nota kasir tidak masuk Tempat Sampah sebelum nota itu dibatalkan.</string>
     <string name="hudhud_kn_k931_title">Apa yang diberitahukan lonceng</string>
-    <string name="hudhud_kn_k931_def">Lonceng menyebut yang perlu perhatian Anda: cek dan cicilan jatuh tempo, tagihan pemasok yang segera jatuh tempo, batch dekat kedaluwarsa, stok rendah, laci kemarin yang belum dihitung, dan kekurangan kas di depan.</string>
+    <string name="hudhud_kn_k931_def">Lonceng menyebut yang perlu perhatian Anda: cek dan cicilan jatuh tempo, tagihan pemasok yang segera jatuh tempo, batch hampir kedaluwarsa, stok rendah, pelanggan yang telat bayar, laci kemarin yang belum dihitung, dan kekurangan kas di depan. Di ponsel ia juga mengingatkan cadangan data.</string>
+    <string name="hudhud_kn_k931_ex">Hari ini cek 20,000 jatuh tempo dan stok 2 produk rendah: lonceng berisi dua baris.</string>
     <string name="hudhud_kn_k932_title">Perkiraan dan angka tercatat</string>
     <string name="hudhud_kn_k932_def">Saldo, penjualan, atau jumlah kas dijumlahkan dari yang Anda tulis. Perkiraan berasal dari pola hari yang lalu: berapa lama stok cukup, kapan pelanggan mungkin membayar, 30 hari ke depan. Ini membantu keputusan, bukan janji.</string>
+    <string name="hudhud_kn_k932_ex">40 karung di rak dijumlahkan dari buku Anda; “cukup 20 hari” adalah perkiraan.</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
     <string name="muhar_proof_merged">Tersegel. Sejak itu pelanggan digabung dengan catatan lain; tidak ada hal lain dari catatan ini yang berubah.</string>
     <string name="zone_title">Zona waktu</string>

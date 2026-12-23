@@ -102,7 +102,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/SalesReport.kt::SalesReport.grossProfit`
 - Reads: as F09 plus products.costPrice, bill_items, entry_items
 - Window: as F09
-- Left out: lines with unknown cost give a dash until all costs known (costComplete)
+- Left out: lines with unknown cost: the gross is worked out from the others and is a dash only when no line's cost is known (grossOrNull); the NET (F11) is a dash until every line's cost is known, an amount with no goods included (netOrNull, costComplete)
 - Rounding: per-line revenue and its share of the ticket's round-off (BC-2902) minus qty*cost, Money.round at the end; an unpriced item on a bill its priced goods make up is free, at its cost (BC-2901)
 - Gate: REPORTS
 - Shown on: Sales report
@@ -180,7 +180,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F18 Money received
 - Function: `data/KhataDao.kt::customerReceivedBetween`
-- Reads: transactions isGiven=0 customers no goods; cashbook Sale income
+- Reads: transactions isGiven=0 no goods: customers' NORMAL, or PAID (a customer's before he was made a supplier, BC-2900); cashbook Sale income
 - Window: [from,to)
 - Left out: goods returns; goods bought from a customer on a supplier bill (A-12, 22 Dec 2026); owner's own cash put in cashbook; suppliers; OPENING
 - Rounding: none
@@ -210,7 +210,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F21 Khata cash
 - Function: `data/KhataDao.kt::khataCashBetween`
-- Reads: transactions cash; customers; MONEY kind for suppliers
+- Reads: transactions cash; customers; MONEY and PAID kinds for suppliers
 - Window: (from,to] via DaySpans.khataCashOver
 - Left out: suppliers' old Cash default rows; binned
 - Rounding: none
@@ -292,7 +292,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/Aging.kt::Aging.compute`
 - Reads: LedgerLines.agingMoves
 - Window: 0-30, 31-60, 61-90, 90+ days; payments clear the oldest first
-- Left out: paid-now halves netted (PaymentRadar.netPairs); only customers
+- Left out: paid-now halves netted (PaymentRadar.netPairs); customers and suppliers both, in two lists: what is owed to the shop and what the shop owes (corrected 23 Dec 2026, BC-2940)
 - Rounding: Money
 - Gate: REPORTS
 - Shown on: Dues by age (phone AgingActivity, desktop page), Hudhud aged dues
@@ -312,7 +312,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/Stock.kt::Stock.of`
 - Reads: bill_items bought; entry_items sold; sale_items; returns; stock_adjustments
 - Window: all time
-- Left out: binned customers' goods still counted (M45); supplier 'I gave' counted as out
+- Left out: the goods of a binned entry, so a customer sent to the bin gives his khata sales' goods back to the shelf (one with counter tickets cannot be binned; corrected 23 Dec 2026, BC-2940); supplier 'I gave' counted as out
 - Rounding: packs converted by Units.toBase
 - Gate: none (Stock screen: STOCK_ADJUST for edits)
 - Shown on: Products, Stock on hand, counter, Hudhud

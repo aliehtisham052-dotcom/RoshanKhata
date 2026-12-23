@@ -73,7 +73,7 @@
         android:letterSpacing="0"
         android:text="@string/add_cheque"
         android:textColor="@color/white"
-        app:backgroundTint="@color/brand_green"
+        app:backgroundTint="@color/button_green"
         app:icon="@drawable/ic_add_plain"
         app:iconTint="@color/white"
         app:layout_constraintBottom_toBottomOf="parent"

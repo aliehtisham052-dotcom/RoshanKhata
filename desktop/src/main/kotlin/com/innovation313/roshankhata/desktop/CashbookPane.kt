@@ -102,16 +102,20 @@ fun CashbookPane(
     // The newest page of lines, more as the owner scrolls (23 Oct 2026, the review: every line ever
     // written was read after each write); the count and the figures are the whole table's.
     var limit by remember { mutableStateOf(com.innovation313.roshankhata.data.ListWindow.PAGE) }
-    var entries by remember { mutableStateOf(emptyList<CashEntry>()) }
-    LaunchedEffect(limit) { dao.observeCashPage(limit).collect { entries = it } }
+    // Today, this week, this month or the whole book (23 Dec 2026, BC-2950, as the phone's chips): the three sums and the list
+    // are the period's; the drawer's figure stays the day's own.
+    var period by remember { mutableStateOf(com.innovation313.roshankhata.data.PartyWhen.ALL) }
+    var page by remember { mutableStateOf(com.innovation313.roshankhata.data.CashPage(emptyList(), 0, 0, true)) }
+    LaunchedEffect(limit, period) { com.innovation313.roshankhata.data.CashTotals.observePage(dao, limit, period).collect { page = it } }
+    val entries = page.rows
     val lineCount by remember { dao.observeCashCount() }.collectAsState(0)
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    LaunchedEffect(listState, entries.size) {
+    LaunchedEffect(listState, page) {
         androidx.compose.runtime.snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .collect { last -> limit = com.innovation313.roshankhata.data.ListWindow.grown(limit, entries.size, last) }
+            .collect { last -> limit = com.innovation313.roshankhata.data.ListWindow.grown(limit, page.read, last + page.ahead) }
     }
     // Every live row up to now, re-read on a change and each minute (CashTotals, D15-25, BC-1414), as the phone's screen.
-    val totals by remember { com.innovation313.roshankhata.data.CashTotals.observe(dao) }.collectAsState(0.0 to 0.0)
+    val totals by remember(period) { com.innovation313.roshankhata.data.CashTotals.observe(dao, period = period) }.collectAsState(0.0 to 0.0)
     val income = totals.first
     val expense = totals.second
     var adding by remember { mutableStateOf<Boolean?>(null) }
@@ -157,7 +161,7 @@ fun CashbookPane(
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     // At twice the text size on a laptop the figures and the buttons left the list one line of its head: then the whole
     // page scrolls, and the list keeps a height of its own (BC-2586).
-    val tight = maxHeight / androidx.compose.ui.platform.LocalDensity.current.fontScale < 300.dp
+    val tight = maxHeight / androidx.compose.ui.platform.LocalDensity.current.fontScale < 340.dp
     FluentPage(
         word(W.cashbook),
         // The COUNTED figure, as the phone says it (8 Nov 2026, the owner's test: it showed the difference, with a "+").
@@ -171,9 +175,25 @@ fun CashbookPane(
             FluentButton(word(W.dayclose_button), { closing = true }, icon = "ic_check_plain")
         }
     ) {
+        // The days the chosen period covers stand at the row's end, so a figure is never read as another period's.
+        val now = System.currentTimeMillis()
+        val from = com.innovation313.roshankhata.data.CashTotals.start(period, now)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PillRow(Modifier.weight(1f)) {
+                com.innovation313.roshankhata.data.CashTotals.PERIODS.forEach { p ->
+                    FluentPill(word(p.word), p == period) {
+                        if (p != period) { limit = com.innovation313.roshankhata.data.ListWindow.PAGE; period = p; scope.launch { listState.scrollToItem(0) } }
+                    }
+                }
+            }
+            if (from != null) {
+                val (first, today) = Format.dateOnly(from) to Format.dateOnly(now)
+                Text(if (first == today) today else word(W.range_label, first, today), color = c.inkSoft, fontSize = 12.sp, maxLines = 1, softWrap = false)
+            }
+        }
         val net = income - expense
         // The cashbook's own sums say "money" (every method); the drawer's figure is the one that says cash.
-        // The whole cashbook, every category: a walk-in's refund is money out here, while profit's expenses
+        // Every category: a walk-in's refund is money out here, while profit's expenses
         // (cashbookExpensesBetween) leave it out as a return (D9, by design; the phone's Cashbook reads the same two sums).
         // A cashier's click on one of them asks the PIN, as a tap does on the phone.
         val look = if (totalsGate.open) Modifier else Modifier.press { totalsGate.ask() }
@@ -194,9 +214,10 @@ fun CashbookPane(
         }
         val rest = if (tight) Modifier.height(400.dp) else Modifier.weight(1f)
         if (entries.isEmpty()) {
-            EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), rest)
+            if (page.read == 0) EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), rest)
+            else EmptyState("ic_tile_cashbook", word(W.no_entries_in_range), null, rest)
         } else ListCard(rest) {
-            ListHead(word(W.cashbook), lineCount.toString())
+            ListHead(word(W.cashbook), if (period == com.innovation313.roshankhata.data.PartyWhen.ALL) lineCount.toString() else entries.size.toString() + if (page.whole) "" else "+")
             TableHead(listOf(word(W.date_label) to textWide(150), word(W.cash_category_hint) to 0, word(W.amount) to textWide(120), "" to 32, "" to 32, "" to 32), endAligned = setOf(2))
             ListBox(listState, Modifier.weight(1f).fillMaxWidth()) {
                 items(entries, key = { it.id }) { e ->

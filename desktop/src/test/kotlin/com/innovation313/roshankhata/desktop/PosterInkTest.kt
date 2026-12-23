@@ -235,7 +235,14 @@ class PosterInkTest {
             val c = draw(ctx, lang, PosterOccasion.NEW_STOCK, lang.names[0], feet(lang)[0].second, "clothing")
             val title = PosterOccasion.NEW_STOCK.titleIn(ctx, "clothing")
             val head = c.lines.filter { it.text != title && it.text in title && it.box.minY > 340 && it.box.maxY < 620 }
-            assertTrue("$tag: ${head.map { it.text }}", head.size == 2)
+            // Where the computer's own letters are narrow enough the whole headline stands on one line (Sindhi on Windows, CI 23 Dec): then that line is the gold one.
+            val whole = c.lines.filter { it.text == title && it.box.minY > 340 && it.box.maxY < 620 }
+            if (head.isEmpty() && whole.isNotEmpty()) {
+                val one = c.picture(1080, 1920)
+                assertTrue("$tag: '$title' has no gold", whole.any { deepGold(one, it.box) > 400 })
+                continue
+            }
+            assertTrue("$tag: ${head.map { it.text }} of ${c.lines.map { it.text }}", head.size == 2)
             assertTrue("$tag: a lone word: ${head.map { it.text }}", head.all { it.text.contains(' ') })
             val img = c.picture(1080, 1920)
             for (l in head) assertTrue("$tag: '${l.text}' has no gold", deepGold(img, l.box) > 400)

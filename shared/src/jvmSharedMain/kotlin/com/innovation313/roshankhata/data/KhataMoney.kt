@@ -13,13 +13,16 @@ package com.innovation313.roshankhata.data
  *
  * Why a mark on the entry and not only its way of paying: rows the old forms wrote carry "cash" on a supplier's
  * "I got" by default, and they must never start counting. Only an entry the new choice wrote is MONEY, and what a
- * customer had paid before he was made a supplier (BC-1578, [KhataDao.changePartyType]), so the drawer counts a supplier's cash "I got" exactly when
+ * customer had paid before he was made a supplier ([PAID], BC-1578, [KhataDao.changePartyType]), so the drawer counts a supplier's cash "I got" exactly when
  * the owner said Money. No schema change: [LedgerEntry.entryKind] (schema 45) already says what an entry is beyond its
  * direction, and a release that does not know MONEY reads it as NORMAL ([EntryKind.of]) — counted as before.
  */
 object KhataMoney {
     /** [EntryKind.MONEY]'s stored text. Spelled here so this file needs nothing of Room; EntryKind takes it from here. */
     const val MONEY = "MONEY"
+
+    /** [EntryKind.PAID]'s stored text. */
+    const val PAID = "PAID"
 
     /** [PaymentMethod.CASH]'s stored text (the DAO's SQL spells it as 'cash'; KhataMoneyBookTest holds the three equal). */
     const val CASH = "cash"
@@ -49,5 +52,5 @@ object KhataMoney {
      * supplier's "I got" marked Cash by the old forms' default ([kind] NORMAL) stays out.
      */
     fun countsInDrawer(isGiven: Boolean, isCustomer: Boolean, method: String?, kind: String?): Boolean =
-        method == CASH && (isGiven || isCustomer || kind == MONEY)
+        method == CASH && (isGiven || isCustomer || kind == MONEY || kind == PAID)
 }
