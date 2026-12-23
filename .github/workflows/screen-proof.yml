@@ -62,8 +62,6 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/screen-proof
-          # The three runs' whole words go with the pictures: the log keeps only their last 60 lines (23 Dec 2026, a cause that stood nowhere).
-          cp /tmp/screen_proof*_output.txt /tmp/screen-proof/ 2>/dev/null || true
           cd /tmp && zip -qr screen-proof.zip screen-proof && ls -lh screen-proof.zip
       - name: Hand the pictures to the publish job
         if: always()
@@ -79,7 +77,7 @@ jobs:
           [ -f /tmp/screen_proof_output.txt ] || { echo "::error::The emulator did not start."; exit 0; }
           # All three runs' words (BC-2742): only the first one's were read.
           cat /tmp/screen_proof_output.txt /tmp/screen_proof_lang_output.txt /tmp/screen_proof_sheet_output.txt 2>/dev/null \
-            | grep -E "AssertionError|FAILED|Exception|rror:" | grep -vE "Tests [0-9]+/[0-9]+ completed|EmulatorConsole|^[[:space:]]+at " | head -20 \
+            | grep -iE "AssertionError|FAILED|Exception|error:" | head -20 \
             | while IFS= read -r line; do echo "::error::$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')"; done
 
   publish:

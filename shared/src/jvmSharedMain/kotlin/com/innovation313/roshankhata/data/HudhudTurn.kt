@@ -78,6 +78,7 @@ object HudhudTurn {
             { id -> names.firstOrNull { it.id == id }?.name }, { id -> products.firstOrNull { it.id == id }?.name })
         val offer = if (book == null) null else env.offer(ask, c)
         val frame = HudhudReply.frame(sig, ask, c, outcome, env.callMe(), env.reports, before, understood, offer, manual)
+            .let { if (book == null) it else it.copy(listed = HudhudTalk.listed(ask, c)) }
         val extras = env.extras(ask, frame)
         return Plan(sig, frame, HudhudReply.shown(frame, c, extras, say), verdict, sureOf(ask, verdict))
     }

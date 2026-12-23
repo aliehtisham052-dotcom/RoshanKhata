@@ -91,6 +91,8 @@ object HudhudReply {
         val replaces: Boolean = false,
         /** What was understood, said first (track A, restate-first): drawn before the card, never inside it ([understood]). */
         val understood: Understood? = null,
+        /** What a tap on each row of the card would ask ([HudhudTalk.listed]): kept by the talk for "the first one", "the second". */
+        val listed: List<Hudhud.Ask> = emptyList(),
         /**
          * The one next step offered after the answer (track A): a question the app answers by its own reader ([AnswerBook.offerFor]),
          * shown first among the chips with a short tail asking whether to give it; "haan" takes it only while it is the one offer
@@ -556,6 +558,7 @@ object HudhudReply {
             .let { if (frame.plan == Plan.LIGHT) it.copy(laughed = true) else it }
             .let { if (frame.lead?.key == W.hudhud_act_read_only) it.copy(toldReadOnly = true) else it }
             .let { offered(it, frame.offer) }
+            .let { HudhudTalk.withList(it, frame.listed) }
 
     /**
      * The one offer made pending (track A): "haan" next takes exactly it, "nahi" drops it ([HudhudDialogue.read]'s own yes and no of a
