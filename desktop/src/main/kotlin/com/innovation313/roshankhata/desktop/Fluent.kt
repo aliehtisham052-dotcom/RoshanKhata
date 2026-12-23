@@ -55,6 +55,7 @@ import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.data.WhenWords
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 
@@ -138,7 +139,7 @@ fun FluentButton(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (icon != null) Glyph(icon, if (enabled) words else c.textMuted, 16)
-        Text(text, color = if (enabled) words else c.textMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        Text(text, color = if (enabled) words else c.textMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         if (trailing != null) {
             Spacer(Modifier.weight(1f))
             trailing()
@@ -169,7 +170,7 @@ fun Badge(count: Int, modifier: Modifier = Modifier) {
     Text(
         if (count > 99) "99+" else count.toString(),
         modifier.background(c.gaveFill, CircleShape).padding(horizontal = 5.dp, vertical = 1.dp),
-        color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold
+        color = Color.White, fontSize = heldSp(10f, 1.3f), fontWeight = FontWeight.Bold
     )
 }
 
@@ -182,7 +183,7 @@ fun FluentPill(text: String, on: Boolean, modifier: Modifier = Modifier, onClick
         modifier.clip(CircleShape).background(eased(if (on) Look.pickedFill else Look.subtle))
             .press(CircleShape, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
-        color = if (on) Look.onPicked else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false
+        color = if (on) Look.onPicked else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
     )
 }
 
@@ -274,7 +275,7 @@ fun FluentField(
         onDispose { if (head != null && head.find === cursor) head.find = null }
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+        label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Column(
             Modifier.fillMaxWidth().clip(Look.ctl).background(if (enabled) Look.control else Look.subtle)
                 .border(if (error != null) 1.5.dp else 1.dp, eased(if (error != null) c.owedToMe else if (focused) Look.accent else Look.edge), Look.ctl)
@@ -375,9 +376,17 @@ fun Avatar(name: String, size: Int = 36, index: Int = 0, rounded: Boolean = fals
     val (fill, ink) = if (id != null) Look.avatar(id) else tints[((index % tints.size) + tints.size) % tints.size]
     // [rounded]: the phone's soft square (the owner's mockup of 25 Oct 2026) instead of a circle.
     Box(Modifier.size(size.dp).background(fill, if (rounded) RoundedCornerShape((size * 0.3f).dp) else CircleShape), contentAlignment = Alignment.Center) {
-        Text(Format.initials(name), color = ink, fontSize = (size * 0.36).sp, fontWeight = FontWeight.SemiBold)
+        Text(Format.initials(name), color = ink, fontSize = heldSp(size * 0.36f, 1.15f), fontWeight = FontWeight.SemiBold)
     }
 }
+
+/**
+ * Letters set apart, for Latin capitals only (BC-2885, 23 Dec 2026). Urdu, Sindhi, Farsi and Arabic letters join, Hindi's
+ * hang from one line and Bengali's too: set apart they come to pieces, and the phone never does it (Android leaves those
+ * scripts alone), so its headings read well while the computer's fell apart.
+ */
+fun spacedLetters(text: String, sp: Float): androidx.compose.ui.unit.TextUnit =
+    if (text.all { it.code < 0x0250 || !it.isLetter() }) sp.sp else 0.sp
 
 /** A table's header row: 12 sp bold labels on the subtle fill. [columns]: each label with its width in dp (0 fills). */
 @Composable
@@ -387,7 +396,7 @@ fun TableHead(columns: List<Pair<String, Int>>, endAligned: Set<Int> = emptySet(
         columns.forEachIndexed { i, (label, w) ->
             Text(
                 label, if (w > 0) Modifier.width(w.dp) else Modifier.weight(1f),
-                color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textAlign = if (i in endAligned) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start
             )
         }
@@ -603,7 +612,7 @@ fun DateBox(label: String?, value: String?, placeholder: String, onClick: () -> 
 fun ChoiceBox(label: String?, value: String?, placeholder: String, onClick: () -> Unit, modifier: Modifier = Modifier, tall: Boolean = false, icon: String = "ic_chevron_down") {
     val c = LocalRoshanColors.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+        label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Row(
             Modifier.fillMaxWidth().atLeastTall(if (tall) 48.dp else 32.dp).clip(Look.ctl).background(Look.control).border(1.dp, Look.edge, Look.ctl)
                 .press(Look.ctl, name = label?.let { it + ": " + (value ?: placeholder) }, onClick = onClick).padding(horizontal = 10.dp),
@@ -635,7 +644,7 @@ fun PartyPicker(
     var search by remember { mutableStateOf("") }
     val chosen = parties.firstOrNull { it.id == chosenId }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(label, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(label, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (chosen != null) {
             Row(
                 Modifier.fillMaxWidth().clip(Look.ctl).background(Look.accentTint).border(1.dp, Look.accent, Look.ctl).padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
@@ -649,7 +658,7 @@ fun PartyPicker(
                     val side = com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.screens.balanceSideWord(chosen.balance))
                     val owed = if (com.innovation313.roshankhata.data.Money.isZero(chosen.balance)) side else Format.money(chosen.balance) + " " + side
                     Text(
-                        listOfNotNull(chosen.phone?.takeIf { !samePhone(it, chosen.name) }?.let { Format.ltr(it) }, owed).joinToString(" · "),
+                        listOfNotNull(chosen.phone?.takeIf { !samePhone(it, chosen.name) }?.let { Format.ltr(it) }, owed).dotted(),
                         color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }

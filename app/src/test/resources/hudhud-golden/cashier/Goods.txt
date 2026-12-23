@@ -3,11 +3,11 @@ mood: CALM
 label: Urea
 line: Cash price: Rs 4,000 / bag
 line: Credit price: Rs 4,200 / bag
-line: In stock: 47 bag
+line: In stock: 47 bags
 open: ProductsActivity
 money: true
-speech: Urea. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag. In stock: 47 bag.
-speechHidden: Urea. In stock: 47 bag. [an amount left out]
+speech: Urea. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag. In stock: 47 bags.
+speechHidden: Urea. In stock: 47 bags. [an amount left out]
 ask: Goods(ids=[1], facet=OVERVIEW, window=null)
 
 === Goods(ids=[1], facet=PRICE, window=null)
@@ -24,11 +24,11 @@ ask: Goods(ids=[1], facet=PRICE, window=null)
 === Goods(ids=[1], facet=STOCK, window=null)
 mood: CALM
 label: Urea
-figure: 47 bag
+figure: 47 bags
 line: In stock
 open: ProductsActivity
-speech: Urea: 47 bag. In stock.
-speechHidden: Urea: 47 bag. In stock.
+speech: Urea: 47 bags. In stock.
+speechHidden: Urea: 47 bags. In stock.
 ask: Goods(ids=[1], facet=STOCK, window=null)
 
 === Goods(ids=[1], facet=COST, window=null)
@@ -150,10 +150,10 @@ mood: CALM
 label: Urea
 figure: 1
 line: Batches in stock
-row: party=0 | U-01 | 47 bag | -
+row: party=0 | U-01 | 47 bags | -
 open: ProductsActivity
-speech: Urea: 1. Batches in stock. It's on the screen, 47 bag.
-speechHidden: Urea: 1. Batches in stock. It's on the screen, 47 bag.
+speech: Urea: 1. Batches in stock. It's on the screen, 47 bags.
+speechHidden: Urea: 1. Batches in stock. It's on the screen, 47 bags.
 ask: Goods(ids=[1], facet=BATCHES, window=null)
 secret: U-01
 
@@ -259,11 +259,11 @@ ask: Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 mood: CALM
 label: Paracetamol
 line: Cash price: Rs 50 / packet
-line: In stock: 96 packet
+line: In stock: 96 packets
 open: ProductsActivity
 money: true
-speech: Paracetamol. Cash price: Rs 50 / packet. In stock: 96 packet.
-speechHidden: Paracetamol. In stock: 96 packet. [an amount left out]
+speech: Paracetamol. Cash price: Rs 50 / packet. In stock: 96 packets.
+speechHidden: Paracetamol. In stock: 96 packets. [an amount left out]
 ask: Goods(ids=[3], facet=OVERVIEW, window=null)
 
 === Goods(ids=[3], facet=PRICE, window=null)
@@ -279,12 +279,12 @@ ask: Goods(ids=[3], facet=PRICE, window=null)
 === Goods(ids=[3], facet=STOCK, window=null)
 mood: CARE
 label: Paracetamol
-figure: 96 packet
+figure: 96 packets
 line: In stock
 line: Low stock
 open: ProductsActivity
-speech: Paracetamol: 96 packet. In stock. Low stock.
-speechHidden: Paracetamol: 96 packet. In stock. Low stock.
+speech: Paracetamol: 96 packets. In stock. Low stock.
+speechHidden: Paracetamol: 96 packets. In stock. Low stock.
 ask: Goods(ids=[3], facet=STOCK, window=null)
 
 === Goods(ids=[3], facet=COST, window=null)
@@ -399,10 +399,10 @@ mood: CALM
 label: Paracetamol
 figure: <date>
 line: Expiry date
-row: party=0 | P-01 | 96 packet | <date>
+row: party=0 | P-01 | 96 packets | <date>
 open: ProductsActivity
-speech: Paracetamol: <date>. Expiry date. It's on the screen, 96 packet, <date>.
-speechHidden: Paracetamol: <date>. Expiry date. It's on the screen, 96 packet, <date>.
+speech: Paracetamol: <date>. Expiry date. It's on the screen, 96 packets, <date>.
+speechHidden: Paracetamol: <date>. Expiry date. It's on the screen, 96 packets, <date>.
 ask: Goods(ids=[3], facet=BATCHES, window=null)
 secret: P-01
 
@@ -419,11 +419,11 @@ ask: Goods(ids=[3], facet=SCHEME, window=null)
 mood: CALM
 label: DAP
 line: Cash price: Rs 9,000 / bag
-line: In stock: 9 bag
+line: In stock: 9 bags
 open: ProductsActivity
 money: true
-speech: DAP. Cash price: Rs 9,000 / bag. In stock: 9 bag.
-speechHidden: DAP. In stock: 9 bag. [an amount left out]
+speech: DAP. Cash price: Rs 9,000 / bag. In stock: 9 bags.
+speechHidden: DAP. In stock: 9 bags. [an amount left out]
 ask: Goods(ids=[2], facet=OVERVIEW, window=null)
 
 === Goods(ids=[2], facet=PRICE, window=null)

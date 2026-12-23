@@ -156,9 +156,10 @@ class RegisterReportActivity : BaseActivity() {
 
     private fun render(d: RegisterReport.ReportData) {
         tvSummary.text = buildString {
-            append(Digits.string(resources, R.string.register_summary_sales, d.sales.size, Format.money(d.salesTotal)))
+            append(Digits.string(resources, R.string.register_summary_sales, d.sales.size, Format.moneyLtr(d.salesTotal)))
+            RegisterReport.leftOutLine(this@RegisterReportActivity, d)?.let { append("\n").append(it) }
             append("\n")
-            append(Digits.string(resources, R.string.register_summary_purchases, d.purchases.size, RegisterReport.signed(d.purchaseTotal)))
+            append(Digits.string(resources, R.string.register_summary_purchases, d.purchases.size, Format.ltr(RegisterReport.signed(d.purchaseTotal))))
             if (d.purchasesMissingRate > 0) {
                 append("\n")
                 append(Digits.quantity(resources, 
@@ -170,7 +171,8 @@ class RegisterReportActivity : BaseActivity() {
 
         val has = !d.isEmpty
         tvEmpty.visibility = if (has) View.GONE else View.VISIBLE
-        tvSummary.visibility = if (has) View.VISIBLE else View.GONE
+        // With no goods sold at all the figure left out is still said: the page of sales has a total for these days.
+        tvSummary.visibility = if (has || d.leftOut.any) View.VISIBLE else View.GONE
         hasRows = has
         paintButtons()
     }

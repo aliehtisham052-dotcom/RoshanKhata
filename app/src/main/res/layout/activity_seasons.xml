@@ -54,7 +54,10 @@
                 android:text="@string/season_empty"
                 android:textColor="@color/text_muted"
                 android:textSize="14sp"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:drawableTop="@drawable/empty_season"
+                android:drawablePadding="16dp"
+                android:lineSpacingExtra="3dp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

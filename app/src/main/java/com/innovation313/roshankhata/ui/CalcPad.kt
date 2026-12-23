@@ -195,13 +195,12 @@ object CalcPad {
     }
 
     /** The running-total line for a dialog built in code: green, 13sp bold, gone until a sum. */
-    fun resultLine(context: Context): TextView = TextView(context).apply {
+    fun resultLine(context: Context): TextView = WholeTextView(context).apply {
         setTextColor(ContextCompat.getColor(context, R.color.brand_green_text))
         textSize = 13f
         setTypeface(typeface, Typeface.BOLD)
         textDirection = View.TEXT_DIRECTION_LTR
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-        maxLines = 1
         visibility = View.GONE
     }
 

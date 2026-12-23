@@ -36,6 +36,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Recycle Bin — nothing is destroyed on delete. Items sit here until the
@@ -141,13 +143,15 @@ class RecycleBinActivity : BaseActivity() {
                     val names = HashMap<Long, String>()
                     suspend fun nameOf(id: Long) = names[id] ?: dao.getPartyName(id).orEmpty().also { names[id] = it }
 
+                    // One read for every account's figures (BC-2504), not two for each.
+                    val figures = if (parties.isEmpty()) emptyMap() else dao.binnedPartyFigures().associateBy { it.partyId }
                     val partyItems = parties.map { p ->
                         BinItem.DeletedParty(
                             id = p.id,
                             name = p.name,
                             phone = p.phone,
-                            balance = dao.binnedPartyBalance(p.id),
-                            entryCount = dao.binnedPartyEntryCount(p.id),
+                            balance = figures[p.id]?.balance ?: 0.0,
+                            entryCount = figures[p.id]?.entryCount ?: 0,
                             deletedAt = p.deletedAt ?: 0L
                         )
                     }
@@ -195,7 +199,7 @@ class RecycleBinActivity : BaseActivity() {
             val pair = (item as? BinItem.DeletedEntry)?.let { withContext(Dispatchers.IO) { runCatching { dao.binnedPairOf(it.id) }.getOrNull() } }
             if (isFinishing || isDestroyed) return@launch
             val message = when (item) {
-                is BinItem.DeletedParty -> getString(R.string.restore_party_confirm, item.name)
+                is BinItem.DeletedParty -> getString(R.string.restore_party_confirm, Format.isolate(item.name))
                 is BinItem.DeletedEntry -> getString(R.string.restore_entry_confirm) +
                     (pair?.let { "\n\n" + getString(R.string.restore_pair_too, it.entryNumber) } ?: "")
                 is BinItem.DeletedCash -> getString(R.string.bin_restore_cash_confirm)
@@ -277,13 +281,13 @@ class RecycleBinActivity : BaseActivity() {
     private fun confirmDeleteForever(item: BinItem) {
         val what = when (item) {
             is BinItem.DeletedParty -> item.name
-            is BinItem.DeletedEntry -> "${item.entryNumber} · ${item.partyName}"
-            is BinItem.DeletedCash -> listOf(item.category, Format.money(item.amount)).filter { it.isNotBlank() }.joinToString(" · ")
+            is BinItem.DeletedEntry -> item.entryNumber dot item.partyName
+            is BinItem.DeletedCash -> listOf(item.category, Format.money(item.amount)).filter { it.isNotBlank() }.dotted()
             is BinItem.DeletedCheque -> listOfNotNull(item.chequeNumber?.takeIf { it.isNotBlank() }, item.partyName.takeIf { it.isNotBlank() }, Format.money(item.amount))
-                .joinToString(" · ")
+                .dotted()
             is BinItem.DeletedBill -> listOfNotNull(item.billNumber?.takeIf { it.isNotBlank() }, item.partyName.takeIf { it.isNotBlank() }, Format.money(item.amount))
-                .joinToString(" · ")
-            is BinItem.DeletedDoc -> "${item.number} · ${item.customerName}"
+                .dotted()
+            is BinItem.DeletedDoc -> item.number dot item.customerName
             is BinItem.DeletedScheme -> item.name
         }
         val message = when (item) {
@@ -331,7 +335,7 @@ class RecycleBinActivity : BaseActivity() {
             if (isFinishing || isDestroyed) return@launch
             MaterialAlertDialogBuilder(this@RecycleBinActivity)
                 .setTitle(R.string.bin_account_forever_title)
-                .setMessage(getString(R.string.bin_account_forever_second, item.name, accountFigures(figures.first, figures.second)))
+                .setMessage(getString(R.string.bin_account_forever_second, Format.isolate(item.name), accountFigures(figures.first, figures.second)))
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete_forever) { _, _ -> deleteForever(item) }
                 .show()
@@ -345,7 +349,7 @@ class RecycleBinActivity : BaseActivity() {
             Money.isPositive(balance) -> getString(R.string.bin_party_owed_to_me, Format.money(balance))
             else -> getString(R.string.bin_party_i_owe, Format.money(balance))
         }
-        return side + " \u00b7 " + Digits.quantity(resources, R.plurals.bin_party_entries, entries, entries)
+        return side dot Digits.quantity(resources, R.plurals.bin_party_entries, entries, entries)
     }
 
     private fun deleteForever(item: BinItem) {
@@ -400,7 +404,7 @@ class RecycleBinActivity : BaseActivity() {
             val accounts = withContext(Dispatchers.IO) {
                 runCatching {
                     dao.observeDeletedParties().first().map { p ->
-                        Format.name(p.name) + " \u00b7 " + accountFigures(dao.binnedPartyBalance(p.id), dao.binnedPartyEntryCount(p.id))
+                        Format.name(p.name) dot accountFigures(dao.binnedPartyBalance(p.id), dao.binnedPartyEntryCount(p.id))
                     }
                 }.getOrNull()
             }

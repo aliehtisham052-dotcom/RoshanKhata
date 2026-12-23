@@ -146,6 +146,7 @@
 
                         <ImageView
                             android:id="@+id/ivPreviewStampThumb"
+                            android:background="@drawable/bg_seal_paper"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@string/stamp"

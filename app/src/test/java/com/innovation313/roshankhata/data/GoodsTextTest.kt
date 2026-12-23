@@ -41,7 +41,7 @@ class GoodsTextTest {
     fun theReceiptPricesEachItemAndShowsTheDiscount() {
         val text = GoodsText.receipt(context, visit, RateType.CREDIT, 13000.0)!!.lines()
         assertEquals("1. 2 bori — Urea × Rs 4,800 = Rs 9,600", text[0])
-        assertEquals("2. 5 bag — Sulphur × Rs 750 = Rs 3,750", text[1])
+        assertEquals("2. 5 bags — Sulphur × Rs 750 = Rs 3,750", text[1])
         assertEquals("3. 1 bag — Sulphur (free)", text[2])
         assertEquals("Items total Rs 13,350 · Credit rate", text[3])
         assertEquals("Items Rs 13,350 · written Rs 13,000 · Rs 350 less", text[4])

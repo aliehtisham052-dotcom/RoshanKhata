@@ -335,7 +335,7 @@ object Automations {
             else Notice(kind, words.text(W.auto_cheques_title), lines.joinToString("\n"))
         }
         Kind.DAY_END -> dayEnd(dao, now, tz).takeIf { it.moved }?.let { d ->
-            val body = words.text(W.auto_dayend_body, money(d.sales), money(d.received), (if (Money.isNegative(d.drawer)) "\u2212 " else "") + money(d.drawer))
+            val body = words.text(W.auto_dayend_body, money(d.sales), money(d.received), (if (Money.isNegative(d.drawer)) "\u2212 " else "").let { if (it.isEmpty()) money(d.drawer) else Format.ltr(it + money(d.drawer)) })
             Notice(kind, words.text(W.auto_dayend_title),
                 if (countsOnly) words.text(W.notif_open_to_see) else if (d.counted) body else body + "\n" + words.text(W.auto_dayend_uncounted))
         }
@@ -355,7 +355,7 @@ object Automations {
             // sprays that is unsafe advice. Written off or sent back.
             val expired = b.expiryDate < DayMath.startOfDay(now)
             val head = words.text(if (expired) W.auto_expiry_expired_body else W.auto_expiry_body, Format.isolate(b.productName),
-                b.batchNumber?.takeIf { it.isNotBlank() } ?: "-", left, date(b.expiryDate))
+                b.batchNumber?.takeIf { it.isNotBlank() }?.let { Format.isolate(it) } ?: "-", Format.isolate(left), date(b.expiryDate))
             val more = if (list.size > 1) "\n" + words.plural(WP.auto_expiry_more, list.size - 1, list.size - 1) else ""
             Notice(kind, words.text(if (expired) W.auto_expiry_expired_title else W.auto_expiry_title),
                 if (countsOnly) words.text(W.na_expiring, list.size.toString()) else head + more, extra = b.itemId)

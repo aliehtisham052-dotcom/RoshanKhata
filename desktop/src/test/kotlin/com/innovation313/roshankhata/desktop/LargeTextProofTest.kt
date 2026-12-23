@@ -48,7 +48,7 @@ import java.util.Locale
 class LargeTextProofTest {
 
     private val dir = File("build/screen-proof")
-    private val now = System.currentTimeMillis()
+    private val now = ProofClock.now // BC-2642: the same time of day in every run
 
     @Before
     fun onWindows() {
@@ -114,6 +114,28 @@ class LargeTextProofTest {
     }
 
     @Test
+    fun `at the normal size a row of buttons in a card, and a list row, are pixel for pixel the Row they were`() {
+        for (lang in listOf("en", "ur")) for (scale in listOf(1f, 1.25f)) {
+            val was = draw(700, 80, Density(scale), lang) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { threeButtons() } }
+            assertArrayEquals("card $scale $lang", was, draw(700, 80, Density(scale), lang) { WrapRow { threeButtons() } })
+            val pad = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+            val row = draw(700, 80, Density(scale), lang) {
+                Row(pad, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f)) { Text("Test Customer", fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text("S-000013", fontSize = 12.sp) }
+                    Text("Rs 12,500", fontSize = 13.sp, maxLines = 1, softWrap = false)
+                    threeButtons()
+                }
+            }
+            assertArrayEquals("list $scale $lang", row, draw(700, 80, Density(scale), lang) {
+                ButtonBand(pad, gap = 10.dp, start = { Column { Text("Test Customer", fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text("S-000013", fontSize = 12.sp) } }) {
+                    Text("Rs 12,500", fontSize = 13.sp, maxLines = 1, softWrap = false)
+                    threeButtons()
+                }
+            })
+        }
+    }
+
+    @Test
     fun `with large text every button of a foot is whole and in sight`() {
         for (scale in listOf(1.3f, 1.5f, 2f)) {
             val boxes = mutableMapOf<Int, List<Float>>()
@@ -164,8 +186,8 @@ class LargeTextProofTest {
             val words = desktopWords(Locale.ENGLISH)
 
             /** The rail beside [page] in the 1093 x 535 dp window. */
-            fun page(name: String, section: Section, scale: Float, lang: String = "en", page: @Composable () -> Unit) =
-                keep("large-$name-${(scale * 100).toInt()}-$lang", draw(1366, 669, Density(1.25f, scale), lang, waits = 3) {
+            fun page(name: String, section: Section, scale: Float, lang: String = "en", window: Pair<Int, Int> = 1366 to 669, dots: Float = 1.25f, page: @Composable () -> Unit) =
+                keep("large-$name-${(scale * 100).toInt()}-$lang", draw(window.first, window.second, Density(dots, scale), lang, waits = 3) {
                     Row(Modifier.fillMaxSize().background(LocalRoshanColors.current.pageBg)) {
                         SectionRail(section, {})
                         val head = remember { PageHead() }
@@ -184,10 +206,17 @@ class LargeTextProofTest {
             for (scale in listOf(1f, 1.3f, 2f)) page("counter", Section.COUNTER, scale) {
                 CounterSalePane(dao, parties, words, rtl = false, shopName = "Al-Noor Agri Store", currency = "Rs", reload = 0, onChanged = {}, onReceipt = {}, keys = KeyActions(), draft = ticket)
             }
+            // The smallest window the app allows (900 x 520), at the normal size: the ticket's names stand over their boxes.
+            page("small-counter", Section.COUNTER, 1f, window = 900 to 488, dots = 1f) {
+                CounterSalePane(dao, parties, words, rtl = false, shopName = "Al-Noor Agri Store", currency = "Rs", reload = 0, onChanged = {}, onReceipt = {}, keys = KeyActions(), draft = ticket)
+            }
+            page("small-products", Section.PRODUCTS, 1f, window = 900 to 488, dots = 1f) { ProductsPane(dao, words) }
             for (scale in listOf(1.3f, 2f)) {
                 page("cashbook", Section.CASHBOOK, scale) { CashbookPane(dao, home) }
                 page("cheques", Section.CHEQUES, scale) { ChequesPane(dao, parties, words, home) {} }
                 page("bills", Section.BILLS, scale) { BillsPane(dao, parties, words, home) {} }
+                page("products", Section.PRODUCTS, scale) { ProductsPane(dao, words) }
+                page("stock", Section.STOCK, scale) { InventoryPane(dao, words, reload = 0) {} }
                 page("ratelist", Section.RATES, scale) { RateListPane(dao, words, rtl = false, shopName = "Al-Noor Agri Store") }
 
                 for (lang in listOf("en", "ur", "in")) {

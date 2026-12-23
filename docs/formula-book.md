@@ -130,10 +130,10 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F13 Profit (Insights, Hudhud)
 - Function: `data/Profit.kt::Profit.between`, `data/Profit.kt::Profit.thisMonth`, `data/Profit.kt::Profit.lastMonth`, `data/MonthWindow.kt::MonthWindow.done`
-- Reads: profitSaleLinesBetween (khata lines only), soldLinesBetween and returnedLinesBetween (every counter ticket and return, tax out; A-01, 22 Dec 2026), profitPurchaseLinesBefore, cashbookExpensesBetween, staffPaidBetween
+- Reads: the khata's lines as F10 reads them (KhataSales; BC-2620), soldLinesBetween and returnedLinesBetween (every counter ticket and return, tax out; A-01, 22 Dec 2026), profitPurchaseLinesBefore, cashbookExpensesBetween, staffPaidBetween
 - Window: [from,to); this month is the month start up to now [first, now + 1) and today the day so far [midnight, now + 1) (MonthWindow, D15-19, BC-1360 and BC-1361 fixed 16 Dec 2026: the page's and the cards' profit took the whole calendar month); last month whole
 - Left out: Qarz-e-Hasna, refunds; walk-in 'Return' refunds not expense
-- Rounding: khata revenue qty*rate*charged UNROUNDED; Money.round of totals
+- Rounding: each khata line to the coin, as F10 (BC-2620); Money.round of totals
 - Gate: REPORTS (Hudhud)
 - Shown on: Insights profit card, Hudhud profit answers
 - Confidence: VERIFIED
@@ -280,7 +280,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 
 ### F28 Z report profit
 - Function: `data/ZReport.kt::ZReport.profit`
-- Reads: counter tickets only: counterSales minus tax minus cost
+- Reads: counter tickets only: counterSales minus round-off (BC-2621) minus tax minus cost
 - Window: working day
 - Left out: khata sales not included (by design)
 - Rounding: Money.round

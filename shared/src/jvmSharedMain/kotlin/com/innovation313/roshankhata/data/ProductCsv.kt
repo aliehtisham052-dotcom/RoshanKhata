@@ -223,12 +223,20 @@ object ProductCsv {
 /**
  * Barcodes the shop prints itself (POS Phase 2): an EAN-13 in the
  * store-internal range (first digit 2, as supermarkets label their own
- * goods), built from the product's id so it never repeats, with the
+ * goods), built from the product's identity across devices (its uid), with the
  * standard check digit so any scanner accepts it.
  */
 object Barcodes {
-    fun internalEan13(productId: Long): String {
-        val body = "2" + productId.toString().padStart(11, '0').takeLast(11)
+    /**
+     * The shop's own code for the product [identity], the [step]th choice (23 Dec 2026, H7-10): it was built from the row's
+     * number, which every device counts for itself, so two computers of one shop printed one code on two products. The same
+     * product gets the same code on every device. The code begins "20": a scale's labels begin "21" or what the owner set
+     * ([ScaleCode]), and must not be met by chance. Codes given before stay as they are.
+     */
+    fun internalEan13(identity: String, step: Int = 0): String {
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest("$identity#$step".toByteArray(Charsets.UTF_8))
+        val number = java.math.BigInteger(1, hash).mod(java.math.BigInteger.TEN.pow(10)).toString().padStart(10, '0')
+        val body = "20$number"
         return body + checkDigit(body)
     }
 

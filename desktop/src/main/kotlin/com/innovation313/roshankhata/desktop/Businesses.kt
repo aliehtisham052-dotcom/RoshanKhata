@@ -71,6 +71,21 @@ class Businesses(private val home: File) {
         }
     }
 
+    /** Transfers of stock between these shops that a power cut may have left half written ([settleTransfers]). */
+    val transferMarks = com.innovation313.roshankhata.data.TransferMarks(home)
+
+    /** At the start, with [open] the book of the shop [openId]: every half-written transfer is put right (23 Dec 2026, RK-031). */
+    suspend fun settleTransfers(openId: Long, open: com.innovation313.roshankhata.data.KhataDao): Int = transferMarks.settleAll { from, to, block ->
+        val listed = list().map { it.id }
+        val there = listOf(from, to).all { it in listed && dbFile(it).isFile }
+        if (there) {
+            val opened = ArrayList<com.innovation313.roshankhata.data.KhataDatabase>()
+            fun book(id: Long) = if (id == openId) open else DesktopDatabase.open(dbFile(id)).also { opened += it }.khataDao()
+            try { block(book(from), book(to)) } finally { opened.forEach { it.close() } }
+        }
+        there
+    }
+
     fun dbFile(id: Long) = File(home, if (id == 1L) "khata.db" else "khata_b$id.db")
     fun settingsFile(id: Long) = File(home, if (id == 1L) "shop.properties" else "shop_b$id.properties")
 
@@ -156,7 +171,7 @@ class Businesses(private val home: File) {
      * business before KEY_HIGHEST was kept still has that shop's copies, pictures or settings lying there.
      */
     fun leftoverMax(): Long {
-        val top = Regex("""^(?:khata_b(\d+)\.db.*|shop_b(\d+)\.properties.*|card_b(\d+)\.properties.*|poster_b(\d+)\.properties.*|party_photos_b(\d+)|entry_signatures_b(\d+)|reminders_b(\d+)\.properties.*|aliases_b(\d+)\.txt.*|counter_ticket_(\d+)\.txt.*)$""")
+        val top = Regex("""^(?:khata_b(\d+)\.db.*|shop_b(\d+)\.properties.*|card_b(\d+)\.properties.*|poster_b(\d+)\.properties.*|party_photos_b(\d+)|entry_signatures_b(\d+)|reminders_b(\d+)\.properties.*|aliases_b(\d+)\.txt.*|counter_ticket_(\d+)\.(?:txt|found-).*)$""")
         val inHome = home.listFiles()?.mapNotNull { f -> top.find(f.name)?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() }?.toLongOrNull() }.orEmpty()
         val folder = Regex("""^b(\d+)$""")
         val inDirs = listOf("daily", "profile").flatMap { d ->
@@ -365,7 +380,7 @@ fun BusinessesDialog(
                     Modifier.fillMaxWidth().background(Look.warnTint, Look.card).padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(word(W.shops_found, lost.joinToString(", ") { it.name ?: (unnamed + " " + it.id) }), Modifier.weight(1f), color = c.ink, fontSize = 13.sp)
+                    Text(word(W.shops_found, lost.joinToString(", ") { it.name?.let { n -> Format.isolate(n) } ?: (unnamed + " " + it.id) }), Modifier.weight(1f), color = c.ink, fontSize = 13.sp)
                     FluentButton(word(W.restore), {
                         saving.run(scope) {
                             withContext(Dispatchers.IO) { businesses.addBack(lost) }

@@ -6,7 +6,9 @@ import com.innovation313.roshankhata.data.SaleRegisterRow
 import com.innovation313.roshankhata.data.ShopCountry
 import com.innovation313.roshankhata.data.taxLabelFor
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
 import java.awt.Color
 import java.util.Date
@@ -31,13 +33,17 @@ class RegisterPrint(
     private val purchases: List<PurchaseRegisterRow>,
     made: Long = System.currentTimeMillis(),
     /** Whose register: an agri or medical shop's is signed by the dealer and the inspector, any other by its owner. */
-    private val style: com.innovation313.roshankhata.data.RegisterStyle = com.innovation313.roshankhata.data.RegisterStyle.AGRI
+    private val style: com.innovation313.roshankhata.data.RegisterStyle = com.innovation313.roshankhata.data.RegisterStyle.AGRI,
+    /** Sales left out because no goods were written, said under the total (BC-2508). */
+    private val leftOut: com.innovation313.roshankhata.data.AmountOnlySales = com.innovation313.roshankhata.data.AmountOnlySales()
 ) : PhoneSheet(rtl) {
 
     private val madeAt = DateWords.formatter("dd MMM yyyy, HH:mm").format(Date(made))
     private val salesTotal = sales.sumOf { it.amount }
     private val purchaseTotal = purchases.sumOf { it.lineAmount ?: 0.0 }
     private val missingRate = purchases.count { it.rate == null }
+    /** The names of the rows that are a sum and no goods ([PurchaseRegisterRow.isSum]). */
+    private val sumWords = setOf(W.register_adjustment, W.register_bill_no_items, W.register_sent_back).map { words.text(it) }.toSet()
 
     companion object {
         /**
@@ -52,7 +58,7 @@ class RegisterPrint(
                     else -> country.taxLabelFor(words.text(W.tax_number_label)) + ": " + n
                 }
             }
-            return listOfNotNull(address?.trim()?.takeIf { it.isNotEmpty() }, tax).joinToString(" · ").ifEmpty { null }
+            return listOfNotNull(address?.trim()?.takeIf { it.isNotEmpty() }, tax).dotted().ifEmpty { null }
         }
     }
 
@@ -73,11 +79,15 @@ class RegisterPrint(
         note(listOf(words.text(W.pdf_reg_note_1), words.text(W.pdf_reg_note_2)))
 
         section(words.text(W.pdf_rep_summary))
-        line(words.text(W.pdf_reg_sales_lines), sales.size.toString())
-        line(words.text(W.pdf_reg_total_sales), Format.money(salesTotal), font(11f, true))
-        line(words.text(W.pdf_reg_purchase_lines), purchases.size.toString())
-        line(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), font(11f, true))
-        if (missingRate > 0) line(words.text(W.pdf_reg_no_rate_lines), missingRate.toString(), font(11f), GREY)
+        val widestSum = maxOf(widest(listOf(sales.size, purchases.size, missingRate).map { it.toString() }, font(11f)),
+            widest(listOf(Format.money(salesTotal), Format.signedIfNegative(purchaseTotal)), font(11f, true)))
+        line(words.text(W.pdf_reg_sales_lines), sales.size.toString(), widest = widestSum)
+        line(words.text(W.pdf_reg_total_sales), Format.money(salesTotal), font(11f, true), widest = widestSum)
+        val notCounted = if (leftOut.any) wrap(registerLeftOut(words, leftOut), font(9f), PAGE_W - 2 * MARGIN - 8.0) else emptyList()
+        notCounted.forEach { text(it, MARGIN, y - 2.0, font(9f), GREY); y += 12.0 }
+        line(words.text(W.pdf_reg_purchase_lines), purchases.size.toString(), widest = widestSum)
+        line(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), font(11f, true), widest = widestSum)
+        if (missingRate > 0) line(words.text(W.pdf_reg_no_rate_lines), missingRate.toString(), font(11f), GREY, widest = widestSum)
         divider()
 
         val rowDay = DateWords.formatter("dd MMM yy")
@@ -89,7 +99,7 @@ class RegisterPrint(
         val amountWord = words.text(W.pdf_reg_col_amount)
 
         // A register's rows: date, the party, the amount, and what it was on the line under the name.
-        fun rows(count: Int, continued: String, column: String, row: (Int) -> Triple<Long, String, Pair<String?, String>>) {
+        fun rows(count: Int, continued: String, column: String, widest: Double, row: (Int) -> Triple<Long, String, Pair<String?, List<String>>>) {
             val head = listOf(Triple(dateWord, xDate, false), Triple(column, xName, false), Triple(amountWord, xAmount, true))
             tableHead(head)
             for (i in 0 until count) {
@@ -104,19 +114,20 @@ class RegisterPrint(
                 val base = y + 13.0
                 text(rowDay.format(Date(date)), xDate, base, font(9f), GREY)
                 text(fit(who, font(11f), nameRoom), xName, base, font(11f), Color.BLACK)
-                if (amount != null) text(amount, xAmount, base, font(11f), Color.BLACK, end = true)
-                else text("—", xAmount, base, font(11f), GREY, end = true)
-                text(fit(sub, font(9f), xAmount - xName), xName, base + 12.0, font(9f), GREY)
+                if (amount != null) text(amount, xAmount, base, font(11f), Color.BLACK, end = true, widest = widest)
+                else text("—", xAmount, base, font(11f), GREY, end = true, widest = widest)
+                // Cut before it is sealed (BC-2850): each fact keeps its own label in a right-to-left register.
+                text(Format.dottedCut(sub) { fit(it, font(9f), xAmount - xName) }, xName, base + 12.0, font(9f), GREY)
                 y += 30.0
             }
         }
 
-        fun total(label: String, value: String) {
+        fun total(label: String, value: String, widest: Double) {
             turnFor(20.0)
             rule(MARGIN, PAGE_W - MARGIN, y)
             y += 16.0
             text(label, MARGIN + 4.0, y, font(11f, true), Color.BLACK)
-            text(value, PAGE_W - MARGIN - 4.0, y, font(11f, true), Color.BLACK, end = true)
+            text(value, PAGE_W - MARGIN - 4.0, y, font(11f, true), Color.BLACK, end = true, widest = widest)
             y += 8.0
         }
 
@@ -127,7 +138,9 @@ class RegisterPrint(
             text(words.text(W.pdf_reg_no_sales), MARGIN, y, font(11f), GREY)
             y += 18.0
         } else {
-            rows(sales.size, words.text(W.pdf_reg_section_sales_cont), words.text(W.pdf_reg_col_customer)) { i ->
+            // The amounts and their total stand under each other's last digit, whichever way the sheet runs.
+            val widestAmount = maxOf(widest(sales.map { Format.money(it.amount) }, font(11f)), widest(listOf(Format.money(salesTotal)), font(11f, true)))
+            rows(sales.size, words.text(W.pdf_reg_section_sales_cont), words.text(W.pdf_reg_col_customer), widestAmount) { i ->
                 val s = sales[i]
                 val sub = listOfNotNull(
                     s.itemName?.takeIf { it.isNotBlank() },
@@ -135,10 +148,16 @@ class RegisterPrint(
                     s.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
                     s.company?.takeIf { it.isNotBlank() },
                     s.refNumber?.takeIf { it.isNotBlank() }
-                ).joinToString(" · ").ifEmpty { "—" }
+                ).ifEmpty { listOf("—") }
                 Triple(s.date, s.partyName, Format.money(s.amount) to sub)
             }
-            total(words.text(W.pdf_reg_total_sales), Format.money(salesTotal))
+            total(words.text(W.pdf_reg_total_sales), Format.money(salesTotal), widestAmount)
+        }
+        // Under the sales themselves too, where the total is read (and under "no sales" when none had its goods).
+        if (notCounted.isNotEmpty()) {
+            turnFor(12.0 * notCounted.size + 6.0)
+            y += 6.0
+            notCounted.forEach { text(it, MARGIN + 4.0, y, font(9f), GREY); y += 12.0 }
         }
 
         // ---- 2. Purchases ----
@@ -153,23 +172,25 @@ class RegisterPrint(
             text(words.text(W.pdf_reg_no_purchases), MARGIN, y, font(11f), GREY)
             y += 18.0
         } else {
-            rows(purchases.size, words.text(W.pdf_reg_section_purchases_cont), words.text(W.pdf_reg_col_supplier)) { i ->
+            val widestAmount = maxOf(widest(purchases.mapNotNull { p -> p.lineAmount?.let { Format.signedIfNegative(it) } }, font(11f)),
+                widest(listOf(Format.signedIfNegative(purchaseTotal)), font(11f, true)))
+            rows(purchases.size, words.text(W.pdf_reg_section_purchases_cont), words.text(W.pdf_reg_col_supplier), widestAmount) { i ->
                 val p = purchases[i]
                 val sub = listOfNotNull(
                     p.itemName,
                     // A whole bill, a difference or goods sent back has no quantity of its own (22 Dec 2026, H5-02).
-                    p.unit?.let { Format.qty(p.quantity, it) },
-                    p.rate?.takeIf { p.unit != null }?.let { "@ " + Format.money(it) },
+                    Format.qty(p.quantity, p.unit).takeIf { !p.isSum(sumWords) },
+                    p.rate?.takeIf { !p.isSum(sumWords) }?.let { "@ " + Format.money(it) },
                     p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
                     p.expiryDate?.let { words.text(W.pdf_reg_expiry, rowDay.format(Date(it))) },
                     p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, it) }
-                ).joinToString(" · ")
+                )
                 Triple(p.date, p.supplierName, p.lineAmount?.let { Format.signedIfNegative(it) } to sub)
             }
-            total(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal))
+            total(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), widestAmount)
             if (missingRate > 0) {
                 y += 12.0
-                text(words.text(W.pdf_reg_missing_rate, missingRate), MARGIN + 4.0, y, font(9f), GREY)
+                text(words.plural(WP.register_missing_rate, missingRate, missingRate), MARGIN + 4.0, y, font(9f), GREY)
                 y += 6.0
             }
         }

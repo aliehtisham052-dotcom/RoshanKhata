@@ -20,6 +20,11 @@ data class MonthSale(
     val total: Double
 )
 
+/** Entries given to customers with only an amount written, no goods ([KhataDao.amountOnlySalesBetween]): how many, and their sum. */
+data class AmountOnlySales(val count: Int = 0, val total: Double = 0.0) {
+    val any: Boolean get() = count > 0
+}
+
 /**
  * Everything the Sale Insights screen shows, gathered in one place.
  *
@@ -40,7 +45,9 @@ data class SaleInsights(
     val todayReceived: Double = 0.0,
     val todayCount: Int = 0,
     /** The last 12 months, oldest first; the month in progress, so far (MonthWindow), at the end. */
-    val monthlySales: List<MonthSale> = emptyList()
+    val monthlySales: List<MonthSale> = emptyList(),
+    /** What of [thisMonthTotal] was written as an amount only: the Sales & purchase register leaves it out and says so (BC-2508). */
+    val amountOnly: AmountOnlySales = AmountOnlySales()
 ) {
     /**
      * The month-on-month change as a whole percentage, or null when there is nothing
@@ -128,7 +135,8 @@ object Insights {
             // The day so far with the moment of reading, as 'Given today' and the assistant's cards (BC-1413, 16 Dec 2026).
             todayReceived = dao.customerReceivedBetween(today, now + 1),
             todayCount = dao.entryCountBetween(today, now + 1),
-            monthlySales = lastTwelveMonths(dao, now, tz)
+            monthlySales = lastTwelveMonths(dao, now, tz),
+            amountOnly = dao.amountOnlySalesBetween(thisStart, thisEnd)
         )
     }
 }

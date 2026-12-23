@@ -38,8 +38,8 @@ class CheckLogOwnerOnlyTest {
         val settings = read("ui/HudhudVoiceSheet.kt")
         val check = settings.substring(settings.indexOf("private fun startCheck()"), settings.indexOf("private fun showMicReport()"))
         assertTrue(check.indexOf("if (!HudhudCheck.available(ctx))") in 0 until check.indexOf("swCheck.isEnabled = false"))
-        // The switch, Share and Clear each ask again at the tap.
-        assertEquals(4, Regex("stillOwner\\(\\)").findAll(check).count())
+        // The switch, Share and Clear each ask again at the tap, and Clear once more after its question.
+        assertEquals(5, Regex("stillOwner\\(\\)").findAll(check).count())
     }
 
     @Test

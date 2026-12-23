@@ -1,8 +1,11 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.data.ProductCsv
 import com.innovation313.roshankhata.data.ProductName
+import com.innovation313.roshankhata.data.Role
+import com.innovation313.roshankhata.data.Staff
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.desktopWords
 import org.junit.Assert.assertEquals
@@ -45,6 +48,29 @@ class ProductPriceAuditTest {
             assertTrue(page, p.contains("ProductEditDialog(dao, it, editingBy)"))
         }
         assertTrue(s.contains("dao.editProduct(product, updated, allowedBy = allowedBy)"))
+    }
+
+    /** BC-2580: the rule the phone's form keeps too. */
+    @Test
+    fun `the PIN that opened a product opens its price boxes, and nothing else does for a cashier`() {
+        try {
+            assertTrue("the owner", mayPriceProduct(null))
+            Access.signIn(Staff(id = 3, name = "Test Manager", role = Role.MANAGER, monthlySalary = 0.0))
+            assertTrue("a manager", mayPriceProduct(null))
+            Access.signIn(Staff(id = 7, name = "Test Cashier", role = Role.CASHIER, monthlySalary = 0.0))
+            assertFalse("a cashier alone", mayPriceProduct(null))
+            assertFalse("no name is no PIN", mayPriceProduct(" "))
+            assertTrue("a cashier, the product opened by a PIN", mayPriceProduct("Test Manager"))
+        } finally {
+            Access.signOut()
+        }
+        val s = paneSource("ProductEdit.kt")
+        assertTrue(s.contains("val mayPrice = mayPriceProduct(allowedBy)"))
+        assertEquals("cash, credit, cost, pack price, tax", 5, Regex("enabled = mayPrice,").findAll(s).count())
+        assertTrue("what it cost stays hidden, PIN or not", s.contains("if (!seesCost) Outlined(word(W.cost_owner_only)"))
+        assertTrue("the price's row names whose PIN", s.contains("changes.joinToString(\", \") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy)"))
+        // The last edit's PIN never reaches a new product's form.
+        assertTrue(paneSource("RecordsPanes.kt").contains("normalisedName = \"\"); editingBy = null }"))
     }
 
     @Test

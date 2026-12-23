@@ -208,8 +208,8 @@ class ZakatActivity : BaseActivity() {
                 Calc.trim(Zakat.nisabWeight(useGold, perTola)) + " " +
                     getString(if (perTola) R.string.unit_tola else R.string.unit_gram),
                 getString(if (useGold) R.string.metal_gold else R.string.metal_silver),
-                Format.money(price),
-                Format.money(nisab)
+                Format.moneyLtr(price),
+                Format.moneyLtr(nisab)
             )
         } else {
             getString(R.string.nisab_enter_price)

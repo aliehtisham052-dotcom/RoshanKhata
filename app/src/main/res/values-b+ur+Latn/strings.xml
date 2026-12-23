@@ -141,8 +141,8 @@
     <string name="followup_title">Wusooli</string>
     <string name="followup_subtitle">Kis se wusool karna hai — pehle jin ka waada aa gaya, phir der karne wale</string>
     <plurals name="followup_summary">
-        <item quantity="one">%1$d gahak ke zimme aap ka · kul %2$s</item>
-        <item quantity="other">%1$d gahak ke zimme aap ka · kul %2$s</item>
+        <item quantity="one">%1$d gahak se lene hain · kul %2$s</item>
+        <item quantity="other">%1$d gahak se lene hain · kul %2$s</item>
     </plurals>
     <plurals name="followup_last_ago">
         <item quantity="one">Aakhri len-den %1$d din pehle</item>
@@ -489,6 +489,9 @@
     <string name="edit_cheque">Cheque edit karein</string>
     <string name="cheque_reopen">Wapas Pending karein</string>
     <string name="cheque_reopened">Cheque dobara pending hai</string>
+    <string name="cheque_take_back">Clear hona wapas lein</string>
+    <string name="cheque_take_back_message">%1$s ke khate mein %2$s ki adaigi Recycle Bin mein chali jayegi, aur balance phir wohi hoga jo pehle tha. Agar bank ne cheque wapas kiya hai to “Bounce Nishan Zad Karein” chunein. Agar ghalti se clear hua tha to “Wapas Pending karein” chunein.</string>
+    <string name="cheque_taken_back">Clear hona wapas le liya gaya. Adaigi Recycle Bin mein hai.</string>
     <string name="cheque_edit_not_pending">Mehfooz nahi hua: ye cheque ab pending nahi. Is dauran ye clear, bounce ya cancel ho chuka hai.</string>
     <string name="mark_cleared">Clear Nishan Zad Karein</string>
     <string name="mark_bounced">Bounce Nishan Zad Karein</string>
@@ -686,8 +689,8 @@
     <string name="business_rename">Business ka naam badlein</string>
     <string name="business_delete">Business delete karein</string>
     <string name="business_delete_confirm_title">%1$s delete karein?</string>
-    <string name="business_delete_confirm_body">%1$d gahak, balance %2$s. Is business ki har entry, photo aur invoice is phone se hamesha ke liye hata di jayegi. Agar Drive backup maujood hai to use chheda nahi jayega. Ye wapas nahi ho sakta.</string>
-    <string name="business_delete_confirm_body_pc">%1$d gahak, balance %2$s. Is business ki har entry, photo aur invoice, aur is ki rozana copies, is computer se hamesha ke liye hata di jayengi. Chune hue folder (USB ya Google Drive) ki copies, agar hon, chheri nahi jayengi. Ye wapas nahi ho sakta.</string>
+    <string name="business_delete_confirm_body">%1$d gahak aur supplier, balance %2$s. Is business ki har entry, photo aur invoice is phone se hamesha ke liye hata di jayegi. Agar Drive backup maujood hai to use chheda nahi jayega. Ye wapas nahi ho sakta.</string>
+    <string name="business_delete_confirm_body_pc">%1$d gahak aur supplier, balance %2$s. Is business ki har entry, photo aur invoice, aur is ki rozana copies, is computer se hamesha ke liye hata di jayengi. Chune hue folder (USB ya Google Drive) ki copies, agar hon, chheri nahi jayengi. Ye wapas nahi ho sakta.</string>
     <string name="business_delete_type_hint">Confirm karne ke liye \"%1$s\" likhein</string>
     <string name="business_delete_done">%1$s delete ho gaya</string>
     <string name="erase_all_button">Sara data mitayein</string>
@@ -880,7 +883,6 @@
     <string name="invoice_row_unit_hint">Unit</string>
     <string name="invoice_customer_required">Pehle gahak ka naam darj karein.</string>
     <string name="invoice_needs_item">Pehle kam az kam ek cheez shamil karein.</string>
-    <string name="invoice_saved">Invoice mehfooz ho gayi.</string>
     <string name="invoice_total">Kul: %1$s</string>
     <string name="invoice_received_line">Wusool: %1$s</string>
     <string name="invoice_balance_due_line">Baqaya raqam: %1$s</string>
@@ -895,7 +897,6 @@
     <string name="invoice_whatsapp_pc">PDF save ho gayi aur us ka folder khul gaya hai: %1$s\n\nGahak ki WhatsApp chat aap ke browser ke zariye khulti hai. File ko kheench kar chat mein daalein, ya wahan + button se lagayein.</string>
     <string name="invoice_template_teal">Teal Corporate — mukammal business invoice</string>
     <string name="number_words_language" translatable="false">ur-Latn</string>
-    <string name="invoice_swipe_designs">Mazeed design dekhne ke liye swipe karein — %2$d mein se %1$d</string>
     <string name="invoice_template_black_gold">Black &amp; Gold — premium, jewellers ke liye</string>
     <string name="invoice_template_gradient">Modern Gradient — roshan, salon ke liye</string>
     <string name="invoice_template_green_retail">Green Retail — mukhtasar, general store ke liye</string>
@@ -1050,6 +1051,7 @@
     <string name="insights_up">\u25b2 Pichhle mahine ke inhi dinon se %1$d%% zyada (%2$s)</string>
     <string name="insights_down">\u25bc Pichhle mahine ke inhi dinon se %1$d%% kam (%2$s)</string>
     <string name="insights_no_compare">Farokht ka pehla mahina \u2014 muwazne ke liye abhi kuch nahi.</string>
+    <string name="insights_amount_only">Is mein se sirf raqam wale indiraaj, jin mein maal nahi likha: %1$d · %2$s. Khareed o farokht ka register inhein shumar nahi karta.</string>
     <string name="insights_no_products">Is mahine koi product darj nahi. Entry karte waqt product ka naam likhein to ye nazar aayega.</string>
     <string name="insights_no_sales">Is mahine abhi koi farokht darj nahi.</string>
     <string name="insights_privacy_note">Ye hisaab aap ke phone par hi nikala jata hai.</string>
@@ -1277,9 +1279,8 @@
     <string name="hudhud_limit_manager">Counter wale phone par ye sirf malik ya manager ke PIN se khulta hai.</string>
     <string name="hudhud_limit_owner">Counter wale phone par ye sirf malik ke PIN se khulta hai.</string>
     <string name="hudhud_quiet">Home par balance chhupa hai, is liye main raqam yahan likhta hoon, bolta nahi.</string>
-    <string name="hudhud_no_voice">Is phone mein is zaban ki awaaz nahi. Jawab yahan likha hai; awaaz ki settings se awaaz li ja sakti hai.</string>
+    <string name="hudhud_no_voice">Is phone mein is zaban ki awaaz nahi. Jawab yahan likha hai; Hudhud ki settings se awaaz li ja sakti hai.</string>
     <string name="hudhud_listen_local_switch">Sirf isi phone par sunein (kabhi online nahi)</string>
-    <string name="hudhud_listen_local_help">On: aap ki baat ko sirf yahi phone alfaaz mein badalta hai, kabhi koi online service nahi. Band: jahan ye phone aap ki zaban khud na samajh sake, Hudhud ek baar poochhta hai ke kya Google ki online service istemal karein; aap ki haan par bolte waqt aap ki awaaz Google ko jati hai.</string>
     <string name="hudhud_listen_local_pack">Sirf isi phone par: apni zaban download karein to Hudhud sun sakega.</string>
     <string name="hudhud_listen_local_none">Sirf isi phone par: ye phone is zaban ko khud nahi sun sakta. Apna sawal likh dein, ya ye setting band kar dein.</string>
     <string name="hudhud_voice_on">Hudhud ki awaaz chalu hai</string>
@@ -1482,10 +1483,10 @@
     <string name="clear_all">Chunao khatam karein</string>
     <string name="insights_today">Aaj</string>
     <string name="insights_today_received">Wasool hue</string>
-    <string name="insights_today_given">Diye gaye</string>
+    <string name="insights_today_given">Farokht</string>
     <plurals name="entries_today">
-        <item quantity="one">Aaj %d entry</item>
-        <item quantity="other">Aaj %d entries</item>
+        <item quantity="one">Aaj khate mein %d entry</item>
+        <item quantity="other">Aaj khate mein %d entries</item>
     </plurals>
     <string name="copy_balance_owed">%1$s: %2$s baqi hain (mujhe lene hain)</string>
     <string name="copy_balance_i_owe">%1$s: %2$s (mujhe dene hain)</string>
@@ -1861,13 +1862,12 @@
     <string name="register_title">Farokht o Khareed register</string>
     <string name="register_subtitle">Ek muddat mein kya aaya, kya gaya</string>
     <string name="register_period_title">MUDDAT</string>
-    <string name="register_download">PDF download karein</string>
-    <string name="register_share">PDF share karein</string>
     <string name="register_generating">Register ban raha hai…</string>
     <string name="register_failed">Register nahi ban saka.</string>
     <string name="register_empty">Is muddat mein koi farokht ya khareed nahi. Doosri muddat chunein.</string>
     <string name="register_summary_sales">Farokht: %1$d · %2$s</string>
     <string name="register_summary_purchases">Khareed: %1$d · %2$s</string>
+    <string name="register_left_out">Yahan shumar nahi: gahakon ko diye gaye wo indiraaj jin mein sirf raqam likhi hai, maal nahi: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="one">%1$d khareed line ka rate darj nahi — total mein shamil nahi</item>
         <item quantity="other">%1$d khareed lines ka rate darj nahi — total mein shamil nahi</item>
@@ -2031,7 +2031,6 @@
     <string name="pdf_reg_batch">Batch %1$s</string>
     <string name="pdf_reg_bill">Bill %1$s</string>
     <string name="pdf_reg_expiry">exp %1$s</string>
-    <string name="pdf_reg_missing_rate">%1$d purchase lines ka rate darj nahi tha, is liye wo upar ke total mein shamil nahi.</string>
     <string name="pdf_reg_dealer_sign">Dealer ke dastakhat</string>
     <string name="pdf_reg_inspector_sign">Inspector ke dastakhat</string>
     <string name="pdf_sign_owner">Malik ke dastakhat</string>
@@ -2108,7 +2107,6 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">Gahak</string>
-    <string name="invoice_section_details">Invoice ki tafseel</string>
     <string name="invoice_number_auto_hint">%1$s (khud-ba-khud)</string>
     <string name="invoice_editor_item_count">Items: %1$d</string>
     <string name="invoice_editor_total">Kul %1$s</string>
@@ -2357,7 +2355,7 @@
     <string name="radar_private">Ye sirf aap dekhte hain. Ye isi phone par aap ke apne khate se nikala jata hai aur gahak ko kabhi nahi dikhaya jata.</string>
     <string name="radar_switch_help">Har gahak ke safhe par dikhata hai ke wo aam taur par kaise ada karta hai aur agli adaigi kab mutawaqqa hai. Sirf isi phone par; gahak ise kabhi nahi dekhta.</string>
     <string name="radar_turn_on">Chalu karein</string>
-    <string name="radar_turn_off">Band karein</string>
+    <string name="radar_turn_off">Off karein</string>
     <string name="intro_radar_body">Har gahak aam taur par kaise ada karta hai, aap ke apne khate se, ain us jagah jahan aap udhaar dete hain.</string>
     <string name="intro_radar_s1">Pichhli adaigiyon se seekhta hai</string>
     <string name="intro_radar_s2">Batata hai agli kab mutawaqqa hai</string>
@@ -3604,7 +3602,10 @@
     <string name="product_cost_hint">Khareed qeemat (ikhtiyari)</string>
     <string name="product_low_stock_hint">Stock is par khabardar kare (ikhtiyari)</string>
     <string name="product_barcode_taken">Ye barcode pehle hi %1$s par hai</string>
-    <string name="na_low_stock">%1$s items ka stock kam hai</string>
+    <plurals name="na_low_stock">
+        <item quantity="one">%1$d item ka stock kam hai</item>
+        <item quantity="other">%1$d items ka stock kam hai</item>
+    </plurals>
     <string name="products_export">CSV export</string>
     <string name="products_import">CSV import</string>
     <string name="products_labels">Label print karein</string>
@@ -3780,7 +3781,7 @@
     <string name="access_counter_mode_help">Us phone ya computer ke liye jo staff istemal karta hai: ye lock ho kar khulta hai, har koi apne PIN se sign in karta hai, aur sirf malik ka PIN ise band karta hai. Malik ke apne phone par ise band rakhein.</string>
     <string name="access_counter_off_help">Is device par counter mode band karein? Ye dobara malik ki device ki tarah baghair sign in ke khulegi.</string>
     <string name="access_counter_turn_on">Chalu karein</string>
-    <string name="access_counter_turn_off">Band karein</string>
+    <string name="access_counter_turn_off">Off karein</string>
     <string name="access_counter_now_on">Counter mode chalu hai. Ye device ab lock ho kar khulegi.</string>
     <string name="access_counter_now_off">Counter mode band hai.</string>
     <string name="access_counter_on_label">Counter mode: chalu</string>
@@ -3943,6 +3944,7 @@
     <string name="merge_changed">%1$s qataarein copy mein bhi badli ya hatayi gayin: ye khata apni rakhta hai.</string>
     <string name="merge_written_twice">Dono copies mein nibtaye gaye: %1$s cheque ya order. Ek adaigi ya bill rakha jata hai, doosra Recycle Bin mein jata hai.</string>
     <string name="merge_cheque_bounced">Ek copy mein bounce: %1$s cheque. Yahan bhi bounce maane jate hain, aur un ki likhi hui adaigi Recycle Bin mein jati hai.</string>
+    <string name="merge_cheque_taken_back">Copy mein clear hona wapas liya gaya: %1$s cheque. Ye yahan bhi pending honge, aur har ek ki likhi hui adaigi Recycle Bin mein jayegi.</string>
     <string name="merge_returned_twice">Dono copies mein maal wapas likha gaya, bechay hue se zyada: %1$s counter bill. Baad mein dekh lein.</string>
     <string name="merge_other_shop">Copy ka naam %1$s hai — dekh lein ke ye isi dukaan ka khata hai.</string>
     <string name="merge_done">Copy se %1$s qataarein shamil huin (%2$s ke number badle).</string>
@@ -3998,6 +4000,7 @@
     <string name="audit_import">Import</string>
     <string name="audit_bill_deleted">Bill mitaya gaya</string>
     <string name="audit_bill_edited">Bill badla gaya</string>
+    <string name="audit_bill_line_removed">Bill se ek cheez hatayi gayi</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">Agli adaigi ki tareekh badlein</string>
@@ -4013,7 +4016,7 @@
     <string name="entry_linked_title">Jahan bana tha wahin badlein</string>
     <string name="entry_linked_bill">Ye indiraaj supplier bill ne likha hai. Bill badlein ya mitayein, khata khud saath badal jayega.</string>
     <string name="entry_linked_plan">Ye indiraaj qist plan ki adaigi ne likha hai. Durust karne ke liye pehle qist plan delete karein (us ki adaigiyan khate mein rahengi), phir ye indiraaj badlein.</string>
-    <string name="entry_linked_cheque">Ye indiraaj clear hone wale cheque ne likha hai. Badalna ho to pehle Cheques mein wo cheque delete karein, phir ye indiraaj.</string>
+    <string name="entry_linked_cheque">Ye indiraaj clear hone wale cheque ne likha hai. Ise khatam karna ho to Cheques mein wo cheque kholein aur “Clear hona wapas lein” chunein.</string>
     <string name="entry_linked_sale">Ye indiraaj counter ki sale ne likha hai. Sale mansookh karein ya wapsi karein.</string>
     <string name="entry_linked_return">Ye indiraaj wapsi ne likha hai. Is ke bajaye wapsi mansookh karein.</string>
     <string name="pos_return_void_day_closed">Is wapsi ka din band ho chuka hai, is liye ye mansookh nahi ho sakti. Is ki jagah samaan nayi bikri mein likhein.</string>
@@ -4191,7 +4194,7 @@
     <string name="read_failed">Aap ka khata parha nahi ja saka. Kuch zaya nahi hua. Dobara koshish karein.</string>
     <string name="range_7_days">Pichhle 7 din</string>
     <string name="range_30_days">Pichhle 30 din</string>
-    <string name="plan_you_owe_them">Aap ne inhein %1$s dene hain. Plan us raqam ke liye hota hai jo aap ne leni ho.</string>
+    <string name="plan_you_owe_them">Mujhe inhein %1$s dene hain. Plan us raqam ke liye hota hai jo mujhe leni ho.</string>
     <string name="plan_reopen">Dobara kholein</string>
     <string name="plan_close_confirm">Ye plan mukammal nishan zad karein? Ada hue %1$s, baqi %2$s.</string>
     <string name="pick_which_party">%1$s naam ke do khate hain. List mein se sahi wala chunein.</string>
@@ -4251,8 +4254,10 @@
     <string name="bell_count">Ittilaat, %1$d</string>
     <string name="filter_nothing_found">Is filter mein kuch nahi mila.</string>
     <string name="business_more">%1$s ke mazeed options</string>
-    <string name="followup_people">%1$d log · %2$s wusool karne hain</string>
-    <string name="report_people">%1$d gahak · %2$d supplier</string>
+    <plurals name="followup_people">
+        <item quantity="one">%1$d shakhs · %2$s wusool karne hain</item>
+        <item quantity="other">%1$d log · %2$s wusool karne hain</item>
+    </plurals>
     <string name="due_cheques_split">%1$d bank mein jama karne hain · %2$d aap ke diye hue cash honge</string>
     <string name="pay_date">Adaigi ki tareekh</string>
     <string name="pay_counts_in">Is mahine mein gina jayega: %1$s</string>
@@ -4290,9 +4295,11 @@
     <string name="pos_back_to_ticket">Wapas bill par</string>
     <string name="held_count">Roke hue (%1$d)</string>
     <string name="search_products">Products talash karein</string>
-    <string name="order_items_count">%1$d cheezein</string>
     <string name="close_app_ask">Ye bill mukammal nahi hua. Phir bhi band karein?</string>
-    <string name="clear_ticket_ask">%1$d cheezon ka ye bill khali kar dein?</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="one">%1$d cheez ka ye bill khali kar dein?</item>
+        <item quantity="other">%1$d cheezon ka ye bill khali kar dein?</item>
+    </plurals>
     <string name="entry_removed">Ye indiraaj ab khate mein nahi hai.</string>
     <string name="home_no_entries">Abhi koi indiraaj nahi.</string>
     <string name="loading_quiet">Ek lamha…</string>
@@ -4615,7 +4622,13 @@
     <string name="restore_step_kept_why">Taake aap purani halat par laut sakein</string>
     <string name="restore_step_replaced">Khata backup se badal diya gaya</string>
     <string name="restore_step_photos">Tasveerein wapas aa gayin</string>
+    <string name="restore_step_no_photos">Is backup mein tasveerein nahi thin</string>
     <string name="restore_step_joined">Live sync mein shamil ho gaya</string>
+    <string name="restore_step_checked_failed">Backup jaanch mein theek nahi nikla</string>
+    <string name="restore_step_kept_failed">Ye khata rozana copies mein mehfooz nahi hua</string>
+    <string name="restore_step_replaced_failed">Khata nahi badla gaya</string>
+    <string name="restore_step_photos_failed">Sab tasveerein wapas nahi aayin</string>
+    <string name="restore_step_joined_failed">Live sync mein shamil nahi hua</string>
     <string name="restore_keep_open">Ye mukammal hone tak app khuli rakhein.</string>
     <string name="restore_open_book">Khata kholein</string>
     <string name="restore_not_done">Bahal nahi hua</string>
@@ -4747,6 +4760,7 @@
     <string name="audit_cheque_bounced">Cheque bounce nishan zad hua</string>
     <string name="audit_cheque_cancelled">Cheque mansookh nishan zad hua</string>
     <string name="audit_cheque_reopened">Cheque dobara pending</string>
+    <string name="audit_cheque_uncleared">Cheque ka clear hona wapas liya gaya</string>
     <string name="audit_cheque_edited">Cheque durust kiya gaya</string>
     <string name="cheque_delete_confirm">Ye cheque delete karein? Ye list se hat jayega. Isse pehle se darj adaigi khate mein rahegi.</string>
     <string name="audit_party_type">Gahak/supplier ki qism badli gayi</string>
@@ -4840,8 +4854,8 @@
     <string name="hudhud_send">Bhejein</string>
     <string name="hudhud_conversation_wait">Main yahin hoon — dobara baat karni ho to microphone dabayein.</string>
     <string name="hudhud_voice_failed">Is dafa phone ki awaaz nahi chali. Dobara sunein dabayein.</string>
-    <string name="hudhud_voice_title">Hudhud ki awaaz</string>
-    <string name="hudhud_voice_help">Hudhud aap ke phone ki apni awaazon mein bolta hai. Yeh internet ke baghair chalti hain aur app ka size nahi barhati.</string>
+    <string name="hudhud_voice_title">Hudhud ki settings</string>
+    <string name="hudhud_voice_note">Phone ki apni awaazen, internet ke baghair. Chunte hi sunein.</string>
     <string name="hudhud_call_me">Hudhud aap ko kis naam se bulaye?</string>
     <string name="hudhud_call_me_hint">Misaal: Bhaijaan</string>
     <string name="hudhud_style">Bolne ka andaaz</string>
@@ -4852,14 +4866,23 @@
     <string name="hudhud_voice_n">Awaaz %1$s</string>
     <string name="hudhud_voice_more">Mazeed awaazen lein</string>
     <string name="hudhud_voice_none_here">Is phone mein abhi is zaban ki awaaz nahi. Mazeed awaazen lein daba kar muft download karein.</string>
+    <string name="hudhud_voice_none_language">Phones mein abhi is zaban ki awaaz nahi hoti, is liye Hudhud jawab likh kar deta hai. Aap ke phone mein aa jaye to yahan nazar aayegi.</string>
+    <string name="hudhud_voice_try_failed">Is dafa phone ki awaaz nahi chali. Sun kar dekhein dobara dabayein.</string>
+    <string name="hudhud_reset">Awaaz ki asal settings wapas layein</string>
+    <string name="hudhud_reset_ask">Awaaz, bolne ka andaaz, raftaar, talaffuz aur chidiya ki awaazen waisi ho jayengi jaisi app ke saath aayi thin. Aap ka naam, deeni intikhab aur sunne ka tareeqa nahi badlenge.</string>
     <string name="hudhud_voice_try">Sun kar dekhein</string>
     <string name="hudhud_voice_sample">Main Hudhud hoon, aap ki dukaan ka madadgaar. Meri awaaz aisi hai.</string>
     <string name="hudhud_listen_title">Sunne ka tareeqa</string>
     <string name="hudhud_listen_box">Abhi phone ka voice search dabba istemal hota hai. Mic ki ijazat dein to Hudhud khud sunega.</string>
+    <string name="hudhud_listen_allow">Mic ki ijazat dein to Hudhud khud sunega.</string>
     <string name="hudhud_listen_ready">Hudhud khud sunta hai, internet ke baghair bhi.</string>
     <string name="hudhud_listen_pack">Hudhud internet ke saath khud sunta hai. Apni zaban download karein to internet ke baghair bhi sunega.</string>
     <string name="hudhud_listen_online">Hudhud internet ke saath khud sunta hai. Is phone mein is zaban ka offline pack nahi.</string>
-    <string name="hudhud_settings">Awaaz ki settings</string>
+    <string name="hudhud_listen_google">Bolte waqt aap ki awaaz Google ko jati hai.</string>
+    <string name="hudhud_listen_none_here">Ye phone is zaban ko khud nahi sun sakta, is liye mic kaam nahi karega. Apna sawal likh dein, ya ye setting band kar dein.</string>
+    <string name="hudhud_listen_ask_once">Ye phone is zaban ko khud nahi sun sakta. Mic dabayenge to Hudhud ek baar poochhega ke Google istemaal kare ya nahi.</string>
+    <string name="hudhud_listen_try">Ye phone aap ki baat khud samajhne ki koshish karta hai. Na samajh sake to apna sawal likh dein.</string>
+    <string name="hudhud_settings">Hudhud ki settings</string>
     <string name="hudhud_chat_how">Sab theek hai, shukriya. Jo dekhna ho, poochein.</string>
     <string name="hudhud_chat_who">Main Hudhud hoon, aap ki dukaan ka madadgaar. Isi phone par aap ka khata dekh kar likh kar aur bol kar jawab deta hoon.</string>
     <string name="hudhud_chat_thanks">Koi baat nahi.</string>
@@ -4932,6 +4955,11 @@
     <string name="hudhud_l_balance">Balance</string>
     <string name="hudhud_side_get">Aap ko milenge</string>
     <string name="hudhud_side_give">Aap ko dene hain</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">Aam gahak</string>
+    <string name="hudhud_voided">Mansookh</string>
+    <string name="hudhud_cash_out">Naqd ikhraj (khata + cashbook)</string>
+    <string name="hudhud_name_refused">Counter par malik ka naam sirf malik ya manager badal sakta hai. Kuch nahi badla.</string>
     <string name="hudhud_no_phone">%1$s ka koi number mehfooz nahi.</string>
     <string name="hudhud_l_phone">Phone number</string>
     <string name="hudhud_on_screen">Screen par likha hai.</string>
@@ -5014,8 +5042,8 @@
     <string name="hudhud_about_privacy">Aap ka khata isi phone par rehta hai, aur main har jawab yahin nikalta hoon. Jab aap bol kar poochte hain to alfaaz aap ke phone ki awaaz pehchanne wali service sunti hai. Aap ke khate ka kuch bhi phone se bahar nahi jata jab tak aap khud on na karein — backup, sync ya gahak ka khata link.</string>
     <string name="hudhud_about_languages">Main app ki nau zabanein samajhta hoon: English, Urdu, Roman Urdu, Sindhi, Arabic, Farsi, Hindi, Bengali aur Indonesian — likh kar, ya bol kar jahan aap ke phone ki awaaz pehchanne wali service mein wo zaban ho. Main app ki zaban mein jawab deta hoon.</string>
     <string name="hudhud_about_version">Roshan Khata ka version %1$s.</string>
-    <string name="hudhud_owner_unnamed">Aap ne abhi mujhe apna naam nahi bataya. Kahein “mera naam … hai” ya meri awaaz ki settings mein likh dein, main aap ko isi naam se pukaroon ga.</string>
-    <string name="hudhud_owner_named">Main aap ko %1$s kehta hoon. Meri awaaz ki settings mein ise badal sakte hain.</string>
+    <string name="hudhud_owner_unnamed">Aap ne abhi mujhe apna naam nahi bataya. Kahein “mera naam … hai” ya meri settings mein likh dein, main aap ko isi naam se pukaroon ga.</string>
+    <string name="hudhud_owner_named">Main aap ko %1$s kehta hoon. Meri settings mein ise badal sakte hain.</string>
     <string name="hudhud_intro">Main Hudhud hoon, aap ki dukaan ka madadgaar. Apne khate ke baare mein bol kar ya likh kar poochein.</string>
     <string name="hudhud_intro_pc">Main Hudhud hoon, aap ki dukaan ka madadgaar. Apne khate ke baare mein likh kar poochein; jawab yahan likha milega.</string>
     <string name="hudhud_privacy_once_pc">Aap ka khata isi computer par rehta hai. Main har jawab yahin se parh kar deta hoon aur kisi se share nahi karta.</string>
@@ -5024,6 +5052,9 @@
     <string name="hudhud_chat_bye_pc">Phir milenge. Aap ka khata isi computer par mehfooz hai.</string>
     <string name="hudhud_about_app_pc">Roshan Khata isi computer par aap ki dukaan ka khata hai: udhaar aur wusooli, cashbook, stock, bill, invoice aur reports. Koi account nahi chahiye, aur aap ka khata computer se bahar sirf wahin jata hai jo aap khud on karein, jaise chune hue folder mein copy ya sync.</string>
     <string name="hudhud_about_privacy_pc">Aap ka khata isi computer par rehta hai, aur main har jawab yahin nikalta hoon. Aap ke khate ka kuch bhi computer se bahar nahi jata jab tak aap khud on na karein — chune hue folder mein copy, ya sync.</string>
+    <string name="hudhud_about_languages_pc">Main app ki nau zabanein samajhta hoon: English, Urdu, Roman Urdu, Sindhi, Arabic, Farsi, Hindi, Bengali aur Indonesian. In mein se kisi mein bhi likhein. Main app ki zaban mein jawab deta hoon.</string>
+    <string name="hudhud_page_profile_pc">Apni dukaan ke naam par click karein, phir Business Profile. Wahan dukaan ka naam, phone aur pata likhein, aur dukaan ka logo lagayein (ya naam se naya logo tayyar karein), apne dastakhat aur muhar bhi. Invoice, business card aur poster yahin se chhapte hain.</string>
+    <string name="hudhud_page_on_phone">Ye phone wali app mein hai, is computer par nahi. Phone par:</string>
     <string name="hudhud_counted_since_pc">Is computer par %1$s se gina ja raha hai.</string>
     <string name="radar_private_pc">Ye sirf aap dekhte hain. Ye isi computer par aap ke apne khate se nikala jata hai aur gahak ko kabhi nahi dikhaya jata.</string>
     <string name="hudhud_limit_manager_pc">Counter mode mein ye sirf malik ya manager ke PIN se khulta hai.</string>
@@ -5179,11 +5210,12 @@
     <string name="hudhud_bird_ready">Sun raha hoon</string>
     <string name="hudhud_bird_glad">Khushkhabri</string>
     <string name="hudhud_pron_say">Wo Alhamdulillah kaise bole</string>
-    <string name="hudhud_pron_help">Agar awaaz ise ghalat parhe to doosra tareeqa chunein. Har tareeqa chunte hi sunai deta hai.</string>
     <string name="hudhud_pron_sample">Alhamdulillah, aap ka khata theek hai.</string>
     <string name="hudhud_tools_title">Jaanch ke auzaar</string>
     <string name="hudhud_name_say">Wo apna naam kaise bole</string>
-    <string name="hudhud_name_say_help">Agar is phone ki awaaz mein us ka naam theek na lage to doosra tareeqa chunein. Har tareeqa chunte hi sunai deta hai.</string>
+    <string name="hudhud_say_title">Talaffuz theek karein</string>
+    <string name="hudhud_say_help">Koi lafz theek na lage to doosra tareeqa chun kar sunein.</string>
+    <string name="hudhud_way_n">Tareeqa %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">Hudhud ke jawabon ki jaanch</string>
@@ -5197,6 +5229,7 @@
     <string name="hudhud_check_marked_wrong">Ghalat ka nishan lag gaya</string>
     <string name="hudhud_check_share">List bhejein</string>
     <string name="hudhud_check_clear">List saaf karein</string>
+    <string name="hudhud_check_clear_ask">Is list ka har jawab aur nishan mit jayega. Ye wapas nahi aayega.</string>
     <string name="hudhud_check_nothing">List mein abhi koi jawab nahi.</string>
     <string name="hudhud_check_cleared">List saaf ho gayi.</string>
     <string name="hudhud_mic_report">Mic report</string>
@@ -5281,6 +5314,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">Hudhud kahan sune?</string>
     <string name="hudhud_listen_ask_body">Ye phone aap ki zaban khud nahi samajh sakta. Hudhud is ki jagah Google ki online awaaz pehchanne wali service istemaal kar sakta hai: tab bolte waqt aap ki awaaz Google ko jati hai. Ya wo sirf isi phone par rahe, aur aap likh dein.</string>
+    <string name="hudhud_listen_ask_body_ready">Ye phone aap ki zaban khud samajh leta hai, is liye abhi kuch nahi badlega. Agar kabhi na samajh sake to kya Hudhud Google ki online awaaz pehchanne wali service istemaal kare? Tab bolte waqt aap ki awaaz Google ko jati hai.</string>
     <string name="hudhud_listen_ask_online">Google ki online service istemaal karein: aap ki awaaz Google ko jayegi</string>
     <string name="hudhud_listen_ask_type">Likh kar poochhein</string>
     <string name="hudhud_listen_ask_keep">Sirf isi phone par rakhein</string>
@@ -5292,7 +5326,7 @@
     <string name="backup_prot_status_off">Khuli: jis ke paas ye file ho wo aap ka khata parh sakta hai.</string>
     <string name="backup_prot_off_title">Tahaffuz band karein?</string>
     <string name="backup_prot_off_body">Backup files khuli likhi jayein gi. Jise bhi file mil jaye, WhatsApp, USB, gum shuda phone ya email se, wo aap ka poora khata, gahakon aur un ke baqaya samet, parh sakta hai. Sirf tabhi band karein jab aap ko yaqeen ho.</string>
-    <string name="backup_prot_turn_off">Band karein</string>
+    <string name="backup_prot_turn_off">Off karein</string>
     <string name="backup_prot_on_done">Tahaffuz on ho gaya. Backup files lock hon gi.</string>
     <string name="backup_prot_off_done">Tahaffuz band ho gaya. Backup files ab khuli hain: jis ke paas file ho wo aap ka khata parh sakta hai.</string>
     <string name="backup_prot_first_title">Apni backup files mehfooz karein</string>
@@ -5330,9 +5364,19 @@
     <string name="hudhud_about_sent_log">Main ye record nahi rakhta ke kya bheja gaya, is liye nahi bata sakta ke aaj kis ko reminder, PDF ya statement gayi. Follow-up screen par wo reminder nazar aate hain jo aap ne khole.</string>
     <string name="hudhud_about_set_language">Main zaban khud nahi badal sakta. Zaban ki screen kholne ke liye tap karein aur wahin chun lein.</string>
     <string name="hudhud_about_set_pin">Main awaaz ya likh kar koi PIN nahi leta, na badalta hoon. Cashier ka PIN Staff screen par lagta hai. Kholne ke liye tap karein.</string>
-    <string name="hudhud_about_set_voice">Meri awaaz aur wo naam jis se main aap ko bulata hoon, meri awaaz ki settings mein hain. Main inhein khud nahi badal sakta.</string>
+    <string name="hudhud_about_set_voice">Meri awaaz aur wo naam jis se main aap ko bulata hoon, meri settings mein hain. Main inhein khud nahi badal sakta.</string>
     <string name="hudhud_about_set_any">Main settings khud nahi badal sakta. Bataiye kaun si: zaban, PIN, meri awaaz ya dukaan ki tafseel, main jagah dikha dunga.</string>
     <string name="hudhud_about_hear_again">Maaf kijiyega, shayad main aap ki baat poori nahi sun saka. Zara aahista dobara bolein, main poori baat sun kar jawab dunga.</string>
+    <string name="hudhud_about_explain_what">Kya samjhaun? Naam bata dein: koi hisaab, karobar ka koi lafz, ya app ka koi safha.</string>
+    <string name="hudhud_spent_kind">Sirf wo jo cashbook mein is qism ke naam se likha hai.</string>
+    <string name="hudhud_spent_kind_none">In dinon cashbook mein is qism ka koi kharcha nahi likha. Kul kharcha ye hai:</string>
+    <string name="hudhud_tax_title">Aap ki raqam par tax</string>
+    <string name="hudhud_tax_which">%1$s par %2$s tax: tax is raqam mein shamil hai ya is ke upar lagega?</string>
+    <string name="hudhud_tax_on_top">Is ke upar</string>
+    <string name="hudhud_tax_inside">Is mein shamil</string>
+    <string name="hudhud_tax_with">Tax ke sath</string>
+    <string name="hudhud_tax_without">Tax ke baghair</string>
+    <string name="hudhud_tax_note">Raqam aur rate aap ke bataye hue hain. Main koi tax rate mehfooz nahi rakhta.</string>
     <string name="hudhud_about_hear_again_named">Maaf kijiyega %1$s, shayad main aap ki baat poori nahi sun saka. Zara aahista dobara bolein, main poori baat sun kar jawab dunga.</string>
     <string name="hudhud_about_listening">Ji, main sun raha hoon. Poori baat boliye.</string>
     <string name="hudhud_about_listening_named">Ji %1$s, main sun raha hoon. Poori baat boliye.</string>
@@ -5700,7 +5744,10 @@
     <string name="audit_scheme_claimed">Scheme ka claim mila hua likha gaya</string>
     <string name="audit_scheme_unclaimed">Scheme ke claim ka nishan hataya gaya</string>
     <string name="ticket_found_title">Ek adhoora bill mila hai</string>
-    <string name="ticket_found_text">Ye bill khula tha jab app band hui (%2$s). Is mein %1$d items hain aur ye save nahi hua. Ise counter par wapas layein?</string>
+    <plurals name="ticket_found_text">
+        <item quantity="one">Ye bill khula tha jab app band hui (%2$s). Is mein %1$d item hai aur ye save nahi hua. Ise counter par wapas layein?</item>
+        <item quantity="other">Ye bill khula tha jab app band hui (%2$s). Is mein %1$d items hain aur ye save nahi hua. Ise counter par wapas layein?</item>
+    </plurals>
     <string name="ticket_found_back">Wapas layein</string>
     <string name="ticket_found_drop">Phenk dein</string>
     <string name="printer_beep">Barcode scan par beep bajaye</string>
@@ -5741,6 +5788,10 @@
     <string name="hudhud_chat_bye_warm_pc">Khuda hafiz. Aap ka khata isi computer par mehfooz hai.</string>
     <string name="hudhud_chat_doing">Aap ka khata sambhal raha hoon. Kisi ka hisaab dekhna ho to naam batayein.</string>
     <string name="hudhud_chat_small">Aap se baat kar ke acha laga. Khate ka koi kaam ho to bata dijiye.</string>
+    <string name="hudhud_chat_sorry">Koi baat nahi. Jo dekhna ho, poochein.</string>
+    <string name="hudhud_chat_scold">Maaf kijiye. Ek baar phir batayein kya dekhna hai, main dobara dekhta hoon.</string>
+    <string name="hudhud_chat_low">Umeed hai jald sab behtar ho jaye ga. Khate ka koi kaam ho to bata dijiye.</string>
+    <string name="hudhud_chat_wish">Shukriya, aap ko bhi mubarak ho.</string>
     <string name="hudhud_can_voice">Meri awaaz: “dobara bolo”, “ahista bolo”, “tez bolo”, “chup ho jao”, “awaaz band karo” ya “awaaz chalao”</string>
     <string name="hudhud_faith_told_tawheed_1">Islam mein Allah ek hai — us ka koi shareek nahi aur koi us jaisa nahi. Yehi Tawheed hai, Islam ki buniyad. Surah Al-Ikhlas ka aaghaz hai: “Farma dijiye: woh Allah ek hai.”</string>
     <string name="hudhud_faith_told_tawheed_2">Quran aql ki daleel bhi deta hai: agar aasmanon aur zameen mein Allah ke siwa aur mabood hote to dono bigad jaate (21:22). Aur hudhud ne Hazrat Sulaiman alaihis salam se arz kiya: “Allah — us ke siwa koi mabood nahi, Arsh-e-Azeem ka Rab” (27:26).</string>
@@ -5753,6 +5804,12 @@
     <string name="hudhud_faith_mode_quiet">Band</string>
     <string name="hudhud_faith_mode_tab">Tab dikhayein</string>
     <string name="hudhud_faith_mode_full">Poora</string>
+    <string name="hudhud_faith_choose">Deen ka sawal poochein to jawab hamesha milta hai. Yahan chunein ke pooche baghair kya nazar aaye.</string>
+    <string name="hudhud_faith_quiet_line">Zaati tab nazar nahi aata.</string>
+    <string name="hudhud_faith_tab_line">Zaati tab nazar aata hai.</string>
+    <string name="hudhud_faith_full_line">Zaati tab nazar aata hai, aur Hudhud deeni alfaaz ke saath baat karta hai.</string>
+    <string name="hudhud_faith_abroad">Gahak ke paighaam aur poster bhi isi intikhab par chalte hain.</string>
+    <string name="hudhud_faith_device">Ye intikhab sirf isi phone par rehta hai.</string>
     <string name="hudhud_faith_offer">Aise sawalon ke liye ek alag Zaati tab rakha ja sakta hai. Yeh aap Hudhud ki settings mein kabhi bhi badal sakte hain.</string>
     <string name="hudhud_faith_offer_yes">Zaati tab dikhayein</string>
     <string name="hudhud_vm_ready">Tayyar ho raha hoon…</string>
@@ -5885,4 +5942,22 @@
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">saaf</string>
     <string name="hudhud_voice_simple">saada</string>
+    <string name="licences_title">Open-source licences</string>
+    <string name="licences_intro">Roshan Khata in open-source hisson se bana hai. Har hissa apne banane walon ka hai aur us licence ke tehat istemal hota hai jo us ke saath likha hai.</string>
+    <string name="licences_fonts">Fonts</string>
+    <string name="licences_texts">Poore licence</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">Paigham is design ke liye lamba hai: is ka aakhri hissa poster par nahi aaya. Ise chhota karein.</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">Aap ne abhi mujhe apna naam nahi bataya. Yahan likhein “mera naam … hai”, main aap ko isi naam se pukaroon ga.</string>
+    <string name="hudhud_owner_named_pc">Main aap ko %1$s kehta hoon. Badalna ho to yahan likhein “mera naam … hai”.</string>
+    <string name="hudhud_about_set_voice_pc">Is computer par main sirf likh kar jawab deta hoon; meri awaaz aur us ki settings phone par hain. Jis naam se main aap ko bulata hoon use badalne ke liye yahan likhein “mera naam … hai”.</string>
+    <string name="hudhud_faith_offer_pc">Aise sawalon ke liye ek alag Zaati tab rakha ja sakta hai. Ye aap neeche “Dini aur zaati mawad” mein kabhi bhi badal sakte hain.</string>
+    <string name="hudhud_page_greeting_pc">Subah ka salaam phone par hai, is computer par nahi: phone ki app mein Mazeed → Subah ka salaam. Wahin band ya chalu karein.</string>
+    <string name="hudhud_can_look_pc">Likhai ka size aur theme: is window ke upar ⋮ menu mein. Phone par aap ke kehne se main khud badal deta hoon</string>
+    <string name="hudhud_faith_device_pc">Ye intikhab sirf isi computer par rehta hai.</string>
+    <string name="hudhud_sign_khata">Aap ke khate ke baare mein jawab</string>
+    <string name="hudhud_sign_answer">Aap ke liye jawab</string>
+    <string name="hudhud_sign_channel">Assistant bol raha hai</string>
+    <string name="hudhud_sign_channel_desc">Jab tak assistant bolta hai ye nazar aata hai, awaaz rokne ke button ke saath</string>
 </resources>

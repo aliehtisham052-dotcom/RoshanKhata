@@ -51,6 +51,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.innovation313.roshankhata.data.Digits
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 
 /**
  * Roshan Khata — Innovation-313
@@ -268,6 +271,8 @@ class KhataActivity : BaseActivity() {
         // Edge-to-edge, the mechanism proven on this very screen — now shared
         // by every screen from ScreenInsets so there is one implementation to
         // keep right instead of a copy per Activity.
+        com.innovation313.roshankhata.ui.SidePane.on(this, beside = listOf(R.id.selectionBar, R.id.rvParties, R.id.shimmerParties, R.id.emptyBook, R.id.deleteStrip))
+        com.innovation313.roshankhata.ui.FabDock.on(this, R.id.fabAddParty, R.id.rvParties)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -339,6 +344,7 @@ class KhataActivity : BaseActivity() {
 
         findViewById<View>(R.id.btnScanQr).setOnClickListener { scanCustomerCard() }
 
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddParty, R.id.rvParties)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddParty).setOnClickListener {
             showAddPartyChoice()
         }
@@ -486,7 +492,8 @@ class KhataActivity : BaseActivity() {
                     for (p in list) when {
                         Money.isPositive(p.balance) -> get += p.balance
                         Money.isNegative(p.balance) -> give -= p.balance
-                        Money.isZero(p.balance) -> settled++
+                        // Someone with no entry yet has settled nothing; his row says "no entry yet" (BC-2767).
+                        Money.isZero(p.balance) && p.lastActivity > 0L -> settled++
                     }
                     Triple(get, give, settled)
                 }
@@ -772,7 +779,7 @@ class KhataActivity : BaseActivity() {
             incoming.twice.take(5).joinToString(", ") {
                 val side = if (com.innovation313.roshankhata.data.Money.isPositive(it.balance)) R.string.you_will_get
                     else if (com.innovation313.roshankhata.data.Money.isNegative(it.balance)) R.string.you_will_give else R.string.settled
-                "${Format.isolate(it.name)} " + Format.moneyLtr(kotlin.math.abs(it.balance)) + " \u00B7 " + getString(side)
+                "${Format.isolate(it.name)} " + Format.moneyLtr(kotlin.math.abs(it.balance)) dot getString(side)
             } +
                 if (incoming.twice.size > 5) " \u2026" else ""))
         if (incoming.skipped > 0) body.addView(line(13f, R.color.text_muted).apply {
@@ -810,9 +817,9 @@ class KhataActivity : BaseActivity() {
                 rowsBox.addView(line(13f, if (owed) R.color.bal_owed_to_me else if (owing) R.color.bal_i_owe else R.color.text_muted).apply {
                     text = listOfNotNull(
                         r.phone?.let { Format.ltr(it) },
-                        Format.moneyLtr(kotlin.math.abs(r.balance)) + " \u00B7 " +
+                        Format.moneyLtr(kotlin.math.abs(r.balance)) dot
                             getString(if (owed) R.string.you_will_get else if (owing) R.string.you_will_give else R.string.settled)
-                    ).joinToString("  \u00B7  ")
+                    ).dotted("  \u00B7  ")
                 })
             }
             put(if (few) rows else rows.take(3))
@@ -1595,8 +1602,8 @@ class KhataActivity : BaseActivity() {
         // Customers and suppliers counted apart (11 Oct): "1206 customers"
         // counted the suppliers in too.
         val customersOnly = count - suppliers
-        val countText = Digits.quantity(resources, R.plurals.customer_count, customersOnly, customersOnly) +
-            (if (suppliers > 0) "  \u00b7  " + Digits.quantity(resources, R.plurals.supplier_count, suppliers, suppliers) else "")
+        val countText = Digits.quantity(resources, R.plurals.customer_count, customersOnly, customersOnly) wideDot
+            (if (suppliers > 0) Digits.quantity(resources, R.plurals.supplier_count, suppliers, suppliers) else null)
         val withCount = if (overdue > 0) {
             Digits.quantity(
                 resources, R.plurals.summary_with_overdue, overdue, countText, overdue
@@ -1613,9 +1620,9 @@ class KhataActivity : BaseActivity() {
         val base = when {
             totalSettled == 0 -> withCount
             count > 0 && totalSettled >= count ->
-                withCount + "  ·  " + getString(R.string.all_settled)
+                withCount wideDot getString(R.string.all_settled)
             else ->
-                withCount + "  ·  " + Digits.string(resources, R.string.settled_count, totalSettled)
+                withCount wideDot Digits.string(resources, R.string.settled_count, totalSettled)
         }
 
         // Backup rides here again, and the reversal is deliberate. It was
@@ -2147,8 +2154,8 @@ class KhataActivity : BaseActivity() {
                 val what = if (read.amount > 0.0) Format.money(read.amount) else Format.isolate(read.goods ?: "—")
                 showVoiceStrip(
                     heard = read.heard,
-                    summary = "${party.name}  ·  $what  ·  $direction" +
-                        (read.time?.let { "  ·  ${Format.dateOnly(it)}" } ?: ""),
+                    summary = party.name wideDot what wideDot direction wideDot
+                        read.time?.let { Format.dateOnly(it) },
                     // Waving the strip away is the clearest signal there is that the
                     // confident match was the wrong customer: there is no way to
                     // change the party once the entry has opened on their page, so an

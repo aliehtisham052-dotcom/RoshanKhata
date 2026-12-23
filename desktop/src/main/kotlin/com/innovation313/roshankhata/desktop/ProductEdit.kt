@@ -38,7 +38,8 @@ import kotlinx.coroutines.withContext
  * active ingredient, formulation, registration number). A rename onto
  * another product's name is refused, as the phone refuses it: names are
  * unique. The category the form no longer shows is carried through.
- * [allowedBy]: whose PIN opened it for a cashier (EDIT_BOOK).
+ * [allowedBy]: whose PIN opened it for a cashier (EDIT_BOOK). That one PIN opens the price boxes too ([mayPriceProduct],
+ * BC-2580); what the product cost the shop stays hidden.
  */
 @Composable
 fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null, onClose: () -> Unit) {
@@ -83,8 +84,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
     var problem by remember { mutableStateOf<String?>(null) }
     val needName = word(W.enter_name)
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    // Prices are the owner's and a manager's to change (POS Phase 5); a cashier sees them.
-    val mayPrice = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)
+    // Prices are the owner's and a manager's to change (POS Phase 5); a cashier sees them, and sets them once a PIN opened this product.
+    val mayPrice = mayPriceProduct(allowedBy)
 
     // A price, count or rate typed but not readable is said and not saved (25 Oct 2026, the audit: it was saved as
     // "no price" in silence); a cleared box is still "no rate".
@@ -154,7 +155,7 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
                     dao.editProduct(product, updated, allowedBy = allowedBy).also { ok ->
                         val changes = priceChanges(product, updated, words)
                         if (ok && changes.isNotEmpty()) dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName,
-                            "products", product.id, updated.name + ": " + changes.joinToString(", "))
+                            "products", product.id, updated.name + ": " + changes.joinToString(", ") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy))
                     }
                 }
                 if (there) onClose() else problem = words.text(W.save_failed_not_saved)
@@ -228,7 +229,7 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
                 Field(word(W.product_variant_of), parentQuery) { parentQuery = it }
                 if (parentQuery.isNotBlank()) com.innovation313.roshankhata.data.CounterDraft.search(others, parentQuery, 5).forEach { p ->
                     Row(Modifier.fillMaxWidth().press { parentId = p.id; parentQuery = "" }.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                        Text(p.name, color = c.ink, fontSize = 14.sp)
+                        Text(Format.name(p.name), color = c.ink, fontSize = 14.sp)
                     }
                 }
             }
@@ -251,6 +252,14 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
         }
     }
 }
+
+/**
+ * May the price boxes of a product's form be typed in: by the signed-in user's own right, or because a manager's or the
+ * owner's PIN opened this product for a cashier (23 Dec 2026, the recommended answer, BC-2580; the phone keeps the same rule). A
+ * manager may do both, so the PIN that changes a product is never less than the one that changes a price.
+ */
+internal fun mayPriceProduct(allowedBy: String?): Boolean =
+    com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) || !allowedBy.isNullOrBlank()
 
 /** A pack named without its size, sized without its name, or priced with neither: half of one is no pack. */
 internal fun packHalf(unit: String, size: String, price: String): Boolean =

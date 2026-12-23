@@ -92,10 +92,16 @@ object ProductDetailsDialog {
         keep: FormDraft? = null,
         typedBefore: FormDraft.Saved? = null,
         /** Whose PIN opened an edit for a cashier ([edit]); null when the signed-in user's own right was enough. */
-        allowedBy: String? = null
+        allowedBy: String? = null,
+        /** False where one PIN opened a run of forms (the bill's label queue): it was given for labels, not for every price in it. */
+        pinOpensPrices: Boolean = true
     ) {
         val view = activity.layoutInflater.inflate(R.layout.dialog_edit_product, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
+        // Larger text on a narrow phone: the paired boxes one under the other, so a price or a barcode is read whole.
+        for (id in listOf(R.id.etSalePrice, R.id.etCostPrice, R.id.etPackUnit, R.id.etPackPrice))
+            TextFit.stackWhenTight(view.findViewById<View>(id).parent.parent as android.widget.LinearLayout, FORM_SIDES_DP)
+        TextFit.stackWhenTight(view.findViewById<View>(R.id.etBarcode).parent as android.widget.LinearLayout, FORM_SIDES_DP, BARCODE_DP)
         fun field(id: Int) = view.findViewById<EditText>(id)
 
         val etName = field(R.id.etProductName).apply { BoxLimits.put(this, product.name) }
@@ -146,8 +152,10 @@ object ProductDetailsDialog {
         val etCreditPrice = field(R.id.etCreditPrice).apply {
             setText(product.creditPrice?.let { Format.plain(it) } ?: "")
         }
-        // Prices are the owner's and a manager's to change (POS Phase 5); a cashier sees them.
-        val mayPrice = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)
+        // Prices are the owner's and a manager's to change (POS Phase 5); a cashier sees them. The PIN that opened this
+        // form opens them too, for this one product (23 Dec 2026, BC-2560): whoever gave it may change a price.
+        val mayPrice = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) ||
+            (pinOpensPrices && !allowedBy.isNullOrBlank())
         etSalePrice.isEnabled = mayPrice; etCreditPrice.isEnabled = mayPrice
         // The counter (POS Phase 2): barcode (typed, or read by the camera), cost, warning level.
         val etBarcode = field(R.id.etBarcode).apply { BoxLimits.put(this, product.barcode) }
@@ -278,11 +286,10 @@ object ProductDetailsDialog {
 
         /** The price line who-did-what keeps when a price was set or changed; [id] is the product's row. */
         suspend fun logPrices(updated: Product, id: Long) {
-            if (updated.salePrice != product.salePrice || updated.creditPrice != product.creditPrice || updated.costPrice != product.costPrice) {
-                dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName, "products", id,
-                    // Each figure sealed left-to-right, so the audit line's "old → new" keeps its order in an RTL language (21 Oct 2026).
-                    updated.name + ": " + com.innovation313.roshankhata.ui.Format.ltr(listOfNotNull(product.salePrice, product.creditPrice).joinToString("/") + " \u2192 " + listOfNotNull(updated.salePrice, updated.creditPrice).joinToString("/")))
-            }
+            val changes = priceChanges(product, updated) { activity.getString(it) }
+            if (changes.isEmpty()) return
+            dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName, "products", id,
+                updated.name + ": " + changes.joinToString(", ") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy))
         }
 
         val dialog = MaterialAlertDialogBuilder(activity)
@@ -367,7 +374,7 @@ object ProductDetailsDialog {
             save.isEnabled = false
             keep?.writing = true
             AppScope.launch {
-                val result = runCatching { dao.addProduct(fresh) }
+                val result = runCatching { dao.addProduct(fresh, allowedBy) }
                 // The product is in the book whatever happens to its audit line.
                 (result.getOrNull() as? ProductAdd.Added)?.let { added -> runCatching { logPrices(fresh, added.id) } }
                 activity.runOnUiThread {
@@ -376,8 +383,8 @@ object ProductDetailsDialog {
                     save.isEnabled = true
                     when (val r = result.getOrNull()) {
                         is ProductAdd.Added -> { dialog.dismiss(); onSaved() }
-                        is ProductAdd.NameTaken -> { etName.error = activity.getString(R.string.product_name_taken, r.name); etName.requestFocus() }
-                        is ProductAdd.BarcodeTaken -> { etBarcode.error = activity.getString(R.string.product_barcode_taken, r.name); etBarcode.requestFocus() }
+                        is ProductAdd.NameTaken -> { etName.error = activity.getString(R.string.product_name_taken, Format.isolate(r.name)); etName.requestFocus() }
+                        is ProductAdd.BarcodeTaken -> { etBarcode.error = activity.getString(R.string.product_barcode_taken, Format.isolate(r.name)); etBarcode.requestFocus() }
                         // A read-only phone refuses with its own notice (ViewerMode); anything else is said here.
                         null -> if (result.exceptionOrNull() !is kotlinx.coroutines.CancellationException)
                             Toast.makeText(activity, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
@@ -410,6 +417,12 @@ object ProductDetailsDialog {
         FormFocus.focusFirstEmpty(listOf(etName, etCompany, etUnit, etType), true, dialog.window)
     }
 
+    /** What the dialog keeps on both sides together: its own 24 dp from the screen's edge and the form's 24 dp. */
+    private const val FORM_SIDES_DP = 96
+
+    /** A 13-figure barcode's width beside the Scan button, for [TextFit.stackWhenTight]. */
+    private const val BARCODE_DP = 80
+
     /** The form's boxes in reading order: the keyboard's Next, and the order a kept form's text is written in. */
     private val FORM_BOXES = listOf(
         R.id.etProductName, R.id.etProductCompany, R.id.etProductUnit, R.id.etSalePrice, R.id.etCreditPrice,
@@ -417,6 +430,24 @@ object ProductDetailsDialog {
         R.id.etPackSize, R.id.etPackPrice, R.id.etTaxRate, R.id.etVariantOf, R.id.etVariant,
         R.id.etProductType, R.id.etTechnicalName, R.id.etFormulation, R.id.etRegistrationNumber
     )
+
+    /**
+     * Every price, cost, pack price and tax that changed, each by its name, old to new, as the computer writes them
+     * (RK-257): "100/120 → 100/120" said neither which, nor a pack's price at all. "–" is no price. Each pair of figures
+     * is sealed left-to-right, so "old → new" keeps its order in an RTL language (21 Oct 2026).
+     */
+    internal fun priceChanges(before: Product, after: Product, word: (Int) -> String): List<String> {
+        fun line(label: Int, old: Double?, new: Double?): String? =
+            if (old == new) null
+            else word(label) + " " + Format.ltr((old?.let { Format.plain(it) } ?: "\u2013") + " \u2192 " + (new?.let { Format.plain(it) } ?: "\u2013"))
+        return listOfNotNull(
+            line(R.string.sale_price_hint, before.salePrice, after.salePrice),
+            line(R.string.credit_price_hint, before.creditPrice, after.creditPrice),
+            line(R.string.product_cost_hint, before.costPrice, after.costPrice),
+            line(R.string.product_pack_price, before.packPrice, after.packPrice),
+            line(R.string.product_tax_rate, before.taxRate, after.taxRate)
+        )
+    }
 
     /** Where this form sits in a run of several; see [show]. */
     class Step(val position: Int, val total: Int, val onBack: (() -> Unit)?)

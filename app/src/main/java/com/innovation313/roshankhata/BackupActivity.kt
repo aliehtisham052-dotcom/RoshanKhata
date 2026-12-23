@@ -1348,9 +1348,9 @@ class BackupActivity : BaseActivity() {
         val steps = com.innovation313.roshankhata.ui.RestoreSteps.show(
             this, getString(R.string.restoring), arrived.data.businessName,
             listOf(
-                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why)),
-                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_replaced)),
-                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_joined))
+                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why), failed = getString(R.string.restore_step_kept_failed)),
+                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_replaced), failed = getString(R.string.restore_step_replaced_failed)),
+                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_joined), failed = getString(R.string.restore_step_joined_failed))
             )
         )
         steps.start(0)
@@ -1680,10 +1680,10 @@ class BackupActivity : BaseActivity() {
         val steps = com.innovation313.roshankhata.ui.RestoreSteps.show(
             this, getString(R.string.restoring), restoreSub(data, drive?.let { it.biz.modifiedAt }),
             listOfNotNull(
-                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_checked), restoreCounts(data)),
-                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why)),
-                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_replaced)),
-                if (drive != null) com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_photos)) else null
+                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_checked), restoreCounts(data), failed = getString(R.string.restore_step_checked_failed)),
+                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why), failed = getString(R.string.restore_step_kept_failed)),
+                com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_replaced), failed = getString(R.string.restore_step_replaced_failed)),
+                if (drive != null) com.innovation313.roshankhata.ui.RestoreSteps.Step(getString(R.string.restore_step_photos), failed = getString(R.string.restore_step_photos_failed)) else null
             )
         )
         steps.done(0)
@@ -1757,7 +1757,7 @@ class BackupActivity : BaseActivity() {
                 }
                 when {
                     imagesFailed -> steps.failed(3)
-                    noImages -> steps.skipped(3)
+                    noImages -> steps.skipped(3, getString(R.string.restore_step_no_photos))
                     else -> steps.done(3)
                 }
             } else {

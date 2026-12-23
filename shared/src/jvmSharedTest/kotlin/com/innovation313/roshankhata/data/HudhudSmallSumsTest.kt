@@ -17,9 +17,11 @@ class HudhudSmallSumsTest {
 
     @Test fun `what the expenses went on`() {
         for ((said, w) in listOf("is mahine kharch kis cheez par zyada hua" to Window.THIS_MONTH, "kharcha kis par hua" to Window.THIS_MONTH,
-            "bijli ka kharch kitna gaya" to Window.THIS_MONTH, "pichle mahine sab se zyada kharcha kis cheez ka tha" to Window.LAST_MONTH,
+            "pichle mahine sab se zyada kharcha kis cheez ka tha" to Window.LAST_MONTH,
             "خرچ کس چیز پر ہوا" to Window.THIS_MONTH, "इस महीने खर्च किस चीज़ पर हुआ" to Window.THIS_MONTH))
             assertEquals(said, Ask.Cashbook(w, spent = true), read(said))
+        // A kind said is that kind's own sum (23 Dec 2026).
+        assertEquals(Ask.Cashbook(Window.THIS_MONTH, spent = true, kind = "bijli"), read("bijli ka kharch kitna gaya"))
         assertEquals(Ask.Cashbook(Window.THIS_MONTH, spent = true), read("which expense was highest this month", "en"))
     }
 

@@ -59,6 +59,7 @@ import com.innovation313.roshankhata.ui.PosterVideo
 import com.innovation313.roshankhata.ui.PosterWords
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.ui.poster3d.CoinFace
 import com.innovation313.roshankhata.ui.poster3d.CrateFace
@@ -733,7 +734,7 @@ class PosterActivity : BaseActivity() {
         findViewById<TextView>(R.id.designName).text = name
         findViewById<TextView>(R.id.designCount).text =
             com.innovation313.roshankhata.data.Digits.string(resources, R.string.poster_design_count, i + 1, all.size)
-        findViewById<TextView>(R.id.previewWhat).text = "$name · ${NAMES.getValue(lang)}"
+        findViewById<TextView>(R.id.previewWhat).text = name dot NAMES.getValue(lang)
         // Bring the chosen thumbnail into view.
         designRow.findViewWithTag<View>(occasion.key)?.let { v ->
             findViewById<android.widget.HorizontalScrollView>(R.id.designScroll).post {

@@ -30,7 +30,6 @@ import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.data.Businesses
-import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.data.RateList
@@ -45,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Rate list — the shop's selling prices as pictures to send on WhatsApp.
@@ -188,7 +188,7 @@ class RateListActivity : BaseActivity() {
         if (missing.isEmpty()) return
         val canEdit = !com.innovation313.roshankhata.data.ViewerMode.isOn(this)
         val names: Array<CharSequence> = missing.map<Product, CharSequence> { p ->
-            listOfNotNull(p.name, p.company?.trim()?.takeIf { it.isNotEmpty() }).joinToString("  \u00b7  ")
+            listOfNotNull(p.name, p.company?.trim()?.takeIf { it.isNotEmpty() }).dotted("  \u00b7  ")
         }.toTypedArray()
         val builder = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.rate_list_unpriced_title)
@@ -301,7 +301,7 @@ class RateListActivity : BaseActivity() {
                     sub = listOfNotNull(
                         p.company?.trim()?.takeIf { of == null && it.isNotEmpty() },
                         UnitWords.label(p.defaultUnit).takeIf { it.isNotEmpty() }
-                    ).joinToString(" \u00b7 "),
+                    ).dotted(),
                     prices = priceLine(p),
                     checked = p.id !in off
                 )
@@ -324,7 +324,7 @@ class RateListActivity : BaseActivity() {
             else -> listOfNotNull(
                 cash?.let { getString(R.string.rate_type_cash) + " " + money(it) },
                 credit?.let { getString(R.string.rate_type_credit) + " " + money(it) }
-            ).joinToString("  \u00b7  ")
+            ).dotted("  \u00b7  ")
         }
     }
 
@@ -355,18 +355,18 @@ class RateListActivity : BaseActivity() {
     ): RateListImage.Input {
         val rows = RateList.rows(all, of, off)
         val columns = RateList.columns(rows, cash, credit)
-        val date = DateWords.format("d MMM yyyy", System.currentTimeMillis())
+        val date = Format.dateIn("d MMM yyyy", System.currentTimeMillis())
         val contact = listOfNotNull(
             // A phone number in an Urdu line otherwise reorders its own digit groups (see Format.ltr).
             BusinessProfile.businessPhone(this)?.trim()?.takeIf { it.isNotEmpty() }?.let { Format.ltr(it) },
             BusinessProfile.businessAddress(this)?.trim()?.takeIf { it.isNotEmpty() }
-        ).joinToString("  \u00b7  ")
+        ).dotted("  \u00b7  ")
         return RateListImage.Input(
             shopName = BusinessProfile.businessName(this)?.trim().orEmpty(),
             contact = contact,
             logo = picture,
             heading = title,
-            subLine = listOfNotNull(date, of).joinToString("  \u00b7  "),
+            subLine = listOfNotNull(date, of).dotted("  \u00b7  "),
             rows = RateList.visible(rows, columns),
             columns = columns,
             companyPerRow = of == null,

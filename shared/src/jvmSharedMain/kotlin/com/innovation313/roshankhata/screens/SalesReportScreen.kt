@@ -41,6 +41,8 @@ import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.SalesReport
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 
@@ -120,7 +122,8 @@ fun reportRows(r: SalesReport, view: ReportView): Pair<List<String>, List<List<S
 fun reportCells(r: SalesReport, view: ReportView): Pair<List<String>, List<List<String>>> {
     fun plain(v: Double) = Calc.trim(LineMath.round(v))
     fun rows(list: List<SalesReport.Row>, blank: String) = list.map { row ->
-        listOf(row.key.ifEmpty { blank }, row.count.toString(), Calc.trim(row.quantity), plain(row.revenue), row.profit?.let { plain(it) }.orEmpty())
+        // The file holds the words alone, without the unseen marks an item and its unit wear on the page (BC-2850).
+        listOf(Format.unsealed(row.key).ifEmpty { blank }, row.count.toString(), Calc.trim(row.quantity), plain(row.revenue), row.profit?.let { plain(it) }.orEmpty())
     }
     @Composable
     fun head(first: String) = listOf(word(first), word(W.srep_col_count), word(W.pos_col_qty), word(W.srep_col_revenue), word(W.srep_col_profit))
@@ -223,11 +226,11 @@ fun SalesReportScreen(
                 }
             }
             val (head, rows) = reportRows(r, view)
-            val heading = word(view.wordKey) + "  ·  " + periodLabel(loaded.period, loaded.custom)
+            val heading = word(view.wordKey) wideDot periodLabel(loaded.period, loaded.custom)
             val (cellHead, cellRows) = reportCells(r, view)
             SideEffect { onRows?.invoke(heading, cellHead, cellRows) }
             if (rows.isEmpty()) Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Text(word(W.srep_none), color = c.textMuted) }
-            else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+            else FigureColumns(view) { LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
                 item(key = "chart") {
                     SalesChart(r.bars(), Modifier.fillMaxWidth().padding(bottom = 8.dp).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp))
                 }
@@ -246,10 +249,10 @@ fun SalesReportScreen(
                     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(cells[0], Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(cells[3], color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(Format.figure(cells[3]), Modifier.wholeFigure(), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                         Text(
-                            listOf(1, 2, 4).joinToString("  ·  ") { i -> head[i] + " " + cells[i] },
+                            listOf(1, 2, 4).map { i -> head[i] + " " + cells[i] }.dotted("  ·  "),
                             color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -263,13 +266,13 @@ fun SalesReportScreen(
                         // Two columns (profit and loss): the label wraps in what the whole figure leaves.
                         val pair = cells.size == 2
                         cells.forEachIndexed { i, v ->
-                            Text(v, if (pair && i == 1) Modifier else Modifier.weight(if (i == 0 && !pair) 2f else 1f), color = c.ink, fontSize = if (i == 0) 14.sp else 13.sp,
+                            Text(if (i == 0) v else Format.figure(v), if (pair && i == 1) Modifier.lastDigit() else Modifier.weight(if (i == 0 && !pair) 2f else 1f), color = c.ink, fontSize = if (i == 0) 14.sp else 13.sp,
                                 fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal, softWrap = !(pair && i == 1))
                         }
                     }
                     HorizontalDivider(color = c.line)
                 }
-            }
+            } }
         }
     }
 }
@@ -300,7 +303,7 @@ fun SalesChart(bars: List<SalesReport.Bar>, modifier: Modifier = Modifier, heigh
     Column(modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(word(W.srep_chart), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            if (top > 0.0) Text(word(W.srep_chart_top, Format.money(top)), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
+            if (top > 0.0) Text(word(W.srep_chart_top, Format.money(top)), color = c.textMuted, fontSize = 12.sp)
         }
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(height)) {
             val n = bars.size

@@ -563,6 +563,11 @@
             android:name="firebase_messaging_auto_init_enabled"
             android:value="false" />
 
+        <!-- The Stop in the shade while the assistant speaks (23 Dec 2026, ui/SpeakingSign). Only this app's own button reaches it. -->
+        <receiver
+            android:name=".ui.SpeakingStopReceiver"
+            android:exported="false" />
+
         <!-- Waris ki Chaabi (4 Nov 2026): the owner's heirs and the books this phone is heir to. -->
         <activity
             android:name=".WarisActivity"

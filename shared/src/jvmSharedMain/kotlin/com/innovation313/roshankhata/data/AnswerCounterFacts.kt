@@ -2,6 +2,8 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.ui.Format
@@ -40,7 +42,7 @@ internal object AnswerCounterFacts {
     private fun money(v: Double) = AnswerBook.money(v)
 
     private fun heading(c: AnswerEnv, title: String, window: VoiceQuestion.Window?): String =
-        if (window == null) c.getString(title) else c.getString(title) + " · " + c.getString(AnswerBook.windowWord(window))
+        if (window == null) c.getString(title) else c.getString(title) dot c.getString(AnswerBook.windowWord(window))
 
     /** Nothing written in this time. */
     private fun none(c: AnswerEnv, label: String, open: ScreenId): AnswerCard =
@@ -53,7 +55,7 @@ internal object AnswerCounterFacts {
     /** A person's name as the books keep it: a null name is the owner. */
     private fun who(c: AnswerEnv, name: String?): String = name?.takeIf { it.isNotBlank() } ?: c.getString(W.access_owner)
 
-    private fun customerOf(c: AnswerEnv, name: String?): String = name?.takeIf { it.isNotBlank() } ?: c.getString(W.pos_walk_in)
+    private fun customerOf(c: AnswerEnv, name: String?): String = name?.takeIf { it.isNotBlank() } ?: c.getString(W.hudhud_walk_in)
 
     private fun wayWord(c: AnswerEnv, method: String): String =
         if (method == SaleReturn.ACCOUNT) c.getString(W.pos_refund_account) else PaymentMethod.label(c.words, method)
@@ -141,13 +143,13 @@ internal object AnswerCounterFacts {
         val full = id?.let { dao.saleWithLines(it) } ?: return none(c, title, open)
         val s = full.sale
         val lines = ArrayList<String>()
-        lines += listOf(s.saleNumber, customerOf(c, s.customerName), whenOf(c, s.timestamp)).joinToString(" · ")
+        lines += listOf(s.saleNumber, customerOf(c, s.customerName), whenOf(c, s.timestamp)).dotted()
         lines += line(c, W.hudhud_l_by, who(c, s.createdBy))
         for (i in full.items.filter { !it.isDeleted }.take(TOP)) {
             val off = if (Money.isPositive(i.discount)) " − " + money(i.discount) else ""
             // The line's own rate of tax (schema 36), as the counter's line shows it ("Tax %: 18"; the catalog's last column GAP).
-            val tax = i.taxRate?.takeIf { it > 0.0 }?.let { " · " + c.getString(W.pos_tax) + ": " + Format.percent(it) } ?: ""
-            lines += i.itemName + " · " + Format.qty(i.quantity, i.unit) + " × " + money(i.rate) + off + tax
+            val tax = i.taxRate?.takeIf { it > 0.0 }?.let { c.getString(W.pos_tax) + ": " + Format.percent(it) }
+            lines += i.itemName dot Format.qty(i.quantity, i.unit) + " × " + money(i.rate) + off dot tax
         }
         if (full.items.count { !it.isDeleted } > TOP) lines += line(c, W.hudhud_l_total, n(full.items.count { !it.isDeleted }))
         if (Money.isPositive(s.discountAmount)) lines += line(c, W.pos_discount, money(s.discountAmount))
@@ -161,7 +163,7 @@ internal object AnswerCounterFacts {
         val secrets = ArrayList<String>()
         for (p in full.payments) {
             val ref = p.reference?.trim()?.takeIf { it.isNotEmpty() }
-            lines += line(PaymentMethod.label(c.words, p.method), money(p.amount)) + (ref?.let { " · " + Format.ltr(it) } ?: "")
+            lines += line(PaymentMethod.label(c.words, p.method), money(p.amount)) dot ref?.let { Format.ltr(it) }
             if (ref != null) secrets += ref
         }
         val credit = s.creditAmount
@@ -169,7 +171,7 @@ internal object AnswerCounterFacts {
         s.note?.trim()?.takeIf { it.isNotEmpty() }?.let { lines += it }
         return AnswerCard(Mood.CALM, label = title, figure = money(s.grandTotal), lines = lines,
             rows = more.map { r ->
-                Row(0, r.saleNumber, money(r.grandTotal), listOf(customerOf(c, r.customerName), whenOf(c, r.timestamp)).joinToString(" · "), open = open)
+                Row(0, r.saleNumber, money(r.grandTotal), listOf(customerOf(c, r.customerName), whenOf(c, r.timestamp)).dotted(), open = open)
             },
             open = open, money = true, secrets = secrets)
     }
@@ -247,14 +249,14 @@ internal object AnswerCounterFacts {
         val all = (dao.voidedSalesBetween(from, to, TOP) + dao.voidedReturnsBetween(from, to, TOP)).sortedByDescending { it.whenAt }
         return AnswerCard(Mood.CALM, label = title, figure = n(sales.n + returns.n),
             lines = listOf(
-                line(c.getString(W.pos_voided) + " · " + c.getString(W.hudhud_l_bills), n(sales.n) + " · " + money(sales.worth)),
-                line(c.getString(W.pos_voided) + " · " + c.getString(W.pos_returns), n(returns.n) + " · " + money(returns.worth))
+                line(c.getString(W.hudhud_voided) dot c.getString(W.hudhud_l_bills), n(sales.n) dot money(sales.worth)),
+                line(c.getString(W.hudhud_voided) dot c.getString(W.pos_returns), n(returns.n) dot money(returns.worth))
             ),
             rows = all.take(TOP).map { d ->
                 val reason = d.reason?.trim()?.takeIf { it.isNotEmpty() } ?: c.getString(W.hudhud_l_no_reason)
                 Row(0, d.docNumber, money(d.amount),
                     listOf(customerOf(c, d.customerName), c.getString(W.hudhud_l_by) + " " + who(c, d.rungBy),
-                        c.getString(W.hudhud_l_cancelled_by) + " " + who(c, d.voidedBy), reason, whenOf(c, d.whenAt)).joinToString(" · "),
+                        c.getString(W.hudhud_l_cancelled_by) + " " + who(c, d.voidedBy), reason, whenOf(c, d.whenAt)).dotted(),
                     open = open)
             },
             open = open, money = true)
@@ -280,12 +282,12 @@ internal object AnswerCounterFacts {
         val rows = dao.returnsWhyBetween(from, to, TOP)
         return AnswerCard(Mood.CALM, label = title, figure = n(tally.sumOf { it.count }),
             lines = tally.take(TOP).map { t ->
-                line(t.reason.ifEmpty { c.getString(W.hudhud_l_no_reason) }, n(t.count) + " · " + money(t.worth))
+                line(t.reason.ifEmpty { c.getString(W.hudhud_l_no_reason) }, n(t.count) dot money(t.worth))
             },
             rows = rows.take(TOP).map { r ->
                 Row(0, r.reason.trim().ifEmpty { c.getString(W.hudhud_l_no_reason) }, money(r.amount),
                     listOfNotNull(r.docNumber, customerOf(c, r.customerName), who(c, r.rungBy), r.note?.trim()?.takeIf { it.isNotEmpty() }, whenOf(c, r.whenAt))
-                        .joinToString(" · "), open = open)
+                        .dotted(), open = open)
             },
             open = open, money = true)
     }
@@ -304,8 +306,8 @@ internal object AnswerCounterFacts {
         val byWay = ReturnTallies.ways(dao.returnWaysBetween(from, to))
         if (byWay.isEmpty()) return none(c, title, open)
         return AnswerCard(Mood.CALM, label = title, figure = money(byWay.sumOf { it.refunded }),
-            lines = listOf(line(c, W.pos_returns, n(byWay.sumOf { it.n }) + " · " + money(byWay.sumOf { it.worth }))) +
-                byWay.map { way -> line(wayWord(c, way.refundMethod), n(way.n) + " · " + money(way.refunded)) },
+            lines = listOf(line(c, W.pos_returns, n(byWay.sumOf { it.n }) dot money(byWay.sumOf { it.worth }))) +
+                byWay.map { way -> line(wayWord(c, way.refundMethod), n(way.n) dot money(way.refunded)) },
             open = open, money = true)
     }
 
@@ -357,9 +359,9 @@ internal object AnswerCounterFacts {
                     s.closedAt?.let { c.getString(W.shift_hours, Format.qty(s.hours ?: 0.0, null)) },
                     line(c, W.hudhud_l_starting_cash, money(s.openingFloat)),
                     if (s.counted != null && s.expected != null)
-                        line(c, W.stock_counted_hint, money(s.counted!!)) + " · " + line(c, W.hudhud_l_books_said, money(s.expected!!)) else null,
+                        line(c, W.stock_counted_hint, money(s.counted!!)) dot line(c, W.hudhud_l_books_said, money(s.expected!!)) else null,
                     s.note?.trim()?.takeIf { it.isNotEmpty() }
-                ).joinToString(" · ")
+                ).dotted()
                 Row(0, who(c, s.user), figure, sub, open = open)
             },
             open = open, money = true)
@@ -395,7 +397,7 @@ internal object AnswerCounterFacts {
                 line(c, W.hudhud_l_books_said, money(first.expected)),
                 line(c, W.dayclose_opening, money(first.opening)),
                 line(c, W.z_cash_in, money(first.cashIn)),
-                line(c, W.z_cash_out, money(first.cashOut)),
+                line(c, W.hudhud_cash_out, money(first.cashOut)),
                 first.note?.trim()?.takeIf { it.isNotEmpty() },
                 whenOf(c, first.closedAt)
             ),
@@ -453,7 +455,7 @@ internal object AnswerCounterFacts {
             lines = listOf(line(c, W.hudhud_l_spent, Format.qty(LoyaltyTally.sum(tally.map { it.spent }), null))) + kindLines(c, all),
             rows = tally.take(TOP).map { t ->
                 Row(t.partyId, dao.livePartyName(t.partyId) ?: "", Format.qty(t.earned, null),
-                    (listOf(line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + kindLines(c, t)).joinToString(" · "))
+                    (listOf(line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + kindLines(c, t)).dotted())
             },
             open = open)
     }
@@ -507,7 +509,7 @@ internal object AnswerCounterFacts {
                 val signed = (if (a.quantity > 0.0) "+" else "") + Format.qty(a.quantity, a.unit)
                 Row(0, dao.productById(a.productId)?.name ?: "", signed,
                     listOfNotNull(reasonWord(c, a.reason), who(c, a.createdBy), a.note?.trim()?.takeIf { it.isNotEmpty() }, whenOf(c, a.timestamp))
-                        .joinToString(" · "), open = open)
+                        .dotted(), open = open)
             },
             open = open)
     }

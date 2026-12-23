@@ -27,6 +27,7 @@ import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * What the shop deals in, and what is left of it.
@@ -171,6 +172,7 @@ class ProductsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_products)
+        com.innovation313.roshankhata.ui.FabDock.on(this, R.id.fabAddProduct, R.id.rvProducts)
         ScreenInsets.on(this)
         countKeep.clearOnFreshStart(savedInstanceState)
         if (savedInstanceState != null) countKeep.read()?.let { k ->
@@ -222,16 +224,7 @@ class ProductsActivity : BaseActivity() {
             if (com.innovation313.roshankhata.data.ViewerMode.isOn(this@ProductsActivity)) visibility = View.GONE
             else setOnClickListener { addProduct() }
         }
-        // The button keeps out of the way while the owner reads down the list (2 Nov 2026, his photo at
-        // 150% text: "Add product" sat over the products): its "+" alone while scrolling down, the
-        // words again on the way back up or at the top.
-        rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                val atTop = !recyclerView.canScrollVertically(-1)
-                if (dy > 6 && fab.isExtended && !atTop) fab.shrink()
-                else if ((dy < -6 || atTop) && !fab.isExtended) fab.extend()
-            }
-        })
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddProduct, R.id.rvProducts)
 
         // The stock register an inspection asks for. It opens from here, on the
         // screen whose figures it prints, rather than from a settings list
@@ -328,7 +321,7 @@ class ProductsActivity : BaseActivity() {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     androidx.compose.runtime.snapshotFlow { draft.snapshot() }.collect { countKeep.write(listOf(allowedBy.orEmpty()) + it) }
                 }
-                com.innovation313.roshankhata.screens.RoshanTheme(dark = dark) {
+                com.innovation313.roshankhata.screens.RoshanTheme(dark = dark, phone = true) {
                     com.innovation313.roshankhata.words.ProvideWords(words) {
                         com.innovation313.roshankhata.screens.StockCountForm(draft, onCancel = { dialog.dismiss() }, onSave = save@{
                             // One count a tap (22 Dec 2026, RK-213): the form's Save is shut until this one is through.
@@ -502,7 +495,7 @@ class ProductsActivity : BaseActivity() {
             } + if (n < priced.size) "\n\n" + com.innovation313.roshankhata.data.Digits.string(resources, R.string.showing_some, n, priced.size) else ""
             var showing = VALUE_ROWS_SHOWN
             val dialog = MaterialAlertDialogBuilder(this@ProductsActivity)
-                .setTitle(getString(R.string.stock_valuation) + " · " + com.innovation313.roshankhata.ui.Format.money(v.total))
+                .setTitle(getString(R.string.stock_valuation) dot com.innovation313.roshankhata.ui.Format.money(v.total))
                 .setMessage(text(showing))
                 .setPositiveButton(R.string.close, null)
                 .apply { if (priced.size > showing) setNeutralButton(R.string.show_more, null) }
@@ -652,10 +645,9 @@ class ProductsActivity : BaseActivity() {
      * both ask the same questions. The search box's words start the name, since "no match"
      * is the moment an owner reaches for Add. The list is read again once it is saved.
      */
-    private fun addProduct(barcode: String? = null, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
-        // A cashier needs a manager's or the owner's PIN, as on the computer (H4-26, the owner's yes 22 Dec 2026); a form put
-        // back after a rotation was let in before.
-        if (typed == null && !com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { addProduct(barcode) }) return
+    private fun addProduct(barcode: String? = null, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) = ProductDetailsDialog.edit(this, dao, typed) { by ->
+        // A cashier needs a manager's or the owner's PIN, as on the computer (H4-26, the owner's yes 22 Dec 2026), and it
+        // opens the new product's prices too (BC-2560); a form put back after a rotation keeps the name it was let in with.
         // A code scanned for a price that no product carries starts a new product with it, its name left to type.
         val named = if (barcode != null) "" else findViewById<android.widget.EditText>(R.id.etProductSearch).text.toString().trim()
         val blank = com.innovation313.roshankhata.data.Product(
@@ -667,7 +659,7 @@ class ProductsActivity : BaseActivity() {
         ProductDetailsDialog.show(activity = this, product = blank, dao = dao, onSaved = {
             findViewById<android.widget.EditText>(R.id.etProductSearch).text.clear()
             refresh()
-        }, keep = formKeep, typedBefore = typed)
+        }, keep = formKeep, typedBefore = typed, allowedBy = by)
     }
 
     /**

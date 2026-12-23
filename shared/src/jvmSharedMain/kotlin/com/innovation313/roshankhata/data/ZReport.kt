@@ -64,17 +64,18 @@ data class ZReport(
             val voided = sales.filter { it.status == SaleStatus.VOID }
             val byMethod = LinkedHashMap<String, Double>()
             var discounts = 0.0; var tax = 0.0; var onAccount = 0.0
-            var cost = 0.0; var costKnown = true
+            var cost = 0.0; var costKnown = true; var roundOff = 0.0
             for (s in done) {
                 val full = dao.saleWithLines(s.id) ?: continue
                 discounts += full.sale.discountAmount + full.items.sumOf { it.discount }
                 // Tax added on top, and tax inside prices that hold it (schema 36): both are the government's.
                 tax += full.sale.taxAmount + full.items.filter { it.taxIncluded == true }.sumOf { it.taxAmount ?: 0.0 }
                 onAccount += full.sale.creditAmount
+                roundOff += full.sale.roundOff
                 for (p in full.payments) byMethod[p.method] = (byMethod[p.method] ?: 0.0) + p.amount
                 for (i in full.items) {
                     val c = i.costRate
-                    if (c == null) costKnown = false else cost += c * i.quantity
+                    if (c == null) costKnown = false else cost += LineMath.lineTotal(i.quantity, c)!!
                 }
             }
             val returns = dao.countedReturnsBetween(from, to)
@@ -90,6 +91,8 @@ data class ZReport(
             val returned = ReturnedLines.spread(dao, dao.returnedLinesBetween(from, to))
             val returnedMargin = returned.sumOf { it.revenue - (it.cost ?: 0.0) }
             val returnsTotal = LineMath.round(doneReturns.sumOf { it.total })
+            // The round-off is no profit here either (BC-2621): the sales report and Insights leave it out, and a rounded ticket all
+            // brought back left its round-off standing as the day's profit or loss.
             // The day's close, if one was made for this window's day.
             val close = dao.dayCloseFor(DayCloseMath.dayOf(from))
             return ZReport(
@@ -102,7 +105,7 @@ data class ZReport(
                 khataCashIn = dao.khataCashBetween(false, from - 1, to - 1), khataCashOut = dao.khataCashBetween(true, from - 1, to - 1),
                 cashbookIn = dao.cashbookCashBetween(true, from - 1, to - 1), cashbookOut = dao.cashbookCashBetween(false, from - 1, to - 1),
                 opening = close?.opening, counted = close?.counted,
-                profit = if (costKnown && returned.all { it.cost != null } && done.isNotEmpty()) LineMath.round(counterSales - tax - cost - returnedMargin) else null,
+                profit = if (costKnown && returned.all { it.cost != null } && done.isNotEmpty()) LineMath.round(counterSales - roundOff - tax - cost - returnedMargin) else null,
                 closeExpected = close?.expected?.let { LineMath.round(it) },
                 otherCashOut = dao.billsAndStaffCashBetween(from - 1, to - 1),
                 counterSales = counterSales,

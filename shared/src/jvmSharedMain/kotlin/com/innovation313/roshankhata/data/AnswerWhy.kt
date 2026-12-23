@@ -186,7 +186,7 @@ object AnswerWhy {
             val khata = HudhudWhyAsk.summed(dao.customerReceivedByPartyBetween(from, to).map { it.name to it.total })
             // The rest of Insights' "received" is the counter's walk-in takings (its other half), never worked out another way.
             val walkIn = total - khata.values.sum()
-            return total to (if (Money.isZero(walkIn)) khata else khata + (c.getString(W.pos_walk_in) to walkIn))
+            return total to (if (Money.isZero(walkIn)) khata else khata + (c.getString(W.hudhud_walk_in) to walkIn))
         }
         val (now, nowParts) = of(s.now)
         val (before, beforeParts) = of(s.before)

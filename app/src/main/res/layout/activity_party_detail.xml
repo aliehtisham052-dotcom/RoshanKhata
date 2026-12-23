@@ -27,7 +27,8 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginStart="-14dp"
             android:layout_marginEnd="-14dp">
 
@@ -46,7 +47,8 @@
             <LinearLayout
                 android:id="@+id/selectionHeader"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:background="@color/header_light_top"
                 android:clickable="true"
                 android:focusable="true"
@@ -269,6 +271,8 @@
           "I have to get": an arrow chip in the direction's tint, the figure
           in the direction's colour, the hint muted. The chip's fill, glyph
           and the figure's colour are swapped in updateBalanceHeader.
+          The whole card copies the balance (BC-2839, 23 Dec 2026): the figure alone was held 48dp tall to be
+          touched, which pushed its own words away from it.
         -->
         <LinearLayout
             android:id="@+id/balanceCard"
@@ -276,12 +280,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_ledger_summary"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center_vertical"
+            android:minHeight="66dp"
             android:orientation="horizontal"
             android:paddingStart="12dp"
-            android:paddingTop="0dp"
+            android:paddingTop="10dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="10dp">
 
             <ImageView
                 android:id="@+id/ivBalanceChip"
@@ -302,21 +308,14 @@
 
                 <!-- Shrinks to the line (3 Nov 2026 audit, M38): a ten-digit balance at 150% broke after "Rs" and showed
                      only "- Rs", as Home and the Khata totals did before 31 Oct. -->
-                <TextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvPartyBalance"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:minHeight="48dp"
                     android:textAlignment="viewStart"
                     android:textColor="@color/bal_owed_to_me"
                     android:textSize="21sp"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="21sp"
-                    app:autoSizeMinTextSize="12sp"
-                    app:autoSizeStepGranularity="0.5sp"
-                    app:autoSizeTextType="uniform" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvBalanceHint"
@@ -381,22 +380,17 @@
                         android:src="@drawable/ic_action_call"
                         app:tint="@color/fi_green_b" />
 
-                    <TextView
+                    <com.innovation313.roshankhata.ui.WholeTextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:maxLines="1"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
                         android:text="@string/call"
                         android:textColor="@color/ink"
                         android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="11sp"
-                        app:autoSizeStepGranularity="0.5sp"
-                        app:autoSizeTextType="uniform" />
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -433,22 +427,17 @@
                         android:src="@drawable/ic_action_whatsapp"
                         app:tint="@color/fi_teal_b" />
 
-                    <TextView
+                    <com.innovation313.roshankhata.ui.WholeTextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:maxLines="1"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
                         android:text="@string/remind_whatsapp"
                         android:textColor="@color/ink"
                         android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="11sp"
-                        app:autoSizeStepGranularity="0.5sp"
-                        app:autoSizeTextType="uniform" />
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -485,22 +474,17 @@
                         android:src="@drawable/ic_action_sms"
                         app:tint="@color/fi_blue_b" />
 
-                    <TextView
+                    <com.innovation313.roshankhata.ui.WholeTextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:maxLines="1"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
                         android:text="@string/remind_sms"
                         android:textColor="@color/ink"
                         android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="11sp"
-                        app:autoSizeStepGranularity="0.5sp"
-                        app:autoSizeTextType="uniform" />
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -537,22 +521,17 @@
                         android:src="@drawable/ic_pdf_doc"
                         app:tint="@color/fi_orange_b" />
 
-                    <TextView
+                    <com.innovation313.roshankhata.ui.WholeTextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:maxLines="1"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
                         android:text="@string/statement_pdf"
                         android:textColor="@color/ink"
                         android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:autoSizeMaxTextSize="12sp"
-                        app:autoSizeMinTextSize="11sp"
-                        app:autoSizeStepGranularity="0.5sp"
-                        app:autoSizeTextType="uniform" />
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -593,6 +572,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterEntryDate"
+                android:letterSpacing="0"
+                android:textAllCaps="false"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
@@ -691,20 +672,17 @@
             android:paddingEnd="16dp"
             android:paddingBottom="10dp">
 
-            <com.google.android.material.button.MaterialButton
+            <com.innovation313.roshankhata.ui.WholeButton
                 android:id="@+id/btnGave"
+                android:letterSpacing="0"
+                android:textAllCaps="false"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:insetTop="2dp"
                 android:insetBottom="2dp"
-                android:letterSpacing="0.04"
-                android:maxLines="1"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="11sp"
-                app:autoSizeStepGranularity="0.5sp"
-                app:autoSizeTextType="uniform"
                 android:text="@string/i_gave"
                 android:textColor="@color/white"
                 android:textSize="14sp"
@@ -717,20 +695,17 @@
                 app:iconSize="16dp"
                 app:iconTint="@color/white" />
 
-            <com.google.android.material.button.MaterialButton
+            <com.innovation313.roshankhata.ui.WholeButton
                 android:id="@+id/btnGot"
+                android:letterSpacing="0"
+                android:textAllCaps="false"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:insetTop="2dp"
                 android:insetBottom="2dp"
-                android:letterSpacing="0.04"
-                android:maxLines="1"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="11sp"
-                app:autoSizeStepGranularity="0.5sp"
-                app:autoSizeTextType="uniform"
                 android:text="@string/i_got"
                 android:textColor="@color/white"
                 android:textSize="14sp"
@@ -763,24 +738,20 @@
             android:paddingEnd="16dp"
             android:paddingBottom="12dp"
             android:visibility="gone">
-            <com.google.android.material.button.MaterialButton
+            <com.innovation313.roshankhata.ui.WholeButton
                 android:id="@+id/btnDeleteSelected"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
                 android:enabled="false"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:letterSpacing="0"
-                android:maxLines="1"
                 android:text="@string/delete"
                 android:textAllCaps="false"
                 android:textColor="@color/delete_selected_button_fg"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                app:autoSizeMaxTextSize="16sp"
-                app:autoSizeMinTextSize="11sp"
-                app:autoSizeStepGranularity="0.5sp"
-                app:autoSizeTextType="uniform"
                 app:backgroundTint="@color/delete_selected_button_bg"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_delete"

@@ -42,7 +42,7 @@ object DuePicker {
         } + ChoiceSheet.date(activity.getString(R.string.harvest_promise_other_date)) +
             listOfNotNull(current?.let { ChoiceSheet.delete(activity.getString(R.string.harvest_promise_remove)) })
 
-        ChoiceSheet.show(activity, activity.getString(R.string.harvest_promise_title, partyName), choices) { i ->
+        ChoiceSheet.show(activity, activity.getString(R.string.harvest_promise_title, Format.isolate(partyName)), choices) { i ->
             when {
                 i < fixed.size -> onPick(fixed[i].second)
                 i == fixed.size -> {

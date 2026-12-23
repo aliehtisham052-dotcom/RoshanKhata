@@ -3,7 +3,7 @@ mood: CALM
 label: Assalam-o-Alaikum, Ali bhai!
 line: • Supplier bill due <date>
 line: • Batches expiring within 60 days: 1
-line: • 1 items low on stock
+line: • 1 item is low on stock
 line: • No backup yet
 line: • Cash flow: the week of <date> is short by Rs 164,000
 open: AlertsActivity

@@ -120,6 +120,29 @@ object PdfRtl {
         c.restoreToCount(saved)
     }
 
+    /**
+     * A column of money is read by its last digit (the owner's rule for sheets, 11 Nov 2026). On a mirrored page a figure that
+     * ended at its column's end began there instead, and 46,500 stood over 9,500 out of line (BC-2833). [end] is the column's
+     * end in the code's own coordinates, [paint] ends its text there, and [widest] is [widestOf] the whole column: on a
+     * mirrored page the widest figure keeps its place and every other one ends under its last digit.
+     */
+    fun drawFigure(c: Canvas, raw: String, end: Float, y: Float, paint: Paint, widest: Float) {
+        if (!isMirrored(c)) { drawText(c, raw, end, y, paint); return }
+        val own = paint.measureText(com.innovation313.roshankhata.data.Digits.forPrint(raw))
+        drawText(c, raw, end - maxOf(widest, own), y, Paint(paint).apply { textAlign = Paint.Align.LEFT })
+    }
+
+    /** The width of the widest of [figures] as they are printed. */
+    fun widestOf(paint: Paint, figures: List<String>): Float =
+        figures.maxOfOrNull { paint.measureText(com.innovation313.roshankhata.data.Digits.forPrint(it)) } ?: 0f
+
+    /**
+     * Where a figure [own] wide starts so that it ends at [end], for a paint that starts its text there: [drawFigure]'s
+     * rule for a table that places its own cells (BC-2852). Read left to right it is [end] less its own width, as ever.
+     */
+    fun figureStart(c: Canvas, end: Float, own: Float, widest: Float): Float =
+        end - if (isMirrored(c)) maxOf(widest, own) else own
+
     /** [Canvas.drawBitmap] into a float box, the right way round on a mirrored page. */
     fun drawBitmap(c: Canvas, bmp: Bitmap, src: Rect?, dst: RectF, paint: Paint?) {
         if (!isMirrored(c)) {

@@ -67,7 +67,7 @@ class Sidecar(unittest.TestCase):
 
     def test_first_commit_is_a_commit_that_touched_the_bank(self):
         _, _, rows = sidecar()
-        commits = set(mp.git("log", "--format=%h", "--", mp.BANK_REL).split())
+        commits = {c[:8] for c in mp.git("log", "--format=%H", "--", mp.BANK_REL).split()}
         self.assertTrue({r[4] for r in rows} <= commits)
 
     def test_sidecar_is_current(self):

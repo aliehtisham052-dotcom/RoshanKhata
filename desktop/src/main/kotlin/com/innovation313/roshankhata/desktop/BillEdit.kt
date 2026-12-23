@@ -37,6 +37,7 @@ import com.innovation313.roshankhata.data.TraceRow
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -243,12 +244,12 @@ fun BatchTraceCard(dao: KhataDao, onBuyers: (Long) -> Unit) {
             list.take(most).forEach { b ->
                 Row(Modifier.fillMaxWidth().press { onBuyers(b.itemId) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(b.productName + "  ·  " + word(W.batch_label, b.batchNumber.orEmpty()), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(b.productName wideDot word(W.batch_label, b.batchNumber.orEmpty()), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            (b.billNumber?.takeIf { it.isNotBlank() }?.let { word(W.from_supplier_bill, b.partyName, it) } ?: word(W.from_supplier, b.partyName)) +
-                                "  ·  " + word(W.trace_bought_on, Format.dateOnly(b.billDate)) +
-                                "  ·  " + word(W.trace_came, Format.qty(b.quantity, b.unit)) +
-                                (left[b.itemId]?.let { lot -> "  ·  " + word(W.expiry_left, Format.qty(lot.left, lot.unit ?: b.unit)) } ?: ""),
+                            (b.billNumber?.takeIf { it.isNotBlank() }?.let { word(W.from_supplier_bill, Format.isolate(b.partyName), it) } ?: word(W.from_supplier, Format.isolate(b.partyName))) wideDot
+                                word(W.trace_bought_on, Format.dateOnly(b.billDate)) wideDot
+                                word(W.trace_came, Format.qty(b.quantity, b.unit)) wideDot
+                                left[b.itemId]?.let { lot -> word(W.expiry_left, Format.qty(lot.left, lot.unit ?: b.unit)) },
                             color = c.textMuted, fontSize = 12.sp
                         )
                         // No expiry on the bill is said as that (RK-151: read as a date it was 1 Jan 1970).
@@ -319,7 +320,7 @@ fun BatchReturnDialog(dao: KhataDao, billItemId: Long, onClose: () -> Unit, onDo
         FormTyped { f != null && !saving.busy && (qty != Calc.trim(f.left) || rate != f.item.rate?.let { Calc.trim(it) }.orEmpty()) }
         DialogFrame(
             title,
-            subtitle = f?.let { it.item.productName + (it.item.batchNumber?.takeIf { b -> b.isNotBlank() }?.let { b -> "  ·  " + b } ?: "") },
+            subtitle = f?.let { it.item.productName wideDot it.item.batchNumber?.takeIf { b -> b.isNotBlank() } },
             onClose = close,
             footerStart = { problem?.let { StatusText(it, bad = true) } },
             footer = {

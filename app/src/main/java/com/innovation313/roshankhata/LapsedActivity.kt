@@ -27,7 +27,7 @@ class LapsedActivity : BaseActivity() {
         val words = AndroidWords(this)
         val dao = KhataDatabase.get(this).khataDao()
         findViewById<ComposeView>(R.id.lapsedCompose).setContent {
-            RoshanTheme(dark = dark) {
+            RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) {
                     LapsedScreen(dao, onOpen = { id ->
                         startActivity(Intent(this, PartyDetailActivity::class.java).putExtra(PartyDetailActivity.EXTRA_PARTY_ID, id))

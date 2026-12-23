@@ -65,6 +65,7 @@ class HudhudRolesTableTest {
         Gate.STAFF -> "staff()"
         Gate.SETTINGS -> "settings()"
         Gate.BACKUP -> "backup()"
+        Gate.HUDHUD -> "hudhud()"
         Gate.OPEN -> error("no token for OPEN")
     }
 
@@ -353,7 +354,7 @@ class HudhudRolesTableTest {
         assertTrue("a goods line's rate only with it", "rate != null && amounts ->" in person)
         assertTrue("the limit refused without it", "} else if (!amounts) {" in person)
         assertEquals("the opening line both times", 2, Regex("""if \(amounts\) openingLine\(c, points\) else null""").findAll(person).count())
-        assertTrue("entries' totals only with it", "if (amounts) \" · \" + AnswerBook.money(gave.sumOf" in person)
+        assertTrue("entries' totals only with it", "dot if (amounts) AnswerBook.money(gave.sumOf" in person)
         val moved = body("AnswerBook.kt", "movedOver")
         assertTrue("movedOver refuses a supplier's sum first",
             moved.indexOf("if (!balanceShown(p))") in 0 until moved.indexOf("figure = money(total)"))
@@ -475,7 +476,7 @@ class HudhudRolesTableTest {
      */
     @Test
     fun aCardTheTableCallsOpenRefusesNoRoleTheWholeCard() {
-        val refusal = Regex("""if \(!(?:AnswerGate\.)?(reports|staff|settings|backup)\(\)\)\s*(return|\{)""")
+        val refusal = Regex("""if \(!(?:AnswerGate\.)?(reports|staff|settings|backup|hudhud)\(\)\)\s*(return|\{)""")
         var checked = 0
         for ((kind, row) in HudhudRolesTable.ASK) {
             if (row.held != Held.OPEN) continue
@@ -507,12 +508,13 @@ class HudhudRolesTableTest {
     fun theRolesHoldTheGatesAsAccessGivesThem() {
         for (g in Gate.values()) assertTrue("the owner holds $g", HudhudRolesTable.may(Role.OWNER, g))
         assertTrue(HudhudRolesTable.may(Role.MANAGER, Gate.REPORTS))
+        assertTrue("Hudhud's settings are a manager's too", HudhudRolesTable.may(Role.MANAGER, Gate.HUDHUD))
         assertFalse(HudhudRolesTable.may(Role.MANAGER, Gate.STAFF))
         assertFalse(HudhudRolesTable.may(Role.MANAGER, Gate.SETTINGS))
         assertFalse("the Backup screen is the owner's (D18)", HudhudRolesTable.may(Role.MANAGER, Gate.BACKUP))
         for (r in listOf(Role.CASHIER, Role.LOCKED, Role.DESK_CASHIER)) {
             assertTrue(HudhudRolesTable.may(r, Gate.OPEN))
-            for (g in listOf(Gate.REPORTS, Gate.STAFF, Gate.SETTINGS, Gate.BACKUP)) assertFalse("$r holds $g", HudhudRolesTable.may(r, g))
+            for (g in listOf(Gate.REPORTS, Gate.STAFF, Gate.SETTINGS, Gate.BACKUP, Gate.HUDHUD)) assertFalse("$r holds $g", HudhudRolesTable.may(r, g))
         }
         assertTrue("the helper's copy is the owner of its book", HudhudRolesTable.may(Role.HELPER, Gate.BACKUP))
         // Access.can, read from the source: the owner or a device with counter mode off holds all; a manager all but the owner's three.

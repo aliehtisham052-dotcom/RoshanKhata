@@ -18,7 +18,12 @@ data class LedgerPoint(
      * and in what has waited longest — but no sale and no payment: its day is the day it was brought in, so it says nothing of how
      * fast this customer pays. The Payment Radar's pace and the shop's normal leave it out, and so do the payment days of the rhythm.
      */
-    val isOpening: Boolean = false
+    val isOpening: Boolean = false,
+    /**
+     * Goods bought from him on a supplier's bill (B-08, 23 Dec 2026): they lower what he owes, but no money came from him that day, so it is
+     * no payment day of his rhythm, keeps no promise, and says nothing of how fast he pays.
+     */
+    val isBill: Boolean = false
 )
 
 /**
@@ -95,7 +100,7 @@ object PaymentHabit {
             val before = balance
             balance += if (p.isGiven) p.amount else -p.amount
             // An opening balance the customer had paid ahead (an advance brought in) is no payment day of his rhythm.
-            if (!p.isGiven && !p.isOpening) paymentDays += DayMath.dayNumber(p.timestamp, tz)
+            if (!p.isGiven && !p.isOpening && !p.isBill) paymentDays += DayMath.dayNumber(p.timestamp, tz)
             when {
                 !Money.isPositive(balance) -> debtStart = null
                 !Money.isPositive(before) -> debtStart = p.timestamp

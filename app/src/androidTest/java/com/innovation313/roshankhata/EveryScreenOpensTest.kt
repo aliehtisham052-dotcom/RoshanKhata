@@ -265,7 +265,8 @@ class EveryScreenOpensTest(
             seeded?.let { return it }
             val dao = KhataDatabase.get(context).khataDao()
             val day = 24L * 60 * 60 * 1000
-            val now = System.currentTimeMillis()
+            // The picture tests read this shop too: one fixed time of day (BC-2642), never ahead of the phone's clock.
+            val now = ScreenProofKit.now
 
             val result = runBlocking {
                 val customer = dao.insertParty(

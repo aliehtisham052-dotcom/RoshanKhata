@@ -65,8 +65,11 @@ import com.innovation313.roshankhata.data.SupplierBill
 import com.innovation313.roshankhata.data.orderText
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -234,7 +237,7 @@ fun OrdersScreen(
         // Closing an order cannot be taken back (RK-216): it asks, naming the order and its supplier.
         AlertDialog(
             onDismissRequest = { closing = null },
-            text = { Text(word(W.order_close_ask, o.orderNumber + " · " + Format.name(o.partyName))) },
+            text = { Text(word(W.order_close_ask, o.orderNumber dot Format.isolate(o.partyName))) },
             confirmButton = {
                 TextButton(onClick = {
                     closing = null
@@ -249,11 +252,11 @@ fun OrdersScreen(
     }
 
     Column(modifier.fillMaxSize().background(c.pageBg)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(12.dp).evenLine(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Half the row each, two lines allowed (30 Oct 2026, the phone audit: in Indonesian, or English at 130%,
             // the two free-sized buttons ran past a 360 dp screen).
-            Button(onClick = { newOrder(false) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)) { Text(word(W.po_new), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center) }
-            OutlinedButton(onClick = { newOrder(true) }, modifier = Modifier.weight(1f)) { Text(word(W.po_from_low), color = c.ink, maxLines = 2, textAlign = TextAlign.Center) }
+            Button(onClick = { newOrder(false) }, modifier = Modifier.weight(1f).evenButton(), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)) { Text(word(W.po_new), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center) }
+            OutlinedButton(onClick = { newOrder(true) }, modifier = Modifier.weight(1f).evenButton()) { Text(word(W.po_from_low), color = c.ink, maxLines = 2, textAlign = TextAlign.Center) }
         }
         told?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = c.inkSoft, fontSize = 13.sp) }
         ReadBox(read, onRetry = { again++ }) { list ->
@@ -263,8 +266,8 @@ fun OrdersScreen(
                     Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(o.orderNumber + " · " + Format.name(o.partyName), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(Format.dateTime(o.timestamp) + " · " + word(W.order_items_count, o.itemCount), color = c.textMuted, fontSize = 12.sp)
+                                Text(o.orderNumber dot Format.name(o.partyName), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Format.dateTime(o.timestamp) dot plural(WP.items_count, o.itemCount, o.itemCount), color = c.textMuted, fontSize = 12.sp)
                             }
                             Text(orderStatusWord(o.status), color = if (o.status == OrderStatus.RECEIVED) c.brandGreenText else c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -328,7 +331,7 @@ private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, it
     var query by remember { mutableStateOf("") }
     var partyQuery by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(c.pageBg).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(draft.existing?.let { word(W.edit) + " · " + it.order.orderNumber } ?: word(W.po_new), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(draft.existing?.let { word(W.edit) dot it.order.orderNumber } ?: word(W.po_new), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         val chosen = suppliers.firstOrNull { it.id == draft.partyId }
         if (chosen != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(word(W.po_supplier) + ": " + Format.name(chosen.name), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -353,7 +356,7 @@ private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, it
             val found = remember(draft, query) { CounterDraft.search(draft.products, query, 8) }
             if (found.isEmpty()) Text(word(W.products_no_match), Modifier.padding(12.dp), color = c.textMuted, fontSize = 14.sp)
             found.forEach { p ->
-                Text(p.name, Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.add(p); query = "" }.padding(12.dp), color = c.ink, fontSize = 15.sp)
+                Text(Format.name(p.name), Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.add(p); query = "" }.padding(12.dp), color = c.ink, fontSize = 15.sp)
                 HorizontalDivider(color = c.line)
             }
         }
@@ -362,7 +365,7 @@ private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, it
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     if (l.productId == null) OutlinedTextField(l.name, { l.name = it }, Modifier.weight(1f), label = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
-                    else Text(l.name, Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    else Text(Format.name(l.name), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     RemoveButton(l.name.ifBlank { word(W.item_name_hint) }) { draft.lines.remove(l) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -403,7 +406,7 @@ private fun ReceiveEditor(
     // The items with no rate, once Save is pressed: asked, not left out of the debt unseen (RK-209).
     var asking by remember { mutableStateOf<List<String>>(emptyList()) }
     Column(Modifier.fillMaxSize().background(c.pageBg).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(word(W.po_receive) + " · " + draft.order.order.orderNumber, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(word(W.po_receive) dot draft.order.order.orderNumber, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         OutlinedTextField(draft.billNumber, { draft.billNumber = it }, Modifier.fillMaxWidth(), label = { Text(word(W.bill_number_hint)) }, singleLine = true)
         draft.got.forEach { g ->
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

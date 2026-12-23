@@ -61,7 +61,7 @@
         android:textColor="@color/text_muted"
         android:textSize="14sp" />
 
-    <TextView
+    <com.innovation313.roshankhata.ui.WholeTextView
         android:id="@+id/tvMkAmount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

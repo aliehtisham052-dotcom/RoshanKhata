@@ -4,6 +4,8 @@ import com.innovation313.roshankhata.data.EntryWithItems
 import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.PaymentMethod
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -163,7 +165,7 @@ class StatementPrint(
      * the right in Urdu. [end]: [x] is where the text ends, not where it starts
      * (pageW - margin is the far edge).
      */
-    private fun Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false) {
+    private fun Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false, widest: Double = 0.0) {
         // The language's own digits when the owner chose them for printed sheets (21 Oct 2026).
         val s = com.innovation313.roshankhata.data.Digits.forPrint(raw)
         val w = PrintFonts.width(this, s)
@@ -171,10 +173,23 @@ class StatementPrint(
             !rtl && !end -> x
             !rtl && end -> x - w
             rtl && !end -> pageW - x - w
-            else -> pageW - x
+            // A figure of a column ends under the last digit of the others (BC-2852, BC-2833's rule).
+            else -> pageW - x + maxOf(0.0, widest - w)
         }
         PrintFonts.draw(this, s, left.toFloat(), y.toFloat())
     }
+
+    /** The widest of [figures] as printed, in the statement's 10 pt ([style]): for a column's last digits. */
+    private fun widestOf(figures: List<String>, style: Int): Double {
+        val g = java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_RGB).createGraphics()
+        try {
+            g.font = Font(PrintFonts.family, style, 10)
+            return figures.maxOfOrNull { PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(it)) } ?: 0.0
+        } finally { g.dispose() }
+    }
+    private val widestGave by lazy { widestOf(rows.filter { it.e.entry.isGiven }.map { Format.money(it.e.entry.amount) }, Font.PLAIN) }
+    private val widestGot by lazy { widestOf(rows.filter { !it.e.entry.isGiven }.map { Format.money(it.e.entry.amount) }, Font.PLAIN) }
+    private val widestBalance by lazy { widestOf(rows.map { Format.signedIfNegative(it.running) } + Format.signedIfNegative(opening), Font.BOLD) }
 
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
         if (pageIndex >= pageCount()) return Printable.NO_SUCH_PAGE
@@ -206,7 +221,7 @@ class StatementPrint(
         val phone = partyPhone?.takeIf { it.isNotBlank() && it != partyName }
         // The number is never what is cut: the name gives way to it.
         val phonePart = phone?.let { "  ·  " + Format.ltr(it) } ?: ""
-        g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_title, partyName), pageW - margin - nameX - PrintFonts.width(g, phonePart)) + phonePart, nameX, 54.0)
+        g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_title, Format.isolate(partyName)), pageW - margin - nameX - PrintFonts.width(g, phonePart)) + phonePart, nameX, 54.0)
 
         var y = 96.0
         if (first) {
@@ -217,7 +232,7 @@ class StatementPrint(
                     W.pdf_stmt_period,
                     Format.dateOnly(rows.first().e.entry.timestamp),
                     Format.dateOnly(rows.last().e.entry.timestamp)
-                ) + "  ·  " + words.plural(WP.pdf_stmt_entries, rows.size, rows.size)
+                ) wideDot words.plural(WP.pdf_stmt_entries, rows.size, rows.size)
             } else words.text(W.pdf_stmt_no_entries)
             g.text(period, margin, y)
             if (pageCount() > 1) g.text(words.text(W.pdf_stmt_page, 1, pageCount()), pageW - margin, y, end = true)
@@ -280,7 +295,7 @@ class StatementPrint(
             g.text(words.text(W.pdf_stmt_opening_before, Format.dateOnly(periodFrom)), xDate, y)
             g.color = balanceInk(opening)
             g.font = Font(PrintFonts.family, Font.BOLD, 10)
-            g.text(Format.signedIfNegative(opening), xBal, y, end = true)
+            g.text(Format.signedIfNegative(opening), xBal, y, end = true, widest = widestBalance)
             y += 8
             g.color = line
             g.drawLine(margin.toInt(), y.toInt(), (pageW - margin).toInt(), y.toInt())
@@ -294,10 +309,10 @@ class StatementPrint(
             g.color = Color.BLACK
             g.text(Format.statementStamp(e.timestamp), xDate, y)
             g.color = if (e.isGiven) red else green
-            g.text(Format.money(e.amount), if (e.isGiven) gaveEnd else gotEnd, y, end = true)
+            g.text(Format.money(e.amount), if (e.isGiven) gaveEnd else gotEnd, y, end = true, widest = if (e.isGiven) widestGave else widestGot)
             g.color = balanceInk(row.running)
             g.font = Font(PrintFonts.family, Font.BOLD, 10)
-            g.text(Format.signedIfNegative(row.running), xBal, y, end = true)
+            g.text(Format.signedIfNegative(row.running), xBal, y, end = true, widest = widestBalance)
             y += 12
             g.color = muted
             g.font = Font(PrintFonts.family, Font.PLAIN, 8)
@@ -409,7 +424,7 @@ class StatementPrint(
                 add(words.text(W.supplier_got_money))
                 if (e.paymentRef.isNullOrBlank()) e.paymentMethod?.let { add(PaymentMethod.label(words, it)) }
             }
-        }.joinToString("  ·  ")
+        }.dotted("  ·  ")
 
         /** A4's height, a row's height, and how far a row's last line runs under its baseline. */
         const val PAGE_H = 842.0

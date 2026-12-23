@@ -3,15 +3,9 @@
 activity_alerts
 activity_backup
 activity_business_card
-activity_entry_detail
 activity_image_crop
 activity_insights
-activity_invoice_editor
-activity_invoice_settings
 activity_lock
-activity_logo_maker
-activity_notebook
-activity_pdf_preview
 activity_poster
 activity_report_problem
 activity_schemes

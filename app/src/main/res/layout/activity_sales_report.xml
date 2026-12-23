@@ -18,6 +18,8 @@
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/white"
         app:title="@string/sales_report_title"
+        app:popupTheme="@style/Theme.RoshanKhata"
+        app:theme="@style/ToolbarInk"
         app:titleTextColor="@color/white" />
 
     <androidx.compose.ui.platform.ComposeView

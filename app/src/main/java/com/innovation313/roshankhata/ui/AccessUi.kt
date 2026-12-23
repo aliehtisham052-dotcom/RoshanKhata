@@ -135,7 +135,7 @@ object AccessUi {
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 val again = { if (gate && Access.locked) signIn(activity, dao, true, done) }
-                val labels = (listOf(activity.getString(R.string.access_owner)) + staff.map { it.name + " · " + roleWord(activity, it.role) }).toTypedArray()
+                val labels = (listOf(activity.getString(R.string.access_owner)) + staff.map { it.name dot roleWord(activity, it.role) }).toTypedArray()
                 val b = MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.access_who)
                     .setItems(labels) { _, i ->
@@ -234,7 +234,7 @@ object AccessUi {
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 if (owner == null) { then(); return@runOnUiThread }
-                askPin(activity, activity.getString(R.string.access_owner) + " · " + what) { pin ->
+                askPin(activity, activity.getString(R.string.access_owner) dot what) { pin ->
                     check(activity, dao, pin, Access.OWNER, { typed -> owner.matches(typed) }) {
                         log(dao, AuditAction.MANAGER_OVERRIDE, Access.OWNER, what)
                         then()

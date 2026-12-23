@@ -104,6 +104,18 @@ object UnitWords {
         return LABELS[tableOf(locale)]?.get(index) ?: text
     }
 
+    /** English alone counts its units: "1 bottle", "24 bottles". Weights and measures by sign, and a dozen, stay as they are. */
+    private val ENGLISH_MANY = mapOf(
+        "bag" to "bags", "maund" to "maunds", "seer" to "seers", "litre" to "litres", "packet" to "packets", "bottle" to "bottles",
+        "piece" to "pieces", "box" to "boxes", "ton" to "tons", "metre" to "metres", "pair" to "pairs", "plate" to "plates", "cylinder" to "cylinders"
+    )
+
+    /** [label] beside a count (BC-2766: "24 bottle" in English). Any other language, and the owner's own words, as [label] gives them. */
+    fun counted(stored: String?, quantity: Double, locale: Locale = DateWords.appLocale()): String {
+        val one = label(stored, locale)
+        return if (tableOf(locale) in LABELS || quantity == 1.0 || quantity == -1.0) one else ENGLISH_MANY[one] ?: one
+    }
+
     /** The list the owner picks from, in the app's language. */
     fun choices(locale: Locale = DateWords.appLocale()): List<String> =
         KEYS.map { label(it, locale) }

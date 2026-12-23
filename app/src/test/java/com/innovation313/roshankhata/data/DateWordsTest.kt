@@ -57,10 +57,10 @@ class DateWordsTest {
 
     @Test
     fun `urdu, sindhi, hindi and bengali write theirs too, with no English letters`() {
-        assertEquals("5:05 بعد دوپہر", DateWords.format("h:mm a", moment, Locale.forLanguageTag("ur")))
-        assertEquals("5:05 منجهند", DateWords.format("h:mm a", moment, Locale.forLanguageTag("sd")))
-        assertEquals("5:05 अपराह्न", DateWords.format("h:mm a", moment, Locale.forLanguageTag("hi")))
-        assertEquals("5:05 অপরাহ্ণ", DateWords.format("h:mm a", moment, Locale.forLanguageTag("bn")))
+        assertEquals("5:05 شام", DateWords.format("h:mm a", moment, Locale.forLanguageTag("ur")))
+        assertEquals("5:05 شام", DateWords.format("h:mm a", moment, Locale.forLanguageTag("sd")))
+        assertEquals("5:05 शाम", DateWords.format("h:mm a", moment, Locale.forLanguageTag("hi")))
+        assertEquals("5:05 বিকেল", DateWords.format("h:mm a", moment, Locale.forLanguageTag("bn")))
     }
 
     @Test

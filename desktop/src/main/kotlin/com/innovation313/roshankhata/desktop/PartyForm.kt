@@ -95,7 +95,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
         }
         similar?.let { m ->
             Text(
-                m.phone?.let { word(W.add_party_duplicate_with_phone, m.name, Format.ltr(it)) } ?: word(W.add_party_duplicate_name_only, m.name),
+                m.phone?.let { word(W.add_party_duplicate_with_phone, Format.isolate(m.name), Format.ltr(it)) } ?: word(W.add_party_duplicate_name_only, Format.isolate(m.name)),
                 color = c.owedToMe, fontSize = 13.sp
             )
         }
@@ -124,7 +124,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                 }, kind = ButtonKind.SUBTLE, enabled = !saving.busy)
                 if (shown != null) FluentButton(word(W.remove_photo), { photo = null; photoSource = null; photoFailed = false }, kind = ButtonKind.DANGER)
             }
-            Text(word(W.photo_privacy_note), color = c.textMuted, fontSize = 11.sp)
+            Text(word(W.photo_privacy_note_pc), color = c.textMuted, fontSize = 11.sp)
         }
         if (existing != null) {
             FluentField(limit, { limit = it }, Modifier.fillMaxWidth(), label = word(W.credit_limit), placeholder = word(W.credit_limit_hint),

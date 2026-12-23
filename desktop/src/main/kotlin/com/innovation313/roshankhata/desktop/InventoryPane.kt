@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.StockCountForm
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -140,7 +142,7 @@ fun InventoryPane(
             FigureCard(word(W.stock_low_title), v?.low?.size?.toString() ?: "…", if ((v?.low?.size ?: 0) > 0) c.owedToMe else c.ink, Modifier.weight(1f))
             FigureCard(word(W.tile_products), v?.rows?.size?.toString() ?: "…", c.inkSoft, Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        WrapRow {
             FluentPill(word(W.filter_type_all), !lowOnly && !showCorrections) { lowOnly = false; showCorrections = false }
             FluentPill(word(W.stock_low_title), lowOnly && !showCorrections) { lowOnly = true; showCorrections = false }
             if (corrections.isNotEmpty()) FluentPill(word(W.stock_adjustments) + " (" + corrections.size + (if (moreCorrections) "+" else "") + ")", showCorrections) { showCorrections = true }
@@ -152,7 +154,7 @@ fun InventoryPane(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(Format.dateTime(a.timestamp), Modifier.width(textWide(130, 2f).dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         Text(names[a.productId] ?: a.productId.toString(), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(reasonWord(a.reason) + (a.note?.let { " · $it" } ?: ""), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(reasonWord(a.reason) dot a.note, Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text((if (a.quantity > 0) "+" else "") + Calc.trim(a.quantity) + (com.innovation313.roshankhata.data.UnitWords.label(a.unit).let { u -> if (u.isEmpty()) "" else " $u" }), color = if (a.quantity < 0) c.owedToMe else c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
                     Rule()
@@ -169,17 +171,18 @@ fun InventoryPane(
                 endAligned = setOf(1, 2, 3)
             )
             val rows = (v?.rows ?: emptyList()).let { r -> if (lowOnly) r.filter { it.isLow } else r }.sortedWith(compareBy<Valuation.Row> { !it.isLow }.thenBy(com.innovation313.roshankhata.data.NameOrder.byName) { it.name })
-            if (rows.isEmpty()) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text(word(if (lowOnly && !v?.rows.isNullOrEmpty()) W.stock_nothing_low else W.no_products), color = c.textMuted) }
+            if (rows.isEmpty()) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text(word(if (lowOnly && !v?.rows.isNullOrEmpty()) W.stock_nothing_low else W.no_products_pc), color = c.textMuted) }
             else ListBox(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(rows, key = { it.productId }) { r ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.weight(5f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(r.name, Modifier.weight(1f, fill = false), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(Format.name(r.name), Modifier.weight(1f, fill = false), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (r.isLow) Tag(word(W.stock_low_title), c.owedToMe, Look.getTint)
                         }
-                        Text(r.onHand?.let { Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(r.unit).let { u -> if (u.isEmpty()) "" else " $u" }) } ?: "?", Modifier.weight(2f), color = if (r.isLow) c.owedToMe else c.ink, fontSize = 14.sp, textAlign = TextAlign.End, maxLines = 1)
-                        if (seesCost) Text(r.cost?.let { Format.money(it) } ?: "–", Modifier.weight(2f), color = c.inkSoft, fontSize = 13.sp, textAlign = TextAlign.End, maxLines = 1)
-                        if (seesCost) Text(r.value?.let { Format.money(it) } ?: "–", Modifier.weight(2f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, maxLines = 1)
+                        Text(r.onHand?.let { Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(r.unit).let { u -> if (u.isEmpty()) "" else " $u" }) } ?: "?", Modifier.weight(2f).lastDigit(0), color = if (r.isLow) c.owedToMe else c.ink, fontSize = 14.sp, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // A cost or a value never cut at its end: that reads as a smaller one (RK-226, BC-2583).
+                        if (seesCost) MoneyText(r.cost?.let { Format.money(it) } ?: "–", c.inkSoft, Modifier.weight(2f).lastDigit(1), sizes = COST_SIZES, weight = FontWeight.Normal, align = TextAlign.End)
+                        if (seesCost) MoneyText(r.value?.let { Format.money(it) } ?: "–", c.ink, Modifier.weight(2f).lastDigit(2), sizes = VALUE_SIZES, align = TextAlign.End)
                     }
                     Rule()
                 }
@@ -257,13 +260,13 @@ private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClos
                 if (read !is LoadState.Ready) LoadBox(read, onRetry = { read = LoadState.Reading; again++ }) { }
                 Column(Modifier.fillMaxWidth()) {
                     com.innovation313.roshankhata.data.CounterDraft.search(products, query, 8).forEachIndexed { i, pr ->
-                        Row(Modifier.fillMaxWidth().press { chosen = pr }.padding(8.dp)) { Text(pr.name, color = c.ink, fontSize = 14.sp) }
+                        Row(Modifier.fillMaxWidth().press { chosen = pr }.padding(8.dp)) { Text(Format.name(pr.name), color = c.ink, fontSize = 14.sp) }
                         Rule()
                     }
                 }
             } else {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(p.name, Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(Format.name(p.name), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     FluentButton(word(W.edit), { chosen = null }, kind = ButtonKind.SUBTLE)
                 }
                 val unit = com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit)
@@ -271,7 +274,7 @@ private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClos
                 // Before and after, where the book can say what the shelf holds: a wrong direction is seen before Save.
                 val before = onHand[p.id]
                 if (before != null && amount != null) Text(
-                    word(W.adjust_preview, Format.qty(before, p.defaultUnit), Format.qty(com.innovation313.roshankhata.data.Units.roundQty(before + amount), p.defaultUnit)),
+                    word(W.adjust_preview, Format.isolate(Format.qty(before, p.defaultUnit)), Format.isolate(Format.qty(com.innovation313.roshankhata.data.Units.roundQty(before + amount), p.defaultUnit))),
                     color = if (amount < 0) c.owedToMe else c.iOwe, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                 )
                 Text(word(W.adjust_reason), Modifier.padding(top = 8.dp), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -335,17 +338,21 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
                         runCatching {
                             val other = com.innovation313.roshankhata.data.DesktopDatabase.open(businesses.dbFile(target.id))
                             try {
-                                com.innovation313.roshankhata.data.StockTransfer.send(
-                                    dao, other.khataDao(),
-                                    goods,
-                                    fromShop = shopHere, toShop = nameOf(target), allowedBy = allowedBy
-                                )
+                                val now = System.currentTimeMillis()
+                                // Marked on the disk first: a power cut between the two books is put right at the next start (RK-031).
+                                businesses.transferMarks.during(com.innovation313.roshankhata.data.StockTransfer.number(now), activeBusiness, target.id, now) {
+                                    com.innovation313.roshankhata.data.StockTransfer.send(
+                                        dao, other.khataDao(),
+                                        goods,
+                                        fromShop = shopHere, toShop = nameOf(target), now = now, allowedBy = allowedBy
+                                    )
+                                }
                             } finally { other.close() }
                         }
                 }
                 scope.launch {
                     val result = try { work.await() } finally { busy = false }
-                    result.onSuccess { number -> onClose(); done(words.text(W.transfer_done, number, nameOf(target))) }
+                    result.onSuccess { number -> onClose(); done(words.text(W.transfer_done, Format.isolate(number), Format.isolate(nameOf(target)))) }
                         .onFailure { problem = failText(words, it) }
                 }
             }, kind = ButtonKind.ACCENT, enabled = ready)
@@ -363,7 +370,7 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
                         if (lines.none { it.first.id == pr.id }) lines += pr to mutableStateOf("1")
                         query = ""
                     }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(pr.name, Modifier.weight(1f), color = c.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(Format.name(pr.name), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         onHand[pr.id]?.let { Text(Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(pr.defaultUnit).let { u -> if (u.isEmpty()) "" else " $u" }), color = c.textMuted, fontSize = 12.sp) }
                     }
                     Rule()
@@ -372,7 +379,7 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
             lines.toList().forEach { (p, qty) ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(p.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(Format.name(p.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         onHand[p.id]?.let { Text(word(W.inspector_col_left) + ": " + Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit).let { u -> if (u.isEmpty()) "" else " $u" }), color = c.textMuted, fontSize = 12.sp) }
                     }
                     FluentField(qty.value, { qty.value = it }, Modifier.width(110.dp), placeholder = word(W.pos_col_qty), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
@@ -382,3 +389,7 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
         }
     }
 }
+
+/** A cost's and a stock value's sizes in their columns, stepped down when the figure is long or the text large. */
+private val COST_SIZES = listOf(13, 12, 11, 10)
+private val VALUE_SIZES = listOf(14, 12, 11, 10)

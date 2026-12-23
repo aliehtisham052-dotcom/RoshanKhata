@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.awt.Color
 import java.awt.image.BufferedImage
-import java.awt.print.PageFormat
 import java.awt.print.Printable
 
 /**
@@ -24,7 +23,7 @@ class LinesPrintTest {
         g.color = Color.WHITE
         g.fillRect(0, 0, image.width, image.height)
         try {
-            return sheet.print(g, PageFormat(), index) to image
+            return sheet.print(g, StatementPrint.a4(), index) to image
         } finally {
             g.dispose()
         }
@@ -70,5 +69,16 @@ class LinesPrintTest {
         val rtlRight = ink(rtl, 297, 595, 120, 145)
         assertTrue("left to right: the long label is on the left ($ltrLeft against $ltrRight)", ltrLeft > ltrRight)
         assertTrue("right to left: the long label is on the right ($rtlLeft against $rtlRight)", rtlRight > rtlLeft)
+    }
+
+    @Test
+    fun `figures end under each other on a right-to-left report, and a long name stops before its figure`() {
+        // BC-2884, 23 Dec 2026: the sheet of the day's report was left out when the statement and the registers were put right.
+        val figures = listOf("46,500", "950", "7")
+        val sheet = LinesPrint("Day report", "Sample Shop", figures.map { "" to it } + ("Sample name ".repeat(12) to "46,500"), rtl = true)
+        val image = page(sheet, 0).second
+        val ends = figures.indices.map { i -> (0 until 297).last { x -> (124 + i * 20 until 135 + i * 20).any { y -> image.getRGB(x, y) and 0xFF < 128 } } }
+        assertTrue("$ends", ends.max() - ends.min() <= 1)
+        assertEquals("the name runs into its figure", 0, ink(image, ends.max() + 2, ends.max() + 9, 182, 200))
     }
 }

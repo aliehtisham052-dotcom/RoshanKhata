@@ -145,8 +145,8 @@
     <string name="followup_title">Follow-up</string>
     <string name="followup_subtitle">Who to collect from — promises due first, then late payers</string>
     <plurals name="followup_summary">
-        <item quantity="one">%1$d customer owes you · %2$s in all</item>
-        <item quantity="other">%1$d customers owe you · %2$s in all</item>
+        <item quantity="one">%1$d customer owes me · %2$s in all</item>
+        <item quantity="other">%1$d customers owe me · %2$s in all</item>
     </plurals>
     <plurals name="followup_last_ago">
         <item quantity="one">Last transaction %1$d day ago</item>
@@ -161,7 +161,7 @@
         <item quantity="other">Paying late — %1$d days now, usually ~%2$d</item>
     </plurals>
     <string name="followup_today">Transacted today</string>
-    <string name="followup_empty">No one owes you anything right now — all settled.</string>
+    <string name="followup_empty">No one owes anything right now — all settled.</string>
     <string name="coach_title_followup">Follow-up</string>
     <string name="coach_desc_followup">Everyone who owes you, oldest debts first — with a one-tap WhatsApp reminder on each.</string>
     <string name="coach_title_backup">Backup</string>
@@ -507,6 +507,9 @@
     <string name="edit_cheque">Edit cheque</string>
     <string name="cheque_reopen">Move back to Pending</string>
     <string name="cheque_reopened">Cheque is pending again</string>
+    <string name="cheque_take_back">Take back clearing</string>
+    <string name="cheque_take_back_message">The payment of %2$s in %1$s\'s khata goes to the Recycle Bin, and the balance is again what it was before. If the bank returned the cheque, choose “Mark as Bounced”. If it was marked by mistake, choose “Move back to Pending”.</string>
+    <string name="cheque_taken_back">Clearing taken back. The payment is in the Recycle Bin.</string>
     <string name="cheque_edit_not_pending">Not saved: this cheque is no longer pending. It was cleared, bounced or cancelled meanwhile.</string>
     <string name="mark_cleared">Mark as Cleared</string>
     <string name="mark_bounced">Mark as Bounced</string>
@@ -576,7 +579,7 @@
     <string name="near_limit_badge">Near limit</string>
 
     <string name="limit_warning_title">This will pass their credit limit</string>
-    <string name="limit_warning_message">%1$s currently owes you %2$s.\n\nThis entry of %3$s takes them to %4$s, which is over the %5$s limit you set.\n\nYou can still go ahead — this is only a warning.</string>
+    <string name="limit_warning_message">%1$s currently owes %2$s.\n\nThis entry of %3$s takes them to %4$s, which is over the %5$s limit you set.\n\nYou can still go ahead — this is only a warning.</string>
     <string name="proceed_anyway">Go ahead</string>
 
     <!-- Report -->
@@ -713,8 +716,8 @@
     <string name="business_rename">Rename business</string>
     <string name="business_delete">Delete business</string>
     <string name="business_delete_confirm_title">Delete %1$s?</string>
-    <string name="business_delete_confirm_body">%1$d customers, balance %2$s. Every entry, photo and invoice in this business will be permanently removed from this phone. Drive backup, if any, is left untouched. This cannot be undone.</string>
-    <string name="business_delete_confirm_body_pc">%1$d customers, balance %2$s. Every entry, photo and invoice in this business, and its daily copies, will be permanently removed from this computer. Copies in the chosen folder (USB or Google Drive), if any, are left untouched. This cannot be undone.</string>
+    <string name="business_delete_confirm_body">%1$d customers and suppliers, balance %2$s. Every entry, photo and invoice in this business will be permanently removed from this phone. Drive backup, if any, is left untouched. This cannot be undone.</string>
+    <string name="business_delete_confirm_body_pc">%1$d customers and suppliers, balance %2$s. Every entry, photo and invoice in this business, and its daily copies, will be permanently removed from this computer. Copies in the chosen folder (USB or Google Drive), if any, are left untouched. This cannot be undone.</string>
     <string name="business_delete_type_hint">Type “%1$s” to confirm</string>
     <string name="business_delete_done">%1$s deleted</string>
     <string name="erase_all_button">Erase all data</string>
@@ -910,7 +913,6 @@
     <string name="invoice_row_unit_hint">Unit</string>
     <string name="invoice_customer_required">Enter the customer name first.</string>
     <string name="invoice_needs_item">Add at least one item first.</string>
-    <string name="invoice_saved">Invoice saved.</string>
     <string name="invoice_total">Total: %1$s</string>
     <string name="invoice_received_line">Received: %1$s</string>
     <string name="invoice_balance_due_line">Balance Due: %1$s</string>
@@ -925,7 +927,6 @@
     <string name="invoice_whatsapp_pc">Saved as a PDF, and its folder is open: %1$s\n\nThe customer\'s WhatsApp chat opens through your browser. Drag the file into the chat, or attach it there with the + button.</string>
     <string name="invoice_template_teal">Teal Corporate — full business invoice</string>
     <string name="number_words_language" translatable="false">en</string>
-    <string name="invoice_swipe_designs">Swipe to see more designs — %1$d of %2$d</string>
     <string name="invoice_template_black_gold">Black &amp; Gold — premium, for jewellers</string>
     <string name="invoice_template_gradient">Modern Gradient — bright, for salons</string>
     <string name="invoice_template_green_retail">Green Retail — compact, for general stores</string>
@@ -1092,6 +1093,7 @@
     <string name="insights_up">\u25b2 %1$d%% more than the same days last month (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% less than the same days last month (%2$s)</string>
     <string name="insights_no_compare">First month of sales \u2014 nothing to compare yet.</string>
+    <string name="insights_amount_only">Of this, written as an amount only, no goods: %1$d · %2$s. The sales and purchase register leaves these out.</string>
     <string name="insights_no_products">No products recorded this month. Add a product name when you make an entry to see this.</string>
     <string name="insights_no_sales">No sales recorded this month yet.</string>
     <string name="insights_privacy_note">These figures are worked out on your phone.</string>
@@ -1319,9 +1321,8 @@
     <string name="hudhud_limit_manager">On a counter phone, this opens only for the owner or a manager, with the PIN.</string>
     <string name="hudhud_limit_owner">On a counter phone, this opens only for the owner, with the PIN.</string>
     <string name="hudhud_quiet">Balances are hidden on Home, so I write amounts here and do not say them aloud.</string>
-    <string name="hudhud_no_voice">This phone has no voice for this language. The answer is written here; Voice settings can get one.</string>
+    <string name="hudhud_no_voice">This phone has no voice for this language. The answer is written here; Hudhud\'s settings can get one.</string>
     <string name="hudhud_listen_local_switch">Only listen on this phone (never online)</string>
-    <string name="hudhud_listen_local_help">On: what you say is turned into words by this phone alone, never by an online service. Off: where this phone cannot understand your language by itself, Hudhud asks you once whether to use Google\'s online recogniser; with your yes, your voice goes to Google while you speak.</string>
     <string name="hudhud_listen_local_pack">Only on this phone: download your language and he can listen.</string>
     <string name="hudhud_listen_local_none">Only on this phone: this phone can\'t hear this language by itself. Type your question, or turn this setting off.</string>
     <string name="hudhud_voice_on">Hudhud\'s voice is on</string>
@@ -1526,10 +1527,10 @@
     <string name="clear_all">Clear selection</string>
     <string name="insights_today">Today</string>
     <string name="insights_today_received">Received</string>
-    <string name="insights_today_given">Given out</string>
+    <string name="insights_today_given">Sold</string>
     <plurals name="entries_today">
-        <item quantity="one">%d entry today</item>
-        <item quantity="other">%d entries today</item>
+        <item quantity="one">%d khata entry today</item>
+        <item quantity="other">%d khata entries today</item>
     </plurals>
     <string name="copy_balance_owed">%1$s: %2$s outstanding (I have to get)</string>
     <string name="copy_balance_i_owe">%1$s: %2$s (I have to give)</string>
@@ -1907,13 +1908,12 @@
     <string name="register_title">Sales &amp; purchase register</string>
     <string name="register_subtitle">What came in and went out, for a period</string>
     <string name="register_period_title">PERIOD</string>
-    <string name="register_download">Download PDF</string>
-    <string name="register_share">Share PDF</string>
     <string name="register_generating">Building the register…</string>
     <string name="register_failed">Could not build the register.</string>
     <string name="register_empty">No sales or purchases in this period. Pick another range.</string>
     <string name="register_summary_sales">Sales: %1$d · %2$s</string>
     <string name="register_summary_purchases">Purchases: %1$d · %2$s</string>
+    <string name="register_left_out">Not counted here: given to customers with only an amount written, no goods: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="one">%1$d purchase line has no rate — not in the total</item>
         <item quantity="other">%1$d purchase lines have no rate — not in the total</item>
@@ -2083,7 +2083,6 @@
     <string name="pdf_reg_batch">Batch %1$s</string>
     <string name="pdf_reg_bill">Bill %1$s</string>
     <string name="pdf_reg_expiry">exp %1$s</string>
-    <string name="pdf_reg_missing_rate">%1$d purchase line(s) had no rate recorded and are not in the total above.</string>
     <string name="pdf_reg_dealer_sign">Dealer\'s signature</string>
     <string name="pdf_reg_inspector_sign">Inspector\'s signature</string>
     <string name="pdf_sign_owner">Owner\'s signature</string>
@@ -2161,7 +2160,6 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">Customer</string>
-    <string name="invoice_section_details">Invoice details</string>
     <string name="invoice_number_auto_hint">%1$s (auto)</string>
     <string name="invoice_editor_item_count">Items: %1$d</string>
     <string name="invoice_editor_total">Total %1$s</string>
@@ -3817,7 +3815,10 @@
     <string name="product_cost_hint">Cost price (optional)</string>
     <string name="product_low_stock_hint">Warn at stock (optional)</string>
     <string name="product_barcode_taken">That barcode is already on %1$s</string>
-    <string name="na_low_stock">%1$s items low on stock</string>
+    <plurals name="na_low_stock">
+        <item quantity="one">%1$d item is low on stock</item>
+        <item quantity="other">%1$d items low on stock</item>
+    </plurals>
     <string name="products_export">Export CSV</string>
     <string name="products_import">Import CSV</string>
     <string name="products_labels">Print labels</string>
@@ -4156,6 +4157,7 @@
     <string name="merge_changed">%1$s rows were changed or deleted in the copy too: this book keeps its own.</string>
     <string name="merge_written_twice">Settled in both copies: %1$s cheques or orders. One payment or bill is kept, the other goes to the Recycle Bin.</string>
     <string name="merge_cheque_bounced">Bounced in one copy: %1$s cheques. They stand as bounced here, and a payment written for one goes to the Recycle Bin.</string>
+    <string name="merge_cheque_taken_back">Clearing taken back in the copy: %1$s cheques. They are pending here too, and the payment written for each goes to the Recycle Bin.</string>
     <string name="merge_returned_twice">Goods brought back in both copies, more than was sold: %1$s counter bills. Check them afterwards.</string>
     <string name="merge_other_shop">The copy is named %1$s — check it is this shop\'s book.</string>
     <string name="merge_done">Added %1$s rows from the copy (%2$s renumbered).</string>
@@ -4211,6 +4213,7 @@
     <string name="audit_import">Imported</string>
     <string name="audit_bill_deleted">Bill deleted</string>
     <string name="audit_bill_edited">Bill changed</string>
+    <string name="audit_bill_line_removed">Item taken off a bill</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">Change next payment day</string>
@@ -4226,7 +4229,7 @@
     <string name="entry_linked_title">Change it where it was made</string>
     <string name="entry_linked_bill">A supplier bill wrote this entry. Change or delete the bill, and the khata follows.</string>
     <string name="entry_linked_plan">A payment plan\'s instalment wrote this entry. To correct it, delete the plan in Payment plans (its payments stay in the khata), then change this entry.</string>
-    <string name="entry_linked_cheque">A cleared cheque wrote this entry. To change it, first delete the cheque in Cheques, then delete this entry.</string>
+    <string name="entry_linked_cheque">A cleared cheque wrote this entry. To undo it, open the cheque in Cheques and choose “Take back clearing”.</string>
     <string name="entry_linked_sale">A counter sale wrote this entry. Void the sale, or make a return.</string>
     <string name="entry_linked_return">A return wrote this entry. Void the return instead.</string>
     <string name="pos_return_void_day_closed">This return’s day has been closed, so it cannot be voided. Write the goods as a new sale instead.</string>
@@ -4404,7 +4407,7 @@
     <string name="read_failed">Could not read your book. Nothing is lost. Try again.</string>
     <string name="range_7_days">Last 7 days</string>
     <string name="range_30_days">Last 30 days</string>
-    <string name="plan_you_owe_them">You owe them %1$s. A plan is for money owed to you.</string>
+    <string name="plan_you_owe_them">I owe them %1$s. A plan is for money I have to get.</string>
     <string name="plan_reopen">Open again</string>
     <string name="plan_close_confirm">Mark this plan complete? Paid %1$s, left %2$s.</string>
     <string name="pick_which_party">Two accounts are called %1$s. Pick the right one from the list.</string>
@@ -4464,8 +4467,10 @@
     <string name="bell_count">Notifications, %1$d</string>
     <string name="filter_nothing_found">Nothing matches this filter.</string>
     <string name="business_more">More for %1$s</string>
-    <string name="followup_people">%1$d people · %2$s to collect</string>
-    <string name="report_people">%1$d customers · %2$d suppliers</string>
+    <plurals name="followup_people">
+        <item quantity="one">%1$d person · %2$s to collect</item>
+        <item quantity="other">%1$d people · %2$s to collect</item>
+    </plurals>
     <string name="due_cheques_split">%1$d to bank · %2$d of yours will be cashed</string>
     <string name="pay_date">Paid on</string>
     <string name="pay_counts_in">Counts in: %1$s</string>
@@ -4503,9 +4508,11 @@
     <string name="pos_back_to_ticket">Back to the bill</string>
     <string name="held_count">Held (%1$d)</string>
     <string name="search_products">Search products</string>
-    <string name="order_items_count">%1$d items</string>
     <string name="close_app_ask">Close with this bill not finished?</string>
-    <string name="clear_ticket_ask">Clear this bill of %1$d items?</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="one">Clear this bill of %1$d item?</item>
+        <item quantity="other">Clear this bill of %1$d items?</item>
+    </plurals>
     <string name="entry_removed">This entry is no longer in the book.</string>
     <string name="home_no_entries">No entries yet.</string>
     <string name="loading_quiet">One moment…</string>
@@ -4829,7 +4836,13 @@
     <string name="restore_step_kept_why">So this restore can be undone</string>
     <string name="restore_step_replaced">Book replaced with the backup</string>
     <string name="restore_step_photos">Photos brought back</string>
+    <string name="restore_step_no_photos">No photos in this backup</string>
     <string name="restore_step_joined">Live sync joined</string>
+    <string name="restore_step_checked_failed">Backup did not pass the check</string>
+    <string name="restore_step_kept_failed">This book was not kept in Daily copies</string>
+    <string name="restore_step_replaced_failed">Book not replaced</string>
+    <string name="restore_step_photos_failed">Not all photos came back</string>
+    <string name="restore_step_joined_failed">Live sync not joined</string>
     <string name="restore_keep_open">Keep the app open until this is done.</string>
     <string name="restore_open_book">Open the book</string>
     <string name="restore_not_done">Not restored</string>
@@ -4962,6 +4975,7 @@
     <string name="audit_cheque_bounced">Cheque bounced</string>
     <string name="audit_cheque_cancelled">Cheque cancelled</string>
     <string name="audit_cheque_reopened">Cheque back to pending</string>
+    <string name="audit_cheque_uncleared">Cheque\'s clearing taken back</string>
     <string name="audit_cheque_edited">Cheque corrected</string>
     <string name="cheque_delete_confirm">Delete this cheque? It leaves the list. A payment it already posted stays in the khata.</string>
     <string name="audit_party_type">Customer/supplier type changed</string>
@@ -5055,8 +5069,8 @@
     <string name="hudhud_send">Send</string>
     <string name="hudhud_conversation_wait">I\'ll wait here — tap the microphone when you want to talk again.</string>
     <string name="hudhud_voice_failed">The phone\'s voice didn\'t play this time. Tap Hear again.</string>
-    <string name="hudhud_voice_title">Hudhud\'s voice</string>
-    <string name="hudhud_voice_help">Hudhud speaks with your phone\'s own voices. They work without internet and add nothing to the app\'s size.</string>
+    <string name="hudhud_voice_title">Hudhud\'s settings</string>
+    <string name="hudhud_voice_note">Your phone\'s own voices, without internet. Tap one to hear it.</string>
     <string name="hudhud_call_me">What should Hudhud call you?</string>
     <string name="hudhud_call_me_hint">For example: Bhaijaan</string>
     <string name="hudhud_style">How he speaks</string>
@@ -5067,14 +5081,23 @@
     <string name="hudhud_voice_n">Voice %1$s</string>
     <string name="hudhud_voice_more">Get more voices</string>
     <string name="hudhud_voice_none_here">This phone has no voice for this language yet. Tap Get more voices to download one free.</string>
+    <string name="hudhud_voice_none_language">Phones have no voice for this language yet, so Hudhud writes his answers. If your phone gets one, it will show here.</string>
+    <string name="hudhud_voice_try_failed">The phone\'s voice didn\'t play this time. Tap Hear a sample again.</string>
+    <string name="hudhud_reset">Bring back the original voice settings</string>
+    <string name="hudhud_reset_ask">The voice, how he speaks, his pace, his pronunciation and the bird calls go back to how they came with the app. Your name, your faith choice and how he listens do not change.</string>
     <string name="hudhud_voice_try">Hear a sample</string>
     <string name="hudhud_voice_sample">I\'m Hudhud, your shop\'s assistant. This is how I sound.</string>
     <string name="hudhud_listen_title">How he listens</string>
     <string name="hudhud_listen_box">He uses the phone\'s voice search box. Allow the microphone and he listens himself.</string>
+    <string name="hudhud_listen_allow">Allow the microphone and he listens himself.</string>
     <string name="hudhud_listen_ready">He listens himself, even without internet.</string>
     <string name="hudhud_listen_pack">He listens himself with internet. Download your language and he can listen without it too.</string>
     <string name="hudhud_listen_online">He listens himself while there\'s internet. This phone has no offline pack for this language.</string>
-    <string name="hudhud_settings">Voice settings</string>
+    <string name="hudhud_listen_google">While you speak, your voice goes to Google.</string>
+    <string name="hudhud_listen_none_here">This phone can\'t hear this language by itself, so the microphone won\'t work. Type your question, or turn this setting off.</string>
+    <string name="hudhud_listen_ask_once">This phone can\'t hear this language by itself. When you tap the microphone, Hudhud asks you once whether to use Google.</string>
+    <string name="hudhud_listen_try">This phone tries to understand you by itself. If it can\'t, type your question.</string>
+    <string name="hudhud_settings">Hudhud\'s settings</string>
     <string name="hudhud_chat_how">All is well, thank you. Ask whatever you need to check.</string>
     <string name="hudhud_chat_who">I\'m Hudhud, your shop\'s assistant. I read your khata on this phone and answer in writing and by voice.</string>
     <string name="hudhud_chat_thanks">You\'re welcome.</string>
@@ -5148,6 +5171,11 @@
     <!-- Hudhud tells the owner his side as "you"; the lists' own labels (you_will_get, you_will_give) say "I" (RK-242). -->
     <string name="hudhud_side_get">You will get</string>
     <string name="hudhud_side_give">You will give</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">Walk-in customer</string>
+    <string name="hudhud_voided">Voided</string>
+    <string name="hudhud_cash_out">Cash out (khata + cashbook)</string>
+    <string name="hudhud_name_refused">On a counter, only the owner or a manager can change what I call the owner. Nothing was changed.</string>
     <string name="hudhud_no_phone">No number is saved for %1$s.</string>
     <string name="hudhud_l_phone">Phone number</string>
     <string name="hudhud_on_screen">It\'s on the screen.</string>
@@ -5230,8 +5258,8 @@
     <string name="hudhud_about_privacy">Your book stays on this phone, and I work out every answer here. When you ask by voice, your phone\'s speech service hears the words. Nothing of your book leaves the phone unless you turn it on yourself — a backup, sync or a customer\'s khata link.</string>
     <string name="hudhud_about_languages">I understand all nine languages of the app: English, Urdu, Roman Urdu, Sindhi, Arabic, Farsi, Hindi, Bengali and Indonesian — typed, or spoken where your phone\'s speech service has the language. I answer in the app\'s language.</string>
     <string name="hudhud_about_version">Roshan Khata version %1$s.</string>
-    <string name="hudhud_owner_unnamed">You haven\'t told me your name yet. Say “my name is …” or write it in my voice settings, and I\'ll greet you by it.</string>
-    <string name="hudhud_owner_named">I call you %1$s. You can change it in my voice settings.</string>
+    <string name="hudhud_owner_unnamed">You haven\'t told me your name yet. Say “my name is …” or write it in my settings, and I\'ll greet you by it.</string>
+    <string name="hudhud_owner_named">I call you %1$s. You can change it in my settings.</string>
     <string name="hudhud_intro">I\'m Hudhud, your shop\'s assistant. Ask about your khata, by voice or in writing.</string>
     <string name="hudhud_intro_pc">I\'m Hudhud, your shop\'s assistant. Ask about your khata in writing; the answer is written here.</string>
     <string name="hudhud_privacy_once_pc">Your book stays on this computer. I read every answer from it here and share it with no one.</string>
@@ -5240,6 +5268,9 @@
     <string name="hudhud_chat_bye_pc">Goodbye. Your book stays safe on this computer.</string>
     <string name="hudhud_about_app_pc">Roshan Khata is your shop\'s khata on this computer: credit and payments, cashbook, stock, bills, invoices and reports. No account is needed, and your book leaves the computer only for what you turn on yourself, like a copy in the folder you chose, or sync.</string>
     <string name="hudhud_about_privacy_pc">Your book stays on this computer, and I work out every answer here. Nothing of your book leaves the computer unless you turn it on yourself — a copy in the folder you chose, or sync.</string>
+    <string name="hudhud_about_languages_pc">I understand all nine languages of the app: English, Urdu, Roman Urdu, Sindhi, Arabic, Farsi, Hindi, Bengali and Indonesian. Write to me in any of them. I answer in the app\'s language.</string>
+    <string name="hudhud_page_profile_pc">Click your shop’s name, then Business Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there.</string>
+    <string name="hudhud_page_on_phone">This is in the phone app, not on this computer. On the phone:</string>
     <string name="hudhud_counted_since_pc">Counted on this computer since %1$s.</string>
     <string name="radar_private_pc">Only you see this. It is worked out on this computer from your own khata and is never shown to the customer.</string>
     <string name="hudhud_limit_manager_pc">In counter mode, this opens only for the owner or a manager, with the PIN.</string>
@@ -5396,11 +5427,12 @@
     <string name="hudhud_bird_ready">I\'m listening</string>
     <string name="hudhud_bird_glad">Good news</string>
     <string name="hudhud_pron_say">How he says Alhamdulillah</string>
-    <string name="hudhud_pron_help">If a voice reads it wrongly, choose another way. Each is heard when chosen.</string>
     <string name="hudhud_pron_sample">Alhamdulillah, your book is in order.</string>
     <string name="hudhud_tools_title">Testing tools</string>
     <string name="hudhud_name_say">How he says his name</string>
-    <string name="hudhud_name_say_help">If his name sounds wrong in this phone\'s voice, choose another way. Each is heard when chosen.</string>
+    <string name="hudhud_say_title">Fix his pronunciation</string>
+    <string name="hudhud_say_help">If a word sounds wrong, tap another way and listen.</string>
+    <string name="hudhud_way_n">Way %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">Check Hudhud\'s answers</string>
@@ -5414,6 +5446,7 @@
     <string name="hudhud_check_marked_wrong">Marked wrong</string>
     <string name="hudhud_check_share">Share the list</string>
     <string name="hudhud_check_clear">Clear the list</string>
+    <string name="hudhud_check_clear_ask">Every answer and mark in this list will be deleted. This can\'t be undone.</string>
     <string name="hudhud_check_nothing">No answers in the list yet.</string>
     <string name="hudhud_check_cleared">The list is cleared.</string>
     <string name="hudhud_mic_report">Mic report</string>
@@ -5498,6 +5531,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">Where should he listen?</string>
     <string name="hudhud_listen_ask_body">This phone can\'t understand your language by itself. Hudhud can use Google\'s online speech recogniser instead: your voice then goes to Google while you speak. Or he stays on this phone only, and you type.</string>
+    <string name="hudhud_listen_ask_body_ready">This phone understands your language by itself, so nothing changes now. If it ever can\'t, may Hudhud use Google\'s online speech recogniser? Your voice then goes to Google while you speak.</string>
     <string name="hudhud_listen_ask_online">Use Google\'s online recogniser: your voice goes to Google</string>
     <string name="hudhud_listen_ask_type">Type instead</string>
     <string name="hudhud_listen_ask_keep">Keep it on this phone only</string>
@@ -5547,9 +5581,19 @@
     <string name="hudhud_about_sent_log">I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.</string>
     <string name="hudhud_about_set_language">I can\'t change the language myself. Tap to open the language screen and choose it there.</string>
     <string name="hudhud_about_set_pin">I never take or change a PIN by voice or typing. The Staff screen is where the cashier\'s PIN is set. Tap to open it.</string>
-    <string name="hudhud_about_set_voice">My voice, and the name I call you, are in my voice settings. I can\'t change them myself.</string>
+    <string name="hudhud_about_set_voice">My voice, and the name I call you, are in my settings. I can\'t change them myself.</string>
     <string name="hudhud_about_set_any">I can\'t change settings myself. Tell me which one: the language, a PIN, my voice, or your shop\'s details, and I\'ll show you where.</string>
     <string name="hudhud_about_hear_again">I\'m sorry, I may have missed part of that. Please say it again, a little slower, and I\'ll answer once I\'ve heard all of it.</string>
+    <string name="hudhud_about_explain_what">Explain what? Please name it: a figure, a word of trade or a page of the app.</string>
+    <string name="hudhud_spent_kind">Only what the cashbook has under this kind.</string>
+    <string name="hudhud_spent_kind_none">The cashbook has no expense under that kind for these days. This is all that was spent:</string>
+    <string name="hudhud_tax_title">Tax on your figure</string>
+    <string name="hudhud_tax_which">%1$s at %2$s tax: is the tax already in it, or on top of it?</string>
+    <string name="hudhud_tax_on_top">On top of it</string>
+    <string name="hudhud_tax_inside">Already in it</string>
+    <string name="hudhud_tax_with">With the tax</string>
+    <string name="hudhud_tax_without">Without the tax</string>
+    <string name="hudhud_tax_note">The amount and the rate are the ones you said. I keep no tax rate.</string>
     <string name="hudhud_about_hear_again_named">I\'m sorry, %1$s, I may have missed part of that. Please say it again, a little slower, and I\'ll answer once I\'ve heard all of it.</string>
     <string name="hudhud_about_listening">Yes, I\'m listening. Please say the whole thing.</string>
     <string name="hudhud_about_listening_named">Yes, %1$s, I\'m listening. Please say the whole thing.</string>
@@ -5917,7 +5961,10 @@
     <string name="audit_scheme_claimed">Scheme claim marked received</string>
     <string name="audit_scheme_unclaimed">Scheme claim unmarked</string>
     <string name="ticket_found_title">An unfinished bill was found</string>
-    <string name="ticket_found_text">The app closed while this bill was open (%2$s). It has %1$d items and was not saved. Bring it back to the counter?</string>
+    <plurals name="ticket_found_text">
+        <item quantity="one">The app closed while this bill was open (%2$s). It has %1$d item and was not saved. Bring it back to the counter?</item>
+        <item quantity="other">The app closed while this bill was open (%2$s). It has %1$d items and was not saved. Bring it back to the counter?</item>
+    </plurals>
     <string name="ticket_found_back">Bring it back</string>
     <string name="ticket_found_drop">Throw it away</string>
     <string name="printer_beep">Beep when a barcode is scanned</string>
@@ -5958,6 +6005,10 @@
     <string name="hudhud_chat_bye_warm_pc">Goodbye. Your book stays safe on this computer.</string>
     <string name="hudhud_chat_doing">I\'m looking after your khata. To see someone\'s account, just say the name.</string>
     <string name="hudhud_chat_small">Good to talk with you. If there\'s anything to check in your khata, just ask.</string>
+    <string name="hudhud_chat_sorry">That\'s all right. Ask whatever you need to check.</string>
+    <string name="hudhud_chat_scold">I\'m sorry. Please tell me once more what you need, and I\'ll look again.</string>
+    <string name="hudhud_chat_low">I hope things get easier soon. If I can help with your khata, just tell me.</string>
+    <string name="hudhud_chat_wish">Thank you, and the same to you.</string>
     <string name="hudhud_can_voice">My voice: “say it again”, “slower”, “faster”, “be quiet”, “turn your voice on” or “off”</string>
     <string name="hudhud_faith_told_tawheed_1">In Islam, Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”</string>
     <string name="hudhud_faith_told_tawheed_2">The Quran also gives a proof from the order of the world: had there been other gods in the heavens and the earth besides Allah, both would have fallen into disorder (21:22). And the hoopoe told Prophet Sulaiman (peace be upon him): “Allah — there is no god but Him, the Lord of the Great Throne” (27:26).</string>
@@ -5970,6 +6021,12 @@
     <string name="hudhud_faith_mode_quiet">Off</string>
     <string name="hudhud_faith_mode_tab">Show the tab</string>
     <string name="hudhud_faith_mode_full">Full</string>
+    <string name="hudhud_faith_choose">A question of faith is always answered. Here you choose what is shown without asking.</string>
+    <string name="hudhud_faith_quiet_line">The Personal tab is not shown.</string>
+    <string name="hudhud_faith_tab_line">The Personal tab is shown.</string>
+    <string name="hudhud_faith_full_line">The Personal tab is shown, and Hudhud speaks with words of faith.</string>
+    <string name="hudhud_faith_abroad">Messages to customers and posters follow this choice too.</string>
+    <string name="hudhud_faith_device">This choice stays only on this phone.</string>
     <string name="hudhud_faith_offer">These questions can have a quiet Personal tab of their own. You can change this any time in Hudhud\'s settings.</string>
     <string name="hudhud_faith_offer_yes">Show the Personal tab</string>
     <string name="hudhud_vm_ready">Getting ready…</string>
@@ -6105,4 +6162,23 @@
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">clear</string>
     <string name="hudhud_voice_simple">basic</string>
+    <string name="licences_title">Open-source licences</string>
+    <string name="licences_intro">Roshan Khata is built with these open-source parts. Each belongs to its makers and is used under the licence written with it.</string>
+    <string name="licences_fonts">Fonts</string>
+    <string name="licences_texts">The licences in full</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">The message is too long for this design: its end is not on the poster. Make it shorter.</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">You haven\'t told me your name yet. Write “my name is …” here and I\'ll greet you by it.</string>
+    <string name="hudhud_owner_named_pc">I call you %1$s. To change it, write “my name is …” here.</string>
+    <string name="hudhud_about_set_voice_pc">On this computer I only write; my voice, and its settings, are on the phone. To change the name I call you, write “my name is …” here.</string>
+    <string name="hudhud_faith_offer_pc">These questions can have a quiet Personal tab of their own. You can change this any time under “Faith and personal content” below.</string>
+    <string name="hudhud_page_greeting_pc">The morning greeting is on the phone, not on this computer: More → Morning greeting, in the phone\'s app. Turn it off or on there.</string>
+    <string name="hudhud_can_look_pc">Text size and theme: the ⋮ menu at the top of this window. On the phone I change them when you ask</string>
+    <string name="hudhud_faith_device_pc">This choice stays only on this computer.</string>
+    <!-- The assistant speaking, in the phone's shade (23 Dec 2026): fixed words, never a word of the answer. -->
+    <string name="hudhud_sign_khata">An answer about your khata</string>
+    <string name="hudhud_sign_answer">An answer for you</string>
+    <string name="hudhud_sign_channel">Assistant speaking</string>
+    <string name="hudhud_sign_channel_desc">Shown while the assistant speaks, with a button to stop the voice</string>
 </resources>

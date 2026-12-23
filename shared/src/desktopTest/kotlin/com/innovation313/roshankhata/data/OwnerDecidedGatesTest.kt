@@ -57,6 +57,21 @@ class OwnerDecidedGatesTest {
     }
 
     @Test
+    fun `a price typed after the PIN is kept, and a new product says whose PIN added it`() = moneyBook { dao, _ ->
+        val id = dao.product("Test Spray")
+        val was = dao.productById(id)!!
+        cashier()
+        assertTrue(dao.editProduct(was, was.copy(salePrice = 1_850.0), allowedBy = "Test Manager"))
+        assertEquals(1_850.0, dao.productById(id)!!.salePrice!!, 0.0)
+        fun fresh(name: String) = Product(name = name, nameKey = ProductName.key(name), normalisedName = ProductName.normalised(name), salePrice = 90.0)
+        val made = dao.addProduct(fresh("Test Seed"), "Test Manager") as ProductAdd.Added
+        assertEquals("Test Seed \u00b7 Test Manager", rows(dao, AuditAction.PRODUCT_ADDED).single { it.refId == made.id }.detail)
+        Access.signOut()
+        val own = dao.addProduct(fresh("Test Feed")) as ProductAdd.Added
+        assertEquals("the owner's own row as before", "Test Feed", rows(dao, AuditAction.PRODUCT_ADDED).single { it.refId == own.id }.detail)
+    }
+
+    @Test
     fun `own barcodes - only the ones given are counted`() = moneyBook { dao, _ ->
         val bare = dao.product("Test Spray"); val coded = dao.product("Test Seed")
         dao.assignInternalBarcodes(listOf(coded))

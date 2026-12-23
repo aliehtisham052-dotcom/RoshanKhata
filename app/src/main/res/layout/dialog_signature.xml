@@ -96,7 +96,7 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvSigAmount"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

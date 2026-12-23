@@ -59,7 +59,10 @@
         app:layout_constraintBottom_toBottomOf="@id/rvCheques"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/rvCheques" />
+        app:layout_constraintTop_toTopOf="@id/rvCheques"
+        android:drawableTop="@drawable/empty_cheques"
+        android:drawablePadding="16dp"
+        android:lineSpacingExtra="3dp" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddCheque"
@@ -71,6 +74,8 @@
         android:text="@string/add_cheque"
         android:textColor="@color/white"
         app:backgroundTint="@color/brand_green"
+        app:icon="@drawable/ic_add_plain"
+        app:iconTint="@color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

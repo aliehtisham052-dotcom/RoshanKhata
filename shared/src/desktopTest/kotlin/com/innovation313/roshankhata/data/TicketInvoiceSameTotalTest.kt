@@ -32,4 +32,17 @@ class TicketInvoiceSameTotalTest {
             listOf(SalePayment(saleId = 0, method = PaymentMethod.CASH, amount = 80.0)))
         assertNull(dao.getInvoice(SaleInvoice.of(dao, sale, words)!!)!!.additionalChargeAmount)
     }
+
+    /** The note is kept in the book, sent by sync and backup, and typed over: no unseen direction mark goes into it (BC-2850, 23 Dec 2026). */
+    @Test fun `an Urdu shop's invoice keeps a plain note`() {
+        val was = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("ur"))
+        try {
+            moneyBook { dao, _ ->
+                val sale = dao.postSale(Sale(subtotal = 0.0, grandTotal = 0.0, paidTotal = 0.0, note = "Sample Agro"), listOf(SaleItem(saleId = 0, itemName = "Demo Oil", quantity = 2.0, rate = 40.0)),
+                    listOf(SalePayment(saleId = 0, method = PaymentMethod.CASH, amount = 80.0)))
+                assertEquals(dao.getSale(sale)!!.saleNumber + " \u00b7 Sample Agro", dao.getInvoice(SaleInvoice.of(dao, sale, words)!!)!!.note)
+            }
+        } finally { Locale.setDefault(was) }
+    }
 }

@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.SupplierRates
 import com.innovation313.roshankhata.data.UnitWords
@@ -22,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * "Where is it cheaper?" — the purchase rates each supplier charged, product by
@@ -131,9 +131,9 @@ class SupplierRatesActivity : BaseActivity() {
 
     private fun fill(card: View, r: SupplierRates.Row) {
         val unit = UnitWords.label(r.unit).takeIf { it.isNotEmpty() }
-        card.findViewById<TextView>(R.id.tvSrName).text = listOfNotNull(r.name, unit).joinToString(" \u00b7 ")
+        card.findViewById<TextView>(R.id.tvSrName).text = listOfNotNull(r.name, unit).dotted()
         card.findViewById<TextView>(R.id.tvSrLast).text =
-            getString(R.string.sr_last, Format.moneyLtr(r.last.rate), r.last.supplierName, DateWords.format("d MMM yyyy", r.last.date))
+            getString(R.string.sr_last, Format.moneyLtr(r.last.rate), Format.isolate(r.last.supplierName), Format.dateIn("d MMM yyyy", r.last.date))
         val change = card.findViewById<TextView>(R.id.tvSrChange)
         val pct = String.format(Locale.US, "%.1f%%", kotlin.math.abs(r.percent))
         change.visibility = View.VISIBLE
@@ -153,7 +153,7 @@ class SupplierRatesActivity : BaseActivity() {
         val c = r.cheaperElsewhere
         cheaper.visibility = View.VISIBLE
         if (c == null) cheaper.visibility = View.GONE
-        else cheaper.text = getString(R.string.sr_cheaper, c.supplierName, Format.moneyLtr(c.rate), DateWords.format("d MMM yyyy", c.date))
+        else cheaper.text = getString(R.string.sr_cheaper, Format.isolate(c.supplierName), Format.moneyLtr(c.rate), Format.dateIn("d MMM yyyy", c.date))
     }
 
     private companion object {

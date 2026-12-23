@@ -126,7 +126,7 @@ class ScreenProofPhoneTest(
             val r = a.resources
             val steps = com.innovation313.roshankhata.ui.RestoreSteps.show(
                 a, a.getString(R.string.restoring),
-                a.getString(R.string.restore_backup_of, com.innovation313.roshankhata.ui.Format.dateTime(System.currentTimeMillis() - DAY)),
+                a.getString(R.string.restore_backup_of, com.innovation313.roshankhata.ui.Format.dateTime(ScreenProofKit.now - DAY)),
                 listOf(
                     // The counts as the restore says them (RestoreSteps.counts: figures in 0-9), not a line of the proof's own.
                     com.innovation313.roshankhata.ui.RestoreSteps.Step(
@@ -137,7 +137,7 @@ class ScreenProofPhoneTest(
                     com.innovation313.roshankhata.ui.RestoreSteps.Step(a.getString(R.string.restore_step_photos))
                 )
             )
-            steps.done(0); steps.done(1); steps.done(2); steps.skipped(3)
+            steps.done(0); steps.done(1); steps.done(2); steps.skipped(3, a.getString(R.string.restore_step_no_photos))
             steps.finish(a.getString(R.string.restore_done), a.getString(R.string.restore_no_images), a.getString(R.string.restore_open_book)) {}
         }
         shoot("33-doc-converted", open(InvoicesActivity::class.java)) { a ->
@@ -218,6 +218,9 @@ class ScreenProofPhoneTest(
         // The seal with shops named in every script and at every length (11 Nov 2026): joined letters stay joined,
         // a long name stays inside its band. Made-up names (lesson 80).
         save("49-seal-names.png", sealNames())
+        // The made logos with a tall Urdu name (BC-2881) and the price list's figures one under the other (BC-2882).
+        save("49-logos-tall-names.png", com.innovation313.roshankhata.LogoInkOnDeviceTest.sheet(app))
+        save("49-price-list-figures.png", com.innovation313.roshankhata.LogoInkOnDeviceTest.prices(app))
         // Hudhud (12 Nov 2026): an answer with its customers (his own chip's words, asked as typed) and a help page, on
         // his sheet over Home, silent. Home's own picture (01) shows his bar.
         shoot("50-hudhud-answer", open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) }) { a ->
@@ -239,6 +242,18 @@ class ScreenProofPhoneTest(
         }
         shoot("55-hudhud-radar", open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) }) { a ->
             com.innovation313.roshankhata.ui.HudhudSheet.open(a, ask = "$BIG_NAME kab dega", speak = false)
+        }
+        // A long answer (23 Dec 2026, BC-2742): the list and the text above with the check row up, at the top and at the end of the
+        // scroll, where the owner saw words over words.
+        for ((name, words) in listOf("long-list" to R.string.vq_who_owes_most, "long-text" to R.string.faq_q_backup)) for (end in listOf(false, true)) {
+            shoot("55-hudhud-$name${if (end) "-end" else ""}", open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) }) { a ->
+                val sheet = com.innovation313.roshankhata.ui.HudhudSheet.open(a, ask = a.getString(words), speak = false)
+                val scroll = sheet?.findViewById<androidx.core.widget.NestedScrollView>(R.id.hudScroll)
+                scroll?.postDelayed({
+                    sheet.findViewById<android.view.View>(R.id.hudCheckRow)?.visibility = android.view.View.VISIBLE
+                    if (end) scroll.postDelayed({ scroll.scrollTo(0, scroll.getChildAt(0).height) }, 200)
+                }, 900)
+            }
         }
         // The five screens the capability matrix had no picture of (24 Nov 2026): who did what over the seeded book's own
         // audit rows, the shift screen with no shift open, the seeded company scheme's card, the seasons the credit sale
@@ -291,7 +306,7 @@ class ScreenProofPhoneTest(
                 com.innovation313.roshankhata.data.PdfExport.buildStatement(
                     context = app, partyName = BIG_NAME, partyPhone = "03000000001", rows = rows,
                     closingBalance = bal, businessName = "Al-Noor Traders",
-                    payBy = System.currentTimeMillis() + 10 * DAY,
+                    payBy = ScreenProofKit.now + 10 * DAY,
                     partyIdentity = com.innovation313.roshankhata.data.PdfExport.identityOf(app, runBlocking { dao.getParty(party) })
                 )
             } finally {

@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * The Documents screen (29 Oct 2026, schema 40; "Invoices" before): every
@@ -128,6 +129,7 @@ class InvoicesActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.GrowingList.attach(rv, listLimit) { listShown }
 
         // The big button is the invoice itself (4 Nov 2026): no picker between a shop and its daily bill.
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddInvoice, R.id.rvInvoices)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddInvoice).setOnClickListener {
             startActivity(Intent(this, InvoiceEditorActivity::class.java).putExtra(InvoiceEditorActivity.EXTRA_KIND, DocKind.INVOICE))
         }
@@ -323,7 +325,7 @@ class InvoicesActivity : BaseActivity() {
     private fun confirmCancelDocument(invoice: InvoiceSummary) {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { confirmCancelDocument(invoice) }) return
         MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.mark_cancelled) + " · " + invoice.invoiceNumber)
+            .setTitle(getString(R.string.mark_cancelled) dot invoice.invoiceNumber)
             .setMessage(getString(R.string.doc_cancel_confirm, invoice.invoiceNumber))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.mark_cancelled) { _, _ ->
@@ -558,12 +560,9 @@ class InvoicesActivity : BaseActivity() {
             val source = full.sourceDocId?.let { dao.getInvoice(it) }
             val body = buildString {
                 // The kind and where it stands, then the number and the day.
-                append(kindWord(full.kind))
-                if (full.status != DocStatus.OPEN) { append(" · "); append(getString(WordIds.string(DocStatus.wordKey(full.status)))) }
+                append(kindWord(full.kind) dot if (full.status != DocStatus.OPEN) getString(WordIds.string(DocStatus.wordKey(full.status))) else null)
                 append("\n")
-                append(invoice.invoiceNumber)
-                append(" · ")
-                append(Format.dateOnly(invoice.invoiceDate))
+                append(invoice.invoiceNumber dot Format.dateOnly(invoice.invoiceDate))
                 source?.let {
                     append("\n")
                     append(getString(R.string.doc_converted_from, it.invoiceNumber))
@@ -609,7 +608,7 @@ class InvoicesActivity : BaseActivity() {
                     append("\n")
                     append(getString(R.string.invoice_received_line, Format.moneyLtr(totals.received)))
                     append("\n")
-                    append(getString(R.string.invoice_balance_due_line, Format.signedIfNegative(totals.balanceDue)))
+                    append(getString(R.string.invoice_balance_due_line, Format.ltr(Format.signedIfNegative(totals.balanceDue))))
                 }
                 append("\n")
                 append(NumberWords.amountInWords(this@InvoicesActivity, totals.grandTotal))

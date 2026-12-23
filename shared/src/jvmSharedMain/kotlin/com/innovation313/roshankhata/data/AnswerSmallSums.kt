@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 
 /**
@@ -12,13 +13,13 @@ internal object AnswerSmallSums {
 
     private const val TOP = 5
 
-    private fun heading(c: AnswerEnv, title: String, w: VoiceQuestion.Window) = c.getString(title) + " · " + c.getString(AnswerBook.windowWord(w))
+    private fun heading(c: AnswerEnv, title: String, w: VoiceQuestion.Window) = c.getString(title) dot c.getString(AnswerBook.windowWord(w))
 
     /**
      * What the cashbook's expenses went on over [window] (this month when none was said), the biggest first: F17's cashbook half by its own
      * category sums, so the rows and "the rest" add up to the figure. The staff's pay is not in it, and the card says so.
      */
-    suspend fun expenses(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
+    suspend fun expenses(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?, kind: String? = null): AnswerCard {
         val w = window ?: VoiceQuestion.Window.THIS_MONTH
         val label = heading(c, W.hudhud_t_spent, w)
         if (!AnswerFacts.reports()) return AnswerFacts.ownerOnly(c, label)
@@ -27,11 +28,17 @@ internal object AnswerSmallSums {
         val parts = dao.cashbookExpensesByCategoryBetween(from - 1, to - 1).filter { Money.isPositive(it.total) }.sortedByDescending { it.total }
         val open = ScreenId.CASHBOOK
         if (parts.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_spent_none)), open = open)
+        // One kind asked ("bijli ka kharch", H-04): the rows whose category says it, by any of its names; none so named is said, never a nought.
+        val names = kind?.let { HudhudSmallSums.kindWords(it) }
+        val own = if (names == null) emptyList() else parts.filter { p -> VoiceQuestion.saysAny(VoiceQuestion.normalise(p.name), names) }
+        if (own.isNotEmpty()) return AnswerCard(Mood.CALM, label = label dot own.first().name, figure = AnswerBook.money(own.sumOf { it.total }),
+            lines = listOf(c.getString(W.hudhud_spent_kind), c.getString(W.hudhud_spent_note)),
+            rows = if (own.size > 1) own.map { Row(0, it.name, AnswerBook.money(it.total), null, open = open) } else emptyList(), open = open, money = true)
         fun name(k: String) = if (k == CashCategory.RETURN) c.getString(W.cash_category_return) else k.ifBlank { c.getString(W.hudhud_l_money_out) }
         val shown = parts.take(TOP)
         val rest = parts.drop(TOP).sumOf { it.total }
         return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(parts.sumOf { it.total }),
-            lines = listOf(c.getString(W.hudhud_spent_most, name(shown.first().name), AnswerBook.money(shown.first().total)), c.getString(W.hudhud_spent_note)),
+            lines = listOfNotNull(kind?.let { c.getString(W.hudhud_spent_kind_none) }, c.getString(W.hudhud_spent_most, name(shown.first().name), AnswerBook.money(shown.first().total)), c.getString(W.hudhud_spent_note)),
             rows = shown.map { Row(0, name(it.name), AnswerBook.money(it.total), null, open = open) } +
                 (if (Money.isPositive(rest)) listOf(Row(0, c.getString(W.hudhud_spent_rest), AnswerBook.money(rest), null, open = open)) else emptyList()),
             open = open, money = true)
@@ -63,7 +70,7 @@ internal object AnswerSmallSums {
             rows = found.map { Row(0, it.name, "", it.company, open = open, ask = Hudhud.Ask.Goods(listOf(it.id), Hudhud.GoodsFacet.COST, margin = true)) },
             quiet = true, choice = true)
         val p = found.single()
-        val label = p.name + " · " + c.getString(W.hudhud_kn_k201_title)
+        val label = p.name dot c.getString(W.hudhud_kn_k201_title)
         if (!AnswerFacts.reports()) return AnswerFacts.ownerOnly(c, label)
         val cost = p.costPrice ?: Valuation.compute(dao).rows.firstOrNull { it.productId == p.id }?.cost
         val sale = p.salePrice

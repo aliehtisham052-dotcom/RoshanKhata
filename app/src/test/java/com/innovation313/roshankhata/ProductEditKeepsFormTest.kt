@@ -7,7 +7,9 @@ import org.junit.Test
 class ProductEditKeepsFormTest {
     @Test fun `the form closes only once the row is written`() {
         val save = PhoneSources.body(PhoneSources.kt("ui/ProductDetailsDialog.kt"), "saveEdit")
-        assertTrue(save.indexOf("dialog.dismiss()") > save.indexOf("dao.editProduct(product, updated)"))
+        // -1 of a line that had changed made this always true (23 Dec 2026).
+        val written = save.indexOf("dao.editProduct(product, updated, allowedBy = allowedBy)")
+        assertTrue(written >= 0 && save.indexOf("dialog.dismiss()") > written)
         assertTrue(save.contains("written -> { dialog.dismiss(); onSaved() }"))
         assertTrue(save.contains("etName.error =") && save.contains("etBarcode.error ="))
     }

@@ -127,7 +127,7 @@ class FollowUpAdapter(
             val promiseText = promise?.let { ctx.getString(R.string.followup_promised, Format.dateOnly(it)) }
             // "Usually pays around now" (the Payment Radar): the day to ask is today.
             val likelyText = if (likelyNow) ctx.getString(R.string.radar_likely_now) else null
-            holder.tvHabit.text = listOfNotNull(promiseText, likelyText, habitText).joinToString("  ·  ")
+            holder.tvHabit.text = listOfNotNull(promiseText, likelyText, habitText).dotted("  ·  ")
             val now = System.currentTimeMillis()
             val tz = java.util.TimeZone.getDefault()
             // A promise still ahead keeps the row calm even if the habit says late.

@@ -41,6 +41,8 @@ import com.innovation313.roshankhata.data.Recovery
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import java.util.Calendar
@@ -428,7 +430,7 @@ fun EntryEditor(
                 d.items.filter { it.productId != null && it.quantity != null }.groupBy { (it.productId ?: 0L) to it.unit }.mapNotNull { (key, group) ->
                     val returning = group.sumOf { it.quantity ?: 0.0 }
                     val held = runCatching { book.netGoodsWithParty(partyId, key.first, key.second, excludeEntryId = existing?.id ?: 0L) }.getOrDefault(Double.MAX_VALUE)
-                    if (returning > held + 1e-9) words.text(W.return_more_than_taken, partyName, Calc.trim(maxOf(held, 0.0)),
+                    if (returning > held + 1e-9) words.text(W.return_more_than_taken, Format.isolate(partyName), Calc.trim(maxOf(held, 0.0)),
                         com.innovation313.roshankhata.data.UnitWords.label(key.second), group.first().itemName.orEmpty()) else null
                 }
             }
@@ -485,7 +487,9 @@ fun EntryEditor(
         Rule()
         ScrollBox(Modifier.weight(1f).fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 14.dp), spacing = 10) {
             // The amount big with its figure in money under it, the day and the time beside it.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+            // From the Largest text the day and the time go under the amount: beside it neither could be read (BC-2586).
+            val under = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+            val amountBox: @Composable (Modifier) -> Unit = { m ->
                 FluentField(
                     amountText,
                     {
@@ -494,10 +498,19 @@ fun EntryEditor(
                         amountByItems = false
                         amountOwn = it.isNotBlank() && all.isNotEmpty()
                     },
-                    Modifier.weight(1.3f), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true,
+                    m, label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true,
                     help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
+            }
+            val dayAndTime: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                 DateBox(word(W.date_label), Format.dateOnly(at), word(W.pick_date), { picking = true }, Modifier.weight(1f), tall = true)
                 DateBox(word(W.home_col_time), remember(at) { com.innovation313.roshankhata.data.DateWords.formatter("h:mm a").format(java.util.Date(at)) }, word(W.pick_time), { pickingTime = true }, Modifier.weight(0.75f), tall = true)
+            }
+            if (under) {
+                amountBox(Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { dayAndTime() }
+            } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                amountBox(Modifier.weight(1.3f))
+                dayAndTime()
             }
             // The items against the written amount (the phone's line under the amount): what is missing for a
             // total, or how far the figure is from it, and the items' total offered back.
@@ -508,8 +521,8 @@ fun EntryEditor(
                         word(if (all.any { it.quantity == null }) W.lines_total_need_qty else W.lines_total_unknown), color = c.textMuted, fontSize = 12.sp)
                     t > 0.0 && amount != null && EntryLines.compare(t, amount) !is EntryLines.AmountCheck.Equal -> {
                         when (val check = EntryLines.compare(t, amount)) {
-                            is EntryLines.AmountCheck.Less -> Text(word(W.lines_amount_less, Format.money(t), Format.money(amount), Format.money(check.by)), color = c.inkSoft, fontSize = 12.sp)
-                            is EntryLines.AmountCheck.More -> Text(word(W.lines_amount_more, Format.money(t), Format.money(amount), Format.money(check.by)), color = c.owedToMe, fontSize = 12.sp)
+                            is EntryLines.AmountCheck.Less -> Text(word(W.lines_amount_less, Format.moneyLtr(t), Format.moneyLtr(amount), Format.moneyLtr(check.by)), color = c.inkSoft, fontSize = 12.sp)
+                            is EntryLines.AmountCheck.More -> Text(word(W.lines_amount_more, Format.moneyLtr(t), Format.moneyLtr(amount), Format.moneyLtr(check.by)), color = c.owedToMe, fontSize = 12.sp)
                             else -> {}
                         }
                         FluentButton(word(W.lines_total_fill, Format.money(t)), { amountOwn = false; amountText = Calc.trim(t); amountByItems = true }, kind = ButtonKind.SUBTLE)
@@ -540,7 +553,7 @@ fun EntryEditor(
                         Text("${i + 1}. " + Format.goods(d.itemName, d.quantity, d.unit).orEmpty() + rateText + totalText, color = c.ink, fontSize = 14.sp)
                         // The dealer's spray advice rides with the item (shown, never lost by an edit).
                         val advice = listOfNotNull(d.crop, d.pest, d.dose).filter { it.isNotBlank() }
-                        if (advice.isNotEmpty()) Text(advice.joinToString("  ·  "), color = c.textMuted, fontSize = 12.sp)
+                        if (advice.isNotEmpty()) Text(advice.dotted("  ·  "), color = c.textMuted, fontSize = 12.sp)
                     }
                     IconAction("ic_close", word(W.remove_line), { goods.remove(i) })
                 }
@@ -583,7 +596,7 @@ fun EntryEditor(
                                             b.batchNumber?.takeIf { it.isNotBlank() } ?: word(W.batch_none),
                                             b.expiryDate?.let { word(W.expiry_date) + ": " + Format.dateOnly(it) },
                                             word(W.batch_remaining, Format.qty(b.remaining, b.unit))
-                                        ).joinToString("  ·  ")
+                                        ).dotted("  ·  ")
                                     )
                                 },
                                 onClick = { batchId = b.id; batchMenu = false }
@@ -703,7 +716,7 @@ fun EntryEditor(
     }
     if (signing) SignatureDialog(
         title = word(W.sig_title),
-        subtitle = Format.name(partyName) + (amount?.let { "  ·  " + word(if (isGiven) W.you_gave else W.you_got) + " " + Format.money(it) } ?: ""),
+        subtitle = Format.name(partyName) wideDot amount?.let { word(if (isGiven) W.you_gave else W.you_got) + " " + Format.money(it) },
         onDone = { picture -> sig = picture; sigChanged = true; signing = false },
         onCancel = { signing = false }
     )
@@ -831,7 +844,7 @@ internal fun DueDialog(partyName: String, current: Long?, onPick: (Long?) -> Uni
     ).map { it to SeasonBook.harvestEnd(it) }.filter { it.second > now }.sortedBy { it.second }.take(2)
         .map { (s, at) -> word(W.harvest_promise_option, seasonName(s), Format.dateOnly(at)) to at }
     // In the app's frame (Marhala 4, the audit: Material's dialog): each day a row, the chosen one marked.
-    val title = word(W.harvest_promise_title, Format.name(partyName))
+    val title = word(W.harvest_promise_title, Format.isolate(partyName))
     val options = quick + harvests
     AppDialog(onCloseRequest = onDismiss, title = title, state = rememberDialogState(width = fitW(460.dp), height = fitH((230 + 49 * options.size + if (current != null) 40 else 0).dp))) {
         DialogFrame(title, onClose = onDismiss, footerStart = {

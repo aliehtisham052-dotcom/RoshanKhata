@@ -199,6 +199,43 @@ object PosterKit {
         return cy - (b.top + b.bottom) / 2f
     }
 
+    /** Half the height of [text]'s own ink in [p]: what a row centred by [inkLine] reaches above and below its centre. */
+    fun inkHalf(text: String, p: Paint): Float {
+        val b = Rect()
+        p.getTextBounds(text, 0, text.length, b)
+        return (b.bottom - b.top) / 2f
+    }
+
+    /** Shrink [p] until [text]'s ink is no taller than [height], for a line in a band of its own (a tag, a table's row). */
+    fun fitInk(p: Paint, text: String, height: Float, floor: Float = 20f) {
+        while (2f * inkHalf(text, p) > height && p.textSize > floor) p.textSize -= 1f
+    }
+
+    /**
+     * Lay rows out by [place] with the shop's name as it is, then, while they do not all find room ([fits]), with the name a
+     * step smaller each time, never under [floor] of the size it began with (BC-2870).
+     */
+    fun <T> nameThatFits(np: Paint, place: () -> T, floor: Float = NAME_FLOOR, fits: (T) -> Boolean): T {
+        val least = np.textSize * floor
+        var made = place()
+        while (!fits(made) && np.textSize - 2f >= least) { np.textSize -= 2f; made = place() }
+        return made
+    }
+
+    private const val NAME_FLOOR = 0.6f
+
+    /** Shrink [p] until [text], centred in a seal, keeps inside a circle of [radius]: "گجر" is not wide but taller than the ring. */
+    fun fitCircle(p: Paint, text: String, radius: Float, floor: Float = 10f) {
+        val b = Rect()
+        while (p.textSize > floor) {
+            p.getTextBounds(text, 0, text.length, b)
+            val w = (b.right - b.left) / 2f
+            val h = (b.bottom - b.top) / 2f
+            if (w * w + h * h <= radius * radius) return
+            p.textSize -= 2f
+        }
+    }
+
     fun block(text: String, p: TextPaint, width: Int, rtl: Boolean, spacing: Float = 1.05f,
               align: Layout.Alignment = Layout.Alignment.ALIGN_CENTER): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, p, max(1, width))
@@ -267,38 +304,75 @@ object PosterKit {
         LinearGradient(0f, top, 0f, bottom, intArrayOf(light, mid, dark), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
 
     /**
-     * A greeting in gold foil, one line centred on [cy] (two if it must wrap),
-     * shrunk to fit [width]. Returns the paint it used and what the live
+     * A greeting in gold foil, one line centred on [cy] (two if it must wrap, each its own run of foil and neither a
+     * lone word), shrunk to fit [width]. Returns the paint it used and what the live
      * preview sweeps a glint across.
      */
     fun foilHeadline(page: Page, text: String, start: Float, floor: Float, cy: Float, width: Float = 960f,
                      greeting: Boolean = true, shadow: Int = 0x80000000.toInt(),
-                     light: Int = GOLD_PALE, mid: Int = GOLD, dark: Int = GOLD_DEEP): Pair<TextPaint, PosterMotion.Glint> {
+                     light: Int = GOLD_PALE, mid: Int = GOLD, dark: Int = GOLD_DEEP, maxInk: Float = 0f): Pair<TextPaint, PosterMotion.Glint> {
         val head = text.ifBlank { " " }
         val p = if (greeting) greetingPaint(page.context, head, start, mid, page.locale, page.urdu)
             else textPaint(page.context, head, start, mid, true, page.locale, page.urdu)
         p.textAlign = Paint.Align.CENTER
         fitWidth(p, head, width, floor)
+        // A line of its own above: a tall stroke (the گ and ک of Nastaliq) must not climb into it.
+        if (maxInk > 0f) fitInk(p, head, maxInk, floor)
         val c = page.c
         if (p.measureText(head) <= width) {
             val b = Rect(); p.getTextBounds(head, 0, head.length, b)
             val base = cy - (b.top + b.bottom) / 2f
             p.shader = foil(base + b.top, base + b.bottom, light, mid, dark)
             p.setShadowLayer(30f, 0f, 12f, shadow)
+            tightMark(head, p, b)?.let { (word, wordX, markX) ->
+                // The mark of exclamation drawn by itself, close to its word.
+                p.textAlign = Paint.Align.LEFT
+                c.drawText("!", markX, base, p)
+                c.drawText(word, wordX, base, p)
+                p.setShadowLayer(0f, 0f, 0f, 0)
+                val wb = Rect(); p.getTextBounds(word, 0, word.length, wb)
+                return p to PosterMotion.Glint(RectF(wordX + wb.left, base + b.top, wordX + wb.right, base + b.bottom), word, TextPaint(p), wordX, base, null)
+            }
             c.drawText(head, W / 2, base, p)
             p.setShadowLayer(0f, 0f, 0f, 0)
             return p to PosterMotion.Glint(RectF(W / 2 - p.measureText(head) / 2, base + b.top, W / 2 + p.measureText(head) / 2, base + b.bottom),
                 head, TextPaint(p), W / 2, base, null)
         }
         p.textAlign = Paint.Align.LEFT
-        val l = block(head, p, width.toInt(), page.rtl, 1.0f)
+        val l = balanced(block(head, p, width.toInt(), page.rtl, 1.0f), head, p, page.rtl, 1.0f, Layout.Alignment.ALIGN_CENTER)
         val top = cy - l.height / 2f
-        p.shader = foil(top, top + l.height, light, mid, dark)
+        // The block is drawn from its own top, so the foil is measured from there, once over each line's ink. It was laid over
+        // the picture's rows instead: both lines fell before its start and came out plain (BC-2875).
+        val b = Rect(); p.getTextBounds(head, 0, head.length, b)
+        val pitch = if (l.lineCount > 1) (l.getLineBaseline(1) - l.getLineBaseline(0)).toFloat() else l.height.toFloat()
+        val inked = min(0.98f, (b.bottom - b.top) / pitch)
+        val from = l.getLineBaseline(0) + b.top.toFloat()
+        p.shader = LinearGradient(0f, from, 0f, from + pitch, intArrayOf(light, mid, dark, dark),
+            floatArrayOf(0f, 0.45f * inked, inked, 1f), Shader.TileMode.REPEAT)
         p.setShadowLayer(30f, 0f, 12f, shadow)
-        val x = (W - width) / 2
+        val x = (W - l.width) / 2
         put(c, l, x, top)
         p.setShadowLayer(0f, 0f, 0f, 0)
-        return p to PosterMotion.Glint(RectF(x, top, x + width, top + l.height), head, TextPaint(p), x, top, l)
+        return p to PosterMotion.Glint(RectF(x, top, x + l.width, top + l.height), head, TextPaint(p), x, top, l)
+    }
+
+    /**
+     * An Arabic-script headline that ends in "!": Nastaliq and Ruqaa leave as much as a letter's width before it, so it read
+     * as a word of its own (BC-2874). The word without it, and where the word and the mark start (from the left) so that the
+     * two stand close and the whole is centred; null when the font already sets it close. [all] is the ink of the whole line.
+     */
+    private fun tightMark(head: String, p: Paint, all: Rect): Triple<String, Float, Float>? {
+        if (!hasArabic(head) || !head.endsWith("!")) return null
+        val word = head.dropLast(1).trimEnd()
+        if (word.isEmpty()) return null
+        val w = Rect(); p.getTextBounds(word, 0, word.length, w)
+        val m = Rect(); p.getTextBounds("!", 0, 1, m)
+        val wordW = w.right - w.left
+        val markW = m.right - m.left
+        if (all.right - all.left - wordW - markW <= p.textSize * 0.16f) return null
+        val gap = p.textSize * 0.12f
+        val left = (W - (markW + gap + wordW)) / 2f
+        return Triple(word, left + markW + gap - w.left, left - m.left)
     }
 
     /** A small line between two gold hairlines, centred on [cy]. */
@@ -353,6 +427,7 @@ object PosterKit {
             textSize = r * 0.72f; color = ink; textAlign = Paint.Align.CENTER
         }
         fitWidth(p, initials, r * 1.5f, 10f)
+        fitCircle(p, initials, r * 0.8f)
         inkLine(c, initials, p, cx, cy)
     }
 
@@ -393,29 +468,25 @@ object PosterKit {
 
     /**
      * The sign-off at the foot: the seal beside "from" over the shop's name,
-     * centred, with the phone under it in 0–9.
+     * centred, with the phone under it in 0–9, each where [plan] puts it.
      */
-    fun signOff(page: Page, from: String, cy: Float, nameColour: Int = GOLD, fromColour: Int = 0xFF9FE3D6.toInt(),
-                phoneColour: Int = 0xB3F6EBD0.toInt(), inner: Int = 0xFF157A72.toInt(), innerDark: Int = 0xFF04211F.toInt(),
-                sealSize: Float = 138f, showPhone: Boolean = true, phoneCy: Float = cy + sealSize / 2 + 62f) {
+    private fun signOff(page: Page, from: String, plan: PosterFoot.Plan, np: TextPaint, fp: TextPaint,
+                        phoneColour: Int, inner: Int, innerDark: Int) {
         val c = page.c
         val name = page.shopName
-        val np = textPaint(page.context, name, if (page.urdu) 54f else 52f, nameColour, true, page.locale, page.urdu)
-        fitWidth(np, name, 620f)
-        val fp = textPaint(page.context, from, if (page.urdu) 33f else 32f, fromColour, false, page.locale, page.urdu)
-        if (!page.urdu && !hasArabic(from)) fp.typeface = Typeface.create(InvoiceFonts.playfairDisplay(page.context), Typeface.ITALIC)
+        val sealSize = plan.sealSize
         val textW = max(np.measureText(name), fp.measureText(from))
         val gap = 30f
         val total = sealSize + gap + textW
         val start = (W - total) / 2
         val sealCx = if (page.rtl) start + total - sealSize / 2 else start + sealSize / 2
-        seal(page.context, c, sealCx, cy, sealSize / 2, name, page.logo, inner, innerDark)
+        seal(page.context, c, sealCx, plan.cy, sealSize / 2, name, page.logo, inner, innerDark)
         val align = if (page.rtl) Paint.Align.RIGHT else Paint.Align.LEFT
         val tx = if (page.rtl) sealCx - sealSize / 2 - gap else sealCx + sealSize / 2 + gap
         np.textAlign = align; fp.textAlign = align
-        inkLine(c, from, fp, tx, cy - 36f)
-        inkLine(c, name, np, tx, cy + 22f)
-        if (showPhone) contactRow(page, phoneCy, phoneColour)
+        inkLine(c, from, fp, tx, plan.fromCy)
+        inkLine(c, name, np, tx, plan.nameCy)
+        contactRow(page, plan.phoneCy, phoneColour)
     }
 
     /**
@@ -428,10 +499,7 @@ object PosterKit {
         val items = page.contact.items
         if (items.isEmpty()) return
         val c = page.c
-        fun paint(sz: Float) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(InvoiceFonts.sora(page.context), Typeface.BOLD)
-            textSize = sz; color = colour; textAlign = Paint.Align.LEFT; letterSpacing = 0.14f
-        }
+        fun paint(sz: Float) = contactPaint(page, sz, colour)
         if (items.size == 1 && items[0].kind == PosterContact.Kind.CALL) {
             val p = paint(size)
             p.textAlign = Paint.Align.CENTER
@@ -463,6 +531,25 @@ object PosterKit {
         }
     }
 
+    private fun contactPaint(page: Page, size: Float, colour: Int) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(InvoiceFonts.sora(page.context), Typeface.BOLD)
+        textSize = size; color = colour; textAlign = Paint.Align.LEFT; letterSpacing = 0.14f
+    }
+
+    /** Half the height of [contactRow]: its digits, or the chat bubble beside them when there is one; 0 with no number. */
+    private fun contactHalf(page: Page, size: Float = 36f): Float {
+        val items = page.contact.items
+        val digits = items.maxOfOrNull { inkHalf(it.number, contactPaint(page, size, 0)) } ?: return 0f
+        return if (items.size == 1 && items[0].kind == PosterContact.Kind.CALL) digits else max(digits, CONTACT_MARK * 0.55f)
+    }
+
+    /** The ink of a foot's rows as this page will draw them; [np] and [fp] the paints of the name and of "from" (null: no such line). */
+    fun footInk(page: Page, np: Paint, from: String = "", fp: Paint? = null): PosterFoot.Ink {
+        val rows = addressPlan(page, 0)
+        return PosterFoot.Ink(inkHalf(page.shopName, np), if (fp == null) 0f else inkHalf(from, fp), contactHalf(page),
+            rows?.first ?: 0f, rows?.last ?: 0f)
+    }
+
     // The marks and gaps of a contact row at the usual 36 sized text (scaled with the text when a row must shrink).
     private const val CONTACT_MARK = 34f
     private const val CONTACT_GAP = 12f
@@ -478,11 +565,19 @@ object PosterKit {
              fromColour: Int = 0xFF9FE3D6.toInt(), phoneColour: Int = 0xB3F6EBD0.toInt(),
              addressColour: Int = 0xB3F6EBD0.toInt(), markColour: Int = 0x66F6EBD0,
              inner: Int = 0xFF157A72.toInt(), innerDark: Int = 0xFF04211F.toInt(), sealSize: Float = 138f) {
-        val plan = PosterFoot.plan(cy, sealSize, page.contact.any, addressLines(page), page.mark != null, topLimit,
-            addressPitch(page))
-        signOff(page, from, plan.cy, nameColour, fromColour, phoneColour, inner, innerDark, plan.sealSize, phoneCy = plan.phoneCy)
+        val np = textPaint(page.context, page.shopName, if (page.urdu) 54f else 52f, nameColour, true, page.locale, page.urdu)
+        fitWidth(np, page.shopName, 620f)
+        val fp = textPaint(page.context, from, if (page.urdu) 33f else 32f, fromColour, false, page.locale, page.urdu)
+        if (!page.urdu && !hasArabic(from)) fp.typeface = Typeface.create(InvoiceFonts.playfairDisplay(page.context), Typeface.ITALIC)
+        fun plan(withMark: Boolean) = PosterFoot.plan(cy, sealSize, page.contact.any, addressLines(page), withMark, topLimit,
+            addressPitch(page), footInk(page, np, from, fp))
+        // The app's mark is the least important row: when there is no room for all, it is left out before the shop's own name
+        // is made smaller.
+        val withMark = page.mark != null && plan(true).fits
+        val plan = nameThatFits(np, { plan(withMark) }) { it.fits }
+        signOff(page, from, plan, np, fp, phoneColour, inner, innerDark)
         address(page, plan.addressCy, addressColour)
-        mark(page, markColour, plan.markCy)
+        if (withMark) mark(page, markColour, plan.markCy, under = plan.addressCy)
     }
 
     /**
@@ -562,10 +657,12 @@ object PosterKit {
 
     /**
      * How the address and the email stand: [lines] is 1 or 2, [size] the text size of the one line (0 for two), [pitch]
-     * the distance from the first row to the second. An address written in Arabic script (Nastaliq) has tails and
+     * the distance from the first row to the second, [first] and [last] half the height of the first and the last row as drawn.
+     * An address written in Arabic script (Nastaliq) has tails and
      * stacked marks that reach into the row under it at the Latin pitch of 48 (13 Nov proofs), so it has 58.
      */
-    private class AddressPlan(val items: List<Pair<Int, String>>, val lines: Int, val size: Float, val pitch: Float = PosterFoot.LINE)
+    private class AddressPlan(val items: List<Pair<Int, String>>, val lines: Int, val size: Float, val first: Float,
+                              val last: Float = first, val pitch: Float = PosterFoot.LINE)
 
     private fun addressPaint(page: Page, text: String, size: Float, colour: Int): TextPaint {
         val p = if (hasArabic(text)) textPaint(page.context, text, size, colour, false, page.locale, page.urdu)
@@ -582,17 +679,31 @@ object PosterKit {
         val e = page.email?.trim()?.takeIf { it.isNotEmpty() }
         if (a == null && e == null) return null
         val items = listOfNotNull(a?.let { 0 to it }, e?.let { 1 to it })
-        if (items.size == 1) return AddressPlan(items, 1, 0f)
-        val pitch = if (hasArabic(items[0].second)) PosterFoot.LINE_ARABIC else PosterFoot.LINE
+        fun half(text: String, p: TextPaint) = max(ADDRESS_ICON / 2f, inkHalf(text, p))
+        if (items.size == 1) return AddressPlan(items, 1, 0f, half(items[0].second, addressAlone(page, items[0].second, colour)))
         var size = if (page.urdu) 38f else 36f
         while (size >= 30f) {
             val ps = items.map { addressPaint(page, it.second, size, colour) }
             val total = addressWidth(items[0].second, ps[0]) + ADDRESS_BETWEEN + addressWidth(items[1].second, ps[1])
-            if (total <= 900f) return AddressPlan(items, 1, size, pitch)
+            if (total <= 900f) return AddressPlan(items, 1, size, max(half(items[0].second, ps[0]), half(items[1].second, ps[1])))
             size -= 2f
         }
-        return AddressPlan(items, 2, 0f, pitch)
+        val first = half(items[0].second, addressRow(page, items[0].second, colour))
+        val last = half(items[1].second, addressRow(page, items[1].second, colour))
+        val pitch = max(if (hasArabic(items[0].second)) PosterFoot.LINE_ARABIC else PosterFoot.LINE, first + PosterFoot.AIR_FROM + last)
+        return AddressPlan(items, 2, 0f, first, last, pitch)
     }
+
+    /** The paint of the address or the email in a row of its own under or over the other, and of one shown alone. */
+    private fun addressRow(page: Page, text: String, colour: Int): TextPaint =
+        addressPaint(page, text, if (page.urdu && hasArabic(text)) 36f else 33f, colour).also {
+            fitWidth(it, text, 900f - ADDRESS_ICON - ADDRESS_ICON_GAP, floor = 24f)
+        }
+
+    private fun addressAlone(page: Page, text: String, colour: Int): TextPaint =
+        addressPaint(page, text, if (page.urdu) 39f else 38f, colour).also {
+            fitWidth(it, text, 860f - ADDRESS_ICON - ADDRESS_ICON_GAP, floor = 26f)
+        }
 
     /** How many rows [address] draws for this page: 0 with neither an address nor an email, else 1 or 2. */
     fun addressLines(page: Page): Int = addressPlan(page, 0)?.lines ?: 0
@@ -624,16 +735,14 @@ object PosterKit {
         if (items.size == 2) {
             // Two lines: the address, then the email under it.
             for ((i, item) in items.withIndex()) {
-                val p = addressPaint(page, item.second, if (page.urdu && hasArabic(item.second)) 36f else 33f, colour)
-                fitWidth(p, item.second, 900f - ADDRESS_ICON - ADDRESS_ICON_GAP, floor = 24f)
+                val p = addressRow(page, item.second, colour)
                 val w = addressWidth(item.second, p)
                 contactItem(page, item.first, item.second, p, W / 2 - w / 2, cy + i * plan.pitch, ADDRESS_ICON * 0.9f, ADDRESS_ICON_GAP, pin)
             }
             return
         }
         val (kind, text) = items[0]
-        val p = addressPaint(page, text, if (page.urdu) 39f else 38f, colour)
-        fitWidth(p, text, 860f - ADDRESS_ICON - ADDRESS_ICON_GAP, floor = 26f)
+        val p = addressAlone(page, text, colour)
         val w = addressWidth(text, p)
         contactItem(page, kind, text, p, W / 2 - w / 2, cy, ADDRESS_ICON, ADDRESS_ICON_GAP, pin)
     }
@@ -658,33 +767,58 @@ object PosterKit {
     }
 
     /**
-     * "Roshan Khata", faint, at the very foot. With [maxInk] above 0 the words shrink until their ink is at most that
-     * tall, for a mark that must stand in a narrow band (the Thank-you card's, under its frame): the ink of Nastaliq,
-     * Devanagari and Bengali words is far taller than their size.
+     * "Roshan Khata", faint, at the very foot, on [cy]. It keeps clear of the address over it ([under]: the centre of the
+     * address's first row, 0 when none) and of whatever else is there ([top]), and stays above [bottom]: words whose ink is
+     * taller than that band (Nastaliq's, Devanagari's and Bengali's are far taller than their size) move, and then shrink, to
+     * stand inside it. They ran off the picture's edge on five Urdu posters (BC-2871).
      */
-    fun mark(page: Page, colour: Int = 0x66F6EBD0, cy: Float = 1880f, maxInk: Float = 0f) {
+    fun mark(page: Page, colour: Int = 0x66F6EBD0, cy: Float = 1880f, under: Float = 0f, top: Float = 0f, bottom: Float = H - 6f) {
         val m = page.mark ?: return
         val p = textPaint(page.context, m, if (page.urdu) 27f else 25f, colour, false, page.locale, page.urdu)
         p.textAlign = Paint.Align.CENTER
-        if (maxInk > 0f) {
-            val b = Rect()
-            p.getTextBounds(m, 0, m.length, b)
-            val ink = (b.bottom - b.top).toFloat()
-            if (ink > maxInk) p.textSize = p.textSize * maxInk / ink
-        }
-        inkLine(page.c, m, p, W / 2, cy)
+        val rows = addressPlan(page, 0)
+        val over = if (under > 0f && rows != null) under + (rows.lines - 1) * rows.pitch + rows.last + 4f else 0f
+        val low = max(top, over)
+        // A band too thin to be read in is left empty.
+        if (bottom - low < 14f) return
+        fitInk(p, m, bottom - low, floor = 8f)
+        val half = inkHalf(m, p)
+        inkLine(page.c, m, p, W / 2, cy.coerceIn(low + half, max(low + half, bottom - half)))
     }
 
-    /** The owner's message, centred in [width], at most [lines] lines, with its middle on [cy]. */
+    /**
+     * The owner's message, centred in [width], at most [lines] lines, with its middle on [cy]. When its ink
+     * would come nearer than [ROOM_AIR] to what stands under it at [roomBottom] (0: nothing), the ink is put in the middle
+     * between that and [roomTop], a little smaller if it must.
+     */
     fun message(page: Page, text: String, cy: Float, colour: Int, size: Float, lines: Int = 3, width: Int = 900,
-                italicLatin: Boolean = false, floor: Float = 32f): StaticLayout? {
+                italicLatin: Boolean = false, floor: Float = 32f, roomTop: Float = 0f, roomBottom: Float = 0f): StaticLayout? {
         if (text.isBlank()) return null
         val p = textPaint(page.context, text, size, colour, false, page.locale, page.urdu)
         if (italicLatin && !page.urdu && !hasArabic(text)) p.typeface = Typeface.create(InvoiceFonts.playfairDisplay(page.context), Typeface.ITALIC)
-        val l = fitBlock(text, p, width, page.rtl, lines, floor, if (page.urdu) 1.0f else 1.12f) { page.messageCut = true }
-        put(page.c, l, (W - width) / 2, cy - l.height / 2f)
+        val spacing = if (page.urdu) 1.0f else 1.12f
+        var l = fitBlock(text, p, width, page.rtl, lines, floor, spacing) { page.messageCut = true }
+        var top = cy - l.height / 2f
+        if (roomBottom > 0f) {
+            val b = Rect()
+            fun inkTop() = l.getLineBaseline(0) + b.top.toFloat()
+            fun inkBottom() = l.getLineBaseline(l.lineCount - 1) + b.bottom.toFloat()
+            p.getTextBounds(text, 0, text.length, b)
+            if (top + inkBottom() > roomBottom - ROOM_AIR) {
+                while (inkBottom() - inkTop() > roomBottom - roomTop - 2 * ROOM_AIR && p.textSize > floor) {
+                    p.textSize -= 1f
+                    l = fitBlock(text, p, width, page.rtl, lines, floor, spacing) { page.messageCut = true }
+                    p.getTextBounds(text, 0, text.length, b)
+                }
+                l = balanced(l, text, p, page.rtl, spacing, Layout.Alignment.ALIGN_CENTER)
+                top = (roomTop + roomBottom) / 2f - (inkTop() + inkBottom()) / 2f
+            }
+        }
+        put(page.c, l, (W - l.width) / 2, top)
         return l
     }
+
+    private const val ROOM_AIR = 24f
 
     /**
      * Label-and-value rows on a panel (timings, why closed, Ramazan hours):
@@ -702,7 +836,9 @@ object PosterKit {
             val tp = textPaint(page.context, title, if (page.urdu) 44f else 38f, label, true, page.locale, page.urdu)
             tp.textAlign = Paint.Align.CENTER
             fitWidth(tp, title, panel.width() - 96f, 24f)
-            inkLine(c, title, tp, panel.centerX(), top + 46f)
+            // The heading's own ink stands between the panel's edge and the rule under it.
+            fitInk(tp, title, 96f, 24f)
+            inkLine(c, title, tp, panel.centerX(), min(top + 46f, top + 96f - 10f - inkHalf(title, tp)))
             top += 96f
             c.drawLine(panel.left + 48f, top, panel.right - 48f, top, Paint().apply { color = rule; strokeWidth = 2f })
         }
@@ -718,6 +854,9 @@ object PosterKit {
             val vp = textPaint(page.context, row.value, size, when { row.closed -> closed; row.good -> good; else -> value }, true, page.locale, page.urdu)
             fitWidth(lp, row.label, inner * 0.42f, 24f)
             fitWidth(vp, row.value, inner * 0.56f, 24f)
+            // Clear of the rules over and under the row: "صبح" stood on the one above it (BC-2873).
+            fitInk(lp, row.label, rowH - 20f, 24f)
+            fitInk(vp, row.value, rowH - 20f, 24f)
             lp.textAlign = if (page.rtl) Paint.Align.RIGHT else Paint.Align.LEFT
             vp.textAlign = if (page.rtl) Paint.Align.LEFT else Paint.Align.RIGHT
             inkLine(c, row.label, lp, if (page.rtl) panel.right - 48f else panel.left + 48f, cy)

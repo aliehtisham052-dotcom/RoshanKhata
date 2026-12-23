@@ -16,6 +16,7 @@ import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NumberWords
 import com.innovation313.roshankhata.ui.amountInWords
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * The pieces every A4-style invoice template (T1 through T9 — T10 is a
@@ -193,8 +194,8 @@ object InvoiceTemplateKit {
      * [words] along a seal's band, centred on its circle of radius [r]: over the top or under the bottom, read left
      * to right in every script (an Urdu name runs by its own direction inside), shaped whole first and then bent, so
      * joined letters stay joined (11 Nov 2026). It keeps to [maxDeg] of the ring and to [height] across the band:
-     * spacing goes first (only between letters that are not joined), then size, down to [minSize]; a name still too
-     * long then is cut short with an ellipsis rather than run out of the seal or into its other line.
+     * spacing goes first (only between letters that are not joined), then size, down to [minSize], then the letters'
+     * width; a name still too long then is cut short with an ellipsis rather than run out of the seal or into its other line.
      */
     private fun rimText(
         c: Canvas, words: String, cx: Float, cy: Float, r: Float, p: Paint,
@@ -205,10 +206,15 @@ object InvoiceTemplateKit {
         // Letter spacing would tear joined scripts apart: it is kept for the separate letters of Latin text only.
         val separate = words.all { it.code < 0x250 || it == '\u00b7' }
         p.letterSpacing = if (separate) spacing else 0f
+        p.textScaleX = 1f
         val room = r * Math.toRadians(maxDeg.toDouble()).toFloat()
         fun tall(): Float = p.fontMetrics.let { it.descent - it.ascent }
         while (p.letterSpacing > 0.04f && p.measureText(words) > room) p.letterSpacing -= 0.02f
         while ((p.measureText(words) > room || tall() > height) && p.textSize > minSize) p.textSize -= 0.25f
+        // Still too long: the letters close up and then stand narrower, to four fifths, before a word of the shop's name is
+        // lost (23 Dec 2026: "AL-NOOR GENERAL STORE AND WHOLESALE TRADE…").
+        while (p.letterSpacing > 0f && p.measureText(words) > room) p.letterSpacing = maxOf(0f, p.letterSpacing - 0.02f)
+        while (p.textScaleX > 0.8f && p.measureText(words) > room) p.textScaleX -= 0.02f
         var text = words
         if (p.measureText(text) > room) {
             var keep = words.length - 1
@@ -413,6 +419,10 @@ object InvoiceTemplateKit {
         // ([Fonts.monoBold]) — doubling up there would smear the digits.
         // A real bold file needs no smearing on top.
         if (bold && !mono && fonts.headingBold == null) isFakeBoldText = true
+        // Figures of one height (BC-2834, 23 Dec 2026): Playfair's own rise and fall like small letters, so on the Black &
+        // Gold and Classic Cream papers the total read "Rs 77,520" with a dropped 7 and a phone's 0 and 1 looked like o and i.
+        // The other faces have no such figures and are not touched by it.
+        if (!mono) fontFeatureSettings = "lnum"
     }
 
     fun solid(colour: Int): Paint = Paint().apply { isAntiAlias = true; color = colour }
@@ -482,7 +492,7 @@ object InvoiceTemplateKit {
         val contact = listOfNotNull(
             strn?.let { "${BusinessProfile.taxLabel(context)}: $it" },
             BusinessProfile.businessPhone(context)?.let { Format.ltr(it) }
-        ).joinToString("  \u00B7  ").ifEmpty { null }
+        ).dotted("  \u00B7  ").ifEmpty { null }
 
         if (palette.centeredHeader) {
             val mid = pageW / 2f
@@ -646,6 +656,9 @@ object InvoiceTemplateKit {
 
         val body = paint(fonts, 11f, palette.ink)
         val bodyR = paint(fonts, 11f, palette.ink, align = Paint.Align.RIGHT, mono = true)
+        // Over every page of the table, so a column stands in one line from its first row to its last.
+        val widestRate = PdfRtl.widestOf(bodyR, items.map { numberOnlyMoney(it.rate) })
+        val widestAmount = PdfRtl.widestOf(bodyR, items.map { numberOnlyMoney(it.lineTotal) })
 
         items.forEachIndexed { index, item ->
             if (y + rowH > pageBreakAt) {
@@ -660,8 +673,8 @@ object InvoiceTemplateKit {
             extraColumn?.let { PdfRtl.drawText(canvas, it.valueOf(item), xExtra, baseline, bodyR) }
             drawFit(canvas, Format.qty(item.quantity, item.unit), xQty, baseline, bodyR, QTY_W)
             if (showPrices) {
-                PdfRtl.drawText(canvas, numberOnlyMoney(item.rate), xRate, baseline, bodyR)
-                PdfRtl.drawText(canvas, numberOnlyMoney(item.lineTotal), xAmt, baseline, bodyR)
+                PdfRtl.drawFigure(canvas, numberOnlyMoney(item.rate), xRate, baseline, bodyR, widestRate)
+                PdfRtl.drawFigure(canvas, numberOnlyMoney(item.lineTotal), xAmt, baseline, bodyR, widestAmount)
             }
             y += rowH
             canvas.drawLine(left, y, right, y, rulePaint)
@@ -707,10 +720,19 @@ object InvoiceTemplateKit {
         var ty = blockTop
         val tLabel = paint(fonts, 11f, palette.muted)
         val tValue = paint(fonts, 11f, palette.ink, align = Paint.Align.RIGHT, mono = true)
+        val tBar = paint(fonts, 14f, palette.onTotalBar ?: palette.onPrimary, bold = true, align = Paint.Align.RIGHT)
+        val tDue = paint(fonts, 10f, palette.ink, bold = true, mono = true, align = Paint.Align.RIGHT)
+        // The whole stack, the bar's figure (2 pt further in) with it, ends in one line on a mirrored page.
+        val widest = maxOf(
+            PdfRtl.widestOf(tValue, listOf(Format.money(totals.subtotal), "-" + Format.money(totals.discountAmount), Format.money(totals.taxAmount),
+                Format.signedIfNegative(totals.additionalCharge), Format.money(totals.received))),
+            PdfRtl.widestOf(tBar, listOf(Format.money(totals.grandTotal))) + 2f,
+            PdfRtl.widestOf(tDue, listOf(Format.signedIfNegative(totals.balanceDue)))
+        )
         fun totalRow(label: String, value: String) {
             // The owner may type any name for an extra charge: it keeps to what its figure leaves.
             drawFit(c, label, totalsX + 10f, ty + 12f, tLabel, totalsW - 20f - tValue.measureText(value) - 8f)
-            PdfRtl.drawText(c, value, right - 10f, ty + 12f, tValue)
+            PdfRtl.drawFigure(c, value, right - 10f, ty + 12f, tValue, widest)
             ty += 17f
         }
         if (showSubtotal(totals)) totalRow(labels.subtotal, Format.money(totals.subtotal))
@@ -729,7 +751,7 @@ object InvoiceTemplateKit {
         val totalBar = RectF(totalsX, ty, right, ty + 30f)
         c.drawRoundRect(totalBar, 7f, 7f, solid(palette.primary))
         PdfRtl.drawText(c, labels.total, totalsX + 12f, ty + 20f, paint(fonts, 13f, palette.onTotalBar ?: palette.onPrimary, bold = true))
-        PdfRtl.drawText(c, Format.money(totals.grandTotal), right - 12f, ty + 20f, paint(fonts, 14f, palette.onTotalBar ?: palette.onPrimary, bold = true, align = Paint.Align.RIGHT))
+        PdfRtl.drawFigure(c, Format.money(totals.grandTotal), right - 12f, ty + 20f, tBar, widest - 2f)
         ty += 40f
 
         if (invoice.receivedAmount != null) {
@@ -737,7 +759,7 @@ object InvoiceTemplateKit {
             PdfRtl.drawText(c, labels.balanceDue, totalsX + 10f, ty + 10f, paint(fonts, 10f, palette.muted, bold = true))
             // Its minus when more was received than the total (3 Nov 2026 audit, M04): an advance carried down a sales
             // order printed "Balance due Rs 5,000" where the shop owed the customer 5,000.
-            PdfRtl.drawText(c, Format.signedIfNegative(totals.balanceDue), right - 10f, ty + 10f, paint(fonts, 10f, palette.ink, bold = true, mono = true, align = Paint.Align.RIGHT))
+            PdfRtl.drawFigure(c, Format.signedIfNegative(totals.balanceDue), right - 10f, ty + 10f, tDue, widest)
             ty += 17f
         }
 
@@ -900,9 +922,9 @@ object InvoiceTemplateKit {
         if (line.isNotEmpty()) lines += line
         if (lines.size > maxLines) {
             val head = lines.take(maxLines - 1)
-            return head + clip(lines.drop(maxLines - 1).joinToString(" "))
+            return Format.carried(head + clip(lines.drop(maxLines - 1).joinToString(" ")))
         }
-        return lines.map { clip(it) }
+        return Format.carried(lines.map { clip(it) })
     }
 
     /** Draws one line that must stay within [maxW]: shrinks the paint down to 65% of its size, then clips with an ellipsis. */

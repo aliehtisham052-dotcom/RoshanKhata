@@ -40,6 +40,9 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.balanceColour
 import com.innovation313.roshankhata.screens.balanceSideWord
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.plural
@@ -169,17 +172,17 @@ fun KhataInfoRow(
     val overdue = shown.count { Money.isPositive(it.balance) && it.lastActivity in 1 until cutoff }
     val settled = shown.count { Money.isZero(it.balance) }
     val order = word(sort.word)
-    val line = (if (overdue > 0) plural(WP.summary_with_overdue, overdue, order, overdue) else order) + when {
-        settled == 0 -> ""
-        settled >= shown.size -> "  ·  " + word(W.all_settled)
-        else -> "  ·  " + word(W.settled_count, settled)
+    val line = (if (overdue > 0) plural(WP.summary_with_overdue, overdue, order, overdue) else order) wideDot when {
+        settled == 0 -> null
+        settled >= shown.size -> word(W.all_settled)
+        else -> word(W.settled_count, settled)
     }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         // The whole line on hover when the list is too narrow for it.
         Box(Modifier.weight(1f)) {
             HoverTip(line) { Text(line, color = c.textMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        TintAction("ic_pdf_doc", word(W.statement_pdf) + " · " + word(W.filter_type_all), Look.clay, Look.clayTint, enabled = canStatements, onClick = onStatements)
+        TintAction("ic_pdf_doc", word(W.statement_pdf) dot word(W.filter_type_all), Look.clay, Look.clayTint, enabled = canStatements, onClick = onStatements)
         TintAction("ic_download", word(W.export_excel), Look.leaf, Look.leafTint, enabled = canExport, onClick = onExcel)
         if (onUndoImport == null) TintAction("ic_people", word(W.import_csv), Look.warn, Look.warnTint, onClick = onImport)
         else Box {
@@ -259,7 +262,7 @@ fun PartyCard(
                 listOfNotNull(
                     if (p.isCustomer) p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) } else word(W.supplier),
                     p.lastActivity.takeIf { it > 0 }?.let { dayWords(it) }
-                ).joinToString(" · "),
+                ).dotted(),
                 color = c.textMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
@@ -338,7 +341,7 @@ fun TintAction(
 @Composable
 private fun MenuHeading(text: String) {
     Text(text.uppercase(), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp),
-        color = Look.groupText, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+        color = Look.groupText, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = spacedLetters(text, 0.6f))
 }
 
 /** A menu line, ticked when it is the current choice. */

@@ -45,7 +45,7 @@ NEW, HIGHER number, with the database left as it is.
 3. Revert the faulty code to it. Keep `KHATA_DB_VERSION`, every migration and every schema file.
 4. Raise `versionCode` by one and the last part of `versionName`. Go through the runbook's checks.
 5. Internal testing, then production, staged again.
-6. A fault in shared data (live sync, a relay): turn the thing off at the relay first; that reaches phones that never update.
+6. A fault in shared data (live sync, a relay): turn the thing off at the relay first; that reaches phones that never update. Exact steps and the four levers: `docs/live-sync-emergency-switch.md` (prepared, not yet tried).
 
 ### MSI
 
@@ -132,8 +132,8 @@ When a version in a build file changes, its line here changes in the same commit
 
 ## 6. Open bug classes
 
-`python3 scripts/check_bug_classes.py` counts them on every push. On 23 Dec 2026: 1391 classes in the register, **25 open**
-(hudhud 19, money 1, release 2, backup 1, build 1, sync 1). Before a final APK the owner is told this count and these names.
+`python3 scripts/check_bug_classes.py` counts them on every push. On 23 Dec 2026: 1412 classes in the register, **26 open**
+(hudhud 20, money 1, release 2, backup 1, build 1, sync 1). Before a final APK the owner is told this count and these names.
 
 | Id | Area | What | Waits for |
 | --- | --- | --- | --- |
@@ -158,10 +158,25 @@ When a version in a build file changes, its line here changes in the same commit
 | BC-1501 | release | The one test link cannot try a Play-delivered module | gate g |
 | BC-1502 | hudhud | No official small model file under the size limit | gate g |
 | BC-1560 | hudhud | Replies longer than the manner rules allow (147 soft, 0 hard) | golden regen |
-| BC-1521 | hudhud | 'Whom should I ask for money today' read as who usually pays (Farsi) | owner |
+| BC-1521 | hudhud | 'Whom should I ask for money today' read as who usually pays (Farsi) | done 23 Dec under his general instruction; he may reverse it |
 | BC-1570 | build | Kinds of break the local gate cannot catch without a real runtime | runtimes |
 | BC-1574 | backup | A phone's book recovery may take a damaged file at the book's name for a healthy one (suspected) | device |
 | BC-1580 | sync | A script playing both devices of a shared book can still fill a relay's store | owner |
+| BC-2100 | hudhud | The 32 cards on how the app makes its own figures are drafts and answer nothing | review of each card |
 
 One thing the count does not show: the golden-answer test skips itself on the 1st of a month, the first day of a week and near midnight, so a
 green run on such a day proves less. `aab.yml` refuses a release built then.
+
+## 7. The golden-ledger pack
+
+Tests in `:shared` (`desktopTest`) that stop a release when two pages say different money. Invented books only.
+
+| Test | What it does |
+| --- | --- |
+| `GoldenStoriesTest` | 200 small shops from fixed seeds, 30 acts each; after every act each main figure is read by every road (`GoldenLedger`), held to the rules between figures (`GoldenRules`) and set beside a second bookkeeper |
+| `GoldenStoryTest` | One shop's two days with every figure worked out by hand |
+| `GoldenBooksTest`, `GoldenRandomBooksTest` | Eight books by hand and twelve long random ones (BC-2300) |
+| `RestoreFuzzTest`, `ImportFuzzTest` | Damaged backups and lists |
+
+A failure names its shop and act; the same seed gives it again. A figure is never changed to make this pack pass: the cause is found first.
+Not covered: a customer with counter tickets made a supplier (BC-2624, open, the owner's to decide).

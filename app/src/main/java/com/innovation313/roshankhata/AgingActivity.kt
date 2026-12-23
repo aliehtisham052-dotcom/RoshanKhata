@@ -32,7 +32,7 @@ class AgingActivity : BaseActivity() {
         val words = AndroidWords(this)
         val dao = KhataDatabase.get(this).khataDao()
         findViewById<ComposeView>(R.id.agingCompose).setContent {
-            RoshanTheme(dark = dark) {
+            RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) {
                     AgingScreen(dao, reload = reload, onParty = { id ->
                         startActivity(Intent(this, PartyDetailActivity::class.java).putExtra(PartyDetailActivity.EXTRA_PARTY_ID, id))

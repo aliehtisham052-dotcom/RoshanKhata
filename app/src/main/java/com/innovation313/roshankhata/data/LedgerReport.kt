@@ -12,6 +12,7 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * A printable PDF of every entry across every customer within one date
@@ -60,7 +61,7 @@ object LedgerReport {
     suspend fun build(context: Context, dao: KhataDao, from: Long, to: Long, rangeLabel: String): File? {
         return try {
             val entries = dao.entriesInRange(from, to)
-            render(context, entries, rangeLabel)
+            DateWords.inLanguageOf(context.sheetLanguage()) { render(context, entries, rangeLabel) }
         } catch (e: Exception) {
             null
         } catch (e: OutOfMemoryError) {
@@ -105,13 +106,21 @@ object LedgerReport {
 
         val businessName = BusinessProfile.businessName(context) ?: context.getString(R.string.app_name)
 
+        // Cut to its room, its marks closed again: a name beside the money, the shop's own on the band (BC-2883).
+        fun clip(text: String, paint: Paint, maxW: Float): String {
+            if (paint.measureText(text) <= maxW) return text
+            var end = text.length
+            while (end > 1 && paint.measureText(text.substring(0, end) + "\u2026") > maxW) end--
+            return Format.closed(text.substring(0, end).trimEnd() + "\u2026")
+        }
+
         fun header(): Float {
             // No watermark (10 Nov 2026, the owner: it covered most of the page). The app is named once, in the
             // download strip and the page line at the foot; the sheet itself is the shop's.
             canvas.drawRect(0f, 0f, PAGE_W.toFloat(), 74f, navyFill)
-            PdfRtl.drawText(canvas, businessName, MARGIN, 30f, title)
+            PdfRtl.drawText(canvas, clip(businessName, title, PAGE_W - 2 * MARGIN), MARGIN, 30f, title)
             PdfRtl.drawText(canvas,
-                context.getString(R.string.pdf_rep_ledger_title) + " \u00B7 " + rangeLabel,
+                clip(context.getString(R.string.pdf_rep_ledger_title) dot rangeLabel, tagline, PAGE_W - 2 * MARGIN),
                 MARGIN, 48f, tagline
             )
             PdfRtl.drawText(canvas,
@@ -156,7 +165,7 @@ object LedgerReport {
             ),
             MARGIN + 10f, y + 30f, warnText
         )
-        y += 54f
+        y += 64f
 
         // ---- Summary for the period ----
         val gave = entries.filter { it.isGiven }.sumOf { it.amount }
@@ -165,10 +174,13 @@ object LedgerReport {
         PdfRtl.drawText(canvas, context.getString(R.string.pdf_rep_summary), MARGIN, y, section)
         y += 20f
 
+        // The three figures stand under each other's last digit on a right-to-left page too (BC-2852).
+        val widestSum = maxOf(PdfRtl.widestOf(red, listOf(Format.money(gave))), PdfRtl.widestOf(green, listOf(Format.money(got))),
+            PdfRtl.widestOf(body, listOf(entries.size.toString())))
         fun line(label: String, value: String, paint: Paint = body) {
             PdfRtl.drawText(canvas, label, MARGIN, y, body)
             val w = paint.measureText(value)
-            PdfRtl.drawText(canvas, value, PAGE_W - MARGIN - w, y, paint)
+            PdfRtl.drawText(canvas, value, PdfRtl.figureStart(canvas, PAGE_W - MARGIN, w, widestSum), y, paint)
             y += 16f
         }
 
@@ -215,16 +227,9 @@ object LedgerReport {
                 y += 18f
             }
 
-            // Shorten a name that would collide with the money columns, so a
-            // long "Abbas Sabzi Mandi Pasrur Dokandar" never overruns the amount.
-            fun clip(text: String, paint: Paint, maxW: Float): String {
-                if (paint.measureText(text) <= maxW) return text
-                var end = text.length
-                while (end > 1 && paint.measureText(text.substring(0, end) + "\u2026") > maxW) end--
-                return text.substring(0, end) + "\u2026"
-            }
-
             tableHeader()
+            val widestGave = PdfRtl.widestOf(red, entries.filter { it.isGiven }.map { Format.money(it.amount) })
+            val widestGot = PdfRtl.widestOf(green, entries.filter { !it.isGiven }.map { Format.money(it.amount) })
             val entryDateFmt = DateWords.formatter(entryPattern(entries.map { it.timestamp }))
 
             // The seal never opens a page alone (12 Nov 2026, the handover; the statement's rule of 11 Nov): the last
@@ -264,9 +269,9 @@ object LedgerReport {
                 // The amount sits in exactly one of the two columns.
                 val money = Format.money(e.amount)
                 if (e.isGiven) {
-                    PdfRtl.drawText(canvas, money, xGave - red.measureText(money), baseline, red)
+                    PdfRtl.drawText(canvas, money, PdfRtl.figureStart(canvas, xGave, red.measureText(money), widestGave), baseline, red)
                 } else {
-                    PdfRtl.drawText(canvas, money, xGot - green.measureText(money), baseline, green)
+                    PdfRtl.drawText(canvas, money, PdfRtl.figureStart(canvas, xGot, green.measureText(money), widestGot), baseline, green)
                 }
 
                 // The note, if any, on its own quiet line under the name — this

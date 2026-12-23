@@ -23,6 +23,7 @@ import com.innovation313.roshankhata.data.SetupProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Mera Khata (7 Nov 2026, the owner: the customer sees his total balance in the app, and the app is how he comes
@@ -213,7 +214,7 @@ class MeraKhataActivity : BaseActivity() {
                         // Which way it went is always said first; the shop's own words follow it, never replace it.
                         val side = getString(if (l.gave) R.string.mera_khata_line_gave else R.string.mera_khata_line_got)
                         listOfNotNull(dayOf("d MMM", l.at).takeIf { l.at > 0L }, side, l.words?.takeIf { it.isNotBlank() },
-                            CustomerPage.money(page.currency, page.decimals, page.language, l.amount)).joinToString(" · ")
+                            CustomerPage.money(page.currency, page.decimals, page.language, l.amount)).dotted()
                     }
                     lines.visibility = View.VISIBLE
                 }

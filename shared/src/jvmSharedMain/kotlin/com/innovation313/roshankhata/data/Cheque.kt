@@ -32,6 +32,7 @@ object ChequeStatus {
      *  - bounced over everything (the owner, 22 Dec 2026): money that did not come must not read as paid;
      *  - cleared over cancelled and pending: it has its payment, and an edit made beside it does not take that back;
      *  - cancelled over pending, for the same reason.
+     * One word is not weighed: a clearing taken back ([KhataDao.takeBackClearing]) stands over that clearing, told by its payment in the bin.
      */
     fun weight(status: Int?): Int = when (status) {
         BOUNCED -> 3

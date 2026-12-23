@@ -266,17 +266,17 @@
             android:orientation="horizontal"
             android:padding="4dp">
 
-            <TextView
+            <com.innovation313.roshankhata.ui.WholeTextView
                 android:id="@+id/tabTypeAll"
                 style="@style/TypeTab"
                 android:text="@string/filter_account_all" />
 
-            <TextView
+            <com.innovation313.roshankhata.ui.WholeTextView
                 android:id="@+id/tabTypeCustomers"
                 style="@style/TypeTab"
                 android:text="@string/filter_type_customers" />
 
-            <TextView
+            <com.innovation313.roshankhata.ui.WholeTextView
                 android:id="@+id/tabTypeSuppliers"
                 style="@style/TypeTab"
                 android:text="@string/filter_type_suppliers" />
@@ -321,18 +321,13 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView
+                    <com.innovation313.roshankhata.ui.WholeTextView
                         android:id="@+id/tvTotalGet"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:maxLines="1"
                         android:textColor="@color/bal_owed_to_me"
                         android:textSize="15sp"
                         android:textAlignment="viewStart"
-                        app:autoSizeMaxTextSize="15sp"
-                        app:autoSizeMinTextSize="12sp"
-                        app:autoSizeStepGranularity="0.5sp"
-                        app:autoSizeTextType="uniform"
                         android:textStyle="bold"
                         tools:text="Rs 7,520" />
 
@@ -378,18 +373,13 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView
+                    <com.innovation313.roshankhata.ui.WholeTextView
                         android:id="@+id/tvTotalGive"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:maxLines="1"
                         android:textColor="@color/bal_i_owe"
                         android:textSize="15sp"
                         android:textAlignment="viewStart"
-                        app:autoSizeMaxTextSize="15sp"
-                        app:autoSizeMinTextSize="12sp"
-                        app:autoSizeStepGranularity="0.5sp"
-                        app:autoSizeTextType="uniform"
                         android:textStyle="bold"
                         tools:text="Rs 167,665" />
 
@@ -636,8 +626,6 @@
                     android:id="@+id/tvVoiceSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:textColor="@color/ink"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -852,12 +840,16 @@
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddParty"
+        android:letterSpacing="0"
+        android:textAllCaps="false"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="20dp"
         android:text="@string/add_party"
         android:textColor="@color/white"
         app:backgroundTint="@color/home_balance_solid"
+        app:icon="@drawable/ic_add_plain"
+        app:iconTint="@color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

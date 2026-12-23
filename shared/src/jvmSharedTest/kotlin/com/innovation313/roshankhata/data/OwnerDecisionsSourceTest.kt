@@ -81,7 +81,7 @@ class OwnerDecisionsSourceTest {
     /** H4-26: a new product asks the PIN on the phone as on the computer. */
     @Test fun `adding a product asks on both`() {
         val add = phone("ProductsActivity.kt").substringAfter("private fun addProduct(").substringBefore("val named =")
-        assertTrue(add.contains("AccessUi.may(this, dao) { addProduct(barcode) }"))
+        assertTrue(add.contains("ProductDetailsDialog.edit(this, dao, typed) { by ->"))
         assertTrue(pc("RecordsPanes.kt").contains("Gates.edit { editing = com.innovation313.roshankhata.data.Product(name = query.trim()"))
     }
 
@@ -115,6 +115,21 @@ class OwnerDecisionsSourceTest {
         assertTrue(form.contains("dao.editProduct(product, updated, allowedBy = allowedBy)") && form.contains("keep?.allowedBy = allowedBy"))
     }
 
+    /**
+     * BC-2560: the PIN that opens one product opens its prices too, on an edit and on Add, and Who did what names whose it
+     * was; the one PIN of the bill's run of label forms does not.
+     */
+    @Test fun `the product's PIN opens its prices on the phone`() {
+        val form = phone("ui/ProductDetailsDialog.kt")
+        assertTrue(form.contains("(pinOpensPrices && !allowedBy.isNullOrBlank())"))
+        assertTrue(form.contains("changes.joinToString(\", \") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy)"))
+        assertTrue(form.contains("dao.addProduct(fresh, allowedBy)"))
+        // What the shop paid stays shut with the PIN too: a cashier would read it.
+        assertTrue(form.contains("isEnabled = mayPrice && maySeeCost") && form.contains("val maySeeCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)\n"))
+        assertTrue(phone("ProductsActivity.kt").contains("keep = formKeep, typedBefore = typed, allowedBy = by)"))
+        assertEquals("both of the bill's doors", 2, Regex("pinOpensPrices = false").findAll(phone("BillsActivity.kt")).count())
+    }
+
     /** 22 Dec 2026: a cashier's shift is dots and closed blind; a PIN shows it for one look, which each platform ends. */
     @Test fun `a cashier's shift figures ask who is looking`() {
         val s = File(StringsFiles.root, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/screens/ShiftScreen.kt").readText()
@@ -124,7 +139,7 @@ class OwnerDecisionsSourceTest {
         assertEquals(bare.toString(), 2, bare.size)
         assertTrue(bare.all { "W.z_variance)" in it } && s.contains("val differs = figuresOpen && difference != null") && s.contains("if (figuresOpen && com.innovation313.roshankhata.data.Money.isNotZero(d)) Figure("))
         assertTrue("a shut Save would tell him his count is off", s.contains("(!needsReason || !figuresOpen)"))
-        assertTrue(s.contains("words.text(W.shift_closed) + if (figuresOpen)"))
+        assertTrue(s.contains("words.text(W.shift_closed) dot if (figuresOpen)"))
         val page = phone("ShiftActivity.kt")
         assertTrue(page.contains("onLook = { FiguresGate.look(this, dao) { lent = true } }"))
         assertTrue(page.substringAfter("override fun onPause()").substringBefore("}").contains("shut()") && page.contains("AccessUi.onLock { shut() }"))
@@ -145,6 +160,8 @@ class OwnerDecisionsSourceTest {
         assertTrue(sheet.substringAfter("private fun openSettings()").substringBefore("HudhudVoiceSheet.show(").contains("if (!HudhudGate.hudhud()) { show(settingsRefused(), speak = false); return }"))
         assertTrue(sheet.substringAfter("private fun show(a: HudhudBook.Answer").trimStart().substringBefore("return").contains("if (paceRefused(a.voice))"))
         assertTrue(sheet.contains("mayPersonal || !HudhudGate.hudhud()"))
+        // BC-2602, decided 23 Dec 2026: quiet and on again ask nobody's PIN (a call or a customer at the counter); only the pace does.
+        assertTrue(sheet.contains("(c == Hudhud.VoiceChange.SLOWER || c == Hudhud.VoiceChange.FASTER) && !HudhudGate.hudhud()"))
         val pane = pc("HudhudPane.kt")
         assertEquals("each choice is asked for", 2, Regex("Gates\\.need\\(Access\\.Permission\\.HUDHUD\\) \\{\\s*env\\.setFaithMode\\(").findAll(pane).count())
         assertEquals(2, Regex("env\\.setFaithMode\\(").findAll(pane).count())

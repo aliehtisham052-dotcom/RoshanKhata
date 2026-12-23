@@ -44,7 +44,11 @@ import com.innovation313.roshankhata.data.WhatsAppNumber
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
@@ -122,7 +126,7 @@ fun OrdersPane(
                         Text(Format.ltr(o.orderNumber), Modifier.width(textWide(100, 2f).dp), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         Column(Modifier.weight(1f)) {
                             Text(Format.name(o.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Format.dateTime(o.timestamp) + " · " + word(W.order_items_count, o.itemCount), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(Format.dateTime(o.timestamp) dot plural(WP.items_count, o.itemCount, o.itemCount), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Tag(statusWord(o.status), if (o.status == OrderStatus.RECEIVED) Look.accent else c.inkSoft, if (o.status == OrderStatus.RECEIVED) Look.accentTint else Look.subtle)
                         OrderActions(dao, o, suppliers, words, rtl, shopName,
@@ -171,7 +175,7 @@ private fun OrderActions(
         scope.launch {
             val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
             StatementPrint.show(
-                TablePrint(rtl, shopName ?: words.text(W.app_name), o.orderNumber + "  ·  " + o.partyName + "  ·  " + Format.dateOnly(o.timestamp),
+                TablePrint(rtl, shopName ?: words.text(W.app_name), o.orderNumber wideDot o.partyName wideDot Format.dateOnly(o.timestamp),
                     listOf(words.text(W.pos_col_item), words.text(W.pos_col_qty), words.text(W.pos_col_rate)),
                     full.items.map { listOf(it.itemName, Calc.trim(it.quantity) + (com.innovation313.roshankhata.data.UnitWords.label(it.unit).let { u -> if (u.isEmpty()) "" else " $u" }), it.rate?.let { r -> Format.money(r) } ?: "") },
                     made = madeLine(words)
@@ -181,7 +185,7 @@ private fun OrderActions(
     // Asked first (RK-216): a closed order offers nothing any more, and the bare cross closed it in one click.
     var closing by remember(o.id) { mutableStateOf(false) }
     if (closing) AskDialog(
-        title = word(W.po_close), text = word(W.order_close_ask, Format.ltr(o.orderNumber) + " · " + Format.name(o.partyName)), confirm = word(W.po_close), danger = true,
+        title = word(W.po_close), text = word(W.order_close_ask, Format.ltr(o.orderNumber) dot Format.isolate(o.partyName)), confirm = word(W.po_close), danger = true,
         onConfirm = {
             closing = false
             setStatus(OrderStatus.CLOSED, closeBy)
@@ -252,7 +256,7 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
             FluentField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp), placeholder = word(W.pos_search_hint), leadingIcon = "ic_search")
             if (query.isNotBlank()) Column(Modifier.fillMaxWidth().heightIn(max = 180.dp).card().verticalScroll(rememberScrollState())) {
                 CounterDraft.search(draft.products, query, 8).forEach { p ->
-                    Row(Modifier.fillMaxWidth().press { draft.add(p); query = "" }.padding(8.dp)) { Text(p.name, color = c.ink, fontSize = 14.sp) }
+                    Row(Modifier.fillMaxWidth().press { draft.add(p); query = "" }.padding(8.dp)) { Text(Format.name(p.name), color = c.ink, fontSize = 14.sp) }
                     Rule()
                 }
             }
@@ -260,7 +264,7 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
             draft.lines.forEach { l ->
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (l.productId == null) FluentField(l.name, { l.name = it }, Modifier.weight(3f), placeholder = LocalTrade.current.itemHint())
-                    else Text(l.name, Modifier.weight(3f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    else Text(Format.name(l.name), Modifier.weight(3f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     FluentField(l.qty, { l.qty = it }, Modifier.weight(1f), label = word(W.pos_col_qty) + (com.innovation313.roshankhata.data.UnitWords.label(l.unit).let { u -> if (u.isEmpty()) "" else " ($u)" }), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
                     FluentField(l.rate, { l.rate = it }, Modifier.weight(1f), label = word(W.pos_col_rate), placeholder = "–", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                     IconAction("ic_close", word(W.delete), { draft.lines.remove(l) })

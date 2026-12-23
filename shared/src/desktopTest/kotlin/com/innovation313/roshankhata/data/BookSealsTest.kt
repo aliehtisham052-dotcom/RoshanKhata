@@ -114,6 +114,46 @@ class BookSealsTest {
         assertEquals(listOf(12L to "a-b"), PartyMerges.read(PartyMerges.detail(listOf(12L to "a-b"))))
     }
 
+    /** BC-2521: the same merge made on the book's other device. This one only hears the rows of it, never Who did what. */
+    @Test
+    fun aMergeMadeOnTheOtherDeviceIsSaidTooAndAChangeMadeThereStillShows() = runBlocking {
+        val other = DesktopDatabase.open(dir.resolve("other.db"))
+        try {
+            val here = LiveSync.enable(db.syncSql(), install = "install-a", name = "A")
+            val there = LiveSync.enable(other.syncSql(), install = "install-b", name = "B", adopt = here.book to here.key)
+            LiveSync.putPeer(other.syncSql(), here.device, name = "A", sent = 0, recv = 0)
+            LiveSync.putPeer(db.syncSql(), there.device, name = "B", sent = 0, recv = 0)
+            suspend fun send(from: KhataDatabase, to: KhataDatabase, you: String) {
+                val p = LiveSync.state(from.syncSql()).peers.first { it.device == you }
+                assertTrue(LiveSync.applyFrom(to.syncSql(), LiveSync.export(from.syncSql(), p.sent), theirAck = p.recv) is LiveSync.Applied.Done)
+            }
+            suspend fun rounds() = repeat(3) { send(db, other, there.device); send(other, db, here.device) }
+
+            val danish = dao.insertParty(Party(name = "Danish"))
+            val danishAli = dao.insertParty(Party(name = "Danish Ali"))
+            val hina = dao.insertParty(Party(name = "Hina"))
+            entry(danishAli, 1.0)
+            BookSeals.turnOn(dao, t0)
+            val honest = entry(danish, 700.0)
+            val touched = entry(danish, 900.0)
+            val hinas = entry(hina, 40.0)
+            BookSeals.sealIfDue(dao, t0 + day)
+            rounds()
+
+            val o = other.khataDao()
+            suspend fun id(name: String) = o.allPartiesForBackup().single { it.name == name }.id
+            assertEquals(1, o.mergeParties(listOf(id("Danish")), id("Danish Ali")))
+            o.updateEntry(o.allEntriesForBackup().single { it.amount == 900.0 }.copy(amount = 901.0))
+            rounds()
+
+            assertTrue("the merge row stayed on the other device", dao.partyMergeRows().isEmpty())
+            assertEquals(danishAli, dao.getEntry(honest)!!.partyId)
+            assertTrue((BookSeals.proofOf(dao, honest) as BookSeals.Proof.Sealed).mergedSince)
+            assertTrue("a real change is still told", BookSeals.proofOf(dao, touched) is BookSeals.Proof.Changed)
+            assertFalse("nobody was merged into her", (BookSeals.proofOf(dao, hinas) as BookSeals.Proof.Sealed).mergedSince)
+        } finally { other.close() }
+    }
+
     @Test
     fun theNextDaysSealHoldsTheGoodsTheWayItWasPaidTheLoanAndTheBinAndAChangeToAnyShows() = runBlocking {
         val ali = dao.insertParty(Party(name = "Ali", phone = "03000000001"))

@@ -61,6 +61,7 @@
 
         <TextView
             android:id="@+id/tvName"
+            android:textAlignment="viewStart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/black"
@@ -93,12 +94,13 @@
 
     <LinearLayout
         android:id="@+id/colBalance"
+        android:layout_marginStart="8dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="end"
         android:orientation="vertical">
 
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvBalance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

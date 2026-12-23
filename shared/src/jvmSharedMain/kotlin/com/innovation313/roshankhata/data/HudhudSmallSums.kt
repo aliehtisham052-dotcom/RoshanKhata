@@ -26,10 +26,15 @@ internal object HudhudSmallSums {
     )
 
     /** What a shop commonly spends on: beside the word for expense, the split tells it. */
-    private val KIND = listOf(
-        "bijli", "kiraya", "kiraye", "rent", "electricity", "transport", "petrol", "diesel", "chai", "tea", "gas", "internet", "repair", "marammat",
-        "بجلی", "کرایہ", "کرائے", "پٹرول", "چائے", "ٹرانسپورٹ", "बिजली", "किराया", "किराए", "पेट्रोल", "चाय"
+    private val KINDS: List<List<String>> = listOf(
+        listOf("bijli", "electricity", "wapda", "بجلی", "बिजली"), listOf("kiraya", "kiraye", "rent", "کرایہ", "کرائے", "किराया", "किराए"),
+        listOf("transport", "ٹرانسپورٹ"), listOf("petrol", "diesel", "fuel", "پٹرول", "पेट्रोल"), listOf("chai", "tea", "چائے", "चाय"),
+        listOf("gas"), listOf("internet"), listOf("repair", "marammat")
     )
+    private val KIND = KINDS.flatten()
+
+    /** The names one kind of expense goes by ([word]: the one said). */
+    fun kindWords(word: String): List<String> = KINDS.firstOrNull { word in it } ?: listOf(word)
 
     private val MARGIN = listOf(
         "margin", "munafa", "munafay", "munafe", "profit", "bachta", "bachti", "bachat", "مارجن", "منافع", "بچتا", "मार्जिन", "मुनाफा", "मुनाफ़ा", "बचता"
@@ -75,7 +80,9 @@ internal object HudhudSmallSums {
         if (has(t, NOT_HERE) || VoiceQuestion.unsupportedSpan(heard)) return null
         if (has(t, EXPENSE) && !has(t, MARGIN) && (has(t, ON_WHAT) || (has(t, KIND) && has(t, HOW_MUCH)))) {
             if (said.any { isName(it) && it !in KIND }) return null
-            return Hudhud.Ask.Cashbook(VoiceQuestion.windowOf(heard) ?: VoiceQuestion.Window.THIS_MONTH, spent = true)
+            // "Bijli ka kharch kitna" asks that one kind; "on what" asks the split.
+            val one = if (has(t, ON_WHAT)) null else KINDS.filter { has(t, it) }.singleOrNull()?.first()
+            return Hudhud.Ask.Cashbook(VoiceQuestion.windowOf(heard) ?: VoiceQuestion.Window.THIS_MONTH, spent = true, kind = one)
         }
         if (said.any(isName)) return null
         if (has(t, AVERAGE) && has(t, ONE_SALE) && !has(t, OTHER_AVERAGE)) {

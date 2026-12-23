@@ -176,7 +176,9 @@ object Profit {
          */
         tickets: List<SoldLine> = emptyList(),
         /** Goods back from those tickets: the margin their sale made comes off again, where its cost was known. */
-        ticketReturns: List<ReturnedLine> = emptyList()
+        ticketReturns: List<ReturnedLine> = emptyList(),
+        /** Goods brought back on the khata, line by line as [KhataSales] reads them: each takes off what such a sale put on. */
+        khataReturns: List<SoldLine> = emptyList()
     ): ProfitReport {
         val byProduct = purchases.filter { it.productId != null }.groupBy { it.productId!! }
 
@@ -215,10 +217,11 @@ object Profit {
             )
         }
 
-        for (line in tickets) {
-            val lineCost = line.cost
-            if (line.quantity <= 0.0 || lineCost == null) { skipped++; continue }
-            val revenue = line.revenue
+        for ((line, sign) in tickets.map { it to 1.0 } + khataReturns.map { it to -1.0 }) {
+            val known = line.cost
+            if (line.quantity <= 0.0 || known == null) { skipped++; continue }
+            val lineCost = sign * known
+            val revenue = sign * line.revenue
             gross += revenue - lineCost
             covered += revenue
             counted++
@@ -227,7 +230,7 @@ object Profit {
             perProduct[pid] = ProductProfit(
                 productId = pid,
                 name = productNames[pid] ?: line.itemName.ifBlank { prev?.name ?: "" },
-                soldQty = (prev?.soldQty ?: 0.0) + line.quantity,
+                soldQty = (prev?.soldQty ?: 0.0) + sign * line.quantity,
                 unit = prev?.unit ?: line.unit,
                 revenue = (prev?.revenue ?: 0.0) + revenue,
                 cost = (prev?.cost ?: 0.0) + lineCost
@@ -264,21 +267,28 @@ object Profit {
 
     /** The report for [from, to). A few small reads, all indexed on time. */
     suspend fun between(dao: KhataDao, from: Long, to: Long): ProfitReport {
-        val sales = dao.profitSaleLinesBetween(from, to)
-        val purchases = dao.profitPurchaseLinesBefore(to)
-        val names = dao.productsOnce().associate { it.id to it.name }
+        val products = dao.productsOnce().associateBy { it.id }
+        val bought = dao.profitPurchaseLinesBefore(to).filter { it.productId != null }.groupBy { it.productId!! }
+        // The khata's goods by the sales report's own lines (BC-2620): each cut to the coin and an entry's discount shared over them
+        // once. Worked out here a second time and never rounded, a month of part bags said a few coins less here than there.
+        suspend fun khata(rows: List<KhataSaleRow>): List<SoldLine> = KhataSales.lines(rows) { id ->
+            KhataSales.Shelf(products[id] ?: dao.productById(id), bought[id].orEmpty()
+                .sortedWith(compareByDescending<PurchaseLine> { it.billDate }.thenByDescending { it.id })
+                .map { Cost.Dated(it.quantity, it.unit, it.rate, it.billDate) })
+        }.filter { it.itemName.isNotEmpty() || it.productId != null }   // money with no goods is in no line of profit
         return compute(
-            sales = sales,
-            purchases = purchases,
-            productNames = names,
+            sales = emptyList(),
+            purchases = emptyList(),
+            productNames = products.mapValues { it.value.name },
             salesTotal = dao.salesTotalBetween(from, to),
             // (from, to]; shift by one to read [from, to). A walk-in's refund (category Return) is a
             // return, not an expense (23 Oct 2026, the review: it came off in full, as if it were rent).
             // Staff pay is a cost too (3 Nov 2026 audit, M03): it lives in its own table, so profit never saw it.
             expenses = dao.cashbookExpensesBetween(from - 1, to - 1) + dao.staffPaidBetween(from - 1, to - 1),
             // Each ticket's lines cut to the coin, as the sales report reads them (BC-252): one gross on both screens.
-            tickets = SoldLines.spread(dao.soldLinesBetween(from, to)),
-            ticketReturns = ReturnedLines.spread(dao, dao.returnedLinesBetween(from, to))
+            tickets = SoldLines.spread(dao.soldLinesBetween(from, to)) + khata(KhataSales.rowsBetween(dao, from, to)),
+            ticketReturns = ReturnedLines.spread(dao, dao.returnedLinesBetween(from, to)),
+            khataReturns = khata(dao.khataReturnRowsBetween(from, to))
         )
     }
 

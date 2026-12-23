@@ -22,7 +22,7 @@ object SeasonText {
 
     /** One customer's last few seasons, newest first: "Rabi 2025-26: cleared 12 days after harvest · …". */
     fun record(context: Context, rows: List<SeasonBook.PartySeason>, max: Int = 3): String =
-        rows.sortedByDescending { it.season }.take(max).joinToString("  ·  ") { r ->
+        rows.sortedByDescending { it.season }.take(max).map { r ->
             val n = name(context, r.season)
             val at = r.clearedAt
             when {
@@ -33,5 +33,5 @@ object SeasonText {
                     else context.getString(R.string.season_rec_before, n)
                 }
             }
-        }
+        }.dotted("  ·  ")
 }

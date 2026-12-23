@@ -114,4 +114,17 @@ class RegisterPrintTest {
             assertTrue("$tag register page 1 looks empty ($ink inked points)", ink > 500)
         }
     }
+
+    /** BC-2853, BC-2854, BC-2855 (23 Dec 2026): what the picture round of the papers found beside the big faults. */
+    @Test
+    fun `the note leaves room, one purchase line is one, and the shop wears its invoice letters`() {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "app/src/main").isDirectory }
+        fun desk(name: String) = File(root, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/$name").readText()
+        fun phone(name: String) = File(root, "app/src/main/java/com/innovation313/roshankhata/data/$name").readText()
+        assertTrue("the heading's own height under the note", "y += h + 24.0" in desk("PhoneSheet.kt") && "y += noteH + 24f" in phone("RegisterReport.kt"))
+        val words = desktopWords(Locale.ENGLISH)
+        assertEquals("1 purchase line has no rate \u2014 not in the total", words.plural(com.innovation313.roshankhata.words.WP.register_missing_rate, 1, 1))
+        assertTrue("WP.register_missing_rate" in desk("RegisterPrint.kt") && "R.plurals.register_missing_rate" in phone("RegisterReport.kt"))
+        assertTrue("Format.initials(it)" in phone("InspectorReport.kt"))
+    }
 }

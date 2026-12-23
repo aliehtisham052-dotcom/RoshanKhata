@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,8 @@ import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.RateList
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -59,7 +62,7 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
             DialogFrame(title, onClose = close, scroll = false, footer = { FluentButton(word(W.close), close, kind = ButtonKind.STANDARD) }) {
                 ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     items(RateList.unpriced(products), key = { it.id }) { p ->
-                        Text(p.name, Modifier.fillMaxWidth().press { Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> editingBy = by; editing = p } }.padding(horizontal = 8.dp, vertical = 11.dp), color = c.ink, fontSize = 14.sp)
+                        Text(Format.name(p.name), Modifier.fillMaxWidth().press { Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> editingBy = by; editing = p } }.padding(horizontal = 8.dp, vertical = 11.dp), color = c.ink, fontSize = 14.sp)
                         Rule()
                     }
                 }
@@ -84,8 +87,8 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
                     )
                 }
                 StatementPrint.show(
-                    TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.rate_list_heading_default) +
-                        (company?.let { "  ·  $it" } ?: ""), headers, table, made = madeLine(words)) { p, of -> words.text(W.pdf_stmt_page, p, of) },
+                    TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.rate_list_heading_default) wideDot
+                        company, headers, table, made = madeLine(words)) { p, of -> words.text(W.pdf_stmt_page, p, of) },
                     words.text(W.rate_list_title)
                 )
             })
@@ -97,7 +100,7 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
         }
         // A button that does what the phone's line promises (RK-254: "Tap here" stood where nothing could be clicked).
         if (unpriced > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(word(W.rate_list_unpriced_title) + ": " + unpriced, color = c.textMuted, fontSize = 12.sp)
+            Text(word(W.rate_list_unpriced_title) + ": " + unpriced, Modifier.weight(1f, fill = false), color = c.textMuted, fontSize = 12.sp)
             FluentButton(word(W.add_prices), { pricing = true }, kind = ButtonKind.STANDARD)
         }
         if (shown.isEmpty()) {
@@ -115,12 +118,12 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
                 items(shown, key = { it.productId }) { r ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(r.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text(Format.name(r.name), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             val sub = listOfNotNull(r.company, com.innovation313.roshankhata.data.UnitWords.label(r.unit).takeIf { it.isNotEmpty() })
-                            if (sub.isNotEmpty()) Text(sub.joinToString("  ·  "), color = c.textMuted, fontSize = 12.sp)
+                            if (sub.isNotEmpty()) Text(sub.dotted("  ·  "), color = c.textMuted, fontSize = 12.sp)
                         }
-                        if (cols.cash) Text(r.cash?.let { Format.money(it) } ?: "–", Modifier.width(textWide(130, 1.6f).dp), color = c.ink, fontSize = 15.sp, textAlign = TextAlign.End)
-                        if (cols.credit) Text(r.credit?.let { Format.money(it) } ?: "–", Modifier.width(textWide(130, 1.6f).dp), color = c.owedToMe, fontSize = 15.sp, textAlign = TextAlign.End)
+                        if (cols.cash) Text(r.cash?.let { Format.money(it) } ?: "–", Modifier.width(textWide(130, 1.6f).dp).lastDigit(0), color = c.ink, fontSize = 15.sp, textAlign = TextAlign.End)
+                        if (cols.credit) Text(r.credit?.let { Format.money(it) } ?: "–", Modifier.width(textWide(130, 1.6f).dp).lastDigit(1), color = c.owedToMe, fontSize = 15.sp, textAlign = TextAlign.End)
                     }
                     Rule()
                 }

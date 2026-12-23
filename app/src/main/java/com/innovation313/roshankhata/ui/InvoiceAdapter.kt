@@ -89,11 +89,8 @@ class InvoiceAdapter(
             if (cancelled) holder.tvTotal.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             else holder.tvTotal.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
 
-        holder.tvMeta.text = buildString {
-            append(Format.dateOnly(inv.invoiceDate))
-            append(" · ")
-            append(Digits.quantity(ctx.resources, R.plurals.items_count, inv.itemCount, inv.itemCount))
-        }
+        holder.tvMeta.text = Format.dateOnly(inv.invoiceDate) dot
+            Digits.quantity(ctx.resources, R.plurals.items_count, inv.itemCount, inv.itemCount)
 
         holder.itemView.setOnClickListener { onOpen(inv) }
         holder.btnMore.setOnClickListener { onMore(inv) }

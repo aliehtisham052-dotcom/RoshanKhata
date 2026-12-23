@@ -37,7 +37,7 @@ Rules for each suite
 - Every non-Roman case must be read by a native reader of that script before the exam counts it (`native_status`: PENDING until then).
 - Invented names only (a real customer's name never goes in a case), amounts under 100,000, no phone number, no real shop.
 
-### 2b. Act label, fragment suite and voice requirement (added 19 Dec 2026; spec text only, the validator does not check these yet)
+### 2b. Act label, fragment suite and voice requirement (added 19 Dec 2026; the validator checks it since 23 Dec 2026)
 
 Why: the communication spec (`docs/hudhud-communication-skills-19dec2026.md`, S17 and S18, section 5) and the pipeline review
 (`docs/hudhud-review-pipeline-19dec2026.md`, section 6b) found three things the 380 cases cannot measure: whether the app reads the KIND of
@@ -205,5 +205,5 @@ Template file: `scripts/experiments/v2_exam/exam_cases_template.tsv`.
 - Whether `OWNER160` is split in the same families as the others (it is not today: it is his own suite).
 - A new meaning for "does X have an account" (PARTY_EXISTS) and for "I did not receive" (negated receipt): the label map has none; these cases are CLARIFY / UNSUPPORTED until the owner decides (track A answers the yes/no question).
 - (19 Dec 2026, section 2b) The owner's yes to: the `act` column and 20 cases per act, FRAG40, the VOICE requirement, and whether act correct >= 95% and fragment
-  top-3 recall >= 90% become GO conditions of gate G. Claude's follow-up once he says yes: `validate_exam_cases.py` and `exam_cases_template.tsv` learn `act`,
-  `input`, SUGGEST, FRAG40, ACT and the per-act counts (today they do not check them; extra columns are accepted).
+  top-3 recall >= 90% become GO conditions of gate G. Since 23 Dec 2026 (BC-2605) `validate_exam_cases.py` and `exam_cases_template.tsv` know `act`, `input`,
+  SUGGEST, FRAG40, ACT and the per-act counts; the minimum counts are asked only with `--quota-2b`, so the 380 and the GO conditions are as they were.

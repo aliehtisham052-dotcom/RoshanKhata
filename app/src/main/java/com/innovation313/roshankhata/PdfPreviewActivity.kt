@@ -30,7 +30,8 @@ import java.io.File
  * A PDF the app made, shown inside the app (10 Nov 2026, the owner's photo of the Khata Report): Preview handed
  * the file to another app, whose own share button made Preview and Share look like one thing. Here the pages
  * are drawn with Android's own PdfRenderer, the same file Share sends; Share is the one action at the foot, and
- * "open in another app" stays behind the more button for whoever wants to print or zoom there.
+ * "open in another app" stays behind the more button for whoever wants to print there. A double tap or two fingers on a
+ * page open it alone, to be enlarged and moved (RK-172, 23 Dec 2026).
  *
  * Only files in this app's cache come here (the screen is not exported), and the renderer is read one page at a
  * time on a background thread: it allows one open page at once.
@@ -39,6 +40,7 @@ class PdfPreviewActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PATH = "path"
+        private const val ZOOM_WIDTH = 1800
         const val EXTRA_TITLE = "title"
         const val EXTRA_SEAL_MIDDLE = "seal_middle"
         const val EXTRA_SEAL_BELOW = "seal_below"
@@ -129,6 +131,7 @@ class PdfPreviewActivity : BaseActivity() {
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = showPage(lm)
         })
+        rv.addOnItemTouchListener(ZoomAsk())
 
         lifecycleScope.launch {
             // Only a file of this app's own cache: the path came from inside the app, but it is checked all the same —
@@ -212,8 +215,48 @@ class PdfPreviewActivity : BaseActivity() {
         tvPage.text = Digits.string(resources, R.string.pdf_stmt_page, at, pageCount)
     }
 
+    /** A double tap or a second finger on a page: that page alone, larger. The list keeps every other touch. */
+    private inner class ZoomAsk : RecyclerView.SimpleOnItemTouchListener() {
+        private val taps = android.view.GestureDetector(this@PdfPreviewActivity, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: android.view.MotionEvent): Boolean { ask(e); return true }
+        })
+
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: android.view.MotionEvent): Boolean {
+            taps.onTouchEvent(e)
+            if (e.actionMasked == android.view.MotionEvent.ACTION_POINTER_DOWN) ask(e)
+            return false
+        }
+
+        private fun ask(e: android.view.MotionEvent) {
+            val page = rv.findChildViewUnder(e.x, e.y) ?: return
+            zoomPage(rv.getChildAdapterPosition(page))
+        }
+    }
+
+    private var zooming = false
+
+    private fun zoomPage(position: Int) {
+        if (position < 0 || zooming) return
+        zooming = true
+        lifecycleScope.launch {
+            // Twice as fine as the list's own, so the small print is sharp when enlarged; not kept, one page is about 20 MB.
+            val bmp = page(position, (rv.width * 2).coerceIn(1, ZOOM_WIDTH), keep = false)
+            if (bmp == null || isFinishing || isDestroyed) { zooming = false; return@launch }
+            val dialog = android.app.Dialog(this@PdfPreviewActivity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+            dialog.setContentView(R.layout.dialog_photo_viewer)
+            dialog.findViewById<ImageView>(R.id.ivFullPhoto).apply {
+                contentDescription = Digits.string(resources, R.string.pdf_stmt_page, position + 1, pageCount)
+                setImageBitmap(bmp)
+            }
+            dialog.findViewById<View>(R.id.btnClosePhotoViewer).setOnClickListener { dialog.dismiss() }
+            // The dialog's one dismiss listener is DialogLife's.
+            com.innovation313.roshankhata.ui.DialogLife.bind(this@PdfPreviewActivity, dialog, onDismiss = { zooming = false })
+            dialog.show()
+        }
+    }
+
     /** One page drawn to [width] pixels, from the cache or the renderer. */
-    private suspend fun page(index: Int, width: Int): Bitmap? {
+    private suspend fun page(index: Int, width: Int, keep: Boolean = true): Bitmap? {
         cache.get(index)?.let { if (it.width == width) return it }
         return withContext(Dispatchers.IO) {
             renderLock.withLock {
@@ -226,7 +269,7 @@ class PdfPreviewActivity : BaseActivity() {
                         p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         bmp
                     }
-                }.getOrNull()?.also { cache.put(index, it) }
+                }.getOrNull()?.also { if (keep) cache.put(index, it) }
             }
         }
     }

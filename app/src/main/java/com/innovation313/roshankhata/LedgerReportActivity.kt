@@ -40,6 +40,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * The whole ledger on one screen — every entry across every customer in a
@@ -103,8 +104,6 @@ class LedgerReportActivity : BaseActivity() {
 
     /** Each read gets a number; an older read that finishes late is not drawn over a newer one. */
     private var reads = 0
-
-    private val buttonDateFmt get() = DateWords.formatter("d MMM yyyy")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -318,9 +317,9 @@ class LedgerReportActivity : BaseActivity() {
         val s = startMs
         val e = endMs
         if (s == null && e == null) return getString(R.string.range_label_all)
-        if (s == null) return getString(R.string.ledger_report_till, buttonDateFmt.format(Date(e!!)))
-        val first = buttonDateFmt.format(Date(s))
-        val last = buttonDateFmt.format(Date(e ?: System.currentTimeMillis()))
+        if (s == null) return getString(R.string.ledger_report_till, Format.dateOnly(e!!))
+        val first = Format.dateOnly(s)
+        val last = Format.dateOnly(e ?: System.currentTimeMillis())
         return if (first == last) first else "$first \u2013 $last"
     }
 
@@ -331,9 +330,9 @@ class LedgerReportActivity : BaseActivity() {
         return when {
             s == null && e == null -> getString(R.string.range_all)
             s != null && e != null ->
-                "${buttonDateFmt.format(Date(s))} \u2013 ${buttonDateFmt.format(Date(e))}"
-            s != null -> getString(R.string.ledger_report_from, buttonDateFmt.format(Date(s)))
-            else -> getString(R.string.ledger_report_till, buttonDateFmt.format(Date(e!!)))
+                "${Format.dateOnly(s)} \u2013 ${Format.dateOnly(e)}"
+            s != null -> getString(R.string.ledger_report_from, Format.dateOnly(s))
+            else -> getString(R.string.ledger_report_till, Format.dateOnly(e!!))
         }
     }
 
@@ -409,9 +408,9 @@ class LedgerReportActivity : BaseActivity() {
 
         val customers = people?.customers ?: 0
         val suppliers = people?.suppliers ?: 0
-        tvCounts.text = Digits.quantity(resources, R.plurals.pdf_stmt_entries, count, count) + " \u00B7 " +
-            (if (suppliers > 0) Digits.string(resources, R.string.report_people, customers, suppliers)
-            else Digits.quantity(resources, R.plurals.customer_count, customers, customers))
+        tvCounts.text = Digits.quantity(resources, R.plurals.pdf_stmt_entries, count, count) dot
+            Digits.quantity(resources, R.plurals.customer_count, customers, customers) dot
+            suppliers.takeIf { it > 0 }?.let { Digits.quantity(resources, R.plurals.supplier_count, it, it) }
 
         // The bar shows each side's share of the window's money; with no
         // money in the window there is nothing to share out.
@@ -528,7 +527,6 @@ class LedgerReportActivity : BaseActivity() {
     private inner class Adapter : RecyclerView.Adapter<Adapter.VH>() {
 
         private val timeFmt get() = DateWords.formatter("h:mm a")
-        private val dayFmt get() = DateWords.formatter("d MMM yyyy")
         private var items: List<EntryWithParty> = emptyList()
         private var days: LongArray = LongArray(0)
         private var perDay: Map<Long, Int> = emptyMap()
@@ -585,9 +583,9 @@ class LedgerReportActivity : BaseActivity() {
 
             holder.dayHead.visibility = if (first) View.VISIBLE else View.GONE
             if (first) {
-                val date = dayFmt.format(Date(d))
+                val date = Format.dateOnly(d)
                 // Today · 12 Oct 2026 / Yesterday · … / the date alone: the day word is the shared rule (WhenWords).
-                holder.day.text = WhenWords.relativeDay(d, builtAt, words)?.let { it + " \u00B7 " + date } ?: date
+                holder.day.text = WhenWords.relativeDay(d, builtAt, words)?.let { it dot date } ?: date
                 val n = perDay[d] ?: 0
                 holder.dayCount.text = Digits.quantity(resources, R.plurals.pdf_stmt_entries, n, n)
             }
@@ -610,7 +608,7 @@ class LedgerReportActivity : BaseActivity() {
             holder.initial.text = if (shown.isEmpty()) "?" else Format.initials(shown)
             holder.name.text = e.partyName
             val note = e.note?.lineSequence()?.firstOrNull()?.trim().orEmpty()
-            holder.date.text = timeFmt.format(Date(e.timestamp)) + " \u00B7 " +
+            holder.date.text = timeFmt.format(Date(e.timestamp)) dot
                 (if (note.isNotEmpty()) Format.isolate(note) else e.entryNumber)
 
             holder.amount.text = Format.money(e.amount)

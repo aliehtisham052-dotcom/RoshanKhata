@@ -41,7 +41,7 @@ object WhenWords {
         val day = DayMath.dayNumber(at, tz)
         val today = DayMath.dayNumber(now, tz)
         return if (day > today - 7) DateWords.formatter("EEE").format(Date(at))
-        else DateWords.formatter("d MMM").format(Date(at))
+        else com.innovation313.roshankhata.ui.Format.dateIn("d MMM", at)
     }
 
     /** [dayWord] with the time of day: "Today 9:40 AM", "Yesterday 5:15 PM", "Thu 4:10 PM", "12 Oct 6:20 PM". */

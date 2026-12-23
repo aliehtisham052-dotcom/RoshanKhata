@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 /*
@@ -111,6 +112,37 @@ internal fun ButtonBand(
         }
     }
 }
+
+/**
+ * Buttons or pills beside each other from the start side, on as many lines as they need (22 Dec 2026's D01, for a row in a
+ * card and not a foot): a plain Row left the last one no room at large text or in a small window. On one line it is that Row.
+ */
+@Composable
+internal fun WrapRow(modifier: Modifier = Modifier, gap: Dp = 8.dp, lineGap: Dp = 6.dp, content: @Composable () -> Unit) =
+    Layout(content, modifier) { items, constraints ->
+        val between = gap.roundToPx()
+        val under = lineGap.roundToPx()
+        val placed = items.map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
+        val lines = BandMath.lines(placed.map { it.width }, between, constraints.maxWidth)
+        val heights = lines.map { line -> line.maxOf { placed[it].height } }
+        val wide = lines.maxOfOrNull { line -> line.sumOf { placed[it].width } + between * (line.last - line.first) } ?: 0
+        layout(wide.coerceIn(constraints.minWidth, constraints.maxWidth), heights.sum() + under * (lines.size - 1).coerceAtLeast(0)) {
+            var y = 0
+            lines.forEachIndexed { n, line ->
+                var x = 0
+                line.forEach { i ->
+                    placed[i].placeRelative(x, y + Alignment.CenterVertically.align(placed[i].height, heights[n]))
+                    x += placed[i].width + between
+                }
+                y += heights[n] + under
+            }
+        }
+    }
+
+/** A size that stops growing with the text at [most] times: letters inside a disc or a badge that does not grow. */
+@Composable
+internal fun heldSp(size: Float, most: Float): androidx.compose.ui.unit.TextUnit =
+    LocalDensity.current.fontScale.let { f -> (if (f > most) size * most / f else size).sp }
 
 /** A control [h] tall at the normal text size; with larger text at least that, so its words are not cut top and foot. */
 @Composable

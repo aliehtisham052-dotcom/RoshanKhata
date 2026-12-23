@@ -81,6 +81,13 @@ class AppPrefs(private val file: File) {
         save()
     }
 
+    /** Keys a restore brought back ([com.innovation313.roshankhata.data.DeskChoices]), into this live copy and the file. */
+    @Synchronized
+    internal fun putAll(values: Map<String, String>) {
+        values.forEach { (k, v) -> props.setProperty(k, v) }
+        save()
+    }
+
     private fun ownSuffix(businessId: Long) = if (businessId == 1L) "" else "_b$businessId"
 
     private fun flag(key: String): Boolean = props.getProperty(key)?.toBooleanStrictOrNull() ?: true
@@ -333,7 +340,16 @@ internal object AppPrefsLive {
     private val live = java.util.Collections.newSetFromMap(java.util.WeakHashMap<AppPrefs, Boolean>())
     private val lock = Any()
 
+    // A restore's invoice choices go through the window's own copy, or its next save would write the old ones back.
+    init { com.innovation313.roshankhata.data.DeskChoices.writeApp = ::put }
+
     fun add(p: AppPrefs) = synchronized(lock) { live.add(p); Unit }
+
+    /** [values] into the settings file [file]: through every live copy of it, else a copy read from the disk. */
+    fun put(file: File, values: Map<String, String>) {
+        val path = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
+        synchronized(lock) { live.filter { it.sameFile(path) } }.ifEmpty { listOf(AppPrefs(file)) }.forEach { it.putAll(values) }
+    }
 
     /** Forgets business [id]'s keys in the settings file [file]: in every live copy of it, else in a copy read from the disk. */
     fun forgetBusiness(file: File, id: Long): Int {

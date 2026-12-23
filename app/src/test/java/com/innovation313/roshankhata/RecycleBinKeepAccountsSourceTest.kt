@@ -112,7 +112,7 @@ class RecycleBinKeepAccountsSourceTest {
     @Test
     fun `the computer asks twice before an account goes forever, and before Empty bin takes accounts`() {
         val src = code(read(desktopMain))
-        assertTrue(src.contains("purgeSecond = words.text(W.bin_account_forever_second, p.name, binAccountFigures(words, bal ?: 0.0, count ?: 0))"))
+        assertTrue(src.contains("purgeSecond = words.text(W.bin_account_forever_second, Format.isolate(p.name), binAccountFigures(words, bal ?: 0.0, count ?: 0))"))
         assertTrue(src.contains("words.text(W.empty_bin_accounts_second)"))
         assertTrue(src.contains("if (second != null) purgeAgain = Pair(second, go) else runPurge(go)"))
         assertTrue(src.contains("word(W.bin_account_forever_title), text, word(W.delete_forever)"))

@@ -23,6 +23,7 @@ to check by hand. Zero dependencies; stdlib only.
 
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -199,6 +200,54 @@ def text_failures(folder: str, path: Path, unformatted_defaults: set):
     return out
 
 
+# A line written right to left, read in its own direction (BC-2760, 23 Dec 2026). Android, a toast, a notification and a
+# message all take a line's direction from its first strong letter: "%1$s کا حساب" with a Latin name, or "Google کے ساتھ",
+# was laid out from the left with its words in the wrong order. And after an Urdu letter "2026-27" is drawn "27-2026".
+# So such a line begins with \\u200F, and a range of numbers stands between \\u2066 and \\u2069.
+RTL_FOLDERS = {"values-ur", "values-sd", "values-fa", "values-ar"}
+ARABIC_LETTER = re.compile("[\u0620-\u064a\u066e-\u06d3\u0750-\u077f]")
+NUMBER_RANGE = re.compile(r"(?<![\w%$/-])(?:%\d\$d|\d+)[-\u2013](?:%\d\$0?\d?d|\d+)(?![\w-])")
+
+
+def leads_left_to_right(text: str) -> bool:
+    """True when a name that may be Latin, or a Latin letter, is the first thing in [text] with a direction."""
+    text = re.sub(r"\\u([0-9A-Fa-f]{4})", lambda m: chr(int(m.group(1), 16)), text)
+    text = re.sub("\u2066[^\u2069]*\u2069", "", text)
+    for m in re.finditer(r"%%|%(?:\d+\$)?[-+0-9.,]*([a-zA-Z])|\\.|(.)", text, re.S):
+        if m.group(1):
+            if m.group(1) == "s":
+                return True
+        elif m.group(2):
+            way = unicodedata.bidirectional(m.group(2))
+            if way in ("R", "AL"):
+                return False
+            if way == "L":
+                return True
+    return False
+
+
+def direction_failures(folder: str, path: Path):
+    if folder not in RTL_FOLDERS:
+        return []
+    out = []
+    for kind, name, text, el in raw_values(path):
+        # Hudhud's own lines are set by his sheet, which gives each bubble its direction.
+        if name.startswith("hudhud") or el.get("translatable") == "false" or not ARABIC_LETTER.search(text):
+            continue
+        if leads_left_to_right(text):
+            out.append(f"{folder}: {name} begins with a name or Latin letters; write \\u200F first, or its words change places")
+        if NUMBER_RANGE.search(re.sub(r"\\u2066.*?\\u2069", "", text)):
+            out.append(f"{folder}: the number range in {name} turns round; write it between \\u2066 and \\u2069")
+    return out
+
+
+def turn_off_failures(folder: str, path: Path):
+    """A sheet's "Turn off" stands right above its "Close": they must not be the same words (BC-2764)."""
+    said = {name: text for kind, name, text, el in raw_values(path) if kind == "string"}
+    return [f"{folder}: {name} says the same as close (\"{text}\"), and they stand one under the other"
+            for name, text in said.items() if name.endswith("_turn_off") and text == said.get("close")]
+
+
 def brand_failures(folder: str, path: Path):
     root = ET.parse(path).getroot()
     app = next(("".join(e.itertext()) for e in root.iter("string") if e.get("name") == "app_name"), None)
@@ -316,6 +365,8 @@ def main() -> int:
         path = RES / folder / "strings.xml"
         failures.extend(text_failures(folder, path, unformatted))
         failures.extend(brand_failures(folder, path))
+        failures.extend(direction_failures(folder, path))
+        failures.extend(turn_off_failures(folder, path))
         failures.extend(history_failures(folder, path))
     failures.extend(here_and_there_failures("values-b+ur+Latn", RES / "values-b+ur+Latn" / "strings.xml"))
     warnings = []

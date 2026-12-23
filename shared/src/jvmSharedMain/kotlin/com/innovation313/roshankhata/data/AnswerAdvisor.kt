@@ -3,6 +3,8 @@ package com.innovation313.roshankhata.data
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import kotlinx.coroutines.flow.first
@@ -40,7 +42,7 @@ object AnswerAdvisor {
         if (!AnswerGate.reports()) return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.hudhud_owner_only)))
         val spans = HudhudWhyAsk.spans(ask.window, c.now())
             ?: return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.hudhud_unknown)))
-        val label = title + " · " + c.getString(AnswerBook.windowWord(ask.window))
+        val label = title dot c.getString(AnswerBook.windowWord(ask.window))
         val (nowFrom, nowTo) = spans.now
         val (beforeFrom, beforeTo) = spans.before
         val a = dao.salesTotalBetween(nowFrom, nowTo)
@@ -91,6 +93,7 @@ object AnswerAdvisor {
             Hudhud.AdviseOf.MORE_CREDIT -> moreCredit(c, dao, ask.ids, parties, title)
             Hudhud.AdviseOf.CONCENTRATION -> concentration(c, parties, title)
             Hudhud.AdviseOf.MAGIC -> magic(c, parties, title)
+            Hudhud.AdviseOf.LAPSED -> lapsed(c, dao, title)
         }
     }
 
@@ -101,6 +104,20 @@ object AnswerAdvisor {
         Hudhud.AdviseOf.MORE_CREDIT -> W.hudhud_t_more_credit
         Hudhud.AdviseOf.CONCENTRATION -> W.hudhud_t_concentration
         Hudhud.AdviseOf.MAGIC -> W.vq_who_owes_most
+        Hudhud.AdviseOf.LAPSED -> W.lapsed_title
+    }
+
+    /** "Kaun se gahak kai dinon se nahi aaye" (H-05): the Stopped coming page's own list and order, the first [TOP], each a tap; how many in all. */
+    private suspend fun lapsed(c: AnswerEnv, dao: KhataDao, title: String): AnswerCard {
+        val gone = Lapsed.list(dao, c.now())
+        if (gone.isEmpty()) return AnswerCard(Mood.GOOD, label = title, lines = listOf(c.getString(W.lapsed_none)), open = ScreenId.LAPSED)
+        return AnswerCard(
+            Mood.CARE, label = title, figure = gone.size.toString(), lines = listOf(c.getString(W.lapsed_help)),
+            rows = gone.take(TOP).map { g ->
+                Row(g.habit.partyId, g.habit.name, "", c.getString(W.lapsed_last, Format.dateOnly(g.habit.lastAt), c.quantity(WP.radar_days, g.sinceDays, g.sinceDays)))
+            },
+            open = ScreenId.LAPSED
+        )
     }
 
     // ------------------------------------------------------------------------------------------------ more credit (D8)
@@ -143,8 +160,8 @@ object AnswerAdvisor {
                 PromiseLog.of(dao.promiseLog(p.id)))
             val typical = r.typicalDays
             if (typical == null) c.getString(W.radar_new) else {
-                c.getString(W.radar_typical, c.quantity(WP.radar_days, typical, typical)) +
-                    (r.shopDays?.let { " · " + c.getString(W.radar_shop_typical, c.quantity(WP.radar_days, it, it)) } ?: "")
+                c.getString(W.radar_typical, c.quantity(WP.radar_days, typical, typical)) dot
+                    r.shopDays?.let { c.getString(W.radar_shop_typical, c.quantity(WP.radar_days, it, it)) }
             }
         }
         // 3. Late now by his own habit: Follow-up's one count (F63) for this one customer, with the days behind it.
@@ -159,7 +176,7 @@ object AnswerAdvisor {
             else -> c.getString(W.hudhud_credit_not_late)
         }
         lines += c.getString(W.hudhud_credit_yours)
-        return AnswerCard(Mood.CALM, label = p.name + " · " + title, figure = AnswerBook.money(abs(p.balance)), lines = lines,
+        return AnswerCard(Mood.CALM, label = p.name dot title, figure = AnswerBook.money(abs(p.balance)), lines = lines,
             openParty = p.id, money = true)
     }
 
@@ -242,7 +259,7 @@ object AnswerAdvisor {
                 PaymentRadar.Light.AMBER -> sub += c.getString(W.radar_late)
                 else -> {}
             }
-            Row(ch.id, ch.name, AnswerBook.money(ch.balance), sub.joinToString(" · "))
+            Row(ch.id, ch.name, AnswerBook.money(ch.balance), sub.dotted())
         }
         return AnswerCard(Mood.CARE, label = title, lines = listOf(c.getString(W.hudhud_chase_note)), rows = rows, open = ScreenId.FOLLOW_UP, money = true)
     }
@@ -271,16 +288,16 @@ object AnswerAdvisor {
         val lines = ArrayList<String>()
         lines += c.getString(W.cf_out) + ": " + AnswerBook.money(o.going)
         lines += c.getString(W.cf_net) + ": " + AnswerWhy.signed(o.coming - o.going)
-        lines += o.gapWeek?.let { c.getString(W.cf_gap, DateWords.format("d MMM", it.from), AnswerBook.money(o.gap)) } ?: c.getString(W.cf_no_gap)
+        lines += o.gapWeek?.let { c.getString(W.cf_gap, Format.dateIn("d MMM", it.from), AnswerBook.money(o.gap)) } ?: c.getString(W.cf_no_gap)
         if (lateIn.isNotEmpty()) lines += c.getString(W.cf_overdue) + ": " + AnswerBook.money(lateIn.sumOf { it.amount })
         if (o.undatedBills > 0) lines += c.getString(W.cf_undated, o.undatedBills.toString())
         lines += c.getString(W.cf_note)
         val rows = o.items.filter { it.kind.isIn }.take(TOP).map { i ->
-            Row(i.partyId, i.name, AnswerBook.money(i.amount), DateWords.format("d MMM", i.date) + " · " + c.getString(kindWord(c, i.kind)))
+            Row(i.partyId, i.name, AnswerBook.money(i.amount), Format.dateIn("d MMM", i.date) dot c.getString(kindWord(c, i.kind)))
         }
         return AnswerCard(
             if (o.gapWeek != null) Mood.CARE else if (Money.isPositive(o.coming)) Mood.GOOD else Mood.CALM,
-            label = title + " · " + c.getString(W.cf_in), figure = AnswerBook.money(o.coming),
+            label = title dot c.getString(W.cf_in), figure = AnswerBook.money(o.coming),
             lines = lines, rows = rows, open = ScreenId.CASH_FLOW, money = true
         )
     }

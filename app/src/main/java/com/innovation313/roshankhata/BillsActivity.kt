@@ -47,6 +47,7 @@ import com.innovation313.roshankhata.data.labelOf
 import com.innovation313.roshankhata.ui.SmartSuggest
 import com.innovation313.roshankhata.ui.attach
 import com.innovation313.roshankhata.ui.asSuggestions
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.BillAdapter
 import com.innovation313.roshankhata.ui.BillScanFlow
@@ -250,7 +251,7 @@ class BillsActivity : BaseActivity() {
             lifecycleScope.launch {
                 val product = dao.productById(sv.arg) ?: return@launch
                 if (!isFinishing && !isDestroyed) ProductDetailsDialog.edit(this@BillsActivity, dao, sv) { by ->
-                    ProductDetailsDialog.show(this@BillsActivity, product, dao, keep = labelKeep, typedBefore = sv, allowedBy = by)
+                    ProductDetailsDialog.show(this@BillsActivity, product, dao, keep = labelKeep, typedBefore = sv, allowedBy = by, pinOpensPrices = false)
                 }
             }
         }
@@ -284,6 +285,7 @@ class BillsActivity : BaseActivity() {
         setContentView(R.layout.activity_bills)
 
         // Edge-to-edge, the mechanism proven on the Home screen.
+        com.innovation313.roshankhata.ui.FabDock.on(this, R.id.fabAddBill, R.id.rvBills)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         tvEmpty = findViewById(R.id.emptyBills)
@@ -298,6 +300,7 @@ class BillsActivity : BaseActivity() {
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddBill, R.id.rvBills)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddBill).setOnClickListener {
             startNewBill()
         }
@@ -679,8 +682,8 @@ class BillsActivity : BaseActivity() {
                     val rate = item.rate
                     if (rate != null) {
                         append(getString(
-                            R.string.bill_item_figures, Format.plain(item.quantity),
-                            Format.money(rate), Format.money(LineMath.lineTotal(item.quantity, rate) ?: 0.0)
+                            R.string.bill_item_figures, Format.isolate(Format.plain(item.quantity)),
+                            Format.moneyLtr(rate), Format.moneyLtr(LineMath.lineTotal(item.quantity, rate) ?: 0.0)
                         ))
                     } else {
                         append(Format.plain(item.quantity))
@@ -1017,13 +1020,13 @@ class BillsActivity : BaseActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.bill_new_supplier_title)
                 .setMessage(
-                    getString(R.string.bill_new_supplier_msg, supplierName) +
-                        (similar?.let { "\n\n" + getString(R.string.bill_similar_supplier, it.name) } ?: "")
+                    getString(R.string.bill_new_supplier_msg, Format.isolate(supplierName)) +
+                        (similar?.let { "\n\n" + getString(R.string.bill_similar_supplier, Format.isolate(it.name)) } ?: "")
                 )
                 .setNegativeButton(R.string.back) { _, _ -> startNewBill(restore = draft) }
                 .setOnCancelListener { startNewBill(restore = draft) }
                 .apply {
-                    if (similar != null) setNeutralButton(getString(R.string.bill_use_existing, similar.name)) { _, _ ->
+                    if (similar != null) setNeutralButton(getString(R.string.bill_use_existing, Format.isolate(similar.name))) { _, _ ->
                         dispatchSaveBill(similar.id, null, billNumber, total, billDate, dueDate, paidWith, note, draft)
                     }
                 }
@@ -1045,7 +1048,7 @@ class BillsActivity : BaseActivity() {
         if (supplier.isCustomer) {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.bill_to_customer_title)
-                .setMessage(getString(R.string.bill_to_customer_warn, supplier.name))
+                .setMessage(getString(R.string.bill_to_customer_warn, Format.isolate(supplier.name)))
                 .setNegativeButton(R.string.cancel) { _, _ -> startNewBill(restore = draft) }
                 .setOnCancelListener { startNewBill(restore = draft) }
                 // Two accounts, never one (the owner, 22 Dec 2026): the way to a supplier's own account of this name.
@@ -1248,7 +1251,7 @@ class BillsActivity : BaseActivity() {
             .setMessage(
                 getString(
                     R.string.label_details_ask,
-                    incomplete.joinToString(", ") { it.name }
+                    incomplete.joinToString(", ") { Format.isolate(it.name) }
                 )
             )
             // Later is a real answer, not a nag postponed: the register keeps
@@ -1292,6 +1295,7 @@ class BillsActivity : BaseActivity() {
                 guess = guesses[product.id],
                 keep = labelKeep,
                 allowedBy = allowedBy,
+                pinOpensPrices = false,
                 step = ProductDetailsDialog.Step(
                     position = index,
                     total = queue.size,
@@ -1590,11 +1594,7 @@ class BillsActivity : BaseActivity() {
             buildString {
                 append(i.productName)
                 append(" — ")
-                append(Format.qty(i.quantity, i.unit))
-                if (!i.batchNumber.isNullOrBlank()) {
-                    append(" · ")
-                    append(getString(R.string.batch_label, i.batchNumber))
-                }
+                append(Format.qty(i.quantity, i.unit) dot if (i.batchNumber.isNullOrBlank()) null else getString(R.string.batch_label, i.batchNumber))
             }
         }
         // Each line a card - its name, and quantity and batch beneath - and
@@ -1670,7 +1670,7 @@ class BillsActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 AppScope.launch {
-                    dao.softDeleteBillItem(item.id)
+                    dao.removeBillItemAudited(item.id)
                     withContext(Dispatchers.Main) {
                         if (!isFinishing && !isDestroyed) manageItems(billId)
                     }
@@ -1761,19 +1761,18 @@ class BillsActivity : BaseActivity() {
                                 append("\n")
                                 append(
                                     if (r.billNumber.isNullOrBlank()) {
-                                        getString(R.string.from_supplier, r.partyName)
+                                        getString(R.string.from_supplier, Format.isolate(r.partyName))
                                     } else {
                                         getString(
                                             R.string.from_supplier_bill,
-                                            r.partyName,
+                                            Format.isolate(r.partyName),
                                             r.billNumber
                                         )
                                     }
                                 )
                                 append("\n")
-                                append(getString(R.string.trace_came, Format.qty(r.quantity, r.unit)))
-                                append(" \u00b7 ")
-                                append(getString(R.string.trace_bought_on, Format.dateOnly(r.billDate)))
+                                append(getString(R.string.trace_came, Format.qty(r.quantity, r.unit)) dot
+                                    getString(R.string.trace_bought_on, Format.dateOnly(r.billDate)))
                                 append("\n")
                                 append(r.expiryDate?.let { getString(R.string.expiry_date) + ": " + Format.dateOnly(it) }
                                     ?: getString(R.string.inspector_no_expiry))

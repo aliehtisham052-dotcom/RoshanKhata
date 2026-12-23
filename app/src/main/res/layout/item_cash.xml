@@ -39,7 +39,7 @@
             android:textSize="11sp" />
     </LinearLayout>
 
-    <TextView
+    <com.innovation313.roshankhata.ui.WholeTextView
         android:id="@+id/tvCashAmount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

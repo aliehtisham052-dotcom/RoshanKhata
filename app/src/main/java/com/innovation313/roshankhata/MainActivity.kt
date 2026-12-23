@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * Home: the net balance at the top, every feature the app has below it.
@@ -96,6 +97,7 @@ class MainActivity : BaseActivity() {
         lightHeaderBars()
 
         // Edge-to-edge, the mechanism proven on the Home screen.
+        com.innovation313.roshankhata.ui.SidePane.on(this, beside = listOf(R.id.featureFrame), under = listOf(R.id.hudhudGreeting, R.id.hudhudBar))
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         // The book not open yet and slow to come (2 Dec 2026, the C2 follow-up): a daily-copy restore is swapping it,
@@ -439,7 +441,7 @@ class MainActivity : BaseActivity() {
             // On the row inside, not on the HorizontalScrollView: a scroller swallows the tap and never clicks (22 Dec 2026).
             findViewById<View>(R.id.todayChips).setOnClickListener { startActivity(Intent(this, AlertsActivity::class.java)) }
             findViewById<TextView>(R.id.tvHomeFooter).text =
-                getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME + " \u00b7 " + getString(R.string.app_tagline)
+                getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME dot getString(R.string.app_tagline)
             findViewById<View>(R.id.btnAlerts).setOnClickListener { startActivity(Intent(this, AlertsActivity::class.java)) }
             // The backup chip (7 Oct): the backup's age, or Continue with Google.
             findViewById<View>(R.id.homeBackupTap).setOnClickListener { startActivity(BackupActivity.connectIntent(this)) }
@@ -1067,7 +1069,7 @@ class MainActivity : BaseActivity() {
         val row = findViewById<View>(R.id.balanceRow)
         row.post {
             val eyeRoom = ivEye.width + ((ivEye.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { it.marginStart + it.marginEnd } ?: 0)
-            com.innovation313.roshankhata.ui.FitOneLine.fit(tvNetBalance, row.width - row.paddingStart - row.paddingEnd - eyeRoom)
+            com.innovation313.roshankhata.ui.FitOneLine.fit(tvNetBalance, row.width - row.paddingStart - row.paddingEnd - eyeRoom, minScale = 0f)
         }
     }
 

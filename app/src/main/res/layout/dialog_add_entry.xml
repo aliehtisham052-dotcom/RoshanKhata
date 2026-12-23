@@ -69,8 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:maxLines="1"
+                android:textDirection="locale"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -184,14 +183,13 @@
                                 android:textStyle="bold" />
 
                             <!-- The running total of a sum, green, under what was typed. -->
-                            <TextView
+                            <com.innovation313.roshankhata.ui.WholeTextView
                                 android:id="@+id/tvAmountResult"
                                 android:textDirection="ltr"
                                 android:textAlignment="viewStart"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="4dp"
-                                android:maxLines="1"
                                 android:textColor="@color/brand_green_text"
                                 android:textSize="13sp"
                                 android:textStyle="bold"
@@ -273,6 +271,7 @@
                     <TextView
                         android:textAlignment="viewStart"
                         android:id="@+id/tvPreviewTitle"
+                        android:textDirection="locale"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
@@ -446,16 +445,14 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipGotGoods"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/supplier_got_goods" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipGotMoney"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/supplier_got_money" />
@@ -516,40 +513,35 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCash"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/payment_method_cash" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipBank"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/payment_method_bank" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCheque"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/payment_method_cheque" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipOnline"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/payment_method_online" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipWallet"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/payment_method_wallet" />
@@ -900,8 +892,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipRateCredit"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -909,8 +900,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipRateCash"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:textColor="@color/choice_chip_text"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/rate_type_cash" />
@@ -976,6 +966,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBatch"
+            android:letterSpacing="0"
+            android:textAllCaps="false"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"
@@ -1100,15 +1092,31 @@
         android:paddingEnd="12dp"
         android:paddingBottom="6dp">
 
+        <!-- The balance now and after this entry, at larger text (23 Dec 2026): in the page above it lay behind the
+             keys, so it stands here, over SAVE. Shown by PartyDetailActivity; at the normal size it stays in the page. -->
+        <TextView
+            android:id="@+id/tvPreviewPinned"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="4dp"
+            android:textAlignment="viewStart"
+            android:textColor="@color/ink"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEntrySave"
+            android:letterSpacing="0"
+            android:textAllCaps="false"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="2dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:letterSpacing="0.08"
             android:text="@string/save"
             android:textColor="@color/white"
             android:textSize="16sp"

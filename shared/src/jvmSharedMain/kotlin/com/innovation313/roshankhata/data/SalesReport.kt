@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.data
 
 import java.util.Calendar
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * One sold line with its ticket's facts beside it (POS Phase 7): what the
@@ -51,7 +52,8 @@ data class SoldLine(
         val inside = if (taxIncluded == true) taxAmount ?: 0.0 else 0.0
         return LineMath.round(SaleMath.lineTotal(quantity, rate, discount) * share - inside)
     }
-    val cost: Double? get() = costRate?.let { LineMath.round(it * quantity) }
+    /** Multiplied in decimals, as every line's price is (BC-2791): 2.25 x 20.42 is 45.945, and as a binary product it fell to 45.94. */
+    val cost: Double? get() = LineMath.lineTotal(quantity, costRate)
 }
 
 /**
@@ -110,8 +112,9 @@ data class KhataSaleRow(
  * amount — what Sale Insights counts — spread over its goods. Priced goods take their share of it (an
  * amount under the goods' value is a discount spread over them; one over it leaves the rest as a line of
  * no item); a lone goods line with no rate takes the whole amount; free goods and goods with no rate count
- * their quantity at nothing (several unpriced lines cannot be told apart, so their money is a line of no
- * item); a sale with no goods is one line of no item ("" — the views word it, srep_no_goods). A line's cost
+ * their quantity at nothing (a rate written as 0 is free goods too, and their cost counts; several unpriced lines cannot be told apart, so their money is a line of no
+ * item, and their cost is not said either: a cost beside no money reads as a loss, BC-2623); a sale with no goods
+ * is one line of no item ("" — the views word it, srep_no_goods). A line's cost
  * is its product's ([Cost.perUnit]) in the product's own unit, else unknown.
  * Each sale is its own ticket in the counts (a negative id, never a counter ticket's).
  */
@@ -204,7 +207,7 @@ object KhataSales {
                         val q = r.quantity ?: 0.0
                         if ((r.quantity ?: 0.0) > 0.0 && (r.rate ?: 0.0) > 0.0 && r.isBonus != true) {
                             out += line(r, q, r.rate!!, costRate(r, q), sub = value, off = off, spread = TicketSpread.figure(cut.shares[k++], d))
-                        } else out += line(r, q, 0.0, costRate(r, q))
+                        } else out += line(r, q, 0.0, if (r.isBonus == true || r.rate == 0.0) costRate(r, q) else null)   // a rate of nought is a price: given free, and it cost what it cost
                     }
                     if (cut.rest > 0L) out += line(null, 1.0, TicketSpread.figure(cut.rest, d), null, spread = TicketSpread.figure(cut.rest, d))
                 }
@@ -256,7 +259,15 @@ data class ReturnedLine(
         val through = ((backBefore + quantity) / soldQuantity).coerceIn(0.0, 1.0)
         return LineMath.round(LineMath.round(line * through) - LineMath.round(line * before))
     }
-    val cost: Double? get() = costRate?.let { LineMath.round(it * quantity) }
+    /** Its share of what the sold line cost, cumulative as [revenue] is (BC-2622): the parts of a line give back its cost, not a coin more or less. */
+    val cost: Double? get() {
+        val rate = costRate ?: return null
+        if (soldQuantity <= 0.0) return LineMath.lineTotal(quantity, rate)
+        val line = LineMath.lineTotal(soldQuantity, rate)!!
+        val before = (backBefore / soldQuantity).coerceIn(0.0, 1.0)
+        val through = ((backBefore + quantity) / soldQuantity).coerceIn(0.0, 1.0)
+        return LineMath.round(LineMath.round(line * through) - LineMath.round(line * before))
+    }
 
     /** The sold line, whole, as the sales report reads it (no spread yet). */
     internal fun soldLine(): SoldLine = SoldLine(
@@ -351,12 +362,20 @@ class SalesReport(
 
     /**
      * Per item AND unit (8 Nov review M54: 2 cartons + 10 bottles of Cola read "Qty 12"). An item sold in one unit
-     * keeps its plain name; one sold in several is listed once per unit, the unit after the name.
+     * keeps its plain name; one sold in several is listed once per unit, the unit after the name. One item is one name,
+     * big or small letters alike, as the best sellers count it (BC-2500); the lines already carry a product's present name.
      */
     val byItem: List<Row>
         get() {
-            val unitsOf = lines.groupBy { it.itemName }.mapValues { (_, ls) -> ls.map { it.unit.orEmpty() }.distinct().size }
-            return group { l -> if ((unitsOf[l.itemName] ?: 1) > 1 && !l.unit.isNullOrBlank()) l.itemName + " · " + UnitWords.label(l.unit) else l.itemName }
+            fun item(l: SoldLine) = l.itemName.trim().lowercase(java.util.Locale.ROOT)
+            val ofItem = lines.groupBy(::item)
+            // The product's own spelling where one line names its product, else the first one written.
+            val nameOf = ofItem.mapValues { (_, ls) -> (ls.firstOrNull { it.productId != null } ?: ls.first()).itemName.trim() }
+            val unitsOf = ofItem.mapValues { (_, ls) -> ls.map { it.unit.orEmpty() }.distinct().size }
+            return group { l ->
+                val name = nameOf.getValue(item(l))
+                if (unitsOf.getValue(item(l)) > 1 && !l.unit.isNullOrBlank()) name dot UnitWords.label(l.unit) else name
+            }
         }
     val byCategory: List<Row> get() = group { it.category ?: "" }
     val byCustomer: List<Row> get() = group { it.customerName ?: "" }

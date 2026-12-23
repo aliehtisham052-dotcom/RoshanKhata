@@ -52,6 +52,8 @@ import com.innovation313.roshankhata.desktop.gfx.Shader
 import com.innovation313.roshankhata.desktop.gfx.Typeface
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NumberWords
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import java.io.File
 import java.util.Date
 """

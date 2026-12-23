@@ -102,8 +102,8 @@ class HudhudCasualNameTest {
         "kya baat hai yaar, theek ho" to chat(Talk.HOW_ARE_YOU),
         "sab khair hai yaar" to chat(Talk.HOW_ARE_YOU),
         "sahib ji kya baat hai, sab theek" to chat(Talk.HOW_ARE_YOU),
-        "yaar theek ho?" to chat(Talk.FINE),
-        "tum theek ho jaan" to chat(Talk.FINE),
+        "yaar theek ho?" to chat(Talk.HOW_ARE_YOU),
+        "tum theek ho jaan" to chat(Talk.HOW_ARE_YOU),
         "main theek hoon yaar" to chat(Talk.FINE),
         "shukriya yaar" to chat(Talk.THANKS),
         "shukriya jaan" to chat(Talk.THANKS),
@@ -186,14 +186,14 @@ class HudhudCasualNameTest {
         // the sense was sure enough to overrule the name (>= 0.92), and "yaar" in front made it less sure. Not a call-word fault:
         // the same sentence opened Bashir in a book with no call names. Now a word of the talk itself ("bas", "theek", "shukriya",
         // "wah", "salaam": Hudhud.CASUAL_WORDS) names somebody only as a whole word of a name, in every sentence (namedIn,
-        // wholeNameWord). The reading is the sense's calling answer, measured; FINE would be nicer, but no person is the hard part.
-        "yaar bas theek hoon" to chat(Talk.ADDRESS)
+        // wholeNameWord). FINE since 23 Dec 2026 (BC-2650, HudhudCourtesy).
+        "yaar bas theek hoon" to chat(Talk.FINE)
     ))
 
 
     @Test
     fun `the same short word without the call word is talk - the control of G5`() = expect(callers, listOf(
-        "bas theek hoon" to chat(Talk.HOW_ARE_YOU)
+        "bas theek hoon" to chat(Talk.FINE)
     ))
 
     // --------------------------------------------------------------------------------------- the gap is the book's names
@@ -452,12 +452,12 @@ class HudhudCasualNameTest {
     ))
 
     @Test
-    fun `KNOWN GAP - G14 and G23 read the shop, not talk, but open nobody`() {
+    fun `G14 and G23 are talk and open nobody`() {
         // Measured 2 Dec 2026: no person (the hard zero is fixed), but the sense takes "kharab" for expired goods and "kal" for
         // yesterday's sales. Pinned so a change cannot silently go back to a person; when they become talk, update the pins.
-        // A guess since 22 Dec 2026 (BC-1603): no word of it asks the book, so the card says what it took it for.
-        assertEquals(Ask.Guessed(Ask.Figure(VoiceQuestion.Kind.EXPIRING)), read("yaar mood kharab hai", callers))
-        assertEquals(Ask.Guessed(Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY)), read("dost kal milte hain", callers))
+        // Talk since 23 Dec 2026 (BC-2650, BC-2654): a bad mood and a goodbye, as the note above asked.
+        assertEquals(chat(Talk.LOW), read("yaar mood kharab hai", callers))
+        assertEquals(chat(Talk.BYE), read("dost kal milte hain", callers))
         assertEquals(emptyList<Long>(), idsOf(read("yaar mood kharab hai", muhammads)))
         assertEquals(emptyList<Long>(), idsOf(read("dost kal milte hain", muhammads)))
     }

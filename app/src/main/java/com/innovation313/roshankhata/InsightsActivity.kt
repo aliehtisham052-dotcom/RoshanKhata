@@ -116,6 +116,11 @@ class InsightsActivity : BaseActivity() {
             Digits.quantity(resources, R.plurals.entries_today, data.todayCount, data.todayCount)
 
         findViewById<TextView>(R.id.tvTotalSale).text = Format.money(data.thisMonthTotal)
+        // What of it has no goods written: the register leaves that out, so the two pages explain each other (BC-2508).
+        findViewById<TextView>(R.id.tvAmountOnly).apply {
+            visibility = if (data.amountOnly.any) View.VISIBLE else View.GONE
+            if (data.amountOnly.any) text = Digits.string(resources, R.string.insights_amount_only, data.amountOnly.count, Format.moneyLtr(data.amountOnly.total))
+        }
 
         // Trend line: green up / red down / neutral when there's no prior month.
         val trend = findViewById<TextView>(R.id.tvTrend)

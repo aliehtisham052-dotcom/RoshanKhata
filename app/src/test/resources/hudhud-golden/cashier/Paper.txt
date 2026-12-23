@@ -6,12 +6,12 @@ line: Bill number: B-101
 line: Bill date: <date>
 line: Added on: <date>
 line: Goods
-line: 50 bag — Urea · Batch: U-01
-line: 10 bag — DAP · Batch: D-01
-line: 100 packet — Paracetamol · Batch: P-01 · Expiry date: <date>
+line: 50 bags — Urea · Batch: U-01
+line: 10 bags — DAP · Batch: D-01
+line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date>
 open: BillsActivity
-speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bag — Urea, Batch: It's on the screen. 10 bag — DAP, Batch: It's on the screen. 100 packet — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
-speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bag — Urea, Batch: It's on the screen. 10 bag — DAP, Batch: It's on the screen. 100 packet — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
+speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bags — Urea, Batch: It's on the screen. 10 bags — DAP, Batch: It's on the screen. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
+speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bags — Urea, Batch: It's on the screen. 10 bags — DAP, Batch: It's on the screen. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
 ask: Paper(of=BILL, ids=[])
 secret: B-101
 secret: U-01
@@ -27,10 +27,10 @@ line: Supplier: Tariq Butt
 line: Status: Sent
 line: Date: <date>
 line: Goods
-line: 20 bag — Urea
+line: 20 bags — Urea
 open: OrdersActivity
-speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bag — Urea.
-speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bag — Urea.
+speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea.
+speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea.
 ask: Paper(of=ORDER, ids=[])
 secret: PO-000001
 
@@ -72,12 +72,12 @@ line: Bill number: B-101
 line: Bill date: <date>
 line: Added on: <date>
 line: Goods
-line: 50 bag — Urea · Batch: U-01
-line: 10 bag — DAP · Batch: D-01
-line: 100 packet — Paracetamol · Batch: P-01 · Expiry date: <date>
+line: 50 bags — Urea · Batch: U-01
+line: 10 bags — DAP · Batch: D-01
+line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date>
 open: BillsActivity
-speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bag — Urea, Batch: It's on the screen. 10 bag — DAP, Batch: It's on the screen. 100 packet — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
-speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bag — Urea, Batch: It's on the screen. 10 bag — DAP, Batch: It's on the screen. 100 packet — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
+speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bags — Urea, Batch: It's on the screen. 10 bags — DAP, Batch: It's on the screen. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
+speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. 50 bags — Urea, Batch: It's on the screen. 10 bags — DAP, Batch: It's on the screen. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>.
 ask: Paper(of=BILL, ids=[3])
 secret: B-101
 secret: U-01
@@ -93,10 +93,10 @@ line: Supplier: Tariq Butt
 line: Status: Sent
 line: Date: <date>
 line: Goods
-line: 20 bag — Urea
+line: 20 bags — Urea
 open: OrdersActivity
-speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bag — Urea.
-speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bag — Urea.
+speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea.
+speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea.
 ask: Paper(of=ORDER, ids=[3])
 secret: PO-000001
 

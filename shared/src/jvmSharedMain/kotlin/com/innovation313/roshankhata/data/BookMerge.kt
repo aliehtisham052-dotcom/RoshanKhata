@@ -57,12 +57,14 @@ object BookMerge {
         val overReturned: Int = 0,
         /** Shared cheques that end as bounced here by this merge: marked so, or the copy's payment for one put in the Recycle Bin (H8-06). */
         val bounced: Int = 0,
+        /** Cheques cleared here whose clearing the copy took back: pending here too, their payment in the Recycle Bin (B-10). */
+        val takenBack: Int = 0,
         /** The copy's shop name, when it is not this book's (said, not refused: a shop may be renamed). */
         val otherShop: String? = null
     ) {
         val others: Int get() = returns + cheques + bills + invoices + adjustments + orders + staffPayments + loyalty + shifts
         val rows: Int get() = entries + cash + sales + others
-        val none: Boolean get() = rows == 0 && parties == 0 && products == 0 && twice == 0 && bounced == 0
+        val none: Boolean get() = rows == 0 && parties == 0 && products == 0 && twice == 0 && bounced == 0 && takenBack == 0
     }
 
     /** What a merge would add, in the app's words, one line each — the phone and the computer say it alike. */
@@ -71,6 +73,7 @@ object BookMerge {
         if (plan.changed > 0) add(words.text(W.merge_changed, plan.changed))
         if (plan.twice > 0) add(words.text(W.merge_written_twice, plan.twice))
         if (plan.bounced > 0) add(words.text(W.merge_cheque_bounced, plan.bounced))
+        if (plan.takenBack > 0) add(words.text(W.merge_cheque_taken_back, plan.takenBack))
         if (plan.overReturned > 0) add(words.text(W.merge_returned_twice, plan.overReturned))
         plan.otherShop?.let { add(words.text(W.merge_other_shop, it)) }
         add(words.text(W.merge_not_carried))
@@ -135,6 +138,11 @@ object BookMerge {
                 .groupBy({ it.refId!! }, { it.timestamp }).mapValues { (_, at) -> at.max() }
         }
         private val entriesThere by lazy { there.entries.associateBy { it.id } }
+        /** Cheques cleared here whose own payment is in the copy's bin. */
+        private val takenBackThere: Set<Long> by lazy {
+            val binned = there.entries.filter { it.isDeleted }.mapNotNull { it.uid }.toHashSet()
+            here.paidBy.filterValues { it in binned }.keys
+        }
         /** Shared cheques whose word the merge takes from the copy (the copy's cheque, to the one here). */
         val chequesTaken: List<Pair<Cheque, Cheque>> = there.cheques.mapNotNull { c ->
             val mine = here.chequeRows[c.uid ?: return@mapNotNull null] ?: return@mapNotNull null
@@ -152,7 +160,12 @@ object BookMerge {
          * still says bounced, and only repeats what this book moved on from. Who did what tells when it was opened again.
          */
         private fun takesTheirs(theirs: Cheque, mine: Cheque, there: BackupCodec.ParsedBackup): Boolean {
-            if (theirs.status == mine.status || theirs.status == ChequeStatus.PENDING) return false
+            if (theirs.status == mine.status) return false
+            // A clearing taken back (B-10): its payment lies in the bin of the copy that took it back. That word stands over the other copy's
+            // "cleared", whichever of the two is this book.
+            if (theirs.status == ChequeStatus.PENDING) return mine.status == ChequeStatus.CLEARED && mine.id in takenBackThere
+            if (theirs.status == ChequeStatus.CLEARED && mine.status == ChequeStatus.PENDING &&
+                theirs.ledgerEntryId?.let { entriesThere[it] }?.uid in here.binnedEntries) return false
             if (mine.status == ChequeStatus.PENDING && mine.ledgerEntryId != null) return false
             // Cleared there with its payment gone: nothing to point at.
             if (theirs.status == ChequeStatus.CLEARED && !pays(theirs.ledgerEntryId)) return false
@@ -174,6 +187,7 @@ object BookMerge {
         /** Cheques and orders, not rows: what the owner is told. */
         val twice: Int = there.cheques.count { c -> !c.isDeleted && c.uid in here.clearedCheques && binnedEntries.any { it.id == c.ledgerEntryId } } + secondBills.size
         val bounced: Int = chequesTaken.count { (c, _) -> c.status == ChequeStatus.BOUNCED } + binnedEntries.count { it.id in bouncedEntries }
+        val takenBack: Int = chequesTaken.count { (c, _) -> c.status == ChequeStatus.PENDING }
         val cash = fresh(there.cash, { it.uid }, { !it.isDeleted }, here.cash)
         val cheques = fresh(there.cheques, { it.uid }, { !it.isDeleted }, here.cheques)
         val bills = fresh(there.bills.filter { it.id !in secondBills }, { it.uid }, { !it.isDeleted }, here.bills)
@@ -201,7 +215,9 @@ object BookMerge {
         /** Cheques here whose payment stands in the khata, and orders whose bill does (to that bill). */
         val clearedCheques: Set<String?>, val receivedOrders: Map<String?, Long>,
         /** Every cheque here, by uid; and when each was last opened again after a bounce or a cancel. */
-        val chequeRows: Map<String, Cheque>, val reopened: Map<Long, Long>
+        val chequeRows: Map<String, Cheque>, val reopened: Map<Long, Long>,
+        /** The uids of the entries in the bin here, and of each cleared cheque's payment (by the cheque's id here). */
+        val binnedEntries: Set<String?>, val paidBy: Map<Long, String>
     )
 
     private suspend fun here(dao: KhataDao) = Here(
@@ -210,7 +226,10 @@ object BookMerge {
         dao.orderUids().byUid(), dao.staffPaymentUids().byUid(), dao.loyaltyUids().byUid(), dao.shiftUids().byUid(),
         dao.allChequesForBackup().filter { c -> !c.isDeleted && c.uid != null && c.ledgerEntryId?.let { dao.getEntry(it) }?.isDeleted == false }.map { it.uid }.toSet(),
         dao.allOrdersForBackup().filter { o -> !o.isDeleted && o.uid != null && o.billId?.let { dao.getBill(it) }?.isDeleted == false }.associate { it.uid to it.billId!! },
-        dao.allChequesForBackup().mapNotNull { c -> c.uid?.let { it to c } }.toMap(), dao.chequesReopened().associate { it.id to it.at }
+        dao.allChequesForBackup().mapNotNull { c -> c.uid?.let { it to c } }.toMap(), dao.chequesReopened().associate { it.id to it.at },
+        dao.binnedEntryUids().toHashSet(),
+        dao.allChequesForBackup().filter { !it.isDeleted && it.status == ChequeStatus.CLEARED }
+            .mapNotNull { c -> c.ledgerEntryId?.let { dao.getEntry(it) }?.uid?.let { c.id to it } }.toMap()
     )
 
     /** The customers the new rows point at, and the copy's live ones this book lacks. */
@@ -282,7 +301,7 @@ object BookMerge {
             cheques = n.cheques.size, bills = n.bills.size, invoices = n.invoices.size, adjustments = n.adjustments.size,
             orders = n.orders.size, staffPayments = n.staffPayments.size, loyalty = n.loyalty.size, shifts = n.shifts.size,
             parties = newParties, products = newProducts, changed = changedEntries + changedCash + changedSales,
-            twice = n.twice, bounced = n.bounced, overReturned = overReturned(dao, n, there),
+            twice = n.twice, bounced = n.bounced, takenBack = n.takenBack, overReturned = overReturned(dao, n, there),
             otherShop = there.businessName?.takeIf { !shopHere.isNullOrBlank() && it.isNotBlank() && norm(it) != norm(shopHere) }
         )
     }
@@ -371,7 +390,10 @@ object BookMerge {
         val wantedStaff = n.staffPayments.map { it.staffId }.toSet()
         val staffUidsHere = staffHere.mapNotNull { it.uid }.toMutableSet()
         for (s in there.staff) {
-            val found = staffHere.firstOrNull { norm(it.name) == norm(s.name) }
+            // The same person by his own identity first, still working here or not; by the name alone only one who still works
+            // here (23 Dec 2026, H8-07: the pay of a new Imran went to the Imran removed last year, where nobody saw it).
+            val found = s.uid?.let { u -> staffHere.firstOrNull { it.uid == u } }
+                ?: staffHere.firstOrNull { it.isActive && norm(it.name) == norm(s.name) }
             when {
                 found != null -> staffMap[s.id] = found.id
                 s.id in wantedStaff -> {
@@ -519,12 +541,12 @@ object BookMerge {
         for ((c, mine) in n.chequesTaken) {
             val entry = if (c.status == ChequeStatus.CLEARED) c.ledgerEntryId?.let { entryMap[it] } ?: continue else null
             dao.updateCheque(mine.copy(status = c.status, settledAt = c.settledAt, ledgerEntryId = entry))
-            if (c.status != ChequeStatus.BOUNCED) continue
+            if (c.status != ChequeStatus.BOUNCED && c.status != ChequeStatus.PENDING) continue
             mine.ledgerEntryId?.let { dao.getEntry(it) }?.takeIf { !it.isDeleted }?.let {
                 dao.softDeleteEntry(it.id, now)
                 dao.log(AuditAction.ENTRY_DELETED, Access.userName, "transactions", it.id)
             }
-            dao.log(AuditAction.CHEQUE_BOUNCED, Access.userName, "cheques", mine.id, auditAmount(mine.amount))
+            dao.log(if (c.status == ChequeStatus.BOUNCED) AuditAction.CHEQUE_BOUNCED else AuditAction.CHEQUE_UNCLEARED, Access.userName, "cheques", mine.id, auditAmount(mine.amount))
         }
 
         // ---- Invoices, then the tickets they were made from ----

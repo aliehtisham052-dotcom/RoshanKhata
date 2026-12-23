@@ -2,20 +2,20 @@
 mood: CALM
 label: Returns · Today
 figure: 1
-row: party=0 | Customer without a khata | - | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | - | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, Today: 1. Customer without a khata, R-000001, Today <time>
-speechHidden: Returns, Today: 1. Customer without a khata, R-000001, Today <time>
+speech: Returns, Today: 1. Walk-in customer, R-000001, Today <time>
+speechHidden: Returns, Today: 1. Walk-in customer, R-000001, Today <time>
 ask: Returns(window=null)
 
 === Returns(window=TODAY)
 mood: CALM
 label: Returns · Today
 figure: 1
-row: party=0 | Customer without a khata | - | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | - | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, Today: 1. Customer without a khata, R-000001, Today <time>
-speechHidden: Returns, Today: 1. Customer without a khata, R-000001, Today <time>
+speech: Returns, Today: 1. Walk-in customer, R-000001, Today <time>
+speechHidden: Returns, Today: 1. Walk-in customer, R-000001, Today <time>
 ask: Returns(window=TODAY)
 
 === Returns(window=YESTERDAY)
@@ -31,10 +31,10 @@ ask: Returns(window=YESTERDAY)
 mood: CALM
 label: Returns · This week
 figure: 1
-row: party=0 | Customer without a khata | - | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | - | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, This week: 1. Customer without a khata, R-000001, Today <time>
-speechHidden: Returns, This week: 1. Customer without a khata, R-000001, Today <time>
+speech: Returns, This week: 1. Walk-in customer, R-000001, Today <time>
+speechHidden: Returns, This week: 1. Walk-in customer, R-000001, Today <time>
 ask: Returns(window=THIS_WEEK)
 
 === Returns(window=LAST_WEEK)
@@ -50,10 +50,10 @@ ask: Returns(window=LAST_WEEK)
 mood: CALM
 label: Returns · This month
 figure: 1
-row: party=0 | Customer without a khata | - | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | - | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, This month: 1. Customer without a khata, R-000001, Today <time>
-speechHidden: Returns, This month: 1. Customer without a khata, R-000001, Today <time>
+speech: Returns, This month: 1. Walk-in customer, R-000001, Today <time>
+speechHidden: Returns, This month: 1. Walk-in customer, R-000001, Today <time>
 ask: Returns(window=THIS_MONTH)
 
 === Returns(window=LAST_MONTH)

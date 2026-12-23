@@ -305,7 +305,7 @@ fun PhotoDialog(
         }) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
                 if (bmp != null) Image(bmp, contentDescription = title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                else if (looked) Text(word(W.bill_photo_missing), color = com.innovation313.roshankhata.screens.LocalRoshanColors.current.inkSoft)
+                else if (looked) Text(word(W.bill_photo_missing_pc), color = com.innovation313.roshankhata.screens.LocalRoshanColors.current.inkSoft)
             }
         }
     }

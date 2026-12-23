@@ -177,6 +177,7 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
     var showMark by remember(businessId) { mutableStateOf(flag("showMark", d.showMark)) }
 
     var picture by remember { mutableStateOf<ImageBitmap?>(null) }
+    var messageCut by remember { mutableStateOf(false) }
     var told by remember { mutableStateOf<String?>(null) }
     val hasLogo = images.has(ProfileImages.Kind.LOGO)
     val logo = remember(images, showLogo, hasLogo) { if (showLogo && hasLogo) images.load(ProfileImages.Kind.LOGO) else null }
@@ -253,7 +254,7 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
         val ctx = context()
         val inp = input()
         picture = withContext(Dispatchers.Default) {
-            runCatching { scaled(PosterDraw.image(ctx, inp), 540, 960).toComposeImageBitmap() }.getOrNull()
+            runCatching { PosterDraw.drawn(ctx, inp).let { (img, cut) -> messageCut = cut; scaled(img, 540, 960).toComposeImageBitmap() } }.getOrNull()
         }
     }
 
@@ -392,6 +393,8 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
                     }
                 }
             })
+            // Said beside the picture it is about, before it is saved: the poster only ends in dots.
+            if (messageCut) StatusText(word(W.poster_message_cut), bad = true)
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
                 val ratio = PosterDraw.WIDTH.toFloat() / PosterDraw.HEIGHT
                 // As tall as the room allows, never wider than the column or 400 dp.

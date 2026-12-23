@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="46dp"
+    android:minHeight="48dp"
     android:orientation="horizontal"
     android:paddingStart="14dp"
     android:paddingEnd="14dp">

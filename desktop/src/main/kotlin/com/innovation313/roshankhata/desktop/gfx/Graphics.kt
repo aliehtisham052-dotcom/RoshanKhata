@@ -195,6 +195,8 @@ open class Paint(flags: Int = 0) {
     var style: Style = Style.FILL
     var pathEffect: PathEffect? = null
     var letterSpacing: Float = 0f
+    /** How wide the letters stand, their height kept (Android's Paint.textScaleX). */
+    var textScaleX: Float = 1f
     /** OpenType features the phone asks for ("tnum", tabular figures); kept, not applied — Java2D's text layout has no switch for them. */
     var fontFeatureSettings: String? = null
     var isFilterBitmap: Boolean = flags and FILTER_BITMAP_FLAG != 0
@@ -226,7 +228,7 @@ open class Paint(flags: Int = 0) {
         isAntiAlias = other.isAntiAlias; color = other.color; textSize = other.textSize; textAlign = other.textAlign
         typeface = other.typeface; isFakeBoldText = other.isFakeBoldText; shader = other.shader
         strokeWidth = other.strokeWidth; style = other.style; pathEffect = other.pathEffect
-        letterSpacing = other.letterSpacing; fontFeatureSettings = other.fontFeatureSettings; isFilterBitmap = other.isFilterBitmap; strokeCap = other.strokeCap
+        letterSpacing = other.letterSpacing; textScaleX = other.textScaleX; fontFeatureSettings = other.fontFeatureSettings; isFilterBitmap = other.isFilterBitmap; strokeCap = other.strokeCap
         strokeJoin = other.strokeJoin; maskFilter = other.maskFilter; textLocale = other.textLocale
         setShadowLayer(other.shadowRadius, other.shadowDx, other.shadowDy, other.shadowColor)
     }
@@ -372,6 +374,9 @@ class StaticLayout private constructor(
     /** The block's height: every line's box, the spacing between them but not after the last. */
     val height: Int get() = kotlin.math.ceil((descent - ascent) * lines.size + extra * (lines.size - 1).coerceAtLeast(0)).toInt()
 
+    /** Where [line]'s letters stand, from the block's top (Android's getLineBaseline). */
+    fun getLineBaseline(line: Int): Int = (line * ((descent - ascent) + extra) - ascent).let { kotlin.math.round(it).toInt() }
+
     fun getLineWidth(line: Int): Float = paint.measureText(lines[line])
 
     private fun fits(s: String) = paint.measureText(s) <= width + 0.5f
@@ -450,8 +455,10 @@ internal object Text {
         return tf.font.deriveFont(style, p.textSize)
     }
 
-    private fun tracked(f: Font, p: Paint): Font =
-        if (p.letterSpacing == 0f) f else f.deriveFont(mapOf(TextAttribute.TRACKING to p.letterSpacing))
+    private fun tracked(f: Font, p: Paint): Font {
+        val spaced = if (p.letterSpacing == 0f) f else f.deriveFont(mapOf(TextAttribute.TRACKING to p.letterSpacing))
+        return if (p.textScaleX == 1f) spaced else spaced.deriveFont(AffineTransform.getScaleInstance(p.textScaleX.toDouble(), 1.0))
+    }
 
     fun layout(text: String, p: Paint): TextLayout? {
         if (text.isEmpty()) return null

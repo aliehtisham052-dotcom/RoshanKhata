@@ -123,8 +123,8 @@ fun ZakatPane(dao: KhataDao) {
                         W.nisab_working,
                         Calc.trim(Zakat.nisabWeight(gold, perTola)) + " " + word(if (perTola) W.unit_tola else W.unit_gram),
                         word(if (gold) W.metal_gold else W.metal_silver),
-                        Format.money(price),
-                        Format.money(nisab)
+                        Format.moneyLtr(price),
+                        Format.moneyLtr(nisab)
                     ) else word(W.nisab_enter_price),
                     color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                 )

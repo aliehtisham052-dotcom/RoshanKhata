@@ -55,7 +55,9 @@ fun AboutScreen(
     modifier: Modifier = Modifier,
     /** Where the data lives in this platform's words (the computer's says this computer and its chosen folder, not
      *  this phone and Drive — Marhala 4, the Windows audit); the phone's own when null. */
-    privacyBody: String? = null
+    privacyBody: String? = null,
+    /** Opens the open-source licences ([LicencesScreen]); no line for it when null. */
+    onLicences: (() -> Unit)? = null
 ) {
     val c = LocalRoshanColors.current
     Column(
@@ -128,5 +130,11 @@ fun AboutScreen(
                 color = c.brandGreenText, fontSize = 13.sp, textAlign = TextAlign.Center
             )
         }
+        if (onLicences != null) Text(
+            word(W.licences_title),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLicences)
+                .wrapContentHeight().testTag("aboutLicences"),
+            color = c.brandGreenText, fontSize = 13.sp, textAlign = TextAlign.Center
+        )
     }
 }

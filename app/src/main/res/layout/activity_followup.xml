@@ -29,6 +29,14 @@
             android:textStyle="bold" />
 
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/followup_subtitle"
+            android:textColor="@color/section_followup_soft"
+            android:textSize="12sp" />
+
+        <TextView
             android:id="@+id/tvFollowUpSummary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -67,21 +75,14 @@
                     android:paddingEnd="16dp"
                     android:paddingBottom="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/followup_subtitle"
-                        android:textColor="@color/section_followup_soft"
-                        android:textSize="12sp" />
-
                     <!-- One by one through today's list (2 Oct): shown only when someone is due. -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRemindAll"
+            android:textAllCaps="false"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="0dp"
                         android:minHeight="48dp"
                         android:text="@string/followup_send_all"
                         android:textColor="@color/white"
@@ -95,7 +96,7 @@
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="0dp"
                         android:minHeight="48dp"
                         android:letterSpacing="0"
                         android:text="@string/aging_title"
@@ -128,7 +129,10 @@
                 android:text="@string/followup_empty"
                 android:textColor="@color/text_muted"
                 android:textSize="14sp"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:drawableTop="@drawable/empty_followup"
+                android:drawablePadding="16dp"
+                android:lineSpacingExtra="3dp" />
         </FrameLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </LinearLayout>

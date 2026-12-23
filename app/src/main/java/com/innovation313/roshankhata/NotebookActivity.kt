@@ -93,7 +93,7 @@ class NotebookActivity : BaseActivity() {
         setContentView(R.layout.activity_notebook)
         ScreenInsets.on(this)
 
-        setSupportActionBar(findViewById<Toolbar>(R.id.notebookToolbar))
+        setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         restoreState = savedInstanceState

@@ -42,6 +42,7 @@ import com.innovation313.roshankhata.data.Staff
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.auditActionWord
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.plural
@@ -541,7 +542,7 @@ fun AuditPane(dao: KhataDao) {
                         Column(Modifier.weight(1f)) {
                             Text(com.innovation313.roshankhata.screens.auditActionWord(a, names), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val who = a.user?.let { if (it == Access.OWNER) word(W.access_owner) else Format.name(it) } ?: word(W.access_owner)
-                            Text(listOfNotNull(word(W.audit_by, who), com.innovation313.roshankhata.screens.auditDetail(a, staff, names)).joinToString(" \u00b7 "),
+                            Text(listOfNotNull(word(W.audit_by, who), com.innovation313.roshankhata.screens.auditDetail(a, staff, names)).dotted(),
                                 color = c.inkSoft, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Text(Format.dateTime(a.timestamp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)

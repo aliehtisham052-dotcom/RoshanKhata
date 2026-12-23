@@ -46,7 +46,7 @@ object GoodsText {
         val tail = listOfNotNull(
             if (items.size > 1) Digits.string(context.resources, R.string.entry_items_count, items.size) else null,
             rateLabel(context, rateType)
-        ).joinToString(" · ")
+        ).dotted()
         return listOfNotNull(body, tail.ifEmpty { null }).joinToString("\n").ifEmpty { null }
     }
 

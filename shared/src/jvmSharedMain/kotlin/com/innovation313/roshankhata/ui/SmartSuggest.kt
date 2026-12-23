@@ -245,7 +245,7 @@ fun List<com.innovation313.roshankhata.data.Product>.asSuggestions(): List<Smart
         )
         SmartSuggest.Item(
             value = p.name,
-            subtitle = parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+            subtitle = parts.takeIf { it.isNotEmpty() }?.dotted()
         )
     }
 

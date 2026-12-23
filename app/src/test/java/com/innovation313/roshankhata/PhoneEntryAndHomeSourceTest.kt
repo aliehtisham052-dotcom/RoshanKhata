@@ -407,7 +407,8 @@ class FixedHeightTextTest {
             val size = PhoneASource.sp(v.getAttribute(a)) ?: continue
             assertTrue("$layout ${v.getAttribute("android:id")} $a=$size", size >= 11f)
         }
-        for (id in listOf("tvTotalGet", "tvTotalGive")) assertEquals("12sp", PhoneASource.view("activity_khata", id).getAttribute("app:autoSizeMinTextSize"))
+        // The totals are drawn whole whatever their size (WholeTextView, BC-2563): 12 sp is its floor for every other text.
+        for (id in listOf("tvTotalGet", "tvTotalGive")) assertEquals("com.innovation313.roshankhata.ui.WholeTextView", PhoneASource.view("activity_khata", id).tagName)
     }
 
     @Test

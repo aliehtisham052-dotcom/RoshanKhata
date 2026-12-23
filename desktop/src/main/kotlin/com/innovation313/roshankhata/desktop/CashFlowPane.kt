@@ -27,7 +27,10 @@ import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.Payroll
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -76,7 +79,7 @@ fun CashFlowPane(dao: KhataDao, reload: Int) {
                 WeekRow(
                     word(W.cf_week, DateWords.format("d MMM", w.from), DateWords.format("d MMM", w.to - 1)),
                     // The last week is short when the period is not a whole number of weeks (30 days: 2 days left over).
-                    if (spanDays in 1..6) word(W.cf_partial, word(W.cf_days, spanDays.toString())) else null,
+                    if (spanDays in 1..6) word(W.cf_partial, plural(WP.radar_days, spanDays, spanDays)) else null,
                     w.coming, w.going, short = w == o.gapWeek
                 )
             }
@@ -95,7 +98,7 @@ fun CashFlowPane(dao: KhataDao, reload: Int) {
                 if (list.isNotEmpty()) Heading(word(head))
                 list.forEach { i ->
                     Line(
-                        Format.name(i.name), word(kind(i.kind)) + " \u00b7 " + DateWords.format("d MMM yyyy", i.date),
+                        Format.name(i.name), word(kind(i.kind)) dot DateWords.format("d MMM yyyy", i.date),
                         (if (i.kind.isIn) "+" else "\u2212") + Format.money(i.amount), if (i.kind.isIn) Look.accent else c.owedToMe
                     )
                 }
@@ -139,7 +142,7 @@ private fun WeekRow(title: String, partial: String?, coming: Double, going: Doub
 
 @Composable
 private fun WeekFigure(label: String, value: String, colour: Color) {
-    Column(Modifier.width(120.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.width(textWide(120).dp), horizontalAlignment = Alignment.End) {
         Text(label, color = LocalRoshanColors.current.textMuted, fontSize = 11.sp, maxLines = 1)
         MoneyText(value, colour, sizes = listOf(14, 12, 11, 10), weight = FontWeight.Bold)
     }
@@ -159,7 +162,7 @@ private fun Line(title: String, sub: String?, amount: String, colour: Color) {
             Text(title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             sub?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        Text(amount, color = colour, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        Text(figureLtr(amount), color = colour, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
     }
     Rule()
 }

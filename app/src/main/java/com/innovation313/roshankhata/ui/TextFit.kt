@@ -58,6 +58,24 @@ object TextFit {
         val locale = if (config.locales.isEmpty) null else config.locales[0]
         if (!needed(config.fontScale, Build.VERSION.SDK_INT, locale)) return
         walk(root)
+        evenButtons(root)
+    }
+
+    /**
+     * Buttons that share a line are as tall as the tallest of them (23 Dec 2026, BC-2769): once larger text wraps one,
+     * "Close the day" stood shorter than "Day report (Z)" beside it. Only where larger text is, as the rest of this page.
+     */
+    private fun evenButtons(view: View) {
+        if (view !is ViewGroup) return
+        val line = view as? android.widget.LinearLayout
+        if (line != null && line.orientation == android.widget.LinearLayout.HORIZONTAL && line.layoutParams?.height == ViewGroup.LayoutParams.WRAP_CONTENT) {
+            val shared = (0 until line.childCount).map { line.getChildAt(it) }.filter {
+                it is android.widget.Button && (it.layoutParams as android.widget.LinearLayout.LayoutParams).weight > 0f &&
+                    it.layoutParams.height == ViewGroup.LayoutParams.WRAP_CONTENT
+            }
+            if (shared.size > 1) for (b in shared) b.layoutParams = b.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
+        }
+        for (i in 0 until view.childCount) evenButtons(view.getChildAt(i))
     }
 
     /** Arabic-script languages of this app; Roman Urdu is excluded by its script. */
@@ -113,8 +131,52 @@ object TextFit {
         }
     }
 
+    /** A box's own padding, start and end together (EditorField). */
+    private const val BOX_PADDING_DP = 24
+
+    /** "1850.50" at 15 sp and normal size. */
+    const val FIGURE_DP = 56
+
+    /**
+     * Whether boxes [columnDp] wide are too narrow for what is typed in them at [fontScale]: [textDp] is that text's width
+     * at normal size. Never at normal size or below, so the designed look stays. Public for the unit test.
+     */
+    fun tight(columnDp: Float, fontScale: Float, textDp: Int = FIGURE_DP): Boolean =
+        fontScale > 1.0f && columnDp < BOX_PADDING_DP + textDp * fontScale
+
+    /**
+     * Boxes that share a line equally go one under the other, each as wide as the line, when larger text leaves less than
+     * [textDp] of room in each (23 Dec 2026, BC-2561: "1850.50" on a 360 dp phone at 200% showed its first figures only).
+     * [sidesDp]: what lies outside the line, both sides together. Call once, on a freshly inflated layout.
+     */
+    fun stackWhenTight(line: android.widget.LinearLayout, sidesDp: Int, textDp: Int = FIGURE_DP) {
+        val config = line.resources.configuration
+        val density = line.resources.displayMetrics.density
+        val n = line.childCount
+        if (n < 2) return
+        val gaps = (0 until n).sumOf { (line.getChildAt(it).layoutParams as ViewGroup.MarginLayoutParams).marginStart } / density
+        if (!tight((config.screenWidthDp - sidesDp - gaps) / n, config.fontScale, textDp)) return
+        line.orientation = android.widget.LinearLayout.VERTICAL
+        for (i in 0 until n) {
+            val child = line.getChildAt(i)
+            val lp = child.layoutParams as android.widget.LinearLayout.LayoutParams
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+            lp.weight = 0f
+            lp.marginStart = 0
+            if (i > 0) lp.topMargin = (8 * density).toInt()
+            child.layoutParams = lp
+        }
+    }
+
     private fun walk(view: View) {
         if (view is TextView) {
+            // A button's words are never cut once they are larger than designed (23 Dec 2026, BC-2563): it grows instead.
+            // An auto-sized one keeps its one line, and WholeButton sets its own.
+            if (view is android.widget.Button && view !is WholeButton && view.maxLines == 1 &&
+                androidx.core.widget.TextViewCompat.getAutoSizeTextType(view) == androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
+                view.maxLines = Int.MAX_VALUE
+                view.ellipsize = null
+            }
             val lp = view.layoutParams
             // > 0: a real fixed height. 0 (match-constraint / weight) and the
             // negative MATCH_PARENT / WRAP_CONTENT are left as designed.

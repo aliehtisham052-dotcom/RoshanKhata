@@ -95,32 +95,111 @@ object CardTemplates {
         private val body: (Canvas, CardData, Int, Int, Float) -> Unit
     ) {
         /** The card, and the shop's logo in a free spot on it when there is one. */
-        fun draw(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
-            val before = nastaliqCard
-            nastaliqCard = d.nastaliq
-            try { drawCard(c, d, w, h, t) } finally { nastaliqCard = before }
+        fun draw(c: Canvas, d: CardData, w: Int, h: Int, t: Float) = with(look.get()!!) {
+            val before = nastaliq
+            val stepBefore = step
+            nastaliq = d.nastaliq
+            try {
+                step = fitted(d, w, h)
+                face(c, d, w, h, t)
+                d.logo?.let { CardLogo.draw(c, id, body, d, it, w, h, mirror = d.rtl) }
+                Unit
+            } finally { nastaliq = before; step = stepBefore }
         }
 
-        private fun drawCard(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
+        private fun face(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
             if (d.rtl && c !is CardLogo.Recorder) {
                 // Drawn once in a mirror: the layout's left becomes its right.
+                val own = look.get()!!
                 c.save()
                 c.scale(-1f, 1f, w / 2f, 0f)
-                mirrored = true
-                try { body(c, d, w, h, t) } finally { mirrored = false; c.restore() }
+                own.mirrored = true
+                try { body(c, d, w, h, t) } finally { own.mirrored = false; c.restore() }
             } else {
                 body(c, d, w, h, t)
             }
-            val logo = d.logo ?: return
-            CardLogo.draw(c, id, body, d, logo, w, h, mirror = d.rtl)
+        }
+
+        /** The card on step [at], drawn onto a recorder that paints nothing (see [CardInk]). */
+        private fun recorded(d: CardData, w: Int, h: Int, at: Int): CardInk.Recorder {
+            val own = look.get()!!
+            val before = own.step
+            own.step = at
+            try {
+                return CardInk.Recorder(w.toFloat(), h.toFloat()).also { face(it, d, w, h, -1f) }
+            } finally { own.step = before }
+        }
+
+        /**
+         * The first step on which nothing on this card touches anything it
+         * should not: 0, the design as drawn, for a card that fits. Kept per
+         * card, so a preview asks once and not on every frame.
+         */
+        private fun fitted(d: CardData, w: Int, h: Int): Int {
+            val key = listOf(id, w, h, d.copy(logo = null))
+            synchronized(steps) { steps[key] }?.let { return it }
+            var best = 0
+            var least = Float.MAX_VALUE
+            for (at in 0..CardInk.STEPS) {
+                val wrong = recorded(d, w, h, at).faults().fold(0f) { sum, f -> sum + f.area }
+                if (wrong < least) { least = wrong; best = at }
+                if (wrong == 0f) break
+            }
+            synchronized(steps) { steps[key] = best }
+            return best
+        }
+
+        /** The card's ink as it will be drawn, for the tests. */
+        internal fun ink(d: CardData, w: Int, h: Int): CardInk.Recorder = with(look.get()!!) {
+            val before = nastaliq
+            nastaliq = d.nastaliq
+            try { recorded(d, w, h, fitted(d, w, h)) } finally { nastaliq = before }
+        }
+
+        /** The step this card is drawn on, for the tests: 0 is the design untouched. */
+        internal fun step(d: CardData, w: Int, h: Int): Int = with(look.get()!!) {
+            val before = nastaliq
+            nastaliq = d.nastaliq
+            try { fitted(d, w, h) } finally { nastaliq = before }
         }
 
         /** Where text, QR and shapes land on this card (for the logo and its tests). */
-        internal fun layout(d: CardData, w: Int, h: Int): CardLogo.Layout {
-            val before = nastaliqCard
-            nastaliqCard = d.nastaliq
-            try { return CardLogo.layout(body, d, w, h) } finally { nastaliqCard = before }
+        internal fun layout(d: CardData, w: Int, h: Int): CardLogo.Layout = with(look.get()!!) {
+            val before = nastaliq
+            val stepBefore = step
+            nastaliq = d.nastaliq
+            try {
+                step = fitted(d, w, h)
+                CardLogo.layout(body, d, w, h)
+            } finally { nastaliq = before; step = stepBefore }
         }
+    }
+
+    /**
+     * How the card being drawn is looked at. One per thread: the preview draws
+     * on the screen's thread while the moving picture is made on another, and
+     * one card's mirror or step must not reach the other.
+     */
+    private class Look {
+        /** True while a right-to-left card's design is being drawn in its mirror (see [Template.draw]). */
+        var mirrored = false
+        /** True while a card whose Arabic-script words are Nastaliq is being drawn (see [CardData.nastaliq]). */
+        var nastaliq = true
+        /** How tightly the card is laid out (see [CardInk]); 0 is the design as drawn. */
+        var step = 0
+    }
+
+    private val look = object : ThreadLocal<Look>() {
+        override fun initialValue() = Look()
+    }
+    private val mirrored: Boolean get() = look.get()!!.mirrored
+    private val nastaliqCard: Boolean get() = look.get()!!.nastaliq
+    private val nameScale: Float get() = CardInk.nameScale(look.get()!!.step)
+    private val rowScale: Float get() = CardInk.rowScale(look.get()!!.step)
+
+    /** The step each card was fitted on; the oldest goes when there are more than two pickers' worth. */
+    private val steps = object : LinkedHashMap<List<Any>, Int>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<List<Any>, Int>) = size > 64
     }
 
     const val W = 1200
@@ -148,15 +227,12 @@ object CardTemplates {
         urduTf = InvoiceFonts.nastaliq(context)
     }
 
+    /** Nastaliq and Naskh read smaller than Latin set at the same size, so they start a step larger. */
     private const val NASTALIQ_STEP = 1.15f
+    private const val NASKH_STEP = 1.12f
 
-    /** True while an Urdu card's design is being drawn in its mirror (see [Template.draw]). */
-    @Volatile
-    private var mirrored = false
-
-    /** True while a card whose Arabic-script words are Nastaliq is being drawn (see [CardData.nastaliq]). */
-    @Volatile
-    private var nastaliqCard = true
+    /** The small spaced line has no capitals to make up for its size in other scripts. */
+    private const val SMALL_LINE_STEP = 1.22f
 
     internal fun arabicScript(s: String) = s.any {
         it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\uFB50'..'\uFDFF' || it in '\uFE70'..'\uFEFF'
@@ -171,20 +247,20 @@ object CardTemplates {
      * the line along the top of Hindi and Bengali words (21 Oct). Its letters
      * come from the system's own face for that script, which the phone and
      * Windows both find by themselves. On an Urdu card Arabic script gets
-     * Nastaliq: it reads a size smaller than Latin set at the same size, so it
-     * starts a step larger and comes down only as far as the width [p]
-     * measured for the line.
+     * Nastaliq. Everything that measures words measures with this paint
+     * ([wide], [inkBounds]), so a line is as wide as it is drawn.
      */
     private fun scriptPaint(s: String, p: Paint): Paint {
         if (latinOnly(s)) return p
         val paint = Paint(p).apply { letterSpacing = 0f }
+        if (!arabicScript(s)) return paint
         val tf = urduTf
-        if (!arabicScript(s) || !nastaliqCard || tf == null) return paint
-        paint.apply { typeface = tf; isFakeBoldText = false; textSize = p.textSize * NASTALIQ_STEP }
-        val room = p.measureText(s)
-        while (paint.measureText(s) > room && paint.textSize > 14f) paint.textSize -= 1f
-        return paint
+        if (!nastaliqCard || tf == null) return paint.apply { textSize = p.textSize * NASKH_STEP }
+        return paint.apply { typeface = tf; isFakeBoldText = false; textSize = p.textSize * NASTALIQ_STEP }
     }
+
+    /** How wide [s] is as [text] draws it. */
+    private fun wide(s: String, p: Paint): Float = scriptPaint(s, p).measureText(s)
 
     /**
      * Every word on every card goes through here.
@@ -195,10 +271,24 @@ object CardTemplates {
      * way round about its own middle: it stays where the mirror put it, now
      * anchored on the right, and reads normally.
      */
-    private fun text(c: Canvas, raw: String, x: Float, y: Float, p: Paint) {
+    private fun text(c: Canvas, raw: String, at: Float, y: Float, p: Paint) {
         if (raw.isEmpty()) return
         val s = if (mirrored && raw == "\u2192") "\u2190" else raw
         val paint = scriptPaint(s, p)
+        val x = if (latinOnly(s)) at else at + overhang(s, paint)
+        (c as? CardInk.Recorder)?.let { rec ->
+            // Noted as it is drawn below: in the mirror, a line turned back about its own middle.
+            val b = Rect().also { paint.getTextBounds(s, 0, s.length, it) }
+            val w = paint.measureText(s)
+            val l = when (paint.textAlign) {
+                Paint.Align.CENTER -> x - w / 2
+                Paint.Align.RIGHT -> x - w
+                else -> x
+            }
+            val from = if (mirrored) l + w - b.right else l + b.left
+            rec.ink(s, RectF(from, y + b.top, from + b.width(), y + b.bottom))
+            return
+        }
         if (!mirrored) {
             c.drawText(s, x, y, paint)
             return
@@ -213,6 +303,21 @@ object CardTemplates {
         c.scale(-1f, 1f, mid, 0f)
         c.drawText(s, x, y, paint)
         c.restore()
+    }
+
+    /**
+     * How far a line is moved so that its ink, not its measured width, begins
+     * at the edge it is given: the stroke of a first گ reaches outside the
+     * letter's own width, onto the mark or the label's end beside it, and
+     * another letter starts well inside. Lines under one another then share
+     * one edge to the eye.
+     */
+    private fun overhang(s: String, paint: Paint): Float {
+        if (paint.textAlign == Paint.Align.CENTER) return 0f
+        val b = Rect().also { paint.getTextBounds(s, 0, s.length, it) }
+        val left = -b.left.toFloat()
+        val right = b.right - paint.measureText(s)
+        return if (paint.textAlign == Paint.Align.RIGHT) -(if (mirrored) left else right) else (if (mirrored) right else left)
     }
 
     /**
@@ -277,21 +382,21 @@ object CardTemplates {
     private const val MIN_READABLE = 22f
 
     private fun ellipsise(text: String, p: Paint, max: Float): String {
-        if (p.measureText(text) <= max) return text
+        if (wide(text, p) <= max) return text
         var end = text.length
-        while (end > 1 && p.measureText(text.take(end) + "…") > max) end--
+        while (end > 1 && wide(text.take(end) + "…", p) > max) end--
         return text.take(end).trimEnd() + "…"
     }
 
     /** Break on word boundaries into at most [maxLines]; trim any line that still overflows. */
     private fun wrap(text: String, p: Paint, max: Float, maxLines: Int = 2): List<String> {
-        if (p.measureText(text) <= max) return listOf(text)
+        if (wide(text, p) <= max) return listOf(text)
         val words = text.split(' ').filter { it.isNotEmpty() }
         val lines = mutableListOf<String>()
         var line = StringBuilder()
         for (word in words) {
             val candidate = if (line.isEmpty()) word else "$line $word"
-            if (p.measureText(candidate) <= max) {
+            if (wide(candidate, p) <= max) {
                 line = StringBuilder(candidate)
             } else {
                 if (line.isNotEmpty()) lines += line.toString()
@@ -309,9 +414,90 @@ object CardTemplates {
         return kept.map { ellipsise(it, p, max) }.ifEmpty { listOf(ellipsise(text, p, max)) }
     }
 
+    /** The ink of [s] about its baseline. */
+    private fun span(s: String, p: Paint): CardInk.Span =
+        inkBounds(s, p).let { CardInk.Span(it.top.toFloat(), it.bottom.toFloat()) }
+
+    /** The ink [text] would lay down for [s] with [p], about its baseline (top is negative). */
+    private fun inkBounds(s: String, p: Paint): Rect =
+        Rect().also { scriptPaint(s, p).getTextBounds(s, 0, s.length, it) }
+
+    /** Words from here on must stay inside [r] (null: the whole card). Checked, never drawn. */
+    private fun within(c: Canvas, r: RectF?) { (c as? CardInk.Recorder)?.within(r) }
+
+    /** A shape no word may touch. Checked, never drawn. */
+    private fun keepOff(c: Canvas, l: Float, t: Float, r: Float, b: Float) {
+        (c as? CardInk.Recorder)?.hold(RectF(l, t, r, b))
+    }
+
+    /** Words written on a label: they must stay inside it and nothing else may touch it. */
+    private fun onLabel(c: Canvas, r: RectF, draw: () -> Unit) {
+        val rec = c as? CardInk.Recorder
+        if (rec == null) draw() else rec.label(r, draw)
+    }
+
+    /** A heading as it will stand: its lines, their paint, and each line's baseline under the block's top. */
+    private class Heading(val parts: List<String>, val p: Paint, val at: FloatArray, val foot: Float, val width: Float)
+
+    /**
+     * Sets [text] as large as it fits [max] from [size] down, in up to [lines]
+     * lines. Latin wraps at once and shrinks only when a word is still cut
+     * off. Another script is first made smaller, to three quarters, and only
+     * then goes onto a second line: each of its lines needs its own ink's
+     * height, and the rule that spaces them is [CardInk.below].
+     */
+    private fun heading(
+        text: String, max: Float, size: Float, colour: Int, align: Paint.Align, serif: Boolean, lines: Int, lineGap: Float
+    ): Heading {
+        var s = size * nameScale
+        fun of(z: Float) = paint(z, colour, bold = !serif, align = align, serif = serif)
+        var p = of(s)
+        val latin = latinOnly(text)
+        val floor = if (latin) min(s, 30f) else min(s, MIN_READABLE)
+        var parts: List<String>
+        if (latin) {
+            parts = wrap(text, p, max, lines)
+        } else {
+            val least = max(s * 0.75f, floor)
+            while (wide(text, p) > max && s - 2f >= least) { s -= 2f; p = of(s) }
+            parts = if (wide(text, p) <= max) listOf(text) else {
+                s = size * nameScale
+                p = of(s)
+                wrap(text, p, max, max(2, lines))
+            }
+        }
+        while (s > floor && parts.any { it.endsWith("…") }) {
+            s -= 3f
+            p = of(s)
+            parts = wrap(text, p, max, if (latin) lines else max(2, lines))
+        }
+        // Still cut off: a third line and smaller letters, before a shop loses the end of its name.
+        if (parts.any { it.endsWith("…") }) {
+            s = min(s, 32f)
+            while (s >= MIN_READABLE && parts.any { it.endsWith("…") }) {
+                p = of(s)
+                parts = wrap(text, p, max, max(3, lines))
+                s -= 1f
+            }
+            s = p.textSize
+        }
+        val at = FloatArray(parts.size)
+        if (latin) {
+            for (i in parts.indices) at[i] = s * 0.86f + i * s * lineGap
+            return Heading(parts, p, at, at.last() + s * 0.2f, parts.maxOf { wide(it, p) })
+        }
+        val ink = parts.map { span(it, p) }
+        at[0] = s * 0.14f - ink[0].top
+        for (i in 1 until parts.size) at[i] = CardInk.below(at[i - 1], ink[i - 1], ink[i], s * lineGap)
+        return Heading(parts, p, at, at.last() + ink.last().bottom, parts.maxOf { inkBounds(it, p).width().toFloat() })
+    }
+
     /**
      * A heading of up to [lines] lines, set as large as it fits from [size] down.
      * [top] is the top of the text block; returns the bottom of the block.
+     * A line that would run into [beside], a pill on the same height, is set
+     * in the room [beside] leaves, or under it when that room would make the
+     * name much smaller.
      */
     private fun title(
         c: Canvas,
@@ -324,26 +510,30 @@ object CardTemplates {
         align: Paint.Align = Paint.Align.LEFT,
         serif: Boolean = false,
         lines: Int = 2,
-        lineGap: Float = 1.05f
+        lineGap: Float = 1.05f,
+        beside: RectF? = null
     ): Float {
         if (text.isEmpty()) return top
-        var s = size
-        var p = paint(s, colour, bold = !serif, align = align, serif = serif)
-        var parts = wrap(text, p, max, lines)
-        while (s > 30f && parts.any { it.endsWith("…") }) {
-            s -= 3f
-            p = paint(s, colour, bold = !serif, align = align, serif = serif)
-            parts = wrap(text, p, max, lines)
+        var set = heading(text, max, size, colour, align, serif, lines, lineGap)
+        var from = top
+        if (beside != null && beside.width() > 0f && top < beside.bottom && x + set.width > beside.left - 20f) {
+            val narrow = heading(text, beside.left - 24f - x, size, colour, align, serif, max(2, lines), lineGap)
+            if (narrow.p.textSize < set.p.textSize * 0.8f || narrow.parts.last().endsWith("…")) from = beside.bottom + 8f else set = narrow
         }
-        var y = top + s * 0.86f
-        parts.forEachIndexed { i, part ->
-            text(c, part, x, y, p)
-            if (i < parts.size - 1) y += s * lineGap
-        }
-        return y + s * 0.2f
+        set.parts.forEachIndexed { i, part -> text(c, part, x, from + set.at[i], set.p) }
+        return from + set.foot
     }
 
-    /** One line in spaced capitals — "PESTICIDES · SEEDS · FEED". Returns its baseline. */
+    /** How tall [title] would stand, without drawing it. */
+    private fun titleHeight(text: String, max: Float, size: Float, serif: Boolean = false, lines: Int = 2): Float =
+        if (text.isEmpty()) 0f else heading(text, max, size, WHITE, Paint.Align.LEFT, serif, lines, 1.05f).foot
+
+    /**
+     * One line in spaced capitals — "PESTICIDES · SEEDS · FEED". Returns its
+     * foot: the baseline the capitals stand on. Another script starts where
+     * the capitals' tops would, runs as deep as its ink, and its foot is the
+     * end of that ink, or [floor] when the line has to end by there.
+     */
     private fun caps(
         c: Canvas,
         text: String,
@@ -352,25 +542,128 @@ object CardTemplates {
         max: Float,
         colour: Int,
         size: Float = 22f,
-        align: Paint.Align = Paint.Align.LEFT
+        align: Paint.Align = Paint.Align.LEFT,
+        floor: Float = Float.MAX_VALUE
     ): Float {
         if (text.isEmpty()) return baseline
-        var s = size
+        val latin = latinOnly(text)
+        val least = if (latin) 16f else 20f
+        var s = if (latin) size else size * SMALL_LINE_STEP
         var p = paint(s, colour, bold = true, align = align, spacing = 0.16f)
         val t = text.uppercase()
-        while (p.measureText(t) > max && s > 16f) {
+        while (wide(t, p) > max && s > least) {
             s -= 1f
             p = paint(s, colour, bold = true, align = align, spacing = 0.16f)
         }
-        text(c, ellipsise(t, p, max), x, baseline, p)
-        return baseline
+        val shown = ellipsise(t, p, max)
+        if (latin) {
+            text(c, shown, x, baseline, p)
+            return baseline
+        }
+        val ink = span(shown, p)
+        val y = min(baseline - size * CAP - ink.top, floor - ink.bottom)
+        text(c, shown, x, y, p)
+        return y + ink.bottom
+    }
+
+    /** The room the small line of [caps] takes under a name, in a script of its own height. */
+    private fun typeRoom(s: String, size: Float = 22f): Float = when {
+        s.isEmpty() -> 0f
+        latinOnly(s) -> size * CAP + 6f
+        else -> span(s, paint(size * SMALL_LINE_STEP, WHITE, bold = true)).height + 6f
+    }
+
+    /** A capital's height, in type sizes. */
+    private const val CAP = 0.72f
+
+    /**
+     * One line in the band [top]..[bottom], for a place that cannot grow: a
+     * card's foot under a rule, a printed band. Latin stands on [baseline] as
+     * drawn; another script comes down in size until its ink fits the band,
+     * and stands in its middle.
+     */
+    private fun inBand(
+        c: Canvas, s: String, x: Float, baseline: Float, top: Float, bottom: Float, p: Paint, max: Float
+    ) {
+        if (s.isEmpty()) return
+        if (latinOnly(s)) { text(c, ellipsise(s, p, max), x, baseline, p); return }
+        val q = Paint(p)
+        while (q.textSize > 16f && (span(s, q).height > bottom - top || (wide(s, q) > max && q.textSize > 20f))) q.textSize -= 1f
+        val shown = ellipsise(s, q, max)
+        text(c, shown, x, CardInk.centred(span(shown, q), top, bottom), q)
+    }
+
+    /**
+     * A few short lines [gap] apart, the first Latin baseline at [y]. Lines of
+     * another script start where the capitals' tops would and stand clear of
+     * one another; with [floor], the last one's ink ends there.
+     */
+    private fun stack(c: Canvas, lines: List<String>, x: Float, y: Float, gap: Float, p: Paint, floor: Float? = null) {
+        if (lines.all { latinOnly(it) }) {
+            lines.forEachIndexed { i, s -> text(c, s, x, y + i * gap, p) }
+            return
+        }
+        val ink = lines.map { span(it, p) }
+        val at = FloatArray(lines.size)
+        for (i in 1 until lines.size) at[i] = CardInk.below(at[i - 1], ink[i - 1], ink[i], gap)
+        val first = if (floor != null) floor - ink.last().bottom - at.last() else y - p.textSize * CAP - ink[0].top
+        lines.forEachIndexed { i, s -> text(c, s, x, first + at[i], p) }
+    }
+
+    /** Lines that end at the foot, the last Latin baseline at [y], another script's ink at [floor]. Returns their ink's top. */
+    private fun footed(c: Canvas, lines: List<String>, x: Float, y: Float, gap: Float, p: Paint, floor: Float): Float {
+        if (lines.all { latinOnly(it) }) {
+            stack(c, lines, x, y - (lines.size - 1) * gap, gap, p)
+            return y - (lines.size - 1) * gap - p.textSize * CAP
+        }
+        val ink = lines.map { span(it, p) }
+        var at = 0f
+        for (i in 1 until lines.size) at = CardInk.below(at, ink[i - 1], ink[i], gap)
+        stack(c, lines, x, y, gap, p, floor)
+        return floor - ink.last().bottom - at + ink[0].top
+    }
+
+    /** A pill as it will stand: its words, their paint and ink, and its size. */
+    private class Pill(val shown: String, val p: Paint, val ink: Rect, val w: Float, val h: Float)
+
+    /**
+     * Other scripts are sized to their ink (Hindi and Bengali vowel signs
+     * reach above and below Latin too). Nastaliq climbs far above Latin: the
+     * strokes of گ and ک reach almost twice the type size over the line. A
+     * pill sized for Latin let them leave it, onto a background the colour of
+     * the text itself, and گھر read as لھر (20 Oct). So the pill is sized to
+     * the ink, centred where the Latin pill sits, and the type comes down a
+     * step at a time (never below MIN_READABLE) before the pill grows past
+     * half again its height.
+     */
+    private fun pillOf(text: String, size: Float, max: Float): Pill {
+        var p = paint(if (latinOnly(text)) size else max(size, 24f), WHITE, bold = true)
+        val h = size * 1.7f
+        val room = max - size * 1.4f
+        if (latinOnly(text)) {
+            val shown = ellipsise(text, p, room)
+            return Pill(shown, p, Rect(), wide(shown, p) + size * 1.4f, h)
+        }
+        val pad = size * 0.2f
+        while (p.textSize > MIN_READABLE && (span(text, p).height + 2 * pad > h * 1.5f || wide(text, p) > room)) {
+            p = paint(p.textSize - 1f, WHITE, bold = true)
+        }
+        val shown = ellipsise(text, p, room)
+        val ink = inkBounds(shown, p)
+        return Pill(shown, p, ink, ink.width() + size * 1.4f, max(h, ink.height() + 2 * pad))
     }
 
     /** The width [pill] will take, so a title beside it can leave that room (M15). */
-    private fun pillW(text: String, size: Float = 24f, max: Float = 520f): Float {
-        if (text.isEmpty()) return 0f
-        val p = paint(size, WHITE, bold = true)
-        return p.measureText(ellipsise(text, p, max - size * 1.4f)) + size * 1.4f
+    private fun pillW(text: String, size: Float = 24f, max: Float = 520f): Float =
+        if (text.isEmpty()) 0f else pillOf(text, size, max).w
+
+    /** Where [pill] will stand, for the words that share its height; empty for no tagline. */
+    private fun pillBox(text: String, x: Float, y: Float, size: Float = 24f, alignRight: Boolean = false, max: Float = 520f): RectF {
+        if (text.isEmpty()) return RectF()
+        val set = pillOf(text, size, max)
+        val left = if (alignRight) x - set.w else x
+        val top = y + size * 0.85f - set.h / 2
+        return RectF(left, top, left + set.w, top + set.h)
     }
 
     /** A rounded label with text, e.g. the tagline. Returns its width. */
@@ -386,41 +679,23 @@ object CardTemplates {
         max: Float = 520f
     ): Float {
         if (text.isEmpty()) return 0f
-        val p = paint(size, fg, bold = true)
-        val shown = ellipsise(text, p, max - size * 1.4f)
-        val w = p.measureText(shown) + size * 1.4f
-        val h = size * 1.7f
-        val left = if (alignRight) x - w else x
-        if (latinOnly(shown)) {
-            c.drawRoundRect(RectF(left, y, left + w, y + h), h / 2, h / 2, fill(bg))
-            text(c, shown, left + size * 0.7f, y + h * 0.68f, p)
-            return w
+        val set = pillOf(text, size, max)
+        val p = Paint(set.p).apply { color = fg }
+        val r = pillBox(text, x, y, size, alignRight, max)
+        val round = set.h / 2
+        onLabel(c, r) {
+            if (latinOnly(set.shown)) {
+                // Written out, not taken from the box: the same sums as ever, to the pixel.
+                val left = if (alignRight) x - set.w else x
+                c.drawRoundRect(RectF(left, y, left + set.w, y + set.h), round, round, fill(bg))
+                text(c, set.shown, left + size * 0.7f, y + set.h * 0.68f, p)
+            } else {
+                c.drawRoundRect(r, round, round, fill(bg))
+                text(c, set.shown, r.left + size * 0.7f, r.top + (r.height() - set.ink.height()) / 2 - set.ink.top, p)
+            }
         }
-        // Other scripts are sized to their ink (Hindi and Bengali vowel signs
-        // reach above and below Latin too). Nastaliq climbs far above Latin: the strokes of گ and ک reach almost
-        // twice the type size over the line. A pill sized for Latin let them
-        // leave it, onto a background the colour of the text itself, and گھر
-        // read as لھر (20 Oct). So the pill is sized to the ink, centred where
-        // the Latin pill sits, and the type comes down a step at a time (never
-        // below MIN_READABLE) before the pill grows past half again its height.
-        val pad = size * 0.2f
-        var tp = p
-        var ink = inkBounds(shown, tp)
-        while (ink.height() + 2 * pad > h * 1.5f && tp.textSize > MIN_READABLE) {
-            tp = paint(tp.textSize - 1f, fg, bold = true)
-            ink = inkBounds(shown, tp)
-        }
-        val ph = max(h, ink.height() + 2 * pad)
-        val top = y + h / 2 - ph / 2
-        c.drawRoundRect(RectF(left, top, left + w, top + ph), ph / 2, ph / 2, fill(bg))
-        val tw = scriptPaint(shown, tp).measureText(shown)
-        text(c, shown, left + (w - tw) / 2, top + (ph - ink.height()) / 2 - ink.top, tp)
-        return w
+        return set.w
     }
-
-    /** The ink [text] would lay down for [s] with [p], about its baseline (top is negative). */
-    private fun inkBounds(s: String, p: Paint): Rect =
-        Rect().also { scriptPaint(s, p).getTextBounds(s, 0, s.length, it) }
 
     // ---------- glyphs ----------
 
@@ -453,6 +728,7 @@ object CardTemplates {
      * call mark comes first from the right, the way the line reads.
      */
     private fun glyph(c: Canvas, ico: Ico, cx: Float, cy: Float, s: Float, colour: Int) {
+        keepOff(c, cx - s * 0.45f, cy - s * 0.45f, cx + s * 0.45f, cy + s * 0.45f)
         if (mirrored && ico != Ico.PHONE_WA) {
             c.save()
             c.scale(-1f, 1f, cx, 0f)
@@ -511,6 +787,7 @@ object CardTemplates {
 
     /** A simple two-leaf sprout, the mark for farm and dairy shops. */
     private fun sprout(c: Canvas, cx: Float, cy: Float, s: Float, colour: Int) {
+        keepOff(c, cx - s * 0.5f, cy - s * 0.6f, cx + s * 0.5f, cy + s * 0.5f)
         val p = stroke(colour, s * 0.08f)
         c.drawLine(cx, cy + s * 0.5f, cx, cy - s * 0.05f, p)
         c.drawPath(path {
@@ -542,6 +819,52 @@ object CardTemplates {
         return out
     }
 
+    /** One contact line as it will stand: its words and their baselines under the block's first. */
+    private class Row(val ico: Ico, val parts: List<String>, val at: FloatArray)
+
+    /** [rows] measured: each line and, past the last one, where the next would stand. */
+    private class Rows(val list: List<Row>, val next: Float, val up: Float, val foot: Float)
+
+    /**
+     * Sets [list] a [gap] apart, further where the ink of two lines asks for
+     * it, the first baseline at 0. [over] is the line above the block, already
+     * standing [overGap] over it, for the owner's name.
+     */
+    private fun setRows(list: List<Pair<Ico, String>>, max: Float, size: Float, gap: Float, bold: Boolean, last: Float): Rows {
+        val p = paint(size, WHITE, bold = bold)
+        val out = ArrayList<Row>()
+        var y = 0f
+        var before: CardInk.Span? = null
+        var latinBefore = true
+        var up = 0f
+        var foot = 0f
+        for ((ico, value) in list) {
+            val both = ico == Ico.PHONE_WA
+            val room = max - size * 1.15f - (if (both) size * 0.5f + size * 1.1f else 0f)
+            val latin = latinOnly(value)
+            // Latin keeps the plain gap to the pixel; its lines never meet at it.
+            before?.let { b ->
+                if (!latin || !latinBefore) y = CardInk.below(y - gap, b, span(value, p), gap)
+            }
+            if (y > last) break
+            val two = ico == Ico.PIN && y + gap * 0.75f <= last
+            val parts = if (two) wrap(value, p, room, 2) else listOf(ellipsise(value, p, room))
+            val at = FloatArray(parts.size)
+            for (i in parts.indices) {
+                val ink = span(parts[i], p)
+                if (i > 0) y = if (latin) y + gap * 0.75f else CardInk.below(y, before!!, ink, gap * 0.75f)
+                at[i] = y
+                if (out.isEmpty() && i == 0) up = min(ink.top, -size * 0.85f)
+                foot = y + max(ink.bottom, 0f)
+                before = ink
+            }
+            latinBefore = latin
+            out += Row(ico, parts, at)
+            y += gap
+        }
+        return Rows(out, y, up, foot)
+    }
+
     /**
      * Draw contact rows from [top] (a baseline) downward. Rows that would cross
      * [bottom] are left out rather than drawn over a shape. Returns the next baseline.
@@ -560,39 +883,67 @@ object CardTemplates {
         bottom: Float = H - 30f,
         bold: Boolean = false
     ): Float {
-        var y = top
         val right = align == Paint.Align.RIGHT
-        for ((ico, value) in list) {
-            if (y > bottom) break
+        val set = setRows(list, max, size, gap, bold, bottom - top)
+        (c as? CardInk.Recorder)?.let { it.dropped += list.size - set.list.size }
+        val p = paint(size, text, bold = bold, align = align)
+        for (row in set.list) {
             // One number for call and WhatsApp (PHONE_WA): the handset, a gap, the number, then a small
             // WhatsApp mark after it (8 Nov 2026 — the two marks used to sit glued together before the number).
-            val both = ico == Ico.PHONE_WA
+            val both = row.ico == Ico.PHONE_WA
             val iconW = size * 1.15f
             val waGap = size * 0.5f
             // 9 Nov 2026: at 0.8 of the text size the mark was a 19 px ring that read as "©"; now the handset mark's
             // size, a bubble about as tall as the digits, so the tail and the handset inside it can be seen.
             val waSize = size * 1.1f
-            val waW = if (both) waGap + waSize else 0f
-            val room = max - iconW - waW
-            val p = paint(size, text, bold = bold, align = align)
             val ix = if (right) x - size * 0.5f else x + size * 0.5f
             val tx = if (right) x - iconW else x + iconW
-            glyph(c, if (both) Ico.PHONE else ico, ix, y - size * 0.35f, size, icon)
-            val allowTwo = ico == Ico.PIN && y + gap * 0.75f <= bottom
-            val parts = if (allowTwo) wrap(value, p, room, 2) else listOf(ellipsise(value, p, room))
-            parts.forEachIndexed { i, part ->
-                text(c, part, tx, y, p)
+            glyph(c, if (both) Ico.PHONE else row.ico, ix, top + row.at[0] - size * 0.35f, size, icon)
+            row.parts.forEachIndexed { i, part ->
+                val y = top + row.at[i]
+                // Another script's ink begins exactly where it is put; a letter's own small margin is given back to it.
+                val lead = if (latinOnly(part)) 0f else size * 0.17f
+                text(c, part, if (right) tx - lead else tx + lead, y, p)
                 if (both) {
                     // After the number, in the direction the line runs (the canvas is already mirrored on an Urdu card).
-                    val tw = scriptPaint(part, p).measureText(part)
+                    val tw = wide(part, p)
                     val wx = if (right) tx - tw - waGap - waSize * 0.5f else tx + tw + waGap + waSize * 0.5f
                     glyph(c, Ico.WHATSAPP, wx, y - size * 0.35f, waSize, icon)
                 }
-                if (i < parts.size - 1) y += gap * 0.75f
             }
-            y += gap
         }
-        return y
+        return top + set.next
+    }
+
+    /** The first baseline that centres two columns of contact lines in [panel]. */
+    private fun centredRows(panel: RectF, left: List<Pair<Ico, String>>, right: List<Pair<Ico, String>>, max: Float, size: Float, gap: Float): Float {
+        val cols = listOf(left, right).map { setRows(it, max, size, gap, false, Float.MAX_VALUE) }
+        if ((left + right).all { latinOnly(it.second) }) {
+            val tall = cols.maxOf { it.list.lastOrNull()?.at?.last() ?: 0f }
+            return panel.centerY() - (tall + size * 0.72f) / 2 + size * 0.72f
+        }
+        val up = cols.minOf { it.up }
+        return (panel.top + panel.bottom) / 2 - (up + cols.maxOf { it.foot }) / 2
+    }
+
+    /** The room words have inside a framed panel: clear of its line. */
+    private fun inside(panel: RectF, by: Float = 8f) = RectF(panel.left + by, panel.top + by, panel.right - by, panel.bottom - by)
+
+    /** The owner's name in the block [info] draws. */
+    private fun ownerPaint(size: Float, colour: Int, align: Paint.Align) = paint(size * 1.12f, colour, bold = true, align = align)
+
+    /** [p] made smaller until [s] fits [max], down to [MIN_READABLE]: a person's name is trimmed only after that. */
+    private fun fitDown(s: String, p: Paint, max: Float): Paint {
+        while (p.textSize - 1f >= MIN_READABLE && wide(s, p) > max) p.textSize -= 1f
+        return p
+    }
+
+    /** From the owner's baseline to the first contact line's: a little over a gap, or what their ink asks for. */
+    private fun ownerStep(d: CardData, size: Float, gap: Float, max: Float): Float {
+        val first = rows(d).firstOrNull()?.second ?: return gap * 1.05f
+        if (latinOnly(d.owner) && latinOnly(first)) return gap * 1.05f
+        val p = fitDown(d.owner, ownerPaint(size, WHITE, Paint.Align.LEFT), max)
+        return CardInk.below(0f, span(ellipsise(d.owner, p, max), p), span(first, paint(size, WHITE)), gap * 1.05f, air = 11f)
     }
 
     /** Owner's name (bold) then the contact rows. Returns the next baseline. */
@@ -608,27 +959,47 @@ object CardTemplates {
         size: Float = 27f,
         gap: Float = 42f,
         align: Paint.Align = Paint.Align.LEFT,
-        bottom: Float = H - 30f
+        bottom: Float = H - 30f,
+        ownerMax: Float = max
     ): Float {
         var y = top
+        val z = size * rowScale
+        val g = gap * rowScale
         if (d.owner.isNotEmpty()) {
-            val p = paint(size * 1.12f, ownerColour, bold = true, align = align)
-            text(c, ellipsise(d.owner, p, max), x, y, p)
-            y += gap * 1.05f
+            val p = fitDown(d.owner, ownerPaint(z, ownerColour, align), min(max, ownerMax))
+            text(c, ellipsise(d.owner, p, min(max, ownerMax)), x, y, p)
+            y += ownerStep(d, z, g, max)
         }
-        return rowList(c, rows(d), x, y, max, text, icon, size, gap, align, bottom)
+        return rowList(c, rows(d), x, y, max, text, icon, z, g, align, bottom)
     }
 
-    /** How tall [info] will be, so a block can be anchored to the bottom of a card. */
-    private fun infoHeight(d: CardData, gap: Float = 42f): Float {
-        val n = rows(d).size + if (d.owner.isNotEmpty()) 1 else 0
-        val twoLineAddress = d.address.length > 34
-        return n * gap + (if (twoLineAddress) gap * 0.75f else 0f)
+    /**
+     * Top baseline that makes an [info] block end at [bottom]. A block with a
+     * line in another script, or one that had to be tightened, is measured
+     * and stands on its own ink; a Latin one is counted in lines, as ever.
+     */
+    private fun infoTopFor(d: CardData, bottom: Float, max: Float, gap: Float = 42f): Float {
+        val z = 27f * rowScale
+        val g = gap * rowScale
+        val list = rows(d)
+        val set = setRows(list, max, z, g, false, Float.MAX_VALUE)
+        if (rowScale == 1f && latinOnly(d.owner) && list.all { latinOnly(it.second) }) {
+            val n = list.size + if (d.owner.isNotEmpty()) 1 else 0
+            // A short address of wide letters wraps too: its second line used to be cut to an ellipsis.
+            val twoLineAddress = d.address.length > 34 || set.list.any { it.parts.size > 1 }
+            return bottom - (n * g + (if (twoLineAddress) g * 0.75f else 0f)) + g * 0.75f
+        }
+        if (list.isEmpty()) return bottom - 4f - span(d.owner, ownerPaint(z, WHITE, Paint.Align.LEFT)).bottom
+        val foot = set.foot
+        return bottom - 4f - foot - (if (d.owner.isNotEmpty()) ownerStep(d, z, g, max) else 0f)
     }
 
-    /** Top baseline that makes an [info] block end at [bottom]. */
-    private fun infoTopFor(d: CardData, bottom: Float, gap: Float = 42f): Float =
-        bottom - infoHeight(d, gap) + gap * 0.75f
+    /** The top of the ink of an [info] block whose first baseline is [top]. */
+    private fun infoInkTop(d: CardData, top: Float): Float {
+        val z = 27f * rowScale
+        if (d.owner.isNotEmpty()) return top + span(d.owner, ownerPaint(z, WHITE, Paint.Align.LEFT)).top
+        return top + setRows(rows(d).take(1), 2000f, z, 42f, false, 1f).up
+    }
 
     private fun watermark(c: Canvas, d: CardData, x: Float, y: Float, onDark: Boolean, align: Paint.Align = Paint.Align.RIGHT) {
         if (d.footer.isEmpty()) return
@@ -684,6 +1055,8 @@ object CardTemplates {
         val code = cell * m.width
         val off = (size - code) / 2
         c.drawRoundRect(RectF(x, y, x + size, y + size), size * 0.04f, size * 0.04f, fill(WHITE))
+        keepOff(c, x, y, x + size, y + size)
+        if (c is CardInk.Recorder) return true
         val rec = c as? CardLogo.Recorder
         rec?.markQr(RectF(x, y, x + size, y + size))
         rec?.muted = true
@@ -715,11 +1088,13 @@ object CardTemplates {
         val clay = Color.parseColor("#D85A30")
         c.drawColor(Color.parseColor("#F3EEE4"))
         val b = title(c, d.name, 70f, 64f, 820f, 76f, INK, serif = true)
-        caps(c, d.type, 72f, b + 30f, 820f, Color.parseColor("#993C1D"))
-        c.drawRect(72f, b + 50f, 72f + 90f, b + 57f, fill(clay))
+        val foot = caps(c, d.type, 72f, b + 30f, 820f, Color.parseColor("#993C1D"))
+        c.drawRect(72f, foot + 20f, 72f + 90f, foot + 27f, fill(clay))
+        keepOff(c, 72f, foot + 20f, 162f, foot + 27f)
+        keepOff(c, w - 104f, 56f, w - 56f, 104f)
         val hasQr = qr(c, d, w - 70f - QR_TILE, h - 60f - QR_TILE, QR_TILE)
         val maxW = if (hasQr) w - 70f - QR_TILE - 40f - 72f else 1060f
-        info(c, d, 72f, infoTopFor(d, h - 60f), maxW, INK, clay, bottom = h - 40f)
+        info(c, d, 72f, infoTopFor(d, h - 60f, maxW), maxW, INK, clay, bottom = h - 40f)
         val r = 14f + 10f * (if (live(t)) wave(t) else 0f)
         c.drawCircle(w - 80f, 80f, 14f, fill(clay))
         if (live(t)) c.drawCircle(w - 80f, 80f, r, stroke(alpha(clay, (160 * (1 - wave(t))).toInt()), 3f))
@@ -738,19 +1113,32 @@ object CardTemplates {
         c.drawCircle(cx, cy, 152f, outer)
         c.drawCircle(cx, cy, 132f, stroke(GOLD, 5f))
         sprout(c, cx, cy - 58f, 62f, GOLD_PALE)
+        // The ring narrows downwards: no corner of a line may reach it.
+        (c as? CardInk.Recorder)?.ring(cx, cy, 126f)
         title(c, d.name, cx, cy - 6f, 220f, 36f, WHITE, Paint.Align.CENTER, lines = 3, lineGap = 1.05f)
+        within(c, null)
         val all = rows(d)
         val left = mutableListOf<Pair<Ico, String>>()
         val right = mutableListOf<Pair<Ico, String>>()
         all.forEachIndexed { i, r -> if (i % 2 == 0) left += r else right += r }
-        val top = 520f
+        val size = 27f * rowScale
+        val gap = 42f * rowScale
+        val latin = latinOnly(d.owner) && all.all { latinOnly(it.second) }
+        // Taller lines start higher under the ring, so that the last one still stands on the card.
+        val lead = if (d.owner.isEmpty()) 0f else 44f + (if (latin) 0f else 24f)
+        val top = if (latin) 520f else
+            min(520f, h - 40f - max(lead + setRows(left, 500f, size, gap, false, 900f).foot, setRows(right, 500f, size, gap, false, 900f).foot))
         var ly = top
         if (d.owner.isNotEmpty()) {
-            text(c, ellipsise(d.owner, paint(30f, GOLD_PALE, true), 500f), 70f, ly, paint(30f, GOLD_PALE, true))
-            ly += 44f
+            val op = fitDown(d.owner, paint(30f, GOLD_PALE, true), 500f)
+            val owner = ellipsise(d.owner, op, 500f)
+            text(c, owner, 70f, ly, op)
+            val first = left.firstOrNull()?.second
+            ly = if (first == null || (latinOnly(owner) && latinOnly(first))) ly + 44f
+                else CardInk.below(ly, span(owner, op), span(first, paint(size, WHITE)), 44f)
         }
-        rowList(c, left, 70f, ly, 500f, WHITE, GOLD, bottom = h - 30f)
-        rowList(c, right, w - 70f, top, 500f, WHITE, GOLD, align = Paint.Align.RIGHT, bottom = h - 30f)
+        rowList(c, left, 70f, ly, 500f, WHITE, GOLD, size = size, gap = gap, bottom = h - 30f)
+        rowList(c, right, w - 70f, top, 500f, WHITE, GOLD, size = size, gap = gap, align = Paint.Align.RIGHT, bottom = h - 30f)
         watermark(c, d, w / 2f, h - 18f, onDark = true, align = Paint.Align.CENTER)
     }
 
@@ -772,6 +1160,7 @@ object CardTemplates {
             else -> Ico.WHATSAPP
         }
         var y = caps(c, d.type, 66f, 92f, 620f, red)
+        keepOff(c, 0f, 0f, w.toFloat(), 22f)
         val nameTop = if (d.type.isNotEmpty()) y + 18f else 70f
         y = title(c, d.name.ifEmpty { hero }, 66f, nameTop, 620f, 92f, INK)
         if (d.name.isNotEmpty() && hero.isNotEmpty()) {
@@ -786,9 +1175,9 @@ object CardTemplates {
         // contact column no room.
         rowList(c, list, w - 70f, 110f, 420f, Color.parseColor("#5F5E5A"), red, size = 24f, gap = 38f, align = Paint.Align.RIGHT, bottom = h - 120f)
         c.drawRect(70f, h - 92f, w - 70f, h - 89f, fill(INK))
-        val op = paint(28f, INK)
-        text(c, ellipsise(d.owner, op, 700f), 70f, h - 46f, op)
-        caps(c, d.tagline, w - 70f, h - 46f, 380f, red, align = Paint.Align.RIGHT)
+        keepOff(c, 70f, h - 92f, w - 70f, h - 89f)
+        inBand(c, d.owner, 70f, h - 46f, h - 82f, h - 18f, fitDown(d.owner, paint(28f, INK), 700f), 700f)
+        caps(c, d.tagline, w - 70f, h - 46f, 380f, red, align = Paint.Align.RIGHT, floor = h - 18f)
         watermark(c, d, w - 70f, 52f, onDark = false)
     }
 
@@ -798,8 +1187,8 @@ object CardTemplates {
             linear(0f, 0f, w.toFloat(), h.toFloat(), Color.parseColor("#04342C"), Color.parseColor("#12704F")))
         c.drawCircle(w - 90f, 60f, 230f + 12f * wave(t), fill(alpha(Color.parseColor("#9FE1CB"), 46)))
         val b = title(c, d.name, 64f, 48f, 1000f, 60f, WHITE, lines = 1)
-        caps(c, d.type, 66f, b + 22f, 1000f, Color.parseColor("#9FE1CB"))
-        val panel = RectF(64f, b + 54f, w - 64f, h - 50f)
+        val foot = caps(c, d.type, 66f, b + 22f, 1000f, Color.parseColor("#9FE1CB"))
+        val panel = RectF(64f, foot + 32f, w - 64f, h - 50f)
         c.drawRoundRect(panel, 28f, 28f, fill(alpha(WHITE, 30)))
         c.drawRoundRect(panel, 28f, 28f, stroke(alpha(WHITE, 90), 2f))
         val list = mutableListOf<Pair<Ico, String>>()
@@ -808,24 +1197,16 @@ object CardTemplates {
         val colW = (panel.width() - 80f) / 2
         val mid = (list.size + 1) / 2
         // Larger lines, and the whole block centred in the panel (8 Nov 2026: it sat low, small, in an empty panel).
-        val size = 32f
-        val gap = 60f
-        val sample = paint(size, WHITE)
-        fun colHeight(col: List<Pair<Ico, String>>): Float {
-            var hgt = 0f
-            col.forEachIndexed { i, (ico, v) ->
-                if (i < col.size - 1) hgt += gap
-                if (ico == Ico.PIN && wrap(v, sample, colW - size * 1.15f, 2).size > 1) hgt += gap * 0.75f
-            }
-            return hgt
-        }
+        val size = 32f * rowScale
+        val gap = 60f * rowScale
         val left = list.take(mid)
         val right = list.drop(mid)
-        val block = max(colHeight(left), colHeight(right)) + size * 0.72f
-        val rowsTop = panel.centerY() - block / 2 + size * 0.72f
+        val rowsTop = centredRows(panel, left, right, colW, size, gap)
         val tint = Color.parseColor("#9FE1CB")
+        within(c, inside(panel))
         rowList(c, left, panel.left + 36f, rowsTop, colW, WHITE, tint, size = size, gap = gap, bottom = panel.bottom - 20f)
         rowList(c, right, panel.left + 44f + colW, rowsTop, colW, WHITE, tint, size = size, gap = gap, bottom = panel.bottom - 20f)
+        within(c, null)
         watermark(c, d, w - 64f, h - 18f, onDark = true)
     }
 
@@ -840,19 +1221,39 @@ object CardTemplates {
         val np = paint(40f, Color.parseColor("#F3EEE4"), bold = true, align = Paint.Align.CENTER, spacing = 0.12f)
         var s = 40f
         val name = d.name.uppercase()
-        while (np.measureText(name) > h - 120f && s > 22f) { s -= 2f; np.textSize = s }
-        text(c, ellipsise(name, np, h - 120f), bandL + 70f, h / 2f + s * 0.35f, np)
+        val along = if (latinOnly(name)) h - 120f else h - 150f
+        while (wide(name, np) > along && s > 22f) { s -= 2f; np.textSize = s }
+        if (wide(name, np) > along) np.letterSpacing = 0.02f
+        // Along the band: the ink of a tall script stands in the middle of its width.
+        within(c, RectF(bandL + 8f, h / 2f - 62f, bandL + 132f, h / 2f + 62f).let { across ->
+            RectF(bandL + 70f - (h - 120f) / 2, across.top, bandL + 70f + (h - 120f) / 2, across.bottom)
+        })
+        inBand(c, name, bandL + 70f, h / 2f + s * 0.35f, h / 2f - 58f, h / 2f + 58f, np, along)
+        within(c, null)
         c.restore()
         c.drawCircle(bandL + 70f, h - 44f, 12f * (0.8f + 0.4f * wave(t)), fill(amber))
-        caps(c, d.type, 70f, 92f, bandL - 120f, Color.parseColor("#854F0B"))
-        c.drawRect(70f, 116f, 70f + 280f * (if (live(t)) 0.5f + 0.5f * wave(t) else 1f), 122f, fill(amber))
-        var y = 196f
+        keepOff(c, bandL, 0f, bandL + 6f, h.toFloat())
+        val foot = caps(c, d.type, 70f, 92f, bandL - 120f, Color.parseColor("#854F0B"))
+        c.drawRect(70f, foot + 24f, 70f + 280f * (if (live(t)) 0.5f + 0.5f * wave(t) else 1f), foot + 30f, fill(amber))
+        keepOff(c, 70f, foot + 24f, 350f, foot + 30f)
+        var y = foot + 104f
+        val list = rows(d)
         if (d.owner.isNotEmpty()) {
-            val op = paint(52f, INK, bold = true)
-            text(c, ellipsise(d.owner, op, bandL - 120f), 70f, y, op); y += 64f
+            val op = fitDown(d.owner, paint(52f * nameScale, INK, bold = true), bandL - 120f)
+            val owner = ellipsise(d.owner, op, bandL - 120f)
+            val first = list.firstOrNull()?.second.orEmpty()
+            if (latinOnly(owner) && latinOnly(first)) {
+                text(c, owner, 70f, y, op); y += 64f
+            } else {
+                val ink = span(owner, op)
+                y = foot + 44f - ink.top
+                text(c, owner, 70f, y, op)
+                y = CardInk.below(y, ink, span(first, paint(27f, INK)), 64f, air = 2f)
+            }
         }
         val hasQr = qr(c, d, bandL - 40f - QR_TILE, h - 60f - QR_TILE, QR_TILE)
-        rowList(c, rows(d), 70f, y + 10f, bandL - 120f - (if (hasQr) QR_TILE + 40f else 0f), INK, amber, bottom = h - 40f)
+        rowList(c, list, 70f, y + 10f, bandL - 120f - (if (hasQr) QR_TILE + 40f else 0f), INK, amber,
+            size = 27f * rowScale, gap = 42f * rowScale, bottom = h - 40f)
         pill(c, d.tagline, 70f, 22f, INK, amber, size = 20f)
         watermark(c, d, bandL - 30f, 40f, onDark = false)
     }
@@ -871,7 +1272,7 @@ object CardTemplates {
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), linear(0f, 0f, w * 0.7f, 0f, alpha(Color.parseColor("#1F3A2B"), 245), alpha(Color.parseColor("#1F3A2B"), 120)))
         val b = title(c, d.name, 70f, 64f, minOf(820f, w - 70f - pillW(d.tagline) - 30f - 70f), 64f, GOLD_PALE)
         caps(c, d.type, 72f, b + 28f, 820f, Color.parseColor("#C0DD97"))
-        info(c, d, 72f, infoTopFor(d, h - 60f), 760f, WHITE, GOLD, ownerColour = GOLD_PALE, bottom = h - 40f)
+        info(c, d, 72f, infoTopFor(d, h - 60f, 760f), 760f, WHITE, GOLD, ownerColour = GOLD_PALE, bottom = h - 40f)
         c.save()
         c.rotate(45f, w - 190f, h - 200f)
         c.drawRect(w - 270f, h - 280f, w - 110f, h - 120f, stroke(GOLD, 4f))
@@ -888,20 +1289,28 @@ object CardTemplates {
         c.drawRect(RectF(panel.left + 16f, panel.top + 16f, panel.right + 16f, panel.bottom + 16f), fill(INK))
         c.drawRect(panel, fill(WHITE))
         c.drawRect(panel, stroke(INK, 7f).apply { strokeCap = Paint.Cap.SQUARE; strokeJoin = Paint.Join.MITER })
+        within(c, inside(panel, 10f))
         val b = title(c, d.name.uppercase(), panel.left + 40f, panel.top + 34f, panel.width() - 80f - pillW(d.tagline, 20f, 360f) - 16f, 76f, INK, lineGap = 0.98f)
         if (d.type.isNotEmpty()) {
-            val p = paint(20f, Color.parseColor("#FAC775"), bold = true, spacing = 0.14f)
+            val latin = latinOnly(d.type)
+            val p = paint(if (latin) 20f else 24f, Color.parseColor("#FAC775"), bold = true, spacing = 0.14f)
             val txt = ellipsise(d.type.uppercase(), p, panel.width() - 120f)
-            val tw = p.measureText(txt)
-            c.drawRect(panel.left + 40f, b + 4f, panel.left + 60f + tw, b + 42f, fill(INK))
-            text(c, txt, panel.left + 50f, b + 31f, p)
+            val tw = if (latin) wide(txt, p) else inkBounds(txt, p).width().toFloat()
+            // The label grows with the ink of its words.
+            val ink = span(txt, p)
+            val label = RectF(panel.left + 40f, b + 4f, panel.left + 60f + tw, if (latin) b + 42f else b + 20f + ink.height)
+            onLabel(c, label) {
+                c.drawRect(label, fill(INK))
+                text(c, txt, panel.left + 50f, if (latin) b + 31f else CardInk.centred(ink, label.top, label.bottom), p)
+            }
         }
-        info(c, d, panel.left + 40f, infoTopFor(d, panel.bottom - 30f), panel.width() - 260f, INK, INK, bottom = panel.bottom - 20f)
+        info(c, d, panel.left + 40f, infoTopFor(d, panel.bottom - 30f, panel.width() - 260f), panel.width() - 260f, INK, INK, bottom = panel.bottom - 20f)
         c.save()
         c.rotate(if (live(t)) -6f + 12f * wave(t) else 0f, panel.right - 90f, panel.bottom - 70f)
         text(c, "→", panel.right - 90f, panel.bottom - 40f, paint(110f, INK, bold = true, align = Paint.Align.CENTER))
         c.restore()
         pill(c, d.tagline, panel.right - 30f, panel.top + 26f, INK, Color.parseColor("#FAC775"), size = 20f, alignRight = true, max = 360f)
+        within(c, null)
         watermark(c, d, w - 64f, h - 20f, onDark = false)
     }
 
@@ -918,17 +1327,19 @@ object CardTemplates {
         c.drawLine(stubX, r.top + 30f, stubX, r.bottom - 30f, dash)
         c.drawCircle(stubX, r.top, 26f, fill(Color.parseColor("#F1EFE8")))
         c.drawCircle(stubX, r.bottom, 26f, fill(Color.parseColor("#F1EFE8")))
-        caps(c, d.type, 90f, 116f, stubX - 140f, brown)
-        val b = title(c, d.name, 90f, 140f, stubX - 140f, 62f, deep, serif = true)
-        info(c, d, 90f, max(b + 60f, infoTopFor(d, r.bottom - 40f)), stubX - 140f, deep, Color.parseColor("#BA7517"), bottom = r.bottom - 26f)
+        within(c, RectF(r.left + 8f, r.top + 8f, stubX - 8f, r.bottom - 8f))
+        val foot = caps(c, d.type, 90f, 116f, stubX - 140f, brown)
+        val b = title(c, d.name, 90f, foot + 24f, stubX - 140f, 62f, deep, serif = true)
+        val infoTop = infoTopFor(d, r.bottom - 40f, stubX - 140f)
+        info(c, d, 90f, if (latinOnly(d.name + d.owner)) max(b + 60f, infoTop) else infoTop, stubX - 140f, deep, Color.parseColor("#BA7517"), bottom = r.bottom - 26f)
         val hasQr = qr(c, d, stubX + 25f, r.top + 40f, QR_TILE, deep)
         if (d.tagline.isNotEmpty()) {
             val tp = paint(24f, brown, bold = true, align = Paint.Align.CENTER)
             val top = if (hasQr) r.top + 40f + QR_TILE + 50f else r.centerY()
-            wrap(d.tagline, tp, 360f, 2).forEachIndexed { i, line ->
-                text(c, line, stubX + 210f, top + i * 32f, tp)
-            }
+            within(c, RectF(stubX + 8f, r.top + 8f, r.right - 8f, r.bottom - 8f))
+            stack(c, wrap(d.tagline, tp, 360f, 2), stubX + 210f, top, 32f, tp)
         }
+        within(c, null)
         watermark(c, d, stubX - 30f, r.bottom - 14f, onDark = false)
     }
 
@@ -944,19 +1355,32 @@ object CardTemplates {
         blob(w * 0.2f + drift, h * 0.3f, 560f, Color.parseColor("#7F77DD"))
         blob(w * 0.8f - drift, h * 0.2f, 520f, Color.parseColor("#D4537E"))
         blob(w * 0.6f, h * 0.95f + drift, 520f, Color.parseColor("#1D9E75"))
-        val panelTop = h - 70f - max(160f, ((rows(d).size + 1 + 1) / 2) * 50f + 40f)
-        val b = title(c, d.name, 66f, max(50f, panelTop - 150f), 1060f, 62f, WHITE, lines = 1)
+        val list = mutableListOf<Pair<Ico, String>>()
+        if (d.owner.isNotEmpty()) list += Ico.USER to d.owner
+        list += rows(d)
+        val mid = (list.size + 1) / 2
+        val latinRows = list.all { latinOnly(it.second) }
+        val colW = (w - 132f - 80f) / 2
+        val size = 27f * rowScale
+        val gap = 50f * rowScale
+        val inkRows = listOf(list.take(mid), list.drop(mid)).map { setRows(it, colW, size, gap, false, Float.MAX_VALUE) }
+        val panelH = if (latinRows) ((rows(d).size + 1 + 1) / 2) * 50f + 40f
+            else inkRows.maxOf { it.foot } - inkRows.minOf { it.up } + 44f
+        val panelTop = h - 70f - max(160f, panelH)
+        // The name stands over the panel; a taller script starts as much higher as it needs.
+        val tall = if (latinOnly(d.name + d.type)) 150f else titleHeight(d.name, 1060f, 62f, lines = 1) + typeRoom(d.type) + 26f
+        val badge = pillBox(d.tagline, w - 66f, 50f, alignRight = true)
+        val b = title(c, d.name, 66f, max(50f, panelTop - max(150f, tall)), 1060f, 62f, WHITE, lines = 1, beside = badge)
         caps(c, d.type, 68f, b + 22f, 1060f, Color.parseColor("#EEEDFE"))
         val panel = RectF(66f, panelTop, w - 66f, h - 60f)
         c.drawRoundRect(panel, 24f, 24f, fill(alpha(WHITE, 36)))
         c.drawRoundRect(panel, 24f, 24f, stroke(alpha(WHITE, 100), 2f))
-        val list = mutableListOf<Pair<Ico, String>>()
-        if (d.owner.isNotEmpty()) list += Ico.USER to d.owner
-        list += rows(d)
-        val colW = (panel.width() - 80f) / 2
-        val mid = (list.size + 1) / 2
-        rowList(c, list.take(mid), panel.left + 32f, panel.top + 58f, colW, WHITE, WHITE, gap = 50f, bottom = panel.bottom - 16f)
-        rowList(c, list.drop(mid), panel.left + 48f + colW, panel.top + 58f, colW, WHITE, WHITE, gap = 50f, bottom = panel.bottom - 16f)
+        keepOff(c, panel.left, panel.top - 1f, panel.right, panel.top + 1f)
+        val rowsTop = if (latinRows) panel.top + 58f else centredRows(panel, list.take(mid), list.drop(mid), colW, size, gap)
+        within(c, inside(panel))
+        rowList(c, list.take(mid), panel.left + 32f, rowsTop, colW, WHITE, WHITE, size = size, gap = gap, bottom = panel.bottom - 16f)
+        rowList(c, list.drop(mid), panel.left + 48f + colW, rowsTop, colW, WHITE, WHITE, size = size, gap = gap, bottom = panel.bottom - 16f)
+        within(c, null)
         pill(c, d.tagline, w - 66f, 50f, alpha(WHITE, 60), WHITE, alignRight = true)
         watermark(c, d, w - 66f, h - 22f, onDark = true)
     }
@@ -974,12 +1398,15 @@ object CardTemplates {
         while (x < pw + h) { c.drawLine(x, h.toFloat(), x + h, 0f, stripe); x += 36f }
         c.restore()
         sprout(c, 90f, h - 150f, 90f, Color.parseColor("#C0DD97"))
-        caps(c, d.tagline, 60f, h - 60f, pw - 90f, Color.parseColor("#C0DD97"), size = 20f)
+        within(c, RectF(12f, 12f, pw - 12f, h - 12f))
+        caps(c, d.tagline, 60f, h - 60f, pw - 90f, Color.parseColor("#C0DD97"), size = 20f, floor = h - 24f)
+        within(c, RectF(pw + 12f, 12f, w - 12f, h - 12f))
         val x0 = pw + 50f
         val room = w - x0 - 60f
         val b = title(c, d.name, x0, 60f, room, 54f, Color.parseColor("#173404"))
         caps(c, d.type, x0, b + 26f, room, copper, size = 20f)
-        info(c, d, x0, infoTopFor(d, h - 56f), room, INK, copper, bottom = h - 34f)
+        info(c, d, x0, infoTopFor(d, h - 56f, room), room, INK, copper, bottom = h - 34f)
+        within(c, null)
         watermark(c, d, w - 50f, 36f, onDark = false)
     }
 
@@ -1013,12 +1440,17 @@ object CardTemplates {
         c.drawPath(ecg, stroke(mint, 5f).apply {
             if (live(t)) pathEffect = DashPathEffect(floatArrayOf(700f * t + 1f, 1400f), 0f)
         })
+        within(c, RectF(12f, 12f, pl - 12f, h - 12f))
         val b = title(c, d.name, 70f, 64f, pl - 110f, 62f, Color.parseColor("#0C3D2A"))
         c.drawRect(72f, b + 8f, 72f + 70f, b + 15f, fill(mint))
+        keepOff(c, 72f, b + 8f, 142f, b + 15f)
         caps(c, d.type, 72f, b + 52f, pl - 110f, teal)
-        val end = info(c, d, 72f, infoTopFor(d, h - (if (d.tagline.isNotEmpty()) 110f else 56f)), pl - 110f, INK, mint, bottom = h - 70f)
-        pill(c, d.tagline, 72f, min(end - 20f, h - 84f), teal, WHITE)
+        val end = info(c, d, 72f, infoTopFor(d, h - (if (d.tagline.isNotEmpty()) 110f else 56f), pl - 110f), pl - 110f, INK, mint,
+            // Without a tagline the block ends lower, and its last line used to be left out for crossing a pill that is not there.
+            bottom = if (d.tagline.isEmpty()) h - 34f else h - 70f)
+        pill(c, d.tagline, 72f, if (latinOnly(d.tagline)) min(end - 20f, h - 84f) else h - 84f, teal, WHITE)
         watermark(c, d, pl - 30f, 40f, onDark = false)
+        within(c, null)
     }
 
     /** 12 · Mobile — the shop as an app icon, with signal bars. */
@@ -1029,12 +1461,16 @@ object CardTemplates {
         c.drawRoundRect(RectF(tile.left, tile.top + 18f, tile.right, tile.bottom + 18f), 64f, 64f, fill(alpha(blue, 70)))
         c.drawRoundRect(tile, 64f, 64f, linear(tile.left, tile.top, tile.right, tile.bottom, blue, Color.parseColor("#7F77DD")))
         val initial = firstLetter(d.name).ifEmpty { "•" }
-        text(c, initial, tile.centerX(), tile.centerY() + 62f, paint(176f, WHITE, bold = true, align = Paint.Align.CENTER))
+        onLabel(c, tile) { inBand(c, initial, tile.centerX(), tile.centerY() + 62f, tile.top + 40f, tile.bottom - 40f,
+            paint(176f, WHITE, bold = true, align = Paint.Align.CENTER), tile.width() - 60f) }
         val x0 = 400f
         val room = w - x0 - 64f
-        val b = title(c, d.name, x0, 60f, room, 56f, WHITE)
+        // A name that reaches the pill beside it keeps to the room the pill leaves.
+        val badge = pillBox(d.tagline, w - 64f, 40f, alignRight = true, max = 380f)
+        val b = title(c, d.name, x0, 60f, room, 56f, WHITE, beside = badge)
         caps(c, d.type, x0, b + 24f, room, Color.parseColor("#85B7EB"))
-        info(c, d, x0, infoTopFor(d, h - 60f), room - 120f, Color.parseColor("#F1EFE8"), blue, ownerColour = WHITE, bottom = h - 40f)
+        info(c, d, x0, infoTopFor(d, h - 60f, room - 120f), room - 120f, Color.parseColor("#F1EFE8"), blue, ownerColour = WHITE, bottom = h - 40f)
+        keepOff(c, w - 184f, h - 164f, w - 74f, h - 60f)
         val heights = floatArrayOf(30f, 52f, 76f, 104f)
         heights.forEachIndexed { i, bh ->
             val k = if (live(t)) 0.55f + 0.45f * wave((t + i * 0.15f) % 1f) else 1f
@@ -1052,10 +1488,11 @@ object CardTemplates {
         val b = title(c, d.name, 70f, 50f, w - 140f, 86f, Color.parseColor("#4A1A14"), serif = true, lines = 1)
         caps(c, d.type, 72f, b + 30f, w - 140f, Color.parseColor("#993C1D"))
         val tapeTop = h - 70f
-        info(c, d, 72f, infoTopFor(d, tapeTop - 34f), 720f, INK, clay, bottom = tapeTop - 20f)
+        keepOff(c, 0f, tapeTop, w.toFloat(), h.toFloat())
+        info(c, d, 72f, infoTopFor(d, tapeTop - 34f, 720f), 720f, INK, clay, bottom = tapeTop - 20f)
         if (d.tagline.isNotEmpty()) {
             val p = paint(26f, Color.parseColor("#993C1D"), align = Paint.Align.RIGHT)
-            wrap(d.tagline, p, 340f, 2).forEachIndexed { i, s -> text(c, s, w - 70f, tapeTop - 70f + i * 34f, p) }
+            stack(c, wrap(d.tagline, p, 340f, 2), w - 70f, tapeTop - 70f, 34f, p, floor = tapeTop - 30f)
         }
         c.drawRect(0f, tapeTop, w.toFloat(), h.toFloat(), fill(Color.parseColor("#FAC775")))
         val shift = if (live(t)) t * 90f else 0f
@@ -1085,12 +1522,16 @@ object CardTemplates {
         hazard(0f, 34f)
         hazard(h - 18f, h.toFloat())
         val initial = firstLetter(d.name)
-        text(c, initial, w - 70f, h - 70f, paint(320f, Color.parseColor("#2E2A24"), bold = true, align = Paint.Align.RIGHT))
+        (c as? CardInk.Recorder)?.art = true
+        inBand(c, initial, w - 70f, h - 70f, h - 330f, h - 50f, paint(320f, Color.parseColor("#2E2A24"), bold = true, align = Paint.Align.RIGHT), 340f)
+        (c as? CardInk.Recorder)?.art = false
+        within(c, RectF(12f, 42f, w - 12f, h - 24f))
         val b = title(c, d.name.uppercase(), 70f, 70f, w - 380f, 84f, amber, lineGap = 0.95f)
         caps(c, d.type, 72f, b + 26f, w - 380f, Color.parseColor("#9C9A92"))
-        info(c, d, 72f, infoTopFor(d, h - 60f), w - 420f, Color.parseColor("#F1EFE8"), amber, ownerColour = WHITE, bottom = h - 40f)
-        caps(c, d.tagline, w - 70f, h - 48f, 300f, amber, size = 20f, align = Paint.Align.RIGHT)
+        info(c, d, 72f, infoTopFor(d, h - 60f, w - 420f), w - 420f, Color.parseColor("#F1EFE8"), amber, ownerColour = WHITE, bottom = h - 40f)
+        caps(c, d.tagline, w - 70f, h - 48f, 300f, amber, size = 20f, align = Paint.Align.RIGHT, floor = h - 30f)
         watermark(c, d, w - 70f, 64f, onDark = true)
+        within(c, null)
     }
 
     /** 15 · Dairy — a rising sun over green hills. */
@@ -1103,12 +1544,24 @@ object CardTemplates {
         // all five lines filled the block used to start above the hill, so
         // the pale-green name sat on the pale sky and vanished (13 Oct): the
         // hill now rises as far as the block needs, never lower than before.
-        val infoTop = infoTopFor(d, h - 50f)
-        val lift = (h * 0.55f - (infoTop - 90f)).coerceAtLeast(0f)
+        val infoTop = infoTopFor(d, h - 50f, 640f)
+        val crest = if (latinOnly(d.owner)) infoTop - 90f else infoInkTop(d, infoTop) - 62f
+        // The hill falls away to its sides: a long name of an owner needs it higher than a short one.
+        val op = fitDown(d.owner, ownerPaint(27f * rowScale, WHITE, Paint.Align.LEFT), 640f)
+        val far = 72f + wide(ellipsise(d.owner, op, 640f), op)
+        val half = (w * 0.72f + 300f) / 2
+        val off = (far - (half - 300f)) / half
+        val k = kotlin.math.sqrt(max(0f, 1f - off * off))
+        val held = if (d.owner.isEmpty()) crest else (infoInkTop(d, infoTop) - 8f - h * 0.95f * (1 - k)) / ((1 + k) / 2)
+        val lift = (h * 0.55f - min(crest, held)).coerceAtLeast(0f)
+        keepOff(c, w - 370f, 110f, w - 150f, 330f)
         c.drawOval(RectF(-300f, h * 0.55f - lift, w * 0.72f, h * 1.9f), fill(Color.parseColor("#3B6D11")))
         c.drawOval(RectF(w * 0.3f, h * 0.62f - lift * 0.6f, w + 360f, h * 2.1f), fill(Color.parseColor("#2F5A0C")))
+        // The name and the trade stand on the sky, over the near hill's crest.
+        within(c, RectF(12f, 12f, w - 12f, h * 0.55f - lift + 4f))
         val b = title(c, d.name, 70f, 50f, 640f, 58f, Color.parseColor("#173404"))
         caps(c, d.type, 72f, b + 26f, 640f, Color.parseColor("#854F0B"))
+        within(c, null)
         info(c, d, 72f, infoTop, 640f, WHITE, Color.parseColor("#E3F0CC"), ownerColour = Color.parseColor("#FFF4D6"), bottom = h - 30f)
         pill(c, d.tagline, w - 60f, h - 100f, Color.parseColor("#FFF4D6"), Color.parseColor("#173404"), alignRight = true, max = 420f)
         watermark(c, d, w - 60f, h - 20f, onDark = true)
@@ -1126,11 +1579,14 @@ object CardTemplates {
         val by = panel.top + 90f + (if (live(t)) -8f * wave(t) else 0f)
         c.drawRoundRect(RectF(bx - 44f, by - 30f, bx + 44f, by + 50f), 10f, 10f, stroke(AMBER, 7f))
         c.drawArc(RectF(bx - 24f, by - 60f, bx + 24f, by - 10f), 180f, 180f, false, stroke(AMBER, 7f))
+        keepOff(c, bx - 48f, panel.top + 26f, bx + 48f, panel.top + 144f)
+        within(c, inside(panel))
         val b = title(c, d.name, panel.left + 44f, panel.top + 40f, panel.width() - 220f, 58f, brown)
         caps(c, d.type, panel.left + 46f, b + 26f, panel.width() - 220f, Color.parseColor("#854F0B"))
-        info(c, d, panel.left + 46f, infoTopFor(d, panel.bottom - 40f), panel.width() - 440f, INK, Color.parseColor("#854F0B"), bottom = panel.bottom - 24f)
+        info(c, d, panel.left + 46f, infoTopFor(d, panel.bottom - 40f, panel.width() - 440f), panel.width() - 440f, INK, Color.parseColor("#854F0B"), bottom = panel.bottom - 24f)
         pill(c, d.tagline, panel.right - 40f, panel.bottom - 90f, Color.parseColor("#F7E7B3"), brown, alignRight = true, max = 380f)
         watermark(c, d, panel.right - 30f, panel.bottom - 14f, onDark = false)
+        within(c, null)
     }
 
     /** 17 · Auto — racing stripe and a speedometer whose needle sweeps. */
@@ -1160,16 +1616,45 @@ object CardTemplates {
         val first = words.firstOrNull().orEmpty()
         val rest = words.drop(1).joinToString(" ")
         val room = w - 600f
-        val p1 = paint(82f, WHITE, bold = true)
-        var s = 82f
-        while ((p1.measureText(first) > room || paint(s, red, true).measureText(rest) > room) && s > 40f) { s -= 3f; p1.textSize = s }
-        text(c, ellipsise(first, p1, room), 70f, 120f, p1)
-        var y = 120f
-        if (rest.isNotEmpty()) { y += s * 0.95f; text(c, ellipsise(rest, paint(s, red, true), room), 70f, y, paint(s, red, true)) }
-        caps(c, d.type, 72f, y + 46f, room, Color.parseColor("#9C9A92"))
-        info(c, d, 72f, infoTopFor(d, h - 56f), room - 40f, Color.parseColor("#F1EFE8"), red, ownerColour = WHITE, bottom = h - 34f)
-        caps(c, d.tagline, w - 60f, 70f, 420f, Color.parseColor("#9C9A92"), size = 20f, align = Paint.Align.RIGHT)
-        watermark(c, d, w - 60f, 100f, onDark = true)
+        keepOff(c, 0f, 0f, w.toFloat(), 16f)
+        keepOff(c, cx - r - 17f, cy - r - 17f, cx + r + 17f, h.toFloat())
+        var s = 82f * nameScale
+        val p1 = paint(s, WHITE, bold = true)
+        while ((wide(first, p1) > room || wide(rest, paint(s, red, true)) > room) && s > 40f) { s -= 3f; p1.textSize = s }
+        // A name too long for one line under the first word takes two, instead of losing its end.
+        var under = listOf(rest)
+        if (rest.isNotEmpty() && wide(rest, paint(s, red, true)) > room) {
+            s = 50f * nameScale
+            under = wrap(rest, paint(s, red, true), room)
+            while (s > 30f && under.any { it.endsWith("…") }) { s -= 2f; under = wrap(rest, paint(s, red, true), room) }
+            p1.textSize = s
+        }
+        val p2 = paint(s, red, true)
+        var y: Float
+        if (latinOnly(d.name)) {
+            y = if (s < 80f && nameScale < 1f) 61f + s * CAP else 120f
+            text(c, ellipsise(first, p1, room), 70f, y, p1)
+            if (rest.isNotEmpty()) for (part in under) { y += s * 0.95f; text(c, ellipsise(part, p2, room), 70f, y, p2) }
+            y = caps(c, d.type, 72f, y + 46f, room, Color.parseColor("#9C9A92"))
+        } else {
+            // Two lines of ink: the second stands clear under the first, however tall its strokes.
+            val top = ellipsise(first, p1, room)
+            y = 48f - span(top, p1).top
+            text(c, top, 70f, y, p1)
+            var foot = y + span(top, p1).bottom
+            var above = span(top, p1)
+            if (rest.isNotEmpty()) for (part in under) {
+                val ink = span(part, p2)
+                y = CardInk.below(y, above, ink, s * 0.95f)
+                text(c, part, 70f, y, p2)
+                above = ink
+                foot = y + ink.bottom
+            }
+            y = caps(c, d.type, 72f, foot + 28f, room, Color.parseColor("#9C9A92"))
+        }
+        info(c, d, 72f, infoTopFor(d, h - 56f, room - 40f), room - 40f, Color.parseColor("#F1EFE8"), red, ownerColour = WHITE, bottom = h - 34f)
+        val foot = caps(c, d.tagline, w - 60f, 70f, 420f, Color.parseColor("#9C9A92"), size = 20f, align = Paint.Align.RIGHT)
+        watermark(c, d, w - 60f, foot + 30f, onDark = true)
     }
 
     /** 18 · Furniture — wood grain under a cream label. */
@@ -1183,17 +1668,20 @@ object CardTemplates {
         val panel = RectF(64f, 60f, w - 64f, h - 60f)
         c.drawRect(RectF(panel.left + 10f, panel.top + 14f, panel.right + 10f, panel.bottom + 14f), fill(alpha(Color.BLACK, 70)))
         c.drawRect(panel, fill(Color.parseColor("#FFF9EC")))
+        within(c, inside(panel))
         val b = title(c, d.name, panel.left + 44f, panel.top + 40f, panel.width() - 88f - pillW(d.tagline, 20f, 360f) - 16f, 60f, Color.parseColor("#412402"), serif = true)
         caps(c, d.type, panel.left + 46f, b + 26f, panel.width() - 88f, brown)
-        info(c, d, panel.left + 46f, infoTopFor(d, panel.bottom - 36f), panel.width() - 260f, INK, brown, bottom = panel.bottom - 20f)
+        info(c, d, panel.left + 46f, infoTopFor(d, panel.bottom - 36f, panel.width() - 260f), panel.width() - 260f, INK, brown, bottom = panel.bottom - 20f)
         val cx = panel.right - 110f
         val cy = panel.bottom - 90f
         val ch = stroke(brown, 8f)
+        keepOff(c, cx - 70f, cy - 54f, cx + 70f, cy + 60f)
         c.drawRoundRect(RectF(cx - 50f, cy - 50f, cx + 50f, cy + 10f), 16f, 16f, ch)
         c.drawRoundRect(RectF(cx - 66f, cy - 10f, cx + 66f, cy + 34f), 14f, 14f, ch)
         c.drawLine(cx - 50f, cy + 34f, cx - 50f, cy + 56f, ch)
         c.drawLine(cx + 50f, cy + 34f, cx + 50f, cy + 56f, ch)
         pill(c, d.tagline, panel.right - 40f, panel.top + 30f, Color.parseColor("#F3E1C0"), Color.parseColor("#412402"), size = 20f, alignRight = true, max = 360f)
+        within(c, null)
         watermark(c, d, panel.right, h - 22f, onDark = true)
     }
 
@@ -1221,12 +1709,17 @@ object CardTemplates {
             if (on) c.drawCircle(bx, by, 22f, fill(alpha(AMBER, 80)))
             c.drawCircle(bx, by, 11f, fill(if (on) AMBER else Color.parseColor("#F7E7B3")))
         }
+        within(c, RectF(m.left + 30f, m.top + 90f, m.right - 30f, m.bottom - 20f))
         val nb = title(c, d.name, m.centerX(), m.top + m.width() * 0.45f, m.width() - 90f, 58f, plum, Paint.Align.CENTER, serif = true)
         caps(c, d.type, m.centerX(), nb + 24f, m.width() - 90f, Color.parseColor("#7A5C10"), size = 18f, align = Paint.Align.CENTER)
+        within(c, null)
         val x0 = 600f
         c.drawRect(x0, 120f, x0 + 70f, 126f, fill(GOLD))
-        val end = info(c, d, x0, 190f, w - x0 - 60f, plum, GOLD, bottom = h - 110f)
-        pill(c, d.tagline, x0, min(end - 10f, h - 100f), plum, WHITE)
+        keepOff(c, x0, 120f, x0 + 70f, 126f)
+        // The owner's name under the gold line: as far below it as its ink needs.
+        val top = 190f + max(0f, 142f - infoInkTop(d, 190f))
+        val end = info(c, d, x0, top, w - x0 - 60f, plum, GOLD, bottom = h - 110f)
+        pill(c, d.tagline, x0, min(if (latinOnly(d.tagline + d.address + d.owner)) end - 10f else end + 4f, h - 100f), plum, WHITE)
         watermark(c, d, w - 60f, h - 24f, onDark = false)
     }
 
@@ -1270,10 +1763,12 @@ object CardTemplates {
             c.drawPath(cell, fill(if (idx < lit) blue else Color.parseColor("#1C3F73")))
         }
         val room = px0 - 110f
-        caps(c, d.tagline, 70f, 80f, room, AMBER, size = 20f)
-        val b = title(c, d.name, 70f, 104f, room, 58f, WHITE)
+        keepOff(c, sx - 62f, sy - 62f, sx + 62f, sy + 62f)
+        keepOff(c, px0 + 10f, pTop - 3f, px0 + skew + pw, pTop + ph + 3f)
+        val foot = caps(c, d.tagline, 70f, 80f, room, AMBER, size = 20f)
+        val b = title(c, d.name, 70f, foot + 24f, room, 58f, WHITE)
         caps(c, d.type, 72f, b + 26f, room, Color.parseColor("#85B7EB"), size = 20f)
-        info(c, d, 72f, infoTopFor(d, h - 56f), room, Color.parseColor("#F1EFE8"), AMBER, ownerColour = WHITE, bottom = h - 34f)
+        info(c, d, 72f, infoTopFor(d, h - 56f, room), room, Color.parseColor("#F1EFE8"), AMBER, ownerColour = WHITE, bottom = h - 34f)
         watermark(c, d, w - 60f, h - 22f, onDark = true)
     }
 
@@ -1291,7 +1786,7 @@ object CardTemplates {
         c.drawLine(w * 0.55f - 16f, h.toFloat(), w.toFloat() - 16f, h * 0.38f - lift, stroke(GOLD, 6f))
         val b = title(c, d.name, 70f, 64f, minOf(900f, w - 60f - pillW(d.tagline) - 30f - 70f), 62f, WHITE)
         caps(c, d.type, 72f, b + 26f, 900f, GOLD)
-        info(c, d, 72f, infoTopFor(d, h - 56f), w * 0.55f - 40f, WHITE, GOLD, ownerColour = GOLD_PALE, bottom = h - 34f)
+        info(c, d, 72f, infoTopFor(d, h - 56f, w * 0.55f - 40f), w * 0.55f - 40f, WHITE, GOLD, ownerColour = GOLD_PALE, bottom = h - 34f)
         pill(c, d.tagline, w - 60f, 50f, alpha(GOLD, 220), Color.parseColor("#1B2A4A"), alignRight = true)
         watermark(c, d, w - 60f, h - 22f, onDark = true)
     }
@@ -1303,19 +1798,55 @@ object CardTemplates {
         val grow = if (live(t)) 12f * wave(t) else 0f
         c.drawCircle(-80f, h / 2f, 470f + grow, fill(red))
         c.drawCircle(-80f, h / 2f, 390f, fill(Color.parseColor("#7F1D1D")))
-        sprout(c, 120f, h - 160f, 80f, Color.parseColor("#F7C8C8"))
-        caps(c, d.tagline, 70f, h - 70f, 300f, Color.parseColor("#F7C8C8"), size = 20f)
+        // The tagline keeps to the red: the disc is narrower down there than the line it was given, and the
+        // last letters stood pale on white. What does not fit goes onto a second line, the sprout above both.
+        val pale = Color.parseColor("#F7C8C8")
+        val ends = -80f + kotlin.math.sqrt(470f * 470f - (h / 2f - 66f) * (h / 2f - 66f)) - (if (latinOnly(d.tagline)) 5f else 18f)
+        within(c, RectF(12f, 12f, ends, h - 12f))
+        val tp = paint(if (latinOnly(d.tagline)) 20f else 22f, pale, bold = true, spacing = 0.16f)
+        val tag = d.tagline.uppercase()
+        while (tag.isNotEmpty() && wide(tag, tp) > ends - 70f && tp.textSize > 18f) tp.textSize -= 1f
+        val said = if (tag.isEmpty()) emptyList() else wrap(tag, tp, ends - 70f, 2)
+        val inkTop = if (said.isEmpty()) h - 80f else footed(c, said, 70f, h - 70f, 28f, tp, h - 56f)
+        within(c, null)
+        sprout(c, 120f, min(h - 160f, inkTop - 54f), 80f, pale)
         val x0 = 480f
         val room = w - x0 - 60f
         val np = paint(46f, WHITE, bold = true)
         var s = 46f
-        while (np.measureText(d.name) > room - 40f && s > 28f) { s -= 2f; np.textSize = s }
-        val label = ellipsise(d.name, np, room - 40f)
-        c.drawRect(x0, 70f, x0 + np.measureText(label) + 40f, 70f + s * 1.5f, fill(red))
-        text(c, label, x0 + 20f, 70f + s * 1.08f, np)
-        caps(c, d.type, x0, 70f + s * 1.5f + 44f, room, red)
-        info(c, d, x0, infoTopFor(d, h - 56f), room, INK, red, bottom = h - 34f)
+        while (wide(d.name, np) > room - 40f && s > 28f) { s -= 2f; np.textSize = s }
+        val foot: Float
+        if (latinOnly(d.name) && wide(d.name, np) <= room - 40f) {
+            val label = RectF(x0, 70f, x0 + np.measureText(d.name) + 40f, 70f + s * 1.5f)
+            c.drawRect(label, fill(red))
+            onLabel(c, label) { text(c, d.name, x0 + 20f, 70f + s * 1.08f, np) }
+            foot = label.bottom
+        } else {
+            // The label is cut to the ink of the name, on one line or two (گ left it white on white, 23 Dec 2026).
+            val set = heading(d.name, room - 40f, 46f, WHITE, Paint.Align.LEFT, false, 2, 1.05f)
+            val up = set.at[0] + span(set.parts[0], set.p).top
+            val down = set.at.last() + span(set.parts.last(), set.p).bottom
+            val label = RectF(x0, 60f, x0 + set.width + 40f, 60f + down - up + 28f)
+            c.drawRect(label, fill(red))
+            onLabel(c, label) {
+                set.parts.forEachIndexed { i, part -> text(c, part, x0 + 20f, 74f - up + set.at[i], set.p) }
+            }
+            foot = label.bottom
+        }
+        caps(c, d.type, x0, foot + 44f, room, red)
+        info(c, d, x0, infoTopFor(d, h - 56f, room), room, INK, red, bottom = h - 34f)
         watermark(c, d, w - 60f, h - 22f, onDark = false)
+    }
+
+    /** The left edge of the wave card's swell, [crest] high, at height [y] (its curve is walked in small steps). */
+    private fun swellEdge(y: Float, crest: Float): Float {
+        for (i in 0..100) {
+            val k = i / 100f
+            val u = 1 - k
+            val at = u * u * u * 700f + 3 * u * u * k * 700f + 3 * u * k * k * crest + k * k * k * crest
+            if (at <= y) return u * u * u * 380f + 3 * u * u * k * 560f + 3 * u * k * k * 640f + k * k * k * 860f
+        }
+        return 860f
     }
 
     /** Wave — an amber name bar and a navy swell. */
@@ -1323,10 +1854,14 @@ object CardTemplates {
         val navy = Color.parseColor("#0F2438")
         c.drawColor(WHITE)
         val swell = if (live(t)) 22f * wave(t) else 0f
+        // The swell holds the owner's name and every contact line: a tall block raises it, never past the name bar.
+        val infoTop = infoTopFor(d, h - 90f, 520f)
+        val inkTop = min(infoInkTop(d, infoTop), infoTop - 22f)
+        val crest = min(300f, inkTop - 16f).coerceAtLeast(230f)
         c.drawPath(path {
             moveTo(380f, h.toFloat())
-            cubicTo(560f, h.toFloat(), 640f, 300f - swell, 860f, 300f - swell)
-            lineTo(w.toFloat(), 300f - swell); lineTo(w.toFloat(), h.toFloat()); close()
+            cubicTo(560f, h.toFloat(), 640f, crest - swell, 860f, crest - swell)
+            lineTo(w.toFloat(), crest - swell); lineTo(w.toFloat(), h.toFloat()); close()
         }, fill(navy))
         c.drawPath(path {
             moveTo(0f, h - 70f)
@@ -1335,18 +1870,31 @@ object CardTemplates {
         }, fill(AMBER))
         val np = paint(44f, INK, bold = true)
         var s = 44f
-        while (np.measureText(d.name) > 640f && s > 26f) { s -= 2f; np.textSize = s }
-        val label = ellipsise(d.name, np, 640f)
-        val barR = 70f + np.measureText(label) + 70f
+        while (wide(d.name, np) > 640f && s > 26f) { s -= 2f; np.textSize = s }
+        val latin = latinOnly(d.name)
+        val oneLine = latin && wide(d.name, np) <= 640f
+        val set = if (oneLine) null else heading(d.name, 640f, if (latin) 34f else 44f, INK, Paint.Align.LEFT, false, 2, 1.05f)
+        val inkUp = set?.let { it.at[0] + span(it.parts[0], it.p).top } ?: 0f
+        val inkH = set?.let { it.at.last() + span(it.parts.last(), it.p).bottom - inkUp } ?: 0f
+        // The bar is as tall as the name's ink asks for, never less than drawn; it grows up as far as the safe edge, then down.
+        val barH = max(100f, inkH + 32f)
+        val barT = max(60f, 160f - barH / 2)
+        val barB = barT + barH
+        val barR = 70f + (set?.width ?: np.measureText(d.name)) + 70f
         c.drawPath(path {
-            moveTo(0f, 110f); lineTo(barR - 50f, 110f)
-            quadTo(barR, 110f, barR, 160f); quadTo(barR, 210f, barR - 50f, 210f)
-            lineTo(0f, 210f); close()
+            moveTo(0f, barT); lineTo(barR - 50f, barT)
+            quadTo(barR, barT, barR, (barT + barB) / 2); quadTo(barR, barB, barR - 50f, barB)
+            lineTo(0f, barB); close()
         }, fill(AMBER))
-        text(c, label, 70f, 160f + s * 0.35f, np)
-        caps(c, d.type, 72f, 262f, 600f, Color.parseColor("#854F0B"))
-        info(c, d, w - 70f, infoTopFor(d, h - 90f), 520f, WHITE, AMBER, ownerColour = AMBER, align = Paint.Align.RIGHT, bottom = h - 80f)
-        pill(c, d.tagline, 70f, 300f, navy, WHITE, size = 22f, max = 420f)
+        onLabel(c, RectF(0f, barT, barR, barB)) {
+            if (set == null) text(c, d.name, 70f, 160f + s * 0.35f, np)
+            else set.parts.forEachIndexed { i, part -> text(c, part, 70f, barT + (barH - inkH) / 2 - inkUp + set.at[i], set.p) }
+        }
+        val foot = caps(c, d.type, 72f, barB + 52f, 600f, Color.parseColor("#854F0B"))
+        // The swell narrows as it climbs, and the owner's name stands at its top: it keeps to the navy.
+        val ownerMax = w - 70f - swellEdge(inkTop, crest) - 22f
+        info(c, d, w - 70f, infoTop, 520f, WHITE, AMBER, ownerColour = AMBER, align = Paint.Align.RIGHT, bottom = h - 80f, ownerMax = ownerMax)
+        pill(c, d.tagline, 70f, foot + 38f, navy, WHITE, size = 22f, max = 420f)
         watermark(c, d, 70f, h - 90f, onDark = false, align = Paint.Align.LEFT)
     }
 
@@ -1361,9 +1909,10 @@ object CardTemplates {
         val x0 = 140f
         val room = w * 0.56f - x0 - 20f
         val b = title(c, d.name, x0, 64f, room, 60f, WHITE)
-        caps(c, d.type, x0 + 2f, b + 26f, room, AMBER)
-        info(c, d, x0 + 2f, infoTopFor(d, h - 56f), w * 0.58f - x0 - 10f, WHITE, AMBER, ownerColour = cream, bottom = h - 34f)
-        pill(c, d.tagline, x0, b + 56f, alpha(AMBER, 230), Color.parseColor("#163A36"), size = 20f, max = room)
+        keepOff(c, 60f, 0f, 92f, h * 0.56f)
+        val foot = caps(c, d.type, x0 + 2f, b + 26f, room, AMBER)
+        info(c, d, x0 + 2f, infoTopFor(d, h - 56f, w * 0.58f - x0 - 10f), w * 0.58f - x0 - 10f, WHITE, AMBER, ownerColour = cream, bottom = h - 34f)
+        pill(c, d.tagline, x0, foot + 30f, alpha(AMBER, 230), Color.parseColor("#163A36"), size = 20f, max = room)
         watermark(c, d, 70f, h - 20f, onDark = true, align = Paint.Align.LEFT)
     }
 

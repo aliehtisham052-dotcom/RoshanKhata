@@ -107,7 +107,7 @@ class LabelSheet internal constructor(private val products: List<Product>, priva
             // One character off the end, never half of a pair (an emoji, a rare letter).
             cut = cut.substring(0, cut.offsetByCodePoints(cut.length, -1))
         }
-        return cut.trimEnd() + "…"
+        return Format.closed(cut.trimEnd() + "…")
     }
 
     /** The code's dark modules as runs [from, until) of matrix columns: each run one bar. */

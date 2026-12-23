@@ -345,7 +345,7 @@ class FollowUpActivity : BaseActivity() {
                     val total = debtors.sumOf { it.balance }
                     // A supplier holding the shop's advance owes too, and is no customer (22 Dec 2026, RK-133).
                     val summary = if (debtors.any { !it.isCustomer })
-                        Digits.string(resources, R.string.followup_people, debtors.size, Format.moneyLtr(total))
+                        Digits.quantity(resources, R.plurals.followup_people, debtors.size, debtors.size, Format.moneyLtr(total))
                     else Digits.quantity(resources,
                         R.plurals.followup_summary, debtors.size,
                         debtors.size, Format.moneyLtr(total)

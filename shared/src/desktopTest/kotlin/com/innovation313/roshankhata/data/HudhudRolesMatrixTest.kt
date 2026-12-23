@@ -378,10 +378,73 @@ class HudhudRolesMatrixTest {
                 if (card.figure != null || card.rows.isNotEmpty() || card.money) told += "$role / $gate / ${describe(ask)}"
                 // BC-1322: the backup card has no figure to hide (its fact is a day in words), so its refusal is checked as words: the
                 // owner-only refusal and nothing else (D18), never the day of the last copy.
+                // BC-2601: the name's card has no figure either; its refusal is one line, with no Save under it, and does not say the name back.
+                if (gate == Gate.HUDHUD && (card.lines != listOf(env.getString(W.hudhud_name_refused)) || card.options.isNotEmpty() || card.label != null)) told += "$role / $gate / ${describe(ask)}: ${card.lines}"
                 if (gate == Gate.BACKUP && card.lines != listOf(env.getString(W.hudhud_owner_only_exact))) told += "$role / $gate / ${describe(ask)}: ${card.lines}"
             }
         }
         assertEquals("a gated kind told a figure or a list to a role without its gate", emptyList<String>(), told)
+    }
+
+    /**
+     * BC-2601 (23 Dec 2026): "mera naam ... hai" from a cashier renamed the OWNER. At a counter it is refused, the Save of a card
+     * the owner left open too; the owner on his own device, the owner signed in and a manager keep the name.
+     */
+    @Test
+    fun onlyTheOwnerOrAManagerChangesWhatHeCallsTheOwner() = runBlocking {
+        val now = System.currentTimeMillis()
+        val db = book("owner-name")
+        val dao = db.khataDao()
+        val ids = seed(dao, now)
+        val env = HudhudRolesEnv(now, viewer = false)
+        suspend fun ask(a: Hudhud.Ask) = AnswerBook.answer(env, dao, a, dao.partiesWithBalanceOnce())
+        val offer = Hudhud.Ask.CallMe("Danish")
+        val save = Hudhud.Ask.CallMe("Danish", save = true)
+        become(HudhudRolesTable.Role.OWNER, ids)
+        ask(Hudhud.Ask.CallMe("Ali bhai", save = true))
+        assertEquals("Ali bhai", env.callMe())
+        for (role in listOf(HudhudRolesTable.Role.CASHIER, HudhudRolesTable.Role.LOCKED)) {
+            become(role, ids)
+            for (a in listOf(offer, save)) {
+                val card = ask(a)
+                assertEquals("$role $a", listOf(env.getString(W.hudhud_name_refused)), card.lines)
+                assertTrue("$role $a", card.options.isEmpty() && !card.voiceSettings)
+                assertEquals("$role $a", "Ali bhai", env.callMe())
+                assertEquals("$role $a", HudhudCoordinator.Outcome.REFUSE,
+                    HudhudCoordinator.outcomeOf(a, card, { env.getString(it) }).outcome)
+            }
+        }
+        become(HudhudRolesTable.Role.MANAGER, ids)
+        assertEquals(listOf(save), ask(offer).options)
+        ask(save)
+        assertEquals("Danish", env.callMe())
+        // The owner signed in on the same counter.
+        become(HudhudRolesTable.Role.LOCKED, ids)
+        Access.signInOwner()
+        assertEquals(listOf(Hudhud.Ask.CallMe("Usman", save = true)), ask(Hudhud.Ask.CallMe("Usman")).options)
+        ask(Hudhud.Ask.CallMe("Usman", save = true))
+        assertEquals("Usman", env.callMe())
+    }
+
+    /** BC-2606 (23 Dec 2026): "Stopped coming On a counter phone, ..." was said in one breath: a page's text ends before its limit begins. */
+    @Test
+    fun aHowToPageAndWhoMayOpenItAreTwoSentencesAloud() = runBlocking {
+        val db = book("page-voice")
+        var limits = 0
+        for (tag in listOf("en", "ur", "ur-Latn", "hi", "ar")) {
+            // Every page behind the reports' gate here: the roles' env itself names no screen's gate.
+            val env = object : AnswerEnv by HudhudRolesEnv(System.currentTimeMillis(), viewer = false, locale = Locale.forLanguageTag(tag)) {
+                override fun screenNeeds(screen: ScreenId): Access.Permission? = Access.Permission.REPORTS
+            }
+            for (page in AnswerBook.PAGES) {
+                val limit = AnswerGate.pageLimit(env, page.gate)?.let { env.getString(it) } ?: continue
+                limits++
+                val said = AnswerBook.answer(env, db.khataDao(), Hudhud.Ask.Help(page.key), emptyList()).spoken!!(env)
+                assertTrue("$tag ${page.key}: $said", said.endsWith(" $limit"))
+                assertTrue("$tag ${page.key}: $said", said.removeSuffix(" $limit").last() in ".!?\u061F\u06D4\u0964\u2026")
+            }
+        }
+        assertTrue("no page with a limit was read: $limits", limits > 20)
     }
 
     @Test
@@ -723,7 +786,7 @@ class HudhudRolesMatrixTest {
             val held = when (role) {
                 HudhudRolesTable.Role.OWNER -> true
                 HudhudRolesTable.Role.HELPER -> g != Gate.STAFF     // BC-1610: the staff's answers refuse a read-only copy
-                HudhudRolesTable.Role.MANAGER -> g == Gate.OPEN || g == Gate.REPORTS
+                HudhudRolesTable.Role.MANAGER -> g == Gate.OPEN || g == Gate.REPORTS || g == Gate.HUDHUD
                 else -> g == Gate.OPEN
             }
             assertEquals("$role / $g", held, HudhudRolesTable.may(role, g))

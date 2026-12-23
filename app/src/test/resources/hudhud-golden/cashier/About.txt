@@ -40,10 +40,10 @@ ask: About(topic=VERSION)
 
 === About(topic=OWNER_NAME)
 mood: CALM
-line: You haven't told me your name yet. Say “my name is …” or write it in my voice settings, and I'll greet you by it.
+line: You haven't told me your name yet. Say “my name is …” or write it in my settings, and I'll greet you by it.
 openLabel: hudhud_settings
-speech: You haven't told me your name yet. Say “my name is …” or write it in my voice settings, and I'll greet you by it.
-speechHidden: You haven't told me your name yet. Say “my name is …” or write it in my voice settings, and I'll greet you by it.
+speech: You haven't told me your name yet. Say “my name is …” or write it in my settings, and I'll greet you by it.
+speechHidden: You haven't told me your name yet. Say “my name is …” or write it in my settings, and I'll greet you by it.
 voiceSettings: true
 ask: About(topic=OWNER_NAME)
 
@@ -80,9 +80,9 @@ ask: About(topic=SETTING_PIN)
 
 === About(topic=SETTING_VOICE)
 mood: CALM
-line: My voice, and the name I call you, are in my voice settings. I can't change them myself.
-speech: My voice, and the name I call you, are in my voice settings. I can't change them myself.
-speechHidden: My voice, and the name I call you, are in my voice settings. I can't change them myself.
+line: My voice, and the name I call you, are in my settings. I can't change them myself.
+speech: My voice, and the name I call you, are in my settings. I can't change them myself.
+speechHidden: My voice, and the name I call you, are in my settings. I can't change them myself.
 ask: About(topic=SETTING_VOICE)
 
 === About(topic=SETTING_ANY)
@@ -105,6 +105,13 @@ line: Yes, I'm listening. Please say the whole thing.
 speech: Yes, I'm listening. Please say the whole thing.
 speechHidden: Yes, I'm listening. Please say the whole thing.
 ask: About(topic=LISTENING)
+
+=== About(topic=EXPLAIN_WHAT)
+mood: CALM
+line: Explain what? Please name it: a figure, a word of trade or a page of the app.
+speech: Explain what? Please name it: a figure, a word of trade or a page of the app.
+speechHidden: Explain what? Please name it: a figure, a word of trade or a page of the app.
+ask: About(topic=EXPLAIN_WHAT)
 
 === About(topic=TEACHING)
 mood: CALM

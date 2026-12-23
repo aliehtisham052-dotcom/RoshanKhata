@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.security.SecureRandom
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * "Paisa aaya ki awaaz" (5 Nov 2026): when money arrives in a wallet or bank app the owner ticked, this phone says
@@ -552,7 +553,7 @@ object PaymentVoice {
         val money = Format.money(payment.amount)
         // App Lock on: no name and no amount in the shade (H3-07, the owner's yes 22 Dec 2026); both wait behind the lock.
         val locked = runCatching { AppLock.required(ctx) }.getOrDefault(true)
-        val title = if (locked) ctx.getString(R.string.paisa_notif_public) + " \u00b7 " + appName else payment.sender?.let { ctx.getString(R.string.paisa_notif_title, Format.isolate(it), money, appName) }
+        val title = if (locked) ctx.getString(R.string.paisa_notif_public) dot appName else payment.sender?.let { ctx.getString(R.string.paisa_notif_title, Format.isolate(it), money, appName) }
             ?: ctx.getString(R.string.paisa_notif_title_noname, money, appName)
         val body = when {
             matched == null -> ctx.getString(R.string.paisa_notif_pick)

@@ -96,6 +96,9 @@ object LiveCloud {
     /** Relays that do not know the one-request "round" yet (answered 404): the three requests of before are used. */
     private val legacy = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
+    /** For tests: what this run of the app learned of the relays (which are the old kind, when each was read) is forgotten. */
+    internal fun reset() { legacy.clear(); othersAt.clear(); lastRefusal = null }
+
     /** The way out to the relay; a test passes its own. */
     fun interface Http {
         /** The status and body of one call. Throws when the relay cannot be reached. */

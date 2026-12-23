@@ -1,0 +1,1037 @@
+# The business suite (23 Dec 2026, wp10): everyday questions of a shop, expected readings written before the engine was asked.
+# part (dev | held: every third row, looked at only at the end)<TAB>topic<TAB>language<TAB>sentence before it, or empty<TAB>sentence<TAB>right readings (BusinessShown; | between; ASK: asking back is right; NODATA: no figure is right)
+# People: 1 Kamran Ali, 2 Bilal Ahmad, 3 Saleem Raza, 4 Saleem Butt, 5 Usman Tariq, 6 Nadeem Traders (supplier); goods 101 Urea, 102 DAP, 103 Potash; staff 301. All invented.
+dev	balance	ur-Latn		Kamran Ali ka hisab	Parties:1
+dev	balance	ur-Latn		Kamran Ali ka kitna baqi hai	Parties:1
+held	balance	ur-Latn		Kamran Ali kitne ka denedaar hai	Parties:1
+dev	balance	ur-Latn		Kamran Ali ki taraf kitne paise hain	Parties:1
+dev	balance	ur-Latn		Kamran Ali se kitne paise lene hain	Parties:1
+held	balance	ur-Latn		Kamran Ali ne mujhe kitne dene hain	Parties:1
+dev	balance	ur-Latn		Kamran Ali ki taraf kitna udhaar khara hai	Parties:1
+dev	balance	ur-Latn		zara Kamran Ali ka khata dekhna	Parties:1
+held	balance	ur-Latn		bhai Kamran Ali ka balance check karo	Parties:1
+dev	balance	ur-Latn		Bilal Ahmad ka total kitna banta hai	Parties:2
+dev	balance	ur-Latn		Bilal Ahmad ka hisab kitab batao	Parties:2
+held	balance	ur-Latn		Bilal Ahmad ke zimme kitna hai	Parties:2
+dev	balance	ur-Latn		kitna baqaya hai Bilal Ahmad ka	Parties:2
+dev	balance	ur-Latn		balance batao Bilal Ahmad	Parties:2
+held	balance	ur-Latn		batana zara Bilal Ahmad ki taraf kya baqi hai	Parties:2
+dev	balance	ur-Latn		Usman Tariq	Parties:5
+dev	balance	ur-Latn		Usman Tariq ka	Parties:5
+held	balance	ur-Latn		Usman Tariq ka udhaar	Parties:5
+dev	balance	ur-Latn		Usman Tariq ka udhaar kitna ho gaya hai	Parties:5
+dev	balance	ur-Latn		Usman Tariq ka khata khol do	Parties:5
+held	balance	ur-Latn		Usman Tariq hisaab	Parties:5
+dev	balance	ur-Latn		meharbani kar ke Usman Tariq ka hisab bata dein	Parties:5
+dev	balance	ur-Latn		Saleem Raza ka balance kya hai	Parties:3
+held	balance	ur-Latn		Saleem Raza ne hamare kitne paise dene hain	Parties:3
+dev	balance	ur-Latn		Saleem Butt ka kya hisab hai	Parties:4
+dev	balance	ur-Latn		kya Saleem Butt ka koi paisa baqi hai	Parties:4
+held	balance	ur-Latn		Saleem Butt clear hai ya kuch baqi hai	Parties:4
+dev	balance	ur-Latn		Kamran ka hisab batao	Parties:1
+dev	balance	ur-Latn		Bilal ka balance	Parties:2
+held	balance	ur-Latn		Usman ke kitne paise rehte hain	Parties:5
+dev	balance	ur-Latn		kya Kamran Ali ka hisab saaf hai	Parties:1
+dev	balance	ur-Latn		Kamran Ali ne sare paise de diye kya	Parties:1|Person:LAST_PAYMENT:1|Moved
+held	balance	ur-Latn		Kamran Ali aur Usman Tariq ka hisab batao	Parties:1,5
+dev	balance	ur-Latn		Kamran Ali ka abhi tak kitna reh gaya	Parties:1
+dev	balance	ur-Latn		yaar ye Bilal Ahmad wala hisab dekho kitna hai	Parties:2
+held	balance	ur		کامران علی کا حساب	Parties:1
+dev	balance	ur		کامران علی کا کتنا باقی ہے	Parties:1
+dev	balance	ur		کامران علی سے کتنے پیسے لینے ہیں	Parties:1
+held	balance	ur		کامران علی نے کتنے پیسے دینے ہیں	Parties:1
+dev	balance	ur		بلال احمد کا بقایا بتائیں	Parties:2
+dev	balance	ur		بلال احمد کی طرف کتنا ادھار ہے	Parties:2
+held	balance	ur		عثمان طارق کا حساب کتاب دکھائیں	Parties:5
+dev	balance	ur		عثمان طارق کے ذمے کتنا ہے	Parties:5
+dev	balance	ur		سلیم رضا کا بیلنس کیا ہے	Parties:3
+held	balance	ur		سلیم بٹ کا کھاتہ کھولو	Parties:4
+dev	balance	ur		ذرا کامران علی کا کھاتہ دیکھنا	Parties:1
+dev	balance	ur		کیا بلال احمد کا حساب صاف ہے	Parties:2
+held	balance	hi		कामरान अली का हिसाब	Parties:1
+dev	balance	hi		कामरान अली का कितना बाकी है	Parties:1
+dev	balance	hi		कामरान अली से कितने पैसे लेने हैं	Parties:1
+held	balance	hi		बिलाल अहमद का बकाया बताओ	Parties:2
+dev	balance	hi		बिलाल अहमद की तरफ कितना उधार है	Parties:2
+dev	balance	hi		उस्मान तारिक का खाता दिखाओ	Parties:5
+held	balance	hi		सलीम रज़ा का बैलेंस क्या है	Parties:3
+dev	balance	hi		सलीम बट ने कितने पैसे देने हैं	Parties:4
+dev	balance	hi		ज़रा कामरान अली का खाता देखना	Parties:1
+held	balance	en		how much does Kamran Ali owe me	Parties:1
+dev	balance	en		Kamran Ali balance	Parties:1
+dev	balance	en		what is the balance of Bilal Ahmad	Parties:2
+held	balance	en		is Bilal Ahmad clear or does he still owe	Parties:2
+dev	balance	en		open Usman Tariq's account	Parties:5
+dev	balance	en		how much is left on Usman Tariq	Parties:5
+held	balance	en		tell me Saleem Raza's outstanding	Parties:3
+dev	balance	en		what's pending from Saleem Butt	Parties:4
+dev	balance	en		check Kamran Ali's ledger please	Parties:1
+held	person	ur-Latn		Kamran Ali ka number do	Person:PHONE:1
+dev	person	ur-Latn		Kamran Ali ka mobile number kya hai	Person:PHONE:1
+dev	person	ur-Latn		number batao Kamran Ali ka	Person:PHONE:1
+held	person	ur-Latn		Kamran Ali ko call karni hai number do	Person:PHONE:1|Parties:1
+dev	person	ur-Latn		Bilal Ahmad ne aakhri dafa paise kab diye	Person:LAST_PAYMENT:2
+dev	person	ur-Latn		Bilal Ahmad ki last payment kab aayi thi	Person:LAST_PAYMENT:2
+held	person	ur-Latn		Bilal Ahmad ne aakhri baar kitne paise diye the	Person:LAST_PAYMENT:2
+dev	person	ur-Latn		Bilal Ahmad ki akhri payment	Person:LAST_PAYMENT:2
+dev	person	ur-Latn		kab diye the paise Bilal Ahmad ne	Person:LAST_PAYMENT:2
+held	person	ur-Latn		Usman Tariq kitne arse se paise nahi de raha	Person:LAST_PAYMENT:5|Parties:5|WhenPays:5|Limit:HABIT:5
+dev	person	ur-Latn		Usman Tariq ki udhaar limit	Person:LIMIT:5
+dev	person	ur-Latn		Usman Tariq ko kitne tak udhaar de sakte hain	Person:LIMIT:5|Limit:ROOM:5
+held	person	ur-Latn		Usman Tariq ko aur udhaar dena chahiye	Advise:MORE_CREDIT:5|Limit:5
+dev	person	ur-Latn		Usman Tariq ne kab ka wada kiya hai	Person:PROMISE:5|WhenPays:5
+dev	person	ur-Latn		Usman Tariq ne kis din paise dene ka wada kiya	Person:PROMISE:5|WhenPays:5
+held	person	ur-Latn		Saleem Raza ki sari entries dikhao	Person:ENTRIES:3
+dev	person	ur-Latn		Saleem Raza ki poori history	Person:ENTRIES:3|Parties:3
+dev	person	ur-Latn		Saleem Raza ka purana hisab dikhao	Person:ENTRIES:3|Parties:3
+held	person	ur-Latn		Saleem Raza kab se gahak hai	Person:SINCE:3
+dev	person	ur-Latn		Saleem Raza ne aakhri dafa kya liya tha	Person:LAST_ENTRY:3|Took:3|Person:ENTRIES:3
+dev	person	ur-Latn		Saleem Butt kaisa customer hai	Limit:HABIT:4|Parties:4
+held	person	ur-Latn		Saleem Butt time par paise deta hai	Limit:HABIT:4|WhenPays:4
+dev	person	ur-Latn		Saleem Butt kab tak paise dega	WhenPays:4|Person:PROMISE:4
+dev	person	ur-Latn		Saleem Butt ka address kya hai	Person:DETAILS:4
+held	person	ur-Latn		Kamran Ali kahan rehta hai	Person:DETAILS:1
+dev	person	ur-Latn		Kamran Ali ne pichle mahine kitne paise diye	Moved:got:1:LAST_MONTH
+dev	person	ur-Latn		Kamran Ali ne is hafte kitni payment ki	Moved:got:1:THIS_WEEK
+held	person	ur-Latn		Kamran Ali ko is mahine kitna udhaar diya	Moved:gave:1:THIS_MONTH
+dev	person	ur-Latn		Bilal Ahmad ne aaj kuch diya	Moved:got:2:TODAY
+dev	person	ur-Latn		Bilal Ahmad ne pichle mahine kitna maal liya	Moved:gave:2:LAST_MONTH|Took:2
+held	person	ur-Latn		Bilal Ahmad ne urea kab li thi	Took:2:101
+dev	person	ur-Latn		Bilal Ahmad ne kitni bori urea li hai	Took:2:101
+dev	person	ur-Latn		Kya Kamran Ali ka khata bana hua hai	Exists:1|Parties:1
+held	person	ur-Latn		Kamran Ali ka note kya likha hai	Person:NOTE:1
+dev	person	ur		کامران علی کا نمبر	Person:PHONE:1
+dev	person	ur		کامران علی کا فون نمبر بتائیں	Person:PHONE:1
+held	person	ur		بلال احمد نے آخری بار پیسے کب دیے	Person:LAST_PAYMENT:2
+dev	person	ur		بلال احمد کی آخری ادائیگی	Person:LAST_PAYMENT:2
+dev	person	ur		عثمان طارق کی حد کتنی ہے	Person:LIMIT:5|Limit:ROOM:5
+held	person	ur		عثمان طارق نے کب کا وعدہ کیا ہے	Person:PROMISE:5|WhenPays:5
+dev	person	ur		سلیم رضا کی ساری انٹریاں دکھاؤ	Person:ENTRIES:3
+dev	person	ur		کامران علی نے پچھلے مہینے کتنے پیسے دیے	Moved:got:1:LAST_MONTH
+held	person	ur		سلیم بٹ کا پتہ کیا ہے	Person:DETAILS:4
+dev	person	hi		कामरान अली का नंबर	Person:PHONE:1
+dev	person	hi		कामरान अली का फोन नंबर बताओ	Person:PHONE:1
+held	person	hi		बिलाल अहमद ने आखिरी बार पैसे कब दिए	Person:LAST_PAYMENT:2
+dev	person	hi		उस्मान तारिक की लिमिट कितनी है	Person:LIMIT:5|Limit:ROOM:5
+dev	person	hi		सलीम रज़ा की सारी एंट्री दिखाओ	Person:ENTRIES:3
+held	person	hi		कामरान अली ने पिछले महीने कितने पैसे दिए	Moved:got:1:LAST_MONTH
+dev	person	hi		सलीम बट कब पैसे देगा	WhenPays:4
+dev	person	en		Kamran Ali phone number	Person:PHONE:1
+held	person	en		give me the number of Kamran Ali	Person:PHONE:1
+dev	person	en		when did Bilal Ahmad last pay	Person:LAST_PAYMENT:2
+dev	person	en		last payment from Bilal Ahmad	Person:LAST_PAYMENT:2
+held	person	en		Usman Tariq credit limit	Person:LIMIT:5
+dev	person	en		when will Usman Tariq pay	WhenPays:5
+dev	person	en		what did Usman Tariq promise	Person:PROMISE:5|WhenPays:5
+held	person	en		show all entries of Saleem Raza	Person:ENTRIES:3
+dev	person	en		where does Saleem Butt live	Person:DETAILS:4
+dev	person	en		how much did Kamran Ali pay last month	Moved:got:1:LAST_MONTH
+held	person	en		does Saleem Butt pay on time	Limit:HABIT:4|WhenPays:4
+dev	owes	ur-Latn		sab se zyada paise kis ne dene hain	Figure:WHO_OWES_MOST
+dev	owes	ur-Latn		sab se bara udhaar kis par hai	Figure:WHO_OWES_MOST
+held	owes	ur-Latn		sab se zyada qarza kis ka hai	Figure:WHO_OWES_MOST
+dev	owes	ur-Latn		kis ka khata sab se bhaari hai	Figure:WHO_OWES_MOST
+dev	owes	ur-Latn		sab se kam udhaar kis ka hai	Figure:WHO_OWES_LEAST
+held	owes	ur-Latn		kis kis ne paise nahi diye	Figure:NOT_PAID
+dev	owes	ur-Latn		kaun paise nahi de raha	Figure:NOT_PAID
+dev	owes	ur-Latn		kin logon ne abhi tak payment nahi ki	Figure:NOT_PAID
+held	owes	ur-Latn		aaj kis se paise maangne hain	Remind|Help:intro_followup
+dev	owes	ur-Latn		aaj kis kis ko phone karna hai paison ke liye	Remind|Help:intro_followup|Advise:CHASE
+dev	owes	ur-Latn		kis ko yaad dahani karani hai	Remind|Help:intro_followup
+held	owes	ur-Latn		pehle kis se wasooli karun	Advise:CHASE|Remind
+dev	owes	ur-Latn		kis ka udhaar bohot purana ho gaya hai	Figure:NOT_PAID|Help:screen_aging|Advise:CHASE
+dev	owes	ur-Latn		kaun late payment karta hai	Figure:NOT_PAID|WhenPays|Advise:CHASE|Help:intro_radar
+held	owes	ur-Latn		kaun sa gahak paise der se deta hai	Figure:NOT_PAID|WhenPays|Advise:CHASE|Help:intro_radar
+dev	owes	ur-Latn		kaun jaldi paise deta hai	Rank:QUICKEST_PAYER
+dev	owes	ur-Latn		kaun sa customer sab se acha hai	Rank:BEST
+held	owes	ur-Latn		sab se zyada khareedari kaun karta hai	Rank:BIGGEST_BUYER
+dev	owes	ur-Latn		kin customers ka hisab zero hai	Tally:CUSTOMERS_ZERO
+dev	owes	ur-Latn		kitne logon se paise lene hain	Tally:CUSTOMERS_TO_GET
+held	owes	ur-Latn		das hazar se zyada udhaar kis kis ka hai	Tally:CUSTOMERS_TO_GET|Figure:WHO_OWES_MOST|Figure:TO_GET
+dev	owes	ur-Latn		baqaya walon ki list	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID
+dev	owes	ur-Latn		udhaar walon ke naam batao	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID
+held	owes	ur-Latn		kis ko udhaar dena band kar doon	Figure:NOT_PAID|Advise:CHASE|Figure:WHO_OWES_MOST|Limit|NODATA
+dev	owes	ur-Latn		kaun aaj paise dene ka wada kar gaya tha	NeedName:PROMISE|Person:PROMISE|WhenPays|Remind
+dev	owes	ur		سب سے زیادہ پیسے کس نے دینے ہیں	Figure:WHO_OWES_MOST
+held	owes	ur		کس کس نے پیسے نہیں دیے	Figure:NOT_PAID
+dev	owes	ur		آج کس سے پیسے مانگنے ہیں	Remind|Help:intro_followup
+dev	owes	ur		سب سے کم ادھار کس کا ہے	Figure:WHO_OWES_LEAST
+held	owes	ur		کون جلدی پیسے دیتا ہے	Rank:QUICKEST_PAYER
+dev	owes	ur		سب سے اچھا گاہک کون ہے	Rank:BEST
+dev	owes	hi		सबसे ज़्यादा पैसे किसने देने हैं	Figure:WHO_OWES_MOST
+held	owes	hi		किस किस ने पैसे नहीं दिए	Figure:NOT_PAID
+dev	owes	hi		आज किससे पैसे मांगने हैं	Remind|Help:intro_followup
+dev	owes	hi		सबसे कम उधार किसका है	Figure:WHO_OWES_LEAST
+held	owes	hi		सबसे अच्छा ग्राहक कौन है	Rank:BEST
+dev	owes	en		who hasn't paid yet	Figure:NOT_PAID
+dev	owes	en		who should I call for money today	Remind|Help:intro_followup|Advise:CHASE
+held	owes	en		biggest debtor	Figure:WHO_OWES_MOST
+dev	owes	en		who pays late	Figure:NOT_PAID|WhenPays|Advise:CHASE|Help:intro_radar
+dev	owes	en		who is my best customer	Rank:BEST
+held	owes	en		who pays the fastest	Rank:QUICKEST_PAYER
+dev	owes	en		who owes me the least	Figure:WHO_OWES_LEAST
+dev	totals	ur-Latn		total kitne lene hain	Figure:TO_GET
+held	totals	ur-Latn		market se kitna paisa lena hai	Figure:TO_GET
+dev	totals	ur-Latn		logon ki taraf mera kitna paisa hai	Figure:TO_GET
+dev	totals	ur-Latn		sab gahakon ka mila kar kitna udhaar hai	Figure:TO_GET
+held	totals	ur-Latn		kul baqaya kitna hai	Figure:TO_GET|ASK
+dev	totals	ur-Latn		mera kitna paisa phansa hua hai	Figure:TO_GET
+dev	totals	ur-Latn		bazaar mein mere kitne paise phanse hain	Figure:TO_GET
+held	totals	ur-Latn		mujhe total kitna dena hai	Figure:TO_GIVE
+dev	totals	ur-Latn		maine logon ke kitne paise dene hain	Figure:TO_GIVE
+dev	totals	ur-Latn		mere upar kitna qarza hai	Figure:TO_GIVE
+held	totals	ur-Latn		main kis ka qarzdaar hoon	Figure:TO_GIVE
+dev	totals	ur-Latn		mere zimme kitna hai	Figure:TO_GIVE
+dev	totals	ur-Latn		lena dena batao	Figure:TO_GET|Status:BOOK|ASK
+held	totals	ur-Latn		kitna lena hai aur kitna dena hai	Both|Status:BOOK|Figure:TO_GET|ASK
+dev	totals	ur-Latn		kitne gahak hain mere	Count:CUSTOMERS
+dev	totals	ur-Latn		meri dukan ka poora hisab batao	Status:BOOK
+held	totals	ur-Latn		is waqt lene wali raqam kitni hai	Figure:TO_GET
+dev	totals	ur-Latn		total recovery kitni baqi hai	Figure:TO_GET
+dev	totals	ur-Latn		wasooli kitni baqi hai	Figure:TO_GET
+held	totals	ur-Latn		bhai sahab zara ye to bata dein ke logon se kul kitna lena hai	Figure:TO_GET
+dev	totals	ur		کل کتنے پیسے لینے ہیں لوگوں سے	Figure:TO_GET
+dev	totals	ur		لوگوں کی طرف میرا کتنا پیسہ ہے	Figure:TO_GET
+held	totals	ur		مجھے کتنے پیسے دینے ہیں	Figure:TO_GIVE
+dev	totals	ur		میرے اوپر کتنا قرضہ ہے	Figure:TO_GIVE
+dev	totals	ur		میرے کتنے گاہک ہیں	Count:CUSTOMERS
+held	totals	ur		مارکیٹ سے کتنی ریکوری باقی ہے	Figure:TO_GET
+dev	totals	hi		लोगों से कुल कितने पैसे लेने हैं	Figure:TO_GET
+dev	totals	hi		बाजार में मेरा कितना पैसा फंसा है	Figure:TO_GET
+held	totals	hi		मेरे ऊपर कितना कर्ज है	Figure:TO_GIVE
+dev	totals	hi		मुझे कुल कितना देना है	Figure:TO_GIVE
+dev	totals	hi		मेरे कितने ग्राहक हैं	Count:CUSTOMERS
+held	totals	en		total receivables	Figure:TO_GET
+dev	totals	en		total payables	Figure:TO_GIVE
+dev	totals	en		how much money is stuck in the market	Figure:TO_GET
+held	totals	en		how much do people owe me in total	Figure:TO_GET
+dev	totals	en		what do I owe suppliers	Figure:TO_GIVE|Status:BILLS
+dev	totals	en		how much credit is outstanding	Figure:TO_GET
+held	supplier	ur-Latn		supplier ko kitna dena hai	Figure:TO_GIVE|Status:BILLS
+dev	supplier	ur-Latn		company walon ke kitne paise dene hain	Figure:TO_GIVE|Status:BILLS
+dev	supplier	ur-Latn		Nadeem Traders ko kitna dena hai	Parties:6
+held	supplier	ur-Latn		Nadeem Traders ka bill	Parties:6|Paper:BILL:6
+dev	supplier	ur-Latn		Nadeem Traders ka aakhri bill kab aaya tha	Paper:BILL:6|Person:LAST_ENTRY:6|Deliveries
+dev	supplier	ur-Latn		Nadeem Traders se maal kab aaya tha	Paper:BILL:6|Person:LAST_ENTRY:6|Deliveries|Took:6
+held	supplier	ur-Latn		Nadeem Traders ka number	Person:PHONE:6
+dev	supplier	ur-Latn		Nadeem Traders ko aakhri payment kab ki	Person:LAST_PAYMENT:6
+dev	supplier	ur-Latn		kaun se supplier ke bill baqi hain	Status:BILLS
+held	supplier	ur-Latn		supplier ke bill dikhao	Status:BILLS|Paper:BILL
+dev	supplier	ur-Latn		aaj kitna maal aaya	Deliveries:TODAY
+dev	supplier	ur-Latn		is hafte supplier se kya kya aaya	Deliveries:THIS_WEEK
+held	supplier	ur-Latn		sab se sasta supplier kaun hai	Cheapest
+dev	supplier	ur-Latn		urea sab se sasti kis se milti hai	Cheapest:101
+dev	supplier	ur-Latn		urea kis se khareedi thi	Goods:SUPPLIERS:101|Goods:LAST_IN:101
+held	supplier	ur-Latn		DAP kitne ki khareedi thi	Goods:COST:102|Goods:LAST_IN:102
+dev	supplier	ur-Latn		sab se zyada maal kis supplier se lete hain	Rank:TOP_SUPPLIER
+dev	supplier	ur-Latn		sab se bara supplier	Rank:TOP_SUPPLIER
+held	supplier	ur-Latn		purchase kitni hui is mahine	Deliveries:THIS_MONTH|Status:BILLS
+dev	supplier	ur		سپلائر کو کتنا دینا ہے	Figure:TO_GIVE|Status:BILLS
+dev	supplier	ur		ندیم ٹریڈرز کو کتنا دینا ہے	Parties:6
+held	supplier	ur		سپلائر کے کون سے بل باقی ہیں	Status:BILLS
+dev	supplier	ur		آج کتنا مال آیا	Deliveries:TODAY
+dev	supplier	ur		یوریا کس سے خریدی تھی	Goods:SUPPLIERS:101|Goods:LAST_IN:101
+held	supplier	ur		سب سے سستا سپلائر کون ہے	Cheapest
+dev	supplier	hi		सप्लायर को कितना देना है	Figure:TO_GIVE|Status:BILLS
+dev	supplier	hi		नदीम ट्रेडर्स को कितना देना है	Parties:6
+held	supplier	hi		आज कितना माल आया	Deliveries:TODAY
+dev	supplier	hi		सबसे सस्ता सप्लायर कौन है	Cheapest
+dev	supplier	en		how much do I owe Nadeem Traders	Parties:6
+held	supplier	en		unpaid supplier bills	Status:BILLS
+dev	supplier	en		what goods came in today	Deliveries:TODAY
+dev	supplier	en		who is the cheapest supplier for urea	Cheapest:101
+held	supplier	en		where did I buy DAP from	Goods:SUPPLIERS:102|Goods:LAST_IN:102
+dev	sales	ur-Latn		aaj kitni sale hui	Sales:TODAY
+dev	sales	ur-Latn		aaj kitna bika	Sales:TODAY
+held	sales	ur-Latn		aaj ki bikri	Sales:TODAY
+dev	sales	ur-Latn		aaj dukan par kitni bikri hui hai	Sales:TODAY
+dev	sales	ur-Latn		aaj kitne ka maal becha	Sales:TODAY
+held	sales	ur-Latn		sale batao aaj ki	Sales:TODAY
+dev	sales	ur-Latn		aaj sale kaisi rahi	Sales:TODAY|Today
+dev	sales	ur-Latn		aaj total kitni sale ho chuki hai	Sales:TODAY
+held	sales	ur-Latn		kal kitni sale hui	Sales:YESTERDAY
+dev	sales	ur-Latn		kal ki bikri batao	Sales:YESTERDAY
+dev	sales	ur-Latn		kal kitne ka maal bika tha	Sales:YESTERDAY
+held	sales	ur-Latn		parson ki sale	OnDays:SALES:back2
+dev	sales	ur-Latn		parson kitni sale hui thi	OnDays:SALES:back2
+dev	sales	ur-Latn		is hafte ki sale	Sales:THIS_WEEK
+held	sales	ur-Latn		is hafte kitni bikri hui	Sales:THIS_WEEK
+dev	sales	ur-Latn		pichle hafte ki sale kitni thi	Sales:LAST_WEEK
+dev	sales	ur-Latn		pichle hafte kitne ka maal bika	Sales:LAST_WEEK
+held	sales	ur-Latn		is mahine kitni sale hui	Sales:THIS_MONTH
+dev	sales	ur-Latn		mahine ki total sale	Sales:THIS_MONTH
+dev	sales	ur-Latn		pichle mahine kitni sale hui thi	Sales:LAST_MONTH
+held	sales	ur-Latn		guzishta mahine ki bikri	Sales:LAST_MONTH
+dev	sales	ur-Latn		last month sale	Sales:LAST_MONTH
+dev	sales	ur-Latn		is saal kitni sale hui	Sales:THIS_YEAR
+held	sales	ur-Latn		pichle saal ki total sale	Sales:LAST_YEAR
+dev	sales	ur-Latn		15 tareekh ki sale	OnDays:SALES:d15
+dev	sales	ur-Latn		12 november ko kitni sale hui thi	OnDays:SALES:d12m11
+held	sales	ur-Latn		november ki sale	OnDays:SALES:m11
+dev	sales	ur-Latn		october mein kitna bika	OnDays:SALES:m10
+dev	sales	ur-Latn		peer ko kitni sale hui thi	OnDays:SALES:w
+held	sales	ur-Latn		jumay ki sale	OnDays:SALES:w
+dev	sales	ur-Latn		kya aaj sale kal se zyada hui	Compare:SALES|Trend|Sales:TODAY
+dev	sales	ur-Latn		is mahine aur pichle mahine ki sale mein kitna farq hai	Compare:SALES
+held	sales	ur-Latn		sale barh rahi hai ya kam ho rahi hai	Trend
+dev	sales	ur-Latn		is mahine sale kam kyun hai	Why:SALES
+dev	sales	ur-Latn		aaj kitne bill bane	Count:TICKETS:TODAY|Count:INVOICES:TODAY
+held	sales	ur-Latn		aaj udhaar mein kitna maal gaya	Counter:ON_ACCOUNT|Activity:TODAY|Today
+dev	sales	ur-Latn		naqad sale kitni hui aaj	Counter:PAY_WAYS|Sales:TODAY|Collected:TODAY
+dev	sales	ur		آج کتنی سیل ہوئی	Sales:TODAY
+held	sales	ur		آج کتنا بکا	Sales:TODAY
+dev	sales	ur		کل کتنی سیل ہوئی	Sales:YESTERDAY
+dev	sales	ur		پرسوں کی سیل کتنی تھی	OnDays:SALES:back2
+held	sales	ur		اس ہفتے کی سیل	Sales:THIS_WEEK
+dev	sales	ur		پچھلے ہفتے کی فروخت کتنی تھی	Sales:LAST_WEEK
+dev	sales	ur		اس مہینے کتنی سیل ہوئی	Sales:THIS_MONTH
+held	sales	ur		پچھلے مہینے کی سیل بتائیں	Sales:LAST_MONTH
+dev	sales	ur		نومبر کی سیل	OnDays:SALES:m11
+dev	sales	ur		اس سال کی کل سیل	Sales:THIS_YEAR
+held	sales	ur		سیل بڑھ رہی ہے یا کم ہو رہی ہے	Trend
+dev	sales	hi		आज कितनी सेल हुई	Sales:TODAY
+dev	sales	hi		आज कितना बिका	Sales:TODAY
+held	sales	hi		कल कितनी बिक्री हुई	Sales:YESTERDAY
+dev	sales	hi		इस हफ्ते की सेल	Sales:THIS_WEEK
+dev	sales	hi		पिछले हफ्ते की बिक्री कितनी थी	Sales:LAST_WEEK
+held	sales	hi		इस महीने कितनी सेल हुई	Sales:THIS_MONTH
+dev	sales	hi		पिछले महीने की सेल बताओ	Sales:LAST_MONTH
+dev	sales	hi		नवंबर की सेल	OnDays:SALES:m11
+held	sales	hi		सेल बढ़ रही है या घट रही है	Trend
+dev	sales	en		how much did I sell today	Sales:TODAY
+dev	sales	en		sales yesterday	Sales:YESTERDAY
+held	sales	en		how were sales last week	Sales:LAST_WEEK
+dev	sales	en		sales this month so far	Sales:THIS_MONTH
+dev	sales	en		what were the sales last month	Sales:LAST_MONTH
+held	sales	en		total sales this year	Sales:THIS_YEAR
+dev	sales	en		sales on 12 November	OnDays:SALES:d12m11
+dev	sales	en		november sales	OnDays:SALES:m11
+held	sales	en		are sales going up or down	Trend
+dev	sales	en		compare this month's sales with last month	Compare:SALES
+dev	sales	en		why are sales down this month	Why:SALES
+held	profit	ur-Latn		aaj kitna munafa hua	Profit:TODAY
+dev	profit	ur-Latn		aaj kitni bachat hui	Profit:TODAY
+dev	profit	ur-Latn		aaj kitna kamaya	Profit:TODAY|Sales:TODAY
+held	profit	ur-Latn		kal ka profit	Profit:YESTERDAY
+dev	profit	ur-Latn		kal kitna faida hua tha	Profit:YESTERDAY
+dev	profit	ur-Latn		is hafte kitna munafa hua	Profit:THIS_WEEK
+held	profit	ur-Latn		pichle hafte ka munafa	Profit:LAST_WEEK
+dev	profit	ur-Latn		is mahine kitna profit hua	Profit:THIS_MONTH
+dev	profit	ur-Latn		is mahine kitni kamai hui	Profit:THIS_MONTH|Sales:THIS_MONTH
+held	profit	ur-Latn		mahine ka faida batao	Profit:THIS_MONTH
+dev	profit	ur-Latn		pichle mahine kitna munafa hua tha	Profit:LAST_MONTH
+dev	profit	ur-Latn		is saal kitna munafa hua	Profit:THIS_YEAR
+held	profit	ur-Latn		november ka munafa	OnDays:PROFIT:m11
+dev	profit	ur-Latn		faida ho raha hai ya nuqsan	Profit:THIS_MONTH|Trend
+dev	profit	ur-Latn		nuqsan kitna hua is mahine	Profit:THIS_MONTH
+held	profit	ur-Latn		munafa kam kyun hua is mahine	Why:PROFIT
+dev	profit	ur-Latn		is mahine aur pichle mahine ke munafe ka farq	Compare:PROFIT
+dev	profit	ur-Latn		urea par kitna munafa hai	Goods:COST:101|Goods:PRICE:101
+held	profit	ur-Latn		DAP ki bori par kitna bachta hai	Goods:COST:102
+dev	profit	ur-Latn		kharcha nikaal kar kitna bacha is mahine	Profit:THIS_MONTH
+dev	profit	ur		آج کتنا منافع ہوا	Profit:TODAY
+held	profit	ur		کل کا منافع	Profit:YESTERDAY
+dev	profit	ur		اس مہینے کتنا منافع ہوا	Profit:THIS_MONTH
+dev	profit	ur		پچھلے مہینے کتنا فائدہ ہوا	Profit:LAST_MONTH
+held	profit	ur		فائدہ ہو رہا ہے یا نقصان	Profit:THIS_MONTH|Trend
+dev	profit	ur		اس ہفتے کا منافع بتائیں	Profit:THIS_WEEK
+dev	profit	hi		आज कितना मुनाफा हुआ	Profit:TODAY
+held	profit	hi		कल का मुनाफा	Profit:YESTERDAY
+dev	profit	hi		पिछले महीने कितना फायदा हुआ	Profit:LAST_MONTH
+dev	profit	hi		इस हफ्ते का प्रॉफिट	Profit:THIS_WEEK
+held	profit	hi		फायदा हो रहा है या नुकसान	Profit:THIS_MONTH|Trend
+dev	profit	en		profit today	Profit:TODAY
+dev	profit	en		how much did I make this month	Profit:THIS_MONTH|Sales:THIS_MONTH
+held	profit	en		what was yesterday's profit	Profit:YESTERDAY
+dev	profit	en		profit last week	Profit:LAST_WEEK
+dev	profit	en		am I making a profit or a loss	Profit:THIS_MONTH|Trend
+held	profit	en		why did profit fall this month	Why:PROFIT
+dev	expense	ur-Latn		aaj kitna kharcha hua	Cashbook:TODAY
+dev	expense	ur-Latn		aaj ka kharcha batao	Cashbook:TODAY
+held	expense	ur-Latn		kal kitna kharch hua tha	Cashbook:YESTERDAY
+dev	expense	ur-Latn		is hafte ke kharche	Cashbook:THIS_WEEK
+dev	expense	ur-Latn		is mahine kitna kharcha hua	Cashbook:THIS_MONTH
+held	expense	ur-Latn		pichle mahine ka kharcha	Cashbook:LAST_MONTH
+dev	expense	ur-Latn		mahine ka total kharcha kitna hai	Cashbook:THIS_MONTH
+dev	expense	ur-Latn		kahan kahan kharcha hua is mahine	Cashbook:THIS_MONTH
+held	expense	ur-Latn		kharcha zyada kyun ho gaya is mahine	Why:EXPENSES
+dev	expense	ur-Latn		bijli par kitna kharcha hua is mahine	Cashbook:THIS_MONTH
+dev	expense	ur-Latn		chai pani par kitna kharch hua	Cashbook
+held	expense	ur-Latn		aaj kitne paise gaye	Cashbook:TODAY|Activity:TODAY
+dev	expense	ur-Latn		aaj cash book ka hisab	Cashbook:TODAY
+dev	expense	ur-Latn		aaj kitna aaya aur kitna gaya	Cashbook:TODAY|Activity:TODAY|Both|Today
+held	expense	ur-Latn		kharche ki list dikhao	Cashbook
+dev	expense	ur-Latn		kiraye par kitna gaya	Cashbook
+dev	expense	ur		آج کتنا خرچہ ہوا	Cashbook:TODAY
+held	expense	ur		کل کا خرچہ	Cashbook:YESTERDAY
+dev	expense	ur		اس مہینے کا خرچہ کتنا ہے	Cashbook:THIS_MONTH
+dev	expense	ur		پچھلے مہینے کتنا خرچ ہوا	Cashbook:LAST_MONTH
+held	expense	ur		آج کتنا آیا اور کتنا گیا	Cashbook:TODAY|Activity:TODAY|Both|Today
+dev	expense	hi		आज कितना खर्चा हुआ	Cashbook:TODAY
+dev	expense	hi		कल का खर्चा	Cashbook:YESTERDAY
+held	expense	hi		इस महीने का खर्चा कितना है	Cashbook:THIS_MONTH
+dev	expense	hi		पिछले महीने कितना खर्च हुआ	Cashbook:LAST_MONTH
+dev	expense	en		how much did I spend today	Cashbook:TODAY
+held	expense	en		expenses this month	Cashbook:THIS_MONTH
+dev	expense	en		what were my expenses last month	Cashbook:LAST_MONTH
+dev	expense	en		why are expenses up this month	Why:EXPENSES
+held	collected	ur-Latn		aaj kitne paise aaye	Collected:TODAY
+dev	collected	ur-Latn		aaj kitni recovery hui	Collected:TODAY
+dev	collected	ur-Latn		aaj kis kis ne paise diye	Collected:TODAY
+held	collected	ur-Latn		aaj kitna jama hua	Collected:TODAY
+dev	collected	ur-Latn		kal kitne paise aaye the	Collected:YESTERDAY
+dev	collected	ur-Latn		kal kitni recovery hui	Collected:YESTERDAY
+held	collected	ur-Latn		is hafte kitni wasooli hui	Collected:THIS_WEEK
+dev	collected	ur-Latn		is mahine kitni wasooli hui	Collected:THIS_MONTH
+dev	collected	ur-Latn		pichle mahine kitne paise wasool hue	Collected:LAST_MONTH
+held	collected	ur-Latn		is mahine kis kis ne paise diye	Collected:THIS_MONTH
+dev	collected	ur-Latn		15 tareekh ko kitne paise aaye	OnDays:COLLECTED:d15
+dev	collected	ur-Latn		wasooli batao	Collected
+held	collected	ur-Latn		aaj ki aamdani	Collected:TODAY|Sales:TODAY|Profit:TODAY|Cashbook:TODAY
+dev	collected	ur		آج کتنے پیسے آئے	Collected:TODAY
+dev	collected	ur		آج کتنی وصولی ہوئی	Collected:TODAY
+held	collected	ur		کل کتنے پیسے آئے تھے	Collected:YESTERDAY
+dev	collected	ur		اس مہینے کتنی وصولی ہوئی	Collected:THIS_MONTH
+dev	collected	ur		آج کس کس نے پیسے دیے	Collected:TODAY
+held	collected	hi		आज कितने पैसे आए	Collected:TODAY
+dev	collected	hi		आज कितनी वसूली हुई	Collected:TODAY
+dev	collected	hi		कल कितने पैसे आए थे	Collected:YESTERDAY
+held	collected	hi		इस महीने कितनी वसूली हुई	Collected:THIS_MONTH
+dev	collected	en		how much money came in today	Collected:TODAY
+dev	collected	en		collections this week	Collected:THIS_WEEK
+held	collected	en		who paid me today	Collected:TODAY
+dev	collected	en		how much did I collect yesterday	Collected:YESTERDAY
+dev	cash	ur-Latn		galle mein kitna cash hai	Drawer
+held	cash	ur-Latn		gallay mein kitne paise pare hain	Drawer
+dev	cash	ur-Latn		abhi mere paas kitna cash hai	Drawer
+dev	cash	ur-Latn		cash in hand kitna hai	Drawer
+held	cash	ur-Latn		naqdi kitni hai	Drawer
+dev	cash	ur-Latn		drawer mein kya para hai	Drawer
+dev	cash	ur-Latn		galla batao	Drawer
+held	cash	ur-Latn		is waqt dukan mein kitna cash hona chahiye	Drawer
+dev	cash	ur-Latn		tijori mein kitne paise hain	Drawer
+dev	cash	ur-Latn		galla kam nikla tha kya	Counter:SHIFT_SHORT|Counter:DAY_COUNT|Drawer|Counter:SHIFTS
+held	cash	ur-Latn		aaj ka sab se bara bill	Counter:BIGGEST:TODAY
+dev	cash	ur-Latn		aakhri bill kitne ka tha	Counter:LAST_TICKET
+dev	cash	ur-Latn		aaj kitni discount di	Counter:DISCOUNTS:TODAY
+held	cash	ur-Latn		aaj kis cashier ne kitni sale ki	Counter:BY_CASHIER
+dev	cash	ur-Latn		aaj kitna card se aaya aur kitna cash	Counter:PAY_WAYS
+dev	cash	ur-Latn		kitne bill cancel hue aaj	Counter:VOIDED
+held	cash	ur-Latn		aaj kaun si shift chal rahi hai	Counter:SHIFTS
+dev	cash	ur-Latn		kal shift kis ne band ki	Counter:SHIFTS
+dev	cash	ur-Latn		Kamran Ali ke points kitne hain	Counter:LOYALTY:1
+held	cash	ur-Latn		aaj ki average sale kitni hai	Counter:BIGGEST
+dev	cash	ur		گلے میں کتنا کیش ہے	Drawer
+dev	cash	ur		ابھی میرے پاس کتنا کیش ہے	Drawer
+held	cash	ur		نقدی کتنی ہے	Drawer
+dev	cash	ur		آج کا سب سے بڑا بل	Counter:BIGGEST:TODAY
+dev	cash	ur		آج کتنی رعایت دی	Counter:DISCOUNTS:TODAY
+held	cash	hi		गल्ले में कितना कैश है	Drawer
+dev	cash	hi		अभी मेरे पास कितना कैश है	Drawer
+dev	cash	hi		नकदी कितनी है	Drawer
+held	cash	hi		आज का सबसे बड़ा बिल	Counter:BIGGEST:TODAY
+dev	cash	en		how much cash do I have	Drawer
+dev	cash	en		cash in hand	Drawer
+held	cash	en		what should be in the till	Drawer
+dev	cash	en		biggest bill today	Counter:BIGGEST:TODAY
+dev	cash	en		how much discount did we give today	Counter:DISCOUNTS:TODAY
+held	stock	ur-Latn		urea kitni bachi hai	Goods:STOCK:101
+dev	stock	ur-Latn		urea ki kitni bori pari hain	Goods:STOCK:101
+dev	stock	ur-Latn		urea hai kya	Goods:STOCK:101|Goods:OVERVIEW:101
+held	stock	ur-Latn		kya DAP stock mein hai	Goods:STOCK:102|Goods:OVERVIEW:102
+dev	stock	ur-Latn		DAP khatam to nahi ho gayi	Goods:STOCK:102|Goods:COVER:102
+dev	stock	ur-Latn		DAP kitne din chalegi	Goods:COVER:102
+held	stock	ur-Latn		potash ka stock batao	Goods:STOCK:103
+dev	stock	ur-Latn		stock mein potash kitni hai	Goods:STOCK:103
+dev	stock	ur-Latn		godown mein urea kitni pari hai	Goods:STOCK:101
+held	stock	ur-Latn		kaun si cheez khatam ho gayi hai	Status:LOW_STOCK
+dev	stock	ur-Latn		kya kya khatam hone wala hai	Status:LOW_STOCK
+dev	stock	ur-Latn		kam stock wali cheezein	Status:LOW_STOCK
+held	stock	ur-Latn		kaun sa maal kam reh gaya hai	Status:LOW_STOCK
+dev	stock	ur-Latn		kya mangwana hai	Reorder|Status:LOW_STOCK
+dev	stock	ur-Latn		company se kya order karun	Reorder|Status:LOW_STOCK
+held	stock	ur-Latn		is hafte kya kya mangwana chahiye	Reorder|Status:LOW_STOCK
+dev	stock	ur-Latn		kaun sa maal expire hone wala hai	Figure:EXPIRING
+dev	stock	ur-Latn		kis cheez ki date nazdeek hai	Figure:EXPIRING
+held	stock	ur-Latn		expiry wala maal dikhao	Figure:EXPIRING
+dev	stock	ur-Latn		urea ki expiry kab hai	Goods:BATCHES:101|Figure:EXPIRING
+dev	stock	ur-Latn		kitni cheezein hain stock mein	Count:PRODUCTS|Status:LOW_STOCK
+held	stock	ur-Latn		kitne product hain	Count:PRODUCTS
+dev	stock	ur-Latn		stock kitne ka hai	NODATA|Status:LOW_STOCK|Status:BOOK|Help:screen_products|Knowledge|Count:PRODUCTS
+dev	stock	ur-Latn		kaun sa maal nahi bik raha	Help:screen_lapsed|Help:screen_insights|TopGoods|NODATA|Status:LOW_STOCK
+held	stock	ur-Latn		stock ki ginti kab hui thi	Counter:LAST_COUNT
+dev	stock	ur-Latn		kitna maal kharab hua	Counter:WRITTEN_OFF
+dev	stock	ur		یوریا کتنی بچی ہے	Goods:STOCK:101
+held	stock	ur		کیا ڈی اے پی اسٹاک میں ہے	Goods:STOCK:102|Goods:OVERVIEW:102
+dev	stock	ur		پوٹاش کا سٹاک بتائیں	Goods:STOCK:103
+dev	stock	ur		کیا کیا ختم ہونے والا ہے	Status:LOW_STOCK
+held	stock	ur		کون سا مال ایکسپائر ہونے والا ہے	Figure:EXPIRING
+dev	stock	ur		کیا منگوانا چاہیے	Reorder|Status:LOW_STOCK
+dev	stock	hi		यूरिया कितनी बची है	Goods:STOCK:101
+held	stock	hi		पोटाश का स्टॉक बताओ	Goods:STOCK:103
+dev	stock	hi		क्या क्या खत्म होने वाला है	Status:LOW_STOCK
+dev	stock	hi		कौन सा माल एक्सपायर होने वाला है	Figure:EXPIRING
+held	stock	hi		क्या मंगवाना चाहिए	Reorder|Status:LOW_STOCK
+dev	stock	en		how much urea is left	Goods:STOCK:101
+dev	stock	en		is DAP in stock	Goods:STOCK:102|Goods:OVERVIEW:102
+held	stock	en		what is running low	Status:LOW_STOCK
+dev	stock	en		what should I order	Reorder|Status:LOW_STOCK
+dev	stock	en		what is about to expire	Figure:EXPIRING
+held	stock	en		how long will potash last	Goods:COVER:103
+dev	rate	ur-Latn		urea kitne ki hai	Goods:PRICE:101
+dev	rate	ur-Latn		urea ki bori kitne ki	Goods:PRICE:101
+held	rate	ur-Latn		urea ka aaj ka rate	Goods:PRICE:101
+dev	rate	ur-Latn		DAP ka bhao kya hai	Goods:PRICE:102
+dev	rate	ur-Latn		DAP kitne mein bechun	Goods:PRICE:102
+held	rate	ur-Latn		DAP ki qeemat batao	Goods:PRICE:102
+dev	rate	ur-Latn		potash ki price	Goods:PRICE:103
+dev	rate	ur-Latn		rate batao potash ka	Goods:PRICE:103
+held	rate	ur-Latn		urea ka purchase rate	Goods:COST:101
+dev	rate	ur-Latn		urea hamein kitne mein parti hai	Goods:COST:101
+dev	rate	ur-Latn		urea aur DAP ka rate	Goods:PRICE:101,102
+held	rate	ur-Latn		gahak ko urea ka kya rate dun	Goods:PRICE:101
+dev	rate	ur		یوریا کی قیمت کیا ہے	Goods:PRICE:101
+dev	rate	ur		یوریا کتنے کی ہے	Goods:PRICE:101
+held	rate	ur		ڈی اے پی کا ریٹ بتائیں	Goods:PRICE:102
+dev	rate	ur		پوٹاش کا بھاؤ	Goods:PRICE:103
+dev	rate	ur		یوریا کی خرید کتنی ہے	Goods:COST:101
+held	rate	hi		यूरिया की कीमत क्या है	Goods:PRICE:101
+dev	rate	hi		यूरिया कितने की है	Goods:PRICE:101
+dev	rate	hi		पोटाश का भाव	Goods:PRICE:103
+held	rate	en		how much is urea	Goods:PRICE:101
+dev	rate	en		DAP price	Goods:PRICE:102
+dev	rate	en		what is the cost price of urea	Goods:COST:101
+held	rate	en		rate of potash please	Goods:PRICE:103
+dev	seller	ur-Latn		sab se zyada kaun si cheez bikti hai	TopGoods
+dev	seller	ur-Latn		is mahine sab se zyada kya bika	TopGoods:THIS_MONTH
+held	seller	ur-Latn		aaj sab se zyada kya bika	TopGoods:TODAY
+dev	seller	ur-Latn		sab se zyada bikne wala maal	TopGoods
+dev	seller	ur-Latn		top selling item	TopGoods
+held	seller	ur-Latn		urea is mahine kitni biki	Goods:SOLD:101:THIS_MONTH
+dev	seller	ur-Latn		urea aaj kitni biki	Goods:SOLD:101:TODAY
+dev	seller	ur-Latn		DAP pichle mahine kitni bori biki	Goods:SOLD:102:LAST_MONTH
+held	seller	ur-Latn		kal urea kitni biki thi	Goods:SOLD:101:YESTERDAY
+dev	seller	ur-Latn		DAP kis kis ne li hai	Goods:BUYERS:102
+dev	seller	ur-Latn		urea ka sab se bara gahak kaun hai	Rank:ONE_ITEM|Goods:BUYERS:101
+held	seller	ur		سب سے زیادہ کیا بکتا ہے	TopGoods
+dev	seller	ur		اس مہینے سب سے زیادہ کیا بکا	TopGoods:THIS_MONTH
+dev	seller	ur		یوریا آج کتنی بکی	Goods:SOLD:101:TODAY
+held	seller	ur		یوریا کس کس نے لی	Goods:BUYERS:101
+dev	seller	hi		सबसे ज़्यादा क्या बिकता है	TopGoods
+dev	seller	hi		यूरिया आज कितनी बिकी	Goods:SOLD:101:TODAY
+held	seller	hi		यूरिया किस किस ने ली	Goods:BUYERS:101
+dev	seller	en		best selling product this month	TopGoods:THIS_MONTH
+dev	seller	en		what sells the most	TopGoods
+held	seller	en		how much urea sold today	Goods:SOLD:101:TODAY
+dev	seller	en		who bought DAP	Goods:BUYERS:102
+dev	cheque	ur-Latn		kitne cheque pare hain	Status:CHEQUES
+held	cheque	ur-Latn		kaun se cheque aane wale hain	Status:CHEQUES
+dev	cheque	ur-Latn		aaj kis ka cheque hai	Status:CHEQUES
+dev	cheque	ur-Latn		is hafte kaun sa cheque jama karana hai	Status:CHEQUES
+held	cheque	ur-Latn		bounce hue cheque dikhao	Status:CHEQUES:BOUNCED
+dev	cheque	ur-Latn		kaun sa cheque wapas aaya	Status:CHEQUES:BOUNCED
+dev	cheque	ur-Latn		clear hue cheque	Status:CHEQUES:CLEARED
+held	cheque	ur-Latn		Kamran Ali ka cheque	Record:CHEQUE:1|Cheque:KIND:1
+dev	cheque	ur-Latn		Kamran Ali ka cheque kab clear hoga	Record:CHEQUE:1|Cheque:VALID:1
+dev	cheque	ur-Latn		Kamran Ali ka cheque bounce hua kya	Record:CHEQUE:1
+held	cheque	ur-Latn		cheque ki tareekh	Status:CHEQUES|Cheque
+dev	cheque	ur		کتنے چیک باقی ہیں	Status:CHEQUES
+dev	cheque	ur		کون سا چیک باؤنس ہوا	Status:CHEQUES:BOUNCED
+held	cheque	ur		کامران علی کا چیک کب کلیئر ہوگا	Record:CHEQUE:1|Cheque:VALID:1
+dev	cheque	hi		कितने चेक बाकी हैं	Status:CHEQUES
+dev	cheque	hi		कौन सा चेक बाउंस हुआ	Status:CHEQUES:BOUNCED
+held	cheque	en		pending cheques	Status:CHEQUES
+dev	cheque	en		which cheques bounced	Status:CHEQUES:BOUNCED
+dev	cheque	en		Kamran Ali's cheque status	Record:CHEQUE:1|Cheque:1
+held	plan	ur-Latn		kis kis ki qist baqi hai	Status:PLANS
+dev	plan	ur-Latn		aaj kis ki qist hai	Status:PLANS
+dev	plan	ur-Latn		qiston ka hisab	Status:PLANS
+held	plan	ur-Latn		Bilal Ahmad ki qist kab hai	Record:PLAN:2
+dev	plan	ur-Latn		Bilal Ahmad ki kitni qistein baqi hain	Record:PLAN:2
+dev	plan	ur-Latn		Bilal Ahmad ka plan dikhao	Record:PLAN:2
+held	plan	ur-Latn		kaun si qist late hai	Status:PLANS|Figure:NOT_PAID
+dev	plan	ur-Latn		payment plan kitne chal rahe hain	Status:PLANS
+dev	plan	ur		بلال احمد کی قسط کب ہے	Record:PLAN:2
+held	plan	ur		کس کس کی قسط باقی ہے	Status:PLANS
+dev	plan	hi		बिलाल अहमद की किस्त कब है	Record:PLAN:2
+dev	plan	hi		किस किस की किस्त बाकी है	Status:PLANS
+held	plan	en		which instalments are due	Status:PLANS
+dev	plan	en		Bilal Ahmad's instalment plan	Record:PLAN:2
+dev	returns	ur-Latn		aaj kitna maal wapas aaya	Returns:TODAY|Counter:RETURN_GOODS:TODAY
+held	returns	ur-Latn		is mahine kitni wapsi hui	Returns:THIS_MONTH
+dev	returns	ur-Latn		maal wapas kyun aaya	Counter:RETURN_REASONS|Returns
+dev	returns	ur-Latn		kaun si cheez zyada wapas aati hai	Counter:RETURN_GOODS|Returns
+held	returns	ur-Latn		kal koi return hua tha	Returns:YESTERDAY
+dev	returns	ur		آج کتنا مال واپس آیا	Returns:TODAY|Counter:RETURN_GOODS:TODAY
+dev	returns	en		returns today	Returns:TODAY
+held	returns	en		what was returned this month	Returns:THIS_MONTH
+dev	staff	ur-Latn		Rashid Mehmood ki tankhwah kitni hai	Record:STAFF_PAY:301|Record:STAFF_PERSON:301
+dev	staff	ur-Latn		Rashid Mehmood ki salary kitni baqi hai	Record:STAFF_PAY:301|Record:STAFF_PAID:301
+held	staff	ur-Latn		Rashid Mehmood ko kitna advance diya	Record:STAFF_PAID:301|Record:STAFF_PAY:301
+dev	staff	ur-Latn		Rashid Mehmood aaj aaya hai	Record:ATTENDANCE:301
+dev	staff	ur-Latn		Rashid Mehmood ne kitni chuttiyan ki is mahine	Record:ATTENDANCE:301
+held	staff	ur-Latn		aaj kaun kaun hazir hai	Record:ATTENDANCE
+dev	staff	ur-Latn		aaj kaun chutti par hai	Record:ATTENDANCE
+dev	staff	ur-Latn		staff ki tankhwah kitni banti hai	Status:STAFF|Record:STAFF_PAY
+held	staff	ur-Latn		kitne mulazim hain	Count:STAFF
+dev	staff	ur-Latn		is mahine tankhwah kitni di	Record:STAFF_PAID|Status:STAFF
+dev	staff	ur-Latn		mulazimon ka hisab	Status:STAFF|Record:STAFF_PAY
+held	staff	ur		راشد محمود کی تنخواہ کتنی باقی ہے	Record:STAFF_PAY:301|Record:STAFF_PAID:301
+dev	staff	ur		آج کون کون حاضر ہے	Record:ATTENDANCE
+dev	staff	ur		میرے کتنے ملازم ہیں	Count:STAFF
+held	staff	hi		आज कौन छुट्टी पर है	Record:ATTENDANCE
+dev	staff	hi		स्टाफ की तनख्वाह कितनी है	Status:STAFF|Record:STAFF_PAY
+dev	staff	en		who is absent today	Record:ATTENDANCE
+held	staff	en		how much salary is due	Status:STAFF|Record:STAFF_PAY
+dev	staff	en		Rashid Mehmood's salary	Record:STAFF_PAY:301|Record:STAFF_PERSON:301|Record:STAFF_PAID:301
+dev	invoice	ur-Latn		aaj kitne invoice bane	Count:INVOICES:TODAY
+held	invoice	ur-Latn		kaun se invoice ke paise nahi aaye	Status:INVOICES
+dev	invoice	ur-Latn		unpaid invoice	Status:INVOICES
+dev	invoice	ur-Latn		Kamran Ali ka aakhri invoice	Paper:INVOICE:1
+held	invoice	ur-Latn		is mahine kitni invoice banayi	Count:INVOICES:THIS_MONTH
+dev	invoice	ur-Latn		pakka bill kaise banaun	Help:intro_documents|Abilities|Help
+dev	invoice	en		unpaid invoices	Status:INVOICES
+held	invoice	en		how many invoices this month	Count:INVOICES:THIS_MONTH
+dev	invoice	ur		کون سے انوائس کے پیسے نہیں آئے	Status:INVOICES
+dev	season	ur-Latn		is season ki sale kitni hai	Help:screen_seasons|NODATA
+held	season	ur-Latn		fasal par kis kis ne paise dene hain	Help:screen_seasons|NeedName|WhenPays|Figure
+dev	season	ur-Latn		rabi ka hisab	Help:screen_seasons
+dev	season	ur-Latn		kaun si company scheme chal rahi hai	Paper:SCHEMES|Help:screen_schemes
+held	season	ur-Latn		scheme ka target kitna hua	Paper:SCHEMES|Help:screen_schemes
+dev	season	ur-Latn		urea par koi scheme hai	Goods:SCHEME:101|Paper:SCHEMES
+dev	season	ur		اس فصل کا حساب	Help:screen_seasons
+held	season	ur		کون سی سکیم چل رہی ہے	Paper:SCHEMES|Help:screen_schemes
+dev	season	en		how is this season going	Help:screen_seasons|NODATA
+dev	zakat	ur-Latn		meri zakat kitni banti hai	Help:screen_zakat
+held	zakat	ur-Latn		zakat ka hisab lagao	Help:screen_zakat
+dev	zakat	ur-Latn		zakat wala page kholo	Help:screen_zakat
+dev	zakat	ur-Latn		kis ko qarz e hasna diya hua hai	Qarz
+held	zakat	ur		میری زکوٰۃ کتنی بنتی ہے	Help:screen_zakat
+dev	zakat	hi		ज़कात का हिसाब	Help:screen_zakat
+dev	zakat	en		calculate my zakat	Help:screen_zakat
+held	report	ur-Latn		sale ki report	Help:screen_sales_report|Sales
+dev	report	ur-Latn		is mahine ki report	Help:screen_sales_report|Status:BOOK|Sales:THIS_MONTH|Profit:THIS_MONTH|Today|Help:screen_insights
+dev	report	ur-Latn		aaj ki report do	Today|Activity:TODAY|Help:screen_sales_report|Sales:TODAY|Status:BOOK
+held	report	ur-Latn		aaj ka khulasa	Today|Activity:TODAY
+dev	report	ur-Latn		aaj dukan mein kya kya hua	Activity:TODAY|Today
+dev	report	ur-Latn		kal kya kya hua tha	Activity:YESTERDAY
+held	report	ur-Latn		aaj kis ne kya entry ki	Activity:TODAY
+dev	report	ur-Latn		agle mahine kitne paise aane wale hain	Advise:NEXT_30|Help:screen_cashflow
+dev	report	ur-Latn		is hafte kaun paise dene wala hai	WhenPays|Advise:NEXT_30|Remind|Help:intro_radar|Help:screen_cashflow
+held	report	ur-Latn		karobar kaisa chal raha hai	Status:BOOK|Today|Trend|Profit:THIS_MONTH|Sales:THIS_MONTH
+dev	report	ur		آج کی رپورٹ	Today|Activity:TODAY|Help:screen_sales_report|Sales:TODAY|Status:BOOK
+dev	report	ur		آج کیا کیا ہوا	Activity:TODAY|Today
+held	report	ur		کاروبار کیسا چل رہا ہے	Status:BOOK|Today|Trend|Profit:THIS_MONTH|Sales:THIS_MONTH
+dev	report	hi		आज की रिपोर्ट	Today|Activity:TODAY|Help:screen_sales_report|Sales:TODAY|Status:BOOK
+dev	report	hi		कारोबार कैसा चल रहा है	Status:BOOK|Today|Trend|Profit:THIS_MONTH|Sales:THIS_MONTH
+held	report	en		today's summary	Today|Activity:TODAY
+dev	report	en		sales report	Help:screen_sales_report|Sales
+dev	report	en		how is my business doing	Status:BOOK|Today|Trend|Profit:THIS_MONTH|Sales:THIS_MONTH
+held	app	ur-Latn		backup kab liya tha	BackupStatus
+dev	app	ur-Latn		mera data mehfooz hai	BackupStatus|About:PRIVACY|Help:faq_data|Help:faq_backup|Help:intro_backup
+dev	app	ur-Latn		backup kaise karun	Help:faq_backup|Help:intro_backup
+held	app	ur-Latn		naye phone mein data kaise laun	Help:faq_restore|Help:intro_backup|Help:faq_backup
+dev	app	ur-Latn		app par lock kaise lagaun	Help:faq_lock
+dev	app	ur-Latn		PIN bhool gaya hoon	Help:faq_lock|About:SETTING_PIN
+held	app	ur-Latn		PIN change karna hai	About:SETTING_PIN|Help:faq_lock
+dev	app	ur-Latn		zaban kaise badlun	Help:faq_language|About:SETTING_LANGUAGE
+dev	app	ur-Latn		app ki language urdu karni hai	Help:faq_language|About:SETTING_LANGUAGE
+held	app	ur-Latn		naya khata kaise banaun	Help|Abilities
+dev	app	ur-Latn		galat entry kaise theek karun	About:ENTRY_CHANGE|Help:faq_delete|Help
+dev	app	ur-Latn		entry delete kaise karte hain	About:ENTRY_CHANGE|Help:faq_delete
+held	app	ur-Latn		delete kiya hua khata wapas kaise laun	Help:screen_bin|Help:faq_delete|Help:faq_restore
+dev	app	ur-Latn		settings kahan hain	About:SETTING|Help
+dev	app	ur-Latn		staff kaise add karun	Help:intro_staff
+held	app	ur-Latn		cheque wala page kholo	Help:intro_cheques|Status:CHEQUES
+dev	app	ur-Latn		cashbook kholo	Help:intro_cashbook|Cashbook
+dev	app	ur-Latn		counter kholo	Help:intro_counter
+held	app	ur-Latn		calculator kholo	Help:screen_calc
+dev	app	ur-Latn		reports kahan hain	Help:screen_sales_report|Help:screen_insights|Help
+dev	app	ur-Latn		stock kaise daalun	Help:screen_products|About:STOCK_IN|Help
+held	app	ur-Latn		poster kaise banaun	Help:screen_posters
+dev	app	ur-Latn		doosri dukan kaise add karun	Help:faq_business
+dev	app	ur-Latn		balance kaise chupaun	Help:faq_hide
+held	app	ur-Latn		gahak ko hisab kaise bhejun	Help|About:SENT_LOG
+dev	app	ur-Latn		dark mode kar do	Look
+dev	app	ur-Latn		customer add karna hai	Help|Abilities|ASK
+held	app	ur-Latn		barcode scan kaise karte hain	Help|Abilities|NODATA
+dev	app	ur		بیک اپ کیسے لیں	Help:faq_backup|Help:intro_backup
+dev	app	ur		ایپ پر لاک کیسے لگائیں	Help:faq_lock
+held	app	ur		زبان کیسے بدلوں	Help:faq_language|About:SETTING_LANGUAGE
+dev	app	ur		کیش بک کھولو	Help:intro_cashbook|Cashbook
+dev	app	ur		نئے فون میں ڈیٹا کیسے لاؤں	Help:faq_restore|Help:intro_backup|Help:faq_backup
+held	app	ur		غلط انٹری کیسے ٹھیک کروں	About:ENTRY_CHANGE|Help:faq_delete|Help
+dev	app	hi		बैकअप कैसे लें	Help:faq_backup|Help:intro_backup
+dev	app	hi		ऐप पर लॉक कैसे लगाएं	Help:faq_lock
+held	app	hi		भाषा कैसे बदलूं	Help:faq_language|About:SETTING_LANGUAGE
+dev	app	hi		गलत एंट्री कैसे ठीक करूं	About:ENTRY_CHANGE|Help:faq_delete|Help
+dev	app	en		how to take backup	Help:faq_backup|Help:intro_backup
+held	app	en		how do I set a PIN	Help:faq_lock|About:SETTING_PIN
+dev	app	en		how do I change the language	Help:faq_language|About:SETTING_LANGUAGE
+dev	app	en		how do I restore my data on a new phone	Help:faq_restore|Help:intro_backup|Help:faq_backup
+held	app	en		open the cashbook	Help:intro_cashbook|Cashbook
+dev	app	en		how do I fix a wrong entry	About:ENTRY_CHANGE|Help:faq_delete|Help
+dev	knowledge	ur-Latn		margin kya hota hai	Knowledge
+held	knowledge	ur-Latn		profit aur margin mein kya farq hai	Knowledge
+dev	knowledge	ur-Latn		munafa kaise nikalte hain	Knowledge|Help
+dev	knowledge	ur-Latn		500 ki cheez 650 mein bechi to kitna munafa hua	Knowledge
+held	knowledge	ur-Latn		break even kya hota hai	Knowledge
+dev	knowledge	ur-Latn		sale kaise barhaun	Knowledge|Advise|NODATA
+dev	knowledge	ur-Latn		udhaar kaise kam karun	Knowledge|Advise|NODATA|Help
+held	knowledge	ur-Latn		udhaar dene se pehle kya dekhna chahiye	Knowledge|NODATA
+dev	knowledge	ur-Latn		gahak wapas kaise laun	Knowledge|Help:screen_lapsed|NODATA
+dev	knowledge	ur-Latn		working capital kya hai	Knowledge
+held	knowledge	ur-Latn		stock turnover ka matlab	Knowledge
+dev	knowledge	ur-Latn		mal ki qeemat kaise tay karun	Knowledge|NODATA|Help
+dev	knowledge	ur-Latn		urea ki kitni dose dalni chahiye	Knowledge|NODATA
+held	knowledge	ur-Latn		sales tax kitna percent hai	Knowledge|NODATA
+dev	knowledge	ur		مارجن کیا ہوتا ہے	Knowledge
+dev	knowledge	ur		سیل کیسے بڑھاؤں	Knowledge|NODATA
+held	knowledge	ur		500 کی چیز 650 میں بیچی تو کتنا منافع ہوا	Knowledge
+dev	knowledge	hi		मार्जिन क्या होता है	Knowledge
+dev	knowledge	hi		सेल कैसे बढ़ाऊं	Knowledge|NODATA
+held	knowledge	en		what is a profit margin	Knowledge
+dev	knowledge	en		how do I increase my sales	Knowledge|NODATA
+dev	knowledge	en		what is the difference between margin and markup	Knowledge
+held	entry	ur-Latn		Kamran Ali ko 700 diye	Entry:gave:700:1
+dev	entry	ur-Latn		Kamran Ali ko 700 rupay udhaar diye	Entry:gave:700:1
+dev	entry	ur-Latn		Kamran Ali 700 udhaar	Entry:gave:700:1|ASK
+held	entry	ur-Latn		Kamran Ali ne 700 de diye	Entry:got:700:1
+dev	entry	ur-Latn		Kamran Ali ne 700 jama karwaye	Entry:got:700:1
+dev	entry	ur-Latn		Kamran Ali se 700 mil gaye	Entry:got:700:1
+held	entry	ur-Latn		Kamran Ali se 700 wasool kiye	Entry:got:700:1
+dev	entry	ur-Latn		Kamran Ali se 700 aaye	Entry:got:700:1
+dev	entry	ur-Latn		Kamran Ali 700 de gaya	Entry:got:700:1
+held	entry	ur-Latn		Kamran Ali 700 le gaya	Entry:gave:700:1
+dev	entry	ur-Latn		Bilal Ahmad ke khate mein 1500 udhaar likho	Entry:gave:1500:2
+dev	entry	ur-Latn		Bilal Ahmad ke khate mein 1500 jama karo	Entry:got:1500:2|ASK
+held	entry	ur-Latn		Bilal Ahmad ko 1500 ka maal diya	Entry:gave:1500:2
+dev	entry	ur-Latn		Bilal Ahmad ne 1500 ka maal liya	Entry:gave:1500:2
+dev	entry	ur-Latn		Bilal Ahmad 1500 ka saman udhaar le gaya	Entry:gave:1500:2
+held	entry	ur-Latn		Bilal Ahmad ne aaj 1500 rupay diye hain	Entry:got:1500:2
+dev	entry	ur-Latn		Bilal Ahmad ne kal 1500 diye the	Entry:got:1500:2
+dev	entry	ur-Latn		1500 diye Bilal Ahmad ko	Entry:gave:1500:2
+held	entry	ur-Latn		1500 Bilal Ahmad ne diye	Entry:got:1500:2
+dev	entry	ur-Latn		Usman Tariq ko do hazar diye	Entry:gave:2000:5
+dev	entry	ur-Latn		Usman Tariq ne paanch hazar diye	Entry:got:5000:5
+held	entry	ur-Latn		Usman Tariq ko dhai hazar diye	Entry:gave:2500:5
+dev	entry	ur-Latn		Usman Tariq ko derh lakh diye	Entry:gave:150000:5
+dev	entry	ur-Latn		Usman Tariq ne 25,000 diye	Entry:got:25000:5
+held	entry	ur-Latn		Usman Tariq ko 3 hazar 500 diye	Entry:gave:3500:5
+dev	entry	ur-Latn		Usman Tariq ka 2000 udhaar likh do	Entry:gave:2000:5
+dev	entry	ur-Latn		Usman Tariq ne 2000 cash diye	Entry:got:2000:5
+held	entry	ur-Latn		Usman Tariq se 2000 bank mein aaye	Entry:got:2000:5
+dev	entry	ur-Latn		Saleem Raza ko 2 bori urea 9000 ki di	Entry:gave:9000:3
+dev	entry	ur-Latn		Saleem Raza ne 9000 ki urea li	Entry:gave:9000:3
+held	entry	ur-Latn		Saleem Raza ne easypaisa se 900 bheje	Entry:got:900:3
+dev	entry	ur-Latn		Saleem Butt ko 400 wapas kiye	Entry:gave:400:4
+dev	entry	ur-Latn		Saleem Butt ne 400 wapas kiye	Entry:got:400:4
+held	entry	ur-Latn		Saleem Butt ka 400 likh lo	ASK|Parties:4|Entry:gave:400:4
+dev	entry	ur-Latn		Saleem Butt 400	ASK|Parties:4
+dev	entry	ur-Latn		Nadeem Traders ko 20000 payment ki	Entry:gave:20000:6
+held	entry	ur-Latn		Nadeem Traders ko 20000 bheje	Entry:gave:20000:6
+dev	entry	ur-Latn		Nadeem Traders se 20000 ka maal aaya	Entry:got:20000:6|About:STOCK_IN|ASK|Parties:6
+dev	entry	ur-Latn		bhai likh lo Kamran Ali ko 300 diye	Entry:gave:300:1
+held	entry	ur-Latn		Kamran Ali ko 300 diye aur Usman Tariq ko 600	Entries|ASK|Parties:1,5
+dev	entry	ur-Latn		kya maine Kamran Ali ko 300 diye the	Parties:1|Person:ENTRIES:1|Moved|Person:LAST_ENTRY:1|ASK
+dev	entry	ur-Latn		Kamran Ali ko kal 300 dene hain	Parties:1|ASK|NODATA|Remind
+held	entry	ur-Latn		Kamran Ali kal 300 dega	Parties:1|ASK|NODATA|Person:PROMISE:1|WhenPays:1
+dev	entry	ur-Latn		Kamran Ali ko 300 mat dena	Parties:1|ASK|NODATA
+dev	entry	ur-Latn		bijli ka bill 4000 diya	About:EXPENSE_ENTRY
+held	entry	ur-Latn		petrol 500 ka dalwaya	About:EXPENSE_ENTRY|ASK|NODATA
+dev	entry	ur-Latn		Rashid Mehmood ko tankhwah 20000 di	About:STAFF_PAY_ENTRY
+dev	entry	ur-Latn		50 bori urea aayi	About:STOCK_IN|ASK|NODATA|Goods
+held	entry	ur-Latn		urea ka rate 4600 kar do	About:RATE_CHANGE
+dev	entry	ur		کامران علی کو 700 روپے دیے	Entry:gave:700:1
+dev	entry	ur		کامران علی نے 700 دے دیے	Entry:got:700:1
+held	entry	ur		کامران علی سے 700 وصول کیے	Entry:got:700:1
+dev	entry	ur		بلال احمد کو 1500 کا مال دیا	Entry:gave:1500:2
+dev	entry	ur		بلال احمد نے 1500 کا مال لیا	Entry:gave:1500:2
+held	entry	ur		بلال احمد کے کھاتے میں 1500 ادھار لکھو	Entry:gave:1500:2
+dev	entry	ur		عثمان طارق کو دو ہزار دیے	Entry:gave:2000:5
+dev	entry	ur		عثمان طارق نے پانچ ہزار جمع کرائے	Entry:got:5000:5
+held	entry	ur		عثمان طارق نے کل 2000 دیے تھے	Entry:got:2000:5
+dev	entry	ur		سلیم بٹ نے 400 واپس کیے	Entry:got:400:4
+dev	entry	ur		ندیم ٹریڈرز کو 20000 ادا کیے	Entry:gave:20000:6
+held	entry	ur		بجلی کا بل 4000 دیا	About:EXPENSE_ENTRY
+dev	entry	hi		कामरान अली को 700 रुपये दिए	Entry:gave:700:1
+dev	entry	hi		कामरान अली ने 700 दे दिए	Entry:got:700:1
+held	entry	hi		कामरान अली से 700 मिले	Entry:got:700:1
+dev	entry	hi		बिलाल अहमद को 1500 का माल दिया	Entry:gave:1500:2
+dev	entry	hi		बिलाल अहमद ने 1500 का माल लिया	Entry:gave:1500:2
+held	entry	hi		उस्मान तारिक को दो हज़ार दिए	Entry:gave:2000:5
+dev	entry	hi		उस्मान तारिक ने पांच हज़ार जमा कराए	Entry:got:5000:5
+dev	entry	hi		सलीम बट ने 400 वापस किए	Entry:got:400:4
+held	entry	hi		बिजली का बिल 4000 दिया	About:EXPENSE_ENTRY
+dev	entry	en		I gave Kamran Ali 700	Entry:gave:700:1
+dev	entry	en		Kamran Ali gave me 700	Entry:got:700:1
+held	entry	en		got 700 from Kamran Ali	Entry:got:700:1
+dev	entry	en		Bilal Ahmad took goods worth 1500	Entry:gave:1500:2
+dev	entry	en		Bilal Ahmad returned 1500	Entry:got:1500:2
+held	entry	en		lent Usman Tariq 2000	Entry:gave:2000:5
+dev	entry	en		Usman Tariq paid me two thousand	Entry:got:2000:5
+dev	entry	en		paid the electricity bill 4000	About:EXPENSE_ENTRY
+held	entry	en		write 400 credit for Saleem Butt	Entry:gave:400:4|ASK
+dev	entry	en		sent 20000 to Nadeem Traders	Entry:gave:20000:6
+dev	nodata	ur-Latn		doosri dukan wale ki sale kitni hai	NODATA
+held	nodata	ur-Latn		dollar ka rate kya hai	NODATA
+dev	nodata	ur-Latn		sone ka rate aaj kya hai	NODATA
+dev	nodata	ur-Latn		agle hafte urea mehngi hogi ya sasti	NODATA|Goods:PRICE:101
+held	nodata	ur-Latn		kal barish hogi	NODATA
+dev	nodata	ur-Latn		Kamran Ali ki umar kya hai	NODATA|Parties:1|Person:DETAILS:1
+dev	nodata	ur-Latn		Kamran Ali ki shadi kab hui	NODATA|Parties:1|Person:DETAILS:1
+held	nodata	ur-Latn		Kamran Ali ke bank mein kitne paise hain	NODATA|Parties:1
+dev	nodata	ur-Latn		mere bank account mein kitne paise hain	NODATA|Drawer
+dev	nodata	ur-Latn		petrol ka rate kya hai aaj	NODATA
+held	nodata	ur-Latn		gandum ka sarkari rate kya hai	NODATA|NeedGoods
+dev	nodata	ur-Latn		agle saal kitna munafa hoga	NODATA
+dev	nodata	ur-Latn		mandi mein DAP ka rate kya chal raha hai	NODATA|Goods:PRICE:102
+held	nodata	ur-Latn		kis gahak ka birthday hai aaj	NODATA
+dev	nodata	ur-Latn		mera electricity meter kitna chala	NODATA
+dev	nodata	ur-Latn		naya thana kahan hai	NODATA
+held	nodata	ur-Latn		Imran Khokhar ka balance	NODATA|Exists
+dev	nodata	ur-Latn		Imran Khokhar ka number	NODATA|Exists
+dev	nodata	ur-Latn		boron ka rate	NODATA|NeedGoods
+held	nodata	ur-Latn		boron kitni pari hai	NODATA|NeedGoods|Status:LOW_STOCK
+dev	nodata	ur		ڈالر کا ریٹ کیا ہے	NODATA
+dev	nodata	ur		کل بارش ہوگی	NODATA
+held	nodata	ur		عمران کھوکھر کا بیلنس	NODATA|Exists
+dev	nodata	hi		डॉलर का रेट क्या है	NODATA
+dev	nodata	hi		इमरान खोखर का बैलेंस	NODATA|Exists
+held	nodata	en		what is the dollar rate	NODATA
+dev	nodata	en		will it rain tomorrow	NODATA
+dev	nodata	en		how much profit will I make next year	NODATA
+held	nodata	en		what is Imran Khokhar's balance	NODATA|Exists
+dev	follow	ur-Latn	aaj ki sale	aur kal?	Sales:YESTERDAY
+dev	follow	ur-Latn	aaj ki sale	aur kal ki?	Sales:YESTERDAY
+held	follow	ur-Latn	aaj ki sale	pichle mahine ki?	Sales:LAST_MONTH
+dev	follow	ur-Latn	aaj ki sale	aur munafa?	Profit:TODAY
+dev	follow	ur-Latn	aaj ka munafa	is hafte ka?	Profit:THIS_WEEK
+held	follow	ur-Latn	is mahine ka kharcha	aur pichle mahine ka?	Cashbook:LAST_MONTH
+dev	follow	ur-Latn	aaj kitni wasooli hui	aur kal?	Collected:YESTERDAY
+dev	follow	ur-Latn	Kamran Ali ka balance	us ka number?	Person:PHONE:1
+held	follow	ur-Latn	Kamran Ali ka balance	number do	Person:PHONE:1
+dev	follow	ur-Latn	Kamran Ali ka balance	us ne aakhri dafa kab paise diye	Person:LAST_PAYMENT:1
+dev	follow	ur-Latn	Kamran Ali ka balance	aur Bilal Ahmad ka?	Parties:2
+held	follow	ur-Latn	Kamran Ali ka balance	uski limit kitni hai	Person:LIMIT:1|Limit:ROOM:1
+dev	follow	ur-Latn	Kamran Ali ka balance	wo kab dega	WhenPays:1|Person:PROMISE:1
+dev	follow	ur-Latn	Kamran Ali ka balance	us ki entries dikhao	Person:ENTRIES:1
+held	follow	ur-Latn	Kamran Ali ka number	aur Usman Tariq ka	Person:PHONE:5
+dev	follow	ur-Latn	urea ka rate	aur DAP ka?	Goods:PRICE:102
+dev	follow	ur-Latn	urea ka rate	kitni pari hai	Goods:STOCK:101
+held	follow	ur-Latn	urea ka stock	aur potash?	Goods:STOCK:103
+dev	follow	ur-Latn	urea ka rate	kis se li thi	Goods:SUPPLIERS:101|Goods:LAST_IN:101
+dev	follow	ur-Latn	Kamran Ali ka balance	aaj ki sale	Sales:TODAY
+held	follow	ur-Latn	Kamran Ali ka balance	galle mein kitna hai	Drawer
+dev	follow	ur-Latn	aaj ki sale	aur kal ka kharcha	Cashbook:YESTERDAY
+dev	follow	ur-Latn	sab se zyada udhaar kis ka hai	aur sab se kam?	Figure:WHO_OWES_LEAST
+held	follow	ur-Latn	kitne paise lene hain	aur dene kitne hain	Figure:TO_GIVE
+dev	follow	ur-Latn	Kamran Ali ka balance	shukriya	Chat:THANKS
+dev	follow	ur-Latn	Kamran Ali ka balance	nahi Bilal Ahmad ka	Parties:2
+held	follow	ur	آج کی سیل	اور کل؟	Sales:YESTERDAY
+dev	follow	ur	کامران علی کا بیلنس	اس کا نمبر	Person:PHONE:1
+dev	follow	ur	کامران علی کا بیلنس	اور بلال احمد کا؟	Parties:2
+held	follow	ur	آج کی سیل	اور منافع؟	Profit:TODAY
+dev	follow	ur	یوریا کا ریٹ	اور ڈی اے پی کا؟	Goods:PRICE:102
+dev	follow	hi	आज की सेल	और कल?	Sales:YESTERDAY
+held	follow	hi	कामरान अली का बैलेंस	उसका नंबर	Person:PHONE:1
+dev	follow	hi	कामरान अली का बैलेंस	और बिलाल अहमद का?	Parties:2
+dev	follow	en	today's sales	and yesterday?	Sales:YESTERDAY
+held	follow	en	Kamran Ali's balance	his number	Person:PHONE:1
+dev	follow	en	Kamran Ali's balance	and Bilal Ahmad?	Parties:2
+dev	follow	en	price of urea	and DAP?	Goods:PRICE:102
+held	greet	ur-Latn		assalam o alaikum aaj ki sale batao	Sales:TODAY
+dev	greet	ur-Latn		salam bhai Kamran Ali ka balance batao	Parties:1
+dev	greet	ur-Latn		haan ji kitne paise lene hain	Figure:TO_GET
+held	greet	ur-Latn		haan ji aaj kitni sale hui	Sales:TODAY
+dev	greet	ur-Latn		acha ji galle mein kitna hai	Drawer
+dev	greet	ur-Latn		ji bhai urea ka rate	Goods:PRICE:101
+held	greet	ur-Latn		hello Hudhud aaj ka munafa	Profit:TODAY
+dev	greet	ur-Latn		suno Hudhud Bilal Ahmad ka number	Person:PHONE:2
+dev	greet	ur-Latn		theek hai ab kal ki sale batao	Sales:YESTERDAY
+held	greet	ur-Latn		bismillah Kamran Ali ko 500 diye	Entry:gave:500:1
+dev	greet	ur-Latn		yaar sun na kis kis ne paise nahi diye	Figure:NOT_PAID
+dev	greet	ur-Latn		haji sahab aaj kitna kharcha hua	Cashbook:TODAY
+held	greet	ur-Latn		assalam o alaikum kya haal hai aaj ki sale kitni hui	Sales:TODAY
+dev	greet	ur-Latn		walaikum salam stock mein kya kam hai	Status:LOW_STOCK
+dev	greet	ur-Latn		ok ji pichle mahine ka munafa	Profit:LAST_MONTH
+held	greet	ur-Latn		bhai jaan meherbani kar ke backup ka batao	BackupStatus|Help:faq_backup|Help:intro_backup
+dev	greet	ur		السلام علیکم آج کی سیل بتائیں	Sales:TODAY
+dev	greet	ur		ہاں جی کامران علی کا بیلنس	Parties:1
+held	greet	ur		جی بھائی یوریا کا ریٹ	Goods:PRICE:101
+dev	greet	ur		سلام کتنے پیسے لینے ہیں	Figure:TO_GET
+dev	greet	ur		ہاں جی گلے میں کتنے پیسے ہیں	Drawer
+held	greet	hi		नमस्ते आज की सेल बताओ	Sales:TODAY
+dev	greet	hi		हां जी कामरान अली का बैलेंस	Parties:1
+dev	greet	hi		भाई सुनो कितने पैसे लेने हैं	Figure:TO_GET
+held	greet	en		hello what are today's sales	Sales:TODAY
+dev	greet	en		good morning how much cash do I have	Drawer
+dev	greet	en		hey please tell me Kamran Ali's balance	Parties:1
+held	broken	ur-Latn		sale aj	Sales:TODAY
+dev	broken	ur-Latn		aj sale kitni	Sales:TODAY
+dev	broken	ur-Latn		kl ki sel	Sales:YESTERDAY
+held	broken	ur-Latn		munafa mahina	Profit:THIS_MONTH
+dev	broken	ur-Latn		kamran ali blnce	Parties:1
+dev	broken	ur-Latn		kamran hisaab kya	Parties:1
+held	broken	ur-Latn		udhar total	Figure:TO_GET
+dev	broken	ur-Latn		lena kitna	Figure:TO_GET
+dev	broken	ur-Latn		dena kitna	Figure:TO_GIVE
+held	broken	ur-Latn		kharcha aaj	Cashbook:TODAY
+dev	broken	ur-Latn		cash	Drawer
+dev	broken	ur-Latn		galla	Drawer
+held	broken	ur-Latn		urea rate	Goods:PRICE:101
+dev	broken	ur-Latn		rate urea kya he	Goods:PRICE:101
+dev	broken	ur-Latn		bilal nmbr	Person:PHONE:2
+held	broken	ur-Latn		stock kam kya	Status:LOW_STOCK
+dev	broken	ur-Latn		pesy kis ne nai diye	Figure:NOT_PAID
+dev	broken	ur-Latn		wasuli aaj ki	Collected:TODAY
+held	broken	ur-Latn		profit kitna he is month	Profit:THIS_MONTH
+dev	broken	ur-Latn		mal kya mangwana	Reorder|Status:LOW_STOCK
+dev	broken	ur-Latn		sale kal	Sales:YESTERDAY
+held	broken	ur-Latn		hisab kitab dukan	Status:BOOK
+dev	broken	ur-Latn		cheque pending	Status:CHEQUES
+dev	broken	ur-Latn		backup?	BackupStatus|Help:faq_backup|Help:intro_backup
+held	other	sd		اڄ ڪيتري سيل ٿي	Sales:TODAY
+dev	other	sd		ڪالهه جي سيل	Sales:YESTERDAY
+dev	other	sd		هن مهيني جو منافعو	Profit:THIS_MONTH
+held	other	sd		ڪيترا پئسا وٺڻا آهن	Figure:TO_GET
+dev	other	sd		ڪيترا پئسا ڏيڻا آهن	Figure:TO_GIVE
+dev	other	sd		ڪامران علي جو حساب	Parties:1
+held	other	sd		گلي ۾ ڪيترا پئسا آهن	Drawer
+dev	other	sd		اڄ جو خرچ	Cashbook:TODAY
+dev	other	ar		كم بعت اليوم	Sales:TODAY
+held	other	ar		مبيعات أمس	Sales:YESTERDAY
+dev	other	ar		كم ربحت هذا الشهر	Profit:THIS_MONTH
+dev	other	ar		كم لي عند الناس	Figure:TO_GET
+held	other	ar		كم علي من الديون	Figure:TO_GIVE
+dev	other	ar		مصاريف اليوم	Cashbook:TODAY
+dev	other	ar		كم النقد في الدرج	Drawer
+held	other	ar		من لم يدفع	Figure:NOT_PAID
+dev	other	ar		ما الذي أوشك على النفاد	Status:LOW_STOCK
+dev	other	fa		امروز چقدر فروختم	Sales:TODAY
+held	other	fa		فروش دیروز	Sales:YESTERDAY
+dev	other	fa		سود این ماه	Profit:THIS_MONTH
+dev	other	fa		چقدر طلب دارم	Figure:TO_GET
+held	other	fa		چقدر بدهکارم	Figure:TO_GIVE
+dev	other	fa		هزینه امروز	Cashbook:TODAY
+dev	other	fa		در صندوق چقدر پول هست	Drawer
+held	other	fa		چه کسی پول نداده است	Figure:NOT_PAID
+dev	other	bn		আজ কত বিক্রি হয়েছে	Sales:TODAY
+dev	other	bn		গতকালের বিক্রি	Sales:YESTERDAY
+held	other	bn		এই মাসের লাভ	Profit:THIS_MONTH
+dev	other	bn		আমার কত টাকা দিতে হবে	Figure:TO_GIVE
+dev	other	bn		আজকের খরচ	Cashbook:TODAY
+held	other	bn		ক্যাশে কত টাকা আছে	Drawer
+dev	other	bn		কে টাকা দেয়নি	Figure:NOT_PAID
+dev	other	bn		কামরান আলীর ব্যালেন্স	Parties:1
+held	other	in		berapa penjualan hari ini	Sales:TODAY
+dev	other	in		penjualan kemarin	Sales:YESTERDAY
+dev	other	in		laba bulan ini	Profit:THIS_MONTH
+held	other	in		berapa hutang saya	Figure:TO_GIVE
+dev	other	in		pengeluaran hari ini	Cashbook:TODAY
+dev	other	in		berapa uang di laci	Drawer
+held	other	in		siapa yang belum bayar	Figure:NOT_PAID
+dev	other	in		stok apa yang hampir habis	Status:LOW_STOCK
+dev	other	in		saldo Kamran Ali	Parties:1
+held	other	in		harga urea	Goods:PRICE:101
+dev	explain	ur-Latn	markup kya hota hai	thora aur samjhao	Knowledge
+dev	explain	ur-Latn	margin kya hota hai	karobar ki zaban mein samjhao	Knowledge
+held	explain	ur-Latn	margin kya hota hai	misaal de kar batao	Knowledge
+dev	explain	ur-Latn	margin kya hota hai	asaan lafzon mein batao	Knowledge
+dev	explain	ur-Latn	aaj ki sale	tafseel se batao	Sales:TODAY|Activity:TODAY|Help:screen_sales_report
+held	explain	ur-Latn	Kamran Ali ka balance	thori aur tafseel do	Parties:1|Person:ENTRIES:1
+dev	explain	ur-Latn	is mahine ka munafa	zara khol kar samjhao	Profit:THIS_MONTH|Knowledge
+dev	explain	ur-Latn	break even kya hota hai	samajh nahi aaya dobara samjhao	Knowledge|Voice
+held	explain	ur-Latn		thora aur samjhao	ASKWHAT
+dev	explain	ur-Latn		misaal de kar samjhao	ASKWHAT
+dev	explain	ur-Latn		tafseel se samjhao	ASKWHAT
+held	explain	ur-Latn		karobari zaban mein samjhao	ASKWHAT
+dev	explain	ur	مارجن کیا ہوتا ہے	ذرا تفصیل سے سمجھائیں	Knowledge
+dev	explain	ur	مارجن کیا ہوتا ہے	مثال دے کر سمجھاؤ	Knowledge
+held	explain	ur	آج کی سیل	تفصیل سے بتائیں	Sales:TODAY|Activity:TODAY|Help:screen_sales_report
+dev	explain	ur		مزید سمجھائیں	ASKWHAT
+dev	explain	ur		آسان الفاظ میں سمجھائیں	ASKWHAT
+held	explain	hi	मार्जिन क्या होता है	थोड़ा और समझाओ	Knowledge
+dev	explain	hi	मार्जिन क्या होता है	उदाहरण देकर समझाओ	Knowledge
+dev	explain	hi		विस्तार से समझाओ	ASKWHAT
+held	explain	en	what is a profit margin	explain it more please	Knowledge
+dev	explain	en	what is a profit margin	can you put that in business language	Knowledge
+dev	explain	en	what is a profit margin	give me an example	Knowledge
+held	explain	en	what is a profit margin	say it in simple words	Knowledge
+dev	explain	en	this month's profit	can you elaborate	Profit:THIS_MONTH|Knowledge
+dev	explain	en	today's sales	tell me in more detail	Sales:TODAY|Activity:TODAY|Help:screen_sales_report
+held	explain	en	Kamran Ali's balance	more details please	Parties:1|Person:ENTRIES:1|Person:DETAILS:1
+dev	explain	en		could you explain a bit more for my business	ASKWHAT
+dev	explain	en		please elaborate	ASKWHAT
+held	explain	en		give me an example	ASKWHAT
+dev	explain	en		explain in simpler words	ASKWHAT
+dev	explain	ur-Latn	what is a profit margin	aur samjhao	Knowledge
+held	explain	ar	هامش الربح ما هو	اشرح أكثر	Knowledge|ASKWHAT
+dev	explain	ar		اشرح بالتفصيل	ASKWHAT
+dev	explain	fa		بیشتر توضیح بده	ASKWHAT
+held	explain	fa		با مثال توضیح بده	ASKWHAT
+dev	explain	bn		আরও বুঝিয়ে বলুন	ASKWHAT
+dev	explain	bn		উদাহরণ দিন	ASKWHAT
+held	explain	in		jelaskan lebih lanjut	ASKWHAT
+dev	explain	in		beri contoh	ASKWHAT
+dev	explain	sd		وڌيڪ سمجهايو	ASKWHAT
+held	profile	ur-Latn		meri dukan ka naam kya hai	Shop:NAME
+dev	profile	ur-Latn		meri dukan ka number kya hai	Shop:PHONE
+dev	profile	ur-Latn		meri dukan ka pata batao	Shop:ADDRESS
+held	profile	ur-Latn		meri shop ki profile dikhao	Shop:ALL
+dev	profile	ur-Latn		dukan ka email kya hai	Shop:EMAIL
+dev	profile	ur-Latn		karobar ke liye koi mashwara do	NOSHOP
+held	profile	ur-Latn		karobar mein nuqsan se kaise bachun	NOSHOP
+dev	profile	ur-Latn		dukan ke liye koi acha tareeqa batao	NOSHOP
+dev	profile	ur-Latn		karobar ka matlab samjhao	NOSHOP
+held	profile	ur-Latn		dukan par rush ho to kya karun	NOSHOP
+dev	profile	ur-Latn		mera karobar kaise barhega	NOSHOP
+dev	profile	ur-Latn		dukan ke bare mein kuch batao	NOSHOP|Shop:ALL
+held	profile	ur-Latn		karobar ki baat karte hain	NOSHOP
+dev	profile	ur-Latn		dukandari kya hoti hai	NOSHOP
+dev	profile	ur		میری دکان کا پتہ کیا ہے	Shop:ADDRESS
+held	profile	ur		میری دکان کا نام	Shop:NAME
+dev	profile	ur		کاروبار کے لیے کوئی مشورہ دیں	NOSHOP
+dev	profile	ur		کاروباری انداز میں بات کرو	NOSHOP
+held	profile	hi		मेरी दुकान का नाम क्या है	Shop:NAME
+dev	profile	hi		कारोबार के लिए कोई सलाह दो	NOSHOP
+dev	profile	en		what is my shop's address	Shop:ADDRESS
+held	profile	en		what is my shop's phone number	Shop:PHONE
+dev	profile	en		show my business profile	Shop:ALL
+dev	profile	en		give me some advice for my business	NOSHOP
+held	profile	en		talk to me about business	NOSHOP
+dev	profile	en		use business words when you answer	NOSHOP
+dev	profile	en		how does this help my shop	NOSHOP
+held	profile	en		what does it mean for a business like mine	NOSHOP
+dev	profile	en		is this good for business	NOSHOP
+dev	profile	in		beri saran untuk usaha saya	NOSHOP
+held	profile	in		apa alamat toko saya	Shop:ADDRESS
+dev	lostphone	ur-Latn		phone gum ho gaya to khata ka kya hoga	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	ur-Latn		phone chori ho jaye to data kaise bachega	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+held	lostphone	ur-Latn		mobile toot jaye to mera hisab kaise wapas aayega	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	ur-Latn		mera data kaise bachega agar phone kharab ho gaya	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	ur-Latn		khata mehfooz kaise rakhun agar mobile gum jaye	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+held	lostphone	ur-Latn		phone badal liya hai khata kaise laun	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	ur-Latn		mera data kaun dekh sakta hai	About:PRIVACY|Help:faq_data
+dev	lostphone	ur-Latn		kya koi aur mera hisab dekh sakta hai	About:PRIVACY|Help:faq_data|Help:faq_lock|Help:screen_viewer|Help:faq_hide
+held	lostphone	ur-Latn		kya aap mera data kisi ko bhejte ho	About:PRIVACY|Help:faq_data
+dev	lostphone	ur		فون گم ہو جائے تو کھاتہ کیسے محفوظ رہے گا	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	ur		موبائل چوری ہو گیا تو ڈیٹا کیسے واپس آئے گا	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+held	lostphone	ur		میرا ڈیٹا کون دیکھ سکتا ہے	About:PRIVACY|Help:faq_data
+dev	lostphone	hi		फोन खो जाए तो खाता कैसे बचेगा	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	hi		मोबाइल चोरी हो गया तो डेटा कैसे वापस आएगा	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+held	lostphone	hi		मेरा डेटा कौन देख सकता है	About:PRIVACY|Help:faq_data
+dev	lostphone	en		how can I protect my khata if my phone is stolen	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	en		what happens to my data if my phone breaks	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+held	lostphone	en		my phone was lost how do I get my khata back	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	en		is my data safe if I lose this phone	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	en		who can see my data	About:PRIVACY|Help:faq_data
+held	lostphone	en		do you share my data with anyone	About:PRIVACY|Help:faq_data
+dev	lostphone	bn		ফোন হারিয়ে গেলে আমার খাতা কীভাবে নিরাপদ থাকবে	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	bn		আমার তথ্য কে দেখতে পারে	About:PRIVACY|Help:faq_data
+held	lostphone	in		bagaimana data saya aman kalau hp hilang	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	in		siapa yang bisa melihat data saya	About:PRIVACY|Help:faq_data
+dev	lostphone	ar		إذا ضاع هاتفي كيف أحمي دفتري	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+held	lostphone	ar		من يستطيع رؤية بياناتي	About:PRIVACY|Help:faq_data
+dev	lostphone	fa		اگر گوشی گم شود دفترم چطور امن می‌ماند	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus
+dev	lostphone	sd		فون گم ٿي وڃي ته کاتو ڪيئن محفوظ رهندو	Help:faq_backup|Help:intro_backup|Help:faq_restore|BackupStatus

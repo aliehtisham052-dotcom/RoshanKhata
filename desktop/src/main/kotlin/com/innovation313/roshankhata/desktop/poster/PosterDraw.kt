@@ -39,7 +39,10 @@ object PosterDraw {
      * occasion's design. [context] speaks the poster's language: its words,
      * its locale and whether it reads from the right.
      */
-    fun image(context: Context, input: PosterInput): BufferedImage {
+    fun image(context: Context, input: PosterInput): BufferedImage = drawn(context, input).first
+
+    /** [image], and whether the owner's message was too long for the design: it then ends in dots on the poster (S-10). */
+    fun drawn(context: Context, input: PosterInput): Pair<BufferedImage, Boolean> {
         val canvas = Canvas(WIDTH, HEIGHT)
         val page = PosterKit.Page(
             context, canvas, context.locale, context.rtl, input.title, input.message,
@@ -48,7 +51,7 @@ object PosterDraw {
             email = input.email, whatsapp = input.whatsapp, dialing = context.settings.country().dialing
         )
         PosterDesigns.draw(input.occasion, page)
-        return canvas.picture(WIDTH, HEIGHT)
+        return canvas.picture(WIDTH, HEIGHT) to page.messageCut
     }
 }
 

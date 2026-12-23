@@ -49,7 +49,7 @@
     <string name="waris_show_code_steps">على هاتف %1$s افتح %2$s ← %3$s ← مسح رمز المالك. ثم اضغط الزر أدناه وامسح الرمز الذي يظهر على هاتفه.</string>
     <string name="waris_scan_heir">امسح رمز %1$s</string>
     <string name="waris_code_wrong">هذا ليس الرمز الصحيح. اطلب منه أن يعرض رمزه مجددًا، وامسحه من هذا الهاتف.</string>
-    <string name="waris_heir_added">%1$s أصبح وارثك الآن. أُرسلت نسخة مقفلة من دفترك.</string>
+    <string name="waris_heir_added">\u200F%1$s أصبح وارثك الآن. أُرسلت نسخة مقفلة من دفترك.</string>
     <string name="waris_update_copy">حدّث النسخة الآن</string>
     <string name="waris_copy_line">آخر نسخة: %1$s · %2$s</string>
     <string name="waris_copy_none">لم تُرسل أي نسخة بعد.</string>
@@ -153,12 +153,12 @@
     <string name="followup_title">المتابعة</string>
     <string name="followup_subtitle">ممن تُحصّل — من حلّ وعده أولًا، ثم المتأخرون في الدفع</string>
     <plurals name="followup_summary">
-        <item quantity="zero">%1$d عميل مدين لك · الإجمالي %2$s</item>
-        <item quantity="one">عميل واحد مدين لك · الإجمالي %2$s</item>
-        <item quantity="two">عميلان مدينان لك · الإجمالي %2$s</item>
-        <item quantity="few">%1$d عملاء مدينون لك · الإجمالي %2$s</item>
-        <item quantity="many">%1$d عميلًا مدينون لك · الإجمالي %2$s</item>
-        <item quantity="other">%1$d عميل مدين لك · الإجمالي %2$s</item>
+        <item quantity="zero">%1$d عميل مدين لي · الإجمالي %2$s</item>
+        <item quantity="one">عميل واحد مدين لي · الإجمالي %2$s</item>
+        <item quantity="two">عميلان مدينان لي · الإجمالي %2$s</item>
+        <item quantity="few">%1$d عملاء مدينون لي · الإجمالي %2$s</item>
+        <item quantity="many">%1$d عميلًا مدينون لي · الإجمالي %2$s</item>
+        <item quantity="other">%1$d عميل مدين لي · الإجمالي %2$s</item>
     </plurals>
     <plurals name="followup_last_ago">
         <item quantity="zero">آخر معاملة قبل %1$d يوم</item>
@@ -185,7 +185,7 @@
         <item quantity="other">متأخر في السداد — الآن %1$d يوم، عادةً ~%2$d</item>
     </plurals>
     <string name="followup_today">تمت معاملة اليوم</string>
-    <string name="followup_empty">لا أحد مدين لك الآن — الكل مُسوّى.</string>
+    <string name="followup_empty">لا أحد عليه دين الآن — الكل مُسوّى.</string>
     <string name="coach_title_followup">المتابعة</string>
     <string name="coach_desc_followup">كل المدينين، الأقدم أولاً — مع تذكير واتساب بنقرة واحدة لكل منهم.</string>
     <string name="coach_title_backup">النسخ الاحتياطي</string>
@@ -277,7 +277,7 @@
     <string name="enter_name">يرجى إدخال الاسم</string>
     <string name="enter_valid_amount">يرجى إدخال مبلغ صحيح</string>
     <string name="twin_entry_title">مُسجَّل اليوم بالفعل؟</string>
-    <string name="twin_entry_body">%1$s (%2$s) مُسجَّل بالفعل في دفتر هذا العميل اليوم، في %3$s.\n\nإذا كان المبلغ نفسه فلا داعي لتسجيله مرة أخرى.</string>
+    <string name="twin_entry_body">\u200F%1$s (%2$s) مُسجَّل بالفعل في دفتر هذا العميل اليوم، في %3$s.\n\nإذا كان المبلغ نفسه فلا داعي لتسجيله مرة أخرى.</string>
     <string name="twin_entry_add">أضِف على أي حال</string>
 
     <string name="recycle_bin">سلة المحذوفات</string>
@@ -378,17 +378,17 @@
     <string name="remind_whatsapp">واتساب</string>
     <string name="remind_sms">رسالة نصية</string>
     <string name="reminder_preview_help">اقرأها قبل الإرسال. يمكنك تعديل أي شيء هنا — سيسلّمها روشن كهاتا إلى واتساب أو تطبيق الرسائل، وأنت تضغط إرسال بنفسك.</string>
-    <string name="reminder_they_owe">%1$s\n\nتذكير ودّي بوجود مبلغ مستحق على حسابكم.\n\nالمبلغ المستحق: *%2$s*%3$s\n\nنرجو ترتيب السداد في أقرب وقت. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nشكرًا لكم.</string>
-    <string name="reminder_they_owe_by_date">%1$s\n\nتذكير ودّي بوجود مبلغ مستحق على حسابكم.\n\nالمبلغ المستحق: *%2$s*%4$s\nالتاريخ المتفق عليه: *%3$s*\n\nنرجو السداد بحلول التاريخ المتفق عليه. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nشكرًا لكم.</string>
+    <string name="reminder_they_owe">\u200F%1$s\n\nتذكير ودّي بوجود مبلغ مستحق على حسابكم.\n\nالمبلغ المستحق: *%2$s*%3$s\n\nنرجو ترتيب السداد في أقرب وقت. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nشكرًا لكم.</string>
+    <string name="reminder_they_owe_by_date">\u200F%1$s\n\nتذكير ودّي بوجود مبلغ مستحق على حسابكم.\n\nالمبلغ المستحق: *%2$s*%4$s\nالتاريخ المتفق عليه: *%3$s*\n\nنرجو السداد بحلول التاريخ المتفق عليه. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nشكرًا لكم.</string>
     <string name="reminder_step_gentle">لطيف</string>
     <string name="reminder_step_plain">واضح</string>
     <string name="reminder_step_serious">جاد</string>
-    <string name="reminder_step2">%1$s\n\nنكتب إليكم بخصوص المبلغ المستحق على حسابكم، متابعةً لتذكيرنا بتاريخ %3$s.\n\nالمبلغ المستحق: *%2$s*%4$s\n\nنرجو السداد هذا الأسبوع، أو إبلاغنا بالموعد الذي يناسبكم. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nشكرًا لكم.</string>
-    <string name="reminder_step3">%1$s\n\nما زال على حسابكم مبلغ غير مسدد.\n\nالمبلغ المستحق: *%2$s*%3$s\n\nنرجو السداد الآن، أو إبلاغنا بالتاريخ الذي ستسددون فيه حتى نتمكن من تسوية الحساب. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nنشكر لكم تفهمكم.</string>
+    <string name="reminder_step2">\u200F%1$s\n\nنكتب إليكم بخصوص المبلغ المستحق على حسابكم، متابعةً لتذكيرنا بتاريخ %3$s.\n\nالمبلغ المستحق: *%2$s*%4$s\n\nنرجو السداد هذا الأسبوع، أو إبلاغنا بالموعد الذي يناسبكم. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nشكرًا لكم.</string>
+    <string name="reminder_step3">\u200F%1$s\n\nما زال على حسابكم مبلغ غير مسدد.\n\nالمبلغ المستحق: *%2$s*%3$s\n\nنرجو السداد الآن، أو إبلاغنا بالتاريخ الذي ستسددون فيه حتى نتمكن من تسوية الحساب. وإن كنتم قد سددتم، فنرجو إرسال تاريخ الدفع والإيصال أو رقم العملية لنطابقه مع حسابكم.\n\nنشكر لكم تفهمكم.</string>
     <string name="reminder_ref">المرجع: %1$s</string>
     <string name="reminder_greeting">عميلنا العزيز *%1$s*،</string>
     <string name="reminder_greeting_neutral">عميلنا العزيز،</string>
-    <string name="reminder_i_owe">%1$s\n\nبحسب سجلاتنا، لكم علينا مبلغ *%2$s*.\n\nسنسدده قريبًا إن شاء الله. وإن اختلف حسابكم عن حسابنا فنرجو إخبارنا.\n\nشكرًا لكم.</string>
+    <string name="reminder_i_owe">\u200F%1$s\n\nبحسب سجلاتنا، لكم علينا مبلغ *%2$s*.\n\nسنسدده قريبًا إن شاء الله. وإن اختلف حسابكم عن حسابنا فنرجو إخبارنا.\n\nشكرًا لكم.</string>
     <string name="send_reminder">إرسال تذكير</string>
     <string name="open_whatsapp">فتح واتساب</string>
     <string name="open_sms">فتح الرسائل</string>
@@ -545,6 +545,9 @@
     <string name="edit_cheque">تعديل الشيك</string>
     <string name="cheque_reopen">إعادته إلى قيد الانتظار</string>
     <string name="cheque_reopened">الشيك قيد الانتظار مرة أخرى</string>
+    <string name="cheque_take_back">التراجع عن الصرف</string>
+    <string name="cheque_take_back_message">تنتقل دفعة %2$s في دفتر %1$s إلى سلة المحذوفات، ويعود الرصيد كما كان من قبل. إن أعاد البنك الشيك فاختر «تعليم كمرتجع». وإن عُلّم بالخطأ فاختر «إعادته إلى قيد الانتظار».</string>
+    <string name="cheque_taken_back">تم التراجع عن الصرف. الدفعة في سلة المحذوفات.</string>
     <string name="cheque_edit_not_pending">لم يُحفظ: هذا الشيك لم يعد قيد الانتظار. فقد صُرف أو ارتدّ أو أُلغي في هذه الأثناء.</string>
     <string name="mark_cleared">تعليم كمصروف</string>
     <string name="mark_bounced">تعليم كمرتجع</string>
@@ -611,7 +614,7 @@
     <string name="near_limit_badge">قرب الحد</string>
 
     <string name="limit_warning_title">سيتجاوز هذا حد ائتمانه</string>
-    <string name="limit_warning_message">على %1$s لك حاليًا %2$s.\n\nهذا القيد بمبلغ %3$s يوصله إلى %4$s، وهو فوق حد %5$s الذي عيّنته.\n\nيمكنك المتابعة — هذا تحذير فقط.</string>
+    <string name="limit_warning_message">على %1$s حاليًا %2$s.\n\nهذا القيد بمبلغ %3$s يوصله إلى %4$s، وهو فوق حد %5$s الذي عيّنته.\n\nيمكنك المتابعة — هذا تحذير فقط.</string>
     <string name="proceed_anyway">متابعة</string>
 
     <string name="report">تقرير</string>
@@ -622,7 +625,7 @@
     <string name="range_month">الشهر الماضي</string>
     <string name="range_custom">مخصص</string>
     <string name="range_label_all">الدفتر كله</string>
-    <string name="range_label">%1$s إلى %2$s</string>
+    <string name="range_label">\u200F%1$s إلى %2$s</string>
     <string name="net_change">صافي التغيير</string>
     <string name="no_entries_in_range">لا قيود في هذه الفترة.</string>
     <string name="share_report">مشاركة PDF</string>
@@ -742,8 +745,8 @@
     <string name="business_rename">إعادة تسمية النشاط التجاري</string>
     <string name="business_delete">حذف النشاط التجاري</string>
     <string name="business_delete_confirm_title">حذف %1$s؟</string>
-    <string name="business_delete_confirm_body">%1$d عملاء، الرصيد %2$s. سيُحذف نهائيًا من هذا الهاتف كل قيد وصورة وفاتورة في هذا النشاط. النسخة الاحتياطية على درايف، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
-    <string name="business_delete_confirm_body_pc">%1$d عملاء، الرصيد %2$s. سيُحذف نهائيًا من هذا الحاسوب كل قيد وصورة وفاتورة في هذا النشاط، ونسخه اليومية. النسخ في المجلد المختار (ذاكرة USB أو درايف)، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
+    <string name="business_delete_confirm_body">عدد العملاء والمورّدين %1$d، الرصيد %2$s. سيُحذف نهائيًا من هذا الهاتف كل قيد وصورة وفاتورة في هذا النشاط. النسخة الاحتياطية على درايف، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
+    <string name="business_delete_confirm_body_pc">عدد العملاء والمورّدين %1$d، الرصيد %2$s. سيُحذف نهائيًا من هذا الحاسوب كل قيد وصورة وفاتورة في هذا النشاط، ونسخه اليومية. النسخ في المجلد المختار (ذاكرة USB أو درايف)، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
     <string name="business_delete_type_hint">اكتب «%1$s» للتأكيد</string>
     <string name="business_delete_done">تم حذف %1$s</string>
     <string name="erase_all_button">مسح كل البيانات</string>
@@ -791,28 +794,28 @@
     <string name="notif_backup_body_named">لم تُنسخ %1$s احتياطيًا منذ أكثر من أسبوع. سجلاتها موجودة على هذا الهاتف فقط.</string>
 
     <plurals name="notif_cheques_body_named">
-        <item quantity="zero">%1$s: %2$d شيك مستحق اليوم أو فات موعده.</item>
-        <item quantity="one">%1$s: شيك واحد مستحق اليوم أو فات موعده.</item>
-        <item quantity="two">%1$s: شيكان مستحقان اليوم أو فات موعدهما.</item>
-        <item quantity="few">%1$s: %2$d شيكات مستحقة اليوم أو فات موعدها.</item>
-        <item quantity="many">%1$s: %2$d شيكًا مستحقًا اليوم أو فات موعدها.</item>
-        <item quantity="other">%1$s: %2$d شيك مستحق اليوم أو فات موعده.</item>
+        <item quantity="zero">\u200F%1$s: %2$d شيك مستحق اليوم أو فات موعده.</item>
+        <item quantity="one">\u200F%1$s: شيك واحد مستحق اليوم أو فات موعده.</item>
+        <item quantity="two">\u200F%1$s: شيكان مستحقان اليوم أو فات موعدهما.</item>
+        <item quantity="few">\u200F%1$s: %2$d شيكات مستحقة اليوم أو فات موعدها.</item>
+        <item quantity="many">\u200F%1$s: %2$d شيكًا مستحقًا اليوم أو فات موعدها.</item>
+        <item quantity="other">\u200F%1$s: %2$d شيك مستحق اليوم أو فات موعده.</item>
     </plurals>
     <plurals name="notif_plans_body_named">
-        <item quantity="zero">%1$s: %2$d خطة سداد مستحقة الدفع.</item>
-        <item quantity="one">%1$s: خطة سداد واحدة مستحقة الدفع.</item>
-        <item quantity="two">%1$s: خطتا سداد مستحقتان للدفع.</item>
-        <item quantity="few">%1$s: %2$d خطط سداد مستحقة الدفع.</item>
-        <item quantity="many">%1$s: %2$d خطة سداد مستحقة الدفع.</item>
-        <item quantity="other">%1$s: %2$d خطة سداد مستحقة الدفع.</item>
+        <item quantity="zero">\u200F%1$s: %2$d خطة سداد مستحقة الدفع.</item>
+        <item quantity="one">\u200F%1$s: خطة سداد واحدة مستحقة الدفع.</item>
+        <item quantity="two">\u200F%1$s: خطتا سداد مستحقتان للدفع.</item>
+        <item quantity="few">\u200F%1$s: %2$d خطط سداد مستحقة الدفع.</item>
+        <item quantity="many">\u200F%1$s: %2$d خطة سداد مستحقة الدفع.</item>
+        <item quantity="other">\u200F%1$s: %2$d خطة سداد مستحقة الدفع.</item>
     </plurals>
     <plurals name="notif_expiry_body_named">
-        <item quantity="zero">%1$s: %2$d صنف ينتهي خلال 60 يومًا.</item>
-        <item quantity="one">%1$s: صنف واحد ينتهي خلال 60 يومًا.</item>
-        <item quantity="two">%1$s: صنفان ينتهيان خلال 60 يومًا.</item>
-        <item quantity="few">%1$s: %2$d أصناف تنتهي خلال 60 يومًا.</item>
-        <item quantity="many">%1$s: %2$d صنفًا تنتهي خلال 60 يومًا.</item>
-        <item quantity="other">%1$s: %2$d صنف ينتهي خلال 60 يومًا.</item>
+        <item quantity="zero">\u200F%1$s: %2$d صنف ينتهي خلال 60 يومًا.</item>
+        <item quantity="one">\u200F%1$s: صنف واحد ينتهي خلال 60 يومًا.</item>
+        <item quantity="two">\u200F%1$s: صنفان ينتهيان خلال 60 يومًا.</item>
+        <item quantity="few">\u200F%1$s: %2$d أصناف تنتهي خلال 60 يومًا.</item>
+        <item quantity="many">\u200F%1$s: %2$d صنفًا تنتهي خلال 60 يومًا.</item>
+        <item quantity="other">\u200F%1$s: %2$d صنف ينتهي خلال 60 يومًا.</item>
     </plurals>
     <string name="filter_title">تصفية</string>
     <string name="filter_account_label">الحساب</string>
@@ -891,7 +894,7 @@
     <string name="paisa_access_restricted">إذا قال أندرويد «إعداد مقيّد» (Restricted setting): افتح «معلومات التطبيق» (App info) لتطبيق روشن كهاتا، اضغط ⋮، اختر «السماح بالإعدادات المقيّدة» (Allow restricted settings)، ثم حاول مرة أخرى.</string>
     <string name="paisa_apps_title">التطبيقات التي يُستمع إليها</string>
     <string name="paisa_apps_help">حدد فقط تطبيقات المحافظ والبنوك التي يدفع لك فيها العملاء. تظهر التطبيقات الأخرى هنا بعد أن تعرض إشعارًا. لا تُعرض تطبيقات الرسائل القصيرة أبدًا.</string>
-    <string name="paisa_not_installed">%1$s (ليس على هذا الهاتف)</string>
+    <string name="paisa_not_installed">\u200F%1$s (ليس على هذا الهاتف)</string>
     <string name="paisa_seen_none">لم يعرض أي تطبيق آخر إشعارًا بعد.</string>
     <string name="paisa_access_title">الوصول إلى الإشعارات</string>
     <string name="paisa_battery_title">البطارية</string>
@@ -915,10 +918,10 @@
     <string name="paisa_privacy">روشن كهاتا يقرأ فقط التطبيقات التي تحددها، وعلى هذا الهاتف فقط؛ لا يُرسل شيء إلى أي مكان؛ ولا تُقرأ الرسائل القصيرة أبدًا.</string>
     <string name="paisa_said">وصلت %2$s من %1$s</string>
     <string name="paisa_said_noname">وصلت %1$s على %2$s</string>
-    <string name="paisa_rupees">%1$s روبية</string>
+    <string name="paisa_rupees">\u200F%1$s روبية</string>
     <string name="paisa_channel">المبالغ الواردة</string>
     <string name="paisa_channel_desc">المبالغ الواردة من التطبيقات التي اخترتها، جاهزة للإضافة إلى الدفتر</string>
-    <string name="paisa_notif_title">%2$s من %1$s (%3$s)</string>
+    <string name="paisa_notif_title">\u200F%2$s من %1$s (%3$s)</string>
     <string name="paisa_notif_title_noname">وصلت %1$s (%2$s)</string>
     <string name="paisa_notif_match">يطابق %1$s في دفترك. راجعه ثم احفظ.</string>
     <string name="paisa_notif_pick">اضغط لاختيار العميل، راجعه ثم احفظ.</string>
@@ -928,7 +931,7 @@
     <string name="paisa_entry_note_ref">وارد عبر %1$s، المرجع %2$s</string>
     <string name="no_invoices">لا توجد فواتير بعد.\n\nأنشئ فاتورة قابلة للطباعة لعميل — بيع نقدي أو عرض سعر — دون أن تمس دفتر حسابك أو رصيد أي شخص.</string>
     <string name="receipt_credit_slip">إشعار دين (بالآجل)</string>
-    <string name="receipt_line_gave">%1$s أعطى %2$s</string>
+    <string name="receipt_line_gave">\u200F%1$s أعطى %2$s</string>
     <string name="receipt_line_got">استُلم من %1$s</string>
     <string name="receipt_owes">على %1$s لـ %2$s</string>
     <string name="receipt_settled">الحساب مُسوّى</string>
@@ -956,7 +959,6 @@
     <string name="invoice_row_unit_hint">الوحدة</string>
     <string name="invoice_customer_required">أدخل اسم العميل أولاً.</string>
     <string name="invoice_needs_item">أضف صنفًا واحدًا على الأقل أولاً.</string>
-    <string name="invoice_saved">تم حفظ الفاتورة.</string>
     <string name="invoice_total">الإجمالي: %1$s</string>
     <string name="invoice_received_line">المستلم: %1$s</string>
     <string name="invoice_balance_due_line">الرصيد المتبقي: %1$s</string>
@@ -971,7 +973,6 @@
     <string name="invoice_whatsapp_pc">حُفظ الملف بصيغة PDF وفُتح مجلده: %1$s\n\nتُفتح محادثة العميل في واتساب عبر متصفحك. اسحب الملف إلى المحادثة، أو أرفقه هناك بزر +.</string>
     <string name="invoice_template_teal">تيل كوربوريت — فاتورة عمل كاملة</string>
     <string name="number_words_language" translatable="false">ar</string>
-    <string name="invoice_swipe_designs">اسحب لعرض تصاميم أخرى — %1$d من %2$d</string>
     <string name="invoice_template_black_gold">أسود وذهبي — فاخر، لمحلات المجوهرات</string>
     <string name="invoice_template_gradient">تدرّج عصري — زاهٍ، لصالونات التجميل</string>
     <string name="invoice_template_green_retail">أخضر للتجزئة — مضغوط، للبقالات</string>
@@ -993,7 +994,7 @@
     <string name="invoice_charge_amount_hint">المبلغ</string>
     <string name="invoice_terms">الشروط والأحكام</string>
     <string name="invoice_terms_hint">مثل السداد خلال 14 يومًا.</string>
-    <string name="invoice_strn_hint">مثل 1234567-8 (اختياري)</string>
+    <string name="invoice_strn_hint">مثل \u20661234567-8\u2069 (اختياري)</string>
     <string name="adjust_crop_title">ضبط الاقتصاص</string>
     <string name="adjust_crop_hint">اسحب الزوايا حتى يغطي الإطار الجزء المطلوب فقط.</string>
     <string name="adjust_crop_use">استخدم هذا</string>
@@ -1138,6 +1139,7 @@
     <string name="insights_up">\u25b2 %1$d%% أكثر من الأيام نفسها في الشهر الماضي (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% أقل من الأيام نفسها في الشهر الماضي (%2$s)</string>
     <string name="insights_no_compare">أول شهر مبيعات \u2014 لا شيء للمقارنة بعد.</string>
+    <string name="insights_amount_only">منها ما كُتب بمبلغ فقط دون بضاعة: %1$d · %2$s. سجل المبيعات والمشتريات لا يحسبها.</string>
     <string name="insights_no_products">لا منتجات مسجلة هذا الشهر. اكتب اسم المنتج عند القيد ليظهر هذا.</string>
     <string name="insights_no_sales">لا مبيعات مسجلة هذا الشهر بعد.</string>
     <string name="insights_privacy_note">تُحسب هذه الأرقام على هاتفك.</string>
@@ -1365,9 +1367,8 @@
     <string name="hudhud_limit_manager">على هاتف الكاونتر لا يُفتح هذا إلا للمالك أو المدير برمز PIN الخاص به.</string>
     <string name="hudhud_limit_owner">على هاتف الكاونتر لا يُفتح هذا إلا للمالك برمز PIN الخاص به.</string>
     <string name="hudhud_quiet">الرصيد مخفي في الشاشة الرئيسية، لذا أكتب المبالغ هنا ولا أنطقها.</string>
-    <string name="hudhud_no_voice">لا يوجد في هذا الهاتف صوت لهذه اللغة. الإجابة مكتوبة هنا؛ ويمكن تنزيل صوت من إعدادات الصوت.</string>
+    <string name="hudhud_no_voice">لا يوجد في هذا الهاتف صوت لهذه اللغة. الإجابة مكتوبة هنا؛ ويمكن تنزيل صوت من إعدادات هُدهُد.</string>
     <string name="hudhud_listen_local_switch">الاستماع على هذا الهاتف فقط (لا عبر الإنترنت أبدًا)</string>
-    <string name="hudhud_listen_local_help">عند التشغيل: يحوّل هذا الهاتف وحده كلامك إلى كلمات، ولا تُستخدم أي خدمة عبر الإنترنت أبدًا. عند الإيقاف: حيث لا يفهم هذا الهاتف لغتك وحده، يسألك هُدهُد مرة واحدة هل يستخدم خدمة Google عبر الإنترنت؛ وبموافقتك يذهب صوتك إلى Google أثناء الكلام.</string>
     <string name="hudhud_listen_local_pack">على هذا الهاتف فقط: نزّل لغتك ليستطيع هُدهُد الاستماع.</string>
     <string name="hudhud_listen_local_none">على هذا الهاتف فقط: لا يسمع هذا الهاتف هذه اللغة بنفسه. اكتب سؤالك، أو أوقف هذا الإعداد.</string>
     <string name="hudhud_voice_on">صوت هُدهُد يعمل</string>
@@ -1388,7 +1389,7 @@
     <string name="alias_list_title">كلمات متجرك</string>
     <string name="alias_list_note">كلمات أكّدتها لعميل. تقول فقط من المقصود، ولا تقول مبلغًا أبدًا. الكلمة التي لم تُستعمل ستة أشهر يُسأل عنها مرة أخرى قبل استعمالها.</string>
     <string name="alias_list_empty">لا كلمات بعد. عندما ينطبق اسم على عميلين وتختار أحدهما، تُسأل هل تُحفظ الكلمة.</string>
-    <string name="alias_list_count">%1$s من %2$s كلمة</string>
+    <string name="alias_list_count">\u200F%1$s من %2$s كلمة</string>
     <string name="alias_state_ask_again">يُسأل عنها مرة أخرى قبل استعمالها</string>
     <string name="alias_state_gone">هذا العميل لم يعد في الدفتر</string>
     <string name="alias_delete_title">حذف هذه الكلمة؟</string>
@@ -1458,7 +1459,7 @@
     </plurals>
     <string name="cf_title">التدفق النقدي</string>
     <string name="cf_subtitle">مال موعود بدخوله ومال مستحق خروجه</string>
-    <string name="cf_days">%1$s يومًا</string>
+    <string name="cf_days">\u200F%1$s يومًا</string>
     <string name="cf_in">داخل</string>
     <string name="cf_out">خارج</string>
     <string name="cf_gap">أسبوع %1$s: المستحق خروجه يزيد %2$s على الموعود دخوله حتى ذلك الحين.</string>
@@ -1502,7 +1503,7 @@
     <string name="na_tag_today">اليوم</string>
     <string name="na_tag_late">متأخر</string>
     <string name="na_tag_failed">فشل</string>
-    <string name="na_tag_days">%1$s يوم</string>
+    <string name="na_tag_days">\u200F%1$s يوم</string>
     <string name="na_backup_sub">احتفظ بنسخة آمنة من دفاترك</string>
     <string name="na_backup_failed_sub">تعذّر حفظ النسخ الاحتياطي التلقائي — افتح النسخ الاحتياطي وحاول مجددًا</string>
     <string name="na_backup_other_phone_sub">هاتف آخر حفظ آخر نسخة احتياطية لهذا المتجر — افتح النسخ الاحتياطي لتقرر</string>
@@ -1558,19 +1559,19 @@
     <string name="per_gram">للغرام</string>
     <string name="price_help">استخدم سعر اليوم من سوق الصاغة المحلي أو الصحيفة أو الصائغ.</string>
     <string name="price_looks_off">يبدو هذا غير معتاد لهذه الوحدة. تحقق مما إذا كان السعر للتولة أم للغرام.</string>
-    <string name="nisab_working">%1$s من %2$s x %3$s = %4$s</string>
+    <string name="nisab_working">\u200F%1$s من %2$s x %3$s = %4$s</string>
     <string name="unit_tola">تولة</string>
     <string name="unit_gram">غرام</string>
     <string name="metal_silver">فضة</string>
     <string name="metal_gold">ذهب</string>
     <string name="last_transacted">آخر معاملة %1$s</string>
     <plurals name="summary_with_overdue">
-        <item quantity="zero">%1$s \u00b7 %2$d يحتاج تذكيرًا</item>
-        <item quantity="one">%1$s \u00b7 واحد يحتاج تذكيرًا</item>
-        <item quantity="two">%1$s \u00b7 اثنان يحتاجان تذكيرًا</item>
-        <item quantity="few">%1$s \u00b7 %2$d يحتاجون تذكيرًا</item>
-        <item quantity="many">%1$s \u00b7 %2$d يحتاجون تذكيرًا</item>
-        <item quantity="other">%1$s \u00b7 %2$d يحتاج تذكيرًا</item>
+        <item quantity="zero">\u200F%1$s \u00b7 %2$d يحتاج تذكيرًا</item>
+        <item quantity="one">\u200F%1$s \u00b7 واحد يحتاج تذكيرًا</item>
+        <item quantity="two">\u200F%1$s \u00b7 اثنان يحتاجان تذكيرًا</item>
+        <item quantity="few">\u200F%1$s \u00b7 %2$d يحتاجون تذكيرًا</item>
+        <item quantity="many">\u200F%1$s \u00b7 %2$d يحتاجون تذكيرًا</item>
+        <item quantity="other">\u200F%1$s \u00b7 %2$d يحتاج تذكيرًا</item>
     </plurals>
     <plurals name="customer_count">
         <item quantity="zero">%d عملاء</item>
@@ -1586,18 +1587,18 @@
     <string name="clear_all">إلغاء الكل</string>
     <string name="insights_today">اليوم</string>
     <string name="insights_today_received">المقبوض</string>
-    <string name="insights_today_given">المعطى</string>
+    <string name="insights_today_given">المبيعات</string>
     <plurals name="entries_today">
-        <item quantity="zero">%d قيود اليوم</item>
-        <item quantity="one">قيد واحد اليوم</item>
-        <item quantity="two">قيدان اليوم</item>
-        <item quantity="few">%d قيود اليوم</item>
-        <item quantity="many">%d قيدًا اليوم</item>
-        <item quantity="other">%d قيد اليوم</item>
+        <item quantity="zero">%d قيود في الدفتر اليوم</item>
+        <item quantity="one">قيد واحد في الدفتر اليوم</item>
+        <item quantity="two">قيدان في الدفتر اليوم</item>
+        <item quantity="few">%d قيود في الدفتر اليوم</item>
+        <item quantity="many">%d قيدًا في الدفتر اليوم</item>
+        <item quantity="other">%d قيد في الدفتر اليوم</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s مستحق (لي)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (عليّ)</string>
-    <string name="copy_balance_settled">%1$s: مسدد (%2$s)</string>
+    <string name="copy_balance_owed">\u200F%1$s: %2$s مستحق (لي)</string>
+    <string name="copy_balance_i_owe">\u200F%1$s: %2$s (عليّ)</string>
+    <string name="copy_balance_settled">\u200F%1$s: مسدد (%2$s)</string>
     <string name="copied">نُسخ</string>
     <string name="receipt_title">إيصال</string>
     <string name="payment_receipt">إيصال دفع</string>
@@ -1730,7 +1731,7 @@
     <string name="faq_q_hide">هل أستطيع إخفاء الرصيد إذا وقف أحدهم بجانبي؟</string>
     <string name="faq_a_hide">اضغط على أيقونة العين بجوار الرصيد في الشاشة الرئيسية. يبقى مخفيًا في كل مكان حتى تضغط عليها ثانية.</string>
     <string name="faq_q_percent">هل أحسب خصمًا داخل خانة المبلغ؟</string>
-    <string name="faq_a_percent" formatted="false">نعم. اكتب العملية مباشرة — 1200-15% تعطي 1020، و 500*32% تعطي 160. تعمل في كل خانة مبلغ وفي الآلة الحاسبة.</string>
+    <string name="faq_a_percent" formatted="false">نعم. اكتب العملية مباشرة — \u20661200-15%\u2069 تعطي 1020، و \u2066500*32%\u2069 تعطي 160. تعمل في كل خانة مبلغ وفي الآلة الحاسبة.</string>
     <string name="faq_q_delete">حذفت عميلاً بالخطأ.</string>
     <string name="faq_a_delete">سلة المحذوفات في الشاشة الرئيسية. يبقى فيها العملاء والقيود المحذوفة ويمكن إعادتها.</string>
     <string name="faq_q_language">هل أغيّر اللغة لاحقًا؟</string>
@@ -1789,8 +1790,8 @@
     <string name="voice_future_shop">يبدو هذا مبلغًا ستدفعه أنت لاحقًا، لذلك لم يُسجَّل شيء. سجّله عندما تدفع.</string>
     <string name="voice_not_moved">يبدو أن المال لم يتحرك في هذه الجملة (لم يُدفع، أو ما زال مستحقًا)، لذلك لم يُسجَّل قيد. رصيده في صفحته.</string>
     <string name="voice_open_entry">افتح القيد</string>
-    <string name="voice_which_party">%1$s — أي عميل؟</string>
-    <string name="voice_which_supplier">%1$s — أي مورّد؟</string>
+    <string name="voice_which_party">\u200F%1$s — أي عميل؟</string>
+    <string name="voice_which_supplier">\u200F%1$s — أي مورّد؟</string>
     <plurals name="delete_parties_title">
         <item quantity="zero">حذف %1$d عميل؟</item>
         <item quantity="one">حذف عميل واحد؟</item>
@@ -1896,9 +1897,9 @@
         <item quantity="other">سيتم حفظ %1$d جهة اتصال كالتالي:</item>
     </plurals>
     <string name="bill_to_customer_title">هذا الطرف عميل</string>
-    <string name="bill_to_customer_warn">%1$s محفوظ كعميل، لا كمورد. فاتورة المورد تضع ما تدين به أنت في حسابه. إن كان الشخص نفسه يورد لك فعلاً فتابع — وإلا فراجع الاسم.</string>
+    <string name="bill_to_customer_warn">\u200F%1$s محفوظ كعميل، لا كمورد. فاتورة المورد تضع ما تدين به أنت في حسابه. إن كان الشخص نفسه يورد لك فعلاً فتابع — وإلا فراجع الاسم.</string>
     <string name="bill_new_supplier_title">مورّد جديد؟</string>
-    <string name="bill_new_supplier_msg">%1$s غير موجود في دفترك بعد. هل تضيفه كمورّد وتحفظ هذه الفاتورة؟</string>
+    <string name="bill_new_supplier_msg">\u200F%1$s غير موجود في دفترك بعد. هل تضيفه كمورّد وتحفظ هذه الفاتورة؟</string>
     <string name="bill_new_supplier_yes">أضف المورّد واحفظ</string>
     <string name="change_party_type">عميل أم مورد</string>
     <string name="change_party_type_help">هذا يصحح نوع الطرف فقط. دفتر الحساب والرصيد وكل فاتورة تبقى كما هي — لا تنتقل أي أموال. لكنه يحدد من يظهر في قوائم ترويج المنتجات، وهي تضم العملاء فقط.</string>
@@ -2009,13 +2010,12 @@
     <string name="register_title">سجل المبيعات والمشتريات</string>
     <string name="register_subtitle">ما دخل وما خرج خلال فترة</string>
     <string name="register_period_title">الفترة</string>
-    <string name="register_download">تنزيل PDF</string>
-    <string name="register_share">مشاركة PDF</string>
     <string name="register_generating">جارٍ إنشاء السجل…</string>
     <string name="register_failed">تعذّر إنشاء السجل.</string>
     <string name="register_empty">لا توجد مبيعات أو مشتريات في هذه الفترة. اختر فترة أخرى.</string>
     <string name="register_summary_sales">المبيعات: %1$d · %2$s</string>
     <string name="register_summary_purchases">المشتريات: %1$d · %2$s</string>
+    <string name="register_left_out">غير محسوب هنا: ما أُعطي للعملاء بمبلغ فقط دون كتابة بضاعة: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="zero">%1$d من سطور الشراء بلا سعر — غير مدرجة في الإجمالي</item>
         <item quantity="one">سطر شراء واحد بلا سعر — غير مدرج في الإجمالي</item>
@@ -2083,7 +2083,7 @@
 
     <!-- Entry screen (dialog_add_entry) -->
     <string name="entry_header_gave">أعطيتُ %1$s · %2$s</string>
-    <string name="entry_header_got">أخذتُ من %1$s · %2$s</string>
+    <string name="entry_header_got">استلمتُ من %1$s · %2$s</string>
     <string name="entry_details_chip">+ بضاعة / ملاحظة</string>
     <string name="entry_preview_title">حساب %1$s</string>
     <string name="entry_preview_line">الآن %1$s  ←  بعد هذا القيد %2$s</string>
@@ -2160,7 +2160,7 @@
     <string name="pdf_rep_col_party">الطرف</string>
     <string name="pdf_rep_col_gave">أعطيت</string>
     <string name="pdf_rep_col_got">استلمت</string>
-    <string name="pdf_rep_footer_page">%1$s \u00B7 صفحة %2$d</string>
+    <string name="pdf_rep_footer_page">\u200F%1$s \u00B7 صفحة %2$d</string>
     <string name="pdf_page_only">صفحة %1$d</string>
 
 
@@ -2187,12 +2187,11 @@
     <string name="pdf_reg_batch">دفعة %1$s</string>
     <string name="pdf_reg_bill">فاتورة %1$s</string>
     <string name="pdf_reg_expiry">الانتهاء %1$s</string>
-    <string name="pdf_reg_missing_rate">%1$d من سطور الشراء بلا سعر مسجل، وهي غير مدرجة في الإجمالي أعلاه.</string>
     <string name="pdf_reg_dealer_sign">توقيع التاجر</string>
     <string name="pdf_reg_inspector_sign">توقيع المفتش</string>
     <string name="pdf_sign_owner">توقيع المالك</string>
     <string name="pdf_sign_checked">راجعه</string>
-    <string name="pdf_reg_footer">%1$s \u00B7 أُنشئ %2$s \u00B7 صفحة %3$d</string>
+    <string name="pdf_reg_footer">\u200F%1$s \u00B7 أُنشئ %2$s \u00B7 صفحة %3$d</string>
 
     <string name="pdf_insp_title">سجل المخزون والامتثال</string>
     <string name="pdf_insp_title_cont">سجل المخزون والامتثال (تابع)</string>
@@ -2200,8 +2199,8 @@
     <string name="pdf_insp_title_plain_cont">سجل المخزون (تابع)</string>
     <string name="pdf_insp_ntn">NTN/STRN: %1$s</string>
     <string name="pdf_insp_generated">أُنشئ في %1$s</string>
-    <string name="pdf_insp_footer_of">%1$s \u00B7 صفحة %2$d من %3$d</string>
-    <string name="pdf_insp_footer">%1$s \u00B7 صفحة %2$d</string>
+    <string name="pdf_insp_footer_of">\u200F%1$s \u00B7 صفحة %2$d من %3$d</string>
+    <string name="pdf_insp_footer">\u200F%1$s \u00B7 صفحة %2$d</string>
     <string name="pdf_insp_not_backup">هذا سجل للقراءة والطباعة \u2014 وليس نسخة احتياطية.</string>
     <string name="pdf_insp_how_to_read">كيف يُقرأ: كل دفعة تُظهر ما تبقّى منها بحسب الدفاتر.</string>
     <string name="pdf_insp_how_1">أي ما وصل في فاتورتها، مطروحًا منه ما بيع منها أو أُعيد أو شُطب.</string>
@@ -2214,7 +2213,7 @@
     <string name="pdf_insp_sum_incomplete">منتجات ناقصة بيانات الملصق</string>
     <string name="pdf_insp_sec_current">المخزون الحالي</string>
     <string name="pdf_insp_sec_company">المخزون حسب الشركة</string>
-    <string name="pdf_insp_sec_cont">%1$s (تابع)</string>
+    <string name="pdf_insp_sec_cont">\u200F%1$s (تابع)</string>
     <string name="pdf_insp_no_movement">لا حركة مخزون مسجلة بعد.</string>
     <string name="pdf_insp_col_product">المنتج</string>
     <string name="pdf_insp_col_company">الشركة</string>
@@ -2268,8 +2267,7 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">العميل</string>
-    <string name="invoice_section_details">تفاصيل الفاتورة</string>
-    <string name="invoice_number_auto_hint">%1$s (تلقائي)</string>
+    <string name="invoice_number_auto_hint">\u200F%1$s (تلقائي)</string>
     <string name="invoice_editor_item_count">الأصناف: %1$d</string>
     <string name="invoice_editor_total">الإجمالي %1$s</string>
     <string name="running_balance_short">الرصيد: %1$s</string>
@@ -2452,7 +2450,7 @@
     <string name="season_title">حساب المواسم</string>
     <string name="season_subtitle">الآجل حسب الموسم الزراعي، الأحدث أولًا</string>
     <string name="season_empty">لا يوجد آجل للعملاء بعد.</string>
-    <string name="season_rabi">ربيع %1$d-%2$02d</string>
+    <string name="season_rabi">ربيع \u200e%1$d-%2$02d</string>
     <string name="season_kharif">خريف %1$d</string>
     <string name="season_harvest_rabi">الحصاد: أبريل–مايو %1$d</string>
     <string name="season_harvest_kharif">الحصاد: أكتوبر–نوفمبر %1$d</string>
@@ -2461,10 +2459,10 @@
     <string name="season_pace_before">سدّد %1$d من %2$d · عادة قبل نهاية الحصاد</string>
     <string name="season_all_clear">سدّد الجميع هذا الموسم.</string>
     <string name="season_owing_title">المتبقي عن %1$s</string>
-    <string name="season_rec_due">%1$s: مستحق %2$s</string>
-    <string name="season_rec_before">%1$s: سُدّد قبل نهاية الحصاد</string>
+    <string name="season_rec_due">\u200F%1$s: مستحق %2$s</string>
+    <string name="season_rec_before">\u200F%1$s: سُدّد قبل نهاية الحصاد</string>
     <string name="season_entry">الموسم: %1$s</string>
-    <string name="season_from_date">%1$s (حسب التاريخ)</string>
+    <string name="season_from_date">\u200F%1$s (حسب التاريخ)</string>
     <string name="season_change">تغيير</string>
     <string name="season_pick">لأي موسم هذا الآجل؟</string>
     <plurals name="season_given">
@@ -2484,12 +2482,12 @@
         <item quantity="other">سدّد %1$d من %2$d · عادة بعد الحصاد بـ %3$d يوم</item>
     </plurals>
     <plurals name="season_rec_after">
-        <item quantity="zero">%1$s: سُدّد بعد الحصاد بـ %2$d يوم</item>
-        <item quantity="one">%1$s: سُدّد بعد الحصاد بيوم واحد</item>
-        <item quantity="two">%1$s: سُدّد بعد الحصاد بيومين</item>
-        <item quantity="few">%1$s: سُدّد بعد الحصاد بـ %2$d أيام</item>
-        <item quantity="many">%1$s: سُدّد بعد الحصاد بـ %2$d يومًا</item>
-        <item quantity="other">%1$s: سُدّد بعد الحصاد بـ %2$d يوم</item>
+        <item quantity="zero">\u200F%1$s: سُدّد بعد الحصاد بـ %2$d يوم</item>
+        <item quantity="one">\u200F%1$s: سُدّد بعد الحصاد بيوم واحد</item>
+        <item quantity="two">\u200F%1$s: سُدّد بعد الحصاد بيومين</item>
+        <item quantity="few">\u200F%1$s: سُدّد بعد الحصاد بـ %2$d أيام</item>
+        <item quantity="many">\u200F%1$s: سُدّد بعد الحصاد بـ %2$d يومًا</item>
+        <item quantity="other">\u200F%1$s: سُدّد بعد الحصاد بـ %2$d يوم</item>
     </plurals>
     <string name="batch_buyers_title">من اشترى %1$s · دفعة %2$s</string>
     <string name="batch_buyers_action">مشترو هذه الدفعة</string>
@@ -2519,7 +2517,7 @@
     <string name="dayclose_note_hint">ملاحظة، مثل شاي، أجرة عمال</string>
     <string name="dayclose_help">تُحسب فقط قيود الدفتر المؤشَّر عليها نقدًا؛ القيود بلا طريقة دفع لا تُخمَّن.</string>
     <string name="dayclose_breakdown">+ وارد الصندوق %1$s\n+ نقد مستلم من الدفتر %2$s\n− منصرف الصندوق %3$s\n− نقد مدفوع من الدفتر %4$s\n− فواتير نقدية ورواتب الموظفين %6$s\n= يجب أن يكون في الدرج %5$s</string>
-    <string name="dayclose_over">%1$s أكثر من الدفاتر</string>
+    <string name="dayclose_over">\u200F%1$s أكثر من الدفاتر</string>
     <string name="dayclose_short">نقص %1$s</string>
     <string name="dayclose_match">الدرج يطابق الدفاتر</string>
     <string name="dayclose_need_count">أدخل النقد المعدود</string>
@@ -2562,7 +2560,7 @@
     </plurals>
     <string name="return_action">إرجاع إلى المورّد</string>
     <string name="return_title">إرجاع إلى المورّد</string>
-    <string name="return_info">%1$s · دفعة %2$s\nعلى الرف: %3$s\nالمورّد: %4$s</string>
+    <string name="return_info">\u200F%1$s · دفعة %2$s\nعلى الرف: %3$s\nالمورّد: %4$s</string>
     <string name="return_qty_hint">الكمية المرتجعة</string>
     <string name="return_rate_hint">سعر الإشعار للوحدة</string>
     <string name="return_total">رصيد من المورّد: %1$s</string>
@@ -2612,7 +2610,7 @@
     <string name="scheme_nothing_yet">لم تُبلغ أي شريحة بعد</string>
     <string name="scheme_earned">المكتسب: %1$s</string>
     <string name="scheme_reward_pct_value">%1$s%%</string>
-    <string name="scheme_reward_units_value">%1$s مجانًا</string>
+    <string name="scheme_reward_units_value">\u200F%1$s مجانًا</string>
     <string name="scheme_status_running">جارٍ</string>
     <string name="scheme_status_claim_due">انتهى · المطالبة مستحقة</string>
     <string name="scheme_status_claimed">استُلمت المطالبة: %1$s</string>
@@ -2651,7 +2649,7 @@
     <string name="bill_similar_supplier">يبدو أنه %1$s، الموجود في دفترك.</string>
     <string name="bill_use_existing">استخدم %1$s</string>
     <string name="settled_title">حساب %1$s مسوّى ✓</string>
-    <string name="settled_sub">%1$s · شكرًا لك</string>
+    <string name="settled_sub">\u200F%1$s · شكرًا لك</string>
     <string name="settled_send_card">أرسل بطاقة شكر</string>
     <string name="settled_check_desc">الحساب مسوّى</string>
     <string name="season_back_percent">عاد %1$d%%</string>
@@ -3478,7 +3476,7 @@
     <string name="poster_opens_again">يفتح مجددًا</string>
     <string name="poster_tomorrow">غدًا</string>
     <string name="poster_day_after">بعد غد</string>
-    <string name="poster_day_at_time">%1$s، %2$s</string>
+    <string name="poster_day_at_time">\u200F%1$s، %2$s</string>
     <string name="poster_reason_friday">صلاة الجمعة</string>
     <string name="poster_reason_eid">العيد</string>
     <string name="poster_reason_wedding">زفاف في العائلة</string>
@@ -3602,7 +3600,7 @@
     <string name="poster_value_needed">اكتبه أولًا</string>
     <string name="print_short">طباعة</string>
     <string name="calc_add_to_khata">أضف إلى حساب</string>
-    <string name="calc_pick_party">%1$s: اضغط على العميل لإضافته</string>
+    <string name="calc_pick_party">\u200F%1$s: اضغط على العميل لإضافته</string>
     <string name="calc_khata_positive">يمكن إضافة مبلغ أكبر من الصفر فقط.</string>
     <string name="calc_too_big">مبلغ كبير جدًا: الحد الأقصى %1$s.</string>
     <string name="stat_bills">فواتير</string>
@@ -3803,7 +3801,7 @@
     <string name="pos_receipt">إيصال</string>
     <string name="pos_customer_pays_later">الباقي على حساب %1$s</string>
     <string name="cash_category_sale">بيع</string>
-    <string name="pos_keys_help">F2 صنف · F4 كمية · F6 خصم · F8 عميل · F9 دفع · F12 إتمام</string>
+    <string name="pos_keys_help">\u200FF2 صنف · F4 كمية · F6 خصم · F8 عميل · F9 دفع · F12 إتمام</string>
 
     <!-- Products: barcode, cost, low stock, CSV, labels (POS Phase 2, 21 Oct 2026) -->
     <string name="product_barcode_hint">الباركود (اختياري)</string>
@@ -3812,7 +3810,14 @@
     <string name="product_cost_hint">سعر التكلفة (اختياري)</string>
     <string name="product_low_stock_hint">تنبيه عند مخزون (اختياري)</string>
     <string name="product_barcode_taken">هذا الباركود موجود على %1$s</string>
-    <string name="na_low_stock">%1$s أصناف مخزونها منخفض</string>
+    <plurals name="na_low_stock">
+        <item quantity="zero">\u200F%1$d صنف مخزونه منخفض</item>
+        <item quantity="one">\u200Fصنف واحد مخزونه منخفض</item>
+        <item quantity="two">\u200Fصنفان مخزونهما منخفض</item>
+        <item quantity="few">\u200F%1$d أصناف مخزونها منخفض</item>
+        <item quantity="many">\u200F%1$d صنفًا مخزونها منخفض</item>
+        <item quantity="other">\u200F%1$d صنف مخزونها منخفض</item>
+    </plurals>
     <string name="products_export">تصدير CSV</string>
     <string name="products_import">استيراد CSV</string>
     <string name="products_labels">طباعة الملصقات</string>
@@ -3867,7 +3872,7 @@
     <string name="staff_role_none">بلا تسجيل دخول</string>
     <string name="staff_role_manager">مدير</string>
     <string name="staff_role_cashier">كاشير</string>
-    <string name="staff_pin">رمز PIN (4–8 أرقام)</string>
+    <string name="staff_pin">رمز PIN (\u20664–8\u2069 أرقام)</string>
     <string name="staff_pin_keep">اتركه فارغًا للإبقاء على الرمز</string>
     <string name="staff_pin_invalid">الرمز من 4 إلى 8 أرقام</string>
     <string name="access_owner">المالك</string>
@@ -3908,7 +3913,7 @@
     <string name="adjust_reason_theft">سرقة / فقد</string>
     <string name="adjust_reason_other">أخرى</string>
     <string name="stock_valuation">قيمة المخزون</string>
-    <string name="stock_valuation_known">%1$s من %2$s منتجات لها تكلفة</string>
+    <string name="stock_valuation_known">\u200F%1$s من %2$s منتجات لها تكلفة</string>
     <string name="stock_low_title">مخزون منخفض</string>
     <string name="stock_adjustments">التصحيحات</string>
     <string name="po_title">أوامر الشراء</string>
@@ -4084,7 +4089,7 @@
     <string name="shift_already_open">لهذا الشخص وردية مفتوحة بالفعل</string>
     <string name="shift_open_now">مفتوحة الآن</string>
     <string name="shift_recent">الورديات الأخيرة</string>
-    <string name="shift_hours">%1$s س</string>
+    <string name="shift_hours">\u200F%1$s س</string>
     <string name="shift_week_hours">الساعات، آخر 7 أيام</string>
     <string name="shift_closed">أُغلقت الوردية</string>
     <string name="shift_of">الوردية: %1$s</string>
@@ -4105,9 +4110,9 @@
     <string name="srep_chart_top">الأعلى: %1$s</string>
     <string name="aging_title">المستحقات حسب العمر</string>
     <string name="aging_help">ما زال مستحقًا، بحسب متى أُعطي. الدفعة تسدّد الأقدم أولًا؛ وأي مبلغ تجاوز 90 يومًا يستحق اتصالًا.</string>
-    <string name="aging_0_30">0–30 يومًا</string>
-    <string name="aging_31_60">31–60 يومًا</string>
-    <string name="aging_61_90">61–90 يومًا</string>
+    <string name="aging_0_30">\u20660–30\u2069 يومًا</string>
+    <string name="aging_31_60">\u206631–60\u2069 يومًا</string>
+    <string name="aging_61_90">\u206661–90\u2069 يومًا</string>
     <string name="aging_90">أكثر من 90 يومًا</string>
     <string name="aging_none">لا شيء مستحق</string>
     <string name="aging_oldest">الأقدم: %1$s</string>
@@ -4123,13 +4128,13 @@
     <string name="loyalty_used">النقاط المستخدمة: %1$s (−%2$s)</string>
     <string name="loyalty_earned">النقاط المكتسبة: %1$s · الآن %2$s</string>
     <string name="scale_section">ملصقات الميزان</string>
-    <string name="scale_prefix">بادئة الملصق (20–29)</string>
+    <string name="scale_prefix">بادئة الملصق (\u206620–29\u2069)</string>
     <string name="scale_price">الملصق يحمل السعر (لا الوزن)</string>
     <string name="scale_help">ملصق الميزان 13 رقمًا: البادئة، ورمز الصنف في الميزان من 5 أرقام، والوزن بالغرام (أو السعر)، ورقم التحقق. ضع رمز الميزان في خانة الباركود للمنتج.</string>
     <string name="pos_items">الأصناف</string>
     <string name="pos_ticket">الفاتورة</string>
     <string name="pos_all">الكل</string>
-    <string name="pos_choose_variant">%1$s: أيّها؟</string>
+    <string name="pos_choose_variant">\u200F%1$s: أيّها؟</string>
     <string name="product_variant_of">نوع من (المنتج الرئيسي)</string>
     <string name="product_variant">النوع (مقاس، لون، نكهة)</string>
     <string name="product_variant_help">الأنواع منتجات مستقلة — لكلٍّ سعره وباركوده ومخزونه — تُعرض معًا تحت المنتج الرئيسي في شبكة أصناف الكاشير.</string>
@@ -4152,9 +4157,10 @@
     <string name="merge_title">أضف الجديد فقط</string>
     <string name="merge_help">يبقى كل ما في هذا الدفتر، ويُضاف ما في النسخة وليس هنا — القيود والصندوق والفواتير والمرتجعات وفواتير الموردين والشيكات — بمطابقة معرّف كل سطر، لا بالمبلغ أبدًا. لا يُغيَّر هنا شيء ولا يُحذف.</string>
     <string name="merge_preview">سيُضاف: %1$s قيود، %2$s سطور صندوق، %3$s فواتير كاشير، %4$s سجلات أخرى؛ %5$s عملاء جدد، %6$s منتجات جديدة.</string>
-    <string name="merge_changed">%1$s سطور غُيّرت أو حُذفت في النسخة أيضًا: يحتفظ هذا الدفتر بنسخته.</string>
+    <string name="merge_changed">\u200F%1$s سطور غُيّرت أو حُذفت في النسخة أيضًا: يحتفظ هذا الدفتر بنسخته.</string>
     <string name="merge_written_twice">سُوّيت في النسختين: %1$s من الشيكات أو الطلبات. تبقى دفعة أو فاتورة واحدة، وتذهب الأخرى إلى سلة المحذوفات.</string>
     <string name="merge_cheque_bounced">شيكات مرتجعة في إحدى النسختين: %1$s. تُعدّ مرتجعة هنا أيضًا، وتذهب الدفعة المسجلة لها إلى سلة المحذوفات.</string>
+    <string name="merge_cheque_taken_back">شيكات تم التراجع عن صرفها في النسخة: %1$s. تصبح قيد الانتظار هنا أيضًا، وتذهب الدفعة المسجلة لكل منها إلى سلة المحذوفات.</string>
     <string name="merge_returned_twice">بضاعة مرتجعة في النسختين أكثر مما بيع: %1$s من فواتير الكاونتر. راجعها بعد ذلك.</string>
     <string name="merge_other_shop">اسم النسخة %1$s — تأكد أنها دفتر هذا المتجر.</string>
     <string name="merge_done">أُضيف %1$s سطرًا من النسخة (أُعيد ترقيم %2$s).</string>
@@ -4210,6 +4216,7 @@
     <string name="audit_import">استيراد</string>
     <string name="audit_bill_deleted">تم حذف فاتورة</string>
     <string name="audit_bill_edited">تم تغيير فاتورة</string>
+    <string name="audit_bill_line_removed">أُزيل صنف من فاتورة</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">تغيير موعد الدفعة التالية</string>
@@ -4225,7 +4232,7 @@
     <string name="entry_linked_title">غيّره حيث أُنشئ</string>
     <string name="entry_linked_bill">كتبت فاتورة مورّد هذا القيد. غيّر الفاتورة أو احذفها، ويتبعها الدفتر.</string>
     <string name="entry_linked_plan">كتب قسطٌ من خطة سداد هذا القيد. لتصحيحه احذف الخطة من خطط السداد (تبقى دفعاتها في الدفتر)، ثم غيّر هذا القيد.</string>
-    <string name="entry_linked_cheque">كتب شيكٌ تمت تصفيته هذا القيد. لتغييره احذف الشيك أولًا من صفحة الشيكات، ثم احذف هذا القيد.</string>
+    <string name="entry_linked_cheque">كتب شيكٌ تمت تصفيته هذا القيد. لإلغائه افتح الشيك في صفحة الشيكات واختر «التراجع عن الصرف».</string>
     <string name="entry_linked_sale">كتب بيعٌ في نقطة البيع هذا القيد. ألغِ البيع أو سجّل مرتجعًا.</string>
     <string name="entry_linked_return">كتب مرتجعٌ هذا القيد. ألغِ المرتجع بدلًا من ذلك.</string>
     <string name="pos_return_void_day_closed">أُغلق يوم هذا المرتجع، فلا يمكن إلغاؤه. سجّل البضاعة في بيع جديد بدلًا من ذلك.</string>
@@ -4261,7 +4268,7 @@
 
     <!-- Own digits on printed sheets, offered for Arabic, Sindhi, Farsi and Bengali (21 Oct 2026) -->
     <string name="print_native_digits">الأرقام العربية في المطبوعات</string>
-    <string name="print_native_digits_help">تُطبع الفواتير والكشوف والتقارير بالأرقام ١٢٣ بدل 123. تبقى الشاشة وما تكتبه بالأرقام 0-9.</string>
+    <string name="print_native_digits_help">تُطبع الفواتير والكشوف والتقارير بالأرقام ١٢٣ بدل 123. تبقى الشاشة وما تكتبه بالأرقام \u20660-9\u2069.</string>
 
     <!-- The shop's country (21 Oct 2026): WhatsApp code, tax name, week, calendar, wallets follow it -->
     <string name="bp_country">الدولة</string>
@@ -4331,15 +4338,15 @@
     <string name="live_pc_relay_ok">المُرحِّل على الإنترنت: يعمل (آخر جولة %1$s).</string>
     <string name="live_pc_relay_down">المُرحِّل على الإنترنت: لا يُجيب (%1$s). في المتجر يعمل واي فاي بدونه.</string>
     <string name="live_pair_other_phone">هذا الدفتر يعمل بالفعل مع الهاتف «%1$s». الاستبدال يوقف ذلك الهاتف. دفتر واحد = هاتف واحد وحاسوب واحد: للاحتفاظ بالهاتفين، أضف هذا الهاتف كنشاط تجاري جديد.</string>
-    <string name="na_sync_conflict">%1$s قيود تغيّرت على الجهازين في الوقت نفسه</string>
+    <string name="na_sync_conflict">\u200F%1$s قيود تغيّرت على الجهازين في الوقت نفسه</string>
     <string name="na_sync_conflict_sub">قد لا يكون المبلغ المحفوظ هو ما قصدته. انظر المزامنة المباشرة ← ما الذي تغيّر.</string>
     <string name="live_status_update_both">الجهاز الآخر يعمل بإصدار أحدث من التطبيق (%1$s). حدِّث هذا الجهاز؛ تنتظر تغييراته حتى ذلك الحين.</string>
-    <string name="live_skew_this">%1$s يعمل بإصدار أحدث من التطبيق (%2$s؛ على هذا الجهاز: %3$s). حدِّث التطبيق على هذا الجهاز؛ تنتظر تغييراته حتى ذلك الحين.</string>
-    <string name="live_skew_other">%1$s يعمل بإصدار أقدم من التطبيق (%2$s؛ على هذا الجهاز: %3$s). حدِّث التطبيق على %1$s؛ تنتظر تغييراته حتى ذلك الحين.</string>
-    <string name="live_skew_unknown">%1$s يعمل بإصدار من التطبيق لا يستطيع هذا الجهاز المزامنة معه. حدِّث التطبيق على الجهازين.</string>
-    <string name="live_skew_pc_this">%1$s يعمل بإصدار أحدث من التطبيق (%2$s؛ على هذا الحاسوب: %3$s). حدِّث التطبيق على هذا الحاسوب؛ تنتظر تغييراته حتى ذلك الحين.</string>
-    <string name="live_skew_pc_other">%1$s يعمل بإصدار أقدم من التطبيق (%2$s؛ على هذا الحاسوب: %3$s). حدِّث التطبيق على %1$s؛ تنتظر تغييراته حتى ذلك الحين.</string>
-    <string name="live_skew_pc_unknown">%1$s يعمل بإصدار من التطبيق لا يستطيع هذا الحاسوب المزامنة معه. حدِّث التطبيق على الجهازين.</string>
+    <string name="live_skew_this">\u200F%1$s يعمل بإصدار أحدث من التطبيق (%2$s؛ على هذا الجهاز: %3$s). حدِّث التطبيق على هذا الجهاز؛ تنتظر تغييراته حتى ذلك الحين.</string>
+    <string name="live_skew_other">\u200F%1$s يعمل بإصدار أقدم من التطبيق (%2$s؛ على هذا الجهاز: %3$s). حدِّث التطبيق على %1$s؛ تنتظر تغييراته حتى ذلك الحين.</string>
+    <string name="live_skew_unknown">\u200F%1$s يعمل بإصدار من التطبيق لا يستطيع هذا الجهاز المزامنة معه. حدِّث التطبيق على الجهازين.</string>
+    <string name="live_skew_pc_this">\u200F%1$s يعمل بإصدار أحدث من التطبيق (%2$s؛ على هذا الحاسوب: %3$s). حدِّث التطبيق على هذا الحاسوب؛ تنتظر تغييراته حتى ذلك الحين.</string>
+    <string name="live_skew_pc_other">\u200F%1$s يعمل بإصدار أقدم من التطبيق (%2$s؛ على هذا الحاسوب: %3$s). حدِّث التطبيق على %1$s؛ تنتظر تغييراته حتى ذلك الحين.</string>
+    <string name="live_skew_pc_unknown">\u200F%1$s يعمل بإصدار من التطبيق لا يستطيع هذا الحاسوب المزامنة معه. حدِّث التطبيق على الجهازين.</string>
     <string name="live_skew_kind_schema">إصدار البيانات %1$s</string>
     <string name="live_skew_kind_protocol">إصدار المزامنة %1$s</string>
     <string name="live_skew_other_device">الجهاز الآخر</string>
@@ -4352,7 +4359,7 @@
     <string name="live_sent">أُرسل. اضغط نعم على الحاسوب ليُستبدل دفتره بدفتر هذا الهاتف.</string>
     <string name="live_receive">استلام دفتر المتجر على هذا الهاتف</string>
     <string name="live_receive_steps">على الهاتف الذي يحمل دفتر المتجر افتح النسخ الاحتياطي ← مزامنة مباشرة مع الحاسوب ← الربط بالحاسوب، وامسح هذا الرمز. يجب أن يكون الهاتفان على شبكة واي فاي نفسها. تنتظر هذه النافذة 15 دقيقة.</string>
-    <string name="live_receive_offer">«%1$s» يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على ذلك الهاتف.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ الهاتفان بدفتر واحد معًا عبر مُرحِّل الإنترنت.</string>
+    <string name="live_receive_offer">\u200F«%1$s» يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على ذلك الهاتف.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ الهاتفان بدفتر واحد معًا عبر مُرحِّل الإنترنت.</string>
     <string name="live_receive_done">تم. يحتفظ هذا الهاتف الآن بدفتر المتجر مع أجهزته الأخرى.</string>
     <string name="live_receive_no_wifi">هذا الهاتف ليس على شبكة واي فاي. اتصل بواي فاي المتجر وحاول مجددًا.</string>
     <string name="live_sent_phone">أُرسل. على الهاتف الآخر اضغط نعم ليستلم هذا الدفتر. بعدها يلتقي الهاتفان عبر مُرحِّل الإنترنت.</string>
@@ -4396,11 +4403,11 @@
     <string name="live_why_error">حدث خطأ على هذا الهاتف. ستُعاد المحاولة بعد قليل</string>
     <string name="live_why_day_limit">بلغ المُرحِّل حدّ اليوم</string>
     <string name="live_why_relay_full">المُرحِّل ممتلئ الآن</string>
-    <string name="drive_plan_replace">%1$s: يحلّ محلّ دفتر %2$s على هذا الهاتف.</string>
-    <string name="drive_plan_new">%1$s: يُضاف متجرًا جديدًا. %2$s على هذا الهاتف متجر آخر ويبقى كما هو.</string>
-    <string name="drive_plan_fresh">%1$s: يعود متجرًا على هذا الهاتف.</string>
-    <string name="drive_plan_live">%1$s يتزامن مباشرة مع جهاز آخر. استبداله يوقف المزامنة المباشرة؛ اربط الجهازين من جديد بعد ذلك.</string>
-    <string name="drive_plan_unreadable">%1$s: تعذّرت قراءته من Drive. يُترك كما هو.</string>
+    <string name="drive_plan_replace">\u200F%1$s: يحلّ محلّ دفتر %2$s على هذا الهاتف.</string>
+    <string name="drive_plan_new">\u200F%1$s: يُضاف متجرًا جديدًا. %2$s على هذا الهاتف متجر آخر ويبقى كما هو.</string>
+    <string name="drive_plan_fresh">\u200F%1$s: يعود متجرًا على هذا الهاتف.</string>
+    <string name="drive_plan_live">\u200F%1$s يتزامن مباشرة مع جهاز آخر. استبداله يوقف المزامنة المباشرة؛ اربط الجهازين من جديد بعد ذلك.</string>
+    <string name="drive_plan_unreadable">\u200F%1$s: تعذّرت قراءته من Drive. يُترك كما هو.</string>
     <string name="live_pair_other_business">دفتر هذا الهاتف متزامن مباشرةً بالفعل في النشاط التجاري «%1$s» على هذا الحاسوب. افتح ذلك النشاط: نسخة ثانية هنا ستختلف عنه شيئًا فشيئًا.</string>
     <string name="fc_look_in">البحث في:</string>
     <string name="fc_folder_name">المجلد:</string>
@@ -4423,7 +4430,7 @@
     <string name="read_failed">تعذرت قراءة دفترك. لم يُفقد شيء. حاول ثانية.</string>
     <string name="range_7_days">آخر 7 أيام</string>
     <string name="range_30_days">آخر 30 يومًا</string>
-    <string name="plan_you_owe_them">عليك لهم %1$s. الخطة للمال المستحق لك.</string>
+    <string name="plan_you_owe_them">عليّ لهم %1$s. الخطة للمال المستحق لي.</string>
     <string name="plan_reopen">فتح من جديد</string>
     <string name="plan_close_confirm">تعليم هذه الخطة مكتملة؟ المدفوع %1$s، والمتبقي %2$s.</string>
     <string name="pick_which_party">يوجد حسابان باسم %1$s. اختر الصحيح من القائمة.</string>
@@ -4471,7 +4478,7 @@
     <string name="invoice_line_incomplete">السطر %1$d غير مكتمل. اكتب اسمه وكميته وسعره.</string>
     <string name="doc_no_phone">لا يوجد رقم على هذا المستند. عدّله وأضف رقم الهاتف.</string>
     <string name="doc_already_gone">أُلغي هذا المستند أو حُذف من قبل.</string>
-    <string name="doc_number_used">%1$s مستخدم من قبل في مستند آخر. هل تحفظ مع ذلك؟</string>
+    <string name="doc_number_used">\u200F%1$s مستخدم من قبل في مستند آخر. هل تحفظ مع ذلك؟</string>
     <string name="doc_saved">تم الحفظ: %1$s</string>
     <string name="doc_details">تفاصيل المستند</string>
     <string name="profile_kept_at_once">تُحفظ تغييرات هذه المفاتيح فورًا.</string>
@@ -4483,8 +4490,14 @@
     <string name="bell_count">الإشعارات، %1$d</string>
     <string name="filter_nothing_found">لا شيء يطابق هذا الفلتر.</string>
     <string name="business_more">المزيد لـ %1$s</string>
-    <string name="followup_people">الأشخاص: %1$d · %2$s للتحصيل</string>
-    <string name="report_people">العملاء: %1$d · المورّدون: %2$d</string>
+    <plurals name="followup_people">
+        <item quantity="zero">الأشخاص: %1$d · %2$s للتحصيل</item>
+        <item quantity="one">الأشخاص: %1$d · %2$s للتحصيل</item>
+        <item quantity="two">الأشخاص: %1$d · %2$s للتحصيل</item>
+        <item quantity="few">الأشخاص: %1$d · %2$s للتحصيل</item>
+        <item quantity="many">الأشخاص: %1$d · %2$s للتحصيل</item>
+        <item quantity="other">الأشخاص: %1$d · %2$s للتحصيل</item>
+    </plurals>
     <string name="due_cheques_split">للإيداع: %1$d · شيكاتك التي ستُصرف: %2$d</string>
     <string name="pay_date">تاريخ الدفع</string>
     <string name="pay_counts_in">يُحتسب في: %1$s</string>
@@ -4515,16 +4528,22 @@
     <string name="seal_gave_up">لا رد</string>
     <string name="step_done">تم</string>
     <string name="rate_missing_ask">لا سعر لـ: %1$s. هل تحفظ مع ذلك؟ سيُسجل ما عليك أقل.</string>
-    <string name="line_unreadable">%1$s: تعذرت قراءة هذه الكمية أو السعر.</string>
+    <string name="line_unreadable">\u200F%1$s: تعذرت قراءة هذه الكمية أو السعر.</string>
     <string name="bill_total_box">إجمالي الفاتورة</string>
     <string name="order_close_ask">إغلاق الطلب %1$s؟ لا يمكن فتحه مرة أخرى.</string>
     <string name="order_mark_sent">تعليم كمُرسل</string>
     <string name="pos_back_to_ticket">العودة إلى الفاتورة</string>
     <string name="held_count">معلّقة (%1$d)</string>
     <string name="search_products">ابحث في المنتجات</string>
-    <string name="order_items_count">الأصناف: %1$d</string>
     <string name="close_app_ask">هذه الفاتورة لم تكتمل. هل تغلق مع ذلك؟</string>
-    <string name="clear_ticket_ask">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="zero">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
+        <item quantity="one">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
+        <item quantity="two">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
+        <item quantity="few">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
+        <item quantity="many">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
+        <item quantity="other">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
+    </plurals>
     <string name="entry_removed">لم يعد هذا القيد في الدفتر.</string>
     <string name="home_no_entries">لا قيود بعد.</string>
     <string name="loading_quiet">لحظة واحدة…</string>
@@ -4549,7 +4568,7 @@
     <string name="poster_time_bad">اكتب الوقت هكذا: 9:00</string>
     <string name="poster_break_starts">بداية الاستراحة</string>
     <string name="poster_break_ends">نهاية الاستراحة</string>
-    <string name="file_replace_ask">%1$s موجود من قبل. هل تستبدله؟</string>
+    <string name="file_replace_ask">\u200F%1$s موجود من قبل. هل تستبدله؟</string>
     <string name="business_delete_busy">ملف هذا المتجر مستخدم في برنامج آخر. أغلقه وحاول ثانية.</string>
     <string name="wifi_pc_save_failed">وصل الدفتر لكن تعذر حفظه.</string>
     <string name="too_long_not_printed">طويل جدًا: لن تُطبع نهايته.</string>
@@ -4645,14 +4664,14 @@
     <string name="live_give_sending">جارٍ إعطاء الدفتر إلى «%1$s»…</string>
     <string name="live_give_sent">وصل الدفتر إلى «%1$s».\n\nالرمز: %2$s — يعرض الهاتف الأرقام الأربعة نفسها. ينضم إلى هذا الدفتر بعد أن يوافق صاحبه هناك، خلال 15 دقيقة.</string>
     <string name="live_give_failed">لم يصل الدفتر إلى الهاتف. أنشئ رمزًا جديدًا وامسحه مرة أخرى.</string>
-    <string name="live_give_ask">“%1$s” (%2$s) يطلب دفتر هذا الحاسوب. اسمح فقط إذا كان هاتفك أنت.</string>
+    <string name="live_give_ask">\u200F“%1$s” (%2$s) يطلب دفتر هذا الحاسوب. اسمح فقط إذا كان هاتفك أنت.</string>
     <string name="live_give_allow">سماح</string>
     <string name="live_give_refuse">رفض</string>
     <string name="live_give_new_code">رمز جديد</string>
     <string name="live_give_code_wrong_place">هذا الرمز يعطي دفتر الحاسوب لهاتف. لاستلامه افتح النسخ الاحتياطي ← استلام دفتر المتجر على هذا الهاتف ← امسح رمز الحاسوب.</string>
     <string name="live_receive_scan_pc">امسح رمز الحاسوب</string>
     <string name="live_receive_not_give">هذا ليس رمز الإعطاء من الحاسوب. على الحاسوب افتح المزيد ← المزامنة المباشرة ← أعطِ هذا الدفتر لهاتف، وامسح الرمز الذي يظهره.</string>
-    <string name="live_receive_offer_pc">«%1$s» (الحاسوب) يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على الحاسوب.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ هذا الهاتف والحاسوب بدفتر واحد معًا، عبر واي فاي المتجر ومُرحِّل الإنترنت.</string>
+    <string name="live_receive_offer_pc">\u200F«%1$s» (الحاسوب) يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على الحاسوب.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ هذا الهاتف والحاسوب بدفتر واحد معًا، عبر واي فاي المتجر ومُرحِّل الإنترنت.</string>
     <string name="live_receive_pc_refused">لم يعطِ الحاسوب دفتره. رمزه يعمل مرة واحدة، وفقط ما دامت نافذة المزامنة المباشرة مفتوحة: أنشئ هناك رمزًا جديدًا وامسحه.</string>
     <string name="live_receive_pc_unreachable">تعذّر الوصول إلى الحاسوب. تأكد أنهما على شبكة الواي فاي نفسها، وأن نافذة المزامنة المباشرة مفتوحة على الحاسوب، وأن ويندوز سمح لروشن كهاتا بالشبكة.</string>
     <string name="report_sync_notes_included">— ملاحظات المزامنة المباشرة (ليست أعطالًا: مشكلات تجاوزتها المزامنة المباشرة وأعادت المحاولة؛ بلا أسماء أو مبالغ أو مفاتيح):</string>
@@ -4743,8 +4762,8 @@
     <string name="auto_month_body">أعطيت %1$s · استلمت %2$s. اضغط للعرض والمشاركة.</string>
     <string name="auto_expiry_name">إجراء قبل انتهاء الصلاحية</string>
     <string name="auto_expiry_title">تصرّف قبل انتهاء الصلاحية</string>
-    <string name="auto_expiry_body">%1$s، الدفعة %2$s: المتبقي %3$s، تنتهي في %4$s. بِعه أو اعرض خصمًا أو أعده.</string>
-    <string name="auto_expiry_expired_body">%1$s، الدفعة %2$s: المتبقي %3$s، انتهت صلاحيته في %4$s. لا تبعه: سجّله تالفًا أو أعده إلى المورّد.</string>
+    <string name="auto_expiry_body">\u200F%1$s، الدفعة %2$s: المتبقي %3$s، تنتهي في %4$s. بِعه أو اعرض خصمًا أو أعده.</string>
+    <string name="auto_expiry_expired_body">\u200F%1$s، الدفعة %2$s: المتبقي %3$s، انتهت صلاحيته في %4$s. لا تبعه: سجّله تالفًا أو أعده إلى المورّد.</string>
     <string name="auto_expiry_expired_title">بضاعة منتهية الصلاحية على الرف</string>
     <string name="auto_at_time">الساعة %1$s</string>
     <string name="auto_pick_hour">اختر الساعة</string>
@@ -4895,7 +4914,13 @@
     <string name="restore_step_kept_why">حتى يمكن التراجع عن هذه الاستعادة</string>
     <string name="restore_step_replaced">استُبدل الدفتر بالنسخة الاحتياطية</string>
     <string name="restore_step_photos">استُعيدت الصور</string>
+    <string name="restore_step_no_photos">لا توجد صور في هذه النسخة الاحتياطية</string>
     <string name="restore_step_joined">انضمّ إلى المزامنة المباشرة</string>
+    <string name="restore_step_checked_failed">لم تجتز النسخة الاحتياطية الفحص</string>
+    <string name="restore_step_kept_failed">لم يُحفظ هذا الدفتر في النسخ اليومية</string>
+    <string name="restore_step_replaced_failed">لم يُستبدل الدفتر</string>
+    <string name="restore_step_photos_failed">لم تُستعد كل الصور</string>
+    <string name="restore_step_joined_failed">لم ينضمّ إلى المزامنة المباشرة</string>
     <string name="restore_keep_open">أبقِ التطبيق مفتوحًا حتى ينتهي هذا.</string>
     <string name="restore_open_book">افتح الدفتر</string>
     <string name="restore_not_done">لم تتم الاستعادة</string>
@@ -4947,7 +4972,7 @@
     <string name="auto_cheques_desc">شيكات للإيداع أو للدفع حان موعدها اليوم أو فات موعدها</string>
     <string name="auto_reorder_desc">طلب جاهز لما أوشك على النفاد</string>
     <string name="auto_expiry_desc">دفعات قريبة من انتهاء الصلاحية، الأقرب أولًا</string>
-    <string name="auto_month_desc">ما أعطيته وما أخذته في الشهر الماضي، في أول كل شهر</string>
+    <string name="auto_month_desc">ما أعطيته وما استلمته في الشهر الماضي، في أول كل شهر</string>
     <string name="auto_dayend_desc">مبيعات اليوم والمقبوضات ودرج النقد</string>
     <string name="radar_state_on">مفعّل — على هذا الهاتف.</string>
     <string name="radar_state_off">متوقف — فعّله ليظهر في صفحة كل عميل.</string>
@@ -4983,7 +5008,7 @@
     <string name="clink_stop_body">سيتوقف رابط هذا العميل ولن يستطيع رؤية حسابه. يمكنك إرسال رابط جديد لاحقًا.</string>
     <string name="clink_stopped">أُوقف الرابط. سيُزال من الخادم أيضًا فور توفر الإنترنت.</string>
     <string name="clink_sending">جارٍ تجهيز الرابط…</string>
-    <string name="clink_message">%1$s، اطّلع على حسابك لدى %2$s هنا:\n%3$s</string>
+    <string name="clink_message">\u200F%1$s، اطّلع على حسابك لدى %2$s هنا:\n%3$s</string>
     <string name="clink_offline">لا يوجد إنترنت. شغّل الإنترنت وحاول مرة أخرى.</string>
     <string name="clink_not_now">تعذّر إنشاء الرابط الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="clink_other_copy">أُرسلت روابط هذا الدفتر من هاتف آخر (أو من نسخة أقدم من الدفتر). هل تريد الإرسال من هذا الهاتف الآن؟ عندها سيُبقي هذا الهاتف الأرصدة محدّثة.</string>
@@ -5035,6 +5060,7 @@
     <string name="audit_cheque_bounced">عُلّم الشيك كمرتجع</string>
     <string name="audit_cheque_cancelled">عُلّم الشيك كملغى</string>
     <string name="audit_cheque_reopened">الشيك قيد الانتظار مرة أخرى</string>
+    <string name="audit_cheque_uncleared">تم التراجع عن صرف الشيك</string>
     <string name="audit_cheque_edited">تم تصحيح الشيك</string>
     <string name="cheque_delete_confirm">هل تحذف هذا الشيك؟ سيختفي من القائمة، وتبقى الدفعة التي سجّلها من قبل في الدفتر.</string>
     <string name="audit_party_type">تغيير نوع العميل/المورّد</string>
@@ -5058,7 +5084,7 @@
     <string name="audit_cash_in_deleted">تم حذف نقد وارد</string>
     <string name="audit_cash_out_deleted">تم حذف نقد صادر</string>
     <string name="dayclose_count_title">آخر عدّ</string>
-    <string name="dayclose_count_body">%1$s\nالمعدود: %2$s\nحسب الدفاتر: %3$s\nالفرق: %4$s\nأجرى العدّ: %5$s</string>
+    <string name="dayclose_count_body">\u200F%1$s\nالمعدود: %2$s\nحسب الدفاتر: %3$s\nالفرق: %4$s\nأجرى العدّ: %5$s</string>
     <string name="dayclose_count_correct">تصحيح هذا العدّ</string>
     <string name="dayclose_correct_amount_hint">النقد المعدود الصحيح</string>
     <string name="dayclose_correct_reason_hint">لماذا يتم التصحيح؟</string>
@@ -5145,8 +5171,8 @@
     <string name="hudhud_send">إرسال</string>
     <string name="hudhud_conversation_wait">أنا هنا — اضغط على الميكروفون عندما تريد أن نتحدث مجددًا.</string>
     <string name="hudhud_voice_failed">لم يعمل صوت الهاتف هذه المرة. اضغط استمع مرة أخرى.</string>
-    <string name="hudhud_voice_title">صوت هُدهُد</string>
-    <string name="hudhud_voice_help">يتحدث هُدهُد بأصوات هاتفك نفسه. تعمل دون إنترنت ولا تزيد حجم التطبيق شيئًا.</string>
+    <string name="hudhud_voice_title">إعدادات هُدهُد</string>
+    <string name="hudhud_voice_note">أصوات هاتفك نفسه، دون إنترنت. اختر واحدًا لتسمعه.</string>
     <string name="hudhud_call_me">بماذا يناديك هُدهُد؟</string>
     <string name="hudhud_call_me_hint">مثلًا: يا حاج</string>
     <string name="hudhud_style">طريقة الكلام</string>
@@ -5157,14 +5183,23 @@
     <string name="hudhud_voice_n">الصوت %1$s</string>
     <string name="hudhud_voice_more">أصوات أخرى</string>
     <string name="hudhud_voice_none_here">لا يوجد في هذا الهاتف صوت لهذه اللغة بعد. اضغط أصوات أخرى ونزّل واحدًا مجانًا.</string>
+    <string name="hudhud_voice_none_language">لا يوجد في الهواتف صوت لهذه اللغة بعد، لذلك يكتب هُدهُد إجاباته. وإن توفّر في هاتفك فسيظهر هنا.</string>
+    <string name="hudhud_voice_try_failed">لم يعمل صوت الهاتف هذه المرة. اضغط استمع إلى مثال مرة أخرى.</string>
+    <string name="hudhud_reset">استعادة إعدادات الصوت الأصلية</string>
+    <string name="hudhud_reset_ask">يعود الصوت وأسلوب الكلام والسرعة والنطق وأصوات الطائر كما جاءت مع التطبيق. لا يتغير اسمك ولا اختيارك الديني ولا طريقة الاستماع.</string>
     <string name="hudhud_voice_try">استمع إلى مثال</string>
     <string name="hudhud_voice_sample">أنا هُدهُد، مساعد متجرك. هكذا يبدو صوتي.</string>
     <string name="hudhud_listen_title">طريقة الاستماع</string>
     <string name="hudhud_listen_box">يستخدم الآن نافذة البحث الصوتي في الهاتف. اسمح بالميكروفون ليسمع هُدهُد بنفسه.</string>
+    <string name="hudhud_listen_allow">اسمح بالميكروفون ليسمع هُدهُد بنفسه.</string>
     <string name="hudhud_listen_ready">يسمع هُدهُد بنفسه، حتى دون إنترنت.</string>
     <string name="hudhud_listen_pack">يسمع هُدهُد بنفسه مع الإنترنت. نزّل لغتك ليسمع دونه أيضًا.</string>
     <string name="hudhud_listen_online">يسمع هُدهُد بنفسه ما دام الإنترنت موجودًا. لا توجد في هذا الهاتف حزمة دون اتصال لهذه اللغة.</string>
-    <string name="hudhud_settings">إعدادات الصوت</string>
+    <string name="hudhud_listen_google">أثناء الكلام يذهب صوتك إلى Google.</string>
+    <string name="hudhud_listen_none_here">لا يسمع هذا الهاتف هذه اللغة بنفسه، لذلك لن يعمل الميكروفون. اكتب سؤالك، أو أوقف هذا الإعداد.</string>
+    <string name="hudhud_listen_ask_once">لا يسمع هذا الهاتف هذه اللغة بنفسه. عند الضغط على الميكروفون يسألك هُدهُد مرة واحدة هل يستخدم Google.</string>
+    <string name="hudhud_listen_try">يحاول هذا الهاتف فهم كلامك بنفسه. وإن لم يستطع فاكتب سؤالك.</string>
+    <string name="hudhud_settings">إعدادات هُدهُد</string>
     <string name="hudhud_chat_how">كل شيء بخير، شكرًا. اسأل عما تريد معرفته.</string>
     <string name="hudhud_chat_who">أنا هُدهُد، مساعد متجرك. أقرأ دفترك على هذا الهاتف وأجيب كتابةً وبالصوت.</string>
     <string name="hudhud_chat_thanks">العفو.</string>
@@ -5237,6 +5272,11 @@
     <string name="hudhud_l_balance">الرصيد</string>
     <string name="hudhud_side_get">مستحق لك</string>
     <string name="hudhud_side_give">مستحق عليك</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">زبون عابر</string>
+    <string name="hudhud_voided">ملغى</string>
+    <string name="hudhud_cash_out">نقد خارج (الدفتر + الصندوق)</string>
+    <string name="hudhud_name_refused">على جهاز البيع لا يغيّر الاسم الذي أنادي به المالك إلا المالك أو المدير. لم يتغيّر شيء.</string>
     <string name="hudhud_no_phone">لا يوجد رقم محفوظ باسم %1$s.</string>
     <string name="hudhud_l_phone">رقم الهاتف</string>
     <string name="hudhud_on_screen">إنه مكتوب على الشاشة.</string>
@@ -5319,8 +5359,8 @@
     <string name="hudhud_about_privacy">يبقى دفترك على هذا الهاتف، وأستخرج كل جواب هنا. عندما تسأل بصوتك، تسمع خدمة التعرّف على الكلام في هاتفك الكلمات. لا يغادر شيء من دفترك الهاتف ما لم تشغّله بنفسك — نسخة احتياطية أو مزامنة أو رابط حساب لعميل.</string>
     <string name="hudhud_about_languages">أفهم لغات التطبيق التسع: الإنجليزية والأردية والأردية بالحروف اللاتينية والسندية والعربية والفارسية والهندية والبنغالية والإندونيسية — كتابةً، أو نطقًا حيث تدعم خدمة التعرّف على الكلام في هاتفك اللغة. أجيب بلغة التطبيق.</string>
     <string name="hudhud_about_version">إصدار روشن كهاتا %1$s.</string>
-    <string name="hudhud_owner_unnamed">لم تخبرني باسمك بعد. قل “اسمي …” أو اكتبه في إعدادات صوتي، وسأناديك به.</string>
-    <string name="hudhud_owner_named">أناديك %1$s. يمكنك تغييره في إعدادات صوتي.</string>
+    <string name="hudhud_owner_unnamed">لم تخبرني باسمك بعد. قل “اسمي …” أو اكتبه في إعداداتي، وسأناديك به.</string>
+    <string name="hudhud_owner_named">أناديك %1$s. يمكنك تغييره في إعداداتي.</string>
     <string name="hudhud_intro">أنا هُدهُد، مساعد متجرك. اسأل عن دفترك بصوتك أو كتابةً.</string>
     <string name="hudhud_intro_pc">أنا هُدهُد، مساعد متجرك. اسأل عن دفترك كتابةً؛ الإجابة مكتوبة هنا.</string>
     <string name="hudhud_privacy_once_pc">دفترك يبقى على هذا الحاسوب. أقرأ كل إجابة منه هنا ولا أشاركه مع أحد.</string>
@@ -5329,6 +5369,9 @@
     <string name="hudhud_chat_bye_pc">مع السلامة. دفترك محفوظ على هذا الحاسوب.</string>
     <string name="hudhud_about_app_pc">روشن كهاتا هو دفتر متجرك على هذا الحاسوب: الآجل والدفعات، ودفتر النقد، والمخزون، والفواتير، والتقارير. لا حاجة إلى حساب، ولا يغادر دفترك الحاسوب إلا لما تشغّله بنفسك، مثل نسخة في المجلد المختار أو المزامنة.</string>
     <string name="hudhud_about_privacy_pc">يبقى دفترك على هذا الحاسوب، وأستخرج كل جواب هنا. لا يغادر شيء من دفترك الحاسوب ما لم تشغّله بنفسك — نسخة في المجلد المختار، أو مزامنة.</string>
+    <string name="hudhud_about_languages_pc">أفهم لغات التطبيق التسع: الإنجليزية والأردية والأردية بالحروف اللاتينية والسندية والعربية والفارسية والهندية والبنغالية والإندونيسية. اكتب لي بأيٍّ منها. أجيب بلغة التطبيق.</string>
+    <string name="hudhud_page_profile_pc">انقر اسم متجرك، ثم ملف النشاط التجاري. هناك تكتب اسم المتجر وهاتفه وعنوانه، وتضيف شعار المتجر (أو تصنعه من اسم المتجر) وتوقيعك وختمك. الفواتير وبطاقة العمل والملصقات تُطبع منها.</string>
+    <string name="hudhud_page_on_phone">هذا في تطبيق الهاتف، لا على هذا الحاسوب. على الهاتف:</string>
     <string name="hudhud_counted_since_pc">يُحسب على هذا الحاسوب منذ %1$s.</string>
     <string name="radar_private_pc">أنت فقط ترى هذا. يُحسب على هذا الحاسوب من دفترك أنت ولا يُعرض على العميل أبدًا.</string>
     <string name="hudhud_limit_manager_pc">في وضع الكاشير لا يُفتح هذا إلا للمالك أو المدير برمز PIN الخاص به.</string>
@@ -5484,11 +5527,12 @@
     <string name="hudhud_bird_ready">أستمع</string>
     <string name="hudhud_bird_glad">خبر سارّ</string>
     <string name="hudhud_pron_say">كيف ينطق الحمد لله</string>
-    <string name="hudhud_pron_help">إن قرأه الصوت خطأً فاختر طريقة أخرى. تُسمع كل طريقة عند اختيارها.</string>
     <string name="hudhud_pron_sample">الحمد لله، دفترك بخير.</string>
     <string name="hudhud_tools_title">أدوات الاختبار</string>
     <string name="hudhud_name_say">كيف ينطق اسمه</string>
-    <string name="hudhud_name_say_help">إن لم يُنطق اسمه صحيحًا بصوت هذا الهاتف، فاختر طريقة أخرى. تُسمع كل طريقة عند اختيارها.</string>
+    <string name="hudhud_say_title">تصحيح النطق</string>
+    <string name="hudhud_say_help">إن لم تُعجبك كلمة، فاختر طريقة أخرى واستمع.</string>
+    <string name="hudhud_way_n">طريقة %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">فحص إجابات هُدهُد</string>
@@ -5502,6 +5546,7 @@
     <string name="hudhud_check_marked_wrong">عُلِّمت خاطئة</string>
     <string name="hudhud_check_share">أرسل القائمة</string>
     <string name="hudhud_check_clear">امسح القائمة</string>
+    <string name="hudhud_check_clear_ask">ستُحذف كل الإجابات والعلامات في هذه القائمة. لا يمكن التراجع.</string>
     <string name="hudhud_check_nothing">لا توجد إجابات في القائمة بعد.</string>
     <string name="hudhud_check_cleared">مُسحت القائمة.</string>
     <string name="hudhud_mic_report">تقرير الميكروفون</string>
@@ -5590,6 +5635,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">أين يستمع هُدهُد؟</string>
     <string name="hudhud_listen_ask_body">لا يفهم هذا الهاتف لغتك بنفسه. يمكن أن يستخدم هُدهُد بدلًا من ذلك خدمة Google للتعرّف على الكلام عبر الإنترنت: عندها يذهب صوتك إلى Google أثناء الكلام. أو يبقى على هذا الهاتف فقط وتكتب أنت.</string>
+    <string name="hudhud_listen_ask_body_ready">يفهم هذا الهاتف لغتك بنفسه، فلن يتغير شيء الآن. وإن لم يستطع يومًا، فهل يستخدم هُدهُد خدمة Google للتعرّف على الكلام عبر الإنترنت؟ عندها يذهب صوتك إلى Google أثناء الكلام.</string>
     <string name="hudhud_listen_ask_online">استخدام خدمة Google عبر الإنترنت: يذهب صوتك إلى Google</string>
     <string name="hudhud_listen_ask_type">اكتب بدلًا من ذلك</string>
     <string name="hudhud_listen_ask_keep">أبقِه على هذا الهاتف فقط</string>
@@ -5639,9 +5685,19 @@
     <string name="hudhud_about_sent_log">لا أحتفظ بسجلّ لما أُرسل، لذا لا أستطيع أن أقول من تلقّى اليوم تذكيرًا أو ملف PDF أو كشف حساب. شاشة المتابعة تعرض التذكيرات التي فتحتَها.</string>
     <string name="hudhud_about_set_language">لا أستطيع تغيير اللغة بنفسي. اضغط لفتح شاشة اللغة واختَرها هناك.</string>
     <string name="hudhud_about_set_pin">لا آخذ الرمز السري أبدًا ولا أغيّره، لا بالصوت ولا بالكتابة. يُضبط رمز أمين الصندوق في شاشة الموظفين. اضغط لفتحها.</string>
-    <string name="hudhud_about_set_voice">صوتي والاسم الذي أناديك به موجودان في إعدادات صوتي. لا أستطيع تغييرهما بنفسي.</string>
+    <string name="hudhud_about_set_voice">صوتي والاسم الذي أناديك به موجودان في إعداداتي. لا أستطيع تغييرهما بنفسي.</string>
     <string name="hudhud_about_set_any">لا أستطيع تغيير الإعدادات بنفسي. قل لي أيّها: اللغة أو الرمز السري أو صوتي أو بيانات المتجر، وسأدلّك على مكانه.</string>
     <string name="hudhud_about_hear_again">المعذرة، ربما فاتني جزء من كلامك. أعِده من فضلك أبطأ قليلًا، وسأجيب بعد أن أسمعه كاملًا.</string>
+    <string name="hudhud_about_explain_what">ماذا أشرح؟ اذكره من فضلك: رقم، أو كلمة من كلمات التجارة، أو صفحة في التطبيق.</string>
+    <string name="hudhud_spent_kind">فقط ما هو مكتوب في دفتر النقد تحت هذا النوع.</string>
+    <string name="hudhud_spent_kind_none">لا يوجد في دفتر النقد مصروف من هذا النوع لهذه الأيام. هذا كل ما صُرف:</string>
+    <string name="hudhud_tax_title">الضريبة على مبلغك</string>
+    <string name="hudhud_tax_which">%1$s بضريبة %2$s: هل الضريبة داخل المبلغ أم فوقه؟</string>
+    <string name="hudhud_tax_on_top">فوقه</string>
+    <string name="hudhud_tax_inside">داخله</string>
+    <string name="hudhud_tax_with">مع الضريبة</string>
+    <string name="hudhud_tax_without">بدون الضريبة</string>
+    <string name="hudhud_tax_note">المبلغ والنسبة كما قلتهما. لا أحفظ أي نسبة ضريبة.</string>
     <string name="hudhud_about_hear_again_named">المعذرة يا %1$s، ربما فاتني جزء من كلامك. أعِده من فضلك أبطأ قليلًا، وسأجيب بعد أن أسمعه كاملًا.</string>
     <string name="hudhud_about_listening">نعم، أنا أسمعك. تفضّل وقل الكلام كله.</string>
     <string name="hudhud_about_listening_named">نعم يا %1$s، أنا أسمعك. تفضّل وقل الكلام كله.</string>
@@ -5731,7 +5787,7 @@
     <string name="hudhud_sent_none">لم يُفتح أو يُشارَك شيء اليوم. أحتفظ بآخر 30 يومًا، وأسجّل فقط أنه فُتح أو شورك، وليس ما إذا كان قد وصل.</string>
     <string name="notebook_title">دفتر هُدهُد</string>
     <string name="notebook_top_note">تُحفظ ملاحظاتك هنا وفي نسختك الاحتياطية. يقرؤها هُدهُد فقط عندما تسأل، ولا يعمل بها بعد، لذلك لا تتغير إجاباته الأخرى. لا تكتب هنا أبدًا رمز PIN أو كلمة مرور.</string>
-    <string name="notebook_count">%1$s من %2$s ملاحظة</string>
+    <string name="notebook_count">\u200F%1$s من %2$s ملاحظة</string>
     <string name="notebook_empty">لا ملاحظات بعد. اضغط «إضافة ملاحظة» لتكتب معنى كلمة تقصده، أو كيف تُخاطَب، أو كيف تحب أن يُقال الكلام، أو حقيقة عن متجرك.</string>
     <string name="notebook_add">إضافة ملاحظة</string>
     <string name="notebook_add_title">ملاحظة جديدة</string>
@@ -6017,7 +6073,14 @@
     <string name="audit_scheme_claimed">سُجّل استلام مطالبة العرض</string>
     <string name="audit_scheme_unclaimed">أُزيلت علامة مطالبة العرض</string>
     <string name="ticket_found_title">عُثر على فاتورة غير مكتملة</string>
-    <string name="ticket_found_text">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d أصناف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</string>
+    <plurals name="ticket_found_text">
+        <item quantity="zero">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d صنف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</item>
+        <item quantity="one">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها صنف واحد ولم تُحفظ. هل تعيدها إلى الكاونتر؟</item>
+        <item quantity="two">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها صنفان ولم تُحفظ. هل تعيدها إلى الكاونتر؟</item>
+        <item quantity="few">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d أصناف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</item>
+        <item quantity="many">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d صنفًا ولم تُحفظ. هل تعيدها إلى الكاونتر؟</item>
+        <item quantity="other">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d صنف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</item>
+    </plurals>
     <string name="ticket_found_back">إعادتها</string>
     <string name="ticket_found_drop">تجاهلها</string>
     <string name="printer_beep">إصدار صوت عند مسح الباركود</string>
@@ -6058,6 +6121,10 @@
     <string name="hudhud_chat_bye_warm_pc">مع السلامة. دفترك محفوظ على هذا الحاسوب.</string>
     <string name="hudhud_chat_doing">أعتني بدفترك. إن أردت حساب أحد، فاذكر اسمه.</string>
     <string name="hudhud_chat_small">يسرني الحديث معك. إن احتجت شيئًا من دفترك، فاسألني.</string>
+    <string name="hudhud_chat_sorry">لا بأس. اسألني عمّا تريد مراجعته.</string>
+    <string name="hudhud_chat_scold">عذرًا. أخبرني مرة أخرى بما تريد، وسأبحث من جديد.</string>
+    <string name="hudhud_chat_low">أرجو أن تتحسن الأمور قريبًا. إن احتجت شيئًا من دفترك، فأخبرني.</string>
+    <string name="hudhud_chat_wish">شكرًا، ولك مثل ذلك.</string>
     <string name="hudhud_can_voice">صوتي: «أعد»، «أبطأ»، «أسرع»، «اسكت»، وتشغيل الصوت أو إيقافه</string>
     <string name="hudhud_faith_told_tawheed_1">في الإسلام، الله واحد لا شريك له ولا مثيل له، وهذا هو التوحيد أساس الإسلام. وتبدأ سورة الإخلاص بإعلان أن الله أحد.</string>
     <string name="hudhud_faith_told_tawheed_2">والقرآن يقدّم دليلًا عقليًا أيضًا: لو كان في السماوات والأرض آلهة غير الله لفسدتا (21:22). والهدهد قال لنبي الله سليمان عليه السلام: الله لا إله إلا هو رب العرش العظيم (27:26).</string>
@@ -6070,6 +6137,12 @@
     <string name="hudhud_faith_mode_quiet">إيقاف</string>
     <string name="hudhud_faith_mode_tab">إظهار التبويب</string>
     <string name="hudhud_faith_mode_full">كامل</string>
+    <string name="hudhud_faith_choose">يُجاب عن السؤال الديني دائمًا. هنا تختار ما يظهر دون سؤال.</string>
+    <string name="hudhud_faith_quiet_line">لا يظهر تبويب «شخصي».</string>
+    <string name="hudhud_faith_tab_line">يظهر تبويب «شخصي».</string>
+    <string name="hudhud_faith_full_line">يظهر تبويب «شخصي»، ويتحدث هُدهُد بعبارات دينية.</string>
+    <string name="hudhud_faith_abroad">رسائل الزبائن والملصقات تتبع هذا الاختيار أيضًا.</string>
+    <string name="hudhud_faith_device">يبقى هذا الاختيار على هذا الهاتف وحده.</string>
     <string name="hudhud_faith_offer">يمكن أن يكون لهذه الأسئلة تبويب شخصي هادئ. يمكنك تغيير ذلك متى شئت من إعدادات هُدهُد.</string>
     <string name="hudhud_faith_offer_yes">إظهار التبويب الشخصي</string>
     <string name="hudhud_vm_ready">أستعد…</string>
@@ -6198,8 +6271,26 @@
     <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
     <string name="promo_message_plain">مرحبًا %1$s. %2$s متوفر لدينا من جديد. أخبرنا إن احتجت شيئاً.</string>
     <string name="biz_card_qr_message_plain">مرحبًا، رأيت بطاقتك</string>
-    <string name="reminder_i_owe_plain">%1$s\n\nبحسب سجلاتنا، لكم علينا مبلغ *%2$s*.\n\nسنسدده قريبًا. وإن اختلف حسابكم عن حسابنا فنرجو إخبارنا.\n\nشكرًا لكم.</string>
+    <string name="reminder_i_owe_plain">\u200F%1$s\n\nبحسب سجلاتنا، لكم علينا مبلغ *%2$s*.\n\nسنسدده قريبًا. وإن اختلف حسابكم عن حسابنا فنرجو إخبارنا.\n\nشكرًا لكم.</string>
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">واضح</string>
     <string name="hudhud_voice_simple">بسيط</string>
+    <string name="licences_title">تراخيص المصادر المفتوحة</string>
+    <string name="licences_intro">بُني روشن كهاتا بهذه الأجزاء مفتوحة المصدر. كل جزء ملك لصانعيه ويُستخدم بالترخيص المكتوب معه.</string>
+    <string name="licences_fonts">الخطوط</string>
+    <string name="licences_texts">نصوص التراخيص كاملة</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">الرسالة أطول من هذا التصميم: لم يظهر آخرها على الملصق. اجعلها أقصر.</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">لم تخبرني باسمك بعد. اكتب هنا “اسمي …” وسأناديك به.</string>
+    <string name="hudhud_owner_named_pc">أناديك %1$s. لتغييره اكتب هنا “اسمي …”.</string>
+    <string name="hudhud_about_set_voice_pc">على هذا الحاسوب أجيب كتابةً فقط؛ صوتي وإعداداته على الهاتف. لتغيير الاسم الذي أناديك به اكتب هنا “اسمي …”.</string>
+    <string name="hudhud_faith_offer_pc">يمكن أن يكون لهذه الأسئلة تبويب شخصي هادئ. يمكنك تغيير ذلك متى شئت من “المحتوى الديني والشخصي” في الأسفل.</string>
+    <string name="hudhud_page_greeting_pc">تحية الصباح على الهاتف لا على هذا الحاسوب: المزيد ← تحية الصباح في تطبيق الهاتف. أوقفها أو شغّلها من هناك.</string>
+    <string name="hudhud_can_look_pc">حجم النص والمظهر: من قائمة ⋮ أعلى هذه النافذة. على الهاتف أغيّرهما حين تطلب</string>
+    <string name="hudhud_faith_device_pc">يبقى هذا الاختيار على هذا الحاسوب وحده.</string>
+    <string name="hudhud_sign_khata">إجابة عن دفترك</string>
+    <string name="hudhud_sign_answer">إجابة لك</string>
+    <string name="hudhud_sign_channel">المساعد يتحدث</string>
+    <string name="hudhud_sign_channel_desc">يظهر أثناء حديث المساعد، مع زر لإيقاف الصوت</string>
 </resources>

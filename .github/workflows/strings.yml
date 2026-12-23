@@ -100,11 +100,19 @@ on:
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
+      - 'scripts/screen_diff.py'
+      - 'scripts/test_screen_diff.py'
+      - 'scripts/screen-proof.sh'
+      - 'scripts/test_screen_proof_sh.py'
+      - 'scripts/live_switch.py'
+      - 'scripts/test_live_switch.py'
       - 'scripts/check_capability_matrix.py'
       - 'scripts/check_data_flows.py'
       - 'scripts/check_formula_book.py'
       # Hudhud's knowledge atoms: source, tier and day on each, the table the app ships current (check_knowledge_atoms.py).
       - 'scripts/check_knowledge_atoms.py'
+      - 'scripts/k5_build_candidates.py'
+      - 'scripts/test_k5_build_candidates.py'
       - 'scripts/gen_covering_array.py'
       - 'docs/covering-array.tsv'
       - 'docs/formula-book.tsv'
@@ -217,11 +225,19 @@ on:
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
+      - 'scripts/screen_diff.py'
+      - 'scripts/test_screen_diff.py'
+      - 'scripts/screen-proof.sh'
+      - 'scripts/test_screen_proof_sh.py'
+      - 'scripts/live_switch.py'
+      - 'scripts/test_live_switch.py'
       - 'scripts/check_capability_matrix.py'
       - 'scripts/check_data_flows.py'
       - 'scripts/check_formula_book.py'
       # Hudhud's knowledge atoms: source, tier and day on each, the table the app ships current (check_knowledge_atoms.py).
       - 'scripts/check_knowledge_atoms.py'
+      - 'scripts/k5_build_candidates.py'
+      - 'scripts/test_k5_build_candidates.py'
       - 'scripts/gen_covering_array.py'
       - 'docs/covering-array.tsv'
       - 'docs/formula-book.tsv'
@@ -375,6 +391,19 @@ jobs:
       # comparison (a changed money draft fails) is proved here on made-up readings, no compile.
       - name: The review sweep guard flags a changed money draft
         run: python3 -I scripts/test_review_sweep_check.py
+      # BC-2640 (23 Dec 2026): the picture comparer (scripts/screen_diff.py, premium report of 22 Dec) finds each planted fault (a missing
+      # picture, a size change, a shift, a tint, a small spot) and says "could not compare", never "no change", when it cannot read a set.
+      # Runs on made-up pictures it draws itself; numpy and OpenCV come from the runner's own apt packages (no download of pictures).
+      - name: The screen-picture comparer finds each planted fault
+        run: sudo apt-get install -y -q python3-numpy python3-opencv && python3 -I scripts/test_screen_diff.py
+      # BC-2643 (23 Dec 2026): screen-proof.sh puts the emulator's status bar in demo mode before the pictures and gives it back, and
+      # its verdict is still the first failing Gradle run's; run here against stand-ins for adb and gradle.
+      - name: The phone proof script fixes the status bar and keeps its verdict
+        run: python3 -I scripts/test_screen_proof_sh.py
+      # BC-2646 (23 Dec 2026): the owner's emergency switch for live sync (live.json) changes nothing without --apply and says Done
+      # only when the public file is the one it wrote; proved against a pretend GitHub. It is not run for real here.
+      - name: The live-sync switch tool does only what it says
+        run: python3 -I scripts/test_live_switch.py
       # BC-1340: a new certainty comparison in Hudhud.decide must be read and counted before a calibration measures it.
       - name: Calibration gates match decide
         run: python3 -I scripts/shared_harness/patch_gates.py --check
@@ -425,7 +454,7 @@ jobs:
       # source stands alone, no AI is a source, its words are in all nine languages, its formulas are in the formula book, and
       # HudhudKnowledgeAtoms.kt is the table atoms.tsv writes.
       - name: Every knowledge atom has its source, tier and day, and the table the app ships is current
-        run: python3 scripts/check_knowledge_atoms.py
+        run: python3 scripts/check_knowledge_atoms.py && python3 -I scripts/test_k5_build_candidates.py
       # Marhala 5, step 2 (15 Dec 2026): the lifecycle rule (no source, no status, ACTIVE with reviewed_by pending, no review day
       # fail) is proven by planting each fault in a copy of a row.
       - name: The knowledge lifecycle check catches each planted fault

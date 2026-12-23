@@ -11,13 +11,22 @@ on:
     - cron: "17 * * * *"
   workflow_dispatch:
 
+# Read only by default; the one job that opens an issue says so itself (23 Dec 2026).
 permissions:
-  issues: write
   contents: read
+
+# One check at a time; a late one is dropped for the newer (23 Dec 2026, BC-2645).
+concurrency:
+  group: relay-health
+  cancel-in-progress: true
 
 jobs:
   health:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Ask each relay
         id: ask
@@ -25,7 +34,12 @@ jobs:
           down=""
           check() {  # name url
             out=$(curl -s -m 20 "$2" || true)
-            if echo "$out" | grep -q '"ok":true'; then echo "$1: $out"; else echo "$1: DOWN ($(echo "$out" | head -c 120))"; down="$down $1"; fi
+            if echo "$out" | grep -q '"ok":true'; then
+              echo "$1: $out"
+              # The owner's emergency switch (docs/live-sync-emergency-switch.md) answers ok with live:false: a relay turned off on
+              # purpose is not "down", so no issue is opened; it is said in the run, every hour, so it is not forgotten.
+              if echo "$out" | grep -q '"live":false'; then echo "::warning::$1 is HALTED (the owner's switch): live sync does not use it"; fi
+            else echo "$1: DOWN ($(echo "$out" | head -c 120))"; down="$down $1"; fi
           }
           check cloudflare "https://roshan-khata-daakiya.innovation313.workers.dev/v1/health"
           check hosting    "https://ehtisham.shop/r/v1/health"

@@ -72,6 +72,11 @@ class BinnedPartyWorthRuleTest {
         assertEquals("the same FROM and WHERE: the count is of the rows the sum adds", worth.substringAfter(" FROM "), count.substringAfter(" FROM "))
     }
 
+    @Test fun `the bin's one read for all accounts reads the entries each account's own read does`() {
+        fun rows(q: String) = q.substringAfter(" WHERE ").substringBefore(" GROUP BY ").trim()
+        assertEquals(rows(sql("binnedPartyBalance")).replace("transactions.partyId = :partyId", "p.isDeleted = 1"), rows(sql("binnedPartyFigures")))
+    }
+
     @Test fun `the restore still matches on the deletedAt the bin passes`() {
         val restore = sql("restoreEntriesOfParty")
         assertTrue(restore.contains("partyId = :partyId AND deletedAt = :deletedAt"))

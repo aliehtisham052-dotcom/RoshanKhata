@@ -25,6 +25,7 @@ import com.innovation313.roshankhata.data.SaleReceiptText
 import com.innovation313.roshankhata.screens.CounterSaleScreen
 import com.innovation313.roshankhata.screens.RoshanTheme
 import com.innovation313.roshankhata.screens.problemWord
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.ProvideWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -161,7 +162,7 @@ class CounterSaleActivity : BaseActivity() {
         val viewer = KhataDatabase.get(this).viewerCopy
         findViewById<ComposeView>(R.id.counterCompose).setContent {
             androidx.compose.runtime.LaunchedEffect(Unit) { keepTicket(mayRestore = savedInstanceState != null) }
-            RoshanTheme(dark = dark) {
+            RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) {
                     CounterSaleScreen(
                         draft = draft, products = products, parties = parties, onHand = onHand,
@@ -605,7 +606,7 @@ class CounterSaleActivity : BaseActivity() {
         lifecycleScope.launch {
             val held = withContext(Dispatchers.IO) { dao.heldSalesOnce() }
             if (held.isEmpty()) return@launch
-            val labels = held.map { (it.customerName ?: getString(R.string.pos_walk_in)) + " · " + com.innovation313.roshankhata.ui.Format.money(it.grandTotal) }.toTypedArray()
+            val labels = held.map { (it.customerName ?: getString(R.string.pos_walk_in)) dot com.innovation313.roshankhata.ui.Format.money(it.grandTotal) }.toTypedArray()
             MaterialAlertDialogBuilder(this@CounterSaleActivity)
                 .setTitle(com.innovation313.roshankhata.data.Digits.string(resources, R.string.pos_held_tickets, held.size))
                 .setItems(labels) { _, i ->
@@ -648,8 +649,8 @@ class CounterSaleActivity : BaseActivity() {
     ): Found<com.innovation313.roshankhata.data.SaleSummary> {
         val found = com.innovation313.roshankhata.data.SaleSearch.matching(rows, query)
         return Found(found, found.map { s ->
-            s.saleNumber + " · " + (s.customerName ?: walkIn) + " · " + com.innovation313.roshankhata.ui.Format.money(s.grandTotal) +
-                (if (s.status == com.innovation313.roshankhata.data.SaleStatus.VOID) " · " + voidWord else "")
+            s.saleNumber dot (s.customerName ?: walkIn) dot com.innovation313.roshankhata.ui.Format.money(s.grandTotal) dot
+                (if (s.status == com.innovation313.roshankhata.data.SaleStatus.VOID) voidWord else null)
         })
     }
 
@@ -659,8 +660,8 @@ class CounterSaleActivity : BaseActivity() {
     ): Found<com.innovation313.roshankhata.data.ReturnSummary> {
         val found = com.innovation313.roshankhata.data.SaleSearch.matchingReturns(rows, query)
         return Found(found, found.map { r ->
-            r.returnNumber + " · " + (r.customerName ?: walkIn) + " · " + com.innovation313.roshankhata.ui.Format.money(r.total) +
-                (if (r.status != "done") " · " + voidWord else "")
+            r.returnNumber dot (r.customerName ?: walkIn) dot com.innovation313.roshankhata.ui.Format.money(r.total) dot
+                (if (r.status != "done") voidWord else null)
         })
     }
 
@@ -714,7 +715,7 @@ class CounterSaleActivity : BaseActivity() {
                         val back = withContext(Dispatchers.IO) { runCatching { dao.returnsOfSale(s.id) }.getOrDefault(emptyList()) }
                         // Void and correct (3 Nov 2026): the void, then the ticket's goods back on the counter to fix.
                         val actions = arrayListOf(getString(R.string.pos_make_invoice), getString(R.string.pos_return), getString(R.string.pos_void), getString(R.string.pos_void_correct), getString(R.string.pos_receipt)) +
-                            back.map { getString(R.string.doc_kind_credit_note) + " · " + it.returnNumber }
+                            back.map { getString(R.string.doc_kind_credit_note) dot it.returnNumber }
                         MaterialAlertDialogBuilder(this@CounterSaleActivity)
                             .setTitle(s.saleNumber)
                             .setItems(actions.toTypedArray()) { _, which ->
@@ -814,7 +815,7 @@ class CounterSaleActivity : BaseActivity() {
                     val (refusal, ok) = work.await()
                     if (ok) reload()
                     message = when {
-                        ok -> getString(R.string.pos_voided) + " " + number
+                        ok -> getString(R.string.audit_return_voided) + " " + number
                         refusal == com.innovation313.roshankhata.data.SaleMath.VoidRefusal.DAY_CLOSED -> getString(R.string.pos_return_void_day_closed)
                         refusal == com.innovation313.roshankhata.data.SaleMath.VoidRefusal.SHIFT_CLOSED -> getString(R.string.pos_return_void_shift_closed)
                         else -> getString(R.string.pos_void_failed)
@@ -843,7 +844,7 @@ class CounterSaleActivity : BaseActivity() {
             // Said on the paper itself, not only in the title: a voided ticket's print must not pass for a sale's.
             val text = if (voided) "*** " + getString(R.string.pos_status_void) + " ***\n" + receipt else receipt
             MaterialAlertDialogBuilder(this@CounterSaleActivity)
-                .setTitle(sale.sale.saleNumber + if (voided) " \u00b7 " + getString(R.string.pos_status_void) else "")
+                .setTitle(sale.sale.saleNumber dot if (voided) getString(R.string.pos_status_void) else null)
                 .setMessage(text)
                 .setPositiveButton(R.string.print_short) { _, _ ->
                     com.innovation313.roshankhata.ui.TextReceipt.print(this@CounterSaleActivity, lifecycleScope, text, cash = false, direct = true)
@@ -1023,7 +1024,7 @@ class CounterSaleActivity : BaseActivity() {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     androidx.compose.runtime.snapshotFlow { draft.snapshot() }.collect { returnKeep.write(listOf(saleId.toString(), allowedBy.orEmpty()) + it) }
                 }
-                RoshanTheme(dark = dark) {
+                RoshanTheme(dark = dark, phone = true) {
                     ProvideWords(words) {
                         com.innovation313.roshankhata.screens.ReturnForm(draft, onCancel = { dialog.dismiss() }, message = problem, onPost = {
                             // The form calls this only while nothing is being posted (ReturnDraft.posting).

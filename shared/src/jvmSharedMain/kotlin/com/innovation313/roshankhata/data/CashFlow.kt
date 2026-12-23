@@ -6,7 +6,7 @@ package com.innovation313.roshankhata.data
  *
  * Only what has a date counts — there is no guessing:
  *  IN  · an open instalment plan's next due date (its next instalment, never
- *        more than what is left on it); a pending cheque to receive; a harvest
+ *        more than what is left on it, less a cheque he has already given); a pending cheque to receive; a harvest
  *        promise (agri shops) for that customer's balance, unless the
  *        customer is already on a plan (the plan is the more exact promise).
  *  OUT · a pending cheque the shop wrote; a credit bill's due date. A supplier
@@ -93,10 +93,11 @@ object CashFlow {
             val due = p.due ?: return@forEach
             val cheque = minOf(unused[p.partyId] ?: 0.0, p.left.coerceAtLeast(0.0))
             if (cheque > 0.0) unused[p.partyId] = (unused[p.partyId] ?: 0.0) - cheque
-            val left = p.left - cheque
-            if (!pos(left)) return@forEach
-            val next = minOf(p.instalment?.takeIf { pos(it) } ?: left, left)
-            out += Item(due, p.partyId, p.name, next, Kind.PLAN)
+            // The instalment due next is what the cheque pays first (BC-2501, 23 Dec 2026): off the end of the plan alone, a cheque
+            // of 2,000 against a plan of 10,000 at 2,000 a month stood beside its own instalment, and 4,000 was coming in.
+            val next = minOf(p.instalment?.takeIf { pos(it) } ?: p.left, p.left)
+            val stillDue = next - cheque
+            if (pos(stillDue)) out += Item(due, p.partyId, p.name, stillDue, Kind.PLAN)
         }
         harvests.forEach { h ->
             if (h.partyId in onPlan) return@forEach

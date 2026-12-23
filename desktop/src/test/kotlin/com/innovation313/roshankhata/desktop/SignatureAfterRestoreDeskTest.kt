@@ -50,4 +50,41 @@ class SignatureAfterRestoreDeskTest {
             old.close(); new.close(); dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun `reminder steps go with another shop's book and stay with the same one`() = runBlocking {
+        // 23 Dec 2026 (BC-2542): the steps are kept by customer number, and another book's number 1 is another man.
+        val dir = Files.createTempDirectory("rk-stepsrestore").toFile()
+        val book = DesktopDatabase.open(dir.resolve("book.db"))
+        val again = DesktopDatabase.open(dir.resolve("again.db"))
+        val other = DesktopDatabase.open(dir.resolve("other.db"))
+        try {
+            val hina = book.khataDao().insertParty(Party(name = "Hina", uid = "uid-hina"))
+            again.khataDao().insertParty(Party(name = "Hina", uid = "uid-hina"))
+            other.khataDao().insertParty(Party(name = "Danish", uid = "uid-danish"))
+            val store = ReminderStore.forBusiness(dir, 1L)
+            store.record(hina, 500.0, now = 1_795_000_000_000L)
+            suspend fun afterRestoreOf(new: com.innovation313.roshankhata.data.KhataDatabase) {
+                // Read from the book as it was; the steps then look at the book as it is.
+                val before = com.innovation313.roshankhata.data.ReattachMap.Rows(emptyMap(), BesideBook.peopleOf(book.khataDao()).parties)
+                com.innovation313.roshankhata.desktop.RestoreAfterCommit.run(BesideBook.of(new.khataDao(), dir, 1L, null, before).steps())
+            }
+            afterRestoreOf(again)
+            assertEquals(1, store.state(hina)!!.count)
+            afterRestoreOf(other)
+            assertEquals("nobody in the new book was reminded", null, store.state(hina))
+            assertFalse(File(dir, "reminders_b1.properties").exists())
+        } finally {
+            book.close(); again.close(); other.close(); dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `both ways back read what is filed beside the book before it is replaced`() {
+        for (file in listOf("Main.kt", "DailyCopies.kt")) {
+            val src = DeskSource.text(file)
+            val read = src.indexOf("BesideBook.read("); val restored = src.indexOf("BackupCodec.restoreLedger(", read); val steps = src.indexOf("beside.steps()", restored)
+            assertTrue(file, read in 0 until restored && restored < steps)
+        }
+    }
 }

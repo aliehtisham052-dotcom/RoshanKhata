@@ -2571,6 +2571,8 @@ object VoiceQuestion {
         "customers ne", "gahak ne", "gahakon ne", "who owes me", "owes me", "owe me", "owing me",
         // "What customers still have to pay me" (15 Nov 2026, review O): the shop is the one paid.
         "pay me", "pay us",
+        // "People have to give me" (BC-2656, 23 Dec 2026), never the bare "give me", which asks for a list.
+        "to give me", "to give us",
         // "Somebody", "the one who" (14 Nov 2026): "kisi ne mujhe paise dene hain", "jisne sabse zyada dene hain".
         "kisi ne", "kisine", "jis ne", "jisne", "kisi kisi ne",
         "کس نے", "کس کس نے", "لوگوں نے", "انہوں نے", "اس نے", "گاہک نے", "किस ने", "किसने", "लोगों ने", "उसने", "ग्राहक ने",

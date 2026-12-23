@@ -1,10 +1,10 @@
 === CallMe(name=Ali bhai, save=true)
 mood: GOOD
 label: Ali bhai
-line: I call you Ali bhai. You can change it in my voice settings.
+line: I call you Ali bhai. You can change it in my settings.
 openLabel: hudhud_settings
-speech: Ali bhai. I call you Ali bhai. You can change it in my voice settings.
-speechHidden: Ali bhai. I call you Ali bhai. You can change it in my voice settings.
+speech: Ali bhai. I call you Ali bhai. You can change it in my settings.
+speechHidden: Ali bhai. I call you Ali bhai. You can change it in my settings.
 voiceSettings: true
 ask: CallMe(name=Ali bhai, save=true)
 

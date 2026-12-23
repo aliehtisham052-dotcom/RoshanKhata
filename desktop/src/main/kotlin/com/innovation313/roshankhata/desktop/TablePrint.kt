@@ -7,6 +7,7 @@ import java.awt.Graphics2D
 import java.awt.RenderingHints
 import java.awt.print.PageFormat
 import java.awt.print.Printable
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * A plain A4 table for printing (a price list, any list): the shop in the
@@ -50,7 +51,7 @@ class TablePrint(
 
     private fun pages() = maxOf(1, (rows.size + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE)
 
-    private fun Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false) {
+    private fun Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false, widest: Double = 0.0) {
         // The language's own digits when the owner chose them for printed sheets (21 Oct 2026).
         val s = com.innovation313.roshankhata.data.Digits.forPrint(raw)
         val w = PrintFonts.width(this, s)
@@ -58,7 +59,8 @@ class TablePrint(
             !rtl && !end -> x
             !rtl && end -> x - w
             rtl && !end -> pageW - x - w
-            else -> pageW - x
+            // A figure of a column ends under the last digit of the others (BC-2852, BC-2833's rule).
+            else -> pageW - x + maxOf(0.0, widest - w)
         }
         PrintFonts.draw(this, s, left.toFloat(), y.toFloat())
     }
@@ -70,13 +72,13 @@ class TablePrint(
      * points, made the whole row's figures smaller until it fits (22 Dec 2026, the audit: "Rs 123,456,789.50" is 105
      * points in a font a computer may fall back to, and it was drawn into the column beside it). Never below 6 points.
      */
-    private fun Graphics2D.figures(cells: List<String>, ends: List<Double>, widths: List<Double>, y: Double) {
+    private fun Graphics2D.figures(cells: List<String>, ends: List<Double>, widths: List<Double>, y: Double, column: Boolean = true) {
         font = Font(PrintFonts.family, Font.BOLD, 10)
         val size = figureSize(cells.drop(1).take(ends.size).mapIndexed { i, s ->
             PrintFonts.width(this, com.innovation313.roshankhata.data.Digits.forPrint(s)) to widths[i] - 4.0
         })
         if (size < 10f) font = font.deriveFont(size)
-        cells.drop(1).take(ends.size).forEachIndexed { i, s -> text(s, ends[i], y, end = true) }
+        cells.drop(1).take(ends.size).forEachIndexed { i, s -> text(s, ends[i], y, end = true, widest = if (column) minOf(figuresWide[i], widths[i] - 4.0) else 0.0) }
     }
 
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
@@ -96,7 +98,7 @@ class TablePrint(
         g.text(g.fit(heading, pageW - 2 * margin), margin, 54.0)
 
         // The foot: when it was made, and the page when there are more.
-        val foot = listOfNotNull(made, if (pages() > 1) pageWord(pageIndex + 1, pages()) else null).joinToString(" \u00b7 ")
+        val foot = listOfNotNull(made, if (pages() > 1) pageWord(pageIndex + 1, pages()) else null).dotted()
         if (foot.isNotEmpty()) {
             g.color = PhoneSheet.GREY
             g.font = Font(PrintFonts.family, Font.PLAIN, 9)
@@ -106,13 +108,17 @@ class TablePrint(
         var y = 118.0
         // Figure columns as wide as their widest figure or name, ending at the far margin (measured once).
         val widths = figureWidths ?: (1 until headers.size).map { widthOf(g, it) }.also { figureWidths = it }
+        if (figuresWide.size != widths.size) figuresWide = (1 until headers.size).map { i ->
+            g.font = Font(PrintFonts.family, Font.BOLD, 10)
+            (rows.mapNotNull { it.getOrNull(i) } + listOfNotNull(totals?.getOrNull(i))).maxOfOrNull { PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(it)) } ?: 0.0
+        }
         val ends = columnEnds(widths)
         // The first column stops short of the first figure column, cut with an ellipsis.
         val firstWidth = (ends.firstOrNull()?.let { it - widths.first() + 8.0 } ?: (pageW - margin)) - margin
         g.color = Color.BLACK
         g.font = Font(PrintFonts.family, Font.BOLD, 10)
         headers.firstOrNull()?.let { g.text(g.fit(it, firstWidth), margin, y) }
-        g.figures(headers, ends, widths, y)
+        g.figures(headers, ends, widths, y, column = false)
         y += 6
         g.color = line
         g.drawLine(margin.toInt(), y.toInt(), (pageW - margin).toInt(), y.toInt())
@@ -160,6 +166,9 @@ class TablePrint(
 
     /** The figure columns' widths, measured on the first page drawn and kept for the rest. */
     private var figureWidths: List<Double>? = null
+
+    /** The widest figure of each column, without its head: where the others end on a right-to-left sheet. */
+    private var figuresWide: List<Double> = emptyList()
 
     /** Where each figure column ends, from the far margin back ([widths]: columns 1 to the last). */
     private fun columnEnds(widths: List<Double>): List<Double> {

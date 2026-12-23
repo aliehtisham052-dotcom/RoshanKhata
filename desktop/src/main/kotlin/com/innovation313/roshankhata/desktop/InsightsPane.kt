@@ -154,6 +154,8 @@ private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
             },
             color = when { pct == null -> c.textMuted; pct >= 0 -> Look.accent; else -> c.owedToMe }, fontSize = 13.sp
         )
+        // What of it has no goods written: the register leaves that out, so the two pages explain each other (BC-2508).
+        if (d.amountOnly.any) Text(word(W.insights_amount_only, d.amountOnly.count, Format.moneyLtr(d.amountOnly.total)), color = c.textMuted, fontSize = 12.sp)
     }
 }
 
@@ -164,7 +166,7 @@ private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
 @Composable
 private fun ProfitCard(load: LoadState<Pair<Profit.ProfitReport, Profit.ProfitReport>>, onRetry: () -> Unit, modifier: Modifier) {
     val c = LocalRoshanColors.current
-    fun signed(v: Double) = if (v < 0) "−" + Format.money(v) else Format.money(v)
+    fun signed(v: Double) = Format.ltr(if (v < 0) "−" + Format.money(v) else Format.money(v))
     InsightCard(word(W.insights_profit_title), modifier) {
         val (now, last) = (load as? LoadState.Ready)?.value ?: run {
             LoadBox(load, onRetry) { }
@@ -217,7 +219,7 @@ private fun MonthsCard(months: List<MonthSale>) {
             }
         }
         val m = months[chosen.coerceIn(months.indices)]
-        Text(word(W.insights_monthly_pick, m.fullLabel, Format.money(m.total)), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(word(W.insights_monthly_pick, m.fullLabel, Format.moneyLtr(m.total)), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

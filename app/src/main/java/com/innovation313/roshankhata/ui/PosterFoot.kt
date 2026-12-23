@@ -18,6 +18,12 @@ import kotlin.math.min
  * seal row above that, never lower than the design wanted it. What the owner chose to show can never overlap, and a
  * foot with nothing under the phone is exactly as it was.
  *
+ * Since 23 Dec 2026 (BC-2870) the distances above are the LEAST each pair of rows keeps, not the only ones: they were made
+ * for Latin letters, and a shop's name in Nastaliq is two to three times as tall, so its tail lay on the phone number. Each
+ * design hands over the rows' real ink ([Ink], measured from the glyphs by PosterKit), a row stands clear of the ink above and
+ * below it, and a plan says whether it all found room ([Plan.fits]); the caller makes the name smaller, a step at a time, until
+ * it does. A row whose ink the old distances already cleared stands exactly where it stood.
+ *
  * Pure arithmetic on the 1080 × 1920 picture; the drawing is PosterKit's.
  */
 object PosterFoot {
@@ -57,13 +63,31 @@ object PosterFoot {
     /** The smallest seal a crowded foot may shrink to. */
     private const val SEAL_FLOOR = 104f
 
+    /** The least air between the ink of two rows; and between the small "from" and the name it belongs to. */
+    const val AIR = 8f
+    const val AIR_FROM = 6f
+
+    /**
+     * Half the height of each row's ink, as it will be drawn (every row is centred on its ink, so half says it all):
+     * the shop's name, "from", the numbers, the address's first row and its last. 0 is a row the design's own distances
+     * were made for.
+     */
+    class Ink(val name: Float = 0f, val from: Float = 0f, val phone: Float = 0f, val address: Float = 0f, val last: Float = address)
+
+    /** From "from" to the name under it, beside the seal, and how far each stands from the seal's centre. */
+    private const val PAIR = 58f
+    private const val FROM_UP = 36f
+    private const val NAME_DOWN = 22f
+
     /**
      * Where each row stands: [cy] the seal row's centre and [sealSize] its seal's diameter (both as the design
      * asked, or lifted and smaller when the foot is crowded), the centres of the phone and the address's first row
-     * (its second is 48 lower) and of the mark.
+     * (its second is [pitch] lower) and of the mark; [fromCy] and [nameCy] the two lines beside the seal. [fits] is false
+     * when the rows could not all stand clear under the art above: a smaller name may.
      */
     class Plan(val cy: Float, val sealSize: Float, val phoneCy: Float, val addressCy: Float, val markCy: Float,
-               val pitch: Float = LINE) {
+               val pitch: Float = LINE, val fromCy: Float = cy - FROM_UP, val nameCy: Float = cy + NAME_DOWN,
+               val fits: Boolean = true) {
         /** Where the lowest ink of the address stands, for a test that it stays on the picture. */
         fun addressBottom(lines: Int): Float = addressCy + (max(lines, 1) - 1) * pitch + HALF
     }
@@ -75,38 +99,52 @@ object PosterFoot {
      * the distance between the address's two rows when it has two.
      */
     fun plan(cy: Float, sealSize: Float, phone: Boolean, addressLines: Int, mark: Boolean, topLimit: Float = 0f,
-             pitch: Float = LINE): Plan {
+             pitch: Float = LINE, ink: Ink = Ink()): Plan {
+        // The two lines beside the seal: as they always stood, or, when their ink needs more, as a block on the seal's centre.
+        val apart = ink.from + AIR_FROM + ink.name
+        val blockHalf = ink.from + AIR_FROM / 2f + ink.name
+        val fromUp = if (apart <= PAIR) FROM_UP else blockHalf - ink.from
+        val nameDown = if (apart <= PAIR) NAME_DOWN else blockHalf - ink.name
+        val up = max(ROW_HALF, fromUp + ink.from)
+        val down = max(ROW_HALF, nameDown + ink.name)
+        fun made(at: Float, size: Float, phoneAt: Float, addressAt: Float, fits: Boolean) =
+            Plan(at, size, phoneAt, addressAt, MARK_CY, pitch, at - fromUp, at + nameDown, fits)
+
         if (addressLines <= 0) {
             // Nothing under the phone: the sign-off is as it always was.
-            return Plan(cy, sealSize, cy + sealSize / 2f + GAP_PHONE_ALONE, ANCHOR, MARK_CY, pitch)
+            return made(cy, sealSize, cy + max(sealSize / 2f + GAP_PHONE_ALONE, down + AIR + ink.phone), ANCHOR, true)
         }
         val limit = if (mark) LIMIT_MARK else LIMIT
         // The address's first row: where it has always stood, or higher when its second row (and the mark) need the room.
-        val addressAt = min(ANCHOR, limit - HALF - (addressLines - 1) * pitch)
+        val addressAt = min(ANCHOR, limit - max(HALF, ink.last) - (addressLines - 1) * pitch)
         var size = sealSize
         var gapPhone = GAP_PHONE
         var gapAddress = GAP_ADDRESS
         fun half() = max(size / 2f, ROW_HALF)
+        fun toAddress() = max(gapAddress, ink.phone + AIR + ink.address)
+        // From the seal row's centre to the row under it: clear of the seal, and clear of the name's ink.
+        fun reach() = if (phone) max(half() + gapPhone, down + AIR + ink.phone) else max(half() + GAP_BARE, down + AIR + ink.address)
         // The lowest the seal row may stand, so that the phone and the address fit under it.
-        fun lowest(): Float =
-            if (phone) addressAt - gapAddress - gapPhone - half() else addressAt - GAP_BARE - half()
+        fun lowest(): Float = if (phone) addressAt - toAddress() - reach() else addressAt - reach()
+        fun top() = max(half(), up)
 
-        var top = min(cy, lowest())
-        if (topLimit > 0f && top - half() < topLimit) {
+        var at = min(cy, lowest())
+        if (topLimit > 0f && at - top() < topLimit) {
             // Not enough room under the art above: close the gaps, then shrink the seal.
             gapPhone = GAP_PHONE_TIGHT
             gapAddress = GAP_ADDRESS_TIGHT
-            top = min(cy, lowest())
-            while (top - half() < topLimit && size > SEAL_FLOOR) {
+            at = min(cy, lowest())
+            while (at - top() < topLimit && size > SEAL_FLOOR) {
                 size = max(SEAL_FLOOR, size - 8f)
-                top = min(cy, lowest())
+                at = min(cy, lowest())
             }
-            // Still none: the rows keep their order and give up the foot's margin rather than overlap.
-            if (top - half() < topLimit) top = topLimit + half()
         }
-        val phoneAt = if (phone) top + half() + gapPhone else 0f
-        val addressY = if (phone) max(addressAt, phoneAt + gapAddress) else max(addressAt, top + half() + GAP_BARE)
-        return Plan(top, size, phoneAt, addressY, MARK_CY, pitch)
+        val fits = topLimit <= 0f || at - top() >= topLimit
+        // Still none: the rows keep their order and give up the foot's margin rather than overlap.
+        if (!fits) at = topLimit + top()
+        val phoneAt = if (phone) at + reach() else 0f
+        val addressY = if (phone) max(addressAt, phoneAt + toAddress()) else max(addressAt, at + reach())
+        return made(at, size, phoneAt, addressY, fits)
     }
 
     /**
@@ -114,35 +152,34 @@ object PosterFoot {
      * email), over the foot's gold rule at y = 1880. [sealCy] and [sealR] are the seal's centre and radius, the others
      * the centres of their rows; [showFrom] says whether "from" is drawn.
      *
-     * With one address row the column is exactly the old one (the address at y = 1842, the phone 48 over it, the name
-     * 58 over that, "from" 58 over that, the seal 92 over that), except that a Nastaliq name ([arabic], the Urdu
-     * poster) stands 68 over the phone: its tails reached the phone's digits (13 Nov proofs). A second address row
-     * stands under the first, so the whole column lifts by the row's pitch, and the seal shrinks (60 down to 44) before
-     * it can touch the message above, [topLimit] being the lowest that reaches plus its margin. When even that leaves
-     * a seal under 52, "from" (a courtesy line) is left out and the rest breathes.
+     * With one address row and a name in Latin letters the column is exactly the old one (the address at y = 1842, the phone
+     * 48 over it, the name 58 over that, "from" 58 over that, the seal 92 over that). A taller name ([Ink]) lifts what is above
+     * it. A second address row stands under the first, so the whole column lifts by the row's pitch, and the seal shrinks (60
+     * down to 44) before it can touch the message above, [topLimit] being the lowest that reaches plus its margin. When even
+     * that leaves a seal under 52 (44 under a [TALL] name), "from" (a courtesy line) is left out and the rest breathes; when that is not enough either,
+     * [Column.fits] is false and the caller sets the name a step smaller.
      */
     class Column(val sealCy: Float, val sealR: Float, val fromCy: Float, val nameCy: Float, val phoneCy: Float,
-                 val addressCy: Float, val showFrom: Boolean = true)
+                 val addressCy: Float, val showFrom: Boolean = true, val fits: Boolean = true)
 
     private const val COLUMN_LAST = 1842f
     private const val COLUMN_SEAL = 60f
     private const val COLUMN_SEAL_FLOOR = 44f
     private const val COLUMN_SEAL_SMALL = 52f
 
-    fun column(addressLines: Int, phone: Boolean, topLimit: Float = 0f, pitch: Float = LINE,
-               arabic: Boolean = false): Column {
-        if (addressLines <= 0) {
-            // No address and no email: the column is as it always was.
-            return Column(1586f, COLUMN_SEAL, 1688f, 1752f, 1818f, ANCHOR)
-        }
-        val gapAddress = 48f
-        val gapName = if (arabic) 68f else 58f
-        val gapFrom = 58f
-        val addressCy = COLUMN_LAST - (addressLines - 1) * pitch
-        val phoneCy = addressCy - gapAddress
+    /** A name whose ink is half this high or more is a tall one (Nastaliq): it, not the owner's choice of rows, crowds the column. */
+    const val TALL = 36f
+
+    fun column(addressLines: Int, phone: Boolean, topLimit: Float = 0f, pitch: Float = LINE, ink: Ink = Ink()): Column {
+        val bare = addressLines <= 0
+        val addressCy = if (bare) ANCHOR else COLUMN_LAST - (addressLines - 1) * pitch
+        // With no address and no email the rows stand a little further apart, as they always did.
+        val phoneCy = if (bare) 1818f else addressCy - max(48f, ink.phone + AIR + ink.address)
+        val gapName = if (bare) 66f else 58f
         // With no phone the address takes its room, but the name keeps its distance from the first address row.
-        val nameCy = if (phone) phoneCy - gapName else min(1736f, addressCy - gapName)
-        val fromCy = nameCy - gapFrom
+        val nameCy = if (phone || bare) phoneCy - max(gapName, ink.phone + AIR + ink.name)
+            else min(1736f, addressCy - max(gapName, ink.address + AIR + ink.name))
+        val fromCy = nameCy - max(if (bare) 64f else 58f, ink.name + AIR_FROM + ink.from)
 
         /** The largest seal whose top clears [topLimit] when its bottom stands at [bottom]. */
         fun radius(bottom: Float): Float {
@@ -150,17 +187,17 @@ object PosterFoot {
             while (topLimit > 0f && bottom - 2f * r < topLimit && r > COLUMN_SEAL_FLOOR) r -= 4f
             return r
         }
+        fun made(bottom: Float, r: Float, showFrom: Boolean) = Column(bottom - r, r, fromCy, nameCy, phoneCy, addressCy, showFrom,
+            topLimit <= 0f || bottom - 2f * r >= topLimit)
         // The seal's bottom stands 32 over "from" (20 clear of the words, as before).
-        val withFrom = fromCy - 32f
+        val withFrom = fromCy - max(if (bare) 42f else 32f, ink.from + AIR)
         val rFrom = radius(withFrom)
-        if (rFrom >= COLUMN_SEAL_SMALL || topLimit <= 0f) {
-            return Column(withFrom - rFrom, rFrom, fromCy, nameCy, phoneCy, addressCy)
-        }
+        val least = if (ink.name > TALL) COLUMN_SEAL_FLOOR else COLUMN_SEAL_SMALL
+        if (topLimit <= 0f || (rFrom >= least && withFrom - 2f * rFrom >= topLimit)) return made(withFrom, rFrom, true)
         // Too little room for a seal worth drawing: no "from", the seal comes down to the name.
-        val noFrom = nameCy - (if (arabic) 63f else 45f)
+        val noFrom = nameCy - max(45f, ink.name + AIR)
         val rName = radius(noFrom)
-        return if (rName > rFrom) Column(noFrom - rName, rName, fromCy, nameCy, phoneCy, addressCy, showFrom = false)
-        else Column(withFrom - rFrom, rFrom, fromCy, nameCy, phoneCy, addressCy)
+        return if (rName > rFrom || withFrom - 2f * rFrom < topLimit) made(noFrom, rName, false) else made(withFrom, rFrom, true)
     }
 
     /**
@@ -174,60 +211,51 @@ object PosterFoot {
      *
      * [markOutside] says the app's mark has left the card's frame (see [stack]); the design then draws it under the frame.
      */
-    class Stack(val nameCy: Float, val phoneCy: Float, val addressCy: Float, val markOutside: Boolean = false)
+    class Stack(val nameCy: Float, val phoneCy: Float, val addressCy: Float, val markOutside: Boolean = false, val fits: Boolean = true)
 
-    /** How far the Thank-you card's name has its ink reach above its centre (Nastaliq's strokes stand much taller). */
-    fun nameHalfOf(arabic: Boolean): Float = if (arabic) 42f else 24f
+    /** The least room the Thank-you card keeps for its name above the name's centre. */
+    private const val NAME_HALF = 24f
+
+    /** How far a name's highest stroke may reach into the margin the design keeps under its seal (14 past the seal's edge). */
+    private const val INTO_MARGIN = 4f
 
     /**
      * [bottom] is where the last address row's ink may end with the app's mark inside the card's frame; [bottomOutside]
      * where it may end when the mark stands under the frame instead (the same as [bottom] when no mark is drawn).
      *
-     * Arabic-script rows stand taller (Nastaliq's strokes rise and fall): a little more air above them and under a
-     * name drawn in it, as the Adha column does. When that leaves the name under the picture's own seal ([topLimit]),
-     * the gaps close up, then the rows sink 8 toward the border. Urdu with two address rows and the app's mark inside
-     * the frame is the one combination that still does not fit — no layout does: from the seal's shadow to the border
-     * the name, the phone, two rows and the mark need about 30 more than there is (13 Nov 2026: the name's tails ran
-     * 13 into the seal). The mark is the least important row, so it gives way, not the owner's own: it steps out of the
-     * frame, under it, at the foot of the picture where every other design draws it, and the rows take the room it left
-     * ([bottomOutside]). Layouts that fit with the mark inside are exactly as they were.
+     * Tall rows ([Ink]: Nastaliq's strokes rise and fall) push the ones above them up. When that brings the name under the
+     * picture's own seal ([topLimit]), the gaps close up, then the rows sink 8 toward the border. When there is still no room
+     * the app's mark gives way, not the owner's own rows: it steps out of the frame, under it, at the foot of the picture where
+     * every other design draws it, and the rows take the room it left ([bottomOutside]). Layouts that fit with the mark inside
+     * are exactly as they were. When nothing clears the seal, [Stack.fits] is false and the caller sets the name a step smaller.
      */
     fun stack(
         nameCy: Float, phone: Boolean, addressLines: Int, pitch: Float, bottom: Float,
-        arabic: Boolean = false, topLimit: Float = 0f, bottomOutside: Float = bottom
+        ink: Ink = Ink(), topLimit: Float = 0f, bottomOutside: Float = bottom
     ): Stack {
-        if (addressLines <= 0) return Stack(nameCy, nameCy + 70f, bottom)
-        val nameHalf = nameHalfOf(arabic)
+        val nameHalf = max(NAME_HALF, ink.name - INTO_MARGIN)
+        val toPhone = ink.name + AIR + ink.phone
+        fun clears(at: Float) = topLimit <= 0f || at - nameHalf >= topLimit
+        if (addressLines <= 0) return Stack(nameCy, nameCy + max(70f, toPhone), bottom, fits = clears(nameCy))
         fun place(gapPhone: Float, gapName: Float, low: Float, outside: Boolean): Stack {
-            var first = low - HALF - (addressLines - 1) * pitch
-            if (!phone) first = min(first, nameCy + 70f)
-            val phoneAt = first - gapPhone
-            val nameAt = min(nameCy, (if (phone) phoneAt else first) - gapName)
-            return Stack(nameAt, phoneAt, first, outside)
+            val under = nameCy + max(70f, ink.name + AIR + ink.address)
+            var first = low - max(HALF, ink.last) - (addressLines - 1) * pitch
+            if (!phone) first = min(first, under)
+            val phoneAt = first - max(gapPhone, ink.phone + AIR + ink.address)
+            val nameAt = min(nameCy, if (phone) phoneAt - max(gapName, toPhone) else first - max(gapName, ink.name + AIR + ink.address))
+            return Stack(nameAt, phoneAt, first, outside, clears(nameAt))
         }
-        fun clears(s: Stack) = topLimit <= 0f || s.nameCy - nameHalf >= topLimit
+        // The rungs, in order: the roomy gaps, the gaps closed up, then the rows sunk 8 toward the border; and the same
+        // three with the mark under the frame.
         val gapPhone = if (pitch > LINE) 58f else 50f
-        val gapName = if (arabic) 68f else 60f
-        val gapNameTight = if (arabic) 58f else 52f
-        // The rungs, in order: the roomy gaps, the gaps closed up, then the rows sunk 8 toward the border.
-        var st = place(gapPhone, gapName, bottom, false)
-        if (clears(st)) return st
-        st = place(50f, gapNameTight, bottom, false)
-        if (clears(st)) return st
-        st = place(50f, gapNameTight, bottom + 8f, false)
-        if (clears(st)) return st
-        if (bottomOutside > bottom) {
-            // The same three rungs with the mark under the frame.
-            for (rung in listOf(
-                Triple(gapPhone, gapName, bottomOutside),
-                Triple(50f, gapNameTight, bottomOutside),
-                Triple(50f, gapNameTight, bottomOutside + 8f)
-            )) {
-                val out = place(rung.first, rung.second, rung.third, true)
-                if (clears(out)) return out
-            }
+        val rungs = ArrayList<Stack>()
+        for ((low, outside) in listOf(bottom to false, bottomOutside to true)) {
+            if (outside && bottomOutside <= bottom) continue
+            rungs += place(gapPhone, 60f, low, outside)
+            rungs += place(50f, 52f, low, outside)
+            rungs += place(50f, 52f, low + 8f, outside)
         }
-        // Nothing clears the seal (a combination no layout can give): the rows keep their order and their distances.
-        return st
+        // Nothing clears the seal: the rows keep their order and their distances, in the roomiest place there is.
+        return rungs.firstOrNull { it.fits } ?: rungs.last()
     }
 }

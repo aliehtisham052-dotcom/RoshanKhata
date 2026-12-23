@@ -16,6 +16,14 @@ class StockTransferCancelTest {
     }
 
     @Test
+    fun `a transfer is marked before the books are written, and settled at the start`() {
+        val mark = dialog.indexOf("businesses.transferMarks.during(")
+        assertTrue(mark > 0 && mark < dialog.indexOf("StockTransfer.send("))
+        assertTrue("one moment, one number", dialog.contains("StockTransfer.number(now)") && dialog.contains("now = now, allowedBy = allowedBy"))
+        assertTrue(paneSource("Main.kt").contains("businesses.settleTransfers(activeBusiness, dao)"))
+    }
+
+    @Test
     fun `no way out while it writes`() {
         assertTrue(dialog.contains("val close = { if (!busy) onClose() }"))
         assertTrue(dialog.contains("AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close)"))

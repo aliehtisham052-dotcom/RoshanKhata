@@ -64,6 +64,8 @@ object WarisAsk {
                 askedTakeOver = true
                 askTakeOver(activity)
             }
+            // Another phone took over: said once, so a take-over that was not the owner's own does not pass in silence (23 Dec 2026).
+            else if (watching != null && !watching.restored && !watching.told) tellMoved(activity)
             else if (found.refusalOwed) {
                 // A retry is waiting (one that was cut short, by a phone restarted or cleared, is queued again).
                 WarisWorker.retryRefusal(app, restart = false)
@@ -105,6 +107,26 @@ object WarisAsk {
                 activity.startActivity(android.content.Intent(activity, com.innovation313.roshankhata.WarisActivity::class.java))
             }
             .setOnDismissListener { showing = false }
+            .show()
+    }
+
+    /** Another phone looks after the heirs now ([Waris.Owner.movedTold]): said once, with the way to take them back. */
+    private fun tellMoved(activity: AppCompatActivity) {
+        val app = activity.applicationContext
+        showing = true
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.waris_title)
+            .setMessage(R.string.waris_ask_moved)
+            .setPositiveButton(R.string.ok, null)
+            .setNegativeButton(R.string.waris_take_over) { _, _ ->
+                activity.startActivity(android.content.Intent(activity, com.innovation313.roshankhata.WarisActivity::class.java))
+            }
+            .setOnDismissListener {
+                showing = false
+                // Not while the screen is only being turned or closed: then it was not read, and is said again.
+                if (!activity.isChangingConfigurations && !activity.isFinishing)
+                    AppScope.launch(Dispatchers.IO) { runCatching { WarisAndroid.owner(app).movedTold() } }
+            }
             .show()
     }
 

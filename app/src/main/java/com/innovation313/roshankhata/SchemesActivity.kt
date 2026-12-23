@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * C1 (2 Oct): company schemes. Each card reads its purchases from the
@@ -152,16 +153,17 @@ class SchemesActivity : BaseActivity() {
         val v = layoutInflater.inflate(R.layout.item_scheme, parent, false)
         v.findViewById<TextView>(R.id.tvSchemeName).text = s.name
         v.findViewById<TextView>(R.id.tvSchemeScope).text = listOfNotNull(
-            r.supplier, s.company,
-            getString(R.string.scheme_period, Format.dateOnly(s.startDate), Format.dateOnly(s.endDate))
-        ).joinToString("  ·  ")
+            // Each part by its own direction: after a Latin supplier the Urdu dates came apart, the day far from its month.
+            r.supplier?.let { Format.isolate(it) }, s.company?.let { Format.isolate(it) },
+            Format.isolate(getString(R.string.scheme_period, Format.isolate(Format.dateOnly(s.startDate)), Format.isolate(Format.dateOnly(s.endDate))))
+        ).dotted("  ·  ")
         v.findViewById<TextView>(R.id.tvSchemeBought).text = buildString {
             append(getString(R.string.scheme_bought, amountText(s, p.purchased)))
             // A bill line with no rate adds nothing to a value scheme: say so.
             if (r.unpriced > 0) append("\n").append(Digits.quantity(resources, R.plurals.scheme_unpriced, r.unpriced, r.unpriced))
         }
         v.findViewById<TextView>(R.id.tvSchemeNext).text = p.next?.let {
-            getString(R.string.scheme_next, amountText(s, it.target), rewardText(s, it), amountText(s, p.toNext ?: 0.0))
+            getString(R.string.scheme_next, Format.isolate(amountText(s, it.target)), Format.isolate(rewardText(s, it)), Format.isolate(amountText(s, p.toNext ?: 0.0)))
         } ?: getString(R.string.scheme_top_reached)
         val achieved = p.achieved   // a local, for the smart cast (shared module)
         v.findViewById<TextView>(R.id.tvSchemeEarned).text = when {
@@ -201,7 +203,7 @@ class SchemesActivity : BaseActivity() {
                 }
                 2 -> MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.scheme_delete)
-                    .setMessage(getString(R.string.scheme_delete_confirm, s.name))
+                    .setMessage(getString(R.string.scheme_delete_confirm, Format.isolate(s.name)))
                     .setNegativeButton(R.string.cancel, null)
                     // A scheme's delete is for whoever may change the book (21 Oct 2026, the critical review).
                     .setPositiveButton(R.string.scheme_delete) { _, _ ->

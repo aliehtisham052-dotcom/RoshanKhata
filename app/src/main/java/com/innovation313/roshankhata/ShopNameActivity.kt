@@ -26,6 +26,8 @@ import com.innovation313.roshankhata.ui.DeviceRegion
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.StepDots
 import com.innovation313.roshankhata.ui.TextFit
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * First run, step 3 of 3: the shop's details (11 Oct; redrawn 5 Nov 2026 from the owner's
@@ -132,7 +134,7 @@ class ShopNameActivity : BaseActivity() {
         })
 
         findViewById<TextView>(R.id.tvPreviewDoc).text =
-            getString(R.string.coach_title_invoice).uppercase(resources.configuration.locales[0]) + " · " + Format.ltr("INV-000001")
+            getString(R.string.coach_title_invoice).uppercase(resources.configuration.locales[0]) dot Format.ltr("INV-000001")
         findViewById<TextView>(R.id.tvPreviewDate).text = Format.dateOnly(System.currentTimeMillis())
         renderCountry()
         TextFit.relax(root)
@@ -177,7 +179,7 @@ class ShopNameActivity : BaseActivity() {
         findViewById<TextView>(R.id.tvPreviewLine).text = listOfNotNull(
             fullPhone()?.let { Format.ltr(it) },
             CountryPicker.name(this, country).takeIf { it.isNotBlank() }
-        ).joinToString(" · ")
+        ).dotted()
     }
 
     /**

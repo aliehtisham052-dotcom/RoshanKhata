@@ -225,13 +225,22 @@ object RateListImage {
         val headCells = cols.mapIndexed { i, c -> c?.let { block(titles[i], headPaint, it.width, it.align, rtl) } }
         val headRowH = 2 * 18f + (headCells.filterNotNull().maxOfOrNull { it.height } ?: 0).toFloat()
 
+        /**
+         * A price stands under the last digit of the prices over it (BC-2882; the rule of BC-2833 for papers). Read right to
+         * left a column ends at its left edge, so its prices began in one line and 12,800 ended far from 950: there each is
+         * laid out in a box as wide as the widest price, from its right.
+         */
+        fun price(text: String, col: Col, all: List<String>): StaticLayout =
+            if (rtl) block(text, pricePaint, min(col.width, ceil(widest(all, pricePaint)).toInt() + 1), start, rtl)
+            else block(text, pricePaint, col.width, end, rtl)
+
         val rowLayouts = rows.mapIndexed { i, r ->
             val name = block(r.name, namePaint, nameCol.width, start, rtl)
             val company = r.company?.takeIf { input.companyPerRow }
                 ?.let { block(it, companyPaint, nameCol.width, start, rtl) }
             val unit = unitCol?.let { c -> unitTexts[i].takeIf { it.isNotEmpty() }?.let { block(it, unitPaint, c.width, start, rtl) } }
-            val cash = cashCol?.let { block(cashTexts[i], pricePaint, it.width, end, rtl) }
-            val credit = creditCol?.let { block(creditTexts[i], pricePaint, it.width, end, rtl) }
+            val cash = cashCol?.let { price(cashTexts[i], it, cashTexts) }
+            val credit = creditCol?.let { price(creditTexts[i], it, creditTexts) }
             val nameCell = name.height + (company?.let { 4f + it.height } ?: 0f)
             val tallest = listOfNotNull(nameCell, unit?.height?.toFloat(), cash?.height?.toFloat(), credit?.height?.toFloat()).maxOrNull() ?: 0f
             RowLayout(name, company, unit, cash, credit, tallest + 2 * ROW_PAD)

@@ -57,4 +57,23 @@ class BusinessPrefsForgetTest {
             assertNotNull(reread.textSize())
         } finally { home.deleteRecursively() }
     }
+
+    @Test
+    fun `a restore's invoice choices reach the window's own copy, which does not write the old ones back`() {
+        // 23 Dec 2026 (BC-2540): the backup carries them (FileShopSettings.habits), and app.properties is held in memory.
+        val home = Files.createTempDirectory("rk-prefs-restore").toFile()
+        try {
+            val window = AppPrefs(java.io.File(home, "app.properties"))
+            window.setInvoiceFields(InvoiceFields(tax = false, note = false), 2)
+            val settings = com.innovation313.roshankhata.data.FileShopSettings(java.io.File(home, "shop_b2.properties"))
+            val copy = settings.habits()
+            assertEquals("all six switches", com.innovation313.roshankhata.data.DeskChoices.INVOICE_KEYS.toSet(), copy.files.getValue("pc_invoice").keys)
+            window.setInvoiceFields(InvoiceFields(), 2)
+            settings.setHabits(copy)
+            assertEquals(InvoiceFields(tax = false, note = false), window.invoiceFields(2))
+            assertEquals("Business 1's own", InvoiceFields(), window.invoiceFields(1))
+            window.setTextSize(2)
+            assertEquals(InvoiceFields(tax = false, note = false), AppPrefs(java.io.File(home, "app.properties")).invoiceFields(2))
+        } finally { home.deleteRecursively() }
+    }
 }

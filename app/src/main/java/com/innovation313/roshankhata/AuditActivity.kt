@@ -22,7 +22,7 @@ class AuditActivity : BaseActivity() {
         val words = AndroidWords(this)
         val dao = KhataDatabase.get(this).khataDao()
         findViewById<ComposeView>(R.id.auditCompose).setContent {
-            RoshanTheme(dark = dark) { ProvideWords(words) { AuditScreen(dao) } }
+            RoshanTheme(dark = dark, phone = true) { ProvideWords(words) { AuditScreen(dao) } }
         }
     }
 }

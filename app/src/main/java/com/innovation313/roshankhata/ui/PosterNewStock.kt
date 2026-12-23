@@ -81,6 +81,9 @@ object PosterNewStock {
         val c = page.c
         val context = page.context
         val urdu = page.urdu
+        // Sindhi, Farsi and Arabic are written in the phone's own face, whose letters stand lower than Latin's or Nastaliq's
+        // at the same size: the small lines are set larger there (BC-2878).
+        val small = page.rtl && !urdu
         // The shop's trade words the corner label and the line under the headline (NewStockWords, 13 Nov 2026).
         val trade = TradeVocab.key(context)
         // The foot first: what it does not need, the body takes (PosterBody, 19 Nov 2026). A poster with no number
@@ -93,10 +96,11 @@ object PosterNewStock {
         // The heading is the shop's name alone (12 Oct, the owner: never a list of products).
         PosterKit.header(page, top = 66f, sealSize = 138f)
 
-        PosterKit.kicker(page, NewStockWords.kicker(context, trade), body.kickerCy, GOLD, size = 33f)
+        PosterKit.kicker(page, NewStockWords.kicker(context, trade), body.kickerCy, GOLD, size = if (small) 39f else 33f)
 
         // Headline in gold foil.
-        val head = PosterKit.foilHeadline(page, page.title, if (urdu) 138f else 126f, 72f, body.headCy, greeting = false)
+        val head = PosterKit.foilHeadline(page, page.title, if (urdu) 138f else 126f, 72f, body.headCy, greeting = false,
+            maxInk = 2f * (body.headCy - body.kickerCy - 38f))
 
         // The hero: the owner's own photo of the stock if he gave one, else the
         // 3D crate if the phone could render it, else a flat one.
@@ -109,18 +113,19 @@ object PosterNewStock {
         val items = list.joinToString("   ◆   ")
         val strip = RectF(66f, body.stripTop, W - 66f, body.stripTop + 144f)
         PosterKit.glass(c, strip, radius = 72f, fill = 0x12FFFFFF)
-        val ip = PosterKit.textPaint(context, items, if (urdu) 42f else 39f, Color.WHITE, urdu, page.locale, urdu)
+        val ip = PosterKit.textPaint(context, items, if (urdu) 42f else if (small) 47f else 39f, Color.WHITE, urdu, page.locale, urdu)
         ip.textAlign = Paint.Align.CENTER
         PosterKit.fitWidth(ip, items, strip.width() - 96f, floor = 26f)
         PosterKit.inkLine(c, items, ip, 540f, strip.centerY())
 
         // The owner's line under it.
         val msg = page.message.ifBlank { NewStockWords.message(context, trade) }
-        val ml = PosterKit.message(page, msg, body.messageCy, 0xDDF6EBD0.toInt(), if (urdu) 45f else 46f, lines = 2, italicLatin = true, floor = 34f)
+        val ml = PosterKit.message(page, msg, body.messageCy, 0xDDF6EBD0.toInt(), if (urdu) 45f else if (small) 53f else 46f, lines = 2, italicLatin = true, floor = 34f,
+            roomTop = strip.bottom, roomBottom = if (page.contact.any) foot.pillTop else 0f)
 
         PosterKit.phonePill(page, RectF(102f, foot.pillTop, W - 102f, foot.pillTop + 180f))
         PosterKit.address(page, foot.addressCy)
-        PosterKit.mark(page)
+        PosterKit.mark(page, under = foot.addressCy)
         return PosterKit.Out(head.first.textSize, head.second.layout?.lineCount ?: 1, ml?.paint?.textSize ?: 0f, ml?.lineCount ?: 0,
             PosterMotion.Spec(glint = head.second,
                 stars = DUST.map { PosterMotion.Star(it.first, it.second, it.third) }), hero = heroRect)

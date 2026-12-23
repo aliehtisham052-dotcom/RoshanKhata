@@ -83,7 +83,8 @@ def tracked_rows(gen):
 
 def history_counts():
     """[(commit, Counter of (label, sentence))] of bank.tsv at each commit that touched it, oldest first."""
-    commits = git("log", "--reverse", "--format=%h", "--", BANK_REL).split()
+    # Eight letters, always: "%h" grows with the repository (it became nine on 23 Dec 2026 and the file read as stale).
+    commits = [c[:8] for c in git("log", "--reverse", "--format=%H", "--", BANK_REL).split()]
     out = []
     for c in commits:
         c1 = Counter()

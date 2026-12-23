@@ -75,7 +75,9 @@ object HudhudBook {
         val reverent: Boolean = false,
         val look: HudhudLook.Made? = null,
         val lookUndo: HudhudLook.Made? = null,
-        val greets: Boolean = false
+        val greets: Boolean = false,
+        /** The rows are a choice he waits on ([AnswerCard.choice]). */
+        val choice: Boolean = false
     )
 
     /** What [speech] said of a card: its words, and whether amounts were left out for the hidden balance. */
@@ -100,6 +102,7 @@ object HudhudBook {
         spoken = c.spoken?.let { own -> { w: Context -> own(HudhudPhoneEnv(w)) } },
         options = c.options,
         optionLabels = c.optionLabels,
+        choice = c.choice,
         voiceSettings = c.voiceSettings,
         automations = c.automations,
         ask = c.ask,

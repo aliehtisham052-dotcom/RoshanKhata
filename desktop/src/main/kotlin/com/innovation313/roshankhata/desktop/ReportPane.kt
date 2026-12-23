@@ -38,6 +38,8 @@ import com.innovation313.roshankhata.data.dayAfter
 import com.innovation313.roshankhata.data.dayBefore
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -241,8 +243,8 @@ fun ReportPane(
                 val suppliers = remember(r, parties) { parties.count { !it.isCustomer && it.id in r.partyIds } }
                 val customers = r.partyIds.size - suppliers
                 Text(
-                    plural(WP.pdf_stmt_entries, entries.size, entries.size) + " · " + plural(WP.customer_count, customers, customers) +
-                        (if (suppliers > 0) " · " + plural(WP.supplier_count, suppliers, suppliers) else ""),
+                    plural(WP.pdf_stmt_entries, entries.size, entries.size) dot plural(WP.customer_count, customers, customers) dot
+                        (if (suppliers > 0) plural(WP.supplier_count, suppliers, suppliers) else null),
                     color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = fade
                 )
             }
@@ -283,7 +285,7 @@ fun ReportPane(
                                 yesterday -> word(W.range_yesterday)
                                 else -> null
                             }
-                            Text(listOfNotNull(name, dayFmt.format(Date(day))).joinToString(" · "), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(listOfNotNull(name, dayFmt.format(Date(day))).dotted(), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             Text(plural(WP.pdf_stmt_entries, rows.size, rows.size), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
                         }
                         Rule()
@@ -297,7 +299,7 @@ fun ReportPane(
                             Column(Modifier.weight(1f)) {
                                 Text(Format.name(e.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val sub = listOfNotNull(timeFmt.format(Date(e.timestamp)), e.entryNumber.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }, e.note?.takeIf { it.isNotBlank() })
-                                Text(sub.joinToString(" · "), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(sub.dotted(), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(Format.money(e.amount), color = if (e.isGiven) c.owedToMe else Look.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)

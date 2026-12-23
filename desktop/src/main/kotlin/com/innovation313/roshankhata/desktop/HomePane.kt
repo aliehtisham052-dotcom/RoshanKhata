@@ -48,6 +48,8 @@ import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.balanceColour
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.plural
@@ -241,11 +243,11 @@ private fun HeroCard(
         val wide = maxWidth >= 720.dp + 396.dp * (scale - 1f)
         val balance: @Composable (Modifier) -> Unit = { m ->
             Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(word(W.net_balance).uppercase(), color = Look.heroLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, maxLines = 1)
+                Text(word(W.net_balance).uppercase(), color = Look.heroLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = spacedLetters(word(W.net_balance), 0.8f), maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // The net carries its sign (21 Oct 2026, the phone's rule): a shop that owes more than it is owed.
                     MoneyText(
-                        if (hidden) TOTALS_MASK else if (Money.isNegative(net)) Format.signedIfNegative(net) else Format.money(net),
+                        if (hidden) TOTALS_MASK else if (Money.isNegative(net)) Format.ltr(Format.signedIfNegative(net)) else Format.money(net),
                         OnHero, Modifier.weight(1f, fill = false), sizes = listOf(30, 24, 20, 16), weight = FontWeight.Bold
                     )
                     // What a click does, in words for the tip and a screen reader (RK-240; it said "Net balance").
@@ -284,11 +286,11 @@ private fun HeroCard(
                 val tm = if (stretch) Modifier.weight(1f).fillMaxHeight() else Modifier.width(132.dp * scale).fillMaxHeight()
                 HeroFigure(
                     word(W.z_expected),
-                    when { hidden -> TOTALS_MASK; f == null -> "…"; drawer == null -> "—"; else -> Format.signedIfNegative(drawer) },
+                    when { hidden -> TOTALS_MASK; f == null -> "…"; drawer == null -> "—"; else -> Format.ltr(Format.signedIfNegative(drawer)) },
                     when {
                         f == null -> ""
                         last == null -> word(W.dayclose_never)
-                        else -> word(W.dayclose_last, Format.dateOnly(last.closedAt), if (hidden) TOTALS_MASK else Format.signedIfNegative(last.counted))
+                        else -> word(W.dayclose_last, Format.dateOnly(last.closedAt), if (hidden) TOTALS_MASK else Format.ltr(Format.signedIfNegative(last.counted)))
                     },
                     tm
                 ) { onOpen(Section.CASHBOOK) }
@@ -374,7 +376,7 @@ private fun RecentCard(read: LoadState<List<EntryWithParty>>, empty: String, onR
                 Column(Modifier.weight(1f)) {
                     Text(Format.name(e.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOfNotNull(whenWords(e.timestamp), e.note?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                        listOfNotNull(whenWords(e.timestamp), e.note?.takeIf { it.isNotBlank() }).dotted(),
                         color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -430,7 +432,7 @@ private fun LookRow(title: String, sub: String?, section: Section, onClick: () -
         // two-tone tiles a blob: a red disc for Follow-up, a blue block for a cheque).
         TileBadge(section, 32, 18)
         Column(Modifier.weight(1f)) {
-            Text(title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
             if (!sub.isNullOrEmpty()) Text(sub, color = c.inkSoft, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Glyph("ic_chevron_right", c.textMuted, 14)
@@ -451,8 +453,8 @@ private fun QuickActions(onGave: () -> Unit, onGot: () -> Unit, onStatement: () 
     fun tile(name: String) = TileIcons.color(name, dark) ?: c.pageBg
     val tiles = listOf(
         // Money out of the shop in the ledger's red, money in in its green, as everywhere else.
-        Quick(word(W.you_gave) + " · F2", "ic_arrow_gave", c.owedToMe, Look.getTint, onClick = onGave),
-        Quick(word(W.you_got) + " · F3", "ic_arrow_got", Look.accent, Look.accentTint, onClick = onGot),
+        Quick(word(W.you_gave) dot "F2", "ic_arrow_gave", c.owedToMe, Look.getTint, onClick = onGave),
+        Quick(word(W.you_got) dot "F3", "ic_arrow_got", Look.accent, Look.accentTint, onClick = onGot),
         Quick(word(W.pos_title), "ic_qr_scan", Look.give, Look.giveTint) { onOpen(Section.COUNTER) },
         Quick(word(W.add_bill), "ic_tile_bills", Look.warn, Look.warnTint, twoTone = true, onClick = onNewBill),
         Quick(word(W.cash_in) + " / " + word(W.cash_out), "ic_tile_cashbook", TileIcons.color("fi_green_b", dark) ?: Look.accent, tile("tile_cashbook_bg"), twoTone = true) { onOpen(Section.CASHBOOK) },
@@ -520,7 +522,7 @@ fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = empty
         extra.forEach { x -> LookRow(x.title, x.sub, x.section, x.onClick) }
         alerts.forEach { a ->
             val s = alertSection(a.kind)
-            LookRow(a.title, listOfNotNull(a.sub.takeIf { it.isNotEmpty() }, a.tag).joinToString(" · "), s) { onOpen(s) }
+            LookRow(a.title, listOfNotNull(a.sub.takeIf { it.isNotEmpty() }, a.tag).dotted(), s) { onOpen(s) }
         }
     }
 }

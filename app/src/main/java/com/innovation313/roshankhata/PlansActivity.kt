@@ -89,6 +89,7 @@ class PlansActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.FeatureIntro.showOnce(this, com.innovation313.roshankhata.ui.FeatureIntro.Topic.PLANS)
 
         // Edge-to-edge, the mechanism proven on the Home screen.
+        com.innovation313.roshankhata.ui.FabDock.on(this, R.id.fabAddPlan, R.id.rvPlans)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         tvEmpty = findViewById(R.id.tvNoPlans)
@@ -101,6 +102,7 @@ class PlansActivity : BaseActivity() {
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddPlan, R.id.rvPlans)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddPlan).setOnClickListener {
             showAddPlanDialog()
         }
@@ -355,7 +357,7 @@ class PlansActivity : BaseActivity() {
                 }
             },
             cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
-        ).apply { setTitle(getString(R.string.plan_next_ask, partyName)) }.show()
+        ).apply { setTitle(getString(R.string.plan_next_ask, Format.isolate(partyName))) }.show()
     }
 
     private fun showRecordPaymentDialog(plan: PlanProgress, restore: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
@@ -436,7 +438,7 @@ class PlansActivity : BaseActivity() {
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.record_payment_title)
-            .setMessage(getString(R.string.record_payment_help, plan.partyName))
+            .setMessage(getString(R.string.record_payment_help, Format.isolate(plan.partyName)))
             .setView(view)
             .setNegativeButton(R.string.cancel, null)
             // Save is wired after show() (5 Nov 2026), as Close the day's: a builder's button closes the dialog

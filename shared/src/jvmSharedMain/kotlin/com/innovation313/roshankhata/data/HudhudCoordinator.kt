@@ -41,6 +41,7 @@ object HudhudCoordinator {
     val REFUSALS: Map<String, String> = linkedMapOf(
         W.hudhud_owner_only to "role",
         W.hudhud_owner_only_exact to "role",
+        W.hudhud_name_refused to "role",
         W.viewer_refused to "viewer",
         W.radar_state_off to "radar_off",
         W.hudhud_off_topic to "off_topic",
@@ -50,6 +51,8 @@ object HudhudCoordinator {
 
     /** "The book has no record of this": nothing written in the span, no such field, no such person's record. */
     val NO_RECORD: List<String> = listOf(
+        // 23 Dec 2026: the kind asked for has no expense; the whole is told after it (BC-2657).
+        W.hudhud_spent_kind_none,
         // 7 Dec 2026: no supplier to offer (BC-802), no supplier bill in the days (BC-806), no note found or none kept here (BC-807).
         W.hudhud_entry_no_supplier, W.hudhud_rank_supplier_none, W.hudhud_notebook_no_match, W.hudhud_notebook_none_here,
         W.hudhud_activity_none, W.hudhud_sent_none, W.hudhud_batches_none, W.hudhud_buyers_none, W.hudhud_buyers_none_span,
@@ -65,6 +68,8 @@ object HudhudCoordinator {
 
     /** A true zero of the book's state, said as good news or a fact: an answer ([Outcome.ACCEPT]), not a missing record. */
     val STATE_ZERO: List<String> = listOf(
+        // 23 Dec 2026: every regular customer still comes (BC-2657).
+        W.lapsed_none,
         W.hudhud_bills_none, W.hudhud_cheques_none, W.hudhud_cheques_bounced_none, W.hudhud_cheques_cleared_none,
         W.hudhud_invoices_none, W.hudhud_low_none, W.hudhud_plans_none, W.hudhud_salary_none, W.hudhud_qarz_none,
         W.hudhud_likely_none, W.hudhud_attendance_none, W.vq_nobody, W.aging_none, W.cf_no_gap,
@@ -118,7 +123,8 @@ object HudhudCoordinator {
             // An entry fills a form; a read-only copy, or a book with nobody in it, says so instead.
             is Hudhud.Ask.Entry, is Hudhud.Ask.Entries -> byCard(card, w) { Verdict(Outcome.DRAFT, "entry_form") }
             // A name heard is offered to keep; once kept (the card's Save) it is his own device setting, done.
-            is Hudhud.Ask.CallMe -> if (ask.save) Verdict(Outcome.ACCEPT, "name_kept") else Verdict(Outcome.DRAFT, "name_offer")
+            // At a counter a cashier is refused (BC-2601).
+            is Hudhud.Ask.CallMe -> byCard(card, w) { if (ask.save) Verdict(Outcome.ACCEPT, "name_kept") else Verdict(Outcome.DRAFT, "name_offer") }
             is Hudhud.Ask.OffTopic -> if (ask.why == Hudhud.OffTopicWhy.SUM) Verdict(Outcome.ACCEPT, "calculator")
                 else Verdict(Outcome.REFUSE, "off_topic")
             Hudhud.Ask.Unknown -> Verdict(Outcome.REFUSE, "not_understood")

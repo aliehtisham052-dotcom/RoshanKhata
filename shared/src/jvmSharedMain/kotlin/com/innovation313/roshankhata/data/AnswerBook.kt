@@ -2,6 +2,8 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.screens.ReportPeriod
@@ -276,7 +278,7 @@ object AnswerBook {
             is Hudhud.Ask.Activity -> AnswerFacts.activity(context, dao, ask.window)
             is Hudhud.Ask.Collected -> AnswerFacts.collected(context, dao, ask.window)
             is Hudhud.Ask.NeedName -> AnswerFacts.needName(context, dao, ask.facet, parties, ask.heard)
-            is Hudhud.Ask.Cashbook -> if (ask.spent) AnswerSmallSums.expenses(context, dao, ask.window) else AnswerFacts.cashbook(context, dao, ask.window)
+            is Hudhud.Ask.Cashbook -> if (ask.spent) AnswerSmallSums.expenses(context, dao, ask.window, ask.kind) else AnswerFacts.cashbook(context, dao, ask.window)
             is Hudhud.Ask.Returns -> AnswerFacts.returns(context, dao, ask.window)
             is Hudhud.Ask.Counter -> if (ask.average) AnswerSmallSums.average(context, dao, ask.window) else AnswerCounterFacts.answer(context, dao, ask)
             is Hudhud.Ask.Act -> act(context, ask.move)
@@ -347,6 +349,7 @@ object AnswerBook {
      * the card says it back, so a wrong hearing is seen at once and mended by saying it again.
      */
     private fun callMe(context: AnswerEnv, name: String): AnswerCard {
+        if (!AnswerGate.hudhud()) return nameRefused(context)     // the Save of a card the owner left open, too
         context.setCallMe(name)
         val kept = context.callMe() ?: return unknown(context)
         return AnswerCard(
@@ -357,11 +360,20 @@ object AnswerBook {
     }
 
     /**
+     * The one asking may not change what Hudhud calls the owner (23 Dec 2026, BC-2601): a cashier at a counter, or a counter nobody has
+     * signed in to. The gate is his settings' own ([AnswerGate.hudhud]), where the same name is typed; the owner's own device, the
+     * owner signed in and a manager pass. The name heard is not said back.
+     */
+    private fun nameRefused(context: AnswerEnv): AnswerCard =
+        AnswerCard(Mood.CALM, lines = listOf(context.getString(W.hudhud_name_refused)))
+
+    /**
      * "Mera naam Ehtisham hai" (16 Nov 2026, audit T15 / S-05): a name heard is never kept at once — a misheard word would be
      * what he calls the owner from then on. The card says what it would keep, and its Save chip ([Hudhud.Ask.CallMe] with
      * save) keeps it; the card that follows is [callMe]'s, so the owner sees it was kept.
      */
     private fun callMeOffer(context: AnswerEnv, name: String): AnswerCard {
+        if (!AnswerGate.hudhud()) return nameRefused(context)
         val keep = Hudhud.Ask.CallMe(name, save = true)
         return AnswerCard(
             Mood.CALM, label = name,
@@ -416,9 +428,9 @@ object AnswerBook {
                 }
             }
             Hudhud.DatedOf.COLLECTED -> AnswerFacts.collected(context, dao, null,
-                AnswerFacts.Over(context.getString(W.hudhud_t_collected) + " · " + words, span, oneDay(ask.days)))
+                AnswerFacts.Over(context.getString(W.hudhud_t_collected) dot words, span, oneDay(ask.days)))
             Hudhud.DatedOf.ACTIVITY -> AnswerFacts.activity(context, dao, null,
-                AnswerFacts.Over(context.getString(W.hudhud_t_activity) + " · " + words, span, oneDay(ask.days)))
+                AnswerFacts.Over(context.getString(W.hudhud_t_activity) dot words, span, oneDay(ask.days)))
             Hudhud.DatedOf.PAID, Hudhud.DatedOf.TOOK -> soFar(span, context).let { (mf, mt) -> movedOver(context, dao, ask.ids, mf, mt, words, ask.of == Hudhud.DatedOf.PAID, parties) }
         }
     }
@@ -433,7 +445,7 @@ object AnswerBook {
         // Every part refused for this role (8 Dec 2026, BC-820): the refusal said once under the parts' names, not once per part.
         val refusal = halves.firstOrNull()?.let { refusedOnly(context, it) }
         if (halves.size > 1 && refusal != null && halves.all { refusedOnly(context, it) == refusal }) {
-            return AnswerCard(Mood.CALM, label = halves.mapNotNull { it.label }.joinToString(" · ").ifBlank { null },
+            return AnswerCard(Mood.CALM, label = halves.mapNotNull { it.label }.dotted().ifBlank { null },
                 lines = listOf(refusal), ask = ask)
         }
         // A part with no figure and one line of its own ("Yesterday's sale" / "Nothing was sold in these days.") beside parts that
@@ -572,6 +584,14 @@ object AnswerBook {
     }
 
     /**
+     * Whether a card waits for one of its answers to be tapped (23 Dec 2026, BC-2747, the owner's rule): what a sentence left uncertain
+     * ("diye ya liye?"), which of the people or goods named ([AnswerCard.choice]), or a name to be kept. While it waits, a platform
+     * offers those answers alone and a way out; the general questions come back with the next answer. [options]: the card's own.
+     */
+    fun waitsForChoice(ask: Hudhud.Ask?, options: List<Hudhud.Ask>, choice: Boolean): Boolean =
+        choice || (options.isNotEmpty() && ((ask as? Hudhud.Ask.DidYouMean)?.unsure != null || options.all { it is Hudhud.Ask.CallMe }))
+
+    /**
      * The kind gate's question back (Marhala 3, 14 Dec 2026, [HudhudKind], the owner's O8): "Hisaab dekhna hai, mashwara chahiye, ya
      * baat kar rahe hain?" — nothing answered, nothing of the book read; each reading the words could be is a chip, opened only when
      * tapped (a new turn). A chip with no words of its own is left out.
@@ -625,7 +645,7 @@ object AnswerBook {
         val asked = ask.men.firstOrNull()?.let { man -> ask.options.firstOrNull()?.let { askedEntry(it, man) } }
         val said = asked?.let { e ->
             listOf(context.getString(if (e.isGiven) W.i_gave else W.i_got), if (e.priced) money(e.amount) else Format.isolate(e.goods.orEmpty()))
-                .filter { it.isNotBlank() }.joinToString(" · ")
+                .filter { it.isNotBlank() }.dotted()
         }
         val figures = AnswerGate.reports()
         val rows = ask.men.zip(ask.options).mapNotNull { (id, option) ->
@@ -726,7 +746,7 @@ object AnswerBook {
         if (a is Hudhud.Ask.Figure || a is Hudhud.Ask.Period || a is Hudhud.Ask.Count) return chipLabel(c, a)
         val name = spanQuestion(c, a) ?: return null
         val w = Hudhud.spanOf(a) ?: return name
-        return name + " \u00B7 " + c.getString(windowWord(w))
+        return name dot c.getString(windowWord(w))
     }
 
     // ------------------------------------------------------------------------------------------ the look
@@ -870,6 +890,10 @@ object AnswerBook {
                 Hudhud.Talk.BYE -> w.getString(if (w.faithMode().devotional) W.hudhud_chat_bye_warm else W.hudhud_chat_bye)
                 Hudhud.Talk.DOING -> w.getString(W.hudhud_chat_doing)
                 Hudhud.Talk.CHAT -> w.getString(W.hudhud_chat_small)
+                Hudhud.Talk.SORRY -> w.getString(W.hudhud_chat_sorry)
+                Hudhud.Talk.SCOLD -> w.getString(W.hudhud_chat_scold)
+                Hudhud.Talk.LOW -> w.getString(W.hudhud_chat_low)
+                Hudhud.Talk.WISH -> w.getString(W.hudhud_chat_wish)
                 Hudhud.Talk.PRAISE -> w.getString(W.hudhud_chat_praise)
                 Hudhud.Talk.FINE -> w.getString(W.hudhud_chat_fine)
                 Hudhud.Talk.CAN_TALK -> w.getString(W.hudhud_chat_can_talk)
@@ -880,7 +904,7 @@ object AnswerBook {
         }
         val mood = when (ask.talk) {
             Hudhud.Talk.WHO_ARE_YOU, Hudhud.Talk.BYE, Hudhud.Talk.ADDRESS, Hudhud.Talk.CAN_TALK,
-            Hudhud.Talk.DOING, Hudhud.Talk.CHAT -> Mood.CALM
+            Hudhud.Talk.DOING, Hudhud.Talk.CHAT, Hudhud.Talk.SORRY, Hudhud.Talk.SCOLD, Hudhud.Talk.LOW -> Mood.CALM
             else -> Mood.GOOD
         }
         return AnswerCard(mood, lines = listOf(words(context)), spoken = { w -> words(w) })
@@ -1130,7 +1154,7 @@ object AnswerBook {
         if (moves.isEmpty()) {
             return AnswerCard(
                 Mood.CALM, label = p.name,
-                lines = listOf(context.getString(way) + " · " + words, context.getString(W.hudhud_activity_none)),
+                lines = listOf(context.getString(way) dot words, context.getString(W.hudhud_activity_none)),
                 openParty = p.id
             )
         }
@@ -1139,14 +1163,14 @@ object AnswerBook {
         // a cashier is told how many entries there were.
         if (!balanceShown(p)) {
             return AnswerCard(Mood.CALM, label = p.name,
-                lines = listOf(context.getString(way) + " · " + words, AnswerFacts.line(context, W.hudhud_l_entries, moves.size.toString())),
+                lines = listOf(context.getString(way) dot words, AnswerFacts.line(context, W.hudhud_l_entries, moves.size.toString())),
                 openParty = p.id)
         }
         return AnswerCard(
             Mood.CALM,
             label = p.name,
             figure = money(total),
-            lines = listOf(context.getString(way) + " · " + words),
+            lines = listOf(context.getString(way) dot words),
             openParty = p.id,
             money = true
         )
@@ -1243,10 +1267,10 @@ object AnswerBook {
             val time = e.day?.let { Hudhud.entryTime(it) }
             // Goods with no price said (BC-808): the goods in place of an amount; the form asks for the amount.
             val what = if (e.priced) money(e.amount) else Format.isolate(e.goods.orEmpty())
-            lines += way + " · " + what + (found.singleOrNull()?.let { " · " + Format.isolate(it.name) } ?: "") +
-                (time?.let { " · " + Format.dateOnly(it) } ?: "")
+            lines += way dot what dot found.singleOrNull()?.let { Format.isolate(it.name) } dot
+                time?.let { Format.dateOnly(it) }
             for (p in choices) {
-                rows += Row(p.id, p.name, if (e.priced) money(e.amount) else "", listOfNotNull(way, e.goods).joinToString(" · "),
+                rows += Row(p.id, p.name, if (e.priced) money(e.amount) else "", listOfNotNull(way, e.goods).dotted(),
                     amount = e.amount, isGiven = e.isGiven, time = time, note = e.goods)
             }
         }
@@ -1610,8 +1634,8 @@ object AnswerBook {
     private suspend fun sealNote(context: AnswerEnv, dao: KhataDao, card: AnswerCard): AnswerCard {
         if (!AnswerGate.settings()) return card
         val head = HudhudReadFailure.bestEffort<SealStamp?>(null) { dao.latestSealHead() } ?: return card
-        val line = AnswerFacts.line(context, W.muhar_title, AnswerFacts.whenOf(context, head.sealedAt)) +
-            " \u00B7 " + context.quantity(WP.muhar_entries, head.leafCount, head.leafCount)
+        val line = AnswerFacts.line(context, W.muhar_title, AnswerFacts.whenOf(context, head.sealedAt)) dot
+            context.quantity(WP.muhar_entries, head.leafCount, head.leafCount)
         return card.copy(lines = card.lines + line)
     }
 
@@ -1651,9 +1675,10 @@ object AnswerBook {
             open = page.open,
             // Said in full when short, else its first sentences and that the rest is on the screen (13 Nov 2026); the
             // limit is said after it either way (15 Nov 2026).
+            // A page whose text has no full stop (a title) was read into the limit as one sentence (23 Dec 2026, BC-2606).
             spoken = { w ->
-                HudhudSpeech.upTo(w.getString(page.body), SAY_HELP, w.getString(W.hudhud_more_on_screen)) +
-                    (limit?.let { " " + w.getString(it) } ?: "")
+                val said = HudhudSpeech.upTo(w.getString(page.body), SAY_HELP, w.getString(W.hudhud_more_on_screen))
+                if (limit == null) said else endWith(said, sentenceEnd(w)) + " " + w.getString(limit)
             }
         )
     }
@@ -1753,7 +1778,7 @@ object AnswerBook {
                 Hudhud.Thing.APP_OPENS -> W.hudhud_t_app_opens
             }
             val w = ask.window
-            if (w == null) c.getString(title) else c.getString(title) + " \u00B7 " + c.getString(windowWord(w))
+            if (w == null) c.getString(title) else c.getString(title) dot c.getString(windowWord(w))
         }
         is Hudhud.Ask.Status -> c.getString(
             when (ask.of) {
@@ -2217,6 +2242,7 @@ object AnswerBook {
                 // A customer's three facts lead to his own reading and the chase; the share and the joke to whom to chase first.
                 Hudhud.AdviseOf.MORE_CREDIT -> listOfNotNull(ask.ids.singleOrNull()?.let { Hudhud.Ask.WhenPays(listOf(it)) },
                     Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE))
+                Hudhud.AdviseOf.LAPSED -> listOf(Hudhud.Ask.Rank(VoiceQuestion.Rank(VoiceQuestion.RankBy.BIGGEST_BUYER)), Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE))
                 Hudhud.AdviseOf.CONCENTRATION, Hudhud.AdviseOf.MAGIC ->
                     listOf(Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET))
             }

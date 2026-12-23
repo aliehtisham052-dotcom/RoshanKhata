@@ -1,9 +1,7 @@
 === CallMe(name=Ali bhai, save=false)
 mood: CALM
-label: Ali bhai
-line: Shall I call you Ali bhai? Tap Save and I will.
-speech: Ali bhai. Shall I call you Ali bhai? Tap Save and I will.
-speechHidden: Ali bhai. Shall I call you Ali bhai? Tap Save and I will.
-option: CallMe(name=Ali bhai, save=true) = Save
+line: On a counter, only the owner or a manager can change what I call the owner. Nothing was changed.
+speech: On a counter, only the owner or a manager can change what I call the owner. Nothing was changed.
+speechHidden: On a counter, only the owner or a manager can change what I call the owner. Nothing was changed.
 ask: CallMe(name=Ali bhai, save=false)
 

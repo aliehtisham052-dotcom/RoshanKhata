@@ -14,7 +14,7 @@ class ReportClosingSideTest {
     private val render = PhoneSource.body(report, "render")
 
     @Test fun `the closing balance and the net change carry their side in words`() {
-        assertTrue(render.contains("Format.moneyLtr(closingBalance) + \" \\u00b7 \" + sideWord(closingBalance)"))
+        assertTrue(render.contains("Format.moneyLtr(closingBalance) dot sideWord(closingBalance)"))
         assertTrue(render.contains("R.id.tvNetChangeSide") && render.contains("sideWord(net)"))
         assertTrue(PhoneSource.body(report, "sideWord").contains("balanceSideWord(balance)"))
         assertTrue(PhoneSource.layout("activity_report").contains("@+id/tvNetChangeSide"))

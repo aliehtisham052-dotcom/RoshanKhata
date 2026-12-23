@@ -353,7 +353,7 @@ fun SectionRail(
                         else -> Text(
                             word(g.word).uppercase(),
                             Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
-                            color = Look.groupText, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp,
+                            color = Look.groupText, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = spacedLetters(word(g.word), 0.5f),
                             maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }

@@ -52,6 +52,10 @@
         -->
         <item name="android:windowAnimationStyle">@style/ScreenChange</item>
 
+        <!-- Button words without Material's stretched letters (BC-2812, 23 Dec 2026): most buttons already said
+             letterSpacing 0 one by one; those that did not looked like another app's beside them. -->
+        <item name="textAppearanceButton">@style/TextAppearance.RoshanKhata.Button</item>
+
         <!-- Every MaterialAlertDialog: buttons that fit at the largest text size. -->
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.RoshanKhata.Dialog</item>
 
@@ -59,6 +63,10 @@
              than the gold the theme's secondary colour gave them. -->
         <item name="android:datePickerDialogTheme">@style/ThemeOverlay.RoshanKhata.Picker</item>
         <item name="android:timePickerDialogTheme">@style/ThemeOverlay.RoshanKhata.Picker</item>
+    </style>
+
+    <style name="TextAppearance.RoshanKhata.Button" parent="TextAppearance.MaterialComponents.Button">
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <!--
@@ -688,6 +696,24 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- A choice among a few (BC-2814 and BC-2838, 23 Dec 2026): the chosen one filled in the app's green with white words, the others
+         paper with a fine edge, as on the poster screen (his mockup) and the Khata tabs. Material's own greys, green words
+         on mid-grey for the chosen one, belonged to no other part of the app. -->
+    <style name="ChoiceChip" parent="Widget.MaterialComponents.Chip.Choice">
+        <item name="chipBackgroundColor">@color/poster_chip_bg</item>
+        <item name="chipStrokeColor">@color/hairline</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/poster_chip_text</item>
+    </style>
+    <!-- The same on a green band (a customer's report), where the band is the chosen chip's own green: the chosen one is the
+         deeper green in a gold edge, and the others lie quiet on the band, as Home's header tiles do. White paper ones there
+         looked more chosen than the chosen one (BC-2845). -->
+    <style name="ChoiceChip.OnBand">
+        <item name="chipBackgroundColor">@color/chip_bg_on_band</item>
+        <item name="chipStrokeColor">@color/chip_edge_on_band</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
     <!-- The small gold capitals over each card on the invoice editor. -->
     <style name="EditorSectionLabel">
         <item name="android:layout_width">wrap_content</item>
@@ -925,7 +951,7 @@
     <!-- One figure at the top of a list page: value above, label below. -->
     <style name="StatTile">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:background">@drawable/bg_profile_card</item>
         <item name="android:orientation">vertical</item>
@@ -936,6 +962,7 @@
     </style>
 
     <style name="StatTileValue">
+        <item name="android:textAlignment">viewStart</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>
@@ -946,6 +973,7 @@
     </style>
 
     <style name="StatTileLabel">
+        <item name="android:textAlignment">viewStart</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>

@@ -241,7 +241,7 @@ fun KhataLinkDialog(
             stage = when (r) {
                 is CustomerLink.Shared.Ready -> {
                     val shop = settings.businessName()?.takeIf { it.isNotBlank() } ?: words.text(W.app_name)
-                    val message = words.text(W.clink_message, party.name, shop, r.url)
+                    val message = words.text(W.clink_message, com.innovation313.roshankhata.ui.Format.isolate(party.name), shop, r.url)
                     // "Copied" only when it was (RK-239): the owner would paste old words into the customer's chat.
                     if (withContext(Dispatchers.IO) { copyText(message) }) openChat() else LinkStage.NotCopied(message)
                 }
@@ -288,7 +288,7 @@ fun KhataLinkDialog(
     when (val s = stage) {
         LinkStage.Loading, LinkStage.Busy, LinkStage.TakingDown ->
             AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(240.dp))) {
-                DialogFrame(title, subtitle = party.name, onClose = onClose, footer = {
+                DialogFrame(title, subtitle = com.innovation313.roshankhata.ui.Format.name(party.name), onClose = onClose, footer = {
                     CancelButton(onClose, kind = ButtonKind.STANDARD)
                 }) {
                     Text(word(when (s) { LinkStage.Loading -> W.link_checking; LinkStage.TakingDown -> W.link_stopping; else -> W.clink_sending }), color = c.textMuted, fontSize = 14.sp)
@@ -297,7 +297,7 @@ fun KhataLinkDialog(
             }
         is LinkStage.Ask ->
             AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(520.dp), height = fitH(340.dp))) {
-                DialogFrame(title, subtitle = party.name, onClose = onClose, footerStart = {
+                DialogFrame(title, subtitle = com.innovation313.roshankhata.ui.Format.name(party.name), onClose = onClose, footerStart = {
                     if (s.sent) FluentButton(word(W.clink_stop), { stage = LinkStage.Stopping(s.uid) }, kind = ButtonKind.DANGER)
                 }, footer = {
                     CancelButton(onClose, kind = ButtonKind.STANDARD)
@@ -308,14 +308,14 @@ fun KhataLinkDialog(
                 }
             }
         is LinkStage.OtherCopy ->
-            AskDialog(title, word(W.clink_other_copy_pc), word(W.clink_take_over_pc), subtitle = party.name,
+            AskDialog(title, word(W.clink_other_copy_pc), word(W.clink_take_over_pc), subtitle = com.innovation313.roshankhata.ui.Format.name(party.name),
                 onConfirm = { if (s.sendAfter) send(s.uid, claim = true) else takeOver(s.uid) }, onDismiss = onClose)
         is LinkStage.Stopping ->
-            AskDialog(word(W.clink_stop), word(W.clink_stop_body), word(W.clink_stop), subtitle = party.name, danger = true,
+            AskDialog(word(W.clink_stop), word(W.clink_stop_body), word(W.clink_stop), subtitle = com.innovation313.roshankhata.ui.Format.name(party.name), danger = true,
                 onConfirm = { stop(s.uid) }, onDismiss = { stage = LinkStage.Ask(s.uid, sent = true) })
         is LinkStage.NotCopied ->
             AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(520.dp), height = fitH(360.dp))) {
-                DialogFrame(title, subtitle = party.name, onClose = onClose, footer = {
+                DialogFrame(title, subtitle = com.innovation313.roshankhata.ui.Format.name(party.name), onClose = onClose, footer = {
                     CancelButton(onClose, kind = ButtonKind.STANDARD)
                     FluentButton(word(W.copy_details), {
                         if (copyText(s.message)) { stage = LinkStage.Busy; work.launch { stage = openChat() } }
@@ -328,7 +328,7 @@ fun KhataLinkDialog(
         is LinkStage.Told -> {
             val retry = s.retry
             if (retry == null) TellDialog(title, s.text, onClose, height = 300)
-            else AskDialog(title, s.text, word(W.clink_try_again), subtitle = party.name, onConfirm = retry, onDismiss = onClose)
+            else AskDialog(title, s.text, word(W.clink_try_again), subtitle = com.innovation313.roshankhata.ui.Format.name(party.name), onConfirm = retry, onDismiss = onClose)
         }
     }
 }

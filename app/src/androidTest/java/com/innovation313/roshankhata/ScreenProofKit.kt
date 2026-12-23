@@ -37,6 +37,26 @@ object ScreenProofKit {
     const val BIG_NAME = "Test Wholesale Customer"
     const val DAY = 24L * 60 * 60 * 1000
 
+    /**
+     * One fixed "now" for every picture of a run (23 Dec 2026, BC-2642): 12:00 of the device's day (before noon, the start of
+     * the hour the run began in), so the seeded entries' times of day and the restore line's date are the same in every run
+     * and scripts/screen_diff.py sees only real changes. screen-proof.sh also holds the device's own date still. The same
+     * function as desktop/src/test/.../ProofClock.kt, which its test (ProofClockTest) holds; taken once, so a run that
+     * crosses an hour has one clock.
+     */
+    fun anchor(real: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long {
+        val c = java.util.Calendar.getInstance(zone).apply {
+            timeInMillis = real
+            set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val hourStart = c.timeInMillis
+        c.set(java.util.Calendar.HOUR_OF_DAY, 12)
+        val noon = c.timeInMillis
+        return if (real >= noon) noon else hourStart
+    }
+
+    val now: Long by lazy { anchor(System.currentTimeMillis()) }
+
     /** The old @Before of ScreenProofPhoneTest: a returning owner's prefs, the made-up shop, then the look. */
     fun apply(app: Context, language: String, level: Int, phoneScale: Float, dark: Boolean, trade: Trade) {
         app.getSharedPreferences("language", Context.MODE_PRIVATE).edit().putBoolean("chosen", true).commit()
@@ -64,9 +84,10 @@ object ScreenProofKit {
         ui.grantRuntimePermission(app.packageName, Manifest.permission.READ_CONTACTS)
         if (Build.VERSION.SDK_INT >= 33) ui.grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
         // The phone's own text size, under the app's (TextSize multiplies the two, 85%-150%).
-        ui.executeShellCommand("settings put system font_scale $phoneScale").close()
-        SystemClock.sleep(500)
+        setPhoneFontScale(app, phoneScale)
         TextSize.setLevel(app, level)
+        // What every picture of this look must be drawn at, checked before each one (BC-2649).
+        expectedFontScale = TextSize.effective(phoneScale, level)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             ThemeMode.set(app, if (dark) ThemeMode.DARK else ThemeMode.LIGHT)
             AppCompatDelegate.setApplicationLocales(
@@ -75,9 +96,36 @@ object ScreenProofKit {
         }
     }
 
+    /** The font scale every picture of the current look must be drawn at; null when no look is set. */
+    @Volatile var expectedFontScale: Float? = null
+
+    /** True for the sideways look: the activity must be in landscape before its picture is taken. */
+    @Volatile var expectLandscape = false
+
+    /**
+     * The phone's own text size, and a wait until this process has really been told (BC-2649). The old code closed the shell
+     * command's pipe without reading it and slept 500 ms: when a look followed another in the same process, the screen was
+     * opened while the process still had the old scale, so "ur-150-night-agri" was drawn at 1.0 x 1.30 = 130%, not 1.15 x
+     * 1.30 = 150%. The command's output is read to its end (so it has run) and the process's own configuration is polled.
+     */
+    fun setPhoneFontScale(app: Context, scale: Float) {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        ui.executeShellCommand("settings put system font_scale $scale").use { fd ->
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(fd).readBytes()
+        }
+        val until = SystemClock.elapsedRealtime() + 15_000
+        while (SystemClock.elapsedRealtime() < until) {
+            if (Math.abs(app.resources.configuration.fontScale - scale) < 0.005f) return
+            SystemClock.sleep(200)
+        }
+        throw AssertionError("the phone's text size did not become $scale in 15 s (is ${app.resources.configuration.fontScale})")
+    }
+
     /** The old @After: the phone's size, theme and language back to the plain ones. */
     fun reset(app: Context) {
-        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("settings put system font_scale 1.0").close()
+        setPhoneFontScale(app, 1.0f)
+        expectedFontScale = null
+        expectLandscape = false
         TextSize.setLevel(app, TextSize.NORMAL)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             ThemeMode.set(app, ThemeMode.LIGHT)
@@ -91,17 +139,31 @@ object ScreenProofKit {
         dao.partiesWithBalanceOnce().firstOrNull { it.name == BIG_NAME }?.let { return@runBlocking it.id }
         // A private note (schema 43): its chip under the name on 03-customer.
         val id = dao.insertParty(Party(name = BIG_NAME, phone = "03000000001", village = "Test Village", note = "Test note: pays on the 10th"))
-        val now = System.currentTimeMillis()
+        val now = ScreenProofKit.now
         dao.insertEntry(LedgerEntry(partyId = id, amount = 2_345_678.0, isGiven = true, entryNumber = "RK-900101", timestamp = now - 5 * DAY, note = "Test sale"))
         dao.insertEntry(LedgerEntry(partyId = id, amount = 1_111_111.0, isGiven = false, entryNumber = "RK-900102", timestamp = now - DAY))
         id
     }
 
+    /** The picture was wider than tall (BC-2648): what a sideways look needs to know. Null: no picture was taken. */
+    @Volatile var lastWasWide: Boolean? = null
+
     fun shoot(look: String, app: Context, name: String, intent: Intent, settleMs: Long = 1500, then: ((Activity) -> Unit)? = null) {
+        lastWasWide = null
         try {
             ActivityScenario.launch<Activity>(intent).use {
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
                 SystemClock.sleep(settleMs)
+                // A wrongly labelled set fails here, before its picture is taken (BC-2649).
+                var seen = 0f; var landscape = false
+                it.onActivity { a ->
+                    seen = a.resources.configuration.fontScale
+                    landscape = a.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                }
+                expectedFontScale?.let { want ->
+                    assertTrue("$look/$name is drawn at font scale $seen, the look says $want", Math.abs(seen - want) < 0.011f)
+                }
+                assertTrue("$look/$name is ${if (landscape) "sideways" else "upright"}, the look says ${if (expectLandscape) "sideways" else "upright"}", landscape == expectLandscape)
                 if (then != null) {
                     it.onActivity { a -> then(a) }
                     InstrumentationRegistry.getInstrumentation().waitForIdleSync()
@@ -109,6 +171,7 @@ object ScreenProofKit {
                 }
                 val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
                 assertTrue("no picture for $name", bmp != null && bmp.width > 0)
+                lastWasWide = bmp.width > bmp.height
                 save(app, look, "$name.png", bmp)
             }
         } catch (e: AssertionError) {

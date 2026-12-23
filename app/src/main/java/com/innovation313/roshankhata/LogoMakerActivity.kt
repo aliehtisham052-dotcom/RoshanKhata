@@ -328,7 +328,7 @@ class LogoMakerActivity : BaseActivity() {
             }
             val tick = ImageView(parent.context).apply {
                 layoutParams = FrameLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt(), android.view.Gravity.TOP or android.view.Gravity.END)
-                    .apply { setMargins(0, (8 * d).toInt(), (8 * d).toInt(), 0) }
+                    .apply { topMargin = (8 * d).toInt(); marginEnd = (8 * d).toInt() }
                 setImageResource(R.drawable.ic_check_circle)
                 imageTintList = android.content.res.ColorStateList.valueOf(
                     androidx.core.content.ContextCompat.getColor(context, R.color.brand_green_text)

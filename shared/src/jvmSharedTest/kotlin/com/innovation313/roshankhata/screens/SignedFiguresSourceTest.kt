@@ -20,7 +20,7 @@ class SignedFiguresSourceTest {
 
     @Test
     fun aBalanceHasItsSide() {
-        assertTrue(counter.contains("Format.customerBalanceBare(p.balance) + \" · \" + word(balanceSideWord(p.balance))"))
+        assertTrue(counter.contains("Format.customerBalanceBare(p.balance) dot word(balanceSideWord(p.balance))"))
         SharedScreenSource.all.forEach { (name, text) -> assertFalse(name, text.contains("Format.customerBalance(")) }
     }
 }

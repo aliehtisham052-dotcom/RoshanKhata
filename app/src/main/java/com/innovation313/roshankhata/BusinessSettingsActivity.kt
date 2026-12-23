@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.data.set
 
@@ -26,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.wideDot
 
 /**
  * Business Profile: everything the shop prints on its invoices, statements
@@ -261,6 +263,8 @@ class BusinessSettingsActivity : BaseActivity() {
         tvPreviewDetails = findViewById(R.id.tvPreviewDetails)
 
         tvPreviewBusinessName = findViewById(R.id.tvPreviewBusinessName)
+        // Larger text has a second line for the shop's name: "Al-Noor Tra…" is not what the invoice prints.
+        if (resources.configuration.fontScale >= com.innovation313.roshankhata.ui.TextFit.STACK_SCALE) tvPreviewBusinessName.maxLines = 2
         ivPreviewStampThumb = findViewById(R.id.ivPreviewStampThumb)
         tvPreviewStampPlaceholder = findViewById(R.id.tvPreviewStampPlaceholder)
         ivPreviewQrThumb = findViewById(R.id.ivPreviewQrThumb)
@@ -484,14 +488,14 @@ class BusinessSettingsActivity : BaseActivity() {
                 etBusinessName.text.toString().trim(),
                 etBusinessPhone.text.toString().trim(),
                 Trade.current(this).label(this),
-            ).filter { it.isNotEmpty() }.joinToString(" · ")
+            ).filter { it.isNotEmpty() }.dotted()
         }
         sections.add(R.id.secPaid, R.id.bodyPaid, R.string.bp_section_paid,
             R.drawable.ic_qr_scan, startOpen = false) {
             listOf(
                 etBankName.text.toString().trim(),
                 getString(if (hasQr) R.string.bp_qr else R.string.no_qr_yet),
-            ).filter { it.isNotEmpty() }.joinToString(" · ")
+            ).filter { it.isNotEmpty() }.dotted()
         }
         sections.add(R.id.secSeals, R.id.bodySeals, R.string.bp_section_seals,
             R.drawable.ic_seal_stamp, startOpen = false) {
@@ -501,7 +505,7 @@ class BusinessSettingsActivity : BaseActivity() {
                 com.innovation313.roshankhata.data.SealChoice.OWN -> getString(R.string.seal_choice_own)
                 com.innovation313.roshankhata.data.SealChoice.NONE -> getString(R.string.seal_choice_none)
             }
-            listOfNotNull(seal, if (hasSignature) getString(R.string.signature) else null).joinToString(" · ")
+            listOfNotNull(seal, if (hasSignature) getString(R.string.signature) else null).dotted()
         }
         sections.add(R.id.secDocs, R.id.bodyDocs, R.string.bp_section_docs,
             R.drawable.ic_pdf_doc, startOpen = false) {
@@ -683,9 +687,10 @@ class BusinessSettingsActivity : BaseActivity() {
         }
         val details = listOfNotNull(
             etBusinessAddress.text.toString().trim().ifEmpty { null },
-            etBusinessPhone.text.toString().trim().ifEmpty { null },
+            // Its groups stay on one line, in order (at 150% the number broke after 0300).
+            etBusinessPhone.text.toString().trim().ifEmpty { null }?.let { com.innovation313.roshankhata.ui.Format.ltr(it.replace(' ', '\u00A0')) },
             etStrn.text.toString().trim().ifEmpty { null }?.let { "${BusinessProfile.taxLabel(this)} $it" }
-        ).joinToString(" \u00B7 ")
+        ).dotted()
         tvPreviewDetails.text = details
         tvPreviewDetails.visibility = if (details.isEmpty()) View.GONE else View.VISIBLE
     }
@@ -1094,8 +1099,8 @@ class BusinessSettingsActivity : BaseActivity() {
         val nowSign = BusinessProfile.currency(this)
         val nowCal = BusinessProfile.calendar(this)
         if (nowSign == chosen.currencySign && nowCal == chosen.calendar) return
-        val theirs = Currency.label(chosen.currencySign) + "  ·  " + calendarLabel(chosen.calendar)
-        val mine = Currency.label(nowSign) + "  ·  " + calendarLabel(nowCal)
+        val theirs = Currency.label(chosen.currencySign) wideDot calendarLabel(chosen.calendar)
+        val mine = Currency.label(nowSign) wideDot calendarLabel(nowCal)
         val sheet = com.innovation313.roshankhata.ui.ChoiceSheet
         sheet.show(
             this,

@@ -142,7 +142,7 @@
     <string name="followup_title">Penagihan</string>
     <string name="followup_subtitle">Siapa yang perlu ditagih — janji yang jatuh tempo dulu, lalu yang suka terlambat</string>
     <plurals name="followup_summary">
-        <item quantity="other">%1$d pelanggan berutang kepada Anda · total %2$s</item>
+        <item quantity="other">%1$d pelanggan berutang kepada saya · total %2$s</item>
     </plurals>
     <plurals name="followup_last_ago">
         <item quantity="other">Transaksi terakhir %1$d hari lalu</item>
@@ -154,7 +154,7 @@
         <item quantity="other">Terlambat membayar — sudah %1$d hari, biasanya ~%2$d</item>
     </plurals>
     <string name="followup_today">Bertransaksi hari ini</string>
-    <string name="followup_empty">Saat ini tidak ada yang berutang kepada Anda — semua lunas.</string>
+    <string name="followup_empty">Saat ini tidak ada yang berutang — semua lunas.</string>
     <string name="coach_title_followup">Penagihan</string>
     <string name="coach_desc_followup">Semua yang berutang kepada Anda, utang terlama lebih dulu — dengan pengingat WhatsApp sekali ketuk untuk masing-masing.</string>
     <string name="coach_title_backup">Cadangan</string>
@@ -493,6 +493,9 @@
     <string name="edit_cheque">Ubah cek</string>
     <string name="cheque_reopen">Kembalikan ke Menunggu</string>
     <string name="cheque_reopened">Cek kembali berstatus menunggu</string>
+    <string name="cheque_take_back">Batalkan status cair</string>
+    <string name="cheque_take_back_message">Pembayaran %2$s di buku %1$s masuk Tempat Sampah, dan saldo kembali seperti sebelumnya. Jika bank mengembalikan cek, pilih “Tandai Ditolak”. Jika ditandai karena keliru, pilih “Kembalikan ke Menunggu”.</string>
+    <string name="cheque_taken_back">Status cair dibatalkan. Pembayarannya ada di Tempat Sampah.</string>
     <string name="cheque_edit_not_pending">Tidak disimpan: cek ini sudah tidak menunggu lagi. Cek ini sudah cair, ditolak, atau dibatalkan sementara itu.</string>
     <string name="mark_cleared">Tandai Cair</string>
     <string name="mark_bounced">Tandai Ditolak</string>
@@ -562,7 +565,7 @@
     <string name="near_limit_badge">Hampir batas</string>
 
     <string name="limit_warning_title">Ini akan melewati batas utangnya</string>
-    <string name="limit_warning_message">%1$s saat ini berutang kepada Anda %2$s.\n\nCatatan sebesar %3$s ini membuatnya menjadi %4$s, melebihi batas %5$s yang Anda tetapkan.\n\nAnda tetap bisa melanjutkan — ini hanya peringatan.</string>
+    <string name="limit_warning_message">%1$s saat ini berutang %2$s.\n\nCatatan sebesar %3$s ini membuatnya menjadi %4$s, melebihi batas %5$s yang Anda tetapkan.\n\nAnda tetap bisa melanjutkan — ini hanya peringatan.</string>
     <string name="proceed_anyway">Lanjutkan</string>
 
     <!-- Report -->
@@ -699,8 +702,8 @@
     <string name="business_rename">Ganti nama usaha</string>
     <string name="business_delete">Hapus usaha</string>
     <string name="business_delete_confirm_title">Hapus %1$s?</string>
-    <string name="business_delete_confirm_body">%1$d pelanggan, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini akan dihapus permanen dari ponsel ini. Cadangan di Drive, jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
-    <string name="business_delete_confirm_body_pc">%1$d pelanggan, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini, beserta salinan hariannya, akan dihapus permanen dari komputer ini. Salinan di folder yang dipilih (flashdisk USB atau Google Drive), jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="business_delete_confirm_body">%1$d pelanggan dan pemasok, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini akan dihapus permanen dari ponsel ini. Cadangan di Drive, jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="business_delete_confirm_body_pc">%1$d pelanggan dan pemasok, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini, beserta salinan hariannya, akan dihapus permanen dari komputer ini. Salinan di folder yang dipilih (flashdisk USB atau Google Drive), jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="business_delete_type_hint">Ketik “%1$s” untuk konfirmasi</string>
     <string name="business_delete_done">%1$s dihapus</string>
     <string name="erase_all_button">Hapus semua data</string>
@@ -890,7 +893,6 @@
     <string name="invoice_row_unit_hint">Satuan</string>
     <string name="invoice_customer_required">Masukkan nama pelanggan terlebih dahulu.</string>
     <string name="invoice_needs_item">Tambahkan minimal satu barang terlebih dahulu.</string>
-    <string name="invoice_saved">Faktur disimpan.</string>
     <string name="invoice_total">Total: %1$s</string>
     <string name="invoice_received_line">Diterima: %1$s</string>
     <string name="invoice_balance_due_line">Sisa Tagihan: %1$s</string>
@@ -905,7 +907,6 @@
     <string name="invoice_whatsapp_pc">Tersimpan sebagai PDF dan foldernya terbuka: %1$s\n\nObrolan WhatsApp pelanggan terbuka lewat browser Anda. Seret berkas ke obrolan, atau lampirkan di sana dengan tombol +.</string>
     <string name="invoice_template_teal">Teal Corporate — faktur usaha lengkap</string>
     <string name="number_words_language" translatable="false">id</string>
-    <string name="invoice_swipe_designs">Geser untuk melihat desain lain — %1$d dari %2$d</string>
     <string name="invoice_template_black_gold">Black &amp; Gold — premium, untuk toko perhiasan</string>
     <string name="invoice_template_gradient">Modern Gradient — cerah, untuk salon</string>
     <string name="invoice_template_green_retail">Green Retail — ringkas, untuk toko kelontong</string>
@@ -1068,6 +1069,7 @@
     <string name="insights_up">\u25b2 %1$d%% lebih tinggi dari hari yang sama bulan lalu (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% lebih rendah dari hari yang sama bulan lalu (%2$s)</string>
     <string name="insights_no_compare">Bulan pertama penjualan \u2014 belum ada pembanding.</string>
+    <string name="insights_amount_only">Dari jumlah ini, catatan dengan jumlah uang saja, tanpa barang: %1$d · %2$s. Register penjualan dan pembelian tidak menghitungnya.</string>
     <string name="insights_no_products">Tidak ada produk tercatat bulan ini. Tambahkan nama produk saat membuat catatan untuk melihat ini.</string>
     <string name="insights_no_sales">Belum ada penjualan tercatat bulan ini.</string>
     <string name="insights_privacy_note">Angka-angka ini dihitung di ponsel Anda.</string>
@@ -1295,9 +1297,8 @@
     <string name="hudhud_limit_manager">Di ponsel kasir, ini hanya terbuka untuk pemilik atau manajer dengan PIN.</string>
     <string name="hudhud_limit_owner">Di ponsel kasir, ini hanya terbuka untuk pemilik dengan PIN.</string>
     <string name="hudhud_quiet">Saldo disembunyikan di Beranda, jadi jumlahnya saya tulis di sini tanpa diucapkan.</string>
-    <string name="hudhud_no_voice">Ponsel ini tidak punya suara untuk bahasa ini. Jawabannya tertulis di sini; suara bisa diunduh di Pengaturan suara.</string>
+    <string name="hudhud_no_voice">Ponsel ini tidak punya suara untuk bahasa ini. Jawabannya tertulis di sini; suara bisa diunduh di Pengaturan Hudhud.</string>
     <string name="hudhud_listen_local_switch">Hanya mendengar di ponsel ini (tidak pernah online)</string>
-    <string name="hudhud_listen_local_help">Aktif: ucapan Anda diubah menjadi kata hanya oleh ponsel ini, tidak pernah oleh layanan online. Nonaktif: jika ponsel ini tidak memahami bahasa Anda sendiri, Hudhud bertanya sekali apakah memakai layanan online Google; dengan persetujuan Anda, suara Anda dikirim ke Google selama Anda berbicara.</string>
     <string name="hudhud_listen_local_pack">Hanya di ponsel ini: unduh bahasa Anda agar Hudhud bisa mendengar.</string>
     <string name="hudhud_listen_local_none">Hanya di ponsel ini: ponsel ini tidak bisa mendengar bahasa ini sendiri. Ketik pertanyaan Anda, atau matikan pengaturan ini.</string>
     <string name="hudhud_voice_on">Suara Hudhud aktif</string>
@@ -1496,9 +1497,9 @@
     <string name="clear_all">Hapus pilihan</string>
     <string name="insights_today">Hari ini</string>
     <string name="insights_today_received">Diterima</string>
-    <string name="insights_today_given">Diberikan</string>
+    <string name="insights_today_given">Terjual</string>
     <plurals name="entries_today">
-        <item quantity="other">%d catatan hari ini</item>
+        <item quantity="other">%d catatan di Buku hari ini</item>
     </plurals>
     <string name="copy_balance_owed">%1$s: tagihan %2$s (harus saya terima)</string>
     <string name="copy_balance_i_owe">%1$s: %2$s (harus saya bayar)</string>
@@ -1865,13 +1866,12 @@
     <string name="register_title">Register penjualan &amp; pembelian</string>
     <string name="register_subtitle">Apa yang masuk dan keluar, untuk suatu periode</string>
     <string name="register_period_title">PERIODE</string>
-    <string name="register_download">Unduh PDF</string>
-    <string name="register_share">Bagikan PDF</string>
     <string name="register_generating">Menyusun register…</string>
     <string name="register_failed">Register tidak dapat dibuat.</string>
     <string name="register_empty">Tidak ada penjualan atau pembelian pada periode ini. Pilih rentang lain.</string>
     <string name="register_summary_sales">Penjualan: %1$d · %2$s</string>
     <string name="register_summary_purchases">Pembelian: %1$d · %2$s</string>
+    <string name="register_left_out">Tidak dihitung di sini: catatan yang diberikan ke pelanggan dengan jumlah uang saja, tanpa barang: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="other">%1$d baris pembelian tanpa harga — tidak masuk total</item>
     </plurals>
@@ -2038,7 +2038,6 @@
     <string name="pdf_reg_batch">Batch %1$s</string>
     <string name="pdf_reg_bill">Tagihan %1$s</string>
     <string name="pdf_reg_expiry">kdl %1$s</string>
-    <string name="pdf_reg_missing_rate">%1$d baris pembelian tidak memiliki harga tercatat dan tidak termasuk dalam total di atas.</string>
     <string name="pdf_reg_dealer_sign">Tanda tangan penjual</string>
     <string name="pdf_reg_inspector_sign">Tanda tangan petugas</string>
     <string name="pdf_sign_owner">Tanda tangan pemilik</string>
@@ -2115,7 +2114,6 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">Pelanggan</string>
-    <string name="invoice_section_details">Rincian faktur</string>
     <string name="invoice_number_auto_hint">%1$s (otomatis)</string>
     <string name="invoice_editor_item_count">Barang: %1$d</string>
     <string name="invoice_editor_total">Total %1$s</string>
@@ -3600,7 +3598,9 @@
     <string name="product_cost_hint">Harga beli (opsional)</string>
     <string name="product_low_stock_hint">Peringatan saat stok (opsional)</string>
     <string name="product_barcode_taken">Barcode itu sudah dipakai %1$s</string>
-    <string name="na_low_stock">%1$s barang stoknya menipis</string>
+    <plurals name="na_low_stock">
+        <item quantity="other">%1$d barang stoknya menipis</item>
+    </plurals>
     <string name="products_export">Ekspor CSV</string>
     <string name="products_import">Impor CSV</string>
     <string name="products_labels">Cetak label</string>
@@ -3938,6 +3938,7 @@
     <string name="merge_changed">%1$s baris juga diubah atau dihapus di salinan: buku ini menyimpan miliknya sendiri.</string>
     <string name="merge_written_twice">Diselesaikan di kedua salinan: %1$s cek atau pesanan. Satu pembayaran atau tagihan disimpan, yang lain masuk Tempat Sampah.</string>
     <string name="merge_cheque_bounced">Ditolak di salah satu salinan: %1$s cek. Di sini juga dianggap ditolak, dan pembayaran yang tercatat untuknya masuk Tempat Sampah.</string>
+    <string name="merge_cheque_taken_back">Status cair dibatalkan di salinan: %1$s cek. Di sini juga menjadi menunggu, dan pembayaran yang tercatat untuk masing-masing masuk Tempat Sampah.</string>
     <string name="merge_returned_twice">Barang dikembalikan di kedua salinan, lebih dari yang terjual: %1$s nota kasir. Periksa setelahnya.</string>
     <string name="merge_other_shop">Salinan bernama %1$s — pastikan ini buku toko ini.</string>
     <string name="merge_done">%1$s baris ditambahkan dari salinan (%2$s diberi nomor baru).</string>
@@ -3993,6 +3994,7 @@
     <string name="audit_import">Diimpor</string>
     <string name="audit_bill_deleted">Tagihan dihapus</string>
     <string name="audit_bill_edited">Tagihan diubah</string>
+    <string name="audit_bill_line_removed">Satu barang dihapus dari tagihan</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">Ubah tanggal pembayaran berikutnya</string>
@@ -4008,7 +4010,7 @@
     <string name="entry_linked_title">Ubah di tempat ia dibuat</string>
     <string name="entry_linked_bill">Tagihan pemasok menulis catatan ini. Ubah atau hapus tagihannya, dan buku pelanggan ikut berubah.</string>
     <string name="entry_linked_plan">Rencana cicilan menulis catatan ini. Untuk memperbaikinya, hapus rencananya di Rencana Cicilan (pembayarannya tetap di buku), lalu ubah catatan ini.</string>
-    <string name="entry_linked_cheque">Cek yang sudah cair menulis catatan ini. Untuk mengubahnya, hapus dulu cek itu di halaman Cek, lalu hapus catatan ini.</string>
+    <string name="entry_linked_cheque">Cek yang sudah cair menulis catatan ini. Untuk membatalkannya, buka cek itu di halaman Cek dan pilih “Batalkan status cair”.</string>
     <string name="entry_linked_sale">Penjualan kasir menulis catatan ini. Batalkan penjualan, atau buat retur.</string>
     <string name="entry_linked_return">Retur menulis catatan ini. Batalkan returnya saja.</string>
     <string name="pos_return_void_day_closed">Hari retur ini sudah ditutup, jadi tidak bisa dibatalkan. Catat barangnya sebagai penjualan baru saja.</string>
@@ -4181,7 +4183,7 @@
     <string name="read_failed">Buku Anda tidak dapat dibaca. Tidak ada yang hilang. Coba lagi.</string>
     <string name="range_7_days">7 hari terakhir</string>
     <string name="range_30_days">30 hari terakhir</string>
-    <string name="plan_you_owe_them">Anda berutang %1$s kepada mereka. Rencana cicilan hanya untuk uang yang harus dibayar kepada Anda.</string>
+    <string name="plan_you_owe_them">Saya berutang %1$s kepada mereka. Rencana cicilan hanya untuk uang yang harus saya terima.</string>
     <string name="plan_reopen">Buka lagi</string>
     <string name="plan_close_confirm">Tandai cicilan ini selesai? Dibayar %1$s, sisa %2$s.</string>
     <string name="pick_which_party">Ada dua akun bernama %1$s. Pilih yang benar dari daftar.</string>
@@ -4241,8 +4243,9 @@
     <string name="bell_count">Notifikasi, %1$d</string>
     <string name="filter_nothing_found">Tidak ada yang cocok dengan filter ini.</string>
     <string name="business_more">Lainnya untuk %1$s</string>
-    <string name="followup_people">%1$d orang · %2$s untuk ditagih</string>
-    <string name="report_people">%1$d pelanggan · %2$d pemasok</string>
+    <plurals name="followup_people">
+        <item quantity="other">%1$d orang · %2$s untuk ditagih</item>
+    </plurals>
     <string name="due_cheques_split">%1$d untuk disetor · %2$d cek Anda akan dicairkan</string>
     <string name="pay_date">Tanggal bayar</string>
     <string name="pay_counts_in">Dihitung di: %1$s</string>
@@ -4280,9 +4283,10 @@
     <string name="pos_back_to_ticket">Kembali ke nota</string>
     <string name="held_count">Ditahan (%1$d)</string>
     <string name="search_products">Cari produk</string>
-    <string name="order_items_count">%1$d barang</string>
     <string name="close_app_ask">Nota ini belum selesai. Tetap tutup?</string>
-    <string name="clear_ticket_ask">Kosongkan nota berisi %1$d barang ini?</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="other">Kosongkan nota berisi %1$d barang ini?</item>
+    </plurals>
     <string name="entry_removed">Catatan ini sudah tidak ada di buku.</string>
     <string name="home_no_entries">Belum ada catatan.</string>
     <string name="loading_quiet">Sebentar…</string>
@@ -4593,7 +4597,13 @@
     <string name="restore_step_kept_why">Agar pemulihan ini bisa dibatalkan</string>
     <string name="restore_step_replaced">Buku diganti dengan cadangan</string>
     <string name="restore_step_photos">Foto dipulihkan</string>
+    <string name="restore_step_no_photos">Tidak ada foto di cadangan ini</string>
     <string name="restore_step_joined">Bergabung ke sinkron langsung</string>
+    <string name="restore_step_checked_failed">Cadangan tidak lolos pemeriksaan</string>
+    <string name="restore_step_kept_failed">Buku ini tidak tersimpan di Salinan harian</string>
+    <string name="restore_step_replaced_failed">Buku tidak diganti</string>
+    <string name="restore_step_photos_failed">Tidak semua foto kembali</string>
+    <string name="restore_step_joined_failed">Tidak bergabung ke sinkron langsung</string>
     <string name="restore_keep_open">Biarkan aplikasi tetap terbuka sampai ini selesai.</string>
     <string name="restore_open_book">Buka buku</string>
     <string name="restore_not_done">Tidak dipulihkan</string>
@@ -4723,6 +4733,7 @@
     <string name="audit_cheque_bounced">Cek ditandai ditolak</string>
     <string name="audit_cheque_cancelled">Cek ditandai dibatalkan</string>
     <string name="audit_cheque_reopened">Cek kembali menunggu</string>
+    <string name="audit_cheque_uncleared">Status cair cek dibatalkan</string>
     <string name="audit_cheque_edited">Cek dikoreksi</string>
     <string name="cheque_delete_confirm">Hapus cek ini? Cek hilang dari daftar. Pembayaran yang sudah dicatat darinya tetap ada di buku.</string>
     <string name="audit_party_type">Jenis pelanggan/pemasok diubah</string>
@@ -4812,8 +4823,8 @@
     <string name="hudhud_send">Kirim</string>
     <string name="hudhud_conversation_wait">Saya di sini — ketuk mikrofon kalau Anda ingin bicara lagi.</string>
     <string name="hudhud_voice_failed">Suara ponsel tidak terputar kali ini. Ketuk Dengar lagi.</string>
-    <string name="hudhud_voice_title">Suara Hudhud</string>
-    <string name="hudhud_voice_help">Hudhud berbicara dengan suara bawaan ponsel Anda. Suara ini berfungsi tanpa internet dan tidak menambah ukuran aplikasi.</string>
+    <string name="hudhud_voice_title">Pengaturan Hudhud</string>
+    <string name="hudhud_voice_note">Suara bawaan ponsel, tanpa internet. Ketuk untuk mendengar.</string>
     <string name="hudhud_call_me">Hudhud harus memanggil Anda apa?</string>
     <string name="hudhud_call_me_hint">Contoh: Pak Haji</string>
     <string name="hudhud_style">Gaya bicara</string>
@@ -4824,14 +4835,23 @@
     <string name="hudhud_voice_n">Suara %1$s</string>
     <string name="hudhud_voice_more">Ambil suara lain</string>
     <string name="hudhud_voice_none_here">Ponsel ini belum punya suara untuk bahasa ini. Ketuk Ambil suara lain untuk mengunduhnya gratis.</string>
+    <string name="hudhud_voice_none_language">Ponsel belum punya suara untuk bahasa ini, jadi Hudhud menuliskan jawabannya. Jika ponsel Anda mendapatkannya, suara itu muncul di sini.</string>
+    <string name="hudhud_voice_try_failed">Suara ponsel tidak berbunyi kali ini. Ketuk Dengar contoh lagi.</string>
+    <string name="hudhud_reset">Kembalikan pengaturan suara asli</string>
+    <string name="hudhud_reset_ask">Suara, gaya bicara, kecepatan, pengucapan, dan suara burung kembali seperti saat aplikasi dipasang. Nama Anda, pilihan agama, dan cara mendengar tidak berubah.</string>
     <string name="hudhud_voice_try">Dengar contoh</string>
     <string name="hudhud_voice_sample">Saya Hudhud, asisten toko Anda. Beginilah suara saya.</string>
     <string name="hudhud_listen_title">Cara mendengar</string>
     <string name="hudhud_listen_box">Saat ini memakai kotak pencarian suara ponsel. Izinkan mikrofon agar Hudhud mendengar sendiri.</string>
+    <string name="hudhud_listen_allow">Izinkan mikrofon agar Hudhud mendengar sendiri.</string>
     <string name="hudhud_listen_ready">Hudhud mendengar sendiri, bahkan tanpa internet.</string>
     <string name="hudhud_listen_pack">Hudhud mendengar sendiri saat ada internet. Unduh bahasa Anda agar ia juga mendengar tanpa internet.</string>
     <string name="hudhud_listen_online">Hudhud mendengar sendiri selama ada internet. Ponsel ini tidak punya paket offline untuk bahasa ini.</string>
-    <string name="hudhud_settings">Pengaturan suara</string>
+    <string name="hudhud_listen_google">Saat Anda berbicara, suara Anda dikirim ke Google.</string>
+    <string name="hudhud_listen_none_here">Ponsel ini tidak bisa mendengar bahasa ini sendiri, jadi mikrofon tidak akan berfungsi. Ketik pertanyaan Anda, atau matikan pengaturan ini.</string>
+    <string name="hudhud_listen_ask_once">Ponsel ini tidak bisa mendengar bahasa ini sendiri. Saat Anda mengetuk mikrofon, Hudhud bertanya sekali apakah boleh memakai Google.</string>
+    <string name="hudhud_listen_try">Ponsel ini berusaha memahami Anda sendiri. Jika tidak bisa, ketik pertanyaan Anda.</string>
+    <string name="hudhud_settings">Pengaturan Hudhud</string>
     <string name="hudhud_chat_how">Semua baik, terima kasih. Silakan tanyakan apa yang perlu Anda cek.</string>
     <string name="hudhud_chat_who">Saya Hudhud, asisten toko Anda. Saya membaca buku Anda di ponsel ini dan menjawab secara tertulis maupun dengan suara.</string>
     <string name="hudhud_chat_thanks">Sama-sama.</string>
@@ -4904,6 +4924,11 @@
     <string name="hudhud_l_balance">Saldo</string>
     <string name="hudhud_side_get">Akan Anda terima</string>
     <string name="hudhud_side_give">Akan Anda bayar</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">Pelanggan umum</string>
+    <string name="hudhud_voided">Dibatalkan</string>
+    <string name="hudhud_cash_out">Kas keluar (buku + kas)</string>
+    <string name="hudhud_name_refused">Di kasir, hanya pemilik atau manajer yang dapat mengganti nama panggilan pemilik. Tidak ada yang diubah.</string>
     <string name="hudhud_no_phone">Belum ada nomor tersimpan untuk %1$s.</string>
     <string name="hudhud_l_phone">Nomor telepon</string>
     <string name="hudhud_on_screen">Sudah tertulis di layar.</string>
@@ -4986,8 +5011,8 @@
     <string name="hudhud_about_privacy">Buku Anda tetap di ponsel ini, dan saya mencari setiap jawaban di sini. Saat Anda bertanya dengan suara, layanan pengenal suara di ponsel Anda yang mendengar kata-katanya. Tidak ada isi buku Anda yang keluar dari ponsel kecuali Anda sendiri yang menyalakannya — cadangan, sinkronisasi, atau tautan buku pelanggan.</string>
     <string name="hudhud_about_languages">Saya memahami sembilan bahasa aplikasi ini: Inggris, Urdu, Urdu Latin, Sindhi, Arab, Farsi, Hindi, Bengali, dan Indonesia — diketik, atau diucapkan jika layanan pengenal suara ponsel Anda punya bahasa itu. Saya menjawab dalam bahasa aplikasi.</string>
     <string name="hudhud_about_version">Roshan Khata versi %1$s.</string>
-    <string name="hudhud_owner_unnamed">Anda belum memberi tahu nama Anda. Ucapkan “nama saya …” atau tulis di pengaturan suara saya, dan saya akan menyapa Anda dengan nama itu.</string>
-    <string name="hudhud_owner_named">Saya memanggil Anda %1$s. Anda bisa mengubahnya di pengaturan suara saya.</string>
+    <string name="hudhud_owner_unnamed">Anda belum memberi tahu nama Anda. Ucapkan “nama saya …” atau tulis di pengaturan saya, dan saya akan menyapa Anda dengan nama itu.</string>
+    <string name="hudhud_owner_named">Saya memanggil Anda %1$s. Anda bisa mengubahnya di pengaturan saya.</string>
     <string name="hudhud_intro">Saya Hudhud, asisten toko Anda. Tanyakan tentang buku Anda, dengan suara atau ketikan.</string>
     <string name="hudhud_intro_pc">Saya Hudhud, asisten toko Anda. Tanyakan tentang buku Anda dengan ketikan; jawabannya tertulis di sini.</string>
     <string name="hudhud_privacy_once_pc">Buku Anda tetap di komputer ini. Saya membaca setiap jawaban darinya di sini dan tidak membagikannya kepada siapa pun.</string>
@@ -4996,6 +5021,9 @@
     <string name="hudhud_chat_bye_pc">Sampai jumpa. Buku Anda tetap aman di komputer ini.</string>
     <string name="hudhud_about_app_pc">Roshan Khata adalah buku toko Anda di komputer ini: utang dan pembayaran, buku kas, stok, tagihan, faktur, dan laporan. Tidak perlu akun, dan buku Anda hanya keluar dari komputer untuk yang Anda nyalakan sendiri, seperti salinan di folder yang dipilih atau sinkronisasi.</string>
     <string name="hudhud_about_privacy_pc">Buku Anda tetap di komputer ini, dan saya mencari setiap jawaban di sini. Tidak ada isi buku Anda yang keluar dari komputer kecuali Anda sendiri yang menyalakannya — salinan di folder yang dipilih, atau sinkronisasi.</string>
+    <string name="hudhud_about_languages_pc">Saya memahami sembilan bahasa aplikasi ini: Inggris, Urdu, Urdu Latin, Sindhi, Arab, Farsi, Hindi, Bengali, dan Indonesia. Tulislah dalam salah satunya. Saya menjawab dalam bahasa aplikasi.</string>
+    <string name="hudhud_page_profile_pc">Klik nama toko Anda, lalu Profil Usaha. Di sana tulis nama, telepon, dan alamat toko, lalu tambahkan logo toko (atau buat dari nama toko), tanda tangan dan stempel Anda. Faktur, kartu nama, dan poster mencetaknya dari sana.</string>
+    <string name="hudhud_page_on_phone">Ini ada di aplikasi ponsel, bukan di komputer ini. Di ponsel:</string>
     <string name="hudhud_counted_since_pc">Dihitung di komputer ini sejak %1$s.</string>
     <string name="radar_private_pc">Hanya Anda yang melihat ini. Dihitung di komputer ini dari catatan Anda sendiri dan tidak pernah ditunjukkan kepada pelanggan.</string>
     <string name="hudhud_limit_manager_pc">Dalam mode kasir, ini hanya terbuka untuk pemilik atau manajer dengan PIN.</string>
@@ -5151,11 +5179,12 @@
     <string name="hudhud_bird_ready">Sedang mendengar</string>
     <string name="hudhud_bird_glad">Kabar baik</string>
     <string name="hudhud_pron_say">Cara dia mengucapkan Alhamdulillah</string>
-    <string name="hudhud_pron_help">Jika suara salah membacanya, pilih cara lain. Setiap cara terdengar saat dipilih.</string>
     <string name="hudhud_pron_sample">Alhamdulillah, buku Anda sudah rapi.</string>
     <string name="hudhud_tools_title">Alat uji</string>
     <string name="hudhud_name_say">Cara dia menyebut namanya</string>
-    <string name="hudhud_name_say_help">Jika namanya terdengar salah dengan suara ponsel ini, pilih cara lain. Setiap cara terdengar saat dipilih.</string>
+    <string name="hudhud_say_title">Perbaiki pengucapan</string>
+    <string name="hudhud_say_help">Jika ada kata yang terdengar salah, pilih cara lain dan dengarkan.</string>
+    <string name="hudhud_way_n">Cara %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">Periksa jawaban Hudhud</string>
@@ -5169,6 +5198,7 @@
     <string name="hudhud_check_marked_wrong">Ditandai salah</string>
     <string name="hudhud_check_share">Bagikan daftar</string>
     <string name="hudhud_check_clear">Hapus daftar</string>
+    <string name="hudhud_check_clear_ask">Semua jawaban dan tanda di daftar ini akan dihapus. Ini tidak bisa dibatalkan.</string>
     <string name="hudhud_check_nothing">Belum ada jawaban di daftar.</string>
     <string name="hudhud_check_cleared">Daftar dihapus.</string>
     <string name="hudhud_mic_report">Laporan mikrofon</string>
@@ -5252,6 +5282,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">Di mana Hudhud mendengar?</string>
     <string name="hudhud_listen_ask_body">Ponsel ini tidak bisa memahami bahasa Anda sendiri. Hudhud bisa memakai pengenal ucapan online Google sebagai gantinya: suara Anda lalu dikirim ke Google saat Anda berbicara. Atau ia tetap hanya di ponsel ini, dan Anda mengetik.</string>
+    <string name="hudhud_listen_ask_body_ready">Ponsel ini memahami bahasa Anda sendiri, jadi sekarang tidak ada yang berubah. Jika suatu saat tidak bisa, bolehkah Hudhud memakai pengenal suara online Google? Suara Anda lalu dikirim ke Google saat Anda berbicara.</string>
     <string name="hudhud_listen_ask_online">Pakai layanan online Google: suara Anda dikirim ke Google</string>
     <string name="hudhud_listen_ask_type">Ketik saja</string>
     <string name="hudhud_listen_ask_keep">Tetap hanya di ponsel ini</string>
@@ -5301,9 +5332,19 @@
     <string name="hudhud_about_sent_log">Saya tidak menyimpan catatan apa yang dikirim, jadi saya tidak bisa memberi tahu siapa yang hari ini menerima pengingat, PDF, atau rincian utang. Layar Penagihan menampilkan pengingat yang Anda buka.</string>
     <string name="hudhud_about_set_language">Saya tidak bisa mengganti bahasa sendiri. Ketuk untuk membuka layar bahasa dan pilih di sana.</string>
     <string name="hudhud_about_set_pin">Saya tidak pernah menerima atau mengubah PIN lewat suara atau ketikan. PIN kasir diatur di layar Karyawan. Ketuk untuk membukanya.</string>
-    <string name="hudhud_about_set_voice">Suara saya dan nama panggilan Anda ada di pengaturan suara saya. Saya tidak bisa mengubahnya sendiri.</string>
+    <string name="hudhud_about_set_voice">Suara saya dan nama panggilan Anda ada di pengaturan saya. Saya tidak bisa mengubahnya sendiri.</string>
     <string name="hudhud_about_set_any">Saya tidak bisa mengubah pengaturan sendiri. Sebutkan yang mana: bahasa, PIN, suara saya, atau data toko, nanti saya tunjukkan tempatnya.</string>
     <string name="hudhud_about_hear_again">Maaf, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
+    <string name="hudhud_about_explain_what">Apa yang perlu dijelaskan? Sebutkan namanya: sebuah angka, istilah usaha, atau halaman aplikasi.</string>
+    <string name="hudhud_spent_kind">Hanya yang tertulis di buku kas dengan jenis ini.</string>
+    <string name="hudhud_spent_kind_none">Tidak ada pengeluaran jenis itu di buku kas untuk hari-hari ini. Ini semua pengeluarannya:</string>
+    <string name="hudhud_tax_title">Pajak atas angka Anda</string>
+    <string name="hudhud_tax_which">%1$s dengan pajak %2$s: pajaknya sudah termasuk, atau ditambahkan di atasnya?</string>
+    <string name="hudhud_tax_on_top">Di atasnya</string>
+    <string name="hudhud_tax_inside">Sudah termasuk</string>
+    <string name="hudhud_tax_with">Dengan pajak</string>
+    <string name="hudhud_tax_without">Tanpa pajak</string>
+    <string name="hudhud_tax_note">Jumlah dan tarifnya dari Anda. Saya tidak menyimpan tarif pajak.</string>
     <string name="hudhud_about_hear_again_named">Maaf, %1$s, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
     <string name="hudhud_about_listening">Ya, saya mendengarkan. Silakan katakan semuanya.</string>
     <string name="hudhud_about_listening_named">Ya, %1$s, saya mendengarkan. Silakan katakan semuanya.</string>
@@ -5669,7 +5710,9 @@
     <string name="audit_scheme_claimed">Klaim program ditandai diterima</string>
     <string name="audit_scheme_unclaimed">Tanda klaim program dihapus</string>
     <string name="ticket_found_title">Ada nota yang belum selesai</string>
-    <string name="ticket_found_text">Nota ini masih terbuka saat aplikasi tertutup (%2$s). Isinya %1$d barang dan belum disimpan. Kembalikan ke kasir?</string>
+    <plurals name="ticket_found_text">
+        <item quantity="other">Nota ini masih terbuka saat aplikasi tertutup (%2$s). Isinya %1$d barang dan belum disimpan. Kembalikan ke kasir?</item>
+    </plurals>
     <string name="ticket_found_back">Kembalikan</string>
     <string name="ticket_found_drop">Buang</string>
     <string name="printer_beep">Bunyi saat barcode dipindai</string>
@@ -5710,6 +5753,10 @@
     <string name="hudhud_chat_bye_warm_pc">Sampai jumpa. Buku Anda tetap aman di komputer ini.</string>
     <string name="hudhud_chat_doing">Saya sedang menjaga buku Anda. Kalau ingin melihat akun seseorang, sebutkan namanya.</string>
     <string name="hudhud_chat_small">Senang berbincang dengan Anda. Kalau ada yang perlu dicek di buku, silakan tanya.</string>
+    <string name="hudhud_chat_sorry">Tidak apa-apa. Tanyakan apa saja yang ingin Anda cek.</string>
+    <string name="hudhud_chat_scold">Maaf. Tolong katakan sekali lagi apa yang Anda perlukan, saya akan melihatnya lagi.</string>
+    <string name="hudhud_chat_low">Semoga segera membaik. Kalau ada yang perlu dicek di buku, silakan katakan.</string>
+    <string name="hudhud_chat_wish">Terima kasih, semoga Anda juga.</string>
     <string name="hudhud_can_voice">Suara saya: “ulangi”, “lebih pelan”, “lebih cepat”, “diam”, serta menyalakan atau mematikan suara</string>
     <string name="hudhud_faith_told_tawheed_1">Dalam Islam, Allah itu Esa — tiada sekutu bagi-Nya dan tiada yang menyerupai-Nya. Inilah tauhid, dasar Islam. Surah Al-Ikhlas dibuka dengan: “Katakanlah: Dialah Allah, Yang Maha Esa.”</string>
     <string name="hudhud_faith_told_tawheed_2">Al-Quran juga memberi bukti dari tertibnya alam: seandainya di langit dan di bumi ada tuhan-tuhan selain Allah, niscaya keduanya rusak binasa (21:22). Dan burung hud-hud berkata kepada Nabi Sulaiman alaihis salam: “Allah, tiada tuhan selain Dia, Tuhan Arsy yang agung” (27:26).</string>
@@ -5722,6 +5769,12 @@
     <string name="hudhud_faith_mode_quiet">Mati</string>
     <string name="hudhud_faith_mode_tab">Tampilkan tab</string>
     <string name="hudhud_faith_mode_full">Lengkap</string>
+    <string name="hudhud_faith_choose">Pertanyaan agama selalu dijawab. Di sini Anda memilih apa yang tampil tanpa ditanya.</string>
+    <string name="hudhud_faith_quiet_line">Tab Pribadi tidak ditampilkan.</string>
+    <string name="hudhud_faith_tab_line">Tab Pribadi ditampilkan.</string>
+    <string name="hudhud_faith_full_line">Tab Pribadi ditampilkan, dan Hudhud berbicara dengan ungkapan agama.</string>
+    <string name="hudhud_faith_abroad">Pesan ke pelanggan dan poster juga mengikuti pilihan ini.</string>
+    <string name="hudhud_faith_device">Pilihan ini hanya tersimpan di ponsel ini.</string>
     <string name="hudhud_faith_offer">Pertanyaan seperti ini bisa punya tab Pribadi sendiri. Anda bisa mengubahnya kapan saja di pengaturan Hudhud.</string>
     <string name="hudhud_faith_offer_yes">Tampilkan tab Pribadi</string>
     <string name="hudhud_vm_ready">Bersiap…</string>
@@ -5854,4 +5907,22 @@
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">jernih</string>
     <string name="hudhud_voice_simple">sederhana</string>
+    <string name="licences_title">Lisensi sumber terbuka</string>
+    <string name="licences_intro">Roshan Khata dibuat dengan bagian sumber terbuka ini. Setiap bagian milik pembuatnya dan dipakai menurut lisensi yang tertulis bersamanya.</string>
+    <string name="licences_fonts">Font</string>
+    <string name="licences_texts">Teks lengkap lisensi</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">Pesan terlalu panjang untuk desain ini: bagian akhirnya tidak ada di poster. Buat lebih pendek.</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">Anda belum memberi tahu nama Anda. Tulis “nama saya …” di sini, dan saya akan menyapa Anda dengan nama itu.</string>
+    <string name="hudhud_owner_named_pc">Saya memanggil Anda %1$s. Untuk mengubahnya, tulis “nama saya …” di sini.</string>
+    <string name="hudhud_about_set_voice_pc">Di komputer ini saya hanya menjawab secara tertulis; suara saya dan pengaturannya ada di ponsel. Untuk mengubah nama panggilan Anda, tulis “nama saya …” di sini.</string>
+    <string name="hudhud_faith_offer_pc">Pertanyaan seperti ini bisa punya tab Pribadi sendiri. Anda bisa mengubahnya kapan saja di “Konten agama dan pribadi” di bawah.</string>
+    <string name="hudhud_page_greeting_pc">Sapaan pagi ada di ponsel, bukan di komputer ini: Lainnya → Sapaan pagi di aplikasi ponsel. Matikan atau nyalakan di sana.</string>
+    <string name="hudhud_can_look_pc">Ukuran teks dan tema: di menu ⋮ di atas jendela ini. Di ponsel saya mengubahnya bila Anda minta</string>
+    <string name="hudhud_faith_device_pc">Pilihan ini hanya tersimpan di komputer ini.</string>
+    <string name="hudhud_sign_khata">Jawaban tentang buku Anda</string>
+    <string name="hudhud_sign_answer">Jawaban untuk Anda</string>
+    <string name="hudhud_sign_channel">Asisten sedang berbicara</string>
+    <string name="hudhud_sign_channel_desc">Tampil selama asisten berbicara, dengan tombol untuk menghentikan suara</string>
 </resources>

@@ -88,7 +88,7 @@ internal object CalcMemory {
         if (value.isNaN() || value.isInfinite()) return
         val answer = Calc.trim(value)
         if (typed.trim() != answer) {
-            history += "$typed = ${Format.signedIfNegative(value)}"
+            history += "$typed = ${Format.ltr(Format.signedIfNegative(value))}"
             while (history.size > 3) history.removeAt(0)
             // Only a real sum is counted, as on the phone (Hudhud's "calculator" answer, 17 Nov 2026).
             DeskUsage.calculated()
@@ -152,9 +152,9 @@ fun CalculatorPane(onKhata: ((Double) -> Unit)? = null) {
                         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 22.sp, textAlign = TextAlign.End))
                     // Past Calc.MAX_ABS a figure is no longer exact to the paisa (12 Nov 2026): said, never a wrong last digit.
                     val tooBig = result == null && Calc.tooBig(text)
-                    if (tooBig) Text(word(W.calc_too_big, Format.signedIfNegative(Calc.MAX_ABS)), Modifier.fillMaxWidth(),
+                    if (tooBig) Text(word(W.calc_too_big, Format.ltr(Format.signedIfNegative(Calc.MAX_ABS))), Modifier.fillMaxWidth(),
                         color = c.owedToMe, fontSize = 15.sp, textAlign = TextAlign.End)
-                    else Text(result?.let { Format.signedIfNegative(it) } ?: "", Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
+                    else Text(result?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "", Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
                         fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     copied?.let { ok -> StatusText(word(if (ok) W.copied else W.copy_failed_clip), bad = !ok) }
                     // The last three sums, oldest first, as the phone shows them.

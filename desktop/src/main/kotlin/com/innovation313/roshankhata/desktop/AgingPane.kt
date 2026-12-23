@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +34,7 @@ import com.innovation313.roshankhata.screens.AgingBar
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.agingColor
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -94,7 +96,7 @@ fun AgingPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, relo
                 exportSheet(dao, words.text(W.aging_title) + " · " + side) {
                     StatementPrint.show(
                         // With the totals under the names, as the page's cards show them (25 Oct 2026, the audit).
-                        TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.aging_title) + "  ·  " + side, head, cells,
+                        TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.aging_title) wideDot side, head, cells,
                             totals = listOf(words.text(W.aging_total)) + totals.map { if (it > 0.0) Format.money(it) else "–" } + Format.money(totals.sum()),
                             made = madeLine(words)
                         ) { p, of -> words.text(W.pdf_stmt_page, p, of) },
@@ -148,9 +150,9 @@ fun AgingPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, relo
                                 row.buckets.forEachIndexed { i, b ->
                                     MoneyText(if (b > 0.0) Format.money(b) else "–",
                                         if (i == Aging.BUCKETS - 1 && b > 0.0) c.owedToMe else if (b > 0.0) c.ink else c.textMuted,
-                                        Modifier.weight(widths[i + 1]), sizes = AGING_SIZES, weight = FontWeight.Normal, align = TextAlign.End)
+                                        Modifier.weight(widths[i + 1]).lastDigit(i), sizes = AGING_SIZES, weight = FontWeight.Normal, align = TextAlign.End)
                                 }
-                                MoneyText(Format.money(row.balance), c.ink, Modifier.weight(widths.last()), sizes = AGING_SIZES, align = TextAlign.End)
+                                MoneyText(Format.money(row.balance), c.ink, Modifier.weight(widths.last()).lastDigit(Aging.BUCKETS), sizes = AGING_SIZES, align = TextAlign.End)
                             }
                             AgingBar(row.buckets, Modifier.fillMaxWidth())
                         }

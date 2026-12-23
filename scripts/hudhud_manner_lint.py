@@ -174,7 +174,8 @@ def golden_reply(rel, role, b):
     refusal = None
     if kind == "Unknown" or (kind == "OffTopic" and "why=SUM" not in b["head"]) or (kind == "DidYouMean" and "options=[]" in b["head"]):
         refusal = True
-    elif texts and REFUSAL_OPEN.match(texts[0][1]) and not figure:
+    # An apology to a man who scolded him refuses nothing, and a page to tap under it would be out of place (23 Dec 2026).
+    elif texts and REFUSAL_OPEN.match(texts[0][1]) and not figure and "talk=SCOLD" not in b["head"]:
         refusal = True
     r = Reply("golden", rel, b["ln"], kind, "en", texts, chips=len(get("option")) + len(choice_rows),
               open_=bool(get("open") or get("openParty")), figure=figure, money=bool(get("money")), took=bool(get("tookAs")),

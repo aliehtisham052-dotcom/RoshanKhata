@@ -72,7 +72,7 @@ class SalesReportActivity : BaseActivity() {
         val lastDay = intent.getLongExtra(EXTRA_LAST_DAY, 0L)
         val startCustom = if (firstDay > 0L && lastDay >= firstDay) firstDay to lastDay else null
         findViewById<ComposeView>(R.id.reportCompose).setContent {
-            RoshanTheme(dark = dark) { ProvideWords(words) {
+            RoshanTheme(dark = dark, phone = true) { ProvideWords(words) {
                 SalesReportScreen(dao, onReport = { show(it) }, pickRange = { current, picked -> pickRange(current, picked) },
                     onRows = { heading, head, rows -> latestRows = Triple(heading, head, rows) },
                     startPeriod = startPeriod, startCustom = startCustom)
@@ -157,10 +157,10 @@ class SalesReportActivity : BaseActivity() {
             getString(R.string.srep_col_count) + ": " + r.saleCount + "\n" +
             getString(R.string.srep_returns) + ": " + Format.money(r.returnsTotal) + "\n" +
             getString(R.string.srep_cost) + ": " + Format.money(r.cost) + "\n" +
-            getString(R.string.srep_gross) + ": " + (r.grossOrNull?.let { Format.signedIfNegative(it) } ?: "–") + "\n" +
+            getString(R.string.srep_gross) + ": " + (r.grossOrNull?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "–") + "\n" +
             getString(R.string.srep_expenses) + ": " + Format.money(r.expenses) + "\n" +
             // Only when every item sold has its cost (25 Oct 2026, the audit; SalesReport.costComplete).
-            getString(R.string.srep_net) + ": " + (r.netOrNull?.let { Format.signedIfNegative(it) } ?: ("–\n" + getString(R.string.srep_net_unknown))) + "\n\n" +
+            getString(R.string.srep_net) + ": " + (r.netOrNull?.let { Format.ltr(Format.signedIfNegative(it)) } ?: ("–\n" + getString(R.string.srep_net_unknown))) + "\n\n" +
             r.byItem.take(SHARED_ITEMS).joinToString("\n") { it.key + ": " + Format.money(it.revenue) } +
             // The rest is said, never dropped unsaid (22 Dec 2026, H5-14).
             if (r.byItem.size > SHARED_ITEMS) "\n" + Digits.string(resources, R.string.showing_some, SHARED_ITEMS, r.byItem.size) else ""

@@ -861,6 +861,10 @@ class WarisTest {
         // The old phone sees a newer copy than its own: it stops, and puts nobody back.
         old.status()
         assertFalse(old.asking()!!.restored)
+        // Its owner is told so once, and later runs do not make it news again.
+        assertFalse(old.asking()!!.told)
+        old.movedTold(); old.status()
+        assertTrue(old.asking()!!.told)
         repeat(3) { old.retry(book); old.status(); new.status(); new.retry(book) }
         for (r in listOf(a, b)) assertEquals(setOf(heirs[0].first.hid), r.vaults[vault]!!.heirs.keys)
         assertNull("the new one goes on", new.asking())
@@ -877,6 +881,8 @@ class WarisTest {
         val new = Waris.Owner(newStore, relays)
         new.status()
         assertFalse(new.asking()!!.left)
+        new.movedTold()
+        assertFalse("a restored phone's question is not a take-over told", new.asking()!!.told)
         val calls = a.calls.size + b.calls.size
         new.leaveToOther()
         assertTrue(new.asking()!!.left)

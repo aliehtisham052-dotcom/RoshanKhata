@@ -24,7 +24,7 @@ page, the seal's time stamps, Google's speech recogniser after the owner's yes).
 - About 3,531 string lines (3,525 translatable keys checked by `scripts/check_strings.py`) and 75 plurals in
   values/strings.xml (counted 14 Nov 2026; earlier counts are in git) × 9 locales — English, Urdu, Roman Urdu (`b+ur+Latn`), Sindhi,
   Arabic, Farsi, Hindi, Bengali, Indonesian (`in`)
-- Room database, version 46 (46: cashbook.createdBy and sales.heldUid with its index, 17 Nov 2026; 45: transactions.entryKind and products.otherNames, 16 Nov 2026; 44: book_seals, 5 Nov 2026; 43: a party's private note, a cashbook row's and a cheque's picture path, 4 Nov 2026; 42: one covering index in place of another, 3 Nov 2026; 41: indexes only, 30 Oct 2026; schema JSON checked in up to 31; CI writes the rest);
+- Room database, version 46 (46: cashbook.createdBy and sales.heldUid with its index, 17 Nov 2026; 45: transactions.entryKind and products.otherNames, 16 Nov 2026; 44: book_seals, 5 Nov 2026; 43: a party's private note, a cashbook row's and a cheque's picture path, 4 Nov 2026; 42: one covering index in place of another, 3 Nov 2026; 41: indexes only, 30 Oct 2026; schema JSON checked in: only app/schemas/.../31.json and 46.json exist; files 32-45 were never committed (CI writes them when it builds), so a migration test that needs one of them cannot read it from the repository);
   backup format 21 (the cashbook's writer and a sale's held ticket, 17 Nov 2026; 20 entry kind and a product's other names, 16 Nov 2026; 19 the seals, 5 Nov 2026; 18 the note and the two picture paths, 4 Nov 2026; 17 documents, 29 Oct 2026; 16 the payment reference; 15 the bill photo path); every backup ends with a check sum of its own text since 22 Dec 2026
   (`BackupSum`, no format bump: a file without one is an older release's and is read as before; a test that edits a
   backup and expects it taken removes both of its keys)
@@ -3903,12 +3903,15 @@ on a phone.** Nothing in `HudhudMind`, the bank or `sense.bin` changed (lesson 1
 - **The Personal tab** (`tabHudAsk`/`tabHudPersonal`, `hudhud_tab_ask/_personal`; `HudhudSheet.selectTab` changes only the
   chips): "Ask" is first and open; "Personal" holds `HudhudBook.personalChips()` — his story, Tawheed, Hamd, Risalat. The Ask
   tab's chips never mention faith. **The owner's rule: personal things stay personal, the app's purpose stays the shop.**
-- **Voice settings** (`HudhudVoiceSheet`, `sheet_hudhud_voice.xml`, rewritten): style chips — Professional (rate 1.0, pitch
-  1.0, the default), Gentle (0.95, 1.0), Lively (1.08, 1.15), Serious (0.9, 0.86), Cartoon (1.1, 1.5) — each heard when
-  chosen; a pace slider 0.6 to 1.5 in steps of 0.1 (`HudhudPace`: `snap` goes through BigDecimal because Material's Slider
-  throws at draw time for a value off its steps); the bird-calls switch with three chips to hear them; "Voice N" chips for
-  the phone's offline voices (six at most); what he calls the owner (`etHudCallMe`, 30 letters, `HudhudPrefs.CALL_ME_MAX`);
-  how his name is said; how "Alhamdulillah" is said; and the answer log's switch and share behind a collapsed "Tools" row
+- **Hudhud's settings** (`HudhudVoiceSheet`, `sheet_hudhud_voice.xml`; until 23 Dec 2026 "Voice settings"; order held by
+  `HudhudSettingsSheetTest`, what is said in each state by `HudhudSettingsRules`): what he calls the owner (`etHudCallMe`, 30
+  letters, `HudhudPrefs.CALL_ME_MAX`); the voice — "Voice N" chips for the phone's offline voices (six at most, the chosen one
+  always among them), style chips Professional (rate 1.0, pitch 1.0, the default), Gentle (0.95, 1.0), Lively (1.08, 1.15), Serious
+  (0.9, 0.86), Cartoon (1.1, 1.5), each heard when chosen, a pace slider 0.6 to 1.5 in steps of 0.1 (`HudhudPace`: `snap` goes
+  through BigDecimal because Material's Slider throws at draw time for a value off its steps), the sample, and a fold with the ways
+  of saying his name and "Alhamdulillah" as "Way 1, 2, 3" (never the engine's spelling on the screen); the bird-calls switch with
+  three chips to hear them; how he listens, its result right under the switch; the faith choice; the original voice settings back
+  (asks first; name, faith and listening stay); and the answer log's switch and share behind a collapsed "Tools" row
   (`llHudTools`). Each language speaks only its own voice (no fallback to another): a Sindhi phone has none from Google, so
   it gets the written answer and `hudhud_no_voice`.
 - **Bird calls** (`HudhudChirp`, `HudhudChirpPlayer`): HOOP before an answer, READY before the microphone opens
@@ -4366,7 +4369,7 @@ lead merged by cherry-pick, ran the harness (726 tests) and the 14 Strings steps
 - **Schema 45, backup 20** (`Schema45`, `EntryKind`): `transactions.entryKind` (NORMAL, OPENING) and `products.otherNames`.
   The CSV import writes OPENING; every sales, profit and "money received" query takes `entryKind = 'NORMAL'` (list in the
   helper's report: salesTotalBetween, salesCountBetween, firstSaleAt, top customers and products, khataSaleRowsBetween,
-  buyingHabits, salesRegister, salesAdjustments, profitSaleLinesBetween, customerReceivedBetween); balances, statements, aging,
+  buyingHabits, salesRegister, salesAdjustments, customerReceivedBetween); balances, statements, aging,
   the Radar's debt and Zakat still count it. `setEntryKind` needs EDIT_BOOK and is audited (`ENTRY_KIND_CHANGED`). Old books'
   imported balances cannot be told apart and stay NORMAL until the owner marks them. **Cash lent is the existing
   Qarz-e-Hasna flag** (checked everywhere it is read): the forms now say "Cash lent: Qarz-e-Hasna (not a sale)"; no new kind.

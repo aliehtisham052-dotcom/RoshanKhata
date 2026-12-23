@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,8 @@ import com.innovation313.roshankhata.data.InspectorBatch
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -95,13 +98,13 @@ fun StockPane(
             }
             val rows = shown.map { b ->
                 listOf(
-                    b.productName + (b.batchNumber?.let { "  ·  " + words.text(W.pdf_reg_batch, it) } ?: ""),
+                    b.productName wideDot b.batchNumber?.let { words.text(W.pdf_reg_batch, it) },
                     b.expiryDate?.let { Format.dateOnly(it) } ?: "–",
                     Format.qty(b.remaining, b.unit)
                 )
             }
             StatementPrint.show(
-                TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.inspector_title) + "  ·  " + Format.dateOnly(System.currentTimeMillis()),
+                TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.inspector_title) wideDot Format.dateOnly(System.currentTimeMillis()),
                     listOf(words.text(W.inspector_col_product), words.text(W.inspector_col_expiry), words.text(W.inspector_col_left)), rows, made = madeLine(words)
                 ) { p, of -> words.text(W.pdf_stmt_page, p, of) },
                 words.text(W.inspector_title)
@@ -137,13 +140,13 @@ fun StockPane(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(b.productName, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Text(listOfNotNull(b.batchNumber?.let { word(W.pdf_reg_batch, it) }, b.company, b.partyName).joinToString("  ·  "),
+                            Text(listOfNotNull(b.batchNumber?.let { word(W.pdf_reg_batch, it) }, b.company, b.partyName).dotted("  ·  "),
                                 color = c.textMuted, fontSize = 12.sp)
                         }
                         Text(e?.let { Format.dateOnly(it) } ?: "–", Modifier.width(textWide(120, 1.6f).dp),
                             color = when { b.hasExpired -> c.owedToMe; soon -> Look.warn; else -> c.ink },
                             fontSize = 14.sp, fontWeight = if (b.hasExpired || soon) FontWeight.Bold else FontWeight.Normal)
-                        Text(Format.qty(b.remaining, b.unit), Modifier.width(textWide(110, 1.6f).dp), color = c.ink, fontSize = 14.sp, textAlign = TextAlign.End)
+                        Text(Format.qty(b.remaining, b.unit), Modifier.width(textWide(110, 1.6f).dp).lastDigit(), color = c.ink, fontSize = 14.sp, textAlign = TextAlign.End)
                     }
                     Rule()
                 }

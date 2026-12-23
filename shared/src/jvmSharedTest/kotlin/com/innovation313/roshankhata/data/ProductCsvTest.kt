@@ -58,15 +58,16 @@ class ProductCsvTest {
 
     @Test
     fun internalEanHasAValidCheckDigit() {
-        val code = Barcodes.internalEan13(42)
+        val code = Barcodes.internalEan13("a-product")
         assertEquals(13, code.length)
-        assertTrue(code.startsWith("2"))
+        assertTrue("never a scale's label", code.startsWith("20"))
         assertTrue(Barcodes.isValidEan(code))
         assertTrue(Barcodes.isValidEan("8901234567890".dropLast(1) + Barcodes.checkDigit("890123456789")))
         assertEquals(1, Barcodes.checkDigit("400638133393")) // 4006381333931, the standard's own example
         assertTrue(Barcodes.isValidEan("4006381333931"))
         assertFalse(Barcodes.isValidEan("4006381333932"))
-        assertTrue(Barcodes.internalEan13(42) != Barcodes.internalEan13(43))
+        assertTrue(Barcodes.internalEan13("a-product") != Barcodes.internalEan13("another"))
+        assertTrue("the next choice", Barcodes.internalEan13("a-product") != Barcodes.internalEan13("a-product", 1))
     }
 
     @Test

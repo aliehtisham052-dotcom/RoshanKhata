@@ -34,7 +34,7 @@ object DocConvertedSheet {
         Format.isolate(name),
         Digits.quantity(res, R.plurals.items_count, items, items),
         if (com.innovation313.roshankhata.data.DocKind.showsPrices(kind)) Format.ltr(Format.money(total).replace(' ', '\u00A0')) else null
-    ).joinToString("\u00A0\u00B7 ")
+    ).dotted("\u00A0\u00B7 ")
 
     fun show(
         activity: Activity,
@@ -53,7 +53,7 @@ object DocConvertedSheet {
         val made = chain.getOrNull(current)
         val from = chain.getOrNull(current - 1)
         view.findViewById<TextView>(R.id.tvDocTitle).text =
-            listOfNotNull(made?.let { kindWord(it.kind) }, made?.number?.let { Format.ltr(it) }).joinToString(" · ")
+            listOfNotNull(made?.let { kindWord(it.kind) }, made?.number?.let { Format.ltr(it) }).dotted()
         view.findViewById<TextView>(R.id.tvDocFrom).apply {
             val number = from?.number
             if (number != null) text = activity.getString(R.string.doc_converted_from, Format.ltr(number))

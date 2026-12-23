@@ -41,7 +41,7 @@ object SettledCelebration {
     private const val FULL_TIMES = 5
 
     fun show(activity: Activity, partyName: String) {
-        val title = activity.getString(R.string.settled_title, partyName)
+        val title = activity.getString(R.string.settled_title, Format.isolate(partyName))
         Motion.confirm(activity.findViewById(android.R.id.content))
 
         if (!Motion.firstTimes(activity, "settled", FULL_TIMES)) {
@@ -66,7 +66,7 @@ object SettledCelebration {
     }
 
     private fun fill(context: Context, view: View, partyName: String) {
-        view.findViewById<TextView>(R.id.tvSettledTitle).text = context.getString(R.string.settled_title, partyName)
+        view.findViewById<TextView>(R.id.tvSettledTitle).text = context.getString(R.string.settled_title, Format.isolate(partyName))
         view.findViewById<TextView>(R.id.tvSettledSub).text =
             context.getString(R.string.settled_sub, Format.dateOnly(System.currentTimeMillis()))
         val shop = BusinessProfile.businessName(context)?.takeIf { it.isNotBlank() }

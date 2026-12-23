@@ -46,6 +46,7 @@ import com.innovation313.roshankhata.data.ShiftMath
 import com.innovation313.roshankhata.data.ShiftRefused
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
@@ -115,7 +116,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
     // Sums as every money box takes them (21 Oct 2026: "5000+1200" here was refused).
     fun amount(text: String): Double? = com.innovation313.roshankhata.ui.Calc.evalPad(text)?.takeIf { it >= 0.0 }
 
-    Column(
+    FigureColumns { Column(
         modifier.fillMaxWidth().background(c.pageBg).verticalScroll(rememberScrollState()).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -195,7 +196,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
                                     val r = withContext(Dispatchers.IO) { runCatching { dao.closeShift(id, n, reason) } }
                                     told = r.fold({ s ->
                                         countedText = ""; reason = ""; chosen = null
-                                        words.text(W.shift_closed) + if (figuresOpen) " · " + words.text(W.z_variance) + ": " + signed(s.difference ?: 0.0) else ""
+                                        words.text(W.shift_closed) dot if (figuresOpen) words.text(W.z_variance) + ": " + signed(s.difference ?: 0.0) else null
                                     }, { e ->
                                         // The reason by its type, never by an English sentence (RK-142); what is typed stays.
                                         val noReason = (e as? ShiftRefused)?.why == ShiftRefused.Why.REASON_NEEDED
@@ -222,9 +223,10 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
                 Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(who(s.user), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(words.text(W.shift_opened_at, Format.dateTime(s.openedAt)) + " · " + Format.money(s.openingFloat), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
+                        Text(words.text(W.shift_opened_at, Format.dateTime(s.openedAt)) dot Format.money(s.openingFloat), color = c.textMuted, fontSize = 12.sp)
+                        if (largeText()) OutlinedButton(onClick = { chosen = s.id }) { Text(word(W.shift_close), color = c.ink) }
                     }
-                    OutlinedButton(onClick = { chosen = s.id }) { Text(word(W.shift_close), color = c.ink) }
+                    if (!largeText()) OutlinedButton(onClick = { chosen = s.id }) { Text(word(W.shift_close), color = c.ink) }
                 }
             }
         }
@@ -260,7 +262,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
                 }
             }
         }
-    }
+    } }
 }
 
 /** Three dots, for a figure the person signed in may not read (the phone's BalancePrivacy.MASK_SHORT). */
@@ -280,11 +282,22 @@ private fun Section(title: String) {
     Text(title, Modifier.padding(top = 6.dp), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 }
 
+/** Text so large that a figure beside its label leaves the label a few letters (the bin's rule, lesson 58). */
+@Composable
+private fun largeText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+
 @Composable
 private fun Figure(label: String, figure: String, color: Color? = null, bold: Boolean = false) {
     val c = LocalRoshanColors.current
+    if (largeText()) {
+        Column(Modifier.fillMaxWidth()) {
+            Text(label, color = c.inkSoft, fontSize = 13.sp)
+            Text(Format.figure(figure), Modifier.wholeFigure(), color = color ?: c.ink, fontSize = 14.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
-        Text(figure, color = color ?: c.ink, fontSize = 14.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        Text(Format.figure(figure), Modifier.lastDigit().wholeFigure(), color = color ?: c.ink, fontSize = 14.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, softWrap = false)
     }
 }

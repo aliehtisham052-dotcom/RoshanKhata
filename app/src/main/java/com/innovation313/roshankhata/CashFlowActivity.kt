@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.data.Digits
+import com.innovation313.roshankhata.data.quantity
 import com.innovation313.roshankhata.data.get
 
 import android.os.Bundle
@@ -13,7 +15,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.innovation313.roshankhata.data.CashFlow
 import com.innovation313.roshankhata.data.ChequeStatus
-import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.ui.Format
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * Cash flow — money promised in and due out over the next 30, 60 or 90 days,
@@ -134,7 +136,7 @@ class CashFlowActivity : BaseActivity() {
         findViewById<TextView>(R.id.tvCfIn).text = Format.moneyLtr(o.coming)
         findViewById<TextView>(R.id.tvCfOut).text = Format.moneyLtr(o.going)
         findViewById<TextView>(R.id.tvCfWarning).text = o.gapWeek?.let {
-            getString(R.string.cf_gap, DateWords.format("d MMM", it.from), Format.moneyLtr(o.gap))
+            getString(R.string.cf_gap, Format.dateIn("d MMM", it.from), Format.moneyLtr(o.gap))
         } ?: getString(R.string.cf_no_gap)
 
         val weeks = findViewById<LinearLayout>(R.id.cfWeeks)
@@ -145,13 +147,13 @@ class CashFlowActivity : BaseActivity() {
             val dayMs = 24L * 60 * 60 * 1000
             val spanDays = ((w.to - w.from) / dayMs).toInt()
             v.findViewById<TextView>(R.id.tvWeekTitle).apply {
-                text = getString(R.string.cf_week, DateWords.format("d MMM", w.from), DateWords.format("d MMM", w.to - 1))
+                text = getString(R.string.cf_week, Format.dateIn("d MMM", w.from), Format.dateIn("d MMM", w.to - 1))
                 if (w == o.gapWeek) setTextColor(ContextCompat.getColor(this@CashFlowActivity, R.color.bal_owed_to_me))
             }
             // The last week is short when the period is not a whole number of weeks (30 days: 2 days left over).
             v.findViewById<TextView>(R.id.tvWeekSub).apply {
                 if (spanDays in 1..6) {
-                    text = getString(R.string.cf_partial, getString(R.string.cf_days, spanDays.toString()))
+                    text = getString(R.string.cf_partial, Digits.quantity(resources, R.plurals.radar_days, spanDays, spanDays))
                     visibility = View.VISIBLE
                 }
             }
@@ -163,14 +165,18 @@ class CashFlowActivity : BaseActivity() {
                 setTextColor(ContextCompat.getColor(this@CashFlowActivity,
                     if (Money.isPositive(net)) R.color.bal_i_owe else if (Money.isNegative(net)) R.color.bal_owed_to_me else R.color.ink_soft))
             }
-            // A week with nothing in it steps back, so the weeks that matter stand out.
-            if (!Money.isPositive(w.coming) && !Money.isPositive(w.going)) quiet(v)
+            // A week with nothing in it steps back to one line, so the weeks that matter stand out (BC-2820).
+            if (!Money.isPositive(w.coming) && !Money.isPositive(w.going)) {
+                quiet(v)
+                v.findViewById<View>(R.id.weekFigures).visibility = View.GONE
+                v.findViewById<TextView>(R.id.tvWeekNothing).apply { text = signed("", net); visibility = View.VISIBLE }
+            }
             weeks.addView(v)
         }
 
         val list = findViewById<LinearLayout>(R.id.cfItems)
         list.removeAllViews()
-        fun item(i: CashFlow.Item) = row(list, i.name, kind(i.kind) + " \u00b7 " + DateWords.format("d MMM yyyy", i.date),
+        fun item(i: CashFlow.Item) = row(list, i.name, kind(i.kind) dot Format.dateIn("d MMM yyyy", i.date),
             signed(if (i.kind.isIn) "+" else "\u2212", i.amount), if (i.kind.isIn) R.color.bal_i_owe else R.color.bal_owed_to_me)
         if (o.overdue.isNotEmpty()) { heading(list, getString(R.string.cf_overdue)); o.overdue.forEach(::item) }
         if (o.items.isNotEmpty()) { heading(list, getString(R.string.cf_ahead)); o.items.forEach(::item) }

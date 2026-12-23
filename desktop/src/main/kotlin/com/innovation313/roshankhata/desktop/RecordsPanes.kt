@@ -8,6 +8,9 @@ import com.innovation313.roshankhata.data.LedgerEntry
 import com.innovation313.roshankhata.data.Party
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.SupplierBill
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.Words
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -176,7 +179,7 @@ fun BillsPane(
             title = word(W.delete_item), text = word(W.delete_item_confirm, l.productName), confirm = word(W.delete), danger = true,
             onConfirm = {
                 deletingLine = null
-                scope.launch { withContext(Dispatchers.IO) { dao.softDeleteBillItem(l.id) } }
+                scope.launch { withContext(Dispatchers.IO) { dao.removeBillItemAudited(l.id) } }
             },
             onDismiss = { deletingLine = null }
         )
@@ -186,7 +189,7 @@ fun BillsPane(
         // so (RK-167: it named the bill and not what goes with it).
         AskDialog(
             title = word(W.delete_bill), text = word(W.delete_bill_confirm), height = 320,
-            subtitle = Format.name(b.partyName) + "  \u00b7  " + Format.money(b.totalAmount) + (b.billNumber?.let { "  \u00b7  #$it" } ?: ""),
+            subtitle = Format.name(b.partyName) wideDot Format.money(b.totalAmount) wideDot b.billNumber?.let { Format.ltr("#$it") },
             confirm = word(W.delete), danger = true,
             onConfirm = {
                 deletingBill = null; open = null
@@ -197,7 +200,7 @@ fun BillsPane(
     }
     toCredit?.let { b ->
         AskDialog(
-            title = word(W.bill_to_credit), text = word(W.bill_to_credit_msg, Format.money(b.totalAmount), Format.name(b.partyName)),
+            title = word(W.bill_to_credit), text = word(W.bill_to_credit_msg, Format.money(b.totalAmount), Format.isolate(b.partyName)),
             confirm = word(W.bill_paid_credit), height = 320,
             onConfirm = {
                 toCredit = null
@@ -252,14 +255,16 @@ fun BillsPane(
         }) {
         items(bills, key = { it.id }) { b ->
             Column(Modifier.fillMaxWidth().press(selected = open == b.id) { open = if (open == b.id) null else b.id }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                // What is owed on it is a long line: beside the name while both fit, else under it (BC-2582).
+                ButtonBand(gap = 0.dp, start = {
+                    Column {
                         Text(Format.name(b.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            listOfNotNull(b.billNumber?.takeIf { it.isNotBlank() }?.let { "#$it" }, Format.dateOnly(b.billDate)).joinToString("  ·  "),
+                            listOfNotNull(b.billNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr("#$it") }, Format.dateOnly(b.billDate)).dotted("  ·  "),
                             color = c.textMuted, fontSize = 13.sp
                         )
                     }
+                }) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(Format.money(b.totalAmount), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         BillState(b, onBill[b.id], today)
@@ -278,7 +283,7 @@ fun BillsPane(
                     var path by remember(b.id, photoVersion) { mutableStateOf<String?>(null) }
                     androidx.compose.runtime.LaunchedEffect(b.id, photoVersion) { path = runCatching { billPhoto(b.id) }.getOrNull() }
                     // The picture is a change to the book too: a cashier waits for a manager's PIN, as on the cashbook (RK-253).
-                    Row {
+                    WrapRow(gap = 0.dp) {
                         if (path != null) FluentButton(word(W.view_bill_photo), { photoOf = b to path }, kind = ButtonKind.SUBTLE)
                         FluentButton(word(if (path == null) W.add_bill_photo else W.change_photo), { Gates.edit { attach(b) } }, kind = ButtonKind.SUBTLE)
                     }
@@ -290,7 +295,7 @@ fun BillsPane(
                                 l.rate?.let { "@ " + Format.money(it) },
                                 l.batchNumber?.takeIf { it.isNotBlank() }?.let { word(W.batch_label, it) },
                                 l.expiryDate?.let { word(W.expiry_date) + ": " + Format.dateOnly(it) }
-                            ).joinToString("  ·  ")
+                            ).dotted("  ·  ")
                             // At large text the four actions go under the product, whose name keeps the width (D04).
                             ButtonBand(gap = 0.dp, start = {
                                 Column {
@@ -333,7 +338,7 @@ private fun BillState(b: BillSummary, onBill: Double?, today: Long) {
         val overdue = com.innovation313.roshankhata.data.BillOwed.isOverdue(b.dueDate)
         val dueToday = b.dueDate?.let { DayMath.startOfDay(it) == today } == true
         Text(
-            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(onBill)) + if (dueToday) "  ·  " + word(W.due_today) else "",
+            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(onBill)) wideDot if (dueToday) word(W.due_today) else null,
             // Red once it is overdue, else plain, as the phone's list (RK-182's class: what the shop owes is never the red of a debt to it).
             color = if (overdue) c.owedToMe else c.ink, fontSize = 13.sp
         )
@@ -461,7 +466,7 @@ fun ProductsPane(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(Format.name(name), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             val to = new?.let { Format.money(it) } ?: "–"
-                            Text(if (old == null || new == null || Money.same(old, new)) to else word(W.adjust_preview, Format.money(old), to), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                            Text(if (old == null || new == null || Money.same(old, new)) to else word(W.adjust_preview, Format.moneyLtr(old), to), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -494,7 +499,7 @@ fun ProductsPane(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     FluentField(query, { query = it }, Modifier.weight(1f), placeholder = word(W.tile_products), leadingIcon = "ic_search")
                     FluentButton(word(W.product_add), {
-                        Gates.edit { editing = com.innovation313.roshankhata.data.Product(name = query.trim(), nameKey = "", normalisedName = "") }
+                        Gates.edit { editing = com.innovation313.roshankhata.data.Product(name = query.trim(), nameKey = "", normalisedName = ""); editingBy = null }
                     }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
                     // Labels and the spreadsheet behind the more button (RK-258: on a laptop they left the search box 60 dp).
                     MoreMenu(listOfNotNull(
@@ -511,14 +516,16 @@ fun ProductsPane(
             if (shown.isEmpty()) item(key = "none") { Text(word(W.no_matching_products), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp) }
             items(shown, key = { it.id }) { p ->
                 Column(Modifier.fillMaxWidth().press { buyersOf = p }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(p.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    // At large text, or in a small window, the code, the price and Edit go under the name (BC-2582).
+                    ButtonBand(gap = 0.dp, start = {
+                        Column {
+                            Text(Format.name(p.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             val sub = listOfNotNull(p.company, p.category, p.defaultUnit?.let { com.innovation313.roshankhata.data.UnitWords.label(it) }).filter { it.isNotBlank() }
-                            if (sub.isNotEmpty()) Text(sub.joinToString("  ·  "), color = c.textMuted, fontSize = 13.sp)
+                            if (sub.isNotEmpty()) Text(sub.dotted("  ·  "), color = c.textMuted, fontSize = 13.sp)
                             // Where it is kept (its note), under the facts.
-                            p.note?.trim()?.takeIf { it.isNotEmpty() }?.let { Text(it, color = c.inkSoft, fontSize = 13.sp, maxLines = 2) }
+                            p.note?.trim()?.takeIf { it.isNotEmpty() }?.let { Text(it, color = c.inkSoft, fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         }
+                    }) {
                         p.barcode?.let { Text(Format.ltr(it), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false) }
                         Spacer(Modifier.width(12.dp))
                         p.salePrice?.let { Text(Format.money(it), color = c.ink, fontSize = 14.sp) }
@@ -604,7 +611,7 @@ fun InvoicesPane(
     deletingInvoice?.let { inv ->
         // The app's question, titled (Marhala 4, the audit: it was Material's, with no title).
         AskDialog(
-            title = word(W.delete) + "  ·  " + inv.invoiceNumber,
+            title = word(W.delete) wideDot inv.invoiceNumber,
             subtitle = Format.name(inv.customerName),
             text = word(W.delete_invoice_confirm, Format.ltr(inv.invoiceNumber)),
             confirm = word(W.delete),
@@ -625,7 +632,7 @@ fun InvoicesPane(
     cancelling?.let { inv ->
         // Cancel keeps the document on record under its number (delete nothing, reverse it), red: it ends it.
         AskDialog(
-            title = word(W.mark_cancelled) + "  ·  " + inv.invoiceNumber,
+            title = word(W.mark_cancelled) wideDot inv.invoiceNumber,
             subtitle = Format.name(inv.customerName),
             text = word(W.doc_cancel_confirm, Format.ltr(inv.invoiceNumber)),
             confirm = word(W.mark_cancelled),
@@ -742,7 +749,7 @@ fun InvoicesPane(
     }
     editingInvoice?.let { (inv, lines) ->
         val closeEdit = { if (!savingDoc.busy) editingInvoice = null }
-        AppDialog(onCloseRequest = closeEdit, onPreviewKeyEvent = escCloses(closeEdit), title = word(W.edit) + "  ·  " + inv.invoiceNumber, state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {
+        AppDialog(onCloseRequest = closeEdit, onPreviewKeyEvent = escCloses(closeEdit), title = word(W.edit) wideDot inv.invoiceNumber, state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {
             Box(Modifier.fillMaxSize()) {
                 InvoiceForm(
                     parties = parties,
@@ -835,7 +842,7 @@ fun InvoicesPane(
                     // The kind pills: All with its count, then the chain's kinds (the row scrolls on a narrow list).
                     PillRow(Modifier.padding(12.dp)) {
                         for (k in DOC_PILLS) {
-                            val label = if (k == null) word(W.range_all) + " · " + invoiceCount else docKindWord(k)
+                            val label = if (k == null) word(W.range_all) dot invoiceCount else docKindWord(k)
                             Chip(label, kind == k) { kind = k }
                         }
                     }
@@ -860,7 +867,7 @@ fun InvoicesPane(
                                     // under what can be read (RK-136).
                                     Text(Format.name(i.customerName), color = if (cancelled) c.inkSoft else c.ink, fontSize = 14.sp, fontWeight = if (cancelled) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     // The number alone says the kind (Q-, SO-, DC-, INV-).
-                                    Text(Format.ltr(i.invoiceNumber) + "  ·  " + Format.dateOnly(i.invoiceDate), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    Text(Format.ltr(i.invoiceNumber) wideDot Format.dateOnly(i.invoiceDate), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
                                 androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
                                 // The amount, and under it the tag that says where the document stands (30 Oct 2026, the
@@ -910,7 +917,7 @@ fun InvoicesPane(
                                 Text(Format.name(open.customerName), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(
-                                        listOfNotNull(docKindWord(kindNow), Format.ltr(open.invoiceNumber), Format.dateOnly(open.invoiceDate), full?.dueDate?.let { word(W.due_date_set, Format.dateOnly(it)) }).joinToString("  ·  "),
+                                        listOfNotNull(docKindWord(kindNow), Format.ltr(open.invoiceNumber), Format.dateOnly(open.invoiceDate), full?.dueDate?.let { word(W.due_date_set, Format.dateOnly(it)) }).dotted("  ·  "),
                                         color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     DocStatusTag(status)
@@ -1049,7 +1056,8 @@ fun DesignStepper(shown: Int, saved: Int?, onShow: (Int) -> Unit, onApply: ((Int
     ) {
         androidx.compose.material3.TextButton({ step(-1) }) { Text("‹", color = c.brandGreenText, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(word(names[at].second), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(word(names[at].second), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text(word(W.invoice_design_position, at + 1, names.size), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
         }
         if (onApply != null && shown != saved) {
@@ -1149,20 +1157,21 @@ fun ExpiryPane(dao: KhataDao) {
         state = state, onRetry = { state = LoadState.Reading; tick++ },
         head = { BatchTraceCard(dao) { buyersOf = it }; SaidLine(told?.first, bad = told?.second == true) { told = null } }) {
         items(batches, key = { it.itemId }) { b ->
-            Row(Modifier.fillMaxWidth().press { buyersOf = b.itemId }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            ButtonBand(Modifier.fillMaxWidth().press { buyersOf = b.itemId }.padding(horizontal = 16.dp, vertical = 12.dp), gap = 0.dp, start = {
+                Column {
                     Text(b.productName, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        (b.batchNumber?.takeIf { it.isNotBlank() }?.let { word(W.batch_label, it) } ?: word(W.batch_none)) +
-                            "  ·  " + word(W.expiry_left, leftWords(b)),
+                        (b.batchNumber?.takeIf { it.isNotBlank() }?.let { word(W.batch_label, it) } ?: word(W.batch_none)) wideDot
+                            word(W.expiry_left, leftWords(b)),
                         color = c.inkSoft, fontSize = 13.sp
                     )
                     Text(
-                        b.billNumber?.takeIf { it.isNotBlank() }?.let { word(W.from_supplier_bill, b.partyName, it) }
-                            ?: word(W.from_supplier, b.partyName),
+                        b.billNumber?.takeIf { it.isNotBlank() }?.let { word(W.from_supplier_bill, Format.isolate(b.partyName), it) }
+                            ?: word(W.from_supplier, Format.isolate(b.partyName)),
                         color = c.textMuted, fontSize = 12.sp
                     )
                 }
+            }) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         when {
@@ -1219,7 +1228,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
             dating = null
             // Written in Who did what, as the phone's is (RK-036).
             scope.launch { withContext(Dispatchers.IO) { dao.setPlanNextDueAudited(p.id, day) } }
-        }, onDismiss = { dating = null }, title = word(W.plan_next_ask, Format.name(p.partyName)))
+        }, onDismiss = { dating = null }, title = word(W.plan_next_ask, Format.isolate(p.partyName)))
     }
     // The form closes once the plan is in the book; a write that fails keeps it, saying so (17 Nov 2026, L003).
     if (adding) PlanAddDialog(parties, saving = savingPlan.busy, onSave = { plan, failed ->
@@ -1317,7 +1326,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                 CancelButton(close, kind = ButtonKind.STANDARD, enabled = !savingPlan.busy)
                 FluentButton(word(if (over) W.proceed_anyway else W.save), { pay() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = amount != null && !savingPlan.busy)
             }) {
-                Text(word(W.record_payment_help, p.partyName), color = c.textMuted, fontSize = 13.sp)
+                Text(word(W.record_payment_help, Format.isolate(p.partyName)), color = c.textMuted, fontSize = 13.sp)
                 FluentField(amountText, { amountText = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true,
                     help = amount?.let { Format.money(it) } ?: (if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 Text(word(W.payment_method_label), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -1360,7 +1369,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                     trackColor = c.pageBg
                 )
                 Text(
-                    word(W.plan_paid, Format.money(p.paidSoFar), Format.money(p.totalAmount)) + "  ·  " +
+                    word(W.plan_paid, Format.money(p.paidSoFar), Format.money(p.totalAmount)) wideDot
                         word(W.plan_remaining, Format.money(p.remaining)),
                     color = c.inkSoft, fontSize = 13.sp
                 )
@@ -1478,14 +1487,14 @@ fun SupplierRatesPane(dao: KhataDao, reload: Int) {
             items(shown) { r ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     val unit = com.innovation313.roshankhata.data.UnitWords.label(r.unit).takeIf { it.isNotEmpty() }
-                    Text(listOfNotNull(r.name, unit).joinToString(" · "), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(word(W.sr_last, Format.money(r.last.rate), r.last.supplierName, com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", r.last.date)),
+                    Text(listOfNotNull(r.name, unit).dotted(), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(word(W.sr_last, Format.moneyLtr(r.last.rate), Format.isolate(r.last.supplierName), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", r.last.date)),
                         color = c.inkSoft, fontSize = 13.sp)
                     val pct = Format.percent(kotlin.math.round(kotlin.math.abs(r.percent) * 10.0) / 10.0) + "%" // in the reader's own marks (W2-54)
                     if (r.previous != null && r.change > com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_up, Format.money(r.change), pct), color = c.owedToMe, fontSize = 13.sp)
                     if (r.previous != null && r.change < -com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_down, Format.money(-r.change), pct), color = c.iOwe, fontSize = 13.sp)
                     r.cheaperElsewhere?.let { q ->
-                        Text(word(W.sr_cheaper, q.supplierName, Format.money(q.rate), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", q.date)),
+                        Text(word(W.sr_cheaper, Format.isolate(q.supplierName), Format.moneyLtr(q.rate), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", q.date)),
                             color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -1519,7 +1528,7 @@ private fun ProductBuyers(dao: KhataDao, words: Words, product: com.innovation31
         state = loadOrFail("Product buyers") { withContext(Dispatchers.IO) { dao.customersWhoBought(product.id, w.from, w.to) } }
     }
     // In the app's frame (Marhala 4, the audit): the list takes the dialog's height, faces in the party's colours.
-    val title = product.name + "  \u00b7  " + word(W.promo_subtitle)
+    val title = product.name wideDot word(W.promo_subtitle)
     AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(620.dp))) {
         DialogFrame(title, onClose = onClose, scroll = false, footer = { FluentButton(word(W.ok), onClose, kind = ButtonKind.STANDARD) }) {
             PillRow {
@@ -1541,7 +1550,7 @@ private fun ProductBuyers(dao: KhataDao, words: Words, product: com.innovation31
                             b.phone?.let { Text(Format.ltr(it), color = c.textMuted, fontSize = 12.sp) }
                         }
                         FluentButton(word(W.promo_send), {
-                            val text = words.text(if (DeskFaith.customerWords) W.promo_message else W.promo_message_plain, b.name, product.name)
+                            val text = words.text(if (DeskFaith.customerWords) W.promo_message else W.promo_message_plain, Format.isolate(b.name), Format.isolate(product.name))
                             runCatching {
                                 java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number?text=" +
                                     java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")))

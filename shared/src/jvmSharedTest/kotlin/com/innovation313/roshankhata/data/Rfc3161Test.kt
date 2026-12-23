@@ -121,6 +121,14 @@ class Rfc3161Test {
         assertEquals("nonce is not ours", why(Rfc3161.parseReply(granted, digest, BigInteger.TEN)))
         assertEquals("imprint is not our digest", why(Rfc3161.parseReply(granted, ByteArray(32), nonce)))
         assertEquals("status 2", why(Rfc3161.parseReply(rejected, digest, nonce)))
+        // A status past 32 bits is not its last 32 bits: the granted reply with 4294967296 where its 0 stands (H8-10).
+        val outer = Rfc3161.read(granted, 0).children()
+        val zero = outer[0].children()[0]
+        assertEquals(0, zero.value.single().toInt())
+        for (big in listOf(BigInteger.ONE.shiftLeft(32), BigInteger.ONE.shiftLeft(32).add(BigInteger.ONE), BigInteger.ONE.shiftLeft(64))) {
+            val info = TestTsa.seq(TestTsa.tlv(0x02, big.toByteArray()), *outer[0].children().drop(1).map { it.whole }.toTypedArray())
+            assertEquals("status $big", why(Rfc3161.parseReply(TestTsa.seq(info, outer[1].whole), digest, nonce)))
+        }
         assertTrue(Rfc3161.parseReply(granted.copyOf(granted.size - 10), digest, nonce) is Rfc3161.Reply.Refused)
         assertTrue(Rfc3161.parseReply(byteArrayOf(0x30, 0x05, 1), digest, nonce) is Rfc3161.Reply.Refused)
         assertTrue(Rfc3161.parseReply(ByteArray(0), digest, nonce) is Rfc3161.Reply.Refused)

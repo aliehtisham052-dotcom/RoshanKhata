@@ -49,14 +49,14 @@
     <string name="waris_show_code_steps">روی گوشی %1$s برنامهٔ %2$s را باز کنید ← %3$s ← اسکن کد مالک. سپس دکمهٔ پایین را بزنید و کدی را که گوشی او نشان می‌دهد اسکن کنید.</string>
     <string name="waris_scan_heir">اسکن کد %1$s</string>
     <string name="waris_code_wrong">این کد درست نیست. از او بخواهید کدش را دوباره نشان دهد و با همین گوشی اسکن کنید.</string>
-    <string name="waris_heir_added">%1$s اکنون وارث شماست. نسخهٔ قفل‌شدهٔ دفترتان فرستاده شد.</string>
+    <string name="waris_heir_added">\u200F%1$s اکنون وارث شماست. نسخهٔ قفل‌شدهٔ دفترتان فرستاده شد.</string>
     <string name="waris_update_copy">همین حالا نسخه را به‌روز کن</string>
     <string name="waris_copy_line">آخرین نسخه: %1$s · %2$s</string>
     <string name="waris_copy_none">هنوز نسخه‌ای فرستاده نشده است.</string>
     <string name="waris_copy_sent">نسخه به‌روز است.</string>
     <string name="waris_too_big">دفتر شما برای نسخهٔ وارث خیلی بزرگ است (حتی فشرده بیش از 8 MB). لطفاً از راه راهنما به ما بگویید.</string>
     <string name="waris_remove_heir">حذف وارث</string>
-    <string name="waris_remove_heir_body">%1$s دیگر نمی‌تواند دفترتان را درخواست کند. برای وارثان دیگر قفل تازه‌ای ساخته می‌شود.</string>
+    <string name="waris_remove_heir_body">\u200F%1$s دیگر نمی‌تواند دفترتان را درخواست کند. برای وارثان دیگر قفل تازه‌ای ساخته می‌شود.</string>
     <string name="waris_turn_off">خاموش کردن کلید وارث</string>
     <string name="waris_turn_off_body">نسخهٔ قفل‌شده و کلید هر وارث از رله‌ها پاک می‌شود. وارثانتان دیگر نمی‌توانند درخواست کنند.</string>
     <string name="waris_state_waiting_scan">در انتظار اسکن کد او</string>
@@ -68,11 +68,11 @@
     <string name="waris_wait_line">انتظار: %1$s</string>
     <string name="waris_refuse">رد کردن</string>
     <string name="waris_allow_now">همین حالا اجازه بده</string>
-    <string name="waris_allow_body">%1$s بی‌درنگ می‌تواند نسخهٔ فقط‌خواندنی دفترتان را باز کند. اجازه می‌دهید؟</string>
+    <string name="waris_allow_body">\u200F%1$s بی‌درنگ می‌تواند نسخهٔ فقط‌خواندنی دفترتان را باز کند. اجازه می‌دهید؟</string>
     <string name="waris_refused">رد شد. دفتر بسته می‌ماند.</string>
     <string name="waris_allowed">اجازه داده شد.</string>
     <string name="waris_asked_title">وارث شما درخواست داده است</string>
-    <string name="waris_asked_body">%1$s درخواست باز کردن دفترتان را داده است. اگر رد نکنید، در %2$s باز می‌شود.</string>
+    <string name="waris_asked_body">\u200F%1$s درخواست باز کردن دفترتان را داده است. اگر رد نکنید، در %2$s باز می‌شود.</string>
     <string name="waris_channel_help">وقتی وارثی درخواست باز کردن دفترتان را بدهد، یا دفتری که وارث آن هستید باز شود</string>
     <string name="waris_heir_to">دفترهایی که وارث آن‌ها هستم</string>
     <string name="waris_links_empty">روی این گوشی هنوز وارث هیچ دفتری نیستید.</string>
@@ -123,7 +123,7 @@
         <item quantity="other">%d روز دیگر باز می‌شود</item>
     </plurals>
     <string name="waris_state_open_now">درخواست داد و انتظار تمام شد: اکنون می‌تواند دفتر را باز کند. برای بستن دوباره، «رد کردن» را بزنید.</string>
-    <string name="waris_asked_open_body">%1$s درخواست باز کردن دفترتان را داده بود و انتظار تمام شده است: اکنون می‌تواند آن را باز کند. برای بستن دوباره، «رد کردن» را بزنید.</string>
+    <string name="waris_asked_open_body">\u200F%1$s درخواست باز کردن دفترتان را داده بود و انتظار تمام شده است: اکنون می‌تواند آن را باز کند. برای بستن دوباره، «رد کردن» را بزنید.</string>
     <string name="waris_relay_refuses">یکی از رله‌ها دیگر کلید این گوشی را برای نسخهٔ قفل‌شدهٔ شما نمی‌پذیرد: شاید کس دیگری آن را آنجا در دست دارد. اگر این برطرف نشد، کلید وارث را خاموش و دوباره روشن کنید و وارثان خود را دوباره اضافه کنید.</string>
     <string name="waris_busy_today">یکی از رله‌ها امروز چیز بیشتری نمی‌پذیرد. لطفاً فردا دوباره امتحان کنید؛ برنامه هم خودش دوباره تلاش می‌کند.</string>
     <string name="waris_refusal_partial">رد شما هنوز به همهٔ رله‌ها نرسیده است. برنامه خودش به تلاش ادامه می‌دهد؛ اینترنت را روشن نگه دارید.</string>
@@ -141,8 +141,8 @@
     <string name="followup_title">پیگیری وصول</string>
     <string name="followup_subtitle">از چه کسی وصول کنید — اول قول‌های سررسیدشده، سپس دیرپرداخت‌ها</string>
     <plurals name="followup_summary">
-        <item quantity="one">%1$d مشتری به شما بدهکار است · جمعاً %2$s</item>
-        <item quantity="other">%1$d مشتری به شما بدهکارند · جمعاً %2$s</item>
+        <item quantity="one">%1$d مشتری به من بدهکار است · جمعاً %2$s</item>
+        <item quantity="other">%1$d مشتری به من بدهکارند · جمعاً %2$s</item>
     </plurals>
     <plurals name="followup_last_ago">
         <item quantity="one">آخرین تراکنش %1$d روز پیش</item>
@@ -157,7 +157,7 @@
         <item quantity="other">پرداخت با تأخیر — اکنون %1$d روز، معمولاً ~%2$d</item>
     </plurals>
     <string name="followup_today">امروز تراکنش شد</string>
-    <string name="followup_empty">اکنون کسی به شما بدهکار نیست — همه تسویه.</string>
+    <string name="followup_empty">اکنون کسی بدهکار نیست — همه تسویه.</string>
     <string name="coach_title_followup">پیگیری وصول</string>
     <string name="coach_desc_followup">همه بدهکاران، قدیمی‌ترین بدهی اول — با یادآوری واتساپ تک‌ضربه‌ای روی هر کدام.</string>
     <string name="coach_title_backup">پشتیبان‌گیری</string>
@@ -245,7 +245,7 @@
     <string name="enter_name">لطفاً نامی وارد کنید</string>
     <string name="enter_valid_amount">لطفاً مبلغ معتبری وارد کنید</string>
     <string name="twin_entry_title">امروز قبلاً ثبت شده؟</string>
-    <string name="twin_entry_body">%1$s (%2$s) امروز در دفتر این مشتری ثبت شده است، ساعت %3$s.\n\nاگر همان مبلغ بوده، نیازی به ثبت دوباره نیست.</string>
+    <string name="twin_entry_body">\u200F%1$s (%2$s) امروز در دفتر این مشتری ثبت شده است، ساعت %3$s.\n\nاگر همان مبلغ بوده، نیازی به ثبت دوباره نیست.</string>
     <string name="twin_entry_add">با این حال ثبت کن</string>
 
     <!-- Recycle Bin -->
@@ -268,7 +268,7 @@
     <string name="restore">بازگردانی</string>
     <string name="restored">بازگردانی شد</string>
     <string name="deleted_on">حذف‌شده در %1$s</string>
-    <string name="restore_party_confirm">«%1$s» بازگردانی شود؟ ثبت‌های دفترش نیز بازمی‌گردند.</string>
+    <string name="restore_party_confirm">\u200F«%1$s» بازگردانی شود؟ ثبت‌های دفترش نیز بازمی‌گردند.</string>
     <string name="restore_entry_confirm">این ثبت بازگردانی شود؟ دوباره در دفتر طرف‌حساب ظاهر می‌شود و روی مانده اثر می‌گذارد.</string>
     <string name="empty_bin">خالی کردن سطل</string>
     <string name="empty_bin_confirm">همه محتویات سطل برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.</string>
@@ -281,8 +281,8 @@
     <string name="bin_restore_bill_blocked">ثبت این فاکتور در دفتر تأمین‌کننده برای همیشه حذف شده، پس بازگردانی نمی‌شود.</string>
     <string name="bin_restore_doc_confirm">این سند بازگردانی شود؟ با وضعیتی که داشت برمی‌گردد.</string>
     <string name="bin_restore_scheme_confirm">این طرح شرکت بازگردانی شود؟</string>
-    <string name="delete_party_forever_confirm">%1$s برای همیشه حذف شود؟ همه ثبت‌های نگهداری‌شده با او نیز حذف می‌شود. قابل بازگشت نیست.</string>
-    <string name="delete_entry_forever_confirm">%1$s برای همیشه حذف شود؟ قابل بازگشت نیست.</string>
+    <string name="delete_party_forever_confirm">\u200F%1$s برای همیشه حذف شود؟ همه ثبت‌های نگهداری‌شده با او نیز حذف می‌شود. قابل بازگشت نیست.</string>
+    <string name="delete_entry_forever_confirm">\u200F%1$s برای همیشه حذف شود؟ قابل بازگشت نیست.</string>
     <string name="deleted_forever_done">برای همیشه حذف شد.</string>
     <string name="delete_forever">حذف همیشگی</string>
     <string name="bin_emptied">سطل خالی شد</string>
@@ -290,7 +290,7 @@
     <!-- Delete actions -->
     <string name="delete">حذف</string>
     <string name="delete_party_title">طرف‌حساب حذف شود؟</string>
-    <string name="delete_party_confirm">«%1$s» و ثبت‌هایش به سطل بازیافت می‌رود. تا خودتان برای همیشه حذفش نکنید، همان‌جا می‌ماند.</string>
+    <string name="delete_party_confirm">\u200F«%1$s» و ثبت‌هایش به سطل بازیافت می‌رود. تا خودتان برای همیشه حذفش نکنید، همان‌جا می‌ماند.</string>
     <string name="delete_entry_title">ثبت حذف شود؟</string>
     <string name="delete_entry_confirm">این ثبت به سطل بازیافت می‌رود. تا 30 روز می‌توانید بازگردانید.</string>
     <string name="select_entries_to_delete">انتخاب ورودی‌ها برای حذف</string>
@@ -343,17 +343,17 @@
     <string name="remind_whatsapp">واتساپ</string>
     <string name="remind_sms">پیامک</string>
     <string name="reminder_preview_help">پیش از ارسال آن را بخوانید. همه‌چیز اینجا قابل ویرایش است — روشن خاتا آن را به واتساپ یا برنامه پیامک می‌سپارد و ارسال را خودتان می‌زنید.</string>
-    <string name="reminder_they_owe">%1$s\n\nیادآوری دوستانه درباره مبلغ معوق حساب شما.\n\nمبلغ بدهی: *%2$s*%3$s\n\nلطفاً هرچه زودتر پرداخت را انجام دهید. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nسپاسگزاریم.</string>
-    <string name="reminder_they_owe_by_date">%1$s\n\nیادآوری دوستانه درباره مبلغ معوق حساب شما.\n\nمبلغ بدهی: *%2$s*%4$s\nتاریخ توافق‌شده: *%3$s*\n\nلطفاً تا تاریخ توافق‌شده پرداخت کنید. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nسپاسگزاریم.</string>
+    <string name="reminder_they_owe">\u200F%1$s\n\nیادآوری دوستانه درباره مبلغ معوق حساب شما.\n\nمبلغ بدهی: *%2$s*%3$s\n\nلطفاً هرچه زودتر پرداخت را انجام دهید. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nسپاسگزاریم.</string>
+    <string name="reminder_they_owe_by_date">\u200F%1$s\n\nیادآوری دوستانه درباره مبلغ معوق حساب شما.\n\nمبلغ بدهی: *%2$s*%4$s\nتاریخ توافق‌شده: *%3$s*\n\nلطفاً تا تاریخ توافق‌شده پرداخت کنید. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nسپاسگزاریم.</string>
     <string name="reminder_step_gentle">ملایم</string>
     <string name="reminder_step_plain">روشن</string>
     <string name="reminder_step_serious">جدی</string>
-    <string name="reminder_step2">%1$s\n\nاین پیام درباره مبلغ باقی‌مانده حساب شماست و ادامه یادآوری ما در تاریخ %3$s است.\n\nمبلغ بدهی: *%2$s*%4$s\n\nلطفاً این هفته پرداخت کنید یا بگویید چه زمانی می‌توانید پرداخت کنید. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nسپاسگزاریم.</string>
-    <string name="reminder_step3">%1$s\n\nمبلغی از حساب شما هنوز پرداخت نشده است.\n\nمبلغ بدهی: *%2$s*%3$s\n\nلطفاً اکنون پرداخت کنید یا تاریخی را که پرداخت خواهید کرد به ما بگویید تا حساب تسویه شود. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nاز همکاری شما سپاسگزاریم.</string>
+    <string name="reminder_step2">\u200F%1$s\n\nاین پیام درباره مبلغ باقی‌مانده حساب شماست و ادامه یادآوری ما در تاریخ %3$s است.\n\nمبلغ بدهی: *%2$s*%4$s\n\nلطفاً این هفته پرداخت کنید یا بگویید چه زمانی می‌توانید پرداخت کنید. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nسپاسگزاریم.</string>
+    <string name="reminder_step3">\u200F%1$s\n\nمبلغی از حساب شما هنوز پرداخت نشده است.\n\nمبلغ بدهی: *%2$s*%3$s\n\nلطفاً اکنون پرداخت کنید یا تاریخی را که پرداخت خواهید کرد به ما بگویید تا حساب تسویه شود. اگر پرداخت کرده‌اید، لطفاً تاریخ آن و رسید یا شماره تراکنش را برای ما بفرستید تا با حساب شما تطبیق دهیم.\n\nاز همکاری شما سپاسگزاریم.</string>
     <string name="reminder_ref">مرجع: %1$s</string>
-    <string name="reminder_greeting">*%1$s* گرامی،</string>
+    <string name="reminder_greeting">\u200F*%1$s* گرامی،</string>
     <string name="reminder_greeting_neutral">مشتری گرامی،</string>
-    <string name="reminder_i_owe">%1$s\n\nبه اطلاع می‌رسانیم که مبلغ *%2$s* به شما بدهکاریم.\n\nان‌شاءالله به‌زودی می‌پردازیم. اگر حساب شما با ما متفاوت است، لطفاً خبر دهید.\n\nسپاسگزاریم.</string>
+    <string name="reminder_i_owe">\u200F%1$s\n\nبه اطلاع می‌رسانیم که مبلغ *%2$s* به شما بدهکاریم.\n\nان‌شاءالله به‌زودی می‌پردازیم. اگر حساب شما با ما متفاوت است، لطفاً خبر دهید.\n\nسپاسگزاریم.</string>
     <string name="send_reminder">ارسال یادآوری</string>
     <string name="open_whatsapp">باز کردن واتساپ</string>
     <string name="open_sms">باز کردن پیامک</string>
@@ -406,7 +406,7 @@
     <string name="lock_pin_new">یک PIN چهار تا هشت رقمی انتخاب کنید</string>
     <string name="lock_pin_new_long">یک PIN شش تا هشت رقمی انتخاب کنید</string>
     <string name="lock_pin_again">همان PIN را دوباره وارد کنید</string>
-    <string name="lock_pin_wrong">PIN اشتباه است. دوباره تلاش کنید.</string>
+    <string name="lock_pin_wrong">\u200FPIN اشتباه است. دوباره تلاش کنید.</string>
     <string name="lock_pin_mismatch">دو PIN یکسان نیستند.</string>
     <string name="lock_unlock">باز کردن</string>
     <string name="lock_title">باز کردن روشن خاتا</string>
@@ -451,9 +451,9 @@
     <string name="payment_qr">کد QR پرداخت</string>
     <string name="no_qr_yet">هنوز QR پرداختی ذخیره نشده است.</string>
     <string name="remove_qr">حذف</string>
-    <string name="qr_saved">QR پرداخت ذخیره شد</string>
+    <string name="qr_saved">\u200FQR پرداخت ذخیره شد</string>
     <string name="qr_save_failed">آن تصویر ذخیره نشد. لطفاً تصویر دیگری انتخاب کنید.</string>
-    <string name="qr_removed">QR پرداخت حذف شد</string>
+    <string name="qr_removed">\u200FQR پرداخت حذف شد</string>
     <string name="qr_confirm_title">آیا این همان کد درست است؟</string>
     <string name="qr_confirm_message">کد بالا را ببینید و تأیید کنید که حساب پرداخت خود شماست. اگر نباشد، پرداخت مشتریان به شخص دیگری می‌رسد.</string>
     <string name="qr_confirm_yes">بله، مال من است</string>
@@ -500,6 +500,9 @@
     <string name="edit_cheque">ویرایش چک</string>
     <string name="cheque_reopen">بازگرداندن به در انتظار</string>
     <string name="cheque_reopened">چک دوباره در انتظار است</string>
+    <string name="cheque_take_back">پس گرفتن وصول</string>
+    <string name="cheque_take_back_message">پرداخت %2$s در دفتر %1$s به سطل بازیافت می‌رود و مانده دوباره همان می‌شود که پیش‌تر بود. اگر بانک چک را برگردانده، «علامت «برگشتی»» را بزنید. اگر اشتباهی وصول ثبت شده، «بازگرداندن به در انتظار» را بزنید.</string>
+    <string name="cheque_taken_back">وصول پس گرفته شد. پرداخت در سطل بازیافت است.</string>
     <string name="cheque_edit_not_pending">ذخیره نشد: این چک دیگر در انتظار نیست. در این فاصله وصول، برگشت یا لغو شده است.</string>
     <string name="mark_cleared">علامت «وصول‌شده»</string>
     <string name="mark_bounced">علامت «برگشتی»</string>
@@ -569,7 +572,7 @@
     <string name="near_limit_badge">نزدیک سقف</string>
 
     <string name="limit_warning_title">از سقف نسیه‌اش می‌گذرد</string>
-    <string name="limit_warning_message">%1$s اکنون %2$s به شما بدهکار است.\n\nاین ثبتِ %3$s او را به %4$s می‌رساند که از سقف %5$s تعیین‌شده شما بیشتر است.\n\nباز هم می‌توانید ادامه دهید — این فقط یک هشدار است.</string>
+    <string name="limit_warning_message">\u200F%1$s اکنون %2$s بدهکار است.\n\nاین ثبتِ %3$s او را به %4$s می‌رساند که از سقف %5$s تعیین‌شده شما بیشتر است.\n\nباز هم می‌توانید ادامه دهید — این فقط یک هشدار است.</string>
     <string name="proceed_anyway">ادامه بده</string>
 
     <!-- Report -->
@@ -581,7 +584,7 @@
     <string name="range_month">ماه گذشته</string>
     <string name="range_custom">دلخواه</string>
     <string name="range_label_all">کل دفتر</string>
-    <string name="range_label">%1$s تا %2$s</string>
+    <string name="range_label">\u200F%1$s تا %2$s</string>
     <string name="net_change">تغییر خالص</string>
     <string name="no_entries_in_range">در این بازه ثبتی نیست.</string>
     <string name="share_report">اشتراک به‌صورت PDF</string>
@@ -670,8 +673,8 @@
     <string name="plan_owes_now">اکنون %1$s بدهکار است</string>
     <string name="plan_owes_nothing">این طرف‌حساب اکنون بدهی ندارد</string>
 
-    <string name="plan_paid">%1$s از %2$s پرداخت شد</string>
-    <string name="plan_remaining">%1$s مانده</string>
+    <string name="plan_paid">\u200F%1$s از %2$s پرداخت شد</string>
+    <string name="plan_remaining">\u200F%1$s مانده</string>
     <string name="plan_open">باز</string>
     <string name="plan_closed">کامل</string>
     <string name="plan_next_due">بعدی: %1$s</string>
@@ -705,11 +708,11 @@
     <string name="business_add">افزودن کسب‌وکار</string>
     <string name="business_rename">تغییر نام کسب‌وکار</string>
     <string name="business_delete">حذف کسب‌وکار</string>
-    <string name="business_delete_confirm_title">%1$s حذف شود؟</string>
-    <string name="business_delete_confirm_body">%1$d مشتری، مانده %2$s. همه ثبت‌ها، عکس‌ها و فاکتورهای این کسب‌وکار برای همیشه از این گوشی حذف می‌شود. پشتیبان درایو، اگر وجود داشته باشد، دست‌نخورده می‌ماند. این کار قابل بازگشت نیست.</string>
-    <string name="business_delete_confirm_body_pc">%1$d مشتری، مانده %2$s. همه ثبت‌ها، عکس‌ها و فاکتورهای این کسب‌وکار، و نسخه‌های روزانه‌اش، برای همیشه از این رایانه حذف می‌شود. نسخه‌های پوشهٔ انتخاب‌شده (فلش USB یا گوگل درایو)، اگر باشند، دست‌نخورده می‌مانند. این کار قابل بازگشت نیست.</string>
+    <string name="business_delete_confirm_body">%1$d مشتری و تأمین‌کننده، مانده %2$s. همه ثبت‌ها، عکس‌ها و فاکتورهای این کسب‌وکار برای همیشه از این گوشی حذف می‌شود. پشتیبان درایو، اگر وجود داشته باشد، دست‌نخورده می‌ماند. این کار قابل بازگشت نیست.</string>
+    <string name="business_delete_confirm_body_pc">%1$d مشتری و تأمین‌کننده، مانده %2$s. همه ثبت‌ها، عکس‌ها و فاکتورهای این کسب‌وکار، و نسخه‌های روزانه‌اش، برای همیشه از این رایانه حذف می‌شود. نسخه‌های پوشهٔ انتخاب‌شده (فلش USB یا گوگل درایو)، اگر باشند، دست‌نخورده می‌مانند. این کار قابل بازگشت نیست.</string>
+    <string name="business_delete_confirm_title">\u200F%1$s حذف شود؟</string>
     <string name="business_delete_type_hint">برای تأیید «%1$s» را بنویسید</string>
-    <string name="business_delete_done">%1$s حذف شد</string>
+    <string name="business_delete_done">\u200F%1$s حذف شد</string>
     <string name="erase_all_button">پاک‌کردن همه داده‌ها</string>
     <string name="erase_all_title">همه‌چیز پاک شود؟</string>
     <string name="erase_all_body">همه کسب‌وکارهای این گوشی — تمام مشتریان، ثبت‌ها، چک‌ها، دفتر صندوق، فاکتورها، عکس‌ها و تنظیمات — برای همیشه پاک می‌شود. برنامه مانند نصب تازه خالی خواهد شد.\n\nپشتیبان‌های موجود در گوگل‌درایو شما دست‌نخورده می‌ماند و بعداً هم قابل بازگردانی است.\n\nاگر مطمئن نیستید، اول پشتیبان بگیرید. این کار قابل بازگشت نیست.</string>
@@ -751,16 +754,16 @@
     <string name="notif_backup_body_named">بیش از یک هفته است از %1$s پشتیبان گرفته نشده. سوابق آن فقط روی همین گوشی است.</string>
 
     <plurals name="notif_cheques_body_named">
-        <item quantity="one">%1$s: %2$d چک امروز سررسید شده یا گذشته است.</item>
-        <item quantity="other">%1$s: %2$d چک امروز سررسید شده یا گذشته است.</item>
+        <item quantity="one">\u200F%1$s: %2$d چک امروز سررسید شده یا گذشته است.</item>
+        <item quantity="other">\u200F%1$s: %2$d چک امروز سررسید شده یا گذشته است.</item>
     </plurals>
     <plurals name="notif_plans_body_named">
-        <item quantity="one">%1$s: %2$d قسط برنامه پرداخت سررسید شده است.</item>
-        <item quantity="other">%1$s: %2$d قسط برنامه پرداخت سررسید شده است.</item>
+        <item quantity="one">\u200F%1$s: %2$d قسط برنامه پرداخت سررسید شده است.</item>
+        <item quantity="other">\u200F%1$s: %2$d قسط برنامه پرداخت سررسید شده است.</item>
     </plurals>
     <plurals name="notif_expiry_body_named">
-        <item quantity="one">%1$s: %2$d قلم تا 60 روز دیگر منقضی می‌شود.</item>
-        <item quantity="other">%1$s: %2$d قلم تا 60 روز دیگر منقضی می‌شود.</item>
+        <item quantity="one">\u200F%1$s: %2$d قلم تا 60 روز دیگر منقضی می‌شود.</item>
+        <item quantity="other">\u200F%1$s: %2$d قلم تا 60 روز دیگر منقضی می‌شود.</item>
     </plurals>
     <string name="filter_title">فیلتر</string>
     <string name="filter_account_label">حساب</string>
@@ -836,7 +839,7 @@
     <string name="paisa_access_restricted">اگر اندروید گفت «تنظیم محدودشده» (Restricted setting): «اطلاعات برنامه» (App info) روشن خاتا را باز کنید، ⋮ را بزنید، «اجازه دادن به تنظیمات محدودشده» (Allow restricted settings) را انتخاب کنید و دوباره امتحان کنید.</string>
     <string name="paisa_apps_title">اپ‌هایی که شنیده شوند</string>
     <string name="paisa_apps_help">فقط کیف‌پول‌ها و اپ‌های بانکی را تیک بزنید که مشتری‌ها در آن‌ها به شما پول می‌دهند. اپ‌های دیگر پس از نشان دادن اعلان اینجا می‌آیند. اپ‌های پیامک هرگز نشان داده نمی‌شوند.</string>
-    <string name="paisa_not_installed">%1$s (روی این گوشی نیست)</string>
+    <string name="paisa_not_installed">\u200F%1$s (روی این گوشی نیست)</string>
     <string name="paisa_seen_none">هنوز اپ دیگری اعلان نشان نداده است.</string>
     <string name="paisa_access_title">دسترسی به اعلان‌ها</string>
     <string name="paisa_battery_title">باتری</string>
@@ -858,13 +861,13 @@
     <string name="paisa_battery_help">بعضی گوشی‌ها برنامه‌های پس‌زمینه را متوقف می‌کنند. اگر پول دریافتی گفته نشد، بگذارید روشن خاتا بدون محدودیت باتری کار کند.</string>
     <string name="paisa_battery_button">تنظیمات باتری</string>
     <string name="paisa_privacy">روشن خاتا فقط اپ‌هایی را که تیک زده‌اید می‌خواند، فقط روی همین گوشی؛ هیچ چیزی به جایی فرستاده نمی‌شود؛ پیامک‌ها هرگز خوانده نمی‌شوند.</string>
-    <string name="paisa_said">%2$s از %1$s رسید</string>
-    <string name="paisa_said_noname">%1$s در %2$s رسید</string>
-    <string name="paisa_rupees">%1$s روپیه</string>
+    <string name="paisa_said">\u200F%2$s از %1$s رسید</string>
+    <string name="paisa_said_noname">\u200F%1$s در %2$s رسید</string>
+    <string name="paisa_rupees">\u200F%1$s روپیه</string>
     <string name="paisa_channel">پول‌های دریافتی</string>
     <string name="paisa_channel_desc">پول‌های رسیده از اپ‌هایی که انتخاب کرده‌اید، آماده برای ثبت در دفتر</string>
-    <string name="paisa_notif_title">%2$s از %1$s (%3$s)</string>
-    <string name="paisa_notif_title_noname">%1$s رسید (%2$s)</string>
+    <string name="paisa_notif_title">\u200F%2$s از %1$s (%3$s)</string>
+    <string name="paisa_notif_title_noname">\u200F%1$s رسید (%2$s)</string>
     <string name="paisa_notif_match">با %1$s در دفتر شما می‌خواند. بررسی و ذخیره کنید.</string>
     <string name="paisa_notif_pick">برای انتخاب مشتری بزنید، بررسی و ذخیره کنید.</string>
     <string name="paisa_notif_public">پول رسید</string>
@@ -873,12 +876,12 @@
     <string name="paisa_entry_note_ref">دریافت از %1$s، شماره پیگیری %2$s</string>
     <string name="no_invoices">هنوز فاکتوری نیست.\n\nبرای مشتری یک فاکتور قابل چاپ بسازید — فروش نقدی یا برآورد قیمت — بدون اینکه به دفتر حساب یا مانده کسی دست بزند.</string>
     <string name="receipt_credit_slip">برگهٔ نسیه</string>
-    <string name="receipt_line_gave">%1$s به %2$s داد</string>
+    <string name="receipt_line_gave">\u200F%1$s به %2$s داد</string>
     <string name="receipt_line_got">دریافت از %1$s</string>
-    <string name="receipt_owes">%1$s به %2$s بدهکار است</string>
+    <string name="receipt_owes">\u200F%1$s به %2$s بدهکار است</string>
     <string name="receipt_settled">حساب تسویه است</string>
     <string name="bill_to_credit">نقدی پرداخت نشد: نسیه کن</string>
-    <string name="bill_to_credit_msg">%1$s به بدهی شما به %2$s در دفترتان افزوده می‌شود و صندوق دیگر این فاکتور را پرداخت نقدی حساب نمی‌کند.</string>
+    <string name="bill_to_credit_msg">\u200F%1$s به بدهی شما به %2$s در دفترتان افزوده می‌شود و صندوق دیگر این فاکتور را پرداخت نقدی حساب نمی‌کند.</string>
     <string name="bill_paid_how">این فاکتور چطور پرداخت شد؟</string>
     <string name="bill_paid_credit">نسیه</string>
     <string name="bill_paid_now">پرداخت همین حالا · %1$s</string>
@@ -901,7 +904,6 @@
     <string name="invoice_row_unit_hint">واحد</string>
     <string name="invoice_customer_required">ابتدا نام مشتری را وارد کنید.</string>
     <string name="invoice_needs_item">ابتدا حداقل یک قلم اضافه کنید.</string>
-    <string name="invoice_saved">فاکتور ذخیره شد.</string>
     <string name="invoice_total">جمع: %1$s</string>
     <string name="invoice_received_line">دریافتی: %1$s</string>
     <string name="invoice_balance_due_line">مانده: %1$s</string>
@@ -909,14 +911,13 @@
     <string name="invoice_discount_line">تخفیف (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">مالیات (%1$s%%): %2$s</string>
     <string name="invoice_deleted">فاکتور حذف شد.</string>
-    <string name="delete_invoice_confirm">%1$s حذف شود؟ به سطل بازیافت می‌رود و تا 30 روز می‌توانید بازگردانید.</string>
+    <string name="delete_invoice_confirm">\u200F%1$s حذف شود؟ به سطل بازیافت می‌رود و تا 30 روز می‌توانید بازگردانید.</string>
     <string name="view">مشاهده</string>
     <string name="invoice_share_pdf">اشتراک به‌صورت PDF</string>
     <string name="invoice_send_whatsapp">ارسال با واتساپ</string>
     <string name="invoice_whatsapp_pc">به‌صورت PDF ذخیره شد و پوشه‌اش باز است: %1$s\n\nگفتگوی واتساپ مشتری از طریق مرورگر شما باز می‌شود. فایل را به داخل گفتگو بکشید، یا همان‌جا با دکمه + پیوست کنید.</string>
     <string name="invoice_template_teal">تیل کورپریت — فاکتور کامل تجاری</string>
     <string name="number_words_language" translatable="false">fa</string>
-    <string name="invoice_swipe_designs">برای دیدن طرح‌های بیشتر بکشید — %1$d از %2$d</string>
     <string name="invoice_template_black_gold">مشکی و طلایی — ممتاز، برای جواهرفروشی</string>
     <string name="invoice_template_gradient">گرادیان مدرن — روشن، برای سالن‌ها</string>
     <string name="invoice_template_green_retail">سبز خرده‌فروشی — فشرده، برای فروشگاه عمومی</string>
@@ -926,7 +927,7 @@
     <string name="invoice_template_classic_cream">کرم کلاسیک — رسمی، برای دفاتر</string>
     <string name="invoice_template_crimson_bold">قرمز پررنگ — برای پوشاک و ورزشی</string>
     <string name="invoice_template_thermal">رسید حرارتی — باریک، فروش نقدی</string>
-    <string name="invoice_pdf_failed">PDF ساخته نشد. چیزی ارسال نشد.</string>
+    <string name="invoice_pdf_failed">\u200FPDF ساخته نشد. چیزی ارسال نشد.</string>
     <string name="invoice_preview_label">پیش‌نمایش — با پر کردن فرم به‌روز می‌شود</string>
     <string name="invoice_step_customer">گام 1 از 3 — این سند برای کیست؟</string>
     <string name="invoice_step_items">گام 2 از 3 — بابت چه چیزی؟</string>
@@ -938,7 +939,7 @@
     <string name="invoice_charge_amount_hint">مبلغ</string>
     <string name="invoice_terms">شرایط و ضوابط</string>
     <string name="invoice_terms_hint">مثلاً پرداخت ظرف 14 روز.</string>
-    <string name="invoice_strn_hint">مثلاً 1234567-8 (اختیاری)</string>
+    <string name="invoice_strn_hint">مثلاً \u20661234567-8\u2069 (اختیاری)</string>
     <string name="adjust_crop_title">تنظیم برش</string>
     <string name="adjust_crop_hint">گوشه‌ها را بکشید تا کادر فقط روی همان قسمتی باشد که می‌خواهید نگه دارید.</string>
     <string name="adjust_crop_use">همین را نگه دار</string>
@@ -1078,6 +1079,7 @@
     <string name="insights_up">\u25b2 %1$d%% بیشتر از همین روزهای ماه گذشته (%2$s)</string>
     <string name="insights_down">\u25bc %1$d%% کمتر از همین روزهای ماه گذشته (%2$s)</string>
     <string name="insights_no_compare">نخستین ماه فروش \u2014 هنوز چیزی برای مقایسه نیست.</string>
+    <string name="insights_amount_only">از این، ثبت‌هایی که فقط مبلغ دارند و کالا ندارند: %1$d · %2$s. دفتر خرید و فروش این‌ها را حساب نمی‌کند.</string>
     <string name="insights_no_products">این ماه محصولی ثبت نشده. هنگام ثبت، نام محصول را بنویسید تا این را ببینید.</string>
     <string name="insights_no_sales">این ماه هنوز فروشی ثبت نشده.</string>
     <string name="insights_privacy_note">این ارقام روی گوشی خودتان محاسبه می‌شود.</string>
@@ -1305,9 +1307,8 @@
     <string name="hudhud_limit_manager">روی گوشی کانتر، این فقط با PIN مالک یا مدیر باز می‌شود.</string>
     <string name="hudhud_limit_owner">روی گوشی کانتر، این فقط با PIN مالک باز می‌شود.</string>
     <string name="hudhud_quiet">مانده در صفحه اصلی پنهان است، پس مبلغ را اینجا می‌نویسم و بلند نمی‌گویم.</string>
-    <string name="hudhud_no_voice">این گوشی برای این زبان صدایی ندارد. پاسخ اینجا نوشته شده؛ از تنظیمات صدا می‌توان صدایی گرفت.</string>
+    <string name="hudhud_no_voice">این گوشی برای این زبان صدایی ندارد. پاسخ اینجا نوشته شده؛ از تنظیمات هدهد می‌توان صدایی گرفت.</string>
     <string name="hudhud_listen_local_switch">شنیدن فقط روی همین گوشی (هرگز آنلاین نه)</string>
-    <string name="hudhud_listen_local_help">روشن: گفته‌های شما را فقط همین گوشی به کلمه تبدیل می‌کند و هرگز سرویس آنلاینی به کار نمی‌رود. خاموش: جایی که این گوشی زبان شما را خودش نمی‌فهمد، هدهد یک بار می‌پرسد که آیا از سرویس آنلاین Google استفاده شود؛ با تأیید شما، صدایتان هنگام صحبت به Google می‌رود.</string>
     <string name="hudhud_listen_local_pack">فقط روی همین گوشی: زبانتان را دانلود کنید تا هدهد بتواند بشنود.</string>
     <string name="hudhud_listen_local_none">فقط روی همین گوشی: این گوشی این زبان را خودش نمی‌شنود. سؤالتان را بنویسید یا این تنظیم را خاموش کنید.</string>
     <string name="hudhud_voice_on">صدای هدهد روشن است</string>
@@ -1328,7 +1329,7 @@
     <string name="alias_list_title">واژه‌های فروشگاه شما</string>
     <string name="alias_list_note">واژه‌هایی که برای یک مشتری تأیید کرده‌اید. فقط می‌گویند منظور کیست، هرگز مبلغ را نه. واژه‌ای که شش ماه به کار نرفته، پیش از به‌کارگیری دوباره پرسیده می‌شود.</string>
     <string name="alias_list_empty">هنوز واژه‌ای نیست. وقتی یک نام به دو مشتری بخورد و شما یکی را برگزینید، پرسیده می‌شود که واژه به خاطر سپرده شود یا نه.</string>
-    <string name="alias_list_count">%1$s از %2$s واژه</string>
+    <string name="alias_list_count">\u200F%1$s از %2$s واژه</string>
     <string name="alias_state_ask_again">پیش از به‌کارگیری دوباره پرسیده می‌شود</string>
     <string name="alias_state_gone">این مشتری دیگر در دفتر نیست</string>
     <string name="alias_delete_title">این واژه پاک شود؟</string>
@@ -1390,7 +1391,7 @@
     </plurals>
     <string name="cf_title">جریان نقدی</string>
     <string name="cf_subtitle">پولی که قول آمدنش داده شده و پولی که باید برود</string>
-    <string name="cf_days">%1$s روز</string>
+    <string name="cf_days">\u200F%1$s روز</string>
     <string name="cf_in">ورودی</string>
     <string name="cf_out">خروجی</string>
     <string name="cf_gap">هفته‌ی %1$s: تا آن موقع %2$s بیشتر از قول‌های ورودی باید پرداخت شود.</string>
@@ -1411,8 +1412,8 @@
     <string name="sr_subtitle">هر تأمین‌کننده هر کالا را به چه نرخی داده</string>
     <string name="sr_watch">نیاز به توجه</string>
     <string name="sr_last">آخرین: %1$s · %2$s · %3$s</string>
-    <string name="sr_up">%1$s گران‌تر از فاکتور قبلی (%2$s)</string>
-    <string name="sr_down">%1$s ارزان‌تر از فاکتور قبلی (%2$s)</string>
+    <string name="sr_up">\u200F%1$s گران‌تر از فاکتور قبلی (%2$s)</string>
+    <string name="sr_down">\u200F%1$s ارزان‌تر از فاکتور قبلی (%2$s)</string>
     <string name="sr_cheaper">اخیراً از %1$s ارزان‌تر: %2$s (%3$s)</string>
     <string name="sr_none">هنوز فاکتور تأمین‌کننده با نرخ نیست. روی هر ردیف فاکتور نرخ را بنویسید تا اینجا دیده شود.</string>
     <string name="sr_note">نرخ‌ها فقط در یک واحد مقایسه می‌شوند و پیشنهاد ارزان‌تر فقط از 6 ماه اخیر شمرده می‌شود.</string>
@@ -1434,7 +1435,7 @@
     <string name="na_tag_today">امروز</string>
     <string name="na_tag_late">دیرکرد</string>
     <string name="na_tag_failed">ناموفق</string>
-    <string name="na_tag_days">%1$s روز</string>
+    <string name="na_tag_days">\u200F%1$s روز</string>
     <string name="na_backup_sub">نسخه‌ای از دفترهای خود را ایمن نگه دارید</string>
     <string name="na_backup_failed_sub">پشتیبان‌گیری خودکار ذخیره نشد — پشتیبان را باز کنید و دوباره تلاش کنید</string>
     <string name="na_backup_other_phone_sub">آخرین پشتیبان این فروشگاه را گوشی دیگری ذخیره کرده — پشتیبان را باز کنید و تصمیم بگیرید</string>
@@ -1477,7 +1478,7 @@
     <string name="staff_salary">حقوق ماهانه</string>
     <string name="staff_edit">ویرایش</string>
     <string name="staff_remove">حذف از فهرست</string>
-    <string name="staff_remove_confirm">%1$s از فهرست کارکنان حذف شود؟ سوابق قبلی در پشتیبان می‌ماند.</string>
+    <string name="staff_remove_confirm">\u200F%1$s از فهرست کارکنان حذف شود؟ سوابق قبلی در پشتیبان می‌ماند.</string>
     <string name="staff_slip_title">فیش حقوق — %1$s، %2$s</string>
     <string name="nisab_silver">نقره</string>
     <string name="nisab_gold">طلا</string>
@@ -1497,8 +1498,8 @@
     <string name="metal_gold">طلا</string>
     <string name="last_transacted">آخرین معامله %1$s</string>
     <plurals name="summary_with_overdue">
-        <item quantity="one">%1$s \u00b7 %2$d نیازمند یادآوری</item>
-        <item quantity="other">%1$s \u00b7 %2$d نیازمند یادآوری</item>
+        <item quantity="one">\u200F%1$s \u00b7 %2$d نیازمند یادآوری</item>
+        <item quantity="other">\u200F%1$s \u00b7 %2$d نیازمند یادآوری</item>
     </plurals>
     <plurals name="customer_count">
         <item quantity="one">%d مشتری</item>
@@ -1510,14 +1511,14 @@
     <string name="clear_all">پاک کردن همه</string>
     <string name="insights_today">امروز</string>
     <string name="insights_today_received">دریافتی</string>
-    <string name="insights_today_given">پرداختی</string>
+    <string name="insights_today_given">فروش</string>
     <plurals name="entries_today">
-        <item quantity="one">%d ثبت امروز</item>
-        <item quantity="other">%d ثبت امروز</item>
+        <item quantity="one">%d ثبت در دفتر امروز</item>
+        <item quantity="other">%d ثبت در دفتر امروز</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقی است (طلب من)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (بدهی من)</string>
-    <string name="copy_balance_settled">%1$s: تسویه (%2$s)</string>
+    <string name="copy_balance_owed">\u200F%1$s: %2$s باقی است (طلب من)</string>
+    <string name="copy_balance_i_owe">\u200F%1$s: %2$s (بدهی من)</string>
+    <string name="copy_balance_settled">\u200F%1$s: تسویه (%2$s)</string>
     <string name="copied">کپی شد</string>
     <string name="receipt_title">رسید</string>
     <string name="payment_receipt">رسید پرداخت</string>
@@ -1638,7 +1639,7 @@
     <string name="faq_q_hide">اگر کسی کنارم ایستاده، می‌توانم مانده‌حساب را پنهان کنم؟</string>
     <string name="faq_a_hide">در صفحه اصلی روی آیکون چشم کنار مانده بزنید. تا زدن دوباره، همه‌جا پنهان می‌ماند.</string>
     <string name="faq_q_percent">می‌توانم داخل کادر مبلغ تخفیف حساب کنم؟</string>
-    <string name="faq_a_percent" formatted="false">بله. مستقیم بنویسید — 1200-15% می‌شود 1020 و 500*32% می‌شود 160. در همه کادرهای مبلغ و در ماشین‌حساب کار می‌کند.</string>
+    <string name="faq_a_percent" formatted="false">بله. مستقیم بنویسید — \u20661200-15%\u2069 می‌شود 1020 و \u2066500*32%\u2069 می‌شود 160. در همه کادرهای مبلغ و در ماشین‌حساب کار می‌کند.</string>
     <string name="faq_q_delete">اشتباهی مشتری را حذف کردم.</string>
     <string name="faq_a_delete">سطل بازیافت، در صفحه اصلی. مشتریان و ثبت‌های حذف‌شده آنجا می‌مانند و برمی‌گردند.</string>
     <string name="faq_q_language">می‌توانم بعداً زبان را عوض کنم؟</string>
@@ -1697,8 +1698,8 @@
     <string name="voice_future_shop">این مبلغی به نظر می‌رسد که خودتان بعداً می‌پردازید، پس چیزی ثبت نشد. هنگام پرداخت آن را ثبت کنید.</string>
     <string name="voice_not_moved">به نظر می‌رسد در این جمله پولی جابه‌جا نشده (پرداخت نشده، یا هنوز مانده)، پس ثبتی انجام نشد. مانده‌اش در صفحهٔ او است.</string>
     <string name="voice_open_entry">باز کردن ثبت</string>
-    <string name="voice_which_party">%1$s — کدام مشتری؟</string>
-    <string name="voice_which_supplier">%1$s — کدام تأمین‌کننده؟</string>
+    <string name="voice_which_party">\u200F%1$s — کدام مشتری؟</string>
+    <string name="voice_which_supplier">\u200F%1$s — کدام تأمین‌کننده؟</string>
     <plurals name="delete_parties_title">
         <item quantity="one">حذف %1$d مشتری؟</item>
         <item quantity="other">حذف %1$d مشتری؟</item>
@@ -1772,21 +1773,21 @@
     <string name="manage_items">مدیریت اقلام</string>
     <string name="edit_item">ویرایش قلم</string>
     <string name="delete_item">حذف قلم</string>
-    <string name="delete_item_confirm">%1$s از این فاکتور حذف شود؟ سابقهٔ بچ و تاریخ انقضایش هم حذف می‌شود. جمع کل فاکتور و ثبت آن در دفتر با این کار تغییر نمی‌کند.</string>
+    <string name="delete_item_confirm">\u200F%1$s از این فاکتور حذف شود؟ سابقهٔ بچ و تاریخ انقضایش هم حذف می‌شود. جمع کل فاکتور و ثبت آن در دفتر با این کار تغییر نمی‌کند.</string>
     <string name="bill_updated">فاکتور به‌روزرسانی شد</string>
     <string name="pick_batch">کدام بچ؟ (اختیاری)</string>
     <string name="pick_batch_clear">از بچ مشخصی نیست</string>
     <string name="batch_chosen">بچ: %1$s</string>
-    <string name="batch_remaining">%1$s باقی‌مانده</string>
+    <string name="batch_remaining">\u200F%1$s باقی‌مانده</string>
     <string name="import_as_title">ذخیره به‌عنوان</string>
     <plurals name="import_as_message">
         <item quantity="one">%1$d مخاطب این‌گونه ذخیره خواهد شد:</item>
         <item quantity="other">%1$d مخاطب این‌گونه ذخیره خواهند شد:</item>
     </plurals>
     <string name="bill_to_customer_title">این طرف مشتری است</string>
-    <string name="bill_to_customer_warn">%1$s به‌عنوان مشتری ذخیره شده، نه تأمین‌کننده. فاکتور تأمین‌کننده آنچه را شما بدهکارید در حساب او می‌نویسد. اگر همین شخص واقعاً به شما جنس می‌دهد ادامه دهید — وگرنه نام را بررسی کنید.</string>
+    <string name="bill_to_customer_warn">\u200F%1$s به‌عنوان مشتری ذخیره شده، نه تأمین‌کننده. فاکتور تأمین‌کننده آنچه را شما بدهکارید در حساب او می‌نویسد. اگر همین شخص واقعاً به شما جنس می‌دهد ادامه دهید — وگرنه نام را بررسی کنید.</string>
     <string name="bill_new_supplier_title">تأمین‌کننده جدید؟</string>
-    <string name="bill_new_supplier_msg">%1$s هنوز در دفتر شما نیست. به‌عنوان تأمین‌کننده اضافه شود و این فاکتور ذخیره شود؟</string>
+    <string name="bill_new_supplier_msg">\u200F%1$s هنوز در دفتر شما نیست. به‌عنوان تأمین‌کننده اضافه شود و این فاکتور ذخیره شود؟</string>
     <string name="bill_new_supplier_yes">افزودن تأمین‌کننده و ذخیره</string>
     <string name="change_party_type">مشتری یا تأمین‌کننده</string>
     <string name="change_party_type_help">این فقط نوع طرف را اصلاح می‌کند. دفتر، مانده و هر فاکتور دقیقاً همان‌طور می‌ماند — هیچ پولی جابه‌جا نمی‌شود. اما تعیین می‌کند چه کسی در فهرست‌های تبلیغ محصول بیاید، چون آن فهرست فقط مشتریان را دارد.</string>
@@ -1889,13 +1890,12 @@
     <string name="register_title">دفتر فروش و خرید</string>
     <string name="register_subtitle">در یک بازه چه آمد و چه رفت</string>
     <string name="register_period_title">بازه</string>
-    <string name="register_download">دانلود PDF</string>
-    <string name="register_share">اشتراک PDF</string>
     <string name="register_generating">در حال ساخت دفتر…</string>
     <string name="register_failed">ساخت دفتر ممکن نشد.</string>
     <string name="register_empty">در این بازه فروش یا خریدی نیست. بازهٔ دیگری انتخاب کنید.</string>
     <string name="register_summary_sales">فروش: %1$d · %2$s</string>
     <string name="register_summary_purchases">خرید: %1$d · %2$s</string>
+    <string name="register_left_out">اینجا حساب نشده: ثبت‌های داده‌شده به مشتریان که فقط مبلغ دارند و کالایی در آن‌ها نوشته نشده: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="one">%1$d سطر خرید بدون نرخ — در جمع لحاظ نشده</item>
         <item quantity="other">%1$d سطر خرید بدون نرخ — در جمع لحاظ نشده</item>
@@ -1928,8 +1928,8 @@
     <string name="register_adjustment">تخفیف / تفاوت</string>
     <string name="last_rate_hint">دفعه قبل برای این مشتری: %1$s</string>
     <string name="repeat_last_sale">کالاهای دفعه قبل (%1$s)</string>
-    <string name="update_product_rate">%2$s %1$s را هم %3$s کن</string>
-    <string name="add_to_products">%1$s را به فهرست کالاها هم اضافه کن</string>
+    <string name="update_product_rate">\u200F%2$s %1$s را هم %3$s کن</string>
+    <string name="add_to_products">\u200F%1$s را به فهرست کالاها هم اضافه کن</string>
     <string name="supplier_bill_button">ثبت فاکتور تأمین‌کننده (کالا، سری، انقضا)</string>
     <string name="delete_pair_title">نیمه دیگرش هم حذف شود؟</string>
     <string name="delete_pair_message">این ثبت نیمی از یک فروش نقدی است (%1$s). حذف فقط یک نیمه، مانده را اشتباه می‌کند.</string>
@@ -2021,7 +2021,7 @@
     <string name="pdf_rep_ledger_title">گزارش دفتر</string>
     <string name="pdf_rep_generated">ساخته‌شده %1$s</string>
     <string name="pdf_rep_not_backup">این یک گزارش برای خواندن و چاپ است \u2014 پشتیبان نیست.</string>
-    <string name="pdf_rep_not_backup_restore">%1$s نمی‌تواند سوابق شما را از یک PDF بازگرداند.</string>
+    <string name="pdf_rep_not_backup_restore">\u200F%1$s نمی‌تواند سوابق شما را از یک PDF بازگرداند.</string>
     <string name="pdf_rep_summary">خلاصه</string>
     <string name="pdf_rep_total_gave">دادم (جمع)</string>
     <string name="pdf_rep_total_got">گرفتم (جمع)</string>
@@ -2032,7 +2032,7 @@
     <string name="pdf_rep_col_party">طرف‌حساب</string>
     <string name="pdf_rep_col_gave">دادم</string>
     <string name="pdf_rep_col_got">گرفتم</string>
-    <string name="pdf_rep_footer_page">%1$s \u00B7 صفحه %2$d</string>
+    <string name="pdf_rep_footer_page">\u200F%1$s \u00B7 صفحه %2$d</string>
     <string name="pdf_page_only">صفحه %1$d</string>
 
 
@@ -2059,12 +2059,11 @@
     <string name="pdf_reg_batch">بچ %1$s</string>
     <string name="pdf_reg_bill">فاکتور %1$s</string>
     <string name="pdf_reg_expiry">انقضا %1$s</string>
-    <string name="pdf_reg_missing_rate">%1$d سطر خرید نرخ ثبت‌شده نداشت و در جمع بالا نیامده است.</string>
     <string name="pdf_reg_dealer_sign">امضای فروشنده</string>
     <string name="pdf_reg_inspector_sign">امضای بازرس</string>
     <string name="pdf_sign_owner">امضای مالک</string>
     <string name="pdf_sign_checked">بررسی‌کننده</string>
-    <string name="pdf_reg_footer">%1$s \u00B7 ساخته‌شده %2$s \u00B7 صفحه %3$d</string>
+    <string name="pdf_reg_footer">\u200F%1$s \u00B7 ساخته‌شده %2$s \u00B7 صفحه %3$d</string>
 
     <string name="pdf_insp_title">دفتر موجودی و انطباق</string>
     <string name="pdf_insp_title_cont">دفتر موجودی و انطباق (ادامه)</string>
@@ -2072,8 +2071,8 @@
     <string name="pdf_insp_title_plain_cont">دفتر موجودی (ادامه)</string>
     <string name="pdf_insp_ntn">NTN/STRN: %1$s</string>
     <string name="pdf_insp_generated">ساخته‌شده %1$s</string>
-    <string name="pdf_insp_footer_of">%1$s \u00B7 صفحه %2$d از %3$d</string>
-    <string name="pdf_insp_footer">%1$s \u00B7 صفحه %2$d</string>
+    <string name="pdf_insp_footer_of">\u200F%1$s \u00B7 صفحه %2$d از %3$d</string>
+    <string name="pdf_insp_footer">\u200F%1$s \u00B7 صفحه %2$d</string>
     <string name="pdf_insp_not_backup">این دفتری برای خواندن و چاپ است \u2014 پشتیبان نیست.</string>
     <string name="pdf_insp_how_to_read">روش خواندن: هر بچ آنچه از آن مانده را طبق دفاتر نشان می‌دهد.</string>
     <string name="pdf_insp_how_1">یعنی آنچه با فاکتورش آمد، منهای آنچه از آن فروخته شد، مرجوع شد یا از موجودی حذف شد.</string>
@@ -2086,7 +2085,7 @@
     <string name="pdf_insp_sum_incomplete">کالاهای با مشخصات ناقص</string>
     <string name="pdf_insp_sec_current">موجودی فعلی</string>
     <string name="pdf_insp_sec_company">موجودی به تفکیک شرکت</string>
-    <string name="pdf_insp_sec_cont">%1$s (ادامه)</string>
+    <string name="pdf_insp_sec_cont">\u200F%1$s (ادامه)</string>
     <string name="pdf_insp_no_movement">هنوز گردش موجودی ثبت نشده است.</string>
     <string name="pdf_insp_col_product">کالا</string>
     <string name="pdf_insp_col_company">شرکت</string>
@@ -2136,8 +2135,7 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">مشتری</string>
-    <string name="invoice_section_details">جزئیات فاکتور</string>
-    <string name="invoice_number_auto_hint">%1$s (خودکار)</string>
+    <string name="invoice_number_auto_hint">\u200F%1$s (خودکار)</string>
     <string name="invoice_editor_item_count">اقلام: %1$d</string>
     <string name="invoice_editor_total">جمع %1$s</string>
     <string name="running_balance_short">مانده: %1$s</string>
@@ -2183,8 +2181,8 @@
     <string name="trade_solar">خورشیدی و برق</string>
     <string name="trade_general">فروشگاه عمومی</string>
     <string name="bp_paid_help">در کادر پرداخت فاکتور نمایش داده می‌شود. ردیف‌های خالی حذف می‌شوند.</string>
-    <string name="bp_qr">QR پرداخت</string>
-    <string name="bp_qr_help">QR پرداخت شما، برای صورت‌حساب‌ها.</string>
+    <string name="bp_qr">\u200FQR پرداخت</string>
+    <string name="bp_qr_help">\u200FQR پرداخت شما، برای صورت‌حساب‌ها.</string>
     <string name="bp_add">افزودن</string>
     <string name="bp_change">تغییر</string>
     <string name="bp_seals_help">روی کاغذ سفید ساده عکس بگیرید — برنامه خودش برش می‌دهد.</string>
@@ -2291,8 +2289,8 @@
     <string name="pay_heading">*روش پرداخت*</string>
     <string name="pay_wallet_label">کیف پول موبایل</string>
     <string name="pay_bank_label">بانک</string>
-    <string name="entry_share_gave">*%1$s* گرامی، در %2$s مبلغ *%3$s* به حساب شما (نسیه) ثبت شد.</string>
-    <string name="entry_share_got">*%1$s* گرامی، در %2$s مبلغ *%3$s* دریافت شد. سپاس.</string>
+    <string name="entry_share_gave">\u200F*%1$s* گرامی، در %2$s مبلغ *%3$s* به حساب شما (نسیه) ثبت شد.</string>
+    <string name="entry_share_got">\u200F*%1$s* گرامی، در %2$s مبلغ *%3$s* دریافت شد. سپاس.</string>
     <string name="entry_share_balance">مانده اکنون: *%1$s*</string>
     <string name="entry_share_advance">پیش‌پرداخت شما اکنون: *%1$s*</string>
     <string name="entry_share_settled">حساب شما اکنون تسویه است.</string>
@@ -2312,7 +2310,7 @@
     <string name="season_title">حساب فصل</string>
     <string name="season_subtitle">نسیه بر اساس فصل کشت، جدیدترین اول</string>
     <string name="season_empty">هنوز به مشتری نسیه داده نشده.</string>
-    <string name="season_rabi">ربیع %1$d-%2$02d</string>
+    <string name="season_rabi">ربیع \u200e%1$d-%2$02d</string>
     <string name="season_kharif">خریف %1$d</string>
     <string name="season_harvest_rabi">برداشت: آوریل–مه %1$d</string>
     <string name="season_harvest_kharif">برداشت: اکتبر–نوامبر %1$d</string>
@@ -2321,10 +2319,10 @@
     <string name="season_pace_before">%1$d از %2$d تسویه · معمولاً تا پایان برداشت</string>
     <string name="season_all_clear">همه این فصل را تسویه کرده‌اند.</string>
     <string name="season_owing_title">بدهی مانده برای %1$s</string>
-    <string name="season_rec_due">%1$s: %2$s مانده</string>
-    <string name="season_rec_before">%1$s: تا پایان برداشت تسویه</string>
+    <string name="season_rec_due">\u200F%1$s: %2$s مانده</string>
+    <string name="season_rec_before">\u200F%1$s: تا پایان برداشت تسویه</string>
     <string name="season_entry">فصل: %1$s</string>
-    <string name="season_from_date">%1$s (از تاریخ)</string>
+    <string name="season_from_date">\u200F%1$s (از تاریخ)</string>
     <string name="season_change">تغییر</string>
     <string name="season_pick">این نسیه برای کدام فصل است؟</string>
     <plurals name="season_given">
@@ -2336,8 +2334,8 @@
         <item quantity="other">%1$d از %2$d تسویه · معمولاً %3$d روز پس از برداشت</item>
     </plurals>
     <plurals name="season_rec_after">
-        <item quantity="one">%1$s: %2$d روز پس از برداشت تسویه</item>
-        <item quantity="other">%1$s: %2$d روز پس از برداشت تسویه</item>
+        <item quantity="one">\u200F%1$s: %2$d روز پس از برداشت تسویه</item>
+        <item quantity="other">\u200F%1$s: %2$d روز پس از برداشت تسویه</item>
     </plurals>
     <string name="batch_buyers_title">چه کسی %1$s خرید · بچ %2$s</string>
     <string name="batch_buyers_action">خریداران این بچ</string>
@@ -2363,8 +2361,8 @@
     <string name="dayclose_note_hint">یادداشت، مثلاً چای، کارگر</string>
     <string name="dayclose_help">فقط ثبت‌های دفتر با روش نقد شمرده می‌شوند؛ ثبت‌های بدون روش پرداخت حدس زده نمی‌شوند.</string>
     <string name="dayclose_breakdown">+ ورودی صندوق‌دفتر %1$s\n+ نقد دریافتی از دفتر %2$s\n− خروجی صندوق‌دفتر %3$s\n− نقد پرداختی از دفتر %4$s\n− فاکتورهای نقدی و پرداخت به کارکنان %6$s\n= باید در صندوق باشد %5$s</string>
-    <string name="dayclose_over">%1$s بیشتر از حساب</string>
-    <string name="dayclose_short">%1$s کسری</string>
+    <string name="dayclose_over">\u200F%1$s بیشتر از حساب</string>
+    <string name="dayclose_short">\u200F%1$s کسری</string>
     <string name="dayclose_match">صندوق با حساب می‌خواند</string>
     <string name="dayclose_need_count">نقد شمرده‌شده را وارد کنید</string>
     <string name="dayclose_opening_first">پول نقد صندوق در شروع روز</string>
@@ -2402,7 +2400,7 @@
     </plurals>
     <string name="return_action">برگشت به تأمین‌کننده</string>
     <string name="return_title">برگشت به تأمین‌کننده</string>
-    <string name="return_info">%1$s · بچ %2$s\nروی قفسه: %3$s\nتأمین‌کننده: %4$s</string>
+    <string name="return_info">\u200F%1$s · بچ %2$s\nروی قفسه: %3$s\nتأمین‌کننده: %4$s</string>
     <string name="return_qty_hint">مقدار برگشتی</string>
     <string name="return_rate_hint">نرخ اعتبار هر واحد</string>
     <string name="return_total">اعتبار از تأمین‌کننده: %1$s</string>
@@ -2452,7 +2450,7 @@
     <string name="scheme_nothing_yet">هنوز به پله‌ای نرسیده</string>
     <string name="scheme_earned">کسب‌شده: %1$s</string>
     <string name="scheme_reward_pct_value">%1$s%%</string>
-    <string name="scheme_reward_units_value">%1$s رایگان</string>
+    <string name="scheme_reward_units_value">\u200F%1$s رایگان</string>
     <string name="scheme_status_running">در جریان</string>
     <string name="scheme_status_claim_due">پایان · مطالبه مانده</string>
     <string name="scheme_status_claimed">مطالبه دریافت شد: %1$s</string>
@@ -2461,7 +2459,7 @@
     <string name="scheme_mark_claimed">مطالبه دریافت شد</string>
     <string name="scheme_unmark_claimed">مطالبه هنوز دریافت نشده</string>
     <string name="scheme_delete">حذف طرح</string>
-    <string name="scheme_delete_confirm">«%1$s» حذف شود؟ فاکتورهای شما تغییر نمی‌کنند.</string>
+    <string name="scheme_delete_confirm">\u200F«%1$s» حذف شود؟ فاکتورهای شما تغییر نمی‌کنند.</string>
     <string name="scheme_claim_hint">مبلغ دریافتی (اعتبارنامه / تخفیف)</string>
     <string name="scheme_need_name">نام طرح را بنویسید</string>
     <string name="scheme_need_slab">حداقل یک هدف و پاداش آن را وارد کنید</string>
@@ -2475,7 +2473,7 @@
         <item quantity="other">%d ردیف فاکتور نرخ ندارند و شمرده نشدند</item>
     </plurals>
     <string name="harvest_promise_menu">پس از برداشت می‌پردازد</string>
-    <string name="harvest_promise_title">%1$s کی می‌پردازد؟</string>
+    <string name="harvest_promise_title">\u200F%1$s کی می‌پردازد؟</string>
     <string name="harvest_promise_option">پس از برداشت %1$s · %2$s</string>
     <string name="harvest_promise_other_date">تاریخ دیگر</string>
     <string name="harvest_promise_remove">حذف قول</string>
@@ -2483,7 +2481,7 @@
     <string name="bill_similar_supplier">به نظر %1$s است که در دفتر شما هست.</string>
     <string name="bill_use_existing">استفاده از %1$s</string>
     <string name="settled_title">حساب %1$s تسویه شد ✓</string>
-    <string name="settled_sub">%1$s · سپاس</string>
+    <string name="settled_sub">\u200F%1$s · سپاس</string>
     <string name="settled_send_card">فرستادن کارت تشکر</string>
     <string name="settled_check_desc">حساب تسویه شد</string>
     <string name="season_back_percent">%1$d%% برگشته</string>
@@ -2536,7 +2534,7 @@
     <string name="notif_backup_other_phone_title">پشتیبان‌گیری متوقف شد</string>
     <string name="notif_backup_other_phone_body">آخرین پشتیبان این مغازه از گوشی دیگری گرفته شده است. صفحهٔ پشتیبان را باز کنید و انتخاب کنید دفتر کدام گوشی بماند.</string>
     <string name="cash_paid_now">همین حالا نقد پرداخت شد</string>
-    <string name="cash_paid_recorded">%1$s نقد دریافت شد. فروش و پرداخت هر دو ثبت شد.</string>
+    <string name="cash_paid_recorded">\u200F%1$s نقد دریافت شد. فروش و پرداخت هر دو ثبت شد.</string>
     <!-- Business card: 24 designs and new contact fields (4 Oct 2026) -->
     <string name="biz_tpl_editorial">سردبیری</string>
     <string name="biz_tpl_seal">مهر</string>
@@ -2940,7 +2938,7 @@
     <string name="shop_missing_phone">تلفن</string>
     <string name="shop_missing_address">نشانی</string>
     <string name="shop_missing_logo">لوگو</string>
-    <string name="shop_missing_payment">QR پرداخت یا بانک</string>
+    <string name="shop_missing_payment">\u200FQR پرداخت یا بانک</string>
     <string name="shop_missing_stamp">مهر</string>
     <string name="shop_missing_signature">امضا</string>
     <string name="shop_sec_profile">پروفایل شما</string>
@@ -2950,7 +2948,7 @@
     <string name="shop_row_name_sub">نام فروشگاه، تلفن، نشانی</string>
     <string name="shop_row_stamp">مهر و امضا</string>
     <string name="shop_row_stamp_sub">روی فاکتور و صورت‌حساب</string>
-    <string name="shop_row_payment">QR پرداخت و بانک</string>
+    <string name="shop_row_payment">\u200FQR پرداخت و بانک</string>
     <string name="shop_row_payment_sub">تا مشتری به شما پرداخت کند</string>
     <string name="shop_row_trade">نوع فروشگاه</string>
     <string name="shop_row_money">واحد پول و تقویم</string>
@@ -3298,15 +3296,15 @@
     <string name="poster_closed_sorry">از زحمت پیش‌آمده پوزش می‌خواهیم</string>
     <string name="poster_kicker_custom">اطلاعیه</string>
     <string name="poster_every_day">هر روز</string>
-    <string name="poster_day_range">%1$s تا %2$s</string>
-    <string name="poster_time_range">%1$s تا %2$s</string>
+    <string name="poster_day_range">\u200F%1$s تا %2$s</string>
+    <string name="poster_time_range">\u200F%1$s تا %2$s</string>
     <string name="poster_day_closed">تعطیل</string>
     <string name="poster_friday_break">نماز جمعه</string>
     <string name="poster_reason_label">دلیل</string>
     <string name="poster_opens_again">بازگشایی</string>
     <string name="poster_tomorrow">فردا</string>
     <string name="poster_day_after">پس‌فردا</string>
-    <string name="poster_day_at_time">%1$s، %2$s</string>
+    <string name="poster_day_at_time">\u200F%1$s، %2$s</string>
     <string name="poster_reason_friday">نماز جمعه</string>
     <string name="poster_reason_eid">عید</string>
     <string name="poster_reason_wedding">عروسی در خانواده</string>
@@ -3422,7 +3420,7 @@
     <string name="poster_value_needed">اول آن را بنویسید</string>
     <string name="print_short">چاپ</string>
     <string name="calc_add_to_khata">افزودن به حساب</string>
-    <string name="calc_pick_party">%1$s: روی مشتری بزنید تا به حسابش اضافه شود</string>
+    <string name="calc_pick_party">\u200F%1$s: روی مشتری بزنید تا به حسابش اضافه شود</string>
     <string name="calc_khata_positive">فقط مبلغ بیشتر از صفر به حساب اضافه می‌شود.</string>
     <string name="calc_too_big">مبلغ خیلی بزرگ است: حداکثر %1$s.</string>
     <string name="stat_bills">فاکتورها</string>
@@ -3597,10 +3595,10 @@
     <string name="pos_posted">فروش %1$s ذخیره شد</string>
     <string name="pos_void">ابطال فروش</string>
     <string name="pos_void_reason">دلیل ابطال</string>
-    <string name="pos_void_confirm">%1$s باطل شود؟ ردیف‌های دفتر و صندوق به سطل می‌روند.</string>
+    <string name="pos_void_confirm">\u200F%1$s باطل شود؟ ردیف‌های دفتر و صندوق به سطل می‌روند.</string>
     <string name="pos_voided">باطل</string>
     <string name="pos_void_correct">ابطال و اصلاح</string>
-    <string name="pos_void_corrected">%1$s باطل شد. کالاهایش روی فاکتور است: اصلاح کنید، سپس فروش را تکمیل کنید.</string>
+    <string name="pos_void_corrected">\u200F%1$s باطل شد. کالاهایش روی فاکتور است: اصلاح کنید، سپس فروش را تکمیل کنید.</string>
     <string name="pos_void_till_busy">یک فاکتور روی پیشخوان باز است. اول آن را تکمیل کنید یا نگه دارید.</string>
     <string name="pos_status_done">انجام‌شده</string>
     <string name="pos_status_void">باطل</string>
@@ -3623,7 +3621,7 @@
     <string name="pos_receipt">رسید</string>
     <string name="pos_customer_pays_later">باقی به حساب %1$s</string>
     <string name="cash_category_sale">فروش</string>
-    <string name="pos_keys_help">F2 کالا · F4 تعداد · F6 تخفیف · F8 مشتری · F9 پرداخت · F12 تکمیل</string>
+    <string name="pos_keys_help">\u200FF2 کالا · F4 تعداد · F6 تخفیف · F8 مشتری · F9 پرداخت · F12 تکمیل</string>
 
     <!-- Products: barcode, cost, low stock, CSV, labels (POS Phase 2, 21 Oct 2026) -->
     <string name="product_barcode_hint">بارکد (اختیاری)</string>
@@ -3632,7 +3630,10 @@
     <string name="product_cost_hint">قیمت خرید (اختیاری)</string>
     <string name="product_low_stock_hint">هشدار در موجودی (اختیاری)</string>
     <string name="product_barcode_taken">این بارکد قبلاً روی %1$s است</string>
-    <string name="na_low_stock">موجودی %1$s کالا کم است</string>
+    <plurals name="na_low_stock">
+        <item quantity="one">موجودی %1$d کالا کم است</item>
+        <item quantity="other">موجودی %1$d کالا کم است</item>
+    </plurals>
     <string name="products_export">خروجی CSV</string>
     <string name="products_import">ورودی CSV</string>
     <string name="products_labels">چاپ برچسب</string>
@@ -3687,7 +3688,7 @@
     <string name="staff_role_none">بدون ورود</string>
     <string name="staff_role_manager">مدیر</string>
     <string name="staff_role_cashier">صندوقدار</string>
-    <string name="staff_pin">پین (4–8 رقم)</string>
+    <string name="staff_pin">پین (\u20664–8\u2069 رقم)</string>
     <string name="staff_pin_keep">برای حفظ پین خالی بگذارید</string>
     <string name="staff_pin_invalid">پین 4 تا 8 رقم است</string>
     <string name="access_owner">مالک</string>
@@ -3728,7 +3729,7 @@
     <string name="adjust_reason_theft">سرقت / گمشده</string>
     <string name="adjust_reason_other">دیگر</string>
     <string name="stock_valuation">ارزش موجودی</string>
-    <string name="stock_valuation_known">%1$s از %2$s کالا قیمت خرید دارند</string>
+    <string name="stock_valuation_known">\u200F%1$s از %2$s کالا قیمت خرید دارند</string>
     <string name="stock_low_title">موجودی کم</string>
     <string name="stock_adjustments">اصلاح‌ها</string>
     <string name="po_title">سفارش‌های خرید</string>
@@ -3876,7 +3877,7 @@
     <string name="counter_prices_include_tax">قیمت‌ها مالیات را دارند</string>
     <string name="counter_prices_include_tax_help">روشن: مالیات کالا داخل قیمت آن است و رسید مقدارش را می‌گوید. خاموش: در صندوق روی قیمت افزوده می‌شود. درصد مالیات هر کالا روی خود کالا تعیین می‌شود.</string>
     <string name="expiry_write_off">حذف از موجودی</string>
-    <string name="expiry_write_off_confirm">%1$s از %2$s به‌عنوان تاریخ‌گذشته حذف شود؟ موجودی همین‌قدر کم می‌شود و گزارش نگه می‌دارد چه کسی این کار را کرد.</string>
+    <string name="expiry_write_off_confirm">\u200F%1$s از %2$s به‌عنوان تاریخ‌گذشته حذف شود؟ موجودی همین‌قدر کم می‌شود و گزارش نگه می‌دارد چه کسی این کار را کرد.</string>
     <string name="expiry_written_off">حذف شد</string>
     <string name="expiry_nothing_left">از این بچ چیزی نمانده</string>
     <string name="expiry_left">مانده: %1$s</string>
@@ -3900,7 +3901,7 @@
     <string name="shift_already_open">این شخص از قبل یک شیفت باز دارد</string>
     <string name="shift_open_now">اکنون باز</string>
     <string name="shift_recent">شیفت‌های اخیر</string>
-    <string name="shift_hours">%1$s ساعت</string>
+    <string name="shift_hours">\u200F%1$s ساعت</string>
     <string name="shift_week_hours">ساعت‌ها، 7 روز گذشته</string>
     <string name="shift_closed">شیفت بسته شد</string>
     <string name="shift_of">شیفت: %1$s</string>
@@ -3921,9 +3922,9 @@
     <string name="srep_chart_top">بیشترین: %1$s</string>
     <string name="aging_title">بدهی‌ها بر اساس مدت</string>
     <string name="aging_help">آنچه هنوز مانده است، بر اساس اینکه چه مدت پیش داده شده. پرداخت اول قدیمی‌ترین را صاف می‌کند؛ هر مبلغی بیش از 90 روز تماس می‌خواهد.</string>
-    <string name="aging_0_30">0–30 روز</string>
-    <string name="aging_31_60">31–60 روز</string>
-    <string name="aging_61_90">61–90 روز</string>
+    <string name="aging_0_30">\u20660–30\u2069 روز</string>
+    <string name="aging_31_60">\u206631–60\u2069 روز</string>
+    <string name="aging_61_90">\u206661–90\u2069 روز</string>
     <string name="aging_90">بیش از 90 روز</string>
     <string name="aging_none">هیچ مبلغی باقی نیست</string>
     <string name="aging_oldest">قدیمی‌ترین: %1$s</string>
@@ -3939,25 +3940,25 @@
     <string name="loyalty_used">امتیاز استفاده‌شده: %1$s (−%2$s)</string>
     <string name="loyalty_earned">امتیاز کسب‌شده: %1$s · اکنون %2$s</string>
     <string name="scale_section">برچسب‌های ترازو</string>
-    <string name="scale_prefix">پیشوند برچسب (20–29)</string>
+    <string name="scale_prefix">پیشوند برچسب (\u206620–29\u2069)</string>
     <string name="scale_price">برچسب قیمت را دارد (نه وزن را)</string>
     <string name="scale_help">برچسب ترازو 13 رقم است: پیشوند، کد 5 رقمی کالا در ترازو، وزن به گرم (یا قیمت) و یک رقم کنترل. کد ترازو را در خانهٔ بارکد کالا بنویسید.</string>
     <string name="pos_items">کالاها</string>
     <string name="pos_ticket">فاکتور</string>
     <string name="pos_all">همه</string>
-    <string name="pos_choose_variant">%1$s: کدام؟</string>
+    <string name="pos_choose_variant">\u200F%1$s: کدام؟</string>
     <string name="product_variant_of">گونه‌ای از (کالای اصلی)</string>
     <string name="product_variant">گونه (اندازه، رنگ، طعم)</string>
     <string name="product_variant_help">گونه‌ها کالاهای جداگانه‌اند — با قیمت، بارکد و موجودی خود — که در شبکهٔ کالاهای صندوق زیر کالای اصلی کنار هم نشان داده می‌شوند.</string>
     <string name="cd_title">صفحهٔ مشتری</string>
     <string name="cd_scan">برای پرداخت اسکن کنید</string>
-    <string name="cd_qr_note">QR مبلغ را ندارد: پیش از پرداخت، مبلغ را در گوشی خود بررسی کنید.</string>
+    <string name="cd_qr_note">\u200FQR مبلغ را ندارد: پیش از پرداخت، مبلغ را در گوشی خود بررسی کنید.</string>
     <string name="cd_welcome">خوش آمدید</string>
     <string name="cd_change">پول برگشتی: %1$s</string>
     <string name="transfer_title">ارسال موجودی به فروشگاه دیگر</string>
     <string name="transfer_to">به کدام فروشگاه</string>
     <string name="transfer_help">کالا از موجودی این فروشگاه خارج و به موجودی فروشگاه دیگر وارد می‌شود، با تطبیق بارکد و در غیر این صورت نام (کالایی که آنجا نیست افزوده می‌شود). هر دو دفتر یک ردیف با همان شماره نگه می‌دارند.</string>
-    <string name="transfer_done">%1$s به %2$s ارسال شد</string>
+    <string name="transfer_done">\u200F%1$s به %2$s ارسال شد</string>
     <string name="adjust_reason_transfer">انتقال</string>
     <string name="audit_transfer_out">موجودی به فروشگاه دیگر ارسال شد</string>
     <string name="audit_transfer_in">موجودی از فروشگاه دیگر رسید</string>
@@ -3968,12 +3969,13 @@
     <string name="merge_title">فقط موارد تازه را اضافه کن</string>
     <string name="merge_help">همه‌چیز این دفتر می‌ماند و آنچه نسخه دارد و اینجا نیست افزوده می‌شود — ثبت‌ها، صندوق، فاکتورها، مرجوعی‌ها، فاکتورهای تأمین‌کننده، چک‌ها — با تطبیق شناسهٔ هر ردیف، هرگز با مبلغ. اینجا چیزی تغییر نمی‌کند یا حذف نمی‌شود.</string>
     <string name="merge_preview">افزوده می‌شود: %1$s ثبت، %2$s ردیف صندوق، %3$s فاکتور صندوق، %4$s سابقهٔ دیگر؛ %5$s مشتری تازه، %6$s کالای تازه.</string>
-    <string name="merge_changed">%1$s ردیف در نسخه هم تغییر کرده یا حذف شده: این دفتر نسخهٔ خود را نگه می‌دارد.</string>
+    <string name="merge_changed">\u200F%1$s ردیف در نسخه هم تغییر کرده یا حذف شده: این دفتر نسخهٔ خود را نگه می‌دارد.</string>
     <string name="merge_written_twice">در هر دو نسخه تسویه شده: %1$s چک یا سفارش. یک پرداخت یا فاکتور می‌ماند و دیگری به سطل بازیافت می‌رود.</string>
     <string name="merge_cheque_bounced">برگشت‌خورده در یکی از نسخه‌ها: %1$s چک. اینجا هم برگشتی حساب می‌شوند و پرداخت ثبت‌شده برای آن‌ها به سطل بازیافت می‌رود.</string>
+    <string name="merge_cheque_taken_back">وصول پس‌گرفته‌شده در نسخه: %1$s چک. اینجا هم در انتظار می‌شوند و پرداخت ثبت‌شده برای هر کدام به سطل بازیافت می‌رود.</string>
     <string name="merge_returned_twice">کالای برگشتی در هر دو نسخه، بیشتر از فروش: %1$s فاکتور پیشخوان. بعداً بررسی کنید.</string>
     <string name="merge_other_shop">نام نسخه %1$s است — بررسی کنید که دفتر همین فروشگاه باشد.</string>
-    <string name="merge_done">%1$s ردیف از نسخه افزوده شد (%2$s شماره‌گذاری دوباره).</string>
+    <string name="merge_done">\u200F%1$s ردیف از نسخه افزوده شد (%2$s شماره‌گذاری دوباره).</string>
     <string name="merge_nothing">نسخه چیزی ندارد که این دفتر نداشته باشد.</string>
     <string name="merge_too_old">این نسخه از نسخهٔ قدیمی‌تر برنامه است و شناسهٔ ردیف ندارد: فقط می‌تواند جای دفتر را بگیرد.</string>
     <string name="merge_unrelated">این نسخه با این دفتر هیچ اشتراکی ندارد — دفتر دیگری است. فقط می‌تواند جای آن را بگیرد.</string>
@@ -4026,6 +4028,7 @@
     <string name="audit_import">ورودی</string>
     <string name="audit_bill_deleted">فاکتور حذف شد</string>
     <string name="audit_bill_edited">فاکتور تغییر کرد</string>
+    <string name="audit_bill_line_removed">یک کالا از فاکتور برداشته شد</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">تغییر روز پرداخت بعدی</string>
@@ -4041,7 +4044,7 @@
     <string name="entry_linked_title">آن را همان‌جا که ساخته شد تغییر دهید</string>
     <string name="entry_linked_bill">این ثبت را فاکتور تأمین‌کننده نوشته است. فاکتور را تغییر دهید یا حذف کنید، دفتر هم همراه آن تغییر می‌کند.</string>
     <string name="entry_linked_plan">این ثبت را قسط یک برنامه پرداخت نوشته است. برای اصلاح، اول برنامه را از برنامه‌های پرداخت حذف کنید (پرداخت‌هایش در دفتر می‌ماند)، بعد این ثبت را تغییر دهید.</string>
-    <string name="entry_linked_cheque">این ثبت را چکی که وصول شده نوشته است. برای تغییر، اول آن چک را در صفحهٔ چک‌ها حذف کنید، سپس این ثبت را.</string>
+    <string name="entry_linked_cheque">این ثبت را چکی که وصول شده نوشته است. برای برداشتن آن، چک را در صفحهٔ چک‌ها باز کنید و «پس گرفتن وصول» را بزنید.</string>
     <string name="entry_linked_sale">این ثبت را یک فروش صندوق نوشته است. فروش را باطل کنید یا برگشت ثبت کنید.</string>
     <string name="entry_linked_return">این ثبت را یک برگشت نوشته است. به جای آن برگشت را باطل کنید.</string>
     <string name="pos_return_void_day_closed">روزِ این برگشت بسته شده است، پس باطل نمی‌شود. به جای آن، کالا را در یک فروش تازه ثبت کنید.</string>
@@ -4077,7 +4080,7 @@
 
     <!-- Own digits on printed sheets, offered for Arabic, Sindhi, Farsi and Bengali (21 Oct 2026) -->
     <string name="print_native_digits">ارقام فارسی در چاپ</string>
-    <string name="print_native_digits_help">فاکتورها، صورت‌حساب‌ها و گزارش‌ها با ۱۲۳ به جای 123 چاپ می‌شوند. صفحه و آنچه تایپ می‌کنید 0-9 می‌ماند.</string>
+    <string name="print_native_digits_help">فاکتورها، صورت‌حساب‌ها و گزارش‌ها با ۱۲۳ به جای 123 چاپ می‌شوند. صفحه و آنچه تایپ می‌کنید \u20660-9\u2069 می‌ماند.</string>
 
     <!-- The shop's country (21 Oct 2026): WhatsApp code, tax name, week, calendar, wallets follow it -->
     <string name="bp_country">کشور</string>
@@ -4127,15 +4130,15 @@
     <string name="live_pc_relay_ok">رله‌ی اینترنتی: کار می‌کند (آخرین دور %1$s).</string>
     <string name="live_pc_relay_down">رله‌ی اینترنتی: پاسخ نمی‌دهد (%1$s). در مغازه وای‌فای بدون آن کار می‌کند.</string>
     <string name="live_pair_other_phone">این دفتر هم‌اکنون با گوشی «%1$s» کار می‌کند. جایگزینی، آن گوشی را متوقف می‌کند. یک دفتر = یک گوشی و یک رایانه: برای نگه داشتن هر دو گوشی، این گوشی را به‌عنوان کسب‌وکار جدید اضافه کنید.</string>
-    <string name="na_sync_conflict">%1$s ثبت هم‌زمان در هر دو دستگاه تغییر کرد</string>
+    <string name="na_sync_conflict">\u200F%1$s ثبت هم‌زمان در هر دو دستگاه تغییر کرد</string>
     <string name="na_sync_conflict_sub">مبلغ نگه‌داشته‌شده شاید آن نباشد که می‌خواستید. همگام‌سازی زنده ← چه چیزی تغییر کرد را ببینید.</string>
     <string name="live_status_update_both">دستگاه دیگر نسخه‌ی جدیدتری از برنامه دارد (%1$s). این دستگاه را به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
-    <string name="live_skew_this">%1$s نسخه‌ی جدیدتری از برنامه دارد (%2$s؛ روی این دستگاه: %3$s). برنامه را روی این دستگاه به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
-    <string name="live_skew_other">%1$s نسخه‌ی قدیمی‌تری از برنامه دارد (%2$s؛ روی این دستگاه: %3$s). برنامه را روی %1$s به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
-    <string name="live_skew_unknown">%1$s نسخه‌ای از برنامه دارد که این دستگاه نمی‌تواند با آن همگام شود. برنامه را روی هر دو دستگاه به‌روز کنید.</string>
-    <string name="live_skew_pc_this">%1$s نسخه‌ی جدیدتری از برنامه دارد (%2$s؛ روی این رایانه: %3$s). برنامه را روی این رایانه به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
-    <string name="live_skew_pc_other">%1$s نسخه‌ی قدیمی‌تری از برنامه دارد (%2$s؛ روی این رایانه: %3$s). برنامه را روی %1$s به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
-    <string name="live_skew_pc_unknown">%1$s نسخه‌ای از برنامه دارد که این رایانه نمی‌تواند با آن همگام شود. برنامه را روی هر دو دستگاه به‌روز کنید.</string>
+    <string name="live_skew_this">\u200F%1$s نسخه‌ی جدیدتری از برنامه دارد (%2$s؛ روی این دستگاه: %3$s). برنامه را روی این دستگاه به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
+    <string name="live_skew_other">\u200F%1$s نسخه‌ی قدیمی‌تری از برنامه دارد (%2$s؛ روی این دستگاه: %3$s). برنامه را روی %1$s به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
+    <string name="live_skew_unknown">\u200F%1$s نسخه‌ای از برنامه دارد که این دستگاه نمی‌تواند با آن همگام شود. برنامه را روی هر دو دستگاه به‌روز کنید.</string>
+    <string name="live_skew_pc_this">\u200F%1$s نسخه‌ی جدیدتری از برنامه دارد (%2$s؛ روی این رایانه: %3$s). برنامه را روی این رایانه به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
+    <string name="live_skew_pc_other">\u200F%1$s نسخه‌ی قدیمی‌تری از برنامه دارد (%2$s؛ روی این رایانه: %3$s). برنامه را روی %1$s به‌روز کنید؛ تا آن زمان تغییراتش منتظر می‌ماند.</string>
+    <string name="live_skew_pc_unknown">\u200F%1$s نسخه‌ای از برنامه دارد که این رایانه نمی‌تواند با آن همگام شود. برنامه را روی هر دو دستگاه به‌روز کنید.</string>
     <string name="live_skew_kind_schema">نسخه‌ی داده %1$s</string>
     <string name="live_skew_kind_protocol">نسخه‌ی همگام‌سازی %1$s</string>
     <string name="live_skew_other_device">دستگاه دیگر</string>
@@ -4148,7 +4151,7 @@
     <string name="live_sent">فرستاده شد. روی رایانه «بله» را بزنید تا دفترش با دفتر این گوشی جایگزین شود.</string>
     <string name="live_receive">گرفتن دفتر مغازه روی این گوشی</string>
     <string name="live_receive_steps">روی گوشی‌ای که دفتر مغازه را دارد، پشتیبان‌گیری ← همگام‌سازی زنده با رایانه ← اتصال به رایانه را باز کنید و این کد را اسکن کنید. هر دو گوشی باید روی یک وای‌فای باشند. این پنجره 15 دقیقه منتظر می‌ماند.</string>
-    <string name="live_receive_offer">«%1$s» می‌خواهد دفتر مغازه را به این گوشی بدهد.\n\nکد: %2$s — همین چهار رقم باید روی آن گوشی هم دیده شود.\n\nدفتر خود این گوشی با دفتر مغازه جایگزین می‌شود. پس از آن، گوشی‌ها از راه رله‌ی اینترنتی یک دفتر را با هم نگه می‌دارند.</string>
+    <string name="live_receive_offer">\u200F«%1$s» می‌خواهد دفتر مغازه را به این گوشی بدهد.\n\nکد: %2$s — همین چهار رقم باید روی آن گوشی هم دیده شود.\n\nدفتر خود این گوشی با دفتر مغازه جایگزین می‌شود. پس از آن، گوشی‌ها از راه رله‌ی اینترنتی یک دفتر را با هم نگه می‌دارند.</string>
     <string name="live_receive_done">انجام شد. این گوشی اکنون دفتر مغازه را همراه دستگاه‌های دیگرش نگه می‌دارد.</string>
     <string name="live_receive_no_wifi">این گوشی به هیچ وای‌فایی وصل نیست. به وای‌فای مغازه وصل شوید و دوباره تلاش کنید.</string>
     <string name="live_sent_phone">فرستاده شد. روی گوشی دیگر بله را بزنید تا این دفتر را بگیرد. سپس دو گوشی از راه رله‌ی اینترنتی به هم می‌رسند.</string>
@@ -4162,7 +4165,7 @@
     <string name="live_join_new_business">پیوستن به‌عنوان کسب‌وکار جدید</string>
     <string name="live_devices">دستگاه‌های متصل</string>
     <string name="live_remove">حذف</string>
-    <string name="live_remove_confirm">%1$s حذف شود؟ همگام‌سازی آن با این رایانه متوقف می‌شود. دفتر خودش همان‌طور می‌ماند. دستگاه گمشده کلید دفتر را نگه می‌دارد و هنوز به رله دسترسی دارد؛ برای قطع کامل، همگام‌سازی زنده را متوقف کنید و دستگاه‌های باقی‌مانده را دوباره جفت کنید.</string>
+    <string name="live_remove_confirm">\u200F%1$s حذف شود؟ همگام‌سازی آن با این رایانه متوقف می‌شود. دفتر خودش همان‌طور می‌ماند. دستگاه گمشده کلید دفتر را نگه می‌دارد و هنوز به رله دسترسی دارد؛ برای قطع کامل، همگام‌سازی زنده را متوقف کنید و دستگاه‌های باقی‌مانده را دوباره جفت کنید.</string>
     <string name="live_needs_owner">وصل کردن یک دستگاه به همگام‌سازی زنده به PIN مالک نیاز دارد.</string>
     <string name="live_badge">زنده · %1$s</string>
     <string name="live_conflicts_show">ببینید چه تغییر کرد</string>
@@ -4183,7 +4186,7 @@
     <string name="live_devices_none">هنوز هیچ دستگاه دیگری به این دفتر وصل نشده.</string>
     <string name="live_device_seen">آخرین بار دیده شد: %1$s</string>
     <string name="live_device_never">هنوز خبری از آن نرسیده</string>
-    <string name="live_remove_confirm_phone">%1$s از این دفتر حذف شود؟ این گوشی دیگر با آن همگام نمی‌شود. دفتر خودش همان‌طور می‌ماند؛ برای همگام‌سازی دوباره، آن را دوباره وصل کنید. دستگاه گمشده کلید دفتر را نگه می‌دارد و هنوز به رله دسترسی دارد؛ برای قطع کامل، همگام‌سازی زنده را متوقف کنید و دستگاه‌های باقی‌مانده را دوباره جفت کنید.</string>
+    <string name="live_remove_confirm_phone">\u200F%1$s از این دفتر حذف شود؟ این گوشی دیگر با آن همگام نمی‌شود. دفتر خودش همان‌طور می‌ماند؛ برای همگام‌سازی دوباره، آن را دوباره وصل کنید. دستگاه گمشده کلید دفتر را نگه می‌دارد و هنوز به رله دسترسی دارد؛ برای قطع کامل، همگام‌سازی زنده را متوقف کنید و دستگاه‌های باقی‌مانده را دوباره جفت کنید.</string>
     <string name="live_conflicts_none">هیچ چیزی هم‌زمان روی دو دستگاه تغییر نکرده است.</string>
     <string name="live_why_other_computer">رایانهٔ دیگری پاسخ داد، نه رایانه‌ای که این گوشی به آن وصل است. رایانه را دوباره وصل کنید</string>
     <string name="live_why_other_book">دستگاه دیگر دفتر دیگری دارد. آن را دوباره وصل کنید</string>
@@ -4192,11 +4195,11 @@
     <string name="live_why_error">روی این گوشی خطایی رخ داد. کمی بعد دوباره امتحان می‌شود</string>
     <string name="live_why_day_limit">سقف امروزِ رله پر شد</string>
     <string name="live_why_relay_full">رله الان پر است</string>
-    <string name="drive_plan_replace">%1$s: جای دفتر %2$s را در این گوشی می‌گیرد.</string>
-    <string name="drive_plan_new">%1$s: به‌عنوان یک فروشگاه تازه می‌آید. %2$s در این گوشی فروشگاه دیگری است و همان‌طور می‌ماند.</string>
-    <string name="drive_plan_fresh">%1$s: به‌عنوان یک فروشگاه در این گوشی برمی‌گردد.</string>
-    <string name="drive_plan_live">%1$s با دستگاه دیگری همگام زنده است. جایگزین کردنش همگام‌سازی زنده را متوقف می‌کند؛ بعد از آن دو را دوباره وصل کنید.</string>
-    <string name="drive_plan_unreadable">%1$s: از Drive خوانده نشد. همان‌طور که هست می‌ماند.</string>
+    <string name="drive_plan_replace">\u200F%1$s: جای دفتر %2$s را در این گوشی می‌گیرد.</string>
+    <string name="drive_plan_new">\u200F%1$s: به‌عنوان یک فروشگاه تازه می‌آید. %2$s در این گوشی فروشگاه دیگری است و همان‌طور می‌ماند.</string>
+    <string name="drive_plan_fresh">\u200F%1$s: به‌عنوان یک فروشگاه در این گوشی برمی‌گردد.</string>
+    <string name="drive_plan_live">\u200F%1$s با دستگاه دیگری همگام زنده است. جایگزین کردنش همگام‌سازی زنده را متوقف می‌کند؛ بعد از آن دو را دوباره وصل کنید.</string>
+    <string name="drive_plan_unreadable">\u200F%1$s: از Drive خوانده نشد. همان‌طور که هست می‌ماند.</string>
     <string name="live_pair_other_business">دفتر این گوشی هم‌اکنون در کسب‌وکار «%1$s» روی این رایانه به‌صورت زنده همگام است. همان کسب‌وکار را باز کنید: نسخهٔ دوم در اینجا کم‌کم با آن ناهمسان می‌شود.</string>
     <string name="fc_look_in">جستجو در:</string>
     <string name="fc_folder_name">پوشه:</string>
@@ -4219,7 +4222,7 @@
     <string name="read_failed">دفتر شما خوانده نشد. چیزی از بین نرفته است. دوباره تلاش کنید.</string>
     <string name="range_7_days">7 روز گذشته</string>
     <string name="range_30_days">30 روز گذشته</string>
-    <string name="plan_you_owe_them">شما %1$s به او بدهکارید. برنامه پرداخت برای پولی است که از دیگران طلب دارید.</string>
+    <string name="plan_you_owe_them">من %1$s به او بدهکارم. برنامه پرداخت برای پولی است که طلب من است.</string>
     <string name="plan_reopen">باز کردن دوباره</string>
     <string name="plan_close_confirm">این برنامه کامل علامت بخورد؟ پرداخت‌شده %1$s، مانده %2$s.</string>
     <string name="pick_which_party">دو حساب به نام %1$s هست. حساب درست را از فهرست انتخاب کنید.</string>
@@ -4231,7 +4234,7 @@
     <string name="copy_failed_title">از %1$s نسخه روزانه ساخته نشده است</string>
     <string name="copy_failed_space">حافظه پر است. کمی فضا خالی کنید تا هر روز از دفترتان نسخه گرفته شود.</string>
     <string name="copy_failed_other">نسخه نوشته نشد. نسخه‌های روزانه را باز کنید و دوباره تلاش کنید.</string>
-    <string name="shop_damaged_title">%1$s نیاز به رسیدگی دارد</string>
+    <string name="shop_damaged_title">\u200F%1$s نیاز به رسیدگی دارد</string>
     <string name="drive_not_reached">دسترسی به Google Drive ممکن نشد. پشتیبان شما هنوز بررسی نشده است. اینترنت را بررسی و دوباره تلاش کنید.</string>
     <string name="drive_disconnect_ask">اتصال Google Drive قطع شود؟ پشتیبان‌گیری خودکار تا اتصال دوباره متوقف می‌شود. پشتیبان‌های موجود در Drive همان‌جا می‌مانند.</string>
     <string name="restore_photos_missing">عکس‌های این‌ها بازگردانی نشد: %1$s</string>
@@ -4267,7 +4270,7 @@
     <string name="invoice_line_incomplete">ردیف %1$d کامل نیست. نام، مقدار و نرخ آن را بنویسید.</string>
     <string name="doc_no_phone">روی این سند شماره‌ای نیست. ویرایشش کنید و شماره تلفن را بیفزایید.</string>
     <string name="doc_already_gone">این سند قبلاً لغو یا حذف شده است.</string>
-    <string name="doc_number_used">%1$s قبلاً روی سند دیگری به کار رفته است. باز هم ذخیره شود؟</string>
+    <string name="doc_number_used">\u200F%1$s قبلاً روی سند دیگری به کار رفته است. باز هم ذخیره شود؟</string>
     <string name="doc_saved">ذخیره شد: %1$s</string>
     <string name="doc_details">مشخصات سند</string>
     <string name="profile_kept_at_once">تغییر این کلیدها همان لحظه ذخیره می‌شود.</string>
@@ -4279,8 +4282,10 @@
     <string name="bell_count">اعلان‌ها، %1$d</string>
     <string name="filter_nothing_found">چیزی با این فیلتر پیدا نشد.</string>
     <string name="business_more">گزینه‌های بیشتر برای %1$s</string>
-    <string name="followup_people">%1$d نفر · %2$s برای وصول</string>
-    <string name="report_people">%1$d مشتری · %2$d تأمین‌کننده</string>
+    <plurals name="followup_people">
+        <item quantity="one">%1$d نفر · %2$s برای وصول</item>
+        <item quantity="other">%1$d نفر · %2$s برای وصول</item>
+    </plurals>
     <string name="due_cheques_split">%1$d برای واگذاری به بانک · %2$d چک شما نقد می‌شود</string>
     <string name="pay_date">تاریخ پرداخت</string>
     <string name="pay_counts_in">حساب می‌شود در: %1$s</string>
@@ -4311,16 +4316,18 @@
     <string name="seal_gave_up">بی‌پاسخ</string>
     <string name="step_done">انجام شد</string>
     <string name="rate_missing_ask">نرخ این‌ها نوشته نشده: %1$s. باز هم ذخیره شود؟ بدهی شما کمتر ثبت می‌شود.</string>
-    <string name="line_unreadable">%1$s: این مقدار یا نرخ خوانده نشد.</string>
+    <string name="line_unreadable">\u200F%1$s: این مقدار یا نرخ خوانده نشد.</string>
     <string name="bill_total_box">جمع فاکتور</string>
     <string name="order_close_ask">سفارش %1$s بسته شود؟ دوباره باز نمی‌شود.</string>
     <string name="order_mark_sent">علامت‌گذاری به‌عنوان فرستاده‌شده</string>
     <string name="pos_back_to_ticket">بازگشت به فاکتور</string>
     <string name="held_count">نگه‌داشته (%1$d)</string>
     <string name="search_products">جستجوی محصولات</string>
-    <string name="order_items_count">%1$d قلم</string>
     <string name="close_app_ask">این فاکتور تمام نشده است. باز هم بسته شود؟</string>
-    <string name="clear_ticket_ask">این فاکتور با %1$d قلم خالی شود؟</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="one">این فاکتور با %1$d قلم خالی شود؟</item>
+        <item quantity="other">این فاکتور با %1$d قلم خالی شود؟</item>
+    </plurals>
     <string name="entry_removed">این ثبت دیگر در دفتر نیست.</string>
     <string name="home_no_entries">هنوز ثبتی نیست.</string>
     <string name="loading_quiet">یک لحظه…</string>
@@ -4345,7 +4352,7 @@
     <string name="poster_time_bad">زمان را این‌طور بنویسید: 9:00</string>
     <string name="poster_break_starts">شروع وقفه</string>
     <string name="poster_break_ends">پایان وقفه</string>
-    <string name="file_replace_ask">%1$s از قبل وجود دارد. جایگزین شود؟</string>
+    <string name="file_replace_ask">\u200F%1$s از قبل وجود دارد. جایگزین شود؟</string>
     <string name="business_delete_busy">فایل این مغازه در برنامه دیگری باز است. آن را ببندید و دوباره تلاش کنید.</string>
     <string name="wifi_pc_save_failed">دفتر رسید اما ذخیره نشد.</string>
     <string name="too_long_not_printed">خیلی بلند است: پایان آن چاپ نمی‌شود.</string>
@@ -4358,7 +4365,7 @@
     <string name="faq_a_delete_pc">سطل بازیافت، در منوی «بیشتر» در بالا. مشتریان و ثبت‌های حذف‌شده آنجا می‌مانند و برمی‌گردند.</string>
     <string name="report_crash_included_pc">— سابقهٔ فنی خرابی (به‌طور خودکار روی رایانهٔ شما ذخیره شده، برای یافتن اشکال ضمیمه شد):</string>
     <string name="seal_choice_help_pc">در پایان هر فاکتور و صورت‌حساب یک مهر می‌آید، با تاریخ و شمارهٔ برگه.</string>
-    <string name="bp_qr_help_pc">QR پرداخت شما، برای فاکتورها و صورت‌حساب‌ها.</string>
+    <string name="bp_qr_help_pc">\u200FQR پرداخت شما، برای فاکتورها و صورت‌حساب‌ها.</string>
     <string name="rate_list_none_pc">هنوز هیچ محصولی قیمت ندارد. «محصولات و موجودی» را باز کنید، یک محصول و سپس «ویرایش مشخصات» را انتخاب کنید و قیمت نقدی یا نسیه را وارد کنید.</string>
     <string name="bill_photo_attached_pc">فاکتور پیوست شد — برای تغییر کلیک کنید</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4394,7 +4401,7 @@
     <string name="audit_shop_details">مشخصات مغازه تغییر کرد</string>
     <string name="notif_open_to_see">برای دیدن، برنامه را باز کنید.</string>
     <string name="drive_fail_storage">فضای Google شما پر است، پس پشتیبان تازه ساخته نشد. در حساب Google خود کمی فضا خالی کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
-    <string name="drive_fail_permission">Google Drive دیگر به این برنامه اجازه نمی‌دهد. در بخش پشتیبان‌گیری دوباره Google Drive را وصل کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
+    <string name="drive_fail_permission">\u200FGoogle Drive دیگر به این برنامه اجازه نمی‌دهد. در بخش پشتیبان‌گیری دوباره Google Drive را وصل کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
     <string name="drive_fail_signin">ورود شما به Google پایان یافته است. در بخش پشتیبان‌گیری دوباره وارد شوید. پشتیبان قبلی شما دست‌نخورده است.</string>
     <string name="drive_fail_phone_full">این گوشی جایی برای ساختن پشتیبان ندارد. کمی فضا خالی کنید و دوباره تلاش کنید.</string>
     <string name="drive_fail_other">پشتیبان‌گیری در Google Drive انجام نشد (%1$s). پشتیبان قبلی شما دست‌نخورده است.</string>
@@ -4429,14 +4436,14 @@
     <string name="live_give_sending">در حال دادن دفتر به «%1$s»…</string>
     <string name="live_give_sent">دفتر به «%1$s» رسید.\n\nکد: %2$s — گوشی همین چهار رقم را نشان می‌دهد. پس از تأیید صاحبش در آنجا، تا 15 دقیقه، به این دفتر می‌پیوندد.</string>
     <string name="live_give_failed">دفتر به گوشی نرسید. کد تازه‌ای بسازید و دوباره اسکن کنید.</string>
-    <string name="live_give_ask">«%1$s» (%2$s) دفتر این رایانه را می‌خواهد. فقط اگر گوشی خودتان است اجازه دهید.</string>
+    <string name="live_give_ask">\u200F«%1$s» (%2$s) دفتر این رایانه را می‌خواهد. فقط اگر گوشی خودتان است اجازه دهید.</string>
     <string name="live_give_allow">اجازه</string>
     <string name="live_give_refuse">رد</string>
     <string name="live_give_new_code">کد تازه</string>
     <string name="live_give_code_wrong_place">این کد دفتر رایانه را به یک گوشی می‌دهد. برای گرفتنش پشتیبان‌گیری ← گرفتن دفتر مغازه روی این گوشی ← اسکن کد رایانه را باز کنید.</string>
     <string name="live_receive_scan_pc">اسکن کد رایانه</string>
     <string name="live_receive_not_give">این کد دادن دفتر رایانه نیست. روی رایانه بیشتر ← همگام‌سازی زنده ← این دفتر را به یک گوشی بدهید را باز کنید و کدی را که نشان می‌دهد اسکن کنید.</string>
-    <string name="live_receive_offer_pc">«%1$s» (رایانه) می‌خواهد دفتر مغازه را به این گوشی بدهد.\n\nکد: %2$s — همین چهار رقم باید روی رایانه هم دیده شود.\n\nدفتر خود این گوشی با دفتر مغازه جایگزین می‌شود. پس از آن، این گوشی و رایانه از راه وای‌فای مغازه و رله‌ی اینترنتی یک دفتر را با هم نگه می‌دارند.</string>
+    <string name="live_receive_offer_pc">\u200F«%1$s» (رایانه) می‌خواهد دفتر مغازه را به این گوشی بدهد.\n\nکد: %2$s — همین چهار رقم باید روی رایانه هم دیده شود.\n\nدفتر خود این گوشی با دفتر مغازه جایگزین می‌شود. پس از آن، این گوشی و رایانه از راه وای‌فای مغازه و رله‌ی اینترنتی یک دفتر را با هم نگه می‌دارند.</string>
     <string name="live_receive_pc_refused">رایانه دفترش را نداد. کدش فقط یک بار کار می‌کند، و تنها تا وقتی پنجره‌ی همگام‌سازی زنده باز است: آنجا کد تازه‌ای بسازید و اسکنش کنید.</string>
     <string name="live_receive_pc_unreachable">به رایانه نرسید. بررسی کنید هر دو روی یک وای‌فای باشند، پنجره‌ی همگام‌سازی زنده روی رایانه باز باشد و ویندوز به روشن خاتا اجازه‌ی شبکه داده باشد.</string>
     <string name="report_sync_notes_included">— یادداشت‌های همگام‌سازی زنده (خرابی نیست: مشکلاتی که همگام‌سازی زنده از آن‌ها گذشت و دوباره تلاش کرد؛ بدون نام، مبلغ یا کلید):</string>
@@ -4495,7 +4502,7 @@
     <string name="order_paste_check">از پیام خوانده شد: پیش از ذخیره، هر کالا، مقدار و نرخ را بررسی کنید.</string>
     <string name="order_paste_none">هیچ کالایی از پیام خوانده نشد. فقط سطرهای سفارش را کپی کنید و دوباره امتحان کنید.</string>
     <string name="doc_accept">علامت «تأیید شده»</string>
-    <string name="doc_cancel_confirm">%1$s لغو شود؟ با شماره خود در سوابق می‌ماند و پس از آن قابل تغییر نیست.</string>
+    <string name="doc_cancel_confirm">\u200F%1$s لغو شود؟ با شماره خود در سوابق می‌ماند و پس از آن قابل تغییر نیست.</string>
     <string name="audit_doc_converted">سند تبدیل شد</string>
     <string name="audit_doc_accepted">سند تأیید شد</string>
     <string name="audit_doc_cancelled">سند لغو شد</string>
@@ -4523,8 +4530,8 @@
     <string name="auto_month_body">دادم %1$s · گرفتم %2$s. برای دیدن و هم‌رسانی بزنید.</string>
     <string name="auto_expiry_name">اقدام پیش از انقضا</string>
     <string name="auto_expiry_title">پیش از انقضا اقدام کنید</string>
-    <string name="auto_expiry_body">%1$s، بچ %2$s: %3$s مانده، انقضا %4$s. بفروشید، تخفیف دهید یا برگردانید.</string>
-    <string name="auto_expiry_expired_body">%1$s، بچ %2$s: %3$s مانده، منقضی شده در %4$s. نفروشید: آن را ضایعات ثبت کنید یا به تأمین‌کننده برگردانید.</string>
+    <string name="auto_expiry_body">\u200F%1$s، بچ %2$s: %3$s مانده، انقضا %4$s. بفروشید، تخفیف دهید یا برگردانید.</string>
+    <string name="auto_expiry_expired_body">\u200F%1$s، بچ %2$s: %3$s مانده، منقضی شده در %4$s. نفروشید: آن را ضایعات ثبت کنید یا به تأمین‌کننده برگردانید.</string>
     <string name="auto_expiry_expired_title">کالای منقضی در قفسه</string>
     <string name="auto_at_time">ساعت %1$s</string>
     <string name="auto_pick_hour">ساعت را انتخاب کنید</string>
@@ -4643,7 +4650,13 @@
     <string name="restore_step_kept_why">تا این بازگردانی قابل برگشت باشد</string>
     <string name="restore_step_replaced">دفتر با پشتیبان جایگزین شد</string>
     <string name="restore_step_photos">عکس‌ها برگردانده شد</string>
+    <string name="restore_step_no_photos">این پشتیبان عکسی نداشت</string>
     <string name="restore_step_joined">به همگام‌سازی زنده پیوست</string>
+    <string name="restore_step_checked_failed">پشتیبان در بررسی سالم نبود</string>
+    <string name="restore_step_kept_failed">این دفتر در نسخه‌های روزانه نگه داشته نشد</string>
+    <string name="restore_step_replaced_failed">دفتر جایگزین نشد</string>
+    <string name="restore_step_photos_failed">همهٔ عکس‌ها برنگشت</string>
+    <string name="restore_step_joined_failed">به همگام‌سازی زنده نپیوست</string>
     <string name="restore_keep_open">تا پایان این کار، برنامه را باز نگه دارید.</string>
     <string name="restore_open_book">باز کردن دفتر</string>
     <string name="restore_not_done">بازگردانی نشد</string>
@@ -4723,7 +4736,7 @@
     <string name="clink_stop_body">پیوند این مشتری متوقف می‌شود و دیگر نمی‌تواند حسابش را ببیند. بعداً می‌توانید پیوند تازه‌ای بفرستید.</string>
     <string name="clink_stopped">پیوند متوقف شد. به محض وصل شدن اینترنت از سرور هم برداشته می‌شود.</string>
     <string name="clink_sending">در حال آماده کردن پیوند…</string>
-    <string name="clink_message">%1$s، حساب خود نزد %2$s را اینجا ببینید:\n%3$s</string>
+    <string name="clink_message">\u200F%1$s، حساب خود نزد %2$s را اینجا ببینید:\n%3$s</string>
     <string name="clink_offline">اینترنت نیست. اینترنت را روشن کنید و دوباره امتحان کنید.</string>
     <string name="clink_not_now">الان پیوند ساخته نشد. کمی بعد دوباره امتحان کنید.</string>
     <string name="clink_other_copy">پیوندهای این دفتر از گوشی دیگری (یا نسخهٔ قدیمی‌تر دفتر) فرستاده شده‌اند. اکنون از این گوشی بفرستید؟ آنگاه همین گوشی مانده‌ها را به‌روز نگه می‌دارد.</string>
@@ -4775,6 +4788,7 @@
     <string name="audit_cheque_bounced">چک برگشتی علامت خورد</string>
     <string name="audit_cheque_cancelled">چک باطل‌شده علامت خورد</string>
     <string name="audit_cheque_reopened">چک دوباره در انتظار</string>
+    <string name="audit_cheque_uncleared">وصول چک پس گرفته شد</string>
     <string name="audit_cheque_edited">چک اصلاح شد</string>
     <string name="cheque_delete_confirm">این چک حذف شود؟ از فهرست برداشته می‌شود. پرداختی که پیش‌تر از آن ثبت شده در دفتر می‌ماند.</string>
     <string name="audit_party_type">نوع مشتری/تأمین‌کننده تغییر کرد</string>
@@ -4798,7 +4812,7 @@
     <string name="audit_cash_in_deleted">پول ورودی حذف شد</string>
     <string name="audit_cash_out_deleted">پول خروجی حذف شد</string>
     <string name="dayclose_count_title">آخرین شمارش</string>
-    <string name="dayclose_count_body">%1$s\nشمرده‌شده: %2$s\nطبق دفتر: %3$s\nتفاوت: %4$s\nشمارنده: %5$s</string>
+    <string name="dayclose_count_body">\u200F%1$s\nشمرده‌شده: %2$s\nطبق دفتر: %3$s\nتفاوت: %4$s\nشمارنده: %5$s</string>
     <string name="dayclose_count_correct">اصلاح این شمارش</string>
     <string name="dayclose_correct_amount_hint">نقد درست شمرده‌شده</string>
     <string name="dayclose_correct_reason_hint">چرا اصلاح می‌شود؟</string>
@@ -4868,8 +4882,8 @@
     <string name="hudhud_send">ارسال</string>
     <string name="hudhud_conversation_wait">من همین‌جا هستم — هر وقت خواستید دوباره صحبت کنیم، میکروفون را بزنید.</string>
     <string name="hudhud_voice_failed">این بار صدای گوشی پخش نشد. «دوباره بشنوید» را بزنید.</string>
-    <string name="hudhud_voice_title">صدای هدهد</string>
-    <string name="hudhud_voice_help">هدهد با صداهای خود گوشی شما حرف می‌زند. این صداها بدون اینترنت کار می‌کنند و چیزی به حجم برنامه اضافه نمی‌کنند.</string>
+    <string name="hudhud_voice_title">تنظیمات هدهد</string>
+    <string name="hudhud_voice_note">صداهای خود گوشی، بدون اینترنت. با انتخاب، بشنوید.</string>
     <string name="hudhud_call_me">هدهد شما را با چه نامی صدا کند؟</string>
     <string name="hudhud_call_me_hint">مثلاً: آقا</string>
     <string name="hudhud_style">لحن صحبت</string>
@@ -4880,14 +4894,23 @@
     <string name="hudhud_voice_n">صدای %1$s</string>
     <string name="hudhud_voice_more">صداهای بیشتر</string>
     <string name="hudhud_voice_none_here">این گوشی هنوز صدایی برای این زبان ندارد. «صداهای بیشتر» را بزنید و رایگان دانلود کنید.</string>
+    <string name="hudhud_voice_none_language">گوشی‌ها هنوز برای این زبان صدایی ندارند، برای همین هدهد پاسخ را می‌نویسد. اگر به گوشی شما اضافه شود، اینجا دیده می‌شود.</string>
+    <string name="hudhud_voice_try_failed">این بار صدای گوشی پخش نشد. «شنیدن نمونه» را دوباره بزنید.</string>
+    <string name="hudhud_reset">بازگرداندن تنظیمات اصلی صدا</string>
+    <string name="hudhud_reset_ask">صدا، شیوهٔ حرف زدن، سرعت، تلفظ و صدای پرنده همان‌طور می‌شود که با برنامه آمده بود. نام شما، انتخاب دینی و شیوهٔ شنیدن عوض نمی‌شود.</string>
     <string name="hudhud_voice_try">شنیدن نمونه</string>
     <string name="hudhud_voice_sample">من هدهد هستم، دستیار مغازه شما. صدای من این‌گونه است.</string>
     <string name="hudhud_listen_title">روش شنیدن</string>
     <string name="hudhud_listen_box">فعلاً از پنجره جستجوی صوتی گوشی استفاده می‌شود. اجازه میکروفون بدهید تا هدهد خودش بشنود.</string>
+    <string name="hudhud_listen_allow">اجازه میکروفون بدهید تا هدهد خودش بشنود.</string>
     <string name="hudhud_listen_ready">هدهد خودش می‌شنود، حتی بدون اینترنت.</string>
     <string name="hudhud_listen_pack">هدهد با اینترنت خودش می‌شنود. زبانتان را دانلود کنید تا بدون اینترنت هم بشنود.</string>
     <string name="hudhud_listen_online">هدهد با اینترنت خودش می‌شنود. این گوشی بسته آفلاین این زبان را ندارد.</string>
-    <string name="hudhud_settings">تنظیمات صدا</string>
+    <string name="hudhud_listen_google">هنگام صحبت، صدایتان به Google می‌رود.</string>
+    <string name="hudhud_listen_none_here">این گوشی این زبان را خودش نمی‌شنود، پس میکروفون کار نمی‌کند. سؤالتان را بنویسید یا این تنظیم را خاموش کنید.</string>
+    <string name="hudhud_listen_ask_once">این گوشی این زبان را خودش نمی‌شنود. وقتی میکروفون را بزنید، هدهد یک بار می‌پرسد از Google استفاده کند یا نه.</string>
+    <string name="hudhud_listen_try">این گوشی سعی می‌کند حرف شما را خودش بفهمد. اگر نتوانست، سؤالتان را بنویسید.</string>
+    <string name="hudhud_settings">تنظیمات هدهد</string>
     <string name="hudhud_chat_how">همه چیز خوب است، ممنون. هر چه لازم دارید بپرسید.</string>
     <string name="hudhud_chat_who">من هدهد هستم، دستیار مغازه شما. دفترتان را در همین گوشی می‌خوانم و با نوشته و صدا پاسخ می‌دهم.</string>
     <string name="hudhud_chat_thanks">خواهش می‌کنم.</string>
@@ -4960,6 +4983,11 @@
     <string name="hudhud_l_balance">مانده</string>
     <string name="hudhud_side_get">طلب شما</string>
     <string name="hudhud_side_give">بدهی شما</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">مشتری گذری</string>
+    <string name="hudhud_voided">باطل</string>
+    <string name="hudhud_cash_out">نقد خروجی (دفتر + صندوق)</string>
+    <string name="hudhud_name_refused">در پیشخوان، نام مالک را فقط مالک یا مدیر می‌تواند تغییر دهد. چیزی تغییر نکرد.</string>
     <string name="hudhud_no_phone">برای %1$s شماره‌ای ذخیره نشده است.</string>
     <string name="hudhud_l_phone">شماره تلفن</string>
     <string name="hudhud_on_screen">روی صفحه نوشته شده است.</string>
@@ -5042,8 +5070,8 @@
     <string name="hudhud_about_privacy">دفتر شما روی همین گوشی می‌ماند و من هر پاسخ را همین‌جا پیدا می‌کنم. وقتی با صدا می‌پرسید، سرویس تشخیص گفتار گوشی‌تان کلمات را می‌شنود. هیچ چیز از دفتر شما از گوشی بیرون نمی‌رود مگر آنکه خودتان روشنش کنید — پشتیبان، همگام‌سازی یا پیوند حساب یک مشتری.</string>
     <string name="hudhud_about_languages">من نُه زبان برنامه را می‌فهمم: انگلیسی، اردو، اردوی لاتین، سندی، عربی، فارسی، هندی، بنگالی و اندونزیایی — نوشتاری، یا گفتاری جایی که سرویس تشخیص گفتار گوشی‌تان آن زبان را داشته باشد. به زبان برنامه پاسخ می‌دهم.</string>
     <string name="hudhud_about_version">نسخه روشن خاتا: %1$s.</string>
-    <string name="hudhud_owner_unnamed">هنوز نامتان را به من نگفته‌اید. بگویید “نام من … است” یا آن را در تنظیمات صدای من بنویسید تا شما را با آن صدا بزنم.</string>
-    <string name="hudhud_owner_named">شما را %1$s صدا می‌زنم. می‌توانید آن را در تنظیمات صدای من عوض کنید.</string>
+    <string name="hudhud_owner_unnamed">هنوز نامتان را به من نگفته‌اید. بگویید “نام من … است” یا آن را در تنظیمات من بنویسید تا شما را با آن صدا بزنم.</string>
+    <string name="hudhud_owner_named">شما را %1$s صدا می‌زنم. می‌توانید آن را در تنظیمات من عوض کنید.</string>
     <string name="hudhud_intro">من هدهد هستم، دستیار مغازه شما. درباره دفترتان با صدا یا نوشتن بپرسید.</string>
     <string name="hudhud_intro_pc">من هدهد هستم، دستیار مغازه شما. درباره دفترتان با نوشتن بپرسید؛ پاسخ اینجا نوشته می‌شود.</string>
     <string name="hudhud_privacy_once_pc">دفتر شما روی همین رایانه می‌ماند. هر پاسخ را همین‌جا از آن می‌خوانم و با کسی به اشتراک نمی‌گذارم.</string>
@@ -5052,6 +5080,9 @@
     <string name="hudhud_chat_bye_pc">به امید دیدار. دفترتان در همین رایانه امن است.</string>
     <string name="hudhud_about_app_pc">روشن خاتا دفتر مغازه شما روی همین رایانه است: نسیه و دریافت‌ها، دفتر صندوق، موجودی، فاکتورها و گزارش‌ها. حساب کاربری لازم نیست و دفتر شما فقط برای چیزی که خودتان روشن کنید، مثل نسخه‌ای در پوشهٔ انتخاب‌شده یا همگام‌سازی، از رایانه بیرون می‌رود.</string>
     <string name="hudhud_about_privacy_pc">دفتر شما روی همین رایانه می‌ماند و من هر پاسخ را همین‌جا پیدا می‌کنم. هیچ چیز از دفتر شما از رایانه بیرون نمی‌رود مگر آنکه خودتان روشنش کنید — نسخه‌ای در پوشهٔ انتخاب‌شده، یا همگام‌سازی.</string>
+    <string name="hudhud_about_languages_pc">من نُه زبان برنامه را می‌فهمم: انگلیسی، اردو، اردوی لاتین، سندی، عربی، فارسی، هندی، بنگالی و اندونزیایی. به هر کدام می‌توانید بنویسید. به زبان برنامه پاسخ می‌دهم.</string>
+    <string name="hudhud_page_profile_pc">روی نام فروشگاهتان کلیک کنید، سپس پروفایل کسب‌وکار. آنجا نام، تلفن و نشانی فروشگاه را بنویسید و لوگوی فروشگاه را اضافه کنید (یا از نام فروشگاه بسازید)، امضا و مهرتان را هم. فاکتورها، کارت ویزیت و پوسترها از همان‌جا چاپ می‌شوند.</string>
+    <string name="hudhud_page_on_phone">این در برنامهٔ گوشی است، نه روی این رایانه. روی گوشی:</string>
     <string name="hudhud_counted_since_pc">روی این رایانه از %1$s شمرده می‌شود.</string>
     <string name="radar_private_pc">فقط شما این را می‌بینید. روی همین رایانه از دفتر خودتان محاسبه می‌شود و هرگز به مشتری نشان داده نمی‌شود.</string>
     <string name="hudhud_limit_manager_pc">در حالت صندوق، این فقط با PIN مالک یا مدیر باز می‌شود.</string>
@@ -5207,11 +5238,12 @@
     <string name="hudhud_bird_ready">گوش می‌دهم</string>
     <string name="hudhud_bird_glad">خبر خوش</string>
     <string name="hudhud_pron_say">الحمدلله را چگونه بگوید</string>
-    <string name="hudhud_pron_help">اگر صدا آن را نادرست بخواند، روش دیگری برگزینید. هر روش با انتخابش شنیده می‌شود.</string>
     <string name="hudhud_pron_sample">الحمدلله، دفتر شما مرتب است.</string>
     <string name="hudhud_tools_title">ابزارهای آزمایش</string>
     <string name="hudhud_name_say">نامش را چگونه بگوید</string>
-    <string name="hudhud_name_say_help">اگر نامش با صدای این گوشی درست شنیده نمی‌شود، روش دیگری برگزینید. هر روش با انتخابش شنیده می‌شود.</string>
+    <string name="hudhud_say_title">درست کردن تلفظ</string>
+    <string name="hudhud_say_help">اگر واژه‌ای درست شنیده نشد، روش دیگری برگزینید و بشنوید.</string>
+    <string name="hudhud_way_n">روش %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">بررسی پاسخ‌های هدهد</string>
@@ -5225,6 +5257,7 @@
     <string name="hudhud_check_marked_wrong">نادرست علامت خورد</string>
     <string name="hudhud_check_share">ارسال فهرست</string>
     <string name="hudhud_check_clear">پاک کردن فهرست</string>
+    <string name="hudhud_check_clear_ask">همه پاسخ‌ها و نشانه‌های این فهرست پاک می‌شود. برگشتی ندارد.</string>
     <string name="hudhud_check_nothing">هنوز پاسخی در فهرست نیست.</string>
     <string name="hudhud_check_cleared">فهرست پاک شد.</string>
     <string name="hudhud_mic_report">گزارش میکروفون</string>
@@ -5309,6 +5342,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">هدهد کجا گوش کند؟</string>
     <string name="hudhud_listen_ask_body">این گوشی زبان شما را خودش نمی‌فهمد. هدهد می‌تواند به‌جای آن از سرویس تشخیص گفتار آنلاین گوگل استفاده کند: در این صورت صدای شما هنگام صحبت به گوگل فرستاده می‌شود. یا فقط روی همین گوشی بماند و شما بنویسید.</string>
+    <string name="hudhud_listen_ask_body_ready">این گوشی زبان شما را خودش می‌فهمد، پس فعلاً چیزی عوض نمی‌شود. اگر زمانی نتوانست، هدهد از سرویس تشخیص گفتار آنلاین گوگل استفاده کند؟ در این صورت صدای شما هنگام صحبت به گوگل فرستاده می‌شود.</string>
     <string name="hudhud_listen_ask_online">استفاده از سرویس آنلاین گوگل: صدای شما به گوگل فرستاده می‌شود</string>
     <string name="hudhud_listen_ask_type">به‌جای آن بنویسم</string>
     <string name="hudhud_listen_ask_keep">فقط روی همین گوشی بماند</string>
@@ -5358,9 +5392,19 @@
     <string name="hudhud_about_sent_log">من سابقهٔ آنچه فرستاده شده را نگه نمی‌دارم، پس نمی‌توانم بگویم امروز به چه کسی یادآوری، پی‌دی‌اف یا صورت‌حساب رفته است. صفحهٔ پیگیری یادآوری‌هایی را نشان می‌دهد که باز کرده‌اید.</string>
     <string name="hudhud_about_set_language">من خودم نمی‌توانم زبان را عوض کنم. برای باز کردن صفحهٔ زبان ضربه بزنید و همان‌جا انتخاب کنید.</string>
     <string name="hudhud_about_set_pin">من هرگز پین را با صدا یا تایپ نمی‌گیرم و عوض نمی‌کنم. پین صندوقدار در صفحهٔ کارکنان تنظیم می‌شود. برای باز کردن ضربه بزنید.</string>
-    <string name="hudhud_about_set_voice">صدای من و نامی که شما را با آن صدا می‌زنم در تنظیمات صدای من است. من خودم نمی‌توانم آن‌ها را عوض کنم.</string>
+    <string name="hudhud_about_set_voice">صدای من و نامی که شما را با آن صدا می‌زنم در تنظیمات من است. من خودم نمی‌توانم آن‌ها را عوض کنم.</string>
     <string name="hudhud_about_set_any">من خودم نمی‌توانم تنظیمات را عوض کنم. بگویید کدام: زبان، پین، صدای من یا مشخصات مغازه‌تان، و جایش را نشانتان می‌دهم.</string>
     <string name="hudhud_about_hear_again">ببخشید، شاید حرفتان را کامل نشنیدم. لطفاً کمی آهسته‌تر دوباره بگویید. بعد از شنیدن کامل جواب می‌دهم.</string>
+    <string name="hudhud_about_explain_what">چه چیزی را توضیح بدهم؟ لطفاً نامش را بگویید: یک رقم، یک واژهٔ کسب‌وکار یا یک صفحهٔ برنامه.</string>
+    <string name="hudhud_spent_kind">فقط آنچه در دفتر نقدی با این نوع نوشته شده است.</string>
+    <string name="hudhud_spent_kind_none">در این روزها هزینه‌ای از این نوع در دفتر نقدی نوشته نشده است. همهٔ هزینه این است:</string>
+    <string name="hudhud_tax_title">مالیات مبلغ شما</string>
+    <string name="hudhud_tax_which">%1$s با مالیات %2$s: مالیات داخل این مبلغ است یا روی آن می‌آید؟</string>
+    <string name="hudhud_tax_on_top">روی آن</string>
+    <string name="hudhud_tax_inside">داخل آن</string>
+    <string name="hudhud_tax_with">با مالیات</string>
+    <string name="hudhud_tax_without">بدون مالیات</string>
+    <string name="hudhud_tax_note">مبلغ و نرخ همان است که گفتید. من هیچ نرخ مالیاتی نگه نمی‌دارم.</string>
     <string name="hudhud_about_hear_again_named">ببخشید %1$s، شاید حرفتان را کامل نشنیدم. لطفاً کمی آهسته‌تر دوباره بگویید. بعد از شنیدن کامل جواب می‌دهم.</string>
     <string name="hudhud_about_listening">بله، گوش می‌دهم. لطفاً همه را بگویید.</string>
     <string name="hudhud_about_listening_named">بله %1$s، گوش می‌دهم. لطفاً همه را بگویید.</string>
@@ -5450,7 +5494,7 @@
     <string name="hudhud_sent_none">امروز چیزی باز یا به‌اشتراک گذاشته نشده است. من 30 روز اخیر را نگه می‌دارم و فقط ثبت می‌کنم که چیزی باز یا به‌اشتراک گذاشته شده، نه اینکه رسیده است یا نه.</string>
     <string name="notebook_title">دفترچه هدهد</string>
     <string name="notebook_top_note">یادداشت‌های شما اینجا و در پشتیبان شما نگه داشته می‌شود. هدهد آن‌ها را فقط وقتی شما بپرسید می‌خواند و هنوز به آن‌ها عمل نمی‌کند، پس پاسخ‌های دیگرش تغییر نمی‌کند. هرگز اینجا PIN یا رمز ننویسید.</string>
-    <string name="notebook_count">%1$s از %2$s یادداشت</string>
+    <string name="notebook_count">\u200F%1$s از %2$s یادداشت</string>
     <string name="notebook_empty">هنوز یادداشتی نیست. «افزودن یادداشت» را بزنید و بنویسید: منظورتان از یک واژه، چگونه شما را صدا کند، دوست دارید چطور گفته شود، یا نکته‌ای درباره مغازه‌تان.</string>
     <string name="notebook_add">افزودن یادداشت</string>
     <string name="notebook_add_title">یادداشت تازه</string>
@@ -5465,7 +5509,7 @@
     <string name="notebook_err_blank">اول چیزی بنویسید.</string>
     <string name="notebook_err_too_long">هر یادداشت حداکثر %1$s نویسه می‌تواند باشد.</string>
     <string name="notebook_err_full">حد %1$s یادداشت است. برای افزودن، یکی را پاک کنید.</string>
-    <string name="notebook_err_refused">PIN، رمز و شماره کارت اینجا نگه داشته نمی‌شود.</string>
+    <string name="notebook_err_refused">\u200FPIN، رمز و شماره کارت اینجا نگه داشته نمی‌شود.</string>
     <string name="notebook_err_missing">این یادداشت دیگر وجود ندارد.</string>
     <string name="notebook_err_failed">یادداشت ذخیره نشد. دوباره تلاش کنید.</string>
     <string name="notebook_saved">یادداشت ذخیره شد.</string>
@@ -5728,7 +5772,10 @@
     <string name="audit_scheme_claimed">دریافت مطالبهٔ طرح ثبت شد</string>
     <string name="audit_scheme_unclaimed">علامت مطالبهٔ طرح برداشته شد</string>
     <string name="ticket_found_title">یک فاکتور ناتمام پیدا شد</string>
-    <string name="ticket_found_text">این فاکتور هنگام بسته شدن برنامه باز بود (%2$s). %1$d قلم دارد و ذخیره نشده است. به صندوق برگردانیم؟</string>
+    <plurals name="ticket_found_text">
+        <item quantity="one">این فاکتور هنگام بسته شدن برنامه باز بود (%2$s). %1$d قلم دارد و ذخیره نشده است. به صندوق برگردانیم؟</item>
+        <item quantity="other">این فاکتور هنگام بسته شدن برنامه باز بود (%2$s). %1$d قلم دارد و ذخیره نشده است. به صندوق برگردانیم؟</item>
+    </plurals>
     <string name="ticket_found_back">برگردان</string>
     <string name="ticket_found_drop">دور بریز</string>
     <string name="printer_beep">هنگام اسکن بارکد بوق بزند</string>
@@ -5769,6 +5816,10 @@
     <string name="hudhud_chat_bye_warm_pc">خدانگهدار. دفترتان در همین رایانه امن است.</string>
     <string name="hudhud_chat_doing">حواسم به دفتر شماست. اگر حساب کسی را می‌خواهید، نامش را بگویید.</string>
     <string name="hudhud_chat_small">گفت‌وگو با شما خوب است. اگر کاری در دفتر دارید، بفرمایید.</string>
+    <string name="hudhud_chat_sorry">اشکالی ندارد. هر چه می‌خواهید ببینید، بپرسید.</string>
+    <string name="hudhud_chat_scold">ببخشید. یک بار دیگر بگویید چه می‌خواهید تا دوباره نگاه کنم.</string>
+    <string name="hudhud_chat_low">امیدوارم به‌زودی همه چیز بهتر شود. اگر کاری در دفتر دارید، بفرمایید.</string>
+    <string name="hudhud_chat_wish">ممنون، برای شما هم همین‌طور.</string>
     <string name="hudhud_can_voice">صدای من: «دوباره بگو»، «آهسته‌تر»، «تندتر»، «ساکت»، و روشن یا خاموش کردن صدا</string>
     <string name="hudhud_faith_told_tawheed_1">در اسلام، خدا یکی است؛ هیچ شریکی ندارد و هیچ‌چیز مانند او نیست. این توحید است، بنیاد اسلام. سوره اخلاص با اعلام یگانگی خدا آغاز می‌شود.</string>
     <string name="hudhud_faith_told_tawheed_2">قرآن دلیلی عقلی هم می‌آورد: اگر در آسمان‌ها و زمین جز خدا معبودانی دیگر بودند، هر دو تباه می‌شدند (21:22). و هدهد به حضرت سلیمان علیه‌السلام گفت: خدا، معبودی جز او نیست، پروردگار عرش بزرگ (27:26).</string>
@@ -5781,6 +5832,12 @@
     <string name="hudhud_faith_mode_quiet">خاموش</string>
     <string name="hudhud_faith_mode_tab">نمایش زبانه</string>
     <string name="hudhud_faith_mode_full">کامل</string>
+    <string name="hudhud_faith_choose">پرسش دینی همیشه پاسخ داده می‌شود. اینجا انتخاب کنید بدون پرسیدن چه چیزی نشان داده شود.</string>
+    <string name="hudhud_faith_quiet_line">زبانهٔ شخصی نشان داده نمی‌شود.</string>
+    <string name="hudhud_faith_tab_line">زبانهٔ شخصی نشان داده می‌شود.</string>
+    <string name="hudhud_faith_full_line">زبانهٔ شخصی نشان داده می‌شود و هدهد با واژه‌های دینی حرف می‌زند.</string>
+    <string name="hudhud_faith_abroad">پیام‌های مشتری و پوسترها هم از همین انتخاب پیروی می‌کنند.</string>
+    <string name="hudhud_faith_device">این انتخاب فقط در همین گوشی می‌ماند.</string>
     <string name="hudhud_faith_offer">این پرسش‌ها می‌توانند یک زبانه شخصی جدا داشته باشند. هر وقت خواستید در تنظیمات هدهد عوضش کنید.</string>
     <string name="hudhud_faith_offer_yes">نمایش زبانه شخصی</string>
     <string name="hudhud_vm_ready">آماده می‌شوم…</string>
@@ -5909,8 +5966,26 @@
     <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
     <string name="promo_message_plain">سلام %1$s. %2$s دوباره در مغازه موجود است. اگر لازم داشتید خبر بدهید.</string>
     <string name="biz_card_qr_message_plain">سلام، کارت شما را دیدم</string>
-    <string name="reminder_i_owe_plain">%1$s\n\nبه اطلاع می‌رسانیم که مبلغ *%2$s* به شما بدهکاریم.\n\nبه‌زودی می‌پردازیم. اگر حساب شما با ما متفاوت است، لطفاً خبر دهید.\n\nسپاسگزاریم.</string>
+    <string name="reminder_i_owe_plain">\u200F%1$s\n\nبه اطلاع می‌رسانیم که مبلغ *%2$s* به شما بدهکاریم.\n\nبه‌زودی می‌پردازیم. اگر حساب شما با ما متفاوت است، لطفاً خبر دهید.\n\nسپاسگزاریم.</string>
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">واضح</string>
     <string name="hudhud_voice_simple">ساده</string>
+    <string name="licences_title">مجوزهای متن‌باز</string>
+    <string name="licences_intro">روشن خاتا با این بخش‌های متن‌باز ساخته شده است. هر بخش از آنِ سازندگانش است و با مجوزی که کنارش نوشته شده به کار می‌رود.</string>
+    <string name="licences_fonts">فونت‌ها</string>
+    <string name="licences_texts">متن کامل مجوزها</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">پیام برای این طرح بلند است: پایان آن روی پوستر نیامده است. کوتاه‌ترش کنید.</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">هنوز نامتان را به من نگفته‌اید. اینجا بنویسید “نام من … است” تا شما را با آن صدا بزنم.</string>
+    <string name="hudhud_owner_named_pc">شما را %1$s صدا می‌زنم. برای عوض کردنش اینجا بنویسید “نام من … است”.</string>
+    <string name="hudhud_about_set_voice_pc">در این رایانه فقط با نوشته پاسخ می‌دهم؛ صدای من و تنظیماتش در گوشی است. برای عوض کردن نامی که شما را با آن صدا می‌زنم اینجا بنویسید “نام من … است”.</string>
+    <string name="hudhud_faith_offer_pc">این پرسش‌ها می‌توانند یک زبانه شخصی جدا داشته باشند. هر وقت خواستید در “محتوای دینی و شخصی” پایین همین صفحه عوضش کنید.</string>
+    <string name="hudhud_page_greeting_pc">سلام صبحگاهی در گوشی است، نه در این رایانه: در برنامهٔ گوشی بیشتر ← سلام صبحگاهی. همان‌جا خاموش یا روشنش کنید.</string>
+    <string name="hudhud_can_look_pc">اندازهٔ متن و پوسته: در منوی ⋮ بالای همین پنجره. در گوشی با گفتن شما خودم عوض می‌کنم</string>
+    <string name="hudhud_faith_device_pc">این انتخاب فقط در همین رایانه می‌ماند.</string>
+    <string name="hudhud_sign_khata">پاسخی درباره دفتر شما</string>
+    <string name="hudhud_sign_answer">پاسخی برای شما</string>
+    <string name="hudhud_sign_channel">دستیار در حال صحبت است</string>
+    <string name="hudhud_sign_channel_desc">هنگام صحبت دستیار نمایش داده می‌شود، با دکمه‌ای برای توقف صدا</string>
 </resources>

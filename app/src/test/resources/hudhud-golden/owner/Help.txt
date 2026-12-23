@@ -289,9 +289,9 @@ label: Zakat
 line: A reference aid — not a ruling
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: ZakatActivity
-spoken: A reference aid — not a ruling On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: A reference aid — not a ruling On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: A reference aid — not a ruling On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: A reference aid — not a ruling. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: A reference aid — not a ruling. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: A reference aid — not a ruling. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_zakat)
 
 === Help(key=screen_rates)
@@ -310,9 +310,9 @@ label: Purchase rates
 line: What each supplier charged you, product by product
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: SupplierRatesActivity
-spoken: What each supplier charged you, product by product On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: What each supplier charged you, product by product On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: What each supplier charged you, product by product On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: What each supplier charged you, product by product. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: What each supplier charged you, product by product. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: What each supplier charged you, product by product. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_purchase_rates)
 
 === Help(key=screen_cashflow)
@@ -321,9 +321,9 @@ label: Cash flow
 line: Money promised to come in, and money due to go out
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: CashFlowActivity
-spoken: Money promised to come in, and money due to go out On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: Money promised to come in, and money due to go out On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: Money promised to come in, and money due to go out On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: Money promised to come in, and money due to go out. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: Money promised to come in, and money due to go out. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: Money promised to come in, and money due to go out. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_cashflow)
 
 === Help(key=screen_sales_report)
@@ -332,9 +332,9 @@ label: Sales report
 line: Sales report
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: SalesReportActivity
-spoken: Sales report On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: Sales report On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: Sales report On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: Sales report. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: Sales report. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: Sales report. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_sales_report)
 
 === Help(key=screen_posters)
@@ -373,9 +373,9 @@ label: Who did what
 line: Every sale, void, return, price change, sign-in and restore — newest first
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: AuditActivity
-spoken: Every sale, void, return, price change, sign-in and restore — newest first On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: Every sale, void, return, price change, sign-in and restore — newest first On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: Every sale, void, return, price change, sign-in and restore — newest first On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: Every sale, void, return, price change, sign-in and restore — newest first. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: Every sale, void, return, price change, sign-in and restore — newest first. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: Every sale, void, return, price change, sign-in and restore — newest first. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_audit)
 
 === Help(key=screen_lapsed)
@@ -384,9 +384,9 @@ label: Stopped coming
 line: Stopped coming
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: LapsedActivity
-spoken: Stopped coming On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: Stopped coming On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: Stopped coming On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: Stopped coming. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: Stopped coming. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: Stopped coming. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_lapsed)
 
 === Help(key=screen_aging)
@@ -395,9 +395,9 @@ label: Dues by age
 line: Dues by age
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: AgingActivity
-spoken: Dues by age On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: Dues by age On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: Dues by age On a counter phone, this opens only for the owner or a manager, with the PIN.
+spoken: Dues by age. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: Dues by age. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: Dues by age. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_aging)
 
 === Help(key=screen_bin)

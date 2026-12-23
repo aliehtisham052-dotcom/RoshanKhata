@@ -537,6 +537,8 @@ class HudhudVoiceModeTest {
             // Never in the background (review, 8 Dec 2026: the owner's music stayed paused while he was in another app).
             assertFalse(HudhudVoiceMode.holdsFocus(p, conversing = true, resumed = false))
         }
+        // While he is really heard the sound is his, in front or not: the owner's music never plays over him (BC-2741).
+        assertTrue(HudhudVoiceMode.holdsFocus(Phase.SPEAKING, conversing = false, resumed = false, sounding = true))
         // A typed question being worked out with the voice off takes no focus.
         assertFalse(HudhudVoiceMode.holdsFocus(Phase.THINKING, conversing = false, resumed = true))
         // An answer waiting for the screen to come back is not speaking in the background.

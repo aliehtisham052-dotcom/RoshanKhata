@@ -25,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.wideDot
 
 /**
  * Records that may be the same customer, entered twice.
@@ -111,7 +112,7 @@ class DuplicateCustomersActivity : BaseActivity() {
             val phone = m.phone?.takeIf { it.isNotBlank() } ?: "—"
             ChoiceSheet.Option(
                 Format.isolate(m.name),
-                "${Format.ltr(phone)}  \u00b7  ${getString(if (m.isCustomer) R.string.customer else R.string.supplier)}  \u00b7  ${BalanceWords.line(this, m.balance)}",
+                Format.ltr(phone) wideDot getString(if (m.isCustomer) R.string.customer else R.string.supplier) wideDot BalanceWords.line(this, m.balance),
                 icon = R.drawable.ic_person, iconTint = R.color.tile_card_fg, tile = R.color.tile_card_bg
             )
         }
@@ -150,7 +151,7 @@ class DuplicateCustomersActivity : BaseActivity() {
         val losers = group.members.filterIndexed { i, _ -> i != survivorIndex }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.duplicate_merge_confirm_title, survivor.name))
+            .setTitle(getString(R.string.duplicate_merge_confirm_title, Format.isolate(survivor.name)))
             .setMessage(R.string.duplicate_merge_confirm_message)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.duplicate_merge_go) { _, _ ->

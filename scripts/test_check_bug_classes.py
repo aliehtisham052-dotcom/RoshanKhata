@@ -55,6 +55,16 @@ class RegisterNewlineTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertNotIn("newline", out)
 
+    def test_an_open_fault_without_its_colon_is_refused(self):
+        row = ["BC-001", "hudhud", "OPEN FAULT (22 Dec): x", "y", "NONE", "NONE", "-", "2026-12-22"]
+        code, out = run_main_on(HEADER + "\n" + "\t".join(row) + "\n")
+        self.assertEqual(code, 1)
+        self.assertIn("with the colon", out)
+        row[2] = "OPEN FAULT: (22 Dec) x"
+        code, out = run_main_on(HEADER + "\n" + "\t".join(row) + "\n")
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 titled OPEN FAULT: BC-001", out)
+
     def test_header_is_still_checked_after_the_newline(self):
         code, out = run_main_on("wrong\theader\n")
         self.assertEqual(code, 1)

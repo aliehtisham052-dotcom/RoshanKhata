@@ -28,6 +28,8 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
@@ -116,7 +118,7 @@ fun BillForm(
                 // share is picked from the list.
                 if (supplierId == null) when (val who = PartyPick.resolve(parties, typed, null)) {
                     is PartyPick.Found.One -> { supplierId = who.party.id; if (who.party.isCustomer) return }
-                    is PartyPick.Found.Many -> { problem = words.text(W.pick_which_party, who.name); return }
+                    is PartyPick.Found.Many -> { problem = words.text(W.pick_which_party, Format.isolate(who.name)); return }
                     PartyPick.Found.None -> {}
                 }
                 val existing = if (apart) null else supplierId
@@ -152,7 +154,7 @@ fun BillForm(
         if (chosen != null) {
             PartyPicker(parties, supplierId, { supplierId = it; problem = null }, word(W.supplier), word(W.bill_supplier_hint), Modifier.fillMaxWidth())
             if (chosen.isCustomer) {
-                Text(word(W.bill_to_customer_warn, chosen.name), color = c.owedToMe, fontSize = 12.sp)
+                Text(word(W.bill_to_customer_warn, Format.isolate(chosen.name)), color = c.owedToMe, fontSize = 12.sp)
                 FluentButton(word(W.bill_new_supplier_yes), { saveNow(apart = true) }, kind = ButtonKind.STANDARD, enabled = !busy)
             }
         } else {
@@ -165,7 +167,7 @@ fun BillForm(
                 items(shown, key = { it.id }) { p ->
                     Text(
                         // The number once: a party named by its own number does not show it twice (25 Oct 2026).
-                        Format.name(p.name) + (p.phone?.takeIf { !samePhone(it, p.name) }?.let { "  ·  " + Format.ltr(it) } ?: ""),
+                        Format.name(p.name) wideDot p.phone?.takeIf { !samePhone(it, p.name) }?.let { Format.ltr(it) },
                         Modifier.fillMaxWidth().press { supplierId = p.id; problem = null }.padding(horizontal = 12.dp, vertical = 8.dp),
                         color = c.ink, fontSize = 14.sp
                     )
@@ -182,8 +184,8 @@ fun BillForm(
                         ?.let { name -> parties.firstOrNull { it.name == name } }
                 }
                 if (similar != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(word(W.bill_similar_supplier, Format.name(similar.name)), Modifier.weight(1f), color = c.owedToMe, fontSize = 12.5.sp)
-                    FluentButton(word(W.bill_use_existing, Format.name(similar.name)), { supplierId = similar.id; problem = null }, kind = ButtonKind.STANDARD)
+                    Text(word(W.bill_similar_supplier, Format.isolate(similar.name)), Modifier.weight(1f), color = c.owedToMe, fontSize = 12.5.sp)
+                    FluentButton(word(W.bill_use_existing, Format.isolate(similar.name)), { supplierId = similar.id; problem = null }, kind = ButtonKind.STANDARD)
                 }
             }
         }
@@ -227,7 +229,7 @@ fun BillForm(
                             it.rate?.let { r -> "@ " + Format.money(r) },
                             it.batchNumber?.let { b -> word(W.batch_label, b) },
                             it.expiryDate?.let { e -> word(W.expiry_date) + ": " + Format.dateOnly(e) }
-                        ).joinToString("  ·  "),
+                        ).dotted("  ·  "),
                         color = c.inkSoft, fontSize = 12.sp
                     )
                 }

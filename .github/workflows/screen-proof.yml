@@ -75,7 +75,9 @@ jobs:
         if: failure()
         run: |
           [ -f /tmp/screen_proof_output.txt ] || { echo "::error::The emulator did not start."; exit 0; }
-          grep -iE "AssertionError|FAILED|Exception|error:" /tmp/screen_proof_output.txt | head -20 \
+          # All three runs' words (BC-2742): only the first one's were read.
+          cat /tmp/screen_proof_output.txt /tmp/screen_proof_lang_output.txt /tmp/screen_proof_sheet_output.txt 2>/dev/null \
+            | grep -iE "AssertionError|FAILED|Exception|error:" | head -20 \
             | while IFS= read -r line; do echo "::error::$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')"; done
 
   publish:
@@ -97,8 +99,20 @@ jobs:
           name: screen-proof
           path: proof
 
-      - name: Publish to Releases
+      # BC-2640 (23 Dec 2026): the one copy of the phone pictures was lost when a failed run (044f119b) published an empty
+      # zip over it. A zip with no picture in it is never published; the release keeps what it holds.
+      - name: The zip holds at least one picture
+        id: pictures
         if: steps.take.outcome == 'success'
+        run: |
+          n=$(unzip -Z1 proof/screen-proof.zip 2>/dev/null | grep -ci '\.png$' || true)
+          echo "The zip holds ${n:-0} picture(s)."
+          if [ "${n:-0}" -ge 1 ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "::warning::No picture in the zip: the release keeps its old pictures."; fi
+
+      - name: Publish to Releases
+        # Only a run whose pictures all passed replaces the release (BC-2647): a failed run's pictures stay in its own artifact
+        # (14 days) to be looked at, and the release keeps the last good set, the baseline of scripts/screen_diff.py.
+        if: needs.proof.result == 'success' && steps.take.outcome == 'success' && steps.pictures.outputs.has == 'true'
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: screen-proof
@@ -109,3 +123,12 @@ jobs:
             ${{ github.sha }} on a made-up shop. Not an app build.
           files: proof/screen-proof.zip
           make_latest: false
+
+      - name: A failed run's pictures, beside the good ones
+        # They are what shows the fault, and an artifact cannot be fetched from every place this is worked on (BC-2647): under a
+        # name of their own on the same release, so the baseline above stays as it is.
+        if: needs.proof.result != 'success' && steps.take.outcome == 'success' && steps.pictures.outputs.has == 'true'
+        run: |
+          cp proof/screen-proof.zip screen-proof-failed-run.zip
+          gh release upload screen-proof screen-proof-failed-run.zip --clobber
+          echo "::warning::This run failed; its pictures are screen-proof-failed-run.zip on the screen-proof release (${{ github.sha }})."

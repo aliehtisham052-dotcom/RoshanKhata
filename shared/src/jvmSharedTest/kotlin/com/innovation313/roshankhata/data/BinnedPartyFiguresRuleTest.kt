@@ -45,7 +45,7 @@ class BinnedPartyFiguresRuleTest {
     /** The money figures read across the book (the screens' and Hudhud's): each must leave a binned party out. */
     private val moneyFigures = listOf(
         "salesTotalBetween", "salesCountBetween", "firstSaleAt", "topProductsBetween", "topCustomersBetween",
-        "profitSaleLinesBetween", "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween", "khataReturnRowsBetween", "peopleInReport", "sentBackTotals",
+        "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween", "khataReturnRowsBetween", "peopleInReport", "sentBackTotals",
         "salesRegister", "salesAdjustments", "productsSoldSince", "givenBetween", "receivedBetween", "entryCountBetween",
         "khataCashBetween", "khataCashBy",
         // already asked it before BC-981
@@ -60,13 +60,13 @@ class BinnedPartyFiguresRuleTest {
         "newestGaveNumber" to "own", "getEntry" to "own", "lastSaleRate" to "own", "lastSaleWithItems" to "own",
         "netGoodsWithParty" to "own", "observeEntriesWithItems" to "own", "latestEntriesWithItems" to "own",
         "liveBalance" to "own", "balanceThrough" to "own", "agingMovesOf" to "own", "sealLineOf" to "own",
-        "sealEntryOf" to "own", "binnedPartyBalance" to "own", "binnedPartyEntryCount" to "own",
+        "sealEntryOf" to "own", "binnedPartyBalance" to "own", "binnedPartyEntryCount" to "own", "binnedPartyFigures" to "own",
         // L1 (21 Dec 2026, BC-1577): one party's own old rows, binned ones too on purpose so a restore cannot bring the stale Cash back
         "staleSupplierCashRows" to "own",
         // BC-1578: the same, for what a customer paid before he was made a supplier
         "customerMoneyRows" to "own",
         // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
-        "totalEntryCount" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
+        "totalEntryCount" to "book", "binnedEntryUids" to "book", "emptiedPartyUids" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
         "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",
         "entryUids" to "book", "entryNumberUsed" to "book", "maxEntryId" to "book", "sealEntriesPage" to "book",
         "entriesWithBillPhoto" to "book", "entryWithPaymentRef" to "book", "observeBatchMoves" to "book",
@@ -265,7 +265,7 @@ class BinnedPartyFiguresRuleTest {
     /** Queries over supplier_bills that rightly count a binned supplier's bills, by reason. A new one goes in one list or the other. */
     private val billExempt = mapOf(
         // one bill's own row, or the bill just written
-        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own",
+        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own", "ledgerPointsOf" to "own", "billEntryIdsOf" to "own",
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
         "batchRowsOnce" to "stock", "findByBatch" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",

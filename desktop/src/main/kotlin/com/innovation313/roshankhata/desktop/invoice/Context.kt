@@ -40,6 +40,9 @@ class Context(
     val resources = Resources(this)
 }
 
+/** The language the words are in; the phone's `Context.sheetLanguage()`, for the copied code. */
+fun Context.sheetLanguage(): Locale = locale
+
 /** As much of android.content.res.Resources as the copied code reads. */
 class Resources internal constructor(val context: Context) {
     val configuration = Configuration(context.locale)

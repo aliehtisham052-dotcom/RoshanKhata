@@ -94,10 +94,12 @@ fun rememberRadar(dao: KhataDao, partyId: Long, isCustomer: Boolean, entries: Li
             val shop = RadarDesk.shopDays(dao)
             // The promised days written on this computer (PromiseLog), for promises kept and broken.
             val promises = withContext(Dispatchers.IO) { runCatching { PromiseLog.of(dao.promiseLog(partyId)) }.getOrDefault(emptyList()) }
+            // Goods bought from him on a bill are no payment (B-08).
+            val bills = withContext(Dispatchers.IO) { runCatching { dao.billEntryIdsOf(partyId) }.getOrDefault(emptyList()) }.toHashSet()
             withContext(Dispatchers.Default) {
                 PaymentRadar.read(
                     // With their pairing and loan mark (3 Nov 2026 audit, M26/M34), as the phone reads them.
-                    entries.map { LedgerPoint(partyId, it.entry.timestamp, it.entry.amount, it.entry.isGiven, id = it.entry.id, pairedEntryId = it.entry.pairedEntryId, isQarzeHasna = it.entry.isQarzeHasna, isOpening = it.entry.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING) },
+                    entries.map { LedgerPoint(partyId, it.entry.timestamp, it.entry.amount, it.entry.isGiven, id = it.entry.id, pairedEntryId = it.entry.pairedEntryId, isQarzeHasna = it.entry.isQarzeHasna, isOpening = it.entry.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING, isBill = it.entry.id in bills) },
                     System.currentTimeMillis(), shop, promise, promises
                 )
             }
@@ -216,7 +218,7 @@ private fun RadarSwitch(onClose: () -> Unit) {
     val isOn = RadarDesk.on
     AskDialog(
         title = word(W.radar_title),
-        text = word(W.radar_switch_help) + "\n\n" + word(W.radar_private),
+        text = word(W.radar_switch_help_pc) + "\n\n" + word(W.radar_private_pc),
         confirm = word(if (isOn) W.radar_turn_off else W.radar_turn_on),
         onConfirm = { RadarDesk.set(!isOn); onClose() },
         onDismiss = onClose,

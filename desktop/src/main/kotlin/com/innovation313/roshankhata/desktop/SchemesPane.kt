@@ -28,6 +28,7 @@ import com.innovation313.roshankhata.data.dayAfter
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
@@ -121,7 +122,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     }
     unclaiming?.let { s ->
         AskDialog(
-            title = word(W.scheme_unmark_claimed), subtitle = s.name, text = word(W.scheme_unclaim_ask, Format.money(s.claimedAmount ?: 0.0)),
+            title = word(W.scheme_unmark_claimed), subtitle = Format.name(s.name), text = word(W.scheme_unclaim_ask, Format.money(s.claimedAmount ?: 0.0)),
             confirm = word(W.scheme_unmark_claimed), danger = true,
             onConfirm = { unclaiming = null; write { dao.setSchemeClaimAudited(s.id, s.name, null, allowedBy = claimBy) } }, onDismiss = { unclaiming = null }
         )
@@ -140,7 +141,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
         }
         val title = word(W.scheme_mark_claimed)
         AppDialog(onCloseRequest = close, dirty = { amount.isNotEmpty() }, title = title, state = rememberDialogState(width = fitW(460.dp), height = fitH(300.dp))) {
-            DialogFrame(title, subtitle = s.name, onClose = close, footer = {
+            DialogFrame(title, subtitle = Format.name(s.name), onClose = close, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD)
                 FluentButton(word(W.save), save, kind = ButtonKind.ACCENT, enabled = value != null && !saving.busy)
             }) {
@@ -151,7 +152,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     }
     deleting?.let { s ->
         AskDialog(
-            word(W.scheme_delete), word(W.scheme_delete_confirm, s.name), word(W.scheme_delete), danger = true,
+            word(W.scheme_delete), word(W.scheme_delete_confirm, Format.isolate(s.name)), word(W.scheme_delete), danger = true,
             onDismiss = { deleting = null },
             onConfirm = { deleting = null; write { dao.deleteScheme(s.id) } }
         )
@@ -185,15 +186,15 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
     val p = r.progress
     Column(Modifier.fillMaxWidth().card().press(onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(s.name, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        Text(listOfNotNull(r.supplier, s.company, word(W.scheme_period, Format.dateOnly(s.startDate), Format.dateOnly(s.endDate)))
-            .joinToString("  ·  "), color = c.textMuted, fontSize = 13.sp)
+        Text(Format.name(s.name), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text(listOfNotNull(r.supplier?.let { Format.isolate(it) }, s.company?.let { Format.isolate(it) }, word(W.scheme_period, Format.dateOnly(s.startDate), Format.dateOnly(s.endDate)))
+            .dotted("  ·  "), color = c.textMuted, fontSize = 13.sp)
         Text(word(W.scheme_bought, amountText(s, p.purchased)), color = c.ink, fontSize = 14.sp)
         // A bill line with no rate adds nothing to a value scheme: say so.
         if (r.unpriced > 0) Text(plural(WP.scheme_unpriced, r.unpriced, r.unpriced), color = c.textMuted, fontSize = 12.sp)
         val next = p.next
         Text(
-            if (next != null) word(W.scheme_next, amountText(s, next.target), rewardText(s, next), amountText(s, p.toNext ?: 0.0))
+            if (next != null) word(W.scheme_next, Format.isolate(amountText(s, next.target)), Format.isolate(rewardText(s, next)), Format.isolate(amountText(s, p.toNext ?: 0.0)))
             else word(W.scheme_top_reached),
             color = c.inkSoft, fontSize = 13.sp
         )

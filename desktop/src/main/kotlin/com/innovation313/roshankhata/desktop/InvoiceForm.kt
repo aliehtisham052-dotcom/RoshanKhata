@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.FigureColumns
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,6 +45,7 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -203,7 +206,7 @@ fun InvoiceForm(
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 130.dp).background(Look.subtle, Look.ctl)) {
                     items(hits, key = { it.id }) { p ->
                         Text(
-                            Format.name(p.name) + (p.phone?.takeIf { !samePhone(it, p.name) }?.let { "  ·  " + Format.ltr(it) } ?: ""),
+                            Format.name(p.name) wideDot p.phone?.takeIf { !samePhone(it, p.name) }?.let { Format.ltr(it) },
                             Modifier.fillMaxWidth().press { customer = p.name; phone = p.phone.orEmpty() }.padding(horizontal = 12.dp, vertical = 8.dp),
                             color = c.ink, fontSize = 14.sp
                         )
@@ -227,7 +230,7 @@ fun InvoiceForm(
             Row(Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(l.itemName, color = c.ink, fontWeight = FontWeight.Bold)
-                    Text(if (prices) word(W.bill_item_figures, Format.qty(l.quantity, l.unit), Format.money(l.rate), Format.money(l.lineTotal)) else Format.qty(l.quantity, l.unit), color = c.inkSoft, fontSize = 12.sp)
+                    Text(if (prices) word(W.bill_item_figures, Format.isolate(Format.qty(l.quantity, l.unit)), Format.moneyLtr(l.rate), Format.moneyLtr(l.lineTotal)) else Format.qty(l.quantity, l.unit), color = c.inkSoft, fontSize = 12.sp)
                 }
                 FluentButton(word(W.edit), { if (lineBusy) problem = needLine else correcting = i }, kind = ButtonKind.SUBTLE, enabled = correcting == null)
                 FluentButton(word(W.delete), { lines = lines.filterIndexed { j, _ -> j != i } }, kind = ButtonKind.DANGER, enabled = correcting == null)
@@ -269,7 +272,7 @@ fun InvoiceForm(
         if (docKind == com.innovation313.roshankhata.data.DocKind.INVOICE) Note(word(W.invoice_khata_note))
         if (showNote) Outlined(note, { note = it }, label = { Text(word(W.invoice_note_label)) }, modifier = Modifier.fillMaxWidth())
 
-        if (prices) Column(Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(12.dp)) {
+        if (prices) FigureColumns { Column(Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(12.dp)) {
             SumLine(word(W.invoice_sum_items), Format.money(t.subtotal))
             if (t.discountAmount > 0) SumLine(word(W.invoice_discount_label), "− " + Format.money(t.discountAmount))
             if (t.taxAmount > 0) SumLine(word(W.invoice_tax_label), Format.money(t.taxAmount))
@@ -277,9 +280,9 @@ fun InvoiceForm(
             SumLine(word(W.invoice_sum_total), Format.money(t.grandTotal), bold = true)
             if (t.received > 0) {
                 SumLine(word(W.invoice_sum_received), Format.money(t.received))
-                SumLine(word(W.invoice_sum_balance), Format.signedIfNegative(t.balanceDue), bold = true)
+                SumLine(word(W.invoice_sum_balance), Format.ltr(Format.signedIfNegative(t.balanceDue)), bold = true)
             }
-        }
+        } }
     }
     // The design (the phone's ten, stepped through with ‹ ›) and its first page as it will print. [fill]: the
     // page beside the form, scrolling in the height left; else under the form, its top shown.
@@ -313,7 +316,7 @@ fun InvoiceForm(
     val opened = rememberOpened(formNow())
     FormTyped { !busy && (typedSince(opened, formNow()) || lineBusy || correcting != null) }
     DialogFrame(
-        title = existing?.let { word(W.edit) + "  ·  " + it.invoiceNumber }
+        title = existing?.let { word(W.edit) wideDot it.invoiceNumber }
             ?: if (docKind == com.innovation313.roshankhata.data.DocKind.INVOICE) word(W.add_invoice) else docKindWord(docKind),
         onClose = onCancel,
         scroll = false,
@@ -403,7 +406,7 @@ private fun SumLine(label: String, value: String, bold: Boolean = false) {
     val c = LocalRoshanColors.current
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(label, Modifier.weight(1f), color = c.inkSoft, fontSize = 14.sp)
-        Text(value, color = c.ink, fontSize = if (bold) 16.sp else 14.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
+        Text(figureLtr(value), Modifier.lastDigit(), color = c.ink, fontSize = if (bold) 16.sp else 14.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
     }
 }
 
@@ -512,7 +515,7 @@ class InvoicePrint(
         var y = if (pageIndex == 0) drawHead(g) else {
             g.color = Color.BLACK
             g.font = Font(PrintFonts.family, Font.PLAIN, 9)
-            g.text(heading() + "  \u00b7  " + Format.ltr(invoice.invoiceNumber), margin, 30.0)
+            g.text(heading() wideDot Format.ltr(invoice.invoiceNumber), margin, 30.0)
             56.0
         }
         y = drawColumns(g, y)
@@ -627,6 +630,6 @@ class InvoicePrint(
             val next = if (row.isEmpty()) w else "$row $w"
             if (row.isNotEmpty() && PrintFonts.width(g, next) > room) { rows += row; row = w } else row = next
         }
-        rows + row
+        Format.carried(rows + row)
     }
 }

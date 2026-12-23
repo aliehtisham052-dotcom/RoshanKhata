@@ -73,6 +73,8 @@ object HudhudAhead {
         Kind.REMIND to listOf(
             "ڪنهن کان پئسا گهران", "ڪنهن کي ياد ڏياريان", "ڪنهن کي ياد ڏيارڻو آهي",
             "ممن أطلب المال", "من أذكر", "من يجب أن أذكر", "لمن أرسل تذكير", "لمن أرسل تذكيرا",
+            // BC-1521 (recommended, done under his general instruction of 23 Dec 2026): "from whom should I ask money today" is whom to remind, as in the other languages.
+            "از چه کسی پول بخواهم", "از کی پول بخواهم", "از چه کسی پول بگیرم",
             "به چه کسی یادآوری کنم", "به چه کسی یادآوری بفرستم",
             "কার কাছে টাকা চাইব", "কাকে মনে করিয়ে দেব", "কাকে রিমাইন্ডার পাঠাব",
             "siapa yang harus saya tagih", "siapa yang perlu diingatkan", "siapa yang harus saya ingatkan"

@@ -94,7 +94,7 @@ K0091	Is season ki sale batao	5	Figure:SALES|Period:SALES|Help:screen_sales_repo
 K0092	Pichli fasal mein kitna bika tha	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
 K0093	Mahine ka bechna batao	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
 K0094	Hafta bhar ki sale	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
-K0095	Monday ko kitna bika	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
+K0095	Monday ko kitna bika	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights|OnDays
 K0096	Eid ke din kitni sale hui thi	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
 K0097	Pehli tareekh se ab tak ki sale	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
 K0098	Pichle 7 din ki sale	5	Figure:SALES|Period:SALES|Help:screen_sales_report|Help:screen_insights
@@ -124,7 +124,7 @@ K0121	Kal se aaj ki sale zyada hai ya kam	7	Figure:SALES|Period:SALES|Help:scree
 K0122	Is hafte pichle hafte se behtar hai	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend|Compare
 K0123	Is mahine pichle mahine se zyada bika	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend|Compare
 K0124	Aaj aur kal ka muqabla karo	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Compare
-K0125	Is saal aur pichle saal ki sale	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend|Compare
+K0125	Is saal aur pichle saal ki sale	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend|Compare|Both
 K0126	Sale gir rahi hai ya barh rahi hai	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend
 K0127	Is mahine sale kam kyun hai	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend|Why
 K0128	Pichle mahine se kitna farq hai	7	Figure:SALES|Period:SALES|Help:screen_insights|Help:screen_sales_report|Trend|Compare

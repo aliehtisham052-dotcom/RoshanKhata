@@ -2,21 +2,21 @@
 mood: CARE
 label: What to order (estimate)
 line: Estimate for the next 30 days: the last 30 days' sales or twice the low-stock level, whichever is more, less what is on the shelf. The same figure the Orders screen's low-stock order uses.
-row: party=0 | Paracetamol | 304 packet | Tariq Butt | open=OrdersActivity
+row: party=0 | Paracetamol | 304 packets | Tariq Butt | open=OrdersActivity
 open: OrdersActivity
-speech: What to order (estimate). Estimate for the next 30 days: the last 30 days' sales or twice the low-stock level, whichever is more, less what is on the shelf. The same figure the Orders screen's low-stock order uses. Paracetamol, 304 packet, Tariq Butt.
-speechHidden: What to order (estimate). Estimate for the next 30 days: the last 30 days' sales or twice the low-stock level, whichever is more, less what is on the shelf. The same figure the Orders screen's low-stock order uses. Paracetamol, 304 packet, Tariq Butt.
+speech: What to order (estimate). Estimate for the next 30 days: the last 30 days' sales or twice the low-stock level, whichever is more, less what is on the shelf. The same figure the Orders screen's low-stock order uses. Paracetamol, 304 packets, Tariq Butt.
+speechHidden: What to order (estimate). Estimate for the next 30 days: the last 30 days' sales or twice the low-stock level, whichever is more, less what is on the shelf. The same figure the Orders screen's low-stock order uses. Paracetamol, 304 packets, Tariq Butt.
 ask: Reorder(draft=false)
 
 === Reorder(draft=true)
 mood: CALM
 label: Order draft · Tariq Butt
 line: This draft is not saved yet. The button opens it in Orders; you check it and save it yourself.
-row: party=0 | Paracetamol | 304 packet | -
+row: party=0 | Paracetamol | 304 packets | -
 open: OrdersActivity
 openExtras: start_low=true
 openLabel: hudhud_draft_open
-speech: Order draft, Tariq Butt. This draft is not saved yet. The button opens it in Orders; you check it and save it yourself. Paracetamol, 304 packet.
-speechHidden: Order draft, Tariq Butt. This draft is not saved yet. The button opens it in Orders; you check it and save it yourself. Paracetamol, 304 packet.
+speech: Order draft, Tariq Butt. This draft is not saved yet. The button opens it in Orders; you check it and save it yourself. Paracetamol, 304 packets.
+speechHidden: Order draft, Tariq Butt. This draft is not saved yet. The button opens it in Orders; you check it and save it yourself. Paracetamol, 304 packets.
 ask: Reorder(draft=true)
 

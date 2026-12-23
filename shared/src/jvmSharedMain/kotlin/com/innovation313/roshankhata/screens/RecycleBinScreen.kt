@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.LedgerEntry
 import com.innovation313.roshankhata.data.Party
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 
@@ -68,8 +69,8 @@ fun RecycleBinScreen(
             }
             items(entries, key = { "e" + it.id }) { e ->
                 BinRow(
-                    title = Format.name(partyName(e.partyId)) + "  ·  " + Format.money(e.amount),
-                    detail = word(if (e.isGiven) W.you_gave else W.you_got) + "  ·  " + e.entryNumber,
+                    title = Format.name(partyName(e.partyId)) wideDot Format.money(e.amount),
+                    detail = word(if (e.isGiven) W.you_gave else W.you_got) wideDot e.entryNumber,
                     stamp = e.deletedAt?.let { Format.dateTime(it) },
                     onRestore = { onRestoreEntry(e) },
                     onPurge = onPurgeEntry?.let { purge -> { purge(e) } }

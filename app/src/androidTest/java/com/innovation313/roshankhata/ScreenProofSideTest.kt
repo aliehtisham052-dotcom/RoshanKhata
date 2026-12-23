@@ -37,6 +37,7 @@ class ScreenProofSideTest(
         ScreenProofKit.apply(app, language, level, phoneScale, dark = false, trade = Trade.AGRI)
         ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
         SystemClock.sleep(1500)
+        ScreenProofKit.expectLandscape = true
     }
 
     @After
@@ -51,7 +52,15 @@ class ScreenProofSideTest(
         val seed = EveryScreenOpensTest.seed(app)
         val big = ScreenProofKit.bigAccount(app)
         fun open(cls: Class<out Activity>, extras: Intent.() -> Unit = {}) = Intent(app, cls).apply(extras)
-        fun shoot(name: String, intent: Intent, settleMs: Long = 1500) = ScreenProofKit.shoot(look, app, "$look-$name", intent, settleMs)
+        // BC-2648: 13 of 18 "sideways" pictures were upright; the freeze was lost after the first screens. It is set again before
+        // every picture, and a picture that is not wider than tall fails the test after all the others are taken.
+        val upright = ArrayList<String>()
+        fun shoot(name: String, intent: Intent, settleMs: Long = 1500) {
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
+            SystemClock.sleep(700)
+            ScreenProofKit.shoot(look, app, "$look-$name", intent, settleMs)
+            if (ScreenProofKit.lastWasWide == false) upright.add(name)
+        }
 
         shoot("01-home", open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) })
         shoot("02-khata", open(KhataActivity::class.java))
@@ -65,6 +74,7 @@ class ScreenProofSideTest(
         shoot("17-counter", open(CounterSaleActivity::class.java), settleMs = 2500)
         shoot("19-sales-report", open(SalesReportActivity::class.java), settleMs = 2500)
         shoot("28-calculator", open(CalculatorActivity::class.java))
+        org.junit.Assert.assertTrue("pictures taken upright, not on their side: $upright", upright.isEmpty())
     }
 
     companion object {

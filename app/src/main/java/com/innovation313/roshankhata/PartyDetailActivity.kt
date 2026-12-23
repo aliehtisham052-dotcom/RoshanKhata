@@ -18,6 +18,8 @@ import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.SmartSuggest
 import com.innovation313.roshankhata.ui.attach
 import com.innovation313.roshankhata.ui.asSuggestions
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.DateRangeFilter
 import com.innovation313.roshankhata.ui.DateTimeField
@@ -517,6 +519,7 @@ class PartyDetailActivity : BaseActivity() {
         onBackPressedDispatcher.addCallback(this, selectionBack)
 
         // Edge-to-edge, the mechanism proven on the Home screen.
+        com.innovation313.roshankhata.ui.SidePane.on(this, beside = listOf(R.id.rvEntries, R.id.tvNoEntries, R.id.bottomBarContainer))
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         partyId = intent.getLongExtra(EXTRA_PARTY_ID, 0)
@@ -580,7 +583,7 @@ class PartyDetailActivity : BaseActivity() {
         }
         tvPartyPhone = findViewById(R.id.tvPartyPhone)
         tvPartyBalance = findViewById(R.id.tvPartyBalance)
-        tvPartyBalance.setOnClickListener { copyBalance() }
+        findViewById<View>(R.id.balanceCard).setOnClickListener { copyBalance() }
         tvBalanceHint = findViewById(R.id.tvBalanceHint)
         tvNoEntries = findViewById(R.id.tvNoEntries)
 
@@ -762,7 +765,7 @@ class PartyDetailActivity : BaseActivity() {
                     p.fatherName?.takeIf { it.isNotBlank() }
                         ?.let { getString(R.string.son_of_prefix, it) },
                     p.village?.takeIf { it.isNotBlank() }
-                ).joinToString("  ·  ")
+                ).dotted("  ·  ")
                 tvPartyIdentity.text = identity
                 tvPartyIdentity.visibility = if (identity.isEmpty()) View.GONE else View.VISIBLE
 
@@ -2286,7 +2289,7 @@ class PartyDetailActivity : BaseActivity() {
                             if (returning > held + 1e-9) {
                                 over += getString(
                                     R.string.return_more_than_taken,
-                                    partyName,
+                                    Format.isolate(partyName),
                                     Format.plain(maxOf(held, 0.0)),
                                     key.second.orEmpty(),
                                     group.first().itemName.orEmpty()
@@ -2524,11 +2527,17 @@ class PartyDetailActivity : BaseActivity() {
         etAmount.setTextColor(color(if (isGiven) R.color.red_gave_text else R.color.brand_green_text))
 
         val preview = view.findViewById<View>(R.id.entryBalancePreview)
-        val tvPreviewLine = view.findViewById<TextView>(R.id.tvPreviewLine)
+        // At larger text the balance after the entry stands over SAVE, in sight while the figure is typed (M4, 23 Dec 2026).
+        val pinned = resources.configuration.fontScale >= com.innovation313.roshankhata.ui.TextFit.STACK_SCALE && isGiven
+        val tvPreviewLine = view.findViewById<TextView>(if (pinned) R.id.tvPreviewPinned else R.id.tvPreviewLine)
+        if (pinned) {
+            tvPreviewLine.visibility = View.VISIBLE
+            view.findViewById<View>(R.id.tvPreviewLine).visibility = View.GONE
+        }
         if (isGiven) {
             preview.visibility = View.VISIBLE
             view.findViewById<TextView>(R.id.tvPreviewTitle).text =
-                getString(R.string.entry_preview_title, partyName)
+                getString(R.string.entry_preview_title, Format.isolate(partyName))
         }
 
         // Payment due (13 Oct, owner's report): udhar written with no day to
@@ -2566,7 +2575,7 @@ class PartyDetailActivity : BaseActivity() {
             val shown = value ?: 0.0
             tvTitle.text = getString(
                 if (isGiven) R.string.entry_header_gave else R.string.entry_header_got,
-                partyName, Format.money(shown)
+                Format.isolate(partyName), Format.moneyLtr(shown)
             )
             btnSave.isEnabled = valid
             btnSave.alpha = if (valid) 1f else 0.45f
@@ -2956,9 +2965,9 @@ class PartyDetailActivity : BaseActivity() {
     private fun copyBalance() {
         val line = when {
             // The half-paisa line (3 Nov 2026 audit, M05): a settled account copied as "Ali owes Rs 0.00".
-            Money.isPositive(currentBalance) -> getString(R.string.copy_balance_owed, partyName, Format.moneyLtr(currentBalance))
-            Money.isNegative(currentBalance) -> getString(R.string.copy_balance_i_owe, partyName, Format.moneyLtr(-currentBalance))
-            else -> getString(R.string.copy_balance_settled, partyName, Format.moneyLtr(0.0))
+            Money.isPositive(currentBalance) -> getString(R.string.copy_balance_owed, Format.isolate(partyName), Format.moneyLtr(currentBalance))
+            Money.isNegative(currentBalance) -> getString(R.string.copy_balance_i_owe, Format.isolate(partyName), Format.moneyLtr(-currentBalance))
+            else -> getString(R.string.copy_balance_settled, Format.isolate(partyName), Format.moneyLtr(0.0))
         }
         val clip = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         // Marked sensitive (21 Oct 2026): Android 13+ then hides the customer's balance from the
@@ -3527,11 +3536,7 @@ class PartyDetailActivity : BaseActivity() {
                         ?: getString(R.string.batch_none)
                 )
                 append(" — ")
-                append(getString(R.string.batch_remaining, Format.qty(o.remaining, o.unit)))
-                o.expiryDate?.let {
-                    append(" · ")
-                    append(Format.dateOnly(it))
-                }
+                append(getString(R.string.batch_remaining, Format.qty(o.remaining, o.unit)) dot o.expiryDate?.let { Format.dateOnly(it) })
             }
         }
 
@@ -3586,7 +3591,7 @@ class PartyDetailActivity : BaseActivity() {
                 .setMessage(
                     getString(
                         R.string.twin_entry_body,
-                        Format.money(twin.amount),
+                        Format.moneyLtr(twin.amount),
                         getString(if (entry.isGiven) R.string.i_gave else R.string.i_got),
                         Format.dateTime(twin.timestamp)
                     )
@@ -3789,7 +3794,7 @@ class PartyDetailActivity : BaseActivity() {
             val promise = party?.harvestPromise?.takeIf { Money.isPositive(currentBalance) }
                 ?.let { getString(R.string.harvest_promise_header, Format.dateOnly(it)) }
             val text = listOfNotNull(promise, SeasonText.record(this@PartyDetailActivity, rows).takeIf { it.isNotEmpty() })
-                .joinToString("  ·  ")
+                .dotted("  ·  ")
             tvSeasonRecord.text = text
             tvSeasonRecord.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         }
@@ -3853,7 +3858,7 @@ class PartyDetailActivity : BaseActivity() {
             getString(if (isGiven) R.string.i_gave else R.string.i_got),
             Format.isolate(Format.money(amount)),
             number?.takeIf { it.isNotBlank() }?.let { Format.isolate(it) }
-        ).joinToString(" \u00b7 ")
+        ).dotted()
 
     /**
      * Undo straight after Save: the entry goes to the Recycle Bin (30 days, restorable, written in
@@ -3944,7 +3949,7 @@ class PartyDetailActivity : BaseActivity() {
             .setMessage(
                 getString(
                     R.string.limit_warning_message,
-                    partyName,
+                    Format.isolate(partyName),
                     Format.money(currentBalance),
                     Format.money(entry.amount),
                     Format.money(projected),
@@ -4417,7 +4422,7 @@ class PartyDetailActivity : BaseActivity() {
             when (r) {
                 is com.innovation313.roshankhata.data.CustomerLink.Shared.Ready -> {
                     val shop = BusinessProfile.businessName(this@PartyDetailActivity) ?: getString(R.string.app_name)
-                    val message = getString(R.string.clink_message, partyName, shop, r.url)
+                    val message = getString(R.string.clink_message, Format.isolate(partyName), shop, r.url)
                     // His page is at the server now. WhatsApp, else any app that shares text: the owner always gets the link.
                     val chooser = {
                         runCatching {

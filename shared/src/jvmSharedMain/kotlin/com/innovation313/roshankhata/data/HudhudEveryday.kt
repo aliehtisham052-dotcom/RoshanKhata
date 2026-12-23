@@ -167,6 +167,8 @@ internal object HudhudEveryday {
         "گھٹ آھي", "কম আছে", "আছে কি না", "ada tidak", "masih ada", "tinggal berapa", "sisa berapa", "tersisa berapa"
     )
 
+    private val WHO_SD = listOf("ڪنهن")
+    private val BOUGHT_SD = listOf("ورتي", "ورتو", "ورتا", "خريد ڪيو")
     /** The shop buying, in the verbs a cost is asked with (review O). */
     private val WE_BUY = listOf(
         "نشتري", "نشتريه", "نشتريها", "اشتري", "نشتري به", "می خریم", "میخریم", "خریدیم", "می خرید", "কিনি", "কিনেছি", "কিনে", "kharidte", "khareedte",
@@ -187,6 +189,8 @@ internal object HudhudEveryday {
         val joined = Hudhud.norm(heard)
         // "At what price do WE buy Sugar" (review O: "بكم نشتري", "Sugar কত দামে কিনি", "Sugar را چند می خریم" were told the selling
         // price): a verb of the shop buying turns a price into the cost, the figure the shop paid.
+        // Sindhi "ڪنهن خريد ڪيو" asks WHO bought it, under any answer about it (BC-2657).
+        if (current != Hudhud.GoodsFacet.BUYERS && has(joined, WHO_SD) && has(joined, BOUGHT_SD)) return Hudhud.GoodsFacet.BUYERS
         if (current == Hudhud.GoodsFacet.PRICE && has(joined, WE_BUY)) return Hudhud.GoodsFacet.COST
         if (current != Hudhud.GoodsFacet.OVERVIEW && current != Hudhud.GoodsFacet.STOCK) return null
         // "Who supplies it", "from whom do we get it" (review O): its suppliers.
@@ -196,7 +200,6 @@ internal object HudhudEveryday {
             if (has(joined, listOf("come in", "came in", "come", "arrive", "arrived")) && has(joined, listOf("last", "latest", "recently")) &&
                 has(joined, listOf("when", "date", "day"))
             ) return Hudhud.GoodsFacet.LAST_IN
-            if (has(joined, listOf("ڪنهن")) && has(joined, listOf("ورتي", "ورتو", "ورتا", "خريد ڪيو"))) return Hudhud.GoodsFacet.BUYERS
         }
         val cost = has(joined, COST_SHAPE) || has(joined, BUY_FOR) || has(joined, WE_BUY)
         val price = has(joined, PRICE_SHAPE)
@@ -258,6 +261,8 @@ internal object HudhudEveryday {
         "mere paas", "mere pas", "میرے پاس", "मेरे पास", "আমার কাছে", "معي", "لدي", "عندي", "نزدم", "پیش من", "مون وٽ", "saya punya", "ada di saya",
         "i have", "do i have", "have i got", "with me", "in hand"
     )
+
+    private val HAVE_TO = listOf("have to", "have got to", "need to")
 
     private val HOW_MUCH = listOf(
         "kitna", "kitne", "kitni", "how much", "how many", "کتنا", "کتنے", "کتنی", "कितना", "कितने", "कितनी", "কত", "كم", "چقدر", "ڪيترو", "ڪيترا",
@@ -388,7 +393,8 @@ internal object HudhudEveryday {
             if (has(joined, MINE)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET)
         }
         // What is in hand ("kitna paisa hai mere paas", "كم معي من النقود"): the drawer.
-        if (money && has(joined, HOW_MUCH) && has(joined, WITH_ME) && !has(joined, OWING)) return Hudhud.Ask.Drawer
+        // "I have to get", "do I have to pay" (BC-2656, 23 Dec 2026) is no money in hand: what is owed, and which way, is the figures' own reading.
+        if (money && has(joined, HOW_MUCH) && has(joined, WITH_ME) && !has(joined, OWING) && !has(joined, HAVE_TO)) return Hudhud.Ask.Drawer
 
         // Money that left ("aaj kitne paise nikle", "how much did I spend today", "امروز چقدر پول خارج شد") and money in and out
         // together ("aaj paise kitne aaye kitne gaye"): the cashbook, over the days said.

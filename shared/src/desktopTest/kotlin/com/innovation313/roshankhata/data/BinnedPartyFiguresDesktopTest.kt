@@ -72,7 +72,6 @@ class BinnedPartyFiguresDesktopTest {
         dao.firstSaleAt(),
         dao.topProductsBetween(from, to, 10),
         dao.topCustomersBetween(from, to, 10),
-        dao.profitSaleLinesBetween(from, to),
         dao.customerReceivedBetween(from, to),
         dao.customerReceivedByPartyBetween(from, to),
         dao.khataSaleRowsBetween(from, to),

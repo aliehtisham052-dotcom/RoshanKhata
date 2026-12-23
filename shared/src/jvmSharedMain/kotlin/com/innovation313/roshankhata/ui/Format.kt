@@ -38,6 +38,92 @@ object Format {
     fun isolate(text: String): String = BidiWrap.auto(text)
 
     /**
+     * Facts put on one line with a dot between them: "DAP · 5 bag · Batch EM-2410" (BC-2850, 23 Dec 2026).
+     *
+     * In a line that runs right to left a bare dot does not hold its neighbours apart: a figure after a Latin word joins
+     * that word, so the Urdu register read "5 batch · bag EM-2410" and the batch, the bill, the expiry and the quantity
+     * wore each other's words. Here each part is sealed in its own direction ([isolate]), and the line opens in the
+     * page's direction even when its first word is Latin (the mark [isolate] sets before one). Where the app is read left to right the text is exactly
+     * the parts and the dots, whatever script a name is in.
+     *
+     * For what is shown, printed or sent. What is stored or read back by the app stays a bare join. A line that
+     * must be cut to a width goes through [dottedCut], so the cut never takes a seal's closing mark.
+     */
+    fun dotted(parts: Iterable<String>, dot: String = DOT): String {
+        if (!DateWords.readsRightToLeft()) return parts.joinToString(dot)
+        return parts.joinToString(dot) { if (it.isBlank()) it else isolate(it) }
+    }
+
+    /**
+     * [dotted], kept to the room [cut] allows; [cut] gives back a text that fits as it is, and shortens one that does not.
+     * Read left to right, the whole line is cut as it always was. Read right to left, the last part that has room is
+     * shortened first and sealed after, so every part on the paper is closed.
+     */
+    fun dottedCut(parts: List<String>, dot: String = DOT, cut: (String) -> String): String {
+        val whole = dotted(parts, dot)
+        if (!DateWords.readsRightToLeft()) return cut(whole)
+        fun fits(line: String) = cut(line) == line
+        if (fits(whole)) return whole
+        for (last in parts.indices.reversed()) {
+            val part = parts[last]
+            val bare = unsealed(part)
+            val size = bare.codePointCount(0, bare.length)
+            fun line(points: Int): String {
+                val kept = if (points == size) part else bare.substring(0, bare.offsetByCodePoints(0, points)).trimEnd()
+                return dotted(parts.subList(0, last) + (kept + "\u2026"), dot)
+            }
+            // The longest start of this part that fits; with none, the part before it is the last one.
+            var low = 0
+            var high = size
+            while (low < high) {
+                val middle = (low + high + 1) / 2
+                if (fits(line(middle))) low = middle else high = middle - 1
+            }
+            if (low > 0) return line(low)
+        }
+        return "\u2026"
+    }
+
+    /** A line that was cut to its room: a seal the cut left open is closed at its end. Any other line is returned as it is. */
+    fun closed(line: String): String = if (openSeals(line).isEmpty()) line else carried(listOf(line)).single()
+
+    /**
+     * The lines one text was broken into, each whole in itself: a seal that a break cut in two is closed at the end of
+     * its line and opened again on the next. A text without seals (every one read left to right) is returned as it is.
+     */
+    fun carried(lines: List<String>): List<String> {
+        if (lines.none { openSeals(it).isNotEmpty() }) return lines
+        var open = ""
+        return lines.map { line ->
+            val started = if (open.isEmpty()) line else (if (open[0] == LRE) RLM else "") + open + line
+            open = openSeals(started)
+            // Closed as [isolate] closes one: the page's own direction stands again after it.
+            if (open.isEmpty()) started else started + PDF.toString().repeat(open.length) + if (open[0] == LRE) RLM else ""
+        }
+    }
+
+    /** The seals opened in [line] and not closed in it, outermost first. */
+    private fun openSeals(line: String): String {
+        val open = StringBuilder()
+        for (ch in line) when (ch) {
+            LRE, RLE -> open.append(ch)
+            PDF -> if (open.isNotEmpty()) open.setLength(open.length - 1)
+        }
+        return open.toString()
+    }
+
+    private const val LRE = '\u202A'
+    private const val RLE = '\u202B'
+    private const val PDF = '\u202C'
+    private const val RLM = "\u200F"
+    private const val DOT = " \u00b7 "
+
+    /** [text] without the unseen direction marks: for a file, and for a part before it is shortened. */
+    fun unsealed(text: String): String = if (text.none { it in SEALS }) text else text.filterNot { it in SEALS }
+
+    private const val SEALS = "\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2066\u2067\u2068\u2069"
+
+    /**
      * A party's name on its own line — the list row, the customer screen,
      * the follow-up and promotion lists.
      *
@@ -50,9 +136,32 @@ object Format {
      * was already right, because its TextView is pinned LTR; the name's
      * cannot be, or every Urdu name would sit on the wrong side.) So a name
      * without a letter is wrapped LTR the way [ltr] wraps a figure.
+     *
+     * So is a mark at either end of a name (BC-2831, 23 Dec 2026): the full stop of "Sample Seeds Co." belongs to no
+     * language, and in a line that runs right to left it went to the front, ".Sample Seeds Co". Such a name is kept in
+     * its own direction, as [isolate] keeps one inside a sentence. Every other name is returned as it is.
      */
-    fun name(text: String): String =
-        if (text.any { it.isLetter() }) text else ltr(text)
+    fun name(text: String): String = when {
+        text.none { it.isLetter() } -> ltr(text)
+        noSide(text.codePointAt(0)) || noSide(text.codePointBefore(text.length)) -> isolate(text)
+        else -> text
+    }
+
+    /** A character with no direction of its own: a full stop, a bracket, an ampersand. Letters, their marks and digits have one. */
+    private fun noSide(code: Int): Boolean = !Character.isLetterOrDigit(code) &&
+        Character.getDirectionality(code) != Character.DIRECTIONALITY_LEFT_TO_RIGHT &&
+        Character.getType(code).toByte() !in listOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK)
+
+    /**
+     * A figure shown alone with its sign ("\u2212 Rs 500"), in the order it is written on every page (BC-2830, 23 Dec
+     * 2026; the computer's BC-2585): a plus or minus has no direction of its own, so in an Urdu page it went after the
+     * figure, "Rs 500 \u2212". Text that holds a word of a right-to-left language is left as it is.
+     */
+    fun figure(text: String): String =
+        if (text.any {
+                val d = Character.getDirectionality(it)
+                d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+            }) text else ltr(text)
 
     /**
      * One or two letters for a customer's avatar — the only copy of this
@@ -190,9 +299,23 @@ object Format {
 
     // customerBalanceColour(value): a colour resource, app ui/FormatColours.kt.
 
-    fun dateTime(millis: Long): String = dateTimeFmt.format(Date(millis))
+    fun dateTime(millis: Long): String = dateInLine(dateTimeFmt.format(Date(millis)))
 
-    fun dateOnly(millis: Long): String = dateOnlyFmt.format(Date(millis))
+    fun dateOnly(millis: Long): String = dateInLine(dateOnlyFmt.format(Date(millis)))
+
+    /**
+     * A date (or a clock time) that stays in one piece beside Latin letters (BC-2760, 23 Dec 2026).
+     *
+     * An Urdu date begins with a figure, and a figure has no direction of its own: after a Latin name it joined the
+     * name, so "Test Supplier · 22 نومبر 2026" was drawn with 22 beside the name and its month across the line. The
+     * unseen right-to-left mark in front makes the day belong to its own month. Where the app is read left to right
+     * the text is returned untouched, so nothing there changes.
+     */
+    fun dateInLine(date: String): String =
+        if (DateWords.readsRightToLeft() && date.firstOrNull()?.isDigit() == true) "\u200F" + date else date
+
+    /** A date in [pattern], as [dateOnly] and [dateTime] give theirs: in one piece beside Latin letters. */
+    fun dateIn(pattern: String, millis: Long): String = dateInLine(DateWords.format(pattern, millis))
 
     /**
      * The same stamp for a customer statement, minus a midnight time.
@@ -219,7 +342,7 @@ object Format {
      */
     fun goods(items: List<EntryItem>): String? {
         val parts = items.mapNotNull { goods(it.itemName, it.quantity, it.unit) }
-        return if (parts.isEmpty()) null else parts.joinToString("  ·  ")
+        return if (parts.isEmpty()) null else dotted(parts, "  ·  ")
     }
 
     fun goods(itemName: String?, quantity: Double?, unit: String?): String? {
@@ -231,7 +354,7 @@ object Format {
             // "Rp 1.500" read as one and a half).
             val n = groupedForReader(if (q % 1.0 == 0.0) "%,.0f".format(Digits.FIGURES, q) else "%,.2f".format(Digits.FIGURES, q))
             // The unit in the app's language; what is saved is its key.
-            val u = UnitWords.label(unit)
+            val u = UnitWords.counted(unit, q)
             if (u.isEmpty()) n else "$n $u"
         }
 
@@ -266,7 +389,20 @@ object Format {
             if (quantity % 1.0 == 0.0) "%,.0f".format(Digits.FIGURES, quantity)
             else "%,.2f".format(Digits.FIGURES, quantity)
         )
-        val u = UnitWords.label(unit)
+        val u = UnitWords.counted(unit, quantity)
         return if (u.isEmpty()) n else "$n $u"
     }
 }
+
+/** These parts on one line with a dot between them, each in its own direction: [Format.dotted]. */
+fun Iterable<String>.dotted(dot: String = " \u00b7 "): String = Format.dotted(this, dot)
+
+/**
+ * Two facts with a dot between them, each in its own direction: `name dot amount` is `name + " · " + amount` read left to
+ * right, and [Format.dotted] read right to left. A fact that is not there (null) leaves the line as it is. The word binds
+ * looser than `+`, so what is added up on either side of it is one fact.
+ */
+infix fun String.dot(next: Any?): String = if (next == null) this else Format.dotted(listOf(this, next.toString()))
+
+/** [dot] with the wider gap the papers and the screens' second lines use. */
+infix fun String.wideDot(next: Any?): String = if (next == null) this else Format.dotted(listOf(this, next.toString()), "  \u00b7  ")

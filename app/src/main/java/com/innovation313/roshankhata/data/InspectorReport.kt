@@ -15,6 +15,7 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * The document an agriculture-department inspector asks for, in one file.
@@ -171,7 +172,8 @@ object InspectorReport {
 
     suspend fun build(context: Context, dao: KhataDao, windowDays: Int, style: RegisterStyle = RegisterStyle.AGRI): File? {
         return try {
-            render(context, gather(context, dao, windowDays, style))
+            val read = gather(context, dao, windowDays, style)
+            DateWords.inLanguageOf(context.sheetLanguage()) { render(context, read) }
         } catch (e: Exception) {
             null
         }
@@ -362,7 +364,10 @@ object InspectorReport {
     }
 
     /** A column: its width, and whether its contents sit left, right or centred. */
-    private class Col(val title: String, val w: Float, val align: Paint.Align = Paint.Align.LEFT, val indent: Float = 0f)
+    private class Col(val title: String, val w: Float, val align: Paint.Align = Paint.Align.LEFT, val indent: Float = 0f) {
+        /** The widest of a figure column's contents, for a page that runs right to left ([PdfRtl.figureStart]). */
+        var widest = 0f
+    }
 
     /**
      * Lays the whole register out and returns the finished document with the
@@ -452,7 +457,7 @@ object InspectorReport {
             if (paint.measureText(text) <= maxW) return text
             var end = text.length
             while (end > 1 && paint.measureText(text.substring(0, end) + "\u2026") > maxW) end--
-            return text.substring(0, end) + "\u2026"
+            return Format.closed(text.substring(0, end) + "\u2026")
         }
 
         // Word wrap for the few places a sentence must be read whole.
@@ -469,7 +474,7 @@ object InspectorReport {
                 }
             }
             if (line.isNotEmpty()) lines += line
-            return lines.map { clip(it, paint, maxW) }
+            return Format.carried(lines.map { clip(it, paint, maxW) })
         }
 
         /**
@@ -477,14 +482,8 @@ object InspectorReport {
          * carries HIS name; the app's own mark is kept to the footer. With no
          * business name set, the app's logo stands in.
          */
-        val initials = d.businessName?.trim()
-            ?.split(Regex("\\s+"))
-            ?.filter { it.isNotEmpty() }
-            // A word that starts with a figure ("786 Traders") gives no letter: the monogram is letters only.
-            ?.let { ws -> ws.filter { Character.isLetter(it.codePointAt(0)) }.ifEmpty { ws } }
-            ?.take(2)
-            ?.joinToString("") { String(Character.toChars(it.codePointAt(0))).uppercase(Locale.getDefault()) }
-            ?.takeIf { it.isNotEmpty() }
+        // The invoice's own rule, so one shop wears the same letters on every paper (BC-2854: "AA" here, "AN" there).
+        val initials = d.businessName?.takeIf { name -> name.any { it.isLetter() } }?.let { Format.initials(it) }
 
         /**
          * The full masthead on page 1, a slim one after it — a page that gets
@@ -597,6 +596,13 @@ object InspectorReport {
             return lefts
         }
 
+        // Every row's cells are known before the first is drawn, so a column of figures can stand under its last digit.
+        fun measure(cols: List<Col>, rows: List<List<Cell>>) = cols.forEachIndexed { i, c ->
+            if (c.align == Paint.Align.RIGHT) c.widest = rows.maxOfOrNull { r ->
+                (r[i] as? Cell.Text)?.let { (if (it.text.isNullOrBlank()) dash else it.paint).measureText(it.text?.takeIf { t -> t.isNotBlank() } ?: "\u2014") } ?: 0f
+            } ?: 0f
+        }
+
         /**
          * One row. A null text prints an em dash in grey: the register's own
          * rule is that a dash means NEVER RECORDED, never "none".
@@ -607,7 +613,7 @@ object InspectorReport {
             cols.forEachIndexed { i, c ->
                 val inner = c.w - cellPad * 2 - c.indent
                 fun xFor(w: Float) = when (c.align) {
-                    Paint.Align.RIGHT -> lefts[i] + c.w - cellPad - w
+                    Paint.Align.RIGHT -> PdfRtl.figureStart(canvas, lefts[i] + c.w - cellPad, w, minOf(c.widest, inner))
                     Paint.Align.CENTER -> lefts[i] + (c.w - w) / 2f
                     else -> lefts[i] + cellPad + c.indent
                 }
@@ -732,7 +738,7 @@ object InspectorReport {
         if (d.typeCounts.any { it.first != context.getString(R.string.pdf_insp_type_not_set) }) {
             val text = context.getString(
                 R.string.pdf_insp_by_type,
-                d.typeCounts.joinToString("  ·  ") { (type, n) -> "$type $n" }
+                d.typeCounts.map { (type, n) -> "$type $n" }.dotted("  ·  ")
             )
             y += 14f
             PdfRtl.drawText(canvas, clip(text, cardLabel, usable), MARGIN, y, cardLabel)
@@ -771,8 +777,7 @@ object InspectorReport {
             )
             var lefts = tableHead(cols)
             val rowH = 20f
-            traded.forEachIndexed { index, s ->
-                if (y + rowH > contentBottom) lefts = breakTable(s1, n1, cols)
+            val rows = traded.mapIndexed { index, s ->
                 val onHand = s.onHand
                 val onHandCell = when {
                     onHand == null -> Cell.Text(context.getString(R.string.pdf_insp_units_differ), muted)
@@ -781,7 +786,7 @@ object InspectorReport {
                     else -> Cell.Text(Format.qty(onHand, s.unit), strong, whole = true)
                 }
                 val p = d.productsById[s.productId]
-                tableRow(cols, lefts, rowH, listOfNotNull(
+                listOfNotNull(
                     Cell.Text((index + 1).toString(), muted),
                     Cell.Text(s.name, bodyBold),
                     Cell.Text(p?.company, body),
@@ -791,7 +796,12 @@ object InspectorReport {
                     Cell.Text(Format.qty(s.boughtQty + s.returnedQty, s.boughtUnit ?: s.soldUnit), body, whole = true),
                     Cell.Text(Format.qty(s.soldQty, s.soldUnit ?: s.boughtUnit), body, whole = true),
                     onHandCell
-                ), shaded = index % 2 == 1)
+                )
+            }
+            measure(cols, rows)
+            rows.forEachIndexed { index, cells ->
+                if (y + rowH > contentBottom) lefts = breakTable(s1, n1, cols)
+                tableRow(cols, lefts, rowH, cells, shaded = index % 2 == 1)
             }
             // No grand total when products are counted in different units —
             // Tally leaves the quantity total blank for exactly this reason,
@@ -838,8 +848,7 @@ object InspectorReport {
             )
             var lefts = tableHead(cols)
             val rowH = 20f
-            ordered.forEachIndexed { index, b ->
-                if (y + rowH > contentBottom) lefts = breakTable(s2, n2, cols)
+            val rows = ordered.map { b ->
                 val exp = b.expiryDate
                 val isExpired = b.itemId in expiredIds
                 val isSoon = b.itemId in soonIds
@@ -853,7 +862,7 @@ object InspectorReport {
                     exp == null -> Cell.Text(null, body)
                     else -> Cell.Chip(context.getString(R.string.pdf_insp_status_ok), OK_FG, OK_BG)
                 }
-                tableRow(cols, lefts, rowH, listOf(
+                listOf(
                     Cell.Text(b.productName, bodyBold),
                     Cell.Text(b.batchNumber, body, whole = true),
                     Cell.Text(b.partyName, body),
@@ -862,7 +871,12 @@ object InspectorReport {
                     Cell.Text(exp?.let { dayFmt.format(Date(it)) }, if (isExpired || isSoon) bodyBold else body, whole = true),
                     status,
                     Cell.Text(Format.qty(b.remaining, b.unit), bodyBold, whole = true)
-                ), shaded = index % 2 == 1)
+                )
+            }
+            measure(cols, rows)
+            rows.forEachIndexed { index, cells ->
+                if (y + rowH > contentBottom) lefts = breakTable(s2, n2, cols)
+                tableRow(cols, lefts, rowH, cells, shaded = index % 2 == 1)
             }
         }
 
@@ -889,7 +903,24 @@ object InspectorReport {
             val rowH = 18f
             val noCompany = context.getString(R.string.pdf_insp_no_company)
 
-            d.companyStock.forEach { (company, list) ->
+            val stock = d.companyStock.map { (company, list) ->
+                company to list.map { s ->
+                    val onHand = s.onHand
+                    val qty = when {
+                        onHand == null -> Cell.Text(context.getString(R.string.pdf_insp_units_differ), muted)
+                        onHand < 0 -> Cell.Text(Format.qty(onHand, s.unit), negative, whole = true)
+                        onHand == 0.0 -> Cell.Text(Format.qty(onHand, s.unit), muted, whole = true)
+                        else -> Cell.Text(Format.qty(onHand, s.unit), bodyBold)
+                    }
+                    listOfNotNull(
+                        Cell.Text(s.name, body),
+                        Cell.Text(d.productsById[s.productId]?.technicalName, body).takeIf { label },
+                        qty
+                    )
+                }
+            }
+            measure(cols, stock.flatMap { it.second })
+            stock.forEach { (company, list) ->
                 // A band stranded above a break reads as a company with no stock.
                 if (y + 20f + rowH > contentBottom) lefts = breakTable(s3, n3, cols)
                 canvas.drawRect(MARGIN, y, right, y + 20f, groupFill)
@@ -902,20 +933,9 @@ object InspectorReport {
                 PdfRtl.drawText(canvas, count, right - cellPad - note.measureText(count), y + 13.5f, note)
                 y += 20f
 
-                list.forEach { s ->
+                list.forEach { cells ->
                     if (y + rowH > contentBottom) lefts = breakTable(s3, n3, cols)
-                    val onHand = s.onHand
-                    val qty = when {
-                        onHand == null -> Cell.Text(context.getString(R.string.pdf_insp_units_differ), muted)
-                        onHand < 0 -> Cell.Text(Format.qty(onHand, s.unit), negative, whole = true)
-                        onHand == 0.0 -> Cell.Text(Format.qty(onHand, s.unit), muted, whole = true)
-                        else -> Cell.Text(Format.qty(onHand, s.unit), bodyBold)
-                    }
-                    tableRow(cols, lefts, rowH, listOfNotNull(
-                        Cell.Text(s.name, body),
-                        Cell.Text(d.productsById[s.productId]?.technicalName, body).takeIf { label },
-                        qty
-                    ), shaded = false)
+                    tableRow(cols, lefts, rowH, cells, shaded = false)
                 }
             }
         }
@@ -944,16 +964,20 @@ object InspectorReport {
             val missingChip = Cell.Chip(context.getString(R.string.pdf_insp_chip_missing), AMBER_FG, AMBER_BG)
             fun mark(has: Boolean): Cell = if (has) Cell.Tick else missingChip
 
-            d.labelChecks.forEachIndexed { index, c ->
-                if (y + rowH > contentBottom) lefts = breakTable(s4, n4, cols)
-                tableRow(cols, lefts, rowH, listOf(
+            val rows = d.labelChecks.map { c ->
+                listOf(
                     Cell.Text(c.name, bodyBold),
                     mark(c.company),
                     mark(c.technical),
                     mark(c.formulation),
                     mark(c.registration),
                     Cell.Text(Digits.string(context.resources, R.string.pdf_insp_missing_of, c.missing, 4), bodyBold)
-                ), shaded = index % 2 == 1)
+                )
+            }
+            measure(cols, rows)
+            rows.forEachIndexed { index, cells ->
+                if (y + rowH > contentBottom) lefts = breakTable(s4, n4, cols)
+                tableRow(cols, lefts, rowH, cells, shaded = index % 2 == 1)
             }
         }
 

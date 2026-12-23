@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.screens
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -9,6 +10,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 /**
  * The app's colours for the shared Compose screens (KMP Phase 5), the same
@@ -72,9 +75,30 @@ object RoshanPalette {
 
 val LocalRoshanColors = staticCompositionLocalOf { RoshanPalette.light }
 
-/** The colours for the theme the phone or computer is in (or the owner's choice, [dark]). */
+/** The fill of a chosen chip, the same by day and by night: brand_green, which poster_chip_bg.xml gives the phone's own pages. */
+internal val ChosenGreen = Color(0xFF1B5E3A)
+
+/**
+ * The phone's lettering for these screens (BC-2813, 23 Dec 2026): Material spreads its body text's letters by half a
+ * point and gives every size the same tall line, so a 13 sp help text here stood about twice as open as on the app's
+ * other pages. With no spacing and the font's own line height it reads as they do, Urdu included. bodySmall keeps its
+ * line height, which a text box's floating label is measured by.
+ */
+private val PhoneType = Typography().let {
+    it.copy(
+        bodyLarge = it.bodyLarge.copy(letterSpacing = 0.sp, lineHeight = TextUnit.Unspecified),
+        bodyMedium = it.bodyMedium.copy(letterSpacing = 0.sp, lineHeight = TextUnit.Unspecified),
+        bodySmall = it.bodySmall.copy(letterSpacing = 0.sp),
+        labelLarge = it.labelLarge.copy(letterSpacing = 0.sp)
+    )
+}
+
+/**
+ * The colours for the theme the phone or computer is in (or the owner's choice, [dark]). [phone]: the phone's own
+ * lettering; the computer has its own look and leaves it out.
+ */
 @Composable
-fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), phone: Boolean = false, content: @Composable () -> Unit) {
     val colors = if (dark) RoshanPalette.dark else RoshanPalette.light
     // Material's own parts (text boxes, dialogs, the date picker) take the same
     // light or dark. Without this they stayed in Material's light default: on a
@@ -102,9 +126,10 @@ fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -
             surfaceContainerHigh = colors.surface,
             surfaceContainerHighest = colors.surface,
             // A chosen chip (the counter's payment ways, the return's refund way) in the shop's green,
-            // not Material's default lilac (21 Oct 2026, the critical review).
-            secondaryContainer = Color(0xFF1F4D36),
-            onSecondaryContainer = Color(0xFFD7F5E4)
+            // not Material's default lilac (21 Oct 2026, the critical review). Filled, as every other choice in the app
+            // (BC-2842, 23 Dec 2026): the phone's deep green with white words, the computer's own light one with dark.
+            secondaryContainer = if (phone) ChosenGreen else colors.brandGreenText,
+            onSecondaryContainer = if (phone) Color.White else Color(0xFF0B2A1A)
         )
     } else {
         lightColorScheme(
@@ -127,11 +152,11 @@ fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -
             tertiary = colors.brandGreen,
             surfaceContainerHigh = colors.surface,
             surfaceContainerHighest = colors.surface,
-            secondaryContainer = Color(0xFFD7F0E2),
-            onSecondaryContainer = Color(0xFF0B3A22)
+            secondaryContainer = ChosenGreen,
+            onSecondaryContainer = Color.White
         )
     }
-    MaterialTheme(colorScheme = scheme) {
+    MaterialTheme(colorScheme = scheme, typography = if (phone) PhoneType else MaterialTheme.typography) {
         CompositionLocalProvider(LocalRoshanColors provides colors, content = content)
     }
 }

@@ -35,7 +35,7 @@ object HudhudKind {
     /** Why the decision is what it is (contract 1.4). R_: a hard rule; P_: no rule fired; A_: an abstain. */
     enum class Reason {
         P_EXISTING_PATH, R_POLITE_REQUEST, R_DATA_PROOF_FACET, R_DATA_PROOF_ENTRY, R_MEANING_FRAME, R_KNOWLEDGE_FRAME,
-        R_CAPABILITY_FRAME, R_TALK_ONLY, R_SMALL_TALK, R_DOING, R_OFF_BOOK_FRAME, R_ABOUT_SELF_FRAME, A_MIXED, A_GATE_ERROR, A_CAP_VIOLATION, A_TOO_LONG
+        R_CAPABILITY_FRAME, R_TALK_ONLY, R_SMALL_TALK, R_DOING, R_COURTESY, R_OFF_BOOK_FRAME, R_ABOUT_SELF_FRAME, A_MIXED, A_GATE_ERROR, A_CAP_VIOLATION, A_TOO_LONG
     }
 
     /** The kinds whose readings may open a name, read the ledger or draft (contract 1.2, `DATA_KINDS`). */
@@ -104,6 +104,14 @@ object HudhudKind {
 
     /** The decision for a sentence past the length guard (FC8): it is read no further, as before. */
     fun tooLong(): KindDecision = decision(null, Reason.A_TOO_LONG)
+
+    /** Talk and nothing else ([HudhudCourtesy]): no name is masked and none is offered. */
+    fun courtesy(read: Hudhud.Ask? = null): KindDecision =
+        when {
+            read == Hudhud.Ask.Abilities -> decision(Kind.CAPABILITY, Reason.R_CAPABILITY_FRAME)
+            (read as? Hudhud.Ask.Chat)?.talk == Hudhud.Talk.WHO_ARE_YOU -> decision(Kind.ABOUT_SELF, Reason.R_ABOUT_SELF_FRAME)
+            else -> decision(Kind.TALK, Reason.R_COURTESY)
+        }
 
     /** The decision when deciding failed (FC1): ABSTAIN, nothing read. */
     fun failed(): KindDecision = decision(Kind.ABSTAIN, Reason.A_GATE_ERROR)

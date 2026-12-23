@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What an empty page shows above its words (BC-2819): the page's own Home icon on its own soft square, as Bills and Products. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="80dp" android:height="80dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tile_khata_bg" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item android:width="40dp" android:height="40dp" android:drawable="@drawable/ic_tile_season" android:gravity="center" />
+</layer-list>

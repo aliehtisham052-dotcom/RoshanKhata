@@ -125,13 +125,12 @@
                     android:textAlignment="viewStart"
                     android:textDirection="ltr" />
 
-                <TextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvDiscountResult"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="2dp"
-                    android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/brand_green_text"
                     android:textDirection="ltr"
@@ -207,13 +206,12 @@
                         android:textDirection="ltr" />
                 </LinearLayout>
 
-                <TextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvChargeResult"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="2dp"
-                    android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/brand_green_text"
                     android:textDirection="ltr"
@@ -268,13 +266,12 @@
                     android:textAlignment="viewStart"
                     android:textDirection="ltr" />
 
-                <TextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvReceivedResult"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="2dp"
-                    android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/brand_green_text"
                     android:textDirection="ltr"
@@ -317,22 +314,22 @@
 
                 <LinearLayout style="@style/SumRow">
                     <TextView style="@style/SumLabel" android:text="@string/invoice_sum_items" />
-                    <TextView android:id="@+id/tvSumItems" style="@style/SumValue" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumItems" style="@style/SumValue" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/rowSumDiscount" style="@style/SumRow">
                     <TextView android:id="@+id/tvSumDiscountLabel" style="@style/SumLabel" />
-                    <TextView android:id="@+id/tvSumDiscount" style="@style/SumValue" android:textColor="@color/red_gave_text" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumDiscount" style="@style/SumValue" android:textColor="@color/red_gave_text" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/rowSumTax" style="@style/SumRow">
                     <TextView android:id="@+id/tvSumTaxLabel" style="@style/SumLabel" />
-                    <TextView android:id="@+id/tvSumTax" style="@style/SumValue" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumTax" style="@style/SumValue" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/rowSumCharge" style="@style/SumRow">
                     <TextView android:id="@+id/tvSumChargeLabel" style="@style/SumLabel" />
-                    <TextView android:id="@+id/tvSumCharge" style="@style/SumValue" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumCharge" style="@style/SumValue" />
                 </LinearLayout>
 
                 <View
@@ -344,17 +341,17 @@
 
                 <LinearLayout style="@style/SumRow">
                     <TextView style="@style/SumLabel" android:text="@string/invoice_sum_total" android:textColor="@color/ink" android:textStyle="bold" />
-                    <TextView android:id="@+id/tvSumTotal" style="@style/SumValue" android:textSize="18sp" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumTotal" style="@style/SumValue" android:textSize="18sp" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/rowSumReceived" style="@style/SumRow">
                     <TextView style="@style/SumLabel" android:text="@string/invoice_sum_received" />
-                    <TextView android:id="@+id/tvSumReceived" style="@style/SumValue" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumReceived" style="@style/SumValue" />
                 </LinearLayout>
 
                 <LinearLayout android:id="@+id/rowSumBalance" style="@style/SumRow">
                     <TextView style="@style/SumLabel" android:text="@string/invoice_sum_balance" android:textColor="@color/brand_green_text" android:textStyle="bold" />
-                    <TextView android:id="@+id/tvSumBalance" style="@style/SumValue" android:textColor="@color/brand_green_text" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumBalance" style="@style/SumValue" android:textColor="@color/brand_green_text" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

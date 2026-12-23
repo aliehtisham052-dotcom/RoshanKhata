@@ -233,19 +233,29 @@ object PosterDesigns {
         // The message's lowest ink: a Nastaliq line box has a deep descent no ink reaches (measured on the 13 Nov proofs,
         // its ink ends at about 77% of the box's half height), so the box alone would shrink the seal for nothing.
         val msgInk = if (msg == null) 1340f else 1400f + msg.height / 2f * (if (page.urdu) 0.77f else 1f)
-        val col = PosterFoot.column(PosterKit.addressLines(page), page.contact.any,
-            topLimit = msgInk + (if (page.urdu) 22f else 14f), pitch = PosterKit.addressPitch(page), arabic = page.urdu)
-        PosterKit.seal(page.context, c, 540f, col.sealCy, col.sealR, page.shopName, page.logo,
-            0xFFFBEBD0.toInt(), 0xFFE9D3B0.toInt(), 0xFF5A1E2B.toInt())
         val from = str(page, R.string.poster_from)
         val fp = PosterKit.textPaint(page.context, from, 31f, 0xD9FBEBD0.toInt(), false, page.locale, page.urdu)
         if (!page.urdu && !PosterKit.hasArabic(from)) fp.typeface = Typeface.create(InvoiceFonts.playfairDisplay(page.context), Typeface.ITALIC)
         fp.textAlign = Paint.Align.CENTER
-        // The sign-off has no spare line, so with an address or email ticked it closes up a little to make one (M18, 8 Nov 2026).
-        if (col.showFrom) PosterKit.inkLine(c, from, fp, W / 2, col.fromCy)
         val np = PosterKit.textPaint(page.context, page.shopName, if (page.urdu) 60f else 58f, GOLD, true, page.locale, page.urdu)
         np.textAlign = Paint.Align.CENTER
         PosterKit.fitWidth(np, page.shopName, 860f)
+        // The rows are placed from their own ink, and the name gives way when there is no room (BC-2870).
+        fun column() = PosterFoot.column(PosterKit.addressLines(page), page.contact.any,
+            topLimit = msgInk + (if (page.urdu) 22f else 14f), pitch = PosterKit.addressPitch(page),
+            ink = PosterKit.footInk(page, np, from, fp))
+        // A tall name (Nastaliq) gives up to a fifth of its size to keep the "from" over it; a Latin one never crowded it out.
+        val asSet = np.textSize
+        val tall = PosterKit.inkHalf(page.shopName, np) > PosterFoot.TALL
+        var col = PosterKit.nameThatFits(np, { column() }, floor = 0.8f) { it.fits && (it.showFrom || !tall) }
+        if (!col.fits || (tall && !col.showFrom)) {
+            np.textSize = asSet
+            col = PosterKit.nameThatFits(np, { column() }) { it.fits }
+        }
+        PosterKit.seal(page.context, c, 540f, col.sealCy, col.sealR, page.shopName, page.logo,
+            0xFFFBEBD0.toInt(), 0xFFE9D3B0.toInt(), 0xFF5A1E2B.toInt())
+        // The sign-off has no spare line, so with an address or email ticked it closes up a little to make one (M18, 8 Nov 2026).
+        if (col.showFrom) PosterKit.inkLine(c, from, fp, W / 2, col.fromCy)
         PosterKit.inkLine(c, page.shopName, np, W / 2, col.nameCy)
         PosterKit.contactRow(page, col.phoneCy, 0xB3FBEBD0.toInt())
         if (contact) PosterKit.address(page, col.addressCy, colour = 0xB3FBEBD0.toInt())
@@ -254,7 +264,7 @@ object PosterDesigns {
         c.drawLine(60f, footY, W - 60f, footY, Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 2f; color = 0x80E7C268.toInt() })
         var dx = 120f
         while (dx < W - 60f) { diamond(c, dx, footY, 7f, gold); dx += 140f }
-        PosterKit.mark(page, 0x59FBEBD0, cy = if (contact) 1906f else 1892f)
+        PosterKit.mark(page, 0x59FBEBD0, cy = if (contact) 1906f else 1892f, top = footY + 5f, bottom = H - 4f)
         return out(head, msg, PosterMotion.Spec(glint = head.second,
             stars = listOf(PosterMotion.Star(190f, 300f, 3.3f), PosterMotion.Star(890f, 330f, 3.0f), PosterMotion.Star(250f, 820f, 2.7f),
                 PosterMotion.Star(840f, 760f, 3.0f))))
@@ -335,8 +345,13 @@ object PosterDesigns {
             val title = page.title.ifBlank { " " }
             val titlePaint = PosterKit.textPaint(page.context, title, if (page.urdu) 72f else 66f, 0xFFF7D58A.toInt(), true, page.locale, page.urdu)
             titlePaint.setShadowLayer(18f, 0f, 0f, 0xCCF3A623.toInt())
+            // On one line when that needs only a little smaller; two lines are lifted off the tube along the sign's foot (BC-2877).
+            val full = titlePaint.textSize
+            PosterKit.fitWidth(titlePaint, title, sign.width() - 120f, 54f)
+            if (titlePaint.measureText(title) > sign.width() - 120f) titlePaint.textSize = full
             val titleLayout = PosterKit.fitBlock(title, titlePaint, (sign.width() - 110f).toInt(), page.rtl, 2, 40f, 1.0f)
-            PosterKit.put(c, titleLayout, sign.left + 55f, 790f - titleLayout.height / 2f)
+            val titleCy = if (titleLayout.lineCount > 1) minOf(790f, sign.bottom - 44f - titleLayout.height / 2f) else 790f
+            PosterKit.put(c, titleLayout, sign.left + 55f, titleCy - titleLayout.height / 2f)
             tp = titlePaint; tl = titleLayout
         }
         val panel = RectF(78f, body.panelTop, W - 78f, body.panelTop + body.panelHeight)
@@ -367,7 +382,7 @@ object PosterDesigns {
         }
         if (urgent) PosterKit.phonePill(page, RectF(102f, foot.pillTop, W - 102f, foot.pillTop + 180f), disc = 0xFF2A2120.toInt(), discDark = 0xFF120D0C.toInt())
         PosterKit.address(page, foot.addressCy, colour = 0xB3F2EDE8.toInt())
-        PosterKit.mark(page, 0x59F2EDE8)
+        PosterKit.mark(page, 0x59F2EDE8, under = foot.addressCy)
         return PosterKit.Out(tp?.textSize ?: 0f, tl?.lineCount ?: 1, msg?.paint?.textSize ?: rowSize, msg?.lineCount ?: why.size,
             PosterMotion.Spec(neon = PosterMotion.Neon(hung, 90f * body.scale, NEON)))
     }
@@ -394,7 +409,7 @@ object PosterDesigns {
         val msgSize = PosterKit.rows(page, panel, rows)
         PosterKit.phonePill(page, RectF(102f, foot.pillTop, W - 102f, foot.pillTop + 168f), size = 64f)
         PosterKit.address(page, foot.addressCy)
-        PosterKit.mark(page)
+        PosterKit.mark(page, under = foot.addressCy)
         return PosterKit.Out(head.first.textSize, head.second.layout?.lineCount ?: 1, msgSize, rows.size,
             PosterMotion.Spec(glint = head.second), hero = clock)
     }
@@ -447,18 +462,20 @@ object PosterDesigns {
         // the picture's edges; the rows lift for a second address row and stay above the inner border (y = 1860). The app's
         // mark stands inside the frame (y = 1830) unless the rows need its room to clear the seal: then it steps out under
         // the frame, where every other design has it (Urdu, two address rows, the mark on: the only such combination).
-        val st = PosterFoot.stack(1694f, page.contact.any, PosterKit.addressLines(page),
-            PosterKit.addressPitch(page), bottom = if (page.mark != null) 1808f else 1838f, arabic = page.urdu, topLimit = 1610f,
-            bottomOutside = 1838f)
         val np = PosterKit.textPaint(page.context, page.shopName, if (page.urdu) 58f else 54f, INK_GREEN, true, page.locale, page.urdu)
         np.textAlign = Paint.Align.CENTER
         PosterKit.fitWidth(np, page.shopName, 860f)
+        val st = PosterKit.nameThatFits(np, {
+            PosterFoot.stack(1694f, page.contact.any, PosterKit.addressLines(page), PosterKit.addressPitch(page),
+                bottom = if (page.mark != null) 1808f else 1838f, ink = PosterKit.footInk(page, np), topLimit = 1610f,
+                bottomOutside = 1838f)
+        }) { it.fits }
         PosterKit.inkLine(c, page.shopName, np, W / 2, st.nameCy)
         PosterKit.contactRow(page, st.phoneCy, 0xCC0F4A33.toInt())
         PosterKit.address(page, st.addressCy, colour = 0xFF5F584D.toInt(), pin = 0xFFB8862B.toInt())
         // Under the frame (its outer line ends at y = 1879.5) there are 40 px to the picture's edge: the mark's ink is held to 30.
-        if (st.markOutside) PosterKit.mark(page, 0x662A2620, cy = 1900f, maxInk = 30f)
-        else PosterKit.mark(page, 0x662A2620, cy = 1830f)
+        if (st.markOutside) PosterKit.mark(page, 0x662A2620, cy = 1900f, top = 1885f, bottom = 1915f)
+        else PosterKit.mark(page, 0x662A2620, cy = 1830f, under = st.addressCy, bottom = 1854f)
         return out(head, msg, PosterMotion.Spec(glint = head.second))
     }
 
@@ -534,7 +551,7 @@ object PosterDesigns {
         val pill = RectF(102f, foot.pillTop, W - 102f, foot.pillTop + 168f)
         PosterKit.phonePill(page, pill, disc = 0xFF16244F.toInt(), discDark = 0xFF0B1220.toInt(), size = 64f)
         PosterKit.address(page, foot.addressCy, colour = 0xD9FFFFFF.toInt())
-        PosterKit.mark(page, 0x59FFFFFF)
+        PosterKit.mark(page, 0x59FFFFFF, under = foot.addressCy)
         return PosterKit.Out(tp.textSize, tl.lineCount, mp?.textSize ?: 0f, msgLayout?.lineCount ?: 0,
             PosterMotion.Spec(aurora = PosterMotion.Aurora(intArrayOf(0xFF5B83FF.toInt(), 0xFFF3CF6A.toInt(), 0xFF7A5BFF.toInt()),
                 if (page.contact.any) listOf(panel, pill) else listOf(panel))))
@@ -596,6 +613,7 @@ object PosterDesigns {
             val dp = PosterKit.textPaint(page.context, days, if (page.urdu) 44f else 38f, PosterKit.GOLD, true, page.locale, page.urdu)
             dp.textAlign = Paint.Align.CENTER
             PosterKit.fitWidth(dp, days, 700f, 24f)
+            PosterKit.fitInk(dp, days, 68f, 24f)
             val tw = dp.measureText(days) + 90f
             val tag = RectF(540f - tw / 2, tagTop, 540f + tw / 2, tagTop + 84f)
             c.drawRoundRect(tag, 42f, 42f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000 })
@@ -604,7 +622,7 @@ object PosterDesigns {
         }
         PosterKit.phonePill(page, RectF(102f, foot.pillTop, W - 102f, foot.pillTop + 170f), disc = 0xFF9E1F23.toInt(), discDark = 0xFF4A0A0D.toInt())
         PosterKit.address(page, foot.addressCy, colour = 0xD9FFF4E0.toInt())
-        PosterKit.mark(page, 0x66FFF4E0)
+        PosterKit.mark(page, 0x66FFF4E0, under = foot.addressCy)
         if (!page.animated) {
             // The still picture's confetti, at rest.
             val fall = Paint(Paint.ANTI_ALIAS_FLAG)

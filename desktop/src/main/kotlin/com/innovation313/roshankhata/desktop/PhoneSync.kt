@@ -26,6 +26,7 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.innovation313.roshankhata.data.WifiSync
 import com.innovation313.roshankhata.screens.LocalRoshanColors
+import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -208,7 +209,7 @@ fun PhoneSyncDialog(words: Words, home: File, onClose: () -> Unit, give: (() -> 
                 // Waiting or done in the accent; a failure or no network in red.
                 StatusText(status, bad = bad)
                 road?.takeIf { it.hosts.isNotEmpty() && it.server != null }?.let { r ->
-                    Text(r.hosts.joinToString("  \u00b7  ") + "  :" + r.server?.localPort, color = c.textMuted, fontSize = 12.sp)
+                    Text(Format.ltr(r.hosts.joinToString("  \u00b7  ") + "  :" + r.server?.localPort), color = c.textMuted, fontSize = 12.sp)
                 }
                 Text(word(W.wifi_pc_firewall), color = c.textMuted, fontSize = 12.sp)
             }

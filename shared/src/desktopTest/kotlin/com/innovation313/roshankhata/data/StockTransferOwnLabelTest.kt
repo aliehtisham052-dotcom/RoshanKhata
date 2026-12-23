@@ -4,8 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Goods sent to the owner's other shop land on the same goods there (H4-02, 22 Dec 2026). Both shops print their own labels, made
- * from each book's own numbers, so DAP here and Urea there carry one code. */
+/** Goods sent to the owner's other shop land on the same goods there (H4-02, 22 Dec 2026). Both shops printed their own labels, made
+ * from each book's own row numbers, so DAP here and Urea there carry one code. */
 class StockTransferOwnLabelTest {
 
     private suspend fun shop(dao: KhataDao, vararg names: String) = names.associateWith { dao.product(it) }.also { dao.assignInternalBarcodes(it.values.toList()) }
@@ -15,6 +15,9 @@ class StockTransferOwnLabelTest {
         moneyBook { b, _ ->
             val here = shop(a, "DAP", "Urea")
             val there = shop(b, "Urea", "DAP")
+            // Labels printed before 23 Dec 2026 were made from the row's number (BC-2523); they stay in books and on shelves.
+            a.updateProduct(a.productById(here.getValue("DAP"))!!.copy(barcode = "2000000000015"))
+            b.updateProduct(b.productById(there.getValue("Urea"))!!.copy(barcode = "2000000000015"))
             assertEquals("one code, two goods", a.productById(here.getValue("DAP"))!!.barcode, b.productById(there.getValue("Urea"))!!.barcode)
             StockTransfer.send(a, b, listOf(StockTransfer.Line(a.productById(here.getValue("DAP"))!!, 10.0)), "A", "B")
             assertEquals(listOf(there.getValue("DAP") to 10.0), b.allAdjustmentsForBackup().map { it.productId to it.quantity })

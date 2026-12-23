@@ -35,7 +35,7 @@ object PriceCheckSheet {
         view.findViewById<TextView>(R.id.tvPriceSub).apply {
             val sub = listOfNotNull(product.company, UnitWords.label(product.defaultUnit).ifEmpty { null }, product.barcode?.let { Format.ltr(it) })
                 .filter { it.isNotBlank() }
-            if (sub.isNotEmpty()) { text = sub.joinToString("  ·  "); visibility = View.VISIBLE }
+            if (sub.isNotEmpty()) { text = sub.dotted("  ·  "); visibility = View.VISIBLE }
         }
         // A price never set is a dash, never a zero: zero is a price (the product form's own rule).
         view.findViewById<TextView>(R.id.tvPriceCash).text = product.salePrice?.let { Format.money(it) } ?: "–"

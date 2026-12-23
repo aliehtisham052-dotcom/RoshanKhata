@@ -43,6 +43,23 @@ class HudhudOwnerRulingsTest {
         assertNull(HudhudKnowledge.limitOf("qarz baqi kitna hai"))
     }
 
+    /** BC-2604 (23 Dec 2026): other ways of asking the same choice, in Roman Urdu, English and Hindi in Latin letters. */
+    @Test fun `a loan asked as a choice in more words is refused`() {
+        for (s in listOf("loan le lein ya rehne dein", "bank ka loan acha rahega kya", "kya main loan le sakta hoon", "loan ke liye mashwara do",
+            "bank se loan mil jayega", "karze lena theek hai kya", "byaj par loan lena uchit hai", "shall I take a loan", "is a bank loan a good idea",
+            "is a loan worth it", "do you recommend a loan", "how do I get a loan", "where can I get a loan", "should I borrow from the bank",
+            "can I borrow from a bank", "I need advice about a loan"))
+            assertEquals(s, KnowLimit.LOAN, HudhudKnowledge.limitOf(s))
+    }
+
+    @Test fun `the new loan words leave the books own loans alone`() {
+        val ali = { w: String -> w == "ali" }
+        for (s in listOf("how much did I borrow", "loan worth 5000 returned", "a loan worth 5000", "qarze kitne baqi hain", "karze ki list", "kitna byaj liya",
+            "udhaar lena acha hai", "aaj ki sale achha hai", "how do I get a report"))
+            assertNull(s, HudhudKnowledge.limitOf(s))
+        assertNull(HudhudKnowledge.limitOf("Ali loan le sakta hoon bol raha tha", isPerson = ali))
+    }
+
     @Test fun `the till said in the past of the day is the drawer with the sales beside it`() {
         assertEquals(Hudhud.Ask.Both(Hudhud.Ask.Drawer, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)), read("aaj gala kitna hua"))
         assertEquals(Hudhud.Ask.Drawer, read("gale mein kitna hai"))

@@ -127,6 +127,22 @@ class HudhudPanelTest {
     }
 
     @Test
+    fun `a how-to of the phone's own things says so first, and a how-to of the computer's does not`() = runBlocking {
+        val db = DesktopDatabase.open(dir.resolve("khata.db"))
+        try {
+            val dao = db.khataDao()
+            val env = env()
+            val lead = env.words.text(W.hudhud_page_on_phone)
+            suspend fun page(key: String) = HudhudDeskEnv.forDesk(AnswerBook.answer(env, dao, Hudhud.Ask.Help(key), emptyList()), env.words)
+            for (key in listOf("screen_payment_voice", "screen_viewer", "screen_waris", "screen_greeting")) assertEquals(key, lead, page(key).lines.first())
+            for (key in listOf("screen_duplicates", "screen_help", "screen_profile")) assertFalse(key, lead in page(key).lines)
+            assertEquals(env.words.text(W.hudhud_page_profile_pc), page("screen_profile").lines.first())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun `every page an answer names is a page of the computer's or none`() {
         // sectionOf is a when with no else; this holds what the rail gates for each (the screen's own gate, as on the phone).
         for (id in ScreenId.values()) HudhudDeskEnv.sectionOf(id)

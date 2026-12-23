@@ -197,8 +197,10 @@ object Rfc3161 {
         val resp = only(bytes).expect(0x30).children()
         require(resp.isNotEmpty()) { "empty reply" }
         val statusInfo = resp[0].expect(0x30).children()
-        val status = BigInteger(statusInfo.first().expect(0x02).value).toInt()
-        if (status != 0 && status != 1) Reply.Refused("status $status")
+        // Whole, never cut to 32 bits (23 Dec 2026, H8-10): 4294967296 read as 0, "granted".
+        val said = BigInteger(statusInfo.first().expect(0x02).value)
+        val status = if (said.bitLength() < 31) said.toInt() else -1
+        if (status != 0 && status != 1) Reply.Refused("status " + said.toString().take(20))
         else {
             val token = resp.getOrNull(1) ?: throw IllegalArgumentException("granted with no token")
             when (val v = verify(token.whole, digest, nonce)) {

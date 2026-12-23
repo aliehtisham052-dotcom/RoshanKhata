@@ -39,7 +39,7 @@ class ShiftActivity : BaseActivity() {
         val words = AndroidWords(this)
         val dao = KhataDatabase.get(this).khataDao()
         findViewById<ComposeView>(R.id.shiftCompose).setContent {
-            RoshanTheme(dark = dark) { ProvideWords(words) { ShiftScreen(dao, Modifier.fillMaxSize(), lent = lent, onLook = { FiguresGate.look(this, dao) { lent = true } }) } }
+            RoshanTheme(dark = dark, phone = true) { ProvideWords(words) { ShiftScreen(dao, Modifier.fillMaxSize(), lent = lent, onLook = { FiguresGate.look(this, dao) { lent = true } }) } }
         }
         removeLock = AccessUi.onLock { shut() }
     }

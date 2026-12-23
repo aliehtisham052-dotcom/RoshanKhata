@@ -20,6 +20,7 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * Renders a saved [Invoice] as a printable PDF, in whichever of the ten
@@ -80,7 +81,8 @@ object InvoicePdfExport {
     }
 
     fun build(context: Context, invoice: Invoice, items: List<InvoiceItem>): File? {
-        return when (invoice.templateId) {
+        // Its dates in the language of its words (BC-2761).
+        return DateWords.inLanguageOf(context.sheetLanguage()) { when (invoice.templateId) {
             2 -> buildBlackGold(context, invoice, items)
             3 -> buildModernGradient(context, invoice, items)
             4 -> buildGreenRetail(context, invoice, items)
@@ -91,7 +93,7 @@ object InvoicePdfExport {
             9 -> buildCrimsonBold(context, invoice, items)
             10 -> buildThermalReceipt(context, invoice, items)
             else -> buildTealCorporate(context, invoice, items)
-        }
+        } }
     }
 
     /**
@@ -1099,6 +1101,13 @@ object InvoicePdfExport {
             typeface = InvoiceFonts.ibmPlexMonoBold(context); textSize = 11f
         }
         val grandPaintR = Paint(grandPaint).apply { textAlign = Paint.Align.RIGHT }
+        val dueR = Paint(monoR).apply { typeface = InvoiceFonts.ibmPlexMonoBold(context) }
+        // The roll's one column of money, the grand total in it: one line of last digits on a mirrored roll too.
+        val widest = maxOf(
+            PdfRtl.widestOf(monoR, items.map { numberOnly(it.lineTotal) } + listOf(numberOnly(totals.subtotal), "-" + numberOnly(totals.discountAmount), numberOnly(totals.taxAmount), numberOnly(totals.received))),
+            PdfRtl.widestOf(grandPaintR, listOf(Format.money(totals.grandTotal))),
+            PdfRtl.widestOf(dueR, listOf("\u2212 " + numberOnly(totals.balanceDue)).filter { com.innovation313.roshankhata.data.Money.isNegative(totals.balanceDue) })
+        )
         val dash = Paint().apply {
             color = 0xFFBBBBBB.toInt(); strokeWidth = 0.7f
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(2f, 2f), 0f)
@@ -1162,7 +1171,7 @@ object InvoicePdfExport {
                     "${Format.qty(item.quantity, item.unit)} × ${numberOnly(item.rate)}",
                     pad, y, monoGrey
                 )
-                PdfRtl.drawText(c, numberOnly(item.lineTotal), pageW - pad, y, monoGreyR)
+                PdfRtl.drawFigure(c, numberOnly(item.lineTotal), pageW - pad, y, monoGreyR, widest)
             } else {
                 PdfRtl.drawText(c, Format.qty(item.quantity, item.unit), pageW - pad, y, monoGreyR)
             }
@@ -1176,23 +1185,23 @@ object InvoicePdfExport {
         // and the total, otherwise it just repeats the total.
         if (prices && InvoiceTemplateKit.showSubtotal(totals)) {
             PdfRtl.drawText(c, labels.subtotal, pad, y, mono)
-            PdfRtl.drawText(c, numberOnly(totals.subtotal), pageW - pad, y, monoR)
+            PdfRtl.drawFigure(c, numberOnly(totals.subtotal), pageW - pad, y, monoR, widest)
             y += 13f
         }
         if (prices && totals.discountAmount > 0) {
             PdfRtl.drawText(c, labels.discount, pad, y, mono)
-            PdfRtl.drawText(c, "-" + numberOnly(totals.discountAmount), pageW - pad, y, monoR)
+            PdfRtl.drawFigure(c, "-" + numberOnly(totals.discountAmount), pageW - pad, y, monoR, widest)
             y += 13f
         }
         if (prices && totals.taxAmount > 0) {
             PdfRtl.drawText(c, labels.tax, pad, y, mono)
-            PdfRtl.drawText(c, numberOnly(totals.taxAmount), pageW - pad, y, monoR)
+            PdfRtl.drawFigure(c, numberOnly(totals.taxAmount), pageW - pad, y, monoR, widest)
             y += 13f
         }
         if (prices && totals.additionalCharge != 0.0) {
             val charge = (if (totals.additionalCharge < 0) "\u2212 " else "") + numberOnly(kotlin.math.abs(totals.additionalCharge))
             InvoiceTemplateKit.drawFit(c, invoice.additionalChargeLabel?.takeIf { it.isNotBlank() } ?: labels.extraCharges, pad, y, mono, roll - monoR.measureText(charge) - 6f)
-            PdfRtl.drawText(c, charge, pageW - pad, y, monoR)
+            PdfRtl.drawFigure(c, charge, pageW - pad, y, monoR, widest)
             y += 13f
         }
         if (prices) {
@@ -1200,16 +1209,16 @@ object InvoicePdfExport {
             c.drawLine(pad, y, pageW - pad, y, dash)
             y += 15f
             PdfRtl.drawText(c, labels.total, pad, y, grandPaint)
-            PdfRtl.drawText(c, Format.money(totals.grandTotal), pageW - pad, y, grandPaintR)
+            PdfRtl.drawFigure(c, Format.money(totals.grandTotal), pageW - pad, y, grandPaintR, widest)
             y += 12f
         }
         if (prices && invoice.receivedAmount != null) {
             PdfRtl.drawText(c, labels.received, pad, y, mono)
-            PdfRtl.drawText(c, numberOnly(totals.received), pageW - pad, y, monoR)
+            PdfRtl.drawFigure(c, numberOnly(totals.received), pageW - pad, y, monoR, widest)
             y += 13f
             PdfRtl.drawText(c, labels.balanceDue, pad, y, monoBold)
             // With its minus when more was received than the total (3 Nov 2026 audit, M04).
-            PdfRtl.drawText(c, (if (com.innovation313.roshankhata.data.Money.isNegative(totals.balanceDue)) "\u2212 " else "") + numberOnly(totals.balanceDue), pageW - pad, y, Paint(monoR).apply { typeface = InvoiceFonts.ibmPlexMonoBold(context) })
+            PdfRtl.drawFigure(c, (if (com.innovation313.roshankhata.data.Money.isNegative(totals.balanceDue)) "\u2212 " else "") + numberOnly(totals.balanceDue), pageW - pad, y, dueR, widest)
             y += 12f
         }
         if (prices) {
@@ -1344,7 +1353,7 @@ object InvoicePdfExport {
             val words = Digits.string(context.resources, R.string.pdf_stmt_page, doc.pages.size + 1, of)
             val number = invoice?.invoiceNumber.orEmpty()
             PdfRtl.drawText(
-                page.canvas, if (number.isEmpty()) words else Format.ltr(number) + " \u00B7 " + words, PAGE_W_A4 / 2f, PAGE_H_A4 - 30f,
+                page.canvas, if (number.isEmpty()) words else Format.ltr(number) dot words, PAGE_W_A4 / 2f, PAGE_H_A4 - 30f,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     textSize = 9f; textAlign = Paint.Align.CENTER; color = palette?.muted ?: 0xFF555555.toInt()
                 }

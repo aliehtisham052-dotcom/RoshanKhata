@@ -160,6 +160,9 @@ object MoreSheet {
                 row.findViewById<android.widget.TextView>(R.id.tvMoreLabel).setText(e.label)
                 row.findViewById<android.view.View>(R.id.ivMoreChevron).visibility = if (e.chevron) android.view.View.VISIBLE else android.view.View.GONE
                 row.minimumHeight = (52 * dp).toInt()
+                // A name on two lines at larger text does not touch the hairlines.
+                if (activity.resources.configuration.fontScale >= TextFit.STACK_SCALE)
+                    row.setPaddingRelative(row.paddingStart, (8 * dp).toInt(), row.paddingEnd, (8 * dp).toInt())
                 row.setOnClickListener { sheet.dismiss(); e.open() }
                 card.addView(row)
                 if (i < rows.size - 1) {

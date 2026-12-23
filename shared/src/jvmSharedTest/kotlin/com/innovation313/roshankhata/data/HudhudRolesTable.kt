@@ -21,9 +21,9 @@ object HudhudRolesTable {
     /**
      * What a card needs before it tells a fact: the gate's own name ([AnswerGate]). [BACKUP] is AnswerGate.backup(), Access's
      * BACKUP permission (owner only, D18; BC-1322, 16 Dec 2026): held by the same roles as [SETTINGS], kept apart so the table names the
-     * gate the card really asks.
+     * gate the card really asks. [HUDHUD] is AnswerGate.hudhud(): Hudhud's own settings, the owner or a manager (held as [REPORTS]).
      */
-    enum class Gate { OPEN, REPORTS, STAFF, SETTINGS, BACKUP }
+    enum class Gate { OPEN, REPORTS, STAFF, SETTINGS, BACKUP, HUDHUD }
 
     /**
      * How a kind of question is held:
@@ -69,7 +69,7 @@ object HudhudRolesTable {
         "Returns" to Row(Held.GATED, Gate.REPORTS),
         "Counter" to Row(Held.FACETS, why = "see COUNTER: every facet is REPORTS"),
         "Act" to Row(Held.OPEN), "Voice" to Row(Held.OPEN), "Look" to Row(Held.OPEN), "LookDone" to Row(Held.OPEN),
-        "CallMe" to Row(Held.OPEN, why = "kept on this phone only, never in the book"),
+        "CallMe" to Row(Held.GATED, Gate.HUDHUD, "what he calls the OWNER, kept on this device: his settings' own gate, so no cashier's \"mera naam ... hai\" (BC-2601)"),
         "TopGoods" to Row(Held.GATED, Gate.REPORTS),
         "Qarz" to Row(Held.GATED, Gate.REPORTS),
         "Automations" to Row(Held.OPEN, why = "which notices are on and when; no figure (finding F3)"),
@@ -199,7 +199,7 @@ object HudhudRolesTable {
      */
     fun may(role: Role, gate: Gate): Boolean = when (gate) {
         Gate.OPEN -> true
-        Gate.REPORTS -> role == Role.OWNER || role == Role.MANAGER || role == Role.HELPER
+        Gate.REPORTS, Gate.HUDHUD -> role == Role.OWNER || role == Role.MANAGER || role == Role.HELPER
         // BC-1610 (22 Dec 2026): never the staff's pay, though Access calls him the owner of his copy.
         Gate.STAFF -> role == Role.OWNER
         Gate.SETTINGS, Gate.BACKUP -> role == Role.OWNER || role == Role.HELPER

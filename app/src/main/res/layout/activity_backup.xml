@@ -126,26 +126,22 @@
               Google Sans Medium, the standard-colour G, "Continue with
               Google". Google's colours, not the app's: do not restyle.
             -->
-            <com.google.android.material.button.MaterialButton
+            <com.innovation313.roshankhata.ui.WholeButton
                 android:id="@+id/btnDriveConnect"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/google_sans_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:letterSpacing="0"
-                android:maxLines="1"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:text="@string/welcome_connect"
                 android:textAllCaps="false"
                 android:textColor="@color/google_btn_text"
                 android:textSize="17sp"
-                app:autoSizeMaxTextSize="17sp"
-                app:autoSizeMinTextSize="12sp"
-                app:autoSizeStepGranularity="0.5sp"
-                app:autoSizeTextType="uniform"
                 app:backgroundTint="@color/white"
                 app:cornerRadius="26dp"
                 app:icon="@drawable/ic_google_g"

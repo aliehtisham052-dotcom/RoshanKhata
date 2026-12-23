@@ -3,12 +3,12 @@ mood: GOOD
 label: Money that came in · Today
 figure: Rs 5,200
 line: From customers: Rs 5,000
-line: Customer without a khata: Rs 200
+line: Walk-in customer: Rs 200
 line: Cash: Rs 5,200
 open: DayBookActivity
 openExtras: day=<millis>
 money: true
-speech: Money that came in, Today: Rs 5,200. From customers: Rs 5,000. Customer without a khata: Rs 200. Cash: Rs 5,200.
+speech: Money that came in, Today: Rs 5,200. From customers: Rs 5,000. Walk-in customer: Rs 200. Cash: Rs 5,200.
 ask: Collected(window=null)
 
 === Collected(window=TODAY)
@@ -16,12 +16,12 @@ mood: GOOD
 label: Money that came in · Today
 figure: Rs 5,200
 line: From customers: Rs 5,000
-line: Customer without a khata: Rs 200
+line: Walk-in customer: Rs 200
 line: Cash: Rs 5,200
 open: DayBookActivity
 openExtras: day=<millis>
 money: true
-speech: Money that came in, Today: Rs 5,200. From customers: Rs 5,000. Customer without a khata: Rs 200. Cash: Rs 5,200.
+speech: Money that came in, Today: Rs 5,200. From customers: Rs 5,000. Walk-in customer: Rs 200. Cash: Rs 5,200.
 ask: Collected(window=TODAY)
 
 === Collected(window=YESTERDAY)
@@ -39,10 +39,10 @@ mood: GOOD
 label: Money that came in · This week
 figure: Rs 5,200
 line: From customers: Rs 5,000
-line: Customer without a khata: Rs 200
+line: Walk-in customer: Rs 200
 line: Cash: Rs 5,200
 money: true
-speech: Money that came in, This week: Rs 5,200. From customers: Rs 5,000. Customer without a khata: Rs 200. Cash: Rs 5,200.
+speech: Money that came in, This week: Rs 5,200. From customers: Rs 5,000. Walk-in customer: Rs 200. Cash: Rs 5,200.
 ask: Collected(window=THIS_WEEK)
 
 === Collected(window=LAST_WEEK)
@@ -58,10 +58,10 @@ mood: GOOD
 label: Money that came in · This month
 figure: Rs 5,200
 line: From customers: Rs 5,000
-line: Customer without a khata: Rs 200
+line: Walk-in customer: Rs 200
 line: Cash: Rs 5,200
 money: true
-speech: Money that came in, This month: Rs 5,200. From customers: Rs 5,000. Customer without a khata: Rs 200. Cash: Rs 5,200.
+speech: Money that came in, This month: Rs 5,200. From customers: Rs 5,000. Walk-in customer: Rs 200. Cash: Rs 5,200.
 ask: Collected(window=THIS_MONTH)
 
 === Collected(window=LAST_MONTH)

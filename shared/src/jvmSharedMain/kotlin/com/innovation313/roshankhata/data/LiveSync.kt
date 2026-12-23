@@ -936,6 +936,8 @@ object LiveSync {
         val doubles = twoFromOne(waiting, cache)
         // A cheque cleared on one side and bounced on the other: its payment, read before the row is written over.
         val bounced = clearedAndBounced(waiting, cache)
+        // A cheque cleared on one side and pending on the other, with that payment (B-10).
+        val takenBack = clearedAndPending(waiting, cache)
         // Accounts that are customers here and suppliers there (BC-1578).
         val madeSuppliers = madeSuppliers(waiting)
         // An account, bill or plan deleted for good there while this book has rows of it they never saw (B-03).
@@ -977,7 +979,8 @@ object LiveSync {
         conflicts += counterChecks(p, now, cache)
         // Only a pair of the two tables that can stand twice is read out of a parcel: the name goes into the query.
         val said = p.twice.filter { (t, _, _) -> MAKES_ONE.values.any { it.second == t } }.map { (t, a, b) -> Triple(t, localUid(t, a), b) }
-        conflicts += tellTwoFromOne((doubles + said).distinct(), p.device, now, cache)
+        conflicts += tellTwoFromOne((doubles + said).distinct(), said.toSet(), p.device, now, cache)
+        takenBack.forEach { (cheque, payment) -> keepTakenBack(cheque, payment) }
         for ((cheque, payment) in bounced) if (undoBounced(cheque, payment, false, p.device, now, cache)) conflicts++
         for ((t, cheque, payment) in p.twice) if (t == "cheques" && undoBounced(localUid(t, cheque), localUid("transactions", payment), true, p.device, now, cache)) conflicts++
         // A supplier bill deleted for good there takes its goods lines here, and what was sold from them pointed into
@@ -1138,11 +1141,15 @@ object LiveSync {
      * same row. A cheque's second payment goes to the Recycle Bin ([keepOnePayment]); two bills of one order, or two
      * payments that do not say the same, both stay: which one is right is his to say.
      */
-    private suspend fun SyncTx.tellTwoFromOne(pairs: List<Triple<String, String, String>>, from: String, now: Long, cache: MutableMap<String, List<Col>>): Int {
+    private suspend fun SyncTx.tellTwoFromOne(pairs: List<Triple<String, String, String>>, said: Set<Triple<String, String, String>>, from: String, now: Long, cache: MutableMap<String, List<Col>>): Int {
         var told = 0
         for ((table, a, b) in pairs) {
             val other = localUid(table, b)
+            // Already in the bin and no device said it stood twice: a clearing taken back and the cheque cleared again ([KhataDao.takeBackClearing]).
+            val old = table == "transactions" && Triple(table, a, b) !in said &&
+                rows("SELECT 1 FROM transactions WHERE uid IN (?, ?) AND isDeleted = 1", listOf(a, other), "I").isNotEmpty()
             if (table == "transactions" && keepOnePayment(minOf(a, other), maxOf(a, other), now)) {
+                if (old) continue
                 if (noteCounter(table, maxOf(a, other), PROBLEM_ONE_KEPT, from, now, cache)) {
                     told++
                     setMeta(TWICE + listOf(table, a, other).joinToString(":"), logCounter().toString())
@@ -1206,6 +1213,41 @@ object LiveSync {
         return out
     }
 
+    /** As [clearedAndBounced], for a cheque that is cleared on one side and pending on the other. */
+    private suspend fun SyncTx.clearedAndPending(changes: List<Change>, cache: MutableMap<String, List<Col>>): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        for (c in changes) {
+            if (c.table != "cheques") continue
+            val row = c.row ?: continue
+            val t = SyncSchema.table(c.table) ?: continue
+            val uid = localUid(c.table, c.uid)
+            val here = rowOut(t, uid, cache) ?: continue
+            val cleared = when {
+                chequeStatus(row) == ChequeStatus.CLEARED && chequeStatus(here) == ChequeStatus.PENDING -> row
+                chequeStatus(row) == ChequeStatus.PENDING && chequeStatus(here) == ChequeStatus.CLEARED -> here
+                else -> continue
+            }
+            jsonValue(cleared, "ledgerEntryId")?.let { out.add(uid to localUid("transactions", it.toString())) }
+        }
+        return out
+    }
+
+    /**
+     * A clearing taken back on one device stays taken back (B-10, 23 Dec 2026). Cleared outweighs pending ([ChequeStatus.weight]), since a
+     * pending row is nearly always a stale edit; but when the very payment of that clearing is in the bin, the pending row is the newer word
+     * and a cleared cheque would stand with no payment. So [cheque] goes back to pending while it still points at [payment], [payment] is in
+     * the bin, and the account is not itself binned (its rows are all in the bin then). Each device settles it alike.
+     */
+    private suspend fun SyncTx.keepTakenBack(cheque: String, payment: String) {
+        val hit = rows(
+            "SELECT c.id FROM cheques c JOIN transactions t ON t.id = c.ledgerEntryId JOIN parties p ON p.id = c.partyId " +
+                "WHERE c.uid = ? AND t.uid = ? AND c.status = ? AND c.isDeleted = 0 AND t.isDeleted = 1 AND p.isDeleted = 0",
+            listOf(cheque, payment, ChequeStatus.CLEARED), "I"
+        ).firstOrNull() ?: return
+        exec("UPDATE cheques SET status = ?, settledAt = NULL, ledgerEntryId = NULL WHERE id = ?", listOf(ChequeStatus.PENDING, hit[0]))
+        note("cheques", cheque, "U")
+    }
+
     /**
      * Bounced wins (the owner, 22 Dec 2026, H8-06): [cheque] was cleared on one device and bounced on the other, so the
      * [payment] the clearing wrote goes to the Recycle Bin, where he can still see it and put it back, and he is told once on
@@ -1219,6 +1261,9 @@ object LiveSync {
         val p = rows("SELECT id, isDeleted, timestamp FROM transactions WHERE uid = ?", listOf(payment), "III").firstOrNull() ?: return false
         val told = rows("SELECT 1 FROM sync_conflict WHERE tbl = 'transactions' AND uid = ? AND lost LIKE ? LIMIT 1", listOf(payment, "%$PROBLEM_BOUNCED%"), "I").isNotEmpty()
         if (told && said) return false
+        // Its payment came here in the bin already and no device said the two clashed: the owner took the clearing back himself
+        // ([KhataDao.takeBackClearing]), which is nothing to ask him about.
+        if (!said && p[1] != 0L) return false
         if (p[1] == 0L) {
             exec("UPDATE transactions SET isDeleted = 1, deletedAt = ? WHERE id = ?", listOf(binnedAt(p[2] as Long, now), p[0]))
             note("transactions", payment, "U")

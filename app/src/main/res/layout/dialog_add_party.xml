@@ -98,7 +98,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:background="@color/note_bg"
+        android:background="@drawable/bg_note_card"
         android:padding="10dp"
         android:textColor="@color/note_text"
         android:textSize="12sp"

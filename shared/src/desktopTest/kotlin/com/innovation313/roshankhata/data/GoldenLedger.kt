@@ -83,9 +83,9 @@ internal object GoldenLedger {
         val walkIns = tickets.filter { it.partyId == null }.sumOf { it.grandTotal }
         fun isSale(e: LedgerEntry) = e.isGiven && live.getValue(e.partyId).isCustomer && !e.isQarzeHasna && e.entryKind == EntryKind.NORMAL && e.id !in refunds
         same("$label: sales, raw rows", sales, raw.filter(::isSale).sumOf { it.amount } + walkIns)
-        // The sales report leaves the government's tax out (formula book D2): its revenue and that tax are the sales.
+        // The sales report leaves the government's tax and the round-off out (formula book D2): with them its revenue is the sales.
         val z0 = ZReport.compute(dao, from, to)
-        same("$label: sales, the sales report and the tax", sales, report.revenue + z0.tax)
+        same("$label: sales, the sales report, the tax and the round-off", sales, report.revenue + z0.tax + dao.roundOffBetween(from, to))
         same("$label: revenue, by item", report.revenue, report.byItem.sumOf { it.revenue })
         same("$label: revenue, by customer", report.revenue, report.byCustomer.sumOf { it.revenue })
         same("$label: revenue, by day", report.revenue, report.byDay.sumOf { it.revenue })

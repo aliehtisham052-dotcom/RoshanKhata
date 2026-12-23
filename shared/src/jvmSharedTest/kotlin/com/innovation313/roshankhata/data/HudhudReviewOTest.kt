@@ -115,10 +115,10 @@ class HudhudReviewOTest {
     )
 
     @Test fun `customers who stopped coming and the oldest money have their own pages`() = check(
-        Row("ur-Latn", "kaun sa gahak aana band ho gaya", "", "Help:screen_lapsed", ""),
-        Row("en", "which customers stopped coming", "", "Help:screen_lapsed", ""),
+        Row("ur-Latn", "kaun sa gahak aana band ho gaya", "", "Advise", ""),
+        Row("en", "which customers stopped coming", "", "Advise", ""),
         Row("in", "pelanggan mana yang sudah tidak datang", "", "Help:screen_lapsed", ""),
-        Row("hi", "कौन सा ग्राहक आना बंद हो गया", "", "Help:screen_lapsed", ""),
+        Row("hi", "कौन सा ग्राहक आना बंद हो गया", "", "Advise", ""),
         Row("ur-Latn", "kis ka paisa sab se purana hai", "", "Help:screen_aging", ""),
         Row("hi", "किसका पैसा सबसे पुराना है", "", "Help:screen_aging", "")
     )

@@ -4,10 +4,10 @@ label: Returns · Today
 figure: 1
 line: Worth of goods returned: Rs 50
 line: Refunded: Rs 50
-row: party=0 | Customer without a khata | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, Today: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Customer without a khata, Rs 50, R-000001, Today <time>
-speechHidden: Returns, Today: 1. Customer without a khata, R-000001, Today <time> [an amount left out]
+speech: Returns, Today: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
+speechHidden: Returns, Today: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
 ask: Returns(window=null)
 
 === Returns(window=TODAY)
@@ -16,10 +16,10 @@ label: Returns · Today
 figure: 1
 line: Worth of goods returned: Rs 50
 line: Refunded: Rs 50
-row: party=0 | Customer without a khata | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, Today: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Customer without a khata, Rs 50, R-000001, Today <time>
-speechHidden: Returns, Today: 1. Customer without a khata, R-000001, Today <time> [an amount left out]
+speech: Returns, Today: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
+speechHidden: Returns, Today: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
 ask: Returns(window=TODAY)
 
 === Returns(window=YESTERDAY)
@@ -37,10 +37,10 @@ label: Returns · This week
 figure: 1
 line: Worth of goods returned: Rs 50
 line: Refunded: Rs 50
-row: party=0 | Customer without a khata | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, This week: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Customer without a khata, Rs 50, R-000001, Today <time>
-speechHidden: Returns, This week: 1. Customer without a khata, R-000001, Today <time> [an amount left out]
+speech: Returns, This week: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
+speechHidden: Returns, This week: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
 ask: Returns(window=THIS_WEEK)
 
 === Returns(window=LAST_WEEK)
@@ -58,10 +58,10 @@ label: Returns · This month
 figure: 1
 line: Worth of goods returned: Rs 50
 line: Refunded: Rs 50
-row: party=0 | Customer without a khata | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Returns, This month: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Customer without a khata, Rs 50, R-000001, Today <time>
-speechHidden: Returns, This month: 1. Customer without a khata, R-000001, Today <time> [an amount left out]
+speech: Returns, This month: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
+speechHidden: Returns, This month: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
 ask: Returns(window=THIS_MONTH)
 
 === Returns(window=LAST_MONTH)

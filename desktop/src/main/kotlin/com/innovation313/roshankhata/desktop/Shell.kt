@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.screens.LocalRoshanColors
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import androidx.compose.foundation.focusable
@@ -165,10 +166,10 @@ fun BackupChip(
     val warn = progress == null && !justDone && (at == null || old)
     val ink = if (warn) Look.warn else Look.accent
     val tint = if (warn) Look.warnTint else Look.accentTint
-    Tip("$top · $bottom", show = compact) {
+    Tip(top dot bottom, show = compact) {
         Row(
             Modifier.heightIn(min = 40.dp).clip(Look.ctl).background(Look.control).border(1.dp, Look.edge, Look.ctl)
-                .press(Look.ctl, name = if (compact) "$top · $bottom" else null, onClick = onClick).padding(start = 6.dp, end = if (compact) 6.dp else 12.dp, top = 3.dp, bottom = 3.dp),
+                .press(Look.ctl, name = if (compact) top dot bottom else null, onClick = onClick).padding(start = 6.dp, end = if (compact) 6.dp else 12.dp, top = 3.dp, bottom = 3.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(Modifier.size(28.dp).background(tint, Look.ctl), contentAlignment = Alignment.Center) {
@@ -236,24 +237,18 @@ fun AppHeader(
         // scopes, and Kotlin's DSL marker hides the outer one — the 1.18 build failed on it).
         // Never more than what the title ([TITLE_MIN]) and the app's own buttons leave.
         val actionsMax = headerActionsMax(maxWidth, roomy, androidx.compose.ui.platform.LocalDensity.current.fontScale)
-        Row(
+        HeadBand(
             Modifier.fillMaxWidth().background(Look.layerAlt).padding(start = 24.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column(Modifier.weight(1f)) {
+            actionsMax = actionsMax,
+            title = { Column {
                 head?.title?.let { Text(it, color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                head?.subtitle?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
+                head?.subtitle?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            } },
             // The page's own actions: the room they need, at most 42% of the row (a weight here reserved half the
             // row even for no buttons, and Home's day was cut to "Sunday, 25 Oct…" on the laptop).
-            head?.actions?.let { pageActions ->
-                Row(
-                    Modifier.widthIn(max = actionsMax).horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) { pageActions() }
-                Spacer(Modifier.width(4.dp))
-            }
+            // Where they do not fit they stand on a line of their own: "+ Add" was cut on the laptop's Documents page (S-09).
+            actions = head?.actions
+        ) {
             BackupChip(backupAt, backupOld, compact = !roomy, onClick = onBackup, progress = backupProgress, done = backupDone)
             onHudhud?.let { IconAction("ic_ask_chat", word(W.hudhud_ask), it, size = 36) }
             IconAction("ic_phone", word(W.wifi_pc_button), onPhone, size = 36)
@@ -286,6 +281,48 @@ fun AppHeader(
             }
             // The one filled button: a new party, as the phone's Khata button (Ctrl+N).
             FluentButton(word(W.add_party), onAddParty, kind = ButtonKind.ACCENT, icon = "ic_add_plain", tall = true)
+        }
+    }
+}
+
+/**
+ * The header's three parts: [title] with the room the others leave, the page's [actions], the app's [own] buttons. The
+ * actions wider than [actionsMax] go under them, at the end side, on as many lines as they need; none is ever cut (BC-2587).
+ */
+@Composable
+internal fun HeadBand(
+    modifier: Modifier, actionsMax: androidx.compose.ui.unit.Dp, title: @Composable () -> Unit, actions: (@Composable () -> Unit)?, own: @Composable () -> Unit
+) = androidx.compose.ui.layout.Layout(
+    contents = listOf(title, actions ?: {}, { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { own() } }),
+    modifier = modifier
+) { (titles, buttons, owns), constraints ->
+    val gap = 8.dp.roundToPx()
+    val room = constraints.maxWidth
+    val free = androidx.compose.ui.unit.Constraints(maxWidth = room)
+    val app = owns.first().measure(free)
+    val page = buttons.map { it.measure(free) }
+    val wide = page.sumOf { it.width } + gap * (page.size - 1).coerceAtLeast(0)
+    val beside = wide <= actionsMax.roundToPx()
+    // As the plain Row it was: the actions, 4 dp more, then the app's own; a page with no head has only those.
+    val taken = app.width + gap + (if (actions == null || !beside) 0 else gap * 2 + 4.dp.roundToPx()) + (if (beside) wide else 0)
+    val left = (room - taken).coerceAtLeast(0)
+    val head = titles.first().measure(androidx.compose.ui.unit.Constraints(minWidth = left, maxWidth = left))
+    val top = maxOf(head.height, app.height, if (beside) page.maxOfOrNull { it.height } ?: 0 else 0)
+    val lines = if (beside) emptyList() else BandMath.lines(page.map { it.width }, gap, room)
+    val heights = lines.map { line -> line.maxOf { page[it].height } }
+    val mid = Alignment.CenterVertically
+    layout(room, top + heights.sumOf { it + gap }) {
+        head.placeRelative(0, mid.align(head.height, top))
+        app.placeRelative(room - app.width, mid.align(app.height, top))
+        if (beside) {
+            var x = left + gap
+            page.forEach { it.placeRelative(x, mid.align(it.height, top)); x += it.width + gap }
+        }
+        var y = top + gap
+        lines.forEachIndexed { n, line ->
+            var x = (room - line.sumOf { page[it].width } - gap * (line.last - line.first)).coerceAtLeast(0)
+            line.forEach { i -> page[i].placeRelative(x, y + mid.align(page[i].height, heights[n])); x += page[i].width + gap }
+            y += heights[n] + gap
         }
     }
 }

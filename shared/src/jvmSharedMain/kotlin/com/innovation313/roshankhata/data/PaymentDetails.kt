@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.ui.dotted
+
 /**
  * How a customer can pay, as lines for the bottom of a reminder (2 Oct).
  *
@@ -23,7 +25,7 @@ object PaymentDetails {
         clean(jazzCash)?.let { out += "$walletLabel: $it" }
         val bank = listOfNotNull(clean(bankName), clean(accountTitle), clean(iban))
         // A bank block is only useful with an account number in it.
-        if (clean(iban) != null) out += "$bankLabel: " + bank.joinToString(" · ")
+        if (clean(iban) != null) out += "$bankLabel: " + bank.dotted()
         return out
     }
 }

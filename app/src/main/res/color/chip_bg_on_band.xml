@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A choice chip on a green band (BC-2845): the chosen one a deeper green, the others part of the band. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/brand_green_dark" android:state_checked="true" />
+    <item android:color="@color/header_tile_fill" />
+</selector>

@@ -128,13 +128,12 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- The running total of a sum, green, under what was typed. -->
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvEditAmountResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginTop="4dp"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/brand_green_text"
             android:textDirection="ltr"
@@ -196,43 +195,38 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipEditCash"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/payment_method_cash"
-                    android:textColor="@color/choice_chip_text" />
+                    android:text="@string/payment_method_cash" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipEditBank"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/payment_method_bank"
-                    android:textColor="@color/choice_chip_text" />
+                    android:text="@string/payment_method_bank" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipEditCheque"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/payment_method_cheque"
-                    android:textColor="@color/choice_chip_text" />
+                    android:text="@string/payment_method_cheque" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipEditOnline"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/payment_method_online"
-                    android:textColor="@color/choice_chip_text" />
+                    android:text="@string/payment_method_online" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipEditWallet"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    style="@style/ChoiceChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/payment_method_wallet"
-                    android:textColor="@color/choice_chip_text" />
+                    android:text="@string/payment_method_wallet" />
             </com.google.android.material.chip.ChipGroup>
 
             <TextView

@@ -41,6 +41,7 @@ import com.innovation313.roshankhata.data.WifiSync
 import com.innovation313.roshankhata.data.syncSql
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.CoroutineScope
@@ -685,7 +686,13 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
     }
     // Turning live sync off asks first, as the phone does (Marhala 4, part 10 — the audit: one click stopped it).
     var stopping by remember { mutableStateOf(false) }
-    if (stopping) AskDialog(word(W.live_stop), word(W.live_stop_confirm), word(W.live_stop), onConfirm = {
+    // Changes the other devices have not taken stay here for good once it is off: said first, as on the phone (H7-11).
+    val unsent = (load as? LoadState.Ready)?.value?.waiting?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: 0
+    val stopWords = listOfNotNull(
+        if (unsent > 0) com.innovation313.roshankhata.words.plural(com.innovation313.roshankhata.words.WP.live_changes_waiting, unsent, unsent) else null,
+        word(W.live_stop_confirm)
+    ).joinToString("\n\n")
+    if (stopping) AskDialog(word(W.live_stop), stopWords, word(W.live_stop), onConfirm = {
         stopping = false
         // The window closes only once the book itself is off: a stop that failed looked done, and the shop still synced.
         saving.run(scope, onFail = { problem = words.text(W.save_failed_not_saved) }) {
@@ -699,7 +706,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
             LiveDesk.stop()
             onClose()
         }
-    }, onDismiss = { stopping = false }, danger = true)
+    }, onDismiss = { stopping = false }, danger = true, height = if (unsent > 0) 330 else 280)
 
     clearing?.let { v ->
         AskDialog(word(W.live_conflict_clear), word(W.conflict_clear_ask), word(W.live_conflict_clear), onConfirm = {
@@ -731,7 +738,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
                             word(W.live_give_ask, Format.isolate(g.name.ifBlank { "—" }), Format.isolate(g.host.ifBlank { "—" })),
                             color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        WrapRow {
                             FluentButton(word(W.live_give_allow), { LiveDesk.answerGive(true) }, kind = ButtonKind.ACCENT)
                             FluentButton(word(W.live_give_refuse), { LiveDesk.answerGive(false) }, kind = ButtonKind.STANDARD)
                         }
@@ -746,7 +753,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
                     LiveDesk.Giving.Failed -> Text(word(W.live_give_failed), color = c.owedToMe, fontSize = 14.sp)
                     else -> {}
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WrapRow {
                     if ((g is LiveDesk.Giving.Sent || g == LiveDesk.Giving.Failed) && export != null) {
                         FluentButton(word(W.live_give_new_code), { LiveDesk.openGive(export) }, kind = ButtonKind.STANDARD)
                     }
@@ -754,7 +761,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
                 }
             }
             if (!opening && (port == null || hosts.isEmpty())) Text(word(W.wifi_pc_no_network), color = c.owedToMe, fontSize = 14.sp)
-            else if (port != null) Text(hosts.joinToString("  \u00b7  ") + "  :" + port, color = c.textMuted, fontSize = 12.sp)
+            else if (port != null) Text(Format.ltr(hosts.joinToString("  \u00b7  ") + "  :" + port), color = c.textMuted, fontSize = 12.sp)
             Text(word(W.wifi_pc_firewall), color = c.textMuted, fontSize = 12.sp)
         }
     }
@@ -826,9 +833,9 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
                     val heard = p.seen?.let { Format.dateTime(it) }
                     val (line, colour) = when (peerState(p.seen, now)) {
                         PeerState.LIVE -> word(W.live_status_live, name, heard ?: "—") to Look.accent
-                        PeerState.QUIET -> (name + "  \u00b7  " + word(W.live_device_seen, heard ?: "—")) to c.ink
-                        PeerState.STALE -> (name + "  \u00b7  " + word(W.live_device_seen, heard ?: "—")) to c.owedToMe
-                        PeerState.NEVER -> (name + "  \u00b7  " + word(W.live_device_never)) to c.textMuted
+                        PeerState.QUIET -> (name wideDot word(W.live_device_seen, heard ?: "—")) to c.ink
+                        PeerState.STALE -> (name wideDot word(W.live_device_seen, heard ?: "—")) to c.owedToMe
+                        PeerState.NEVER -> (name wideDot word(W.live_device_never)) to c.textMuted
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Avatar(name, 30)
@@ -872,7 +879,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
                     Modifier.fillMaxWidth().background(Look.subtle, Look.card).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(com.innovation313.roshankhata.data.ConflictWords.table(words, v.table) + "  \u00b7  " + Format.dateTime(v.at), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(com.innovation313.roshankhata.data.ConflictWords.table(words, v.table) wideDot Format.dateTime(v.at), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     // Every field, as they come (what is wrong and the money first): eight were shown, and the rest went unseen on the clear.
                     v.fields.forEach { (field, now, saved) ->
                         Text(com.innovation313.roshankhata.data.ConflictWords.field(words, field), color = c.textMuted, fontSize = 12.sp)

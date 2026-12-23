@@ -60,7 +60,7 @@ class InvoiceSettingsActivity : BaseActivity() {
         setContentView(R.layout.activity_invoice_settings)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
-        setSupportActionBar(findViewById<Toolbar>(R.id.settingsToolbar))
+        setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         rows.forEach { row ->

@@ -64,7 +64,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
             Automations.noticesDue(
                 dao, AndroidAutomationSettings(ctx, shop), AndroidWords(ctx),
                 money = { Format.money(it) },
-                date = { DateWords.format("d MMM", it) },
+                date = { Format.dateIn("d MMM", it) },
                 monthName = { DateWords.format("MMMM yyyy", it) },
                 remindedToday = ReminderLog.openedToday(ctx),
                 radar = com.innovation313.roshankhata.ui.RadarUi.on(ctx)

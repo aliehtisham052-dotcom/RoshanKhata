@@ -26,6 +26,12 @@ class PosterFootTest {
         Design(1680f, 138f, 1470f), // 14 August
     )
 
+    /** What the rows' ink measured, half of it, on the 23 Dec 2026 proofs: "النور ایگری اسٹور" at 60, "منجانب", the digits, an Urdu address. */
+    private val urduInk = PosterFoot.Ink(name = 62f, from = 17f, phone = 14f, address = 28f, last = 28f)
+    /** An Urdu name that has already been made smaller, as PosterKit does when a crowded foot has no room for it. */
+    private val smallInk = PosterFoot.Ink(name = 34f, from = 17f, phone = 14f, address = 26f, last = 20f)
+    private val latinInk = PosterFoot.Ink(name = 27f, from = 14f, phone = 14f, address = 20f, last = 20f)
+
     // ------------------------------------------------------------------------------------------ the seal row, plan
 
     @Test
@@ -133,15 +139,65 @@ class PosterFootTest {
     }
 
     @Test
-    fun `a second row lifts the whole column and a Nastaliq name gets more air`() {
+    fun `a second row lifts the whole column and a tall name gets the room its ink needs`() {
         val latin = PosterFoot.column(addressLines = 2, phone = true)
         assertEquals(1794f, latin.addressCy, delta)
         assertEquals(1746f, latin.phoneCy, delta)
         assertEquals(1688f, latin.nameCy, delta)
-        val urdu = PosterFoot.column(addressLines = 2, phone = true, pitch = PosterFoot.LINE_ARABIC, arabic = true)
+        val urdu = PosterFoot.column(addressLines = 2, phone = true, pitch = PosterFoot.LINE_ARABIC, ink = urduInk)
         assertEquals(1784f, urdu.addressCy, delta)
-        assertEquals(1736f, urdu.phoneCy, delta)
-        assertEquals(1668f, urdu.nameCy, delta)
+        assertEquals(1734f, urdu.phoneCy, delta)
+        assertEquals(1650f, urdu.nameCy, delta)
+        assertEquals(1565f, urdu.fromCy, delta)
+    }
+
+    /** BC-2870: 68 stood between the name's centre and the digits', and the name alone reaches 62 down. */
+    @Test
+    fun `the name's tail never lies on the phone number, on any design`() {
+        for (ink in listOf(urduInk, latinInk)) for (lines in 0..2) for (phone in listOf(true, false)) for (mark in listOf(false, true)) {
+            val label = "name ${ink.name} lines $lines phone $phone mark $mark"
+            fun clear(what: String, upper: Float, upperHalf: Float, lower: Float, lowerHalf: Float) =
+                assertTrue("$label: $what", lower - lowerHalf - (upper + upperHalf) >= PosterFoot.AIR_FROM - delta)
+            val col = PosterFoot.column(lines, phone, topLimit = 1480f, pitch = 62f, ink = ink)
+            if (phone) clear("column", col.nameCy, ink.name, col.phoneCy, ink.phone)
+            if (phone && lines > 0) clear("column", col.phoneCy, ink.phone, col.addressCy, ink.address)
+            if (!phone && lines > 0) clear("column", col.nameCy, ink.name, col.addressCy, ink.address)
+            if (col.showFrom) clear("column's from", col.fromCy, ink.from, col.nameCy, ink.name)
+            val st = PosterFoot.stack(1694f, phone, lines, 62f, if (mark) 1808f else 1838f, ink, topLimit = 1610f, bottomOutside = 1838f)
+            if (phone) clear("stack", st.nameCy, ink.name, st.phoneCy, ink.phone)
+            if (phone && lines > 0) clear("stack", st.phoneCy, ink.phone, st.addressCy, ink.address)
+            for (d in designs) {
+                val p = PosterFoot.plan(d.cy, d.seal, phone, lines, mark, d.topLimit, 62f, ink)
+                clear("plan's from", p.fromCy, ink.from, p.nameCy, ink.name)
+                if (phone) clear("plan", p.nameCy, ink.name, p.phoneCy, ink.phone)
+                if (phone && lines > 0) clear("plan", p.phoneCy, ink.phone, p.addressCy, ink.address)
+                if (p.fits && lines > 0) assertTrue(label, p.addressCy + (lines - 1) * 62f + ink.last <= 1896f + delta)
+            }
+        }
+    }
+
+    @Test
+    fun `a row in Latin letters stands where it always stood`() {
+        for (lines in 0..2) for (phone in listOf(true, false)) for (mark in listOf(false, true)) {
+            for (d in designs) {
+                val old = PosterFoot.plan(d.cy, d.seal, phone, lines, mark, d.topLimit)
+                val now = PosterFoot.plan(d.cy, d.seal, phone, lines, mark, d.topLimit, ink = latinInk)
+                assertEquals(listOf(old.cy, old.sealSize, old.phoneCy, old.addressCy, old.fromCy, old.nameCy),
+                    listOf(now.cy, now.sealSize, now.phoneCy, now.addressCy, now.fromCy, now.nameCy))
+            }
+            val a = PosterFoot.column(lines, phone, topLimit = 1454f)
+            val b = PosterFoot.column(lines, phone, topLimit = 1454f, ink = latinInk)
+            assertEquals(listOf(a.sealCy, a.sealR, a.fromCy, a.nameCy, a.phoneCy, a.addressCy), listOf(b.sealCy, b.sealR, b.fromCy, b.nameCy, b.phoneCy, b.addressCy))
+        }
+    }
+
+    @Test
+    fun `a foot with no room says so, and a smaller name finds it`() {
+        val big = PosterFoot.column(2, true, topLimit = 1530f, pitch = 62f, ink = PosterFoot.Ink(90f, 17f, 14f, 28f, 20f))
+        assertFalse(big.fits)
+        assertTrue(PosterFoot.column(2, true, topLimit = 1530f, pitch = 62f, ink = PosterFoot.Ink(40f, 17f, 14f, 28f, 20f)).fits)
+        assertFalse(PosterFoot.stack(1694f, true, 2, 62f, 1838f, urduInk, topLimit = 1610f).fits)
+        assertTrue(PosterFoot.stack(1694f, true, 2, 62f, 1838f, PosterFoot.Ink(28f, 0f, 14f, 28f, 20f), topLimit = 1610f).fits)
     }
 
     @Test
@@ -163,16 +219,16 @@ class PosterFootTest {
     fun `a column with no phone keeps the name its distance from the first address row`() {
         val latin = PosterFoot.column(addressLines = 1, phone = false)
         assertEquals(1736f, latin.nameCy, delta)
-        val urdu = PosterFoot.column(addressLines = 2, phone = false, pitch = PosterFoot.LINE_ARABIC, arabic = true)
+        val urdu = PosterFoot.column(addressLines = 2, phone = false, pitch = PosterFoot.LINE_ARABIC, ink = urduInk)
         assertEquals(1784f, urdu.addressCy, delta)
-        assertEquals(1716f, urdu.nameCy, delta)
+        assertEquals(1784f - 28f - 8f - 62f, urdu.nameCy, delta)
     }
 
     @Test
     fun `the column rows keep their order whatever the owner chose to show`() {
         for (lines in 1..2) for (phone in listOf(true, false)) for (arabic in listOf(false, true)) {
             val pitch = if (arabic) PosterFoot.LINE_ARABIC else PosterFoot.LINE
-            val c = PosterFoot.column(lines, phone, topLimit = 1300f, pitch = pitch, arabic = arabic)
+            val c = PosterFoot.column(lines, phone, topLimit = 1300f, pitch = pitch, ink = if (arabic) urduInk else latinInk)
             val label = "lines $lines phone $phone arabic $arabic"
             assertTrue(label, c.sealCy + c.sealR < c.nameCy)
             assertTrue(label, c.nameCy < c.addressCy)
@@ -219,7 +275,7 @@ class PosterFootTest {
     fun `a name that would touch the seal closes the gaps`() {
         // The Thank-you card as built: the seal's shadow ends about 1610 and the brand mark is on.
         val s = PosterFoot.stack(1694f, phone = true, addressLines = 2, pitch = PosterFoot.LINE, bottom = 1808f,
-            arabic = false, topLimit = 1610f)
+            ink = latinInk, topLimit = 1610f)
         assertEquals(1636f, s.nameCy, delta)
         assertEquals(1688f, s.phoneCy, delta)
         assertEquals(1738f, s.addressCy, delta)
@@ -228,14 +284,14 @@ class PosterFootTest {
 
     @Test
     fun `a Nastaliq name stands further above its phone than a Latin one`() {
-        // Urdu with one address row: the phone 58 over the address, the name 68 over the phone (a Latin name stands 60).
+        // Urdu with one address row: the phone 58 over the address, the name clear of it by its own ink, 84 (a Latin name stands 60).
         val urdu = PosterFoot.stack(1694f, phone = true, addressLines = 1, pitch = PosterFoot.LINE_ARABIC, bottom = 1838f,
-            arabic = true, topLimit = 1610f)
-        assertEquals(1816f, urdu.addressCy, delta)
-        assertEquals(1758f, urdu.phoneCy, delta)
-        assertEquals(1690f, urdu.nameCy, delta)
+            ink = urduInk, topLimit = 1610f)
+        assertEquals(1810f, urdu.addressCy, delta)
+        assertEquals(1752f, urdu.phoneCy, delta)
+        assertEquals(1668f, urdu.nameCy, delta)
         val latin = PosterFoot.stack(1694f, phone = true, addressLines = 1, pitch = PosterFoot.LINE, bottom = 1838f,
-            arabic = false, topLimit = 1610f)
+            ink = latinInk, topLimit = 1610f)
         assertEquals(1694f, latin.nameCy, delta)
     }
 
@@ -244,13 +300,13 @@ class PosterFootTest {
         // The one combination no layout inside the frame can give (13 Nov 2026): the name's tails ran 13 into the seal. The
         // mark gives way, not the owner's own rows: it goes under the frame and the rows take the room it left.
         val s = PosterFoot.stack(1694f, phone = true, addressLines = 2, pitch = PosterFoot.LINE_ARABIC, bottom = 1808f,
-            arabic = true, topLimit = 1610f, bottomOutside = 1838f)
+            ink = smallInk, topLimit = 1610f, bottomOutside = 1838f)
         assertTrue(s.markOutside)
-        assertTrue(s.nameCy - PosterFoot.nameHalfOf(true) >= 1610f)
-        // The rows keep the distances of the Urdu foot with no mark (the last rung: sunk 8, the gaps closed up).
-        assertEquals(1658f, s.nameCy, delta)
-        assertEquals(1716f, s.phoneCy, delta)
-        assertEquals(1766f, s.addressCy, delta)
+        assertTrue(s.nameCy - smallInk.name >= 1606f)
+        // The rows keep the distances of the Urdu foot with no mark, the roomy ones.
+        assertEquals(1640f, s.nameCy, delta)
+        assertEquals(1700f, s.phoneCy, delta)
+        assertEquals(1758f, s.addressCy, delta)
         // The last row's ink (a second row 58 lower, 22 high) ends above the inner border at 1860.
         assertTrue(s.addressCy + PosterFoot.LINE_ARABIC + 22f <= 1860f)
     }
@@ -259,37 +315,37 @@ class PosterFootTest {
     fun `Urdu with two address rows and the mark on only clears the seal by moving the mark`() {
         // Without the way out (the call as it was) the same foot cannot clear: that is why the mark steps out.
         val s = PosterFoot.stack(1694f, phone = true, addressLines = 2, pitch = PosterFoot.LINE_ARABIC, bottom = 1808f,
-            arabic = true, topLimit = 1610f)
+            ink = smallInk, topLimit = 1610f)
         assertFalse(s.markOutside)
-        assertEquals(1628f, s.nameCy, delta)
+        assertEquals(1630f, s.nameCy, delta)
         assertEquals(1686f, s.phoneCy, delta)
         assertEquals(1736f, s.addressCy, delta)
-        assertTrue(s.nameCy - PosterFoot.nameHalfOf(true) < 1610f)
+        assertTrue(s.nameCy - smallInk.name < 1610f)
     }
 
     @Test
     fun `a foot that fits with the mark inside keeps it there, exactly as before`() {
         // Latin, two rows, the mark on: the gaps close up and nothing else (the answer of a name that would touch the seal).
         val latin = PosterFoot.stack(1694f, phone = true, addressLines = 2, pitch = PosterFoot.LINE, bottom = 1808f,
-            arabic = false, topLimit = 1610f, bottomOutside = 1838f)
+            ink = latinInk, topLimit = 1610f, bottomOutside = 1838f)
         assertFalse(latin.markOutside)
         assertEquals(1636f, latin.nameCy, delta)
         assertEquals(1688f, latin.phoneCy, delta)
         assertEquals(1738f, latin.addressCy, delta)
         // Urdu, one address row, the mark on: the roomy gaps already clear.
         val urdu = PosterFoot.stack(1694f, phone = true, addressLines = 1, pitch = PosterFoot.LINE_ARABIC, bottom = 1808f,
-            arabic = true, topLimit = 1610f, bottomOutside = 1838f)
+            ink = smallInk, topLimit = 1610f, bottomOutside = 1838f)
         assertFalse(urdu.markOutside)
         assertEquals(1786f, urdu.addressCy, delta)
         assertEquals(1728f, urdu.phoneCy, delta)
-        assertEquals(1660f, urdu.nameCy, delta)
+        assertEquals(1668f, urdu.nameCy, delta)
     }
 
     @Test
     fun `with no mark nothing steps out`() {
         for (arabic in listOf(false, true)) for (lines in 0..2) for (phone in listOf(true, false)) {
             val pitch = if (arabic) PosterFoot.LINE_ARABIC else PosterFoot.LINE
-            val s = PosterFoot.stack(1694f, phone, lines, pitch, 1838f, arabic, topLimit = 1610f, bottomOutside = 1838f)
+            val s = PosterFoot.stack(1694f, phone, lines, pitch, 1838f, if (arabic) smallInk else latinInk, topLimit = 1610f, bottomOutside = 1838f)
             assertFalse("arabic $arabic lines $lines phone $phone", s.markOutside)
         }
     }
@@ -298,9 +354,9 @@ class PosterFootTest {
     fun `the mark steps out only when the rows inside the frame could not clear the seal`() {
         for (lines in 0..2) for (phone in listOf(true, false)) for (arabic in listOf(false, true)) {
             val pitch = if (arabic) PosterFoot.LINE_ARABIC else PosterFoot.LINE
-            val inside = PosterFoot.stack(1694f, phone, lines, pitch, 1808f, arabic, topLimit = 1610f)
-            val withExit = PosterFoot.stack(1694f, phone, lines, pitch, 1808f, arabic, topLimit = 1610f, bottomOutside = 1838f)
-            val clears = lines == 0 || inside.nameCy - PosterFoot.nameHalfOf(arabic) >= 1610f
+            val inside = PosterFoot.stack(1694f, phone, lines, pitch, 1808f, if (arabic) smallInk else latinInk, topLimit = 1610f)
+            val withExit = PosterFoot.stack(1694f, phone, lines, pitch, 1808f, if (arabic) smallInk else latinInk, topLimit = 1610f, bottomOutside = 1838f)
+            val clears = lines == 0 || inside.nameCy - (if (arabic) smallInk.name - 4f else 24f) >= 1610f
             val label = "lines $lines phone $phone arabic $arabic"
             assertEquals(label, !clears, withExit.markOutside)
             // Whenever the rows inside already clear, the answer is the old one, to the pixel.
@@ -316,7 +372,7 @@ class PosterFootTest {
     fun `the stack rows keep their order and stay on the card in every combination`() {
         for (bottom in listOf(1808f, 1838f)) for (lines in 0..2) for (phone in listOf(true, false)) for (arabic in listOf(false, true)) {
             val pitch = if (arabic) PosterFoot.LINE_ARABIC else PosterFoot.LINE
-            val s = PosterFoot.stack(1694f, phone, lines, pitch, bottom, arabic, topLimit = 1610f, bottomOutside = 1838f)
+            val s = PosterFoot.stack(1694f, phone, lines, pitch, bottom, if (arabic) smallInk else latinInk, topLimit = 1610f, bottomOutside = 1838f)
             val label = "bottom $bottom lines $lines phone $phone arabic $arabic"
             if (phone) assertTrue(label, s.nameCy < s.phoneCy)
             if (lines > 0) {
@@ -327,7 +383,7 @@ class PosterFootTest {
                 val low = if (s.markOutside) 1838f else bottom
                 assertTrue(label, s.addressCy + (lines - 1) * pitch + 22f <= low + 8f + delta)
                 // Whatever the owner chose to show, the name stands clear of the seal's shadow.
-                assertTrue(label, s.nameCy - PosterFoot.nameHalfOf(arabic) >= 1610f)
+                assertTrue(label, s.nameCy - (if (arabic) smallInk.name - 4f else 24f) >= 1610f)
             }
         }
     }

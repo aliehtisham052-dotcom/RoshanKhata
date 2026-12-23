@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 
@@ -16,7 +17,7 @@ object ReceiptGoods {
     fun advice(item: EntryItem): String? =
         listOfNotNull(item.crop, item.pest, item.dose)
             .map { it.trim() }.filter { it.isNotEmpty() }
-            .takeIf { it.isNotEmpty() }?.joinToString(" · ")
+            .takeIf { it.isNotEmpty() }?.dotted()
 
     fun rateLabel(words: Words, rateType: String?): String? = when (rateType) {
         RateType.CREDIT -> words.text(W.rate_type_credit)
@@ -59,7 +60,7 @@ object ReceiptGoods {
         val summary = listOfNotNull(
             total?.let { words.text(W.receipt_items_total, Format.moneyLtr(it)) },
             rateLabel(words, rateType)
-        ).joinToString(" · ")
+        ).dotted()
         if (summary.isNotEmpty()) lines += summary
 
         if (total != null) {

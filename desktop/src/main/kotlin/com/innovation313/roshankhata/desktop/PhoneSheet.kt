@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.Digits
+import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import java.awt.BasicStroke
@@ -154,7 +155,7 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
                 val mid = (lo + hi + 1) / 2
                 if (width(s.substring(0, s.offsetByCodePoints(0, mid)) + "…", font) <= maxW) lo = mid else hi = mid - 1
             }
-            return s.substring(0, s.offsetByCodePoints(0, lo)).trimEnd() + "…"
+            return Format.closed(s.substring(0, s.offsetByCodePoints(0, lo)).trimEnd() + "…")
         }
 
         /** [s] broken at spaces into lines of at most [maxW] points (a word longer than a line is cut). */
@@ -170,11 +171,18 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
                 }
             }
             if (line.isNotEmpty()) out += line
-            return out
+            return Format.carried(out)
         }
 
-        /** [s] from the start side at [x] (or ending at [x] when [end]), its baseline at [atY]. */
-        fun text(s: String, x: Double, atY: Double, font: Font, color: Color, end: Boolean = false) {
+        /** The widest of [figures] in [font], as printed: for [text]'s column of figures. */
+        fun widest(figures: List<String>, font: Font): Double = figures.maxOfOrNull { width(it, font) } ?: 0.0
+
+        /**
+         * [s] from the start side at [x] (or ending at [x] when [end]), its baseline at [atY]. A figure of a column gives the
+         * column's [widest]: on a right-to-left sheet it then ends under the last digit of the others (BC-2852, BC-2833's
+         * rule); on a left-to-right one it always did.
+         */
+        fun text(s: String, x: Double, atY: Double, font: Font, color: Color, end: Boolean = false, widest: Double = 0.0) {
             if (s.isEmpty()) return
             val t = Digits.forPrint(s)
             ops += { g ->
@@ -185,7 +193,7 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
                     !rtl && !end -> x
                     !rtl && end -> x - w
                     rtl && !end -> PAGE_W - x - w
-                    else -> PAGE_W - x
+                    else -> PAGE_W - x + maxOf(0.0, widest - w)
                 }
                 PrintFonts.draw(g, t, left.toFloat(), atY.toFloat())
             }
@@ -214,7 +222,8 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
             val h = 12.0 + 14.0 * laidOut.size
             box(MARGIN, y, PAGE_W - MARGIN, y + h, WARN_BG)
             laidOut.forEachIndexed { i, (s, bold) -> text(s, MARGIN + 10.0, y + 16.0 + 14.0 * i, font(10f, bold), WARN_FG) }
-            y += h + 14.0
+            // Room for the next heading's own height, so it does not hang from the box (BC-2853).
+            y += h + 24.0
         }
 
         /** A section's title in the band's green. */
@@ -224,9 +233,9 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
         }
 
         /** A summary line: [label] at the start, [value] at the end. */
-        fun line(label: String, value: String, valueFont: Font = font(11f), valueColor: Color = Color.BLACK, labelColor: Color = Color.BLACK) {
+        fun line(label: String, value: String, valueFont: Font = font(11f), valueColor: Color = Color.BLACK, labelColor: Color = Color.BLACK, widest: Double = 0.0) {
             text(label, MARGIN, y, font(11f), labelColor)
-            text(value, PAGE_W - MARGIN, y, valueFont, valueColor, end = true)
+            text(value, PAGE_W - MARGIN, y, valueFont, valueColor, end = true, widest = widest)
             y += 16.0
         }
 

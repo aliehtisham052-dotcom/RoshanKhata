@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -225,10 +226,25 @@ fun <T> LoadBox(state: LoadState<T>, onRetry: () -> Unit, content: @Composable (
 internal fun firstThatFits(widths: List<Int>, room: Int): Int =
     widths.indexOfFirst { it <= room }.let { if (it < 0) widths.lastIndex else it }
 
+/** The size (sp) at which a figure fits [room]: the first of [sizes] that does, else the last one made smaller until it does. */
+internal fun wholeSize(sizes: List<Int>, widths: List<Int>, room: Int): Float {
+    val at = firstThatFits(widths, room)
+    // Two parts in a hundred less than the sum says: letters do not shrink quite evenly.
+    return if (widths[at] <= room || room <= 0) sizes[at].toFloat() else (sizes[at] * room * 0.98f / widths[at]).coerceAtLeast(1f)
+}
+
 /**
- * A money figure on one line that is never cut without a sign (contract C5): the largest of [sizes] (sp, the largest
- * first) that fits the room it is given, and an ellipsis only when even the smallest does not. A figure cut at its end
- * reads as a smaller figure.
+ * A figure with its sign ("− Rs 500") as it is written, whatever the page's direction: in an Urdu window the sign stood
+ * after the figure ("500 Rs −", BC-2585). Text that holds a word of a right-to-left language is left as it is.
+ */
+internal fun figureLtr(text: String): String =
+    if (text.any { Character.getDirectionality(it) == Character.DIRECTIONALITY_RIGHT_TO_LEFT || Character.getDirectionality(it) == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC }) text
+    else com.innovation313.roshankhata.ui.Format.ltr(text)
+
+/**
+ * A money figure on one line, always whole (contract C5; the rule of both platforms, 23 Dec 2026): the largest of [sizes]
+ * (sp, the largest first) that fits the room it is given, and where even the smallest does not, smaller still. A figure
+ * cut at its end reads as a smaller figure. Its sign stays before it ([figureLtr]).
  */
 @Composable
 fun MoneyText(
@@ -241,26 +257,27 @@ fun MoneyText(
 ) {
     val measurer = rememberTextMeasurer()
     val base = LocalTextStyle.current
-    var step by remember(sizes) { mutableIntStateOf(0) }
+    var size by remember(sizes) { mutableFloatStateOf(sizes[0].toFloat()) }
+    val said = figureLtr(text)
     Text(
-        text,
+        said,
         modifier.layout { measurable, constraints ->
             // No bound (a sideways scroll, a width being asked for): nothing to fit into, so nothing is decided.
             if (constraints.hasBoundedWidth) {
                 val widths = sizes.map { s ->
                     measurer.measure(
-                        text, base.merge(TextStyle(fontSize = s.sp, fontWeight = weight)), softWrap = false, maxLines = 1,
+                        said, base.merge(TextStyle(fontSize = s.sp, fontWeight = weight)), softWrap = false, maxLines = 1,
                         layoutDirection = layoutDirection, density = this
                     ).size.width
                 }
-                val fit = firstThatFits(widths, constraints.maxWidth)
-                if (fit != step) step = fit
+                val fit = wholeSize(sizes, widths, constraints.maxWidth)
+                if (fit != size) size = fit
             }
             val placeable = measurable.measure(constraints)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         },
-        color = color, fontSize = sizes[step.coerceIn(0, sizes.lastIndex)].sp, fontWeight = weight, textAlign = align,
-        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
+        color = color, fontSize = size.sp, fontWeight = weight, textAlign = align,
+        maxLines = 1, softWrap = false
     )
 }
 
@@ -336,7 +353,7 @@ fun ListBox(
     content: LazyListScope.() -> Unit
 ) {
     Box(modifier) {
-        LazyColumn(Modifier.fillMaxWidth(), state = state, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing.dp), content = content)
+        com.innovation313.roshankhata.screens.FigureColumns { LazyColumn(Modifier.fillMaxWidth(), state = state, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(spacing.dp), content = content) }
         Box(Modifier.matchParentSize()) {
             VerticalScrollbar(
                 rememberScrollbarAdapter(state), Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = 1.dp),

@@ -377,8 +377,8 @@ class BillScanFlow(
                     isChecked = true
                     text = buildString {
                         append(activity.getString(
-                            R.string.bill_scan_item_line, item.name, Format.plain(item.quantity),
-                            Format.money(item.rate), Format.money(item.amount)
+                            R.string.bill_scan_item_line, Format.isolate(item.name), Format.isolate(Format.plain(item.quantity)),
+                            Format.moneyLtr(item.rate), Format.moneyLtr(item.amount)
                         ))
                         item.batch?.let { append("\n").append(activity.getString(R.string.batch_label, it)) }
                         item.expiry?.let { append("\n").append(activity.getString(R.string.bill_scan_expiry, Format.dateOnly(it))) }

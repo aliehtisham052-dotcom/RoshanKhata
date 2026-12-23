@@ -120,6 +120,8 @@
         android:textAllCaps="false"
         android:letterSpacing="0"
         android:text="@string/doc_add_other"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
         android:textSize="13sp"
         android:textColor="@color/brand_green_text"
         app:backgroundTint="@color/surface"
@@ -139,6 +141,8 @@
         android:text="@string/add_invoice"
         android:textColor="@color/white"
         app:backgroundTint="@color/brand_green"
+        app:icon="@drawable/ic_add_plain"
+        app:iconTint="@color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

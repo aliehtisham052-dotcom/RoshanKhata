@@ -302,7 +302,7 @@ object TradePicker {
             // Other wears the owner's own words once written (11 Oct).
             val words = if (trade == Trade.OTHER) other() else null
             val name = words?.name ?: ctx.getString(trade.nameRes)
-            val example = words?.items?.takeIf { it.isNotEmpty() }?.joinToString(" \u00b7 ") ?: ctx.getString(trade.exampleRes)
+            val example = words?.items?.takeIf { it.isNotEmpty() }?.dotted() ?: ctx.getString(trade.exampleRes)
             holder.name.text = name
             holder.example.text = example
 

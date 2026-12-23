@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 
@@ -25,7 +26,7 @@ object ReceiptBalance {
     /** "Rs 45,000 · You will pay"; the settled words alone at zero. */
     fun text(words: Words, balance: Double, sign: String = Currency.symbol): String =
         if (Money.isZero(balance)) words.text(W.pdf_stmt_settled)
-        else Format.ltr(Format.money(balance, sign)) + " · " + words.text(sideWord(balance))
+        else Format.ltr(Format.money(balance, sign)) dot words.text(sideWord(balance))
 
     /*
      * Names, not "you" (4 Nov 2026, the owner's phone): the entry's receipt said "Payment Receipt", "You gave Rs 800"
@@ -47,6 +48,6 @@ object ReceiptBalance {
     fun named(words: Words, balance: Double, shop: String, party: String, sign: String = Currency.symbol): String {
         if (Money.isZero(balance)) return words.text(W.receipt_settled)
         val (who, whom) = if (Money.isPositive(balance)) party to shop else shop to party
-        return Format.ltr(Format.money(balance, sign)) + " · " + words.text(W.receipt_owes, Format.isolate(who), Format.isolate(whom))
+        return Format.ltr(Format.money(balance, sign)) dot words.text(W.receipt_owes, Format.isolate(who), Format.isolate(whom))
     }
 }

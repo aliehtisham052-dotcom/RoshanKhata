@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -56,6 +57,8 @@ import com.innovation313.roshankhata.data.QrTag
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.balanceColour
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
@@ -182,7 +185,7 @@ fun CustomerPane(
                     Text(Format.name(party.name), color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(party.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }, word(if (party.isCustomer) W.customer else W.supplier))
-                            .joinToString(" · "),
+                            .dotted(),
                         color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     identity?.let { Text(it, color = c.textMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -398,7 +401,7 @@ private fun LedgerHead(widths: LedgerWidths) {
 
 @Composable
 private fun HeadCell(text: String, m: Modifier, end: Boolean, color: Color) = Text(
-    text.uppercase(), m, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp,
+    text.uppercase(), m, color = color, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = spacedLetters(text, 0.7f),
     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = if (end) TextAlign.End else TextAlign.Start
 )
 
@@ -415,7 +418,7 @@ private fun DayHead(at: Long, count: Int) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 9.dp, bottom = 3.dp), verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(dayWords(at), color = Look.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text((if (near) "$date · " else "") + plural(WP.pdf_stmt_entries, count, count), color = c.textMuted, fontSize = 11.sp, maxLines = 1)
+        Text(if (near) date dot plural(WP.pdf_stmt_entries, count, count) else plural(WP.pdf_stmt_entries, count, count), color = c.textMuted, fontSize = 11.sp, maxLines = 1)
     }
 }
 
@@ -428,14 +431,14 @@ private fun LedgerRow(w: EntryWithItems, balanceAfter: Double, widths: LedgerWid
     val c = LocalRoshanColors.current
     val e = w.entry
     val goods = w.orderedItems().filter { !it.itemName.isNullOrBlank() }.joinToString(", ") { i ->
-        i.itemName!!.trim() + (i.quantity?.let { q -> " · " + Format.qty(q, i.unit) } ?: "")
+        i.itemName!!.trim() dot i.quantity?.let { q -> Format.qty(q, i.unit) }
     }
     val note = e.note?.trim()?.takeIf { it.isNotEmpty() }
     // A property of a class in another module is never smart-cast: read into a val first.
     val method = e.paymentMethod
     val title = when {
         goods.isNotEmpty() -> goods
-        method != null -> (PaymentMethod.said(LocalWords.current, method, e.paymentRef) ?: method) + (note?.let { " · $it" } ?: "")
+        method != null -> (PaymentMethod.said(LocalWords.current, method, e.paymentRef) ?: method) dot note
         note != null -> note
         else -> word(if (e.isGiven) W.i_gave else W.i_got)
     }
@@ -446,7 +449,7 @@ private fun LedgerRow(w: EntryWithItems, balanceAfter: Double, widths: LedgerWid
         note.takeIf { goods.isNotEmpty() },
         if (e.isQarzeHasna) word(W.pdf_stmt_qarze_hasna) else null,
         if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING) word(W.pdf_stmt_opening) else null
-    ).joinToString(" · ")
+    ).dotted()
     val none = c.textMuted.copy(alpha = 0.55f)
     Row(
         Modifier.fillMaxWidth().background(eased(if (ticked) Look.chosen else Color.Transparent))
@@ -460,11 +463,11 @@ private fun LedgerRow(w: EntryWithItems, balanceAfter: Double, widths: LedgerWid
             Text(title, color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, color = c.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(if (e.isGiven) figure(e.amount) else "—", Modifier.width(widths.figure), color = if (e.isGiven) c.owedToMe else none,
+        Text(if (e.isGiven) figure(e.amount) else "—", Modifier.width(widths.figure).lastDigit(0), color = if (e.isGiven) c.owedToMe else none,
             fontSize = 13.sp, fontWeight = if (e.isGiven) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(if (!e.isGiven) figure(e.amount) else "—", Modifier.width(widths.figure), color = if (!e.isGiven) c.iOwe else none,
+        Text(if (!e.isGiven) figure(e.amount) else "—", Modifier.width(widths.figure).lastDigit(1), color = if (!e.isGiven) c.iOwe else none,
             fontSize = 13.sp, fontWeight = if (!e.isGiven) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(figure(balanceAfter, signed = true), Modifier.width(widths.balance),
+        Text(figure(balanceAfter, signed = true), Modifier.width(widths.balance).lastDigit(2),
             color = c.inkSoft, fontSize = 12.5.sp, textAlign = TextAlign.End, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Look.line)

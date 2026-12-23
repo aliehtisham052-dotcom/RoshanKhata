@@ -51,6 +51,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Waris ki Chaabi (4 Nov 2026). Part 1, the owner's: turn on, name heirs (QR1 shown, their QR2 scanned and checked),
@@ -213,7 +214,7 @@ class WarisActivity : BaseActivity() {
                 }
             }
             row.findViewById<TextView>(R.id.tvHeirDetail).text =
-                listOfNotNull(getString(R.string.waris_wait_line, days(h.wait)), seen).joinToString(" · ")
+                listOfNotNull(getString(R.string.waris_wait_line, days(h.wait)), seen).dotted()
             val state = row.findViewById<TextView>(R.id.tvHeirState)
             val first = row.findViewById<MaterialButton>(R.id.btnHeirFirst)
             val second = row.findViewById<MaterialButton>(R.id.btnHeirSecond)
@@ -222,7 +223,7 @@ class WarisActivity : BaseActivity() {
                 !h.linked -> {
                     state.setText(R.string.waris_state_waiting_scan)
                     state.setTextColor(ContextCompat.getColor(this, R.color.text_muted))
-                    first.text = getString(R.string.waris_scan_heir, h.name)
+                    first.text = getString(R.string.waris_scan_heir, Format.isolate(h.name))
                     first.setOnClickListener { showOwnerCode(h) }
                 }
                 v != null && v.pending -> {
@@ -269,6 +270,8 @@ class WarisActivity : BaseActivity() {
         if (resources.configuration.fontScale < TextFit.STACK_SCALE) return
         actions.orientation = LinearLayout.VERTICAL
         for (i in 0 until actions.childCount) {
+            // A long name in the button is read whole: two lines are its limit at the normal size only.
+            (actions.getChildAt(i) as TextView).maxLines = Int.MAX_VALUE
             (actions.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
                 width = LinearLayout.LayoutParams.MATCH_PARENT
                 weight = 0f

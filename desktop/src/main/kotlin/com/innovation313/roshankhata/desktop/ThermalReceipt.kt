@@ -108,6 +108,8 @@ object ThermalReceipt {
                 line to TextLayout(PrintFonts.attributed(com.innovation313.roshankhata.data.Digits.forPrint(a), font, rtl).iterator, frc)
             }
         }.toMap()
+        // Read right to left the sums end under each other's last digit too (BC-2884): the widest keeps the roll's edge.
+        val widest = figures.values.maxOfOrNull { it.advance } ?: 0f
         val laid = lines.flatMap { line ->
             if (line.text.isEmpty()) return@flatMap listOf<Pair<TextLayout?, Line>>(null to line)
             val font = Font(PrintFonts.family, if (line.bold) Font.BOLD else Font.PLAIN, 1).deriveFont(line.size)
@@ -115,7 +117,7 @@ object ThermalReceipt {
             val text = PrintFonts.attributed(com.innovation313.roshankhata.data.Digits.forPrint(line.text), font, rtl)
             val measurer = LineBreakMeasurer(text.iterator, frc)
             // Beside a figure the words wrap in the room it leaves, a third of the roll at least.
-            val room = (figures[line]?.let { maxOf(wrap - it.advance - 12f, wrap / 3f) } ?: wrap.toFloat())
+            val room = (figures[line]?.let { maxOf(wrap - (if (rtl) widest else it.advance) - 12f, wrap / 3f) } ?: wrap.toFloat())
             buildList<Pair<TextLayout?, Line>> { while (measurer.position < line.text.length) add(measurer.nextLayout(room) to line) }
         }
         // The figure stands on its line's last row; a rule above stands over the first.
@@ -150,7 +152,7 @@ object ThermalReceipt {
                     else -> MARGIN.toFloat()
                 }
                 layout.draw(g, x, y)
-                if (lastRow[line] == row) figures[line]?.let { f -> f.draw(g, if (rtl) MARGIN.toFloat() else width - MARGIN - f.advance, y) }
+                if (lastRow[line] == row) figures[line]?.let { f -> f.draw(g, if (rtl) MARGIN + widest - f.advance else width - MARGIN - f.advance, y) }
                 y += layout.descent + layout.leading
                 return@forEachIndexed
             }

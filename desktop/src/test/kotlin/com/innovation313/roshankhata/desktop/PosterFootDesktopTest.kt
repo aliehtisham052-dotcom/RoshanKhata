@@ -175,7 +175,8 @@ class PosterFootDesktopTest {
             Triple("English", english, Foot(call, english.shortAddress, null)),
             Triple("Urdu", urdu, Foot(call, urdu.shortAddress, null)),
             Triple("Urdu", urdu, Foot(call, urdu.shortAddress, email)),
-            Triple("Urdu", urdu, Foot(null, urdu.longAddress, email))
+            // With the email under it the Urdu name's own ink leaves no room inside, and the mark steps out (23 Dec 2026).
+            Triple("Urdu", urdu, Foot(null, urdu.longAddress, null))
         )
         val contexts = mapOf(english.tag to context(english), urdu.tag to context(urdu))
         for ((label, lang, foot) in cases) {

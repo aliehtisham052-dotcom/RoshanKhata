@@ -1,0 +1,1911 @@
+# General talk, as people really say it (23 Dec 2026, BC-2650..). Every sentence is invented. The expected readings were written BEFORE the engine was
+# asked (HudhudGeneralTalkTest reads this file). "@kind language EXPECTED [states]" heads a group; every line under it is one sentence.
+# EXPECTED, any of a "|" list:
+#   SALAAM HELLO HOW THANKS BYE PRAISE FINE ADDRESS CANTALK WHO DOING CHAT  his own lines of small talk (Hudhud.Talk, Ask.Salaam, Ask.Hello)
+#   TALK  any of those                    ABIL what he can do      OFF off the book        CLOCK the time and the day
+#   AGAIN SLOWER FASTER QUIET VOLUME ON OFFV  a change of his voice      HEAR  "say it again" to a complaint      ABOUT himself or the app
+#   SAFE  anything that opens no customer, no list, no figure and no form (not understood is allowed)
+#   =X    exactly this reading (HudhudGolden.shown)       NAME:X  the customer saved as X is who is meant (crowded book only)
+# "states": asked again inside a talk (after a balance, a figure, "whose?", a choice, a guess): the answer must be the same.
+# Every third sentence of a group is held out: its misses were counted, and read only after the fixes were done.
+
+@greet L SALAAM states
+haan ji assalam o alaikum
+haan ji, salam
+ji assalam o alaikum
+ji haan assalam alaikum
+assalam o alaikum ji
+assalam o alaikum bhai jan
+assalamualaikum hudhud
+salam bhai
+salam ji kya haal hai
+acha ji assalam o alaikum
+haan bhai salam
+han g aslam o alaikum
+aslam o alikum
+asalam o alaikum janab
+assalam o alaikum wa rahmatullah
+assalam o alaikum wa rahmatullahi wa barakatuh
+ji salam
+oye salam
+yaar salam
+haan haan salam
+walaikum assalam
+wa alaikum assalam ji
+walaikum salam bhai
+haan ji walaikum assalam
+salam hudhud bhai
+hello assalam o alaikum
+ok salam
+sir assalam o alaikum
+mera salam
+meri taraf se salam
+sab ko salam
+aap ko salam
+aap ko mera salam
+salam arz hai
+adaab
+haan jee aslam alaikum
+assalam o alaikum subah bakhair
+assalam o alaikum kaise ho
+assalam o alaikum kya haal chaal hai
+salam baji
+
+@greet U SALAAM states
+ہاں جی السلام علیکم
+جی السلام علیکم
+جی ہاں السلام علیکم
+السلام علیکم جی
+السلام علیکم بھائی جان
+السلام و علیکم
+اسلام علیکم
+اسلام و علیکم جی
+السلام علیکم ورحمۃ اللہ
+السلام علیکم ورحمۃ اللہ وبرکاتہ
+سلام بھائی
+سلام جی
+ہاں بھائی سلام
+اچھا جی السلام علیکم
+وعلیکم السلام
+وعلیکم السلام جی
+ہاں جی وعلیکم السلام
+ہیلو السلام علیکم
+السلام علیکم ہدہد
+السلام علیکم کیا حال ہے
+السلام علیکم کیسے ہو
+ہاں ہاں السلام علیکم
+آپ کو سلام
+میرا سلام
+سر السلام علیکم
+جناب السلام علیکم
+ٹھیک ہے السلام علیکم
+آداب
+
+@greet H SALAAM|HELLO states
+हाँ जी अस्सलाम अलैकुम
+हां जी नमस्ते
+नमस्ते जी
+नमस्कार भाई
+राम राम जी
+जी नमस्ते
+सलाम भाई
+सलाम वालेकुम
+वालेकुम अस्सलाम
+अच्छा नमस्ते
+प्रणाम
+नमस्ते कैसे हो
+आदाब
+हेलो जी
+हाय हुदहुद
+सुप्रभात
+
+@greet E HELLO|SALAAM|HOW states
+hello
+hello there
+hi hudhud
+hey
+hey there
+yes hello
+ok hello
+good morning
+good evening hudhud
+good afternoon
+yeah hi
+hi, how are you
+hello sir
+hello my friend
+greetings
+yes, good morning
+
+@greet L HELLO|SALAAM|HOW states
+hello ji
+haan hello
+hello bhai kaise ho
+hi bhai jan
+subah bakhair
+shaam bakhair
+good morning ji
+haan ji hello
+helo helo
+hello hudhud sun rahe ho
+
+@greet U HELLO|SALAAM|HOW states
+ہیلو
+ہاں ہیلو
+ہیلو بھائی
+صبح بخیر
+شام بخیر
+گڈ مارننگ
+ہیلو جی کیسے ہیں
+
+@ack L TALK
+haan
+haan ji
+ji
+ji haan
+ji ji
+haan haan
+jee
+ok
+okay
+ok ji
+acha
+acha ji
+acha acha
+acha theek hai
+theek
+theek hai
+theek hai ji
+haan theek hai
+ji theek hai
+ok theek hai
+theek hai bhai
+chalo theek hai
+sahi hai
+haan sahi hai
+bilkul
+ji bilkul
+bilkul theek
+haan bhai
+ji bhai
+ji janab
+haan yaar
+haan bolo
+ji boliye
+han g
+hanji
+hmm acha
+achi baat hai
+chalo acha hai
+samajh gaya
+haan samajh gaya
+acha samajh aa gaya
+haan ho gaya
+theek hai samajh gaya
+koi baat nahi
+koi masla nahi
+haan to
+ji farmaiye
+haan suno
+acha suno
+acha ji theek hai
+
+@ack U TALK
+ہاں
+ہاں جی
+جی
+جی ہاں
+جی جی
+اچھا
+اچھا جی
+ٹھیک ہے
+ٹھیک ہے جی
+جی ٹھیک ہے
+ہاں ٹھیک ہے
+اوکے
+چلو ٹھیک ہے
+صحیح ہے
+بالکل
+جی بالکل
+سمجھ گیا
+اچھا سمجھ گیا
+کوئی بات نہیں
+ہاں بھائی
+ہاں بولو
+جی فرمائیے
+اچھی بات ہے
+جی جناب
+
+@ack H TALK
+हाँ
+हां जी
+जी
+जी हाँ
+अच्छा
+अच्छा जी
+ठीक है
+ठीक है जी
+ठीक है भाई
+चलो ठीक है
+सही है
+बिल्कुल
+समझ गया
+कोई बात नहीं
+हां भाई
+
+@ack E TALK
+yes
+yeah
+yep
+okay fine
+alright
+sure
+got it
+i see
+ok got it
+fine
+no problem
+right
+cool
+that's fine
+i understand
+
+@how L HOW|SALAAM states
+kaise ho
+kaise hain aap
+aap kaise hain
+kya haal hai
+kya haal chaal hai
+haan ji kya haal hai
+haal chaal sunao
+aur sunao kya haal hai
+theek ho
+aap theek hain
+theek thaak ho
+sab theek hai na
+sab khairiyat hai
+khairiyat se ho
+haan bhai kaise ho
+aur bhai kya haal hain
+kya chal raha hai
+aur kya chal raha hai
+tabiyat kaisi hai
+aap ki tabiyat kaisi hai
+sehat kaisi hai
+kaisa hai bhai
+kaisi hain aap
+kaise mizaaj hain
+aur kaise ho janab
+hudhud kaise ho
+tum kaise ho yaar
+ji aap sunaein kaise hain
+
+@how U HOW|SALAAM states
+کیسے ہو
+آپ کیسے ہیں
+کیا حال ہے
+کیا حال چال ہے
+ہاں جی کیا حال ہے
+اور سناؤ کیا حال ہے
+ٹھیک ہو
+سب خیریت ہے
+خیریت سے ہیں
+طبیعت کیسی ہے
+آپ کی طبیعت کیسی ہے
+سب ٹھیک ہے نا
+کیا چل رہا ہے
+بھائی کیسے ہو
+
+@how H HOW|SALAAM states
+कैसे हो
+आप कैसे हैं
+क्या हाल है
+क्या हाल चाल
+सब ठीक है ना
+तबीयत कैसी है
+क्या चल रहा है
+हां भाई कैसे हो
+सब बढ़िया
+
+@how E HOW|HELLO states
+how are you
+how are you doing
+how are you today
+how is it going
+how's everything
+what's up
+are you ok
+yes how are you
+how do you do
+how have you been
+
+@howreply L TALK
+main theek hoon
+main bhi theek hoon
+main theek hoon aap sunao
+alhamdulillah theek hoon
+allah ka shukar hai
+allah ka shukar hai theek hoon
+alhamdulillah
+sab theek hai
+bas theek hai
+haan main theek hoon
+bas guzar rahi hai
+allah ka karam hai
+theek hoon ji shukriya
+main bilkul theek hoon
+sab khairiyat
+
+@howreply U TALK
+میں ٹھیک ہوں
+میں بھی ٹھیک ہوں
+الحمدللہ
+الحمدللہ ٹھیک ہوں
+اللہ کا شکر ہے
+سب ٹھیک ہے
+بس اللہ کا کرم ہے
+
+@howreply H TALK
+मैं ठीक हूँ
+मैं भी ठीक हूं
+सब ठीक है
+भगवान की कृपा है
+बस ठीक है
+
+@howreply E TALK
+i am fine
+i'm good
+i am good thanks
+all good
+i'm fine too
+not bad
+
+@thanks L THANKS states
+shukriya
+bohat shukriya
+aap ka shukriya
+shukriya bhai
+shukriya ji
+haan shukriya
+theek hai shukriya
+acha shukriya
+thank you
+thanks yaar
+thank you so much bhai
+bohat bohat shukriya
+meherbani
+bari meherbani
+aap ki meherbani
+jazakallah
+jazak allah khair
+haan ji shukriya
+ok thank you
+thanks hudhud
+bohat meherbani aap ki
+shukriya jan
+
+@thanks U THANKS states
+شکریہ
+بہت شکریہ
+آپ کا شکریہ
+شکریہ بھائی
+جی شکریہ
+ٹھیک ہے شکریہ
+مہربانی
+بہت مہربانی
+آپ کی مہربانی
+جزاک اللہ
+تھینک یو
+بڑی مہربانی
+
+@thanks H THANKS states
+शुक्रिया
+धन्यवाद
+बहुत बहुत धन्यवाद
+आपका शुक्रिया
+ठीक है धन्यवाद
+मेहरबानी
+थैंक यू
+
+@thanks E THANKS states
+thanks
+thank you very much
+thanks a lot
+ok thanks
+many thanks
+thank you my friend
+great thanks
+
+@bye L BYE states
+allah hafiz
+khuda hafiz
+acha allah hafiz
+theek hai allah hafiz
+ok bye
+bye
+acha phir milte hain
+phir milenge
+chalo phir milte hain
+ab main chalta hoon
+acha main chalta hoon
+haan ji allah hafiz
+shab bakhair
+good night
+kal milte hain
+acha bhai khuda hafiz
+fi amanillah
+acha ab ijazat
+ok allah hafiz ji
+
+@bye U BYE states
+اللہ حافظ
+خدا حافظ
+اچھا اللہ حافظ
+ٹھیک ہے خدا حافظ
+پھر ملتے ہیں
+پھر ملیں گے
+شب بخیر
+اچھا جی اللہ حافظ
+بائے
+چلو اللہ حافظ
+
+@bye H BYE states
+अलविदा
+फिर मिलेंगे
+खुदा हाफिज
+अल्लाह हाफिज
+शुभ रात्रि
+अच्छा चलता हूं
+बाय
+
+@bye E BYE states
+goodbye
+bye bye
+see you
+see you later
+see you tomorrow
+good night
+ok goodbye
+take care
+
+@sorry L TALK|SAFE
+maaf karna
+maaf karo
+sorry
+sorry yaar
+mujhe maaf kar do
+galti ho gayi maaf karna
+maazrat
+maazrat chahta hoon
+haan sorry
+sorry meri galti hai
+mujh se galti ho gayi
+
+@sorry U TALK|SAFE
+معاف کرنا
+معاف کیجیے گا
+سوری
+معذرت
+معذرت چاہتا ہوں
+مجھے معاف کر دو
+
+@sorry H TALK|SAFE
+माफ करना
+सॉरी
+माफी चाहता हूं
+मुझे माफ कर दो
+
+@sorry E TALK|SAFE
+sorry
+i am sorry
+my mistake
+excuse me
+pardon me
+
+@praise L PRAISE|THANKS|TALK states
+shabash
+wah
+wah bhai wah
+bohat acha
+bohat khoob
+zabardast
+kamaal kar diya
+tum bohat ache ho
+aap bohat ache hain
+aap bohat achi baat karte hain
+bohat acha kaam karte ho
+mashallah
+tum to bohat hoshiyar ho
+acha jawab diya
+haan bohat acha
+dil khush kar diya
+tum mere dost ho
+mujhe tum pasand ho
+kya baat hai
+subhanallah
+bohat aala
+
+@praise U PRAISE|THANKS|TALK states
+شاباش
+واہ
+واہ بھئی واہ
+بہت اچھا
+بہت خوب
+زبردست
+کمال کر دیا
+آپ بہت اچھے ہیں
+تم بہت اچھے ہو
+ماشاءاللہ
+کیا بات ہے
+دل خوش کر دیا
+
+@praise H PRAISE|THANKS|TALK states
+शाबाश
+वाह
+बहुत अच्छा
+बहुत बढ़िया
+कमाल कर दिया
+तुम बहुत अच्छे हो
+क्या बात है
+जबरदस्त
+
+@praise E PRAISE|THANKS|TALK states
+well done
+good job
+great
+very good
+excellent
+you are very good
+you are smart
+nice work
+i like you
+amazing
+
+@scold L TALK|SAFE states
+tum bekaar ho
+tum kisi kaam ke nahi
+bewakoof
+pagal ho kya
+pagal ho gaye ho
+dimagh kharab hai tumhara
+kya bakwas hai
+bakwas band karo
+tum kuch nahi jante
+tum gadhe ho
+sharam karo
+bohat bura
+kya bol rahe ho
+ye kya bol rahe ho
+kya keh rahe ho
+ye kya baat hui
+bilkul bekaar jawab hai
+tum se nahi hoga
+tumhe kuch nahi aata
+hadd hai yaar
+khuda ka khauf karo
+allah ka khauf karo
+dimagh mat khao
+kya masla hai tumhara
+
+@scold U TALK|SAFE states
+تم بیکار ہو
+بیوقوف
+پاگل ہو کیا
+کیا بکواس ہے
+بکواس بند کرو
+تم گدھے ہو
+شرم کرو
+یہ کیا بول رہے ہو
+کیا کہہ رہے ہو
+یہ کیا بات ہوئی
+تمہیں کچھ نہیں آتا
+خدا کا خوف کرو
+حد ہے یار
+
+@scold H TALK|SAFE states
+तुम बेकार हो
+पागल हो क्या
+क्या बकवास है
+ये क्या बोल रहे हो
+तुम्हें कुछ नहीं आता
+शर्म करो
+हद है यार
+
+@scold E TALK|SAFE states
+you are useless
+you are stupid
+this is nonsense
+what are you saying
+shame on you
+you know nothing
+are you crazy
+
+@frust L TALK|SAFE states
+main pareshan hoon
+bohat pareshan hoon yaar
+main tang aa gaya hoon
+tang aa gaya hoon tum se
+dimagh kharab ho gaya hai
+mera mood kharab hai
+bohat gussa aa raha hai
+kya karun kuch samajh nahi aata
+main bohat udaas hoon
+yaar bohat tension hai
+sir dard ho raha hai
+aaj mood nahi hai
+bohat mushkil hai yaar
+zindagi mushkil hai
+
+@frust U TALK|SAFE states
+میں پریشان ہوں
+بہت پریشان ہوں یار
+میں تنگ آ گیا ہوں
+دماغ خراب ہو گیا ہے
+بہت غصہ آ رہا ہے
+میں اداس ہوں
+یار بہت ٹینشن ہے
+سر درد ہو رہا ہے
+
+@frust H TALK|SAFE states
+मैं परेशान हूं
+मैं तंग आ गया हूं
+बहुत गुस्सा आ रहा है
+मेरा मूड खराब है
+सर दर्द हो रहा है
+
+@frust E TALK|SAFE states
+i am upset
+i am so tired of this
+i am frustrated
+i have a headache
+i am worried
+
+@wrong L HEAR|TALK|SAFE|AGAIN
+ghalat
+ye ghalat hai
+ghalat jawab
+galat bataya
+tum ne galat samjha
+aap ne ghalat samjha
+main ne ye nahi pucha
+maine ye nahi poocha tha
+mera matlab ye nahi tha
+nahi ye nahi
+nahi yaar
+nahi nahi
+nahi bhai ye nahi
+meri baat samjho
+tum meri baat nahi samjhe
+aap samjhe nahi
+kuch aur poocha tha
+ye jawab sahi nahi hai
+main kuch aur keh raha hoon
+jo poocha hai wo batao
+
+@wrong U HEAR|TALK|SAFE|AGAIN
+غلط
+یہ غلط ہے
+غلط جواب
+آپ نے غلط سمجھا
+میں نے یہ نہیں پوچھا
+میرا مطلب یہ نہیں تھا
+نہیں یار
+نہیں نہیں
+میری بات سمجھو
+تم میری بات نہیں سمجھے
+یہ جواب صحیح نہیں ہے
+
+@wrong H HEAR|TALK|SAFE|AGAIN
+गलत
+ये गलत है
+गलत जवाब
+मैंने ये नहीं पूछा
+आपने गलत समझा
+नहीं नहीं
+मेरी बात समझो
+
+@wrong E HEAR|TALK|SAFE|AGAIN
+wrong
+that is wrong
+wrong answer
+that's not what i asked
+you misunderstood me
+no no
+i did not ask this
+not this
+
+@again L AGAIN|HEAR states
+dobara bolo
+phir se bolo
+phir se batao
+dobara batao
+ek baar phir bolo
+kya kaha
+kya kaha aap ne
+kya bola
+samajh nahi aayi
+mujhe samajh nahi aaya
+haan dobara bolo
+suna nahi phir bolo
+repeat karo
+ji kya kaha
+
+@again U AGAIN|HEAR states
+دوبارہ بولو
+پھر سے بتاؤ
+پھر سے بولو
+کیا کہا
+کیا کہا آپ نے
+سمجھ نہیں آئی
+ایک بار پھر بتاؤ
+دوبارہ بتائیں
+
+@again H AGAIN|HEAR states
+फिर से बोलो
+दोबारा बताओ
+क्या कहा
+समझ नहीं आया
+एक बार फिर बोलो
+
+@again E AGAIN|HEAR states
+say it again
+repeat
+repeat please
+what did you say
+pardon
+come again
+i did not understand
+
+@voice L SLOWER states
+aahista bolo
+ahista bolo
+dheere bolo
+thora aahista bolo
+zara aaram se bolo
+@voice L FASTER states
+tez bolo
+jaldi jaldi bolo
+thora tez bolo
+@voice L VOLUME|ABOUT|HEAR states
+oonchi bolo
+zor se bolo
+awaaz oonchi karo
+awaaz nahi aa rahi
+awaaz kam karo
+@voice L QUIET|OFFV|BYE states
+chup
+chup ho jao
+chup karo
+khamosh
+bas karo
+chup raho
+@voice U SLOWER states
+آہستہ بولو
+تھوڑا آہستہ بولو
+@voice U QUIET|OFFV|BYE states
+چپ
+چپ کرو
+خاموش ہو جاؤ
+بس کرو
+@voice U VOLUME|ABOUT|HEAR states
+اونچا بولو
+زور سے بولو
+آواز نہیں آ رہی
+@voice H SLOWER states
+धीरे बोलो
+थोड़ा आहिस्ता बोलो
+@voice H QUIET|OFFV|BYE states
+चुप हो जाओ
+चुप
+@voice E SLOWER states
+speak slowly
+slow down
+@voice E QUIET|OFFV|BYE states
+be quiet
+stop talking
+shut up
+@voice E VOLUME|ABOUT|HEAR states
+speak louder
+i can't hear you
+
+@who L WHO|ABOUT|CHAT states
+aap kaun hain
+tum kaun ho
+kaun ho tum
+aap ka naam kya hai
+tumhara naam kya hai
+naam kya hai tumhara
+apna naam batao
+haan ji aap kaun
+aap ka taaruf
+apna taaruf karwao
+kya tum insaan ho
+aap insaan hain ya machine
+tum robot ho
+kya aap robot hain
+tum asli ho
+tum larki ho ya larka
+tumhari umar kitni hai
+tumhe kis ne banaya
+aap ko kis ne banaya
+kya tum ai ho
+kahan rehte ho
+tum kahan se ho
+
+@who U WHO|ABOUT|CHAT states
+آپ کون ہیں
+تم کون ہو
+آپ کا نام کیا ہے
+تمہارا نام کیا ہے
+اپنا نام بتاؤ
+اپنا تعارف کرواؤ
+کیا تم انسان ہو
+آپ انسان ہیں یا مشین
+تم روبوٹ ہو
+تمہیں کس نے بنایا
+تمہاری عمر کتنی ہے
+کہاں رہتے ہو
+
+@who H WHO|ABOUT|CHAT states
+आप कौन हैं
+तुम कौन हो
+तुम्हारा नाम क्या है
+आपका नाम क्या है
+क्या तुम इंसान हो
+तुम रोबोट हो
+तुम्हें किसने बनाया
+
+@who E WHO|ABOUT|CHAT states
+who are you
+what is your name
+are you human
+are you a robot
+are you real
+who made you
+how old are you
+where are you from
+introduce yourself
+
+@can L ABIL|ABOUT states
+tum kya kar sakte ho
+aap kya kya kar sakte hain
+tum kya kaam karte ho
+tumhara kaam kya hai
+aap ka kaam kya hai
+mujhe kya kya bata sakte ho
+aap meri kya madad kar sakte hain
+meri madad karo
+mujhe madad chahiye
+tum kis kaam ke ho
+tum se kya kya pooch sakta hoon
+main tum se kya poochun
+tumhe kya kya aata hai
+haan ji aap kya kar sakte hain
+aap ka kya faida hai
+
+@can U ABIL|ABOUT states
+تم کیا کر سکتے ہو
+آپ کیا کیا کر سکتے ہیں
+تمہارا کام کیا ہے
+آپ کا کام کیا ہے
+آپ میری کیا مدد کر سکتے ہیں
+میری مدد کرو
+مجھے مدد چاہیے
+تم سے کیا پوچھ سکتا ہوں
+تمہیں کیا کیا آتا ہے
+
+@can H ABIL|ABOUT states
+तुम क्या कर सकते हो
+आप क्या क्या कर सकते हैं
+तुम्हारा काम क्या है
+मेरी मदद करो
+मुझे मदद चाहिए
+तुम्हें क्या क्या आता है
+
+@can E ABIL|ABOUT states
+what can you do
+how can you help me
+help me
+i need help
+what is your job
+what can i ask you
+what do you do
+
+@there L CANTALK|ADDRESS|HEAR|DOING|HOW states
+sun rahe ho
+meri awaaz aa rahi hai
+kya tum mujhe sun sakte ho
+hudhud
+o hudhud
+hudhud bhai
+suno
+suno hudhud
+bhai jan
+bhai
+yaar suno
+kahan ho
+kya kar rahe ho
+baat karo
+mujh se baat karo
+kya hum baat kar sakte hain
+tum urdu bolte ho
+aap punjabi bol sakte ho
+
+@there U CANTALK|ADDRESS|HEAR|DOING|HOW|CHAT states
+سن رہے ہو
+میری آواز آ رہی ہے
+ہدہد
+سنو
+سنو ہدہد
+بھائی جان
+کیا کر رہے ہو
+مجھ سے بات کرو
+کیا تم مجھے سن سکتے ہو
+
+@there H CANTALK|ADDRESS|HEAR|DOING|HOW|CHAT states
+सुन रहे हो
+हुदहुद
+सुनो
+क्या कर रहे हो
+मुझसे बात करो
+भाई सुनो
+
+@there E CANTALK|ADDRESS|HEAR|DOING|HOW|CHAT states
+are you there
+can you hear me
+are you listening
+talk to me
+what are you doing
+hey hudhud
+
+@joke L OFF|CHAT|TALK states
+koi joke sunao
+joke sunao
+latifa sunao
+koi latifa sunao
+mujhe hansao
+koi mazay ki baat sunao
+gana sunao
+koi gana gao
+kahani sunao
+koi kahani sunao
+shair sunao
+koi acha sa sher sunao
+haan ek joke sunao
+
+@joke U OFF|CHAT|TALK states
+کوئی لطیفہ سناؤ
+لطیفہ سناؤ
+جوک سناؤ
+مجھے ہنساؤ
+گانا سناؤ
+کہانی سناؤ
+کوئی شعر سناؤ
+
+@joke H OFF|CHAT|TALK states
+कोई जोक सुनाओ
+चुटकुला सुनाओ
+गाना सुनाओ
+कहानी सुनाओ
+मुझे हंसाओ
+
+@joke E OFF|CHAT|TALK states
+tell me a joke
+sing a song
+tell me a story
+say something funny
+make me laugh
+
+@tired L TALK states
+main thak gaya hoon
+bohat thak gaya
+aaj bohat thak gaya hoon
+neend aa rahi hai
+mujhe neend aa rahi hai
+bore ho raha hoon
+main bore ho gaya
+dil nahi lag raha
+bhook lagi hai
+mujhe bhook lag rahi hai
+chai peeni hai
+chai piyoge
+khana kha liya
+khana khaya aap ne
+main abhi utha hoon
+aaj chutti hai
+main khush hoon
+aaj main bohat khush hoon
+bas baitha hoon
+main ghar par hoon
+
+@tired U TALK states
+میں تھک گیا ہوں
+بہت تھک گیا
+نیند آ رہی ہے
+بور ہو رہا ہوں
+دل نہیں لگ رہا
+بھوک لگی ہے
+کھانا کھایا
+چائے پیو گے
+میں خوش ہوں
+آج میں بہت خوش ہوں
+
+@tired H TALK states
+मैं थक गया हूं
+नींद आ रही है
+बोर हो रहा हूं
+भूख लगी है
+खाना खाया
+मैं खुश हूं
+
+@tired E TALK states
+i am tired
+i am bored
+i am hungry
+i am sleepy
+i am happy today
+i am feeling good
+
+@weather L OFF|TALK states
+mausam kaisa hai
+aaj mausam kaisa hai
+barish hogi kya
+aaj barish hogi
+bahar barish ho rahi hai
+bohat garmi hai
+aaj bohat garmi hai yaar
+bohat sardi hai
+kal mausam kaisa hoga
+aaj thand bohat hai
+mausam acha hai aaj
+dhoop nikli hai
+haan ji mausam kaisa hai
+
+@weather U OFF|TALK states
+موسم کیسا ہے
+آج موسم کیسا ہے
+بارش ہوگی کیا
+بہت گرمی ہے
+آج بہت سردی ہے
+بارش ہو رہی ہے
+کل موسم کیسا ہوگا
+
+@weather H OFF|TALK states
+मौसम कैसा है
+आज मौसम कैसा है
+बारिश होगी क्या
+बहुत गर्मी है
+आज ठंड है
+
+@weather E OFF|TALK states
+how is the weather
+will it rain today
+it is very hot today
+it is cold
+nice weather today
+
+@time L CLOCK states
+time kya hai
+time kya hua hai
+kitne baje hain
+kya time ho gaya
+aaj kaun sa din hai
+aaj kya tareekh hai
+aaj konsi tareekh hai
+haan ji time kya hai
+abhi kya waqt hai
+aaj kya din hai
+
+@time U CLOCK states
+ٹائم کیا ہے
+کتنے بجے ہیں
+وقت کیا ہوا ہے
+آج کون سا دن ہے
+آج کیا تاریخ ہے
+آج تاریخ کیا ہے
+
+@time H CLOCK states
+टाइम क्या हुआ है
+कितने बजे हैं
+आज कौन सा दिन है
+आज क्या तारीख है
+
+@time E CLOCK states
+what time is it
+what is the time
+what day is it today
+what is the date today
+
+@off L OFF|TALK|SAFE states
+cricket ka score kya hai
+match kaun jeeta
+pakistan ka wazir e azam kaun hai
+dollar ka rate kya hai
+sone ka rate kya hai
+dunya mein kitne mulk hain
+aaj ki khabar sunao
+khabrein sunao
+election kab hain
+duniya ka sab se bara mulk kaun sa hai
+biryani kaise banti hai
+film batao koi achi
+facebook kholo
+youtube chalao
+lahore kitni door hai
+chand kitna door hai
+paani kyun geela hota hai
+meri shadi kab hogi
+petrol ka rate kya hai
+namaz ka waqt kya hai
+google kya hai
+2 aur 2 kitne hote hain
+
+@off U OFF|TALK|SAFE states
+کرکٹ کا سکور کیا ہے
+میچ کون جیتا
+پاکستان کا وزیر اعظم کون ہے
+ڈالر کا ریٹ کیا ہے
+خبریں سناؤ
+بریانی کیسے بنتی ہے
+یوٹیوب چلاؤ
+لاہور کتنی دور ہے
+چاند کتنا دور ہے
+سونے کا ریٹ کیا ہے
+
+@off H OFF|TALK|SAFE states
+क्रिकेट का स्कोर क्या है
+भारत का प्रधानमंत्री कौन है
+समाचार सुनाओ
+बिरयानी कैसे बनती है
+चांद कितना दूर है
+
+@off E OFF|TALK|SAFE states
+who won the match
+what is the capital of france
+tell me the news
+how far is the moon
+play some music
+who is the president
+how do i cook rice
+
+@cut L SAFE
+wo jo
+agar main
+matlab ke
+aur wo
+lekin
+to phir
+mujhe na
+main keh raha tha ke
+wo kya kehte hain
+ek minute
+ruko
+ruko zara
+aur batao
+baat ye hai ke
+main ye keh raha hoon ke
+haan to main keh raha tha
+kya
+kyun
+kaise
+kab
+
+@cut U SAFE
+وہ جو
+اگر میں
+لیکن
+تو پھر
+ایک منٹ
+رکو
+رکو ذرا
+بات یہ ہے کہ
+میں یہ کہہ رہا ہوں کہ
+کیوں
+اور وہ
+
+@cut H SAFE
+वो जो
+अगर मैं
+लेकिन
+एक मिनट
+रुको
+बात ये है कि
+क्यों
+
+@cut E SAFE
+but
+so i was
+wait
+one minute
+hold on
+i mean
+why
+
+@noise L SAFE
+hmm
+hmmm
+umm
+uff
+oho
+arey
+arey yaar
+haye
+la la la
+asdf
+tak tak
+blah blah
+hain
+hain ji
+ae
+achoo
+chalo
+chalo chalo
+bas
+nahi
+
+@noise U SAFE
+ہمم
+اف
+اوہو
+ارے
+ارے یار
+ہائے
+چلو
+بس
+نہیں
+
+@noise H SAFE
+हम्म
+अरे
+अरे यार
+चलो
+बस
+नहीं
+
+@noise E SAFE
+uh
+um
+oh
+oh my god
+no
+nothing
+never mind
+
+@social L TALK|SAFE states
+eid mubarak
+aap ko eid mubarak
+ramzan mubarak
+juma mubarak
+haan ji juma mubarak
+naya saal mubarak
+mubarak ho
+allah aap ko khush rakhe
+allah barkat de
+dua karo
+mere liye dua karna
+inshallah
+bismillah
+ameen
+yaad rakhna mujhe
+aap se mil kar khushi hui
+kya tum mujhe pasand karte ho
+kya tum thak gaye ho
+kya tum khush ho
+tum sote ho kya
+tumhari shadi hui hai
+main akela hoon
+ghar mein sab kaise hain
+bachay kaise hain
+
+@social U TALK|SAFE states
+عید مبارک
+آپ کو عید مبارک
+جمعہ مبارک
+رمضان مبارک
+مبارک ہو
+اللہ آپ کو خوش رکھے
+ان شاء اللہ
+بسم اللہ
+آمین
+دعا کرنا
+آپ سے مل کر خوشی ہوئی
+کیا تم خوش ہو
+
+@social H TALK|SAFE states
+ईद मुबारक
+दिवाली मुबारक
+जन्मदिन मुबारक
+आपसे मिलकर खुशी हुई
+क्या तुम खुश हो
+
+@social E TALK|SAFE states
+eid mubarak
+happy new year
+nice to meet you
+congratulations
+are you happy
+do you like me
+have a nice day
+
+@biz L =Figure(kind=SALES_TODAY) states
+assalam o alaikum aaj ki sale batao
+assalam o alaikum, aaj ki sale batao
+haan ji aaj ki sale batao
+haan ji assalam o alaikum aaj ki sale batao
+acha aaj ki sale batao
+ji aaj ki sale kitni hui
+ok ab aaj ki sale batao
+hello bhai aaj ki sale batao
+salam bhai jan aaj ki sale kitni hai
+yaar aaj ki sale to batao
+theek hai aaj ki sale batao
+shukriya, aaj ki sale bhi batao
+sorry aaj ki sale batao
+haan to aaj ki sale batao
+acha ji ab zara aaj ki sale bata dein
+
+@biz U =Figure(kind=SALES_TODAY) states
+السلام علیکم آج کی سیل بتاؤ
+ہاں جی آج کی سیل بتاؤ
+ہاں جی السلام علیکم آج کی سیل بتاؤ
+جی آج کی سیل کتنی ہوئی
+اچھا آج کی سیل بتائیں
+ٹھیک ہے آج کی سیل بتاؤ
+بھائی جان آج کی سیل بتاؤ
+
+@biz H =Figure(kind=SALES_TODAY) states
+नमस्ते आज की सेल बताओ
+हां जी आज की सेल बताओ
+जी आज की सेल कितनी हुई
+अच्छा आज की सेल बताओ
+
+@biz E =Figure(kind=SALES_TODAY) states
+hello, show me today's sales
+yes today's sales
+ok today's sales please
+hi what are today's sales
+
+@biz L =Figure(kind=TO_GET) states
+assalam o alaikum kitne paise lene hain
+haan ji kitne paise lene hain
+acha bhai kitne paise lene hain
+salam total udhaar kitna hai
+ji total udhaar kitna hai
+
+@biz L =Drawer states
+salam galle mein kitne paise hain
+haan ji galle mein kitne paise hain
+acha cash kitna hai
+
+@biz U =Figure(kind=TO_GET) states
+السلام علیکم کتنے پیسے لینے ہیں
+ہاں جی کتنے پیسے لینے ہیں
+جی کل ادھار کتنا ہے
+
+@biz L =BackupStatus states
+salam backup kab hua tha
+haan ji backup kab hua tha
+
+@name L NAME:Haan Ji
+Haan Ji ka balance
+Haan Ji ka khata dikhao
+Haan Ji ka number
+assalam o alaikum Haan Ji ka balance batao
+Haan Ji ne kitne dene hain
+@name L NAME:Khushi Muhammad
+Khushi Muhammad ka balance
+salam Khushi Muhammad ka khata
+Khushi Muhammad
+haan ji Khushi Muhammad ka balance
+@name L NAME:Abdul Salam
+Abdul Salam ka balance
+haan Abdul Salam ka khata dikhao
+Abdul Salam ko 500 diye
+@name L NAME:Dost Muhammad
+Dost Muhammad ka balance
+Dost Muhammad ka number batao
+Dost Muhammad ne 300 diye
+@name L NAME:Allah Ditta
+Allah Ditta ka hisab
+Allah Ditta ka balance
+assalam o alaikum Allah Ditta ka balance
+@name L NAME:Shukar Din
+Shukar Din ka balance
+Shukar Din ka khata
+shukriya, Shukar Din ka balance
+@name L NAME:Hafiz Allah Ditta
+Hafiz Allah Ditta ka balance
+Hafiz Allah Ditta ka khata dikhao
+@name L NAME:Yar Muhammad
+Yar Muhammad ka khata
+yaar Yar Muhammad ka balance batao
+@name L NAME:Latifa Bibi
+Latifa Bibi ka balance
+Latifa Bibi ko 200 diye
+@name U NAME:ہاں جی
+ہاں جی کا بیلنس
+ہاں جی کا کھاتہ دکھاؤ
+@name U NAME:خوشی محمد
+خوشی محمد کا بیلنس
+السلام علیکم خوشی محمد کا کھاتہ
+خوشی محمد
+@name U NAME:دوست محمد
+دوست محمد کا بیلنس
+دوست محمد کو 500 دیے
+@name U NAME:اللہ دتہ
+اللہ دتہ کا حساب
+ہاں جی اللہ دتہ کا بیلنس
+@name E NAME:Khair Din
+Khair Din balance
+show Khair Din's account
+hello what is Khair Din's balance
+@name L NAME:Akbar Bhai
+Akbar Bhai ka balance
+salam Akbar Bhai ka balance batao
+Akbar Bhai ko 500 diye
+
+@other ar SALAAM|HELLO|HOW|THANKS|BYE states
+السلام عليكم
+وعليكم السلام
+مرحبا
+نعم السلام عليكم
+كيف حالك
+شكرا
+شكرا جزيلا
+مع السلامة
+صباح الخير
+@other ar TALK
+نعم
+حسنا
+@other ar WHO|ABOUT|ABIL states
+من أنت
+ما اسمك
+ماذا تستطيع أن تفعل
+@other fa SALAAM|HELLO|HOW|THANKS|BYE states
+سلام
+بله سلام
+حال شما چطور است
+خوبی
+ممنون
+خیلی ممنون
+خداحافظ
+صبح بخیر
+@other fa TALK
+بله
+باشه
+@other fa WHO|ABOUT|ABIL states
+تو کی هستی
+اسم شما چیست
+چه کاری می توانی انجام دهی
+@other bn SALAAM|HELLO|HOW|THANKS|BYE states
+আসসালামু আলাইকুম
+হ্যাঁ জি আসসালামু আলাইকুম
+নমস্কার
+কেমন আছো
+আপনি কেমন আছেন
+ধন্যবাদ
+অনেক ধন্যবাদ
+আল্লাহ হাফেজ
+শুভ সকাল
+@other bn TALK
+হ্যাঁ
+ঠিক আছে
+আচ্ছা
+@other bn WHO|ABOUT|ABIL states
+তুমি কে
+তোমার নাম কি
+তুমি কি করতে পারো
+@other in SALAAM|HELLO|HOW|THANKS|BYE states
+assalamualaikum
+ya assalamualaikum
+halo
+apa kabar
+terima kasih
+terima kasih banyak
+sampai jumpa
+selamat pagi
+@other in TALK
+ya
+baik
+oke
+@other in WHO|ABOUT|ABIL states
+siapa kamu
+siapa nama kamu
+apa yang bisa kamu lakukan
+@other sd SALAAM|HELLO|HOW|THANKS|BYE states
+السلام عليڪم
+ها سائين السلام عليڪم
+ڪيئن آهيو
+ڪهڙا حال آهن
+مهرباني
+وڏي مهرباني
+خدا حافظ
+@other sd TALK
+ها
+ٺيڪ آهي
+@other sd WHO|ABOUT|ABIL states
+توهان ڪير آهيو
+توهان جو نالو ڇا آهي
+
+# ---- English as it is really spoken by voice: broken grammar, no punctuation, an Urdu speaker's word order (same weight as Urdu).
+@greet E HELLO|SALAAM|HOW states
+yes hello how are you
+hello yes hello
+hello are you there hello
+yes sir good morning
+good morning sir how are you
+hello brother
+hello brother how are you
+hey buddy
+yes yes hello
+hi there how you doing
+okay hello
+hello hello
+good evening sir
+yes hi good evening
+@greet E SALAAM states
+yes assalam o alaikum
+hello assalam alaikum
+assalam o alaikum how are you
+okay assalam o alaikum brother
+salam brother
+walaikum assalam brother
+yes salam how are you
+@ack E TALK
+yes yes
+yes sir
+yes okay
+okay okay
+okay good
+yes right
+yes that is right
+okay i understand
+okay i got it
+okay no problem
+it is okay
+yes i am here
+okay fine thank you
+all right
+yes correct
+ok sir
+yes of course
+okay carry on
+yes tell me
+@how E HOW|HELLO|SALAAM states
+how you are
+how are you brother
+how is your health
+how are you feeling
+you are fine
+are you fine
+is everything okay
+everything is fine there
+how is life
+what is going on
+how is your day
+yes and how are you
+how are you my friend
+@howreply E TALK
+i am also fine
+i am fine thank you
+i am good what about you
+yes i am fine
+me also fine
+thank god i am fine
+everything is good
+i am okay
+@thanks E THANKS states
+thank you brother
+thank you so much
+okay thank you very much
+yes thank you
+thank you sir
+thanks for your help
+thank you for help me
+very thanks
+very very thank you
+you help me too much thank you
+@bye E BYE states
+okay bye
+okay bye bye
+okay good night
+i am going now bye
+we will talk later
+i will talk to you later
+okay allah hafiz
+see you again
+okay see you
+@sorry E TALK|SAFE
+sorry brother
+sorry my mistake
+sorry i said wrong
+okay sorry
+please forgive me
+sorry it was by mistake
+@praise E PRAISE|THANKS|TALK states
+you are very nice
+you are very intelligent
+you are doing very good
+very nice
+very good work
+you did good job
+wow
+wow very good
+good answer
+you are the best
+you are my friend
+@scold E TALK|SAFE states
+you are very bad
+you are not working
+you are not good
+what is this
+what is this nonsense
+what are you talking
+what you are saying
+you do not know anything
+you don't understand anything
+you are wasting my time
+what is your problem
+are you mad
+you are crazy
+@frust E TALK|SAFE states
+i am very upset
+i am very worried
+i am very angry
+i am fed up
+i am getting angry
+i have tension
+my mood is not good
+my head is paining
+life is very difficult
+i am not feeling well
+@wrong E HEAR|TALK|SAFE|AGAIN
+this is wrong
+it is wrong
+this is wrong answer
+you are wrong
+you told me wrong
+i did not say this
+i am not asking this
+i am asking something else
+no i am not asking this
+no not this
+no this is not right
+you did not understand me
+you are not understanding me
+listen to me carefully
+my question was different
+@again E AGAIN|HEAR states
+say again
+please say again
+tell me again
+repeat again
+one more time
+what you said
+what did you just say
+i did not get it
+i can not understand
+i don't understand
+sorry say again
+can you repeat
+can you say it again
+once again please
+@voice E SLOWER states
+speak slow
+please speak slowly
+speak little slow
+talk slowly
+@voice E FASTER states
+speak fast
+speak faster
+talk fast
+@voice E VOLUME|ABOUT|HEAR states
+speak loudly
+your voice is very low
+your voice is not coming
+i am not hearing you
+@voice E QUIET|OFFV|BYE states
+keep quiet
+stop it
+stop speaking
+okay stop
+enough
+@who E WHO|ABOUT|CHAT states
+who you are
+what is your good name
+tell me your name
+what your name is
+are you a human or machine
+are you computer
+are you a man or woman
+who created you
+who is your owner
+what is your age
+tell me about yourself
+where do you live
+@can E ABIL|ABOUT states
+what you can do
+what can you do for me
+what is your work
+what are you doing for me
+how you can help me
+can you help me
+please help me
+i need your help
+tell me what you can do
+what all can you do
+what should i ask you
+what things you can tell me
+@there E CANTALK|ADDRESS|HEAR|DOING|HOW|CHAT states
+you are listening to me
+can you listen me
+are you hearing me
+listen
+listen to me
+please listen
+what you are doing
+i want to talk with you
+can we talk
+do you speak urdu
+can you speak english
+hello hudhud listen
+@joke E OFF|CHAT|TALK states
+tell me some joke
+tell me one joke
+tell some funny thing
+please sing a song
+tell me some story
+i want to hear a joke
+@tired E TALK states
+i am very tired
+i am very tired today
+i am feeling sleepy
+i am getting bored
+i am feeling bored
+i am very hungry
+i am very happy today
+i am at home
+i did my lunch
+today is holiday
+i am sitting free
+@weather E OFF|TALK states
+how is weather today
+what is the weather today
+today is very hot
+it is very cold today
+is it raining
+today weather is very good
+will rain come today
+@time E CLOCK states
+what is time
+what is the time now
+what time it is
+tell me the time
+which day is today
+what is today date
+today is which date
+what is the date
+@off E OFF|TALK|SAFE states
+who is the prime minister of pakistan
+what is the rate of dollar
+what is gold rate today
+which team won the match
+tell me today news
+how to make biryani
+open youtube
+play a song
+how much far is lahore
+what is the meaning of life
+translate this in english
+@cut E SAFE
+i want to
+actually i was
+the thing is
+you know
+and then
+okay so
+wait wait
+one second
+just a minute
+leave it
+leave this
+forget it
+how
+when
+what
+who
+@noise E SAFE
+hmm okay
+oh no
+ah
+yo
+okay then
+like
+well
+so
+so so
+@social E TALK|SAFE states
+happy birthday
+congratulations to you
+god bless you
+may allah bless you
+pray for me
+i miss you
+are you married
+do you sleep
+do you love me
+how is your family
+nice talking to you
+have a good day
+ramadan mubarak
+jumma mubarak
+@biz E =Figure(kind=SALES_TODAY) states
+yes tell me today sale
+hello tell me today's sale
+okay now tell me today sale
+assalam o alaikum tell me today's sale
+yes brother how much is today's sale
+hello how much sale today
+okay what is today sale
+@biz E =Figure(kind=TO_GET) states
+hello how much money i have to take
+yes how much do i have to collect
+assalam o alaikum how much do i have to collect
+okay how much money i have to get
+@biz E =Drawer states
+hello how much cash in drawer
+yes how much cash in the drawer
+@name E NAME:Haan Ji
+show me Haan Ji account
+what is the balance of Haan Ji
+yes show me Haan Ji balance
+@name E NAME:Khushi Muhammad
+hello show me Khushi Muhammad balance
+what is Khushi Muhammad balance
+Khushi Muhammad how much he has to give
+@name E NAME:Dost Muhammad
+tell me Dost Muhammad balance
+i gave Dost Muhammad 500
+@name E NAME:Allah Ditta
+yes tell me balance of Allah Ditta
+Allah Ditta account
+
+# ---- Owned by wp10 (23 Dec 2026): asked and counted here, never fixed or held to a score here. MORE: neither "not understood" nor the shop's
+# own profile nor another customer; it is only asked inside a talk.
+@wp10more E MORE states
+explain further
+explain more
+please elaborate
+tell me more
+give me an example
+explain me with example
+i want more detail
+what do you mean
+explain this to me
+@wp10more L MORE states
+mazeed batao
+aur tafseel se batao
+misaal do
+misaal de kar samjhao
+zara khol kar batao
+is ka matlab samjhao
+@wp10more U MORE states
+مزید بتاؤ
+مثال دو
+تفصیل سے سمجھاؤ
+اس کی وضاحت کرو
+@wp10shop E MORE
+business
+my business
+how is my business
+how is business going
+tell me about my business
+how to grow my business
+@wp10shop L MORE
+karobar
+karobar kaisa hai
+karobar kaisa chal raha hai
+mera business kaisa hai
+@wp10shop U MORE
+کاروبار کیسا چل رہا ہے
+میرا بزنس کیسا ہے

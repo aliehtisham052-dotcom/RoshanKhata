@@ -98,6 +98,41 @@ class RowLayoutGuardsTest {
         org.junit.Assert.assertTrue(row.contains("TextFit.stackWhenLarge(v.findViewById(R.id.colEntryText), figures)"))
     }
 
+    /** BC-2561: three boxes on a [width] dp phone as the invoice's line has them (48 dp of page and card, 8 dp between). */
+    private fun boxes(width: Int, scale: Float): LinearLayout {
+        val ctx = app.createConfigurationContext(Configuration(app.resources.configuration).apply { fontScale = scale; screenWidthDp = width })
+        val gap = (8 * ctx.resources.displayMetrics.density).toInt()
+        return LinearLayout(ctx).apply {
+            repeat(3) { i -> addView(TextView(ctx), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = gap }) }
+        }
+    }
+
+    @Test
+    fun `boxes too narrow for their figure go one under the other`() {
+        for ((width, scale) in listOf(360 to 1.5f, 360 to 2f, 320 to 1.5f)) {
+            val line = boxes(width, scale)
+            TextFit.stackWhenTight(line, 48)
+            assertEquals("$width at $scale", LinearLayout.VERTICAL, line.orientation)
+            for (i in 0 until 3) {
+                val lp = line.getChildAt(i).layoutParams as LinearLayout.LayoutParams
+                assertEquals(LinearLayout.LayoutParams.MATCH_PARENT, lp.width)
+                assertEquals(0f, lp.weight, 0f)
+                assertEquals(0, lp.marginStart)
+                assertEquals(i > 0, lp.topMargin > 0)
+            }
+        }
+    }
+
+    @Test
+    fun `at the normal size, and on a phone on its side, they stay beside each other`() {
+        for ((width, scale) in listOf(320 to 1f, 360 to 1f, 360 to 0.85f, 360 to 1.15f, 740 to 2f)) {
+            val line = boxes(width, scale)
+            TextFit.stackWhenTight(line, 48)
+            assertEquals("$width at $scale", LinearLayout.HORIZONTAL, line.orientation)
+            assertEquals(1f, (line.getChildAt(0).layoutParams as LinearLayout.LayoutParams).weight, 0f)
+        }
+    }
+
     @Test
     fun `asked twice it moves the figure once`() {
         val r = Row(scaled(TextFit.STACK_SCALE + 0.3f))

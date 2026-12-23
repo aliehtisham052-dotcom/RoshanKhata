@@ -43,8 +43,15 @@ object HudhudPrefs {
         prefs(context).getString(KEY_CALL_ME, null)?.trim()?.takeIf { it.isNotEmpty() }
 
     fun setCallMe(context: Context, name: String?) {
-        val kept = name?.trim()?.take(CALL_ME_MAX)?.takeIf { it.isNotEmpty() }
+        val kept = HudhudSettingsRules.name(name, CALL_ME_MAX)
         prefs(context).edit().apply { if (kept == null) remove(KEY_CALL_ME) else putString(KEY_CALL_ME, kept) }.apply()
+    }
+
+    /** The voice he came with (23 Dec 2026): style, pace, voices, ways of saying a word and bird calls forgotten; nothing else is touched. */
+    fun resetVoice(context: Context) {
+        val p = prefs(context)
+        val his = p.all.keys.filter { HudhudSettingsRules.isVoice(it) }
+        p.edit().apply { his.forEach { remove(it) } }.apply()
     }
 
     /** The phone's voice chosen for [language] (the voice's own name), or null for the best one there is. */

@@ -131,50 +131,39 @@ class BinAdapter(
                 // permanent, and no one should destroy a book without being
                 // shown what was in it.
                 holder.tvTitle.text = item.name
-                holder.tvSubtitle.text = buildString {
-                    append(ctx.getString(R.string.bin_party_note))
-                    append(" · ")
-                    append(
-                        Digits.quantity(ctx.resources, 
-                            R.plurals.bin_party_entries, item.entryCount, item.entryCount
-                        )
-                    )
-                    if (Money.isNotZero(item.balance)) {
-                        append(" · ")
-                        append(
-                            ctx.getString(
-                                if (Money.isPositive(item.balance)) R.string.bin_party_owed_to_me
-                                else R.string.bin_party_i_owe,
-                                Format.money(item.balance)
-                            )
-                        )
-                    }
-                }
+                holder.tvSubtitle.text = listOfNotNull(
+                    ctx.getString(R.string.bin_party_note),
+                    Digits.quantity(ctx.resources, R.plurals.bin_party_entries, item.entryCount, item.entryCount),
+                    if (Money.isNotZero(item.balance)) ctx.getString(
+                        if (Money.isPositive(item.balance)) R.string.bin_party_owed_to_me else R.string.bin_party_i_owe,
+                        Format.money(item.balance)
+                    ) else null
+                ).dotted()
             }
             is BinItem.DeletedEntry -> {
                 val dir = ctx.getString(if (item.isGiven) R.string.i_gave else R.string.i_got)
                 holder.tvTitle.text = "$dir — ${Format.money(item.amount)}"
-                holder.tvSubtitle.text = "${item.partyName} · ${item.entryNumber}"
+                holder.tvSubtitle.text = item.partyName dot item.entryNumber
             }
             is BinItem.DeletedCash -> {
                 kind(ctx.getString(R.string.cashbook))
                 val dir = ctx.getString(if (item.isIncome) R.string.cash_income else R.string.cash_expense)
                 holder.tvTitle.text = "$dir — ${Format.moneyLtr(item.amount)}"
                 holder.tvSubtitle.text = listOfNotNull(item.category.takeIf { it.isNotBlank() }, item.note?.takeIf { it.isNotBlank() })
-                    .joinToString(" · ").ifBlank { dir }
+                    .dotted().ifBlank { dir }
             }
             is BinItem.DeletedCheque -> {
                 kind(ctx.getString(R.string.payment_method_cheque))
                 val dir = ctx.getString(if (item.isReceived) R.string.i_got else R.string.i_gave)
                 holder.tvTitle.text = "$dir — ${Format.moneyLtr(item.amount)}"
                 holder.tvSubtitle.text = listOfNotNull(Format.isolate(item.partyName), item.chequeNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
-                    .joinToString(" · ")
+                    .dotted()
             }
             is BinItem.DeletedBill -> {
                 kind(ctx.getString(R.string.cf_kind_bill))
                 holder.tvTitle.text = Format.moneyLtr(item.amount)
                 holder.tvSubtitle.text = listOfNotNull(Format.isolate(item.partyName), item.billNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
-                    .joinToString(" · ")
+                    .dotted()
             }
             is BinItem.DeletedDoc -> {
                 kind(ctx.getString(docKindLabel(item.kind)))

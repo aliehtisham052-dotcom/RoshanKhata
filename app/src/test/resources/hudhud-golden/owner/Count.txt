@@ -313,10 +313,10 @@ mood: CALM
 label: Counter sales · Today
 figure: 1
 line: Total: Rs 200
-row: party=0 | Customer without a khata | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Counter sales, Today: 1. Total: Rs 200. Customer without a khata, Rs 200, S-000001, Today <time>
-speechHidden: Counter sales, Today: 1. Customer without a khata, S-000001, Today <time> [an amount left out]
+speech: Counter sales, Today: 1. Total: Rs 200. Walk-in customer, Rs 200, S-000001, Today <time>
+speechHidden: Counter sales, Today: 1. Walk-in customer, S-000001, Today <time> [an amount left out]
 ask: Count(thing=TICKETS, window=null)
 
 === Count(thing=TICKETS, window=TODAY)
@@ -324,10 +324,10 @@ mood: CALM
 label: Counter sales · Today
 figure: 1
 line: Total: Rs 200
-row: party=0 | Customer without a khata | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Counter sales, Today: 1. Total: Rs 200. Customer without a khata, Rs 200, S-000001, Today <time>
-speechHidden: Counter sales, Today: 1. Customer without a khata, S-000001, Today <time> [an amount left out]
+speech: Counter sales, Today: 1. Total: Rs 200. Walk-in customer, Rs 200, S-000001, Today <time>
+speechHidden: Counter sales, Today: 1. Walk-in customer, S-000001, Today <time> [an amount left out]
 ask: Count(thing=TICKETS, window=TODAY)
 
 === Count(thing=TICKETS, window=THIS_MONTH)
@@ -335,10 +335,10 @@ mood: CALM
 label: Counter sales · This month
 figure: 1
 line: Total: Rs 200
-row: party=0 | Customer without a khata | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
+row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
-speech: Counter sales, This month: 1. Total: Rs 200. Customer without a khata, Rs 200, S-000001, Today <time>
-speechHidden: Counter sales, This month: 1. Customer without a khata, S-000001, Today <time> [an amount left out]
+speech: Counter sales, This month: 1. Total: Rs 200. Walk-in customer, Rs 200, S-000001, Today <time>
+speechHidden: Counter sales, This month: 1. Walk-in customer, S-000001, Today <time> [an amount left out]
 ask: Count(thing=TICKETS, window=THIS_MONTH)
 
 === Count(thing=TICKETS, window=LAST_6_MONTHS)

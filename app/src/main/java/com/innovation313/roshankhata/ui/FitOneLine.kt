@@ -15,7 +15,7 @@ object FitOneLine {
 
     /**
      * Shrinks [tv]'s text from the size it was laid out at until all of it fits in [available] pixels, never below
-     * [minScale] of that size; a shorter text grows back. Call it after the text is set, once the row is measured.
+     * [minScale] of that size (a figure is given 0: it is never shown in part); a shorter text grows back. Call it after the text is set, once the row is measured.
      */
     fun fit(tv: TextView, available: Int, minScale: Float = 0.6f) {
         if (available <= 0) return
@@ -25,7 +25,7 @@ object FitOneLine {
         val room = available - tv.compoundPaddingLeft - tv.compoundPaddingRight
         var size = base
         paint.textSize = size
-        while (size > base * minScale && paint.measureText(text) > room) {
+        while (size > 1f && size > base * minScale && paint.measureText(text) > room) {
             size *= 0.94f
             paint.textSize = size
         }

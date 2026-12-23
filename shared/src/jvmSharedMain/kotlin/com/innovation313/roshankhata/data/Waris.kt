@@ -379,14 +379,28 @@ object Waris {
         /**
          * Why this phone only reads the vault ([K_ASK]); [strangers] = heirs the relays hold that this book does not name;
          * [left]: he said his other phone looks after them, so it does not even read ([leaveToOther]).
+         * [told]: that another phone took over was said on Home ([movedTold]).
          */
-        class Ask(val restored: Boolean, val strangers: Set<String>, val left: Boolean = false)
+        class Ask(val restored: Boolean, val strangers: Set<String>, val left: Boolean = false, val told: Boolean = false)
 
         /** Not null while the owner must say whether this phone looks after his heirs: until then nothing is sent from here. */
         suspend fun asking(): Ask? {
             val o = store.get(K_ASK)?.let { runCatching { JSONObject(it) }.getOrNull() ?: JSONObject() } ?: return null
-            return Ask(o.optString("why") != "moved", stringSet(o.optJSONArray("strangers")?.toString()), o.optBoolean("left", false))
+            return Ask(o.optString("why") != "moved", stringSet(o.optJSONArray("strangers")?.toString()), o.optBoolean("left", false), o.optBoolean("told", false))
         }
+
+        /**
+         * Home said that another phone looks after the heirs now: said once (23 Dec 2026). Until then this phone stopped
+         * without a word, though it may not be the owner who took over (whoever holds a full backup can).
+         */
+        suspend fun movedTold() {
+            val a = asking()?.takeIf { !it.restored && !it.told } ?: return
+            store.put(K_ASK, askJson(a.restored, a.strangers, told = true))
+        }
+
+        private fun askJson(restored: Boolean, strangers: Collection<String>, told: Boolean): String =
+            JSONObject().put("why", if (restored) "restored" else "moved").put("strangers", JSONArray(strangers.toList()))
+                .apply { if (told) put("told", true) }.toString()
 
         /**
          * "No, my other phone" (the owner, 22 Dec 2026): a phone whose book came from a backup leaves the heirs to the phone
@@ -786,8 +800,8 @@ object Waris {
                 // The heirs read again: one named while the relays answered is not a stranger.
                 val merged = merge(heirs(), statuses, now, reading = ask != null)
                 ask?.let {
-                    store.put(K_ASK, JSONObject().put("why", if (it.restored) "restored" else "moved")
-                        .put("strangers", JSONArray(merged.unknown.map { u -> u.second }.distinct())).toString())
+                    // Home may have said it while the relays were being read: that word is kept.
+                    store.put(K_ASK, askJson(it.restored, merged.unknown.map { u -> u.second }.distinct(), told = asking()?.told == true))
                 }
                 for ((tag, hid) in merged.rejectAgain) roadOf(tag)?.let {
                     if (!landed(relays.call(it, "POST", st.vault, "/heir/$hid/reject", st.pass))) missed.add(tag)

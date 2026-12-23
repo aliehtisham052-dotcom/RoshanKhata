@@ -2,6 +2,8 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.ui.Format
@@ -86,7 +88,7 @@ object AnswerFacts {
         val opening = points.filter { it.isOpening }
         if (opening.isEmpty()) return null
         val net = opening.sumOf { if (it.isGiven) it.amount else -it.amount }
-        return line(c.getString(W.pdf_stmt_opening), AnswerBook.money(abs(net)) + " · " + AnswerBook.side(c, net))
+        return line(c.getString(W.pdf_stmt_opening), AnswerBook.money(abs(net)) dot AnswerBook.side(c, net))
     }
 
     /**
@@ -99,7 +101,7 @@ object AnswerFacts {
     private fun spanOf(c: AnswerEnv, window: VoiceQuestion.Window?): Pair<Long, Long> = MonthWindow.done(window ?: VoiceQuestion.Window.TODAY, c.now())   // what was made: so far (BC-1360/1361)
 
     internal fun heading(c: AnswerEnv, title: String, window: VoiceQuestion.Window?): String =
-        if (window == null) c.getString(title) else c.getString(title) + " · " + c.getString(AnswerBook.windowWord(window))
+        if (window == null) c.getString(title) else c.getString(title) dot c.getString(AnswerBook.windowWord(window))
 
     // ------------------------------------------------------------------------------------------------ people
 
@@ -119,7 +121,7 @@ object AnswerFacts {
         val name = p.name
         // A supplier's balance only with REPORTS (BC-828, D46): his other facts as before, without that line.
         val balance = if (AnswerBook.balanceShown(p)) {
-            line(c.getString(W.hudhud_l_balance), AnswerBook.money(abs(p.balance)) + " · " + AnswerBook.side(c, p.balance))
+            line(c.getString(W.hudhud_l_balance), AnswerBook.money(abs(p.balance)) dot AnswerBook.side(c, p.balance))
         } else null
         // A supplier's payments and entries are what the shop paid or owes him (BC-864, the owner's yes of 8 Dec 2026 to D46's
         // gap): their amounts too only with REPORTS, by the same rule as his balance; the date, the way, the goods stay.
@@ -178,8 +180,8 @@ object AnswerFacts {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.party_no_entries)), openParty = p.id)
                 } else {
                     // An opening balance (schema 45) says so: it is money owed from before the book, not a sale or a payment.
-                    val way = c.getString(if (last.isGiven) W.i_gave else W.i_got) +
-                        (if (last.isOpening) " · " + c.getString(W.pdf_stmt_opening) else "")
+                    val way = c.getString(if (last.isGiven) W.i_gave else W.i_got) dot
+                        (if (last.isOpening) c.getString(W.pdf_stmt_opening) else null)
                     // What the entry itself says (15 Nov 2026): its number, how it was paid, the goods, its note and, for who may
                     // see who wrote what, the writer — each only when the entry holds it (an unrecorded way is not cash).
                     val entry = dao.getEntry(last.id)
@@ -213,7 +215,7 @@ object AnswerFacts {
                     } else entry?.let { Format.goods(it.itemName, it.quantity, it.unit) }
                     AnswerCard(Mood.CALM, label = name, figure = if (amounts) AnswerBook.money(last.amount) else null,
                         lines = listOfNotNull(
-                            line(c, W.hudhud_l_last_entry, whenOf(c, last.timestamp) + " · " + way),
+                            line(c, W.hudhud_l_last_entry, whenOf(c, last.timestamp) dot way),
                             entry?.entryNumber?.takeIf { it.isNotBlank() }?.let { line(c, W.hudhud_l_entry_no, it) },
                             paid?.let { line(c, W.hudhud_l_entry_paid, it) },
                             goods?.takeIf { it.isNotBlank() }?.let { line(c, W.hudhud_l_entry_goods, it) },
@@ -248,8 +250,8 @@ object AnswerFacts {
                 AnswerCard(Mood.CALM, label = name, figure = n(points.size),
                     lines = listOf(
                         c.getString(W.hudhud_l_entries),
-                        line(c.getString(W.i_gave), n(gave.size) + if (amounts) " · " + AnswerBook.money(gave.sumOf { it.amount }) else ""),
-                        line(c.getString(W.i_got), n(got.size) + if (amounts) " · " + AnswerBook.money(got.sumOf { it.amount }) else "")
+                        line(c.getString(W.i_gave), n(gave.size) dot if (amounts) AnswerBook.money(gave.sumOf { it.amount }) else null),
+                        line(c.getString(W.i_got), n(got.size) dot if (amounts) AnswerBook.money(got.sumOf { it.amount }) else null)
                     ),
                     openParty = p.id)
             }
@@ -321,7 +323,7 @@ object AnswerFacts {
                     val have: Double? = s?.onHand
                     Row(0, p.name, if (have == null) c.getString(W.stock_no_movement) else Format.qty(have, s?.unit),
                         listOfNotNull(p.company?.takeIf { it.isNotBlank() }, if (s?.isLow == true) c.getString(W.hudhud_t_low) else null)
-                            .joinToString(" · ").ifBlank { null },
+                            .dotted().ifBlank { null },
                         open = ScreenId.PRODUCTS, ask = askOne(p))
                 }
                 val total: String? = HudhudGoodsTotal.of(each.map { (_, s) -> s?.onHand to s?.unit })
@@ -405,7 +407,7 @@ object AnswerFacts {
                     val shown = cost ?: last!!.rate
                     AnswerCard(Mood.CALM, label = name, figure = perUnit(shown),
                         lines = listOfNotNull(c.getString(W.hudhud_l_cost),
-                            last?.let { line(c, W.hudhud_l_last_in, it.supplierName + " · " + Format.dateOnly(it.billDate) + " · " + AnswerBook.money(it.rate)) }),
+                            last?.let { line(c, W.hudhud_l_last_in, it.supplierName dot Format.dateOnly(it.billDate) dot AnswerBook.money(it.rate)) }),
                         open = ScreenId.SUPPLIER_RATES, money = true)
                 }
             }
@@ -426,8 +428,8 @@ object AnswerFacts {
                     val dear = fresh.lastOrNull()
                     AnswerCard(Mood.CALM, label = name,
                         lines = listOfNotNull(
-                            cheap?.let { line(c, W.hudhud_l_cheapest, it.supplierName + " · " + AnswerBook.money(it.rate)) },
-                            if (fresh.size > 1 && dear != null) line(c, W.hudhud_l_dearest, dear.supplierName + " · " + AnswerBook.money(dear.rate)) else null
+                            cheap?.let { line(c, W.hudhud_l_cheapest, it.supplierName dot AnswerBook.money(it.rate)) },
+                            if (fresh.size > 1 && dear != null) line(c, W.hudhud_l_dearest, dear.supplierName dot AnswerBook.money(dear.rate)) else null
                         ),
                         rows = each.take(TOP).map { Row(it.supplierId, it.supplierName, AnswerBook.money(it.rate), Format.dateOnly(it.billDate)) },
                         open = ScreenId.SUPPLIER_RATES, money = true)
@@ -438,9 +440,9 @@ object AnswerFacts {
                 if (last == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_rates_none)), open = ScreenId.BILLS)
                 } else {
-                    val rate = if (reports()) " · " + AnswerBook.money(last.rate) else ""
+                    val rate = if (reports()) AnswerBook.money(last.rate) else null
                     AnswerCard(Mood.CALM, label = name, figure = Format.dateOnly(last.billDate),
-                        lines = listOf(c.getString(W.hudhud_l_last_in), last.supplierName + rate),
+                        lines = listOf(c.getString(W.hudhud_l_last_in), last.supplierName dot rate),
                         rows = listOf(Row(last.supplierId, last.supplierName, if (reports()) AnswerBook.money(last.rate) else "", Format.dateOnly(last.billDate))),
                         open = ScreenId.BILLS)
                 }
@@ -449,7 +451,7 @@ object AnswerFacts {
                 // The days asked, when a span was said ("aaj Urea kis ne li"); else every sale of it.
                 val (from, to) = if (window == null) 0L to Long.MAX_VALUE else MonthWindow.done(window, c.now())
                 val who = dao.customersWhoBought(p.id, from, to)
-                val shown = if (window == null) name else name + " · " + c.getString(AnswerBook.windowWord(window))
+                val shown = if (window == null) name else name dot c.getString(AnswerBook.windowWord(window))
                 // The screen opens on the same days (17 Nov 2026, audit L020); with no span, or the whole book, on its own windows.
                 val extras = if (window == null || window == VoiceQuestion.Window.ALL_TIME) OpenWith.ProductBuyers(p.id, p.name)
                 else OpenWith.ProductBuyers(p.id, p.name, from, to)
@@ -471,7 +473,7 @@ object AnswerFacts {
             }
             Hudhud.GoodsFacet.SOLD -> {
                 val w = window ?: VoiceQuestion.Window.THIS_MONTH
-                val label = name + " · " + c.getString(AnswerBook.windowWord(w))
+                val label = name dot c.getString(AnswerBook.windowWord(w))
                 if (!reports()) return ownerOnly(c, label)
                 val (from, to) = MonthWindow.done(w, c.now())     // this month so far (D15-19), as Insights' best goods
                 // BC-1611 (22 Dec 2026): the book gives a row for each unit it was sold in, and only the first was told. Every row counts now:
@@ -489,7 +491,7 @@ object AnswerFacts {
             }
             Hudhud.GoodsFacet.COVER -> {
                 // How long the shelf lasts at the last 30 days' pace (StockCover); a book younger than that is divided by its own age.
-                val label = name + " · " + c.getString(W.hudhud_chip_cover)
+                val label = name dot c.getString(W.hudhud_chip_cover)
                 if (!reports()) return ownerOnly(c, label)
                 val now = c.now()
                 val first = dao.firstSaleAt()
@@ -556,7 +558,7 @@ object AnswerFacts {
                 } else {
                     AnswerCard(Mood.CALM, label = name,
                         lines = listOfNotNull(
-                            packUnit?.let { line(c, W.hudhud_l_pack, it + (size?.let { s -> " \u00B7 " + Format.qty(s, unit) } ?: "")) },
+                            packUnit?.let { line(c, W.hudhud_l_pack, it dot size?.let { s -> Format.qty(s, unit) }) },
                             p.packPrice?.let { line(c, W.product_pack_price, AnswerBook.money(it)) },
                             variant?.let { line(c, W.hudhud_l_variant, it) }
                         ),
@@ -617,7 +619,7 @@ object AnswerFacts {
             Hudhud.GoodsFacet.OVERVIEW -> {
                 val all = priceLines() + listOfNotNull(stockLine()) +
                     if (reports()) listOfNotNull(lines.firstOrNull()?.let {
-                        line(c, W.hudhud_l_last_in, it.supplierName + " · " + Format.dateOnly(it.billDate) + " · " + AnswerBook.money(it.rate))
+                        line(c, W.hudhud_l_last_in, it.supplierName dot Format.dateOnly(it.billDate) dot AnswerBook.money(it.rate))
                     }) else emptyList()
                 val price = p.salePrice ?: p.creditPrice
                 AnswerCard(Mood.CALM, label = name, lines = all.ifEmpty { listOf(c.getString(W.hudhud_price_none)) }, open = open, money = true)
@@ -751,6 +753,7 @@ object AnswerFacts {
         // Turned to the owner by the name he gave, else said plainly (4 Dec 2026, BC-750): "Bhaijaan" was written into all four for
         // every shopkeeper.
         Hudhud.AboutTopic.HEAR_AGAIN -> saidTo(c, W.hudhud_about_hear_again, W.hudhud_about_hear_again_named)
+        Hudhud.AboutTopic.EXPLAIN_WHAT -> said(c, W.hudhud_about_explain_what, null)
         Hudhud.AboutTopic.LISTENING -> saidTo(c, W.hudhud_about_listening, W.hudhud_about_listening_named)
         Hudhud.AboutTopic.TEACHING -> saidTo(c, W.hudhud_about_teaching, W.hudhud_about_teaching_named)
         Hudhud.AboutTopic.ENTRY_CHANGE -> saidTo(c, W.hudhud_about_entry_change, W.hudhud_about_entry_change_named)
@@ -1044,7 +1047,7 @@ object AnswerFacts {
                 val money = reports()
                 val rows = if (shown == 0) emptyList() else dao.dayBookEntries(from, to).sortedByDescending { it.timestamp }.take(TOP).map { e ->
                     Row(0, e.partyName, if (money) AnswerBook.money(e.amount) else "",
-                        c.getString(if (e.isGiven) W.i_gave else W.i_got) + " \u00B7 " + whenOf(c, e.timestamp),
+                        c.getString(if (e.isGiven) W.i_gave else W.i_got) dot whenOf(c, e.timestamp),
                         open = ScreenId.KHATA)
                 }
                 counted(c, W.hudhud_l_entries, w, shown, listOfNotNull(total?.let { line(c, W.range_all, n(it)) }), ScreenId.KHATA, rows)
@@ -1060,7 +1063,7 @@ object AnswerFacts {
                 val money = reports()
                 val sum = if (money && made.isNotEmpty()) line(c, W.hudhud_l_total, AnswerBook.money(InvoiceSummary.moneyOf(made))) else null
                 val rows = made.take(TOP).map { i ->
-                    Row(0, i.customerName, if (money) AnswerBook.money(i.grandTotal) else "", i.invoiceNumber + " \u00B7 " + dayOf(c, i.invoiceDate),
+                    Row(0, i.customerName, if (money) AnswerBook.money(i.grandTotal) else "", i.invoiceNumber dot dayOf(c, i.invoiceDate),
                         open = ScreenId.INVOICES)
                 }
                 counted(c, W.invoices, w, made.size, listOfNotNull(sum, total?.let { line(c, W.range_all, n(it)) }), ScreenId.INVOICES, rows)
@@ -1075,7 +1078,7 @@ object AnswerFacts {
                     val items = dao.billItems(b.id).filter { !it.isDeleted }
                     val what = items.take(2).joinToString(", ") { it.productName } + if (items.size > 2) "\u2026" else ""
                     Row(b.partyId, b.partyName, if (money) AnswerBook.money(b.totalAmount) else "",
-                        listOf(dayOf(c, b.billDate), what).filter { it.isNotBlank() }.joinToString(" \u00B7 "))
+                        listOf(dayOf(c, b.billDate), what).filter { it.isNotBlank() }.dotted())
                 }
                 counted(c, W.supplier_bills, w, came.size,
                     listOfNotNull(sum, if (window == null) line(c, W.range_all, n(bills.size)) else null), ScreenId.BILLS, rows)
@@ -1085,8 +1088,8 @@ object AnswerFacts {
                 val money = reports()
                 val sum = if (money && sales.isNotEmpty()) line(c, W.hudhud_l_total, AnswerBook.money(sales.sumOf { it.grandTotal })) else null
                 val rows = sales.take(TOP).map { t ->
-                    Row(0, t.customerName?.takeIf { it.isNotBlank() } ?: c.getString(W.pos_walk_in),
-                        if (money) AnswerBook.money(t.grandTotal) else "", t.saleNumber + " \u00B7 " + whenOf(c, t.timestamp),
+                    Row(0, t.customerName?.takeIf { it.isNotBlank() } ?: c.getString(W.hudhud_walk_in),
+                        if (money) AnswerBook.money(t.grandTotal) else "", t.saleNumber dot whenOf(c, t.timestamp),
                         open = ScreenId.COUNTER_SALE)
                 }
                 counted(c, W.hudhud_t_tickets, w, sales.size, listOfNotNull(sum), ScreenId.COUNTER_SALE, rows)
@@ -1235,7 +1238,7 @@ object AnswerFacts {
             if (top.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = notes + c.getString(W.hudhud_rank_none) + left, open = ScreenId.KHATA)
             return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().id),
                 rows = top.map { b -> Row(b.id, nameOf(b.id) ?: "", AnswerBook.money(b.value),
-                    listOfNotNull(c.getString(W.hudhud_rank_items_row, b.items), paceLine(c, repaid[b.id])).joinToString(" · ")) },
+                    listOfNotNull(c.getString(W.hudhud_rank_items_row, b.items), paceLine(c, repaid[b.id])).dotted()) },
                 lines = notes + left, open = ScreenId.KHATA, money = true)
         }
         val top = buyers.take(HudhudRanks.TOP)
@@ -1300,7 +1303,7 @@ object AnswerFacts {
                 val inStock = asked.filter { it.id in held }
                 val k = HudhudRanks.companies(inStock.map { it.id to it.company })
                 val title = if (goods.isEmpty()) c.getString(W.hudhud_tally_companies)
-                    else c.getString(W.hudhud_tally_companies) + " · " + Format.isolate(asked.firstOrNull()?.name ?: "")
+                    else c.getString(W.hudhud_tally_companies) dot Format.isolate(asked.firstOrNull()?.name ?: "")
                 AnswerCard(Mood.CALM, label = title, figure = n(k.names.size),
                     lines = listOfNotNull(k.names.takeIf { it.isNotEmpty() }?.joinToString(", ") { Format.isolate(it) },
                         k.noCompany.takeIf { it > 0 }?.let { line(c, W.hudhud_tally_no_company, n(it)) },
@@ -1351,9 +1354,9 @@ object AnswerFacts {
         if (people.size == 1) {
             val p = people.first()
             val k = split(p.id)
-            if (k.total == 0) return AnswerCard(Mood.GOOD, label = p.name + " · " + title, lines = listOf(c.getString(W.hudhud_attendance_none)) + removedLine, open = ScreenId.STAFF)
+            if (k.total == 0) return AnswerCard(Mood.GOOD, label = p.name dot title, lines = listOf(c.getString(W.hudhud_attendance_none)) + removedLine, open = ScreenId.STAFF)
             val days = marks.filter { it.staffId == p.id && it.status != Payroll.PRESENT }.sortedByDescending { it.day }
-            return AnswerCard(Mood.CALM, label = p.name + " · " + title, figure = n(k.total), lines = parts(k) + removedLine,
+            return AnswerCard(Mood.CALM, label = p.name dot title, figure = n(k.total), lines = parts(k) + removedLine,
                 rows = days.take(TOP * 2).map { Row(0, dayOf(c, it.day), "", leaveWord(c, it.status), open = ScreenId.STAFF) },
                 open = ScreenId.STAFF)
         }
@@ -1363,7 +1366,7 @@ object AnswerFacts {
         if (card.shown.isEmpty()) return AnswerCard(Mood.GOOD, label = title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
         return AnswerCard(Mood.CALM, label = title, figure = n(card.days),
             lines = parts(card.sum) + listOfNotNull(card.more.takeIf { it > 0 }?.let { c.getString(W.pdf_insp_and_more, it) }) + removedLine,
-            rows = card.shown.map { (p, k) -> Row(0, p.name, n(k.total), parts(k).joinToString(" · "), open = ScreenId.STAFF) },
+            rows = card.shown.map { (p, k) -> Row(0, p.name, n(k.total), parts(k).dotted(), open = ScreenId.STAFF) },
             open = ScreenId.STAFF)
     }
 
@@ -1418,12 +1421,12 @@ object AnswerFacts {
         val list = (if (valid) all.filter { it.status == ChequeStatus.PENDING } else all).sortedBy { it.dueDate }
         if (list.isEmpty()) {
             val none = if (name != null) c.getString(W.hudhud_cheques_none_for, name) else c.getString(W.hudhud_cheques_none)
-            return AnswerCard(Mood.CALM, label = name?.let { "$it · $title" } ?: title, lines = listOf(none), open = ScreenId.CHEQUES)
+            return AnswerCard(Mood.CALM, label = name?.let { it dot title } ?: title, lines = listOf(none), open = ScreenId.CHEQUES)
         }
-        val label = (name ?: list.first().partyName.takeIf { list.all { ch -> ch.partyId == list.first().partyId } })?.let { "$it · $title" } ?: title
+        val label = (name ?: list.first().partyName.takeIf { list.all { ch -> ch.partyId == list.first().partyId } })?.let { it dot title } ?: title
         if (!valid) {
             val rows = AnswerRecordFacts.chequeRows(c, dao, list.take(TOP * 2), true).zip(list).map { (r, ch) ->
-                r.copy(sub = c.getString(if (ch.isReceived) W.cheque_received else W.cheque_issued) + " · " + (r.sub ?: ""))
+                r.copy(sub = c.getString(if (ch.isReceived) W.cheque_received else W.cheque_issued) dot (r.sub ?: ""))
             }
             return AnswerCard(Mood.CALM, label = label, figure = n(list.size), lines = listOf(c.getString(W.hudhud_cheque_kind_note)),
                 rows = rows, open = ScreenId.CHEQUES)
@@ -1469,7 +1472,7 @@ object AnswerFacts {
                 choice = true)
         }
         val p = found.first()
-        val label = p.name + " · " + title
+        val label = p.name dot title
         val balance = c.getString(W.hudhud_credit_balance, AnswerBook.money(abs(p.balance)), AnswerBook.side(c, p.balance))
         if (!p.isCustomer) {
             return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(abs(p.balance)),
@@ -1498,8 +1501,8 @@ object AnswerFacts {
             val r = PaymentRadar.read(points, now, c.radarShopDays(dao), dao.getParty(p.id)?.harvestPromise, PromiseLog.of(dao.promiseLog(p.id)))
             typical = r.typicalDays; shop = r.shopDays; kept = r.promisesKept; broken = r.promisesBroken
             habit += r.typicalDays?.let { t ->
-                c.getString(W.radar_typical, c.quantity(WP.radar_days, t, t)) +
-                    (r.shopDays?.let { " · " + c.getString(W.radar_shop_typical, c.quantity(WP.radar_days, it, it)) } ?: "")
+                c.getString(W.radar_typical, c.quantity(WP.radar_days, t, t)) dot
+                    r.shopDays?.let { c.getString(W.radar_shop_typical, c.quantity(WP.radar_days, it, it)) }
             } ?: c.getString(W.radar_new)
             habit += c.getString(W.hudhud_limit_promises, n(r.promisesKept), n(r.promisesBroken))
         }
@@ -1556,12 +1559,12 @@ object AnswerFacts {
         // only when one unit has fresh quotes (two units are never compared).
         val quotes = HudhudRanks.quotesByUnit(mine, now, fresh)
         val itemName = mine.firstOrNull()?.itemName
-        val label = itemName?.let { Format.isolate(it) + " · " + title } ?: title
+        val label = itemName?.let { Format.isolate(it) dot title } ?: title
         if (quotes.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_rates_none), rule), open = ScreenId.SUPPLIER_RATES)
         val best = HudhudRanks.cheapestOf(quotes)
         val rows = quotes.flatMap { (key, q) ->
             val unit = mine.firstOrNull { it.unit?.trim()?.lowercase(Locale.ROOT).orEmpty() == key }?.unit
-            q.take(TOP * 2).map { Row(0, it.supplierName, AnswerBook.money(it.rate), listOfNotNull(unit, dayOf(c, it.date)).joinToString(" · ")) }
+            q.take(TOP * 2).map { Row(0, it.supplierName, AnswerBook.money(it.rate), listOfNotNull(unit, dayOf(c, it.date)).dotted()) }
         }
         return AnswerCard(Mood.CALM, label = label, figure = best?.supplierName, rows = rows, lines = listOf(rule), open = ScreenId.SUPPLIER_RATES, money = true)
     }
@@ -1600,7 +1603,7 @@ object AnswerFacts {
         val gave = pending.filter { !it.isReceived }
         val money = reports()
         fun part(title: String, list: List<Cheque>) =
-            line(c, title, n(list.size) + if (money && list.isNotEmpty()) " · " + AnswerBook.money(list.sumOf { it.amount }) else "")
+            line(c, title, n(list.size) dot if (money && list.isNotEmpty()) AnswerBook.money(list.sumOf { it.amount }) else null)
         return AnswerCard(if (due > 0) Mood.CARE else Mood.CALM, label = label, figure = n(pending.size),
             lines = listOfNotNull(part(W.hudhud_l_cheques_in, got), part(W.hudhud_l_cheques_out, gave),
                 if (due > 0) line(c, W.hudhud_l_due, n(due)) else null),
@@ -1614,7 +1617,7 @@ object AnswerFacts {
      */
     private suspend fun chequesIn(c: AnswerEnv, dao: KhataDao, state: Hudhud.ChequeState): AnswerCard {
         val bounced = state == Hudhud.ChequeState.BOUNCED
-        val label = c.getString(W.cheques) + " \u00B7 " + c.getString(if (bounced) W.cheque_bounced else W.cheque_cleared)
+        val label = c.getString(W.cheques) dot c.getString(if (bounced) W.cheque_bounced else W.cheque_cleared)
         val want = if (bounced) ChequeStatus.BOUNCED else ChequeStatus.CLEARED
         val list = dao.observeCheques().first().filter { it.status == want }.sortedByDescending { it.dueDate }
         if (list.isEmpty()) {
@@ -1624,7 +1627,7 @@ object AnswerFacts {
         }
         val money = reports()
         fun part(title: String, of: List<ChequeWithParty>) =
-            line(c, title, n(of.size) + if (money && of.isNotEmpty()) " \u00B7 " + AnswerBook.money(of.sumOf { it.amount }) else "")
+            line(c, title, n(of.size) dot if (money && of.isNotEmpty()) AnswerBook.money(of.sumOf { it.amount }) else null)
         return AnswerCard(if (bounced) Mood.CARE else Mood.GOOD, label = label, figure = n(list.size),
             lines = listOf(part(W.hudhud_l_cheques_in, list.filter { it.isReceived }),
                 part(W.hudhud_l_cheques_out, list.filter { !it.isReceived })),
@@ -1662,7 +1665,7 @@ object AnswerFacts {
             ),
             rows = owing.take(TOP).map { (inv, owed) ->
                 Row(0, inv.customerName, if (money) AnswerBook.money(owed) else "",
-                    inv.invoiceNumber + (inv.dueDate?.let { " \u00B7 " + dayOf(c, it) } ?: ""), open = ScreenId.INVOICES)
+                    inv.invoiceNumber dot inv.dueDate?.let { dayOf(c, it) }, open = ScreenId.INVOICES)
             },
             open = ScreenId.INVOICES)
     }
@@ -1796,7 +1799,7 @@ object AnswerFacts {
             val items = dao.billItems(b.id).filter { !it.isDeleted }
             val what = items.take(2).joinToString(", ") { it.productName } + if (items.size > 2) "…" else ""
             Row(b.partyId, b.partyName, if (reports()) AnswerBook.money(b.totalAmount) else "",
-                listOf(dayOf(c, b.billDate), what).filter { it.isNotBlank() }.joinToString(" · "))
+                listOf(dayOf(c, b.billDate), what).filter { it.isNotBlank() }.dotted())
         }
         return AnswerCard(Mood.CALM, label = label, figure = if (window != null) n(bills.size) else null, rows = rows, open = ScreenId.BILLS)
     }
@@ -1840,7 +1843,7 @@ object AnswerFacts {
             if (invoices > 0) line(c, W.invoices, n(invoices)) else null,
             if (bills > 0) line(c, W.supplier_bills, n(bills)) else null,
             if (tickets > 0) line(c, W.hudhud_t_tickets, n(tickets)) else null,
-            if (edited > 0 || deleted > 0) line(c.getString(W.hudhud_l_edited), n(edited)) + " · " + line(c.getString(W.hudhud_l_deleted), n(deleted)) else null,
+            if (edited > 0 || deleted > 0) line(c.getString(W.hudhud_l_edited), n(edited)) dot line(c.getString(W.hudhud_l_deleted), n(deleted)) else null,
             if (voided > 0) line(c, W.hudhud_l_voided, n(voided)) else null,
             if (by.isNotEmpty()) line(c, W.hudhud_l_by, by.joinToString(", ")) else null,
             if (sums > 0) line(c, W.hudhud_t_calculations, n(sums)) else null,
@@ -1889,7 +1892,7 @@ object AnswerFacts {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_collected_none)), open = open, openWith = extras)
         }
         return AnswerCard(if (Money.isPositive(total)) Mood.GOOD else Mood.CALM, label = label, figure = AnswerBook.money(total),
-            lines = listOf(line(c, W.hudhud_l_from_customers, AnswerBook.money(khata)), line(c, W.pos_walk_in, AnswerBook.money(counter))) + ways,
+            lines = listOf(line(c, W.hudhud_l_from_customers, AnswerBook.money(khata)), line(c, W.hudhud_walk_in, AnswerBook.money(counter))) + ways,
             open = open, openWith = extras, money = true)
     }
 
@@ -1942,7 +1945,7 @@ object AnswerFacts {
                     val limit = CreditLimit.of(dao.getParty(p.id)?.creditLimit)
                     if (limit == null) Row(p.id, p.name, "", c.getString(W.hudhud_limit_none))
                     else Row(p.id, p.name, if (figures) AnswerBook.money(limit) else "",
-                        if (figures) AnswerBook.money(abs(p.balance)) + " \u00B7 " + AnswerBook.side(c, p.balance) else null)
+                        if (figures) AnswerBook.money(abs(p.balance)) dot AnswerBook.side(c, p.balance) else null)
                 }
                 Hudhud.Facet.PROMISE -> {
                     val day = dao.getParty(p.id)?.harvestPromise
@@ -2029,7 +2032,7 @@ object AnswerFacts {
                     // writer is the owner's or older than the column, so it is left unsaid, never guessed (lesson 155).
                     listOfNotNull(whenOf(c, r.timestamp), r.note?.takeIf { it.isNotBlank() },
                         r.createdBy?.takeIf { it.isNotBlank() }?.let { line(c, W.hudhud_l_by, it) },
-                        r.paymentRef?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }).joinToString(" \u00B7 "), open = open)
+                        r.paymentRef?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }).dotted(), open = open)
             },
             open = open, money = true,
             secrets = rows.sortedByDescending { it.timestamp }.take(TOP).mapNotNull { it.paymentRef?.takeIf { ref -> ref.isNotBlank() } })
@@ -2052,8 +2055,8 @@ object AnswerFacts {
                 line(c, W.hudhud_l_refunded, AnswerBook.money(all.sumOf { it.refundAmount }))
             ) else emptyList(),
             rows = all.take(TOP).map { r ->
-                Row(0, r.customerName?.takeIf { it.isNotBlank() } ?: c.getString(W.pos_walk_in), if (money) AnswerBook.money(r.total) else "",
-                    listOf(r.returnNumber, whenOf(c, r.timestamp)).joinToString(" \u00B7 "), open = open)
+                Row(0, r.customerName?.takeIf { it.isNotBlank() } ?: c.getString(W.hudhud_walk_in), if (money) AnswerBook.money(r.total) else "",
+                    listOf(r.returnNumber, whenOf(c, r.timestamp)).dotted(), open = open)
             },
             open = open)
     }
@@ -2199,9 +2202,9 @@ object AnswerFacts {
                 if (reports() && rate != null) "\u00D7 " + AnswerBook.money(rate) else null,
                 i.note?.trim()?.takeIf { it.isNotEmpty() }
             )
-            Format.isolate(parts.joinToString(" \u00B7 "))
+            Format.isolate(parts.dotted())
         }
-        return AnswerCard(Mood.CALM, label = label + " \u00B7 " + bill.partyName,
+        return AnswerCard(Mood.CALM, label = label dot bill.partyName,
             figure = number?.let { Format.ltr(it) } ?: Format.dateOnly(bill.billDate),
             lines = listOfNotNull(
                 number?.let { line(c, W.bill_number_hint, it) },
@@ -2212,7 +2215,7 @@ object AnswerFacts {
             ) + (if (itemLines.isEmpty()) emptyList<String>() else listOf(c.getString(W.hudhud_l_entry_goods)) + itemLines),
             rows = bills.drop(1).take(TOP - 1).map { b ->
                 Row(b.partyId, b.partyName, if (reports()) AnswerBook.money(b.totalAmount) else "",
-                    listOfNotNull(b.billNumber?.takeIf { it.isNotBlank() }, Format.dateOnly(b.billDate)).joinToString(" \u00B7 "))
+                    listOfNotNull(b.billNumber?.takeIf { it.isNotBlank() }, Format.dateOnly(b.billDate)).dotted())
             },
             open = ScreenId.BILLS,
             secrets = listOfNotNull(number) + batches + (note?.let { HudhudNote.secretsIn(it) }.orEmpty()))
@@ -2244,7 +2247,7 @@ object AnswerFacts {
                 if (reports() && rate != null) "\u00D7 " + AnswerBook.money(rate) else null
             ).joinToString(" "))
         }
-        return AnswerCard(if (order.status == OrderStatus.DRAFT) Mood.CARE else Mood.CALM, label = label + " \u00B7 " + order.partyName,
+        return AnswerCard(if (order.status == OrderStatus.DRAFT) Mood.CARE else Mood.CALM, label = label dot order.partyName,
             figure = orderStatus(c, order.status),
             lines = listOfNotNull(
                 line(c, W.hudhud_l_order_no, order.orderNumber),
@@ -2255,7 +2258,7 @@ object AnswerFacts {
                 writer?.let { line(c, W.hudhud_l_entry_by, it) },
             ) + (if (itemLines.isEmpty()) emptyList<String>() else listOf(c.getString(W.hudhud_l_entry_goods)) + itemLines),
             rows = orders.drop(1).take(TOP - 1).map { o ->
-                Row(o.partyId, o.partyName, orderStatus(c, o.status), listOf(o.orderNumber, Format.dateOnly(o.timestamp)).joinToString(" \u00B7 "))
+                Row(o.partyId, o.partyName, orderStatus(c, o.status), listOf(o.orderNumber, Format.dateOnly(o.timestamp)).dotted())
             },
             open = ScreenId.ORDERS,
             secrets = listOf(order.orderNumber) + (note?.let { HudhudNote.secretsIn(it) }.orEmpty()))
@@ -2284,12 +2287,12 @@ object AnswerFacts {
                 HudhudPaperOwner.Owner.MINE
         }
         if (invoices.isEmpty() && byName.isNotEmpty() && twins.isNotEmpty())
-            return AnswerCard(Mood.CARE, label = label + " · " + chosen.single().name,
+            return AnswerCard(Mood.CARE, label = label dot chosen.single().name,
                 lines = listOf(c.getString(W.hudhud_invoice_name_shared)), open = ScreenId.INVOICES)
         // Every paper on his name prints another phone (the review of 14 Dec, M-2): he may have changed his number or it was mistyped,
         // so the card says it cannot tell, never "none yet" while his invoices may be there.
         if (invoices.isEmpty() && byName.isNotEmpty() && chosen.size == 1)
-            return AnswerCard(Mood.CARE, label = label + " · " + chosen.single().name,
+            return AnswerCard(Mood.CARE, label = label dot chosen.single().name,
                 lines = listOf(c.getString(W.hudhud_invoice_phone_other)), open = ScreenId.INVOICES)
         val inv = invoices.firstOrNull()
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_none_yet)), open = ScreenId.INVOICES)
@@ -2309,7 +2312,7 @@ object AnswerFacts {
             line(chargeLabel?.takeIf { it.isNotBlank() } ?: c.getString(W.pdf_label_extra_charges),
                 AnswerBook.money(chargeAmount)) else null
         val noteText = if (reports()) full?.note?.takeIf { it.isNotBlank() } else null
-        return AnswerCard(Mood.CALM, label = label + " \u00B7 " + inv.customerName, figure = Format.ltr(inv.invoiceNumber),
+        return AnswerCard(Mood.CALM, label = label dot inv.customerName, figure = Format.ltr(inv.invoiceNumber),
             lines = listOf(
                 line(c, W.hudhud_l_invoice_no, inv.invoiceNumber),
                 line(c, W.date_label, Format.dateOnly(inv.invoiceDate)),
@@ -2320,7 +2323,7 @@ object AnswerFacts {
                 noteText?.let { line(c, W.hudhud_l_entry_note, it) }
             ) + (if (itemLines.isEmpty()) emptyList<String>() else listOf(c.getString(W.invoice_items_label)) + itemLines),
             rows = invoices.drop(1).take(TOP - 1).map { i ->
-                Row(0, i.customerName, AnswerBook.money(i.grandTotal), listOf(i.invoiceNumber, Format.dateOnly(i.invoiceDate)).joinToString(" \u00B7 "), open = ScreenId.INVOICES)
+                Row(0, i.customerName, AnswerBook.money(i.grandTotal), listOf(i.invoiceNumber, Format.dateOnly(i.invoiceDate)).dotted(), open = ScreenId.INVOICES)
             },
             open = ScreenId.INVOICES,
             secrets = listOf(inv.invoiceNumber) + listOfNotNull(phoneText) + noteText?.let { HudhudNote.secretsIn(it) }.orEmpty())
@@ -2372,7 +2375,7 @@ object AnswerFacts {
             listOfNotNull(
                 progress[first.id]?.let { p -> c.getString(W.scheme_bought, amountText(first, p.purchased)) },
                 first.claimedAmount?.let { a ->
-                    c.getString(W.scheme_status_claimed, AnswerBook.money(a) + (first.claimedAt?.let { d -> " \u00B7 " + Format.dateOnly(d) } ?: ""))
+                    c.getString(W.scheme_status_claimed, AnswerBook.money(a) dot first.claimedAt?.let { d -> Format.dateOnly(d) })
                 },
             )
         return AnswerCard(if (running > 0) Mood.CALM else Mood.CARE, label = label, figure = n(running),

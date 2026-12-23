@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -34,11 +35,42 @@ object AnswerKnowledge {
 
     fun answer(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): AnswerCard = when (ask.kind) {
         KnowKind.UNSUPPORTED -> refusal(c, ask.limit ?: KnowLimit.DOSE)
-        KnowKind.NEEDS_CLARIFICATION -> (if (ask.price == KnowPrice.WHICH) W.hudhud_kn_need_which else W.hudhud_kn_need_roles).let { q ->
+        KnowKind.NEEDS_CLARIFICATION -> if (ask.price == KnowPrice.TAX_WHICH) taxWhich(c, ask) else (if (ask.price == KnowPrice.WHICH) W.hudhud_kn_need_which else W.hudhud_kn_need_roles).let { q ->
             AnswerCard(Mood.CALM, label = c.getString(W.hudhud_kn_worked_title), lines = listOf(c.getString(q)), spoken = { w -> w.getString(q) })
         }
-        KnowKind.CALCULATED -> if (ask.price != null) priced(c, ask) else worked(c, ask)
+        KnowKind.CALCULATED -> if (ask.price == KnowPrice.TAX_ON_TOP || ask.price == KnowPrice.TAX_INSIDE) taxed(c, ask) else if (ask.price != null) priced(c, ask) else worked(c, ask)
         KnowKind.VERIFIED, KnowKind.GENERAL_GUIDANCE -> atomCard(c, ask.atom)
+    }
+
+    /** "Included or on top?" (B-12): each a tap, nothing worked out before he says. */
+    private fun taxWhich(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): AnswerCard {
+        val sum = ask.sale ?: 0.0
+        val pct = ask.percent ?: 0.0
+        fun q(w: AnswerEnv) = w.getString(W.hudhud_tax_which, AnswerBook.money(sum), percent(pct))
+        val top = HudhudTaxAsk.of(sum, pct, KnowPrice.TAX_ON_TOP)
+        val inside = HudhudTaxAsk.of(sum, pct, KnowPrice.TAX_INSIDE)
+        return AnswerCard(Mood.CALM, label = c.getString(W.hudhud_tax_title), lines = listOf(q(c)), options = listOf(top, inside),
+            optionLabels = mapOf(top to c.getString(W.hudhud_tax_on_top), inside to c.getString(W.hudhud_tax_inside)), spoken = { w -> q(w) })
+    }
+
+    /** The tax of [sum] by the counter's own rule ([SaleMath.lineTaxes]): inside it, or on top. */
+    fun taxOf(sum: Double, percent: Double, inside: Boolean): Double =
+        SaleMath.lineTaxes(listOf(SaleItem(saleId = 0, itemName = "", quantity = 1.0, rate = sum, taxRate = percent, taxIncluded = inside)), 0.0, null).single()
+
+    /** The tax of the sentence's own sum at its own rate, by the counter's rule ([taxOf]); the rate is kept nowhere. */
+    private fun taxed(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): AnswerCard {
+        val sum = ask.sale ?: 0.0
+        val pct = ask.percent ?: 0.0
+        val inside = ask.price == KnowPrice.TAX_INSIDE
+        val tax = taxOf(sum, pct, inside)
+        val other = LineMath.round(if (inside) sum - tax else sum + tax)
+        val way = if (inside) W.hudhud_tax_inside else W.hudhud_tax_on_top
+        val total = if (inside) W.hudhud_tax_without else W.hudhud_tax_with
+        return AnswerCard(
+            Mood.CALM, label = c.getString(W.hudhud_tax_title) dot percent(pct), figure = AnswerBook.money(tax),
+            lines = listOf(AnswerBook.money(sum) dot c.getString(way), c.getString(total) + ": " + AnswerBook.money(other), c.getString(W.hudhud_tax_note)),
+            spoken = { w -> w.getString(W.hudhud_tax_title) + ": " + AnswerBook.money(tax) + ". " + w.getString(total) + ": " + AnswerBook.money(other) + ". " + w.getString(W.hudhud_tax_note) }
+        )
     }
 
     private fun refusal(c: AnswerEnv, limit: KnowLimit): AnswerCard {
@@ -73,7 +105,7 @@ object AnswerKnowledge {
     /** "Source: <name>, read <day> · Formula Book F66": the source, the day it was read and the formulas the atom rests on. */
     private fun sourceLine(c: AnswerEnv, atom: KnowledgeAtom): String {
         val src = c.getString(W.hudhud_kn_source, atom.sources.joinToString(" / "), dayText(c, atom.dateRead))
-        return if (atom.formulas.isEmpty()) src else src + " · " + c.getString(W.hudhud_kn_formula, atom.formulas.joinToString(", "))
+        return if (atom.formulas.isEmpty()) src else src dot c.getString(W.hudhud_kn_formula, atom.formulas.joinToString(", "))
     }
 
     private fun worked(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): AnswerCard {
@@ -104,7 +136,7 @@ object AnswerKnowledge {
         markup?.let { lines += c.getString(markupTitle) + ": " + percent(it) }
         lines += sourceLine(c, atom)
         return AnswerCard(
-            Mood.CALM, label = title + " · " + c.getString(nameKey), figure = value, lines = lines,
+            Mood.CALM, label = title dot c.getString(nameKey), figure = value, lines = lines,
             spoken = { w ->
                 if (value == null) w.getString(W.hudhud_kn_no_figure)
                 else w.getString(W.hudhud_kn_worked_say, w.getString(nameKey), value, AnswerBook.money(cost), AnswerBook.money(sale)) +
@@ -142,7 +174,7 @@ object AnswerKnowledge {
         markup?.let { lines += c.getString(W.hudhud_kn_k202_title) + ": " + percent(it) }
         HudhudKnowledge.atom(ask.atom)?.let { lines += sourceLine(c, it) }
         return AnswerCard(
-            Mood.CALM, label = c.getString(W.hudhud_kn_worked_title) + " · " + c.getString(nameKey), figure = value, lines = lines,
+            Mood.CALM, label = c.getString(W.hudhud_kn_worked_title) dot c.getString(nameKey), figure = value, lines = lines,
             spoken = { w ->
                 if (value == null || price == null) w.getString(W.hudhud_kn_no_figure)
                 else w.getString(W.hudhud_kn_worked_say, w.getString(nameKey), value, AnswerBook.money(cost), AnswerBook.money(price)) + " " +
@@ -174,6 +206,7 @@ object AnswerKnowledge {
     /** What follows an atom or a worked figure: the atoms beside it. A refusal and a question back lead nowhere. */
     fun next(ask: Hudhud.Ask.Knowledge): List<Hudhud.Ask> {
         val ids = when {
+            ask.price == KnowPrice.TAX_ON_TOP || ask.price == KnowPrice.TAX_INSIDE -> emptyList()
             ask.kind == KnowKind.CALCULATED -> listOf("K203", "K201", "K202")
             ask.kind == KnowKind.UNSUPPORTED || ask.kind == KnowKind.NEEDS_CLARIFICATION -> emptyList()
             ask.atom?.startsWith("K9") == true -> HudhudAppFigures.beside(ask.atom)

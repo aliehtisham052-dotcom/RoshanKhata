@@ -32,6 +32,7 @@ import com.innovation313.roshankhata.screens.balanceColour
 import com.innovation313.roshankhata.screens.balanceSideWord
 import com.innovation313.roshankhata.ui.DuplicateDetector
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
@@ -98,10 +99,14 @@ fun DuplicatesPane(
                             color = c.textMuted, fontSize = 12.sp
                         )
                         g.members.forEach { m ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Avatar(m.name, size = 30, id = m.partyId)
-                                Text(word(if (m.isCustomer) W.customer else W.supplier), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
-                                Text(Format.name(m.name), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // The number and the balance go under the name where the three do not fit (BC-2582).
+                            ButtonBand(Modifier.fillMaxWidth().padding(vertical = 4.dp), gap = 10.dp, start = {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Avatar(m.name, size = 30, id = m.partyId)
+                                    Text(word(if (m.isCustomer) W.customer else W.supplier), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
+                                    Text(Format.name(m.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }) {
                                 Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—"), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
                                 // Who owes whom, as the Khata list says it: a bare figure read an advance as a debt.
                                 Text(sidedBalance(m.balance), color = balanceColour(m.balance), fontSize = 13.sp, maxLines = 1, softWrap = false)
@@ -151,7 +156,7 @@ fun DuplicatesPane(
                             Avatar(m.name, size = 32, id = m.partyId)
                             Column(Modifier.weight(1f)) {
                                 Text(Format.name(m.name), color = c.ink, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                WrapRow(lineGap = 0.dp) {
                                     Text(word(if (m.isCustomer) W.customer else W.supplier), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
                                     Text(Format.ltr(m.phone?.takeIf { it.isNotBlank() } ?: "—"), color = c.inkSoft, fontSize = 12.sp, maxLines = 1)
                                     Text(sidedBalance(m.balance), color = balanceColour(m.balance), fontSize = 12.sp, maxLines = 1)
@@ -170,9 +175,9 @@ fun DuplicatesPane(
         val g = reviewing
         if (g != null) {
             val keep = g.members[survivor]
-            val done = word(W.duplicate_merge_done, keep.name)
+            val done = word(W.duplicate_merge_done, Format.isolate(keep.name))
             AskDialog(
-                word(W.duplicate_merge_confirm_title, keep.name), word(W.duplicate_merge_confirm_message), word(W.duplicate_merge_go),
+                word(W.duplicate_merge_confirm_title, Format.isolate(keep.name)), word(W.duplicate_merge_confirm_message), word(W.duplicate_merge_go),
                 danger = true, height = 380,
                 onDismiss = { confirming = false },
                 onConfirm = {
@@ -210,5 +215,5 @@ internal fun keepable(members: List<DuplicateDetector.Candidate>): List<Int> {
 @Composable
 private fun sidedBalance(balance: Double): String {
     val side = word(balanceSideWord(balance))
-    return if (com.innovation313.roshankhata.data.Money.isZero(balance)) side else Format.customerBalanceBare(balance) + " · " + side
+    return if (com.innovation313.roshankhata.data.Money.isZero(balance)) side else Format.customerBalanceBare(balance) dot side
 }

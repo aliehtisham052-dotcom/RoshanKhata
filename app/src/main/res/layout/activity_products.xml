@@ -192,12 +192,12 @@
                     android:paddingEnd="16dp">
 
                     <LinearLayout style="@style/StatTile">
-                        <TextView android:id="@+id/tvStatProducts" style="@style/StatTileValue" />
+                        <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvStatProducts" style="@style/StatTileValue" />
                         <TextView style="@style/StatTileLabel" android:text="@string/stat_products" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatTile" android:layout_marginStart="8dp">
-                        <TextView android:id="@+id/tvStatOut" style="@style/StatTileValue" android:textColor="@color/red_gave_text" />
+                        <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvStatOut" style="@style/StatTileValue" android:textColor="@color/red_gave_text" />
                         <TextView style="@style/StatTileLabel" android:text="@string/stat_out_of_stock" />
                     </LinearLayout>
                 </LinearLayout>

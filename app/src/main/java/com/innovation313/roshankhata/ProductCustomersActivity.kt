@@ -167,7 +167,7 @@ class ProductCustomersActivity : BaseActivity() {
     private fun send(party: PartyWithBalance) {
         val message = getString(
             if (com.innovation313.roshankhata.ui.HudhudPrefs.customerFaithWords(this)) R.string.promo_message else R.string.promo_message_plain,
-            party.name, productName
+            Format.isolate(party.name), Format.isolate(productName)
         )
         Reminder.sendViaWhatsApp(this, party.phone, message)
     }

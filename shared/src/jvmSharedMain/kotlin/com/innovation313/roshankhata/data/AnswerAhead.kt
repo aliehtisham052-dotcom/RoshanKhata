@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.data
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 
@@ -73,7 +74,7 @@ object AnswerAhead {
         val who = supplier?.let(suppliers::get)
         val rest = lines.size - picked.size
         return AnswerCard(
-            Mood.CALM, label = if (who != null) label + " \u00B7 " + who else label,
+            Mood.CALM, label = if (who != null) label dot who else label,
             lines = listOfNotNull(
                 c.getString(W.hudhud_draft_note),
                 if (rest > 0) c.getString(W.hudhud_draft_rest, rest) else null

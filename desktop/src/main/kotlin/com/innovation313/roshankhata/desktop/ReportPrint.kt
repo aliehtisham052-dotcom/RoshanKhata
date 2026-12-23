@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.desktop
 import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.EntryWithParty
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import java.awt.Color
@@ -37,7 +38,7 @@ class ReportPrint(
     override fun Pen.head(): Double {
         box(0.0, 0.0, PAGE_W, 74.0, BAND)
         text(fit(shopName, font(22f, true), PAGE_W - 2 * MARGIN), MARGIN, 30.0, font(22f, true), Color.WHITE)
-        text(fit(words.text(W.pdf_rep_ledger_title) + " · " + period, font(11f), PAGE_W - 2 * MARGIN), MARGIN, 48.0, font(11f), GOLD)
+        text(fit(words.text(W.pdf_rep_ledger_title) dot period, font(11f), PAGE_W - 2 * MARGIN), MARGIN, 48.0, font(11f), GOLD)
         text(words.text(W.pdf_rep_generated, madeAt), MARGIN, 64.0, font(11f), GOLD)
         return 100.0
     }
@@ -50,9 +51,12 @@ class ReportPrint(
 
         // Two totals, never netted: one customer's sale less another's payment is nobody's balance.
         section(words.text(W.pdf_rep_summary))
-        line(words.text(W.pdf_rep_total_gave), Format.money(rows.filter { it.isGiven }.sumOf { it.amount }), font(11f, true), RED)
-        line(words.text(W.pdf_rep_total_got), Format.money(rows.filter { !it.isGiven }.sumOf { it.amount }), font(11f, true), GREEN)
-        line(words.text(W.pdf_rep_entry_count), rows.size.toString())
+        val gave = Format.money(rows.filter { it.isGiven }.sumOf { it.amount })
+        val got = Format.money(rows.filter { !it.isGiven }.sumOf { it.amount })
+        val widestSum = maxOf(widest(listOf(gave, got), font(11f, true)), widest(listOf(rows.size.toString()), font(11f)))
+        line(words.text(W.pdf_rep_total_gave), gave, font(11f, true), RED, widest = widestSum)
+        line(words.text(W.pdf_rep_total_got), got, font(11f, true), GREEN, widest = widestSum)
+        line(words.text(W.pdf_rep_entry_count), rows.size.toString(), widest = widestSum)
         divider()
 
         text(words.text(W.pdf_rep_entries), MARGIN, y, font(14f, true), BAND)
@@ -73,6 +77,8 @@ class ReportPrint(
             Triple(words.text(W.pdf_rep_col_gave), xGave, true), Triple(words.text(W.pdf_rep_col_got), xGot, true)
         )
         tableHead(head)
+        val widestGave = widest(rows.filter { it.isGiven }.map { Format.money(it.amount) }, font(11f, true))
+        val widestGot = widest(rows.filter { !it.isGiven }.map { Format.money(it.amount) }, font(11f, true))
         // Over more than one year a line says which (22 Dec 2026, the audit: "05 Mar" could be either).
         val dayFmt = DateWords.formatter(rowDayPattern(rows.first().timestamp, rows.last().timestamp))
         rows.forEachIndexed { i, e ->
@@ -92,8 +98,8 @@ class ReportPrint(
             text(date, xDate, base, dateFont, GREY)
             text(fit(e.partyName, font(11f), partyRoom), xParty, base, font(11f), Color.BLACK)
             val money = Format.money(e.amount)
-            if (e.isGiven) text(money, xGave, base, font(11f, true), RED, end = true)
-            else text(money, xGot, base, font(11f, true), GREEN, end = true)
+            if (e.isGiven) text(money, xGave, base, font(11f, true), RED, end = true, widest = widestGave)
+            else text(money, xGot, base, font(11f, true), GREEN, end = true, widest = widestGot)
             if (note != null) text(fit(note, font(10f), xGave - xParty - 8.0), xParty, base + 12.0, font(10f), GREY)
             y += h
         }

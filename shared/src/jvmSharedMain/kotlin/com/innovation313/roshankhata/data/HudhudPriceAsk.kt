@@ -1,7 +1,11 @@
 package com.innovation313.roshankhata.data
 
 /** What a price question with a percent works out ([HudhudPriceAsk]). [WHICH]: "20 percent profit" fits two rules, so it is asked back. */
-enum class KnowPrice { FROM_MARGIN, FROM_MARKUP, AFTER_DISCOUNT, WHICH }
+enum class KnowPrice {
+    FROM_MARGIN, FROM_MARKUP, AFTER_DISCOUNT, WHICH,
+    /** The tax of a sum at the rate the sentence says ([HudhudTaxAsk]): on top of it, already in it, or not said which (asked back). */
+    TAX_ON_TOP, TAX_INSIDE, TAX_WHICH
+}
 
 /**
  * A price worked from the sentence's own figures (22 Dec 2026, GAPS G4 and G10): "lagat 800 hai 20 feesad margin par qeemat kya

@@ -8,7 +8,7 @@ import org.json.JSONObject
  * phone started with none of it. Never in a copy that leaves the owner's hands (secrets = false), and no file or
  * picture path: a place on one phone means nothing on another.
  *
- * [files]: preference file (one of [FILES]) to key to value; a value is its type's letter and its text ("b:true").
+ * [files]: preference file (one of [FILES], or of [PC_FILES] on the computer) to key to value; a value is its type's letter and its text ("b:true").
  * A shop's own key in a file every shop shares ends in the shop's number, here written [SHOP], so a book restored as
  * another shop finds its own.
  */
@@ -29,6 +29,14 @@ data class ShopHabits(val files: Map<String, Map<String, String>> = emptyMap()) 
         /** One file for every shop, the shop's number at the end of its keys ([BusinessKeys]). */
         val SHARED_FILES = listOf("poster", "rate_list")
         val FILES = OWN_FILES + SHARED_FILES
+        /**
+         * The computer's own card, poster and invoice choices (23 Dec 2026), under names of their own: its forms are not the
+         * phone's, and a phone passes over them, so neither device's choices come back over the other's.
+         */
+        const val PC_CARD = "pc_card"
+        const val PC_POSTER = "pc_poster"
+        const val PC_INVOICE = "pc_invoice"
+        val PC_FILES = listOf(PC_CARD, PC_POSTER, PC_INVOICE)
         const val SHOP = "#"
         /**
          * [copy]'s history laid over [here]'s: for each customer the later reminder stays, so a book pulled again from the
@@ -46,7 +54,7 @@ data class ShopHabits(val files: Map<String, Map<String, String>> = emptyMap()) 
         private const val MAX_TEXT = 200_000
 
         fun of(o: JSONObject?): ShopHabits? = o?.let {
-            ShopHabits(FILES.mapNotNull { name ->
+            ShopHabits((FILES + PC_FILES).mapNotNull { name ->
                 val keys = it.optJSONObject(name) ?: return@mapNotNull null
                 name to keys.keys().asSequence().toList().mapNotNull { k ->
                     (keys.opt(k) as? String)?.takeIf { v -> v.length <= MAX_TEXT && decode(v) != null }?.let { v -> k to v }

@@ -133,6 +133,8 @@ class LiveCloudTest {
 
     @Before
     fun open() {
+        // Another test class's fake relay of the same address may have no "round": remembered for the whole run (BC-2520).
+        LiveCloud.reset()
         dir = Files.createTempDirectory("rk-cloud").toFile()
         phone = DesktopDatabase.open(dir.resolve("phone.db"))
         pc = DesktopDatabase.open(dir.resolve("pc.db"))
@@ -152,6 +154,7 @@ class LiveCloudTest {
     fun close() {
         LiveLines.maker = null
         LiveLines.closeAll()
+        LiveCloud.reset()
         phone.close(); pc.close()
         dir.deleteRecursively()
     }

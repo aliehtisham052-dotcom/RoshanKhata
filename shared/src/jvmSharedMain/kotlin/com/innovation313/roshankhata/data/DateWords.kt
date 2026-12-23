@@ -103,6 +103,33 @@ object DateWords {
     )
 
     /**
+     * The part of the day where the language's own habit has four of them (BC-2766, 23 Dec 2026): eleven at night read
+     * "11:00 بعد دوپہر", after noon, and in Sindhi "11:00 منجهند", at noon. Morning from four, the middle of the day from
+     * twelve, evening from four, night from eight.
+     */
+    private val DAY_PARTS: Map<String, Array<String>> = mapOf(
+        "ur" to arrayOf("صبح", "دوپہر", "شام", "رات"),
+        "sd" to arrayOf("صبح", "منجهند", "شام", "رات"),
+        "hi" to arrayOf("सुबह", "दोपहर", "शाम", "रात"),
+        "bn" to arrayOf("সকাল", "দুপুর", "বিকেল", "রাত")
+    )
+
+    private fun dayPart(key: String, hour: Int): String? = DAY_PARTS[key]?.let {
+        it[when (hour) { in 4..11 -> 0; in 12..15 -> 1; in 16..19 -> 2; else -> 3 }]
+    }
+
+    /** A formatter whose am/pm word is chosen by the hour it prints ([DAY_PARTS]). One per thread, as every one here. */
+    private class DayPartFormat(pattern: String, private val key: String) : SimpleDateFormat(pattern, Locale.ENGLISH) {
+        override fun format(date: Date, toAppendTo: StringBuffer, pos: java.text.FieldPosition): StringBuffer {
+            calendar.time = date
+            val word = dayPart(key, calendar.get(java.util.Calendar.HOUR_OF_DAY))
+            if (word != null && word != dateFormatSymbols.amPmStrings[0])
+                dateFormatSymbols = dateFormatSymbols.apply { amPmStrings = arrayOf(word, word) }
+            return super.format(date, toAppendTo, pos)
+        }
+    }
+
+    /**
      * A weekday's whole name from the app's own tables (Calendar.SUNDAY = 1
      * … Calendar.SATURDAY = 7), or null where the language has none here
      * (English, which the phone's own tables always carry). For the poster
@@ -138,7 +165,24 @@ object DateWords {
      * relies on the same fact), and reading it costs nothing, which matters
      * here: a ledger PDF formats a date on every row.
      */
-    fun appLocale(): Locale = Locale.getDefault()
+    fun appLocale(): Locale = sheetLocale.get() ?: Locale.getDefault()
+
+    /** Set while a printed sheet is drawn ([inLanguageOf]); a thread's own, as a PDF is drawn off the main one. */
+    @PublishedApi internal val sheetLocale = ThreadLocal<Locale?>()
+
+    /**
+     * Draws a sheet with its dates in the language of its words (BC-2761, 23 Dec 2026). A PDF takes its words from
+     * the context it is given and took its months from the app's language, so where the two differ an English
+     * statement carried Urdu months. The same language as the words is the only one its reader is sure to know.
+     */
+    inline fun <T> inLanguageOf(sheet: Locale, draw: () -> T): T {
+        val before = sheetLocale.get()
+        sheetLocale.set(sheet)
+        try { return draw() } finally { if (before == null) sheetLocale.remove() else sheetLocale.set(before) }
+    }
+
+    /** The app's language is written from right to left (Urdu, Sindhi, Persian, Arabic; not Roman Urdu). */
+    fun readsRightToLeft(locale: Locale = appLocale()): Boolean = keyOf(locale) in ARABIC_COMMA
 
     /** The twelve month names for [locale], as the app prints them. */
     fun months(locale: Locale = appLocale()): Array<String> = MONTHS[keyOf(locale)] ?: ENGLISH
@@ -210,7 +254,7 @@ object DateWords {
     }
 
     private fun gregorian(pattern: String, key: String, roman: Boolean = false): SimpleDateFormat =
-            SimpleDateFormat(pattern, Locale.ENGLISH).apply {
+            (if (key in DAY_PARTS) DayPartFormat(pattern, key) else SimpleDateFormat(pattern, Locale.ENGLISH)).apply {
                 val names = MONTHS[key]
                 val amPm = AM_PM[key]
                 val days = if (roman) ROMAN_WEEKDAYS else WEEKDAYS[key]

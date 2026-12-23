@@ -25,7 +25,7 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvBillAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

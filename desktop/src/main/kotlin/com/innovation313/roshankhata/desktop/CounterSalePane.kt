@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.FigureColumns
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -65,8 +67,13 @@ import com.innovation313.roshankhata.data.SaleWithLines
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
@@ -472,7 +479,7 @@ fun CounterSalePane(
     var askClear by remember { mutableStateOf(false) }
     fun clearTicket() { draft.clear(); told = null; saved = null }
     if (askClear) AskDialog(
-        title = word(W.pos_clear), text = word(W.clear_ticket_ask, draft.lines.size), confirm = word(W.pos_clear), danger = true,
+        title = word(W.pos_clear), text = plural(WP.clear_ticket_ask, draft.lines.size, draft.lines.size), confirm = word(W.pos_clear), danger = true,
         onConfirm = { askClear = false; clearTicket() }, onDismiss = { askClear = false }
     )
 
@@ -482,6 +489,8 @@ fun CounterSalePane(
     // and the end side keeps its button in sight (25 Oct 2026, the audit: the ticket had one line, Complete sale
     // sat below the fold).
     val short = maxHeight < 700.dp
+    // Large text or a small window: a line's name stands over its boxes, whose figures could not be read (D10, BC-2584).
+    val stacked = ticketStacks((maxWidth - (if (narrow) 344.dp else 424.dp)).value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
     Row(Modifier.fillMaxSize().padding(horizontal = if (narrow) 16.dp else 24.dp, vertical = 18.dp), horizontalArrangement = Arrangement.spacedBy(if (narrow) 12.dp else 16.dp)) {
         // ---- The start side: the item box and the ticket ----
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -543,9 +552,9 @@ fun CounterSalePane(
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(p.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(Format.name(p.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(
-                                        listOfNotNull(p.company, p.barcode?.let { Format.ltr(it) }, stock?.let { "${Calc.trim(it)} ${com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit)}".trim() }).joinToString(" · "),
+                                        listOfNotNull(p.company, p.barcode?.let { Format.ltr(it) }, stock?.let { "${Calc.trim(it)} ${com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit)}".trim() }).dotted(),
                                         color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -564,36 +573,38 @@ fun CounterSalePane(
             ListCard(Modifier.fillMaxWidth().weight(if (grid) 0.45f else 1f)) {
                 // On a laptop the ticket has about 537 dp: the rate and the total need more of it than the quantity (D10).
                 val cols = if (narrow) listOf(4.2f, 1.8f, 2.3f, 1.8f, 2.9f) else listOf(5f, 2f, 2f, 2f, 2f)
-                WeightedHead(listOf(word(W.pos_col_item) to cols[0], word(W.pos_col_qty) to cols[1], word(W.pos_col_rate) to cols[2], word(W.pos_discount) to cols[3], word(W.pos_col_total) to cols[4], "" to 1f), endAligned = setOf(4))
+                WeightedHead(listOf(word(W.pos_col_item) to cols[0], word(W.pos_col_qty) to cols[1], word(W.pos_col_rate) to cols[2], word(W.pos_discount) to cols[3], word(W.pos_col_total) to cols[4], "" to 1f).drop(if (stacked) 1 else 0), endAligned = setOf(if (stacked) 3 else 4))
                 if (draft.lines.isEmpty()) {
                     // An empty till says how the counter is used (24 Oct 2026, the phone's three lines).
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                         com.innovation313.roshankhata.screens.CounterHowTo(Modifier.padding(24.dp))
                     }
                 } else {
-                    LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+                    FigureColumns { LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                         itemsIndexed(draft.lines, key = { _, l -> l.key }) { i, line ->
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Column(Modifier.weight(cols[0])) {
+                            val goods: @Composable (Modifier) -> Unit = { m ->
+                                Column(m) {
                                     if (line.productId == null) {
                                         FluentField(line.name, { line.name = it }, Modifier.fillMaxWidth(), placeholder = LocalTrade.current.itemHint())
                                     } else {
-                                        Text(line.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(Format.name(line.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         val under = listOfNotNull(
                                             com.innovation313.roshankhata.data.UnitWords.label(line.unit).takeIf { it.isNotEmpty() }, line.shortBy?.let { words.text(W.pos_stock_low, Calc.trim(line.onHand ?: 0.0)) },
                                             line.taxRate?.takeIf { it > 0.0 }?.let { word(W.pos_tax) + ": " + Calc.trim(it) }
                                         )
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            if (under.isNotEmpty()) Text(under.joinToString(" · "), color = if (line.shortBy != null) c.owedToMe else c.textMuted, fontSize = 12.sp, maxLines = 1)
+                                            if (under.isNotEmpty()) Text(under.dotted(), Modifier.weight(1f, fill = false), color = if (line.shortBy != null) c.owedToMe else c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             // A product also sold by the pack (schema 36): the line switches between the two.
                                             if (line.canSwitchUnit) Text(
                                                 "⇄ " + words.text(W.pos_sell_by, line.otherUnit.orEmpty()),
                                                 Modifier.press { line.product?.let { line.switchUnit(draft.unitRate(it)) } }.padding(horizontal = 4.dp),
-                                                color = Look.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
+                                                color = Look.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }
                                 }
+                            }
+                            val boxes: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                                 // Each box named by its column, in sight while it is empty and spoken always (RK-284). Enter goes back
                                 // to the item box: a scan after a typed quantity went into the quantity.
                                 FluentField(line.qty, { line.qty = it }, Modifier.weight(cols[1]).then(if (i == draft.lines.lastIndex) Modifier.focusRequester(qtyFocus) else Modifier)
@@ -601,14 +612,22 @@ fun CounterSalePane(
                                     placeholder = word(W.pos_col_qty), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
                                 FluentField(line.rate, { line.rate = it }, Modifier.weight(cols[2]), placeholder = word(W.pos_col_rate), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                                 FluentField(line.discount, { line.discount = it }, Modifier.weight(cols[3]), placeholder = word(W.pos_discount), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                                MoneyText(Format.money(line.total), c.ink, Modifier.weight(cols[4]), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End)
+                                MoneyText(Format.money(line.total), c.ink, Modifier.weight(cols[4]).lastDigit(), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End)
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                                     IconAction("ic_close", word(W.delete), { draft.remove(line) })
                                 }
                             }
+                            val room = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+                            if (stacked) Column(room, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                goods(Modifier.fillMaxWidth())
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { boxes() }
+                            } else Row(room, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                goods(Modifier.weight(cols[0]))
+                                boxes()
+                            }
                             Rule()
                         }
-                    }
+                    } }
                 }
             }
             // The day's tickets and returns in their own scrolling strip, so on a laptop they never
@@ -648,7 +667,8 @@ fun CounterSalePane(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FluentCard { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CardTitle(word(W.customer), end = { KeyCap("F8") })
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Two lines where both do not fit (S-06: "Choose custo" on the laptop, at the normal size).
+                WrapRow(Modifier.fillMaxWidth()) {
                     FluentPill(word(W.pos_walk_in), !draft.hasParty) { draft.setParty(null, null) }
                     FluentPill(draft.partyName?.let { Format.name(it) } ?: word(W.pos_choose_customer), draft.hasParty) { choosingParty = true }
                 }
@@ -656,7 +676,7 @@ fun CounterSalePane(
                     parties.firstOrNull { it.id == draft.partyId }?.let { p ->
                         // The figure with the side's words, never a bare minus (RK-009: "- Rs 5,000" read as the shop owing him).
                         Text(
-                            Format.customerBalanceBare(p.balance) + " · " + word(com.innovation313.roshankhata.screens.balanceSideWord(p.balance)),
+                            Format.customerBalanceBare(p.balance) dot word(com.innovation313.roshankhata.screens.balanceSideWord(p.balance)),
                             color = com.innovation313.roshankhata.screens.balanceColour(p.balance), fontSize = 12.sp
                         )
                     }
@@ -677,7 +697,7 @@ fun CounterSalePane(
                     }
                 }
             } }
-            FluentCard { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FluentCard { FigureColumns { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FigureRow(word(W.pos_subtotal), Format.money(draft.totals.subtotal))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FluentField(draft.discount, { draft.discount = it }, Modifier.weight(1f).focusRequester(discountFocus), label = word(W.pos_discount), prefix = currency, placeholder = "0", trailing = { KeyCap("F6") }, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
@@ -686,14 +706,14 @@ fun CounterSalePane(
                 }
                 // The ticket's discount in money (25 Oct 2026, the audit: "10%" typed showed no figure anywhere).
                 if (draft.handDiscount > com.innovation313.roshankhata.data.Money.halfCoin) FigureRow(word(W.pos_discount), "−" + Format.money(draft.handDiscount), Look.accent)
-                if (draft.pointsValue > 0.0) FigureRow(words.text(W.loyalty_used, Calc.trim(draft.pointsUsed), Format.money(draft.pointsValue)), "−" + Format.money(draft.pointsValue), Look.accent)
+                if (draft.pointsValue > 0.0) FigureRow(words.text(W.loyalty_used, Calc.trim(draft.pointsUsed), Format.moneyLtr(draft.pointsValue)), "−" + Format.money(draft.pointsValue), Look.accent)
                 if (draft.totals.tax > 0.0) FigureRow(word(W.pos_tax_total), Format.money(draft.totals.tax))
                 if (draft.totals.taxIncluded > 0.0) FigureRow(word(W.pos_tax_included), Format.money(draft.totals.taxIncluded))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(word(W.pos_round_off), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp)
-                    FluentPill(if (draft.totals.roundOff != 0.0) Format.signedIfNegative(draft.totals.roundOff) else "0", draft.roundToWhole) { draft.roundToWhole = !draft.roundToWhole }
+                    FluentPill(if (draft.totals.roundOff != 0.0) Format.ltr(Format.signedIfNegative(draft.totals.roundOff)) else "0", draft.roundToWhole) { draft.roundToWhole = !draft.roundToWhole }
                 }
-            } }
+            } } }
             FluentCard { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CardTitle(word(W.pos_paid), end = { KeyCap("F9") })
                 draft.payments.forEach { p ->
@@ -711,7 +731,7 @@ fun CounterSalePane(
                     }
                     Rule()
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WrapRow(Modifier.fillMaxWidth()) {
                     FluentButton(word(W.pos_pay_full_cash), { draft.payRestInCash() }, kind = ButtonKind.STANDARD, enabled = draft.remaining > com.innovation313.roshankhata.data.Money.halfCoin)
                     FluentButton(word(W.pos_add_payment), { draft.addPayment(PaymentMethod.CASH) }, kind = ButtonKind.SUBTLE, icon = "ic_add_plain")
                 }
@@ -727,9 +747,11 @@ fun CounterSalePane(
             // The foot, always in sight (Marhala 4, the laptop): the total — said once, here, never twice — then what
             // is wrong, then one row of buttons: Complete sale with its key, and Complete & print beside it (on a
             // laptop the printer alone, its words as the hover tip: the two stacked took 100 dp of the payments).
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(Format.money(draft.totals.grandTotal), color = c.ink, fontSize = totalSize(Format.money(draft.totals.grandTotal)), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            // The word over the figure where both do not fit (S-07: "To / ta / l").
+            ButtonBand(Modifier.fillMaxWidth(), gap = 0.dp, start = { Text(word(W.pos_grand_total), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }) {
+                // Stepped down where large text leaves it no room: a total cut at its end reads as a smaller one (BC-2583).
+                val total = Format.money(draft.totals.grandTotal)
+                MoneyText(total, c.ink, sizes = remember(total) { totalSizes(total) }, weight = FontWeight.Bold)
             }
             val problem = draft.problem
             SavedSaleNote(saved)
@@ -775,7 +797,7 @@ fun CounterSalePane(
                         Avatar(h.customerName ?: word(W.pos_walk_in), 32, i)
                         Column(Modifier.weight(1f)) {
                             Text(h.customerName?.let { Format.name(it) } ?: word(W.pos_walk_in), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Format.dateTime(h.timestamp) + " · " + Format.money(h.grandTotal), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
+                            Text(Format.dateTime(h.timestamp) dot Format.money(h.grandTotal), color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         FluentButton(word(W.pos_resume), {
                             resuming.run(scope) {
@@ -811,7 +833,7 @@ fun CounterSalePane(
     }
     dropping?.let { h ->
         AppDialog(onCloseRequest = { dropping = null }, onPreviewKeyEvent = escCloses { dropping = null }, title = word(W.pos_drop_held), state = rememberDialogState(width = fitW(460.dp), height = fitH(260.dp))) {
-            DialogFrame(word(W.pos_drop_held), subtitle = (h.customerName?.let { Format.name(it) } ?: word(W.pos_walk_in)) + " · " + Format.money(h.grandTotal),
+            DialogFrame(word(W.pos_drop_held), subtitle = (h.customerName?.let { Format.name(it) } ?: word(W.pos_walk_in)) dot Format.money(h.grandTotal),
                 onClose = { dropping = null }, footer = {
                     CancelButton({ dropping = null }, kind = ButtonKind.STANDARD)
                     FluentButton(word(W.pos_drop_held), {
@@ -904,7 +926,7 @@ fun CounterSalePane(
                         // Said only when it happened (21 Oct 2026: the screen said "voided" either way), and why not
                         // when it did not (22 Oct 2026: a closed day's return is not voided).
                         told = when {
-                            ok -> words.text(W.pos_voided) + " " + r.returnNumber
+                            ok -> words.text(W.audit_return_voided) + " " + r.returnNumber
                             refusal == SaleMath.VoidRefusal.DAY_CLOSED -> words.text(W.pos_return_void_day_closed)
                             refusal == SaleMath.VoidRefusal.SHIFT_CLOSED -> words.text(W.pos_return_void_shift_closed)
                             // The return, not "the sale" (W2-40).
@@ -1014,13 +1036,14 @@ private fun SavedSaleNote(saved: SavedSale?) {
     }
 }
 
+private val FIGURE_SIZES = listOf(14, 12)
+
 /** A label on the start side, a figure on the end side. */
 @Composable
 private fun FigureRow(label: String, figure: String, color: androidx.compose.ui.graphics.Color? = null) {
     val c = LocalRoshanColors.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
-        Text(figure, color = color ?: c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+    ButtonBand(Modifier.fillMaxWidth(), gap = 0.dp, start = { Text(label, color = c.inkSoft, fontSize = 13.sp) }) {
+        MoneyText(figure, color ?: c.ink, Modifier.lastDigit(), sizes = FIGURE_SIZES)
     }
 }
 
@@ -1033,6 +1056,15 @@ internal fun totalSize(figure: String): androidx.compose.ui.unit.TextUnit = when
     figure.length > 10 -> 22.sp
     else -> 26.sp
 }
+
+/**
+ * Does the counter's ticket, [room] dp wide, put a line's name over its boxes? Under 420 dp of normal text a box is left
+ * about four figures. The owner's laptop has 537: one line at the normal and the Large text, two at the Largest.
+ */
+internal fun ticketStacks(room: Float, fontScale: Float): Boolean = room / fontScale < 420f
+
+/** The grand total's sizes, [totalSize]'s own first. */
+internal fun totalSizes(figure: String): List<Int> = totalSize(figure).value.toInt().let { most -> listOf(26, 22, 18, 16, 14, 12).filter { it <= most } }
 
 /** Today's last few tickets under the counter, with the void; [onMore] opens every ticket of 60 days. */
 @Composable
@@ -1101,13 +1133,15 @@ private const val SALE_ROWS = 60
 private fun SaleRows(rows: List<SaleSummary>, onVoid: (SaleSummary) -> Unit, onReturn: (SaleSummary) -> Unit, onInvoice: (SaleSummary) -> Unit) {
     val c = LocalRoshanColors.current
     rows.forEachIndexed { i, s ->
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // The figure and the buttons go under the name where both do not fit; none is ever pushed out of the row (BC-2582).
+        ButtonBand(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), gap = 10.dp, start = {
             // Who, over the ticket's number and when (Marhala 4, the audit: on the laptop the name had 7 dp beside
             // a fixed number column and the full date).
-            Column(Modifier.weight(1f)) {
+            Column {
                 Text(s.customerName?.let { Format.name(it) } ?: word(W.pos_walk_in), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(Format.ltr(s.saleNumber) + "  \u00b7  " + whenWords(s.timestamp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(Format.ltr(s.saleNumber) wideDot whenWords(s.timestamp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        }) {
             Text(Format.money(s.grandTotal), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             when (s.status) {
                 SaleStatus.VOID -> Tag(word(W.pos_status_void), c.owedToMe, Look.getTint)
@@ -1135,11 +1169,12 @@ private fun RecentReturns(
     ListCard(Modifier.fillMaxWidth()) {
         ListHead(word(W.pos_returns))
         rows.forEachIndexed { i, r ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
+            ButtonBand(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), gap = 10.dp, start = {
+                Column {
                     Text(r.customerName?.let { Format.name(it) } ?: word(W.pos_walk_in), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(Format.ltr(r.returnNumber), r.saleNumber?.let { Format.ltr(it) }, whenWords(r.timestamp)).joinToString("  \u00b7  "), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(listOfNotNull(Format.ltr(r.returnNumber), r.saleNumber?.let { Format.ltr(it) }, whenWords(r.timestamp)).dotted("  \u00b7  "), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+            }) {
                 Text(Format.money(r.total), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 if (r.status == SaleStatus.VOID) Tag(word(W.pos_status_void), c.owedToMe, Look.getTint)
                 else {
@@ -1192,7 +1227,7 @@ object SaleReceipt {
         balance?.let { out += ThermalReceipt.Line(words.text(W.net_balance) + ": " + (sale.customerName?.let { n -> com.innovation313.roshankhata.data.ReceiptBalance.named(words, it, shop, n) } ?: com.innovation313.roshankhata.data.ReceiptBalance.text(words, it)), 18f) } // L85: named, as the phone's slip
         // Loyalty (21 Oct 2026): spent, earned, held now.
         points?.let { pt ->
-            if (pt.used > 0.0) out += ThermalReceipt.Line(words.text(W.loyalty_used, Calc.trim(pt.used), Format.money(pt.usedValue)), 18f)
+            if (pt.used > 0.0) out += ThermalReceipt.Line(words.text(W.loyalty_used, Calc.trim(pt.used), Format.moneyLtr(pt.usedValue)), 18f)
             out += ThermalReceipt.Line(words.text(W.loyalty_earned, Calc.trim(pt.earned), Calc.trim(pt.balance)), 18f)
         }
         out += ThermalReceipt.Line("")

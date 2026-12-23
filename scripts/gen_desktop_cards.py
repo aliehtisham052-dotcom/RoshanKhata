@@ -2,9 +2,9 @@
 """Regenerate the computer's business cards from the phone's.
 
 The twenty-four business card designs are drawn by the phone's
-CardTemplates, CardGlyphs and CardLogo. The Windows app draws the SAME cards
+CardTemplates, CardGlyphs, CardLogo and CardInk. The Windows app draws the SAME cards
 by running that code on its android.graphics stand-in (desktop/.../gfx).
-This copies the three files with only their package and imports changed:
+This copies the four files with only their package and imports changed:
 
     python3 scripts/gen_desktop_cards.py
 
@@ -64,7 +64,7 @@ def convert(name: str) -> str:
 
 def main() -> None:
     check = "--check" in sys.argv
-    outputs = {OUT / n: convert(n) for n in ("CardTemplates.kt", "CardGlyphs.kt", "CardLogo.kt")}
+    outputs = {OUT / n: convert(n) for n in ("CardTemplates.kt", "CardGlyphs.kt", "CardLogo.kt", "CardInk.kt")}
     stale = [p for p, t in outputs.items() if not p.is_file() or p.read_text() != t]
     if check:
         if stale:

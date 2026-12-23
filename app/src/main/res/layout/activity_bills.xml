@@ -100,7 +100,7 @@
                             style="@style/HeaderTileButton"
                             android:layout_marginStart="8dp"
                             android:text="@string/schemes_title"
-                            app:icon="@drawable/ic_tile_season" />
+                            app:icon="@drawable/ic_scheme_gift" />
                     </LinearLayout>
 
                     <!-- Expiry is the thing that quietly costs money, so it gets a banner,
@@ -119,7 +119,7 @@
                         android:visibility="gone"
                         app:backgroundTint="@color/red_gave"
                         app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_tile_expiring"
+                        app:icon="@drawable/ic_expiring_hourglass"
                         app:iconGravity="textStart"
                         app:iconTint="@color/white" />
                 </LinearLayout>
@@ -137,19 +137,19 @@
                     android:paddingEnd="16dp">
 
                     <LinearLayout style="@style/StatTile">
-                        <TextView android:id="@+id/tvStatBills" style="@style/StatTileValue" />
+                        <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvStatBills" style="@style/StatTileValue" />
                         <TextView style="@style/StatTileLabel" android:text="@string/stat_bills" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatTile" android:layout_marginStart="8dp">
-                        <TextView android:id="@+id/tvStatOwe" style="@style/StatTileValue" android:textColor="@color/green_got_text" />
+                        <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvStatOwe" style="@style/StatTileValue" android:textColor="@color/green_got_text" />
                         <TextView style="@style/StatTileLabel" android:text="@string/stat_you_owe" />
                         <!-- What the figure counts: a supplier owed with no bill here is not in it (22 Dec 2026). -->
                         <TextView style="@style/StatTileLabel" android:text="@string/bills_with_bill_only" android:textStyle="normal" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatTile" android:layout_marginStart="8dp">
-                        <TextView android:id="@+id/tvStatExpiring" style="@style/StatTileValue" android:textColor="@color/red_gave_text" />
+                        <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvStatExpiring" style="@style/StatTileValue" android:textColor="@color/red_gave_text" />
                         <TextView style="@style/StatTileLabel" android:text="@string/stat_expiring" />
                     </LinearLayout>
                 </LinearLayout>
@@ -256,6 +256,8 @@
             android:text="@string/add_bill"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            app:backgroundTint="@color/brand_green" />
+            app:backgroundTint="@color/brand_green"
+            app:icon="@drawable/ic_add_plain"
+            app:iconTint="@color/white" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </LinearLayout>

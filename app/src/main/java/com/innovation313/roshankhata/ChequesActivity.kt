@@ -111,6 +111,7 @@ class ChequesActivity : BaseActivity() {
             com.innovation313.roshankhata.ui.FeatureIntro.showOnce(this, com.innovation313.roshankhata.ui.FeatureIntro.Topic.CHEQUES)
 
         // Edge-to-edge, the mechanism proven on the Home screen.
+        com.innovation313.roshankhata.ui.FabDock.on(this, R.id.fabAddCheque, R.id.rvCheques)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         tvNoCheques = findViewById(R.id.tvNoCheques)
@@ -121,6 +122,7 @@ class ChequesActivity : BaseActivity() {
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddCheque, R.id.rvCheques)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddCheque).setOnClickListener {
             showChequeDialog()
         }
@@ -430,14 +432,15 @@ class ChequesActivity : BaseActivity() {
         if (cheque.status != ChequeStatus.PENDING) {
             // Bounced and cancelled never created a ledger entry — the cheque
             // simply stopped being expected — so putting one back to pending
-            // moves no money and undoes a mis-tap cleanly. Cleared is a
-            // different animal: it posted an entry, and taking that back is
-            // its own job, not a line in this menu.
+            // moves no money and undoes a mis-tap cleanly. Cleared posted an
+            // entry: taking that back is asked for by itself (B-10), with a PIN.
             val canReopen =
                 cheque.status == ChequeStatus.BOUNCED || cheque.status == ChequeStatus.CANCELLED
             val settled = ArrayList<Pair<ChoiceSheet.Option, () -> Unit>>()
             if (canReopen && !readOnly) settled += ChoiceSheet.Option(getString(R.string.cheque_reopen), icon = R.drawable.ic_swap,
                 iconTint = R.color.tile_insights_fg, tile = R.color.tile_insights_bg) to { reopen(cheque) }
+            if (cheque.status == ChequeStatus.CLEARED && !readOnly) settled += ChoiceSheet.Option(getString(R.string.cheque_take_back), icon = R.drawable.ic_swap,
+                iconTint = R.color.tile_insights_fg, tile = R.color.tile_insights_bg) to { askTakeBack(cheque) }
             settled += photoActions
             if (!readOnly) settled += delete
             if (settled.isEmpty()) return
@@ -530,6 +533,31 @@ class ChequesActivity : BaseActivity() {
     }
 
     /** Back to waiting. settledAt clears with the status — a pending cheque was never settled. */
+    /** A clearing taken back (B-10): whoever may change the book, or a PIN; then which of the two it is, and what happens to the payment. */
+    private fun askTakeBack(cheque: ChequeWithParty) {
+        val p = com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK
+        com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { by ->
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cheque_take_back)
+                .setMessage(getString(R.string.cheque_take_back_message, Format.isolate(cheque.partyName), Format.money(cheque.amount)))
+                .setNeutralButton(R.string.cancel, null)
+                .setNegativeButton(R.string.cheque_reopen) { _, _ -> takeBack(cheque, false, by) }
+                .setPositiveButton(R.string.mark_bounced) { _, _ -> takeBack(cheque, true, by) }
+                .show()
+        }
+    }
+
+    private fun takeBack(cheque: ChequeWithParty, bounced: Boolean, by: String?) {
+        // On AppScope, as the clearing is: Back cannot stop it half way. Nothing is written when the cheque moved on meanwhile.
+        AppScope.launch {
+            val done = dao.takeBackClearing(cheque.id, bounced, allowedBy = by)
+            withContext(Dispatchers.Main) {
+                if (!isFinishing && !isDestroyed) Toast.makeText(this@ChequesActivity,
+                    if (done) R.string.cheque_taken_back else R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun reopen(cheque: ChequeWithParty) {
         lifecycleScope.launch {
             // Only a bounced or cancelled cheque that never posted money goes back (25 Oct 2026, the audit).
@@ -546,7 +574,7 @@ class ChequesActivity : BaseActivity() {
     private fun confirmCleared(cheque: ChequeWithParty) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.mark_cleared)
-            .setMessage(getString(R.string.cleared_confirm, cheque.partyName))
+            .setMessage(getString(R.string.cleared_confirm, Format.isolate(cheque.partyName)))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.mark_cleared) { _, _ ->
                 // Its row stays where it is until the stamp has landed (3 Nov 2026, the owner's mockup).

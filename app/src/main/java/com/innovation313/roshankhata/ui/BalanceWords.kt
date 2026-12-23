@@ -14,10 +14,19 @@ import com.innovation313.roshankhata.screens.balanceSideWord
  */
 object BalanceWords {
 
+    /**
+     * The balance and whose it is on one line where that [fits], else the words whole on their own line (BC-2839,
+     * 23 Dec 2026): it broke wherever the room ended, "\u00b7 I have to" and "get" under it.
+     */
+    internal fun atDot(line: String, side: String, fits: Boolean): String {
+        val tail = " \u00b7 $side"
+        return if (fits || side.isBlank() || !line.endsWith(tail)) line else line.removeSuffix(tail) + "\n" + side
+    }
+
     /** "You will get", "You will give" or "Settled". */
     fun side(context: Context, balance: Double): String = context.getString(WordIds.string(balanceSideWord(balance)))
 
     /** The figure and its side on one line. [sign]: another shop's own currency, for a figure of a shop that is not open. */
     fun line(context: Context, balance: Double, sign: String = Currency.symbol): String =
-        Format.ltr(Format.money(if (Money.isZero(balance)) 0.0 else balance, sign)) + "  \u00b7  " + side(context, balance)
+        Format.ltr(Format.money(if (Money.isZero(balance)) 0.0 else balance, sign)) wideDot side(context, balance)
 }

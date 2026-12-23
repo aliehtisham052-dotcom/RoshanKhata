@@ -49,7 +49,7 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
                 "Ctrl + K" to word(W.palette_title), "Ctrl + F" to word(W.search_parties), "Ctrl + N" to word(W.add_party), "Ctrl + P" to word(W.statement_pdf)
             ).forEach { (k, what) ->
                 androidx.compose.foundation.layout.Row(Modifier.padding(vertical = 3.dp)) {
-                    Text(Format.ltr(k), Modifier.widthIn(min = 90.dp), color = Look.accent, fontWeight = FontWeight.Bold)
+                    Text(Format.ltr(k), Modifier.widthIn(min = 90.dp).padding(end = 12.dp), color = Look.accent, fontWeight = FontWeight.Bold)
                     Text(what, color = c.ink)
                 }
             }
@@ -57,7 +57,7 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
             Text(word(W.pos_title), Modifier.padding(top = 10.dp, bottom = 2.dp), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             COUNTER_KEYS.forEach { (k, what) ->
                 androidx.compose.foundation.layout.Row(Modifier.padding(vertical = 3.dp)) {
-                    Text(Format.ltr(k), Modifier.widthIn(min = 90.dp), color = Look.accent, fontWeight = FontWeight.Bold)
+                    Text(Format.ltr(k), Modifier.widthIn(min = 90.dp).padding(end = 12.dp), color = Look.accent, fontWeight = FontWeight.Bold)
                     Text(word(what), color = c.ink)
                 }
             }

@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import com.innovation313.roshankhata.screens.periodWindow
 import com.innovation313.roshankhata.screens.reportCells
 import com.innovation313.roshankhata.screens.reportRows
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
@@ -107,8 +109,9 @@ fun SalesReportPane(
     // The file's rows are plain figures under named columns, so Excel adds them up; the page and the sheet keep theirs.
     val cells = r?.let { reportCells(it, view) }
     // The page's line follows the chips; the sheet is headed by the period its own rows were read for.
-    val heading = word(view.wordKey) + "  ·  " + com.innovation313.roshankhata.screens.periodLabel(period, custom)
-    val sheetHeading = word(view.wordKey) + "  ·  " + (shown?.window ?: asked).let { com.innovation313.roshankhata.screens.periodLabel(it.period, it.custom) }
+    val heading = word(view.wordKey) wideDot com.innovation313.roshankhata.screens.periodLabel(period, custom)
+    val sheetPeriod = (shown?.window ?: asked).let { com.innovation313.roshankhata.screens.periodLabel(it.period, it.custom) }
+    val sheetHeading = word(view.wordKey) wideDot sheetPeriod
     // A refused export asks a manager's PIN as every other export does, and the file is written down in who did
     // what (25 Oct 2026, the audit: it said "access denied" and nothing else); what it says comes as a note, not
     // in place of the page's line for good.
@@ -131,9 +134,9 @@ fun SalesReportPane(
             val t = table?.takeIf { current } ?: return@FluentButton
             // The sheet carries the file's figures, so it asks what the file asks and is written in Who did what (22 Dec 2026).
             scope.launch {
-                exportSheet(dao, words.text(W.sales_report_title) + " · " + sheetHeading) {
+                exportSheet(dao, words.text(W.sales_report_title) + " · " + word(view.wordKey) + "  ·  " + sheetPeriod) {
                     StatementPrint.show(
-                        TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.sales_report_title) + "  ·  " + sheetHeading, t.first, t.second, made = madeLine(words)) { p, of -> words.text(W.pdf_stmt_page, p, of) },
+                        TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.sales_report_title) wideDot sheetHeading, t.first, t.second, made = madeLine(words)) { p, of -> words.text(W.pdf_stmt_page, p, of) },
                         words.text(W.sales_report_title)
                     )
                 }
@@ -168,7 +171,7 @@ fun SalesReportPane(
             // A net only when every item sold has its cost (25 Oct 2026, the audit: with none known it was the
             // expenses alone, shown as a loss); else a dash and what it needs.
             val net = r.netOrNull
-            FigureCard(word(W.srep_net), net?.let { Format.signedIfNegative(it) } ?: "–", if ((net ?: 0.0) < 0) c.owedToMe else Look.accent, Modifier.weight(1f),
+            FigureCard(word(W.srep_net), net?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "–", if ((net ?: 0.0) < 0) c.owedToMe else Look.accent, Modifier.weight(1f),
                 under = if (r.costComplete) words.text(W.srep_cost_known, Format.money(r.costKnownRevenue)) else null)
         }
         // Why there is no net profit, and what to do about it, whole: under the card its end was cut (22 Dec 2026).
@@ -193,7 +196,7 @@ fun SalesReportPane(
                     items(rows) { cells ->
                         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             cells.forEachIndexed { i, v ->
-                                Text(v, Modifier.weight(widths.getOrElse(i) { 2 }.toFloat()), color = c.ink, fontSize = if (i == 0) 14.sp else 13.sp,
+                                Text(if (i == 0) v else com.innovation313.roshankhata.ui.Format.figure(v), Modifier.weight(widths.getOrElse(i) { 2 }.toFloat()).let { m -> if (i > 0) m.lastDigit(i) else m }, color = c.ink, fontSize = if (i == 0) 14.sp else 13.sp,
                                     fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     textAlign = if (i == 0) TextAlign.Start else TextAlign.End)
                             }

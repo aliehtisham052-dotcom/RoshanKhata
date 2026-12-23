@@ -228,7 +228,9 @@ object HudhudKnowledge {
     private val LOAN_WORDS = listOf(
         "loan", "loans", "karza", "qarza", "bank se qarz", "bank se karz", "bank se udhaar", "bank se udhar", "bank ka qarz", "sood", "sud",
         "interest", "mortgage", "کریڈٹ لون", "لون", "قرضہ", "بینک سے قرض", "بینک سے ادھار", "سود", "लोन", "क़र्ज़ा", "कर्जा", "बैंक से क़र्ज़",
-        "बैंक से कर्ज", "सूद", "ब्याज", "قرض من البنك", "قرضا من البنك", "الفائدة", "وام", "بهره", "ঋণ", "সুদ", "pinjaman", "bunga")
+        "बैंक से कर्ज", "सूद", "ब्याज", "قرض من البنك", "قرضا من البنك", "الفائدة", "وام", "بهره", "ঋণ", "সুদ", "pinjaman", "bunga",
+        // 23 Dec 2026 (BC-2604): Roman Urdu, English and Hindi in Latin letters only; the other scripts' cues wait for a native reader.
+        "qarze", "karze", "qarzay", "karzay", "byaj", "byaaj", "biyaj", "vyaj", "borrow", "borrowing", "financing")
 
     /** "Bank" with the plain word for borrowing ("mujhe bank se qarz chahiye") is the shop's own borrowing too. */
     private val BANK = listOf("bank", "banks", "بینک", "बैंक", "بنك", "ব্যাংক", "bank se")
@@ -240,7 +242,12 @@ object HudhudKnowledge {
         "kahan se mil", "kahan se le", "kaise mil", "kaise le", "milega", "mil sakta", "apply", "should i", "can i get", "can i take",
         "is it good", "is it ok", "is it right", "is it safe", "kya sahi", "kya theek", "kya behtar", "kya achha", "faida", "nuksan", "better", "chahiye", "chahta", "chahti", "chahiye?", "need", "want",
         "لوں", "لینا چاہیے", "کہاں سے مل", "کیسے مل", "ملے گا", "کیا ٹھیک", "کیا بہتر", "फायदा", "लूं", "लूँ", "लेना चाहिए", "कहां से मिल", "कैसे मिल",
-        "सही है", "ठीक है", "هل آخذ", "أخذ قرض", "هل يناسب", "آیا بگیرم", "بگیرم", "ambil", "bagaimana mendapat")
+        "सही है", "ठीक है", "هل آخذ", "أخذ قرض", "هل يناسب", "آیا بگیرم", "بگیرم", "ambil", "bagaimana mendapat",
+        // 23 Dec 2026 (BC-2604), Latin letters only. "worth" alone is an amount ("a loan worth 5,000"), so only "worth it" and "worth taking".
+        "loon", "le loon", "le lein", "acha hai", "achha hai", "acha rahega", "achha rahega", "theek rahega", "sahi rahega", "behtar hai", "uchit",
+        "le sakta hoon", "le sakta hun", "le sakti hoon", "le sakti hun", "mil jayega", "mil jaye ga", "mil jaega", "mashwara", "mashwra", "salah",
+        "shall i", "should we", "good idea", "bad idea", "worth it", "worth taking", "recommend", "advice", "advise", "how do i get", "how to get",
+        "where can i get", "can i borrow", "how can i get")
 
     /** Already given, taken, paid or counted: an entry or a figure of the book ("Ali ko loan diya", "loan wapas kiya", "kitna loan baqi hai"). */
     private val LOAN_DONE = listOf(

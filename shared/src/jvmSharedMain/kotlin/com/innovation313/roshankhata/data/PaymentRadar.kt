@@ -136,7 +136,8 @@ object PaymentRadar {
             } else {
                 balance -= r.amount
                 // An advance brought in as an opening balance pays what comes after, but it is no payment he made in the book.
-                if (!r.isOpening) payments += r.timestamp
+                // Nor are goods bought from him on a bill ([LedgerPoint.isBill]).
+                if (!r.isOpening && !r.isBill) payments += r.timestamp
                 var pay = r.amount
                 while (pay > 0.0 && lots.isNotEmpty()) {
                     val lot = lots.first()
@@ -146,7 +147,7 @@ object PaymentRadar {
                         val took = r.timestamp - lot.at
                         // Paid within the hour: a cash sale written as two lines, not credit. An opening balance's lot
                         // is dated the day it was brought in, not the day the credit was given: no measure of pace.
-                        if (took >= HOUR && !lot.opening) repaid += (took / DAY).toInt()
+                        if (took >= HOUR && !lot.opening && !r.isBill) repaid += (took / DAY).toInt()
                     } else {
                         lot.left -= pay
                         pay = 0.0

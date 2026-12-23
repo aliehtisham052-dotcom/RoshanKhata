@@ -46,9 +46,21 @@ class FormatNameTest {
     @Test
     fun `a name with letters is left exactly as typed`() {
         for (tag in listOf("en", "ur")) under(tag) {
-            for (name in listOf("Nadir Bhaee", "(Pappu)Touseef Ahmed", "بلال بھٹی", "ভাই রহিম", "M. Ashraf 2")) {
+            for (name in listOf("Nadir Bhaee", "بلال بھٹی", "ভাই রহিম", "M. Ashraf 2")) {
                 assertEquals(name, Format.name(name))
             }
         }
+    }
+
+    /** A mark at an end went to the other side where the line itself is right to left (BC-2831): the name keeps its own order. */
+    @Test
+    fun `a name with a mark at its end is kept in its own order`() {
+        for (tag in listOf("ur", "ar")) under(tag) {
+            for (name in listOf("Sample Seeds Co.", "(Pappu)Touseef Ahmed")) {
+                val out = Format.name(name)
+                assertTrue("$tag: '$out'", "\u202A$name\u202C" in out || "\u2066$name\u2069" in out)
+            }
+        }
+        under("en") { assertEquals("Sample Seeds Co.", Format.name("Sample Seeds Co.")) }
     }
 }

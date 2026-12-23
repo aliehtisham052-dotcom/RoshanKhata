@@ -78,6 +78,38 @@ speech: Good to talk with you. If there's anything to check in your khata, just 
 speechHidden: Good to talk with you. If there's anything to check in your khata, just ask.
 ask: Chat(talk=CHAT, salaam=false)
 
+=== Chat(talk=SORRY, salaam=false)
+mood: CALM
+line: That's all right. Ask whatever you need to check.
+spoken: That's all right. Ask whatever you need to check.
+speech: That's all right. Ask whatever you need to check.
+speechHidden: That's all right. Ask whatever you need to check.
+ask: Chat(talk=SORRY, salaam=false)
+
+=== Chat(talk=SCOLD, salaam=false)
+mood: CALM
+line: I'm sorry. Please tell me once more what you need, and I'll look again.
+spoken: I'm sorry. Please tell me once more what you need, and I'll look again.
+speech: I'm sorry. Please tell me once more what you need, and I'll look again.
+speechHidden: I'm sorry. Please tell me once more what you need, and I'll look again.
+ask: Chat(talk=SCOLD, salaam=false)
+
+=== Chat(talk=LOW, salaam=false)
+mood: CALM
+line: I hope things get easier soon. If I can help with your khata, just tell me.
+spoken: I hope things get easier soon. If I can help with your khata, just tell me.
+speech: I hope things get easier soon. If I can help with your khata, just tell me.
+speechHidden: I hope things get easier soon. If I can help with your khata, just tell me.
+ask: Chat(talk=LOW, salaam=false)
+
+=== Chat(talk=WISH, salaam=false)
+mood: GOOD
+line: Thank you, and the same to you.
+spoken: Thank you, and the same to you.
+speech: Thank you, and the same to you.
+speechHidden: Thank you, and the same to you.
+ask: Chat(talk=WISH, salaam=false)
+
 === Chat(talk=HOW_ARE_YOU, salaam=true)
 mood: GOOD
 line: Wa alaikum assalam! All is well, thank you. Ask whatever you need to check.

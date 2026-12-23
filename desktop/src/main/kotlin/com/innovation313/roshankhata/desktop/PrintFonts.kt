@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.desktop
 import java.awt.Font
 import java.awt.GraphicsEnvironment
 import java.util.Locale
+import com.innovation313.roshankhata.ui.Format
 
 /**
  * The face printed pages are written in (21 Oct 2026, the critical review).
@@ -94,7 +95,7 @@ object PrintFonts {
             val mid = (lo + hi + 1) / 2
             if (width(g, s.substring(0, s.offsetByCodePoints(0, mid)) + "\u2026") <= room) lo = mid else hi = mid - 1
         }
-        return s.substring(0, s.offsetByCodePoints(0, lo)).trimEnd() + "\u2026"
+        return Format.closed(s.substring(0, s.offsetByCodePoints(0, lo)).trimEnd() + "\u2026")
     }
 
     /** [s] broken at spaces into at most [most] lines of [room] points; the last one ends in an ellipsis when more was left. */
@@ -109,7 +110,7 @@ object PrintFonts {
             else while (left.isNotEmpty() && width(g, line + " " + left.first()) <= room) line += " " + left.removeFirst()
             out += line
         }
-        return out
+        return Format.carried(out)
     }
 
     /** [s] drawn at [x], [y] in [g]'s font, with the faces [attributed] gives it. */

@@ -142,7 +142,8 @@ class HudhudWaveThreeTest {
             val a = inner(read(s))
             assertTrue("$s -> $a", a is Ask.Entry && a.amount == 3000.0 && a.ids == listOf(1L))
         }
-        assertEquals(Ask.Record(Hudhud.RecordFacet.STAFF_PAID, listOf(500L)), read("Waseem ko 5000 tankhwah di"))
+        // The business suite (23 Dec 2026): where pay is entered, never a draft on a khata.
+        assertEquals(Ask.About(Hudhud.AboutTopic.STAFF_PAY_ENTRY), read("Waseem ko 5000 tankhwah di"))
         // The staff word's own name in full is his khata, as before.
         assertFalse(read("Waseem Akhtar ko 5000 tankhwah ke diye") is Ask.Record)
         // A salary said or a span is not a payment made (L1).

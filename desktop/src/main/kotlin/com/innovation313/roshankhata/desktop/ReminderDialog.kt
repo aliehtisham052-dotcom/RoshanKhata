@@ -94,7 +94,15 @@ class ReminderStore(private val file: File) {
     }.toMap()
 
     companion object {
-        fun forBusiness(home: File, businessId: Long) = ReminderStore(File(home, "reminders_b$businessId.properties"))
+        fun forBusiness(home: File, businessId: Long) = ReminderStore(fileOf(home, businessId))
+
+        private fun fileOf(home: File, businessId: Long) = File(home, "reminders_b$businessId.properties")
+
+        /** Another shop's book was put in this one's place: the steps were about its people ([BesideBook]). An open window sees it. */
+        internal fun forget(home: File, businessId: Long) {
+            val f = fileOf(home, businessId)
+            listOf("", ".tmp", ".bak", ".bak.tmp").forEach { File(f.path + it).delete() }
+        }
     }
 }
 

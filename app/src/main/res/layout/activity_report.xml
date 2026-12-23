@@ -74,8 +74,7 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipAll"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
-                                android:textColor="@color/choice_chip_text"
+                                style="@style/ChoiceChip.OnBand"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:checked="true"
@@ -83,32 +82,28 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipToday"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
-                                android:textColor="@color/choice_chip_text"
+                                style="@style/ChoiceChip.OnBand"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/range_today" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipWeek"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
-                                android:textColor="@color/choice_chip_text"
+                                style="@style/ChoiceChip.OnBand"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/range_7_days" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipMonth"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
-                                android:textColor="@color/choice_chip_text"
+                                style="@style/ChoiceChip.OnBand"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/range_30_days" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipCustom"
-                                style="@style/Widget.MaterialComponents.Chip.Choice"
-                                android:textColor="@color/choice_chip_text"
+                                style="@style/ChoiceChip.OnBand"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/range_custom" />
@@ -146,7 +141,7 @@
                             android:textColor="@color/gold_on_dark"
                             android:textSize="11sp" />
 
-                        <TextView
+                        <com.innovation313.roshankhata.ui.WholeTextView
                             android:id="@+id/tvTotalGave"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -168,7 +163,7 @@
                             android:textColor="@color/gold_on_dark"
                             android:textSize="11sp" />
 
-                        <TextView
+                        <com.innovation313.roshankhata.ui.WholeTextView
                             android:id="@+id/tvTotalGot"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -190,7 +185,7 @@
                             android:textColor="@color/gold_on_dark"
                             android:textSize="11sp" />
 
-                        <TextView
+                        <com.innovation313.roshankhata.ui.WholeTextView
                             android:id="@+id/tvNetChange"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -215,7 +210,11 @@
                     android:id="@+id/tvClosingNote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/note_bg"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_note_card"
                     android:padding="10dp"
                     android:textColor="@color/note_text"
                     android:textSize="12sp" />
@@ -250,12 +249,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnShareReport"
+            android:letterSpacing="0"
+            android:textAllCaps="false"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_gravity="bottom"
             android:layout_margin="16dp"
             android:text="@string/share_report"
-            app:backgroundTint="@color/button_dark"
+            app:backgroundTint="@color/brand_green"
             app:cornerRadius="10dp" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </LinearLayout>

@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,8 @@ import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -96,6 +99,8 @@ fun ChequesPane(
     var clearing by remember { mutableStateOf<ChequeWithParty?>(null) }
     var deleting by remember { mutableStateOf<ChequeWithParty?>(null) }
     var bouncing by remember { mutableStateOf<ChequeWithParty?>(null) }
+    /** A cleared cheque whose clearing is to be taken back, and whose PIN allowed it. */
+    var takingBack by remember { mutableStateOf<Pair<ChequeWithParty, String?>?>(null) }
 
     // The stamp (3 Nov 2026, the owner's mockup "Cheque — cleared / bounced stamp"): while it lands on the
     // cheque's row the list stays as it was; then the row leaves its tab and the rows below rise into its place.
@@ -168,8 +173,8 @@ fun ChequesPane(
     FluentPage(word(W.cheques), summary, scroll = false, actions = {
         FluentButton(word(W.add_cheque), { form = ChequeForm(null) }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
     }) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FluentPill(word(W.cheque_pending) + " · " + pending, shownStatus == ChequeStatus.PENDING) { shownStatus = ChequeStatus.PENDING }
+        WrapRow {
+            FluentPill(word(W.cheque_pending) dot pending, shownStatus == ChequeStatus.PENDING) { shownStatus = ChequeStatus.PENDING }
             FluentPill(word(W.cheque_cleared), shownStatus == ChequeStatus.CLEARED) { shownStatus = ChequeStatus.CLEARED }
             FluentPill(word(W.cheque_bounced), shownStatus == ChequeStatus.BOUNCED) { shownStatus = ChequeStatus.BOUNCED }
         }
@@ -185,7 +190,7 @@ fun ChequesPane(
                 else -> W.cheque_none_bounced
             }), null, Modifier.weight(1f))
         } else ListCard(Modifier.weight(1f)) {
-            TableHead(listOf(word(W.customer) to 0, word(W.cheque_number_hint).substringBefore("(").trim() to textWide(160), word(W.date_label) to textWide(170), word(W.amount) to textWide(120)), endAligned = setOf(3))
+            TableHead(listOf(word(W.customer) to 0, word(W.cheque_number_hint).substringBefore("(").trim() to textWide(160, 1.1f), word(W.date_label) to textWide(170, 1.1f), word(W.amount) to textWide(120)), endAligned = setOf(3))
             ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 itemsIndexed(shown, key = { _, it -> it.id }) { i, ch ->
                     ChequeRow(ch, i, stamp = stamping?.takeIf { it.first == ch.id }?.second, modifier = Modifier.animateItem(
@@ -218,6 +223,9 @@ fun ChequesPane(
                     } else if (canReopen) {
                         // Bounced and cancelled never posted anything: back to pending moves no money.
                         Action(word(W.cheque_reopen), c.ink) { settle(ch, null) }
+                    } else if (ch.status == ChequeStatus.CLEARED) {
+                        // Its payment goes to the bin: whoever may change the book, or a PIN (B-10).
+                        Action(word(W.cheque_take_back), c.owedToMe) { Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> takingBack = ch to by } }
                     }
                     // Its picture (schema 43), whatever its state.
                     if (!ch.photoPath.isNullOrBlank()) Action(word(W.view_photo), c.ink) { viewingPhoto = ch }
@@ -245,7 +253,7 @@ fun ChequesPane(
     }
     clearing?.let { ch ->
         AskDialog(
-            word(W.mark_cleared), word(W.cleared_confirm, ch.partyName), word(W.mark_cleared),
+            word(W.mark_cleared), word(W.cleared_confirm, Format.isolate(ch.partyName)), word(W.mark_cleared),
             subtitle = chequeLine(ch),
             onConfirm = {
                 clearing = null
@@ -265,6 +273,26 @@ fun ChequesPane(
             onConfirm = { bouncing = null; settle(ch, ChequeStatus.BOUNCED) },
             onDismiss = { bouncing = null }
         )
+    }
+    takingBack?.let { (ch, by) ->
+        fun takeBack(bounced: Boolean) {
+            takingBack = null
+            scope.launch {
+                val done = withContext(Dispatchers.IO) { runCatching { dao.takeBackClearing(ch.id, bounced, allowedBy = by) }.getOrDefault(false) }
+                if (done) onLedgerChanged()
+                notSettled = words.text(if (done) W.cheque_taken_back else W.save_failed_not_saved)
+            }
+        }
+        AppDialog(onCloseRequest = { takingBack = null }, title = word(W.cheque_take_back), state = rememberDialogState(width = fitW(520.dp), height = fitH(340.dp))) {
+            DialogFrame(word(W.cheque_take_back), subtitle = chequeLine(ch), onClose = { takingBack = null },
+                footer = {
+                    CancelButton({ takingBack = null }, kind = ButtonKind.STANDARD)
+                    FluentButton(word(W.cheque_reopen), { takeBack(false) }, kind = ButtonKind.STANDARD)
+                    FluentButton(word(W.mark_bounced), { takeBack(true) }, kind = ButtonKind.DANGER)
+                }) {
+                Text(word(W.cheque_take_back_message, Format.isolate(ch.partyName), Format.money(ch.amount)), color = c.ink, fontSize = 14.sp)
+            }
+        }
     }
     form?.let { f ->
         val closeForm = { if (!savingForm.busy) form = null }
@@ -332,11 +360,11 @@ private class ChequeForm(val existing: ChequeWithParty?, val by: String? = null)
 
 /** A cheque said in one line under a dialog's title: its number, bank, amount and day. */
 private fun chequeLine(ch: ChequeWithParty): String = listOfNotNull(
-    ch.chequeNumber?.takeIf { it.isNotBlank() }?.let { "#$it" },
+    ch.chequeNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr("#$it") },
     ch.bankName?.takeIf { it.isNotBlank() },
     Format.money(ch.amount),
     Format.dateOnly(ch.dueDate)
-).joinToString(" · ")
+).dotted()
 
 /** Why a settled cheque was not: null when it was written, else the word to say (RK-251). */
 internal fun settleRefusal(result: Result<Boolean>): String? = when {
@@ -372,18 +400,18 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
             Avatar(ch.partyName, 32, index, rounded = true, id = ch.partyId)
             Column {
                 Text(Format.name(ch.partyName), color = if (quiet) c.inkSoft else c.ink, fontSize = 14.sp, fontWeight = if (quiet) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(word(if (ch.isReceived) W.cheque_received else W.cheque_issued), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
+                Text(word(if (ch.isReceived) W.cheque_received else W.cheque_issued), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
-        Column(Modifier.width(textWide(160).dp)) {
+        Column(Modifier.width(textWide(160, 1.1f).dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(ch.chequeNumber?.takeIf { it.isNotBlank() }?.let { "#$it" } ?: "—", Modifier.weight(1f, fill = false), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(ch.chequeNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr("#$it") } ?: "—", Modifier.weight(1f, fill = false), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 // Its picture is kept (schema 43).
                 if (!ch.photoPath.isNullOrBlank()) Glyph("ic_camera", c.textMuted, 14)
             }
             ch.bankName?.takeIf { it.isNotBlank() }?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
-        Column(Modifier.width(textWide(170).dp)) {
+        Column(Modifier.width(textWide(170, 1.1f).dp)) {
             Text(Format.dateOnly(ch.dueDate), color = c.ink, fontSize = 13.sp, maxLines = 1)
             if (pending) {
                 // The due date is what sends the owner to the bank today.
@@ -394,12 +422,12 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
                         days > 0 -> plural(WP.due_in_days, days, days)
                         else -> plural(WP.overdue_by_days, -days, -days)
                     },
-                    color = if (days <= 0) c.owedToMe else c.textMuted, fontSize = 12.sp, fontWeight = if (days <= 0) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1
+                    color = if (days <= 0) c.owedToMe else c.textMuted, fontSize = 12.sp, fontWeight = if (days <= 0) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2
                 )
             } else Tag(word(statusWord), statusColour, statusTint)
         }
         MoneyText(
-            Format.money(ch.amount), if (quiet) c.inkSoft else if (ch.isReceived) Look.accent else c.owedToMe, Modifier.width(textWide(120).dp),
+            Format.money(ch.amount), if (quiet) c.inkSoft else if (ch.isReceived) Look.accent else c.owedToMe, Modifier.width(textWide(120).dp).lastDigit(),
             sizes = listOf(14, 12, 11, 10), weight = if (quiet) FontWeight.Normal else FontWeight.SemiBold, align = androidx.compose.ui.text.style.TextAlign.End
         )
     }
@@ -432,7 +460,6 @@ private fun ChequeStamp(status: Int, modifier: Modifier) {
     }
     val text = word(wordName).uppercase()
     // Spaced capitals read as a stamp in Latin letters; joined scripts are never spaced apart.
-    val latin = text.all { !it.isLetter() || it.code < 0x0250 }
     val shape = RoundedCornerShape(8.dp)
     Box(modifier.graphicsLayer { rotationZ = -10f }) {
         Box(
@@ -450,7 +477,7 @@ private fun ChequeStamp(status: Int, modifier: Modifier) {
                 alpha = land.value * (1f - leave.value)
             }.border(3.dp, ink, shape).padding(horizontal = 12.dp, vertical = 3.dp),
             color = ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-            letterSpacing = if (latin) 2.sp else 0.sp
+            letterSpacing = spacedLetters(text, 2f)
         )
     }
 }

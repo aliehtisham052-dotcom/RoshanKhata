@@ -161,9 +161,9 @@ class ChequeAdapter(
 
         val detail = buildList {
             add(ctx.getString(if (c.isReceived) R.string.cheque_received else R.string.cheque_issued))
-            c.chequeNumber?.takeIf { it.isNotBlank() }?.let { add("#$it") }
+            c.chequeNumber?.takeIf { it.isNotBlank() }?.let { add(Format.ltr("#$it")) }
             c.bankName?.takeIf { it.isNotBlank() }?.let { add(it) }
-        }.joinToString(" · ")
+        }.dotted()
         holder.tvDetail.text = detail
         // A small camera when the cheque's picture is kept (schema 43).
         KeptPhoto.mark(holder.tvDetail, !c.photoPath.isNullOrBlank())

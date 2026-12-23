@@ -11,12 +11,11 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
-    <ImageView
+    <com.innovation313.roshankhata.ui.ZoomImageView
         android:id="@+id/ivFullPhoto"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@string/party_photo"
-        android:scaleType="fitCenter" />
+        android:contentDescription="@string/party_photo" />
 
     <ImageView
         android:id="@+id/btnClosePhotoViewer"

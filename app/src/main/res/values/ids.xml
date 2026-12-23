@@ -17,4 +17,7 @@
     <item name="calc_pad_view" type="id" />
     <!-- SavedCard: a list's bottom padding before a saved card gave it the card's room. -->
     <item name="saved_card_list_pad" type="id" />
+    <!-- SidePane: the header's own scroll on a phone on its side, and the band behind the clock over the other half. -->
+    <item name="side_pane" type="id" />
+    <item name="side_band" type="id" />
 </resources>

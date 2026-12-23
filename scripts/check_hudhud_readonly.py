@@ -54,7 +54,7 @@ ALLOWED = {
     # The owner's own check of a test build: his tap on Share hands the list of his questions and Hudhud's answers
     # to Android's share sheet, and HE picks where it goes. Nothing is sent without that tap; nothing of the book.
     ("HudhudCheck.kt", "sending something to another app"):
-        "More -> Hudhud's voice -> Share: the owner's own tap, through the share sheet",
+        "More -> Hudhud's settings -> Share: the owner's own tap, through the share sheet",
 }
 
 # The one file that may change the look (text size, theme) and rebuild the screen it changed.

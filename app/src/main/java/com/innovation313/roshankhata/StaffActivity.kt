@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Staff & salary (v29): a month at a time. Each person's card shows the days
@@ -186,7 +188,7 @@ class StaffActivity : BaseActivity() {
                 iconTint = R.color.tile_insights_fg, tile = R.color.tile_insights_bg)
         )
         ChoiceSheet.show(
-            this, getString(R.string.staff_day_for, person.name + " \u00b7 " + DateWords.format("d MMM", d)),
+            this, getString(R.string.staff_day_for, Format.isolate(person.name) dot Format.dateIn("d MMM", d)),
             choices, current,
             secondary = ChoiceSheet.Action(getString(R.string.staff_change_date)) {
                 val c = Calendar.getInstance().apply { timeInMillis = d }
@@ -272,7 +274,7 @@ class StaffActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.FormDraft.fill(listOf(amount, note), restore?.texts)
         staffDraft.open(1, { person.id * 8 + kind }) { listOf(amount, note) }
         MaterialAlertDialogBuilder(this)
-            .setTitle(person.name + " \u00b7 " + getString(if (kind == Payroll.ADVANCE) R.string.staff_advance else R.string.staff_pay))
+            .setTitle(person.name dot getString(if (kind == Payroll.ADVANCE) R.string.staff_advance else R.string.staff_pay))
             .setView(form)
             // Save is wired after show() (5 Nov 2026), as Close the day's: a builder's button closes the dialog
             // whatever its listener decides, so an amount the form refused threw the note away with it.
@@ -461,7 +463,7 @@ class StaffActivity : BaseActivity() {
 
     private fun askRemove(person: Staff) {
         MaterialAlertDialogBuilder(this)
-            .setMessage(getString(R.string.staff_remove_confirm, person.name))
+            .setMessage(getString(R.string.staff_remove_confirm, Format.isolate(person.name)))
             .setPositiveButton(R.string.staff_remove) { _, _ ->
                 AppScope.launch { dao.editStaff(person, person.copy(isActive = false)) }
             }
@@ -480,8 +482,8 @@ class StaffActivity : BaseActivity() {
             rows.map { p ->
                 val kind = getString(if (p.kind == Payroll.ADVANCE) R.string.staff_advance else R.string.staff_pay)
                 ChoiceSheet.Option(
-                    kind + " \u00b7 " + Format.moneyLtr(p.amount),
-                    listOfNotNull(Format.dateTime(p.timestamp), p.note?.takeIf { it.isNotBlank() }).joinToString(" \u00b7 "),
+                    kind dot Format.moneyLtr(p.amount),
+                    listOfNotNull(Format.dateTime(p.timestamp), p.note?.takeIf { it.isNotBlank() }).dotted(),
                     icon = R.drawable.ic_delete, iconTint = R.color.tile_bin_fg, tile = R.color.tile_bin_bg
                 )
             },
@@ -507,7 +509,7 @@ class StaffActivity : BaseActivity() {
         val shop = BusinessProfile.businessName(this)?.trim().orEmpty()
         val text = listOf(
             shop,
-            getString(R.string.staff_slip_title, person.name, DateWords.format("MMMM yyyy", from)),
+            getString(R.string.staff_slip_title, Format.isolate(person.name), DateWords.format("MMMM yyyy", from)),
             getString(R.string.staff_salary_line, Format.moneyLtr(person.monthlySalary)),
             getString(R.string.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString()),
             getString(R.string.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid)),

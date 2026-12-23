@@ -16,6 +16,8 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.nio.file.Files
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -38,6 +40,9 @@ class LiveGiveTest {
     private val giveSecret = AtomicReference<String?>(null)
     /** How many give requests reached the point of making the book ready. */
     private val prepared = AtomicInteger(0)
+    /** The computer's last step of a give ended ([LiveGive.settle]), on its connection's thread; what it failed with. */
+    private val settled = CountDownLatch(1)
+    private val settleFailed = AtomicReference<Throwable?>(null)
     private var worker: Thread? = null
 
     @Before
@@ -64,7 +69,11 @@ class LiveGiveTest {
                                 f.bufferedWriter(Charsets.UTF_8).use { BackupCodec.exportTo(pc.khataDao(), "Shop", JSONObject(), it) }
                             }
                         }
-                        LiveWire.Gift(p.offer, p.file) { kept -> runBlocking { LiveGive.settle(pcSql, p, kept) } }
+                        LiveWire.Gift(p.offer, p.file) { kept ->
+                            try { runBlocking { LiveGive.settle(pcSql, p, kept) } }
+                            catch (e: Throwable) { settleFailed.set(e); throw e }
+                            finally { settled.countDown() }
+                        }
                     }
                 }
             ) { r -> runBlocking { LiveRound.answer(pcSql, r) } }
@@ -325,13 +334,11 @@ class LiveGiveTest {
         assertFalse(file.exists())
         // The computer heard the phone's no: nothing waits, still the same book with the same devices. It hears it on
         // its own connection thread (the Gift's settle) after the phone already has its answer, so the test waits for
-        // that to finish, up to ten seconds: a fixed 300 ms lost the race on a busy Windows runner (12 Nov 2026).
-        val settledBy = System.currentTimeMillis() + 10_000L
-        while (System.currentTimeMillis() < settledBy && (
-                LiveRound.pending(pcSql) != null ||
-                    pc.khataDao().settingValue(BookSettings.LIVE_RELAY) != null ||
-                    (dir.resolve("to-phone").listFiles()?.size ?: 0) > 0)
-        ) Thread.sleep(50)
+        // that step itself to end. Asking the book again and again instead raced it: a fixed 300 ms lost on a busy
+        // Windows runner (12 Nov 2026), and a read every 50 ms ran into the settle's own transaction where one
+        // connection serves the whole book (BC-2520).
+        assertTrue("the computer never heard the phone's no", settled.await(30, TimeUnit.SECONDS))
+        settleFailed.get()?.let { throw AssertionError("taking the give back failed", it) }
         assertNull(LiveRound.pending(pcSql))
         assertEquals(pcId.book, LiveSync.identity(pcSql)!!.book)
         assertEquals(1, LiveSync.state(pcSql).peers.size)

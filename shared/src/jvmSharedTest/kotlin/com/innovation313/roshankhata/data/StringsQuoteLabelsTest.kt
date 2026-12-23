@@ -7,8 +7,10 @@ import org.junit.Test
 /** RK-304: where the English sentence quotes a button, every language quotes that button's own words. Hudhud's spoken phrases are not buttons. */
 class StringsQuoteLabelsTest {
 
-    private val quoted = Regex("(?:“|”|«|\\\\u201C|\\\\\")\\s*(.+?)\\s*(?:”|“|»|\\\\u201D|\\\\\")")
-    private fun quotes(s: String) = quoted.findAll(s).map { it.groupValues[1].replace("…", "").trim() }.toList()
+    // A «quote» may hold another one (Farsi's own button is «علامت «برگشتی»»); the unseen direction mark is no part of a label.
+    private val quoted = Regex("«\\s*((?:[^«»]|«[^«»]*»)+?)\\s*»|(?:“|”|\\\\u201C|\\\\\")\\s*(.+?)\\s*(?:”|“|»|\\\\u201D|\\\\\")")
+    private fun seen(s: String) = s.replace("\\u200F", "").replace("\u200F", "").replace("…", "").trim()
+    private fun quotes(s: String) = quoted.findAll(s).map { m -> seen(m.groupValues.drop(1).first { it.isNotEmpty() }) }.toList()
     private val skip = Regex("hudhud_(faith|story|chat|greet|hello|intro|chip|tab|voice|mic|can_voice|vm_example).*")
 
     @Test
@@ -28,7 +30,7 @@ class StringsQuoteLabelsTest {
                 for ((a, b) in source.zip(mine)) {
                     val keys = labels[a.lowercase()] ?: continue
                     checked++
-                    if (keys.none { StringsFiles.all(f)[it]?.replace("…", "")?.trim() == b }) wrong += "$f $key: $b"
+                    if (keys.none { StringsFiles.all(f)[it]?.let(::seen) == b }) wrong += "$f $key: $b"
                 }
             }
         }

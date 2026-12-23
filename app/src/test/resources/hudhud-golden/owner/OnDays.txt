@@ -41,12 +41,12 @@ mood: GOOD
 label: Money that came in · <date>
 figure: Rs 5,200
 line: From customers: Rs 5,000
-line: Customer without a khata: Rs 200
+line: Walk-in customer: Rs 200
 line: Cash: Rs 5,200
 open: DayBookActivity
 openExtras: day=<millis>
 money: true
-speech: Money that came in, <date>: Rs 5,200. From customers: Rs 5,000. Customer without a khata: Rs 200. Cash: Rs 5,200.
+speech: Money that came in, <date>: Rs 5,200. From customers: Rs 5,000. Walk-in customer: Rs 200. Cash: Rs 5,200.
 ask: OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])

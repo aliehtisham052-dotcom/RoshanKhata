@@ -190,7 +190,7 @@ fun CustomerScreen(
                     itemsIndexed(draft.lines, key = { _, l -> l.key }) { i, line ->
                         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(line.name, color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Format.name(line.name), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(Calc.trim(line.qtyValue) + (com.innovation313.roshankhata.data.UnitWords.label(line.unit).let { u -> if (u.isEmpty()) "" else " $u" }) + " × " + Format.money(line.rateValue), color = c.inkSoft, fontSize = 17.sp, maxLines = 1)
                             }
                             Text(Format.money(line.total), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
@@ -202,7 +202,7 @@ fun CustomerScreen(
             val t = draft.totals
             if (t.discount > 0.0) Row(Modifier.fillMaxWidth()) {
                 Text(word(W.pos_discount), Modifier.weight(1f), color = c.inkSoft, fontSize = 20.sp)
-                Text("−" + Format.money(t.discount), color = c.ink, fontSize = 20.sp)
+                Text(Format.ltr("−" + Format.money(t.discount)), color = c.ink, fontSize = 20.sp)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)

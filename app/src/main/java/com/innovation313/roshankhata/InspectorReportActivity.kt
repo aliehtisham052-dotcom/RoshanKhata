@@ -32,6 +32,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Inspector mode: what is on the shelf, batch by batch, before anyone asks.
@@ -204,7 +205,7 @@ class InspectorReportActivity : BaseActivity() {
                 )
             )
         }
-        tvGaps.text = notes.joinToString(" \u00B7 ")
+        tvGaps.text = notes.dotted()
         tvGaps.visibility = if (notes.isEmpty()) View.GONE else View.VISIBLE
 
         val has = d.batches.isNotEmpty() || d.stock.any { !it.isUntouched }
@@ -333,14 +334,11 @@ class InspectorReportActivity : BaseActivity() {
                 }
             }
 
-            holder.sub.text = buildString {
-                append(getString(R.string.inspector_batch_prefix))
-                append(" ")
-                append(b.batchNumber?.takeIf { it.isNotBlank() } ?: "\u2014")
-                b.company?.takeIf { it.isNotBlank() }?.let { append(" \u00B7 $it") }
-                append(" \u00B7 ")
-                append(b.partyName)
-            }
+            holder.sub.text = listOfNotNull(
+                getString(R.string.inspector_batch_prefix) + " " + (b.batchNumber?.takeIf { it.isNotBlank() } ?: "\u2014"),
+                b.company?.takeIf { it.isNotBlank() },
+                b.partyName
+            ).dotted()
         }
     }
 

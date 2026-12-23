@@ -33,10 +33,15 @@ class RestoreSteps private constructor(
     private val root: View,
     private val marks: List<StepMark>,
     private val labels: List<TextView>,
-    private val details: List<TextView>
+    private val details: List<TextView>,
+    private val failedWords: List<CharSequence?>
 ) {
-    /** One step: what it does, said as done ("Backup checked"), and a line under it. */
-    class Step(val label: CharSequence, val detail: CharSequence? = null)
+    /**
+     * One step: what it does, said as done ("Backup checked"), and a line under it. [failed]: the words that take the label's
+     * place when it fails, for a red cross beside "Live sync joined" said the failed step had worked (BC-2879); null where
+     * the label only names a thing (a shop) and says nothing of how it went.
+     */
+    class Step(val label: CharSequence, val detail: CharSequence? = null, val failed: CharSequence? = null)
 
     private val main = Handler(Looper.getMainLooper())
     private val queue = ArrayDeque<() -> Long>()
@@ -64,30 +69,31 @@ class RestoreSteps private constructor(
         marks[i].show(StepMark.State.DONE).also { say(i, R.string.step_done) }
     }
 
-    /** Step [i] had nothing to do (a backup with no photos): a dash, not a tick. */
-    fun skipped(i: Int, detail: CharSequence? = null) = later {
+    /** Step [i] had nothing to do (a backup with no photos): a dash, not a tick, and [label] in place of words that say it was done. */
+    fun skipped(i: Int, label: CharSequence, detail: CharSequence? = null) = later {
         if (i !in marks.indices) return@later 0L
         settle(i)
         detail?.let { details[i].text = it; details[i].visibility = View.VISIBLE }
+        labels[i].text = label
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.text_muted))
         marks[i].show(StepMark.State.SKIPPED)
     }
 
     /** Step [i] failed. The steps after it stay as they were: they never ran. */
-    fun failed(i: Int) = later {
-        if (i !in marks.indices) return@later 0L
-        settle(i)
-        labels[i].setTextColor(ContextCompat.getColor(activity, R.color.red_gave_text))
-        marks[i].show(StepMark.State.FAILED).also { say(i, R.string.na_tag_failed) }
-    }
+    fun failed(i: Int) = later { if (i in marks.indices) cross(i) else 0L }
 
     /** The step that is running, failed: what a thrown error reaches, whichever step it came in. */
     fun failRunning() = later {
         val i = marks.indexOfFirst { it.state == StepMark.State.RUN }
-        if (i < 0) return@later 0L
+        if (i < 0) 0L else cross(i)
+    }
+
+    /** Step [i] crossed, in the words of a step that failed; the line under it told what its success was for, so it goes. */
+    private fun cross(i: Int): Long {
         settle(i)
+        failedWords[i]?.let { labels[i].text = it; details[i].visibility = View.GONE }
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.red_gave_text))
-        marks[i].show(StepMark.State.FAILED).also { say(i, R.string.na_tag_failed) }
+        return marks[i].show(StepMark.State.FAILED).also { say(i, R.string.na_tag_failed) }
     }
 
     /**
@@ -96,6 +102,11 @@ class RestoreSteps private constructor(
      */
     fun finish(heading: CharSequence, message: CharSequence?, action: CharSequence, onAction: () -> Unit) = later {
         hint.visibility = View.GONE
+        // A step that was never reached did not happen either (BC-2887): under "Not restored" the list still read "Book
+        // replaced" and "Photos brought back", only paler.
+        marks.forEachIndexed { i, mark ->
+            if (mark.state == StepMark.State.WAIT) failedWords[i]?.let { labels[i].text = it; details[i].visibility = View.GONE }
+        }
         crossFade(title, heading)
         if (!message.isNullOrBlank()) {
             note.text = message
@@ -108,12 +119,19 @@ class RestoreSteps private constructor(
             val scroll = root.findViewById<androidx.core.widget.NestedScrollView>(R.id.stepsScroll)
             note.doOnNextLayout {
                 val content = scroll.getChildAt(0) ?: return@doOnNextLayout
-                val most = (content.height - scroll.height).coerceAtLeast(0)
                 val need = note.bottom - scroll.height
                 val list = root.findViewById<LinearLayout>(R.id.stepsList)
                 val tops = (0 until list.childCount).map { list.top + list.getChildAt(it).top }
-                val target = if (need <= 0) 0 else tops.firstOrNull { it >= need } ?: note.top
-                scroll.smoothScrollTo(0, target.coerceIn(0, most))
+                val target = stopAt(tops, note.top, need)
+                // The page ended a little before that step's top, so the view stopped short of it and the step above was
+                // cut through its words at every text size (23 Dec 2026, BC-2768): room at the foot lets it get there.
+                val short = target + scroll.height - content.height
+                scroll.post {
+                    if (short > 0) {
+                        content.doOnNextLayout { scroll.post { scroll.smoothScrollTo(0, target) } }
+                        content.setPaddingRelative(content.paddingStart, content.paddingTop, content.paddingEnd, content.paddingBottom + short)
+                    } else scroll.smoothScrollTo(0, target)
+                }
             }
         }
         button.text = action
@@ -184,6 +202,13 @@ class RestoreSteps private constructor(
 
     companion object {
         /**
+         * Where the list stands once the note is in: the top of the first step from which the whole note shows, else the
+         * note's own first line; 0 when all of it fits. [need]: how far the view must move for the note's foot to show.
+         */
+        internal fun stopAt(stepTops: List<Int>, noteTop: Int, need: Int): Int =
+            if (need <= 0) 0 else stepTops.firstOrNull { it >= need } ?: noteTop
+
+        /**
          * Shows the dialog with its steps waiting; the caller ticks them. Steps already finished before it
          * opened (the backup was read and checked before the question) are ticked with [done] right after.
          */
@@ -217,7 +242,7 @@ class RestoreSteps private constructor(
                 .setCancelable(false)
                 .create()
             dialog.setCanceledOnTouchOutside(false)
-            val steps2 = RestoreSteps(activity, dialog, root, marks, labels, details)
+            val steps2 = RestoreSteps(activity, dialog, root, marks, labels, details, steps.map { it.failed })
             // Nothing turns on once it is closed, whether or not its rows were ever drawn; it goes with the screen,
             // and the screen lets go of it once it is closed.
             DialogLife.bind(activity, dialog, onDismiss = { marks.forEach { it.stop() } }, whenScreenGoes = { steps2.dismiss() })
@@ -233,6 +258,6 @@ class RestoreSteps private constructor(
             Digits.quantity(res, R.plurals.bin_party_entries, entries, entries),
             if (customers > 0) Digits.quantity(res, R.plurals.customer_count, customers, customers) else null,
             if (suppliers > 0) Digits.quantity(res, R.plurals.supplier_count, suppliers, suppliers) else null
-        ).joinToString(" · ")
+        ).dotted()
     }
 }

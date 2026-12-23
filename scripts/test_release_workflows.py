@@ -129,6 +129,91 @@ class WindowsPublish(Shell):
         self.assertEqual("version.json", self.uploads()[-1])
 
 
+class ScreenProofPublish(Shell):
+    """BC-2640 (23 Dec 2026): a zip with no picture must never replace the phone pictures on the release."""
+    script = step("screen-proof.yml", "publish", "The zip holds at least one picture")
+
+    def zip_with(self, *names):
+        import zipfile
+        (self.work / "proof").mkdir(exist_ok=True)
+        with zipfile.ZipFile(self.work / "proof/screen-proof.zip", "w") as z:
+            z.writestr("screen-proof/", "")
+            for n in names:
+                z.writestr("screen-proof/" + n, b"x")
+        (self.d / "out").write_text("")
+        self.assertEqual(0, self.run_step(self.script, {}), self.said)
+        return (self.d / "out").read_text()
+
+    def test_a_zip_with_a_picture_is_published(self):
+        self.assertEqual("has=true\n", self.zip_with("en/home.png", "notes.txt"))
+
+    def test_an_upper_case_name_counts(self):
+        self.assertEqual("has=true\n", self.zip_with("HOME.PNG"))
+
+    def test_an_empty_zip_is_not_published(self):
+        self.assertEqual("", self.zip_with())
+        self.assertIn("::warning::", self.said)
+
+    def test_a_zip_of_text_only_is_not_published(self):
+        self.assertEqual("", self.zip_with("log.txt", "home.png.txt"))
+
+    def test_a_file_that_is_no_zip_is_not_published(self):
+        (self.work / "proof").mkdir()
+        (self.work / "proof/screen-proof.zip").write_text("not a zip")
+        self.assertEqual(0, self.run_step(self.script, {}), self.said)
+        self.assertEqual("", (self.d / "out").read_text() if (self.d / "out").exists() else "")
+
+    def test_the_publish_step_waits_for_that_answer(self):
+        doc = yaml.safe_load((ROOT / ".github/workflows/screen-proof.yml").read_text(encoding="utf-8"))
+        put = next(s for s in doc["jobs"]["publish"]["steps"] if s.get("name") == "Publish to Releases")
+        self.assertIn("steps.pictures.outputs.has == 'true'", put["if"])
+        # BC-2647: and only after a run whose pictures all passed.
+        self.assertIn("needs.proof.result == 'success'", put["if"])
+
+
+class RelayHealth(Shell):
+    """BC-2645: the hourly check calls a relay the owner halted on purpose 'said', not 'down'; one that does not answer is down."""
+    script = step("relay-health.yml", "health", "Ask each relay")
+    CURL = '#!/bin/sh\nfor a in "$@"; do u="$a"; done\ncase "$u" in\n  *workers.dev*) echo "$RK_CF";;\n  *ehtisham.shop*) echo "$RK_HOST";;\n  *supabase.co*) echo "$RK_SB";;\nesac\n'
+    UP = '{"ok":true,"live":true,"push":false}'
+    HALTED = '{"ok":true,"live":false,"push":false}'
+
+    def ask(self, cf=UP, host=UP, sb=UP):
+        (self.d / "bin/curl").write_text(self.CURL)
+        (self.d / "bin/curl").chmod(0o755)
+        (self.d / "out").write_text("")
+        code = self.run_step(self.script, {}, RK_CF=cf, RK_HOST=host, RK_SB=sb)
+        self.assertEqual(0, code, self.said)
+        return (self.d / "out").read_text().strip()
+
+    def test_all_three_answering_is_nobody_down(self):
+        self.assertEqual("down=", self.ask())
+        self.assertNotIn("::warning::", self.said)
+
+    def test_a_relay_that_does_not_answer_is_down(self):
+        self.assertEqual("down=hosting", self.ask(host=""))
+        self.assertEqual("down=cloudflare supabase", self.ask(cf="<html>502</html>", sb="x"))
+
+    def test_a_relay_halted_on_purpose_is_said_but_not_down(self):
+        self.assertEqual("down=", self.ask(cf=self.HALTED))
+        self.assertIn("::warning::cloudflare is HALTED", self.said)
+
+    def test_all_three_halted_is_still_not_down(self):
+        self.assertEqual("down=", self.ask(cf=self.HALTED, host=self.HALTED, sb=self.HALTED))
+        self.assertEqual(3, self.said.count("::warning::"))
+
+    def test_one_halted_and_one_dead(self):
+        self.assertEqual("down=supabase", self.ask(cf=self.HALTED, sb=""))
+
+    def test_one_check_at_a_time_and_a_time_limit(self):
+        doc = yaml.safe_load((ROOT / ".github/workflows/relay-health.yml").read_text(encoding="utf-8"))
+        self.assertTrue(doc["concurrency"]["cancel-in-progress"])
+        self.assertLessEqual(doc["jobs"]["health"]["timeout-minutes"], 15)
+        # Read only by default; only the job that opens an issue may write issues.
+        self.assertEqual({"contents": "read"}, doc["permissions"])
+        self.assertEqual("write", doc["jobs"]["health"]["permissions"]["issues"])
+
+
 class PlayVersion(Shell):
     script = step("aab.yml", "aab", "versionCode is new for Play")
 

@@ -31,6 +31,8 @@ object SealFace {
     }
 
     private const val SIZE = 512
+    /** The shop's letters stay this far from the centre: clear of the inner ring (146). */
+    private const val SEAL_ROOM = 136f
     private const val WAX = 0xFF0C462C.toInt()
     private const val GOLD = 0xFFF6D27A.toInt()
     /** Glossy wax: roughness 0.26, no metal. */
@@ -78,6 +80,7 @@ object SealFace {
                     textSize = if (arabic) 120f else 150f
                 }
                 while (p.measureText(initials) > 230f && p.textSize > 40f) p.textSize -= 4f
+                PosterKit.fitCircle(p, initials, SEAL_ROOM, floor = 40f)
                 val b = Rect()
                 p.getTextBounds(initials, 0, initials.length, b)
                 canvas.drawText(initials, cx, cy - (b.top + b.bottom) / 2f, p)

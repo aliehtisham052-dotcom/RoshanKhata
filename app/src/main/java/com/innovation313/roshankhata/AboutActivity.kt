@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.drawable.toBitmap
 import com.innovation313.roshankhata.screens.AboutScreen
+import com.innovation313.roshankhata.screens.LicencesScreen
 import com.innovation313.roshankhata.screens.RoshanTheme
 import com.innovation313.roshankhata.words.ProvideWords
 import android.widget.Toast
@@ -26,6 +27,14 @@ import com.innovation313.roshankhata.data.ProblemReport
  * requires it to be reachable, which a link inside the app satisfies.
  */
 class AboutActivity : BaseActivity() {
+
+    private var showLicences: (Boolean) -> Unit = {}
+    private var licencesOpen: () -> Boolean = { false }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_LICENCES, licencesOpen())
+    }
 
     private fun bigBook(seed: Boolean) {
         val toast = android.widget.Toast.makeText(this, if (seed) "Seeding…" else "Removing…", android.widget.Toast.LENGTH_SHORT)
@@ -62,7 +71,21 @@ class AboutActivity : BaseActivity() {
         // Edge-to-edge, the mechanism proven on the Home screen.
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
-        findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+        // The licences page stands in About's place: the arrow and Back return to About first (23 Dec 2026).
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        val licences = androidx.compose.runtime.mutableStateOf(savedInstanceState?.getBoolean(STATE_LICENCES) == true)
+        val back = object : androidx.activity.OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = showLicences(false)
+        }
+        showLicences = { on ->
+            licences.value = on
+            back.isEnabled = on
+            toolbar.setTitle(if (on) R.string.licences_title else R.string.about_us)
+        }
+        onBackPressedDispatcher.addCallback(this, back)
+        toolbar.setNavigationOnClickListener { if (licences.value) showLicences(false) else finish() }
+        licencesOpen = { licences.value }
+        showLicences(licences.value)
 
         // The page is the shared Compose screen; the toolbar and the insets stay
         // the phone's, as on every other screen.
@@ -103,14 +126,16 @@ class AboutActivity : BaseActivity() {
         }
         val words = com.innovation313.roshankhata.data.AndroidWords(this)
         findViewById<ComposeView>(R.id.aboutCompose).setContent {
-            RoshanTheme(dark = dark) {
+            RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) {
-                    AboutScreen(
+                    if (licences.value) LicencesScreen(computer = false)
+                    else AboutScreen(
                         icon = BitmapPainter(icon),
                         versionName = BuildConfig.VERSION_NAME,
                         supportEmail = ProblemReport.SUPPORT_EMAIL,
                         onPrivacyPolicy = { openPrivacyPolicy() },
-                        onVersionTap = versionTap
+                        onVersionTap = versionTap,
+                        onLicences = { showLicences(true) }
                     )
                 }
             }
@@ -137,6 +162,8 @@ class AboutActivity : BaseActivity() {
     }
 
     companion object {
+        private const val STATE_LICENCES = "licences"
+
         /** The pack's screen, by name: the class exists only in the dev and debug APKs (app/src/devtools). */
         private const val PHONE_PACK = "com.innovation313.roshankhata.devtools.PhoneBudgetActivity"
 

@@ -25,6 +25,7 @@ import com.innovation313.roshankhata.ui.TextFit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.innovation313.roshankhata.ui.wideDot
 
 /**
  * The phone's side of the computer's Live sync window (23 Oct 2026): the
@@ -160,7 +161,7 @@ class LiveDevicesActivity : BaseActivity() {
         for (v in views) {
             val card = inflater.inflate(R.layout.item_live_conflict, conflicts, false)
             card.findViewById<TextView>(R.id.tvConflictTitle).text =
-                com.innovation313.roshankhata.data.ConflictWords.table(com.innovation313.roshankhata.data.AndroidWords(this), v.table) + "  ·  " + Digits.toLatin(Format.dateTime(v.at))
+                com.innovation313.roshankhata.data.ConflictWords.table(com.innovation313.roshankhata.data.AndroidWords(this), v.table) wideDot Digits.toLatin(Format.dateTime(v.at))
             val fields = card.findViewById<LinearLayout>(R.id.conflictFields)
             // In the owner's words, not the book's column names and stored values (Marhala 4, part 10).
             val words = com.innovation313.roshankhata.data.AndroidWords(this)

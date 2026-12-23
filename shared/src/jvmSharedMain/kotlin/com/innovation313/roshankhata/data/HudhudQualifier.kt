@@ -321,6 +321,14 @@ object SpokenParties {
      * 85cd8d2, finding 3): the Khata microphone shows it first in the picker instead of opening his form.
      */
     fun met(heard: String, names: List<Hudhud.Name>, words: List<String>): Met {
+        // The same names Hudhud's entry weighs (BC-2657): one met by his title alone ("Haji Adnan" and Haji Ahmad) is not offered. Where that leaves
+        // nobody, the whole book is asked as before, so no man the microphone met is lost.
+        val said = Hudhud.saidBook(names, heard)
+        if (said !== names) metIn(heard, said, words).let { if (it.ids.isNotEmpty()) return it }
+        return metIn(heard, names, words)
+    }
+
+    private fun metIn(heard: String, names: List<Hudhud.Name>, words: List<String>): Met {
         if (names.isEmpty()) return Met(emptyList(), false)
         // Last, a listed name word that is also a word of the language ("اول", "رفیق"), by the book alone (BC-776).
         val lettersMet: List<Long> by lazy { Hudhud.acrossScriptsOf(heard, names) }

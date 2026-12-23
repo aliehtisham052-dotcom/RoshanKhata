@@ -8,6 +8,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -16,9 +17,11 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -38,21 +41,23 @@ import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudPace
 import com.innovation313.roshankhata.data.HudhudPronounce
 import com.innovation313.roshankhata.data.HudhudSay
+import com.innovation313.roshankhata.data.ShopCountry
 import com.innovation313.roshankhata.data.string
 import java.util.Locale
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Hudhud's voice (13-14 Nov 2026, the owner: "awaazon ko behtar… do teen qism ki awaaz… professionally", "cartoonish,
- * interacting awaaz"): his sheet's "Voice settings" and More → Hudhud's voice. What he calls the owner (his greeting says
- * it); how he speaks — five styles (professional, gentle, lively, serious, cartoon: the phone's voice at a pace and
- * pitch) and the pace on a slider; which of the phone's own voices for the app's language; how he says his own name and
- * Alhamdulillah, each heard when chosen; his little bird calls; a sample; the phone's own voice downloads for a language
- * it lacks or for more voices; how he listens — the microphone to allow, the language's offline pack to download — and,
- * folded away at the foot, the testing tools. A choice is heard at once (the sample in it).
+ * Hudhud's settings (13-14 Nov 2026, the owner: "awaazon ko behtar… do teen qism ki awaaz… professionally", "cartoonish,
+ * interacting awaaz"; put in order 23 Dec 2026): opened by the gear in his sheet and by More. What he calls the owner (his greeting says
+ * it); his voice — which of the phone's own for the app's language, five styles, the pace, the sample that lets it be heard, and in a
+ * fold the ways of saying his own name and Alhamdulillah, by number; his little bird calls; how he listens, with what that does on this
+ * phone said right under the switch; matters of faith ([FaithMode]); the original voice settings back; and, folded away at the foot, the
+ * testing tools. A choice is heard at once (the sample in it).
  *
  * The choices are chips (the poster screen's look: filled green and ticked when chosen), which wrap onto as many lines as
  * their words need at any text size. The voices are the phone's own speech engine's (Google's on most phones): they work
@@ -64,10 +69,13 @@ object HudhudVoiceSheet {
     /** At most this many of the phone's voices are offered (an English phone may have twenty). */
     private const val MAX_VOICES = 6
 
-    /** How long the chevron of the folded testing tools takes to turn. */
+    /** How long a fold's chevron takes to turn. */
     private const val TOOLS_TURN_MS = 160L
     /** The languages whose everyday speech has the word (HudhudPronounce): its ways are offered there whatever was chosen above. */
     private val PRON_LANGUAGES = setOf("ur", "ar", "fa", "sd", "in", "id")
+
+    /** The app's languages no phone's engine has a voice for. */
+    private val NO_VOICE_ANYWHERE = setOf("sd")
 
     /**
      * Opens the settings over [activity]; the sheet, for the on-device test (null when the screen is going). [onClosed]: told when they
@@ -102,6 +110,7 @@ object HudhudVoiceSheet {
             override fun onHeard(guesses: List<String>) {}
             override fun onTrouble(trouble: HudhudEars.Trouble) {}
         })
+        val scroll: NestedScrollView = view.findViewById(R.id.svHudSettings)
         val etCallMe: EditText = view.findViewById(R.id.etHudCallMe)
         val cgStyle: ChipGroup = view.findViewById(R.id.cgHudStyle)
         val slPace: Slider = view.findViewById(R.id.slHudPace)
@@ -109,18 +118,24 @@ object HudhudVoiceSheet {
         val cgVoices: ChipGroup = view.findViewById(R.id.cgHudVoices)
         val tvNoVoice: TextView = view.findViewById(R.id.tvHudNoVoice)
         val btnMore: View = view.findViewById(R.id.btnHudMoreVoices)
+        val rowSay: View = view.findViewById(R.id.rowHudSay)
+        val ivSayChevron: ImageView = view.findViewById(R.id.ivHudSayChevron)
+        val llSay: View = view.findViewById(R.id.llHudSay)
         val llName: View = view.findViewById(R.id.llHudName)
         val cgNameWay: ChipGroup = view.findViewById(R.id.cgHudNameWay)
         val llPron: View = view.findViewById(R.id.llHudPron)
         val cgPronWay: ChipGroup = view.findViewById(R.id.cgHudPronWay)
         val cgFaith: ChipGroup = view.findViewById(R.id.cgHudFaith)
+        val tvFaithLine: TextView = view.findViewById(R.id.tvHudFaithLine)
         val swChirps: CompoundButton = view.findViewById(R.id.swHudChirps)
         val cgCalls: ChipGroup = view.findViewById(R.id.cgHudCalls)
         val btnSample: View = view.findViewById(R.id.btnHudSample)
         val tvListen: TextView = view.findViewById(R.id.tvHudListen)
         val btnListen: MaterialButton = view.findViewById(R.id.btnHudListen)
         val swLocalEars: CompoundButton = view.findViewById(R.id.swHudLocalEars)
+        val btnReset: View = view.findViewById(R.id.btnHudReset)
         val rowTools: View = view.findViewById(R.id.rowHudTools)
+        val tvToolsTitle: TextView = view.findViewById(R.id.tvHudToolsTitle)
         val ivToolsChevron: ImageView = view.findViewById(R.id.ivHudToolsChevron)
         val llTools: View = view.findViewById(R.id.llHudTools)
         val llCheck: View = view.findViewById(R.id.llHudCheck)
@@ -144,18 +159,48 @@ object HudhudVoiceSheet {
             try { block() } finally { building = was }
         }
 
+        /** The microphone, the voices and the language's pack are changed on Android's own pages: looked at again on the way back. */
+        private var left = false
+        private var removeLock: (() -> Unit)? = null
+        private val lifeWatch = LifecycleEventObserver { _, event ->
+            when (event) {
+                // The name is kept as soon as the page is left, not only when it is closed: a phone short of memory may never close it.
+                Lifecycle.Event.ON_PAUSE -> saveName()
+                Lifecycle.Event.ON_STOP -> { left = true; voice.stop() }
+                Lifecycle.Event.ON_RESUME -> if (left) { left = false; comeBack() }
+                else -> Unit
+            }
+        }
+
+        private fun comeBack() {
+            // An engine the phone did not have when it was asked is asked for anew.
+            if (cgVoices.childCount == 0) voice.shutdown()
+            loadVoices()
+            refreshListening()
+        }
+
+        private fun loadVoices() {
+            voice.voices { list -> if (!closed) voice.plan { plan -> if (!closed) fillVoices(list, plan) } }
+        }
+
         fun start() {
+            host.lifecycle.addObserver(lifeWatch)
+            // One person's settings never stay open for the next (as his own sheet, BC-1612): the counter locking closes the page.
+            removeLock = AccessUi.onLock { if (!closed) sheet.dismiss() }
             view.findViewById<View>(R.id.btnHudVoiceClose).setOnClickListener { sheet.dismiss() }
             startName()
             startStyles()
             startPace()
             startChirps()
             startFaith()
-            voice.voices { list -> if (!closed) voice.plan { plan -> if (!closed) fillVoices(list, plan) } }
+            loadVoices()
             btnMore.setOnClickListener {
                 voice.engine { engine -> if (!closed) HudhudVoice.openVoiceDownloads(host, engine) }
             }
             btnSample.setOnClickListener { sample() }
+            FoldState.show(rowSay, open = false)
+            rowSay.setOnClickListener { fold(rowSay, llSay, ivSayChevron) }
+            btnReset.setOnClickListener { ask(R.string.hudhud_reset, R.string.hudhud_reset_ask) { resetVoice() } }
             startTools()
             startLocalEars()
             refreshListening()
@@ -163,6 +208,9 @@ object HudhudVoiceSheet {
 
         fun close() {
             closed = true
+            host.lifecycle.removeObserver(lifeWatch)
+            removeLock?.invoke()
+            removeLock = null
             saveName()
             voice.shutdown()
             ears.destroy()
@@ -194,7 +242,19 @@ object HudhudVoiceSheet {
             val chip = inflater.inflate(R.layout.item_hudhud_chip, group, false) as Chip
             chip.id = View.generateViewId()
             chip.text = text
+            growWithText(chip, group)
             return chip
+        }
+
+        /**
+         * A chip's outline is a fixed 32 dp and its words are not: with larger text the outline grows by the same measure. The room between
+         * two rows is what the 48 dp a finger needs leaves around the outline; an outline that fills it gets room of its own.
+         */
+        private fun growWithText(chip: Chip, group: ChipGroup) {
+            val scale = ctx.resources.configuration.fontScale
+            if (scale <= 1f) return
+            chip.chipMinHeight = chip.chipMinHeight * scale
+            if (scale >= TextFit.STACK_SCALE) group.chipSpacingVertical = (8 * ctx.resources.displayMetrics.density).toInt()
         }
 
         /** The five styles, the one in use chosen; another is kept and heard at once. */
@@ -253,10 +313,22 @@ object HudhudVoiceSheet {
                 val chip = inflater.inflate(R.layout.item_hudhud_call_chip, cgCalls, false) as Chip
                 chip.id = View.generateViewId()
                 chip.text = ctx.getString(words)
-                chip.setOnClickListener { HudhudChirpPlayer.playAlways(kind) }
+                growWithText(chip, cgCalls)
+                chip.setOnClickListener { playCall(kind) }
                 cgCalls.addView(chip)
             }
             TextFit.relax(cgCalls)
+        }
+
+        /** When the call being heard ends (uptime): taps before it are not queued up, one bird after another. */
+        private var callUntil = 0L
+
+        /** One call, never over his voice. */
+        private fun playCall(kind: HudhudChirp.Kind) {
+            val now = SystemClock.uptimeMillis()
+            if (now < callUntil) return
+            voice.stop()
+            callUntil = now + HudhudChirpPlayer.playAlways(kind)
         }
 
         /** The switch as it stands now: the owner's word when he gave one, else what the style in use asks for. */
@@ -275,15 +347,16 @@ object HudhudVoiceSheet {
             fillNameWays(language)
             fillPronWays(language)
             val chosen = HudhudPrefs.voiceName(ctx, language)
-            val shown = list.take(MAX_VOICES)
+            val shown = HudhudSettingsRules.shown(list, MAX_VOICES) { it.name == chosen }
             tvNoVoice.visibility = View.GONE
+            btnSample.visibility = View.VISIBLE
             val tick = shown.indexOfFirst { it.name == chosen }.takeIf { it >= 0 } ?: 0
             val told = HudhudVoiceLabel.of(shown.map { it.country to it.quality })
             building {
                 shown.forEachIndexed { i, v ->
                     // The number as written on every screen: 0-9 (Digits' rule), not the language's own digits.
                     val number = ctx.getString(R.string.hudhud_voice_n, (i + 1).toString())
-                    val chip = choiceChip(cgVoices, (listOf(number) + toldWords(told[i])).joinToString(" \u00b7 "))
+                    val chip = choiceChip(cgVoices, (listOf(number) + toldWords(told[i])).dotted())
                     chip.tag = v.name
                     cgVoices.addView(chip)
                     if (i == tick) chip.isChecked = true
@@ -304,10 +377,15 @@ object HudhudVoiceSheet {
             showNoVoice()
             llName.visibility = View.GONE
             llPron.visibility = View.GONE
+            showSay()
+            // Nothing could be heard: a button that plays nothing is not shown.
+            btnSample.visibility = View.GONE
         }
 
         private fun showNoVoice() {
-            tvNoVoice.setText(R.string.hudhud_voice_none_here)
+            // Sindhi has no voice in any phone's engine (14 Nov 2026): nothing free to download is promised for it.
+            val none = ctx.resources.configuration.locales[0].language in NO_VOICE_ANYWHERE
+            tvNoVoice.setText(if (none) R.string.hudhud_voice_none_language else R.string.hudhud_voice_none_here)
             tvNoVoice.visibility = View.VISIBLE
         }
 
@@ -321,17 +399,28 @@ object HudhudVoiceSheet {
             }
         )
 
-        /** The ways his name can be given to the voice, each written as the voice gets it; the chosen one ticked. */
+        /** The pronunciation fold is there while it has something in it; with nothing in it, it closes. */
+        private fun showSay() {
+            val has = llName.visibility == View.VISIBLE || llPron.visibility == View.VISIBLE
+            rowSay.visibility = if (has) View.VISIBLE else View.GONE
+            if (!has && llSay.visibility == View.VISIBLE) fold(rowSay, llSay, ivSayChevron)
+        }
+
+        /** "Way 1": a way of saying a word, by its number. Its spelling is made for the engine's ear, and a sacred phrase least of all is shown misspelt. */
+        private fun wayWords(i: Int): String = ctx.getString(R.string.hudhud_way_n, (i + 1).toString())
+
+        /** The ways his name can be given to the voice, by number, each heard when chosen; the chosen one ticked. */
         private fun fillNameWays(language: String) {
             val ways = HudhudSay.nameWays(language)
             // One way is nothing to choose between.
             llName.visibility = if (ways.size > 1) View.VISIBLE else View.GONE
+            showSay()
             if (ways.size <= 1) return
             val chosen = (HudhudPrefs.nameWay(ctx, language) ?: 0).coerceIn(0, ways.lastIndex)
             building {
                 cgNameWay.removeAllViews()
-                ways.forEachIndexed { i, way ->
-                    val chip = choiceChip(cgNameWay, way)
+                for (i in ways.indices) {
+                    val chip = choiceChip(cgNameWay, wayWords(i))
                     chip.tag = i
                     cgNameWay.addView(chip)
                     if (i == chosen) chip.isChecked = true
@@ -359,12 +448,13 @@ object HudhudVoiceSheet {
             // should say a word he will not say.
             val offered = ways.size > 1 && (language in PRON_LANGUAGES || HudhudPrefs.faithMode(ctx).showsPersonal)
             llPron.visibility = if (offered) View.VISIBLE else View.GONE
+            showSay()
             if (!offered) return
             val chosen = HudhudPrefs.wayOf(ctx, word, language).coerceIn(0, ways.lastIndex)
             building {
                 cgPronWay.removeAllViews()
-                ways.forEachIndexed { i, way ->
-                    val chip = choiceChip(cgPronWay, way)
+                for (i in ways.indices) {
+                    val chip = choiceChip(cgPronWay, wayWords(i))
                     chip.tag = i
                     cgPronWay.addView(chip)
                     if (i == chosen) chip.isChecked = true
@@ -382,6 +472,33 @@ object HudhudVoiceSheet {
 
         /** The language the ways above were offered for; null until the phone has said its voice. */
         private var pronLanguage: String? = null
+
+        /** What the choice does on this phone; outside Pakistan it is also what the customers see ([CustomerFaith]), and it is said there. */
+        private fun showFaithLine(mode: FaithMode) {
+            tvFaithLine.text = listOfNotNull(
+                when (mode) {
+                    FaithMode.QUIET -> R.string.hudhud_faith_quiet_line
+                    FaithMode.REVEALED -> R.string.hudhud_faith_tab_line
+                    FaithMode.FULL -> R.string.hudhud_faith_full_line
+                },
+                R.string.hudhud_faith_abroad.takeIf { ShopCountry.current != ShopCountry.PAKISTAN },
+                R.string.hudhud_faith_device
+            ).joinToString(" ") { ctx.getString(it) }
+        }
+
+        /** The voice he came with, seen on every control at once and heard. */
+        private fun resetVoice() {
+            HudhudPrefs.resetVoice(ctx)
+            val style = HudhudPrefs.style(ctx)
+            building {
+                for (i in 0 until cgStyle.childCount) (cgStyle.getChildAt(i) as? Chip)?.let { if (it.tag == style) it.isChecked = true }
+                slPace.value = HudhudPrefs.pace(ctx)
+            }
+            showChirps()
+            // The voices and the ways are read again; the sample waits for nothing: the engine reads what is kept when it speaks.
+            loadVoices()
+            sample()
+        }
 
         /**
          * Matters of faith and his own story (22 Dec 2026, [FaithMode]): off, a Personal tab, or in full. This phone's own choice; it changes
@@ -403,14 +520,29 @@ object HudhudVoiceSheet {
                 }
             }
             TextFit.relax(cgFaith)
+            showFaithLine(chosen)
             cgFaith.setOnCheckedStateChangeListener { group, ids ->
                 if (building) return@setOnCheckedStateChangeListener
                 val mode = ids.firstOrNull()?.let { group.findViewById<Chip>(it) }?.tag as? FaithMode
                     ?: return@setOnCheckedStateChangeListener
                 HudhudPrefs.setFaithMode(ctx, mode)
+                showFaithLine(mode)
                 // The owner has chosen: the one-time offer under an answer has nothing left to ask.
                 HudhudPrefs.faithOfferTold(ctx)
                 pronLanguage?.let { fillPronWays(it) }
+            }
+        }
+
+        /** What a sample tells the page: a voice that did not play says so, and the words go once one is heard. */
+        private val sampleHeard = object : HudhudVoice.Listener {
+            override fun onStart() {
+                if (!closed) tvNoVoice.visibility = View.GONE
+            }
+
+            override fun onFailed() {
+                if (closed) return
+                tvNoVoice.setText(R.string.hudhud_voice_try_failed)
+                tvNoVoice.visibility = View.VISIBLE
             }
         }
 
@@ -421,7 +553,7 @@ object HudhudVoiceSheet {
         private fun sample() {
             voice.speak(
                 { it.getString(R.string.hudhud_voice_sample) },
-                object : HudhudVoice.Listener {},
+                sampleHeard,
                 noVoice = { if (!closed) showNoVoice() },
                 chirp = HudhudChirp.Kind.HOOP
             )
@@ -431,7 +563,7 @@ object HudhudVoiceSheet {
         private fun samplePron() {
             voice.speak(
                 { it.getString(R.string.hudhud_pron_sample) },
-                object : HudhudVoice.Listener {},
+                sampleHeard,
                 noVoice = { if (!closed) showNoVoice() }
             )
         }
@@ -459,6 +591,7 @@ object HudhudVoiceSheet {
                 val asked = ListenAsk.show(
                     host,
                     typeWords = R.string.hudhud_listen_ask_keep,
+                    body = if (hears == HudhudSettingsRules.Ears.READY) R.string.hudhud_listen_ask_body_ready else R.string.hudhud_listen_ask_body,
                     onYes = {
                         ListenChoiceStore.set(ctx, ListenChoice.afterSwitch(false))
                         if (!closed) refreshListening()
@@ -474,60 +607,61 @@ object HudhudVoiceSheet {
             }
         }
 
+        /** What the phone last said it can hear by itself; null until it has. */
+        private var hears: HudhudSettingsRules.Ears? = null
+
+        /** The language's download was started from this page. */
+        private var packAsked = false
+
         private fun refreshListening() {
             if (!HudhudEars.canHear(ctx)) {
-                tvListen.setText(R.string.vq_no_recognizer)
-                btnListen.visibility = View.GONE
+                showListening(HudhudSettingsRules.Ears.NO_SERVICE)
                 return
             }
-            HudhudEars.status(ctx, appTag()) { status -> if (!closed) showListening(status) }
+            HudhudEars.status(ctx, appTag()) { status ->
+                if (!closed) showListening(
+                    when (status) {
+                        HudhudEars.Status.NO_MIC -> HudhudSettingsRules.Ears.NO_MIC
+                        HudhudEars.Status.READY_OFFLINE -> HudhudSettingsRules.Ears.READY
+                        HudhudEars.Status.NEEDS_PACK -> HudhudSettingsRules.Ears.NEEDS_PACK
+                        // Android 12 cannot say beforehand: he tries the phone's own recogniser when asked.
+                        HudhudEars.Status.ONLINE_ONLY ->
+                            if (android.os.Build.VERSION.SDK_INT < 33 && HudhudEars.offlineCapable(ctx)) HudhudSettingsRules.Ears.CANNOT_SAY
+                            else HudhudSettingsRules.Ears.NONE_HERE
+                    }
+                )
+            }
         }
 
-        private fun showListening(status: HudhudEars.Status) {
-            // On this phone only, a phone without the language says so, never "with internet" (audit T14).
-            if (HudhudEars.phoneOnly(ctx)) {
-                when (status) {
-                    HudhudEars.Status.NEEDS_PACK -> {
-                        tvListen.setText(R.string.hudhud_listen_local_pack)
-                        button(R.string.hudhud_pack_download) {
-                            val asked = ears.downloadPack(appTag())
-                            tvListen.setText(if (asked) R.string.hudhud_pack_started else R.string.hudhud_listen_local_none)
-                            btnListen.visibility = View.GONE
-                        }
-                        return
-                    }
-                    HudhudEars.Status.ONLINE_ONLY -> {
-                        // Android 12 cannot say beforehand: he tries the phone's own recogniser when asked.
-                        tvListen.setText(
-                            if (android.os.Build.VERSION.SDK_INT < 33 && HudhudEars.offlineCapable(ctx)) R.string.hudhud_listen_local_help
-                            else R.string.hudhud_listen_local_none
-                        )
-                        btnListen.visibility = View.GONE
-                        return
-                    }
-                    HudhudEars.Status.NO_MIC, HudhudEars.Status.READY_OFFLINE -> Unit
+        /** One rule for every state ([HudhudSettingsRules.listening]); here only its words and its button. */
+        private fun showListening(ears: HudhudSettingsRules.Ears) {
+            hears = ears
+            val now = HudhudSettingsRules.listening(ears, ListenChoiceStore.mode(ctx), packAsked)
+            val words = ctx.getString(
+                when (now.line) {
+                    HudhudSettingsRules.Line.NO_SERVICE -> R.string.vq_no_recognizer
+                    HudhudSettingsRules.Line.ALLOW -> R.string.hudhud_listen_allow
+                    HudhudSettingsRules.Line.ALLOW_BOX -> R.string.hudhud_listen_box
+                    HudhudSettingsRules.Line.READY -> R.string.hudhud_listen_ready
+                    HudhudSettingsRules.Line.PACK_STARTED -> R.string.hudhud_pack_started
+                    HudhudSettingsRules.Line.LOCAL_PACK -> R.string.hudhud_listen_local_pack
+                    HudhudSettingsRules.Line.LOCAL_NONE -> R.string.hudhud_listen_none_here
+                    HudhudSettingsRules.Line.ASK_ONCE -> R.string.hudhud_listen_ask_once
+                    HudhudSettingsRules.Line.LOCAL_TRY -> R.string.hudhud_listen_try
+                    HudhudSettingsRules.Line.ONLINE_PACK -> R.string.hudhud_listen_pack
+                    HudhudSettingsRules.Line.ONLINE -> R.string.hudhud_listen_online
                 }
-            }
-            when (status) {
-                HudhudEars.Status.NO_MIC -> {
-                    tvListen.setText(R.string.hudhud_listen_box)
-                    button(R.string.hudhud_mic_allow) { askForMic() }
-                }
-                HudhudEars.Status.READY_OFFLINE -> {
-                    tvListen.setText(R.string.hudhud_listen_ready)
-                    btnListen.visibility = View.GONE
-                }
-                HudhudEars.Status.NEEDS_PACK -> {
-                    tvListen.setText(R.string.hudhud_listen_pack)
-                    button(R.string.hudhud_pack_download) {
-                        val asked = ears.downloadPack(appTag())
-                        tvListen.setText(if (asked) R.string.hudhud_pack_started else R.string.hudhud_listen_online)
-                        btnListen.visibility = View.GONE
-                    }
-                }
-                HudhudEars.Status.ONLINE_ONLY -> {
-                    tvListen.setText(R.string.hudhud_listen_online)
-                    btnListen.visibility = View.GONE
+            )
+            tvListen.text = if (now.google) words + " " + ctx.getString(R.string.hudhud_listen_google) else words
+            // What stops the microphone is in the ink of a statement, not in the grey of a note.
+            tvListen.setTextColor(ContextCompat.getColor(ctx, if (now.line == HudhudSettingsRules.Line.LOCAL_NONE) R.color.ink else R.color.text_muted))
+            when (now.button) {
+                HudhudSettingsRules.Button.NONE -> btnListen.visibility = View.GONE
+                HudhudSettingsRules.Button.ALLOW -> button(R.string.hudhud_mic_allow) { askForMic() }
+                HudhudSettingsRules.Button.DOWNLOAD -> button(R.string.hudhud_pack_download) {
+                    packAsked = this.ears.downloadPack(appTag())
+                    // A phone that will not download it after all does not have it.
+                    showListening(if (packAsked) HudhudSettingsRules.Ears.NEEDS_PACK else HudhudSettingsRules.Ears.NONE_HERE)
                 }
             }
         }
@@ -567,18 +701,27 @@ object HudhudVoiceSheet {
         private fun startTools() {
             startCheck()
             btnMicReport.setOnClickListener { showMicReport() }
-            rowTools.setOnClickListener { toggleTools() }
+            if (!HudhudCheck.available(ctx)) {
+                // The app from Google Play has one thing here: the row is that thing, not a shopkeeper's "testing tools" with one button in it.
+                tvToolsTitle.setText(R.string.hudhud_mic_report)
+                ivToolsChevron.visibility = View.GONE
+                rowTools.setOnClickListener { showMicReport() }
+                return
+            }
+            FoldState.show(rowTools, open = false)
+            rowTools.setOnClickListener { fold(rowTools, llTools, ivToolsChevron) }
         }
 
-        private fun toggleTools() {
-            val open = llTools.visibility != View.VISIBLE
-            llTools.visibility = if (open) View.VISIBLE else View.GONE
+        /** Opens or closes a fold: its row, what is under it and its chevron. What was just opened is brought into view, its row at the top. */
+        private fun fold(row: View, under: View, chevron: ImageView) {
+            val open = under.visibility != View.VISIBLE
+            under.visibility = if (open) View.VISIBLE else View.GONE
+            FoldState.show(row, open)
             val turn = if (open) 180f else 0f
-            ivToolsChevron.animate().cancel()
-            if (Motion.enabled(ctx)) ivToolsChevron.animate().rotation(turn).setDuration(TOOLS_TURN_MS).start()
-            else ivToolsChevron.rotation = turn
-            // What was just opened is brought into view, its row at the top.
-            if (open) (view as? NestedScrollView)?.let { scroll -> scroll.post { scroll.smoothScrollTo(0, rowTools.top) } }
+            chevron.animate().cancel()
+            if (Motion.enabled(ctx)) chevron.animate().rotation(turn).setDuration(TOOLS_TURN_MS).start()
+            else chevron.rotation = turn
+            if (open) scroll.post { scroll.smoothScrollTo(0, row.top) }
         }
 
         /** The owner's check of a test build (14 Nov 2026, [HudhudCheck]): the switch, the counts, Share and Clear. */
@@ -628,8 +771,7 @@ object HudhudVoiceSheet {
                     }
                 }
             }
-            btnCheckClear.setOnClickListener {
-                if (!stillOwner()) return@setOnClickListener
+            val clearNow = {
                 // On the process's own scope: the list is gone even if the sheet closes meanwhile; the count and the
                 // toast follow once it is.
                 AppScope.launch {
@@ -642,6 +784,37 @@ object HudhudVoiceSheet {
                     }
                 }
             }
+            // Asked first (23 Dec 2026): Clear stands beside Share, and one wrong tap lost every mark the owner had made.
+            btnCheckClear.setOnClickListener {
+                if (stillOwner()) ask(R.string.hudhud_check_clear, R.string.hudhud_check_clear_ask) { if (stillOwner()) clearNow() }
+            }
+            stackCheckButtons()
+        }
+
+        /** With larger text "Share the list" and "Clear the list" go one under the other, each with the whole width. */
+        private fun stackCheckButtons() {
+            val row = llCheckButtons as? LinearLayout ?: return
+            if (ctx.resources.configuration.fontScale < TextFit.STACK_SCALE) return
+            row.orientation = LinearLayout.VERTICAL
+            val gap = (10 * ctx.resources.displayMetrics.density).toInt()
+            for (i in 0 until row.childCount) {
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                if (i > 0) lp.topMargin = gap
+                row.getChildAt(i).layoutParams = lp
+            }
+        }
+
+        /** A question before something that cannot be taken back; [title] is also the button that does it. */
+        private fun ask(title: Int, words: Int, onYes: () -> Unit) {
+            if (host.isFinishing || host.isDestroyed) return
+            val dialog = MaterialAlertDialogBuilder(host)
+                .setTitle(title)
+                .setMessage(words)
+                .setPositiveButton(title) { _, _ -> if (!closed) onYes() }
+                .setNegativeButton(R.string.cancel, null)
+                .create()
+            DialogLife.bind(host, dialog)
+            runCatching { dialog.show() }
         }
 
         private var sharing = false

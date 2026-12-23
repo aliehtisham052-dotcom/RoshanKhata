@@ -324,7 +324,7 @@ fun BackupPasswordCard(dao: KhataDao) {
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        WrapRow {
             FluentButton(word(if (st is BackupPassword.State.Set) W.backup_pw_change else W.backup_pw_set), {
                 Gates.need(Access.Permission.BACKUP) { setting = true }
             }, kind = ButtonKind.STANDARD)

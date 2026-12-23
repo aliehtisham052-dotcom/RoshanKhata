@@ -30,6 +30,7 @@ import com.innovation313.roshankhata.data.SaleRegisterRow
 import com.innovation313.roshankhata.data.ShopSettings
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -47,7 +48,11 @@ private val REGISTER_PERIODS = listOf(ReportWindow.TODAY, ReportWindow.YESTERDAY
 internal data class RegisterAsk(val from: Long, val till: Long?)
 
 /** Both halves of the register, read together up to the same moment ([to]), with their totals. */
-internal class RegisterRead(val sales: List<SaleRegisterRow>, val purchases: List<PurchaseRegisterRow>, val to: Long) {
+internal class RegisterRead(
+    val sales: List<SaleRegisterRow>, val purchases: List<PurchaseRegisterRow>, val to: Long,
+    /** Sales the register leaves out because no goods were written, said under its total (BC-2508). */
+    val leftOut: com.innovation313.roshankhata.data.AmountOnlySales = com.innovation313.roshankhata.data.AmountOnlySales()
+) {
     val salesTotal = sales.sumOf { it.amount }
     val purchaseTotal = purchases.sumOf { it.lineAmount ?: 0.0 }
     val missing = purchases.count { it.rate == null }
@@ -80,6 +85,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     val walkIn = word(W.pos_walk_in)
     val noItems = word(W.register_bill_no_items)
     val sentBack = word(W.register_sent_back)
+    val sumWords = setOf(adjustment, noItems, sentBack)
     val asked = RegisterAsk(from, till)
     LaunchedEffect(asked, reload, again) {
         if (load !is LoadState.Ready) load = LoadState.Reading
@@ -87,7 +93,9 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         load = loadOrFail("Register") {
             withContext(Dispatchers.IO) {
                 // Walk-in counter tickets too (22 Oct 2026, the review), each with its batch.
-                Windowed(asked, RegisterRead(dao.registerSales(asked.from, to, adjustment, walkIn), dao.registerPurchases(asked.from, to, adjustment, noItems, sentBack), to))
+                Windowed(asked, RegisterRead(dao.registerSales(asked.from, to, adjustment, walkIn), dao.registerPurchases(asked.from, to, adjustment, noItems, sentBack), to,
+                    // The register's last moment is in it; the shared figure ends before its own.
+                    dao.amountOnlySalesBetween(asked.from, to + 1)))
             }
         }
     }
@@ -109,14 +117,14 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         s.itemName?.takeIf { it.isNotBlank() }, s.quantity?.let { Format.qty(it, s.unit) },
         s.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
         s.company?.takeIf { it.isNotBlank() }, s.refNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }
-    ).joinToString(" · ")
+    ).dotted()
     fun buySub(p: PurchaseRegisterRow) = listOfNotNull(
         // A row for a whole bill, a difference or goods sent back counts no goods of its own: no "1 @ …".
-        p.itemName, p.unit?.let { Format.qty(p.quantity, it) }, p.rate?.takeIf { p.unit != null }?.let { "@ " + Format.money(it) },
+        p.itemName, Format.qty(p.quantity, p.unit).takeIf { !p.isSum(sumWords) }, p.rate?.takeIf { !p.isSum(sumWords) }?.let { "@ " + Format.money(it) },
         p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
         p.expiryDate?.let { words.text(W.pdf_reg_expiry, DateWords.formatter("d MMM yyyy").format(Date(it))) },
         p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, Format.ltr(it)) }
-    ).joinToString(" · ")
+    ).dotted()
 
     val style = com.innovation313.roshankhata.data.RegisterStyle.of(LocalTrade.current.chosen)
     FluentPage(word(W.register_title), windowLabel, scroll = false, actions = {
@@ -127,7 +135,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
             scope.launch {
                 exportSheet(dao, words.text(W.register_title) + " · " + dayFmt.format(Date(l.window.from)) + " – " + dayFmt.format(Date(l.rows.to))) {
                     StatementPrint.show(
-                        RegisterPrint(words, rtl, shopName ?: words.text(W.app_name), identity, l.window.from, l.rows.to, l.rows.sales, l.rows.purchases, style = style),
+                        RegisterPrint(words, rtl, shopName ?: words.text(W.app_name), identity, l.window.from, l.rows.to, l.rows.sales, l.rows.purchases, style = style, leftOut = l.rows.leftOut),
                         words.text(W.register_title)
                     )
                 }
@@ -153,10 +161,11 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
             // In ink: what was sold is no debt (it wore the red of money owed).
             FigureCard(word(W.pdf_reg_total_sales), Format.money(salesTotal), c.ink, Modifier.weight(1f),
                 under = word(W.pdf_reg_sales_lines) + ": " + sales.size, icon = "ic_arrow_gave", tint = Look.getTint)
-            FigureCard(word(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), Look.accent, Modifier.weight(1f),
+            FigureCard(word(W.pdf_reg_total_purchases), Format.ltr(Format.signedIfNegative(purchaseTotal)), Look.accent, Modifier.weight(1f),
                 under = if (missing > 0) plural(WP.register_missing_rate, missing, missing) else word(W.pdf_reg_purchase_lines) + ": " + purchases.size,
                 icon = "ic_arrow_got", tint = Look.accentTint)
         }
+        shown.rows.leftOut.takeIf { it.any }?.let { Text(registerLeftOut(words, it), fade, color = c.inkSoft, fontSize = 13.sp) }
         if (shown.rows.isEmpty) {
             EmptyState("ic_register_sales", word(W.register_empty), null, Modifier.weight(1f))
         } else ListCard(fade.weight(1f)) {
@@ -167,10 +176,10 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
                 if (sales.isNotEmpty()) item(key = "sales-total") { RegTotal(word(W.pdf_reg_total_sales), Format.money(salesTotal)) }
                 item(key = "purchases") { RegHeading(word(W.pdf_reg_section_purchases), word(W.pdf_reg_col_supplier)) }
                 if (purchases.isEmpty()) item(key = "no-purchases") { RegNote(word(W.pdf_reg_no_purchases)) }
-                items(purchases) { p -> RegLine(rowDay.format(Date(p.date)), p.supplierName, buySub(p), p.lineAmount?.let { Format.signedIfNegative(it) }) }
+                items(purchases) { p -> RegLine(rowDay.format(Date(p.date)), p.supplierName, buySub(p), p.lineAmount?.let { Format.ltr(Format.signedIfNegative(it)) }) }
                 if (purchases.isNotEmpty()) item(key = "purchase-total") {
-                    RegTotal(word(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal))
-                    if (missing > 0) RegNote(word(W.pdf_reg_missing_rate, missing))
+                    RegTotal(word(W.pdf_reg_total_purchases), Format.ltr(Format.signedIfNegative(purchaseTotal)))
+                    if (missing > 0) RegNote(plural(WP.register_missing_rate, missing, missing))
                 }
             }
         }
@@ -178,6 +187,10 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     if (picking) TwoDayPicker(from, till, onWindow = { s, e -> from = s; till = e; period = ReportWindow.CUSTOM }, onRefused = { refused = true }, onClose = { picking = false })
     if (refused) TellDialog(word(W.register_title), word(W.invalid_range), { refused = false })
 }
+
+/** "Not counted here: ..." for the page and the paper. */
+internal fun registerLeftOut(words: Words, out: com.innovation313.roshankhata.data.AmountOnlySales): String =
+    words.text(W.register_left_out, out.count, Format.moneyLtr(out.total))
 
 /** How a line's day is written in a window from [from] to [to]: with its year when the two differ in it. */
 internal fun registerDayPattern(from: Long, to: Long): String =

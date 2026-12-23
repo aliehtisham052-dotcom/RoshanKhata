@@ -42,6 +42,7 @@
             android:dropDownVerticalOffset="4dp"
             android:id="@+id/etRowName"
             style="@style/EditorField"
+            android:textAlignment="viewStart"
             android:layout_width="0dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
@@ -114,6 +115,7 @@
             <EditText
                 android:id="@+id/etRowUnit"
                 style="@style/EditorField"
+                android:textAlignment="viewStart"
                 android:layout_marginTop="2dp"
                 android:imeOptions="actionNext"
                 android:inputType="text"
@@ -181,7 +183,7 @@
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
 
-            <TextView
+            <com.innovation313.roshankhata.ui.WholeTextView
                 android:id="@+id/tvRowTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

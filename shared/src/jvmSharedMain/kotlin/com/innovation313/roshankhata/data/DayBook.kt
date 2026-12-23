@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 
@@ -68,12 +70,12 @@ object DayBook {
         val out = ArrayList<Row>()
         dao.dayBookEntries(from, to).forEach { e ->
             out += Row(e.timestamp, if (e.isGiven) Kind.GAVE else Kind.GOT, e.partyName, e.paymentMethod, e.amount,
-                listOfNotNull(e.entryNumber.takeIf { it.isNotBlank() }, e.note?.takeIf { it.isNotBlank() }).joinToString(" · ").ifEmpty { null },
+                listOfNotNull(e.entryNumber.takeIf { it.isNotBlank() }, e.note?.takeIf { it.isNotBlank() }).dotted().ifEmpty { null },
                 loan = e.isQarzeHasna, opening = e.entryKind == EntryKind.OPENING, ref = e.id, customer = e.isCustomer)
         }
         dao.cashbookRowsBetween(from, to).forEach { c ->
             out += Row(c.timestamp, if (c.isIncome) Kind.CASH_IN else Kind.CASH_OUT, c.category, c.paymentMethod, c.amount,
-                listOfNotNull(c.paymentRef?.takeIf { it.isNotBlank() }, c.note?.takeIf { it.isNotBlank() }).joinToString(" · ").ifEmpty { null }, ref = c.id)
+                listOfNotNull(c.paymentRef?.takeIf { it.isNotBlank() }, c.note?.takeIf { it.isNotBlank() }).dotted().ifEmpty { null }, ref = c.id)
         }
         dao.cashBillsBetween(from, to).forEach { b ->
             out += Row(b.createdAt, Kind.BILL_PAID, b.partyName, PaymentMethod.CASH, b.totalAmount, b.billNumber?.takeIf { it.isNotBlank() }, ref = b.id)
@@ -96,7 +98,7 @@ object DayBook {
         fun b(t: String) = if (bold) "*$t*" else t
         val out = StringBuilder()
         if (shop.isNotBlank()) out.append(b(shop)).append('\n')
-        out.append(b(words.text(W.z_title) + " \u00b7 " + date))
+        out.append(b(words.text(W.z_title) dot date))
         report?.let { r ->
             r.sections(words, money, time).forEach { sec ->
                 out.append("\n\n").append(b(sec.title))
@@ -111,7 +113,7 @@ object DayBook {
         out.append("\n\n").append(b(entriesHeading))
         rows.forEach { r ->
             out.append('\n').append(listOfNotNull(time(r.at), whoText(words, r).takeIf { it.isNotBlank() }, kindText(words, r), money(r.amount))
-                .joinToString(" \u00b7 "))
+                .dotted())
         }
         return out.toString()
     }
@@ -132,7 +134,7 @@ object DayBook {
             if (r.opening) words.text(W.pdf_stmt_opening) else null,
             // A bill or a staff payment is cash by its own rule: the way is not said twice.
             r.method?.takeIf { r.kind != Kind.BILL_PAID && r.kind != Kind.STAFF_PAID }?.let { PaymentMethod.label(words, it) }
-        ).joinToString(" · ")
+        ).dotted()
     }
 
     /** Who, in the owner's words: the counter's own cashbook categories in his language, the rest as written. */

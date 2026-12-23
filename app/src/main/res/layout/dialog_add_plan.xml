@@ -71,12 +71,11 @@
             android:inputType="phone"
             android:imeOptions="actionNext" />
 
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvPlanTotalResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/brand_green_text"
             android:textDirection="ltr"
@@ -104,12 +103,11 @@
             android:inputType="phone"
             android:imeOptions="actionNext" />
 
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvPlanInstallmentResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/brand_green_text"
             android:textDirection="ltr"
@@ -130,6 +128,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPlanDueDate"
+            android:textAllCaps="false"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"

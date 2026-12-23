@@ -34,19 +34,17 @@
             android:id="@+id/tvHudRowSub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/text_muted"
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>
 
-    <TextView
+    <com.innovation313.roshankhata.ui.WholeTextView
         android:id="@+id/tvHudRowFigure"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:maxLines="1"
         android:textColor="@color/brand_green_text"
         android:textSize="15sp"
         android:textStyle="bold" />

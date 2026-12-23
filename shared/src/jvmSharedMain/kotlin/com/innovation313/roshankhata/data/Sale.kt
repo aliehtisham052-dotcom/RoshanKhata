@@ -294,12 +294,6 @@ object SaleMath {
         return Totals(subtotal, disc, taxable, tax, LineMath.round(grand - exact), LineMath.round(grand), included)
     }
 
-    /** The tax already inside [amount] at [rate] per cent, r / (100 + r) of it, in decimals and rounded once (RK-017). */
-    private fun taxInside(amount: Double, rate: Double): Double {
-        val r = BigDecimal.valueOf(rate)
-        return BigDecimal.valueOf(amount).multiply(r).divide(r.add(BigDecimal(100)), LineMath.scale(), RoundingMode.HALF_UP).toDouble()
-    }
-
     /**
      * Each live line's tax (schema 36), in line order: the bill discount is
      * shared over the lines by their worth first. A line with its own rate:
@@ -309,15 +303,20 @@ object SaleMath {
      */
     fun lineTaxes(lines: List<SaleItem>, discount: Double, taxPercent: Double?): List<Double> {
         val live = lines.filter { !it.isDeleted }
-        val subtotal = live.sumOf { it.lineTotal }
-        val share = if (subtotal > 0.0) ((subtotal - discount.coerceIn(0.0, subtotal)) / subtotal) else 0.0
+        val subtotal = LineMath.round(live.sumOf { it.lineTotal })
+        if (subtotal <= 0.0) return live.map { 0.0 }
+        val kept = BigDecimal.valueOf(subtotal).subtract(BigDecimal.valueOf(discount.coerceIn(0.0, subtotal)))
+        // Line x what the discount left / subtotal x rate / 100 (or / (100 + rate) inside a price), multiplied out in decimals and
+        // divided once (BC-2791): 850 of a 1,200 ticket less 10 at 18% is 151.725, and by way of a binary share it lost its half coin.
+        fun tax(l: SaleItem, rate: Double, over: BigDecimal): Double = BigDecimal.valueOf(l.lineTotal).multiply(kept).multiply(BigDecimal.valueOf(rate))
+            .divide(BigDecimal.valueOf(subtotal).multiply(over), LineMath.scale(), RoundingMode.HALF_UP).toDouble()
+        val hundred = BigDecimal(100)
         return live.map { l ->
-            val base = l.lineTotal * share
             val r = l.taxRate?.takeIf { it > 0.0 }
             when {
-                r != null && l.taxIncluded == true -> taxInside(base, r)
-                r != null -> Money.percentOf(base, r)
-                taxPercent != null && taxPercent > 0.0 -> Money.percentOf(base, taxPercent)
+                r != null && l.taxIncluded == true -> tax(l, r, hundred.add(BigDecimal.valueOf(r)))
+                r != null -> tax(l, r, hundred)
+                taxPercent != null && taxPercent > 0.0 -> tax(l, taxPercent, hundred)
                 else -> 0.0
             }
         }
@@ -561,6 +560,8 @@ object AuditAction {
     const val CHEQUE_BOUNCED = "cheque_bounced"
     const val CHEQUE_CANCELLED = "cheque_cancelled"
     const val CHEQUE_REOPENED = "cheque_reopened"
+    /** A cleared cheque's clearing taken back ([KhataDao.takeBackClearing], 23 Dec 2026): refId the cheque, detail its amount and whose PIN allowed it. */
+    const val CHEQUE_UNCLEARED = "cheque_uncleared"
     const val BIN_RESTORED = "bin_restored"
     const val BIN_PURGED = "bin_purged"
     const val BIN_EMPTIED = "bin_emptied"
@@ -575,6 +576,8 @@ object AuditAction {
     const val IMPORT = "import"
     const val BILL_DELETED = "bill_deleted"
     const val BILL_EDITED = "bill_edited"
+    /** A line taken off a supplier's bill ([KhataDao.removeBillItemAudited], 23 Dec 2026): refId the bill, detail the goods. */
+    const val BILL_LINE_REMOVED = "bill_line_removed"
     /** The documents (schema 40, 29 Oct 2026): a step taken, a customer's yes, a document dropped. */
     const val DOC_ADDED = "doc_added"
     const val DOC_EDITED = "doc_edited"

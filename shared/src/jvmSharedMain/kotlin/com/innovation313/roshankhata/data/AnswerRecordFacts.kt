@@ -2,6 +2,8 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.screens.AuditNames
@@ -78,7 +80,7 @@ internal object AnswerRecordFacts {
             due < -Money.halfCoin -> c.getString(W.staff_overpaid, AnswerBook.money(-due))
             else -> c.getString(W.staff_settled)
         }
-        return AnswerCard(if (due > Money.halfCoin) Mood.CARE else Mood.GOOD, label = p.name + " · " + title, figure = AnswerBook.money(abs(due)),
+        return AnswerCard(if (due > Money.halfCoin) Mood.CARE else Mood.GOOD, label = p.name dot title, figure = AnswerBook.money(abs(due)),
             lines = listOfNotNull(
                 c.getString(W.staff_salary_line, AnswerBook.money(p.monthlySalary)),
                 c.getString(W.staff_money, AnswerBook.money(m.earned), AnswerBook.money(m.advances), AnswerBook.money(m.paid)),
@@ -108,7 +110,7 @@ internal object AnswerRecordFacts {
             ),
             rows = pays.take(AnswerFacts.TOP).map { pay ->
                 val kind = c.getString(if (pay.kind == Payroll.ADVANCE) W.staff_advance else W.hudhud_l_salary_paid)
-                val sub = listOfNotNull(kind, AnswerFacts.dayOf(c, pay.timestamp), pay.note?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                val sub = listOfNotNull(kind, AnswerFacts.dayOf(c, pay.timestamp), pay.note?.takeIf { it.isNotBlank() }).dotted()
                 Row(0, names[pay.staffId] ?: "", AnswerBook.money(pay.amount), sub, open = ScreenId.STAFF)
             },
             open = ScreenId.STAFF, money = true)
@@ -146,8 +148,8 @@ internal object AnswerRecordFacts {
         if (people.size == 1) {
             val p = people.first()
             val mine = marks.filter { it.staffId == p.id }.sortedByDescending { it.day }
-            if (mine.isEmpty()) return AnswerCard(Mood.GOOD, label = p.name + " · " + title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
-            return AnswerCard(Mood.CALM, label = p.name + " · " + title,
+            if (mine.isEmpty()) return AnswerCard(Mood.GOOD, label = p.name dot title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
+            return AnswerCard(Mood.CALM, label = p.name dot title,
                 figure = mine.count { it.status != Payroll.PRESENT }.toString(),
                 rows = mine.take(AnswerFacts.TOP * 2).map { Row(0, AnswerFacts.dayOf(c, it.day), "", statusWord(c, it.status), open = ScreenId.STAFF) },
                 open = ScreenId.STAFF)
@@ -244,7 +246,7 @@ internal object AnswerRecordFacts {
             mine.firstOrNull()?.let { AnswerFacts.line(c, W.hudhud_l_last_instalment, AnswerFacts.dayOf(c, it.paidAt)) },
             p.note?.takeIf { it.isNotBlank() }
         )
-        return AnswerCard(if (p.isClosed) Mood.GOOD else Mood.CALM, label = (name ?: p.partyName) + " · " + label,
+        return AnswerCard(if (p.isClosed) Mood.GOOD else Mood.CALM, label = (name ?: p.partyName) dot label,
             figure = if (money && !p.isClosed) AnswerBook.money(p.remaining) else null, lines = lines,
             rows = mine.take(AnswerFacts.TOP).map { Row(0, AnswerFacts.dayOf(c, it.paidAt), if (money) AnswerBook.money(it.amount) else "", it.note?.takeIf { n -> n.isNotBlank() }, open = ScreenId.PLANS) },
             open = ScreenId.PLANS, money = true)
@@ -280,7 +282,7 @@ internal object AnswerRecordFacts {
         }
         val money = reports()
         fun count(status: Int, word: String) = list.count { it.status == status }.takeIf { it > 0 }?.let { AnswerFacts.line(c, word, it.toString()) }
-        return AnswerCard(if (list.any { it.status == ChequeStatus.BOUNCED }) Mood.CARE else Mood.CALM, label = (name ?: list.first().partyName) + " · " + label,
+        return AnswerCard(if (list.any { it.status == ChequeStatus.BOUNCED }) Mood.CARE else Mood.CALM, label = (name ?: list.first().partyName) dot label,
             figure = list.size.toString(),
             lines = listOfNotNull(count(ChequeStatus.PENDING, W.cheque_pending), count(ChequeStatus.CLEARED, W.cheque_cleared),
                 count(ChequeStatus.BOUNCED, W.cheque_bounced), count(ChequeStatus.CANCELLED, W.cheque_cancelled)),
@@ -309,7 +311,7 @@ internal object AnswerRecordFacts {
                 status, row?.settledAt?.takeIf { ch.status != ChequeStatus.PENDING }?.let { c.getString(W.hudhud_l_settled_on, AnswerFacts.dayOf(c, it)) },
                 row?.note?.takeIf { money && it.isNotBlank() }?.take(NOTE_MAX)
             )
-            Row(ch.partyId, ch.partyName, if (money) AnswerBook.money(ch.amount) else "", sub.joinToString(" · "))
+            Row(ch.partyId, ch.partyName, if (money) AnswerBook.money(ch.amount) else "", sub.dotted())
         }
     }
 
@@ -337,7 +339,7 @@ internal object AnswerRecordFacts {
             val amount = a.detail?.takeIf { a.action in AMOUNT }?.let { d -> AuditNames.amount(d.substringBefore(' '))?.let { AnswerBook.money(it) } }
             val by = c.getString(W.audit_by, a.user?.takeIf { it.isNotBlank() } ?: c.getString(W.access_owner))
             Row(0, auditActionName(words, a, names), AnswerFacts.whenOf(c, a.timestamp),
-                listOfNotNull(table, who, amount, by).joinToString(" \u00B7 "), open = ScreenId.AUDIT)
+                listOfNotNull(table, who, amount, by).dotted(), open = ScreenId.AUDIT)
         }
     }
 

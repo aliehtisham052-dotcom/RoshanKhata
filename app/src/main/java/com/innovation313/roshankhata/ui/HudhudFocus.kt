@@ -26,13 +26,18 @@ class HudhudFocus(
     private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private var held = false
 
+    /** Whether Android really gave the sound: held, not only asked for (a call holds it: refused). */
+    var granted = false
+        private set
+
     // Focus lost to another app (22 Dec 2026, BC-1599: it was ignored, and he spoke or listened over a call). Which loss matters is the sheet's
     // to say: the phone's own recogniser takes the focus for a while too. Regained: nothing to do.
     private val onChange = AudioManager.OnAudioFocusChangeListener { change ->
         if (!held) return@OnAudioFocusChangeListener
         when (change) {
-            AudioManager.AUDIOFOCUS_LOSS -> onLost(true)
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> onLost(false)
+            AudioManager.AUDIOFOCUS_LOSS -> { granted = false; onLost(true) }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { granted = false; onLost(false) }
+            AudioManager.AUDIOFOCUS_GAIN -> granted = true
         }
     }
 
@@ -59,7 +64,7 @@ class HudhudFocus(
     @Suppress("DEPRECATION")
     private fun take() {
         val a = audio ?: return
-        val granted = runCatching {
+        granted = runCatching {
             if (Build.VERSION.SDK_INT >= 26) a.requestAudioFocus(request as AudioFocusRequest)
             else a.requestAudioFocus(onChange, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         }.getOrDefault(AudioManager.AUDIOFOCUS_REQUEST_FAILED) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
@@ -73,6 +78,7 @@ class HudhudFocus(
     fun release() {
         if (!held) return
         held = false
+        granted = false
         val a = audio ?: return
         runCatching {
             if (Build.VERSION.SDK_INT >= 26) a.abandonAudioFocusRequest(request as AudioFocusRequest)

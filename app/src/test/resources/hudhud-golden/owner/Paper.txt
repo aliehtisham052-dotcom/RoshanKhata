@@ -7,11 +7,11 @@ line: Bill date: <date>
 line: Added on: <date>
 line: Bill total: Rs 264,000
 line: Goods
-line: 50 bag — Urea · Batch: U-01 · × Rs 3,500
-line: 10 bag — DAP · Batch: D-01 · × Rs 8,500
-line: 100 packet — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
+line: 50 bags — Urea · Batch: U-01 · × Rs 3,500
+line: 10 bags — DAP · Batch: D-01 · × Rs 8,500
+line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
 open: BillsActivity
-speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Bill total: Rs 264,000. Goods. 50 bag — Urea, Batch: It's on the screen, times Rs 3,500. 10 bag — DAP, Batch: It's on the screen, times Rs 8,500. 100 packet — Paracetamol, Batch: It's on the screen, Expiry date: <date>, times Rs 40.
+speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Bill total: Rs 264,000. Goods. 50 bags — Urea, Batch: It's on the screen, times Rs 3,500. 10 bags — DAP, Batch: It's on the screen, times Rs 8,500. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>, times Rs 40.
 speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. [an amount left out]
 ask: Paper(of=BILL, ids=[])
 secret: B-101
@@ -28,9 +28,9 @@ line: Supplier: Tariq Butt
 line: Status: Sent
 line: Date: <date>
 line: Goods
-line: 20 bag — Urea × Rs 3,500
+line: 20 bags — Urea × Rs 3,500
 open: OrdersActivity
-speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bag — Urea times Rs 3,500.
+speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea times Rs 3,500.
 speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. [an amount left out]
 ask: Paper(of=ORDER, ids=[])
 secret: PO-000001
@@ -60,12 +60,12 @@ line: Urea season scheme
 line: Company: Green Field Co.
 line: <date> – <date>
 line: Targets and rewards
-line: 50 bag → Rs 5,000
-line: Bought so far: 0 bag
+line: 50 bags → Rs 5,000
+line: Bought so far: 0 bags
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
-speech: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bag, then Rs 5,000. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>.
-speechHidden: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>. [an amount left out]
+speech: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bags, then Rs 5,000. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>.
+speechHidden: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>. [an amount left out]
 ask: Paper(of=SCHEMES, ids=[])
 
 === Paper(of=BILL, ids=[3])
@@ -77,11 +77,11 @@ line: Bill date: <date>
 line: Added on: <date>
 line: Bill total: Rs 264,000
 line: Goods
-line: 50 bag — Urea · Batch: U-01 · × Rs 3,500
-line: 10 bag — DAP · Batch: D-01 · × Rs 8,500
-line: 100 packet — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
+line: 50 bags — Urea · Batch: U-01 · × Rs 3,500
+line: 10 bags — DAP · Batch: D-01 · × Rs 8,500
+line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
 open: BillsActivity
-speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Bill total: Rs 264,000. Goods. 50 bag — Urea, Batch: It's on the screen, times Rs 3,500. 10 bag — DAP, Batch: It's on the screen, times Rs 8,500. 100 packet — Paracetamol, Batch: It's on the screen, Expiry date: <date>, times Rs 40.
+speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Bill total: Rs 264,000. Goods. 50 bags — Urea, Batch: It's on the screen, times Rs 3,500. 10 bags — DAP, Batch: It's on the screen, times Rs 8,500. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>, times Rs 40.
 speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. [an amount left out]
 ask: Paper(of=BILL, ids=[3])
 secret: B-101
@@ -98,9 +98,9 @@ line: Supplier: Tariq Butt
 line: Status: Sent
 line: Date: <date>
 line: Goods
-line: 20 bag — Urea × Rs 3,500
+line: 20 bags — Urea × Rs 3,500
 open: OrdersActivity
-speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bag — Urea times Rs 3,500.
+speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea times Rs 3,500.
 speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. [an amount left out]
 ask: Paper(of=ORDER, ids=[3])
 secret: PO-000001
@@ -130,11 +130,11 @@ line: Urea season scheme
 line: Company: Green Field Co.
 line: <date> – <date>
 line: Targets and rewards
-line: 50 bag → Rs 5,000
-line: Bought so far: 0 bag
+line: 50 bags → Rs 5,000
+line: Bought so far: 0 bags
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
-speech: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bag, then Rs 5,000. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>.
-speechHidden: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>. [an amount left out]
+speech: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bags, then Rs 5,000. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>.
+speechHidden: Company schemes: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>. [an amount left out]
 ask: Paper(of=SCHEMES, ids=[3])
 

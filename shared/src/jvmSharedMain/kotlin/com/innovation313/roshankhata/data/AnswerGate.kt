@@ -27,7 +27,7 @@ object AnswerGate {
 
     fun settings() = Access.can(Access.Permission.SETTINGS)
 
-    /** The owner or a manager: Hudhud's own settings on this device (22 Dec 2026): his voice, his pace, matters of faith. */
+    /** The owner or a manager: Hudhud's own settings on this device (22 Dec 2026): his voice, his pace, matters of faith, what he calls the owner (23 Dec). */
     fun hudhud() = Access.can(Access.Permission.HUDHUD)
 
     /** The Backup screen's own gate (D18, 15 Dec 2026): the owner's alone (Access.OWNER_ONLY), so a manager is refused it too. */

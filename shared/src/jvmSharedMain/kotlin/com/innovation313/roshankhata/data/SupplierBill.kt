@@ -386,4 +386,11 @@ data class PurchaseRegisterRow(
 ) {
     /** Quantity times rate, or null when no rate was ever entered. */
     val lineAmount: Double? get() = rate?.let { quantity * it }
+
+    /**
+     * This row stands for a sum, not for goods counted (a bill's difference, a bill with no items, goods sent back;
+     * [KhataDao.registerPurchases]): its quantity of one and its rate are only the sum's, so neither is written. [sumWords] are
+     * those rows' three names. Goods bought with no unit written still have their quantity and rate (BC-2502).
+     */
+    fun isSum(sumWords: Set<String>): Boolean = unit == null && itemName in sumWords
 }

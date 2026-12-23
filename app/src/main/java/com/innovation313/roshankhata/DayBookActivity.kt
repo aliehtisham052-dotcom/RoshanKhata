@@ -51,7 +51,7 @@ class DayBookActivity : BaseActivity() {
             // Off until the day's own figures are read (22 Dec 2026, RK-128): a tap before that did nothing, unsaid.
             handOut = listOf(
                 menu.add(R.string.share).setOnMenuItemClickListener { share(); true },
-                menu.add(R.string.print_receipt).setOnMenuItemClickListener { print(); true }
+                menu.add(R.string.print_short).setOnMenuItemClickListener { print(); true }
             )
             show(null)
         }
@@ -62,7 +62,7 @@ class DayBookActivity : BaseActivity() {
         dayShown = start.coerceAtMost(today)
         findViewById<ComposeView>(R.id.dayBookCompose).setContent {
             var day by androidx.compose.runtime.remember { mutableLongStateOf(dayShown) }
-            RoshanTheme(dark = dark) {
+            RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) {
                     DayBookScreen(dao, day, onDay = { d -> day = d; dayShown = d; show(null) },
                         // No figures: the read failed, and a day that could not be read is not handed out as an empty one.

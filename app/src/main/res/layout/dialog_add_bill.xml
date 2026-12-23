@@ -132,13 +132,12 @@
         <!-- The total is written on the app's calculator pad (21 Oct), shown
              while the total has the focus (CalcPad.bindAll); the running
              total of a sum sits under the box. -->
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvBillTotalResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginTop="2dp"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/brand_green_text"
             android:textDirection="ltr"

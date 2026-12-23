@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.data
 import com.innovation313.roshankhata.data.AnswerCard.Mood
 import com.innovation313.roshankhata.data.AnswerCard.Row
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 
 /**
@@ -40,7 +41,7 @@ object AnswerQ {
         val g = found.first()
         val window = ask.window
         val (from, to) = if (window == null) 0L to Long.MAX_VALUE else MonthWindow.done(window, c.now())
-        val label = p.name + " · " + g.name + (window?.let { " · " + c.getString(AnswerBook.windowWord(it)) } ?: "")
+        val label = p.name dot g.name dot window?.let { c.getString(AnswerBook.windowWord(it)) }
         fun none() = AnswerCard(Mood.CALM, label = label,
             lines = listOf(c.getString(if (window == null) W.hudhud_took_none else W.hudhud_took_none_span,
                 Format.isolate(p.name), Format.isolate(g.name))),

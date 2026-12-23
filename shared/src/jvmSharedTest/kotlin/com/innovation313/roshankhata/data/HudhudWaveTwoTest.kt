@@ -93,7 +93,8 @@ class HudhudWaveTwoTest {
         // Only last month is everyone's month (D62's own sentence); this month or week with no name stays the dues (M21's pin).
         for (s in listOf("is mahine ki tankhwah", "is hafte ki tankhwah")) assertFalse(s, read(s) is Ask.Record)
         for (s in listOf("Waseem ko 5000 tankhwah di", "Javed ko 8000 salary di"))
-            assertEquals(s, Ask.Record(Hudhud.RecordFacet.STAFF_PAID, listOf(if (s.startsWith("W")) 500L else 501L)), read(s))
+            // The business suite (23 Dec 2026): pay said as given is answered with where it is entered, not with the list of what was paid; nothing is written.
+            assertEquals(s, Ask.About(Hudhud.AboutTopic.STAFF_PAY_ENTRY), read(s))
     }
 
     @Test fun `the leave split keeps absent, paid leave and half days apart`() {

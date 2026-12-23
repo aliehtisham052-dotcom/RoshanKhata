@@ -37,6 +37,8 @@ import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.ZReport
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
@@ -58,11 +60,11 @@ fun DayBookRow(r: DayBook.Row, modifier: Modifier = Modifier) {
         Column(Modifier.weight(1f)) {
             Text(Format.isolate(DayBook.whoText(words, r)), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(time, DayBook.kindText(words, r), r.detail?.let { Format.isolate(it) }).joinToString("  ·  "),
+            Text(listOfNotNull(time, DayBook.kindText(words, r), r.detail?.let { Format.isolate(it) }).dotted("  ·  "),
                 color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(10.dp))
-        Text(Format.money(r.amount), color = if (r.isIn) c.iOwe else c.owedToMe, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+        Text(Format.money(r.amount), Modifier.lastDigit().wholeFigure(), color = if (r.isIn) c.iOwe else c.owedToMe, fontSize = 15.sp, fontWeight = FontWeight.Bold,
             maxLines = 1, softWrap = false)
     }
 }
@@ -96,7 +98,7 @@ fun DayBookScreen(
     val today = DayCloseMath.dayOf(System.currentTimeMillis())
     val previous = word(W.previous_day)
     val next = word(W.next_day)
-    LazyColumn(modifier.fillMaxSize().background(c.pageBg), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+    FigureColumns(day) { LazyColumn(modifier.fillMaxSize().background(c.pageBg), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
         item(key = "day") {
             // The day between its two steps; each arrow points the way its day lies in the reader's direction. ‹ and ›
             // are mirrored by the text itself in a right-to-left page (Unicode's Bidi_Mirrored), so they are never
@@ -121,7 +123,7 @@ fun DayBookScreen(
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(k, Modifier.weight(1f), color = if (k.startsWith("  ")) c.inkSoft else c.ink, fontSize = 14.sp)
                             Spacer(Modifier.width(8.dp))
-                            Text(v, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                            Text(Format.figure(v), Modifier.lastDigit(1).wholeFigure(), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                     }
                     if (r.counted == null) Text(word(W.z_no_close), Modifier.padding(top = 6.dp), color = c.textMuted, fontSize = 12.sp)
@@ -142,7 +144,7 @@ fun DayBookScreen(
                 }
             }
         }
-    }
+    } }
 }
 
 /** One day as it was read: its figures and its rows together, never one without the other. */
@@ -154,8 +156,8 @@ private fun dayWords(day: Long, today: Long, words: com.innovation313.roshankhat
     val noon = DayCloseMath.startOf(day) + 12L * 60 * 60 * 1000
     val date = Format.dateOnly(noon)
     return when (day) {
-        today -> words.text(W.range_today) + " · " + date
-        today - 1 -> words.text(W.range_yesterday) + " · " + date
+        today -> words.text(W.range_today) dot date
+        today - 1 -> words.text(W.range_yesterday) dot date
         else -> date
     }
 }

@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.screens.lastDigit
 import com.innovation313.roshankhata.data.audit
 import com.innovation313.roshankhata.data.auditAmount
 import com.innovation313.roshankhata.data.AuditAction as AuditActs
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
@@ -42,6 +44,8 @@ import com.innovation313.roshankhata.data.PaymentRef
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.plural
@@ -150,11 +154,15 @@ fun CashbookPane(
     LaunchedEffect(income, expense, last, lineCount) {
         drawer = withContext(Dispatchers.IO) { runCatching { DayCloseMath.drawerByTheBooks(dao).expected }.getOrNull() }
     }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    // At twice the text size on a laptop the figures and the buttons left the list one line of its head: then the whole
+    // page scrolls, and the list keeps a height of its own (BC-2586).
+    val tight = maxHeight / androidx.compose.ui.platform.LocalDensity.current.fontScale < 300.dp
     FluentPage(
         word(W.cashbook),
         // The COUNTED figure, as the phone says it (8 Nov 2026, the owner's test: it showed the difference, with a "+").
-        last?.let { word(W.dayclose_last, Format.dateOnly(it.closedAt), totalsGate.shown(Format.signedIfNegative(it.counted))) } ?: word(W.cashbook_subtitle),
-        scroll = false,
+        last?.let { word(W.dayclose_last, Format.dateOnly(it.closedAt), totalsGate.shown(Format.ltr(Format.signedIfNegative(it.counted)))) } ?: word(W.cashbook_subtitle),
+        scroll = tight,
         actions = {
             // The day's profit and the till's difference are the shop's figures (23 Oct 2026, the review).
             if (advanced) FluentButton(word(W.z_title), { Gates.need(com.innovation313.roshankhata.data.Access.Permission.REPORTS) { reporting = true } }, kind = ButtonKind.STANDARD, icon = "ic_print")
@@ -173,9 +181,9 @@ fun CashbookPane(
             FigureCard(word(W.cash_in), totalsGate.shown(Format.money(income)), Look.accent, look.weight(1f), icon = "ic_arrow_got", tint = Look.accentTint)
             FigureCard(word(W.cash_out), totalsGate.shown(Format.money(expense)), c.owedToMe, look.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint)
             // With its sign (21 Oct 2026): more out than in printed as a plain, positive figure.
-            FigureCard(word(W.cash_net), totalsGate.shown(Format.signedTotal(net)), if (totalsGate.open && net < 0) c.owedToMe else c.ink, look.weight(1f), icon = "ic_tile_cashbook", tint = Look.subtle)
+            FigureCard(word(W.cash_net), totalsGate.shown(Format.ltr(Format.signedTotal(net))), if (totalsGate.open && net < 0) c.owedToMe else c.ink, look.weight(1f), icon = "ic_tile_cashbook", tint = Look.subtle)
             FigureCard(
-                word(W.z_expected), totalsGate.shown(drawer?.let { Format.signedIfNegative(it) } ?: "…"), c.ink, look.weight(1f),
+                word(W.z_expected), totalsGate.shown(drawer?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "…"), c.ink, look.weight(1f),
                 under = if (last == null) word(W.dayclose_never) else null, icon = "ic_check_plain", tint = Look.warnTint
             )
         }
@@ -184,9 +192,10 @@ fun CashbookPane(
             WayButton(word(W.cash_income), null, "ic_arrow_got", c.brandGreen, Modifier.weight(1f)) { adding = true }
             WayButton(word(W.cash_expense), null, "ic_arrow_gave", c.gaveFill, Modifier.weight(1f)) { adding = false }
         }
+        val rest = if (tight) Modifier.height(400.dp) else Modifier.weight(1f)
         if (entries.isEmpty()) {
-            EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), Modifier.weight(1f))
-        } else ListCard(Modifier.weight(1f)) {
+            EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), rest)
+        } else ListCard(rest) {
             ListHead(word(W.cashbook), lineCount.toString())
             TableHead(listOf(word(W.date_label) to textWide(150), word(W.cash_category_hint) to 0, word(W.amount) to textWide(120), "" to 32, "" to 32, "" to 32), endAligned = setOf(2))
             ListBox(listState, Modifier.weight(1f).fillMaxWidth()) {
@@ -195,7 +204,7 @@ fun CashbookPane(
                         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(Format.dateTime(e.timestamp), Modifier.width(textWide(150).dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(Format.dateTime(e.timestamp), Modifier.width(textWide(150).dp), color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Column(Modifier.weight(1f)) {
                             // The counter's own categories in the owner's language, as the phone says them (3 Nov 2026 audit, L42).
                             Text(cashCategoryWord(e.category), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -205,7 +214,7 @@ fun CashbookPane(
                         // Stepped down to fit its column: a figure cut at its end reads as a smaller one (RK-226).
                         MoneyText(
                             (if (e.isIncome) "+ " else "− ") + Format.money(e.amount), if (e.isIncome) Look.accent else c.owedToMe,
-                            Modifier.width(textWide(120).dp), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End
+                            Modifier.width(textWide(120).dp).lastDigit(), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End
                         )
                         // Edit (17 Nov 2026, L023 — the phone has had it since): EDIT_BOOK, asked of a manager for a cashier, and
                         // a line a counter ticket or a return wrote says where to change it, before any PIN is typed for nothing.
@@ -236,6 +245,7 @@ fun CashbookPane(
                 }
             }
         }
+    }
     }
 
     adding?.let { way ->
@@ -288,7 +298,7 @@ fun CashbookPane(
     deleting?.let { e ->
         AskDialog(
             word(W.delete_cash_entry), word(W.delete_cash_confirm), word(W.delete),
-            subtitle = cashCategoryWord(e.category) + " · " + (if (e.isIncome) "+ " else "− ") + Format.money(e.amount),
+            subtitle = cashCategoryWord(e.category) dot Format.ltr((if (e.isIncome) "+ " else "− ") + Format.money(e.amount)),
             danger = true,
             onConfirm = {
                 deleting = null
@@ -511,7 +521,7 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
                 if (!blind || since == null) FluentField(opening, { opening = it }, Modifier.fillMaxWidth(),
                     label = word(if (since == null) W.dayclose_opening_first else W.dayclose_opening),
                     calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                if (!blind) Text(word(W.dayclose_breakdown, Format.money(f.cbIn), Format.money(f.kIn), Format.money(f.cbOut), Format.money(f.kOut), Format.signedIfNegative(expected), Format.money(f.otherOut)),
+                if (!blind) Text(word(W.dayclose_breakdown, Format.money(f.cbIn), Format.money(f.kIn), Format.money(f.cbOut), Format.money(f.kOut), Format.ltr(Format.signedIfNegative(expected)), Format.money(f.otherOut)),
                     color = c.inkSoft, fontSize = 13.sp)
                 Text(word(W.dayclose_help), color = c.textMuted, fontSize = 12.sp)
                 FluentField(counted, { counted = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.dayclose_counted), big = true, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
@@ -652,7 +662,7 @@ fun ZReportDialog(
     /** The entries as the sheet's lines: time, who and what, and the amount. */
     fun entryLines(list: List<com.innovation313.roshankhata.data.DayBook.Row>): List<Pair<String, String>> = list.map { r ->
         (com.innovation313.roshankhata.data.DateWords.formatter("h:mm a").format(java.util.Date(r.at)) + "  " +
-            com.innovation313.roshankhata.data.DayBook.whoText(words, r) + "  ·  " + com.innovation313.roshankhata.data.DayBook.kindText(words, r)) to Format.money(r.amount)
+            com.innovation313.roshankhata.data.DayBook.whoText(words, r) wideDot com.innovation313.roshankhata.data.DayBook.kindText(words, r)) to Format.money(r.amount)
     }
     // The report in its three blocks, the drawer's figure naming the count it is at (8 Nov 2026, the owner's chat photo:
     // "Sales: 0" over "Sales total", cash of the whole day beside a drawer as of the count). The sheet and the
@@ -689,21 +699,21 @@ fun ZReportDialog(
         }) {
             val r = report
             if (r == null) LoadBox(if (state is LoadState.Failed) state else LoadState.Reading, onRetry = { again++ }) { }
-            else {
+            else com.innovation313.roshankhata.screens.FigureColumns(day) { Column {
                 blocks(r).forEachIndexed { i, sec ->
                     Text(sec.title, Modifier.padding(top = if (i == 0) 0.dp else 14.dp, bottom = 2.dp), color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     sec.rows.forEach { (k, v) ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(k, Modifier.weight(1f), color = if (k.startsWith("  ")) c.inkSoft else c.ink, fontSize = 14.sp)
-                            Text(v, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                            Text(figureLtr(v), Modifier.lastDigit(1), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                         Rule()
                     }
                 }
                 if (r.counted == null) Text(word(W.z_no_close), Modifier.padding(top = 8.dp), color = c.textMuted, fontSize = 12.sp)
-            }
+            } }
             val list = rows
-            if (list != null) {
+            if (list != null) com.innovation313.roshankhata.screens.FigureColumns(day) { Column {
                 Text(plural(WP.bin_party_entries, list.size, list.size), Modifier.padding(top = 14.dp, bottom = 2.dp),
                     color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 if (list.isEmpty()) Text(word(W.party_no_entries), Modifier.padding(vertical = 8.dp), color = c.textMuted, fontSize = 13.sp)
@@ -711,7 +721,7 @@ fun ZReportDialog(
                     com.innovation313.roshankhata.screens.DayBookRow(e)
                     Rule()
                 }
-            }
+            } }
         }
     }
 }
@@ -756,14 +766,15 @@ class LinesPrint(
     private fun pages(): Int = if (lines.size <= perFirst) 1 else 1 + (lines.size - perFirst + perNext - 1) / perNext
 
     /** [s] starting at [x] from the reading side, or ending there when [end]. */
-    private fun java.awt.Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false) {
+    private fun java.awt.Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false, widest: Double = 0.0) {
         val s = com.innovation313.roshankhata.data.Digits.forPrint(raw)
         val w = PrintFonts.width(this, s)
         val at = when {
             !rtl && !end -> x
             !rtl && end -> x - w
             rtl && !end -> pageW - x - w
-            else -> pageW - x
+            // The figures end under each other's last digit (BC-2884, BC-2852's rule; the day's report was left out).
+            else -> pageW - x + maxOf(0.0, widest - w)
         }
         PrintFonts.draw(this, s, at.toFloat(), y.toFloat())
     }
@@ -771,6 +782,8 @@ class LinesPrint(
     override fun print(g: java.awt.Graphics, pf: java.awt.print.PageFormat, pageIndex: Int): Int {
         if (pageIndex >= pages()) return java.awt.print.Printable.NO_SUCH_PAGE
         val g2 = g as java.awt.Graphics2D
+        // Like every other sheet (PaperScale): on Letter paper its last rows fell below what a printer reaches.
+        PaperScale.apply(g2, pf)
         g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         g2.color = java.awt.Color.BLACK
         val face = PrintFonts.family
@@ -790,9 +803,12 @@ class LinesPrint(
             count = perNext
         }
         g2.font = java.awt.Font(face, java.awt.Font.PLAIN, 12)
+        val widest = lines.maxOfOrNull { PrintFonts.width(g2, com.innovation313.roshankhata.data.Digits.forPrint(it.second)) } ?: 0.0
         for ((k, v) in lines.subList(minOf(from, lines.size), minOf(lines.size, from + count))) {
-            g2.text(k, left, y)
-            g2.text(v, right, y, end = true)
+            // The words stop short of their figure: an entry's name and note ran on under its amount.
+            val room = right - left - (if (v.isEmpty()) 0.0 else PrintFonts.width(g2, com.innovation313.roshankhata.data.Digits.forPrint(v)).coerceAtLeast(if (rtl) widest else 0.0) + 12.0)
+            g2.text(PrintFonts.fit(g2, k, room), left, y)
+            g2.text(v, right, y, end = true, widest = widest)
             y += step
         }
         return java.awt.print.Printable.PAGE_EXISTS

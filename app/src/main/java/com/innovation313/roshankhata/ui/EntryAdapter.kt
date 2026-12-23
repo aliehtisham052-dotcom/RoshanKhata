@@ -183,11 +183,9 @@ class EntryAdapter(
 
         // The balance after this entry says who owes whom: money() drops the sign, so "Bal: Rs 500" was the same line
         // for a debt and for an advance.
-        holder.tvRunningBalance.text = ctx.getString(
-            R.string.running_balance_side,
-            Format.ltr(Format.customerBalanceBare(row.runningBalance)),
-            BalanceWords.side(ctx, row.runningBalance)
-        )
+        val side = BalanceWords.side(ctx, row.runningBalance)
+        val balanceLine = ctx.getString(R.string.running_balance_side, Format.ltr(Format.customerBalanceBare(row.runningBalance)), side)
+        holder.tvRunningBalance.text = BalanceWords.atDot(balanceLine, side, holder.tvRunningBalance.let { it.paint.measureText(balanceLine) <= it.maxWidth })
         holder.tvRunningBalance.setTextColor(
             ContextCompat.getColor(ctx, Format.customerBalanceColour(row.runningBalance))
         )
@@ -214,7 +212,7 @@ class EntryAdapter(
             holder.tvEntryNumber.text.takeIf { it.isNotBlank() },
             ctx.getString(R.string.entry_new_tag).takeIf { isNew },
             ctx.getString(R.string.muhar_row_sealed).takeIf { holder.ivSealed.visibility == View.VISIBLE },
-            holder.tvRunningBalance.text
+            holder.tvRunningBalance.text.toString().replace("\n", ", ")
         ).joinToString(", ")
         ViewCompat.setStateDescription(holder.itemView, if (chosen) ctx.getString(R.string.state_selected) else null)
 

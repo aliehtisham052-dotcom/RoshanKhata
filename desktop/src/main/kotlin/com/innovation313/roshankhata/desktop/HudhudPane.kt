@@ -391,7 +391,16 @@ class HudhudDeskEnv(
                 AnswerCard(AnswerCard.Mood.CALM, lines = listOf(words.text(W.hudhud_act_on_phone)), ask = card.ask)
             } else if (card.voice != null || card.look != null || card.lookUndo != null) {
                 AnswerCard(AnswerCard.Mood.CALM, lines = listOf(words.text(W.hudhud_intro_pc)), ask = card.ask)
+            } else if (phoneOnly(card.ask)) {
+                card.copy(lines = listOf(words.text(W.hudhud_page_on_phone)) + card.lines)
             } else card
+
+        /** A how-to of something only the phone has (23 Dec 2026, BC-2607): its "More, then…" is on no screen here, so the card says so first. */
+        private fun phoneOnly(ask: Hudhud.Ask?): Boolean {
+            val key = (ask as? Hudhud.Ask.Help)?.key ?: return false
+            val page = AnswerBook.PAGES.firstOrNull { it.key == key } ?: return false
+            return key == "screen_greeting" || (page.open ?: page.gate) in setOf(ScreenId.PAYMENT_VOICE, ScreenId.VIEWER, ScreenId.WARIS)
+        }
 
         /**
          * The first card: the greeting, that the answers are written here, and — the first time only — that the book stays
@@ -453,6 +462,8 @@ fun HudhudPanel(
     var aliasBusy by remember { mutableStateOf(false) }
     var card by remember(env) { mutableStateOf(HudhudDeskEnv.opening(env)) }
     var chips by remember { mutableStateOf<List<Pair<Hudhud.Ask, String>>>(emptyList()) }
+    // The card waits for one of its answers ("diye ya liye?"): only those and a way out are offered (BC-2747, the phone's rule).
+    var waiting by remember { mutableStateOf(false) }
     // The talk (Marhala 7, the phone's own rule): ended by another business, another person signed in, ten quiet minutes, a greeting.
     // The panel is handed the open business's own DAO: another business is another DAO, so the talk is filed by it.
     var talk by remember(dao) { mutableStateOf(HudhudDialogue.State()) }
@@ -585,6 +596,7 @@ fun HudhudPanel(
                 null
             }
             if (result == null) {
+                waiting = false
                 card = AnswerBook.failed(env)
                 chips = HudhudDeskEnv.labelled(env, AnswerBook.usualChips(env), null)
                 shownAsk = null
@@ -596,8 +608,9 @@ fun HudhudPanel(
                 lead = result.lead
                 tail = result.tail
                 lastNext = result.next
-                chips = HudhudDeskEnv.labelled(env, result.next + AnswerBook.usualChips(env), result.card)
                 shownAsk = (result.ask as? Hudhud.Ask.Guessed)?.ask ?: result.ask
+                waiting = AnswerBook.waitsForChoice(shownAsk, result.card.options, result.card.choice)
+                chips = HudhudDeskEnv.labelled(env, if (waiting) result.card.options else result.next + AnswerBook.usualChips(env), result.card)
                 takenLine = result.taken?.let { HudhudAliasWords.takenAs(env.words, it, Format::isolate) }
                 aliasCard = result.aliasCard
                 // The Personal questions follow a matter of faith where he chose to see them; elsewhere they are offered once, quietly.
@@ -670,12 +683,20 @@ fun HudhudPanel(
         // The reply plan's lines (HudhudReply): over and under the card, never inside it.
         lead?.let { Text(it, color = c.ink, fontSize = 14.sp) }
         AnswerCardView(card, onOpen, onParty, onAutomations) { a, words, party -> row(a, words, party) }
+        // Straight under the question, before anything else: its answers and "leave it", never a general question among them.
+        if (waiting) {
+            WrapRow(Modifier.fillMaxWidth()) {
+                chips.forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
+                val leave = word(W.cancel)
+                FluentPill(leave, false) { ask(leave, Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)) }
+            }
+        }
         tail?.let { Text(it, color = c.textMuted, fontSize = 13.sp) }
         aliasCard?.let { q ->
             AliasAskRow(HudhudAliasRead.text(env.words, q, Format::isolate), aliasReply, aliasBusy, { aliasYes(q) }, { aliasNo(q) })
         }
         if (offering) {
-            Text(word(W.hudhud_faith_offer), color = c.textMuted, fontSize = 13.sp)
+            Text(word(W.hudhud_faith_offer_pc), color = c.textMuted, fontSize = 13.sp)
             FluentButton(word(W.hudhud_faith_offer_yes), {
                 Gates.need(Access.Permission.HUDHUD) {
                     env.setFaithMode(FaithMode.REVEALED)
@@ -686,7 +707,7 @@ fun HudhudPanel(
             }, kind = ButtonKind.SUBTLE)
         }
         val shownChips = if (personal && faith.showsPersonal) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else chips
-        if (shownChips.isNotEmpty()) {
+        if (!waiting && shownChips.isNotEmpty()) {
             PillRow(Modifier.fillMaxWidth()) {
                 // No tab on the computer: one quiet pill turns the row to his own questions and back, only where it was chosen.
                 if (faith.showsPersonal) FluentPill(word(W.hudhud_tab_personal), personal) { personal = !personal }
@@ -708,12 +729,19 @@ private fun FaithChoice(now: FaithMode, onPick: (FaithMode) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FluentButton(word(W.hudhud_faith_mode_title), { open = !open }, kind = ButtonKind.SUBTLE)
         if (open) {
-            Text(word(W.hudhud_faith_mode_help), color = c.textMuted, fontSize = 12.sp)
+            Text(word(W.hudhud_faith_choose), color = c.textMuted, fontSize = 12.sp)
             PillRow(Modifier.fillMaxWidth()) {
                 FluentPill(word(W.hudhud_faith_mode_quiet), now == FaithMode.QUIET) { onPick(FaithMode.QUIET) }
                 FluentPill(word(W.hudhud_faith_mode_tab), now == FaithMode.REVEALED) { onPick(FaithMode.REVEALED) }
                 FluentPill(word(W.hudhud_faith_mode_full), now == FaithMode.FULL) { onPick(FaithMode.FULL) }
             }
+            // What the one picked does, in a line; the rest only where it is so (the phone's own words, its settings sheet).
+            Text(
+                listOfNotNull(
+                    word(when (now) { FaithMode.QUIET -> W.hudhud_faith_quiet_line; FaithMode.REVEALED -> W.hudhud_faith_tab_line; FaithMode.FULL -> W.hudhud_faith_full_line }),
+                    if (ShopCountry.current != ShopCountry.PAKISTAN) word(W.hudhud_faith_abroad) else null, word(W.hudhud_faith_device_pc)
+                ).joinToString(" "), color = c.textMuted, fontSize = 12.sp
+            )
         }
     }
 }

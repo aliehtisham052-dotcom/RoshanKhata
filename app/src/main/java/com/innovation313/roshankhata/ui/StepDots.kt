@@ -47,6 +47,9 @@ object StepDots {
         dots.visibility = View.VISIBLE
         label?.apply {
             text = label(this, step)
+            // The gap is the words' own start (23 Dec 2026): the dots are held left to right, so their end margin stood on the
+            // far side of them in Urdu and the words touched the first dot.
+            (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { it.marginStart = (10 * d).toInt(); layoutParams = it }
             visibility = View.VISIBLE
         }
     }

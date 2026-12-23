@@ -34,10 +34,10 @@ object PaymentRequest {
     fun waitingSince(lastReminded: Long?, lastGotAt: Long?): Boolean =
         lastReminded != null && (lastGotAt == null || lastGotAt < lastReminded)
 
-    /** Each party's newest live "I got", from the points Follow-up already reads for the payment habit. */
+    /** Each party's newest live "I got" that is money (not a bill for goods bought from him), from the points Follow-up already reads for the payment habit. */
     fun lastGotAt(points: List<LedgerPoint>): Map<Long, Long> {
         val out = HashMap<Long, Long>()
-        for (p in points) if (!p.isGiven) out[p.partyId] = maxOf(out[p.partyId] ?: Long.MIN_VALUE, p.timestamp)
+        for (p in points) if (!p.isGiven && !p.isBill) out[p.partyId] = maxOf(out[p.partyId] ?: Long.MIN_VALUE, p.timestamp)
         return out
     }
 }

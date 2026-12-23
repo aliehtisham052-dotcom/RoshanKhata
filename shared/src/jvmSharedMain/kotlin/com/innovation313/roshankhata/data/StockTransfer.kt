@@ -7,7 +7,8 @@ package com.innovation313.roshankhata.data
  * added), then out of this one — each side one transaction, both with the
  * same TR- number. Two files cannot share one transaction: should the second
  * half fail, the first is reversed by a row of its own (nothing erased) and
- * the failure is reported.
+ * the failure is reported. Should the power go between the two, a mark on the
+ * disk ([TransferMarks]) says so at the next start and [settle] puts it right.
  */
 object StockTransfer {
 
@@ -45,6 +46,21 @@ object StockTransfer {
             throw e
         }
         return number
+    }
+
+    /**
+     * A transfer whose end was not seen (23 Dec 2026, RK-031): both books hold it, or neither, or the one half that was
+     * written is taken back there. The owner never read "sent", so nothing sent is what stands; he sends again.
+     * [saidDone]: both halves were written once at [at]; then a book that lacks it and has newer work did not lose it to a
+     * power cut (an older copy was restored over it), and the other book is left alone. True when a half was taken back.
+     */
+    suspend fun settle(number: String, at: Long, saidDone: Boolean, one: KhataDao, other: KhataDao, now: Long = System.currentTimeMillis()): Boolean {
+        val inOne = one.transferRows(number).isNotEmpty()
+        val inOther = other.transferRows(number).isNotEmpty()
+        if (inOne == inOther) return false
+        val lacks = if (inOne) other else one
+        if (saidDone && (lacks.lastAuditAt() ?: 0L) > at) return false
+        return (if (inOne) one else other).takeBackTransfer(number, now)
     }
 
     /**

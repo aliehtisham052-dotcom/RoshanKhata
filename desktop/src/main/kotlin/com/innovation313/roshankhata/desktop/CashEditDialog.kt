@@ -27,6 +27,7 @@ import com.innovation313.roshankhata.data.PaymentRef
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
@@ -81,7 +82,7 @@ fun CashEditDialog(
     val opened = rememberOpened(formNow())
     val close = { if (!saving.busy) onClose() }
 
-    val title = word(W.edit) + " · " + word(if (existing.isIncome) W.cash_income else W.cash_expense)
+    val title = word(W.edit) dot word(if (existing.isIncome) W.cash_income else W.cash_expense)
     AppDialog(
         onCloseRequest = close,
         title = title,

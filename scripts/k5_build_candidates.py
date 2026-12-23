@@ -124,7 +124,8 @@ S = {
               "https://islamqa.org/hanafi/daruliftaa-birmingham/245009/zakat-nisab-at-the-end-of-the-year/", 4),
 }
 
-TAX_LINE = "Rates, who must register and the dates are set by law and change: please verify with the FBR (fbr.gov.pk); this app gives no rate."
+TAX_LINE = ("Rates, who must register and what is exempt are set by law and change. I give no rate: please verify with the FBR (fbr.gov.pk) in Pakistan, "
+            "or with your country's tax office.")   # the app's own sentence (hudhud_kn_k604_exc), so a rerun brings no old one back
 SCHOLAR_LINE = "This card gives no ruling: the question is for a qualified Hanafi scholar."
 
 CARDS = []
@@ -724,7 +725,7 @@ card(8, "checking a delivery", "Check goods when they arrive",
 card(8, "faulty goods and change of mind", "Faulty goods and change of mind",
      "When goods are faulty, a fair shop repairs, replaces or refunds. When a customer only changed his mind, a refund is due only if the shop's own policy says so, so keep your policy clear and follow it.",
      f"A pump of {n(4000)} leaks: replace it or refund {n(4000)}. An unopened {n(4000)} item returned only because he changed his mind: follow your own policy.",
-     "This is general guidance from another country; local law and your supplier's terms decide your case.",
+     "This is general guidance. Local law and your supplier's terms decide your case.",
      "F109;F113", ["ACCC"], "-",
      "Page: a business must remedy faulty goods; change of mind earns no statutory remedy, but a shop must follow its own change-of-mind policy.")
 

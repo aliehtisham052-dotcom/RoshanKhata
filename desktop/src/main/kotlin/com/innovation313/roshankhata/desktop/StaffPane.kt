@@ -34,6 +34,8 @@ import com.innovation313.roshankhata.data.StaffPayment
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
@@ -142,7 +144,7 @@ fun StaffPane(dao: KhataDao) {
                         Avatar(person.name, 40, id = person.id)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(person.name, Modifier.weight(1f, fill = false), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                Text(Format.name(person.name), Modifier.weight(1f, fill = false), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 if (person.role != null) Tag(roleWord(person.role), Look.accent, Look.accentTint)
                             }
@@ -278,7 +280,7 @@ fun StaffPane(dao: KhataDao) {
         val title = word(if (kind == Payroll.ADVANCE) W.staff_advance else W.staff_pay)
         AppDialog(onCloseRequest = close, dirty = { amount.isNotEmpty() || note.isNotEmpty() || paidOn != opened }, title = title,
             state = androidx.compose.ui.window.rememberDialogState(width = fitW(460.dp), height = fitH(480.dp))) {
-            DialogFrame(title, subtitle = person.name, onClose = close, footer = {
+            DialogFrame(title, subtitle = Format.name(person.name), onClose = close, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD)
                 FluentButton(word(W.save), {
                     val v = Calc.evalAmount(amount)
@@ -313,7 +315,7 @@ fun StaffPane(dao: KhataDao) {
         val current = marks.orEmpty().firstOrNull { it.staffId == person.id && it.day == day }?.status ?: Payroll.PRESENT
         val close = { marking = null }
         val saving = rememberSaving()
-        val title = word(W.staff_day_for, person.name + " \u00b7 " + DateWords.format("d MMM", day))
+        val title = word(W.staff_day_for, Format.isolate(person.name) dot DateWords.format("d MMM", day))
         AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title,
             state = androidx.compose.ui.window.rememberDialogState(width = fitW(440.dp), height = fitH(420.dp))) {
             DialogFrame(title, onClose = close, footer = {
@@ -357,7 +359,7 @@ fun StaffPane(dao: KhataDao) {
 
     removing?.let { person ->
         val saving = rememberSaving()
-        AskDialog(word(W.staff_remove), word(W.staff_remove_confirm, person.name), word(W.staff_remove),
+        AskDialog(word(W.staff_remove), word(W.staff_remove_confirm, Format.isolate(person.name)), word(W.staff_remove),
             onConfirm = {
                 // Only the "on the list" mark is written: the row read when the page opened no longer undoes a newer salary.
                 saving.run(scope) {
@@ -380,7 +382,7 @@ private fun StaffPaymentsDialog(dao: KhataDao, person: Staff, month: String, min
     var deleting by remember { mutableStateOf<StaffPayment?>(null) }
     val title = word(W.staff_payments_month)
     AppDialog(onCloseRequest = onClose, title = title, state = androidx.compose.ui.window.rememberDialogState(width = fitW(560.dp), height = fitH(520.dp))) {
-        DialogFrame(title, subtitle = Format.isolate(person.name) + " \u00b7 " + month, onClose = onClose, footer = {
+        DialogFrame(title, subtitle = Format.isolate(person.name) dot month, onClose = onClose, footer = {
             FluentButton(word(W.close), onClose, kind = ButtonKind.STANDARD)
         }) {
             if (mine == null) LoadBox(LoadState.Reading, {}) { }
@@ -391,7 +393,7 @@ private fun StaffPaymentsDialog(dao: KhataDao, person: Staff, month: String, min
                         Text(Format.money(pay.amount), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             listOfNotNull(word(if (pay.kind == Payroll.ADVANCE) W.staff_advance else W.staff_pay), Format.dateOnly(pay.timestamp), pay.note?.takeIf { it.isNotBlank() })
-                                .joinToString(" \u00b7 "),
+                                .dotted(),
                             color = c.textMuted, fontSize = 12.sp
                         )
                     }
@@ -402,7 +404,7 @@ private fun StaffPaymentsDialog(dao: KhataDao, person: Staff, month: String, min
         }
     }
     deleting?.let { pay ->
-        AskDialog(title, word(W.staff_payment_delete_ask, Format.money(pay.amount)), word(W.delete), subtitle = person.name,
+        AskDialog(title, word(W.staff_payment_delete_ask, Format.money(pay.amount)), word(W.delete), subtitle = Format.name(person.name),
             onConfirm = {
                 saving.run(scope) {
                     withContext(Dispatchers.IO) { dao.deleteStaffPaymentAudited(pay.id) }

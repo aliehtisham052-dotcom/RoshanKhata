@@ -33,6 +33,7 @@ import com.innovation313.roshankhata.data.AuditChain
 import com.innovation313.roshankhata.data.AuditLog
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
@@ -86,7 +87,7 @@ fun AuditScreen(dao: KhataDao, modifier: Modifier = Modifier) {
                     Text(Format.dateTime(a.timestamp), color = c.textMuted, fontSize = 12.sp)
                 }
                 Text(
-                    listOfNotNull(word(W.audit_by, a.user?.let { if (it == Access.OWNER) word(W.access_owner) else Format.name(it) } ?: word(W.access_owner)), auditDetail(a, staff, names)).joinToString(" · "),
+                    listOfNotNull(word(W.audit_by, a.user?.let { if (it == Access.OWNER) word(W.access_owner) else Format.name(it) } ?: word(W.access_owner)), auditDetail(a, staff, names)).dotted(),
                     color = c.inkSoft, fontSize = 13.sp
                 )
             }
@@ -120,7 +121,7 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
     val detail = a.detail?.takeIf { it.isNotBlank() } ?: return null
     return when (a.action) {
         // "Entry added · <customer> · Rs 800": the amount was stored as "800.00", the customer is looked up (8 Nov 2026).
-        AuditAction.ENTRY_ADDED -> listOfNotNull(names.entryParty[a.refId], AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail).joinToString(" \u00b7 ")
+        AuditAction.ENTRY_ADDED -> listOfNotNull(names.entryParty[a.refId], AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail).dotted()
         // "Counted as: Opening balance · <customer>" (schema 45): the kind it became, in words; the stored detail is "NORMAL>OPENING".
         AuditAction.ENTRY_KIND_CHANGED -> com.innovation313.roshankhata.data.EntryKind.changedTo(detail)?.let { to ->
             listOfNotNull(
@@ -130,14 +131,20 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
                     else -> W.entry_kind_normal
                 })),
                 names.entryParty[a.refId]
-            ).joinToString(" \u00b7 ")
+            ).dotted()
         } ?: detail
         AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED, AuditAction.STAFF_PAID ->
             AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail
         // "Cheque cleared · <customer> · Rs 5,000" (17 Nov 2026): the amount stored as "5,000.00", the party looked up.
         AuditAction.CHEQUE_CLEARED, AuditAction.CHEQUE_BOUNCED, AuditAction.CHEQUE_CANCELLED, AuditAction.CHEQUE_REOPENED,
         AuditAction.CHEQUE_EDITED ->
-            listOfNotNull(names.chequeParty[a.refId], AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail).joinToString(" \u00b7 ")
+            listOfNotNull(names.chequeParty[a.refId], AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail).dotted()
+        // The amount, then whose PIN allowed it, when a cashier asked ("5,000.00 · Hamid").
+        AuditAction.CHEQUE_UNCLEARED -> {
+            val sum = detail.substringBefore(" \u00b7 ")
+            listOfNotNull(names.chequeParty[a.refId], AuditNames.amount(sum)?.let { Format.moneyLtr(it) } ?: sum,
+                detail.substringAfter(" \u00b7 ", "").takeIf { it.isNotBlank() }).dotted()
+        }
         // A product spreadsheet: "3 added, 2 updated" in the reader's words (stored as "3 2"); a customers' file keeps its count.
         AuditAction.IMPORT -> if (a.refTable == com.innovation313.roshankhata.data.ProductImportNote.TABLE)
             com.innovation313.roshankhata.data.ProductImportNote.parse(detail)?.let { (added, updated) -> word(W.products_imported, added, updated) } ?: detail
@@ -282,6 +289,7 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.CHEQUE_BOUNCED -> words.text(W.audit_cheque_bounced)
     AuditAction.CHEQUE_CANCELLED -> words.text(W.audit_cheque_cancelled)
     AuditAction.CHEQUE_REOPENED -> words.text(W.audit_cheque_reopened)
+    AuditAction.CHEQUE_UNCLEARED -> words.text(W.audit_cheque_uncleared)
     AuditAction.BIN_RESTORED -> words.text(W.audit_bin_restored)
     AuditAction.BIN_PURGED -> words.text(W.audit_bin_purged)
     AuditAction.BIN_EMPTIED -> words.text(W.audit_bin_emptied)
@@ -290,6 +298,7 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.IMPORT -> words.text(W.audit_import)
     AuditAction.BILL_DELETED -> words.text(W.audit_bill_deleted)
     AuditAction.BILL_EDITED -> words.text(W.audit_bill_edited)
+    AuditAction.BILL_LINE_REMOVED -> words.text(W.audit_bill_line_removed)
     AuditAction.DOC_CONVERTED -> words.text(W.audit_doc_converted)
     AuditAction.DOC_ACCEPTED -> words.text(W.audit_doc_accepted)
     AuditAction.DOC_CANCELLED -> words.text(W.audit_doc_cancelled)
@@ -350,7 +359,7 @@ class AuditNames(
         val None = AuditNames(emptyMap(), emptyMap(), emptyMap())
 
         private val CHEQUE_SETTLED = setOf(AuditAction.CHEQUE_CLEARED, AuditAction.CHEQUE_BOUNCED, AuditAction.CHEQUE_CANCELLED, AuditAction.CHEQUE_REOPENED,
-            AuditAction.CHEQUE_EDITED)
+            AuditAction.CHEQUE_EDITED, AuditAction.CHEQUE_UNCLEARED)
 
         /** "1,250.00" (what [com.innovation313.roshankhata.data.auditAmount] writes) as a number. */
         fun amount(text: String): Double? = text.trim().replace(",", "").toDoubleOrNull()

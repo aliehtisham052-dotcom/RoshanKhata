@@ -123,9 +123,9 @@ class SnapshotsActivity : BaseActivity() {
             this, getString(R.string.snapshot_restoring),
             if (run.snapshot.beforeRestore) Format.dateTime(run.snapshot.takenOn) else Format.dateOnly(run.snapshot.takenOn),
             listOf(
-                RestoreSteps.Step(getString(R.string.restore_step_checked)),
-                RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why)),
-                RestoreSteps.Step(getString(R.string.restore_step_replaced))
+                RestoreSteps.Step(getString(R.string.restore_step_checked), failed = getString(R.string.restore_step_checked_failed)),
+                RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why), failed = getString(R.string.restore_step_kept_failed)),
+                RestoreSteps.Step(getString(R.string.restore_step_replaced), failed = getString(R.string.restore_step_replaced_failed))
             )
         ).also { steps = it; it.start(0) }
         while (ticked < run.reached.size) {

@@ -85,8 +85,8 @@ class DuplicateGroupAdapter(
             // The figure and who owes whom, customer or supplier alike: a bare "- Rs 500" read as the shop owing.
             val balance = if (Money.isZero(m.balance)) ctx.getString(R.string.settled) else BalanceWords.line(ctx, m.balance)
             val line = TextView(ctx).apply {
-                text = DuplicateDetector.displayPhone(m.phone, dialing) + "  \u00b7  " +
-                    ctx.getString(if (m.isCustomer) R.string.customer else R.string.supplier) + "  \u00b7  " + balance
+                text = DuplicateDetector.displayPhone(m.phone, dialing) wideDot
+                    ctx.getString(if (m.isCustomer) R.string.customer else R.string.supplier) wideDot balance
                 textSize = 13f
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))

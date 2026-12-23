@@ -110,7 +110,7 @@ class AnswerFiguresReturnsTest : AnswerFigureBase() {
             val number = row.sub!!.substringBefore(" · ")
             assertEquals("the card's row is the list's row $number", listed.first { it.returnNumber == number }.total, num(row.figure), 0.0001)
         }
-        assertEquals("newest first: the walk-in, then Shazia twice", listOf(env().getString(W.pos_walk_in), "Shazia", "Shazia"), card.rows.map { it.name })
+        assertEquals("newest first: the walk-in, then Shazia twice", listOf(env().getString(W.hudhud_walk_in), "Shazia", "Shazia"), card.rows.map { it.name })
 
         // The whole list keeps what the figures leave out: the voided return and the binned customer's, so his ticket can still be opened.
         val whole = s.dao.returnsBetween(dayStart, dayEnd)

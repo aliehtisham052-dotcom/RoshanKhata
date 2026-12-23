@@ -50,7 +50,9 @@ object HudhudDialogue {
          * "I only read; this screen does it" was said in this talk (S17's REQUEST_ACTION lead, [HudhudReply.after]): said once per talk,
          * never again until the talk starts over. A flag only, no word of his.
          */
-        val toldReadOnly: Boolean = false
+        val toldReadOnly: Boolean = false,
+        /** The last thing he told, a detour too (a meaning, a help page): what "explain it more" is about (BC-2680, [HudhudExplain.of]). */
+        val told: Hudhud.Ask? = null
     ) {
         /** The customers or suppliers the talk is about. */
         val person: List<Long>? get() = about?.let { peopleOf(it) }
@@ -90,16 +92,18 @@ object HudhudDialogue {
         if (taken is Hudhud.Ask.Look || taken is Hudhud.Ask.LookDone) return s.copy(pending = null)
         if (ends(taken)) return State(s.book, s.who, now)
         // The reply plan's counts ([State.same], [State.misses]): a detour was answered, so no miss is owed after it.
-        if (reverent || detour(taken)) return s.copy(pending = null, same = 0, misses = 0)
+        if (reverent || detour(taken)) return s.copy(pending = null, same = 0, misses = 0,
+            told = if (reverent || taken is Hudhud.Ask.Chat || taken == HudhudExplain.WHAT) s.told else taken)
         val same = if (s.last != null && taken == s.last) s.same + 1 else 0
         val misses = if (corrected || missed(asked)) s.misses + 1 else 0
         // Words he could not place are no question of the shop either: the clock stays; the turn is still the last one said.
-        if (taken == Hudhud.Ask.Unknown) return s.copy(pending = null, last = taken, same = same, misses = misses)
+        if (taken == Hudhud.Ask.Unknown) return s.copy(pending = null, last = taken, same = same, misses = misses, told = null)
         return s.copy(
             at = now,
             about = if (carries(taken, reverent)) taken else s.about,
             pending = asksBack(asked),
             last = taken,
+            told = taken,
             same = same,
             misses = misses
         )
@@ -179,7 +183,8 @@ object HudhudDialogue {
         aliases: List<Alias> = emptyList()
     ): Pair<String, Hudhud.Ask> {
         val first = candidates.firstOrNull() ?: return "" to Hudhud.Ask.Unknown
-        turn(first, names, topics, language, goods, staff, s)?.let { return first to it }
+        // The turns of the talk see the book as the sentence does: a contact called "Munafa" is not the man of "aur munafa?" (BC-2683).
+        turn(first, Hudhud.saidBook(names, first, goods), topics, language, Hudhud.saidBook(goods, first, people = names), staff, s)?.let { return first to it }
         val before = before(first, s)
         val (said, ask) = Hudhud.understand(candidates, names, topics, language, goods, before, staff, aliases)
         return said to (pointedBack(said, ask, names, topics, language, goods, staff, s) ?: ask)
@@ -297,6 +302,10 @@ object HudhudDialogue {
         if (said.isEmpty()) return null
         // The way the money ran as the case word after a name says it ("Tahir ko", "Tahir se", "to Tahir"), BC-1032/BC-1033.
         val side by lazy { caseSide(words(heard), names, language) }
+        // "Explain it more", "in simple words", "give an example": of the last answer (BC-2680); with none he asks what.
+        // "Shamil hai", "on top" to his question about a tax (B-12).
+        HudhudTaxAsk.answered(heard, s.told)?.let { return it }
+        if (HudhudExplain.asked(heard)) return HudhudExplain.of(s.told)
         val pending = s.pending
         val talking = pending != null || s.last != null
         val alone = said.joinToString(" ")
@@ -308,6 +317,11 @@ object HudhudDialogue {
             ordinal(said)?.let { n -> nth(pending, n)?.let { return it } }
         }
         if (talking && (alone in NO || alone in CANCEL)) return CANCELLED
+        // A greeting, a thanks, "how are you" inside a talk (23 Dec 2026, BC-2652): never a name given to "whose?", though the book holds a
+        // "Salam" or a "Shukria". A longer yes ("haan ji theek hai") answers his question as "haan" does.
+        val heardWords = words(heard)
+        if (pending != null && HudhudCourtesy.yes(heardWords)) return yes(pending)
+        if (HudhudCourtesy.read(heardWords) != null) return null
         // "Nahi, doosra Ali", "no, the other Ali", "nahi, Ali Hassan", "doosra Ali": only the part corrected changes.
         val last = s.last
         if (last != null) {

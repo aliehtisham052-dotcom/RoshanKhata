@@ -85,6 +85,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnRegRange"
+                            app:backgroundTint="@color/brand_green"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
@@ -137,7 +138,6 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="@string/pdf_preview"
-            app:backgroundTint="@color/section_cashbook"
             app:icon="@drawable/ic_pdf_doc"
             android:layout_marginEnd="6dp"
             android:insetTop="0dp"
@@ -148,7 +148,12 @@
             android:textSize="12sp"
             app:iconGravity="top"
             app:iconPadding="2dp"
-            app:iconSize="18dp" />
+            app:iconSize="18dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:textColor="@color/ink"
+            app:iconTint="@color/ink"
+            app:strokeColor="@color/text_muted"
+            app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegDownload"
@@ -160,7 +165,6 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="@string/ledger_report_download"
-            app:backgroundTint="@color/button_dark"
             app:icon="@drawable/ic_download"
             android:layout_marginStart="6dp"
             android:layout_marginEnd="6dp"
@@ -172,7 +176,12 @@
             android:textSize="12sp"
             app:iconGravity="top"
             app:iconPadding="2dp"
-            app:iconSize="18dp" />
+            app:iconSize="18dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:textColor="@color/ink"
+            app:iconTint="@color/ink"
+            app:strokeColor="@color/text_muted"
+            app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegShare"
@@ -184,7 +193,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="@string/share"
-            app:backgroundTint="@color/section_cashbook"
+            app:backgroundTint="@color/brand_green"
             app:icon="@drawable/ic_share"
             android:layout_marginStart="6dp"
             android:insetTop="0dp"
@@ -195,6 +204,7 @@
             android:textSize="12sp"
             app:iconGravity="top"
             app:iconPadding="2dp"
-            app:iconSize="18dp" />
+            app:iconSize="18dp"
+            app:cornerRadius="14dp" />
     </LinearLayout>
 </LinearLayout>

@@ -401,7 +401,7 @@ object BookSeals {
     /**
      * Where entry [entryId] stands, worked out again from the book (the review's M2): the seal's digest recomputed from
      * its header and leaves (else [Proof.Broken]), the entry's leaf by the seal's own version (else [Proof.Changed]; a
-     * customer merged into this one since is tried under his own uid first, H1-05),
+     * customer merged into this one since, here or on another device, is tried under his own uid first, H1-05),
      * each answer held to that digest with its time read from its token, and the chain followed back.
      */
     suspend fun proofOf(dao: KhataDao, entryId: Long): Proof {
@@ -418,7 +418,8 @@ object BookSeals {
         var merged = false
         if (at < 0) {
             val party = dao.getEntry(entryId)?.partyId ?: return Proof.Changed(seal)
-            for (uid in PartyMerges.uidsInto(dao, party)) {
+            // This device's own merges first, then what a merge made on the book's other device left in the bin here (BC-2521).
+            for (uid in PartyMerges.uidsInto(dao, party) + dao.emptiedPartyUids()) {
                 val before = textAs(uid)
                 val found = SealMath.indexOf(seal.leaves, SealMath.leafHash(before))
                 if (found >= 0) { text = before; at = found; merged = true; break }

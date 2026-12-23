@@ -12,6 +12,7 @@ import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.ui.Format
 import java.io.File
 import java.io.FileOutputStream
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * Renders a party's ledger as a PDF statement.
@@ -46,7 +47,7 @@ object PdfExport {
         if (paint.measureText(text) <= maxW) return text
         var end = text.length
         while (end > 1 && paint.measureText(text, 0, end) + paint.measureText("\u2026") > maxW) end--
-        return text.substring(0, end).trimEnd() + "\u2026"
+        return Format.closed(text.substring(0, end).trimEnd() + "\u2026")
     }
 
     /** A figure is never cut: its size comes down (to [min]) until it fits. */
@@ -64,7 +65,7 @@ object PdfExport {
         listOfNotNull(
             p.fatherName?.trim()?.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.son_of_prefix, it) },
             p.village?.trim()?.takeIf { it.isNotEmpty() }
-        ).joinToString("  ·  ").ifEmpty { null }
+        ).dotted("  ·  ").ifEmpty { null }
     }
 
     /**
@@ -151,7 +152,8 @@ object PdfExport {
          * stack): only on the pass that counts, once the total is known; from the thread that writes.
          */
         onPage: ((done: Int, all: Int) -> Unit)? = null
-    ): File? {
+        // Its dates and units in the language of its words, whatever the app's own is (BC-2761).
+    ): File? = DateWords.inLanguageOf(context.sheetLanguage()) {
         // Oldest first, as every statement reads (21 Oct 2026, the critical review): the screen's
         // newest-first list printed the period backwards and put the opening line above the newest
         // entry. Each row keeps its own running balance, so the order changes nothing else.
@@ -373,7 +375,7 @@ object PdfExport {
             val nameRoom = PAGE_W - MARGIN - 150f - shopNameX
             val shopName = businessName?.takeIf { it.isNotBlank() } ?: ""
             PdfRtl.drawText(c, fitted(shopName, title, nameRoom), shopNameX, 34f, title)
-            val reach = listOfNotNull(shopAddress, shopPhone?.let { Format.ltr(it) }).joinToString("  \u00b7  ")
+            val reach = listOfNotNull(shopAddress, shopPhone?.let { Format.ltr(it) }).dotted("  \u00b7  ")
             if (reach.isNotEmpty()) {
                 val reachPaint = Paint(subtitle).apply { textSize = 9f; color = GOLD_SOFT }
                 PdfRtl.drawText(c, fitted(reach, reachPaint, nameRoom), shopNameX, 52f, reachPaint)
@@ -453,7 +455,8 @@ object PdfExport {
                 summaryBox(2, totalPaidLabel, Format.money(totalGot), GREEN)
                 summaryBox(3, closingWord(), Format.money(kotlin.math.abs(closingBalance)), balanceInk(closingBalance), strong = true)
 
-                yy += boxH + 16f
+                // 10 of air under the boxes, as over them; the head's bar begins 11 above its words (BC-2835).
+                yy += boxH + 21f
             }
 
             // A page that carries no rows has no column heads over nothing.
@@ -471,6 +474,8 @@ object PdfExport {
         }
 
         y = drawHeader(first = true)
+        // Before the opening line, which stands in the same column.
+        val widestBal = PdfRtl.widestOf(header, rows.map { Format.signedIfNegative(it.runningBalance) })
 
         // Where the account stood before the first row above — printed only
         // when there is something to carry in, since a brand-new customer
@@ -486,13 +491,38 @@ object PdfExport {
                 textSize = 9f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC)
             }
-            PdfRtl.drawText(c, label, xDate, y, italic)
-            PdfRtl.drawText(c, Format.signedIfNegative(openingBalance), balEnd, y, atEnd(italic).apply { color = balanceInk(openingBalance) })
+            PdfRtl.drawText(c, label, xDate + 6f, y, italic)
+            PdfRtl.drawFigure(c, Format.signedIfNegative(openingBalance), balEnd, y, atEnd(italic).apply { color = balanceInk(openingBalance) }, widestBal)
             y += 8f
             c.drawLine(MARGIN, y, PAGE_W - MARGIN, y, lineFill)
             y += 16f
         }
 
+        // Second line: reference number, note, any goods that moved, and
+        // the payment's own reference with its way (schema 39): the id the
+        // customer can look up on his side ("Bank transfer · Ref: TID 778…").
+        fun detailOf(row: StatementRow): String {
+            val e = row.entry
+            return buildList {
+                add(e.entryNumber)
+                Format.goods(row.items)?.let { add(it) }
+                e.note?.takeIf { it.isNotBlank() }?.let { add(it) }
+                if (!e.paymentRef.isNullOrBlank()) PaymentMethod.saidOn(context, e.paymentMethod, e.paymentRef)?.let { add(it) }
+                if (e.isQarzeHasna) add(context.getString(R.string.pdf_stmt_qarze_hasna))
+                // An opening balance brought into the book (schema 45) says so: it was owed before, not given that day.
+                if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING) add(context.getString(R.string.pdf_stmt_opening))
+                // Money a supplier handed back (T43) stands in the "I got" column by its side of the balance; the row says it
+                // was money and how it came, so it never reads as goods supplied (17 Nov 2026).
+                if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.MONEY) {
+                    add(context.getString(R.string.supplier_got_money))
+                    if (e.paymentRef.isNullOrBlank()) e.paymentMethod?.let { add(PaymentMethod.label(AndroidWords(context), it)) }
+                }
+            }.dotted("  ·  ")
+        }
+
+        // Each column's widest figure, for a mirrored page ([PdfRtl.drawFigure]).
+        val widestGave = PdfRtl.widestOf(body, rows.filter { it.entry.isGiven }.map { Format.money(it.entry.amount) })
+        val widestGot = PdfRtl.widestOf(body, rows.filter { !it.entry.isGiven }.map { Format.money(it.entry.amount) })
         var rowIndex = 0
         // The first row on the page being drawn: the rows that may travel with the closing block.
         var pageFirstRow = 0
@@ -512,55 +542,38 @@ object PdfExport {
 
             val e = row.entry
 
-            // Every other row on a faint wash, so the eye keeps its line across the page.
-            if (rowIndex++ % 2 == 1) c.drawRect(MARGIN, y - 11f, PAGE_W - MARGIN, y + 15f, washFill)
+            // Every other row on a faint wash, so the eye keeps its line across the page: from rule to rule, however many
+            // lines the row takes (BC-2835: it covered two lines and left white above and below). The words start under their head.
+            val detail = detailOf(row)
+            // Wrapped, not cut: three items and a long note take up to three lines (L124).
+            val detailLines = InvoiceTemplateKit.wrapLines(detail, muted, PAGE_W - MARGIN - xDate - 12f, 3)
+            if (rowIndex++ % 2 == 1) c.drawRect(MARGIN, y - 15.5f, PAGE_W - MARGIN, y + 20f + 10f * (detailLines.size - 1).coerceAtLeast(0), washFill)
 
             // A "12:00 AM" on every row is not a time anyone recorded — it is
             // what a date with no time of day comes out as.
-            PdfRtl.drawText(c, Format.statementStamp(e.timestamp), xDate, y, body)
+            PdfRtl.drawText(c, Format.statementStamp(e.timestamp), xDate + 6f, y, body)
 
             val figure = atEnd(body)
             val none = atEnd(dash)
             if (e.isGiven) {
                 figure.color = RED
-                PdfRtl.drawText(c, Format.money(e.amount), gaveEnd, y, figure)
-                PdfRtl.drawText(c, "\u2014", gotEnd, y, none)
+                PdfRtl.drawFigure(c, Format.money(e.amount), gaveEnd, y, figure, widestGave)
+                PdfRtl.drawFigure(c, "\u2014", gotEnd, y, none, widestGot)
             } else {
                 figure.color = GREEN
-                PdfRtl.drawText(c, Format.money(e.amount), gotEnd, y, figure)
-                PdfRtl.drawText(c, "\u2014", gaveEnd, y, none)
+                PdfRtl.drawFigure(c, Format.money(e.amount), gotEnd, y, figure, widestGot)
+                PdfRtl.drawFigure(c, "\u2014", gaveEnd, y, none, widestGave)
             }
             body.color = Color.BLACK
 
             // The running balance is the column a reader actually follows
             // down the page, so it gets the weight — bold, like the summary.
-            PdfRtl.drawText(c, Format.signedIfNegative(row.runningBalance), balEnd, y, atEnd(header).apply { color = balanceInk(row.runningBalance) })
+            PdfRtl.drawFigure(c, Format.signedIfNegative(row.runningBalance), balEnd, y, atEnd(header).apply { color = balanceInk(row.runningBalance) }, widestBal)
 
-            // Second line: reference number, note, any goods that moved, and
-            // the payment's own reference with its way (schema 39): the id the
-            // customer can look up on his side ("Bank transfer · Ref: TID 778…").
             y += 12f
-            val detail = buildList {
-                add(e.entryNumber)
-                Format.goods(row.items)?.let { add(it) }
-                e.note?.takeIf { it.isNotBlank() }?.let { add(it) }
-                if (!e.paymentRef.isNullOrBlank()) PaymentMethod.saidOn(context, e.paymentMethod, e.paymentRef)?.let { add(it) }
-                if (e.isQarzeHasna) add(context.getString(R.string.pdf_stmt_qarze_hasna))
-                // An opening balance brought into the book (schema 45) says so: it was owed before, not given that day.
-                if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING) add(context.getString(R.string.pdf_stmt_opening))
-                // Money a supplier handed back (T43) stands in the "I got" column by its side of the balance; the row says it
-                // was money and how it came, so it never reads as goods supplied (17 Nov 2026).
-                if (e.entryKind == com.innovation313.roshankhata.data.EntryKind.MONEY) {
-                    add(context.getString(R.string.supplier_got_money))
-                    if (e.paymentRef.isNullOrBlank()) e.paymentMethod?.let { add(PaymentMethod.label(AndroidWords(context), it)) }
-                }
-            }.joinToString("  ·  ")
-
-            // Wrapped, not cut: three items and a long note take up to three lines (L124).
-            val detailLines = InvoiceTemplateKit.wrapLines(detail, muted, PAGE_W - MARGIN - xDate, 3)
             detailLines.forEachIndexed { i, line ->
                 if (i > 0) y += 10f
-                PdfRtl.drawText(c, line, xDate, y, muted)
+                PdfRtl.drawText(c, line, xDate + 6f, y, muted)
             }
 
             y += 8f
@@ -573,7 +586,7 @@ object PdfExport {
         // the seal) is measured first and kept together on one page (11 Nov 2026): it moved piece by piece
         // before, and a full first page left the bar and the seal alone on a page of their own.
         val bankWho = listOfNotNull(BusinessProfile.bankName(context), BusinessProfile.bankAccountTitle(context))
-            .map { it.trim() }.filter { it.isNotEmpty() }.joinToString("  \u00b7  ").takeIf { it.isNotEmpty() }
+            .map { it.trim() }.filter { it.isNotEmpty() }.dotted("  \u00b7  ").takeIf { it.isNotEmpty() }
         val iban = BusinessProfile.bankIban(context)?.trim()?.takeIf { it.isNotEmpty() }
         val wallet = BusinessProfile.bankJazzCash(context)?.trim()?.takeIf { it.isNotEmpty() }
         val quote = rows.lastOrNull { it.entry.isGiven }?.entry?.entryNumber?.takeIf { it.isNotBlank() }

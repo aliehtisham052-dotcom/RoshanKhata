@@ -12,6 +12,7 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * The other half of what an inspection asks for: not what is on the shelf
@@ -59,7 +60,9 @@ object RegisterReport {
         val from: Long,
         val to: Long,
         val sales: List<SaleRegisterRow>,
-        val purchases: List<PurchaseRegisterRow>
+        val purchases: List<PurchaseRegisterRow>,
+        /** Sales the register leaves out because no goods were written, said under its total (BC-2508). */
+        val leftOut: AmountOnlySales = AmountOnlySales()
     ) {
         val salesTotal: Double get() = sales.sumOf { it.amount }
         /** Only lines that had a rate; the rest are counted separately below. */
@@ -70,7 +73,8 @@ object RegisterReport {
 
     suspend fun build(context: Context, dao: KhataDao, from: Long, to: Long): File? {
         return try {
-            render(context, gather(context, dao, from, to))
+            val read = gather(context, dao, from, to)
+            DateWords.inLanguageOf(context.sheetLanguage()) { render(context, read) }
         } catch (e: Exception) {
             null
         }
@@ -95,16 +99,22 @@ object RegisterReport {
             purchases = dao.registerPurchases(
                 from, to, context.getString(R.string.register_adjustment),
                 context.getString(R.string.register_bill_no_items), context.getString(R.string.register_sent_back)
-            )
+            ),
+            // The register's last moment is in it; the shared figure ends before its own.
+            leftOut = dao.amountOnlySalesBetween(from, to + 1)
         )
     }
+
+    /** "Not counted here: ..." for the screen and the paper; null when every sale has its goods. */
+    fun leftOutLine(context: Context, d: ReportData): String? = d.leftOut.takeIf { it.any }
+        ?.let { Digits.string(context.resources, R.string.register_left_out, it.count, Format.moneyLtr(it.total)) }
 
     /** Format.money drops the sign; goods sent back are a minus, and the paper must say so. */
     fun signed(amount: Double): String = Format.signedIfNegative(amount)
 
     /** A purchase row that stands for an amount, not for goods counted: its quantity of one and its rate are only the sum's. */
     internal fun isAmountRow(row: PurchaseRegisterRow, amountWords: Set<String>): Boolean =
-        row.unit == null && row.itemName in amountWords
+        row.isSum(amountWords)
 
     private fun render(context: Context, d: ReportData): File? {
         val doc = PdfDocument()
@@ -137,19 +147,24 @@ object RegisterReport {
         val colAmount = context.getString(R.string.pdf_reg_col_amount)
         val period = "${dayFmt.format(Date(d.from))}  \u2014  ${dayFmt.format(Date(d.to))}"
 
+        fun clip(text: String, paint: Paint, maxW: Float): String {
+            if (paint.measureText(text) <= maxW) return text
+            var s = text
+            while (s.isNotEmpty() && paint.measureText("$s\u2026") > maxW) s = s.dropLast(1)
+            return Format.closed("$s\u2026")
+        }
+
         fun header(): Float {
             // No watermark (10 Nov 2026): the foot's download strip and page line name the app.
             canvas.drawRect(0f, 0f, PAGE_W.toFloat(), 88f, navyFill)
-            PdfRtl.drawText(canvas, businessName, MARGIN, 26f, title)
+            // Cut to the page (BC-2883, as the computer always did): a long shop name ran off the paper.
+            PdfRtl.drawText(canvas, clip(businessName, title, PAGE_W - 2 * MARGIN), MARGIN, 26f, title)
             PdfRtl.drawText(canvas, context.getString(R.string.pdf_reg_title), MARGIN, 44f, tagline)
-            val identity = buildString {
-                d.businessAddress?.let { append(it) }
-                d.strn?.let {
-                    if (isNotEmpty()) append(" \u00B7 ")
-                    append(BusinessProfile.taxLine(context, it, R.string.pdf_reg_ntn))
-                }
-            }
-            if (identity.isNotEmpty()) PdfRtl.drawText(canvas, identity, MARGIN, 60f, tagline)
+            val identity = listOfNotNull(
+                d.businessAddress?.takeIf { it.isNotEmpty() },
+                d.strn?.let { BusinessProfile.taxLine(context, it, R.string.pdf_reg_ntn) }
+            ).dotted()
+            if (identity.isNotEmpty()) PdfRtl.drawText(canvas, clip(identity, tagline, PAGE_W - 2 * MARGIN), MARGIN, 60f, tagline)
             PdfRtl.drawText(canvas, context.getString(R.string.pdf_reg_period, period), MARGIN, 78f, tagline)
             return 112f
         }
@@ -168,12 +183,8 @@ object RegisterReport {
 
         y = header()
 
-        fun clip(text: String, paint: Paint, maxW: Float): String {
-            if (paint.measureText(text) <= maxW) return text
-            var s = text
-            while (s.isNotEmpty() && paint.measureText("$s\u2026") > maxW) s = s.dropLast(1)
-            return "$s\u2026"
-        }
+        // A row's second line, cut before it is sealed (BC-2850): each fact keeps its own label in a right-to-left register.
+        fun subLine(parts: List<String>, room: Float): String = Format.dottedCut(parts) { clip(it, muted, room) }
 
         // ---- What this document is, and is not ----
         // Both notes wrapped to the page, the box grown to fit (M16): Indonesian ran past the edge on one line.
@@ -185,19 +196,26 @@ object RegisterReport {
         noteLines.forEachIndexed { i, line ->
             PdfRtl.drawText(canvas, line, MARGIN + 8f, y + 17f + i * 14f, warnText)
         }
-        y += noteH + 16f
+        y += noteH + 24f
 
         // ---- Summary ----
         PdfRtl.drawText(canvas, context.getString(R.string.pdf_rep_summary), MARGIN, y, section)
         y += 20f
+        // The figures stand under each other's last digit on a right-to-left page too (BC-2852).
+        val widestSum = maxOf(
+            PdfRtl.widestOf(body, listOf(d.sales.size, d.purchases.size, d.purchasesMissingRate).map { it.toString() }),
+            PdfRtl.widestOf(bodyBold, listOf(Format.money(d.salesTotal), signed(d.purchaseTotal)))
+        )
         fun line(label: String, value: String, paint: Paint = body) {
             PdfRtl.drawText(canvas, label, MARGIN, y, body)
             val w = paint.measureText(value)
-            PdfRtl.drawText(canvas, value, PAGE_W - MARGIN - w, y, paint)
+            PdfRtl.drawText(canvas, value, PdfRtl.figureStart(canvas, PAGE_W - MARGIN, w, widestSum), y, paint)
             y += 16f
         }
         line(context.getString(R.string.pdf_reg_sales_lines), d.sales.size.toString())
         line(context.getString(R.string.pdf_reg_total_sales), Format.money(d.salesTotal), bodyBold)
+        val leftOut = leftOutLine(context, d)?.let { InvoiceTemplateKit.wrapLines(it, muted, PAGE_W - 2 * MARGIN - 8f, 3) }.orEmpty()
+        leftOut.forEach { PdfRtl.drawText(canvas, it, MARGIN, y - 2f, muted); y += 12f }
         line(context.getString(R.string.pdf_reg_purchase_lines), d.purchases.size.toString())
         line(context.getString(R.string.pdf_reg_total_purchases), signed(d.purchaseTotal), bodyBold)
         if (d.purchasesMissingRate > 0) {
@@ -233,6 +251,7 @@ object RegisterReport {
                 y += 18f
             }
             salesHeader()
+            val widest = maxOf(PdfRtl.widestOf(body, d.sales.map { Format.money(it.amount) }), PdfRtl.widestOf(bodyBold, listOf(Format.money(d.salesTotal))))
 
             d.sales.forEachIndexed { index, s ->
                 if (y + 30f > PAGE_H - 60f) {
@@ -248,7 +267,7 @@ object RegisterReport {
                 PdfRtl.drawText(canvas, clip(s.partyName, body, nameMaxW), xName, baseline, body)
 
                 val amt = Format.money(s.amount)
-                PdfRtl.drawText(canvas, amt, xAmtRight - body.measureText(amt), baseline, body)
+                PdfRtl.drawText(canvas, amt, PdfRtl.figureStart(canvas, xAmtRight, body.measureText(amt), widest), baseline, body)
 
                 val sub = buildList {
                     s.itemName?.takeIf { it.isNotBlank() }?.let { add(it) }
@@ -256,8 +275,8 @@ object RegisterReport {
                     s.batchNumber?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.pdf_reg_batch, it)) }
                     s.company?.takeIf { it.isNotBlank() }?.let { add(it) }
                     s.refNumber?.takeIf { it.isNotBlank() }?.let { add(it) }
-                }.joinToString(" \u00B7 ").ifEmpty { "\u2014" }
-                PdfRtl.drawText(canvas, clip(sub, muted, xAmtRight - xName), xName, baseline + 12f, muted)
+                }
+                PdfRtl.drawText(canvas, subLine(sub.ifEmpty { listOf("\u2014") }, xAmtRight - xName), xName, baseline + 12f, muted)
 
                 y += 30f
             }
@@ -268,8 +287,14 @@ object RegisterReport {
             y += 16f
             PdfRtl.drawText(canvas, context.getString(R.string.pdf_reg_total_sales), MARGIN + 4f, y, bodyBold)
             val st = Format.money(d.salesTotal)
-            PdfRtl.drawText(canvas, st, PAGE_W - MARGIN - 4f - bodyBold.measureText(st), y, bodyBold)
+            PdfRtl.drawText(canvas, st, PdfRtl.figureStart(canvas, PAGE_W - MARGIN - 4f, bodyBold.measureText(st), widest), y, bodyBold)
             y += 8f
+        }
+        // Under the sales themselves too, where the total is read (and under "no sales" when none had its goods).
+        if (leftOut.isNotEmpty()) {
+            if (y + 12f * leftOut.size > PAGE_H - 60f) newPage()
+            y += 6f
+            leftOut.forEach { PdfRtl.drawText(canvas, it, MARGIN + 4f, y, muted); y += 12f }
         }
 
         // ---- 2. Purchase register ----
@@ -302,6 +327,8 @@ object RegisterReport {
             val amountWords = setOf(R.string.register_adjustment, R.string.register_bill_no_items, R.string.register_sent_back)
                 .map { context.getString(it) }.toSet()
 
+            val widest = maxOf(PdfRtl.widestOf(body, d.purchases.mapNotNull { p -> p.lineAmount?.let { signed(it) } }),
+                PdfRtl.widestOf(bodyBold, listOf(signed(d.purchaseTotal))))
             d.purchases.forEachIndexed { index, s ->
                 if (y + 30f > PAGE_H - 60f) {
                     newPage()
@@ -318,9 +345,9 @@ object RegisterReport {
                 val amount = s.lineAmount
                 if (amount != null) {
                     val a = signed(amount)
-                    PdfRtl.drawText(canvas, a, xAmtRight - body.measureText(a), baseline, body)
+                    PdfRtl.drawText(canvas, a, PdfRtl.figureStart(canvas, xAmtRight, body.measureText(a), widest), baseline, body)
                 } else {
-                    PdfRtl.drawText(canvas, "\u2014", xAmtRight - mutedBig.measureText("\u2014"), baseline, mutedBig)
+                    PdfRtl.drawText(canvas, "\u2014", PdfRtl.figureStart(canvas, xAmtRight, mutedBig.measureText("\u2014"), widest), baseline, mutedBig)
                 }
 
                 val sub = buildList {
@@ -332,8 +359,8 @@ object RegisterReport {
                     s.batchNumber?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.pdf_reg_batch, it)) }
                     s.expiryDate?.let { add(context.getString(R.string.pdf_reg_expiry, rowDayFmt.format(Date(it)))) }
                     s.billNumber?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.pdf_reg_bill, it)) }
-                }.joinToString(" \u00B7 ")
-                PdfRtl.drawText(canvas, clip(sub, muted, xAmtRight - xName), xName, baseline + 12f, muted)
+                }
+                PdfRtl.drawText(canvas, subLine(sub, xAmtRight - xName), xName, baseline + 12f, muted)
 
                 y += 30f
             }
@@ -343,12 +370,12 @@ object RegisterReport {
             y += 16f
             PdfRtl.drawText(canvas, context.getString(R.string.pdf_reg_total_purchases), MARGIN + 4f, y, bodyBold)
             val pt = signed(d.purchaseTotal)
-            PdfRtl.drawText(canvas, pt, PAGE_W - MARGIN - 4f - bodyBold.measureText(pt), y, bodyBold)
+            PdfRtl.drawText(canvas, pt, PdfRtl.figureStart(canvas, PAGE_W - MARGIN - 4f, bodyBold.measureText(pt), widest), y, bodyBold)
             y += 8f
             if (d.purchasesMissingRate > 0) {
                 y += 12f
                 PdfRtl.drawText(canvas,
-                    Digits.string(context.resources, R.string.pdf_reg_missing_rate, d.purchasesMissingRate),
+                    Digits.quantity(context.resources, R.plurals.register_missing_rate, d.purchasesMissingRate, d.purchasesMissingRate),
                     MARGIN + 4f, y, muted
                 )
                 y += 6f

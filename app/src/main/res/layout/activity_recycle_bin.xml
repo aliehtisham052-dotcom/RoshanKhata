@@ -61,7 +61,10 @@
         app:layout_constraintBottom_toBottomOf="@id/rvBin"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/rvBin" />
+        app:layout_constraintTop_toTopOf="@id/rvBin"
+        android:drawableTop="@drawable/empty_bin"
+        android:drawablePadding="16dp"
+        android:lineSpacingExtra="3dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnEmptyBin"

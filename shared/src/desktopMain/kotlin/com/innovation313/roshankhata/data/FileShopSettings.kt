@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.data
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import java.io.File
 import java.util.Properties
 
@@ -99,28 +101,67 @@ class FileShopSettings(private val file: File) : ShopSettings {
         if (pairs.isNotEmpty()) put(*pairs.toTypedArray())
     }
 
-    /**
-     * The computer's reminder steps ("reminders_b<id>.properties" beside this file, ReminderStore's): the one habit both
-     * devices keep. Its screens' own choices stay on the computer; the phone's are not carried through it, or an old
-     * choice would come back over a newer one.
-     */
-    private val reminders: File = File(file.absoluteFile.parentFile, "reminders_b${Regex("_b(\\d+)\\.").find(file.name)?.groupValues?.get(1) ?: "1"}.properties")
+    /** This shop's number, from its file's name ("shop_b3.properties"); Business 1's has none. */
+    private val shop: Long = Regex("_b(\\d+)\\.").find(file.name)?.groupValues?.get(1)?.toLongOrNull() ?: 1L
 
-    override fun habits(): ShopHabits {
-        val f = reminders.takeIf { it.exists() } ?: return ShopHabits()
-        val p = Properties().apply { runCatching { f.inputStream().use { load(it) } } }
-        return ShopHabits(mapOf(ShopHabits.LADDER to p.stringPropertyNames().filter { it.toLongOrNull() != null }.associateWith { "s:" + p.getProperty(it) }))
+    private fun beside(name: String) = File(file.absoluteFile.parentFile, name)
+
+    /** The computer's reminder steps (ReminderStore's): the one habit both devices keep. */
+    private val reminders: File get() = beside("reminders_b$shop.properties")
+
+    /**
+     * The reminder steps, and this computer's own card, poster and invoice choices under their own names
+     * ([ShopHabits.PC_FILES], 23 Dec 2026). The phone's choices are not carried through the computer, or an old one would
+     * come back over a newer one.
+     */
+    override fun habits(): ShopHabits = ShopHabits(
+        mapOf(
+            ShopHabits.LADDER to ladder(),
+            ShopHabits.PC_CARD to choices(beside("card_b$shop.properties")),
+            ShopHabits.PC_POSTER to choices(beside("poster_b$shop.properties")),
+            ShopHabits.PC_INVOICE to read(beside(DeskChoices.APP_FILE)).let { app ->
+                DeskChoices.INVOICE_KEYS.mapNotNull { k -> app.getProperty(BusinessKeys.keyOf(k, shop))?.let { k to "s:$it" } }.toMap()
+            }
+        ).filterValues { it.isNotEmpty() }
+    )
+
+    private fun read(f: File): Properties =
+        Properties().apply { if (f.isFile) runCatching { f.reader(Charsets.UTF_8).use { load(it) } } }
+
+    private fun ladder(): Map<String, String> =
+        read(reminders).let { p -> p.stringPropertyNames().filter { it.toLongOrNull() != null }.associateWith { "s:" + p.getProperty(it) } }
+
+    private fun choices(f: File): Map<String, String> =
+        read(f).let { p -> p.stringPropertyNames().mapNotNull { k -> ShopHabits.encode(p.getProperty(k))?.let { k to it } }.toMap() }
+
+    /**
+     * The copy's reminder steps with this computer's own, the later of each customer kept ([ShopHabits.laid]); and the
+     * computer's own choices, when the copy was made on a computer, over the ones here.
+     */
+    override fun setHabits(habits: ShopHabits) {
+        val steps = habits.files[ShopHabits.LADDER].orEmpty()
+        if (steps.isNotEmpty() || reminders.exists()) {
+            write(reminders, ShopHabits.laid(ladder(), steps), "Roshan Khata: reminders opened on this computer", over = false)
+        }
+        val card = habits.files[ShopHabits.PC_CARD].orEmpty()
+        val poster = habits.files[ShopHabits.PC_POSTER].orEmpty()
+        val invoice = DeskChoices.INVOICE_KEYS.mapNotNull { k ->
+            (habits.files[ShopHabits.PC_INVOICE]?.get(k)?.let(ShopHabits::decode) as? String)
+                ?.takeIf { it.toBooleanStrictOrNull() != null }?.let { BusinessKeys.keyOf(k, shop) to it }
+        }.toMap()
+        if (card.isNotEmpty()) write(beside("card_b$shop.properties"), card, "Roshan Khata card")
+        if (poster.isNotEmpty()) write(beside("poster_b$shop.properties"), poster, "Roshan Khata poster")
+        if (invoice.isNotEmpty()) runCatching { DeskChoices.writeApp(beside(DeskChoices.APP_FILE), invoice) }
+        if (card.isNotEmpty() || poster.isNotEmpty() || invoice.isNotEmpty()) DeskChoices.restored.update { it + 1 }
     }
 
-    /** The copy's reminder steps with this computer's own, the later of each customer kept ([ShopHabits.laid]). */
-    override fun setHabits(habits: ShopHabits) {
-        val f = reminders
-        if (habits.files[ShopHabits.LADDER].isNullOrEmpty() && !f.exists()) return
-        val p = Properties()
-        ShopHabits.laid(habits().files[ShopHabits.LADDER].orEmpty(), habits.files[ShopHabits.LADDER].orEmpty()).forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
+    /** [values] into [f] in one step, over what it has ([over]) or in its place; a failed write leaves the old file. */
+    private fun write(f: File, values: Map<String, String>, title: String, over: Boolean = true) {
+        val p = if (over) read(f) else Properties()
+        values.forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
         runCatching {
             val tmp = File(f.path + ".tmp")
-            tmp.outputStream().use { p.store(it, "Roshan Khata: reminders opened on this computer") }
+            tmp.writer(Charsets.UTF_8).use { p.store(it, title) }
             replaceAtomically(tmp, f)
         }
     }
@@ -135,3 +176,30 @@ class FileShopSettings(private val file: File) : ShopSettings {
 
 /** [tmp] in [target]'s place, forced to the disk first, the old one kept as .bak ([FileReplace]). */
 internal fun replaceAtomically(tmp: java.io.File, target: java.io.File) = FileReplace.atomically(tmp, target)
+
+/** What [FileShopSettings.habits] needs to know of the computer's other settings files (23 Dec 2026). */
+object DeskChoices {
+    /** One file for every shop on the computer; a shop's own keys end as [BusinessKeys.keyOf] writes them. */
+    const val APP_FILE = "app.properties"
+    /** Which optional invoice fields the shop uses (AppPrefs.invoiceFields). */
+    val INVOICE_KEYS = listOf(
+        "invoice_discount", "invoice_tax", "invoice_extra_charge", "invoice_received", "invoice_note", "invoice_due_date"
+    )
+
+    /**
+     * Writes keys into [APP_FILE]. The window keeps that file in memory and would write its own copy back over the change, so
+     * the app puts its own way here (AppPrefsLive); with no window the file itself is changed.
+     */
+    @Volatile
+    var writeApp: (File, Map<String, String>) -> Unit = { file, values ->
+        val p = Properties()
+        FileReplace.readOrBak(file) { f -> p.clear(); f.reader(Charsets.UTF_8).use { p.load(it) }; true }
+        p.putAll(values)
+        val tmp = File(file.path + ".tmp")
+        tmp.writer(Charsets.UTF_8).use { p.store(it, "Roshan Khata") }
+        FileReplace.atomically(tmp, file)
+    }
+
+    /** Counts the restores that brought choices back: an open card, poster or invoice form reads them again. */
+    val restored = MutableStateFlow(0)
+}

@@ -40,14 +40,17 @@
         android:id="@+id/tvExpiringNote"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/note_bg"
-        android:padding="10dp"
+        android:background="@drawable/bg_note_card"
+        android:padding="14dp"
         android:text="@string/expiring_note"
         android:textColor="@color/note_text"
         android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header" />
+        app:layout_constraintTop_toBottomOf="@id/header"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="12dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvExpiring"
@@ -72,6 +75,9 @@
         app:layout_constraintBottom_toBottomOf="@id/rvExpiring"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/rvExpiring" />
+        app:layout_constraintTop_toTopOf="@id/rvExpiring"
+        android:drawableTop="@drawable/empty_expiring"
+        android:drawablePadding="16dp"
+        android:lineSpacingExtra="3dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

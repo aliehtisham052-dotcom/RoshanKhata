@@ -2,7 +2,7 @@
     <string name="app_name">روشن کھاتہ</string>
     <string name="welcome_title">آپ کا کھاتہ، محفوظ</string>
     <string name="welcome_body">روشن کھاتہ آپ کا ریکارڈ اسی فون پر رکھتا ہے۔ اپنا گوگل اکاؤنٹ منسلک کریں تاکہ آپ کا کھاتہ آپ کی ڈرائیو پر محفوظ ہو سکے — آپ کا ڈیٹا، آپ کے اکاؤنٹ میں۔</string>
-    <string name="welcome_connect">Google کے ساتھ جاری رکھیں</string>
+    <string name="welcome_connect">\u200FGoogle کے ساتھ جاری رکھیں</string>
     <string name="welcome_skip">بعد میں</string>
     <string name="home_backup_to_drive">گوگل ڈرائیو پر بیک اپ کریں</string>
 
@@ -46,17 +46,17 @@
     <string name="waris_wait_help">درخواست کے بعد اگر آپ اس مدت میں منع نہ کریں تو انہیں کاپی مل جائے گی۔</string>
     <string name="waris_recommended">بہتر</string>
     <string name="waris_show_code_title">یہ %1$s کو دکھائیں</string>
-    <string name="waris_show_code_steps">%1$s کے فون پر %2$s کھولیں ← %3$s ← مالک کا کوڈ اسکین کریں۔ پھر نیچے والا بٹن دبائیں اور ان کے فون پر آنے والا کوڈ اسکین کریں۔</string>
-    <string name="waris_scan_heir">%1$s کا کوڈ اسکین کریں</string>
+    <string name="waris_show_code_steps">\u200F%1$s کے فون پر %2$s کھولیں ← %3$s ← مالک کا کوڈ اسکین کریں۔ پھر نیچے والا بٹن دبائیں اور ان کے فون پر آنے والا کوڈ اسکین کریں۔</string>
+    <string name="waris_scan_heir">\u200F%1$s کا کوڈ اسکین کریں</string>
     <string name="waris_code_wrong">یہ درست کوڈ نہیں۔ انہیں کہیں کہ اپنا کوڈ دوبارہ دکھائیں، اور اسی فون سے اسکین کریں۔</string>
-    <string name="waris_heir_added">%1$s اب آپ کے وارث ہیں۔ آپ کے کھاتے کی بند کاپی بھیج دی گئی ہے۔</string>
+    <string name="waris_heir_added">\u200F%1$s اب آپ کے وارث ہیں۔ آپ کے کھاتے کی بند کاپی بھیج دی گئی ہے۔</string>
     <string name="waris_update_copy">کاپی ابھی تازہ کریں</string>
     <string name="waris_copy_line">آخری کاپی: %1$s · %2$s</string>
     <string name="waris_copy_none">ابھی کوئی کاپی نہیں بھیجی گئی۔</string>
     <string name="waris_copy_sent">کاپی تازہ ہے۔</string>
     <string name="waris_too_big">آپ کا کھاتہ وارث کاپی کے لیے بہت بڑا ہے (پیک کر کے بھی 8 MB سے زیادہ)۔ مہربانی کر کے مدد کے ذریعے ہمیں بتائیں۔</string>
     <string name="waris_remove_heir">وارث ہٹائیں</string>
-    <string name="waris_remove_heir_body">%1$s اب آپ کے کھاتے کی درخواست نہیں کر سکیں گے۔ باقی وارثوں کے لیے نیا تالا بنایا جاتا ہے۔</string>
+    <string name="waris_remove_heir_body">\u200F%1$s اب آپ کے کھاتے کی درخواست نہیں کر سکیں گے۔ باقی وارثوں کے لیے نیا تالا بنایا جاتا ہے۔</string>
     <string name="waris_turn_off">وارث کی چابی بند کریں</string>
     <string name="waris_turn_off_body">بند کاپی اور ہر وارث کی چابی ریلے سے ہٹا دی جائے گی۔ آپ کے وارث پھر درخواست نہیں کر سکیں گے۔</string>
     <string name="waris_state_waiting_scan">ان کا کوڈ اسکین ہونے کا انتظار</string>
@@ -68,11 +68,11 @@
     <string name="waris_wait_line">انتظار: %1$s</string>
     <string name="waris_refuse">منع کریں</string>
     <string name="waris_allow_now">ابھی اجازت دیں</string>
-    <string name="waris_allow_body">%1$s فوراً آپ کے کھاتے کی صرف پڑھنے والی کاپی کھول سکیں گے۔ اجازت دیں؟</string>
+    <string name="waris_allow_body">\u200F%1$s فوراً آپ کے کھاتے کی صرف پڑھنے والی کاپی کھول سکیں گے۔ اجازت دیں؟</string>
     <string name="waris_refused">منع کر دیا۔ کھاتہ بند رہے گا۔</string>
     <string name="waris_allowed">اجازت دے دی۔</string>
     <string name="waris_asked_title">آپ کے وارث نے درخواست کی ہے</string>
-    <string name="waris_asked_body">%1$s نے آپ کا کھاتہ کھولنے کی درخواست کی ہے۔ اگر آپ منع نہ کریں تو یہ %2$s کو کھلے گا۔</string>
+    <string name="waris_asked_body">\u200F%1$s نے آپ کا کھاتہ کھولنے کی درخواست کی ہے۔ اگر آپ منع نہ کریں تو یہ %2$s کو کھلے گا۔</string>
     <string name="waris_channel_help">جب کوئی وارث آپ کا کھاتہ کھولنے کی درخواست کرے، یا جس کھاتے کے آپ وارث ہیں وہ کھل جائے</string>
     <string name="waris_heir_to">جن کھاتوں کا میں وارث ہوں</string>
     <string name="waris_links_empty">اس فون پر ابھی آپ کسی کھاتے کے وارث نہیں۔</string>
@@ -85,10 +85,10 @@
     <string name="waris_link_linked">جڑ گئے · انتظار %1$s</string>
     <string name="waris_link_asked">آپ نے %1$s کو درخواست کی۔</string>
     <string name="waris_link_open">کھاتہ آپ کے لیے کھل گیا ہے</string>
-    <string name="waris_link_open_note">%1$s کا کھاتہ اب آپ کے لیے کھل گیا ہے۔</string>
+    <string name="waris_link_open_note">\u200F%1$s کا کھاتہ اب آپ کے لیے کھل گیا ہے۔</string>
     <string name="waris_link_refused">مالک نے منع کر دیا۔ آپ %1$s کے بعد دوبارہ درخواست کر سکتے ہیں۔</string>
     <string name="waris_ask">کھاتہ کھولنے کی درخواست</string>
-    <string name="waris_ask_body">%1$s کو فوراً بتایا جائے گا۔ یہ صرف اصل ضرورت میں استعمال کریں۔</string>
+    <string name="waris_ask_body">\u200F%1$s کو فوراً بتایا جائے گا۔ یہ صرف اصل ضرورت میں استعمال کریں۔</string>
     <string name="waris_asked_sent">آپ کی درخواست بھیج دی گئی۔</string>
     <string name="waris_open">کھاتہ کھولیں</string>
     <string name="waris_open_body">یہ فون %1$s کا کھاتہ صرف پڑھنے کے لیے دکھائے گا، جب تک آپ اسے %2$s سے بند نہ کریں۔ آپ کا اپنا کھاتہ اس فون پر محفوظ رہے گا۔</string>
@@ -100,7 +100,7 @@
     <string name="waris_card_read">آپ دوبارہ %1$s سے جڑ گئے۔</string>
     <string name="waris_forget">یہ کھاتہ بھول جائیں</string>
     <string name="waris_forget_body">آپ اس فون سے %1$s کے کھاتے کی درخواست نہیں کر سکیں گے۔ ضرورت ہو سکتی ہے تو اپنا وارث کارڈ رکھ لیں۔</string>
-    <string name="waris_heir_copy_banner">%1$s کی وارث کاپی · صرف پڑھنے کے لیے · بند کرنے کے لیے دبائیں</string>
+    <string name="waris_heir_copy_banner">\u200F%1$s کی وارث کاپی · صرف پڑھنے کے لیے · بند کرنے کے لیے دبائیں</string>
     <string name="waris_viewer_note">یہ فون صرف پڑھنے والی کاپی دکھا رہا ہے۔ وارث کی چابی کے لیے پہلے یہ کاپی بند کریں۔</string>
     <string name="waris_offline">ریلے تک نہیں پہنچ سکے۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
     <string name="waris_partly">ہو گیا، لیکن ایک ریلے تک نہیں پہنچ سکے۔ ایپ خود دوبارہ کوشش کرے گی۔</string>
@@ -123,7 +123,7 @@
         <item quantity="other">%d دن میں کھلے گا</item>
     </plurals>
     <string name="waris_state_open_now">درخواست کی، اور انتظار ختم ہو گیا: وہ اب کھاتہ کھول سکتے ہیں۔ دوبارہ بند کرنے کے لیے ”منع کریں“ دبائیں۔</string>
-    <string name="waris_asked_open_body">%1$s نے آپ کا کھاتہ کھولنے کی درخواست کی تھی اور انتظار ختم ہو گیا ہے: وہ اب اسے کھول سکتے ہیں۔ دوبارہ بند کرنے کے لیے ”منع کریں“ دبائیں۔</string>
+    <string name="waris_asked_open_body">\u200F%1$s نے آپ کا کھاتہ کھولنے کی درخواست کی تھی اور انتظار ختم ہو گیا ہے: وہ اب اسے کھول سکتے ہیں۔ دوبارہ بند کرنے کے لیے ”منع کریں“ دبائیں۔</string>
     <string name="waris_relay_refuses">ایک ریلے اب آپ کی بند کاپی کے لیے اس فون کی چابی نہیں مانتا: ہو سکتا ہے وہاں یہ کسی اور کے پاس ہو۔ اگر یہ ٹھیک نہ ہو تو وارث کی چابی بند کر کے دوبارہ چالو کریں اور اپنے وارث دوبارہ شامل کریں۔</string>
     <string name="waris_busy_today">ایک ریلے آج مزید کچھ نہیں لے رہا۔ کل دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
     <string name="waris_refusal_partial">آپ نے جو منع کیا، وہ ابھی ہر ریلے تک نہیں پہنچا۔ ایپ خود کوشش کرتی رہے گی؛ انٹرنیٹ چالو رکھیں۔</string>
@@ -141,8 +141,8 @@
     <string name="followup_title">وصولی</string>
     <string name="followup_subtitle">کس سے وصول کرنا ہے — پہلے جن کا وعدہ آ گیا، پھر دیر کرنے والے</string>
     <plurals name="followup_summary">
-        <item quantity="one">%1$d گاہک کے ذمے آپ کا · کل %2$s</item>
-        <item quantity="other">%1$d گاہکوں کے ذمے آپ کا · کل %2$s</item>
+        <item quantity="one">%1$d گاہک سے لینے ہیں · کل %2$s</item>
+        <item quantity="other">%1$d گاہکوں سے لینے ہیں · کل %2$s</item>
     </plurals>
     <plurals name="followup_last_ago">
         <item quantity="one">آخری لین دین %1$d دن پہلے</item>
@@ -208,8 +208,8 @@
     <string name="export_excel">Excel (CSV)</string>
     <string name="report_start_date">آغاز کی تاریخ</string>
     <string name="report_end_date">اختتام کی تاریخ</string>
-    <string name="ledger_report_from">%1$s سے</string>
-    <string name="ledger_report_till">%1$s تک</string>
+    <string name="ledger_report_from">\u200F%1$s سے</string>
+    <string name="ledger_report_till">\u200F%1$s تک</string>
     <string name="add_party">گاہک شامل کریں</string>
     <string name="add_party_duplicate_with_phone">ملتا جلتا گاہک پہلے سے موجود ہے: %1$s — %2$s</string>
     <string name="add_party_duplicate_name_only">ملتا جلتا گاہک پہلے سے موجود ہے: %1$s</string>
@@ -245,21 +245,21 @@
     <string name="enter_name">براہِ کرم نام لکھیں</string>
     <string name="enter_valid_amount">براہِ کرم درست رقم لکھیں</string>
     <string name="twin_entry_title">آج پہلے سے لکھا ہوا ہے؟</string>
-    <string name="twin_entry_body">%1$s (%2$s) اس گاہک کے کھاتے میں آج پہلے سے موجود ہے، %3$s پر۔\n\nاگر وہ یہی رقم تھی تو دوبارہ لکھنے کی ضرورت نہیں۔</string>
+    <string name="twin_entry_body">\u200F%1$s (%2$s) اس گاہک کے کھاتے میں آج پہلے سے موجود ہے، %3$s پر۔\n\nاگر وہ یہی رقم تھی تو دوبارہ لکھنے کی ضرورت نہیں۔</string>
     <string name="twin_entry_add">پھر بھی شامل کریں</string>
 
     <string name="recycle_bin">ری سائیکل بن</string>
     <string name="bin_retention_note">حذف شدہ چیزیں 30 دن رکھی جاتی ہیں، پھر ہمیشہ کے لیے مٹا دی جاتی ہیں۔</string>
     <string name="bin_retention_note_keep">حذف شدہ کھاتہ اپنے تمام اندراجات کے ساتھ یہیں رہتا ہے، جب تک آپ خود اسے ہمیشہ کے لیے حذف نہ کریں۔ باقی حذف شدہ چیزیں 30 دن بعد مٹا دی جاتی ہیں۔</string>
     <string name="bin_account_forever_title">آخری تصدیق</string>
-    <string name="bin_account_forever_second">%1$s کا کھاتہ ہمیشہ کے لیے حذف کریں؟ %2$s۔ کھاتہ اور اس کے ساتھ رکھا ہر اندراج ہمیشہ کے لیے ختم ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="bin_account_forever_second">\u200F%1$s کا کھاتہ ہمیشہ کے لیے حذف کریں؟ %2$s۔ کھاتہ اور اس کے ساتھ رکھا ہر اندراج ہمیشہ کے لیے ختم ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="bin_account_settled">حساب برابر</string>
     <string name="empty_bin_accounts_second">بن میں یہ حذف شدہ کھاتے بھی ہیں۔ بن خالی کرنے سے یہ اپنے ہر اندراج سمیت ہمیشہ کے لیے حذف ہو جائیں گے:</string>
     <string name="bin_read_failed">بن پڑھا نہیں جا سکا، اس لیے کچھ بھی حذف نہیں ہوا۔ دوبارہ کوشش کریں۔</string>
     <string name="bin_empty">بن خالی ہے۔</string>
     <string name="bin_party_note">پارٹی (اس کے اندراجات اسی کے ساتھ محفوظ ہیں)</string>
-    <string name="bin_party_owed_to_me">%1$s لینا ہے</string>
-    <string name="bin_party_i_owe">%1$s دینا ہے</string>
+    <string name="bin_party_owed_to_me">\u200F%1$s لینا ہے</string>
+    <string name="bin_party_i_owe">\u200F%1$s دینا ہے</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d اندراج</item>
         <item quantity="other">%d اندراجات</item>
@@ -267,7 +267,7 @@
     <string name="restore">واپس لائیں</string>
     <string name="restored">واپس آ گیا</string>
     <string name="deleted_on">حذف ہوا: %1$s</string>
-    <string name="restore_party_confirm">\"%1$s\" کو واپس لائیں؟ اس کے کھاتے کے اندراجات بھی واپس آ جائیں گے۔</string>
+    <string name="restore_party_confirm">\u200F\"%1$s\" کو واپس لائیں؟ اس کے کھاتے کے اندراجات بھی واپس آ جائیں گے۔</string>
     <string name="restore_entry_confirm">یہ اندراج واپس لائیں؟ یہ پارٹی کے کھاتے میں دوبارہ آئے گا اور بیلنس پر اثر ڈالے گا۔</string>
     <string name="empty_bin">بن خالی کریں</string>
     <string name="empty_bin_confirm">بن کی ہر چیز ہمیشہ کے لیے حذف ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔</string>
@@ -280,15 +280,15 @@
     <string name="bin_restore_bill_blocked">اس بل کا سپلائر کے کھاتے والا اندراج ہمیشہ کے لیے ختم ہو چکا ہے، اس لیے بل واپس نہیں آ سکتا۔</string>
     <string name="bin_restore_doc_confirm">یہ دستاویز واپس لائیں؟ یہ اپنی پہلی حالت کے ساتھ واپس آئے گی۔</string>
     <string name="bin_restore_scheme_confirm">یہ کمپنی اسکیم واپس لائیں؟</string>
-    <string name="delete_party_forever_confirm">%1$s کو ہمیشہ کے لیے حذف کریں؟ ان کے ساتھ رکھا ہر اندراج بھی ختم ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
-    <string name="delete_entry_forever_confirm">%1$s کو ہمیشہ کے لیے حذف کریں؟ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="delete_party_forever_confirm">\u200F%1$s کو ہمیشہ کے لیے حذف کریں؟ ان کے ساتھ رکھا ہر اندراج بھی ختم ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="delete_entry_forever_confirm">\u200F%1$s کو ہمیشہ کے لیے حذف کریں؟ یہ واپس نہیں ہو سکتا۔</string>
     <string name="deleted_forever_done">مستقل طور پر حذف ہو گیا۔</string>
     <string name="delete_forever">ہمیشہ کے لیے حذف کریں</string>
     <string name="bin_emptied">بن خالی کر دیا گیا</string>
 
     <string name="delete">حذف کریں</string>
     <string name="delete_party_title">پارٹی حذف کریں؟</string>
-    <string name="delete_party_confirm">\"%1$s\" اور اس کے اندراجات ری سائیکل بن میں چلے جائیں گے۔ جب تک آپ خود ہمیشہ کے لیے حذف نہ کریں، وہیں رہے گا۔</string>
+    <string name="delete_party_confirm">\u200F\"%1$s\" اور اس کے اندراجات ری سائیکل بن میں چلے جائیں گے۔ جب تک آپ خود ہمیشہ کے لیے حذف نہ کریں، وہیں رہے گا۔</string>
     <string name="delete_entry_title">اندراج حذف کریں؟</string>
     <string name="delete_entry_confirm">یہ اندراج ری سائیکل بن میں چلا جائے گا۔ 30 دن کے اندر واپس لا سکتے ہیں۔</string>
     <string name="select_entries_to_delete">حذف کرنے کے لیے اندراجات چنیں</string>
@@ -338,17 +338,17 @@
     <string name="remind_whatsapp">واٹس ایپ</string>
     <string name="remind_sms">ایس ایم ایس</string>
     <string name="reminder_preview_help">بھیجنے سے پہلے پڑھ لیں۔ یہاں کچھ بھی بدل سکتے ہیں — روشن کھاتہ اسے واٹس ایپ یا ایس ایم ایس ایپ کو دے گا، اور بھیجنے کا بٹن آپ خود دبائیں گے۔</string>
-    <string name="reminder_they_owe">%1$s\n\nآپ کے حساب میں باقی رقم کی ایک دوستانہ یاد دہانی۔\n\nواجب الادا رقم: *%2$s*%3$s\n\nبراہِ کرم جلد ادائیگی کا بندوبست فرما دیں۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nشکریہ۔</string>
-    <string name="reminder_they_owe_by_date">%1$s\n\nآپ کے حساب میں باقی رقم کی ایک دوستانہ یاد دہانی۔\n\nواجب الادا رقم: *%2$s*%4$s\nطے شدہ تاریخ: *%3$s*\n\nبراہِ کرم طے شدہ تاریخ تک ادا فرما دیں۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nشکریہ۔</string>
+    <string name="reminder_they_owe">\u200F%1$s\n\nآپ کے حساب میں باقی رقم کی ایک دوستانہ یاد دہانی۔\n\nواجب الادا رقم: *%2$s*%3$s\n\nبراہِ کرم جلد ادائیگی کا بندوبست فرما دیں۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nشکریہ۔</string>
+    <string name="reminder_they_owe_by_date">\u200F%1$s\n\nآپ کے حساب میں باقی رقم کی ایک دوستانہ یاد دہانی۔\n\nواجب الادا رقم: *%2$s*%4$s\nطے شدہ تاریخ: *%3$s*\n\nبراہِ کرم طے شدہ تاریخ تک ادا فرما دیں۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nشکریہ۔</string>
     <string name="reminder_step_gentle">نرم</string>
     <string name="reminder_step_plain">صاف</string>
     <string name="reminder_step_serious">سنجیدہ</string>
-    <string name="reminder_step2">%1$s\n\nیہ پیغام آپ کے حساب میں باقی رقم کے بارے میں ہے، اور %3$s کی ہماری یاد دہانی کے سلسلے میں ہے۔\n\nواجب الادا رقم: *%2$s*%4$s\n\nبراہِ کرم اس ہفتے ادائیگی فرما دیں، یا بتا دیں کہ آپ کب تک ادا کر سکیں گے۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nشکریہ۔</string>
-    <string name="reminder_step3">%1$s\n\nآپ کے حساب میں رقم ابھی تک ادا نہیں ہوئی۔\n\nواجب الادا رقم: *%2$s*%3$s\n\nبراہِ کرم اب ادائیگی فرما دیں، یا بتا دیں کہ آپ کس تاریخ تک ادا کریں گے تاکہ حساب صاف ہو سکے۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nآپ کے تعاون کا شکریہ۔</string>
+    <string name="reminder_step2">\u200F%1$s\n\nیہ پیغام آپ کے حساب میں باقی رقم کے بارے میں ہے، اور %3$s کی ہماری یاد دہانی کے سلسلے میں ہے۔\n\nواجب الادا رقم: *%2$s*%4$s\n\nبراہِ کرم اس ہفتے ادائیگی فرما دیں، یا بتا دیں کہ آپ کب تک ادا کر سکیں گے۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nشکریہ۔</string>
+    <string name="reminder_step3">\u200F%1$s\n\nآپ کے حساب میں رقم ابھی تک ادا نہیں ہوئی۔\n\nواجب الادا رقم: *%2$s*%3$s\n\nبراہِ کرم اب ادائیگی فرما دیں، یا بتا دیں کہ آپ کس تاریخ تک ادا کریں گے تاکہ حساب صاف ہو سکے۔ اگر آپ ادائیگی کر چکے ہیں تو براہِ کرم اس کی تاریخ اور رسید یا ٹرانزیکشن آئی ڈی بھیج دیں تاکہ ہم اسے آپ کے حساب سے ملا سکیں۔\n\nآپ کے تعاون کا شکریہ۔</string>
     <string name="reminder_ref">حوالہ: %1$s</string>
     <string name="reminder_greeting">محترم *%1$s*،</string>
     <string name="reminder_greeting_neutral">محترم گاہک،</string>
-    <string name="reminder_i_owe">%1$s\n\nہمارے حساب کے مطابق ہمارے ذمے آپ کی رقم: *%2$s* ہے۔\n\nان شاء اللہ ہم جلد ادا کر دیں گے۔ اگر آپ کا حساب ہمارے حساب سے مختلف ہو تو براہِ کرم بتا دیں۔\n\nشکریہ۔</string>
+    <string name="reminder_i_owe">\u200F%1$s\n\nہمارے حساب کے مطابق ہمارے ذمے آپ کی رقم: *%2$s* ہے۔\n\nان شاء اللہ ہم جلد ادا کر دیں گے۔ اگر آپ کا حساب ہمارے حساب سے مختلف ہو تو براہِ کرم بتا دیں۔\n\nشکریہ۔</string>
     <string name="send_reminder">یاد دہانی بھیجیں</string>
     <string name="open_whatsapp">واٹس ایپ کھولیں</string>
     <string name="open_sms">ایس ایم ایس کھولیں</string>
@@ -435,7 +435,7 @@
     <string name="business_address_hint">مثلاً مین بازار</string>
     <string name="invoice_bank_name_hint">بینک کا نام</string>
     <string name="invoice_bank_title_hint">اکاؤنٹ ٹائٹل</string>
-    <string name="invoice_bank_iban_hint">IBAN / اکاؤنٹ نمبر</string>
+    <string name="invoice_bank_iban_hint">\u200FIBAN / اکاؤنٹ نمبر</string>
     <string name="invoice_bank_jazzcash_hint">موبائل والٹ نمبر</string>
 
     <string name="payment_qr">پیمنٹ QR کوڈ</string>
@@ -489,6 +489,9 @@
     <string name="edit_cheque">چیک میں ترمیم کریں</string>
     <string name="cheque_reopen">واپس زیرِ التوا کریں</string>
     <string name="cheque_reopened">چیک دوبارہ زیرِ التوا ہے</string>
+    <string name="cheque_take_back">کلیئر ہونا واپس لیں</string>
+    <string name="cheque_take_back_message">\u200F%1$s کے کھاتے میں %2$s کی ادائیگی ری سائیکل بن میں چلی جائے گی، اور بیلنس پھر وہی ہو گا جو پہلے تھا۔ اگر بینک نے چیک واپس کیا ہے تو “باؤنس نشان زد کریں” چنیں۔ اگر غلطی سے کلیئر ہوا تھا تو “واپس زیرِ التوا کریں” چنیں۔</string>
+    <string name="cheque_taken_back">کلیئر ہونا واپس لے لیا گیا۔ ادائیگی ری سائیکل بن میں ہے۔</string>
     <string name="cheque_edit_not_pending">محفوظ نہیں ہوا: یہ چیک اب زیرِ التوا نہیں۔ اس دوران یہ کلیئر، باؤنس یا منسوخ ہو چکا ہے۔</string>
     <string name="mark_cleared">کلیئر نشان زد کریں</string>
     <string name="mark_bounced">باؤنس نشان زد کریں</string>
@@ -555,21 +558,21 @@
     <string name="near_limit_badge">حد کے قریب</string>
 
     <string name="limit_warning_title">یہ ان کی ادھار کی حد سے بڑھ جائے گا</string>
-    <string name="limit_warning_message">%1$s کے ذمے اس وقت %2$s ہیں۔\n\n%3$s کا یہ اندراج انہیں %4$s پر لے جائے گا، جو آپ کی مقرر کردہ %5$s حد سے زیادہ ہے۔\n\nآپ پھر بھی آگے بڑھ سکتے ہیں — یہ صرف انتباہ ہے۔</string>
+    <string name="limit_warning_message">\u200F%1$s کے ذمے اس وقت %2$s ہیں۔\n\n%3$s کا یہ اندراج انہیں %4$s پر لے جائے گا، جو آپ کی مقرر کردہ %5$s حد سے زیادہ ہے۔\n\nآپ پھر بھی آگے بڑھ سکتے ہیں — یہ صرف انتباہ ہے۔</string>
     <string name="proceed_anyway">آگے بڑھیں</string>
 
     <string name="report">رپورٹ</string>
-    <string name="report_title">%1$s کی رپورٹ</string>
-    <string name="range_all">تمام</string>
+    <string name="report_title">\u200F%1$s کی رپورٹ</string>
+    <string name="range_all">سب</string>
     <string name="range_today">آج</string>
     <string name="range_week">پچھلا ہفتہ</string>
     <string name="range_month">پچھلا مہینہ</string>
     <string name="range_custom">اپنی مرضی</string>
     <string name="range_label_all">پورا کھاتہ</string>
-    <string name="range_label">%1$s تا %2$s</string>
+    <string name="range_label">\u200F%1$s تا %2$s</string>
     <string name="net_change">خالص تبدیلی</string>
     <string name="no_entries_in_range">اس مدت میں کوئی اندراج نہیں۔</string>
-    <string name="share_report">PDF شیئر کریں</string>
+    <string name="share_report">\u200FPDF شیئر کریں</string>
     <string name="pick_start_date">شروع کی تاریخ چنیں</string>
     <string name="pick_end_date">آخری تاریخ چنیں</string>
     <string name="closing_note_range">اوپر کے تین اعداد صرف اس مدت کے ہیں۔ نیچے اختتامی بیلنس پورا حساب ہے — %1$s — کیونکہ جزوی مدت کا مجموعہ وہ نہیں جو آپ کے گاہک کے ذمے ہے۔</string>
@@ -652,13 +655,13 @@
     <string name="plan_owes_now">ان کے ذمے اس وقت %1$s ہیں</string>
     <string name="plan_owes_nothing">اس پارٹی کے ذمے ابھی کچھ نہیں</string>
 
-    <string name="plan_paid">%2$s میں سے %1$s ادا</string>
-    <string name="plan_remaining">%1$s باقی</string>
+    <string name="plan_paid">\u200F%2$s میں سے %1$s ادا</string>
+    <string name="plan_remaining">\u200F%1$s باقی</string>
     <string name="plan_open">جاری</string>
     <string name="plan_closed">مکمل</string>
     <string name="plan_next_due">اگلی: %1$s</string>
     <string name="plan_next_due_none">کوئی تاریخ مقرر نہیں</string>
-    <string name="plan_overdue">%1$s سے تاخیر</string>
+    <string name="plan_overdue">\u200F%1$s سے تاخیر</string>
 
     <string name="plan_actions">قسطوں کا پلان</string>
     <string name="record_payment">ادائیگی درج کریں</string>
@@ -685,11 +688,11 @@
     <string name="business_add">نیا کاروبار شامل کریں</string>
     <string name="business_rename">کاروبار کا نام بدلیں</string>
     <string name="business_delete">کاروبار حذف کریں</string>
-    <string name="business_delete_confirm_title">%1$s حذف کریں؟</string>
-    <string name="business_delete_confirm_body">%1$d گاہک، بیلنس %2$s۔ اس کاروبار کا ہر اندراج، تصویر اور انوائس اس فون سے ہمیشہ کے لیے حذف ہو جائے گا۔ اگر ڈرائیو بیک اپ موجود ہے تو اسے چھیڑا نہیں جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
-    <string name="business_delete_confirm_body_pc">%1$d گاہک، بیلنس %2$s۔ اس کاروبار کی ہر اندراج، تصویر اور رسید، اور اس کی روزانہ کاپیاں، اس کمپیوٹر سے ہمیشہ کے لیے حذف کر دی جائیں گی۔ چنے ہوئے فولڈر (USB یا گوگل ڈرائیو) کی کاپیاں، اگر ہوں، چھیڑی نہیں جائیں گی۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="business_delete_confirm_body">%1$d گاہک اور سپلائر، بیلنس %2$s۔ اس کاروبار کا ہر اندراج، تصویر اور انوائس اس فون سے ہمیشہ کے لیے حذف ہو جائے گا۔ اگر ڈرائیو بیک اپ موجود ہے تو اسے چھیڑا نہیں جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="business_delete_confirm_body_pc">%1$d گاہک اور سپلائر، بیلنس %2$s۔ اس کاروبار کی ہر اندراج، تصویر اور رسید، اور اس کی روزانہ کاپیاں، اس کمپیوٹر سے ہمیشہ کے لیے حذف کر دی جائیں گی۔ چنے ہوئے فولڈر (USB یا گوگل ڈرائیو) کی کاپیاں، اگر ہوں، چھیڑی نہیں جائیں گی۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="business_delete_confirm_title">\u200F%1$s حذف کریں؟</string>
     <string name="business_delete_type_hint">تصدیق کے لیے ”%1$s“ لکھیں</string>
-    <string name="business_delete_done">%1$s حذف ہو گیا</string>
+    <string name="business_delete_done">\u200F%1$s حذف ہو گیا</string>
     <string name="erase_all_button">سارا ڈیٹا مٹائیں</string>
     <string name="erase_all_title">سب کچھ مٹا دیں؟</string>
     <string name="erase_all_body">اس فون پر ہر کاروبار — تمام گاہک، اندراجات، چیک، کیش بک، انوائسز، تصاویر اور ترتیبات — ہمیشہ کے لیے مٹ جائیں گے۔ ایپ بالکل نئی انسٹال جیسی خالی ہو جائے گی۔\n\nآپ کی اپنی گوگل ڈرائیو پر موجود بیک اپ کو ہاتھ نہیں لگایا جائے گا — وہ بعد میں بھی بحال ہو سکتے ہیں۔\n\nاگر یقین نہیں تو پہلے بیک اپ لیں۔ یہ واپس نہیں ہو سکتا۔</string>
@@ -728,19 +731,19 @@
     <string name="daily_copies">روزانہ کاپیاں</string>
     <string name="business_last_backup">آخری بیک اپ %1$s</string>
     <string name="business_never_backed_up">کبھی بیک اپ نہیں ہوا</string>
-    <string name="notif_backup_body_named">%1$s کا بیک اپ ایک ہفتے سے زیادہ عرصے سے نہیں ہوا۔ اس کا ریکارڈ صرف اسی فون پر ہے۔</string>
+    <string name="notif_backup_body_named">\u200F%1$s کا بیک اپ ایک ہفتے سے زیادہ عرصے سے نہیں ہوا۔ اس کا ریکارڈ صرف اسی فون پر ہے۔</string>
 
     <plurals name="notif_cheques_body_named">
-        <item quantity="one">%1$s: %2$d چیک آج واجب ہے یا تاریخ گزر چکی ہے۔</item>
-        <item quantity="other">%1$s: %2$d چیک آج واجب ہیں یا تاریخ گزر چکی ہے۔</item>
+        <item quantity="one">\u200F%1$s: %2$d چیک آج واجب ہے یا تاریخ گزر چکی ہے۔</item>
+        <item quantity="other">\u200F%1$s: %2$d چیک آج واجب ہیں یا تاریخ گزر چکی ہے۔</item>
     </plurals>
     <plurals name="notif_plans_body_named">
-        <item quantity="one">%1$s: %2$d قسطوں کے پلان کی قسط واجب ہے۔</item>
-        <item quantity="other">%1$s: %2$d قسطوں کے پلان کی قسط واجب ہے۔</item>
+        <item quantity="one">\u200F%1$s: %2$d قسطوں کے پلان کی قسط واجب ہے۔</item>
+        <item quantity="other">\u200F%1$s: %2$d قسطوں کے پلان کی قسط واجب ہے۔</item>
     </plurals>
     <plurals name="notif_expiry_body_named">
-        <item quantity="one">%1$s: %2$d چیز 60 دن میں ختم ہو رہی ہے۔</item>
-        <item quantity="other">%1$s: %2$d اشیاء 60 دن میں ختم ہو رہی ہیں۔</item>
+        <item quantity="one">\u200F%1$s: %2$d چیز 60 دن میں ختم ہو رہی ہے۔</item>
+        <item quantity="other">\u200F%1$s: %2$d اشیاء 60 دن میں ختم ہو رہی ہیں۔</item>
     </plurals>
     <string name="filter_title">فلٹر</string>
     <string name="filter_account_label">کھاتہ</string>
@@ -815,7 +818,7 @@
     <string name="paisa_access_restricted">اگر اینڈرائیڈ “Restricted setting” کہے: روشن کھاتہ کی App info کھولیں، ⋮ دبائیں، Allow restricted settings چنیں، پھر دوبارہ کوشش کریں۔</string>
     <string name="paisa_apps_title">کن ایپس کو سنا جائے</string>
     <string name="paisa_apps_help">صرف وہ والٹ اور بینک ایپس ٹک کریں جن میں گاہک آپ کو پیسے بھیجتے ہیں۔ دوسری ایپس نوٹیفکیشن دکھانے کے بعد یہاں آ جاتی ہیں۔ ایس ایم ایس ایپس کبھی نہیں دکھائی جاتیں۔</string>
-    <string name="paisa_not_installed">%1$s (اس فون پر نہیں)</string>
+    <string name="paisa_not_installed">\u200F%1$s (اس فون پر نہیں)</string>
     <string name="paisa_seen_none">ابھی کسی اور ایپ نے نوٹیفکیشن نہیں دکھایا۔</string>
     <string name="paisa_access_title">نوٹیفکیشن تک رسائی</string>
     <string name="paisa_battery_title">بیٹری</string>
@@ -824,7 +827,7 @@
     <string name="paisa_restricted_step1">نیچے ”App info کھولیں“ دبائیں۔</string>
     <string name="paisa_restricted_step2">اوپر دائیں ⋮ دبائیں، پھر Allow restricted settings چنیں۔</string>
     <string name="paisa_restricted_step3">یہاں واپس آئیں اور رسائی آن کریں۔</string>
-    <string name="paisa_open_app_info">App info کھولیں</string>
+    <string name="paisa_open_app_info">\u200FApp info کھولیں</string>
     <string name="paisa_voice_title">آواز</string>
     <string name="paisa_voice_urdu">اردو آواز</string>
     <string name="paisa_voice_app">ایپ کی زبان</string>
@@ -837,27 +840,27 @@
     <string name="paisa_battery_help">کچھ فون پیچھے چلنے والی ایپس روک دیتے ہیں۔ اگر رقم کی آواز نہ آئے تو روشن کھاتہ کو بیٹری کی پابندی کے بغیر چلنے دیں۔</string>
     <string name="paisa_battery_button">بیٹری کی سیٹنگز</string>
     <string name="paisa_privacy">روشن کھاتہ صرف آپ کی ٹک کی گئی ایپس پڑھتا ہے، صرف اسی فون پر؛ کچھ بھی کہیں نہیں بھیجا جاتا؛ ایس ایم ایس کبھی نہیں پڑھے جاتے۔</string>
-    <string name="paisa_said">%1$s سے %2$s آ گئے</string>
-    <string name="paisa_said_noname">%2$s پر %1$s آ گئے</string>
-    <string name="paisa_rupees">%1$s روپے</string>
+    <string name="paisa_said">\u200F%1$s سے %2$s آ گئے</string>
+    <string name="paisa_said_noname">\u200F%2$s پر %1$s آ گئے</string>
+    <string name="paisa_rupees">\u200F%1$s روپے</string>
     <string name="paisa_channel">آنے والی رقم</string>
     <string name="paisa_channel_desc">آپ کی چنی ہوئی ایپس سے آنے والی رقم، کھاتے میں ڈالنے کے لیے</string>
-    <string name="paisa_notif_title">%1$s سے %2$s آئے (%3$s)</string>
-    <string name="paisa_notif_title_noname">%1$s آئے (%2$s)</string>
+    <string name="paisa_notif_title">\u200F%1$s سے %2$s آئے (%3$s)</string>
+    <string name="paisa_notif_title_noname">\u200F%1$s آئے (%2$s)</string>
     <string name="paisa_notif_match">آپ کے کھاتے میں %1$s سے ملتا ہے۔ دیکھ کر محفوظ کریں۔</string>
     <string name="paisa_notif_pick">گاہک چننے کے لیے دبائیں، دیکھ کر محفوظ کریں۔</string>
     <string name="paisa_notif_public">رقم آئی ہے</string>
     <string name="paisa_add">کھاتے میں ڈالیں</string>
-    <string name="paisa_entry_note">%1$s پر وصول</string>
-    <string name="paisa_entry_note_ref">%1$s پر وصول، حوالہ %2$s</string>
+    <string name="paisa_entry_note">\u200F%1$s پر وصول</string>
+    <string name="paisa_entry_note_ref">\u200F%1$s پر وصول، حوالہ %2$s</string>
     <string name="no_invoices">ابھی کوئی انوائس نہیں۔\n\nگاہک کے لیے پرنٹ ایبل بل بنائیں — نقد سیل یا قیمت کا تخمینہ — بغیر اس کے آپ کے کھاتے یا کسی کے بیلنس کو چھوئے۔</string>
     <string name="receipt_credit_slip">ادھار کی پرچی</string>
-    <string name="receipt_line_gave">%1$s نے %2$s کو دیا</string>
-    <string name="receipt_line_got">%1$s سے وصول ہوا</string>
-    <string name="receipt_owes">%1$s نے %2$s کو دینا ہے</string>
+    <string name="receipt_line_gave">\u200F%1$s نے %2$s کو دیا</string>
+    <string name="receipt_line_got">\u200F%1$s سے وصول ہوا</string>
+    <string name="receipt_owes">\u200F%1$s نے %2$s کو دینا ہے</string>
     <string name="receipt_settled">حساب برابر</string>
     <string name="bill_to_credit">نقد ادا نہیں ہوا: ادھار میں ڈالیں</string>
-    <string name="bill_to_credit_msg">%1$s آپ کے کھاتے میں اس رقم میں جڑ جائے گا جو آپ نے %2$s کو دینی ہے، اور گلہ اس بل کو نقد ادا شدہ نہیں گنے گا۔</string>
+    <string name="bill_to_credit_msg">\u200F%1$s آپ کے کھاتے میں اس رقم میں جڑ جائے گا جو آپ نے %2$s کو دینی ہے، اور گلہ اس بل کو نقد ادا شدہ نہیں گنے گا۔</string>
     <string name="bill_paid_how">یہ بل کیسے ادا ہوا؟</string>
     <string name="bill_paid_credit">ادھار پر</string>
     <string name="bill_paid_now">ابھی ادا · %1$s</string>
@@ -880,7 +883,6 @@
     <string name="invoice_row_unit_hint">اکائی</string>
     <string name="invoice_customer_required">پہلے گاہک کا نام درج کریں۔</string>
     <string name="invoice_needs_item">پہلے کم از کم ایک چیز شامل کریں۔</string>
-    <string name="invoice_saved">انوائس محفوظ ہو گئی۔</string>
     <string name="invoice_total">کل: %1$s</string>
     <string name="invoice_received_line">وصول: %1$s</string>
     <string name="invoice_balance_due_line">بقایا رقم: %1$s</string>
@@ -888,14 +890,13 @@
     <string name="invoice_discount_line">رعایت (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">ٹیکس (%1$s%%): %2$s</string>
     <string name="invoice_deleted">انوائس حذف ہو گئی۔</string>
-    <string name="delete_invoice_confirm">%1$s حذف کریں؟ یہ ری سائیکل بن میں جائے گا، 30 دن کے اندر واپس لا سکتے ہیں۔</string>
+    <string name="delete_invoice_confirm">\u200F%1$s حذف کریں؟ یہ ری سائیکل بن میں جائے گا، 30 دن کے اندر واپس لا سکتے ہیں۔</string>
     <string name="view">دیکھیں</string>
-    <string name="invoice_share_pdf">PDF کے طور پر بھیجیں</string>
+    <string name="invoice_share_pdf">\u200FPDF کے طور پر بھیجیں</string>
     <string name="invoice_send_whatsapp">واٹس ایپ پر بھیجیں</string>
     <string name="invoice_whatsapp_pc">پی ڈی ایف محفوظ ہو گئی اور اس کا فولڈر کھل گیا ہے: %1$s\n\nگاہک کی واٹس ایپ چیٹ آپ کے براؤزر کے ذریعے کھلتی ہے۔ فائل کھینچ کر چیٹ میں ڈالیں، یا وہاں + بٹن سے لگائیں۔</string>
     <string name="invoice_template_teal">ٹیل کارپوریٹ — مکمل بزنس انوائس</string>
     <string name="number_words_language" translatable="false">ur</string>
-    <string name="invoice_swipe_designs">مزید ڈیزائن دیکھنے کے لیے سوائپ کریں — %2$d میں سے %1$d</string>
     <string name="invoice_template_black_gold">بلیک اینڈ گولڈ — پریمیم، جیولرز کے لیے</string>
     <string name="invoice_template_gradient">ماڈرن گریڈینٹ — روشن، سیلون کے لیے</string>
     <string name="invoice_template_green_retail">گرین ریٹیل — مختصر، جنرل اسٹور کے لیے</string>
@@ -905,7 +906,7 @@
     <string name="invoice_template_classic_cream">کلاسک کریم — رسمی، دفاتر کے لیے</string>
     <string name="invoice_template_crimson_bold">کرمزن بولڈ — گارمنٹس اور اسپورٹس کے لیے</string>
     <string name="invoice_template_thermal">تھرمل رسید — تنگ، کاؤنٹر سیل</string>
-    <string name="invoice_pdf_failed">PDF نہیں بن سکی۔ کچھ بھی نہیں بھیجا گیا۔</string>
+    <string name="invoice_pdf_failed">\u200FPDF نہیں بن سکی۔ کچھ بھی نہیں بھیجا گیا۔</string>
     <string name="invoice_preview_label">پیش منظر — جیسے آپ بھرتے ہیں ویسے اپڈیٹ ہوتا ہے</string>
     <string name="invoice_step_customer">قدم 1 از 3 — یہ دستاویز کس کے لیے ہے؟</string>
     <string name="invoice_step_items">قدم 2 از 3 — کس چیز کا بل ہے؟</string>
@@ -917,7 +918,7 @@
     <string name="invoice_charge_amount_hint">رقم</string>
     <string name="invoice_terms">شرائط و ضوابط</string>
     <string name="invoice_terms_hint">مثلاً ادائیگی 14 دن کے اندر۔</string>
-    <string name="invoice_strn_hint">مثلاً 1234567-8 (اختیاری)</string>
+    <string name="invoice_strn_hint">مثلاً \u20661234567-8\u2069 (اختیاری)</string>
     <string name="adjust_crop_title">کراپ درست کریں</string>
     <string name="adjust_crop_hint">کونوں کو گھسیٹ کر باکس کو صرف اس حصے پر رکھیں جو رکھنا ہے۔</string>
     <string name="adjust_crop_use">یہی رکھیں</string>
@@ -954,8 +955,8 @@
     <string name="expires_today">آج ایکسپائر ہو رہا ہے</string>
     <string name="batch_label">بیچ: %1$s</string>
     <string name="batch_none">کوئی بیچ نمبر درج نہیں</string>
-    <string name="from_supplier">%1$s سے</string>
-    <string name="from_supplier_bill">%1$s سے — بل %2$s</string>
+    <string name="from_supplier">\u200F%1$s سے</string>
+    <string name="from_supplier_bill">\u200F%1$s سے — بل %2$s</string>
 
     <string name="trace_batch">بیچ تلاش کریں</string>
     <string name="trace_batch_hint">بیچ نمبر لکھیں</string>
@@ -1004,8 +1005,8 @@
 
     <string name="show_balance">بیلنس دکھائیں</string>
 
-    <string name="powered_by">Innovation 313 کی پیشکش</string>
-    <string name="lock_tagline">Innovation 313 کی پیشکش</string>
+    <string name="powered_by">\u200FInnovation 313 کی پیشکش</string>
+    <string name="lock_tagline">\u200FInnovation 313 کی پیشکش</string>
 
 
 
@@ -1014,8 +1015,8 @@
     <string name="drive_section">کلاؤڈ بیک اپ</string>
     <string name="file_section">فائل میں بیک اپ</string>
     <string name="drive_not_connected">اپنا گوگل اکاؤنٹ جوڑیں تو آپ کا کھاتہ آپ کی اپنی گوگل ڈرائیو میں بیک اپ ہو سکتا ہے۔ فون بدلیں، دوبارہ سائن اِن کریں، آپ کا ریکارڈ واپس۔ خودکار بیک اپ اور تصویریں بھی چالو کریں تاکہ وہ بھی واپس ملیں۔ ڈیٹا آپ کی ڈرائیو میں رہتا ہے؛ ہمارے پاس کبھی نہیں آتا۔</string>
-    <string name="drive_connected">%1$s کے طور پر جڑا ہے۔ آخری کلاؤڈ بیک اپ: %2$s</string>
-    <string name="drive_connected_never">%1$s کے طور پر جڑا ہے۔ ابھی کوئی کلاؤڈ بیک اپ نہیں \u2014 ”ابھی ڈرائیو میں بیک اپ لیں“ دبائیں۔</string>
+    <string name="drive_connected">\u200F%1$s کے طور پر جڑا ہے۔ آخری کلاؤڈ بیک اپ: %2$s</string>
+    <string name="drive_connected_never">\u200F%1$s کے طور پر جڑا ہے۔ ابھی کوئی کلاؤڈ بیک اپ نہیں \u2014 ”ابھی ڈرائیو میں بیک اپ لیں“ دبائیں۔</string>
     <string name="drive_backup_now">ابھی ڈرائیو میں بیک اپ لیں</string>
     <string name="drive_backup_images">تصاویر بھی شامل کریں (فوٹوز، بل کی فوٹوز، QR)</string>
     <string name="drive_auto_backup">خودکار بیک اپ</string>
@@ -1050,6 +1051,7 @@
     <string name="insights_up">\u25b2 پچھلے مہینے کے انہی دنوں سے %1$d%% زیادہ (%2$s)</string>
     <string name="insights_down">\u25bc پچھلے مہینے کے انہی دنوں سے %1$d%% کم (%2$s)</string>
     <string name="insights_no_compare">فروخت کا پہلا مہینہ \u2014 موازنے کے لیے ابھی کچھ نہیں۔</string>
+    <string name="insights_amount_only">اس میں سے صرف رقم والے اندراج، جن میں مال نہیں لکھا: %1$d · %2$s۔ خرید و فروخت کا رجسٹر انہیں شمار نہیں کرتا۔</string>
     <string name="insights_no_products">اس مہینے کوئی مصنوعات درج نہیں۔ اندراج کرتے وقت مصنوعات کا نام لکھیں تو یہ نظر آئے گا۔</string>
     <string name="insights_no_sales">اس مہینے ابھی کوئی فروخت درج نہیں۔</string>
     <string name="insights_privacy_note">یہ حساب آپ کے فون پر ہی نکالا جاتا ہے۔</string>
@@ -1277,9 +1279,8 @@
     <string name="hudhud_limit_manager">کاؤنٹر والے فون پر یہ صرف مالک یا مینیجر کے PIN سے کھلتا ہے۔</string>
     <string name="hudhud_limit_owner">کاؤنٹر والے فون پر یہ صرف مالک کے PIN سے کھلتا ہے۔</string>
     <string name="hudhud_quiet">ہوم پر بیلنس چھپا ہے، اس لیے میں رقم یہاں لکھتا ہوں، بولتا نہیں۔</string>
-    <string name="hudhud_no_voice">اس فون میں اس زبان کی آواز نہیں۔ جواب یہاں لکھا ہے؛ آواز کی ترتیبات سے آواز لی جا سکتی ہے۔</string>
+    <string name="hudhud_no_voice">اس فون میں اس زبان کی آواز نہیں۔ جواب یہاں لکھا ہے؛ ہُدہُد کی ترتیبات سے آواز لی جا سکتی ہے۔</string>
     <string name="hudhud_listen_local_switch">صرف اسی فون پر سنیں (کبھی آن لائن نہیں)</string>
-    <string name="hudhud_listen_local_help">آن: آپ کی بات کو صرف یہی فون الفاظ میں بدلتا ہے، کبھی کوئی آن لائن سروس نہیں۔ بند: جہاں یہ فون آپ کی زبان خود نہ سمجھ سکے، ہُدہُد ایک بار پوچھتا ہے کہ کیا Google کی آن لائن سروس استعمال کریں؛ آپ کی ہاں پر بولتے وقت آپ کی آواز Google کو جاتی ہے۔</string>
     <string name="hudhud_listen_local_pack">صرف اسی فون پر: اپنی زبان ڈاؤن لوڈ کریں تو ہُدہُد سن سکے گا۔</string>
     <string name="hudhud_listen_local_none">صرف اسی فون پر: یہ فون اس زبان کو خود نہیں سن سکتا۔ اپنا سوال لکھ دیں، یا یہ ترتیب بند کر دیں۔</string>
     <string name="hudhud_voice_on">ہُدہُد کی آواز چالو ہے</string>
@@ -1300,7 +1301,7 @@
     <string name="alias_list_title">آپ کی دکان کے الفاظ</string>
     <string name="alias_list_note">وہ الفاظ جو آپ نے کسی گاہک کے لیے پکے کیے۔ یہ صرف بتاتے ہیں کہ کون مراد ہے، رقم کبھی نہیں۔ جو لفظ چھ مہینے استعمال نہ ہو، اسے استعمال کرنے سے پہلے دوبارہ پوچھا جاتا ہے۔</string>
     <string name="alias_list_empty">ابھی کوئی لفظ نہیں۔ جب ایک نام دو گاہکوں پر آئے اور آپ ایک چنیں، تو پوچھا جاتا ہے کہ لفظ یاد رکھنا ہے یا نہیں۔</string>
-    <string name="alias_list_count">%2$s میں سے %1$s الفاظ</string>
+    <string name="alias_list_count">\u200F%2$s میں سے %1$s الفاظ</string>
     <string name="alias_state_ask_again">استعمال سے پہلے دوبارہ پوچھا جائے گا</string>
     <string name="alias_state_gone">یہ گاہک اب کھاتے میں نہیں</string>
     <string name="alias_delete_title">یہ لفظ حذف کریں؟</string>
@@ -1362,10 +1363,10 @@
     </plurals>
     <string name="cf_title">کیش فلو</string>
     <string name="cf_subtitle">آنے کا وعدہ اور جانے والا پیسہ</string>
-    <string name="cf_days">%1$s دن</string>
+    <string name="cf_days">\u200F%1$s دن</string>
     <string name="cf_in">آنے والا</string>
     <string name="cf_out">جانے والا</string>
-    <string name="cf_gap">%1$s والا ہفتہ: تب تک آنے کے وعدے سے %2$s زیادہ جانا ہے۔</string>
+    <string name="cf_gap">\u200F%1$s والا ہفتہ: تب تک آنے کے وعدے سے %2$s زیادہ جانا ہے۔</string>
     <string name="cf_no_gap">اس مدت میں آنے کا وعدہ جانے والے پیسے کو پورا کر دیتا ہے۔</string>
     <string name="cf_overdue">تاریخ گزر چکی</string>
     <string name="cf_ahead">آگے آنے والا</string>
@@ -1406,7 +1407,7 @@
     <string name="na_tag_today">آج</string>
     <string name="na_tag_late">تاخیر</string>
     <string name="na_tag_failed">ناکام</string>
-    <string name="na_tag_days">%1$s دن</string>
+    <string name="na_tag_days">\u200F%1$s دن</string>
     <string name="na_backup_sub">اپنے کھاتوں کی نقل محفوظ رکھیں</string>
     <string name="na_backup_failed_sub">خودکار بیک اپ محفوظ نہ ہو سکا — بیک اپ کھول کر دوبارہ کوشش کریں</string>
     <string name="na_backup_other_phone_sub">اس دکان کا بیک اپ آخری بار دوسرے فون نے محفوظ کیا — بیک اپ کھول کر فیصلہ کریں</string>
@@ -1449,7 +1450,7 @@
     <string name="staff_salary">ماہانہ تنخواہ</string>
     <string name="staff_edit">بدلیں</string>
     <string name="staff_remove">فہرست سے ہٹائیں</string>
-    <string name="staff_remove_confirm">%1$s کو اسٹاف فہرست سے ہٹائیں؟ ان کا پرانا ریکارڈ بیک اپ میں رہے گا۔</string>
+    <string name="staff_remove_confirm">\u200F%1$s کو اسٹاف فہرست سے ہٹائیں؟ ان کا پرانا ریکارڈ بیک اپ میں رہے گا۔</string>
     <string name="staff_slip_title">تنخواہ سلپ — %1$s، %2$s</string>
     <string name="nisab_silver">چاندی</string>
     <string name="nisab_gold">سونا</string>
@@ -1462,15 +1463,15 @@
     <string name="per_gram">فی گرام</string>
     <string name="price_help">آج کا بھاؤ اپنے مقامی صرافہ بازار، اخبار یا جیولر سے لیں۔</string>
     <string name="price_looks_off">یہ اس اکائی کے حساب سے عجیب لگ رہا ہے۔ دیکھ لیں کہ بھاؤ فی تولہ ہے یا فی گرام۔</string>
-    <string name="nisab_working">%2$s کا %1$s x %3$s = %4$s</string>
+    <string name="nisab_working">\u200F%2$s کا %1$s x %3$s = %4$s</string>
     <string name="unit_tola">تولہ</string>
     <string name="unit_gram">گرام</string>
     <string name="metal_silver">چاندی</string>
     <string name="metal_gold">سونا</string>
     <string name="last_transacted">آخری لین دین %1$s</string>
     <plurals name="summary_with_overdue">
-        <item quantity="one">%1$s \u00b7 %2$d کو یاد دہانی چاہیے</item>
-        <item quantity="other">%1$s \u00b7 %2$d کو یاد دہانی چاہیے</item>
+        <item quantity="one">\u200F%1$s \u00b7 %2$d کو یاد دہانی چاہیے</item>
+        <item quantity="other">\u200F%1$s \u00b7 %2$d کو یاد دہانی چاہیے</item>
     </plurals>
     <plurals name="customer_count">
         <item quantity="one">%d گاہک</item>
@@ -1482,14 +1483,14 @@
     <string name="clear_all">انتخاب ختم کریں</string>
     <string name="insights_today">آج</string>
     <string name="insights_today_received">وصول ہوئے</string>
-    <string name="insights_today_given">دیے گئے</string>
+    <string name="insights_today_given">فروخت</string>
     <plurals name="entries_today">
-        <item quantity="one">آج %d اندراج</item>
-        <item quantity="other">آج %d اندراجات</item>
+        <item quantity="one">آج کھاتے میں %d اندراج</item>
+        <item quantity="other">آج کھاتے میں %d اندراجات</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقی ہیں (مجھے لینے ہیں)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (مجھے دینے ہیں)</string>
-    <string name="copy_balance_settled">%1$s: حساب برابر (%2$s)</string>
+    <string name="copy_balance_owed">\u200F%1$s: %2$s باقی ہیں (مجھے لینے ہیں)</string>
+    <string name="copy_balance_i_owe">\u200F%1$s: %2$s (مجھے دینے ہیں)</string>
+    <string name="copy_balance_settled">\u200F%1$s: حساب برابر (%2$s)</string>
     <string name="copied">کاپی ہو گیا</string>
     <string name="receipt_title">رسید</string>
     <string name="payment_receipt">ادائیگی کی رسید</string>
@@ -1610,7 +1611,7 @@
     <string name="faq_q_hide">کوئی پاس کھڑا ہو تو بیلنس چھپا سکتا ہوں؟</string>
     <string name="faq_a_hide">ہوم اسکرین پر بیلنس کے ساتھ آنکھ کے نشان پر ٹیپ کریں۔ دوبارہ ٹیپ کرنے تک ہر جگہ چھپا رہے گا۔</string>
     <string name="faq_q_percent">رقم والے خانے میں رعایت کا حساب لگا سکتا ہوں؟</string>
-    <string name="faq_a_percent" formatted="false">جی ہاں۔ سیدھا لکھ دیں — 1200-15% کا جواب 1020 اور 500*32% کا 160۔ یہ ہر رقم والے خانے اور کیلکولیٹر میں کام کرتا ہے۔</string>
+    <string name="faq_a_percent" formatted="false">جی ہاں۔ سیدھا لکھ دیں — \u20661200-15%\u2069 کا جواب 1020 اور \u2066500*32%\u2069 کا 160۔ یہ ہر رقم والے خانے اور کیلکولیٹر میں کام کرتا ہے۔</string>
     <string name="faq_q_delete">غلطی سے گاہک ڈیلیٹ ہو گیا۔</string>
     <string name="faq_a_delete">ہوم اسکرین پر ری سائیکل بن۔ ڈیلیٹ کیے گئے گاہک اور اندراج وہیں رہتے ہیں اور واپس لائے جا سکتے ہیں۔</string>
     <string name="faq_q_language">زبان بعد میں بدل سکتا ہوں؟</string>
@@ -1627,7 +1628,7 @@
     <string name="about_privacy_body">سب کچھ اسی فون پر محفوظ ہے۔ ہم آپ کے گاہک، ان کے نمبر، یا کس نے کتنا دینا ہے، کبھی نہیں دیکھتے۔ بیک اپ بھی آپ ہی کی گوگل ڈرائیو پر جاتا ہے — ہمارے پاس نہیں۔ صرف آپ کے چالو کرنے پر ایک لاک کی ہوئی کاپی، جسے ہم پڑھ نہیں سکتے، اس فون سے باہر جاتی ہے: گاہک کا کھاتہ لنک، لائیو سنک، یا وارث کی کاپی۔</string>
     <string name="about_privacy_body_pc">سب کچھ اسی کمپیوٹر پر محفوظ ہے۔ ہم آپ کے گاہک، ان کے نمبر، یا کس نے کتنا دینا ہے، کبھی نہیں دیکھتے۔ بیک اپ اسی کمپیوٹر پر اور آپ کے چنے ہوئے فولڈر میں رہتے ہیں، جیسے یو ایس بی یا گوگل ڈرائیو کا فولڈر — ہمارے پاس نہیں۔ صرف آپ کے چالو کرنے پر ایک لاک کی ہوئی کاپی، جسے ہم پڑھ نہیں سکتے، اس کمپیوٹر سے باہر جاتی ہے: گاہک کا کھاتہ لنک، لائیو سنک، یا وارث کی کاپی۔</string>
     <string name="about_privacy_policy">پرائیویسی پالیسی</string>
-    <string name="about_maker">Innovation 313 کی تیار کردہ</string>
+    <string name="about_maker">\u200FInnovation 313 کی تیار کردہ</string>
     <string name="party_exists_title">یہ شاید پہلے سے آپ کے کھاتے میں ہے</string>
     <string name="party_exists_message">اس جیسا ایک کھاتہ پہلے سے کھلا ہے:\n\n%1$s\n\nاگر یہ وہی شخص ہے تو جو پہلے سے ہے وہی کھولیں۔ اگر کوئی اور ہے — یا دوسرا کھاتہ جو آپ جان بوجھ کر رکھتے ہیں — تو شامل کر لیں۔</string>
     <string name="open_existing">موجودہ کھاتہ کھولیں</string>
@@ -1669,8 +1670,8 @@
     <string name="voice_future_shop">یہ آپ کی بعد میں دی جانے والی رقم لگتی ہے، اس لیے کوئی اندراج نہیں بنا۔ جب دیں تب لکھیں۔</string>
     <string name="voice_not_moved">اس جملے میں پیسہ آیا یا گیا نہیں (نہیں دیے، یا ابھی باقی ہے)، اس لیے اندراج نہیں بنا۔ اس کا بقایا اس کے صفحے پر ہے۔</string>
     <string name="voice_open_entry">اندراج کھولیں</string>
-    <string name="voice_which_party">%1$s — کون سا گاہک؟</string>
-    <string name="voice_which_supplier">%1$s — کون سا سپلائر؟</string>
+    <string name="voice_which_party">\u200F%1$s — کون سا گاہک؟</string>
+    <string name="voice_which_supplier">\u200F%1$s — کون سا سپلائر؟</string>
     <plurals name="delete_parties_title">
         <item quantity="one">%1$d گاہک حذف کریں؟</item>
         <item quantity="other">%1$d گاہک حذف کریں؟</item>
@@ -1720,10 +1721,10 @@
     <string name="duplicate_pick_primary_title">کون سا ریکارڈ رہے گا؟</string>
     <string name="duplicate_pick_primary_message">باقی سب اس پر منتقل ہو جائیں گے — ان کا پورا کھاتہ، بل، چیک اور قسطوں کے پلان بھی اس کے ساتھ چلے جائیں گے۔ کوئی رقم نہ جمع ہوتی ہے نہ نکلتی۔</string>
     <string name="duplicate_next">آگے</string>
-    <string name="duplicate_merge_confirm_title">%1$s میں ضم کریں؟</string>
+    <string name="duplicate_merge_confirm_title">\u200F%1$s میں ضم کریں؟</string>
     <string name="duplicate_merge_confirm_message">دوسرے ریکارڈ کا ہر اندراج، بل، چیک اور قسطوں کا پلان اس پر منتقل ہو جائے گا۔ بیلنس خود درست ہو جاتا ہے — کوئی رقم نہ جمع ہوتی ہے نہ نکلتی، کوئی پیسہ اِدھر اُدھر نہیں ہوتا۔\n\nجو ریکارڈ ضم ہو گیا وہ ری سائیکل بن میں خالی چلا جاتا ہے: اس کا کھاتہ پہلے ہی منتقل ہو چکا ہوتا ہے، اس لیے بعد میں واپس لانے سے صرف نام واپس آتا ہے، بیلنس کی دوسری کاپی نہیں۔</string>
     <string name="duplicate_merge_go">ضم کریں</string>
-    <string name="duplicate_merge_done">%1$s میں ضم ہو گیا۔</string>
+    <string name="duplicate_merge_done">\u200F%1$s میں ضم ہو گیا۔</string>
     <string name="duplicate_merge_failed">ضم نہیں ہو سکا۔ آپ کا کھاتہ جیسا تھا ویسا ہی ہے۔</string>
     <string name="duplicate_not_duplicate">دوہرا نہیں ہے</string>
     <string name="duplicate_dismissed">جب تک کچھ نہ بدلے، دوبارہ نہیں دکھایا جائے گا۔</string>
@@ -1744,21 +1745,21 @@
     <string name="manage_items">آئٹمز منظم کریں</string>
     <string name="edit_item">آئٹم ایڈٹ کریں</string>
     <string name="delete_item">آئٹم مٹائیں</string>
-    <string name="delete_item_confirm">%1$s اس بل سے مٹا دیں؟ اس کا بیچ اور ایکسپائری کا ریکارڈ بھی ساتھ چلا جائے گا۔ بل کا کل ٹوٹل اور لیجر اندراج اس سے نہیں بدلتے۔</string>
+    <string name="delete_item_confirm">\u200F%1$s اس بل سے مٹا دیں؟ اس کا بیچ اور ایکسپائری کا ریکارڈ بھی ساتھ چلا جائے گا۔ بل کا کل ٹوٹل اور لیجر اندراج اس سے نہیں بدلتے۔</string>
     <string name="bill_updated">بل اپ ڈیٹ ہو گیا</string>
     <string name="pick_batch">کونسا بیچ؟ (اختیاری)</string>
     <string name="pick_batch_clear">کسی خاص بیچ سے نہیں</string>
     <string name="batch_chosen">بیچ: %1$s</string>
-    <string name="batch_remaining">%1$s باقی</string>
+    <string name="batch_remaining">\u200F%1$s باقی</string>
     <string name="import_as_title">کس طور پر محفوظ کریں</string>
     <plurals name="import_as_message">
         <item quantity="one">%1$d رابطہ اس طرح محفوظ ہو گا:</item>
         <item quantity="other">%1$d رابطے اس طرح محفوظ ہوں گے:</item>
     </plurals>
     <string name="bill_to_customer_title">یہ پارٹی گاہک ہے</string>
-    <string name="bill_to_customer_warn">%1$s گاہک کے طور پر محفوظ ہے، سپلائر نہیں۔ سپلائر بل ان کے کھاتے میں وہ رقم لکھتا ہے جو آپ نے دینی ہے۔ اگر وہی شخص واقعی آپ کو مال دیتا ہے تو آگے بڑھیں — ورنہ نام چیک کر لیں۔</string>
+    <string name="bill_to_customer_warn">\u200F%1$s گاہک کے طور پر محفوظ ہے، سپلائر نہیں۔ سپلائر بل ان کے کھاتے میں وہ رقم لکھتا ہے جو آپ نے دینی ہے۔ اگر وہی شخص واقعی آپ کو مال دیتا ہے تو آگے بڑھیں — ورنہ نام چیک کر لیں۔</string>
     <string name="bill_new_supplier_title">نیا سپلائر؟</string>
-    <string name="bill_new_supplier_msg">%1$s ابھی آپ کے کھاتے میں نہیں۔ انہیں سپلائر بنا کر یہ بل محفوظ کریں؟</string>
+    <string name="bill_new_supplier_msg">\u200F%1$s ابھی آپ کے کھاتے میں نہیں۔ انہیں سپلائر بنا کر یہ بل محفوظ کریں؟</string>
     <string name="bill_new_supplier_yes">سپلائر بنا کر محفوظ کریں</string>
     <string name="change_party_type">گاہک یا سپلائر</string>
     <string name="change_party_type_help">یہ صرف یہ درست کرتا ہے کہ پارٹی کس قسم کی ہے۔ کھاتہ، بیلنس اور ہر بل جیسے ہیں ویسے ہی رہیں گے — کوئی رقم اِدھر اُدھر نہیں ہوتی۔ ہاں، یہ طے کرتا ہے کہ پروڈکٹ پروموشن لسٹ میں کون آئے گا، کیونکہ اس میں صرف گاہک آتے ہیں۔</string>
@@ -1824,7 +1825,7 @@
     <string name="poster_thanks_msg">آپ کے اعتماد کا شکریہ۔ دوبارہ خدمت کا انتظار رہے گا۔</string>
     <string name="product_name_taken">یہ نام پہلے ہی ”%1$s“ کے پاس ہے۔</string>
     <string name="label_details_title">لیبل کی تفصیل</string>
-    <string name="label_details_ask">%1$s کی کمپنی، ٹیکنیکل نام، فارمولیشن یا رجسٹریشن نمبر ابھی درج نہیں۔ لیبل ابھی آپ کے ہاتھ میں ہے — بھر لیں؟</string>
+    <string name="label_details_ask">\u200F%1$s کی کمپنی، ٹیکنیکل نام، فارمولیشن یا رجسٹریشن نمبر ابھی درج نہیں۔ لیبل ابھی آپ کے ہاتھ میں ہے — بھر لیں؟</string>
     <string name="label_details_fill">ابھی بھریں</string>
     <string name="label_details_later">بعد میں</string>
     <string name="edit_details">تفصیلات میں ترمیم</string>
@@ -1861,13 +1862,14 @@
     <string name="register_title">فروخت و خرید رجسٹر</string>
     <string name="register_subtitle">ایک مدت میں کیا آیا، کیا گیا</string>
     <string name="register_period_title">مدت</string>
-    <string name="register_download">PDF ڈاؤن لوڈ کریں</string>
-    <string name="register_share">PDF شیئر کریں</string>
+    <string name="register_download">\u200FPDF ڈاؤن لوڈ کریں</string>
+    <string name="register_share">\u200FPDF شیئر کریں</string>
     <string name="register_generating">رجسٹر بن رہا ہے…</string>
     <string name="register_failed">رجسٹر نہیں بن سکا۔</string>
     <string name="register_empty">اس مدت میں کوئی فروخت یا خرید نہیں۔ دوسری مدت منتخب کریں۔</string>
     <string name="register_summary_sales">فروخت: %1$d · %2$s</string>
     <string name="register_summary_purchases">خرید: %1$d · %2$s</string>
+    <string name="register_left_out">یہاں شمار نہیں: گاہکوں کو دیے گئے وہ اندراج جن میں صرف رقم لکھی ہے، مال نہیں: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="one">%1$d خرید سطر کا ریٹ درج نہیں — ٹوٹل میں شامل نہیں</item>
         <item quantity="other">%1$d خرید سطور کا ریٹ درج نہیں — ٹوٹل میں شامل نہیں</item>
@@ -1894,14 +1896,14 @@
     <string name="remove_line">آئٹم ہٹائیں</string>
     <string name="bonus_tag">مفت</string>
     <string name="line_editor_busy">پہلے اوپر والا آئٹم فہرست میں ڈالیں یا مٹا دیں۔</string>
-    <string name="return_more_than_taken">%1$s کے کھاتے میں %4$s صرف %2$s %3$s درج ہے۔ پھر بھی محفوظ کریں؟</string>
+    <string name="return_more_than_taken">\u200F%1$s کے کھاتے میں %4$s صرف %2$s %3$s درج ہے۔ پھر بھی محفوظ کریں؟</string>
     <string name="entry_items_count">آئٹمز: %1$d</string>
     <string name="receipt_items_total">آئٹمز کا جوڑ %1$s</string>
     <string name="register_adjustment">رعایت / فرق</string>
     <string name="last_rate_hint">اس گاہک کو پچھلی دفعہ: %1$s</string>
     <string name="repeat_last_sale">پچھلی دفعہ والا مال (%1$s)</string>
-    <string name="update_product_rate">%1$s کا %2$s بھی %3$s کر دیں</string>
-    <string name="add_to_products">%1$s کو پروڈکٹس لسٹ میں بھی ڈال دیں</string>
+    <string name="update_product_rate">\u200F%1$s کا %2$s بھی %3$s کر دیں</string>
+    <string name="add_to_products">\u200F%1$s کو پروڈکٹس لسٹ میں بھی ڈال دیں</string>
     <string name="supplier_bill_button">سپلائر بل بنائیں (مال، بیچ، ایکسپائری)</string>
     <string name="delete_pair_title">اس کا دوسرا حصہ بھی مٹائیں؟</string>
     <string name="delete_pair_message">یہ اندراج ایک نقد سودے کا ایک حصہ ہے (%1$s)۔ صرف ایک حصہ مٹانے سے بیلنس غلط ہو جائے گا۔</string>
@@ -1930,10 +1932,10 @@
     <string name="quick_amount_full">پورا</string>
 
     <!-- Entry screen (dialog_add_entry) -->
-    <string name="entry_header_gave">%1$s کو دیے · %2$s</string>
-    <string name="entry_header_got">%1$s سے لیے · %2$s</string>
+    <string name="entry_header_gave">\u200F%1$s کو دیے · %2$s</string>
+    <string name="entry_header_got">\u200F%1$s سے لیے · %2$s</string>
     <string name="entry_details_chip">+ سامان / نوٹ</string>
-    <string name="entry_preview_title">%1$s کا حساب</string>
+    <string name="entry_preview_title">\u200F%1$s کا حساب</string>
     <string name="entry_preview_line">ابھی %1$s  ←  اس اندراج کے بعد %2$s</string>
     <string name="entry_bill_chip">بل تصویر</string>
     <string name="entry_bill_chip_done">✓ بل</string>
@@ -1993,7 +1995,7 @@
     <string name="pdf_rep_ledger_title">لیجر رپورٹ</string>
     <string name="pdf_rep_generated">بنائی گئی %1$s</string>
     <string name="pdf_rep_not_backup">یہ رپورٹ پڑھنے اور پرنٹ کرنے کے لیے ہے \u2014 بیک اپ نہیں ہے۔</string>
-    <string name="pdf_rep_not_backup_restore">%1$s پی ڈی ایف سے آپ کا ریکارڈ واپس نہیں لا سکتا۔</string>
+    <string name="pdf_rep_not_backup_restore">\u200F%1$s پی ڈی ایف سے آپ کا ریکارڈ واپس نہیں لا سکتا۔</string>
     <string name="pdf_rep_summary">خلاصہ</string>
     <string name="pdf_rep_total_gave">میں نے دیا (کل)</string>
     <string name="pdf_rep_total_got">میں نے لیا (کل)</string>
@@ -2004,7 +2006,7 @@
     <string name="pdf_rep_col_party">پارٹی</string>
     <string name="pdf_rep_col_gave">میں نے دیا</string>
     <string name="pdf_rep_col_got">میں نے لیا</string>
-    <string name="pdf_rep_footer_page">%1$s \u00B7 صفحہ %2$d</string>
+    <string name="pdf_rep_footer_page">\u200F%1$s \u00B7 صفحہ %2$d</string>
     <string name="pdf_page_only">صفحہ %1$d</string>
 
 
@@ -2031,12 +2033,11 @@
     <string name="pdf_reg_batch">بیچ %1$s</string>
     <string name="pdf_reg_bill">بل %1$s</string>
     <string name="pdf_reg_expiry">ایکسپائری %1$s</string>
-    <string name="pdf_reg_missing_rate">%1$d خرید لائنوں کا ریٹ درج نہیں تھا، اس لیے وہ اوپر کے کل میں شامل نہیں۔</string>
     <string name="pdf_reg_dealer_sign">ڈیلر کے دستخط</string>
     <string name="pdf_reg_inspector_sign">انسپکٹر کے دستخط</string>
     <string name="pdf_sign_owner">مالک کے دستخط</string>
     <string name="pdf_sign_checked">جانچ کرنے والا</string>
-    <string name="pdf_reg_footer">%1$s \u00B7 بنائی گئی %2$s \u00B7 صفحہ %3$d</string>
+    <string name="pdf_reg_footer">\u200F%1$s \u00B7 بنائی گئی %2$s \u00B7 صفحہ %3$d</string>
 
     <string name="pdf_insp_title">اسٹاک اور کمپلائنس رجسٹر</string>
     <string name="pdf_insp_title_cont">اسٹاک اور کمپلائنس رجسٹر (جاری)</string>
@@ -2044,8 +2045,8 @@
     <string name="pdf_insp_title_plain_cont">اسٹاک رجسٹر (جاری)</string>
     <string name="pdf_insp_ntn">NTN/STRN: %1$s</string>
     <string name="pdf_insp_generated">بنایا گیا %1$s</string>
-    <string name="pdf_insp_footer_of">%1$s \u00B7 صفحہ %2$d / %3$d</string>
-    <string name="pdf_insp_footer">%1$s \u00B7 صفحہ %2$d</string>
+    <string name="pdf_insp_footer_of">\u200F%1$s \u00B7 صفحہ %2$d / %3$d</string>
+    <string name="pdf_insp_footer">\u200F%1$s \u00B7 صفحہ %2$d</string>
     <string name="pdf_insp_not_backup">یہ رجسٹر پڑھنے اور پرنٹ کرنے کے لیے ہے \u2014 بیک اپ نہیں ہے۔</string>
     <string name="pdf_insp_how_to_read">پڑھنے کا طریقہ: ہر بیچ میں جو بچا ہے، حساب کے مطابق۔</string>
     <string name="pdf_insp_how_1">یعنی بل پر جو آیا، اس میں سے جو بکا، واپس آیا یا ختم کیا گیا، وہ نکال کر۔</string>
@@ -2058,7 +2059,7 @@
     <string name="pdf_insp_sum_incomplete">پروڈکٹس جن کی لیبل تفصیل ادھوری ہے</string>
     <string name="pdf_insp_sec_current">موجودہ اسٹاک</string>
     <string name="pdf_insp_sec_company">کمپنی کے حساب سے اسٹاک</string>
-    <string name="pdf_insp_sec_cont">%1$s (جاری)</string>
+    <string name="pdf_insp_sec_cont">\u200F%1$s (جاری)</string>
     <string name="pdf_insp_no_movement">ابھی کوئی اسٹاک حرکت درج نہیں۔</string>
     <string name="pdf_insp_col_product">پروڈکٹ</string>
     <string name="pdf_insp_col_company">کمپنی</string>
@@ -2108,8 +2109,7 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">گاہک</string>
-    <string name="invoice_section_details">انوائس کی تفصیل</string>
-    <string name="invoice_number_auto_hint">%1$s (خودکار)</string>
+    <string name="invoice_number_auto_hint">\u200F%1$s (خودکار)</string>
     <string name="invoice_editor_item_count">اشیاء: %1$d</string>
     <string name="invoice_editor_total">کل %1$s</string>
     <string name="running_balance_short">بقایا: %1$s</string>
@@ -2191,9 +2191,9 @@
     <string name="logo_show_urdu">اردو نام</string>
     <string name="logo_colour">رنگ</string>
     <string name="logo_use">یہ لوگو لگائیں</string>
-    <string name="country_follow_title">%1$s کی کرنسی اور کیلنڈر لگائیں؟</string>
+    <string name="country_follow_title">\u200F%1$s کی کرنسی اور کیلنڈر لگائیں؟</string>
     <string name="country_follow_body">صرف نشان اور تاریخ دکھانے کا طریقہ بدلتا ہے؛ لکھی ہوئی رقمیں تبدیل نہیں ہوتیں۔</string>
-    <string name="country_follow_keep">%1$s ہی رہنے دیں</string>
+    <string name="country_follow_keep">\u200F%1$s ہی رہنے دیں</string>
     <string name="bp_logo_help">اختیاری — انوائس اور اسٹاک رجسٹر کے اوپر چھپتا ہے۔</string>
     <string name="bp_remove_logo">لوگو ہٹائیں</string>
     <string name="pic_delete_body_pc">یہ تصویر صرف اسی کمپیوٹر پر ہے: بیک اپ فائل میں تصویریں نہیں جاتیں۔ حذف کرنے کے بعد یہ واپس نہیں آ سکتی۔</string>
@@ -2284,7 +2284,7 @@
     <string name="season_title">فصل کا حساب</string>
     <string name="season_subtitle">فصل کے لحاظ سے ادھار، نئی فصل پہلے</string>
     <string name="season_empty">ابھی کسی گاہک کو ادھار نہیں دیا گیا۔</string>
-    <string name="season_rabi">ربیع %1$d-%2$02d</string>
+    <string name="season_rabi">ربیع \u200e%1$d-%2$02d</string>
     <string name="season_kharif">خریف %1$d</string>
     <string name="season_harvest_rabi">کٹائی: اپریل–مئی %1$d</string>
     <string name="season_harvest_kharif">کٹائی: اکتوبر–نومبر %1$d</string>
@@ -2292,11 +2292,11 @@
     <string name="season_pace_none">%2$d میں سے %1$d کلیئر</string>
     <string name="season_pace_before">%2$d میں سے %1$d کلیئر · عموماً کٹائی تک</string>
     <string name="season_all_clear">اس فصل کا سب نے حساب صاف کر دیا۔</string>
-    <string name="season_owing_title">%1$s کا ابھی بقایا</string>
-    <string name="season_rec_due">%1$s: %2$s بقایا</string>
-    <string name="season_rec_before">%1$s: کٹائی تک کلیئر</string>
+    <string name="season_owing_title">\u200F%1$s کا ابھی بقایا</string>
+    <string name="season_rec_due">\u200F%1$s: %2$s بقایا</string>
+    <string name="season_rec_before">\u200F%1$s: کٹائی تک کلیئر</string>
     <string name="season_entry">فصل: %1$s</string>
-    <string name="season_from_date">%1$s (تاریخ سے)</string>
+    <string name="season_from_date">\u200F%1$s (تاریخ سے)</string>
     <string name="season_change">بدلیں</string>
     <string name="season_pick">یہ ادھار کس فصل کا ہے؟</string>
     <plurals name="season_given">
@@ -2308,10 +2308,10 @@
         <item quantity="other">%2$d میں سے %1$d کلیئر · عموماً کٹائی کے %3$d دن بعد</item>
     </plurals>
     <plurals name="season_rec_after">
-        <item quantity="one">%1$s: کٹائی کے %2$d دن بعد کلیئر</item>
-        <item quantity="other">%1$s: کٹائی کے %2$d دن بعد کلیئر</item>
+        <item quantity="one">\u200F%1$s: کٹائی کے %2$d دن بعد کلیئر</item>
+        <item quantity="other">\u200F%1$s: کٹائی کے %2$d دن بعد کلیئر</item>
     </plurals>
-    <string name="batch_buyers_title">%1$s کس نے خریدا · بیچ %2$s</string>
+    <string name="batch_buyers_title">\u200F%1$s کس نے خریدا · بیچ %2$s</string>
     <string name="batch_buyers_action">اس بیچ کے خریدار</string>
     <string name="batch_buyers_none">ابھی کوئی فروخت اس بیچ سے نہیں جوڑی گئی۔</string>
     <string name="advice_line">مشورہ: %1$s</string>
@@ -2336,7 +2336,7 @@
     <string name="dayclose_help">صرف وہ کھاتے کے اندراج گنے جاتے ہیں جن پر کیش لکھا ہو؛ بغیر طریقے والے اندراجات کا اندازہ نہیں لگایا جاتا۔</string>
     <string name="dayclose_breakdown">+ کیش بک میں رقم آئی %1$s\n+ کھاتے سے کیش وصول %2$s\n− کیش بک سے رقم گئی %3$s\n− کھاتے سے کیش ادا %4$s\n− نقد بل اور عملے کو ادائیگی %6$s\n= گلے میں ہونا چاہیے %5$s</string>
     <string name="dayclose_over">حساب سے %1$s زیادہ</string>
-    <string name="dayclose_short">%1$s کم</string>
+    <string name="dayclose_short">\u200F%1$s کم</string>
     <string name="dayclose_match">گلہ حساب سے مل گیا</string>
     <string name="dayclose_need_count">گنا ہوا کیش لکھیں</string>
     <string name="dayclose_opening_first">دن شروع ہوتے وقت گلے میں کیش</string>
@@ -2357,7 +2357,7 @@
     <string name="radar_private">یہ صرف آپ دیکھتے ہیں۔ یہ اسی فون پر آپ کے اپنے کھاتے سے نکالا جاتا ہے اور گاہک کو کبھی نہیں دکھایا جاتا۔</string>
     <string name="radar_switch_help">ہر گاہک کے صفحے پر دکھاتا ہے کہ وہ عموماً کیسے ادا کرتا ہے اور اگلی ادائیگی کب متوقع ہے۔ صرف اسی فون پر؛ گاہک اسے کبھی نہیں دیکھتا۔</string>
     <string name="radar_turn_on">چالو کریں</string>
-    <string name="radar_turn_off">بند کریں</string>
+    <string name="radar_turn_off">آف کریں</string>
     <string name="intro_radar_body">ہر گاہک عموماً کیسے ادا کرتا ہے، آپ کے اپنے کھاتے سے، عین اُس جگہ جہاں آپ اُدھار دیتے ہیں۔</string>
     <string name="intro_radar_s1">پچھلی ادائیگیوں سے سیکھتا ہے</string>
     <string name="intro_radar_s2">بتاتا ہے اگلی کب متوقع ہے</string>
@@ -2374,7 +2374,7 @@
     </plurals>
     <string name="return_action">سپلائر کو واپس بھیجیں</string>
     <string name="return_title">سپلائر کو واپسی</string>
-    <string name="return_info">%1$s · بیچ %2$s\nشیلف پر: %3$s\nسپلائر: %4$s</string>
+    <string name="return_info">\u200F%1$s · بیچ %2$s\nشیلف پر: %3$s\nسپلائر: %4$s</string>
     <string name="return_qty_hint">واپس جانے والی مقدار</string>
     <string name="return_rate_hint">فی یونٹ کریڈٹ ریٹ</string>
     <string name="return_total">سپلائر سے کریڈٹ: %1$s</string>
@@ -2424,7 +2424,7 @@
     <string name="scheme_nothing_yet">ابھی کوئی سلیب مکمل نہیں</string>
     <string name="scheme_earned">حاصل: %1$s</string>
     <string name="scheme_reward_pct_value">%1$s%%</string>
-    <string name="scheme_reward_units_value">%1$s مفت</string>
+    <string name="scheme_reward_units_value">\u200F%1$s مفت</string>
     <string name="scheme_status_running">جاری</string>
     <string name="scheme_status_claim_due">ختم · کلیم باقی</string>
     <string name="scheme_status_claimed">کلیم مل گیا: %1$s</string>
@@ -2433,7 +2433,7 @@
     <string name="scheme_mark_claimed">کلیم مل گیا</string>
     <string name="scheme_unmark_claimed">کلیم ابھی نہیں ملا</string>
     <string name="scheme_delete">اسکیم حذف کریں</string>
-    <string name="scheme_delete_confirm">“%1$s” حذف کریں؟ آپ کے بل نہیں بدلیں گے۔</string>
+    <string name="scheme_delete_confirm">\u200F“%1$s” حذف کریں؟ آپ کے بل نہیں بدلیں گے۔</string>
     <string name="scheme_claim_hint">وصول رقم (کریڈٹ نوٹ / ریبیٹ)</string>
     <string name="scheme_need_name">اسکیم کا نام لکھیں</string>
     <string name="scheme_need_slab">کم از کم ایک ٹارگٹ اور اس کا انعام لکھیں</string>
@@ -2447,15 +2447,15 @@
         <item quantity="other">%d بل لائنوں پر ریٹ نہیں، شامل نہیں</item>
     </plurals>
     <string name="harvest_promise_menu">فصل کے بعد دے گا</string>
-    <string name="harvest_promise_title">%1$s کب دے گا؟</string>
-    <string name="harvest_promise_option">%1$s کی کٹائی کے بعد · %2$s</string>
+    <string name="harvest_promise_title">\u200F%1$s کب دے گا؟</string>
+    <string name="harvest_promise_option">\u200F%1$s کی کٹائی کے بعد · %2$s</string>
     <string name="harvest_promise_other_date">کوئی اور تاریخ</string>
     <string name="harvest_promise_remove">وعدہ ہٹائیں</string>
     <string name="harvest_promise_header">وعدہ: %1$s</string>
     <string name="bill_similar_supplier">یہ %1$s لگتا ہے، جو پہلے سے آپ کے کھاتے میں ہے۔</string>
-    <string name="bill_use_existing">%1$s استعمال کریں</string>
-    <string name="settled_title">%1$s کا حساب صاف ✓</string>
-    <string name="settled_sub">%1$s · شکریہ</string>
+    <string name="bill_use_existing">\u200F%1$s استعمال کریں</string>
+    <string name="settled_title">\u200F%1$s کا حساب صاف ✓</string>
+    <string name="settled_sub">\u200F%1$s · شکریہ</string>
     <string name="settled_send_card">مبارک کارڈ بھیجیں</string>
     <string name="settled_check_desc">حساب صاف</string>
     <string name="season_back_percent">%1$d%% واپس</string>
@@ -2508,7 +2508,7 @@
     <string name="notif_backup_other_phone_title">بیک اپ رک گیا</string>
     <string name="notif_backup_other_phone_body">اس دکان کا آخری بیک اپ دوسرے فون سے ہوا ہے۔ بیک اپ کھول کر فیصلہ کریں کہ کس فون کا کھاتہ رکھنا ہے۔</string>
     <string name="cash_paid_now">ابھی نقد ادائیگی ہو گئی</string>
-    <string name="cash_paid_recorded">%1$s نقد مل گئے۔ فروخت اور وصولی دونوں لکھ دی گئیں۔</string>
+    <string name="cash_paid_recorded">\u200F%1$s نقد مل گئے۔ فروخت اور وصولی دونوں لکھ دی گئیں۔</string>
     <!-- Business card: 24 designs and new contact fields (4 Oct 2026) -->
     <string name="biz_tpl_editorial">اخباری</string>
     <string name="biz_tpl_seal">مہر</string>
@@ -3270,8 +3270,8 @@
     <string name="poster_closed_sorry">زحمت کے لیے معذرت</string>
     <string name="poster_kicker_custom">اعلان</string>
     <string name="poster_every_day">روزانہ</string>
-    <string name="poster_day_range">%1$s تا %2$s</string>
-    <string name="poster_time_range">%1$s تا %2$s</string>
+    <string name="poster_day_range">\u200F%1$s تا %2$s</string>
+    <string name="poster_time_range">\u200F%1$s تا %2$s</string>
     <string name="poster_day_closed">چھٹی</string>
     <string name="poster_friday_break">جمعہ کا وقفہ</string>
     <string name="poster_reason_label">وجہ</string>
@@ -3364,8 +3364,8 @@
     <string name="poster_use_original">اصل لکھائی</string>
     <string name="poster_quick_add">جلدی شامل کریں — آپ کا کاروبار</string>
     <string name="poster_photo_title">تصویر (اختیاری)</string>
-    <string name="poster_remove_item">%1$s ہٹائیں</string>
-    <string name="poster_add_named">%1$s شامل کریں</string>
+    <string name="poster_remove_item">\u200F%1$s ہٹائیں</string>
+    <string name="poster_add_named">\u200F%1$s شامل کریں</string>
     <string name="poster_tap_full">پوری تصویر دیکھنے کے لیے اس پر ٹیپ کریں</string>
     <string name="poster_back">واپس</string>
     <string name="poster_next_words">آگے: لکھائی</string>
@@ -3394,7 +3394,7 @@
     <string name="poster_value_needed">پہلے لکھیں</string>
     <string name="print_short">پرنٹ</string>
     <string name="calc_add_to_khata">کھاتے میں ڈالیں</string>
-    <string name="calc_pick_party">%1$s: جس کے کھاتے میں ڈالنا ہے اس پر ٹیپ کریں</string>
+    <string name="calc_pick_party">\u200F%1$s: جس کے کھاتے میں ڈالنا ہے اس پر ٹیپ کریں</string>
     <string name="calc_khata_positive">کھاتے میں صرف صفر سے زیادہ رقم جا سکتی ہے۔</string>
     <string name="calc_too_big">بہت بڑی رقم: زیادہ سے زیادہ %1$s تک۔</string>
     <string name="stat_bills">بل</string>
@@ -3429,12 +3429,12 @@
     <string name="invoice_designs_tap">نیچے دیکھنے کے لیے کسی پر ٹیپ کریں</string>
     <string name="invoice_design_position">%2$d میں سے %1$d</string>
     <string name="invoice_filter_all">سب</string>
-    <string name="invoice_filter_a4">A4 صفحہ</string>
+    <string name="invoice_filter_a4">\u200FA4 صفحہ</string>
     <string name="invoice_filter_roll">رسید رول</string>
     <string name="invoice_filter_ink">کم سیاہی</string>
     <string name="business_current">ابھی کھلا ہے</string>
     <string name="business_switch_open">کھولیں</string>
-    <string name="business_switch_open_named">%1$s کھولیں</string>
+    <string name="business_switch_open_named">\u200F%1$s کھولیں</string>
     <string name="business_name_needed">پہلے کاروبار کا نام لکھیں۔</string>
     <string name="business_not_added">کاروبار شامل نہیں ہوا۔ شامل کرنے کے لیے چنیں کہ یہ کیا بیچتا ہے۔</string>
     <string name="biz_card_sec_own">اس کارڈ پر</string>
@@ -3450,7 +3450,7 @@
     <string name="biz_card_l_wa_same">کال والا ہی</string>
     <string name="biz_card_l_email">ای میل</string>
     <string name="biz_card_l_web">ویب سائٹ</string>
-    <string name="biz_card_l_qr">QR اسکین ہونے پر پیغام</string>
+    <string name="biz_card_l_qr">\u200FQR اسکین ہونے پر پیغام</string>
     <string name="biz_card_ex_name">مثلاً النور ٹریڈرز</string>
     <string name="biz_card_ex_type">مثلاً ہول سیل اور پرچون</string>
     <string name="biz_card_ex_owner">مثلاً علی خان</string>
@@ -3464,10 +3464,10 @@
     <string name="biz_card_send_moving">چلتے کارڈ کے طور پر بھیجیں</string>
     <string name="biz_card_moving_failed">اس فون پر چلتا کارڈ نہیں بن سکا۔ آپ تصویر پھر بھی بھیج سکتے ہیں۔</string>
     <string name="biz_card_save_picture">کارڈ تصویر کے طور پر محفوظ کریں</string>
-    <string name="drive_signed_in_ok">✓ %1$s سے سائن اِن ہو گیا۔ اب آپ کا کھاتہ آپ کی گوگل ڈرائیو میں بیک اپ ہو سکتا ہے۔</string>
+    <string name="drive_signed_in_ok">\u200F✓ %1$s سے سائن اِن ہو گیا۔ اب آپ کا کھاتہ آپ کی گوگل ڈرائیو میں بیک اپ ہو سکتا ہے۔</string>
     <string name="entry_due_none">ادائیگی کی تاریخ: شامل کریں</string>
     <string name="entry_due_set">ادائیگی کی تاریخ: %1$s</string>
-    <string name="entry_due_in_days">%1$s دن میں · %2$s</string>
+    <string name="entry_due_in_days">\u200F%1$s دن میں · %2$s</string>
     <!-- Windows: backup folder, import from another app -->
     <string name="auto_folder_title">کسی فولڈر میں بھی کاپی رکھیں</string>
     <string name="auto_folder_help">یو ایس بی یا اس کمپیوٹر پر گوگل ڈرائیو کا فولڈر چنیں۔ ہر دن کی کاپی وہاں بھی محفوظ ہو گی، تاکہ کمپیوٹر خراب یا گم ہو جائے تب بھی کھاتہ محفوظ رہے۔</string>
@@ -3569,10 +3569,10 @@
     <string name="pos_posted">سیل %1$s محفوظ ہو گئی</string>
     <string name="pos_void">سیل منسوخ کریں</string>
     <string name="pos_void_reason">منسوخی کی وجہ</string>
-    <string name="pos_void_confirm">%1$s منسوخ کریں؟ اس کے کھاتے اور کیش بک کے اندراج ری سائیکل بن میں چلے جائیں گے۔</string>
+    <string name="pos_void_confirm">\u200F%1$s منسوخ کریں؟ اس کے کھاتے اور کیش بک کے اندراج ری سائیکل بن میں چلے جائیں گے۔</string>
     <string name="pos_voided">منسوخ</string>
     <string name="pos_void_correct">منسوخ کر کے درست کریں</string>
-    <string name="pos_void_corrected">%1$s منسوخ ہو گئی۔ اس کی چیزیں بل پر آ گئی ہیں: درست کریں، پھر سیل مکمل کریں۔</string>
+    <string name="pos_void_corrected">\u200F%1$s منسوخ ہو گئی۔ اس کی چیزیں بل پر آ گئی ہیں: درست کریں، پھر سیل مکمل کریں۔</string>
     <string name="pos_void_till_busy">کاؤنٹر پر ایک بل کھلا ہے۔ پہلے اسے مکمل کریں یا روک لیں۔</string>
     <string name="pos_status_done">مکمل</string>
     <string name="pos_status_void">منسوخ</string>
@@ -3595,7 +3595,7 @@
     <string name="pos_receipt">رسید</string>
     <string name="pos_customer_pays_later">باقی %1$s کے کھاتے میں</string>
     <string name="cash_category_sale">سیل</string>
-    <string name="pos_keys_help">F2 آئٹم · F4 مقدار · F6 رعایت · F8 گاہک · F9 ادائیگی · F12 مکمل</string>
+    <string name="pos_keys_help">\u200FF2 آئٹم · F4 مقدار · F6 رعایت · F8 گاہک · F9 ادائیگی · F12 مکمل</string>
 
     <!-- Products: barcode, cost, low stock, CSV, labels (POS Phase 2, 21 Oct 2026) -->
     <string name="product_barcode_hint">بارکوڈ (اختیاری)</string>
@@ -3604,9 +3604,12 @@
     <string name="product_cost_hint">خرید قیمت (اختیاری)</string>
     <string name="product_low_stock_hint">اسٹاک اس پر خبردار کرے (اختیاری)</string>
     <string name="product_barcode_taken">یہ بارکوڈ پہلے ہی %1$s پر ہے</string>
-    <string name="na_low_stock">%1$s آئٹمز کا اسٹاک کم ہے</string>
-    <string name="products_export">CSV ایکسپورٹ</string>
-    <string name="products_import">CSV امپورٹ</string>
+    <plurals name="na_low_stock">
+        <item quantity="one">\u200F%1$d آئٹم کا اسٹاک کم ہے</item>
+        <item quantity="other">\u200F%1$d آئٹمز کا اسٹاک کم ہے</item>
+    </plurals>
+    <string name="products_export">\u200FCSV ایکسپورٹ</string>
+    <string name="products_import">\u200FCSV امپورٹ</string>
     <string name="products_labels">لیبل پرنٹ کریں</string>
     <string name="products_import_plan">%1$d نئی پروڈکٹس، %2$d اپڈیٹ</string>
     <string name="products_import_clash">%1$d لائنوں کا بارکوڈ کسی اور پروڈکٹ پر پہلے سے ہے — وہ کوڈ چھوڑ دیے جائیں گے</string>
@@ -3625,14 +3628,14 @@
     <string name="pos_return_qty_help">بکا %1$s · اب تک واپس %2$s</string>
     <string name="pos_return_posted">واپسی %1$s محفوظ ہو گئی</string>
     <string name="pos_exchange_start">بدلے کا مال لکھیں</string>
-    <string name="pos_exchange_started">%1$s کا بدلہ: اسی گاہک کے لیے نیا مال لکھیں۔</string>
-    <string name="pos_exchange_started_cash">%1$s کا بدلہ: نیا مال لکھیں۔ %2$s کی رقم واپسی گلے میں ہی رہتی ہے اور اس بل کی پہلی ادائیگی ہے؛ صرف فرق وصول کریں۔</string>
+    <string name="pos_exchange_started">\u200F%1$s کا بدلہ: اسی گاہک کے لیے نیا مال لکھیں۔</string>
+    <string name="pos_exchange_started_cash">\u200F%1$s کا بدلہ: نیا مال لکھیں۔ %2$s کی رقم واپسی گلے میں ہی رہتی ہے اور اس بل کی پہلی ادائیگی ہے؛ صرف فرق وصول کریں۔</string>
     <string name="pos_returns">واپسیاں</string>
     <string name="pos_err_over_sold">جتنا بکا اس سے زیادہ واپس آ رہا ہے</string>
     <string name="pos_err_walk_in_cash">عام گاہک کو پوری رقم نقد/بینک واپس ہوتی ہے</string>
     <string name="pos_err_reason">وجہ ضروری ہے</string>
     <string name="pos_err_refund">واپسی کی رقم سامان کی قیمت سے زیادہ ہے</string>
-    <string name="pos_return_of">%1$s کی واپسی</string>
+    <string name="pos_return_of">\u200F%1$s کی واپسی</string>
     <string name="cash_category_return">واپسی</string>
     <string name="pos_recent_sales">حالیہ سیلز</string>
     <string name="pos_void_return">واپسی منسوخ کریں</string>
@@ -3659,9 +3662,9 @@
     <string name="staff_role_none">لاگ ان نہیں</string>
     <string name="staff_role_manager">مینیجر</string>
     <string name="staff_role_cashier">کیشیئر</string>
-    <string name="staff_pin">PIN (4–8 ہندسے)</string>
-    <string name="staff_pin_keep">PIN وہی رکھنے کے لیے خالی چھوڑیں</string>
-    <string name="staff_pin_invalid">PIN 4 سے 8 ہندسوں کا ہوتا ہے</string>
+    <string name="staff_pin">\u200FPIN (\u20664–8\u2069 ہندسے)</string>
+    <string name="staff_pin_keep">\u200FPIN وہی رکھنے کے لیے خالی چھوڑیں</string>
+    <string name="staff_pin_invalid">\u200FPIN 4 سے 8 ہندسوں کا ہوتا ہے</string>
     <string name="access_owner">مالک</string>
     <string name="access_who">کاؤنٹر پر کون ہے؟</string>
     <string name="access_sign_in">سائن ان</string>
@@ -3685,7 +3688,7 @@
     <string name="audit_sign_in">سائن ان</string>
     <string name="audit_restore">کھاتہ بحال ہوا</string>
     <string name="audit_export">ایکسپورٹ</string>
-    <string name="audit_by">%1$s نے</string>
+    <string name="audit_by">\u200F%1$s نے</string>
 
     <!-- Stock counts, valuation and purchase orders (POS Phase 6, 21 Oct 2026) -->
     <string name="stock_count_title">اسٹاک گنیں</string>
@@ -3700,7 +3703,7 @@
     <string name="adjust_reason_theft">چوری / گم</string>
     <string name="adjust_reason_other">دیگر</string>
     <string name="stock_valuation">اسٹاک کی مالیت</string>
-    <string name="stock_valuation_known">%2$s میں سے %1$s پروڈکٹس کی لاگت معلوم</string>
+    <string name="stock_valuation_known">\u200F%2$s میں سے %1$s پروڈکٹس کی لاگت معلوم</string>
     <string name="stock_low_title">کم اسٹاک</string>
     <string name="stock_adjustments">درستگیاں</string>
     <string name="po_title">خرید آرڈر</string>
@@ -3761,7 +3764,7 @@
 
     <!-- The owner's PIN, counter mode, screen gates and the audit seal (21 Oct 2026, the critical review) -->
     <string name="access_close_app">ایپ بند کریں</string>
-    <string name="access_forgot_pin">PIN بھول گئے؟</string>
+    <string name="access_forgot_pin">\u200FPIN بھول گئے؟</string>
     <string name="access_recovery_code">ریکوری کوڈ</string>
     <string name="access_recovery_ask">مالک کا PIN بناتے وقت جو ریکوری کوڈ دکھایا گیا تھا وہ لکھیں۔ پھر نیا PIN چنیں۔</string>
     <string name="access_recovery_wrong">یہ ریکوری کوڈ درست نہیں۔</string>
@@ -3780,7 +3783,7 @@
     <string name="access_counter_mode_help">اُس فون یا کمپیوٹر کے لیے جو عملہ استعمال کرتا ہے: یہ لاک ہو کر کھلتا ہے، ہر کوئی اپنے PIN سے سائن اِن کرتا ہے، اور صرف مالک کا PIN اسے بند کرتا ہے۔ مالک کے اپنے فون پر اسے بند رکھیں۔</string>
     <string name="access_counter_off_help">اس ڈیوائس پر کاؤنٹر موڈ بند کریں؟ یہ دوبارہ مالک کی ڈیوائس کی طرح بغیر سائن اِن کے کھلے گی۔</string>
     <string name="access_counter_turn_on">چالو کریں</string>
-    <string name="access_counter_turn_off">بند کریں</string>
+    <string name="access_counter_turn_off">آف کریں</string>
     <string name="access_counter_now_on">کاؤنٹر موڈ چالو ہے۔ یہ ڈیوائس اب لاک ہو کر کھلے گی۔</string>
     <string name="access_counter_now_off">کاؤنٹر موڈ بند ہے۔</string>
     <string name="access_counter_on_label">کاؤنٹر موڈ: چالو</string>
@@ -3833,11 +3836,11 @@
 
     <!-- First expiry first out, packs, average cost and the line's own tax (21 Oct 2026) -->
     <string name="pos_tax_included">قیمتوں میں شامل ٹیکس</string>
-    <string name="pos_sell_by">%1$s کے حساب سے بیچیں</string>
-    <string name="pos_expired_stock">%1$s کا صرف ایکسپائر اسٹاک بچا ہے (ٹھیک: %2$s)۔ پرانا بیچ ایکسپائری میں ختم کریں، یا کم بیچیں۔</string>
+    <string name="pos_sell_by">\u200F%1$s کے حساب سے بیچیں</string>
+    <string name="pos_expired_stock">\u200F%1$s کا صرف ایکسپائر اسٹاک بچا ہے (ٹھیک: %2$s)۔ پرانا بیچ ایکسپائری میں ختم کریں، یا کم بیچیں۔</string>
     <string name="pos_block_negative">ایسی فروخت روکیں جو اسٹاک کو صفر سے نیچے لے جائے</string>
     <string name="pos_block_negative_help">آن: شیلف سے زیادہ کا بل ہر ڈیوائس پر مسترد ہوگا۔ آف: کاؤنٹر صرف خبردار کرتا ہے۔</string>
-    <string name="pos_short_stock">%1$s کا اسٹاک صرف %2$s ہے۔ فروخت مسترد ہوئی: کم بیچیں یا پہلے اسٹاک وصول کریں۔</string>
+    <string name="pos_short_stock">\u200F%1$s کا اسٹاک صرف %2$s ہے۔ فروخت مسترد ہوئی: کم بیچیں یا پہلے اسٹاک وصول کریں۔</string>
     <string name="counter_settings">کاؤنٹر سیٹنگز</string>
     <string name="pos_next_pay">آگے: ادائیگی</string>
     <string name="pos_how_1">1 · چیز کا نام لکھیں یا بارکوڈ اسکین کریں</string>
@@ -3848,7 +3851,7 @@
     <string name="counter_prices_include_tax">قیمتوں میں ٹیکس پہلے سے شامل ہے</string>
     <string name="counter_prices_include_tax_help">چالو: پروڈکٹ کا ٹیکس اس کی قیمت کے اندر ہے، اور رسید بتاتی ہے کتنا۔ بند: کاؤنٹر پر اوپر سے جوڑا جاتا ہے۔ ہر پروڈکٹ کا ٹیکس % پروڈکٹ پر لکھا جاتا ہے۔</string>
     <string name="expiry_write_off">ختم کریں</string>
-    <string name="expiry_write_off_confirm">%2$s کا %1$s ایکسپائر کے طور پر ختم کریں؟ اسٹاک اتنا کم ہو جائے گا، اور لاگ میں لکھا رہے گا کس نے کیا۔</string>
+    <string name="expiry_write_off_confirm">\u200F%2$s کا %1$s ایکسپائر کے طور پر ختم کریں؟ اسٹاک اتنا کم ہو جائے گا، اور لاگ میں لکھا رہے گا کس نے کیا۔</string>
     <string name="expiry_written_off">ختم کر دیا</string>
     <string name="expiry_nothing_left">اس بیچ میں کچھ نہیں بچا</string>
     <string name="expiry_left">بچا: %1$s</string>
@@ -3872,7 +3875,7 @@
     <string name="shift_already_open">اس شخص کی ایک شفٹ پہلے سے کھلی ہے</string>
     <string name="shift_open_now">ابھی کھلی</string>
     <string name="shift_recent">حالیہ شفٹیں</string>
-    <string name="shift_hours">%1$s گھنٹے</string>
+    <string name="shift_hours">\u200F%1$s گھنٹے</string>
     <string name="shift_week_hours">گھنٹے، پچھلے 7 دن</string>
     <string name="shift_closed">شفٹ بند ہو گئی</string>
     <string name="shift_of">شفٹ: %1$s</string>
@@ -3893,9 +3896,9 @@
     <string name="srep_chart_top">سب سے زیادہ: %1$s</string>
     <string name="aging_title">باقی رقم، مدت کے حساب سے</string>
     <string name="aging_help">جو ابھی باقی ہے، اس حساب سے کہ کتنا عرصہ پہلے دیا گیا۔ ادائیگی پہلے پرانا حساب صاف کرتی ہے؛ 90 دن سے پرانی رقم پر فون ضرور کریں۔</string>
-    <string name="aging_0_30">0–30 دن</string>
-    <string name="aging_31_60">31–60 دن</string>
-    <string name="aging_61_90">61–90 دن</string>
+    <string name="aging_0_30">\u20660–30\u2069 دن</string>
+    <string name="aging_31_60">\u206631–60\u2069 دن</string>
+    <string name="aging_61_90">\u206661–90\u2069 دن</string>
     <string name="aging_90">90 دن سے زیادہ</string>
     <string name="aging_none">کوئی رقم باقی نہیں</string>
     <string name="aging_oldest">سب سے پرانی: %1$s</string>
@@ -3911,25 +3914,25 @@
     <string name="loyalty_used">استعمال شدہ پوائنٹس: %1$s (−%2$s)</string>
     <string name="loyalty_earned">کمائے گئے پوائنٹس: %1$s · اب %2$s</string>
     <string name="scale_section">ترازو کے لیبل</string>
-    <string name="scale_prefix">لیبل کا ابتدائیہ (20–29)</string>
+    <string name="scale_prefix">لیبل کا ابتدائیہ (\u206620–29\u2069)</string>
     <string name="scale_price">لیبل پر قیمت ہے (وزن نہیں)</string>
     <string name="scale_help">ترازو کا لیبل 13 ہندسوں کا ہوتا ہے: ابتدائیہ، چیز کا 5 ہندسوں کا ترازو کوڈ، وزن گرام میں (یا قیمت) اور ایک جانچ ہندسہ۔ ترازو کوڈ پروڈکٹ کے بارکوڈ والے خانے میں لکھیں۔</string>
     <string name="pos_items">اشیاء</string>
     <string name="pos_ticket">بل</string>
     <string name="pos_all">سب</string>
-    <string name="pos_choose_variant">%1$s: کون سا؟</string>
+    <string name="pos_choose_variant">\u200F%1$s: کون سا؟</string>
     <string name="product_variant_of">کس پروڈکٹ کی قسم (مرکزی پروڈکٹ)</string>
     <string name="product_variant">قسم (سائز، رنگ، ذائقہ)</string>
     <string name="product_variant_help">اقسام اپنی الگ پروڈکٹس ہیں — اپنی قیمت، بارکوڈ اور اسٹاک — جو کاؤنٹر کی اشیاء والی جالی میں مرکزی پروڈکٹ کے نیچے اکٹھی دکھتی ہیں۔</string>
     <string name="cd_title">گاہک کی اسکرین</string>
     <string name="cd_scan">ادائیگی کے لیے اسکین کریں</string>
-    <string name="cd_qr_note">QR میں رقم شامل نہیں: ادائیگی سے پہلے اپنے فون پر رقم دیکھ لیں۔</string>
+    <string name="cd_qr_note">\u200FQR میں رقم شامل نہیں: ادائیگی سے پہلے اپنے فون پر رقم دیکھ لیں۔</string>
     <string name="cd_welcome">خوش آمدید</string>
     <string name="cd_change">واپس ملنے والی رقم: %1$s</string>
     <string name="transfer_title">اسٹاک دوسری دکان کو بھیجیں</string>
     <string name="transfer_to">کس دکان کو</string>
     <string name="transfer_help">سامان اس دکان کے اسٹاک سے نکل کر دوسری دکان کے اسٹاک میں آتا ہے، بارکوڈ سے ملا کر، ورنہ نام سے (جو پروڈکٹ وہاں نہ ہو وہ بنا دی جاتی ہے)۔ دونوں کھاتوں میں ایک ہی نمبر کا ایک ایک اندراج رہتا ہے۔</string>
-    <string name="transfer_done">%1$s، %2$s کو بھیج دیا</string>
+    <string name="transfer_done">\u200F%1$s، %2$s کو بھیج دیا</string>
     <string name="adjust_reason_transfer">منتقلی</string>
     <string name="audit_transfer_out">اسٹاک دوسری دکان کو بھیجا</string>
     <string name="audit_transfer_in">اسٹاک دوسری دکان سے آیا</string>
@@ -3940,9 +3943,10 @@
     <string name="merge_title">صرف نیا شامل کریں</string>
     <string name="merge_help">اس کھاتے کی ہر چیز رہتی ہے اور کاپی کی وہ چیزیں شامل ہوتی ہیں جو یہاں نہیں — اندراجات، کیش بک، بل، واپسیاں، سپلائر بل، چیک، انوائس — ان کی اپنی ID سے ملا کر، رقم سے کبھی نہیں۔ یہاں کچھ بدلا یا ہٹایا نہیں جاتا۔</string>
     <string name="merge_preview">شامل ہوں گے: %1$s کھاتہ اندراجات، %2$s کیش بک، %3$s کاؤنٹر بل، %4$s دیگر ریکارڈ؛ %5$s نئے گاہک، %6$s نئی پروڈکٹس۔</string>
-    <string name="merge_changed">%1$s قطاریں کاپی میں بھی بدلی یا ہٹائی گئیں: یہ کھاتہ اپنی رکھتا ہے۔</string>
+    <string name="merge_changed">\u200F%1$s قطاریں کاپی میں بھی بدلی یا ہٹائی گئیں: یہ کھاتہ اپنی رکھتا ہے۔</string>
     <string name="merge_written_twice">دونوں کاپیوں میں نمٹائے گئے: %1$s چیک یا آرڈر۔ ایک ادائیگی یا بل رکھا جاتا ہے، دوسرا ری سائیکل بن میں جاتا ہے۔</string>
     <string name="merge_cheque_bounced">ایک کاپی میں باؤنس: %1$s چیک۔ یہاں بھی باؤنس مانے جاتے ہیں، اور ان کی لکھی ہوئی ادائیگی ری سائیکل بن میں جاتی ہے۔</string>
+    <string name="merge_cheque_taken_back">کاپی میں کلیئر ہونا واپس لیا گیا: %1$s چیک۔ یہ یہاں بھی زیرِ التوا ہوں گے، اور ہر ایک کی لکھی ہوئی ادائیگی ری سائیکل بن میں جائے گی۔</string>
     <string name="merge_returned_twice">دونوں کاپیوں میں مال واپس لکھا گیا، بیچے ہوئے سے زیادہ: %1$s کاؤنٹر بل۔ بعد میں دیکھ لیں۔</string>
     <string name="merge_other_shop">کاپی کا نام %1$s ہے — دیکھ لیں کہ یہ اسی دکان کا کھاتہ ہے۔</string>
     <string name="merge_done">کاپی سے %1$s قطاریں شامل ہوئیں (%2$s کے نمبر بدلے)۔</string>
@@ -3998,10 +4002,11 @@
     <string name="audit_import">امپورٹ</string>
     <string name="audit_bill_deleted">بل مٹایا گیا</string>
     <string name="audit_bill_edited">بل بدلا گیا</string>
+    <string name="audit_bill_line_removed">بل سے ایک چیز ہٹائی گئی</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">اگلی ادائیگی کی تاریخ بدلیں</string>
-    <string name="plan_next_ask">%1$s کی اگلی ادائیگی کی تاریخ</string>
+    <string name="plan_next_ask">\u200F%1$s کی اگلی ادائیگی کی تاریخ</string>
     <string name="plan_next_clear">تاریخ ہٹائیں</string>
     <string name="plan_next_saved">اگلی ادائیگی: %1$s</string>
 
@@ -4013,7 +4018,7 @@
     <string name="entry_linked_title">جہاں بنا تھا وہیں بدلیں</string>
     <string name="entry_linked_bill">یہ اندراج سپلائر بل نے لکھا ہے۔ بل بدلیں یا مٹائیں، کھاتہ خود ساتھ بدل جائے گا۔</string>
     <string name="entry_linked_plan">یہ اندراج قسطوں کے پلان کی ادائیگی نے لکھا ہے۔ درست کرنے کے لیے پہلے قسطوں کا پلان حذف کریں (اس کی ادائیگیاں کھاتے میں رہیں گی)، پھر یہ اندراج بدلیں۔</string>
-    <string name="entry_linked_cheque">یہ اندراج کلیئر ہونے والے چیک نے لکھا ہے۔ بدلنا ہو تو پہلے چیک والے صفحے پر وہ چیک حذف کریں، پھر یہ اندراج۔</string>
+    <string name="entry_linked_cheque">یہ اندراج کلیئر ہونے والے چیک نے لکھا ہے۔ اسے ختم کرنا ہو تو چیک والے صفحے پر وہ چیک کھولیں اور “کلیئر ہونا واپس لیں” چنیں۔</string>
     <string name="entry_linked_sale">یہ اندراج کاؤنٹر کی سیل نے لکھا ہے۔ سیل منسوخ کریں یا واپسی کریں۔</string>
     <string name="entry_linked_return">یہ اندراج واپسی نے لکھا ہے۔ اس کے بجائے واپسی منسوخ کریں۔</string>
     <string name="pos_return_void_day_closed">اس واپسی کا دن بند ہو چکا ہے، اس لیے یہ منسوخ نہیں ہو سکتی۔ اس کی جگہ سامان نئی فروخت میں لکھیں۔</string>
@@ -4049,7 +4054,7 @@
 
     <!-- Own digits on printed sheets, offered for Arabic, Sindhi, Farsi and Bengali (21 Oct 2026) -->
     <string name="print_native_digits">چھپے کاغذ پر مقامی ہندسے</string>
-    <string name="print_native_digits_help">انوائس، اسٹیٹمنٹ اور رپورٹ اس زبان کے اپنے ہندسوں میں چھپیں گے۔ اسکرین اور جو آپ لکھیں وہ 0-9 ہی رہے گا۔</string>
+    <string name="print_native_digits_help">انوائس، اسٹیٹمنٹ اور رپورٹ اس زبان کے اپنے ہندسوں میں چھپیں گے۔ اسکرین اور جو آپ لکھیں وہ \u20660-9\u2069 ہی رہے گا۔</string>
 
     <!-- The shop's country (21 Oct 2026): WhatsApp code, tax name, week, calendar, wallets follow it -->
     <string name="bp_country">ملک</string>
@@ -4093,21 +4098,21 @@
     <string name="live_status_off">لائیو سنک بند ہے۔</string>
     <string name="live_status_not_paired">لائیو سنک چالو ہے۔ ابھی کوئی کمپیوٹر نہیں جڑا۔</string>
     <string name="live_status_waiting">کھاتہ کمپیوٹر تک پہنچ گیا۔ جوڑ مکمل کرنے کے لیے وہاں ہاں دبائیں۔</string>
-    <string name="live_status_live">%1$s کے ساتھ لائیو۔ آخری اپڈیٹ: %2$s</string>
+    <string name="live_status_live">\u200F%1$s کے ساتھ لائیو۔ آخری اپڈیٹ: %2$s</string>
     <string name="live_status_unreachable">کمپیوٹر جواب نہیں دے رہا۔ کیا دونوں ایک ہی وائی فائی پر ہیں، اور کیا اس پر روشن کھاتہ کھلا ہے؟</string>
     <string name="live_status_relay_down">دکان کے وائی فائی سے دور ہیں، اور انٹرنیٹ والے ریلے نے جواب نہیں دیا (%1$s)۔ فون کوشش کرتا رہے گا؛ دکان پر وائی فائی اس کے بغیر چلتا ہے۔</string>
     <string name="live_pc_relay_ok">انٹرنیٹ والا ریلے: چل رہا ہے (آخری دور %1$s)۔</string>
     <string name="live_pc_relay_down">انٹرنیٹ والا ریلے: جواب نہیں دے رہا (%1$s)۔ دکان پر وائی فائی اس کے بغیر چلتا ہے۔</string>
     <string name="live_pair_other_phone">یہ کھاتہ پہلے ہی فون «%1$s» کے ساتھ چل رہا ہے۔ سب بدلنے سے وہ فون رک جائے گا۔ ایک کھاتہ = ایک فون اور ایک کمپیوٹر: دونوں فون رکھنے ہوں تو اس فون کو نئے کاروبار کے طور پر جوڑیں۔</string>
-    <string name="na_sync_conflict">%1$s اندراج دونوں ڈیوائسز پر ایک ساتھ بدلے گئے</string>
+    <string name="na_sync_conflict">\u200F%1$s اندراج دونوں ڈیوائسز پر ایک ساتھ بدلے گئے</string>
     <string name="na_sync_conflict_sub">رکھی گئی رقم شاید وہ نہ ہو جو آپ چاہتے تھے۔ لائیو سنک ← کیا بدلا دیکھیں۔</string>
     <string name="live_status_update_both">دوسری ڈیوائس پر ایپ کا نیا ورژن ہے (%1$s)۔ اس ڈیوائس کو اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
-    <string name="live_skew_this">%1$s پر ایپ کا نیا ورژن ہے (%2$s؛ اس ڈیوائس پر: %3$s)۔ اس ڈیوائس پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
-    <string name="live_skew_other">%1$s پر ایپ کا پرانا ورژن ہے (%2$s؛ اس ڈیوائس پر: %3$s)۔ %1$s پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
-    <string name="live_skew_unknown">%1$s پر ایپ کا ایسا ورژن ہے جس کے ساتھ یہ ڈیوائس سنک نہیں کر سکتی۔ دونوں ڈیوائسز پر ایپ اپ ڈیٹ کریں۔</string>
-    <string name="live_skew_pc_this">%1$s پر ایپ کا نیا ورژن ہے (%2$s؛ اس کمپیوٹر پر: %3$s)۔ اس کمپیوٹر پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
-    <string name="live_skew_pc_other">%1$s پر ایپ کا پرانا ورژن ہے (%2$s؛ اس کمپیوٹر پر: %3$s)۔ %1$s پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
-    <string name="live_skew_pc_unknown">%1$s پر ایپ کا ایسا ورژن ہے جس کے ساتھ یہ کمپیوٹر سنک نہیں کر سکتا۔ دونوں ڈیوائسز پر ایپ اپ ڈیٹ کریں۔</string>
+    <string name="live_skew_this">\u200F%1$s پر ایپ کا نیا ورژن ہے (%2$s؛ اس ڈیوائس پر: %3$s)۔ اس ڈیوائس پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
+    <string name="live_skew_other">\u200F%1$s پر ایپ کا پرانا ورژن ہے (%2$s؛ اس ڈیوائس پر: %3$s)۔ %1$s پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
+    <string name="live_skew_unknown">\u200F%1$s پر ایپ کا ایسا ورژن ہے جس کے ساتھ یہ ڈیوائس سنک نہیں کر سکتی۔ دونوں ڈیوائسز پر ایپ اپ ڈیٹ کریں۔</string>
+    <string name="live_skew_pc_this">\u200F%1$s پر ایپ کا نیا ورژن ہے (%2$s؛ اس کمپیوٹر پر: %3$s)۔ اس کمپیوٹر پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
+    <string name="live_skew_pc_other">\u200F%1$s پر ایپ کا پرانا ورژن ہے (%2$s؛ اس کمپیوٹر پر: %3$s)۔ %1$s پر ایپ اپ ڈیٹ کریں؛ تب تک اس کی تبدیلیاں انتظار میں رہیں گی۔</string>
+    <string name="live_skew_pc_unknown">\u200F%1$s پر ایپ کا ایسا ورژن ہے جس کے ساتھ یہ کمپیوٹر سنک نہیں کر سکتا۔ دونوں ڈیوائسز پر ایپ اپ ڈیٹ کریں۔</string>
     <string name="live_skew_kind_schema">ڈیٹا ورژن %1$s</string>
     <string name="live_skew_kind_protocol">سنک ورژن %1$s</string>
     <string name="live_skew_other_device">دوسری ڈیوائس</string>
@@ -4120,7 +4125,7 @@
     <string name="live_sent">بھیج دیا۔ کمپیوٹر پر ہاں دبائیں تاکہ اس کا کھاتہ اس فون کے کھاتے سے بدل جائے۔</string>
     <string name="live_receive">دکان کا کھاتہ اس فون پر لیں</string>
     <string name="live_receive_steps">جس فون پر دکان کا کھاتہ ہے اس پر بیک اپ ← کمپیوٹر کے ساتھ لائیو سنک ← کمپیوٹر سے جوڑیں کھولیں اور یہ کوڈ اسکین کریں۔ دونوں فون ایک ہی وائی فائی پر ہوں۔ یہ کھڑکی 15 منٹ انتظار کرتی ہے۔</string>
-    <string name="live_receive_offer">“%1$s” اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے اس فون پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد فون انٹرنیٹ ریلے کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
+    <string name="live_receive_offer">\u200F“%1$s” اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے اس فون پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد فون انٹرنیٹ ریلے کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
     <string name="live_receive_done">ہو گیا۔ یہ فون اب دکان کا کھاتہ اس کی دوسری ڈیوائسز کے ساتھ رکھتا ہے۔</string>
     <string name="live_receive_no_wifi">یہ فون کسی وائی فائی پر نہیں ہے۔ دکان کے وائی فائی سے جڑیں اور دوبارہ کوشش کریں۔</string>
     <string name="live_sent_phone">بھیج دیا۔ دوسرے فون پر ہاں دبائیں تاکہ وہ یہ کھاتہ لے لے۔ پھر دونوں فون انٹرنیٹ ریلے کے ذریعے ملیں گے۔</string>
@@ -4134,7 +4139,7 @@
     <string name="live_join_new_business">نئے کاروبار کے طور پر جوڑیں</string>
     <string name="live_devices">جڑی ہوئی ڈیوائسز</string>
     <string name="live_remove">ہٹائیں</string>
-    <string name="live_remove_confirm">%1$s کو ہٹائیں؟ یہ اس کمپیوٹر کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور ریلے تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
+    <string name="live_remove_confirm">\u200F%1$s کو ہٹائیں؟ یہ اس کمپیوٹر کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور ریلے تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
     <string name="live_needs_owner">کسی ڈیوائس کو لائیو سنک سے جوڑنے کے لیے مالک کا PIN چاہیے۔</string>
     <string name="live_badge">لائیو · %1$s</string>
     <string name="live_conflicts_show">دیکھیں کیا بدلا</string>
@@ -4147,7 +4152,7 @@
     <string name="live_status_rejoin">لائیو سنک رک گیا کیونکہ یہ کھاتہ ریسٹور سے بدلا گیا یا کسی پرانی کاپی پر واپس گیا۔ دوبارہ سنک کے لیے کمپیوٹر سے پھر جوڑیں۔</string>
     <string name="live_status_not_accepted">کمپیوٹر نے وقت پر ہاں نہیں کی۔ جوڑنے کے لیے اس کا لائیو سنک کوڈ دوبارہ اسکین کریں۔</string>
     <string name="live_status_not_here">کمپیوٹر نے جواب دیا، مگر اس وقت یہ کھاتہ اس پر نہیں رکھا ہوا۔ کمپیوٹر پر اس کھاتے کا کاروبار کھولیں۔</string>
-    <string name="live_status_relay">%1$s کے ساتھ انٹرنیٹ سے لائیو۔ آخری اپڈیٹ: %2$s</string>
+    <string name="live_status_relay">\u200F%1$s کے ساتھ انٹرنیٹ سے لائیو۔ آخری اپڈیٹ: %2$s</string>
     <string name="live_relay_help">جب فون دکان کے وائی فائی سے دور ہو تو اس کی تبدیلیاں Innovation 313 کے ریلے سے گزرتی ہیں، اس کھاتے کی اپنی چابی سے بند: ریلے انہیں پڑھ نہیں سکتا، اور زیادہ سے زیادہ 7 دن رکھتا ہے۔ دونوں ڈیوائسز کے لیے ایک ہی سوئچ۔ ایپ بند ہو تو Google کا Firebase فون کو بتاتا ہے کہ کچھ انتظار میں ہے، اور چھوٹی تبدیلی اسی پیغام میں کھاتے کی چابی سے بند ہو کر جا سکتی ہے: Google اسے پڑھ نہیں سکتا۔</string>
     <string name="live_relay">انٹرنیٹ سے بھی</string>
     <string name="wifi_take_too_big">کمپیوٹر کا کھاتہ اس فون کی میموری یا خالی جگہ کے لیے بہت بڑا ہے۔ دوسری ایپس بند کر کے دوبارہ کوشش کریں، یا کھاتہ بیک اپ فائل سے منتقل کریں۔</string>
@@ -4155,7 +4160,7 @@
     <string name="live_devices_none">ابھی اس کھاتے میں کوئی دوسری ڈیوائس نہیں جڑی۔</string>
     <string name="live_device_seen">آخری بار دیکھا گیا: %1$s</string>
     <string name="live_device_never">ابھی کوئی رابطہ نہیں ہوا</string>
-    <string name="live_remove_confirm_phone">%1$s کو اس کھاتے سے ہٹائیں؟ یہ فون اس کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا؛ دوبارہ سنک کے لیے اسے پھر سے جوڑیں۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور ریلے تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
+    <string name="live_remove_confirm_phone">\u200F%1$s کو اس کھاتے سے ہٹائیں؟ یہ فون اس کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا؛ دوبارہ سنک کے لیے اسے پھر سے جوڑیں۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور ریلے تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
     <string name="live_conflicts_none">کسی چیز میں دو ڈیوائسز پر ایک ساتھ تبدیلی نہیں ہوئی۔</string>
     <string name="live_why_other_computer">کسی دوسرے کمپیوٹر نے جواب دیا، وہ نہیں جس سے یہ فون جڑا ہے۔ کمپیوٹر کو دوبارہ جوڑیں</string>
     <string name="live_why_other_book">دوسری ڈیوائس پر کوئی اور کھاتہ ہے۔ اسے دوبارہ جوڑیں</string>
@@ -4164,11 +4169,11 @@
     <string name="live_why_error">اس فون پر کوئی خرابی ہوئی۔ تھوڑی دیر میں دوبارہ کوشش ہوگی</string>
     <string name="live_why_day_limit">ریلے پر آج کی حد پوری ہو گئی</string>
     <string name="live_why_relay_full">ریلے اس وقت بھرا ہوا ہے</string>
-    <string name="drive_plan_replace">%1$s: اس فون پر %2$s کا کھاتہ اس سے بدل جائے گا۔</string>
-    <string name="drive_plan_new">%1$s: نئی دکان کے طور پر آئے گی۔ اس فون کی %2$s ایک الگ دکان ہے اور ویسی ہی رہے گی۔</string>
-    <string name="drive_plan_fresh">%1$s: اس فون پر ایک دکان کے طور پر واپس آئے گی۔</string>
-    <string name="drive_plan_live">%1$s دوسری ڈیوائس کے ساتھ لائیو سنک ہوتی ہے۔ اسے بدلنے سے لائیو سنک رک جائے گا؛ بعد میں دونوں کو دوبارہ جوڑیں۔</string>
-    <string name="drive_plan_unreadable">%1$s: ڈرائیو سے پڑھی نہیں جا سکی۔ اسے ویسا ہی چھوڑا جا رہا ہے۔</string>
+    <string name="drive_plan_replace">\u200F%1$s: اس فون پر %2$s کا کھاتہ اس سے بدل جائے گا۔</string>
+    <string name="drive_plan_new">\u200F%1$s: نئی دکان کے طور پر آئے گی۔ اس فون کی %2$s ایک الگ دکان ہے اور ویسی ہی رہے گی۔</string>
+    <string name="drive_plan_fresh">\u200F%1$s: اس فون پر ایک دکان کے طور پر واپس آئے گی۔</string>
+    <string name="drive_plan_live">\u200F%1$s دوسری ڈیوائس کے ساتھ لائیو سنک ہوتی ہے۔ اسے بدلنے سے لائیو سنک رک جائے گا؛ بعد میں دونوں کو دوبارہ جوڑیں۔</string>
+    <string name="drive_plan_unreadable">\u200F%1$s: ڈرائیو سے پڑھی نہیں جا سکی۔ اسے ویسا ہی چھوڑا جا رہا ہے۔</string>
     <string name="live_pair_other_business">اس فون کا کھاتہ اس کمپیوٹر پر کاروبار «%1$s» میں پہلے ہی لائیو چل رہا ہے۔ وہی کاروبار کھولیں: یہاں دوسری کاپی اس سے الگ ہوتی جائے گی۔</string>
     <string name="fc_look_in">یہاں دیکھیں:</string>
     <string name="fc_folder_name">فولڈر:</string>
@@ -4191,19 +4196,19 @@
     <string name="read_failed">آپ کا کھاتہ پڑھا نہیں جا سکا۔ کچھ ضائع نہیں ہوا۔ دوبارہ کوشش کریں۔</string>
     <string name="range_7_days">پچھلے 7 دن</string>
     <string name="range_30_days">پچھلے 30 دن</string>
-    <string name="plan_you_owe_them">آپ نے انہیں %1$s دینے ہیں۔ پلان اس رقم کے لیے ہوتا ہے جو آپ نے لینی ہو۔</string>
+    <string name="plan_you_owe_them">مجھے انہیں %1$s دینے ہیں۔ پلان اس رقم کے لیے ہوتا ہے جو مجھے لینی ہو۔</string>
     <string name="plan_reopen">دوبارہ کھولیں</string>
     <string name="plan_close_confirm">یہ پلان مکمل نشان زد کریں؟ ادا ہوئے %1$s، باقی %2$s۔</string>
-    <string name="pick_which_party">%1$s نام کے دو کھاتے ہیں۔ فہرست میں سے صحیح والا چنیں۔</string>
+    <string name="pick_which_party">\u200F%1$s نام کے دو کھاتے ہیں۔ فہرست میں سے صحیح والا چنیں۔</string>
     <string name="cost_owner_only">صرف مالک کے لیے</string>
     <string name="picture_not_saved">محفوظ ہو گیا، مگر تصویر محفوظ نہیں ہو سکی۔ تصویر دوبارہ لگائیں۔</string>
     <string name="business_figures_unknown">اس دکان کا حساب ابھی پڑھا نہیں جا سکا۔</string>
     <string name="backup_unreadable_title">آخری بیک اپ کی جانچ نہیں ہو سکی</string>
     <string name="backup_unreadable_body">نیا بیک اپ بنا مگر واپس پڑھا نہیں جا سکا، اس لیے آپ کا پہلے والا درست بیک اپ رکھا گیا ہے۔ بیک اپ کھول کر دوبارہ کوشش کریں۔</string>
-    <string name="copy_failed_title">%1$s سے روزانہ کاپی نہیں بنی</string>
+    <string name="copy_failed_title">\u200F%1$s سے روزانہ کاپی نہیں بنی</string>
     <string name="copy_failed_space">اسٹوریج بھر گئی ہے۔ کچھ جگہ خالی کریں تاکہ آپ کے کھاتے کی کاپی روزانہ بن سکے۔</string>
     <string name="copy_failed_other">کاپی نہیں بن سکی۔ روزانہ کاپیاں کھول کر دوبارہ کوشش کریں۔</string>
-    <string name="shop_damaged_title">%1$s پر توجہ چاہیے</string>
+    <string name="shop_damaged_title">\u200F%1$s پر توجہ چاہیے</string>
     <string name="drive_not_reached">گوگل ڈرائیو تک رسائی نہیں ہوئی۔ آپ کا بیک اپ ابھی دیکھا نہیں گیا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔</string>
     <string name="drive_disconnect_ask">گوگل ڈرائیو الگ کریں؟ دوبارہ جوڑنے تک خودکار بیک اپ بند رہے گا۔ جو بیک اپ ڈرائیو میں پہلے سے ہیں وہ وہیں رہیں گے۔</string>
     <string name="restore_photos_missing">ان کی تصویریں بحال نہیں ہو سکیں: %1$s</string>
@@ -4235,11 +4240,11 @@
     <string name="bin_register_no_batches">ابھی کوئی بیچ نہیں۔ PDF میں آپ کے اسٹاک کی فہرست ہے۔</string>
     <string name="file_save_failed">فائل ڈاؤن لوڈز میں محفوظ نہیں ہو سکی۔</string>
     <string name="scheme_unclaim_ask">اس کلیم کو واپس ”نہیں ملا“ کریں؟ لکھی ہوئی رقم %1$s ہٹ جائے گی۔</string>
-    <string name="trace_bought_on">%1$s کو خریدا</string>
+    <string name="trace_bought_on">\u200F%1$s کو خریدا</string>
     <string name="invoice_line_incomplete">لائن %1$d مکمل نہیں۔ اس کا نام، مقدار اور ریٹ لکھیں۔</string>
     <string name="doc_no_phone">اس دستاویز پر نمبر نہیں۔ بدل کر فون نمبر لکھیں۔</string>
     <string name="doc_already_gone">یہ دستاویز پہلے ہی منسوخ یا حذف ہو چکی ہے۔</string>
-    <string name="doc_number_used">%1$s پہلے ہی کسی اور دستاویز پر ہے۔ پھر بھی محفوظ کریں؟</string>
+    <string name="doc_number_used">\u200F%1$s پہلے ہی کسی اور دستاویز پر ہے۔ پھر بھی محفوظ کریں؟</string>
     <string name="doc_saved">محفوظ ہو گیا: %1$s</string>
     <string name="doc_details">دستاویز کی تفصیل</string>
     <string name="profile_kept_at_once">ان سوئچز کی تبدیلی اسی وقت محفوظ ہو جاتی ہے۔</string>
@@ -4250,14 +4255,16 @@
     <string name="balance_hide">بیلنس چھپائیں</string>
     <string name="bell_count">اطلاعات، %1$d</string>
     <string name="filter_nothing_found">اس فلٹر میں کچھ نہیں ملا۔</string>
-    <string name="business_more">%1$s کے مزید اختیارات</string>
-    <string name="followup_people">%1$d لوگ · %2$s وصول کرنے ہیں</string>
-    <string name="report_people">%1$d گاہک · %2$d سپلائر</string>
+    <string name="business_more">\u200F%1$s کے مزید اختیارات</string>
+    <plurals name="followup_people">
+        <item quantity="one">%1$d شخص · %2$s وصول کرنے ہیں</item>
+        <item quantity="other">%1$d لوگ · %2$s وصول کرنے ہیں</item>
+    </plurals>
     <string name="due_cheques_split">%1$d بینک میں جمع کرنے ہیں · %2$d آپ کے دیے ہوئے کیش ہوں گے</string>
     <string name="pay_date">ادائیگی کی تاریخ</string>
     <string name="pay_counts_in">اس مہینے میں گنا جائے گا: %1$s</string>
     <string name="staff_payments_month">اس مہینے کی ادائیگیاں</string>
-    <string name="staff_payment_delete_ask">%1$s کی یہ ادائیگی حذف کریں؟</string>
+    <string name="staff_payment_delete_ask">\u200F%1$s کی یہ ادائیگی حذف کریں؟</string>
     <string name="staff_more">بدلیں یا ہٹائیں</string>
     <string name="doubtful_receivables_counted">مشکوک وصولیاں: %1$s (شامل)</string>
     <string name="zakat_box_unreadable">یہ رقم پڑھی نہیں جا سکی۔ دوبارہ لکھیں۔</string>
@@ -4274,7 +4281,7 @@
     <string name="cd_calculator">کیلکولیٹر</string>
     <string name="previous_day">پچھلا دن</string>
     <string name="next_day">اگلا دن</string>
-    <string name="cd_remove_item">%1$s ہٹائیں</string>
+    <string name="cd_remove_item">\u200F%1$s ہٹائیں</string>
     <string name="state_open">کھلا ہوا</string>
     <string name="state_closed">بند</string>
     <string name="state_selected">چنا ہوا</string>
@@ -4283,16 +4290,18 @@
     <string name="seal_gave_up">جواب نہیں ملا</string>
     <string name="step_done">ہو گیا</string>
     <string name="rate_missing_ask">ان کا ریٹ نہیں لکھا: %1$s۔ پھر بھی محفوظ کریں؟ جو رقم آپ نے دینی ہے وہ کم لکھی جائے گی۔</string>
-    <string name="line_unreadable">%1$s: یہ مقدار یا ریٹ پڑھا نہیں جا سکا۔</string>
+    <string name="line_unreadable">\u200F%1$s: یہ مقدار یا ریٹ پڑھا نہیں جا سکا۔</string>
     <string name="bill_total_box">بل کی کل رقم</string>
     <string name="order_close_ask">آرڈر %1$s بند کریں؟ یہ دوبارہ نہیں کھلے گا۔</string>
     <string name="order_mark_sent">بھیجا ہوا نشان زد کریں</string>
     <string name="pos_back_to_ticket">واپس بل پر</string>
     <string name="held_count">روکے ہوئے (%1$d)</string>
     <string name="search_products">پروڈکٹس تلاش کریں</string>
-    <string name="order_items_count">%1$d چیزیں</string>
     <string name="close_app_ask">یہ بل مکمل نہیں ہوا۔ پھر بھی بند کریں؟</string>
-    <string name="clear_ticket_ask">%1$d چیزوں کا یہ بل خالی کر دیں؟</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="one">%1$d چیز کا یہ بل خالی کر دیں؟</item>
+        <item quantity="other">%1$d چیزوں کا یہ بل خالی کر دیں؟</item>
+    </plurals>
     <string name="entry_removed">یہ اندراج اب کھاتے میں نہیں ہے۔</string>
     <string name="home_no_entries">ابھی کوئی اندراج نہیں۔</string>
     <string name="loading_quiet">ایک لمحہ…</string>
@@ -4304,7 +4313,7 @@
     <string name="plain_layout_used">سادہ ڈیزائن میں چھاپا گیا: یہ ڈیزائن نہیں بن سکا۔</string>
     <string name="printers_looking">پرنٹر ڈھونڈے جا رہے ہیں…</string>
     <string name="copy_reading">یہ کاپی پڑھی جا رہی ہے…</string>
-    <string name="copy_stop_ask">%1$s میں کاپی بنانا بند کریں؟</string>
+    <string name="copy_stop_ask">\u200F%1$s میں کاپی بنانا بند کریں؟</string>
     <string name="restored_details_missing">کھاتہ بحال ہو گیا۔ دکان کا نام اور تفصیل نہیں لکھی جا سکی؛ کاروباری پروفائل میں دیکھ لیں۔</string>
     <string name="showing_some">%2$d میں سے %1$d دکھائے گئے ہیں</string>
     <string name="show_more">مزید دکھائیں</string>
@@ -4317,7 +4326,7 @@
     <string name="poster_time_bad">وقت اس طرح لکھیں: 9:00</string>
     <string name="poster_break_starts">وقفہ شروع</string>
     <string name="poster_break_ends">وقفہ ختم</string>
-    <string name="file_replace_ask">%1$s پہلے سے موجود ہے۔ اس کی جگہ نئی فائل رکھیں؟</string>
+    <string name="file_replace_ask">\u200F%1$s پہلے سے موجود ہے۔ اس کی جگہ نئی فائل رکھیں؟</string>
     <string name="business_delete_busy">اس دکان کی فائل کوئی اور پروگرام استعمال کر رہا ہے۔ اسے بند کر کے دوبارہ کوشش کریں۔</string>
     <string name="wifi_pc_save_failed">کھاتہ پہنچ گیا مگر محفوظ نہیں ہو سکا۔</string>
     <string name="too_long_not_printed">بہت لمبا ہے: آخری حصہ نہیں چھپے گا۔</string>
@@ -4357,7 +4366,7 @@
     <string name="products_import_repeats">اس فائل میں دوبارہ آنے والے پروڈکٹس کی لائنیں، چھوڑ دی گئیں: %1$d</string>
     <string name="adjust_undo_hint">غلطی سے لکھا؟ ”دیگر“ چن کر واپس جمع کر دیں۔</string>
     <string name="merge_different_kinds">ایک گاہک ہے اور ایک سپلائر۔ گاہک والا کھاتہ رکھا جائے گا، تاکہ بند کیے گئے دنوں کا کیش درست رہے۔</string>
-    <string name="staff_rename_open_shift">%1$s کی شفٹ کھلی ہے۔ پہلے اسے بند کریں، پھر نام بدلیں۔</string>
+    <string name="staff_rename_open_shift">\u200F%1$s کی شفٹ کھلی ہے۔ پہلے اسے بند کریں، پھر نام بدلیں۔</string>
     <string name="audit_staff_added">عملے میں نیا شخص شامل کیا گیا</string>
     <string name="audit_staff_edited">عملے کی تفصیل بدلی گئی</string>
     <string name="audit_staff_removed">عملے سے ہٹایا گیا</string>
@@ -4401,14 +4410,14 @@
     <string name="live_give_sending">کھاتہ “%1$s” کو دیا جا رہا ہے…</string>
     <string name="live_give_sent">کھاتہ “%1$s” کو پہنچ گیا۔\n\nکوڈ: %2$s — فون پر بھی یہی چار ہندسے نظر آئیں گے۔ وہاں مالک کی ہاں کے بعد، 15 منٹ کے اندر، فون اس کھاتے میں شامل ہو جائے گا۔</string>
     <string name="live_give_failed">کھاتہ فون تک نہیں پہنچا۔ نیا کوڈ بنائیں اور دوبارہ اسکین کریں۔</string>
-    <string name="live_give_ask">“%1$s” (%2$s) اس کمپیوٹر کا کھاتہ مانگ رہا ہے۔ صرف تب اجازت دیں جب یہ آپ کا اپنا فون ہو۔</string>
+    <string name="live_give_ask">\u200F“%1$s” (%2$s) اس کمپیوٹر کا کھاتہ مانگ رہا ہے۔ صرف تب اجازت دیں جب یہ آپ کا اپنا فون ہو۔</string>
     <string name="live_give_allow">اجازت دیں</string>
     <string name="live_give_refuse">منع کریں</string>
     <string name="live_give_new_code">نیا کوڈ</string>
     <string name="live_give_code_wrong_place">یہ کوڈ کمپیوٹر کا کھاتہ کسی فون کو دیتا ہے۔ اسے لینے کے لیے بیک اپ ← دکان کا کھاتہ اس فون پر لیں ← کمپیوٹر کا کوڈ اسکین کریں کھولیں۔</string>
     <string name="live_receive_scan_pc">کمپیوٹر کا کوڈ اسکین کریں</string>
     <string name="live_receive_not_give">یہ کمپیوٹر کا کھاتہ دینے والا کوڈ نہیں۔ کمپیوٹر پر مزید ← لائیو سنک ← یہ کھاتہ کسی فون کو دیں کھولیں اور وہاں دکھنے والا کوڈ اسکین کریں۔</string>
-    <string name="live_receive_offer_pc">“%1$s” (کمپیوٹر) اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے کمپیوٹر پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد یہ فون اور کمپیوٹر دکان کے وائی فائی اور انٹرنیٹ ریلے کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
+    <string name="live_receive_offer_pc">\u200F“%1$s” (کمپیوٹر) اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے کمپیوٹر پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد یہ فون اور کمپیوٹر دکان کے وائی فائی اور انٹرنیٹ ریلے کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
     <string name="live_receive_pc_refused">کمپیوٹر نے اپنا کھاتہ نہیں دیا۔ اس کا کوڈ ایک ہی بار چلتا ہے، اور صرف تب جب اس کی لائیو سنک والی کھڑکی کھلی ہو: وہاں نیا کوڈ بنائیں اور اسے اسکین کریں۔</string>
     <string name="live_receive_pc_unreachable">کمپیوٹر تک نہیں پہنچ سکے۔ دیکھیں کہ دونوں ایک ہی وائی فائی پر ہیں، کمپیوٹر پر لائیو سنک والی کھڑکی کھلی ہے، اور ونڈوز نے روشن کھاتہ کو نیٹ ورک کی اجازت دی ہے۔</string>
     <string name="report_sync_notes_included">— لائیو سنک نوٹس (کریش نہیں: وہ مسائل جن کے بعد لائیو سنک نے دوبارہ کوشش کی؛ کوئی نام، رقم یا چابی نہیں):</string>
@@ -4428,8 +4437,8 @@
     <string name="doc_status_accepted">منظور</string>
     <string name="doc_status_converted">تبدیل شدہ</string>
     <string name="doc_status_cancelled">منسوخ</string>
-    <string name="doc_convert_to">%1$s میں تبدیل کریں</string>
-    <string name="doc_converted_from">%1$s سے</string>
+    <string name="doc_convert_to">\u200F%1$s میں تبدیل کریں</string>
+    <string name="doc_converted_from">\u200F%1$s سے</string>
     <string name="doc_locked">یہ دستاویز تبدیل ہو چکی ہے اور بدلی نہیں جا سکتی؛ نئی والی بدلیں۔</string>
     <string name="documents_title">دستاویزات</string>
     <string name="doc_add">دستاویز شامل کریں</string>
@@ -4447,11 +4456,11 @@
     <string name="muhar_witness_legend">● جواب مل گیا · … ابھی پوچھا جا رہا ہے · ✕ جواب نہیں ملا (ایک ہفتے بعد چھوڑ دیا)</string>
     <string name="muhar_first_seal">پہلی مہر: مہر یہیں سے شروع</string>
     <string name="muhar_proof">مہر کا ثبوت</string>
-    <string name="muhar_proof_in">%1$s کو بنی مہر میں شامل (اس فون کی گھڑی کے مطابق)۔ جواب ملے: %2$s؛ ہر وقت سروس کے دستخط شدہ جواب سے پڑھا گیا ہے۔</string>
-    <string name="muhar_proof_in_waiting">%1$s کو بنی مہر میں شامل (اس فون کی گھڑی کے مطابق)۔ اس کا کسی ٹائم سروس کا جواب موجود نہیں، اس لیے یہ تاریخ صرف فون کی گھڑی پر ہے؛ ایپ مہر کے بعد ایک ہفتے تک روز دوبارہ پوچھتی ہے۔</string>
+    <string name="muhar_proof_in">\u200F%1$s کو بنی مہر میں شامل (اس فون کی گھڑی کے مطابق)۔ جواب ملے: %2$s؛ ہر وقت سروس کے دستخط شدہ جواب سے پڑھا گیا ہے۔</string>
+    <string name="muhar_proof_in_waiting">\u200F%1$s کو بنی مہر میں شامل (اس فون کی گھڑی کے مطابق)۔ اس کا کسی ٹائم سروس کا جواب موجود نہیں، اس لیے یہ تاریخ صرف فون کی گھڑی پر ہے؛ ایپ مہر کے بعد ایک ہفتے تک روز دوبارہ پوچھتی ہے۔</string>
     <string name="muhar_proof_not_yet">ابھی مہر نہیں لگی۔ اندراجات پر دن میں ایک بار مہر لگتی ہے؛ یہ اگلی مہر میں جائے گا۔</string>
     <string name="muhar_proof_before">مہر چالو ہونے سے پہلے لکھا گیا، اس لیے کسی مہر میں نہیں۔</string>
-    <string name="muhar_proof_changed">%1$s کو بنی اپنی مہر کے بعد بدلا گیا (اس فون کی گھڑی کے مطابق)۔ تبدیلی کس نے کیا کیا میں دیکھیں۔</string>
+    <string name="muhar_proof_changed">\u200F%1$s کو بنی اپنی مہر کے بعد بدلا گیا (اس فون کی گھڑی کے مطابق)۔ تبدیلی کس نے کیا کیا میں دیکھیں۔</string>
     <string name="muhar_proof_checks">اس فون پر ایپ نے اس اندراج کا فنگر پرنٹ، اس کی مہر اور اس سے پہلے کی مہریں جانچیں، اور یہ کہ ہر جواب اسی مہر کا ہے اور اپنے ساتھ آئے سرٹیفکیٹ سے دستخط شدہ ہے۔ وہ سرٹیفکیٹ واقعی ٹائم سروس کا ہے یا نہیں، یہ OpenSSL سے جانچا جاتا ہے، جیسا کہ ثبوت فائل میں لکھا ہے۔</string>
     <string name="muhar_proof_share">ثبوت شیئر کریں</string>
     <string name="muhar_seals_empty">ابھی کوئی مہر نہیں۔ بیک اپ کی سکرین پر کتاب کی مہر چالو کریں۔</string>
@@ -4467,7 +4476,7 @@
     <string name="order_paste_check">پیغام سے پڑھا گیا: محفوظ کرنے سے پہلے ہر چیز، مقدار اور ریٹ دیکھ لیں۔</string>
     <string name="order_paste_none">پیغام سے کوئی چیز نہیں پڑھی جا سکی۔ صرف آرڈر کی لائنیں کاپی کر کے دوبارہ کوشش کریں۔</string>
     <string name="doc_accept">منظور کریں</string>
-    <string name="doc_cancel_confirm">%1$s منسوخ کریں؟ یہ اپنے نمبر کے ساتھ ریکارڈ میں رہے گی اور بعد میں بدلی نہیں جا سکے گی۔</string>
+    <string name="doc_cancel_confirm">\u200F%1$s منسوخ کریں؟ یہ اپنے نمبر کے ساتھ ریکارڈ میں رہے گی اور بعد میں بدلی نہیں جا سکے گی۔</string>
     <string name="audit_doc_converted">دستاویز تبدیل ہوئی</string>
     <string name="audit_doc_accepted">دستاویز منظور ہوئی</string>
     <string name="audit_doc_cancelled">دستاویز منسوخ ہوئی</string>
@@ -4491,14 +4500,14 @@
     <string name="auto_reorder_name">کم اسٹاک کے آرڈر</string>
     <string name="auto_reorder_title">کم اسٹاک منگوائیں</string>
     <string name="auto_month_name">ماہانہ رپورٹ</string>
-    <string name="auto_month_title">%1$s کی رپورٹ تیار ہے</string>
+    <string name="auto_month_title">\u200F%1$s کی رپورٹ تیار ہے</string>
     <string name="auto_month_body">میں نے دیا %1$s · میں نے لیا %2$s۔ دیکھنے اور شیئر کرنے کے لیے ٹیپ کریں۔</string>
     <string name="auto_expiry_name">ایکسپائری پر عمل</string>
     <string name="auto_expiry_title">ایکسپائر ہونے سے پہلے قدم اٹھائیں</string>
-    <string name="auto_expiry_body">%1$s، بیچ %2$s: %3$s باقی، %4$s کو ایکسپائر۔ بیچیں، رعایت دیں یا واپس کریں۔</string>
-    <string name="auto_expiry_expired_body">%1$s، بیچ %2$s: %3$s باقی، %4$s کو ایکسپائر ہو چکا۔ اسے نہ بیچیں: ضائع درج کریں یا سپلائر کو واپس کریں۔</string>
+    <string name="auto_expiry_body">\u200F%1$s، بیچ %2$s: %3$s باقی، %4$s کو ایکسپائر۔ بیچیں، رعایت دیں یا واپس کریں۔</string>
+    <string name="auto_expiry_expired_body">\u200F%1$s، بیچ %2$s: %3$s باقی، %4$s کو ایکسپائر ہو چکا۔ اسے نہ بیچیں: ضائع درج کریں یا سپلائر کو واپس کریں۔</string>
     <string name="auto_expiry_expired_title">ایکسپائر مال شیلف پر</string>
-    <string name="auto_at_time">%1$s بجے</string>
+    <string name="auto_at_time">\u200F%1$s بجے</string>
     <string name="auto_pick_hour">وقت چنیں</string>
     <plurals name="auto_collect_body">
         <item quantity="one">آج %1$d گاہک کو یاد دہانی · %2$s</item>
@@ -4560,7 +4569,7 @@
     <string name="intro_staff_body">تنخواہ، ایڈوانس اور حاضری ایک جگہ۔ کاؤنٹر پر ہر بندہ اپنے PIN سے داخل ہوتا ہے، تاکہ پتہ رہے کس نے کیا کیا۔</string>
     <string name="intro_staff_s1">بندہ شامل کریں</string>
     <string name="intro_staff_s2">حاضری اور تنخواہ</string>
-    <string name="intro_staff_s3">PIN سے داخل ہوں</string>
+    <string name="intro_staff_s3">\u200FPIN سے داخل ہوں</string>
     <string name="intro_plans_body">قسطوں پر بیچیں۔ ہر قسط کے دن ایپ یاد دلاتی ہے۔</string>
     <string name="intro_plans_s1">گاہک چنیں</string>
     <string name="intro_plans_s2">قسطیں طے کریں</string>
@@ -4594,7 +4603,7 @@
     <string name="pdf_stmt_total_taken">کل لیا</string>
     <string name="pdf_stmt_total_paid">کل ادا کیا</string>
     <string name="pdf_stmt_still_to_pay">ابھی ادا کرنا ہے</string>
-    <string name="pdf_stmt_period_end_balance">%1$s کو، اس مدت کے آخر میں، بقایا: %2$s۔ اس کے بعد کے اندراج نیچے والی رقم میں شامل ہیں۔</string>
+    <string name="pdf_stmt_period_end_balance">\u200F%1$s کو، اس مدت کے آخر میں، بقایا: %2$s۔ اس کے بعد کے اندراج نیچے والی رقم میں شامل ہیں۔</string>
     <string name="pdf_stmt_settled_short">حساب برابر</string>
     <string name="pdf_stmt_pay_by">براہِ کرم %1$s تک ادا کریں</string>
     <string name="pdf_stmt_how_to_pay">ادائیگی کا طریقہ</string>
@@ -4609,13 +4618,19 @@
     <string name="pdf_stmt_gap_phone">آپ کی دکان کا فون نمبر</string>
     <string name="pdf_stmt_gap_address">آپ کی دکان کا پتہ</string>
     <string name="pdf_stmt_gap_fix">تفصیل لکھیں</string>
-    <string name="restore_backup_of">%1$s کا بیک اپ</string>
+    <string name="restore_backup_of">\u200F%1$s کا بیک اپ</string>
     <string name="restore_step_checked">بیک اپ جانچ لیا گیا</string>
     <string name="restore_step_kept">یہ کھاتہ روزانہ کاپیوں میں محفوظ ہو گیا</string>
     <string name="restore_step_kept_why">تاکہ آپ پرانی حالت پر لوٹ سکیں</string>
     <string name="restore_step_replaced">کھاتہ بیک اپ سے بدل دیا گیا</string>
     <string name="restore_step_photos">تصویریں واپس آ گئیں</string>
+    <string name="restore_step_no_photos">اس بیک اپ میں تصویریں نہیں تھیں</string>
     <string name="restore_step_joined">لائیو سنک میں شامل ہو گیا</string>
+    <string name="restore_step_checked_failed">بیک اپ جانچ میں ٹھیک نہیں نکلا</string>
+    <string name="restore_step_kept_failed">یہ کھاتہ روزانہ کاپیوں میں محفوظ نہیں ہوا</string>
+    <string name="restore_step_replaced_failed">کھاتہ نہیں بدلا گیا</string>
+    <string name="restore_step_photos_failed">سب تصویریں واپس نہیں آئیں</string>
+    <string name="restore_step_joined_failed">لائیو سنک میں شامل نہیں ہوا</string>
     <string name="restore_keep_open">یہ مکمل ہونے تک ایپ کھلی رکھیں۔</string>
     <string name="restore_open_book">کھاتہ کھولیں</string>
     <string name="restore_not_done">بحال نہیں ہوا</string>
@@ -4668,7 +4683,7 @@
     <string name="radar_state_on">آن ہے — اس فون پر۔</string>
     <string name="radar_state_off">بند ہے — آن کریں تو ہر گاہک کے صفحے پر نظر آئے گا۔</string>
     <string name="paisa_switch_needs_access">پہلے اوپر سے نوٹیفکیشن کی اجازت دیں</string>
-    <string name="paisa_not_from_play">Play Store سے انسٹال نہیں ہوئی: ٹک صرف تب کریں جب یقین ہو کہ یہ اصل ایپ ہے۔</string>
+    <string name="paisa_not_from_play">\u200FPlay Store سے انسٹال نہیں ہوئی: ٹک صرف تب کریں جب یقین ہو کہ یہ اصل ایپ ہے۔</string>
     <string name="paisa_private_chime">جب فون لاک ہو، یا ایپ لاک آن ہو، تو صرف چھوٹی سی گھنٹی بجتی ہے: کوئی نام یا رقم اونچی آواز میں نہیں بولی جاتی۔</string>
     <string name="paisa_notif_match_locked">آپ کے کھاتے میں ایک گاہک سے ملتا ہے۔ کھول کر دیکھیں اور محفوظ کریں۔</string>
     <string name="paisa_already_added">یہ رقم (حوالہ %1$s) پہلے ہی درج ہو چکی ہے: %2$s، %3$s۔</string>
@@ -4695,7 +4710,7 @@
     <string name="clink_stop_body">اس گاہک کا لنک بند ہو جائے گا اور وہ اپنا کھاتہ نہیں دیکھ سکے گا۔ بعد میں نیا لنک بھیج سکتے ہیں۔</string>
     <string name="clink_stopped">لنک بند کر دیا۔ انٹرنیٹ ملتے ہی سرور سے بھی ہٹ جائے گا۔</string>
     <string name="clink_sending">لنک تیار ہو رہا ہے…</string>
-    <string name="clink_message">%1$s، %2$s میں آپ کا کھاتہ یہاں دیکھیں:\n%3$s</string>
+    <string name="clink_message">\u200F%1$s، %2$s میں آپ کا کھاتہ یہاں دیکھیں:\n%3$s</string>
     <string name="clink_offline">انٹرنیٹ نہیں ملا۔ انٹرنیٹ چلا کر دوبارہ کوشش کریں۔</string>
     <string name="clink_not_now">ابھی لنک نہیں بن سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="clink_other_copy">اس کھاتے کے لنک کسی اور فون (یا کھاتے کی پرانی کاپی) سے بھیجے گئے تھے۔ اب اس فون سے بھیجیں؟ پھر یہی فون بیلنس تازہ رکھے گا۔</string>
@@ -4747,6 +4762,7 @@
     <string name="audit_cheque_bounced">چیک باؤنس نشان زد ہوا</string>
     <string name="audit_cheque_cancelled">چیک منسوخ نشان زد ہوا</string>
     <string name="audit_cheque_reopened">چیک دوبارہ زیرِ التوا</string>
+    <string name="audit_cheque_uncleared">چیک کا کلیئر ہونا واپس لیا گیا</string>
     <string name="audit_cheque_edited">چیک درست کیا گیا</string>
     <string name="cheque_delete_confirm">یہ چیک حذف کریں؟ یہ فہرست سے ہٹ جائے گا۔ اس سے پہلے سے درج ادائیگی کھاتے میں رہے گی۔</string>
     <string name="audit_party_type">گاہک/سپلائر کی قسم بدلی گئی</string>
@@ -4770,7 +4786,7 @@
     <string name="audit_cash_in_deleted">رقم آنے کا اندراج مٹایا</string>
     <string name="audit_cash_out_deleted">رقم جانے کا اندراج مٹایا</string>
     <string name="dayclose_count_title">پچھلی گنتی</string>
-    <string name="dayclose_count_body">%1$s\nگنا گیا: %2$s\nحساب کے مطابق: %3$s\nفرق: %4$s\nگننے والا: %5$s</string>
+    <string name="dayclose_count_body">\u200F%1$s\nگنا گیا: %2$s\nحساب کے مطابق: %3$s\nفرق: %4$s\nگننے والا: %5$s</string>
     <string name="dayclose_count_correct">اس گنتی کو درست کریں</string>
     <string name="dayclose_correct_amount_hint">درست گنا ہوا کیش</string>
     <string name="dayclose_correct_reason_hint">درستی کی وجہ کیا ہے؟</string>
@@ -4788,7 +4804,7 @@
     <string name="z_sec_drawer">گلہ</string>
     <string name="z_cash_in_day">نقد آمد، پورا دن (کھاتہ + کیش بک)</string>
     <string name="z_cash_out_day">نقد اخراجات، پورا دن (کھاتہ + کیش بک)</string>
-    <string name="z_expected_at">%1$s کی گنتی پر گلے میں ہونا چاہیے</string>
+    <string name="z_expected_at">\u200F%1$s کی گنتی پر گلے میں ہونا چاہیے</string>
     <string name="cf_net">خالص</string>
     <string name="cf_partial">آخری ہفتہ چھوٹا · %1$s</string>
     <!-- Import from Contacts (8 Nov 2026) -->
@@ -4840,8 +4856,8 @@
     <string name="hudhud_send">بھیجیں</string>
     <string name="hudhud_conversation_wait">میں یہیں ہوں — دوبارہ بات کرنی ہو تو مائیکروفون دبائیں۔</string>
     <string name="hudhud_voice_failed">اس دفعہ فون کی آواز نہیں چلی۔ دوبارہ سنیں دبائیں۔</string>
-    <string name="hudhud_voice_title">ہُدہُد کی آواز</string>
-    <string name="hudhud_voice_help">ہُدہُد آپ کے فون کی اپنی آوازوں میں بولتا ہے۔ یہ انٹرنیٹ کے بغیر چلتی ہیں اور ایپ کا سائز نہیں بڑھاتیں۔</string>
+    <string name="hudhud_voice_title">ہُدہُد کی ترتیبات</string>
+    <string name="hudhud_voice_note">فون کی اپنی آوازیں، انٹرنیٹ کے بغیر۔ چنتے ہی سنیں۔</string>
     <string name="hudhud_call_me">ہُدہُد آپ کو کس نام سے بلائے؟</string>
     <string name="hudhud_call_me_hint">مثال: بھائی جان</string>
     <string name="hudhud_style">بولنے کا انداز</string>
@@ -4852,14 +4868,23 @@
     <string name="hudhud_voice_n">آواز %1$s</string>
     <string name="hudhud_voice_more">مزید آوازیں لیں</string>
     <string name="hudhud_voice_none_here">اس فون میں ابھی اس زبان کی آواز نہیں۔ مزید آوازیں لیں دبا کر مفت ڈاؤن لوڈ کریں۔</string>
+    <string name="hudhud_voice_none_language">فونوں میں ابھی اس زبان کی آواز نہیں ہوتی، اس لیے ہُدہُد جواب لکھ کر دیتا ہے۔ آپ کے فون میں آ جائے تو یہاں نظر آئے گی۔</string>
+    <string name="hudhud_voice_try_failed">اس دفعہ فون کی آواز نہیں چلی۔ سن کر دیکھیں دوبارہ دبائیں۔</string>
+    <string name="hudhud_reset">آواز کی اصل ترتیبات واپس لائیں</string>
+    <string name="hudhud_reset_ask">آواز، بولنے کا انداز، رفتار، تلفظ اور چڑیا کی آوازیں ویسی ہو جائیں گی جیسی ایپ کے ساتھ آئی تھیں۔ آپ کا نام، دینی انتخاب اور سننے کا طریقہ نہیں بدلیں گے۔</string>
     <string name="hudhud_voice_try">سن کر دیکھیں</string>
     <string name="hudhud_voice_sample">میں ہُدہُد ہوں، آپ کی دکان کا مددگار۔ میری آواز ایسی ہے۔</string>
     <string name="hudhud_listen_title">سننے کا طریقہ</string>
     <string name="hudhud_listen_box">ابھی فون کا وائس سرچ ڈبہ استعمال ہوتا ہے۔ مائیک کی اجازت دیں تو ہُدہُد خود سنے گا۔</string>
+    <string name="hudhud_listen_allow">مائیک کی اجازت دیں تو ہُدہُد خود سنے گا۔</string>
     <string name="hudhud_listen_ready">ہُدہُد خود سنتا ہے، انٹرنیٹ کے بغیر بھی۔</string>
     <string name="hudhud_listen_pack">ہُدہُد انٹرنیٹ کے ساتھ خود سنتا ہے۔ اپنی زبان ڈاؤن لوڈ کریں تو انٹرنیٹ کے بغیر بھی سنے گا۔</string>
     <string name="hudhud_listen_online">ہُدہُد انٹرنیٹ کے ساتھ خود سنتا ہے۔ اس فون میں اس زبان کا آف لائن پیک نہیں۔</string>
-    <string name="hudhud_settings">آواز کی ترتیبات</string>
+    <string name="hudhud_listen_google">بولتے وقت آپ کی آواز Google کو جاتی ہے۔</string>
+    <string name="hudhud_listen_none_here">یہ فون اس زبان کو خود نہیں سن سکتا، اس لیے مائیک کام نہیں کرے گا۔ اپنا سوال لکھ دیں، یا یہ ترتیب بند کر دیں۔</string>
+    <string name="hudhud_listen_ask_once">یہ فون اس زبان کو خود نہیں سن سکتا۔ مائیک دبائیں گے تو ہُدہُد ایک بار پوچھے گا کہ Google استعمال کرے یا نہیں۔</string>
+    <string name="hudhud_listen_try">یہ فون آپ کی بات خود سمجھنے کی کوشش کرتا ہے۔ نہ سمجھ سکے تو اپنا سوال لکھ دیں۔</string>
+    <string name="hudhud_settings">ہُدہُد کی ترتیبات</string>
     <string name="hudhud_chat_how">سب ٹھیک ہے، شکریہ۔ جو دیکھنا ہو، پوچھیں۔</string>
     <string name="hudhud_chat_who">میں ہُدہُد ہوں، آپ کی دکان کا مددگار۔ اسی فون پر آپ کا کھاتہ دیکھ کر لکھ کر اور بول کر جواب دیتا ہوں۔</string>
     <string name="hudhud_chat_thanks">کوئی بات نہیں۔</string>
@@ -4932,6 +4957,11 @@
     <string name="hudhud_l_balance">بیلنس</string>
     <string name="hudhud_side_get">آپ کو ملیں گے</string>
     <string name="hudhud_side_give">آپ کو دینے ہیں</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">عام گاہک</string>
+    <string name="hudhud_voided">منسوخ</string>
+    <string name="hudhud_cash_out">نقد اخراج (کھاتہ + کیش بک)</string>
+    <string name="hudhud_name_refused">کاؤنٹر پر مالک کا نام صرف مالک یا مینیجر بدل سکتا ہے۔ کچھ نہیں بدلا۔</string>
     <string name="hudhud_no_phone">%1$s کا کوئی نمبر محفوظ نہیں۔</string>
     <string name="hudhud_l_phone">فون نمبر</string>
     <string name="hudhud_on_screen">اسکرین پر لکھا ہے۔</string>
@@ -5014,8 +5044,8 @@
     <string name="hudhud_about_privacy">آپ کا کھاتہ اسی فون پر رہتا ہے، اور میں ہر جواب یہیں نکالتا ہوں۔ جب آپ بول کر پوچھتے ہیں تو الفاظ آپ کے فون کی آواز پہچاننے والی سروس سنتی ہے۔ آپ کے کھاتے کا کچھ بھی فون سے باہر نہیں جاتا جب تک آپ خود نہ چلائیں — بیک اپ، سنک یا گاہک کا کھاتہ لنک۔</string>
     <string name="hudhud_about_languages">میں ایپ کی نو زبانیں سمجھتا ہوں: انگریزی، اردو، رومن اردو، سندھی، عربی، فارسی، ہندی، بنگالی اور انڈونیشی — لکھ کر، یا بول کر جہاں آپ کے فون کی آواز پہچاننے والی سروس میں وہ زبان ہو۔ میں ایپ کی زبان میں جواب دیتا ہوں۔</string>
     <string name="hudhud_about_version">روشن کھاتہ کا ورژن %1$s۔</string>
-    <string name="hudhud_owner_unnamed">آپ نے ابھی مجھے اپنا نام نہیں بتایا۔ کہیں “میرا نام … ہے” یا میری آواز کی ترتیبات میں لکھ دیں، میں آپ کو اسی نام سے پکاروں گا۔</string>
-    <string name="hudhud_owner_named">میں آپ کو %1$s کہتا ہوں۔ میری آواز کی ترتیبات میں اسے بدل سکتے ہیں۔</string>
+    <string name="hudhud_owner_unnamed">آپ نے ابھی مجھے اپنا نام نہیں بتایا۔ کہیں “میرا نام … ہے” یا میری ترتیبات میں لکھ دیں، میں آپ کو اسی نام سے پکاروں گا۔</string>
+    <string name="hudhud_owner_named">میں آپ کو %1$s کہتا ہوں۔ میری ترتیبات میں اسے بدل سکتے ہیں۔</string>
     <string name="hudhud_intro">میں ہُدہُد ہوں، آپ کی دکان کا مددگار۔ اپنے کھاتے کے بارے میں بول کر یا لکھ کر پوچھیں۔</string>
     <string name="hudhud_intro_pc">میں ہُدہُد ہوں، آپ کی دکان کا مددگار۔ اپنے کھاتے کے بارے میں لکھ کر پوچھیں؛ جواب یہاں لکھا ملے گا۔</string>
     <string name="hudhud_privacy_once_pc">آپ کا کھاتہ اسی کمپیوٹر پر رہتا ہے۔ میں ہر جواب یہیں سے پڑھ کر دیتا ہوں اور کسی سے شیئر نہیں کرتا۔</string>
@@ -5024,6 +5054,9 @@
     <string name="hudhud_chat_bye_pc">پھر ملیں گے۔ آپ کا کھاتہ اسی کمپیوٹر پر محفوظ ہے۔</string>
     <string name="hudhud_about_app_pc">روشن کھاتہ اسی کمپیوٹر پر آپ کی دکان کا کھاتہ ہے: ادھار اور وصولی، کیش بک، اسٹاک، بل، انوائس اور رپورٹیں۔ کوئی اکاؤنٹ نہیں چاہیے، اور آپ کا کھاتہ کمپیوٹر سے باہر صرف وہیں جاتا ہے جو آپ خود چلائیں، جیسے چنے ہوئے فولڈر میں کاپی یا سنک۔</string>
     <string name="hudhud_about_privacy_pc">آپ کا کھاتہ اسی کمپیوٹر پر رہتا ہے، اور میں ہر جواب یہیں نکالتا ہوں۔ آپ کے کھاتے کا کچھ بھی کمپیوٹر سے باہر نہیں جاتا جب تک آپ خود نہ چلائیں — چنے ہوئے فولڈر میں کاپی، یا سنک۔</string>
+    <string name="hudhud_about_languages_pc">میں ایپ کی نو زبانیں سمجھتا ہوں: انگریزی، اردو، رومن اردو، سندھی، عربی، فارسی، ہندی، بنگالی اور انڈونیشی۔ ان میں سے کسی میں بھی لکھیں۔ میں ایپ کی زبان میں جواب دیتا ہوں۔</string>
+    <string name="hudhud_page_profile_pc">اپنی دکان کے نام پر کلک کریں، پھر کاروباری پروفائل۔ وہاں دکان کا نام، فون اور پتہ لکھیں، اور دکان کا لوگو لگائیں (یا دکان کے نام سے بنا لیں)، اپنے دستخط اور مہر بھی۔ انوائس، بزنس کارڈ اور پوسٹر یہیں سے چھپتے ہیں۔</string>
+    <string name="hudhud_page_on_phone">یہ فون والی ایپ میں ہے، اس کمپیوٹر پر نہیں۔ فون پر:</string>
     <string name="hudhud_counted_since_pc">اس کمپیوٹر پر %1$s سے گنا جا رہا ہے۔</string>
     <string name="radar_private_pc">یہ صرف آپ دیکھتے ہیں۔ یہ اسی کمپیوٹر پر آپ کے اپنے کھاتے سے نکالا جاتا ہے اور گاہک کو کبھی نہیں دکھایا جاتا۔</string>
     <string name="hudhud_limit_manager_pc">کاؤنٹر موڈ میں یہ صرف مالک یا مینیجر کے PIN سے کھلتا ہے۔</string>
@@ -5179,11 +5212,12 @@
     <string name="hudhud_bird_ready">سن رہا ہوں</string>
     <string name="hudhud_bird_glad">خوشخبری</string>
     <string name="hudhud_pron_say">وہ الحمدللہ کیسے بولے</string>
-    <string name="hudhud_pron_help">اگر آواز اسے غلط پڑھے تو دوسرا طریقہ چنیں۔ ہر طریقہ چنتے ہی سنائی دیتا ہے۔</string>
     <string name="hudhud_pron_sample">الحمدللہ، آپ کا کھاتہ ٹھیک ہے۔</string>
     <string name="hudhud_tools_title">جانچ کے اوزار</string>
     <string name="hudhud_name_say">وہ اپنا نام کیسے بولے</string>
-    <string name="hudhud_name_say_help">اگر اس فون کی آواز میں اس کا نام ٹھیک نہ لگے تو دوسرا طریقہ چنیں۔ ہر طریقہ چنتے ہی سنائی دیتا ہے۔</string>
+    <string name="hudhud_say_title">تلفظ ٹھیک کریں</string>
+    <string name="hudhud_say_help">کوئی لفظ ٹھیک نہ لگے تو دوسرا طریقہ چن کر سنیں۔</string>
+    <string name="hudhud_way_n">طریقہ %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">ہُدہُد کے جوابات کی جانچ</string>
@@ -5197,6 +5231,7 @@
     <string name="hudhud_check_marked_wrong">غلط کا نشان لگ گیا</string>
     <string name="hudhud_check_share">فہرست بھیجیں</string>
     <string name="hudhud_check_clear">فہرست صاف کریں</string>
+    <string name="hudhud_check_clear_ask">اس فہرست کا ہر جواب اور نشان مٹ جائے گا۔ یہ واپس نہیں آئے گا۔</string>
     <string name="hudhud_check_nothing">فہرست میں ابھی کوئی جواب نہیں۔</string>
     <string name="hudhud_check_cleared">فہرست صاف ہو گئی۔</string>
     <string name="hudhud_mic_report">مائیک رپورٹ</string>
@@ -5281,6 +5316,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">ہُدہُد کہاں سنے؟</string>
     <string name="hudhud_listen_ask_body">یہ فون آپ کی زبان خود نہیں سمجھ سکتا۔ ہُدہُد اس کی جگہ گوگل کی آن لائن آواز پہچاننے والی سروس استعمال کر سکتا ہے: تب بولتے وقت آپ کی آواز گوگل کو جاتی ہے۔ یا وہ صرف اسی فون پر رہے، اور آپ لکھ دیں۔</string>
+    <string name="hudhud_listen_ask_body_ready">یہ فون آپ کی زبان خود سمجھ لیتا ہے، اس لیے ابھی کچھ نہیں بدلے گا۔ اگر کبھی نہ سمجھ سکے تو کیا ہُدہُد گوگل کی آن لائن آواز پہچاننے والی سروس استعمال کرے؟ تب بولتے وقت آپ کی آواز گوگل کو جاتی ہے۔</string>
     <string name="hudhud_listen_ask_online">گوگل کی آن لائن سروس استعمال کریں: آپ کی آواز گوگل کو جائے گی</string>
     <string name="hudhud_listen_ask_type">لکھ کر پوچھیں</string>
     <string name="hudhud_listen_ask_keep">صرف اسی فون پر رکھیں</string>
@@ -5292,7 +5328,7 @@
     <string name="backup_prot_status_off">کھلی: جس کے پاس یہ فائل ہو وہ آپ کا کھاتہ پڑھ سکتا ہے۔</string>
     <string name="backup_prot_off_title">تحفظ بند کریں؟</string>
     <string name="backup_prot_off_body">بیک اپ فائلیں کھلی لکھی جائیں گی۔ جسے بھی فائل مل جائے، واٹس ایپ، یو ایس بی، گم شدہ فون یا ای میل سے، وہ آپ کا پورا کھاتہ، گاہکوں اور ان کے بقایا سمیت، پڑھ سکتا ہے۔ صرف تبھی بند کریں جب آپ کو یقین ہو۔</string>
-    <string name="backup_prot_turn_off">بند کریں</string>
+    <string name="backup_prot_turn_off">آف کریں</string>
     <string name="backup_prot_on_done">تحفظ آن ہو گیا۔ بیک اپ فائلیں لاک ہوں گی۔</string>
     <string name="backup_prot_off_done">تحفظ بند ہو گیا۔ بیک اپ فائلیں اب کھلی ہیں: جس کے پاس فائل ہو وہ آپ کا کھاتہ پڑھ سکتا ہے۔</string>
     <string name="backup_prot_first_title">اپنی بیک اپ فائلیں محفوظ کریں</string>
@@ -5330,9 +5366,19 @@
     <string name="hudhud_about_sent_log">میں یہ ریکارڈ نہیں رکھتا کہ کیا بھیجا گیا، اس لیے نہیں بتا سکتا کہ آج کس کو ریمائنڈر، پی ڈی ایف یا اسٹیٹمنٹ گئی۔ فالو اپ اسکرین پر وہ ریمائنڈر نظر آتے ہیں جو آپ نے کھولے۔</string>
     <string name="hudhud_about_set_language">میں زبان خود نہیں بدل سکتا۔ زبان کی اسکرین کھولنے کے لیے ٹیپ کریں اور وہیں چن لیں۔</string>
     <string name="hudhud_about_set_pin">میں آواز یا ٹائپ سے کوئی PIN نہ لیتا ہوں نہ بدلتا ہوں۔ کیشیئر کا PIN اسٹاف اسکرین پر لگتا ہے۔ کھولنے کے لیے ٹیپ کریں۔</string>
-    <string name="hudhud_about_set_voice">میری آواز اور وہ نام جس سے میں آپ کو بلاتا ہوں، میری آواز کی سیٹنگ میں ہیں۔ میں انہیں خود نہیں بدل سکتا۔</string>
+    <string name="hudhud_about_set_voice">میری آواز اور وہ نام جس سے میں آپ کو بلاتا ہوں، میری ترتیبات میں ہیں۔ میں انہیں خود نہیں بدل سکتا۔</string>
     <string name="hudhud_about_set_any">میں سیٹنگ خود نہیں بدل سکتا۔ بتائیں کون سی: زبان، PIN، میری آواز یا دکان کی تفصیل، میں جگہ دکھا دوں گا۔</string>
     <string name="hudhud_about_hear_again">معاف کیجیے گا، شاید میں آپ کی بات پوری نہیں سن سکا۔ ذرا آہستہ دوبارہ بولیں، میں پوری بات سن کر جواب دوں گا۔</string>
+    <string name="hudhud_about_explain_what">کیا سمجھاؤں؟ نام بتا دیں: کوئی حساب، کاروبار کا کوئی لفظ، یا ایپ کا کوئی صفحہ۔</string>
+    <string name="hudhud_spent_kind">صرف وہ جو کیش بک میں اس قسم کے نام سے لکھا ہے۔</string>
+    <string name="hudhud_spent_kind_none">ان دنوں کیش بک میں اس قسم کا کوئی خرچہ نہیں لکھا۔ کل خرچہ یہ ہے:</string>
+    <string name="hudhud_tax_title">آپ کی رقم پر ٹیکس</string>
+    <string name="hudhud_tax_which">%1$s پر %2$s ٹیکس: ٹیکس اس رقم میں شامل ہے یا اس کے اوپر لگے گا؟</string>
+    <string name="hudhud_tax_on_top">اس کے اوپر</string>
+    <string name="hudhud_tax_inside">اس میں شامل</string>
+    <string name="hudhud_tax_with">ٹیکس کے ساتھ</string>
+    <string name="hudhud_tax_without">ٹیکس کے بغیر</string>
+    <string name="hudhud_tax_note">رقم اور ریٹ آپ کے بتائے ہوئے ہیں۔ میں کوئی ٹیکس ریٹ محفوظ نہیں رکھتا۔</string>
     <string name="hudhud_about_hear_again_named">معاف کیجیے گا %1$s، شاید میں آپ کی بات پوری نہیں سن سکا۔ ذرا آہستہ دوبارہ بولیں، میں پوری بات سن کر جواب دوں گا۔</string>
     <string name="hudhud_about_listening">جی، میں سن رہا ہوں۔ پوری بات بولیے۔</string>
     <string name="hudhud_about_listening_named">جی %1$s، میں سن رہا ہوں۔ پوری بات بولیے۔</string>
@@ -5422,7 +5468,7 @@
     <string name="hudhud_sent_none">آج کچھ کھولا یا شیئر نہیں کیا گیا۔ میں پچھلے 30 دن رکھتا ہوں، اور صرف یہ کہ کھولا یا شیئر کیا گیا، یہ نہیں کہ پہنچا یا نہیں۔</string>
     <string name="notebook_title">ہُدہُد کی نوٹ بک</string>
     <string name="notebook_top_note">آپ کے نوٹس یہاں اور آپ کے بیک اپ میں محفوظ رہتے ہیں۔ ہُدہُد انہیں صرف آپ کے پوچھنے پر پڑھتا ہے اور ابھی ان پر عمل نہیں کرتا، اس لیے اس کے باقی جوابات نہیں بدلتے۔ یہاں کبھی PIN یا پاس ورڈ نہ لکھیں۔</string>
-    <string name="notebook_count">%2$s میں سے %1$s نوٹس</string>
+    <string name="notebook_count">\u200F%2$s میں سے %1$s نوٹس</string>
     <string name="notebook_empty">ابھی کوئی نوٹ نہیں۔ نوٹ شامل کریں دبا کر لکھیں: کسی لفظ سے آپ کی مراد، آپ کو کیسے مخاطب کیا جائے، بات کس انداز میں کہی جائے، یا آپ کی دکان کی کوئی بات۔</string>
     <string name="notebook_add">نوٹ شامل کریں</string>
     <string name="notebook_add_title">نیا نوٹ</string>
@@ -5436,8 +5482,8 @@
     <string name="notebook_counter">%1$s/%2$s</string>
     <string name="notebook_err_blank">پہلے کچھ لکھیں۔</string>
     <string name="notebook_err_too_long">ایک نوٹ زیادہ سے زیادہ %1$s حروف کا ہو سکتا ہے۔</string>
-    <string name="notebook_err_full">%1$s نوٹس کی حد ہے۔ نیا نوٹ لکھنے کے لیے پہلے کوئی ایک ہٹائیں۔</string>
-    <string name="notebook_err_refused">PIN، پاس ورڈ اور کارڈ نمبر یہاں نہیں رکھے جا سکتے۔</string>
+    <string name="notebook_err_full">\u200F%1$s نوٹس کی حد ہے۔ نیا نوٹ لکھنے کے لیے پہلے کوئی ایک ہٹائیں۔</string>
+    <string name="notebook_err_refused">\u200FPIN، پاس ورڈ اور کارڈ نمبر یہاں نہیں رکھے جا سکتے۔</string>
     <string name="notebook_err_missing">یہ نوٹ اب موجود نہیں۔</string>
     <string name="notebook_err_failed">نوٹ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="notebook_saved">نوٹ محفوظ ہو گیا۔</string>
@@ -5700,7 +5746,10 @@
     <string name="audit_scheme_claimed">سکیم کا کلیم ملا ہوا لکھا گیا</string>
     <string name="audit_scheme_unclaimed">سکیم کے کلیم کا نشان ہٹایا گیا</string>
     <string name="ticket_found_title">ایک ادھورا بل ملا ہے</string>
-    <string name="ticket_found_text">یہ بل کھلا تھا جب ایپ بند ہوئی (%2$s)۔ اس میں %1$d اشیا ہیں اور یہ محفوظ نہیں ہوا۔ اسے کاؤنٹر پر واپس لائیں؟</string>
+    <plurals name="ticket_found_text">
+        <item quantity="one">یہ بل کھلا تھا جب ایپ بند ہوئی (%2$s)۔ اس میں %1$d چیز ہے اور یہ محفوظ نہیں ہوا۔ اسے کاؤنٹر پر واپس لائیں؟</item>
+        <item quantity="other">یہ بل کھلا تھا جب ایپ بند ہوئی (%2$s)۔ اس میں %1$d اشیا ہیں اور یہ محفوظ نہیں ہوا۔ اسے کاؤنٹر پر واپس لائیں؟</item>
+    </plurals>
     <string name="ticket_found_back">واپس لائیں</string>
     <string name="ticket_found_drop">پھینک دیں</string>
     <string name="printer_beep">بارکوڈ اسکین پر بیپ بجائے</string>
@@ -5726,7 +5775,7 @@
     <string name="palette_page">صفحہ</string>
     <string name="palette_task">کام</string>
     <string name="labels_paper">لیبل کس کاغذ پر</string>
-    <string name="labels_sheet">A4 کاغذ، ایک صفحے پر 44</string>
+    <string name="labels_sheet">\u200FA4 کاغذ، ایک صفحے پر 44</string>
     <string name="labels_roll">لیبل رول %1$s × %2$s mm</string>
     <string name="labels_copies">ہر ایک کے کتنے</string>
     <string name="labels_total">کل %1$d لیبل</string>
@@ -5741,6 +5790,10 @@
     <string name="hudhud_chat_bye_warm_pc">خدا حافظ۔ آپ کا کھاتہ اسی کمپیوٹر پر محفوظ ہے۔</string>
     <string name="hudhud_chat_doing">آپ کا کھاتہ سنبھال رہا ہوں۔ کسی کا حساب دیکھنا ہو تو نام بتائیں۔</string>
     <string name="hudhud_chat_small">آپ سے بات کر کے اچھا لگا۔ کھاتے کا کوئی کام ہو تو بتا دیجیے۔</string>
+    <string name="hudhud_chat_sorry">کوئی بات نہیں۔ جو دیکھنا ہو، پوچھیں۔</string>
+    <string name="hudhud_chat_scold">معاف کیجیے۔ ایک بار پھر بتائیں کیا دیکھنا ہے، میں دوبارہ دیکھتا ہوں۔</string>
+    <string name="hudhud_chat_low">امید ہے جلد سب بہتر ہو جائے گا۔ کھاتے کا کوئی کام ہو تو بتا دیجیے۔</string>
+    <string name="hudhud_chat_wish">شکریہ، آپ کو بھی مبارک ہو۔</string>
     <string name="hudhud_can_voice">میری آواز: “دوبارہ بولو”، “آہستہ بولو”، “تیز بولو”، “چپ ہو جاؤ”، “آواز بند کرو” یا “آواز چلاؤ”</string>
     <string name="hudhud_faith_told_tawheed_1">اسلام میں اللہ ایک ہے — اس کا کوئی شریک نہیں اور کوئی اس جیسا نہیں۔ یہی توحید ہے، اسلام کی بنیاد۔ سورۂ اخلاص کا آغاز ہے: “فرما دیجیے: وہ اللہ ایک ہے۔”</string>
     <string name="hudhud_faith_told_tawheed_2">قرآن عقلی دلیل بھی دیتا ہے: اگر آسمانوں اور زمین میں اللہ کے سوا اور معبود ہوتے تو دونوں بگڑ جاتے (21:22)۔ اور ہُدہُد نے حضرت سلیمان علیہ السلام سے عرض کیا: “اللہ، اس کے سوا کوئی معبود نہیں، عرشِ عظیم کا رب” (27:26)۔</string>
@@ -5753,6 +5806,12 @@
     <string name="hudhud_faith_mode_quiet">بند</string>
     <string name="hudhud_faith_mode_tab">ٹیب دکھائیں</string>
     <string name="hudhud_faith_mode_full">پورا</string>
+    <string name="hudhud_faith_choose">دین کا سوال پوچھیں تو جواب ہمیشہ ملتا ہے۔ یہاں چنیں کہ پوچھے بغیر کیا نظر آئے۔</string>
+    <string name="hudhud_faith_quiet_line">ذاتی ٹیب نظر نہیں آتا۔</string>
+    <string name="hudhud_faith_tab_line">ذاتی ٹیب نظر آتا ہے۔</string>
+    <string name="hudhud_faith_full_line">ذاتی ٹیب نظر آتا ہے، اور ہُدہُد دینی الفاظ کے ساتھ بات کرتا ہے۔</string>
+    <string name="hudhud_faith_abroad">گاہک کے پیغام اور پوسٹر بھی اسی انتخاب پر چلتے ہیں۔</string>
+    <string name="hudhud_faith_device">یہ انتخاب صرف اسی فون پر رہتا ہے۔</string>
     <string name="hudhud_faith_offer">ایسے سوالوں کے لیے ایک الگ ذاتی ٹیب رکھا جا سکتا ہے۔ یہ آپ ہُدہُد کی ترتیبات میں کبھی بھی بدل سکتے ہیں۔</string>
     <string name="hudhud_faith_offer_yes">ذاتی ٹیب دکھائیں</string>
     <string name="hudhud_vm_ready">تیار ہو رہا ہوں…</string>
@@ -5881,8 +5940,26 @@
     <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
     <string name="promo_message_plain">محترم %1$s، %2$s دوبارہ دکان پر موجود ہے۔ ضرورت ہو تو بتا دیجیے گا۔</string>
     <string name="biz_card_qr_message_plain">میں نے آپ کا کارڈ دیکھا</string>
-    <string name="reminder_i_owe_plain">%1$s\n\nہمارے حساب کے مطابق ہمارے ذمے آپ کی رقم: *%2$s* ہے۔\n\nہم جلد ادا کر دیں گے۔ اگر آپ کا حساب ہمارے حساب سے مختلف ہو تو براہِ کرم بتا دیں۔\n\nشکریہ۔</string>
+    <string name="reminder_i_owe_plain">\u200F%1$s\n\nہمارے حساب کے مطابق ہمارے ذمے آپ کی رقم: *%2$s* ہے۔\n\nہم جلد ادا کر دیں گے۔ اگر آپ کا حساب ہمارے حساب سے مختلف ہو تو براہِ کرم بتا دیں۔\n\nشکریہ۔</string>
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">صاف</string>
     <string name="hudhud_voice_simple">سادہ</string>
+    <string name="licences_title">اوپن سورس لائسنس</string>
+    <string name="licences_intro">روشن کھاتہ ان اوپن سورس حصوں سے بنا ہے۔ ہر حصہ اپنے بنانے والوں کا ہے اور اس لائسنس کے تحت استعمال ہوتا ہے جو اس کے ساتھ لکھا ہے۔</string>
+    <string name="licences_fonts">فونٹ</string>
+    <string name="licences_texts">مکمل لائسنس</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">پیغام اس ڈیزائن کے لیے لمبا ہے: اس کا آخری حصہ پوسٹر پر نہیں آیا۔ اسے چھوٹا کریں۔</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">آپ نے ابھی مجھے اپنا نام نہیں بتایا۔ یہاں لکھیں “میرا نام … ہے”، میں آپ کو اسی نام سے پکاروں گا۔</string>
+    <string name="hudhud_owner_named_pc">میں آپ کو %1$s کہتا ہوں۔ بدلنا ہو تو یہاں لکھیں “میرا نام … ہے”۔</string>
+    <string name="hudhud_about_set_voice_pc">اس کمپیوٹر پر میں صرف لکھ کر جواب دیتا ہوں؛ میری آواز اور اس کی ترتیبات فون پر ہیں۔ جس نام سے میں آپ کو بلاتا ہوں اسے بدلنے کے لیے یہاں لکھیں “میرا نام … ہے”۔</string>
+    <string name="hudhud_faith_offer_pc">ایسے سوالوں کے لیے ایک الگ ذاتی ٹیب رکھا جا سکتا ہے۔ یہ آپ نیچے “دینی اور ذاتی مواد” میں کبھی بھی بدل سکتے ہیں۔</string>
+    <string name="hudhud_page_greeting_pc">صبح کا سلام فون پر ہے، اس کمپیوٹر پر نہیں: فون کی ایپ میں مزید ← صبح کا سلام۔ وہیں بند یا چالو کریں۔</string>
+    <string name="hudhud_can_look_pc">تحریر کا سائز اور تھیم: اس ونڈو کے اوپر ⋮ مینو میں۔ فون پر آپ کے کہنے سے میں خود بدل دیتا ہوں</string>
+    <string name="hudhud_faith_device_pc">یہ انتخاب صرف اسی کمپیوٹر پر رہتا ہے۔</string>
+    <string name="hudhud_sign_khata">آپ کے کھاتے کے بارے میں جواب</string>
+    <string name="hudhud_sign_answer">آپ کے لیے جواب</string>
+    <string name="hudhud_sign_channel">اسسٹنٹ بول رہا ہے</string>
+    <string name="hudhud_sign_channel_desc">جب تک اسسٹنٹ بولتا ہے یہ نظر آتا ہے، آواز روکنے کے بٹن کے ساتھ</string>
 </resources>

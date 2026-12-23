@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * A party's ledger over a chosen period.
@@ -148,7 +149,7 @@ class ReportActivity : BaseActivity() {
                 partyPhone = p.phone
                 partyIsCustomer = p.isCustomer
                 findViewById<TextView>(R.id.tvReportTitle).text =
-                    getString(R.string.report_title, p.name)
+                    getString(R.string.report_title, Format.isolate(p.name))
             }
         }
 
@@ -296,7 +297,7 @@ class ReportActivity : BaseActivity() {
         // Spell out the difference between the window and the account, so the
         // owner never mistakes one for the other.
         // With its side (RK-010): an advance of Rs 5,000 read exactly as a debt of Rs 5,000.
-        val closing = Format.moneyLtr(closingBalance) + " \u00b7 " + sideWord(closingBalance)
+        val closing = Format.moneyLtr(closingBalance) dot sideWord(closingBalance)
         tvClosingNote.text = getString(if (rangeStart == null) R.string.closing_note_all else R.string.closing_note_range, closing)
     }
 

@@ -51,7 +51,7 @@ fun LapsedRow(c: Lapsed.Customer, onClick: () -> Unit, modifier: Modifier = Modi
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(words.text(W.lapsed_last, Format.dateOnly(c.habit.lastAt), words.plural(WP.radar_days, c.sinceDays, c.sinceDays)),
                 color = colours.owedToMe, fontSize = 13.sp)
-            Text(words.text(W.lapsed_usual, words.plural(WP.radar_days, c.usualGapDays, c.usualGapDays), Format.money(c.habit.total)),
+            Text(words.text(W.lapsed_usual, words.plural(WP.radar_days, c.usualGapDays, c.usualGapDays), Format.moneyLtr(c.habit.total)),
                 color = colours.textMuted, fontSize = 12.sp)
         }
         Spacer(Modifier.width(8.dp))

@@ -24,7 +24,8 @@ class DeskWordsTest {
     /** The twins this change added: shared words that said "this phone" (or "a counter phone") on the computer. */
     private val added = listOf(
         "hudhud_privacy_once", "hudhud_hello", "hudhud_chat_who", "hudhud_chat_bye", "hudhud_about_app",
-        "hudhud_about_privacy", "hudhud_counted_since", "radar_private", "hudhud_limit_manager", "hudhud_limit_owner"
+        "hudhud_about_privacy", "hudhud_counted_since", "radar_private", "hudhud_limit_manager", "hudhud_limit_owner",
+        "hudhud_about_languages"
     )
 
     private fun placeholders(s: String): List<String> =
@@ -118,5 +119,37 @@ class DeskWordsTest {
             assertTrue("$page: W.${key}_pc", src.contains("W.${key}_pc"))
             assertFalse("$page still says the phone's $key", Regex("""W\.$key\b(?!_)""").containsMatchIn(src))
         }
+    }
+
+    /** BC-2590: he has no settings page here, no voice and no morning greeting; what he says of them must be true on a computer. */
+    @Test
+    fun `Hudhud sends nobody to a settings page the computer does not have`() {
+        val en = desktopWords(Locale.US)
+        val desk = DeskWords.of(en) as DeskWords
+        for (k in listOf(W.hudhud_owner_unnamed, W.hudhud_owner_named, W.hudhud_about_set_voice, W.hudhud_faith_offer, W.hudhud_page_greeting, W.hudhud_can_look, W.hudhud_faith_device)) {
+            val said = en.textRaw(desk.own(k))
+            assertTrue("$k has the computer's words", desk.own(k).endsWith(DeskWords.PC))
+            assertFalse("$k: $said", Regex("my (voice )?settings|Hudhud's settings|this phone", RegexOption.IGNORE_CASE).containsMatchIn(said))
+        }
+        assertTrue("where the name is changed, as it works here", desk.text(W.hudhud_owner_named, "Test Name").contains("my name is"))
+        // The box he is sent to is there under its own name, in every language.
+        for (tag in languages) desktopWords(Locale.forLanguageTag(tag)).let { w ->
+            assertTrue(tag, w.textRaw(W.hudhud_faith_offer_pc).contains(w.textRaw(W.hudhud_faith_mode_title)))
+        }
+        assertFalse("the long text is gone here too", DeskSource.of("HudhudPane.kt").contains("hudhud_faith_mode_help"))
+    }
+
+    /** BC-2581: `word()` does not look for a twin, so a page that names the phone's word shows it. Six places did, with the twin written. */
+    @Test
+    fun `no page names a word that has the computer's own twin`() {
+        // Read through DeskWords, which takes the twin by itself.
+        val throughDesk = setOf("HudhudPane.kt: hudhud_privacy_once", "Radar.kt: radar_private")
+        val twins = desktopWords(Locale.US).names().filter { it.endsWith(DeskWords.PC) }.map { it.removeSuffix(DeskWords.PC) }.toSet()
+        val dir = java.io.File(DeskSource.module, "src/main/kotlin")
+        val found = dir.walkTopDown().filter { it.name.endsWith(".kt") }.flatMap { f ->
+            Regex("""\bW\.(\w+)""").findAll(f.readText()).map { it.groupValues[1] }.filter { it in twins }.map { f.name + ": " + it }
+        }.toSet()
+        assertEquals(emptySet<String>(), found - throughDesk)
+        assertEquals("the switch's own page names the twin", 1, Regex("""W\.radar_private\b""").findAll(DeskSource.of("Radar.kt")).count())
     }
 }

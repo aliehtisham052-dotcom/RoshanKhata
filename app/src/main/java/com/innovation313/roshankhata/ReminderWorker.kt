@@ -38,6 +38,7 @@ import com.innovation313.roshankhata.data.AlertNotes
 import com.innovation313.roshankhata.data.KhataDatabase
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
+import com.innovation313.roshankhata.ui.dot
 
 /**
  * A once-a-day sweep over what the owner already trusts the app to know:
@@ -344,7 +345,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
             val all = Businesses.list(ctx)
             if (all.size <= 1) return body
             val biz = all.firstOrNull { it.id == businessId } ?: return body
-            return (Businesses.displayName(ctx, biz) ?: Digits.string(ctx.resources, R.string.business_numbered, businessId)) + " \u00b7 " + body
+            return (Businesses.displayName(ctx, biz) ?: Digits.string(ctx.resources, R.string.business_numbered, businessId)) dot body
         }
 
         fun ensureChannel(ctx: Context) {

@@ -71,6 +71,26 @@ class BookMergeTwiceTest {
         assertEquals(ChequeStatus.CLEARED, pc.allChequesForBackup().single().status)
     }
 
+    /** H8-07: two men of one name. The copy's pay goes to its own man, never to one removed here where nobody would see it. */
+    @Test fun aWorkersPayNeverLandsOnARemovedWorkerOfHisName() = runBlocking {
+        pc.gave(pc.party("Hina"), 1.0)
+        val gone = pc.insertStaff(Staff(name = "Imran", monthlySalary = 20_000.0, isActive = false))
+        val ali = pc.insertStaff(Staff(name = "Ali", monthlySalary = 25_000.0))
+        morning()
+        val new = phone.insertStaff(Staff(name = "Imran", monthlySalary = 30_000.0))
+        phone.insertStaffPayment(StaffPayment(staffId = new, amount = 3_000.0, kind = Payroll.ADVANCE, timestamp = MONEY_DAY))
+        phone.insertStaffPayment(StaffPayment(staffId = phone.allStaffForBackup().single { it.name == "Ali" }.id, amount = 400.0, kind = Payroll.ADVANCE, timestamp = MONEY_DAY))
+        phone.insertStaffPayment(StaffPayment(staffId = phone.allStaffForBackup().single { it.monthlySalary == 20_000.0 }.id, amount = 50.0, kind = Payroll.ADVANCE, timestamp = MONEY_DAY))
+
+        pc.mergeBook(copyOf(phone), "Al-Noor")
+        val here = pc.allStaffForBackup()
+        val imran = here.single { it.name == "Imran" && it.isActive }
+        assertEquals(30_000.0, imran.monthlySalary, 0.0)
+        val pay = pc.allStaffPaymentsForBackup().associate { it.amount to it.staffId }
+        assertEquals("the removed man's own old pay is still his", mapOf(3_000.0 to imran.id, 400.0 to ali, 50.0 to gone), pay)
+        assertEquals("nobody twice", 3, here.size)
+    }
+
     @Test fun anOrderReceivedOnBothIsOneBill() = runBlocking {
         val s = pc.party("Nayab Seeds", customer = false)
         pc.gave(pc.party("Kamran"), 1.0)

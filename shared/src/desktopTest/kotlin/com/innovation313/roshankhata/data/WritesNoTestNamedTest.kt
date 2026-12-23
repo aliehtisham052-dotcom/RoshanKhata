@@ -149,7 +149,7 @@ class WritesNoTestNamedTest {
         // An id that is not in the book is passed over, not made.
         assertEquals(listOf(bare, coded), out.map { it.id })
         val given = dao.productById(bare)!!.barcode!!
-        assertEquals(Barcodes.internalEan13(bare), given)
+        assertEquals(Barcodes.internalEan13(dao.productById(bare)!!.uid!!), given)
         assertTrue(Barcodes.isValidEan(given))
         assertEquals("5901234123457", dao.productById(coded)!!.barcode)
         // Asked again: the same code.

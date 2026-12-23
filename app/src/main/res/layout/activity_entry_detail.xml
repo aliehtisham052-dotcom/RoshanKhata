@@ -15,6 +15,7 @@
 
     <!-- Top bar -->
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/brand_green"
@@ -146,20 +147,15 @@
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <com.innovation313.roshankhata.ui.WholeTextView
                             android:id="@+id/tvAmount"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:maxLines="1"
                             android:textAlignment="viewStart"
                             tools:text="Rs 0"
                             android:textColor="@color/white"
                             android:textSize="32sp"
-                            app:autoSizeMaxTextSize="32sp"
-                            app:autoSizeMinTextSize="18sp"
-                            app:autoSizeStepGranularity="1sp"
-                            app:autoSizeTextType="uniform"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -182,37 +178,37 @@
 
                         <TableRow>
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/party" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvParty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/tvParty" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
                         </TableRow>
 
                         <TableRow>
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/receipt_no" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvEntryNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
+                            <TextView android:id="@+id/tvEntryNumber" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
                         </TableRow>
 
                         <TableRow>
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/date_label" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvDateTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
+                            <TextView android:id="@+id/tvDateTime" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
                         </TableRow>
 
                         <TableRow android:id="@+id/rowNote">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/note_label" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvNote" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
+                            <TextView android:id="@+id/tvNote" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
                         </TableRow>
 
                         <TableRow android:id="@+id/rowGoods">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/goods_label" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvGoods" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
+                            <TextView android:id="@+id/tvGoods" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
                         </TableRow>
 
                         <TableRow android:id="@+id/rowPaymentMethod">
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/payment_method_label" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvPaymentMethod" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
+                            <TextView android:id="@+id/tvPaymentMethod" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" />
                         </TableRow>
 
                         <TableRow>
                             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingEnd="16dp" android:text="@string/balance_label" android:textColor="@color/text_muted" android:textSize="14sp" />
-                            <TextView android:id="@+id/tvBalance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/tvBalance" android:textAlignment="viewStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="4dp" android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
                         </TableRow>
                     </TableLayout>
 
@@ -299,6 +295,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSignature"
+                android:letterSpacing="0"
+                android:textAllCaps="false"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -331,6 +329,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSeason"
+                    android:letterSpacing="0"
+                    android:textAllCaps="false"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -362,6 +362,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnKind"
+                    android:letterSpacing="0"
+                    android:textAllCaps="false"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -373,6 +375,8 @@
             <!-- Spray advice (2 Oct): written after the sale, printed on the receipt above. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAdvice"
+                android:letterSpacing="0"
+                android:textAllCaps="false"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

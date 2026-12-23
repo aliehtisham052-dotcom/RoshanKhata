@@ -44,7 +44,8 @@ import kotlinx.coroutines.flow.first
 class ScreenProofTest {
 
     private val day = 24L * 60 * 60 * 1000
-    private val now = System.currentTimeMillis()
+    // One fixed time of day for every run (BC-2642, ProofClock): two runs of the same code draw the same pictures.
+    private val now = ProofClock.now
 
     private val parties = listOf(
         PartyWithBalance(1, "Muhammad Aslam", "03000000001", true, null, 36200.0, now - 2 * 60 * 60 * 1000),
@@ -117,7 +118,7 @@ class ScreenProofTest {
                             Column(Modifier.weight(1f)) {
                                 AppHeader(
                                     head = head,
-                                    backupAt = System.currentTimeMillis() - 3 * 60 * 60 * 1000L, backupOld = false,
+                                    backupAt = now - 3 * 60 * 60 * 1000L, backupOld = false,
                                     onBackup = {}, onPhone = {}, alerts = 3, onAlerts = {}, menu = emptyList(), onAddParty = {}
                                 )
                                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -421,7 +422,7 @@ class ScreenProofTest {
             listOf("2026-10-24.txt", "2026-10-23.txt", "2026-10-23-before-restore-1761200000000.txt").forEach { daily.resolve(it).writeText("{}") }
             listOf("2026-10-22.txt").forEach { there.resolve(it).writeText("{}") }
             shoot("screen-laptop-daily-en", ur = false, dark = false, dir = dir, width = 1366, height = 768, scale = 1.25f, section = Section.DAILY, waits = 2) {
-                DailyCopiesPane(dao, com.innovation313.roshankhata.data.FileShopSettings(home.resolve("shop-proof.properties")), daily, there, there, onFolder = {}) {}
+                DailyCopiesPane(dao, com.innovation313.roshankhata.data.FileShopSettings(home.resolve("shop-proof.properties")), home, 1L, daily, there, there, onFolder = {}) {}
             }
             // Invoices (Marhala 4, part 5): the list narrow, the open invoice's head and actions in one block, its
             // pages in the height left — at the owner's shortest window, and in Urdu; the form beside its picture.
@@ -736,8 +737,14 @@ class ScreenProofTest {
                 val note = com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.live_join_failed, "Read timed out")
                 // The counts as the restore says them (restoreCounts), not a line of the proof's own.
                 val counts = restoreCounts(1240, 86, 12, com.innovation313.roshankhata.words.LocalWords.current)
+                val failed = listOf(
+                    com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.restore_step_checked_failed),
+                    com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.restore_step_kept_failed),
+                    com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.restore_step_replaced_failed),
+                    com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.restore_step_joined_failed)
+                )
                 val run = androidx.compose.runtime.remember {
-                    RestoreRun(labels, listOf(counts, why, null, null), null).apply {
+                    RestoreRun(labels, listOf(counts, why, null, null), null, failed).apply {
                         done(0); done(1); done(2); start(3); failRunning(); finish("", note)
                     }
                 }
@@ -1008,8 +1015,14 @@ class ScreenProofTest {
                         icon = androidx.compose.ui.res.painterResource("roshan_khata_icon.png"),
                         versionName = "1.0.0", supportEmail = "support@example.invalid",
                         privacyBody = word(com.innovation313.roshankhata.words.W.about_privacy_body_pc),
-                        onPrivacyPolicy = {}
+                        onPrivacyPolicy = {}, onLicences = {}
                     )
+                }
+            }
+            // Its open-source licences, opened from the line under the address (T-14, 23 Dec 2026).
+            dialog("dialog-laptop-licences-en") {
+                AppDialog(onCloseRequest = {}, title = word(com.innovation313.roshankhata.words.W.licences_title), state = androidx.compose.ui.window.rememberDialogState(width = fitW(520.dp), height = fitH(680.dp))) {
+                    com.innovation313.roshankhata.screens.LicencesScreen(computer = true)
                 }
             }
             // The counter's sign-in window (a book with no staff and no owner PIN: the owner's row).

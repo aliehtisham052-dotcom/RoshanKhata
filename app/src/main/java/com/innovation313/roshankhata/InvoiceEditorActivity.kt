@@ -45,6 +45,7 @@ import com.innovation313.roshankhata.data.PartyPick
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.ui.SmartSuggest
 import com.innovation313.roshankhata.ui.attach
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.ui.asSuggestions
 import com.innovation313.roshankhata.ui.withStarters
@@ -89,6 +90,14 @@ class InvoiceEditorActivity : BaseActivity() {
         const val EXTRA_PASTED_ORDER = "pasted_order"
         private const val STATE_SCAN_CAMERA_PATH = "scan_camera_path"
         private const val STATE_DRAFT = "invoice_draft"
+        // For TextFit.stackWhenTight, in dp: what the page and its card keep on both sides, the same of the sheet, a date with its icon.
+        private const val CARD_SIDES_DP = 48
+        private const val SHEET_SIDES_DP = 40
+        private const val DATE_DP = 88
+        /** Less than a box with its label is no room to type in. */
+        private const val TYPING_ROOM_DP = 72
+        /** A phone on its side. */
+        private const val SHORT_DP = 480
         private const val STATE_OPENED = "invoice_opened"
         private const val STATE_WRITING = "invoice_writing"
     }
@@ -414,7 +423,7 @@ class InvoiceEditorActivity : BaseActivity() {
         onBackPressedDispatcher.addCallback(this, stepBack)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
-        setSupportActionBar(findViewById<Toolbar>(R.id.editorToolbar))
+        setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         tvStep = findViewById(R.id.tvStep)
@@ -496,6 +505,12 @@ class InvoiceEditorActivity : BaseActivity() {
         btnMore.visibility = if (InvoiceFeatureSettings.anyOptionalFieldEnabled(this)) View.VISIBLE else View.GONE
         btnBack.setOnClickListener { goBack() }
         btnNext.setOnClickListener { goNext() }
+        // Larger text (BC-2561): the two dates one under the other, the count over the total, the words over the designs.
+        val fit = com.innovation313.roshankhata.ui.TextFit
+        fit.stackWhenTight(btnDate.parent as LinearLayout, CARD_SIDES_DP, DATE_DP)
+        fit.stackLineWhenLarge(tvItemsCount)
+        fit.stackLineWhenLarge(findViewById(R.id.tvDesignsTap))
+        roomWhileTyping()
 
         lifecycleScope.launch {
             // Customers first, as an invoice is nearly always for one; suppliers stay in the list below them.
@@ -562,7 +577,7 @@ class InvoiceEditorActivity : BaseActivity() {
         val editing = editingInvoiceId != null
         supportActionBar?.title = when {
             kind == DocKind.INVOICE -> getString(if (editing) R.string.edit_invoice else R.string.add_invoice)
-            editing -> getString(R.string.edit) + " · " + kindWord(kind)
+            editing -> getString(R.string.edit) dot kindWord(kind)
             else -> kindWord(kind)
         }
         findViewById<MaterialButton>(R.id.btnMoreOptions).visibility =
@@ -721,7 +736,8 @@ class InvoiceEditorActivity : BaseActivity() {
     // ---------- Steps ----------
 
     private fun showStep(which: Int) {
-        if (which != step) stepShownAt = android.os.SystemClock.elapsedRealtime()
+        val turned = which != step
+        if (turned) stepShownAt = android.os.SystemClock.elapsedRealtime()
         step = which
         refreshBack()
         stepCustomer.visibility = if (which == 1) View.VISIBLE else View.GONE
@@ -754,6 +770,13 @@ class InvoiceEditorActivity : BaseActivity() {
         itemsTotalBar.visibility = if (which == 2) View.VISIBLE else View.GONE
         if (which == 2) refreshTotals()
 
+        if (turned) {
+            // A step opens at its own top (BC-2840, 23 Dec 2026): the three share one page, and after a long list of goods
+            // the designs opened part way down. Nothing is typed on the design step, so the keyboard leaves its room.
+            findViewById<View>(R.id.editorScroll).scrollTo(0, 0)
+            if (which == 3) (getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+                ?.hideSoftInputFromWindow(stepDesign.windowToken, 0)
+        }
         if (which == 3) renderAllPreviews()
     }
 
@@ -777,7 +800,7 @@ class InvoiceEditorActivity : BaseActivity() {
         when (step) {
             1 -> {
                 if (etCustomer.text.toString().trim().isEmpty()) {
-                    Toast.makeText(this, R.string.invoice_customer_required, Toast.LENGTH_SHORT).show()
+                    customerMissing()
                     return
                 }
                 if (refusedDueDate()) return
@@ -793,6 +816,13 @@ class InvoiceEditorActivity : BaseActivity() {
             }
             else -> save()
         }
+    }
+
+    /** The empty box itself says what it needs, as a half-written line's does; the message at the foot alone was soon gone. */
+    private fun customerMissing() {
+        etCustomer.error = getString(R.string.invoice_customer_required)
+        etCustomer.requestFocus()
+        Toast.makeText(this, R.string.invoice_customer_required, Toast.LENGTH_SHORT).show()
     }
 
     /** A bill date moved past the due date is said on the step that holds both. */
@@ -832,7 +862,11 @@ class InvoiceEditorActivity : BaseActivity() {
 
     private fun addRow(existing: InvoiceItem? = null) {
         val v = layoutInflater.inflate(R.layout.item_invoice_editor_row, itemRows, false)
-        com.innovation313.roshankhata.ui.TextFit.relax(v)
+        val fit = com.innovation313.roshankhata.ui.TextFit
+        fit.relax(v)
+        // Larger text: the three boxes one under the other, and the line's total under its sum (BC-2561).
+        fit.stackWhenTight(v.findViewById<View>(R.id.rowRateBox).parent as LinearLayout, CARD_SIDES_DP)
+        fit.stackLineWhenLarge(v.findViewById(R.id.tvRowCalc))
         val row = Row(
             v,
             v.findViewById(R.id.etRowName),
@@ -891,6 +925,25 @@ class InvoiceEditorActivity : BaseActivity() {
         renumberRows()
         refreshRow(row)
         refreshTotals()
+    }
+
+    /**
+     * While the keyboard is up on a small phone, or at the largest text, the header and the bars below left less than one
+     * box to type in (BC-2561): the bars below go until the keyboard does. Not on a screen with room for a box.
+     */
+    private fun roomWhileTyping() {
+        val bars = findViewById<View>(R.id.bottomBar)
+        val form = findViewById<View>(R.id.editorScroll)
+        val least = (TYPING_ROOM_DP * resources.displayMetrics.density).toInt()
+        val root = form.parent as View
+        form.viewTreeObserver.addOnGlobalLayoutListener {
+            val insets = androidx.core.view.ViewCompat.getRootWindowInsets(form) ?: return@addOnGlobalLayoutListener
+            val typing = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+            if (typing && bars.visibility == View.VISIBLE && form.height < least) {
+                bars.visibility = View.GONE
+                form.post { com.innovation313.roshankhata.ui.KeyboardFollow.reveal(root) }
+            } else if (!typing && bars.visibility != View.VISIBLE) bars.visibility = View.VISIBLE
+        }
     }
 
     private fun renumberRows() {
@@ -977,7 +1030,13 @@ class InvoiceEditorActivity : BaseActivity() {
         sheet.setContentView(view)
         sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
         sheet.behavior.skipCollapsed = true
-        com.innovation313.roshankhata.ui.TextFit.relax(view)
+        val fit = com.innovation313.roshankhata.ui.TextFit
+        fit.relax(view)
+        // Larger text (BC-2561): the charge's name over its amount, "received" over its two buttons, each sum over its words.
+        fit.stackWhenTight(view.findViewById<View>(R.id.etChargeAmount).parent as LinearLayout, SHEET_SIDES_DP)
+        fit.stackWhenTight(view.findViewById<View>(R.id.btnReceivedFull).parent as LinearLayout, SHEET_SIDES_DP)
+        for (sum in listOf(R.id.tvSumItems, R.id.tvSumDiscount, R.id.tvSumTax, R.id.tvSumCharge, R.id.tvSumTotal, R.id.tvSumReceived, R.id.tvSumBalance))
+            fit.stackLineWhenLarge((view.findViewById<View>(sum).parent as LinearLayout).getChildAt(0))
 
         val etDiscount: EditText = view.findViewById(R.id.etInvoiceDiscount)
         val etTax: EditText = view.findViewById(R.id.etInvoiceTax)
@@ -1031,7 +1090,8 @@ class InvoiceEditorActivity : BaseActivity() {
                 etChargeAmount to view.findViewById<TextView>(R.id.tvChargeResult),
                 etReceived to view.findViewById<TextView>(R.id.tvReceivedResult)
             ),
-            usesPad = { it !== etDiscount || inMoney() },
+            // Not on a phone on its side: the pad and Apply took the whole height and no box was left in sight.
+            usesPad = { resources.configuration.screenHeightDp >= SHORT_DP && (it !== etDiscount || inMoney()) },
             // The round-off charge may be a minus (M71): shown as typed, never refused (BC-1412).
             signed = setOf(etChargeAmount)
         )
@@ -1231,6 +1291,8 @@ class InvoiceEditorActivity : BaseActivity() {
         designStrip.removeAllViews()
         templateIds.forEachIndexed { index, _ ->
             val (title, _) = designName(index)
+            // The names grow with the text; the pictures do not.
+            val large = resources.configuration.fontScale.coerceIn(1f, 1.8f)
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
@@ -1238,7 +1300,7 @@ class InvoiceEditorActivity : BaseActivity() {
                 isFocusable = true
                 contentDescription = title
                 sayButton(this)
-                layoutParams = LinearLayout.LayoutParams((78 * dp).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
+                layoutParams = LinearLayout.LayoutParams((78 * dp * large).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
                     .also { if (index > 0) it.marginStart = (10 * dp).toInt() }
                 setOnClickListener { vpTemplates.setCurrentItem(index, true) }
             }
@@ -1258,7 +1320,7 @@ class InvoiceEditorActivity : BaseActivity() {
             cell.addView(TextView(this).apply {
                 text = title
                 gravity = android.view.Gravity.CENTER
-                maxLines = 2
+                maxLines = if (large > 1f) 3 else 2
                 textSize = 11f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(androidx.core.content.ContextCompat.getColorStateList(context, R.color.design_thumb_text))
@@ -1275,7 +1337,7 @@ class InvoiceEditorActivity : BaseActivity() {
                 setText(label)
                 textSize = 13f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(androidx.core.content.ContextCompat.getColorStateList(context, R.color.design_thumb_text))
+                setTextColor(androidx.core.content.ContextCompat.getColorStateList(context, R.color.type_tab_text))
                 // Drawn 40dp high as before, touched over 48.
                 background = android.graphics.drawable.InsetDrawable(
                     androidx.core.content.ContextCompat.getDrawable(context, R.drawable.bg_filter_chip), 0, (4 * dp).toInt(), 0, (4 * dp).toInt())
@@ -1426,7 +1488,7 @@ class InvoiceEditorActivity : BaseActivity() {
 
         if (invoice.customerName.isEmpty()) {
             showStep(1)
-            Toast.makeText(this, R.string.invoice_customer_required, Toast.LENGTH_SHORT).show()
+            customerMissing()
             return
         }
         if (rows.any { missingIn(it) != null }) {

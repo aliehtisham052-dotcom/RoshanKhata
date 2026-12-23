@@ -5,6 +5,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.ui.dotted
 
 /**
  * What kind of shop keeps this book (4 Oct 2026, worldwide phase 2).
@@ -74,7 +75,7 @@ enum class Trade(
 
     /** The line under it; for [OTHER], the three goods the owner wrote, once written. */
     fun example(context: Context): String =
-        if (this == OTHER) OtherTrade.items(context).takeIf { it.isNotEmpty() }?.joinToString(" \u00b7 ")
+        if (this == OTHER) OtherTrade.items(context).takeIf { it.isNotEmpty() }?.dotted()
             ?: context.getString(exampleRes)
         else context.getString(exampleRes)
 

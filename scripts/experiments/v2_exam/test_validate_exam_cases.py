@@ -66,5 +66,52 @@ class Validate(unittest.TestCase):
         self.assertFalse(any("no dev case" in p or "only in the sealed part" in p for p in msgs))
 
 
+class Section2b(unittest.TestCase):
+    def problems(self, rows, **kw):
+        return [p[1] for p in v.check(rows, **kw) if "sealed" not in p[1]]
+
+    def frag(self, **kw):
+        base = dict(text="baqaya", expected_meaning="to_get", expected_slots="-", expected_action="SUGGEST", candidates="to_get|party_balance",
+                    suite="FRAG40", act="ASK_FIGURE", input="TYPED")
+        base.update(kw)
+        return row(**base)
+
+    def test_frag40_and_act_rows_pass(self):
+        self.assertEqual(self.problems([self.frag()]), [])
+        self.assertEqual(self.problems([row(id="A1", suite="ACT", act="CORRECT", input="VOICE")]), [])
+
+    def test_a_file_from_before_2b_still_passes(self):
+        self.assertNotIn("act", row())
+        self.assertEqual(self.problems([row()]), [])
+
+    def test_a_fragment_offers_the_intended_question_first(self):
+        self.assertTrue(any("first among" in p for p in self.problems([self.frag(candidates="party_balance|to_get")])))
+        self.assertTrue(any("2 or 3" in p for p in self.problems([self.frag(candidates="to_get")])))
+        self.assertTrue(any("not a known" in p for p in self.problems([self.frag(candidates="to_get|made_up")])))
+        self.assertTrue(any("no other suite" in p for p in self.problems([self.frag(suite="PARAPHRASE100")])))
+        self.assertTrue(any("no other suite" in p for p in self.problems([self.frag(expected_action="ANSWER")])))
+
+    def test_act_and_input_are_held(self):
+        self.assertTrue(any("ten acts" in p for p in self.problems([self.frag(act="-")])))
+        self.assertTrue(any("ten acts" in p for p in self.problems([row(act="GREET")])))
+        self.assertTrue(any("TYPED or VOICE" in p for p in self.problems([row(input="MIC")])))
+        self.assertTrue(any("other than the owner" in p for p in self.problems([self.frag(writer="OWNER")])))
+
+    def test_the_acts_are_the_engines(self):
+        src = (v.ROOT / "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAct.kt").read_text(encoding="utf-8")
+        inside = src.split("enum class Act {", 1)[1].split("}", 1)[0]
+        self.assertEqual({x.strip() for x in inside.split(",")}, v.ACTS)
+
+    def test_voice_pairs_and_quota(self):
+        a, b = row(id="N1", pair_id="NB01", input="VOICE"), row(id="N2", pair_id="NB01", input="VOICE")
+        self.assertEqual(self.problems([a, b]), [])
+        self.assertTrue(any("n-best" in p for p in self.problems([a])))
+        self.assertTrue(any("n-best" in p for p in self.problems([a, dict(b, input="TYPED")])))
+        short = self.problems([self.frag(), row()], quota_2b=True)
+        self.assertTrue(any("at least 40" in p for p in short) and any("carry no act" in p for p in short))
+        full = [self.frag(id=f"F{i}") for i in range(40)] + [row(id=f"{a}{i}", suite="ACT", act=a) for a in v.ACTS for i in range(20)]
+        self.assertEqual(self.problems(full, quota_2b=True), [])
+
+
 if __name__ == "__main__":
     unittest.main()

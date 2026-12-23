@@ -46,6 +46,7 @@ object SaleInvoice {
                 additionalChargeLabel = label.takeIf { extra != 0.0 },
                 additionalChargeAmount = extra.takeIf { it != 0.0 },
                 receivedAmount = s.paidTotal,
+                // Kept in the book, sent by sync and backup, typed over by the owner: no unseen marks in it (BC-2850).
                 note = listOfNotNull(
                     s.saleNumber, s.note,
                     inside.takeIf { it > Money.halfCoin }?.let { words.text(W.pos_tax_included) + ": " + Format.money(it) }

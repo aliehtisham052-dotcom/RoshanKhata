@@ -1,5 +1,8 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.Role
+import com.innovation313.roshankhata.data.Staff
 import com.innovation313.roshankhata.data.CounterDraft
 import com.innovation313.roshankhata.data.PaymentMethod
 import com.innovation313.roshankhata.data.Product
@@ -100,6 +103,51 @@ class CounterJournalTest {
         CounterJournal.bookReplaced(dir, 1L)
         assertTrue(!journal.file.exists() && d.isEmpty)
         CounterJournal.listen(dir, 1L, null)
+    }
+
+    /** B-11 (BC-2588): another cashier is not asked about it, cannot throw it away, and his own bill is kept meanwhile. */
+    @Test
+    fun `a bill found waits for the one who typed it, or the owner`() {
+        fun staff(id: Long, role: String) = Access.signIn(Staff(id = id, name = "Test $id", role = role, monthlySalary = 0.0))
+        try {
+            staff(7, Role.CASHIER)
+            assertTrue(journal.write(ticket().snapshot(), now = now))
+            assertTrue(journal.setAside())
+            assertFalse("the till's own file is free", journal.file.exists())
+            val found = journal.found(now).single()
+            assertEquals("7", found.by)
+            assertEquals(ticket().snapshot(), found.fields)
+            assertTrue("his own", CounterJournal.mayAnswer(found.by))
+            staff(8, Role.CASHIER); assertFalse("another cashier", CounterJournal.mayAnswer(found.by))
+            staff(9, Role.MANAGER); assertFalse("a manager who did not type it", CounterJournal.mayAnswer(found.by))
+            Access.signOut(); assertTrue("the owner", CounterJournal.mayAnswer(found.by))
+            // The next cashier's bill, and a second power cut: both wait, each with its own person.
+            staff(8, Role.CASHIER)
+            assertTrue(journal.write(ticket().snapshot(), now = now + 1)); assertTrue(journal.setAside())
+            assertEquals(setOf("7", "8"), journal.found(now + 2).map { it.by }.toSet())
+            found.file!!.delete()
+            assertEquals(listOf("8"), journal.found(now + 2).map { it.by })
+            assertTrue("a week old: gone", journal.found(now + 2 + CounterJournal.MAX_AGE_MS).isEmpty())
+            assertTrue("nothing on the till", journal.setAside())
+            Access.signOut()
+            assertTrue(journal.write(ticket().snapshot(), now = now)); journal.setAside()
+            staff(7, Role.CASHIER); assertFalse("the owner's own bill", CounterJournal.mayAnswer(journal.found(now).single().by))
+            CounterJournal.bookReplaced(dir, 1L)
+            assertTrue("a restore takes them away too", journal.found(now).isEmpty())
+        } finally {
+            Access.signOut()
+        }
+    }
+
+    @Test
+    fun `a file of the app before this one is read, and is the owner's to answer`() {
+        val body = listOf(now.toString(), "") + ticket().snapshot().map { it.replace("\\", "\\\\").replace("\n", "\\n") }
+        val text = body.joinToString("\n")
+        val sum = java.util.zip.CRC32().apply { update(text.toByteArray()) }.value.toString(16)
+        journal.file.parentFile.mkdirs()
+        journal.file.writeText("roshan-counter-1 $sum\n$text")
+        val kept = journal.read(now)!!
+        assertEquals(ticket().snapshot(), kept.fields); assertEquals("", kept.by)
     }
 
     @Test

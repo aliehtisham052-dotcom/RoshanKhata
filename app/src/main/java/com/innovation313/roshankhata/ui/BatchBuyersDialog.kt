@@ -47,7 +47,7 @@ object BatchBuyersDialog {
                 // note as its own line, which the old dialog's title carried.
                 val cards = buyers.map { b ->
                     val qty = b.quantity?.let { Format.qty(it, b.unit) } ?: "\u2014"
-                    ChoiceSheet.person(b.partyName, "$qty  \u00b7  ${Format.dateOnly(b.lastAt)}")
+                    ChoiceSheet.person(b.partyName, qty wideDot Format.dateOnly(b.lastAt))
                 }
                 ChoiceSheet.show(activity, title, cards, message = note) { i ->
                     activity.startActivity(

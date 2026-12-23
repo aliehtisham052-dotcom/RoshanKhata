@@ -17,6 +17,32 @@ What to do on a release day, and when an update turns out bad (22 Dec 2026, RK-0
 Every run also keeps its own release, `play-v<versionCode>`: the bundle, the R8 map, their SHA-256 and the commit. These are never
 overwritten or deleted.
 
+## Before ANY APK or MSI is handed to the owner: look at the pictures of that commit (23 Dec 2026)
+
+The owner found an overlap that was plain in the CI pictures, which nobody had downloaded. So: **no APK, MSI or bundle is handed over
+until the pictures made from that very commit have been downloaded and looked at, screen by screen, by a person or an agent that says
+what it saw.** A green run is not that: the tests cannot see an overlap.
+
+1. Take the commit (`git rev-parse HEAD`) and the run's number. The pictures on a release are replaced by every run, so first check
+   the release names your commit: Windows `version.json` has `"commit"`; the phone's `screen-proof` release notes say "made ... from <sha>".
+2. In a new empty folder (never inside the repository), download and unpack. Public releases need no sign-in:
+
+       mkdir /tmp/look && cd /tmp/look
+       B=https://github.com/aliehtisham052-dotcom/RoshanKhata/releases/download
+       curl -sSL -o version.json $B/desktop-test/version.json && cat version.json     # the commit must be yours
+       curl -sSL -o screen-proof.zip $B/screen-proof/screen-proof.zip && unzip -q screen-proof.zip -d phone
+       # Windows pictures are single files on desktop-test; list them, then fetch the ones of the pages you changed, or all:
+       curl -sSL https://api.github.com/repos/aliehtisham052-dotcom/RoshanKhata/releases/tags/desktop-test \
+         | python3 -c "import sys,json;[print(a['browser_download_url']) for a in json.load(sys.stdin)['assets'] if a['name'].endswith('.png')]" > urls.txt
+       mkdir win && (cd win && xargs -n1 curl -sSLO < ../urls.txt)
+
+3. Look at them (open each picture): every screen the commit touched, in English and Urdu, day and night, at 150% text, and the
+   sideways ones (they must be wider than tall). Look for words cut or overlapping, a figure cut to "Rs", a row pushed off the
+   screen, dark on dark. Write down what was seen; an overlap is a fault, whatever the tests said.
+4. If the phone's zip holds no picture or is from another commit, the run failed or did not run: the pictures are NOT looked at, so
+   nothing is handed over. With `scripts/screen_diff.py` the changes against the last good set are listed (exit 1 = look at the sheets,
+   exit 2 = could not compare, never "fine").
+
 ## Rolling out
 
 Production, staged: 10% for two days, then 50%, then 100%. Before each step look at Android vitals (crashes and ANRs of the new

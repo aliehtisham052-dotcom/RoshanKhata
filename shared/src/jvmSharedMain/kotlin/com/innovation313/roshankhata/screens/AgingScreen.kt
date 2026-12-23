@@ -99,19 +99,19 @@ fun AgingScreen(dao: KhataDao, modifier: Modifier = Modifier, reload: Int = 0, o
             val rows = if (owedToMe) r.receivable else r.payable
             val totals = if (owedToMe) r.receivableTotals else r.payableTotals
             if (rows.isEmpty()) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(word(W.aging_none), color = c.textMuted) } }
-            else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else FigureColumns(owedToMe) { LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item(key = "totals") {
                     Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(word(W.aging_total), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(Format.money(totals.sum()), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(Format.money(totals.sum()), Modifier.lastDigit(), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                         AgingBar(totals, Modifier.fillMaxWidth())
                         totals.forEachIndexed { i, t ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.padding(end = 8.dp).size(10.dp).background(agingColor(i), RoundedCornerShape(2.dp)))
                                 Text(word(AGING_WORDS[i]), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
-                                Text(Format.money(t), color = if (i == Aging.BUCKETS - 1 && t > 0.0) c.owedToMe else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text(Format.money(t), Modifier.lastDigit(), color = if (i == Aging.BUCKETS - 1 && t > 0.0) c.owedToMe else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -127,7 +127,7 @@ fun AgingScreen(dao: KhataDao, modifier: Modifier = Modifier, reload: Int = 0, o
                                 Text(Format.name(row.name), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 row.oldest?.let { Text(word(W.aging_oldest, Format.dateOnly(it)), color = c.textMuted, fontSize = 12.sp) }
                             }
-                            Text(Format.money(row.balance), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text(Format.money(row.balance), Modifier.lastDigit(1), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
                         AgingBar(row.buckets, Modifier.fillMaxWidth())
                         row.buckets.forEachIndexed { i, b ->
@@ -135,12 +135,12 @@ fun AgingScreen(dao: KhataDao, modifier: Modifier = Modifier, reload: Int = 0, o
                                 // The bar's colour beside its name, as in the totals above (RK-217).
                                 Box(Modifier.padding(end = 8.dp).size(10.dp).background(agingColor(i), RoundedCornerShape(2.dp)))
                                 Text(word(AGING_WORDS[i]), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp)
-                                Text(Format.money(b), color = if (i == Aging.BUCKETS - 1) c.owedToMe else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(Format.money(b), Modifier.lastDigit(1), color = if (i == Aging.BUCKETS - 1) c.owedToMe else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
                 }
-            }
+            } }
         }
     }
 }

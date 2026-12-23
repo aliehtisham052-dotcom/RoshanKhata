@@ -10,7 +10,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.BusinessKeys
 import com.innovation313.roshankhata.data.Businesses
-import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.quantity
 import com.innovation313.roshankhata.data.KhataDao
@@ -72,12 +71,14 @@ object RadarUi {
     suspend fun read(context: Context, dao: KhataDao, partyId: Long, entries: List<LedgerEntry>, promise: Long?): PaymentRadar.Reading {
         val shop = shopDays(context, dao)
         val promises = withContext(Dispatchers.IO) { runCatching { PromiseLog.of(dao.promiseLog(partyId)) }.getOrDefault(emptyList()) }
+        // Goods bought from him on a bill are no payment (B-08), as [LedgerPoint.isBill] says for the lists.
+        val bills = withContext(Dispatchers.IO) { runCatching { dao.billEntryIdsOf(partyId) }.getOrDefault(emptyList()) }.toHashSet()
         return withContext(Dispatchers.Default) {
             PaymentRadar.read(
                 // With their pairing and loan mark (3 Nov 2026 audit, M26/M34): a paid-now sale nets out, a loan is left out.
                 entries.filter { !it.isDeleted }.map {
                     LedgerPoint(partyId, it.timestamp, it.amount, it.isGiven, id = it.id, pairedEntryId = it.pairedEntryId, isQarzeHasna = it.isQarzeHasna,
-                        isOpening = it.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING)
+                        isOpening = it.entryKind == com.innovation313.roshankhata.data.EntryKind.OPENING, isBill = it.id in bills)
                 },
                 System.currentTimeMillis(), shop, promise, promises
             )
@@ -107,7 +108,7 @@ object RadarUi {
         PaymentRadar.Light.NONE -> null
     }
 
-    private fun short(t: Long) = DateWords.format("d MMM", t)
+    private fun short(t: Long) = Format.dateIn("d MMM", t)
 
     /**
      * The mark's shape by light (3 Nov 2026 audit, M45): colour alone told nothing to an owner who cannot tell red

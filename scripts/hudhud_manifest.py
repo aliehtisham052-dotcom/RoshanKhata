@@ -119,6 +119,14 @@ ORIGINS = [
      "Review set D, 15 Nov 2026: everyday sentences in nine languages written by an AI reviewer (a Claude helper session; "
      "model not recorded), none from the owner's photos or check logs (file header; CLAUDE.md 15 Nov). OK rows are held "
      "to their exact reading by HudhudReviewSetTest. Names and goods invented."),
+    ("*/src/*/resources/hudhud/business_suite.tsv", "regression", "col3", "yes", "RS-02",
+     "The business suite (part, topic, language, sentence before, sentence, right readings): everyday shop questions written by Claude (Opus) in "
+     "a project session on 23 Dec 2026 before the engine was asked, invented names only; every third row was held out of the fixing. Five "
+     "expectations were changed after the first run and are named in the work report."),
+    ("*/src/*/resources/hudhud/general_talk.txt", "regression", "n/a", "yes", "RS-02",
+     "General talk and what is expected of it (nine languages, spoken English included), written by Claude (Opus) in a project session on "
+     "23 Dec 2026 after the owner's greeting was answered with a list of customers; every sentence invented, expectations written before the "
+     "engine was asked. Read by HudhudGeneralTalk. Not training data for the sense."),
     ("*/src/*/resources/hudhud/review_o.tsv", "regression", "col1", "yes", "RS-02",
      "Review set O, 15 Nov 2026: everyday sentences in nine languages written fresh by Claude Opus as the final reviewer, "
      "none from set D, the owner's lists, photos or check logs (file header; CLAUDE.md 'the Opus review'). OK rows are "

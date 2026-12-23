@@ -1,6 +1,10 @@
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
 import java.util.TimeZone
 
@@ -106,19 +110,19 @@ object LedgerAlerts {
         dao.pendingChequesOnce().filter { ChequesDue.isDue(it, endToday) }.forEach { c ->
             out += Alert(Kind.CHEQUE,
                 words.text(if (c.isReceived) W.na_cheque_in else W.na_cheque_out),
-                (names[c.partyId] ?: "") + " · " + money(c.amount), words.text(if (ChequesDue.isLate(c, now)) W.na_tag_late else W.na_tag_today))
+                names[c.partyId]?.let { Format.isolate(it) }.orEmpty() dot money(c.amount), words.text(if (ChequesDue.isLate(c, now)) W.na_tag_late else W.na_tag_today))
         }
         dao.openPlansOnce().filter { it.isDueBefore(t1) }.forEach { p ->
             val late = p.nextDueDate!! < t0
             val next = minOf(p.installmentAmount ?: (p.totalAmount - p.paidSoFar), p.totalAmount - p.paidSoFar)
             out += Alert(Kind.PLAN, words.text(if (late) W.na_plan_late else W.na_plan_due),
-                p.partyName + " · " + money(next), words.text(if (late) W.na_tag_late else W.na_tag_today))
+                Format.isolate(p.partyName) dot money(next), words.text(if (late) W.na_tag_late else W.na_tag_today))
         }
         val owed = parties.filter { it.balance < 0 }.associate { it.id to -it.balance }
         val (items, _) = CashFlow.items(emptyList(), emptyList(), emptyList(), dao.cashFlowBillsOnce(), owed)
         items.filter { it.kind == CashFlow.Kind.BILL && it.date < DaySpans.dayStartAfter(t0, 3) }.forEach { b ->
-            out += Alert(Kind.BILL, words.text(W.na_bill_due, DateWords.format("d MMM", b.date)),
-                b.name + " · " + money(b.amount))
+            out += Alert(Kind.BILL, words.text(W.na_bill_due, com.innovation313.roshankhata.ui.Format.dateIn("d MMM", b.date)),
+                Format.isolate(b.name) dot money(b.amount))
         }
         // The shelf once, for the expiring batches and the low stock below. A shelf that could not be read is told as that
         // (one row, [unreadRow]) and never as "nothing expiring, nothing low" (24 Nov 2026, BC-256); the bell's other parts,
@@ -134,8 +138,8 @@ object LedgerAlerts {
         if (low != null) {
             val levels = dao.productsOnce().filter { it.lowStockLevel != null }.associate { it.id to it.lowStockLevel!! }
             val lowRows = low.filter { s -> Valuation.isLow(s.onHand, levels[s.productId]) }
-            if (lowRows.isNotEmpty()) out += Alert(Kind.STOCK, words.text(W.na_low_stock, lowRows.size.toString()),
-                lowRows.take(3).joinToString(" · ") { it.name })
+            if (lowRows.isNotEmpty()) out += Alert(Kind.STOCK, words.plural(WP.na_low_stock, lowRows.size, lowRows.size),
+                lowRows.take(3).map { it.name }.dotted())
         }
 
         // Yesterday's drawer (POS Phase 4): money moved yesterday and no count was made for it — yesterday's working day, as
@@ -154,7 +158,7 @@ object LedgerAlerts {
         // The Cash flow page's own loader (BC-285): promised payments count, as on the page the row opens (3 Nov 2026 audit, L13).
         val (all, undated) = CashFlow.load(dao, parties)
         val o = CashFlow.outlook(all, undated, t0, 30)
-        o.gapWeek?.let { out += Alert(Kind.CASHFLOW, words.text(W.na_gap, DateWords.format("d MMM", it.from), money(o.gap)), "") }
+        o.gapWeek?.let { out += Alert(Kind.CASHFLOW, words.text(W.na_gap, com.innovation313.roshankhata.ui.Format.dateIn("d MMM", it.from), money(o.gap)), "") }
         return out
     }
 }

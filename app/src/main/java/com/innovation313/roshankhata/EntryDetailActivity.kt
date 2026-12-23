@@ -42,6 +42,8 @@ import com.innovation313.roshankhata.data.ProductName
 import com.innovation313.roshankhata.ui.SmartSuggest
 import com.innovation313.roshankhata.ui.attach
 import com.innovation313.roshankhata.ui.asSuggestions
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.DateTimeField
@@ -176,7 +178,7 @@ class EntryDetailActivity : BaseActivity() {
                 // On AppScope (22 Dec 2026): Back cannot cancel it, and a write that fails is said, never a crash.
                 val dao = KhataDatabase.get(this).khataDao()
                 AppScope.launch {
-                    dao.setEntrySeason(e.id, if (pick == byDate) null else pick.key)
+                    dao.setEntrySeasonAudited(e.id, if (pick == byDate) null else pick.key)
                     withContext(Dispatchers.Main) { if (!isFinishing && !isDestroyed) load() }
                 }
             }
@@ -496,7 +498,7 @@ class EntryDetailActivity : BaseActivity() {
         // Header (18 Oct): whose entry, which number, and which way.
         val color = { id: Int -> androidx.core.content.ContextCompat.getColor(this, id) }
         view.findViewById<TextView>(R.id.tvEditWhose).text =
-            listOf(partyName, e.entryNumber).filter { it.isNotBlank() }.joinToString("  ·  ")
+            listOf(partyName, e.entryNumber).filter { it.isNotBlank() }.dotted("  ·  ")
         view.findViewById<TextView>(R.id.tvEditDirection).apply {
             setText(if (e.isGiven) R.string.you_gave else R.string.you_got)
             backgroundTintList = android.content.res.ColorStateList.valueOf(
@@ -905,11 +907,7 @@ class EntryDetailActivity : BaseActivity() {
                         ?: getString(R.string.batch_none)
                 )
                 append(" — ")
-                append(getString(R.string.batch_remaining, Format.qty(o.remaining, o.unit)))
-                o.expiryDate?.let {
-                    append(" · ")
-                    append(Format.dateOnly(it))
-                }
+                append(getString(R.string.batch_remaining, Format.qty(o.remaining, o.unit)) dot o.expiryDate?.let { Format.dateOnly(it) })
             }
         }
 

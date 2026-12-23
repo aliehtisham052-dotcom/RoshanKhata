@@ -34,10 +34,10 @@ ask: Status(of=BILLS, cheques=null)
 mood: CARE
 label: Low stock
 figure: 1
-row: party=0 | Paracetamol | 96 packet | - | open=ProductsActivity
+row: party=0 | Paracetamol | 96 packets | - | open=ProductsActivity
 open: ProductsActivity
-speech: Low stock: 1. Paracetamol, 96 packet.
-speechHidden: Low stock: 1. Paracetamol, 96 packet.
+speech: Low stock: 1. Paracetamol, 96 packets.
+speechHidden: Low stock: 1. Paracetamol, 96 packets.
 ask: Status(of=LOW_STOCK, cheques=null)
 
 === Status(of=BOOK, cheques=null)

@@ -12,7 +12,7 @@ import com.innovation313.roshankhata.words.Words
 /** The order as a message to the supplier. */
 fun orderText(words: Words, shopName: String?, o: PurchaseOrderWithLines, partyName: String): String {
     val b = StringBuilder()
-    b.append(words.text(W.po_message_head, o.order.orderNumber, shopName ?: words.text(W.app_name))).append('\n')
+    b.append(words.text(W.po_message_head, Format.isolate(o.order.orderNumber), Format.isolate(shopName ?: words.text(W.app_name)))).append('\n')
     b.append(Format.dateOnly(o.order.timestamp)).append('\n').append(Format.name(partyName)).append("\n\n")
     o.items.forEachIndexed { i, l ->
         b.append(i + 1).append(". ").append(l.itemName).append(" — ").append(Calc.trim(l.quantity)).append(com.innovation313.roshankhata.data.UnitWords.label(l.unit).let { u -> if (u.isEmpty()) "" else " $u" })

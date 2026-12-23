@@ -63,10 +63,10 @@ class SnapshotRestoreLockTest {
         assertTrue("a turned or reopened screen shows the same run", screen.contains("Snapshots.run.collect"))
         assertTrue(screen.contains("if (!Snapshots.restoring && Snapshots.run.value == null) confirm(s)"))
         assertTrue(screen.contains("if (Snapshots.restoring || Snapshots.run.value != null) return"))
-        // Only existing strings name the steps and the end (no new sentence for nine languages).
+        // The words that name the steps, how a failed one reads (BC-2879), and the end.
         val strings = File(root.parentFile, "res/values/strings.xml").readText()
         for (key in listOf("snapshot_restoring", "restore_step_checked", "restore_step_kept", "restore_step_kept_why",
-            "restore_step_replaced", "restore_not_done", "snapshot_restore_failed", "snapshot_restored_title",
+            "restore_step_replaced", "restore_step_checked_failed", "restore_step_kept_failed", "restore_step_replaced_failed", "restore_not_done", "snapshot_restore_failed", "snapshot_restored_title",
             "snapshot_restored_body", "snapshot_unhealthy_title", "snapshot_unhealthy_body")) {
             assertTrue("R.string.$key is used", screen.contains("R.string.$key"))
             assertTrue("$key exists", strings.contains("name=\"$key\""))

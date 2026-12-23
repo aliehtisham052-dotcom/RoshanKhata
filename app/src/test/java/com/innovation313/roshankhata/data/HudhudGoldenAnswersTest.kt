@@ -46,7 +46,8 @@ import java.util.TimeZone
  * "hudhud-golden" artifact of the failing CI run, read it, and copy its folders over app/src/test/resources/hudhud-golden/.
  *
  * Runs under Robolectric (the real SQLite, as LedgerBalanceTest and HudhudCashierGateTest), in UTC, en-US, with the
- * book's currency sign. It skips itself (Assume) within 30 minutes of midnight, where "a few minutes ago" is yesterday.
+ * book's currency sign. It skips itself (Assume) within 30 minutes of midnight, where "a few minutes ago" is yesterday, on the 1st of a
+ * month and on the first day of the week. That the files are there at all is held on every day by HudhudGoldenFilesTest (:shared).
  *
  * The answers' own clock (17 Nov 2026, audit L035): every card is asked through an env whose [AnswerEnv.now] is held at the
  * moment the book was seeded, so the answer layer cannot cross midnight in the middle of a run. The skip stays, because not
@@ -546,15 +547,8 @@ internal object HudhudGolden {
             return
         }
         val missing = actual.keys.filter { expected(it) == null }
-        // No goldens checked in yet (16 Nov 2026): the run writes them and is skipped, not failed, so the build still makes
-        // its APK while the first goldens wait to be read and checked in (the artifact host is not reachable from every
-        // session). Once any golden is in, every file is held.
-        org.junit.Assume.assumeTrue(
-            "No golden answers are checked in yet: ${actual.size} files were written to app/build/$DIR " +
-                "(on CI, the \"hudhud-golden\" artifact of this run). Read them, then copy them to " +
-                "app/src/test/resources/$DIR/ and commit; or run with HUDHUD_GOLDEN_UPDATE=1.",
-            missing.size < actual.size
-        )
+        // Goldens that are all gone fail like any missing one (23 Dec 2026, BC-2603): the skip of 16 Nov was for the days before the
+        // first ones were checked in, and since then it could only hide their loss behind a green run.
         val problems = ArrayList<String>()
         missing.forEach { problems += "$it: new file, no golden yet" }
         for ((path, text) in actual) {

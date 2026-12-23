@@ -161,7 +161,7 @@
         <item quantity="other">देर से चुका रहा है — अब %1$d दिन, आम तौर पर ~%2$d</item>
     </plurals>
     <string name="followup_today">आज लेन-देन हुआ</string>
-    <string name="followup_empty">अभी किसी पर आपका बकाया नहीं — सब चुकता।</string>
+    <string name="followup_empty">अभी किसी पर बकाया नहीं — सब चुकता।</string>
     <string name="coach_title_followup">वसूली</string>
     <string name="coach_desc_followup">जिन पर आपका बकाया है, सबसे पुराना पहले — हर एक पर एक टैप में WhatsApp रिमाइंडर।</string>
     <string name="coach_title_backup">बैकअप</string>
@@ -507,6 +507,9 @@
     <string name="edit_cheque">चेक बदलें</string>
     <string name="cheque_reopen">वापस बाकी में डालें</string>
     <string name="cheque_reopened">चेक फिर बाकी में है</string>
+    <string name="cheque_take_back">क्लियर होना वापस लें</string>
+    <string name="cheque_take_back_message">%1$s के खाते में %2$s का भुगतान रीसायकल बिन में चला जाएगा, और बैलेंस फिर वही होगा जो पहले था। अगर बैंक ने चेक लौटाया है तो “बाउंस चिह्नित करें” चुनें। अगर गलती से क्लियर हुआ था तो “वापस बाकी में डालें” चुनें।</string>
+    <string name="cheque_taken_back">क्लियर होना वापस ले लिया गया। भुगतान रीसायकल बिन में है।</string>
     <string name="cheque_edit_not_pending">सेव नहीं हुआ: यह चेक अब बाकी नहीं है। इस बीच यह क्लियर, बाउंस या रद्द हो चुका है।</string>
     <string name="mark_cleared">क्लियर चिह्नित करें</string>
     <string name="mark_bounced">बाउंस चिह्नित करें</string>
@@ -576,7 +579,7 @@
     <string name="near_limit_badge">सीमा के पास</string>
 
     <string name="limit_warning_title">इससे उनकी उधार सीमा पार हो जाएगी</string>
-    <string name="limit_warning_message">%1$s पर अभी आपका %2$s बकाया है।\n\n%3$s की यह एंट्री उन्हें %4$s तक ले जाएगी, जो आपकी तय %5$s की सीमा से ऊपर है।\n\nआप फिर भी आगे बढ़ सकते हैं — यह सिर्फ़ चेतावनी है।</string>
+    <string name="limit_warning_message">%1$s पर अभी %2$s बकाया है।\n\n%3$s की यह एंट्री उन्हें %4$s तक ले जाएगी, जो आपकी तय %5$s की सीमा से ऊपर है।\n\nआप फिर भी आगे बढ़ सकते हैं — यह सिर्फ़ चेतावनी है।</string>
     <string name="proceed_anyway">आगे बढ़ें</string>
 
     <!-- Report -->
@@ -713,8 +716,8 @@
     <string name="business_rename">बिज़नेस का नाम बदलें</string>
     <string name="business_delete">बिज़नेस मिटाएँ</string>
     <string name="business_delete_confirm_title">%1$s मिटाएँ?</string>
-    <string name="business_delete_confirm_body">%1$d ग्राहक, बैलेंस %2$s। इस बिज़नेस की हर एंट्री, फ़ोटो और इनवॉइस इस फ़ोन से हमेशा के लिए हट जाएगी। Drive बैकअप, अगर है, वैसा ही रहेगा। इसे वापस नहीं किया जा सकता।</string>
-    <string name="business_delete_confirm_body_pc">%1$d ग्राहक, बैलेंस %2$s। इस बिज़नेस की हर एंट्री, फ़ोटो और इनवॉइस, और इसकी रोज़ की कॉपियाँ, इस कंप्यूटर से हमेशा के लिए हट जाएँगी। चुने हुए फ़ोल्डर (USB या Google Drive) की कॉपियाँ, अगर हैं, वैसी ही रहेंगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="business_delete_confirm_body">%1$d ग्राहक और सप्लायर, बैलेंस %2$s। इस बिज़नेस की हर एंट्री, फ़ोटो और इनवॉइस इस फ़ोन से हमेशा के लिए हट जाएगी। Drive बैकअप, अगर है, वैसा ही रहेगा। इसे वापस नहीं किया जा सकता।</string>
+    <string name="business_delete_confirm_body_pc">%1$d ग्राहक और सप्लायर, बैलेंस %2$s। इस बिज़नेस की हर एंट्री, फ़ोटो और इनवॉइस, और इसकी रोज़ की कॉपियाँ, इस कंप्यूटर से हमेशा के लिए हट जाएँगी। चुने हुए फ़ोल्डर (USB या Google Drive) की कॉपियाँ, अगर हैं, वैसी ही रहेंगी। इसे वापस नहीं किया जा सकता।</string>
     <string name="business_delete_type_hint">पुष्टि के लिए “%1$s” लिखें</string>
     <string name="business_delete_done">%1$s मिटा दिया</string>
     <string name="erase_all_button">सारा डेटा मिटाएँ</string>
@@ -909,7 +912,6 @@
     <string name="invoice_row_unit_hint">इकाई</string>
     <string name="invoice_customer_required">पहले ग्राहक का नाम लिखें।</string>
     <string name="invoice_needs_item">पहले कम से कम एक चीज़ जोड़ें।</string>
-    <string name="invoice_saved">इनवॉइस सेव हो गया।</string>
     <string name="invoice_total">कुल: %1$s</string>
     <string name="invoice_received_line">मिला: %1$s</string>
     <string name="invoice_balance_due_line">बाकी रकम: %1$s</string>
@@ -924,7 +926,6 @@
     <string name="invoice_whatsapp_pc">PDF के रूप में सेव हो गई और उसका फ़ोल्डर खुल गया है: %1$s\n\nग्राहक की WhatsApp चैट आपके ब्राउज़र से खुलती है। फ़ाइल को खींचकर चैट में डालें, या वहाँ + बटन से जोड़ें।</string>
     <string name="invoice_template_teal">टील कॉर्पोरेट — पूरा बिज़नेस इनवॉइस</string>
     <string name="number_words_language" translatable="false">hi</string>
-    <string name="invoice_swipe_designs">और डिज़ाइन देखने के लिए स्वाइप करें — %2$d में से %1$d</string>
     <string name="invoice_template_black_gold">ब्लैक और गोल्ड — प्रीमियम, ज्वेलर्स के लिए</string>
     <string name="invoice_template_gradient">मॉडर्न ग्रेडिएंट — चमकदार, सैलून के लिए</string>
     <string name="invoice_template_green_retail">ग्रीन रिटेल — छोटा, जनरल स्टोर के लिए</string>
@@ -1090,6 +1091,7 @@
     <string name="insights_up">\u25b2 पिछले महीने के इन्हीं दिनों से %1$d%% ज़्यादा (%2$s)</string>
     <string name="insights_down">\u25bc पिछले महीने के इन्हीं दिनों से %1$d%% कम (%2$s)</string>
     <string name="insights_no_compare">बिक्री का पहला महीना \u2014 अभी तुलना के लिए कुछ नहीं।</string>
+    <string name="insights_amount_only">इसमें से सिर्फ़ रकम वाली एंट्रियाँ, जिनमें माल नहीं लिखा: %1$d · %2$s। ख़रीद-बिक्री का रजिस्टर इन्हें नहीं गिनता।</string>
     <string name="insights_no_products">इस महीने कोई प्रोडक्ट दर्ज नहीं। इसे देखने के लिए एंट्री करते समय प्रोडक्ट का नाम जोड़ें।</string>
     <string name="insights_no_sales">इस महीने अभी कोई बिक्री दर्ज नहीं।</string>
     <string name="insights_privacy_note">ये आँकड़े आपके फ़ोन पर ही निकाले जाते हैं।</string>
@@ -1317,9 +1319,8 @@
     <string name="hudhud_limit_manager">काउंटर वाले फोन पर यह सिर्फ़ मालिक या मैनेजर के PIN से खुलता है।</string>
     <string name="hudhud_limit_owner">काउंटर वाले फोन पर यह सिर्फ़ मालिक के PIN से खुलता है।</string>
     <string name="hudhud_quiet">होम पर बैलेंस छुपा है, इसलिए मैं रकम यहाँ लिखता हूँ, बोलता नहीं।</string>
-    <string name="hudhud_no_voice">इस मोबाइल में इस भाषा की आवाज़ नहीं है। जवाब यहाँ लिखा है; आवाज़ की सेटिंग से आवाज़ ली जा सकती है।</string>
+    <string name="hudhud_no_voice">इस मोबाइल में इस भाषा की आवाज़ नहीं है। जवाब यहाँ लिखा है; हुदहुद की सेटिंग से आवाज़ ली जा सकती है।</string>
     <string name="hudhud_listen_local_switch">सिर्फ़ इसी मोबाइल पर सुनें (कभी ऑनलाइन नहीं)</string>
-    <string name="hudhud_listen_local_help">चालू: आपकी बात को सिर्फ़ यही मोबाइल शब्दों में बदलता है, कभी कोई ऑनलाइन सेवा नहीं। बंद: जहाँ यह मोबाइल आपकी भाषा खुद न समझ सके, हुदहुद एक बार पूछता है कि क्या Google की ऑनलाइन सेवा इस्तेमाल करें; आपकी हाँ पर बोलते समय आपकी आवाज़ Google को जाती है।</string>
     <string name="hudhud_listen_local_pack">सिर्फ़ इसी मोबाइल पर: अपनी भाषा डाउनलोड करें तो हुदहुद सुन सकेगा।</string>
     <string name="hudhud_listen_local_none">सिर्फ़ इसी मोबाइल पर: यह मोबाइल इस भाषा को खुद नहीं सुन सकता। अपना सवाल लिख दें, या यह सेटिंग बंद कर दें।</string>
     <string name="hudhud_voice_on">हुदहुद की आवाज चालू है</string>
@@ -1522,10 +1523,10 @@
     <string name="clear_all">सब हटाएँ</string>
     <string name="insights_today">आज</string>
     <string name="insights_today_received">मिला</string>
-    <string name="insights_today_given">दिया</string>
+    <string name="insights_today_given">बिक्री</string>
     <plurals name="entries_today">
-        <item quantity="one">आज %d एंट्री</item>
-        <item quantity="other">आज %d एंट्रियाँ</item>
+        <item quantity="one">आज खाते में %d एंट्री</item>
+        <item quantity="other">आज खाते में %d एंट्रियाँ</item>
     </plurals>
     <string name="copy_balance_owed">%1$s: %2$s बकाया (मुझे लेने हैं)</string>
     <string name="copy_balance_i_owe">%1$s: %2$s (मुझे देने हैं)</string>
@@ -1902,13 +1903,12 @@
     <string name="register_title">बिक्री और ख़रीद रजिस्टर</string>
     <string name="register_subtitle">किसी अवधि में क्या आया और क्या गया</string>
     <string name="register_period_title">अवधि</string>
-    <string name="register_download">PDF डाउनलोड करें</string>
-    <string name="register_share">PDF शेयर करें</string>
     <string name="register_generating">रजिस्टर बन रहा है…</string>
     <string name="register_failed">रजिस्टर नहीं बन सका।</string>
     <string name="register_empty">इस अवधि में कोई बिक्री या ख़रीद नहीं। दूसरी अवधि चुनें।</string>
     <string name="register_summary_sales">बिक्री: %1$d · %2$s</string>
     <string name="register_summary_purchases">ख़रीद: %1$d · %2$s</string>
+    <string name="register_left_out">यहाँ नहीं गिना गया: ग्राहकों को दी गई वे एंट्रियाँ जिनमें सिर्फ़ रकम लिखी है, माल नहीं: %1$d · %2$s</string>
     <plurals name="register_missing_rate">
         <item quantity="one">ख़रीद की %1$d लाइन में भाव नहीं — जोड़ में शामिल नहीं</item>
         <item quantity="other">ख़रीद की %1$d लाइनों में भाव नहीं — जोड़ में शामिल नहीं</item>
@@ -2077,7 +2077,6 @@
     <string name="pdf_reg_batch">बैच %1$s</string>
     <string name="pdf_reg_bill">बिल %1$s</string>
     <string name="pdf_reg_expiry">एक्स. %1$s</string>
-    <string name="pdf_reg_missing_rate">ख़रीद की %1$d लाइन(नों) में भाव नहीं लिखा था और वे ऊपर के जोड़ में नहीं हैं।</string>
     <string name="pdf_reg_dealer_sign">डीलर के दस्तख़त</string>
     <string name="pdf_reg_inspector_sign">इंस्पेक्टर के दस्तख़त</string>
     <string name="pdf_sign_owner">मालिक के दस्तख़त</string>
@@ -2155,7 +2154,6 @@
 
     <!-- Invoice editor: card headings, the auto-number hint, and the running total. -->
     <string name="invoice_section_customer">ग्राहक</string>
-    <string name="invoice_section_details">इनवॉइस का ब्योरा</string>
     <string name="invoice_number_auto_hint">%1$s (अपने आप)</string>
     <string name="invoice_editor_item_count">चीज़ें: %1$d</string>
     <string name="invoice_editor_total">कुल %1$s</string>
@@ -2405,7 +2403,7 @@
     <string name="radar_private">यह सिर्फ़ आप देखते हैं। यह इसी फ़ोन पर आपके अपने खाते से निकाला जाता है और ग्राहक को कभी नहीं दिखाया जाता।</string>
     <string name="radar_switch_help">हर ग्राहक के पेज पर दिखाता है कि वह आम तौर पर कैसे देता है और अगला भुगतान कब संभावित है। सिर्फ़ इसी फ़ोन पर; ग्राहक इसे कभी नहीं देखता।</string>
     <string name="radar_turn_on">चालू करें</string>
-    <string name="radar_turn_off">बंद करें</string>
+    <string name="radar_turn_off">ऑफ़ करें</string>
     <string name="intro_radar_body">हर ग्राहक आम तौर पर कैसे देता है, आपके अपने खाते से, ठीक वहीं जहाँ आप उधार देते हैं।</string>
     <string name="intro_radar_s1">पिछले भुगतानों से सीखता है</string>
     <string name="intro_radar_s2">बताता है अगला कब संभावित है</string>
@@ -3652,7 +3650,10 @@
     <string name="product_cost_hint">ख़रीद मूल्य (ज़रूरी नहीं)</string>
     <string name="product_low_stock_hint">इतने स्टॉक पर चेतावनी (ज़रूरी नहीं)</string>
     <string name="product_barcode_taken">यह बारकोड पहले से %1$s पर है</string>
-    <string name="na_low_stock">%1$s आइटम का स्टॉक कम है</string>
+    <plurals name="na_low_stock">
+        <item quantity="one">%1$d आइटम का स्टॉक कम है</item>
+        <item quantity="other">%1$d आइटम का स्टॉक कम है</item>
+    </plurals>
     <string name="products_export">CSV निर्यात</string>
     <string name="products_import">CSV आयात</string>
     <string name="products_labels">लेबल प्रिंट करें</string>
@@ -3828,7 +3829,7 @@
     <string name="access_counter_mode_help">उस फ़ोन या कंप्यूटर के लिए जिसे स्टाफ़ इस्तेमाल करता है: यह लॉक होकर खुलता है, हर कोई अपने PIN से साइन इन करता है, और सिर्फ़ मालिक का PIN इसे बंद करता है। मालिक के अपने फ़ोन पर इसे बंद रखें।</string>
     <string name="access_counter_off_help">इस डिवाइस पर काउंटर मोड बंद करें? यह फिर से मालिक के डिवाइस की तरह बिना साइन इन के खुलेगा।</string>
     <string name="access_counter_turn_on">चालू करें</string>
-    <string name="access_counter_turn_off">बंद करें</string>
+    <string name="access_counter_turn_off">ऑफ़ करें</string>
     <string name="access_counter_now_on">काउंटर मोड चालू है। यह डिवाइस अब लॉक होकर खुलेगा।</string>
     <string name="access_counter_now_off">काउंटर मोड बंद है।</string>
     <string name="access_counter_on_label">काउंटर मोड: चालू</string>
@@ -3991,6 +3992,7 @@
     <string name="merge_changed">%1$s पंक्तियाँ कॉपी में भी बदली या हटाई गईं: यह खाता अपनी रखता है।</string>
     <string name="merge_written_twice">दोनों कॉपियों में निपटाए गए: %1$s चेक या ऑर्डर। एक भुगतान या बिल रखा जाता है, दूसरा रीसायकल बिन में जाता है।</string>
     <string name="merge_cheque_bounced">एक कॉपी में बाउंस: %1$s चेक। यहाँ भी बाउंस माने जाते हैं, और उनका लिखा हुआ भुगतान रीसायकल बिन में जाता है।</string>
+    <string name="merge_cheque_taken_back">कॉपी में क्लियर होना वापस लिया गया: %1$s चेक। ये यहाँ भी बाकी में होंगे, और हर एक का लिखा हुआ भुगतान रीसायकल बिन में जाएगा।</string>
     <string name="merge_returned_twice">दोनों कॉपियों में माल वापस लिखा गया, बेचे हुए से ज़्यादा: %1$s काउंटर बिल। बाद में देख लें।</string>
     <string name="merge_other_shop">कॉपी का नाम %1$s है — देख लें कि यह इसी दुकान का खाता है।</string>
     <string name="merge_done">कॉपी से %1$s पंक्तियाँ जुड़ीं (%2$s के नंबर बदले)।</string>
@@ -4046,6 +4048,7 @@
     <string name="audit_import">आयात</string>
     <string name="audit_bill_deleted">बिल मिटाया गया</string>
     <string name="audit_bill_edited">बिल बदला गया</string>
+    <string name="audit_bill_line_removed">बिल से एक चीज़ हटाई गई</string>
 
     <!-- A plan's next payment day, editable and asked after each payment (21 Oct 2026) -->
     <string name="plan_next_change">अगली अदायगी की तारीख़ बदलें</string>
@@ -4061,7 +4064,7 @@
     <string name="entry_linked_title">जहाँ बना था वहीं बदलें</string>
     <string name="entry_linked_bill">यह एंट्री सप्लायर बिल ने लिखी है। बिल बदलें या मिटाएँ, खाता अपने आप साथ बदल जाएगा।</string>
     <string name="entry_linked_plan">यह एंट्री क़िस्त प्लान की अदायगी ने लिखी है। ठीक करने के लिए पहले क़िस्त प्लान मिटाएँ (उसकी अदायगियाँ खाते में रहेंगी), फिर यह एंट्री बदलें।</string>
-    <string name="entry_linked_cheque">यह एंट्री क्लियर हुए चेक ने लिखी है। बदलनी हो तो पहले चेक वाले पेज से वह चेक मिटाएँ, फिर यह एंट्री।</string>
+    <string name="entry_linked_cheque">यह एंट्री क्लियर हुए चेक ने लिखी है। इसे हटाना हो तो चेक वाले पेज पर वह चेक खोलें और “क्लियर होना वापस लें” चुनें।</string>
     <string name="entry_linked_sale">यह एंट्री काउंटर की बिक्री ने लिखी है। बिक्री रद्द करें या वापसी करें।</string>
     <string name="entry_linked_return">यह एंट्री वापसी ने लिखी है। इसकी जगह वापसी रद्द करें।</string>
     <string name="pos_return_void_day_closed">इस वापसी का दिन बंद हो चुका है, इसलिए यह रद्द नहीं हो सकती। इसकी जगह सामान नई बिक्री में लिखें।</string>
@@ -4239,7 +4242,7 @@
     <string name="read_failed">आपका खाता पढ़ा नहीं जा सका। कुछ खोया नहीं है। दोबारा कोशिश करें।</string>
     <string name="range_7_days">पिछले 7 दिन</string>
     <string name="range_30_days">पिछले 30 दिन</string>
-    <string name="plan_you_owe_them">आपको इन्हें %1$s देने हैं। प्लान उस रकम के लिए है जो आपको लेनी हो।</string>
+    <string name="plan_you_owe_them">मुझे इन्हें %1$s देने हैं। प्लान उस रकम के लिए है जो मुझे लेनी हो।</string>
     <string name="plan_reopen">दोबारा खोलें</string>
     <string name="plan_close_confirm">यह प्लान पूरा चिह्नित करें? चुकाया %1$s, बाकी %2$s।</string>
     <string name="pick_which_party">%1$s नाम के दो खाते हैं। सूची में से सही वाला चुनें।</string>
@@ -4299,8 +4302,10 @@
     <string name="bell_count">सूचनाएँ, %1$d</string>
     <string name="filter_nothing_found">इस फ़िल्टर में कुछ नहीं मिला।</string>
     <string name="business_more">%1$s के और विकल्प</string>
-    <string name="followup_people">%1$d लोग · %2$s वसूल करने हैं</string>
-    <string name="report_people">%1$d ग्राहक · %2$d सप्लायर</string>
+    <plurals name="followup_people">
+        <item quantity="one">%1$d व्यक्ति · %2$s वसूल करने हैं</item>
+        <item quantity="other">%1$d लोग · %2$s वसूल करने हैं</item>
+    </plurals>
     <string name="due_cheques_split">%1$d बैंक में जमा करने हैं · %2$d आपके दिए हुए कैश होंगे</string>
     <string name="pay_date">भुगतान की तारीख़</string>
     <string name="pay_counts_in">इस महीने में गिना जाएगा: %1$s</string>
@@ -4338,9 +4343,11 @@
     <string name="pos_back_to_ticket">वापस बिल पर</string>
     <string name="held_count">रोके गए (%1$d)</string>
     <string name="search_products">प्रोडक्ट खोजें</string>
-    <string name="order_items_count">%1$d चीज़ें</string>
     <string name="close_app_ask">यह बिल पूरा नहीं हुआ। फिर भी बंद करें?</string>
-    <string name="clear_ticket_ask">%1$d चीज़ों का यह बिल खाली करें?</string>
+    <plurals name="clear_ticket_ask">
+        <item quantity="one">%1$d चीज़ का यह बिल खाली करें?</item>
+        <item quantity="other">%1$d चीज़ों का यह बिल खाली करें?</item>
+    </plurals>
     <string name="entry_removed">यह एंट्री अब खाते में नहीं है।</string>
     <string name="home_no_entries">अभी कोई एंट्री नहीं।</string>
     <string name="loading_quiet">एक पल…</string>
@@ -4663,7 +4670,13 @@
     <string name="restore_step_kept_why">ताकि यह रीस्टोर वापस हो सके</string>
     <string name="restore_step_replaced">खाता बैकअप से बदल दिया गया</string>
     <string name="restore_step_photos">फ़ोटो वापस आ गईं</string>
+    <string name="restore_step_no_photos">इस बैकअप में फ़ोटो नहीं थीं</string>
     <string name="restore_step_joined">लाइव सिंक में शामिल हो गया</string>
+    <string name="restore_step_checked_failed">बैकअप जाँच में ठीक नहीं निकला</string>
+    <string name="restore_step_kept_failed">यह खाता रोज़ की कॉपियों में नहीं रखा गया</string>
+    <string name="restore_step_replaced_failed">खाता नहीं बदला गया</string>
+    <string name="restore_step_photos_failed">सभी फ़ोटो वापस नहीं आईं</string>
+    <string name="restore_step_joined_failed">लाइव सिंक में शामिल नहीं हुआ</string>
     <string name="restore_keep_open">यह पूरा होने तक ऐप खुला रखें।</string>
     <string name="restore_open_book">खाता खोलें</string>
     <string name="restore_not_done">रीस्टोर नहीं हुआ</string>
@@ -4711,7 +4724,7 @@
     <string name="auto_cheques_desc">बैंक में लगाने और चुकाने वाले चेक, जिनकी तारीख़ आज है या निकल चुकी है</string>
     <string name="auto_reorder_desc">कम होते माल का तैयार ऑर्डर</string>
     <string name="auto_expiry_desc">एक्सपायरी के क़रीब बैच, सबसे पहले वाले ऊपर</string>
-    <string name="auto_month_desc">पिछले महीने का दिया और लिया, हर महीने की पहली तारीख़ को</string>
+    <string name="auto_month_desc">पिछले महीने का दिया और मिला, हर महीने की पहली तारीख़ को</string>
     <string name="auto_dayend_desc">आज की बिक्री, वसूली और कैश दराज़</string>
     <string name="radar_state_on">चालू है — इसी फ़ोन पर।</string>
     <string name="radar_state_off">बंद है — चालू करें तो हर ग्राहक के पेज पर दिखेगा।</string>
@@ -4795,6 +4808,7 @@
     <string name="audit_cheque_bounced">चेक बाउंस चिह्नित</string>
     <string name="audit_cheque_cancelled">चेक रद्द चिह्नित</string>
     <string name="audit_cheque_reopened">चेक फिर बाकी में</string>
+    <string name="audit_cheque_uncleared">चेक का क्लियर होना वापस लिया गया</string>
     <string name="audit_cheque_edited">चेक सुधारा गया</string>
     <string name="cheque_delete_confirm">यह चेक हटाएँ? यह सूची से हट जाएगा। इससे पहले दर्ज हुआ भुगतान खाते में रहेगा।</string>
     <string name="audit_party_type">ग्राहक/सप्लायर का प्रकार बदला गया</string>
@@ -4888,8 +4902,8 @@
     <string name="hudhud_send">भेजें</string>
     <string name="hudhud_conversation_wait">मैं यहीं हूँ — फिर से बात करनी हो तो माइक्रोफोन दबाइए।</string>
     <string name="hudhud_voice_failed">इस बार मोबाइल की आवाज नहीं चली। फिर से सुनें दबाएँ।</string>
-    <string name="hudhud_voice_title">हुदहुद की आवाज</string>
-    <string name="hudhud_voice_help">हुदहुद आपके मोबाइल की अपनी आवाजों में बोलता है। ये बिना इंटरनेट चलती हैं और ऐप का साइज नहीं बढ़ातीं।</string>
+    <string name="hudhud_voice_title">हुदहुद की सेटिंग</string>
+    <string name="hudhud_voice_note">मोबाइल की अपनी आवाजें, बिना इंटरनेट। चुनते ही सुनें।</string>
     <string name="hudhud_call_me">हुदहुद आपको किस नाम से बुलाए?</string>
     <string name="hudhud_call_me_hint">जैसे: भाईजान</string>
     <string name="hudhud_style">बोलने का अंदाज</string>
@@ -4900,14 +4914,23 @@
     <string name="hudhud_voice_n">आवाज %1$s</string>
     <string name="hudhud_voice_more">और आवाजें लें</string>
     <string name="hudhud_voice_none_here">इस मोबाइल में अभी इस भाषा की आवाज नहीं है। और आवाजें लें दबाकर मुफ्त डाउनलोड करें।</string>
+    <string name="hudhud_voice_none_language">मोबाइल में अभी इस भाषा की आवाज नहीं होती, इसलिए हुदहुद जवाब लिखकर देता है। आपके मोबाइल में आ जाए तो यहाँ दिखेगी।</string>
+    <string name="hudhud_voice_try_failed">इस बार मोबाइल की आवाज नहीं चली। सुनकर देखें फिर दबाएँ।</string>
+    <string name="hudhud_reset">आवाज की मूल सेटिंग वापस लाएँ</string>
+    <string name="hudhud_reset_ask">आवाज, बोलने का अंदाज़, रफ़्तार, उच्चारण और चिड़िया की आवाज़ें वैसी हो जाएँगी जैसी ऐप के साथ आई थीं। आपका नाम, धार्मिक चुनाव और सुनने का तरीका नहीं बदलेंगे।</string>
     <string name="hudhud_voice_try">सुनकर देखें</string>
     <string name="hudhud_voice_sample">मैं हुदहुद हूँ, आपकी दुकान का सहायक। मेरी आवाज ऐसी है।</string>
     <string name="hudhud_listen_title">सुनने का तरीका</string>
     <string name="hudhud_listen_box">अभी मोबाइल का वॉइस सर्च बॉक्स इस्तेमाल होता है। माइक की अनुमति दें तो हुदहुद खुद सुनेगा।</string>
+    <string name="hudhud_listen_allow">माइक की अनुमति दें तो हुदहुद खुद सुनेगा।</string>
     <string name="hudhud_listen_ready">हुदहुद खुद सुनता है, बिना इंटरनेट भी।</string>
     <string name="hudhud_listen_pack">हुदहुद इंटरनेट के साथ खुद सुनता है। अपनी भाषा डाउनलोड करें तो बिना इंटरनेट भी सुनेगा।</string>
     <string name="hudhud_listen_online">हुदहुद इंटरनेट के साथ खुद सुनता है। इस मोबाइल में इस भाषा का ऑफ़लाइन पैक नहीं है।</string>
-    <string name="hudhud_settings">आवाज़ की सेटिंग</string>
+    <string name="hudhud_listen_google">बोलते समय आपकी आवाज़ Google को जाती है।</string>
+    <string name="hudhud_listen_none_here">यह मोबाइल इस भाषा को खुद नहीं सुन सकता, इसलिए माइक काम नहीं करेगा। अपना सवाल लिख दें, या यह सेटिंग बंद कर दें।</string>
+    <string name="hudhud_listen_ask_once">यह मोबाइल इस भाषा को खुद नहीं सुन सकता। माइक दबाएँगे तो हुदहुद एक बार पूछेगा कि Google इस्तेमाल करे या नहीं।</string>
+    <string name="hudhud_listen_try">यह मोबाइल आपकी बात खुद समझने की कोशिश करता है। न समझ सके तो अपना सवाल लिख दें।</string>
+    <string name="hudhud_settings">हुदहुद की सेटिंग</string>
     <string name="hudhud_chat_how">सब ठीक है, शुक्रिया। जो देखना हो, पूछें।</string>
     <string name="hudhud_chat_who">मैं हुदहुद हूँ, आपकी दुकान का सहायक। इसी मोबाइल पर आपका खाता देखकर लिखकर और बोलकर जवाब देता हूँ।</string>
     <string name="hudhud_chat_thanks">कोई बात नहीं।</string>
@@ -4980,6 +5003,11 @@
     <string name="hudhud_l_balance">बैलेंस</string>
     <string name="hudhud_side_get">आपको मिलेंगे</string>
     <string name="hudhud_side_give">आपको देने हैं</string>
+    <!-- Hudhud's own words (23 Dec 2026): the counter's labels may change without changing what he says. -->
+    <string name="hudhud_walk_in">आम ग्राहक</string>
+    <string name="hudhud_voided">रद्द</string>
+    <string name="hudhud_cash_out">नकद गया (खाता + कैशबुक)</string>
+    <string name="hudhud_name_refused">काउंटर पर मालिक का नाम सिर्फ़ मालिक या मैनेजर बदल सकता है। कुछ नहीं बदला।</string>
     <string name="hudhud_no_phone">%1$s का कोई नंबर सेव नहीं है।</string>
     <string name="hudhud_l_phone">फ़ोन नंबर</string>
     <string name="hudhud_on_screen">स्क्रीन पर लिखा है।</string>
@@ -5062,8 +5090,8 @@
     <string name="hudhud_about_privacy">आपका खाता इसी मोबाइल पर रहता है, और मैं हर जवाब यहीं निकालता हूँ। जब आप बोलकर पूछते हैं तो शब्द आपके मोबाइल की आवाज़ पहचानने वाली सेवा सुनती है। आपके खाते का कुछ भी मोबाइल से बाहर नहीं जाता जब तक आप खुद चालू न करें — बैकअप, सिंक या ग्राहक का खाता लिंक।</string>
     <string name="hudhud_about_languages">मैं ऐप की नौ भाषाएँ समझता हूँ: अंग्रेज़ी, उर्दू, रोमन उर्दू, सिंधी, अरबी, फ़ारसी, हिंदी, बंगाली और इंडोनेशियाई — लिखकर, या बोलकर जहाँ आपके मोबाइल की आवाज़ पहचानने वाली सेवा में वह भाषा हो। मैं ऐप की भाषा में जवाब देता हूँ।</string>
     <string name="hudhud_about_version">रोशन खाता का वर्ज़न %1$s।</string>
-    <string name="hudhud_owner_unnamed">आपने अभी मुझे अपना नाम नहीं बताया। कहें “मेरा नाम … है” या मेरी आवाज़ की सेटिंग में लिख दें, मैं आपको उसी नाम से पुकारूँगा।</string>
-    <string name="hudhud_owner_named">मैं आपको %1$s कहता हूँ। मेरी आवाज़ की सेटिंग में इसे बदल सकते हैं।</string>
+    <string name="hudhud_owner_unnamed">आपने अभी मुझे अपना नाम नहीं बताया। कहें “मेरा नाम … है” या मेरी सेटिंग में लिख दें, मैं आपको उसी नाम से पुकारूँगा।</string>
+    <string name="hudhud_owner_named">मैं आपको %1$s कहता हूँ। मेरी सेटिंग में इसे बदल सकते हैं।</string>
     <string name="hudhud_intro">मैं हुदहुद हूँ, आपकी दुकान का सहायक। अपने खाते के बारे में बोलकर या लिखकर पूछें।</string>
     <string name="hudhud_intro_pc">मैं हुदहुद हूँ, आपकी दुकान का सहायक। अपने खाते के बारे में लिखकर पूछें; जवाब यहाँ लिखा मिलेगा।</string>
     <string name="hudhud_privacy_once_pc">आपका खाता इसी कंप्यूटर पर रहता है। मैं हर जवाब यहीं से पढ़कर देता हूँ और किसी से शेयर नहीं करता।</string>
@@ -5072,6 +5100,9 @@
     <string name="hudhud_chat_bye_pc">अलविदा। आपका खाता इसी कंप्यूटर पर सुरक्षित है।</string>
     <string name="hudhud_about_app_pc">रोशन खाता इसी कंप्यूटर पर आपकी दुकान का खाता है: उधार और वसूली, कैशबुक, स्टॉक, बिल, इनवॉइस और रिपोर्ट। कोई अकाउंट नहीं चाहिए, और आपका खाता कंप्यूटर से बाहर सिर्फ़ वहीं जाता है जो आप खुद चालू करें, जैसे चुने हुए फ़ोल्डर में कॉपी या सिंक।</string>
     <string name="hudhud_about_privacy_pc">आपका खाता इसी कंप्यूटर पर रहता है, और मैं हर जवाब यहीं निकालता हूँ। आपके खाते का कुछ भी कंप्यूटर से बाहर नहीं जाता जब तक आप खुद चालू न करें — चुने हुए फ़ोल्डर में कॉपी, या सिंक।</string>
+    <string name="hudhud_about_languages_pc">मैं ऐप की नौ भाषाएँ समझता हूँ: अंग्रेज़ी, उर्दू, रोमन उर्दू, सिंधी, अरबी, फ़ारसी, हिंदी, बंगाली और इंडोनेशियाई। इनमें से किसी में भी लिखें। मैं ऐप की भाषा में जवाब देता हूँ।</string>
+    <string name="hudhud_page_profile_pc">अपनी दुकान के नाम पर क्लिक करें, फिर बिज़नेस प्रोफ़ाइल। वहाँ दुकान का नाम, फ़ोन और पता लिखें, और दुकान का लोगो लगाएँ (या दुकान के नाम से बना लें), अपने दस्तख़त और मुहर भी। इनवॉइस, बिज़नेस कार्ड और पोस्टर यहीं से छपते हैं।</string>
+    <string name="hudhud_page_on_phone">यह मोबाइल वाले ऐप में है, इस कंप्यूटर पर नहीं। मोबाइल पर:</string>
     <string name="hudhud_counted_since_pc">इस कंप्यूटर पर %1$s से गिना जा रहा है।</string>
     <string name="radar_private_pc">यह सिर्फ़ आप देखते हैं। यह इसी कंप्यूटर पर आपके अपने खाते से निकाला जाता है और ग्राहक को कभी नहीं दिखाया जाता।</string>
     <string name="hudhud_limit_manager_pc">काउंटर मोड में यह सिर्फ़ मालिक या मैनेजर के PIN से खुलता है।</string>
@@ -5227,11 +5258,12 @@
     <string name="hudhud_bird_ready">सुन रहा हूँ</string>
     <string name="hudhud_bird_glad">खुशखबरी</string>
     <string name="hudhud_pron_say">वह अल्हम्दुलिल्लाह कैसे बोले</string>
-    <string name="hudhud_pron_help">अगर आवाज़ उसे गलत पढ़े तो दूसरा तरीका चुनें। हर तरीका चुनते ही सुनाई देता है।</string>
     <string name="hudhud_pron_sample">अल्हम्दुलिल्लाह, आपका खाता ठीक है।</string>
     <string name="hudhud_tools_title">जाँच के औजार</string>
     <string name="hudhud_name_say">वह अपना नाम कैसे बोले</string>
-    <string name="hudhud_name_say_help">अगर इस मोबाइल की आवाज़ में उसका नाम ठीक न लगे तो दूसरा तरीका चुनें। हर तरीका चुनते ही सुनाई देता है।</string>
+    <string name="hudhud_say_title">उच्चारण ठीक करें</string>
+    <string name="hudhud_say_help">कोई शब्द ठीक न लगे तो दूसरा तरीका चुनकर सुनें।</string>
+    <string name="hudhud_way_n">तरीका %1$s</string>
 
     <!-- Hudhud's check of a test build (14 Nov 2026, HudhudCheck). -->
     <string name="hudhud_check_title">हुदहुद के जवाबों की जाँच</string>
@@ -5245,6 +5277,7 @@
     <string name="hudhud_check_marked_wrong">गलत का निशान लग गया</string>
     <string name="hudhud_check_share">सूची भेजें</string>
     <string name="hudhud_check_clear">सूची साफ़ करें</string>
+    <string name="hudhud_check_clear_ask">इस सूची का हर जवाब और निशान मिट जाएगा। यह वापस नहीं आएगा।</string>
     <string name="hudhud_check_nothing">सूची में अभी कोई जवाब नहीं।</string>
     <string name="hudhud_check_cleared">सूची साफ़ हो गई।</string>
     <string name="hudhud_mic_report">माइक रिपोर्ट</string>
@@ -5329,6 +5362,7 @@
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">हुदहुद कहाँ सुने?</string>
     <string name="hudhud_listen_ask_body">यह मोबाइल आपकी भाषा खुद नहीं समझ सकता। हुदहुद इसकी जगह Google की ऑनलाइन आवाज़ पहचानने वाली सेवा इस्तेमाल कर सकता है: तब बोलते समय आपकी आवाज़ Google को जाती है। या वह सिर्फ़ इसी मोबाइल पर रहे, और आप लिखें।</string>
+    <string name="hudhud_listen_ask_body_ready">यह मोबाइल आपकी भाषा खुद समझ लेता है, इसलिए अभी कुछ नहीं बदलेगा। अगर कभी न समझ सके तो क्या हुदहुद Google की ऑनलाइन आवाज़ पहचानने वाली सेवा इस्तेमाल करे? तब बोलते समय आपकी आवाज़ Google को जाती है।</string>
     <string name="hudhud_listen_ask_online">Google की ऑनलाइन सेवा इस्तेमाल करें: आपकी आवाज़ Google को जाएगी</string>
     <string name="hudhud_listen_ask_type">इसके बदले लिखें</string>
     <string name="hudhud_listen_ask_keep">सिर्फ़ इसी मोबाइल पर रखें</string>
@@ -5340,7 +5374,7 @@
     <string name="backup_prot_status_off">खुली: जिसके पास यह फ़ाइल हो वह आपका खाता पढ़ सकता है।</string>
     <string name="backup_prot_off_title">सुरक्षा बंद करें?</string>
     <string name="backup_prot_off_body">बैकअप फ़ाइलें खुली लिखी जाएँगी। जिसे भी फ़ाइल मिल जाए, WhatsApp, यूएसबी, खोए फ़ोन या ईमेल से, वह आपका पूरा खाता, ग्राहकों और उनके बकाया सहित, पढ़ सकता है। तभी बंद करें जब आपको पक्का यक़ीन हो।</string>
-    <string name="backup_prot_turn_off">बंद करें</string>
+    <string name="backup_prot_turn_off">ऑफ़ करें</string>
     <string name="backup_prot_on_done">सुरक्षा चालू हो गई। बैकअप फ़ाइलें लॉक होंगी।</string>
     <string name="backup_prot_off_done">सुरक्षा बंद हो गई। बैकअप फ़ाइलें अब खुली हैं: जिसके पास फ़ाइल हो वह आपका खाता पढ़ सकता है।</string>
     <string name="backup_prot_first_title">अपनी बैकअप फ़ाइलें सुरक्षित करें</string>
@@ -5378,9 +5412,19 @@
     <string name="hudhud_about_sent_log">मैं यह रिकॉर्ड नहीं रखता कि क्या भेजा गया, इसलिए नहीं बता सकता कि आज किसे रिमाइंडर, PDF या स्टेटमेंट गई। फ़ॉलो-अप स्क्रीन पर वे रिमाइंडर दिखते हैं जो आपने खोले।</string>
     <string name="hudhud_about_set_language">मैं भाषा खुद नहीं बदल सकता। भाषा की स्क्रीन खोलने के लिए टैप करें और वहीं चुन लें।</string>
     <string name="hudhud_about_set_pin">मैं आवाज़ या टाइप से कोई PIN न लेता हूँ, न बदलता हूँ। कैशियर का PIN स्टाफ़ स्क्रीन पर लगता है। खोलने के लिए टैप करें।</string>
-    <string name="hudhud_about_set_voice">मेरी आवाज़ और वह नाम जिससे मैं आपको बुलाता हूँ, मेरी आवाज़ की सेटिंग में हैं। मैं इन्हें खुद नहीं बदल सकता।</string>
+    <string name="hudhud_about_set_voice">मेरी आवाज़ और वह नाम जिससे मैं आपको बुलाता हूँ, मेरी सेटिंग में हैं। मैं इन्हें खुद नहीं बदल सकता।</string>
     <string name="hudhud_about_set_any">मैं सेटिंग खुद नहीं बदल सकता। बताइए कौन सी: भाषा, PIN, मेरी आवाज़ या दुकान की जानकारी, मैं जगह दिखा दूँगा।</string>
     <string name="hudhud_about_hear_again">माफ़ कीजिएगा, शायद मैं आपकी बात पूरी नहीं सुन सका। ज़रा आहिस्ता दोबारा बोलिए, मैं पूरी बात सुनकर जवाब दूँगा।</string>
+    <string name="hudhud_about_explain_what">क्या समझाऊँ? नाम बता दें: कोई हिसाब, कारोबार का कोई शब्द, या ऐप का कोई पेज।</string>
+    <string name="hudhud_spent_kind">सिर्फ़ वह जो कैशबुक में इस किस्म के नाम से लिखा है।</string>
+    <string name="hudhud_spent_kind_none">इन दिनों कैशबुक में इस किस्म का कोई खर्चा नहीं लिखा। कुल खर्चा यह है:</string>
+    <string name="hudhud_tax_title">आपकी रक़म पर टैक्स</string>
+    <string name="hudhud_tax_which">%1$s पर %2$s टैक्स: टैक्स इस रक़म में शामिल है या इसके ऊपर लगेगा?</string>
+    <string name="hudhud_tax_on_top">इसके ऊपर</string>
+    <string name="hudhud_tax_inside">इसमें शामिल</string>
+    <string name="hudhud_tax_with">टैक्स के साथ</string>
+    <string name="hudhud_tax_without">टैक्स के बिना</string>
+    <string name="hudhud_tax_note">रक़म और रेट आपके बताए हुए हैं। मैं कोई टैक्स रेट नहीं रखता।</string>
     <string name="hudhud_about_hear_again_named">माफ़ कीजिएगा %1$s, शायद मैं आपकी बात पूरी नहीं सुन सका। ज़रा आहिस्ता दोबारा बोलिए, मैं पूरी बात सुनकर जवाब दूँगा।</string>
     <string name="hudhud_about_listening">जी, मैं सुन रहा हूँ। पूरी बात बोलिए।</string>
     <string name="hudhud_about_listening_named">जी %1$s, मैं सुन रहा हूँ। पूरी बात बोलिए।</string>
@@ -5748,7 +5792,10 @@
     <string name="audit_scheme_claimed">स्कीम का क्लेम मिला हुआ लिखा गया</string>
     <string name="audit_scheme_unclaimed">स्कीम के क्लेम का निशान हटाया गया</string>
     <string name="ticket_found_title">एक अधूरा बिल मिला है</string>
-    <string name="ticket_found_text">यह बिल खुला था जब ऐप बंद हुआ (%2$s)। इसमें %1$d चीज़ें हैं और यह सेव नहीं हुआ। इसे काउंटर पर वापस लाएँ?</string>
+    <plurals name="ticket_found_text">
+        <item quantity="one">यह बिल खुला था जब ऐप बंद हुआ (%2$s)। इसमें %1$d चीज़ है और यह सेव नहीं हुआ। इसे काउंटर पर वापस लाएँ?</item>
+        <item quantity="other">यह बिल खुला था जब ऐप बंद हुआ (%2$s)। इसमें %1$d चीज़ें हैं और यह सेव नहीं हुआ। इसे काउंटर पर वापस लाएँ?</item>
+    </plurals>
     <string name="ticket_found_back">वापस लाएँ</string>
     <string name="ticket_found_drop">हटा दें</string>
     <string name="printer_beep">बारकोड स्कैन पर बीप बजाए</string>
@@ -5789,6 +5836,10 @@
     <string name="hudhud_chat_bye_warm_pc">अलविदा। आपका खाता इसी कंप्यूटर पर सुरक्षित है।</string>
     <string name="hudhud_chat_doing">आपका खाता संभाल रहा हूँ। किसी का हिसाब देखना हो तो नाम बताइए।</string>
     <string name="hudhud_chat_small">आपसे बात करके अच्छा लगा। खाते का कोई काम हो तो बताइए।</string>
+    <string name="hudhud_chat_sorry">कोई बात नहीं। जो देखना हो, पूछिए।</string>
+    <string name="hudhud_chat_scold">माफ़ कीजिए। एक बार फिर बताइए क्या देखना है, मैं दोबारा देखता हूँ।</string>
+    <string name="hudhud_chat_low">उम्मीद है जल्द सब बेहतर हो जाएगा। खाते का कोई काम हो तो बताइए।</string>
+    <string name="hudhud_chat_wish">धन्यवाद, आपको भी मुबारक हो।</string>
     <string name="hudhud_can_voice">मेरी आवाज: “फिर से बोलो”, “धीरे बोलो”, “तेज बोलो”, “चुप हो जाओ”, आवाज बंद या चालू</string>
     <string name="hudhud_faith_told_tawheed_1">इस्लाम में अल्लाह एक है — उसका कोई साझी नहीं और कोई उसके जैसा नहीं। यही तौहीद है, इस्लाम की बुनियाद। सूरह अल-इखलास की शुरुआत है: “कह दीजिए: वह अल्लाह एक है।”</string>
     <string name="hudhud_faith_told_tawheed_2">कुरआन अक्ल की दलील भी देता है: अगर आसमानों और जमीन में अल्लाह के सिवा और माबूद होते तो दोनों तबाह हो जाते (21:22)। और हुदहुद ने हजरत सुलैमान अलैहिस्सलाम से कहा: “अल्लाह, उसके सिवा कोई माबूद नहीं, अर्श-ए-अजीम का रब” (27:26)।</string>
@@ -5801,6 +5852,12 @@
     <string name="hudhud_faith_mode_quiet">बंद</string>
     <string name="hudhud_faith_mode_tab">टैब दिखाएँ</string>
     <string name="hudhud_faith_mode_full">पूरा</string>
+    <string name="hudhud_faith_choose">धर्म का सवाल पूछें तो जवाब हमेशा मिलता है। यहाँ चुनें कि बिना पूछे क्या दिखे।</string>
+    <string name="hudhud_faith_quiet_line">निजी टैब नहीं दिखता।</string>
+    <string name="hudhud_faith_tab_line">निजी टैब दिखता है।</string>
+    <string name="hudhud_faith_full_line">निजी टैब दिखता है, और हुदहुद धार्मिक शब्दों के साथ बात करता है।</string>
+    <string name="hudhud_faith_abroad">ग्राहक के संदेश और पोस्टर भी इसी चुनाव पर चलते हैं।</string>
+    <string name="hudhud_faith_device">यह चुनाव सिर्फ़ इसी मोबाइल पर रहता है।</string>
     <string name="hudhud_faith_offer">ऐसे सवालों के लिए एक अलग निजी टैब रखा जा सकता है। इसे आप हुदहुद की सेटिंग में कभी भी बदल सकते हैं।</string>
     <string name="hudhud_faith_offer_yes">निजी टैब दिखाएँ</string>
     <string name="hudhud_vm_ready">तैयार हो रहा हूँ…</string>
@@ -5933,4 +5990,22 @@
     <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
     <string name="hudhud_voice_clear">साफ</string>
     <string name="hudhud_voice_simple">सादी</string>
+    <string name="licences_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="licences_intro">रोशन खाता इन ओपन-सोर्स हिस्सों से बना है। हर हिस्सा अपने बनाने वालों का है और उसी लाइसेंस के तहत इस्तेमाल होता है जो उसके साथ लिखा है।</string>
+    <string name="licences_fonts">फ़ॉन्ट</string>
+    <string name="licences_texts">पूरे लाइसेंस</string>
+    <!-- S-10 (23 Dec 2026): the computer says when a poster's message was cut. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="poster_message_cut">संदेश इस डिज़ाइन के लिए लंबा है: उसका आख़िरी हिस्सा पोस्टर पर नहीं आया। इसे छोटा करें।</string>
+    <!-- BC-2590 (23 Dec 2026): what Hudhud says on the computer about his own settings. sd, ar, fa, hi, bn, in: not native-verified. -->
+    <string name="hudhud_owner_unnamed_pc">आपने अभी मुझे अपना नाम नहीं बताया। यहाँ लिखें “मेरा नाम … है”, मैं आपको उसी नाम से पुकारूँगा।</string>
+    <string name="hudhud_owner_named_pc">मैं आपको %1$s कहता हूँ। बदलना हो तो यहाँ लिखें “मेरा नाम … है”।</string>
+    <string name="hudhud_about_set_voice_pc">इस कंप्यूटर पर मैं सिर्फ़ लिखकर जवाब देता हूँ; मेरी आवाज़ और उसकी सेटिंग मोबाइल पर हैं। जिस नाम से मैं आपको बुलाता हूँ उसे बदलने के लिए यहाँ लिखें “मेरा नाम … है”।</string>
+    <string name="hudhud_faith_offer_pc">ऐसे सवालों के लिए एक अलग निजी टैब रखा जा सकता है। इसे आप नीचे “धार्मिक और निजी सामग्री” में कभी भी बदल सकते हैं।</string>
+    <string name="hudhud_page_greeting_pc">सुबह का अभिवादन मोबाइल पर है, इस कंप्यूटर पर नहीं: मोबाइल के ऐप में और → सुबह का अभिवादन। वहीं बंद या चालू करें।</string>
+    <string name="hudhud_can_look_pc">अक्षरों का आकार और थीम: इस विंडो के ऊपर ⋮ मेन्यू में। मोबाइल पर आपके कहने से मैं खुद बदल देता हूँ</string>
+    <string name="hudhud_faith_device_pc">यह चुनाव सिर्फ़ इसी कंप्यूटर पर रहता है।</string>
+    <string name="hudhud_sign_khata">आपके खाते के बारे में जवाब</string>
+    <string name="hudhud_sign_answer">आपके लिए जवाब</string>
+    <string name="hudhud_sign_channel">असिस्टेंट बोल रहा है</string>
+    <string name="hudhud_sign_channel_desc">जब तक असिस्टेंट बोलता है यह दिखता है, आवाज रोकने के बटन के साथ</string>
 </resources>

@@ -6,11 +6,15 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ScrollView
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.widget.NestedScrollView
+import com.google.android.material.shape.MaterialShapeDrawable
 import com.innovation313.roshankhata.R
 
 /**
@@ -105,6 +109,14 @@ object ScreenInsets {
             WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = isLight(root)
         }
 
+        // BC-2811 (23 Dec 2026): up to Android 14 the bar behind the clock wears the theme's one green, a stripe over a
+        // brown, teal or slate header. It takes the header's own colour, as Android 15 shows it already. A gradient
+        // header (Home, Khata, a customer, the profile) keeps the colour its screen or the theme gives it. A solid colour, not
+        // a see-through bar: it stays readable when the header scrolls away or, on its side, fills half the width.
+        if (header != null && Build.VERSION.SDK_INT < 35) headerColour(header)?.let { window.statusBarColor = it }
+
+        if (header != null && scrollsWith(header, root)) keepClockReadable(root, header)
+
         val rootBase = intArrayOf(
             root.paddingStart, root.paddingTop,
             root.paddingEnd, root.paddingBottom
@@ -136,6 +148,49 @@ object ScreenInsets {
 
         ViewCompat.requestApplyInsets(root)
     }
+
+    /** Whether [header] stands inside a page that scrolls, so it can leave the screen (Backup, Insights, Zakat...). */
+    private fun scrollsWith(header: View, root: View): Boolean {
+        var up = header.parent
+        while (up is View && up !== root.parent) {
+            if (up is ScrollView || up is NestedScrollView) return true
+            up = up.parent
+        }
+        return false
+    }
+
+    /**
+     * BC-2810 (23 Dec 2026): from Android 15 the bar behind the clock is see-through. On a screen whose dark header
+     * scrolls away with the page, the page's own words then ran under the clock and its white figures stood on white.
+     * Once the header has moved, a strip of its colour stays behind the clock; at rest nothing is drawn.
+     */
+    private fun keepClockReadable(root: ViewGroup, header: View) {
+        val strip = ColorDrawable(headerColour(header) ?: ContextCompat.getColor(root.context, R.color.section_khata))
+        root.overlay.add(strip)
+        val at = IntArray(2)
+        val place = {
+            header.getLocationInWindow(at)
+            val headerTop = at[1]
+            root.getLocationInWindow(at)
+            val bar = ViewCompat.getRootWindowInsets(root)?.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )?.top ?: 0
+            strip.setBounds(0, 0, root.width, stripHeight(headerTop, at[1], bar))
+            strip.invalidateSelf()
+        }
+        root.viewTreeObserver.addOnScrollChangedListener { place() }
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
+    }
+
+    /** The strip's height: the bar's once the header has moved up from the page's top, nothing before. */
+    internal fun stripHeight(headerTop: Int, rootTop: Int, bar: Int): Int = if (headerTop < rootTop) bar else 0
+
+    /** A header's one colour; null when it is a gradient or a picture. A MaterialToolbar turns its colour into a shape. */
+    private fun headerColour(header: View): Int? = when (val band = header.background) {
+        is ColorDrawable -> band.color
+        is MaterialShapeDrawable -> band.fillColor?.defaultColor
+        else -> null
+    }?.takeIf { android.graphics.Color.alpha(it) == 255 }
 
     /** Whether [root]'s own background is pale (dark icons read on it); by the night mode when it is not one colour. */
     private fun isLight(root: View): Boolean {

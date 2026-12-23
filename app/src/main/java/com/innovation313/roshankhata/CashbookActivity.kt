@@ -37,6 +37,8 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.ui.CashAdapter
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.customerBalanceColour
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.ui.setKept
 import com.innovation313.roshankhata.ui.signedTotalColourOnDark
 import kotlinx.coroutines.flow.collectLatest
@@ -141,6 +143,7 @@ class CashbookActivity : BaseActivity() {
         }
 
         // Edge-to-edge, the mechanism proven on the Home screen.
+        com.innovation313.roshankhata.ui.FabDock.on(this, R.id.fabAddCash, R.id.rvCash)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         tvIn = findViewById(R.id.tvCashIn)
@@ -155,6 +158,7 @@ class CashbookActivity : BaseActivity() {
         // The newest page first, more as the owner scrolls (23 Oct 2026, the review: every row was read).
         com.innovation313.roshankhata.ui.GrowingList.attach(rv, listLimit) { listShown }
 
+        com.innovation313.roshankhata.ui.FabRest.on(this, R.id.fabAddCash, R.id.rvCash)
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddCash).setOnClickListener {
             showDirectionChoice()
         }
@@ -761,7 +765,7 @@ class CashbookActivity : BaseActivity() {
 
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(if (isIncome) R.string.cash_income else R.string.cash_expense).let { t ->
-                if (editing != null) getString(R.string.edit) + " \u00b7 " + t else t
+                if (editing != null) getString(R.string.edit) dot t else t
             })
             .setView(view)
             .setNegativeButton(R.string.cancel, null)
@@ -912,7 +916,7 @@ class CashbookActivity : BaseActivity() {
             actions += ChoiceSheet.delete(getString(R.string.delete)) to { confirmDelete(entry) }
         }
         if (actions.isEmpty()) return
-        val title = listOf(cashCategoryWord(entry.category), Format.money(entry.amount)).joinToString(" · ")
+        val title = listOf(cashCategoryWord(entry.category), Format.money(entry.amount)).dotted()
         ChoiceSheet.show(this, title, actions.map { it.first }) { which -> actions.getOrNull(which)?.second?.invoke() }
     }
 

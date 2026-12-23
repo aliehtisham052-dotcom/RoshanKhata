@@ -35,6 +35,7 @@ import com.innovation313.roshankhata.data.ShopSettings
 import com.innovation313.roshankhata.data.WhatsAppNumber
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.Words
@@ -134,7 +135,7 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
                                     if (it.isLate) plural(WP.followup_habit_late, it.waitingDays, it.waitingDays, it.typicalDays)
                                     else plural(WP.followup_habit, it.typicalDays, it.typicalDays)
                                 }
-                            ).joinToString("  \u00b7  ")
+                            ).dotted("  \u00b7  ")
                             if (line.isNotEmpty()) {
                                 val urgent = FollowUpRank.lateByHabit(p.id, habits, promises, now, tz) || FollowUpRank.isDue(promise, now, tz) || likelyNow
                                 Text(line, color = if (urgent) c.owedToMe else c.textMuted, fontSize = 12.sp,

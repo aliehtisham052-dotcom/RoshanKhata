@@ -204,7 +204,7 @@ a sheet stop; `HudhudVoice` cannot tell it apart today, so that rare case may st
 
 ## The mic report
 
-Voice settings (the sheet's gear, or More → Hudhud's voice) → **Tools** (the folded row at the foot) → **Mic report**.
+Hudhud's settings (the sheet's gear, or More → Hudhud's settings; in the app from Google Play the row is **Mic report** itself) → **Tools** (the folded row at the foot) → **Mic report**.
 A dialog shows what it is, then the last 60 events (30 until 8 Dec 2026), one a line: milliseconds since the owner's tap, the session number,
 the event, a code. **Copy** puts it on the clipboard. It is kept in memory only (`HudhudListen.micLog`), cleared when the
 app's process ends, never written to the disk and never sent. A row has no field for words or sound

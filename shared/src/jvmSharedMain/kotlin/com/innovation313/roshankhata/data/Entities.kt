@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 
@@ -153,7 +154,7 @@ object PaymentMethod {
         val r = ref?.trim()?.takeIf { it.isNotEmpty() }?.let {
             words.text(W.payment_scan_reference, Format.ltr(it))
         }
-        return listOfNotNull(m, r).joinToString(" · ").ifEmpty { null }
+        return listOfNotNull(m, r).dotted().ifEmpty { null }
     }
 
     // labelOf(context, key), the phone's call shape, is in the app (PaymentMethodLabels.kt) over [label].
@@ -403,9 +404,13 @@ data class PartyWithBalance(
  * file; see [Businesses.summaryOf].
  */
 data class BusinessDeleteSummary(
+    /** Customers and suppliers together, as the balance holds both. */
     val partyCount: Int,
     val netBalance: Double
 )
+
+/** What a binned account comes back with ([KhataDao.binnedPartyFigures]). */
+data class BinnedPartyFigures(val partyId: Long, val balance: Double, val entryCount: Int)
 
 /**
  * An entry's id and its bill-photo path — just enough for the image restore to

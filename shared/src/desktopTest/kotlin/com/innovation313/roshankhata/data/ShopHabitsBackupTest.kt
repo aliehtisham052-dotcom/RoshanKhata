@@ -67,6 +67,49 @@ class ShopHabitsBackupTest {
     }
 
     @Test
+    fun `a computer's card, poster and invoice choices come back on another computer, and a phone passes over them`() = moneyBook { dao, _ ->
+        val dir = Files.createTempDirectory("rk-habits").toFile()
+        val from = File(dir, "old").apply { mkdirs() }; val to = File(dir, "new").apply { mkdirs() }
+        try {
+            File(from, "card_b1.properties").writeText("template=4\nen_owner=Kamran\nlogo=false\nsaved=C\\:\\\\pics\n")
+            File(from, "poster_b1.properties").writeText("occasion=hours\nopens=8\\:30\n")
+            File(from, "app.properties").writeText("invoice_tax=false\ninvoice_note=true\ninvoice_tax_b2=true\ntheme=DARK\napp_lock_hash=abc\n")
+            val old = FileShopSettings(File(from, "shop.properties"))
+            val text = export(dao, old, secrets = true)
+            assertFalse("another setting of the computer", text.contains("app_lock_hash") || text.contains("DARK"))
+            assertFalse("not in a helper's copy", export(dao, old, secrets = false).contains("Kamran"))
+            assertTrue("the check sum covers them", BackupCodec.parseText(text.replace("Kamran", "Kamrun")).first is BackupCodec.ImportResult.Failed)
+            val profile = BackupCodec.parseText(text).second!!.businessProfile!!
+
+            // The new computer keeps this shop as its third, and has settings of its own.
+            File(to, "app.properties").writeText("theme=LIGHT\ninvoice_tax=true\n")
+            File(to, "card_b3.properties").writeText("template=9\nweb=demo.example\n")
+            val before = DeskChoices.restored.value
+            BackupCodec.restoreProfile(FileShopSettings(File(to, "shop_b3.properties")), profile)
+            fun props(name: String) = java.util.Properties().apply { File(to, name).reader(Charsets.UTF_8).use { load(it) } }
+            val app = props("app.properties")
+            assertEquals("LIGHT", app.getProperty("theme"))
+            assertEquals("Business 1's own stays", "true", app.getProperty("invoice_tax"))
+            assertEquals("false", app.getProperty("invoice_tax_b3"))
+            assertEquals("true", app.getProperty("invoice_note_b3"))
+            assertNull(app.getProperty("invoice_tax_b2"))
+            val card = props("card_b3.properties")
+            assertEquals(listOf("4", "Kamran", "false", "demo.example"), listOf("template", "en_owner", "logo", "web").map { card.getProperty(it) })
+            assertEquals("8:30", props("poster_b3.properties").getProperty("opens"))
+            assertEquals("open forms read again", before + 1, DeskChoices.restored.value)
+
+            // The phone reads only its own names, and the computer only its own.
+            assertTrue(profile.habits!!.files.keys.none { it in ShopHabits.FILES })
+            FileShopSettings(File(to, "shop_b3.properties")).setHabits(history)
+            assertEquals("4", props("card_b3.properties").getProperty("template"))
+            assertEquals("false", props("app.properties").getProperty("invoice_tax_b3"))
+            // An older backup says nothing of them: nothing changes.
+            FileShopSettings(File(to, "shop_b3.properties")).setHabits(ShopHabits())
+            assertEquals("4", props("card_b3.properties").getProperty("template"))
+        } finally { dir.deleteRecursively() }
+    }
+
+    @Test
     fun `a shop finds its own keys under another number, and no path or strange value travels`() {
         assertEquals("fields_#", ShopHabits.carried("fields_1", 1))
         assertEquals("as_video", ShopHabits.carried("as_video", 1))

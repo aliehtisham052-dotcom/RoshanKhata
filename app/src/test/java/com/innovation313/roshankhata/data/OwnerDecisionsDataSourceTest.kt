@@ -42,6 +42,14 @@ class OwnerDecisionsDataSourceTest {
         assertTrue(AppSource.body(AppSource.text("data/WarisAndroid.kt"), "private suspend fun ownerSteps(").contains("if (owner.asking()?.left == true) return"))
     }
 
+    @Test fun `the phone another one took over from says so once on Home`() {
+        val home = AppSource.text("ui/WarisAsk.kt")
+        assertTrue(AppSource.body(home, "fun onHome(").contains("!watching.restored && !watching.told) tellMoved(activity)"))
+        val tell = AppSource.body(home, "private fun tellMoved(")
+        assertTrue(tell.contains("R.string.waris_ask_moved"))
+        assertTrue(tell.contains("movedTold()"))
+    }
+
     @Test fun `an heir's request reaches the phone by push, and the token stays while heirs are looked after`() {
         assertTrue(AppSource.text("data/WakeService.kt").contains("\"rk-waris\" -> PushWake.heirAsked("))
         val off = AppSource.body(AppSource.text("data/PushWake.kt"), "fun off(")

@@ -76,12 +76,11 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <com.innovation313.roshankhata.ui.WholeTextView
                 android:id="@+id/tvSaleChange"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:maxLines="1"
                 android:textColor="@color/gold_ink"
                 android:textSize="22sp"
                 android:textStyle="bold" />

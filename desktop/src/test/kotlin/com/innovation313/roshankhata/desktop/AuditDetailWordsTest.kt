@@ -13,7 +13,7 @@ class AuditDetailWordsTest {
     @Test
     fun `each code this page writes has its word`() {
         val t = DeskSource.text("EntryReceipt.kt")
-        assertTrue(t.contains("e.id, \"signature\")") && t.contains("e.id, \"season\")"))
+        assertTrue(t.contains("e.id, \"signature\")") && t.contains("dao.setEntrySeasonAudited(e.id,"))   // the season's row is written with it, in the book (BC-2503)
         assertEquals(W.sig_label, auditCodeWord("signature"))
         assertEquals(W.tile_seasons, auditCodeWord("season"))
         assertNull(auditCodeWord("Kamran"))

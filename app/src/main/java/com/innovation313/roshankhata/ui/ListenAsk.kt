@@ -17,10 +17,11 @@ import com.innovation313.roshankhata.R
  */
 object ListenAsk {
 
-    /** [typeWords]: the second button's words. */
+    /** [typeWords]: the second button's words. [body]: the question itself; another one where the phone does hear the language by itself. */
     fun show(
         activity: Activity,
         typeWords: Int = R.string.hudhud_listen_ask_type,
+        body: Int = R.string.hudhud_listen_ask_body,
         onYes: () -> Unit,
         onNo: () -> Unit,
         onCancel: () -> Unit
@@ -29,7 +30,7 @@ object ListenAsk {
         var answered = false
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.hudhud_listen_ask_title)
-            .setMessage(R.string.hudhud_listen_ask_body)
+            .setMessage(body)
             .setPositiveButton(R.string.hudhud_listen_ask_online) { _, _ ->
                 answered = true
                 onYes()

@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.content.ContextCompat
@@ -95,16 +96,16 @@ object LogoDesigns {
         c.drawCircle(500f, 500f, 480f, fill(s.palette.fill))
         c.drawCircle(500f, 500f, 440f, stroke(s.palette.accent, 14f))
         picture(context, c, s.trade, 500f, 300f, 230f, s.palette.accent)
-        mainText(c, s, f, 500f, 600f, 640f, 120f, s.palette.ink)
+        mainText(c, s, f, 500f, 600f, 640f, 120f, s.palette.ink, Room(436f, 744f, 416f))
         line(c, s.tagline.uppercase(), 500f, 790f, 560f, 40f, s.palette.accent, f.sans, spacing = 0.12f)
     }
 
     private fun monogram(c: Canvas, s: Spec, f: Fonts) {
         c.drawRoundRect(RectF(40f, 40f, 960f, 960f), 200f, 200f, fill(s.palette.fill))
         c.drawRoundRect(RectF(80f, 80f, 920f, 920f), 170f, 170f, stroke(s.palette.accent, 8f))
-        line(c, letters(s.name), 500f, 560f, 640f, 380f, s.palette.accent, f.serif)
+        line(c, letters(s.name), 500f, 560f, 640f, 380f, s.palette.accent, f.serif, room = Room(130f, 622f))
         c.drawRect(330f, 640f, 670f, 652f, fill(s.palette.accent))
-        line(c, s.name.uppercase(), 500f, 740f, 680f, 64f, s.palette.ink, f.sans, spacing = 0.08f)
+        line(c, s.name.uppercase(), 500f, 740f, 680f, 64f, s.palette.ink, f.sans, spacing = 0.08f, room = Room(666f, 776f))
         line(c, s.tagline, 500f, 820f, 640f, 40f, s.palette.accent, f.sans)
     }
 
@@ -122,10 +123,11 @@ object LogoDesigns {
         c.drawPath(outer, fill(s.palette.fill))
         c.drawPath(inner, stroke(s.palette.accent, 12f))
         picture(context, c, s.trade, 500f, 330f, 220f, s.palette.accent)
-        mainText(c, s, f, 500f, 610f, 560f, 104f, s.palette.ink)
+        // Eighteen higher and the trade's line four lower (23 Dec 2026): the two stood so close they read as one.
+        mainText(c, s, f, 500f, 592f, 560f, 104f, s.palette.ink, Room(456f, 720f))
         // The shield narrows towards its point: at 752 its inner line is 248 either side of the middle, so the trade's
         // line keeps to 360 and shrinks to fit (10 Nov 2026, the owner's photo: at 780 and 440 wide it ran into the edge).
-        line(c, s.tagline.uppercase(), 500f, 752f, 360f, 34f, s.palette.accent, f.sans, spacing = 0.1f)
+        line(c, s.tagline.uppercase(), 500f, 756f, 360f, 34f, s.palette.accent, f.sans, spacing = 0.1f)
     }
 
     private fun seal(context: Context, c: Canvas, s: Spec, f: Fonts) {
@@ -162,17 +164,22 @@ object LogoDesigns {
         c.drawRoundRect(RectF(110f, 330f, 450f, 670f), 70f, 70f, fill(s.palette.fill))
         picture(context, c, s.trade, 280f, 500f, 220f, s.palette.accent)
         val top = if (s.show == Show.URDU && !s.urduName.isNullOrBlank()) s.urduName else s.name
-        val two = split(top)
+        // An Urdu name is one line: Nastaliq's own slope fills the height of two.
+        val two = if (s.show == Show.URDU && !s.urduName.isNullOrBlank()) top to null else split(top)
         val face = if (s.show == Show.URDU && !s.urduName.isNullOrBlank()) f.urdu else f.sansBold
-        lineStart(c, two.first, 490f, if (two.second == null) 510f else 470f, 420f, 96f, s.palette.fill, face)
-        two.second?.let { lineStart(c, it, 490f, 570f, 420f, 72f, s.palette.fill, face) }
+        if (latin(top)) {
+            lineStart(c, two.first, 490f, if (two.second == null) 510f else 470f, 420f, 96f, s.palette.fill, face)
+            two.second?.let { lineStart(c, it, 490f, 570f, 420f, 72f, s.palette.fill, face) }
+        } else rows(c, listOfNotNull(
+            Row(two.first, if (two.second == null) 510f else 470f, 96f), two.second?.let { Row(it, 570f, 72f) }
+        ), Room(286f, 606f), text(s.palette.fill, 96f, face).apply { textAlign = Paint.Align.LEFT }, 490f, 420f)
         lineStart(c, s.tagline, 490f, 640f, 420f, 34f, 0xFF5F5E5A.toInt(), f.sans)
     }
 
     private fun urdu(c: Canvas, s: Spec, f: Fonts) {
         c.drawCircle(500f, 500f, 480f, fill(s.palette.fill))
         c.drawCircle(500f, 500f, 440f, stroke(s.palette.accent, 12f))
-        line(c, s.urduName.orEmpty(), 500f, 560f, 700f, 150f, s.palette.ink, f.urdu)
+        line(c, s.urduName.orEmpty(), 500f, 560f, 700f, 150f, s.palette.ink, f.urdu, room = Room(100f, 632f, 416f))
         c.drawRect(380f, 650f, 620f, 660f, fill(s.palette.accent))
         line(c, s.tagline, 500f, 740f, 560f, 40f, s.palette.accent, f.sans)
     }
@@ -181,7 +188,7 @@ object LogoDesigns {
         c.drawRoundRect(RectF(40f, 40f, 960f, 960f), 260f, 260f, fill(s.palette.fill))
         val big = if (s.show == Show.URDU && !s.urduName.isNullOrBlank()) s.urduName else letters(s.name)
         val face = if (s.show == Show.URDU && !s.urduName.isNullOrBlank()) f.urdu else f.sansBold
-        line(c, big, 500f, 560f, 720f, 340f, s.palette.ink, face)
+        line(c, big, 500f, 560f, 720f, 340f, s.palette.ink, face, room = Room(140f, 664f))
         line(c, s.name.uppercase(), 500f, 740f, 680f, 58f, s.palette.accent, f.sans, spacing = 0.12f)
     }
 
@@ -189,21 +196,25 @@ object LogoDesigns {
         c.drawCircle(500f, 500f, 470f, fill(Color.WHITE))
         c.drawCircle(500f, 500f, 460f, stroke(s.palette.fill, 22f))
         picture(context, c, s.trade, 500f, 310f, 230f, s.palette.fill)
-        mainText(c, s, f, 500f, 610f, 640f, 116f, s.palette.fill)
+        mainText(c, s, f, 500f, 610f, 640f, 116f, s.palette.fill, Room(446f, 744f, 430f))
         line(c, s.tagline.uppercase(), 500f, 790f, 560f, 40f, 0xFF5F5E5A.toInt(), f.sans, spacing = 0.12f)
     }
 
     // ---------- pieces ----------
 
     /** The big words of a medallion: the name in up to two lines, the letters, or the Urdu name. */
-    private fun mainText(c: Canvas, s: Spec, f: Fonts, cx: Float, y: Float, maxW: Float, size: Float, colour: Int) {
+    private fun mainText(c: Canvas, s: Spec, f: Fonts, cx: Float, y: Float, maxW: Float, size: Float, colour: Int, room: Room) {
         when {
-            s.show == Show.URDU && !s.urduName.isNullOrBlank() -> line(c, s.urduName, cx, y + size * 0.3f, maxW, size * 1.15f, colour, f.urdu)
-            s.show == Show.LETTERS -> line(c, letters(s.name), cx, y + size * 0.45f, maxW, size * 1.9f, colour, f.serif)
+            s.show == Show.URDU && !s.urduName.isNullOrBlank() -> line(c, s.urduName, cx, y + size * 0.3f, maxW, size * 1.15f, colour, f.urdu, room = room)
+            s.show == Show.LETTERS -> line(c, letters(s.name), cx, y + size * 0.45f, maxW, size * 1.9f, colour, f.serif, room = room)
             else -> {
                 val (a, b) = split(s.name.uppercase())
-                if (b == null) line(c, a, cx, y + size * 0.35f, maxW, size, colour, f.sansBold, spacing = 0.04f)
-                else {
+                if (b == null) line(c, a, cx, y + size * 0.35f, maxW, size, colour, f.sansBold, spacing = 0.04f, room = room)
+                else if (!latin(a + b)) {
+                    // The two lines of the name share the room between the picture and the trade's line.
+                    rows(c, listOf(Row(a, y, size), Row(b, y + size * 0.95f, size * 0.62f)), room,
+                        text(colour, size, f.sansBold).apply { textAlign = Paint.Align.CENTER }, cx, maxW)
+                } else {
                     line(c, a, cx, y, maxW, size, colour, f.sansBold, spacing = 0.04f)
                     line(c, b, cx, y + size * 0.95f, maxW, size * 0.62f, colour, f.sansBold, spacing = 0.16f)
                 }
@@ -227,12 +238,85 @@ object LogoDesigns {
         d.draw(c)
     }
 
-    /** One centred line, made smaller until it fits [maxW]. */
-    private fun line(c: Canvas, t: String, cx: Float, baseline: Float, maxW: Float, size: Float, colour: Int, face: Typeface, spacing: Float = 0f) {
+    // ---------- where the ink stands (BC-2881, 23 Dec 2026) ----------
+
+    /**
+     * The room a name has: between what stands over it and what stands under it, and inside a ring of [radius] about the
+     * middle. The designs were measured in Latin capitals. An Urdu name in Nastaliq climbs more than twice its size: it was
+     * drawn over the shop's picture and into the gold ring, and its two lines through each other.
+     */
+    private class Room(val top: Float, val bottom: Float, val radius: Float = 0f)
+
+    private class Row(val words: String, val baseline: Float, val size: Float)
+
+    private const val AIR = 12f
+
+    /** Plain Latin is drawn where it was designed; every other script is placed by its own ink. */
+    private fun latin(t: String): Boolean = t.all { it.code < 0x0250 || !it.isLetter() }
+
+    /** One centred line, made smaller until it fits [maxW] (and, when it is not Latin, its [room]). */
+    private fun line(
+        c: Canvas, t: String, cx: Float, baseline: Float, maxW: Float, size: Float, colour: Int, face: Typeface,
+        spacing: Float = 0f, room: Room? = null
+    ) {
         if (t.isBlank()) return
         val p = text(colour, size, face).apply { letterSpacing = spacing; textAlign = Paint.Align.CENTER }
+        if (room != null && !latin(t)) { rows(c, listOf(Row(t, baseline, size)), room, p, cx, maxW); return }
         while (p.measureText(t) > maxW && p.textSize > 18f) p.textSize -= 2f
         c.drawText(t, cx, baseline, p)
+    }
+
+    /**
+     * [rows] one under the other in [room]: where they were designed when their ink has its room there, else a step smaller
+     * at a time, moved no further than it must be. [x] is the middle of the lines, or their left edge when [p] starts there.
+     */
+    private fun rows(c: Canvas, rows: List<Row>, room: Room, p: Paint, x: Float, maxW: Float) {
+        val ink = List(rows.size) { Rect() }
+        val sizes = FloatArray(rows.size)
+        val at = FloatArray(rows.size)
+        var scale = 1f
+        while (true) {
+            rows.forEachIndexed { i, r ->
+                p.textSize = r.size * scale
+                while (wide(p, r.words) > maxW && p.textSize > 18f) p.textSize -= 2f
+                sizes[i] = p.textSize
+                at[i] = r.baseline
+                p.getTextBounds(r.words, 0, r.words.length, ink[i])
+            }
+            if (scale > 0.4f && !stands(ink, at, room, x, p.textAlign)) {
+                // As near to where it was designed as its room allows: down from what is over it, then up from what is under.
+                rows.indices.forEach { i -> at[i] = maxOf(at[i], (if (i == 0) room.top else at[i - 1] + ink[i - 1].bottom + AIR) - ink[i].top) }
+                val over = at.last() + ink.last().bottom - room.bottom
+                if (over > 0f) rows.indices.forEach { i -> at[i] -= over }
+                if (!stands(ink, at, room, x, p.textAlign)) { scale -= 0.04f; continue }
+            }
+            break
+        }
+        rows.forEachIndexed { i, r ->
+            p.textSize = sizes[i]
+            // A Nastaliq letter reaches back past the start of its line.
+            val from = if (p.textAlign == Paint.Align.LEFT) x - minOf(0, ink[i].left) else x
+            c.drawText(r.words, from, at[i], p)
+        }
+    }
+
+    /** A Nastaliq word's ink is wider than its advance. */
+    private fun wide(p: Paint, t: String): Float =
+        maxOf(p.measureText(t), Rect().also { p.getTextBounds(t, 0, t.length, it) }.width().toFloat())
+
+    private fun stands(ink: List<Rect>, at: FloatArray, room: Room, x: Float, align: Paint.Align): Boolean {
+        for (i in ink.indices) {
+            val top = at[i] + ink[i].top
+            val bottom = at[i] + ink[i].bottom
+            if (top < room.top || bottom > room.bottom) return false
+            if (i > 0 && top < at[i - 1] + ink[i - 1].bottom + AIR) return false
+            if (room.radius > 0f && align == Paint.Align.CENTER) {
+                val half = ink[i].width() / 2f + kotlin.math.abs(x - 500f)
+                val far = maxOf(kotlin.math.abs(top - 500f), kotlin.math.abs(bottom - 500f))
+                if (half * half + far * far > room.radius * room.radius) return false
+            }
+        }
+        return true
     }
 
     /** One line from a starting x, made smaller until it fits [maxW]. */

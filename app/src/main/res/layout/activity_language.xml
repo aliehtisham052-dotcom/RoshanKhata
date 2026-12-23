@@ -79,7 +79,6 @@
                 android:id="@+id/langStepDots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
                 android:layoutDirection="ltr"
                 android:orientation="horizontal"
                 android:visibility="gone" />

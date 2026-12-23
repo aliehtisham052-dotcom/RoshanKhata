@@ -1,512 +1,607 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Hudhud's voice (13-14 Nov 2026, ui/HudhudVoiceSheet; the owner: "do teen qism ki awaaz… professionally", "cartoonish,
-  interacting awaaz"): what he calls the owner, how he speaks (five styles as chips, the pace on a slider), which of the
-  phone's own voices, how he says his name and Alhamdulillah (each heard when chosen), his little bird calls, a sample,
-  how he listens, and the testing tools folded away. A stack, one control a row (lesson 58: a 360 dp phone at 150% text
-  in the long languages); the choices are chips, which wrap onto as many lines as their words need.
+  Hudhud's settings (13-14 Nov 2026; put in order 23 Dec 2026 after the owner's three pictures, ui/HudhudVoiceSheet): the name he
+  calls the owner by; his voice with its sample right there; his bird calls; how he listens; matters of faith; the original voice
+  back; the testing tools. One section a subject, a line between them, the title and its close button always in sight. A stack, one
+  control a row (lesson 58: a 360 dp phone at 150% text in the long languages); the choices are chips, which wrap onto as many
+  lines as their words need.
 -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="10dp">
+
+    <View
+        android:layout_width="44dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_sheet_grabber" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="20dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="20dp">
+        android:paddingEnd="20dp">
 
-        <View
-            android:layout_width="44dp"
-            android:layout_height="5dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_sheet_grabber" />
+        <TextView
+            android:id="@+id/tvHudVoiceTitle"
+            android:accessibilityHeading="true"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/hudhud_voice_title"
+            android:textAlignment="viewStart"
+            android:textColor="@color/ink"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnHudVoiceClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:scaleType="center"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/svHudSettings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
+            <!-- What he calls the owner. -->
             <TextView
-                android:id="@+id/tvHudVoiceTitle"
-                android:layout_width="0dp"
+                android:accessibilityHeading="true"
+                android:labelFor="@+id/etHudCallMe"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/hudhud_voice_title"
+                android:layout_marginTop="4dp"
+                android:text="@string/hudhud_call_me"
                 android:textAlignment="viewStart"
                 android:textColor="@color/ink"
-                android:textSize="20sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
-            <ImageButton
-                android:id="@+id/btnHudVoiceClose"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/close"
-                android:scaleType="center"
-                android:src="@drawable/ic_close" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/hudhud_voice_help"
-            android:textAlignment="viewStart"
-            android:textColor="@color/text_muted"
-            android:textSize="14sp" />
-
-        <!-- What he calls the owner. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/hudhud_call_me"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/etHudCallMe"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_hudhud_field"
-            android:hint="@string/hudhud_call_me_hint"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="textPersonName|textCapWords"
-            android:maxLength="30"
-            android:maxLines="1"
-            android:minHeight="52dp"
-            android:paddingStart="18dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="18dp"
-            android:paddingBottom="10dp"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/text_muted"
-            android:textSize="16sp" />
-
-        <!-- How he speaks: Professional (the phone's voice as it is), Gentle, Lively, Serious, Cartoon. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/hudhud_style"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cgHudStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:selectionRequired="true"
-            app:singleSelection="true" />
-
-        <!-- His pace, a step of a tenth between slow and quick; heard when the finger lifts. The mark is the night-aware
-             green, never the fill green (lesson 60). -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
+            <EditText
+                android:id="@+id/etHudCallMe"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/hudhud_pace"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_hudhud_field"
+                android:hint="@string/hudhud_call_me_hint"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="30"
+                android:maxLines="1"
+                android:minHeight="52dp"
+                android:paddingStart="18dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="10dp"
                 android:textAlignment="viewStart"
                 android:textColor="@color/ink"
-                android:textSize="15sp"
+                android:textColorHint="@color/text_muted"
+                android:textSize="16sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/page_line" />
+
+            <!-- His voice, whole: which of the phone's voices, how he speaks (five styles), his pace, and the sample that lets it all be
+                 heard; a word he says wrongly is put right in the fold under it. -->
+            <TextView
+                android:accessibilityHeading="true"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/hudhud_voice_choice"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvHudPaceValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/hudhud_voice_note"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgHudVoices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <TextView
+                android:id="@+id/tvHudNoVoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/hudhud_voice_none_here"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHudMoreVoices"
+                style="@style/PosterTextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:textColor="@color/text_muted"
-                android:textDirection="ltr"
-                android:textSize="15sp" />
-        </LinearLayout>
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/slHudPace"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/hudhud_pace"
-            android:stepSize="0.1"
-            android:valueFrom="0.6"
-            android:valueTo="1.5"
-            app:haloColor="@color/hairline"
-            app:thumbColor="@color/brand_green_text"
-            app:tickVisible="false"
-            app:trackColorActive="@color/brand_green_text"
-            app:trackColorInactive="@color/hairline" />
-
-        <!-- Which of the phone's own voices. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/hudhud_voice_choice"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cgHudVoices"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:selectionRequired="true"
-            app:singleSelection="true" />
-
-        <TextView
-            android:id="@+id/tvHudNoVoice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/hudhud_voice_none_here"
-            android:textAlignment="viewStart"
-            android:textColor="@color/text_muted"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHudMoreVoices"
-            style="@style/BackupOutlineButton"
-            android:layout_marginTop="10dp"
-            android:text="@string/hudhud_voice_more" />
-
-        <!-- How he says his own name (13 Nov 2026, the owner: "apna naam bhi sahi tarah nahi bolta"): the ways his
-             name can be written for the voice, each heard when chosen (HudhudSay.nameWays). Shown once the phone has a
-             voice to hear them in, and only for a language that has more than one way. -->
-        <LinearLayout
-            android:id="@+id/llHudName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/hudhud_name_say"
-                android:textAlignment="viewStart"
-                android:textColor="@color/ink"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/hudhud_name_say_help"
-                android:textAlignment="viewStart"
-                android:textColor="@color/text_muted"
-                android:textSize="14sp" />
+                android:gravity="center_vertical|start"
+                android:minHeight="48dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="12dp"
+                android:text="@string/hudhud_voice_more"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:icon="@drawable/ic_download"
+                app:iconPadding="8dp"
+                app:iconTint="@color/brand_green_text" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/cgHudNameWay"
+            <TextView
+                android:accessibilityHeading="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:selectionRequired="true"
-                app:singleSelection="true" />
-        </LinearLayout>
-
-        <!-- How he says Alhamdulillah (14 Nov 2026, the owner: the phone's voice read it wrongly): shown only for a
-             language that has more than one way (HudhudPronounce.ways); each is heard in a sentence when chosen. -->
-        <LinearLayout
-            android:id="@+id/llHudPron"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/hudhud_pron_say"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/hudhud_style"
                 android:textAlignment="viewStart"
                 android:textColor="@color/ink"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/hudhud_pron_help"
-                android:textAlignment="viewStart"
-                android:textColor="@color/text_muted"
                 android:textSize="14sp" />
 
             <com.google.android.material.chip.ChipGroup
-                android:id="@+id/cgHudPronWay"
+                android:id="@+id/cgHudStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="2dp"
                 app:selectionRequired="true"
                 app:singleSelection="true" />
-        </LinearLayout>
 
-        <!-- Matters of faith and his own story (22 Dec 2026, FaithMode): off, a Personal tab, or in full; this phone's own choice. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/hudhud_faith_mode_title"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/hudhud_faith_mode_help"
-            android:textAlignment="viewStart"
-            android:textColor="@color/text_muted"
-            android:textSize="14sp" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cgHudFaith"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:selectionRequired="true"
-            app:singleSelection="true" />
-
-        <!-- His little bird calls (14 Nov 2026): a trill before he speaks, a call when he starts listening, a bright
-             one before good news. On by themselves with the Cartoon style; the switch is the owner's last word. A tap
-             on a chip plays that call whether the switch is on or not. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/hudhud_chirps_title"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/swHudChirps"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:minHeight="48dp"
-            android:text="@string/hudhud_chirps_switch"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cgHudCalls"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHudSample"
-            style="@style/BackupPrimaryButton"
-            android:layout_marginTop="18dp"
-            android:text="@string/hudhud_voice_try"
-            app:icon="@drawable/ic_volume_on" />
-
-        <!-- How he listens. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="@string/hudhud_listen_title"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvHudListen"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:accessibilityLiveRegion="polite"
-            android:textAlignment="viewStart"
-            android:textColor="@color/text_muted"
-            android:textSize="14sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHudListen"
-            style="@style/BackupOutlineButton"
-            android:layout_marginTop="10dp"
-            android:visibility="gone" />
-
-        <!-- Only on this phone (16 Nov 2026, audit T14): the words are made out by the phone's own recogniser, never an
-             online one. Off by default. -->
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/swHudLocalEars"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:minHeight="48dp"
-            android:text="@string/hudhud_listen_local_switch"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/hudhud_listen_local_help"
-            android:textAlignment="viewStart"
-            android:textColor="@color/text_muted"
-            android:textSize="14sp" />
-
-        <!-- The testing tools, folded away (14 Nov 2026): the owner's check of a test build (HudhudCheck) — right or
-             wrong under every answer, the counts, the list shared or cleared. Off by default; kept on this phone only. -->
-        <LinearLayout
-            android:id="@+id/rowHudTools"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvHudToolsTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/hudhud_tools_title"
-                android:textAlignment="viewStart"
-                android:textColor="@color/ink"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <ImageView
-                android:id="@+id/ivHudToolsChevron"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="12dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_chevron_down"
-                android:tint="@color/ink" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/llHudTools"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <!-- The check itself is a test build's and the owner's alone (HudhudCheck.available, mayUse). -->
+            <!-- A step of a tenth between slow and quick; heard when the finger lifts. The mark is the night-aware green, never the
+                 fill green (lesson 60). -->
             <LinearLayout
-                android:id="@+id/llHudCheck"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="match_parent"
+                    android:accessibilityHeading="true"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/hudhud_check_title"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/hudhud_pace"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvHudPaceValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textColor="@color/text_muted"
+                    android:textDirection="ltr"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slHudPace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/hudhud_pace"
+                android:stepSize="0.1"
+                android:valueFrom="0.6"
+                android:valueTo="1.5"
+                app:haloColor="@color/hairline"
+                app:thumbColor="@color/brand_green_text"
+                app:tickVisible="false"
+                app:trackColorActive="@color/brand_green_text"
+                app:trackColorInactive="@color/hairline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHudSample"
+                style="@style/BackupPrimaryButton"
+                android:layout_marginTop="8dp"
+                android:text="@string/hudhud_voice_try"
+                app:icon="@drawable/ic_volume_on" />
+
+            <!-- His own name and Alhamdulillah, each in the ways this language's voice can be given them (HudhudSay.nameWays,
+                 HudhudPronounce.ways). A way is a number: its spelling is made for the engine's ear and is never shown (BC-2729).
+                 Shown once the phone has a voice to hear them in, each only where there is more than one way. -->
+            <LinearLayout
+                android:id="@+id/rowHudSay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvHudSayTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/hudhud_say_title"
                     android:textAlignment="viewStart"
                     android:textColor="@color/ink"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/swHudCheck"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:minHeight="48dp"
-                    android:text="@string/hudhud_check_switch"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/ink"
-                    android:textSize="14sp" />
+                <ImageView
+                    android:id="@+id/ivHudSayChevron"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_down"
+                    android:tint="@color/ink" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llHudSay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <TextView
-                    android:id="@+id/tvHudCheckCount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/hudhud_say_help"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_muted"
                     android:textSize="14sp" />
 
                 <LinearLayout
-                    android:id="@+id/llHudCheckButtons"
+                    android:id="@+id/llHudName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnHudCheckShare"
-                        style="@style/BackupOutlineButton"
-                        android:layout_width="0dp"
+                    <TextView
+                        android:accessibilityHeading="true"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/hudhud_check_share" />
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/hudhud_name_say"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/ink"
+                        android:textSize="14sp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnHudCheckClear"
-                        style="@style/BackupOutlineButton"
-                        android:layout_width="0dp"
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/cgHudNameWay"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:text="@string/hudhud_check_clear" />
+                        android:layout_marginTop="2dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/llHudPron"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:accessibilityHeading="true"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/hudhud_pron_say"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/ink"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/cgHudPronWay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- The mic report (7 Dec 2026): what the microphone did in the last listenings, in memory only, to copy. -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/page_line" />
+
+            <!-- His little bird calls (HudhudChirp): on by themselves with the Cartoon style; the switch is the owner's last word. A tap
+                 on a chip plays that call whether the switch is on or not. -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swHudChirps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="@string/hudhud_chirps_title"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/hudhud_mic_report"
+                android:text="@string/hudhud_chirps_switch"
                 android:textAlignment="viewStart"
-                android:textColor="@color/ink"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnHudMicReport"
-                style="@style/BackupOutlineButton"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgHudCalls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/page_line" />
+
+            <!-- How he listens. The switch is on until the owner has said yes to Google (D10). What the choice does on
+                 THIS phone stands right under it. -->
+            <TextView
+                android:accessibilityHeading="true"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/hudhud_listen_title"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swHudLocalEars"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:minHeight="48dp"
+                android:text="@string/hudhud_listen_local_switch"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvHudListen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHudListen"
+                style="@style/BackupOutlineButton"
+                android:layout_marginTop="10dp"
+                android:visibility="gone" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/page_line" />
+
+            <!-- Matters of faith and his own story (FaithMode): off, a Personal tab, or in full; this phone's own choice. -->
+            <TextView
+                android:accessibilityHeading="true"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/hudhud_faith_mode_title"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/hudhud_faith_choose"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgHudFaith"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <TextView
+                android:id="@+id/tvHudFaithLine"
+                android:accessibilityLiveRegion="polite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/page_line" />
+
+            <!-- Back to the voice he came with, asked first; the name, the faith choice and how he listens stay. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHudReset"
+                style="@style/PosterTextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="@string/hudhud_mic_report" />
+                android:gravity="center_vertical|start"
+                android:minHeight="48dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="12dp"
+                android:text="@string/hudhud_reset"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:icon="@drawable/ic_undo"
+                app:iconPadding="8dp"
+                app:iconTint="@color/brand_green_text" />
+
+            <!-- The testing tools, folded away (14 Nov 2026). A build without the check has the mic report alone, and the row opens it. -->
+            <LinearLayout
+                android:id="@+id/rowHudTools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvHudToolsTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/hudhud_tools_title"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/ivHudToolsChevron"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_down"
+                    android:tint="@color/ink" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llHudTools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- The check itself is a test build's and the owner's alone (HudhudCheck.available, mayUse). -->
+                <LinearLayout
+                    android:id="@+id/llHudCheck"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:accessibilityHeading="true"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/hudhud_check_title"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/ink"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/swHudCheck"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:minHeight="48dp"
+                        android:text="@string/hudhud_check_switch"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/ink"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvHudCheckCount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/text_muted"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:id="@+id/llHudCheckButtons"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHudCheckShare"
+                            style="@style/BackupOutlineButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/hudhud_check_share" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHudCheckClear"
+                            style="@style/BackupOutlineButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:text="@string/hudhud_check_clear" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- The mic report (7 Dec 2026): what the microphone did in the last listenings, in memory only, to copy. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHudMicReport"
+                    style="@style/BackupOutlineButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/hudhud_mic_report" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

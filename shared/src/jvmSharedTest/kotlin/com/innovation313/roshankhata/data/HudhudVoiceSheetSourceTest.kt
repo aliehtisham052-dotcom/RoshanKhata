@@ -140,14 +140,53 @@ class HudhudVoiceSheetSourceTest {
     @Test fun `in the background the conversation ends, the microphone is let go and the focus is given back`() {
         assertTrue(body(sheet, "start").contains("host.lifecycle.addObserver(lifeWatch)"))
         assertTrue(body(sheet, "close").contains("host.lifecycle.removeObserver(lifeWatch)"))
-        val watch = sheet.substring(sheet.indexOf("val lifeWatch"), sheet.indexOf("val lifeWatch") + 400)
-        assertTrue(watch.contains("Lifecycle.Event.ON_STOP -> inBackground()") && watch.contains("Lifecycle.Event.ON_RESUME -> refresh()"))
+        val watch = sheet.substring(sheet.indexOf("val lifeWatch"), sheet.indexOf("val lifeWatch") + 500)
+        assertTrue(watch.contains("Lifecycle.Event.ON_STOP -> inBackground()") && watch.contains("Lifecycle.Event.ON_RESUME -> { view.removeCallbacks(awayTooLong); refresh() }"))
         val bg = body(sheet, "inBackground")
         for (k in listOf("endConversation(END_NOT_REOPENED)", "ears.open -> ears.stop()", "ears.cancel(HudhudEars.CANCEL_BACKGROUND)", "focus.release()"))
             assertTrue(k, bg.contains(k))
+        // BC-2741: he does not talk on over the owner's music once he is left. He may finish only while he is really heard, the sound is
+        // his and the shade shows him with its stop, and never past the limit; the sound is given back only once he is quiet.
+        assertTrue(Regex("if \\(sounding && focus\\.granted\\) \\{[\\s\\S]*sign\\.standing[\\s\\S]*!up[\\s\\S]*stopSpeaking\\(\\)[\\s\\S]*awayTooLong, SpeakingSign\\.AWAY_MS\\)[\\s\\S]*\\} else \\{\\s*stopSpeaking\\(\\)").containsMatchIn(bg))
+        assertTrue(bg.contains("if (!sounding) focus.release()"))
         // The halo's frame clock stops with the window, not only with the view.
         assertTrue(body(ring, "onWindowVisibilityChanged").contains("syncMotion()"))
         assertTrue(body(ring, "syncMotion").contains("windowVisibility == VISIBLE"))
+    }
+
+    private val sign = read(ui + "SpeakingSign.kt")
+
+    @Test fun `the shade says that he speaks and never what he says`() {
+        // BC-2745: only a kind of answer goes to the shade: the flow has no place for a word, and the sheet gives it none.
+        assertEquals(1, Regex("sign\\.speaking\\(").findAll(sheet).count())
+        assertTrue(sheet.contains("sign.speaking(if (a.money || a.rows.isNotEmpty()) SpeakingFlow.Kind.KHATA else SpeakingFlow.Kind.OTHER, longest)"))
+        assertFalse("no text goes in", Regex("fun (speaking|put)\\([^)]*(String|CharSequence|Answer)").containsMatchIn(sign + read(ui + "SpeakingFlow.kt")))
+        assertEquals("every word is one of the app's fixed ones", setOf("hudhud_name", "hudhud_sign_khata", "hudhud_sign_answer", "hudhud_speaking", "followup_queue_stop", "hudhud_sign_channel", "hudhud_sign_channel_desc"),
+            Regex("R\\.string\\.(\\w+)").findAll(sign).map { it.groupValues[1] }.toSet())
+        assertTrue(sign.contains("setVisibility(Notification.VISIBILITY_PRIVATE)") && sign.contains("setPublicVersion("))
+        for (d in listOf("values", "values-ur", "values-b+ur+Latn", "values-hi", "values-ar", "values-fa", "values-sd", "values-bn", "values-in")) {
+            val words = read("res/$d/strings.xml")
+            for (k in listOf("hudhud_sign_khata", "hudhud_sign_answer")) {
+                val line = Regex("name=\"$k\">([^<]*)<").find(words)!!.groupValues[1]
+                assertFalse("$d $k has a place for a name or a figure", line.contains('%') || line.any { it.isDigit() })
+            }
+        }
+    }
+
+    @Test fun `the shade's sign goes with the voice, makes no sound, and asks for nothing new`() {
+        assertTrue(body(sheet, "hush").contains("sign.quiet()") && body(sheet, "ended").contains("sign.quiet()") && body(sheet, "close").contains("sign.quiet()"))
+        val take = body(sign, "take")
+        assertTrue("the session goes before the notification", take.indexOf("s.release()") in 0 until take.indexOf("cancel(ID)"))
+        assertTrue(sign.contains("IMPORTANCE_LOW") && sign.contains("setSound(null, null)") && sign.contains("enableVibration(false)"))
+        assertTrue(sign.contains("setTimeoutAfter(longestMs)"))
+        val manifest = read("AndroidManifest.xml")
+        assertFalse(manifest.contains("android.permission.FOREGROUND_SERVICE") && !Regex("<uses-permission[^>]*FOREGROUND_SERVICE[^>]*tools:node=\"remove\"").containsMatchIn(manifest))
+        assertTrue(Regex("SpeakingStopReceiver\"\\s*android:exported=\"false\"").containsMatchIn(manifest))
+    }
+
+    @Test fun `every new card is read from its top`() {
+        val show = body(sheet, "show")
+        assertTrue(show.indexOf("scroll.scrollTo(0, 0)") > show.indexOf("last = a"))
     }
 
     @Test fun `the header never changes height from turn to turn`() {
@@ -191,7 +230,7 @@ class HudhudVoiceSheetSourceTest {
         assertFalse("no second way to set the status", sheet.contains("fun setState("))
         val r = body(sheet, "refresh")
         for (k in listOf("look.offer(", "voiceRing.show(shown", "HudhudVoiceMode.status(shown, armed = ears.open || boxUp", "HudhudPose.of(shown, mood", "syncAction()",
-            "focus.hold(HudhudVoiceMode.holdsFocus(shown, conversing, resumed))", "HudhudVoiceMode.speakingNow(talking, voiceJob?.isActive == true, speakJob?.isActive == true, resumed)",
+            "focus.hold(HudhudVoiceMode.holdsFocus(shown, conversing, resumed, sounding))", "HudhudVoiceMode.speakingNow(talking, voiceJob?.isActive == true, speakJob?.isActive == true, resumed)",
             "btnMic.alpha = if (shown == HudhudVoiceMode.Phase.THINKING) THINKING_ALPHA else 1f"))
             assertTrue(k, r.contains(k))
         assertTrue("a refresh that must wait asks again", r.contains("view.postDelayed(lookAgain, wait)"))
@@ -247,7 +286,7 @@ class HudhudVoiceSheetSourceTest {
         val ringAt = layout.indexOf("@+id/hudVoiceRing")
         assertTrue("the halo is drawn first, under the button", ringAt in 0 until layout.indexOf("@+id/btnHudMic"))
         assertTrue(element(layout, "hudVoiceRing").contains("android:importantForAccessibility=\"no\""))
-        assertTrue(ring.contains("BUTTON_SHARE = 56f / 96f"))
+        assertTrue(ring.contains("BUTTON_SHARE = 56f / 76f"))
         // Moves only while something shows, it is on screen and the phone lets things move.
         val motion = body(ring, "syncMotion")
         assertTrue(motion.contains("Motion.enabled(context)") && motion.contains("isAttachedToWindow") && motion.contains("isShown"))

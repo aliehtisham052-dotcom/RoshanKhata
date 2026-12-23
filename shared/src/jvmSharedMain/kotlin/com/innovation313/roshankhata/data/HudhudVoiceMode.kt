@@ -444,10 +444,11 @@ object HudhudVoiceMode {
     /**
      * Whether the phone's audio focus is held (others' music paused, their sounds out of the microphone): only with the app in
      * front ([resumed]) and while the conversation lasts, the microphone listens, or his voice speaks — never for a typed
-     * question only being worked out (thinking, with the voice off), never in the background (8 Dec 2026 review).
+     * question only being worked out (thinking, with the voice off), never in the background (8 Dec 2026 review) but for one case:
+     * while his voice is really heard ([sounding]) the sound stays his, or the owner's music would play over him (BC-2741).
      */
-    fun holdsFocus(shown: Phase, conversing: Boolean, resumed: Boolean): Boolean =
-        resumed && (conversing || shown == Phase.SPEAKING || shown == Phase.LISTENING)
+    fun holdsFocus(shown: Phase, conversing: Boolean, resumed: Boolean, sounding: Boolean = false): Boolean =
+        sounding || (resumed && (conversing || shown == Phase.SPEAKING || shown == Phase.LISTENING))
 
     /**
      * Whether his voice counts as speaking for the look ([phase]'s speaking): the voice is saying an answer ([talking]) or being

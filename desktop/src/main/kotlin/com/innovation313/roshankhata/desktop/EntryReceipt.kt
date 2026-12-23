@@ -38,6 +38,7 @@ import com.innovation313.roshankhata.data.ReceiptGoods
 import com.innovation313.roshankhata.data.SeasonBook
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
@@ -155,7 +156,7 @@ fun EntryReceiptCard(
     run {
         DialogFrame(
             title,
-            subtitle = e?.let { Format.ltr(it.entryNumber) + "  ·  " + Format.dateTime(it.timestamp) },
+            subtitle = e?.let { Format.ltr(it.entryNumber) wideDot Format.dateTime(it.timestamp) },
             onClose = onClose,
             footerStart = {
                 if (e != null && !e.isDeleted) FluentButton(word(W.delete), { if (!owner.isNullOrEmpty()) linkedSaid = true else onDelete(e) }, kind = ButtonKind.DANGER)
@@ -261,7 +262,7 @@ fun EntryReceiptCard(
     if (photo && e != null) PhotoDialog(word(W.bill_photo_label), e.billPhotoPath) { photo = false }
     if (signing && e != null) SignatureDialog(
         title = word(W.sig_title),
-        subtitle = Format.name(partyName) + "  ·  " + word(if (e.isGiven) W.you_gave else W.you_got) + " " + Format.money(e.amount),
+        subtitle = Format.name(partyName) wideDot word(if (e.isGiven) W.you_gave else W.you_got) + " " + Format.money(e.amount),
         onDone = { picture ->
             signing = false
             val replaced = signature != null
@@ -323,7 +324,7 @@ fun EntryReceiptCard(
             choosingSeason = false
             val pick = options[i]
             scope.launch {
-                withContext(Dispatchers.IO) { dao.setEntrySeason(e.id, if (pick == byDate) null else pick.key); runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.ENTRY_EDITED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id, "season") } }
+                withContext(Dispatchers.IO) { dao.setEntrySeasonAudited(e.id, if (pick == byDate) null else pick.key) }
                 version++
                 onChanged()
             }

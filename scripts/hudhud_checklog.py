@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The owner's Hudhud check log, read by class and never copied (Marhala 2 of docs/hudhud-master-plan-v1.md; lesson 120).
 
-What it reads: the list the app shares from More -> Hudhud's voice -> Testing tools -> Share the list
+What it reads: the list the app shares from More -> Hudhud's settings -> Testing tools -> Share the list
 (`HudhudCheck.share`, `CheckLog` in app/src/main/java/com/innovation313/roshankhata/ui/HudhudCheck.kt), exactly as it
 comes off the phone: UTF-8 with a byte-order mark, tab-separated, a header and one row per answer —
 

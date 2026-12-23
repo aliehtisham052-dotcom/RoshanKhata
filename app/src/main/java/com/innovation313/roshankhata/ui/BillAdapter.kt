@@ -55,13 +55,8 @@ class BillAdapter(
         holder.tvNumber.text = b.billNumber.orEmpty()
         holder.tvNumber.visibility = if (b.billNumber.isNullOrBlank()) View.GONE else View.VISIBLE
 
-        holder.tvMeta.text = buildString {
-            append(Format.dateOnly(b.billDate))
-            if (b.itemCount > 0) {
-                append(" · ")
-                append(Digits.quantity(ctx.resources, R.plurals.items_count, b.itemCount, b.itemCount))
-            }
-        }
+        holder.tvMeta.text = Format.dateOnly(b.billDate) dot
+            if (b.itemCount > 0) Digits.quantity(ctx.resources, R.plurals.items_count, b.itemCount, b.itemCount) else null
 
         // Status, truest first, in plain words (4 Nov 2026: "Complete" did not say the bill was paid, or how).
         // Paid at once: how (cash came from the drawer; bank, wallet… did not). Otherwise the LEDGER decides, by the
@@ -95,8 +90,8 @@ class BillAdapter(
             } else {
                 val today = due != null && com.innovation313.roshankhata.data.DayMath.dayNumber(due) ==
                     com.innovation313.roshankhata.data.DayMath.dayNumber(System.currentTimeMillis())
-                holder.tvStatus.text = ctx.getString(R.string.bill_owe_amount, owed) +
-                    if (today) " \u00b7 " + ctx.getString(R.string.due_today) else ""
+                holder.tvStatus.text = ctx.getString(R.string.bill_owe_amount, owed) dot
+                    if (today) ctx.getString(R.string.due_today) else null
                 holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.ink))
             }
         }

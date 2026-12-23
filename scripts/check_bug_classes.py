@@ -102,6 +102,8 @@ def check(rows):
                     failures.append(f"{where}: guard symbol {symbol} is not in {path}")
         if r["class"].startswith("OPEN FAULT:"):
             open_titled.append(r["id"])
+        elif r["class"].startswith("OPEN FAULT"):
+            failures.append(f"{where}: an open fault's class starts 'OPEN FAULT:' with the colon, or it is counted as closed (BC-2608)")
         if r["tests"] == "NONE":
             no_test.append(r["id"])
             if not r["class"].startswith("OPEN FAULT:"):

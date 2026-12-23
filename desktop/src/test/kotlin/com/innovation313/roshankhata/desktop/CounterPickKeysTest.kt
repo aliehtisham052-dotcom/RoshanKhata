@@ -40,7 +40,7 @@ class CounterPickKeysTest {
 
     @Test
     fun `a balance and a round-off keep which way they run (RK-009, RK-210)`() {
-        assertTrue(s.contains("Format.customerBalanceBare(p.balance) + \" · \" + word("))
+        assertTrue(s.contains("Format.customerBalanceBare(p.balance) dot word("))
         assertFalse(s.contains("Format.customerBalance("))
         assertTrue(s.contains("Format.signedIfNegative(draft.totals.roundOff)"))
     }

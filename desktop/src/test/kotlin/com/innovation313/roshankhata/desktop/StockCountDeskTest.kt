@@ -28,6 +28,6 @@ class StockCountDeskTest {
         val pane = paneSource("InventoryPane.kt")
         assertTrue(pane.contains("val seesCost = Access.can(Access.Permission.REPORTS)"))
         assertTrue(pane.contains("if (!seesCost) word(W.cost_owner_only)"))
-        assertTrue(pane.contains("if (seesCost) Text(r.cost?.let") && pane.contains("if (seesCost) Text(r.value?.let"))
+        assertTrue(pane.contains("if (seesCost) MoneyText(r.cost?.let") && pane.contains("if (seesCost) MoneyText(r.value?.let"))
     }
 }

@@ -33,7 +33,7 @@ class OrdersActivity : BaseActivity() {
         orderKeep.clearOnFreshStart(savedInstanceState)
         val startLow = savedInstanceState == null && intent.getBooleanExtra(EXTRA_START_LOW, false)
         findViewById<ComposeView>(R.id.ordersCompose).setContent {
-            RoshanTheme(dark = dark) {
+            RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) {
                     OrdersScreen(dao, shop, itemHint = com.innovation313.roshankhata.data.TradeVocab.itemHint(this@OrdersActivity), startLow = startLow, keep = orderKeep, onSend = { phone, text ->
                         val number = phone?.let { WhatsAppNumber.of(it) }

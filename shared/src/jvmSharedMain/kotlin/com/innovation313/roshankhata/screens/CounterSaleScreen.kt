@@ -62,6 +62,8 @@ import com.innovation313.roshankhata.data.ScaleCode
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
+import com.innovation313.roshankhata.ui.dot
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.LocalWords
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
@@ -174,9 +176,9 @@ fun CounterSaleScreen(
                     matches.forEachIndexed { i, p ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { ring(p) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(p.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(Format.name(p.name), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 val under = listOfNotNull(p.company, onHand[p.id]?.let { "${Calc.trim(it)} ${com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit)}".trim() })
-                                if (under.isNotEmpty()) Text(under.joinToString(" · "), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
+                                if (under.isNotEmpty()) Text(under.dotted(), color = c.textMuted, fontSize = 12.sp)
                             }
                             // The price it will ring up at (RK-218): one with only a credit price showed none here.
                             CounterDraft.priceOf(p, draft.hasParty)?.let {
@@ -202,7 +204,7 @@ fun CounterSaleScreen(
             } else if (draft.lines.isEmpty()) {
                 // An empty till says how the counter is used (24 Oct 2026, the owner could not tell).
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    CounterHowTo(Modifier.padding(24.dp))
+                    CounterHowTo(Modifier.scrollsWithFade(c.pageBg).padding(24.dp))
                 }
             } else {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -213,7 +215,7 @@ fun CounterSaleScreen(
                                     OutlinedTextField(line.name, { line.name = it }, Modifier.weight(1f), label = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
                                 } else {
                                     Column(Modifier.weight(1f)) {
-                                        Text(line.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text(Format.name(line.name), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         line.shortBy?.let { Text(word(W.pos_stock_low, Calc.trim(line.onHand ?: 0.0)), color = c.owedToMe, fontSize = 12.sp) }
                                         // "Tax %: 33" — the word already carries its % (it read "Tax % 33%", 30 Oct 2026).
                                         line.taxRate?.takeIf { it > 0.0 }?.let { Text(word(W.pos_tax) + ": " + Calc.trim(it), color = c.textMuted, fontSize = 12.sp) }
@@ -246,10 +248,10 @@ fun CounterSaleScreen(
             Column(Modifier.fillMaxWidth().background(c.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(Format.money(draft.totals.grandTotal), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text(Format.money(draft.totals.grandTotal), Modifier.wholeFigure(), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val side = Modifier.weight(1f)
+                Row(Modifier.fillMaxWidth().evenLine(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val side = Modifier.weight(1f).evenButton()
                     // 12 dp sides and two centred lines (3 Nov 2026 audit, M37): Material's 24 dp sides left a label
                     // 111 dp, and "Next: payment" read "Next: pa…" at 150% and in Indonesian at 85%.
                     val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
@@ -260,7 +262,7 @@ fun CounterSaleScreen(
                     else if (onShowRecent != null) OutlinedButton(onClick = onShowRecent, modifier = side.testTag("posRecent"), contentPadding = pad) { Text(word(W.pos_recent), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
                     Button(
                         onClick = { paying = true }, enabled = draft.lines.isNotEmpty(),
-                        colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(1f).testTag("posPay"), contentPadding = pad
+                        colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(1f).evenButton().testTag("posPay"), contentPadding = pad
                     // Disabled, the fill fades to grey: white words on it could not be read (lesson 10).
                     ) { Text(word(W.pos_next_pay), color = if (draft.lines.isNotEmpty()) Color.White else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
                 }
@@ -296,7 +298,7 @@ fun CounterSaleScreen(
                                 // A settled account says nothing; one that owes says how much and which way it runs, in the
                                 // khata's words and colour (RK-009: "- Rs 5,000" read as the shop owing him).
                                 if (com.innovation313.roshankhata.data.Money.isNotZero(p.balance))
-                                    Text(Format.customerBalanceBare(p.balance) + " · " + word(balanceSideWord(p.balance)), color = balanceColour(p.balance), fontSize = 12.sp)
+                                    Text(Format.customerBalanceBare(p.balance) dot word(balanceSideWord(p.balance)), color = balanceColour(p.balance), fontSize = 12.sp)
                             }
                             if (i < shown.lastIndex) HorizontalDivider(color = c.line)
                         }
@@ -316,10 +318,10 @@ fun CounterSaleScreen(
                     // Tax is a big-shop tool; a figure already typed (a held ticket) stays in sight either way.
                     if (advanced || draft.taxPercent.isNotBlank()) CalcField(draft.taxPercent, { draft.taxPercent = it }, Modifier.weight(1f), kind = CalcKind.PERCENT, label = word(W.pos_tax))
                 }
-                Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FigureColumns { Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Figure(word(W.pos_subtotal), Format.money(draft.totals.subtotal))
                     if (draft.handDiscount > 0.0) Figure(word(W.pos_discount), "−" + Format.money(draft.handDiscount))
-                    if (draft.pointsValue > 0.0) Figure(word(W.loyalty_used, Calc.trim(draft.pointsUsed), Format.money(draft.pointsValue)), "−" + Format.money(draft.pointsValue))
+                    if (draft.pointsValue > 0.0) Figure(word(W.loyalty_used, Calc.trim(draft.pointsUsed), Format.moneyLtr(draft.pointsValue)), "−" + Format.money(draft.pointsValue))
                     if (draft.totals.tax > 0.0) Figure(word(W.pos_tax_total), Format.money(draft.totals.tax))
                     if (draft.totals.taxIncluded > 0.0) Figure(word(W.pos_tax_included), Format.money(draft.totals.taxIncluded))
                     // Settled to whole rupees, as on the computer (23 Oct 2026, the review): the paisa no drawer holds.
@@ -332,15 +334,15 @@ fun CounterSaleScreen(
                     ) {
                         Text(word(W.pos_round_off), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
                         // With its minus, as the receipt prints it (RK-210): 1,250.40 settled to 1,250 is − Rs 0.40.
-                        if (draft.roundToWhole && draft.totals.roundOff != 0.0) Text(Format.signedIfNegative(draft.totals.roundOff), color = c.ink, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                        if (draft.roundToWhole && draft.totals.roundOff != 0.0) Text(Format.figure(Format.signedIfNegative(draft.totals.roundOff)), Modifier.wholeFigure(), color = c.ink, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         androidx.compose.material3.Switch(checked = draft.roundToWhole, onCheckedChange = null)
                     }
                     HorizontalDivider(color = c.line)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        FitFigure(Format.money(draft.totals.grandTotal), c.ink, listOf(24, 20, 18, 16, 14))
+                        FitFigure(Format.money(draft.totals.grandTotal), c.ink, listOf(24, 20, 18, 16, 14), Modifier.lastDigit())
                     }
-                }
+                } }
                 Text(word(W.pos_paid), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 draft.payments.forEach { p ->
                     Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -362,11 +364,11 @@ fun CounterSaleScreen(
                         if (p.method != PaymentMethod.CASH) OutlinedTextField(p.reference, { p.reference = it }, Modifier.fillMaxWidth(), label = { Text(word(W.pos_reference_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().evenLine(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Half the row each, the words allowed two lines: in Urdu or Sindhi on a small phone the
                     // second button was pushed off the edge (21 Oct 2026).
-                    OutlinedButton(onClick = { draft.payRestInCash() }, enabled = draft.remaining > com.innovation313.roshankhata.data.Money.halfCoin, modifier = Modifier.weight(1f).testTag("posAllCash")) { Text(word(W.pos_pay_full_cash), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-                    OutlinedButton(onClick = { draft.addPayment(PaymentMethod.CASH) }, modifier = Modifier.weight(1f)) { Text(word(W.pos_add_payment), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    OutlinedButton(onClick = { draft.payRestInCash() }, enabled = draft.remaining > com.innovation313.roshankhata.data.Money.halfCoin, modifier = Modifier.weight(1f).evenButton().testTag("posAllCash")) { Text(word(W.pos_pay_full_cash), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    OutlinedButton(onClick = { draft.addPayment(PaymentMethod.CASH) }, modifier = Modifier.weight(1f).evenButton()) { Text(word(W.pos_add_payment), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 }
                 val rest = draft.remaining
                 // When the rest will be paid, as a khata entry asks (24 Oct 2026): it becomes the customer's promised day.
@@ -388,14 +390,14 @@ fun CounterSaleScreen(
             val problem = draft.problem
             // Why Complete is grey, in words (8 Nov review M67: an unpriced item left it grey with no reason).
             problem?.let { Text(word(problemWord(it)), color = c.owedToMe, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().background(c.surface).padding(start = 16.dp, end = 16.dp, top = 8.dp).testTag("posProblem")) }
-            Row(Modifier.fillMaxWidth().background(c.surface).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().background(c.surface).padding(16.dp).evenLine(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Shared by weight, the main button twice the other (30 Oct 2026, the phone audit: in Roman Urdu or
                 // Indonesian, or English at 150%, "Complete sale" wrapped oddly beside a free-sized Cancel).
                 // It only goes back to the items, so it says that (RK-218): "Cancel" is the app's word for a voided sale.
-                OutlinedButton(onClick = { paying = false }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)) { Text(word(W.pos_back_to_ticket), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                OutlinedButton(onClick = { paying = false }, modifier = Modifier.weight(1f).evenButton(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)) { Text(word(W.pos_back_to_ticket), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 Button(
                     onClick = { onComplete() }, enabled = problem == null && !draft.posting,
-                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(2f).testTag("posComplete")
+                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(2f).evenButton().testTag("posComplete")
                 ) { Text(word(W.pos_post), color = if (problem == null && !draft.posting) Color.White else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             }
         }
@@ -420,7 +422,7 @@ private fun Figure(label: String, figure: String, color: Color? = null, modifier
     val c = LocalRoshanColors.current
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
-        Text(figure, color = color ?: c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(Format.figure(figure), Modifier.lastDigit(), color = color ?: c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

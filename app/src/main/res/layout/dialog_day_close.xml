@@ -46,12 +46,11 @@
             android:textDirection="ltr"
             android:imeOptions="actionNext" />
 
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvOpeningResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/brand_green_text"
             android:textDirection="ltr"
@@ -95,12 +94,11 @@
             android:textDirection="ltr"
             android:imeOptions="actionNext" />
 
-        <TextView
+        <com.innovation313.roshankhata.ui.WholeTextView
             android:id="@+id/tvCountedResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/brand_green_text"
             android:textDirection="ltr"

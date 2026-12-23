@@ -34,8 +34,6 @@
 
         <TextView
             android:id="@+id/tvProductNameLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="80"
             style="@style/FormFieldLabel"
             android:layout_marginTop="0dp"
             android:labelFor="@+id/etProductName"
@@ -45,6 +43,7 @@
             style="@style/EditorField"
             android:layout_marginTop="4dp"
             android:id="@+id/etProductName"
+            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
@@ -52,8 +51,6 @@
 
         <TextView
             android:id="@+id/tvProductCompanyLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="80"
             style="@style/FormFieldLabel"
             android:layout_marginTop="10dp"
             android:labelFor="@+id/etProductCompany"
@@ -63,6 +60,7 @@
             style="@style/EditorField"
             android:layout_marginTop="4dp"
             android:id="@+id/etProductCompany"
+            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
@@ -72,8 +70,6 @@
 
         <TextView
             android:id="@+id/tvProductUnitLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="40"
             style="@style/FormFieldLabel"
             android:layout_marginTop="10dp"
             android:labelFor="@+id/etProductUnit"
@@ -83,6 +79,7 @@
             style="@style/EditorField"
             android:layout_marginTop="4dp"
             android:id="@+id/etProductUnit"
+            android:maxLength="40"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
@@ -105,8 +102,6 @@
 
                 <TextView
                 android:id="@+id/tvSalePriceLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etSalePrice"
@@ -134,8 +129,6 @@
 
                 <TextView
                 android:id="@+id/tvCreditPriceLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etCreditPrice"
@@ -167,8 +160,6 @@
              shop, and the stock level that warns. -->
         <TextView
             android:id="@+id/tvBarcodeLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="40"
             style="@style/FormFieldLabel"
             android:layout_marginTop="12dp"
             android:labelFor="@+id/etBarcode"
@@ -218,8 +209,6 @@
              price check show it. -->
         <TextView
             android:id="@+id/tvProductNoteLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="300"
             style="@style/FormFieldLabel"
             android:layout_marginTop="12dp"
             android:labelFor="@+id/etProductNote"
@@ -241,8 +230,6 @@
              separated by commas. The products search, the price check and Hudhud find the product by any of them. -->
         <TextView
             android:id="@+id/tvProductOtherNamesLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="300"
             style="@style/FormFieldLabel"
             android:layout_marginTop="12dp"
             android:labelFor="@+id/etProductOtherNames"
@@ -276,8 +263,6 @@
 
                 <TextView
                 android:id="@+id/tvCostPriceLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etCostPrice"
@@ -305,8 +290,6 @@
 
                 <TextView
                 android:id="@+id/tvLowStockLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etLowStock"
@@ -351,8 +334,6 @@
 
                 <TextView
                 android:id="@+id/tvPackUnitLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etPackUnit"
@@ -362,6 +343,7 @@
                 style="@style/EditorField"
                 android:layout_marginTop="4dp"
                 android:id="@+id/etPackUnit"
+                android:maxLength="40"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
@@ -378,8 +360,6 @@
 
                 <TextView
                 android:id="@+id/tvPackSizeLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etPackSize"
@@ -414,8 +394,6 @@
 
                 <TextView
                 android:id="@+id/tvPackPriceLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etPackPrice"
@@ -443,8 +421,6 @@
 
                 <TextView
                 android:id="@+id/tvTaxRateLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="40"
                 style="@style/FormFieldLabel"
                 android:layout_marginTop="0dp"
                 android:labelFor="@+id/etTaxRate"
@@ -475,8 +451,6 @@
 
         <TextView
             android:id="@+id/tvVariantOfLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="80"
             style="@style/FormFieldLabel"
             android:layout_marginTop="10dp"
             android:labelFor="@+id/etVariantOf"
@@ -486,6 +460,7 @@
             style="@style/EditorField"
             android:layout_marginTop="4dp"
             android:id="@+id/etVariantOf"
+            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:completionThreshold="1"
@@ -496,8 +471,6 @@
 
         <TextView
             android:id="@+id/tvVariantLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="80"
             style="@style/FormFieldLabel"
             android:layout_marginTop="10dp"
             android:labelFor="@+id/etVariant"
@@ -507,6 +480,7 @@
             style="@style/EditorField"
             android:layout_marginTop="4dp"
             android:id="@+id/etVariant"
+            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
@@ -519,8 +493,6 @@
         <TextView
             android:textAlignment="viewStart"
             android:id="@+id/tvProductTypeLabel"
-            android:imeOptions="actionNext"
-            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -537,6 +509,7 @@
             android:popupBackground="@drawable/bg_dropdown_popup"
             android:dropDownVerticalOffset="4dp"
             android:id="@+id/etProductType"
+            android:maxLength="80"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:completionThreshold="1"
@@ -582,8 +555,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:id="@+id/tvTechnicalLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="80"
                 android:labelFor="@+id/etTechnicalName"
                 android:text="@string/technical_name_hint"
                 android:textColor="@color/ink_soft"
@@ -593,6 +564,7 @@
                 style="@style/EditorField"
                 android:layout_marginTop="4dp"
                 android:id="@+id/etTechnicalName"
+                android:maxLength="80"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
@@ -604,8 +576,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:id="@+id/tvFormulationLabel"
-                android:imeOptions="actionNext"
-                android:maxLength="80"
                 android:labelFor="@+id/etFormulation"
                 android:text="@string/formulation_hint"
                 android:textColor="@color/ink_soft"
@@ -615,6 +585,7 @@
                 style="@style/EditorField"
                 android:layout_marginTop="4dp"
                 android:id="@+id/etFormulation"
+                android:maxLength="80"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
@@ -626,8 +597,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:id="@+id/tvRegistrationLabel"
-                android:imeOptions="actionDone"
-                android:maxLength="40"
                 android:labelFor="@+id/etRegistrationNumber"
                 android:text="@string/registration_number_hint"
                 android:textColor="@color/ink_soft"
@@ -637,6 +606,7 @@
                 style="@style/EditorField"
                 android:layout_marginTop="4dp"
                 android:id="@+id/etRegistrationNumber"
+                android:maxLength="40"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"

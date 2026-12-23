@@ -58,7 +58,7 @@ class CashAdapter(
 
         // With how it moved (22 Dec 2026, RK-141): the drawer counts cash only, so the list says which lines were by bank.
         holder.tvDate.text = listOfNotNull(Format.dateTime(e.timestamp), PaymentMethod.labelOf(ctx, e.paymentMethod))
-            .joinToString(" \u00b7 ")
+            .dotted()
         // A small camera when the row keeps its receipt's picture (schema 43).
         KeptPhoto.mark(holder.tvDate, !e.photoPath.isNullOrBlank())
 

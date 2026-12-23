@@ -71,20 +71,15 @@
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
 
-                <androidx.appcompat.widget.AppCompatTextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvPriceCash"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="34dp"
                     android:layout_marginTop="2dp"
-                    android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/ink"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="24sp"
-                    app:autoSizeMinTextSize="12sp"
-                    app:autoSizeStepGranularity="1sp"
-                    app:autoSizeTextType="uniform" />
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
@@ -106,20 +101,15 @@
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
 
-                <androidx.appcompat.widget.AppCompatTextView
+                <com.innovation313.roshankhata.ui.WholeTextView
                     android:id="@+id/tvPriceCredit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="34dp"
                     android:layout_marginTop="2dp"
-                    android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/ink"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="24sp"
-                    app:autoSizeMinTextSize="12sp"
-                    app:autoSizeStepGranularity="1sp"
-                    app:autoSizeTextType="uniform" />
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 

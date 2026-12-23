@@ -1,6 +1,5 @@
 package com.innovation313.roshankhata.ui
 
-import com.innovation313.roshankhata.data.DateWords
 import android.app.Activity
 import android.app.DatePickerDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -90,8 +89,7 @@ object DateRangeFilter {
         if (range.labelRes != R.string.range_custom) {
             activity.getString(range.labelRes)
         } else {
-            val fmt = DateWords.formatter("d MMM")
-            "${fmt.format(Date(range.from))} – ${fmt.format(Date(range.to))}"
+            Format.dateIn("d MMM", range.from) + " – " + Format.dateIn("d MMM", range.to)
         }
 
     private fun pickCustom(activity: Activity, current: Range, onPicked: (Range) -> Unit) {

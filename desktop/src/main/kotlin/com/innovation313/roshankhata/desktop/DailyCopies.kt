@@ -28,6 +28,7 @@ import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
@@ -367,6 +368,9 @@ private fun copyDay(f: File): String = DailyCopies.dayStart(f)?.let { Format.dat
 fun DailyCopiesPane(
     dao: KhataDao,
     settings: FileShopSettings,
+    /** Where this business's signatures and reminder steps are kept ([BesideBook]). */
+    home: File,
+    businessId: Long,
     dir: File,
     outsideFolder: File?,
     outsideDir: File?,
@@ -419,7 +423,7 @@ fun DailyCopiesPane(
                     color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                 )
                 val made = remember(f) { DailyCopies.madeAt(f)?.let { com.innovation313.roshankhata.data.DateWords.format("h:mm a", it) } }
-                Text(listOfNotNull(made, word(W.snapshot_size_kb, (f.length() / 1024).toInt())).joinToString(" · "), color = c.textMuted, fontSize = 12.sp)
+                Text(listOfNotNull(made, word(W.snapshot_size_kb, (f.length() / 1024).toInt())).dotted(), color = c.textMuted, fontSize = 12.sp)
             }
             FluentButton(word(W.snapshot_restore_action), { asking = f }, kind = ButtonKind.STANDARD)
         }
@@ -504,6 +508,7 @@ fun DailyCopiesPane(
                         // the relays were never told that the device left and kept parcels for it (22 Dec 2026, the audit).
                         val self = door?.let { runCatching { com.innovation313.roshankhata.data.LiveSync.identity(it) }.getOrNull() }
                         val wasLive = door != null && runCatching { com.innovation313.roshankhata.data.LiveSync.pause(door) }.getOrDefault(false)
+                        val beside = BesideBook.read(dao, home, businessId)
                         try {
                             BackupCodec.restoreLedger(dao, own)
                         } catch (e: Exception) {
@@ -527,6 +532,7 @@ fun DailyCopiesPane(
                             // BC-1062: the shop's words were confirmed for the rows the book had; each is asked again.
                             RestoreAfterCommit.Step("restore ask words again") { aliases?.unconfirmAll() },
                             RestoreAfterCommit.Step("restore clear the open bill") { onBookReplaced() },
+                            *beside.steps().toTypedArray(),
                             RestoreAfterCommit.Step(RestoreAfterCommit.PROFILE) {
                                 data.businessProfile?.let { BackupCodec.restoreProfile(settings, it) }
                             }
@@ -624,7 +630,7 @@ private fun OutsideFolderCard(folder: File?, dir: File?, onFolder: (File?) -> Un
                 last?.let { Text(word(W.auto_folder_last, Format.dateTime(it.lastModified())), color = c.brandGreenText, fontSize = 13.sp) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        WrapRow {
             FillButton(chooseTitle, Look.accent) {
                 // D14: copies in this folder leave the computer, so they are locked: the first time asks for the password
                 // (and a hint) before the folder is kept; cancelled, the folder is not set and nothing is written.

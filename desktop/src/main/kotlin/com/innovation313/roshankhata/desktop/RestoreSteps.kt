@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.screens.LocalRoshanColors
+import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 
@@ -43,7 +44,7 @@ import com.innovation313.roshankhata.words.word
  * joined. Each step is moved by the restore itself as its work finishes — never by a clock. Safe to move from
  * the restore's own thread: these are Compose state, read by the dialog.
  */
-class RestoreRun(val labels: List<String>, val details: List<String?>, val sub: String?) {
+class RestoreRun(val labels: List<String>, val details: List<String?>, val sub: String?, val failedWords: List<String>) {
     enum class State { WAIT, RUN, DONE, FAILED }
 
     val states = mutableStateListOf<State>().apply { repeat(labels.size) { add(State.WAIT) } }
@@ -53,6 +54,13 @@ class RestoreRun(val labels: List<String>, val details: List<String?>, val sub: 
         private set
     var message by mutableStateOf<String?>(null)
         private set
+
+    /** Step [i] as it reads now: a failed one in words of its own (BC-2879), without the line that told what it was for. */
+    fun label(i: Int): String = if (didNot(i)) failedWords[i] else labels[i]
+    fun detail(i: Int): String? = if (didNot(i)) null else details[i]
+
+    /** Failed, or never reached when all is over (BC-2887): "Not restored" stood over a list that still read "Book replaced". */
+    private fun didNot(i: Int) = states[i] == State.FAILED || (heading != null && states[i] == State.WAIT)
 
     fun start(i: Int) { if (i in states.indices) states[i] = State.RUN }
     fun done(i: Int) { if (i in states.indices) states[i] = State.DONE }
@@ -74,7 +82,7 @@ fun restoreCounts(entries: Int, customers: Int, suppliers: Int, words: com.innov
     words.plural(com.innovation313.roshankhata.words.WP.bin_party_entries, entries, entries),
     if (customers > 0) words.plural(com.innovation313.roshankhata.words.WP.customer_count, customers, customers) else null,
     if (suppliers > 0) words.plural(com.innovation313.roshankhata.words.WP.supplier_count, suppliers, suppliers) else null
-).joinToString(" \u00B7 ")
+).dotted()
 
 /** The dialog for [run]. It cannot be closed while the restore runs; at the end, OK closes it. */
 @Composable
@@ -102,8 +110,8 @@ fun RestoreStepsDialog(run: RestoreRun, onClose: () -> Unit) {
 fun RestoreStepsBody(run: RestoreRun) {
     val c = LocalRoshanColors.current
     Column {
-        run.labels.forEachIndexed { i, label ->
-            StepRow(label, run.details[i], run.states[i], last = i == run.labels.lastIndex)
+        run.labels.indices.forEach { i ->
+            StepRow(run.label(i), run.detail(i), run.states[i], last = i == run.labels.lastIndex)
         }
     }
     run.message?.let { Text(it, color = c.ink, fontSize = 14.sp) }
