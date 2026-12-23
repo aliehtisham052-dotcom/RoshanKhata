@@ -632,7 +632,7 @@ class PartyDetailActivity : BaseActivity() {
                 // call ourselves — the owner presses the green button. That also
                 // means no CALL_PHONE permission is needed.
                 try {
-                    startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + partyPhone)))
+                    startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + partyPhone?.let { com.innovation313.roshankhata.data.Digits.toLatin(it) })))
                 } catch (e: Exception) {
                     Toast.makeText(this, R.string.no_dialer, Toast.LENGTH_SHORT).show()
                 }

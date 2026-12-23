@@ -28,6 +28,8 @@ object BookRecovery {
     private const val KEY_KEPT = "kept"
     private const val KEY_COPY_AT = "copy_at"
     private const val KEY_HOLD = "hold_auto_backup"
+    // The book started empty although daily copies stood there (a full phone): tried again while it is still empty.
+    private const val KEY_RETRY = "retry"
     private const val KEEP_DAMAGED = 3
     private val SIDES = listOf("-wal", "-shm", "-journal")
 
@@ -49,12 +51,16 @@ object BookRecovery {
     fun forget(context: Context, dbName: String) {
         (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
             remove(pendingKey(dbName))
-            for (k in listOf(KEY_NOTICE, KEY_KEPT, KEY_COPY_AT, KEY_HOLD)) remove(keyOf(k, dbName))
+            for (k in listOf(KEY_NOTICE, KEY_KEPT, KEY_COPY_AT, KEY_HOLD, KEY_RETRY)) remove(keyOf(k, dbName))
         }.apply()
     }
 
     /** Whether the book [dbName] was set aside as damaged and is not rebuilt yet. */
     fun waits(context: Context, dbName: String): Boolean = prefs(context).getBoolean(pendingKey(dbName), false)
+
+    /** Whether the next opening of [dbName] may put a daily copy back first: seconds on a big book. */
+    fun mayRebuild(context: Context, dbName: String): Boolean =
+        prefs(context).let { it.getBoolean(pendingKey(dbName), false) || it.getBoolean(keyOf(KEY_RETRY, dbName), false) }
 
     /** The first shop that is not open whose book was set aside as damaged and waits to be rebuilt; null when none does. */
     fun damagedClosedShop(context: Context): Businesses.Business? {
@@ -66,6 +72,12 @@ object BookRecovery {
     /** What the owner is told once: where the damaged file was kept, and the copy the book was rebuilt from (null: none). */
     data class Notice(val kept: String?, val copyAt: Long?)
 
+    /** The damaged book never left its name: the note of a move goes, and the hold with it unless an older notice waits. */
+    private fun notMoved(context: Context, name: String) {
+        val p = prefs(context)
+        p.edit().remove(pendingKey(name)).apply { if (!p.getBoolean(keyOf(KEY_NOTICE, name), false)) remove(keyOf(KEY_HOLD, name)) }.commit()
+    }
+
     /** Moves the damaged book (and its log files) aside. Returns where it went, or null when it could not be moved. */
     fun keepAside(context: Context, path: String?): File? {
         if (path.isNullOrEmpty()) return null
@@ -73,7 +85,15 @@ object BookRecovery {
         if (!file.isFile) return null
         val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.ENGLISH).format(Date())
         val kept = File(file.path + ".corrupt-$stamp")
-        if (!file.renameTo(kept)) return null
+        // Noted BEFORE the move (23 Dec 2026, BC-1574): a phone that died between the two opened an empty book at the
+        // name with no note of the one it had just moved.
+        prefs(context).edit()
+            .putBoolean(pendingKey(file.name), true)
+            .putString(keyOf(KEY_KEPT, file.name), kept.path)
+            .putBoolean(keyOf(KEY_HOLD, file.name), true)
+            .remove(keyOf(KEY_COPY_AT, file.name)).remove(keyOf(KEY_RETRY, file.name))
+            .commit()
+        if (!file.renameTo(kept)) { notMoved(context, file.name); return null }
         for (side in SIDES) {
             val f = File(file.path + side)
             if (f.isFile) f.renameTo(File(kept.path + side))
@@ -82,30 +102,57 @@ object BookRecovery {
         file.parentFile?.listFiles { f -> f.name.startsWith(file.name + ".corrupt-") && SIDES.none { f.name.endsWith(it) } }
             ?.sortedByDescending { it.name }?.drop(KEEP_DAMAGED)
             ?.forEach { old -> old.delete(); SIDES.forEach { File(old.path + it).delete() } }
-        prefs(context).edit()
-            .putBoolean(pendingKey(file.name), true)
-            .putString(keyOf(KEY_KEPT, file.name), kept.path)
-            .putBoolean(keyOf(KEY_HOLD, file.name), true)
-            .commit()
         return kept
     }
 
     /**
-     * Before Room opens [dbName]: when that book was moved aside as damaged and is not there, rebuild it from the
-     * newest daily copy that is whole. No copy at all: the book starts empty and the notice says so.
+     * Before Room opens [dbName]: when that book was moved aside as damaged, its newest daily copy that is whole is put
+     * in its place. No copy at all: the book starts empty and the notice says so.
+     *
+     * A file already at the name is not taken for the book (23 Dec 2026, BC-1574): Android makes an empty one there in
+     * the very call that met the damage. [MovedBook.isHis] asks what it holds; a stray one is set aside, never deleted.
      */
     fun recoverIfNeeded(context: Context, dbName: String) {
         val p = prefs(context)
-        if (!p.getBoolean(pendingKey(dbName), false)) return
+        val retry = p.getBoolean(keyOf(KEY_RETRY, dbName), false)
+        if (!retry && !p.getBoolean(pendingKey(dbName), false)) return
         // Only the open shop's own copies are searched ([Snapshots.list]); another shop waits until it is open.
         if (dbName != Businesses.activeDbFile(context)) return
         val live = context.getDatabasePath(dbName)
-        if (live.isFile) { p.edit().remove(pendingKey(dbName)).apply(); return }
-        val used = try { Snapshots.rebuildMissingBook(context, live) } catch (_: Exception) { null }
-        p.edit()
-            .remove(pendingKey(dbName))
+        if (live.isFile) {
+            val rows = Snapshots.ledgerRows(live)
+            // It started empty the last time and he has written in it since: that is his book now.
+            if (retry && (rows ?: 0L) > 0L) { p.edit().remove(keyOf(KEY_RETRY, dbName)).apply(); return }
+            // The phone died after the note and before the move: the damaged book is still at its name. SQLite says so again.
+            val kept = p.getString(keyOf(KEY_KEPT, dbName), null)
+            if (!retry && kept != null && !File(kept).isFile) { notMoved(context, dbName); return }
+            val placed = p.contains(keyOf(KEY_COPY_AT, dbName))
+            val best = if (placed) null else Snapshots.bestCopy(context)
+            if (!retry && MovedBook.isHis(rows, placed) { best?.second }) {
+                // The rebuild was cut after the copy was in its place and before he was told.
+                told(p, dbName, if (placed) p.getLong(keyOf(KEY_COPY_AT, dbName), -1L) else best?.first?.takenOn ?: -1L)
+                return
+            }
+            // Nothing to put in its place: the empty book stays as it is.
+            if (retry && best == null) return
+            val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.ENGLISH).format(Date())
+            // It cannot be moved: tried again at the next opening, and the mark stays.
+            if (MovedBook.setAside(live, stamp, SIDES) == null) return
+        }
+        val used = try {
+            Snapshots.rebuildMissingBook(context, live) { p.edit().putLong(keyOf(KEY_COPY_AT, dbName), it.takenOn).commit() }
+        } catch (_: Exception) { null }
+        val left = if (used != null) null else try { Snapshots.bestCopy(context) } catch (_: Exception) { null }
+        p.edit().apply { if (left != null) putBoolean(keyOf(KEY_RETRY, dbName), true) else remove(keyOf(KEY_RETRY, dbName)) }.commit()
+        told(p, dbName, used?.takenOn ?: -1L)
+    }
+
+    /** The book is in its place (or starts empty: [copyAt] -1): the owner is told, and its backup waits until he has read it. */
+    private fun told(p: android.content.SharedPreferences, dbName: String, copyAt: Long) {
+        p.edit().remove(pendingKey(dbName))
             .putBoolean(keyOf(KEY_NOTICE, dbName), true)
-            .putLong(keyOf(KEY_COPY_AT, dbName), used?.takenOn ?: -1L)
+            .putBoolean(keyOf(KEY_HOLD, dbName), true)
+            .putLong(keyOf(KEY_COPY_AT, dbName), copyAt)
             .commit()
     }
 
@@ -148,6 +195,10 @@ object BookRecovery {
         override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
             val real = configuration.callback
             val movedAside = java.util.concurrent.atomic.AtomicBoolean(false)
+            // Calls that are opening the book now, and whether the holder was told (BC-1574, below).
+            val opening = java.util.concurrent.atomic.AtomicInteger(0)
+            val said = java.util.concurrent.atomic.AtomicBoolean(false)
+            val tell = { if (said.compareAndSet(false, true)) onMovedAside() }
             val guard = object : SupportSQLiteOpenHelper.Callback(real.version) {
                 override fun onConfigure(db: SupportSQLiteDatabase) = real.onConfigure(db)
                 override fun onCreate(db: SupportSQLiteDatabase) = real.onCreate(db)
@@ -161,7 +212,10 @@ object BookRecovery {
                         if (movedAside.get()) return
                         if (keepAside(context, db.path) != null) {
                             movedAside.set(true)
-                            onMovedAside()
+                            // Damage met while OPENING: Android opens the name again inside this very call and makes an
+                            // empty book there. The rebuild must not run beside it (its journal would meet the rebuilt
+                            // book), so the holder is told once that call is over ([RefusingAfterMove]).
+                            if (opening.get() == 0) tell()
                         }
                     }
                 }
@@ -173,7 +227,7 @@ object BookRecovery {
                     .noBackupDirectory(configuration.useNoBackupDirectory)
                     .allowDataLossOnRecovery(configuration.allowDataLossOnRecovery)
                     .build()
-            ), movedAside)
+            ), movedAside, opening, tell)
         }
     }
 
@@ -191,11 +245,27 @@ object BookRecovery {
      */
     private class RefusingAfterMove(
         private val inner: SupportSQLiteOpenHelper,
-        private val movedAside: java.util.concurrent.atomic.AtomicBoolean
+        private val movedAside: java.util.concurrent.atomic.AtomicBoolean,
+        private val opening: java.util.concurrent.atomic.AtomicInteger,
+        private val tell: () -> Unit
     ) : SupportSQLiteOpenHelper by inner {
+        /**
+         * A book found damaged while it opened is not handed out (23 Dec 2026, BC-1574): what [open] gives back then is the
+         * empty one Android just made at its name, and an entry saved into it would be saved nowhere he can see.
+         */
+        private fun ask(open: () -> SupportSQLiteDatabase): SupportSQLiteDatabase {
+            if (movedAside.get()) throw MovedAside()
+            opening.incrementAndGet()
+            val db = try { open() } finally {
+                if (opening.decrementAndGet() == 0 && movedAside.get()) { runCatching { inner.close() }; tell() }
+            }
+            if (movedAside.get()) throw MovedAside()
+            return db
+        }
+
         override val writableDatabase: SupportSQLiteDatabase
-            get() { if (movedAside.get()) throw MovedAside(); return inner.writableDatabase }
+            get() = ask { inner.writableDatabase }
         override val readableDatabase: SupportSQLiteDatabase
-            get() { if (movedAside.get()) throw MovedAside(); return inner.readableDatabase }
+            get() = ask { inner.readableDatabase }
     }
 }

@@ -36,7 +36,9 @@ class BookCorruptionOnDeviceTest {
                 })
                 .build()
         )
-        try { helper.writableDatabase.close() } catch (_: Exception) { /* the open itself fails once, as it always did */ }
+        // BC-1574: Android opens the name again inside this call and makes an empty book; it is never handed out.
+        val given = try { helper.writableDatabase } catch (_: Exception) { null }
+        assertTrue("no empty book in the damaged one's place", given == null)
         val kept = file.parentFile!!.listFiles { f -> f.name.startsWith(file.name + ".corrupt-") }.orEmpty()
         assertTrue("the damaged file is kept", kept.isNotEmpty())
         assertTrue("the framework did not delete it", kept.first().length() == 8192L)

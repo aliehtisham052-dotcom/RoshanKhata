@@ -1,0 +1,11 @@
+*.LiveCloudTest
+*.LiveControlFetchTest
+*.LiveDevicesTest
+*.LiveGiveTest
+*.LivePairingTest
+*.LivePeersAndRoadTest
+*.LiveSyncReviewTest
+*.LiveSyncTest
+*.LiveWhyTest
+*.LiveWireTest
+*.WifiSyncTest

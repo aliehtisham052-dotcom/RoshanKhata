@@ -139,7 +139,7 @@ object WarisAndroid {
         runCatching {
             val owner = owner(context)
             if (owner.state() != null) {
-                if (force || System.currentTimeMillis() - owner.statusAt() >= Waris.STATUS_EVERY_MS) {
+                if (force || DeviceClock.since(owner.statusAt(), System.currentTimeMillis()) >= Waris.STATUS_EVERY_MS) {
                     views = owner.status()
                     views?.let { notifyAsked(context, Businesses.active(context), owner, it) }
                 }
@@ -236,7 +236,7 @@ object WarisAndroid {
         // The relays know where to say that an heir asked (H3-09); a phone that only reads leaves no address.
         if (owner.asking() == null) PushWake.forHeirs(app, on = true)?.let { owner.tellWake(it) }
         // A new locked copy once a week went by; else what a relay missed (W moved, a copy a relay lacks: retry sees it).
-        if (System.currentTimeMillis() - st.snapAt >= Waris.SNAP_EVERY_MS) owner.snapshot(book, force = false)
+        if (DeviceClock.since(st.snapAt, System.currentTimeMillis()) >= Waris.SNAP_EVERY_MS) owner.snapshot(book, force = false)
         else owner.retry(book)
     }
 

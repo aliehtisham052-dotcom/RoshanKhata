@@ -646,7 +646,7 @@ object Waris {
             if (needSnap) {
                 val v = maxOf(st.snapV, have.values.maxOrNull() ?: 0, store.get(K_SNAP_TRY)?.toIntOrNull() ?: 0) + 1
                 packed = try { pack(book!!, st, v) } catch (e: TooBig) { return Result.Failed(Why.TOO_BIG) }
-                if (onlyIfChanged && !keyMoved && packed.sig == st.snapSig && now - st.snapAt < SNAP_EVERY_MS &&
+                if (onlyIfChanged && !keyMoved && packed.sig == st.snapSig && DeviceClock.since(st.snapAt, now) < SNAP_EVERY_MS &&
                     lacking.isEmpty()) packed = null
                 // Before the first byte goes: a run cut half way leaves a version this phone knows for its own.
                 if (packed != null) store.put(K_SNAP_TRY, v.toString())
@@ -1003,7 +1003,7 @@ object Waris {
     /** The book written by [book], gzipped (refused past the relays' 8 MiB), sealed for version [v]. */
     suspend fun pack(book: Book, st: OwnerState, v: Int): Packed {
         val gz = Capped(WarisCrypto.MAX_SEALED - WarisCrypto.SNAP_OVERHEAD)
-        val sig = Signature()
+        val sig = BackupSum.Content()
         try {
             GZIPOutputStream(gz, 64 * 1024).use { z -> book.write(Tee(z, sig)) }
         } catch (e: Throwable) {
@@ -1023,28 +1023,7 @@ object Waris {
         override fun write(b: ByteArray, off: Int, len: Int) { if (count + len > cap) throw Over(); super.write(b, off, len) }
     }
 
-    /**
-     * SHA-256 of the book as written, its "exportedAt" figure left out (an unchanged book hashes the same, as
-     * DriveBackup's content signature): the field is among the first bytes, so the head is held and cleaned once.
-     */
-    private class Signature {
-        private val d = MessageDigest.getInstance("SHA-256")
-        private val head = ByteArrayOutputStream()
-        private var headDone = false
-        fun write(b: ByteArray, off: Int, len: Int) {
-            if (headDone) { d.update(b, off, len); return }
-            head.write(b, off, len)
-            if (head.size() >= 2048) flushHead()
-        }
-        private fun flushHead() {
-            headDone = true
-            val text = String(head.toByteArray(), Charsets.ISO_8859_1).replace(Regex("\"exportedAt\"\\s*:\\s*\\d+"), "")
-            d.update(text.toByteArray(Charsets.ISO_8859_1))
-        }
-        fun done(): String { if (!headDone) flushHead(); return "sha256:" + WarisCrypto.hex(d.digest()) }
-    }
-
-    private class Tee(private val out: OutputStream, private val sig: Signature) : OutputStream() {
+    private class Tee(private val out: OutputStream, private val sig: BackupSum.Content) : OutputStream() {
         override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
         override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len); sig.write(b, off, len) }
         override fun flush() = out.flush()
@@ -1149,7 +1128,7 @@ object Waris {
 
         /** "Still here" to every relay, at most once a day per link unless [force]; what they say of the request is kept. */
         suspend fun alive(l: Link, now: Long = System.currentTimeMillis(), force: Boolean = false): Link {
-            if (!force && l.lastAliveAt != null && now - l.lastAliveAt < ALIVE_EVERY_MS) return l
+            if (!force && l.lastAliveAt != null && DeviceClock.since(l.lastAliveAt, now) < ALIVE_EVERY_MS) return l
             if (relays.roads.isEmpty() || relays.halted()) return l
             var asked: Long? = null; var openAt: Long? = null; var rejected: Long? = null; var open = false; var any = false
             for (road in relays.roads) {

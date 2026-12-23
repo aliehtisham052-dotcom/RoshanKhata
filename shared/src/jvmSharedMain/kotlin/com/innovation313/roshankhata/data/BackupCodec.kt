@@ -1790,7 +1790,7 @@ object BackupCodec {
             uid = o.uid(),
             id = o.getLong("id"),
             name = name,
-            nameKey = ProductName.key(name),
+            nameKey = ProductName.restoredKey(name, o.optNullableString("nameKey")),
             normalisedName = ProductName.normalised(name),
             category = o.optNullableString("category"),
             defaultUnit = o.optNullableString("defaultUnit"),

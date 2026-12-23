@@ -82,8 +82,8 @@ object BookMerge {
     /** Why a copy cannot be merged, as a word name. */
     fun refusalWord(e: Refused): String = if (e.why == Why.TOO_OLD) W.merge_too_old else W.merge_unrelated
 
-    private fun norm(s: String?) = s.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ")
-    private fun phone(s: String?) = s.orEmpty().filter { it.isDigit() }.takeLast(10)
+    private fun norm(s: String?) = s.orEmpty().trim().lowercase().replace(Regex("[\\s\\p{Z}]+"), " ")
+    private fun phone(s: String?) = Digits.phoneTail(s)
     // The shop's own smallest coin (24 Nov 2026, A5): a fixed 100 called two KWD amounts a fils apart the same.
     private fun money(v: Double) = Money.minor(v)
     private fun List<IdUid>.byUid(): Map<String, Long> = mapNotNull { r -> r.uid?.let { it to r.id } }.toMap()
@@ -232,14 +232,30 @@ object BookMerge {
             .mapNotNull { c -> c.ledgerEntryId?.let { dao.getEntry(it) }?.uid?.let { c.id to it } }.toMap()
     )
 
-    /** The customers the new rows point at, and the copy's live ones this book lacks. */
-    private fun partiesWanted(n: News, there: BackupCodec.ParsedBackup): Set<Long> =
+    /**
+     * The customers the new rows point at, and the copy's live ones this book lacks. One in this book's own bin is not
+     * lacking: deleted here since the copy was made, he came back as a second, empty account of the same name (BC-3016).
+     */
+    private fun partiesWanted(n: News, there: BackupCodec.ParsedBackup, binnedHere: Set<String>): Set<Long> =
         ((n.entries + n.binnedEntries).map { it.partyId } + n.cheques.map { it.partyId } + (n.bills + n.binnedBills).map { it.partyId } + n.sales.mapNotNull { it.partyId } +
             n.returns.mapNotNull { it.partyId } + n.orders.map { it.partyId } + n.loyalty.map { it.partyId } +
-            there.parties.filter { !it.isDeleted }.map { it.id }).toSet()
+            there.parties.filter { !it.isDeleted && it.uid !in binnedHere }.map { it.id }).toSet()
 
-    /** The products the new rows point at, and the copy's live ones this book lacks. */
-    private fun productsWanted(n: News, there: BackupCodec.ParsedBackup): Set<Long> {
+    private fun binned(here: List<Party>): Set<String> = here.filter { it.isDeleted }.mapNotNullTo(HashSet()) { it.uid }
+
+    /**
+     * A product of the copy, found here: the same row by its uid first, as a customer is, then by its name. By the name
+     * alone (until 23 Dec 2026, BC-3016) one renamed on either device since the copy was made came in as a second product,
+     * and the copy's sales of it were taken from a stock nobody had bought.
+     */
+    private class Shelf(here: List<Product>) {
+        private val byUid = here.filter { it.uid != null }.associateBy { it.uid }
+        private val byKey = here.associateBy { it.nameKey }
+        fun find(p: Product): Product? = p.uid?.let { byUid[it] } ?: byKey[p.nameKey]
+    }
+
+    /** The products the new rows point at, and the copy's live ones this book lacks (one in the bin here is not lacking). */
+    private fun productsWanted(n: News, there: BackupCodec.ParsedBackup, shelf: Shelf): Set<Long> {
         val newEntryIds = (n.entries + n.binnedEntries).map { it.id }.toSet()
         val newBillIds = (n.bills + n.binnedBills).map { it.id }.toSet()
         val newSaleIds = n.sales.map { it.id }.toSet()
@@ -252,7 +268,7 @@ object BookMerge {
             there.returnItems.filter { it.returnId in newReturnIds }.mapNotNull { it.productId } +
             there.orderItems.filter { it.orderId in newOrderIds }.mapNotNull { it.productId } +
             n.adjustments.map { it.productId } +
-            there.products.filter { !it.isDeleted }.map { it.id }).toSet()
+            there.products.filter { !it.isDeleted && shelf.find(it)?.isDeleted != true }.map { it.id }).toSet()
     }
 
     /** What a merge would add, said before anything is written; refuses a copy it cannot merge. */
@@ -267,10 +283,11 @@ object BookMerge {
         if (sharedRows == 0 && bookHasRows && copyHasRows) throw Refused(Why.UNRELATED)
         val n = News(there, h)
         val partiesHere = partiesHere(dao)
-        val wantedParties = partiesWanted(n, there)
+        val wantedParties = partiesWanted(n, there, binned(partiesHere))
         val newParties = there.parties.count { it.id in wantedParties && matchParty(it, partiesHere) == null }
-        val wantedProducts = productsWanted(n, there)
-        val newProducts = there.products.count { it.id in wantedProducts && dao.productByKey(it.nameKey) == null }
+        val shelf = Shelf(dao.allProductsForBackup())
+        val wantedProducts = productsWanted(n, there, shelf)
+        val newProducts = there.products.count { it.id in wantedProducts && shelf.find(it) == null }
         // Rows both have that the copy holds differently: counted, never applied.
         val entriesHere = HashMap<Long, LedgerEntry>()
         var after = 0L
@@ -375,7 +392,7 @@ object BookMerge {
         // ---- Who: customers and suppliers ----
         suspend fun who() {
             val partiesHere = partiesHere(dao)
-            val wantedParties = partiesWanted(n, there)
+            val wantedParties = partiesWanted(n, there, binned(partiesHere))
             // A copy's card QR is kept unless this book already uses it (the same customer renamed here): then a new
             // one, as the token is unique in the book and a clash would stop the whole merge (22 Oct 2026).
             val tokensHere = partiesHere.mapNotNull { it.qrToken }.toMutableSet()
@@ -400,12 +417,14 @@ object BookMerge {
 
         // ---- What: products (their main product set once all are in), staff ----
         suspend fun what() {
-            val wantedProducts = productsWanted(n, there)
+            val productsHere = dao.allProductsForBackup()
+            val shelf = Shelf(productsHere)
+            val wantedProducts = productsWanted(n, there, shelf)
             val addedProducts = ArrayList<Pair<Product, Long>>()
-            val productUidsHere = dao.allProductsForBackup().mapNotNull { it.uid }.toMutableSet()
+            val productUidsHere = productsHere.mapNotNull { it.uid }.toMutableSet()
             for (p in there.products) {
                 if (p.id !in wantedProducts) continue
-                val found = dao.productByKey(p.nameKey)
+                val found = shelf.find(p)
                 if (found != null) {
                     if (found.isDeleted) dao.restoreProduct(found.id)
                     productMap[p.id] = found.id

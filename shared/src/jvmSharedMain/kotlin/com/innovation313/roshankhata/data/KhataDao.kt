@@ -3347,7 +3347,7 @@ interface KhataDao {
         defaultUnit: String? = null
     ): Product {
         val key = ProductName.key(name)
-        val existing = productByKey(key)
+        val existing = productByKey(key) ?: ProductName.oldKey(name)?.let { productByKey(it) }
         if (existing != null) {
             if (existing.isDeleted) {
                 restoreProduct(existing.id)
@@ -3383,7 +3383,7 @@ interface KhataDao {
     @Transaction
     suspend fun addProduct(product: Product, allowedBy: String? = null): ProductAdd {
         val key = ProductName.key(product.name)
-        val existing = productByKey(key)
+        val existing = productByKey(key) ?: ProductName.oldKey(product.name)?.let { productByKey(it) }
         if (existing != null && !existing.isDeleted) return ProductAdd.NameTaken(existing.name)
         val code = product.barcode?.trim()?.takeIf { it.isNotEmpty() }
         if (code != null) productByBarcode(code)?.let { if (it.id != existing?.id) return ProductAdd.BarcodeTaken(it.name) }
