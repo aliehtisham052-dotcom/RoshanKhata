@@ -83,7 +83,7 @@ object BookMerge {
     fun refusalWord(e: Refused): String = if (e.why == Why.TOO_OLD) W.merge_too_old else W.merge_unrelated
 
     private fun norm(s: String?) = s.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ")
-    private fun phone(s: String?) = s.orEmpty().filter { it.isDigit() }.takeLast(10)
+    private fun phone(s: String?) = Digits.phoneTail(s)
     // The shop's own smallest coin (24 Nov 2026, A5): a fixed 100 called two KWD amounts a fils apart the same.
     private fun money(v: Double) = Money.minor(v)
     private fun List<IdUid>.byUid(): Map<String, Long> = mapNotNull { r -> r.uid?.let { it to r.id } }.toMap()

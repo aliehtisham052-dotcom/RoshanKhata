@@ -407,7 +407,7 @@ object LiveCloud {
             val backlogTo = backlog.substringAfter('|', "").toLongOrNull()
             val progressed = backlogFrom != null && backlogTo != null && acked > backlogFrom && acked < backlogTo
             if (backlogTo != null && acked >= backlogTo) setMeta(sql, k("resend_from", id.book, tag), "")
-            if (posted > acked && (now - postedAt > resendWait || progressed)) {
+            if (posted > acked && (DeviceClock.since(postedAt, now) > resendWait || progressed)) {
                 if (progressed) resends = 0
                 highWater = posted; posted = acked; resending = true
             }
@@ -424,7 +424,7 @@ object LiveCloud {
             }
             val needTold = getMeta(sql, k("need_told", id.book, tag))
             // Quiet for a day: the acknowledgements go anyway, so the peers keep this device counted as present.
-            val heartbeat = now - postedAt > HEARTBEAT_MS
+            val heartbeat = DeviceClock.since(postedAt, now) > HEARTBEAT_MS
             var sealed: ByteArray? = null
             var parcelTo = 0L
             var parcelMore = false

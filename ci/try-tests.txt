@@ -1,0 +1,9 @@
+*Sync*
+*Backup*
+*Restore*
+*Merge*
+*Book*
+*Phone*
+*Party*
+*Product*
+*Waris*

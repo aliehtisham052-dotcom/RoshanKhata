@@ -814,7 +814,9 @@ object LiveSync {
             } else {
                 // Not here any more: a later "D" line says so, or the row's uid moved to the one
                 // it met on another device, and its new uid is in the log already.
-                val row = rowOut(t, tu.second, cache) ?: continue
+                // A product that became another one travels under its old uid too, as the row it is now (BC-3015).
+                val row = rowOut(t, tu.second, cache)
+                    ?: (if (t.name == PRODUCTS) localUid(t.name, tu.second).takeIf { it != tu.second }?.let { rowOut(t, it, cache) } else null) ?: continue
                 changes.add(Change(t.name, tu.second, "U", row, seq))
             }
         }
@@ -952,11 +954,12 @@ object LiveSync {
             exec(WRITER)
             exec("DELETE FROM sync_writer WHERE at < ?", listOf(now - WRITER_KEEP_MS))
         }
+        val coming = Coming(waiting.filter { it.table == PRODUCTS }.associate { localUid(PRODUCTS, it.uid) to it.row?.let { o -> jsonValue(o, NAME_KEY) }?.toString() }, p.more)
         while (waiting.isNotEmpty()) {
             val next = ArrayList<Change>()
             for (c in waiting) {
                 if (third && overtaken(c, p.device, readOf, now, cache)) { unhold(c); continue }
-                when (val r = tryOne(c, p.device, mine, sentToThem, now, cache, setRules[c.table + "\u0000" + c.uid])) {
+                when (val r = tryOne(c, p.device, mine, sentToThem, now, cache, setRules[c.table + "\u0000" + c.uid], coming)) {
                     One.Later -> next.add(c)
                     is One.Wrote -> {
                         written++; if (r.conflict) conflicts++; unhold(c)
@@ -1576,16 +1579,16 @@ object LiveSync {
      */
     private suspend fun SyncTx.tryOne(
         c: Change, from: String, mine: String, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>,
-        setRule: String? = null
+        setRule: String? = null, coming: Coming? = null
     ): One {
         exec("SAVEPOINT rk_one")
         val r = try {
             when (setRule) {
                 // Their set is kept: their line is written as it stands, whatever this device did to it.
-                KEEP_THEIRS -> applyOne(c, from, mine, Long.MAX_VALUE, now, cache)
+                KEEP_THEIRS -> applyOne(c, from, mine, Long.MAX_VALUE, now, cache, coming)
                 // This device's set is kept: their line is not written, and they are told this book's.
                 KEEP_MINE -> keepOwnLine(c, from, now, cache)
-                else -> applyOne(c, from, mine, sentToThem, now, cache)
+                else -> applyOne(c, from, mine, sentToThem, now, cache, coming)
             }
         } catch (e: Exception) {
             if (!unwritable(e)) throw e
@@ -1690,14 +1693,98 @@ object LiveSync {
     /** Rule 8: which of two versions of one cheque stands. */
     private fun chequeWeight(o: JSONObject): Int = ChequeStatus.weight(chequeStatus(o))
 
+    private const val PRODUCTS = "products"
+    private const val NAME_KEY = "nameKey"
+
+    /** What this parcel does to products' names (uid here -> the key it brings, null: removed), and whether more follows. */
+    private class Coming(val keys: Map<String, String?>, val more: Boolean)
+
+    /**
+     * The product [gone] is the product [kept], here too: every line of the first points at the second, the uid is let go
+     * and stands for the other from now on ([sync_alias]). Whichever of the two is not here is simply given its name.
+     */
+    private suspend fun SyncTx.joinProducts(gone: String, kept: String) {
+        val goneId = idOf(PRODUCTS, gone)
+        val keptId = idOf(PRODUCTS, kept)
+        if (goneId != null && keptId != null && goneId != keptId) {
+            for (table in SyncSchema.tables) for ((col, target) in table.fks) if (target == PRODUCTS) {
+                exec("UPDATE `${table.name}` SET `$col` = ? WHERE `$col` = ?", listOf(keptId, goneId))
+            }
+            exec("DELETE FROM products WHERE id = ?", listOf(goneId))
+            // A variant is never its own parent.
+            exec("UPDATE products SET parentId = NULL WHERE id = parentId")
+        } else if (goneId != null && keptId == null) exec("UPDATE products SET uid = ? WHERE id = ?", listOf(kept, goneId))
+        exec("UPDATE sync_log SET uid = ? WHERE tbl = ? AND uid = ?", listOf(kept, PRODUCTS, gone))
+        exec("UPDATE sync_alias SET local = ? WHERE tbl = ? AND local = ?", listOf(kept, PRODUCTS, gone))
+        exec("DELETE FROM sync_alias WHERE tbl = ? AND remote = ?", listOf(PRODUCTS, kept))
+        exec("INSERT OR REPLACE INTO sync_alias (tbl, remote, local) VALUES (?, ?, ?)", listOf(PRODUCTS, gone, kept))
+        exec("DELETE FROM sync_pending WHERE tbl = ? AND uid = ?", listOf(PRODUCTS, gone))
+    }
+
+    /**
+     * A product known on both devices comes with a new name, and another product here already has it (23 Dec 2026,
+     * BC-3015): renamed there while it was made, or renamed too, here. The row could not be written, was put aside for a
+     * day and given up, and the two books held different goods and different stock for good, for the device that heard of
+     * the new product had taken the two for one ([applyOne]). A name is one product in this app, so they become one here
+     * too: every line of both points at it, nothing of either is lost, and the version not kept is shown to the owner.
+     * Kept is the smaller uid, on every device. The others are told with the other uid's own line: the row it became
+     * travels under it, its "uid" saying which ([export], [applyOne]); an older app reads that as before and writes nothing.
+     * Null: no other product has the name.
+     */
+    private suspend fun SyncTx.meetByName(
+        c: Change, localId: Long, localUid: String, row: JSONObject, from: String, mine: String, sentToThem: Long, now: Long,
+        cache: MutableMap<String, List<Col>>, coming: Coming?
+    ): One? {
+        val key = jsonValue(row, NAME_KEY)?.toString() ?: return null
+        val hit = rows("SELECT id, uid FROM products WHERE nameKey = ? AND id <> ? LIMIT 1", listOf(key, localId), "IT").firstOrNull() ?: return null
+        val otherId = hit[0] as Long
+        val otherUid = hit[1] as String? ?: return null
+        // The other product leaves this name too (two names swapped): it only steps aside until its own change is written.
+        val held = rows("SELECT row FROM sync_held WHERE tbl = ? AND uid = ?", listOf(PRODUCTS, otherUid), "T").firstOrNull()
+            ?.let { r -> (r[0] as String?)?.let { runCatching { JSONObject(it) }.getOrNull() }?.let { jsonValue(it, NAME_KEY)?.toString() } }
+        val leaves = if (coming != null && otherUid in coming.keys) coming.keys[otherUid] != key else held != null && held != key
+        if (leaves) {
+            exec("UPDATE products SET nameKey = ? WHERE id = ?", listOf("$key\u0001$otherUid", otherId))
+            return null
+        }
+        // Its change may be in the next parcel: looked at again then.
+        if (coming?.more == true) return One.Unwritable
+        val t = SyncSchema.table(PRODUCTS)!!
+        val other = rowOut(t, otherUid, cache) ?: return null
+        val writer = rows("SELECT device FROM sync_writer WHERE tbl = ? AND uid = ?", listOf(PRODUCTS, otherUid), "T").firstOrNull()?.get(0) as String? ?: mine
+        val otherStays = if (inBin(row) != inBin(other)) inBin(other) else writer > from
+        val keptUid = minOf(localUid, otherUid)
+        val goneUid = maxOf(localUid, otherUid)
+        val keptId = if (keptUid == localUid) localId else otherId
+        keepAside(PRODUCTS, keptUid, now, from, if (otherStays) KEEP_MINE else KEEP_THEIRS, (if (otherStays) row else other).toString())
+        joinProducts(goneUid, keptUid)
+        note(PRODUCTS, goneUid, "U")
+        // The version that stands, written over the one row there is now.
+        val stands = if (otherStays) other else row
+        val cols = columns(PRODUCTS, cache).filter { it.name != "id" && it.name != "uid" && it.name !in t.localOnly && stands.has(it.name) }
+        val values = cols.map { col ->
+            val v = jsonValue(stands, col.name)
+            if (t.fks[col.name] != null) v?.let { idOf(PRODUCTS, it.toString()) }?.takeIf { it != keptId } else typed(v, col.type)
+        }
+        exec("UPDATE products SET " + cols.joinToString(", ") { "`${it.name}` = ?" } + " WHERE id = ?", values + keptId)
+        return One.Wrote(true, mineKept = otherStays)
+    }
+
     private suspend fun SyncTx.applyOne(
-        c: Change, from: String, mine: String, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>
+        c: Change, from: String, mine: String, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>, coming: Coming? = null
     ): One {
         // A table this version does not sync (another version of the app names one more): kept aside as a held change,
         // tried again each parcel and, after a day, listed in sync_conflict for the owner — never dropped in silence
         // while the pointer moves on past it (SyncSkewTest, 24 Nov 2026).
         val t = SyncSchema.table(c.table) ?: return One.Unwritable
         if (t.keyed) return applySetting(c, from, mine, sentToThem, now)
+        // "This product is that one now": the two are joined here, then the row is taken as the one kept ([meetByName]).
+        val became = if (t.name == PRODUCTS && c.op == "U") c.row?.let { jsonValue(it, "uid") }?.toString()?.takeIf { it.isNotBlank() && it != c.uid } else null
+        if (became != null) {
+            val kept = localUid(PRODUCTS, became)
+            if (localUid(PRODUCTS, c.uid) != kept) joinProducts(localUid(PRODUCTS, c.uid), kept)
+            return applyOne(Change(c.table, became, c.op, c.row, c.seq), from, mine, sentToThem, now, cache, coming)
+        }
         val n = t.name
         var localId = idOf(n, c.uid)
         var localUid = if (localId != null) localUid(n, c.uid) else c.uid
@@ -1754,10 +1841,13 @@ object LiveSync {
                     val theirs = c.uid
                     val ours = hit[1] as String? ?: theirs
                     if (theirs < ours) {
-                        // Both devices keep the smaller uid; this one's lines move with it.
+                        // Both devices keep the smaller uid; this one's lines move with it, and so do the names it met under.
+                        exec("UPDATE sync_alias SET local = ? WHERE tbl = ? AND local = ?", listOf(theirs, n, ours))
                         exec("UPDATE `$n` SET uid = ? WHERE id = ?", listOf(theirs, localId))
                         exec("UPDATE sync_log SET uid = ? WHERE tbl = ? AND uid = ?", listOf(theirs, n, ours))
                         exec("INSERT OR REPLACE INTO sync_alias (tbl, remote, local) VALUES (?, ?, ?)", listOf(n, ours, theirs))
+                        // The other device may know this one as an older product, renamed here: it is told the two are one (BC-3015).
+                        if (n == PRODUCTS) note(n, ours, "U")
                         localUid = theirs
                     } else {
                         exec("INSERT OR REPLACE INTO sync_alias (tbl, remote, local) VALUES (?, ?, ?)", listOf(n, theirs, ours))
@@ -1766,6 +1856,8 @@ object LiveSync {
                 }
             }
         }
+
+        if (n == PRODUCTS && localId != null) meetByName(c, localId, localUid, row, from, mine, sentToThem, now, cache, coming)?.let { return it }
 
         var conflict = false
         if (localId != null && unseen(n, localUid, sentToThem)) {

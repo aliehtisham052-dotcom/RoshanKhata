@@ -229,7 +229,7 @@ object WifiSync {
     private fun sendStream(p: Pairing, length: Long, connectMs: Int, readMs: Int, body: () -> java.io.InputStream): Outcome {
         val head = java.nio.ByteBuffer.allocate(SEND_HEAD).putLong(length).array()
         for (host in p.hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try {
                 socket.connect(InetSocketAddress(host, p.port), connectMs)
             } catch (e: IOException) {
@@ -280,7 +280,7 @@ object WifiSync {
     private fun pullInto(p: Pairing, into: java.io.File, connectMs: Int, readMs: Int): Pulled {
         val ask = seal(p.secret, PULL)
         for (host in p.hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try {
                 socket.connect(InetSocketAddress(host, p.port), connectMs)
             } catch (e: IOException) {
