@@ -164,9 +164,21 @@ object ScreenProofKit {
                 SystemClock.sleep(settleMs)
                 // A wrongly labelled set fails here, before its picture is taken (BC-2649).
                 var seen = 0f; var landscape = false
-                it.onActivity { a ->
+                fun look() = it.onActivity { a ->
                     seen = a.resources.configuration.fontScale
                     landscape = a.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                }
+                look()
+                // The phone turned back by itself between two screens (23 Dec 2026, CI: the second English one, the third Urdu one): it is
+                // turned again, the other way first since the same way is no change, before the look is judged.
+                var tries = 0
+                while (landscape != expectLandscape && expectLandscape && tries++ < 4) {
+                    val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+                    ui.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0)
+                    SystemClock.sleep(700)
+                    ui.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90)
+                    SystemClock.sleep(1800)
+                    look()
                 }
                 expectedFontScale?.let { want ->
                     assertTrue("$look/$name is drawn at font scale $seen, the look says $want", Math.abs(seen - want) < 0.011f)
