@@ -1857,6 +1857,7 @@ object VoiceEntry {
         // A "ne" that may be "nahi" or "new" ("Kamran nai 500 diye", BC-992): no side is said.
         if (maybeNe(words)) return null
         backSide(words)?.let { return it }
+        if (sentByNobodySaid(words)) return null
         fun spoken(terms: List<String>) = terms.any { term ->
             if (term.contains(' ')) text.contains(term) else words.contains(term)
         }
@@ -1919,8 +1920,13 @@ object VoiceEntry {
         val english = words.indexOfFirst { it == "returned" || it == "refunded" }
         if (english >= 0) {
             // A word said in front ("ok returned 500 to Kamran", BC-1204) is nobody: the verb stands first, as it would without it.
-            val first = english == 0 || besideInFront(words, english - 1)
-            val doer = if (first) null else words.getOrNull(english - 1)
+            // "Kamran has returned", "he had already returned" (BC-2972): the helping verb is nobody; the doer stands before it.
+            var d = english - 1
+            while (d >= 0 && (words[d] in HELPERS || words[d] == "had" || words[d] in ADVERBS)) d--
+            val first = d < 0 || besideInFront(words, d)
+            val doer = if (first) null else words[d]
+            // "Returned 500 to me": the shop was handed it, whoever is said before.
+            if (doer !in SHOP_SELF && (english + 1 until words.size).any { words[it] == "to" && words.getOrNull(it + 1).let { x -> x == "me" || x == "us" } }) return false
             if (words.getOrNull(english + 1)?.let { it in TO_US } == true) return false
             if (doer != null && doer in SHOP_SELF) return true
             if (doer != null && doerWord(doer) && doer !in TO_HIM_WORDS) return false
@@ -1939,6 +1945,23 @@ object VoiceEntry {
         if (words.any { it in SHOP_DID } || (ne > 0 && !otherDid(words, ne)) || words.any { it in BN_I_DID }) return !taking
         return null
     }
+
+    /**
+     * Money SENT with nobody's part said (23 Dec 2026, BC-2972): "Kamran 700 bhej diye" is as well he sent it as I sent it to him, and the "diye"
+     * of the verb alone made it the shop's giving. With no ne, ko or se (the "se" of a bank or a wallet is the way it came), no "main", "I",
+     * "wo", "mujhe" and no order, no side is said, and the owner is asked.
+     */
+    private fun sentByNobodySaid(words: List<String>): Boolean {
+        val at = words.indexOfFirst { it in SENT_STEMS }
+        if (at < 1 || words.getOrNull(at + 1).let { it == null || it in GIVE_DO }) return false
+        if (words.any { it in NE || it in TO_HIM_WORDS || it in SHOP_DID || it in SHOP_SELF || it in THEY_DID || it in TO_ME_WORDS || it in SENT_BY }) return false
+        return words.indices.none { words[it] in FROM_WORDS && words.getOrNull(it - 1) !in SENT_THROUGH }
+    }
+
+    private val SENT_STEMS = setOf("bhej", "bheje", "bheja", "bheji", "bhejay", "bhijwa", "bhijwaye", "بھیج", "بھیجے", "بھیجا", "بھجوا", "بھجوائے", "भेज", "भेजे", "भेजा", "भिजवा")
+    private val SENT_BY = setOf("main", "mein", "mai", "hum", "ham", "wo", "woh", "میں", "ہم", "وہ", "मैं", "हम", "वो", "वह")
+    private val SENT_THROUGH = setOf("bank", "easypaisa", "jazzcash", "jazz", "online", "account", "app", "mobile", "phone", "cheque", "بینک", "ایزی", "پیسہ", "جاز", "کیش", "آن", "لائن",
+        "اکاؤنٹ", "موبائل", "बैंक", "ऑनलाइन", "अकाउंट", "मोबाइल")
 
     /** Whether [spoken] says money or goods went BACK ([BACK_WORDS]): "wapas", "واپس", "वापस", "ফেরত", "returned" (BC-896's exchange). */
     /** [s] with the invisible spaces (U+200B, U+2060, U+FEFF) taken out between digits and made a space elsewhere (BC-916). */

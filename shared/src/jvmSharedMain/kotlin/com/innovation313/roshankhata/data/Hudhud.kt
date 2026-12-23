@@ -668,7 +668,7 @@ object Hudhud {
         // "Sabir Rahi" said as "rahi" is he, unless it is the verb's own "rahi" ([auxRah]).
         val helping = auxWords(w)
         // A title with a case word behind it is a man called by it ("Malik ko 500 diye" with Malik Hussain); called out, it is the listener.
-        val marked = w.indices.filterTo(ArrayList()) { w[it] in PERSON_WORD && w.getOrNull(it + 1).let { x -> markAfter(x) || x in HIS_ACCOUNT } }.mapTo(HashSet()) { w[it] }
+        val marked = w.indices.filterTo(ArrayList()) { w[it] in PERSON_WORD && inNamePlace(w, it) }.mapTo(HashSet()) { w[it] }
         val weak = w.filterTo(HashSet()) { it !in marked && (weakWord(it) && it !in NAME_CONCEPTS && (it !in CALLS_AS_NAMES || afterTitle(w, it)) && (it !in AUX_RAH || it in helping)) || it in ofGoods || (plainGoods.isNotEmpty() && scriptOf(it) != Script.LATIN && wholeNameWord(it, plainGoods)) }
         // A man's own word is no product: "सलीम रज़ा की एंट्री" is not Salam Soap. A product of that one word alone keeps it.
         if (people.isNotEmpty()) {
@@ -692,6 +692,9 @@ object Hudhud {
             if (parts.size == w.size && w.indices.all { meets(byWord.getValue(w[it]), parts[it]) }) return@filterIndexed true
             // "Mehfooz ka number" with Mehfooz Ahmad: a man's first name, marked, whatever it means. "Bijli Wala" and "Market Karyana" are no first names.
             if (people.isEmpty() && calledFirst.any { meets(byWord.getValue(it), parts[0]) } && nameWords(n.name).drop(1).none { it in NAME_WALA || it in SHOP_KIND || it in SHOP_TALK }) return@filterIndexed true
+            // Two words of his name side by side ("Umeed Medical" of Umeed Medical Store, BC-2971), one of them no figure's word, are he.
+            if (parts.size > 2 && w.indices.any { at -> at + 1 < w.size && (nameLike(w[at]) || nameLike(w[at + 1])) && (0 until parts.size - 1).any { k ->
+                    meets(byWord.getValue(w[at]), parts[k]) && meets(byWord.getValue(w[at + 1]), parts[k + 1]) } }) return@filterIndexed true
             (0..w.size - parts.size).any { at ->
                 parts.indices.all { meets(byWord.getValue(w[at + it]), parts[it]) || it == parts.lastIndex && NameSearch.fold(bengaliStem(w[at + it])) == parts[it].folded } && w.getOrNull(at + parts.size).let { next ->
                     // "Malik sahab ne": the courtesy between a man's name and the word that marks him is stepped over (BC-2657, 23 Dec 2026).
@@ -839,9 +842,26 @@ object Hudhud {
             at > 0 && (w[at - 1] in OF_HIM || (after in HIS_ACCOUNT && w.subList(0, at).any { it in SHOW_ME }))
     private val TALK_NAME: Set<String> by lazy { YES_SET + GREETING_SET + wordsOf("haan", "han", "ji", "jee", "g", "hanji", "theek", "hai", "acha", "ok", "yes", "ہاں", "جی", "ٹھیک", "ہے", "اچھا", "हाँ", "हां", "जी", "ठीक", "है", "अच्छा") }
     private fun markAfter(x: String?): Boolean = x in LINK_AFTER || x in KO_MARKS || x in BY_HIM_SET || x in FROM_MARKS
+    /**
+     * Whether the word at [at] stands where a man's name stands (BC-2971, 23 Dec 2026): a case word, "par" or his account's word after it, or
+     * after the courtesy or the "walay" said between ("Malik sahab ka", "Umeed walon ka"). Never the thing itself, owned or pointed at
+     * ("aane ki umeed par", "is himmat ka").
+     */
+    private fun inNamePlace(w: List<String>, at: Int): Boolean {
+        if (w.getOrNull(at - 1).let { it in LINK_AFTER || it in POINTS_AT }) return false
+        var k = at + 1
+        while (w.getOrNull(k).let { it in NAME_TITLE_SET || it in HONOUR_AFTER }) k++
+        val x = w.getOrNull(k)
+        if (x in WALA_PEOPLE) return true
+        return markAfter(x) || x in HIS_ACCOUNT || x in ON_HIM
+    }
+    private val POINTS_AT: Set<String> by lazy { wordsOf("is", "us", "isi", "usi", "koi", "kisi", "yehi", "yahi", "badi", "bari", "poori", "اس", "اسی", "کوئی", "کسی", "یہی", "بڑی", "पूरी", "इस", "उस", "इसी", "कोई", "किसी", "यही", "बड़ी") }
+    private val WALA_PEOPLE: Set<String> by lazy { NAME_WALA + wordsOf("walon", "waalon", "walo", "والوں", "वालों") }
+    private val ON_HIM: Set<String> by lazy { wordsOf("pe", "par", "pay", "پہ", "پر", "पर", "पे") }
+
     /** Titles and words of the language that are a man's own first name too. */
     private val PERSON_WORD: Set<String> by lazy { (TITLES_SAID - wordsOf("sahib", "sahab", "sb", "صاحب", "साहब")) + CALLS_AS_NAMES + NAME_CONCEPTS +
-        wordsOf("roshan", "umeed", "himmat", "insaf", "khidmat", "hayat", "روشن", "امید", "ہمت", "انصاف", "रोशन") }
+        wordsOf("roshan", "umeed", "ummeed", "himmat", "insaf", "khidmat", "hayat", "روشن", "امید", "ہمت", "انصاف", "रोशन", "उम्मीद", "हिम्मत", "इंसाफ") }
     /** What a name is a shop's by. */
     private val SHOP_KIND: Set<String> by lazy { wordsOf("traders", "trader", "store", "stores", "agro", "brothers", "sons", "enterprises", "enterprise", "medical", "autos", "center",
         "centre", "agency", "karyana", "corporation", "house", "point", "mobile", "computers", "ٹریڈرز", "سٹور", "اسٹور", "برادرز", "کریانہ", "ایجنسی", "ट्रेडर्स", "स्टोर", "ब्रदर्स", "एजेंसी") }
@@ -1088,6 +1108,8 @@ object Hudhud {
             val (read, kd) = gatedRead(heard, names, topics, language, goods, before, staff)
             return (if (opensShop(read) || read == Ask.Unknown) Ask.OffTopic(OffTopicWhy.GENERAL) else read) to kd
         }
+        // "Kamran ko jo ...", "wo jo" (BC-2979): the sentence stopped before it asked anything; he says "go on", never the man's account.
+        if (HudhudAskedGate.brokenOff(all)) return Ask.Chat(Talk.ADDRESS) to HudhudKind.courtesy()
         if (before == null && HudhudCourtesy.loneAsk(all)) return Ask.Chat(Talk.ADDRESS) to HudhudKind.courtesy()
         withoutLead(heard, all, names)?.let { return gatedPlain(it, names, topics, language, goods, before, staff) }
         return gatedRead(heard, names, topics, language, goods, before, staff)
@@ -1108,8 +1130,160 @@ object Hudhud {
         val sn = saidBook(names, heard, goods)
         val sg = saidBook(goods, heard, people = names)
         val ss = saidBook(staff, heard)
-        return readWhole(heard, sn, topics, language, sg, before, ss)
+        fun read(p: List<Name>, g: List<Name>) = readWhole(heard, p, topics, language, g, before, ss)
+            .let { (a, kd) -> (if (kd.data) HudhudAskedGate.right(heard, a, before) else null)?.let { it to kd } ?: (a to kd) }
+        val whole = proved(heard, read(sn, sg), sn, sg, ::read)
+        if (!whole.second.data) return whole
+        HudhudAskedGate.of(heard, whole.first, before)?.let { return it to whole.second }
+        // The shop's whole sum is no answer to "Falan ka kitna dena hai" of a man the book does not hold (BC-2978): he is asked whose.
+        return strangersPlace(heard, whole.first)?.let { it to whole.second } ?: whole
     }
+
+    /**
+     * Meaning first, name second (23 Dec 2026, BC-2974). The name search asks every word of the sentence, by its sound, so "bach gaya" was Badal's
+     * account and "nahi aata" the flour. A reading that opens a man or a product is held to its proof ([nameProof]): when nothing in the sentence
+     * proves any of those it opened, they are set aside and the sentence is read once more ([again]). What it means without them is the answer;
+     * when it means nothing without them, they stand only if every other word is one of a question of the book, else it is not understood.
+     */
+    private fun proved(
+        heard: String, first: Pair<Ask, HudhudKind.KindDecision>, names: List<Name>, goods: List<Name>, again: (List<Name>, List<Name>) -> Pair<Ask, HudhudKind.KindDecision>
+    ): Pair<Ask, HudhudKind.KindDecision> {
+        var now = first
+        var n = names
+        var g = goods
+        val w = words(heard)
+        repeat(NAME_ROUNDS) {
+            val read = now.first
+            if (!now.second.data || read is Ask.Entry) return now
+            val men = HudhudDialogue.peopleOf(read).orEmpty()
+            val things = HudhudDialogue.goodsOf(read).orEmpty()
+            if (men.isEmpty() && things.isEmpty()) return now
+            val manProof = men.maxOfOrNull { nameProof(w, it, n, g, false) } ?: Proof.NONE
+            val thingProof = things.maxOfOrNull { nameProof(w, it, g, emptyList(), true) } ?: Proof.NONE
+            // Nobody and nothing of the sentence's own words: they came from the talk before it.
+            if (manProof == Proof.NONE && thingProof == Proof.NONE) return now
+            val dropMen = manProof == Proof.WEAK || manProof == Proof.SOUND
+            val dropThings = thingProof == Proof.WEAK || thingProof == Proof.SOUND
+            if (!dropMen && !dropThings) return now
+            // A man proved keeps the answer about him; only the product beside him is weighed again, and the other way round.
+            n = if (dropMen) n.filter { it.id !in men } else n
+            g = if (dropThings) g.filter { it.id !in things } else g
+            val next = again(n, g)
+            val inner = (next.first as? Ask.Guessed)?.ask ?: next.first
+            val means = inner != Ask.Unknown && inner !is Ask.NeedName && inner !is Ask.NeedGoods && inner !is Ask.DidYouMean
+            // A last name or a last word spelled right ("Gujjar", "suit") gives way only to a meaning that is sure without it.
+            // One word of another script whose letters meet the name ("لوں" and Lawn): it stands, unless the sentence is about something else for sure.
+            if ((!dropMen || manProof == Proof.SOUND) && (!dropThings || thingProof == Proof.SOUND) && (!surelyOther(inner) || next.first is Ask.Guessed && opensShop(next.first))) return now
+            val spelt = dropMen && spelledName(w, men, names) || dropThings && spelledName(w, things, goods)
+            if (spelt && (next.first is Ask.Guessed || !means && dropMen)) return now
+            // "Lawn ke suit" with a man called Siti: the word is the product's, so without him it is still no question about him.
+            if (!means && dropMen && w.any { x -> nameTouches(x, men, names) && goods.any { p -> partsOf(p.name).any { sameWhole(Form(x), it) } } }) return Ask.Unknown to next.second
+            if (!means) return if (w.all { plainlySaid(it) || nameTouches(it, men, names) || nameTouches(it, things, goods) }) now else if (next.first == Ask.Unknown) next else Ask.Unknown to next.second
+            now = next
+        }
+        return now
+    }
+    /**
+     * A name's place filled by a word nobody knows (BC-2978, 23 Dec 2026): the words before the sentence's first "ka", "ko", "se" or "ne", one to
+     * three, one of them neither the shop's nor the language's own. A total of the shop read from such a sentence is asked back: whose?
+     */
+    private fun strangersPlace(heard: String, read: Ask): Ask? {
+        val a = (read as? Ask.Guessed)?.ask ?: read
+        if (a !is Ask.Figure || a.kind != VoiceQuestion.Kind.TO_GET && a.kind != VoiceQuestion.Kind.TO_GIVE) return null
+        val w = words(heard)
+        val at = w.indexOfFirst { markAfter(it) }
+        if (at !in 1..3 || w.size < at + 3 || w.drop(at + 1).none { it in OWED_BY_NAME }) return null
+        val who = w.take(at)
+        if (who.none { x -> x.length > 2 && !plainlySaid(x) && !ordinaryWord(Form(x)) } || who.any { it in SHOP_TALK && it !in TITLES_SAID || it in NOT_A_STRANGER }) return null
+        return Ask.NeedName(null, who.joinToString(" "))
+    }
+    private val OWED_BY_NAME: Set<String> by lazy { wordsOf("lena", "lene", "dena", "dene", "baqi", "udhaar", "لینا", "لینے", "دینا", "دینے", "باقی", "ادھار", "लेना", "लेने", "देना", "देने", "बाकी", "उधार") }
+    private val NOT_A_STRANGER: Set<String> by lazy { wordsOf("log", "logon", "logo", "sab", "sabhi", "jis", "kis", "kin", "kul", "market", "company", "companies", "dealer", "dealers", "wholesaler", "لوگ", "لوگوں", "سب", "کس", "لوگوں", "लोग", "लोगों", "सब", "किस") }
+
+    private const val NAME_ROUNDS = 3
+    /** What a sentence is about when it is about no man and no product: talk, himself, the app, the drawer, a page's standing ([proved]). */
+    private fun surelyOther(a: Ask): Boolean = a is Ask.About || a is Ask.Chat || a is Ask.Drawer || a is Ask.Status || a is Ask.Cashbook || a is Ask.Abilities
+
+    /** What the sentence's words prove of a name: nothing of it is said, only a sound or an ordinary word is, or the name itself. */
+    private enum class Proof { NONE, WEAK, SOUND, NAMED }
+
+    private fun nameTouches(x: String, ids: List<Long>, list: List<Name>): Boolean = list.any { it.id in ids && partsOf(it.name).any { p -> touches(Form(x), p) } }
+
+    /** [said] is a part of a name as the search would take it: the word, its fold, the start of it, or its letters in another script. */
+    private fun touches(said: Form, part: Form): Boolean = said.norm == part.norm || sameWhole(said, part) ||
+        said.folded.isNotEmpty() && NameSearch.strongPrefixLength(said.folded) && NameSearch.strongWord(part.folded, said.folded)
+
+    private fun sameWhole(said: Form, part: Form): Boolean = said.norm == part.norm || said.folded.isNotEmpty() && said.folded == part.folded ||
+        said.script != part.script && bridges(said, part, taughtToo = true)
+
+    /** A word of the shop's questions, of grammar or of calling: it explains itself and needs no name ([proved]). */
+    private fun plainlySaid(w: String): Boolean = askingWord(w) || weakWord(w) || HudhudMind.meaningOf(w).isNotEmpty() || w in STOP_SET || w in INTENT_SET || w.any { it.isDigit() } ||
+        VoiceEntry.isNumberWord(w)
+
+    /**
+     * The proof of the one with [id] ([proved]): two of his words said; his first (or only) word spelled as the book has it, when it is no
+     * ordinary word; or a word that is a whole part of his name in a name's place, or alone. A sound, the start of a word, a last word by
+     * itself ("cake"), a word of the language ("bach", "laal"), a verb's own word ("suna do"), or a word that never names anybody alone ("Allah", "Abu") is weak.
+     */
+    private fun nameProof(w: List<String>, id: Long, list: List<Name>, products: List<Name>, ofGoods: Boolean): Proof {
+        var best = Proof.NONE
+        fun atLeast(p: Proof) { if (p > best) best = p }
+        val forms = w.map { x -> saidForms(x).map { f -> Form(f.norm) } + Form(x) }
+        fun touch(i: Int, p: Form) = forms[i].any { touches(it, p) }
+        fun whole(i: Int, p: Form) = forms[i].any { sameWhole(it, p) }
+        fun taught(i: Int) = ordinaryWord(Form(w[i])) || w[i] in PERSON_WORD
+        for (n in list) if (n.id == id) {
+            val parts = partsOf(n.name)
+            if (parts.isEmpty()) continue
+            val hits = w.indices.filter { i -> parts.any { touch(i, it) } }
+            if (hits.isEmpty()) continue
+            atLeast(Proof.WEAK)
+            // Two different parts of the name, said as two words, one of them no word of the language, or both whole.
+            val clear = hits.filter { !verbOfOrder(w, it) }
+            if (clear.map { i -> parts.indexOfFirst { touch(i, it) } }.distinct().size > 1 && (clear.any { !taught(it) } || clear.count { i -> parts.any { whole(i, it) } } > 1)) return Proof.NAMED
+            for (i in clear) {
+                if (parts.none { whole(i, it) } || w[i] in NEVER_ALONE && parts.size > 1) continue
+                if (w.size == 1 || w.indices.all { it == i || w[it] in VOCATIVE_SET || w[it] in FILLER_SET || w[it] in GREETING_SET }) return Proof.NAMED
+                val first = whole(i, parts[0])
+                val spelled = parts.any { it.norm == w[i] }
+                // A word that is also a product's ("suit", "oil") is a man's only where a man gives or takes ("ko", "ne", "se").
+                val sold = products.any { g -> partsOf(g.name).any { p -> whole(i, p) } }
+                val word = taught(i) || plainVerbAt(w, i) && !spelled || sold && !spelled
+                // Another script writes a name its own way: its letters met whole are as good as its spelling.
+                val other = w[i].length > 2 && parts.any { p -> forms[i].any { it.script != p.script && bridges(it, p) } }
+                if (first && spelled && !word) return Proof.NAMED
+                if (other && (first || ofGoods || w[i].length > 3) && !word) atLeast(Proof.SOUND)
+                // A product called by one word is a word of the language as often as not ("cheeni", "wanda"): spelled as the book has it, it is that product.
+                if (ofGoods && spelled && parts.size == 1 && !plainVerbAt(w, i) && !askingWord(w[i])) return Proof.NAMED
+                val place = if (ofGoods) w.getOrNull(i + 1) in LINK_AFTER else inNamePlace(w, i) || w.getOrNull(i - 1) in LINK_BEFORE || w.getOrNull(i - 1) in CUSTOMER_BEFORE
+                if (place && (first || spelled || other && !taught(i)) && !plainVerbAt(w, i) && (!sold || spelled || w.getOrNull(i + 1) !in LINK_AFTER)) return Proof.NAMED
+                if (first && !word && w.indices.all { it == i || plainlySaid(w[it]) }) return Proof.NAMED
+            }
+        }
+        return best
+    }
+
+    /** Whether some word of [w] is a part of the name of one of [ids], spelled as the book has it and no word of the language ([proved]). */
+    private fun spelledName(w: List<String>, ids: List<Long>, list: List<Name>): Boolean =
+        list.any { n -> n.id in ids && partsOf(n.name).any { p -> w.any { it == p.norm && !ordinaryWord(Form(it)) && it !in PERSON_WORD && it !in NEVER_ALONE } } }
+
+    /** "Suna do", "likh do": the verb of an order, nobody called Sona. */
+    private fun verbOfOrder(w: List<String>, i: Int): Boolean = w.getOrNull(i + 1).let { it in TWO_WORDS || it in DEN_WORDS } && w[i] in ORDER_VERBS
+    private val DEN_WORDS: Set<String> by lazy { wordsOf("den", "dein", "dijiye", "دیں", "دیجیے", "दें", "दीजिए") }
+    private val ORDER_VERBS: Set<String> by lazy { ORDER_STEMS + wordsOf("suna", "سنا", "सुना", "rakh", "laga", "رکھ", "لگا", "रख", "लगा", "khol", "کھول", "खोल") }
+
+    /** "Nazar nahi aata", "bach gaya": the word stands as a verb, after a "not" or before "gaya". */
+    private fun plainVerbAt(w: List<String>, i: Int): Boolean = w.getOrNull(i - 1) in NOT_BEFORE_VERB || w.getOrNull(i + 1) in GONE_AFTER_VERB
+    private val NOT_BEFORE_VERB: Set<String> by lazy { wordsOf("nahi", "nahin", "nhi", "nai", "mat", "نہیں", "مت", "नहीं", "मत") }
+    private val GONE_AFTER_VERB: Set<String> by lazy { wordsOf("gaya", "gya", "gayi", "gaye", "jaye", "jata", "jati", "گیا", "گئی", "گئے", "جائے", "जाता", "गया", "गई", "गए") }
+    private val CUSTOMER_BEFORE: Set<String> by lazy { wordsOf("customer", "gahak", "supplier", "party", "dealer", "گاہک", "سپلائر", "ग्राहक", "सप्लायर") }
+    /** Parts of names that name nobody by themselves: the name of God, "Abu", "Abdul", "bin". */
+    private val NEVER_ALONE: Set<String> by lazy { wordsOf("allah", "khuda", "rab", "abu", "abdul", "umme", "bin", "ibn", "bint", "al", "ul", "اللہ", "الله", "خدا", "رب", "ابو", "عبدال", "بن", "अल्लाह", "खुदा", "रब", "अबू", "अब्दुल") }
+
+    /** Whether the word at [i] is the verb's own word after a sum ("500 bhar diye", "teen hazaar bhej diye"): it names nobody (BC-2973). */
+    private fun verbOfSum(w: List<String>, i: Int): Boolean = i > 0 && (w[i - 1].any { it.isDigit() } || VoiceEntry.isNumberWord(w[i - 1]) || w[i - 1] in ORDER_CURRENCY) &&
+        w.getOrNull(i + 1) in GAVE_AFTER_VERB
+    private val GAVE_AFTER_VERB: Set<String> by lazy { wordsOf("diye", "diya", "di", "de", "gaye", "gaya", "do", "liye", "liya", "دیے", "دیا", "دی", "دئیے", "دے", "گئے", "دو", "لیے", "दिए", "दिया", "दी", "दे", "गए", "दो", "लिए") }
 
     private fun readWhole(
         heard: String, names: List<Name>, topics: List<Topic>, language: String?,
@@ -4192,7 +4366,7 @@ object Hudhud {
         }
         rateAsked(said, joined, named)?.let { return it }
         stockAsked(said, joined, named, goodsNamed)?.let { return it }
-        return expenseAsked(said, joined, named, goodsNamed, st)
+        return expenseAsked(said, joined, named, goodsNamed, st, n, clean)
     }
 
     private fun digitSaid(said: List<String>): Boolean = said.any { w -> w.any { it.isDigit() } }
@@ -4306,8 +4480,12 @@ object Hudhud {
     private fun unitQuantity(said: List<String>): Boolean = VoiceEntry.goodsReading(said).figureCount
 
     /** A shop expense or a salary said with an amount and nobody of the book (BC-801). A sale of it ("bech diya") is not. */
-    private fun expenseAsked(said: List<String>, joined: String, named: List<Long>, goodsNamed: Boolean, st: List<Name>): Ask? {
-        if (named.isNotEmpty() || goodsNamed || !digitSaid(said) || has(joined, W_SOLD)) return null
+    private fun expenseAsked(said: List<String>, joined: String, named: List<Long>, goodsNamed: Boolean, st: List<Name>, n: List<Name>, clean: String): Ask? {
+        // BC-2973 (23 Dec 2026): the sum in words is a sum too, and of a bill's sentence only a man in a name's place is named: "bijli ka bill
+        // chaar sau bhar diya" was a payment to a customer whose name sounds like "bhar".
+        val sum = digitSaid(said) || (VoiceEntry.parse(clean, emptyList()).amount ?: 0.0) >= 10.0
+        val people = named.isNotEmpty() && said.indices.any { knownName(said[it], n) && !verbOfSum(said, it) && (wholeNameWord(said[it], n) || markAfter(said.getOrNull(it + 1))) }
+        if (people || goodsNamed || !sum || has(joined, W_SOLD)) return null
         if (st.isNotEmpty() && said.any { knownName(it, st) }) return null
         if (has(joined, W_SALARY)) return Ask.About(AboutTopic.STAFF_PAY_ENTRY)
         if (has(joined, W_EXPENSE) || (has(joined, W_UTILITY) && has(joined, W_BILL))) return Ask.About(AboutTopic.EXPENSE_ENTRY)
@@ -10397,7 +10575,7 @@ object Hudhud {
     private fun shapeSide(heard: String, names: List<Name>): Boolean? {
         val w = words(heard)
         val figures = w.count { x -> x.any { it.isDigit() } }
-        if (figures != 1) return null
+        if (figures > 1 || figures == 0 && w.none { VoiceEntry.isNumberWord(it) }) return null
         // The man in any script ("رفیق" for a book's "Rafiq"): the name search's own words, as the entry's parties are found.
         val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
         if (partiesOf(names, nameWords, heard).isEmpty()) return null
@@ -10497,7 +10675,8 @@ object Hudhud {
     private val SHAPE_DID by lazy { listOf("kiye", "kiya", "ki", "kia", "کیے", "کیا", "کی", "किए", "किया", "की").map { norm(it) }.toSet() }
     private val SHAPE_DONE by lazy { listOf("kiye", "kiya", "kie", "hue", "hua", "huye", "کیے", "کیا", "ہوئے", "ہوا", "किए", "किया", "हुए", "हुआ").map { norm(it) }.toSet() }
     private val SHAPE_GOT_V by lazy { listOf("mil", "مل", "मिल").map { norm(it) }.toSet() }
-    private val SHAPE_GIVE_V by lazy { listOf("de", "dekar", "deke", "دے", "دیکر", "دےکر", "दे", "देकर").map { norm(it) }.toSet() }
+    private val SHAPE_GIVE_V by lazy { listOf("karwa", "karva", "bhej", "pahuncha", "pohncha", "chuka", "thama", "pakra", "کروا", "بھیج", "پہنچا", "چکا", "تھما", "پکڑا", "करवा", "भेज", "पहुंचा", "पहुँचा", "चुका", "थमा", "पकड़ा",
+        "de", "dekar", "deke", "دے", "دیکر", "دےکر", "दे", "देकर").map { norm(it) }.toSet() }
     private val SHAPE_TAKE_V by lazy { listOf("le", "lekar", "leke", "لے", "لیکر", "لےکر", "ले", "लेकर").map { norm(it) }.toSet() }
     private val SHAPE_CAME by lazy { listOf("aaya", "aya", "aai", "aayi", "aaye", "آیا", "آئی", "آئے", "आया", "आई", "आए").map { norm(it) }.toSet() }
     private val SHAPE_GAVE_CAME by lazy { listOf("de aaya", "de aya", "de ke aaya", "de kar aaya", "dekar aaya", "deke aaya", "de aai", "de aayi",

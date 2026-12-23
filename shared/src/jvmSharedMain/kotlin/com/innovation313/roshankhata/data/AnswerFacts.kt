@@ -1913,6 +1913,8 @@ object AnswerFacts {
         c: AnswerEnv, dao: KhataDao, facet: Hudhud.Facet?, parties: List<PartyWithBalance>, heard: String? = null
     ): AnswerCard {
         if (facet == Hudhud.Facet.NOTE) return notesList(c, dao, parties)
+        // BC-2980 (23 Dec 2026): several people's phone numbers are never listed for a sentence that named nobody; the names are, each a tap.
+        if (facet == Hudhud.Facet.PHONE) return needName(c, dao, null, parties, heard)
         // A name the book does not hold (BC-868): said so first, then the latest customers, never the shop's total as his.
         val label = heard?.takeIf { it.isNotBlank() }?.let { c.getString(W.hudhud_need_unknown_name, Format.isolate(it)) }
         val title = when (facet) {

@@ -1101,7 +1101,9 @@ object VoiceQuestion {
             "आई", "आयी").map { normalise(it) }.toSet()
     }
     private val AAYA_GAVE: Set<String> by lazy {
-        listOf("de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
+        // Depositing and sending with one's own hands (BC-2972): "jama karwa aaya", "bhej aaya", "chuka aaya", "ada kar aaya".
+        listOf("jama", "karwa", "karva", "karwaa", "bhej", "chuka", "ada", "bhar", "جمع", "کروا", "بھیج", "چکا", "ادا", "بھر", "जमा", "करवा", "भेज", "चुका", "अदा", "भर",
+            "de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
             "pohnchaa", "دے", "دیکر", "دےکر", "دیکے", "چھوڑ", "تھما", "پکڑا", "پہنچا", "दे", "देकर", "देके", "छोड़", "छोड", "थमा", "पकड़ा", "पकडा",
             "पहुंचा", "पहुँचा").map { normalise(it) }.toSet()
     }
