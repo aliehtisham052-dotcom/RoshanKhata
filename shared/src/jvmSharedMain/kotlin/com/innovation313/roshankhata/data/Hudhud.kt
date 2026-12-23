@@ -1135,6 +1135,7 @@ object Hudhud {
         val whole = proved(heard, read(sn, sg), sn, sg, ::read)
         if (!whole.second.data) return whole
         HudhudAskedGate.of(heard, whole.first, before)?.let { return it to whole.second }
+        restToWrite(heard, whole.first)?.let { return it to whole.second }
         // The shop's whole sum is no answer to "Falan ka kitna dena hai" of a man the book does not hold (BC-2978): he is asked whose.
         return strangersPlace(heard, whole.first)?.let { it to whole.second } ?: whole
     }
@@ -1184,6 +1185,24 @@ object Hudhud {
         return now
     }
     /**
+     * "Karamat ne 9000 mein se 5000 diye, baqi likh lo" (BC-2981, 23 Dec 2026): two things may be wanted, the 5,000 he paid or the 4,000 left, and
+     * the form took the first without a word. Both are offered, each a filled form behind its tap.
+     */
+    private fun restToWrite(heard: String, read: Ask): Ask? {
+        val e = read as? Ask.Entry ?: return null
+        if (e.isGiven || e.ids.isEmpty()) return null
+        val w = words(heard)
+        val outOf = w.zipWithNext().indexOfFirst { (a, b) -> a in OUT_OF && b in FROM_MARKS }
+        val rest = w.indexOfFirst { it in REST_SAID }
+        if (outOf < 1 || rest < outOf || w.drop(rest + 1).none { writeWord(it) || it in PUT_VERBS }) return null
+        val f = VoiceEntry.figuresSaid(heard).figures.map { it.value }
+        if (f.size != 2 || f[1] != e.amount || f[0] <= f[1]) return null
+        return Ask.DidYouMean(listOf(e, e.copy(amount = f[0] - f[1], isGiven = true)), Unsure.SIDE)
+    }
+    private val OUT_OF: Set<String> by lazy { wordsOf("mein", "me", "mai", "men", "میں", "में", "मे") }
+    private val REST_SAID: Set<String> by lazy { wordsOf("baqi", "baki", "baaki", "baqaya", "باقی", "بقایا", "बाकी", "बाक़ी") }
+
+    /**
      * A name's place filled by a word nobody knows (BC-2978, 23 Dec 2026): the words before the sentence's first "ka", "ko", "se" or "ne", one to
      * three, one of them neither the shop's nor the language's own. A total of the shop read from such a sentence is asked back: whose?
      */
@@ -1194,11 +1213,13 @@ object Hudhud {
         val at = w.indexOfFirst { markAfter(it) }
         if (at !in 1..3 || w.size < at + 3 || w.drop(at + 1).none { it in OWED_BY_NAME }) return null
         val who = w.take(at)
-        if (who.none { x -> x.length > 2 && !plainlySaid(x) && !ordinaryWord(Form(x)) } || who.any { it in SHOP_TALK && it !in TITLES_SAID || it in NOT_A_STRANGER }) return null
+        if (who.none { x -> x.length > 2 && !plainlySaid(x) && !ordinaryWord(Form(x)) } || who.any { it in SHOP_TALK && it !in TITLES_SAID || it in NOT_A_STRANGER } || MANY_PEOPLE.any { who.last().endsWith(it) && who.last().length > it.length + 3 }) return null
         return Ask.NeedName(null, who.joinToString(" "))
     }
     private val OWED_BY_NAME: Set<String> by lazy { wordsOf("lena", "lene", "dena", "dene", "baqi", "udhaar", "لینا", "لینے", "دینا", "دینے", "باقی", "ادھار", "लेना", "लेने", "देना", "देने", "बाकी", "उधार") }
-    private val NOT_A_STRANGER: Set<String> by lazy { wordsOf("log", "logon", "logo", "sab", "sabhi", "jis", "kis", "kin", "kul", "market", "company", "companies", "dealer", "dealers", "wholesaler", "لوگ", "لوگوں", "سب", "کس", "لوگوں", "लोग", "लोगों", "सब", "किस") }
+    /** "Dukandaron ko", "مزدوروں کو": people in the plural, nobody's name. */
+    private val MANY_PEOPLE by lazy { listOf("on", "وں", "ों").map { norm(it) } }
+    private val NOT_A_STRANGER: Set<String> by lazy { wordsOf("jin", "abhi", "ab", "جن", "ابھی", "جس", "जिन", "अभी", "जिस", "log", "logon", "logo", "sab", "sabhi", "jis", "kis", "kin", "kul", "market", "company", "companies", "dealer", "dealers", "wholesaler", "لوگ", "لوگوں", "سب", "کس", "لوگوں", "लोग", "लोगों", "सब", "किस") }
 
     private const val NAME_ROUNDS = 3
     /** What a sentence is about when it is about no man and no product: talk, himself, the app, the drawer, a page's standing ([proved]). */
@@ -1250,7 +1271,7 @@ object Hudhud {
                 val sold = products.any { g -> partsOf(g.name).any { p -> whole(i, p) } }
                 val word = taught(i) || plainVerbAt(w, i) && !spelled || sold && !spelled
                 // Another script writes a name its own way: its letters met whole are as good as its spelling.
-                val other = w[i].length > 2 && parts.any { p -> forms[i].any { it.script != p.script && bridges(it, p) } }
+                val other = w[i].length > 2 && parts.any { p -> forms[i].any { it.script != p.script && bridges(it, p) && (it.script != Script.INDIC || w[i].length > 3 || it.folded == p.folded) } }
                 if (first && spelled && !word) return Proof.NAMED
                 if (other && (first || ofGoods || w[i].length > 3) && !word) atLeast(Proof.SOUND)
                 // A product called by one word is a word of the language as often as not ("cheeni", "wanda"): spelled as the book has it, it is that product.

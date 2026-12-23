@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1605 kinds of mistake, 991 tests and checks.
+1615 kinds of mistake, 993 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -58,12 +58,13 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong side: to give read as to get
 
-162 kinds, 2 open. Run first:
+167 kinds, 2 open. Run first:
 
 - `HudhudDialogueScenarioTest` (6)
 - `HudhudMoneyFirstTest` (6)
 - `HudhudSeventhReviewTest` (6)
 - `HudhudBatchHTest` (5)
+- `HudhudHarmClassesTest` (5)
 - `HudhudMoneySidePairsTest` (5)
 - `HudhudBatchITest` (4)
 - `HudhudFrontDoorF17Test` (4)
@@ -71,7 +72,6 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudRemainingShapesTest` (4)
 - `HudhudWaveTwoTest` (4)
 - `HudhudBoundaryAsksTest` (3)
-- `HudhudEntityMetricsTest` (3)
 
 ## Wrong days: today, month, time zone
 
@@ -92,7 +92,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Amount read or written wrongly
 
-179 kinds, 1 open. Run first:
+182 kinds, 1 open. Run first:
 
 - `HudhudBatchETest` (8)
 - `HudhudRoundFourTest` (6)
@@ -160,7 +160,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Private data leaves or is written down
 
-42 kinds, 1 open. Run first:
+43 kinds, 1 open. Run first:
 
 - `KeyActionsDialogTest` (2)
 - `check_repo_guards.py` (2)
@@ -296,7 +296,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Build, checks and release
 
-123 kinds, 3 open. Run first:
+122 kinds, 3 open. Run first:
 
 - `check_repo_guards.py` (6)
 - `BusinessSuiteTest` (3)
@@ -313,7 +313,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Other
 
-157 kinds, 4 open. Run first:
+159 kinds, 4 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `hudhud_k2_generate.py` (4)

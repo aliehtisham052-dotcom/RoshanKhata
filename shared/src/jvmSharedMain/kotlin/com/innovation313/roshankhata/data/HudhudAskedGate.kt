@@ -39,7 +39,7 @@ internal object HudhudAskedGate {
             a is Hudhud.Ask.Today && w.none { it in DAY_ASKED || VoiceQuestion.keywordsIn(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null } -> Hudhud.Ask.Unknown
             (a is Hudhud.Ask.Deliveries || a is Hudhud.Ask.Activity) && w.any { it in NOBODY } -> Hudhud.Ask.Unknown
             // A guess of the learnt sense with no word of the shop's figures in the sentence.
-            read is Hudhud.Ask.Guessed && a !is Hudhud.Ask.Today && w.none { VoiceQuestion.keywordsIn(it).isNotEmpty() || (HudhudMind.meaningOf(it).isNotEmpty() || before != null) && VoiceQuestion.windowOf(it) == null || before != null && VoiceQuestion.windowOf(it) != null } -> Hudhud.Ask.Unknown
+            read is Hudhud.Ask.Guessed && a !is Hudhud.Ask.Today && w.none { VoiceQuestion.keywordsIn(it).isNotEmpty() || HudhudMind.meaningOf(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null || before != null && VoiceQuestion.windowOf(it) != null } -> Hudhud.Ask.Unknown
             else -> null
         }
     }
@@ -85,10 +85,11 @@ internal object HudhudAskedGate {
      */
     private fun ability(w: List<String>): Boolean {
         val can = w.indexOfFirst { it in CAN }
-        if (can >= 0 && w.none { it in TELLS }) return true
+        if (can >= 0 && (w.none { it in TELLS } || w.getOrNull(can + 1) in OTHERS)) return true
         return w.any { it in THIS_APP } && w.zipWithNext().any { (a, b) -> a in HAPPENS && b in IS }
     }
     private val CAN by lazy { set("can may sakta sakte sakti saktay سکتا سکتے سکتی सकता सकते सकती bisa bisakah") }
+    private val OTHERS by lazy { set("my anyone anybody someone staff customer customers") }
     private val TELLS by lazy { set("tell show give see get know have check calculate find bata batao bataen dikha dikhao suna nikal de mil بتا دکھا سنا نکال دے مل बता दिखा सुना निकाल दे मिल kasih lihat tunjukkan") - set("") }
     private val THIS_APP by lazy { set("is app ismein isme software system اس ایپ इस ऐप") }
     private val HAPPENS by lazy { set("hota hoti hote ہوتا ہوتی ہوتے होता होती होते") }
@@ -137,6 +138,7 @@ internal object HudhudAskedGate {
         }
         if (w.indices.any { i -> w[i] in FIRST_DAY && (w.getOrNull(i + 1) in FROM || w.getOrNull(i + 1) in DATE_WORD && w.getOrNull(i + 2) in FROM) } && on(TILL)) return over(VoiceQuestion.Window.THIS_MONTH)
         if (on(SEASON) && VoiceQuestion.datedOf(said) == null) return Hudhud.Ask.SpanLimit(listOf(VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_MONTH).map { over(it) }, false)
+        if (a is Hudhud.Ask.Both) return null
         if (on(MORE) || on(LESS)) {
             val at = w.indexOfFirst { it in FROM || it == "than" }
             if (at > 0 && (measure == Of.SALES || measure == Of.PROFIT)) {
@@ -159,6 +161,7 @@ internal object HudhudAskedGate {
         is Hudhud.Ask.Figure -> when (a.kind) { VoiceQuestion.Kind.SALES_TODAY, VoiceQuestion.Kind.SALES_MONTH -> Of.SALES; VoiceQuestion.Kind.PROFIT_MONTH -> Of.PROFIT; else -> null }
         is Hudhud.Ask.Cashbook -> Of.CASHBOOK
         is Hudhud.Ask.Collected -> Of.COLLECTED
+        is Hudhud.Ask.Both -> measureOf(unwrap(a.first)).takeIf { it == measureOf(unwrap(a.second)) }
         else -> null
     }
 

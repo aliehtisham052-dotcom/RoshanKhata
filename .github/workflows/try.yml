@@ -13,6 +13,10 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -26,7 +30,8 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          args=(); while IFS= read -r l; do [ -n "$l" ] && args+=(--tests "$l"); done < ci/try-tests.txt
+          args=(); while IFS= read -r l; do [ -n "$l" ] && args+=(--tests "$l"); done < <(awk -v p=${{ matrix.part }} 'NR%5==p' ci/try-tests.txt)
+          [ ${#args[@]} -gt 0 ] || { echo 'nothing in this part' | tee /tmp/out.txt; exit 0; }
           gradle :shared:desktopTest "${args[@]}" --no-daemon --continue 2>&1 | tee /tmp/out.txt
       - name: What failed
         if: always()
