@@ -108,7 +108,7 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
         }
         // The phone's summary: how many owe and how much in all, and how many are to be reminded today.
         Row(Modifier.fillMaxWidth().card().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(plural(WP.followup_summary, ordered.size, ordered.size, Format.money(ordered.sumOf { it.balance })), Modifier.weight(1f),
+            Text(plural(WP.followup_summary, ordered.size, ordered.size, Format.moneyLtr(ordered.sumOf { it.balance })), Modifier.weight(1f),
                 color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (today > 0) Tag(plural(WP.followup_today, today, today), c.owedToMe, Look.getTint)
         }

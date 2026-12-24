@@ -37,7 +37,7 @@
     <string name="waris_caution">جنهن وٽ ڪارڊ هجي سو درخواست ڪري سگهي ٿو. اهو صرف انهيءَ کي ڏيو جنهن تي توهان کي ڀروسو هجي.</string>
     <string name="waris_heir_to_note">جيڪڏهن ڪنهن توهان کي پنهنجو وارث بڻايو آهي ته سندس ڏنل ڪارڊ اسڪين ڪريو.</string>
     <string name="waris_my_heirs">منهنجا وارث</string>
-    <string name="waris_off_note">وارث جي چاٻي بند آهي. توهان جو کاتو صرف هن فون ۽ توهان جي پنهنجي بيڪ اپ ۾ آهي.</string>
+    <string name="waris_off_note">وارث جي چاٻي بند آهي. وارث لاءِ توهان جي کاتي جي ڪا ڪاپي نه رکي وئي آهي.</string>
     <string name="waris_turn_on">چالو ڪريو</string>
     <string name="waris_turn_on_body">توهان جي کاتي جي هڪ بند (لاڪ ٿيل) ڪاپي Innovation 313 جي انٽرنيٽ رلي تي رکي ويندي. اتي ڪو به ان کي کولي نٿو سگهي: صرف توهان جي چونڊيل وارث جو فون، ۽ اهو به انتظار کان پوءِ. توهان جا PIN ان ۾ ڪڏهن به نه هوندا.</string>
     <string name="waris_add_heir">وارث شامل ڪريو</string>
@@ -274,6 +274,7 @@
     <string name="empty_bin_confirm">ٽوڪريءَ ۾ سڀ ڪجهه هميشه لاءِ ختم ٿي ويندو. اهو واپس نٿو ٿي سگهي.</string>
     <string name="bin_kind_scheme">ڪمپني اسڪيم</string>
     <string name="bin_restore_gone">اهو بحال نه ٿي سگهيو: اهو اڳ ۾ ئي بحال ٿي چڪو آهي يا هٽي چڪو آهي.</string>
+    <string name="bin_purge_gone">اهو هاڻي ري سائيڪل بن ۾ ناهي: اهو اڳ ۾ ئي بحال ٿي چڪو آهي يا هٽي چڪو آهي.</string>
     <string name="bin_restore_cash_confirm">هيءَ ڪيش بڪ داخلا بحال ڪجي؟ اها ٻيهر ڪيش بڪ ۽ دراز ۾ ڳڻي ويندي.</string>
     <string name="bin_restore_cheque_confirm">هي چيڪ بحال ڪجي؟ اهو پنهنجي اڳوڻي حالت سان واپس ايندو.</string>
     <string name="bin_restore_cheque_blocked">هي چيڪ ڪلير ٿي چڪو هو ۽ ان جي ادائيگي هاڻي کاتي ۾ ناهي، تنهن ڪري بحال نٿو ٿي سگهي. پهرين اها ادائيگي بحال ڪريو.</string>
@@ -285,6 +286,7 @@
     <string name="delete_entry_forever_confirm">\u200F%1$s کي هميشه لاءِ ختم ڪجي؟ اهو واپس نه ٿو ٿي سگهي.</string>
     <string name="deleted_forever_done">هميشه لاءِ ختم ٿي ويو.</string>
     <string name="delete_forever">هميشه لاءِ ختم ڪريو</string>
+    <string name="deleting_now">ختم ٿي رهيو آهي…</string>
     <string name="bin_emptied">ٽوڪري خالي ٿي وئي</string>
 
     <!-- Delete actions -->
@@ -573,6 +575,7 @@
 
     <string name="limit_warning_title">هي سندن اڌار جي حد ٽپي ويندي</string>
     <string name="limit_warning_message">\u200F%1$s تي هن وقت %2$s باقي آهي.\n\n%3$s جي هيءَ داخلا کيس %4$s تي پهچائيندي، جيڪا توهان جي رکيل %5$s حد کان مٿي آهي.\n\nپوءِ به اڳتي وڌي سگهو ٿا — هي رڳو خبرداري آهي.</string>
+    <string name="limit_warning_message_credit">\u200Fهن وقت دڪان تي %1$s جا %2$s باقي آهن.\n\n%3$s جي هن داخلا کان پوءِ هن تي %4$s باقي ٿيندا، جيڪي توهان جي رکيل %5$s حد کان مٿي آهن.\n\nپوءِ به اڳتي وڌي سگهو ٿا — هي رڳو خبرداري آهي.</string>
     <string name="proceed_anyway">اڳتي وڌو</string>
 
     <!-- Report -->
@@ -689,6 +692,7 @@
     <string name="record_payment_help">هي %1$s جي کاتي ۾ هڪ داخلا وجهي ٿو، جنهن سان سندس باقي گهٽجي ٿو. ٻه ڀيرا نٿو ڳڻجي.</string>
     <string name="payment_recorded">ادائيگي لکجي وئي ۽ کاتي ۾ داخل ٿي</string>
     <string name="plan_closed_msg">رٿا کي مڪمل نشان لڳو</string>
+    <string name="plan_changed_meanwhile">محفوظ نه ٿيو: هيءَ رٿا ان وچ ۾ بدلجي چڪي آهي يا حذف ٿي چڪي آهي.</string>
     <string name="plan_overpay_warning">هيءَ ادائيگي رٿا جي باقي (%1$s) کان وڌيڪ آهي. پوءِ به پوري کاتي ۾ داخل ٿيندي — محفوظ ڪرڻ کان اڳ رقم جانچيو.</string>
     <string name="plan_note_prefix">قسط جي ادائيگي</string>
     <string name="plan_deleted">رٿا هٽي وئي. کاتي ۾ لکيل ادائيگيون اتي ئي رهنديون — اهي پئسا واقعي مليا هئا.</string>
@@ -705,10 +709,11 @@
     <string name="more_title">وڌيڪ</string>
     <string name="businesses_title">توهان جا ڪاروبار</string>
     <string name="businesses_subtitle">هر ڪاروبار جو پنهنجو الڳ کاتو رهي ٿو</string>
+    <string name="switch_saving_copies">هن دڪان جون آخري ڪاپيون محفوظ ٿي رهيون آهن، پوءِ ٻيو دڪان کلندو. سست USB سان هڪ منٽ لڳي سگهي ٿو.</string>
     <string name="business_add">نئون ڪاروبار شامل ڪريو</string>
     <string name="business_rename">ڪاروبار جو نالو بدلايو</string>
     <string name="business_delete">ڪاروبار ختم ڪريو</string>
-    <string name="business_delete_confirm_body">%1$d گراهڪ ۽ سپلائر، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد هن فون مان هميشه لاءِ ختم ڪري ڇڏبي. جيڪڏهن Drive بيڪ اپ موجود آهي ته ان کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
+    <string name="business_delete_confirm_body">%1$d گراهڪ ۽ سپلائر، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد، ان جون روزانيون ڪاپيون ۽ ايپ اندر رکيل بيڪ اپ، سڀ هن فون مان هميشه لاءِ ختم ڪيا ويندا. جيڪڏهن Drive بيڪ اپ موجود آهي ته ان کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
     <string name="business_delete_confirm_body_pc">%1$d گراهڪ ۽ سپلائر، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد، ۽ ان جون روزانيون ڪاپيون، هن ڪمپيوٽر مان هميشه لاءِ ختم ڪيون وينديون. چونڊيل فولڊر (USB يا Google Drive) جون ڪاپيون، جيڪڏهن هجن، ته انهن کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
     <string name="business_delete_confirm_title">\u200F%1$s ختم ڪجي؟</string>
     <string name="business_delete_type_hint">تصديق لاءِ «%1$s» لکو</string>
@@ -792,7 +797,6 @@
     <string name="bill_date">بل جي تاريخ</string>
     <string name="bill_due_date">ادائيگي جي مقرر تاريخ (اختياري)</string>
     <string name="bill_paid_cash">پهچڻ تي نقد ادا ڪيو</string>
-    <string name="bill_paid_cash_help">رڳو تڏهن نشان لڳايو جڏهن پوري ادائيگي ڪري چڪا هجو. نه ته رقم توهان جي کاتي ۾ سندن حساب تي چڙهندي، يعني جيڪو توهان کين ڏيڻو آهي.</string>
     <string name="bill_credit_note">هي %2$s ڏانهن توهان جي قرض ۾ %1$s وڌائيندو، توهان جي کاتي ۾ هڪ داخلا طور.</string>
 
     <string name="bill_items_title">کيپ ۾ ڇا هو</string>
@@ -1019,7 +1023,7 @@
     <string name="report_kind_other">ٻيو ڪجهه</string>
 
     <string name="report_describe">ڇا ٿيو؟</string>
-    <string name="report_describe_help">سنڌي، اردو يا انگريزيءَ ۾ لکو \u2014 جيڪا سولي هجي. جڏهن خرابي ٿي تڏهن ڇا ڪري رهيا هئا؟</string>
+    <string name="report_describe_help">جنهن ٻوليءَ ۾ سولو هجي لکو. جڏهن خرابي ٿي تڏهن ڇا ڪري رهيا هئا؟</string>
     <string name="report_hint">ڇا غلط ٿيو؟</string>
     <string name="report_send">رپورٽ موڪليو</string>
     <string name="report_email_note">هي توهان جي اي ميل ايپ کوليندو. جيڪڏهن اي ميل رکيل ناهي ته ڪنهن به فون تان innovation313.support@gmail.com تي لکو.</string>
@@ -1337,6 +1341,7 @@
     <string name="alias_deleted">لفظ هٽايو ويو.</string>
     <string name="alias_delete_failed">لفظ هٽائي نه سگهيو. ٻيهر ڪوشش ڪريو.</string>
     <string name="alias_clear_title">سڀ لفظ هٽايو؟</string>
+    <string name="alias_clear_all">سڀ لفظ وساريو</string>
     <string name="alias_clear_body">هن لسٽ جو هر لفظ وساريو ويندو. توهان جا گراهڪ ۽ داخلائون ائين ئي رهنديون.</string>
     <string name="alias_cleared">سڀ لفظ هٽايا ويا.</string>
     <string name="hudhud_you_asked">توهان پڇيو: “%1$s”</string>
@@ -1632,7 +1637,7 @@
     <string name="faq_q_restore">فون مٽايو آهي. کاتو واپس ڪيئن آڻيان؟</string>
     <string name="faq_a_restore">نئين فون تي روشن کاتو انسٽال ڪريو، بيڪ اپ ۽ بحالي کوليو، «Drive مان بحال ڪريو» دٻايو، ۽ اهو ئي Google اڪائونٽ سان سائن اِن ڪريو. ايپ Drive کان پڇي ٿي ته ان تي ڪهڙيون دڪانون آهن ۽ انهن کي نالي سان ڏيکاري ٿي — توهان هڪ يا سڀ بحال ڪري سگهو ٿا. آخري بيڪ اپ کان پوءِ جو داخل ڪيل ان ۾ نه هوندو.</string>
     <string name="faq_q_business">منهنجون ٻه دڪانون آهن. ڇا ٻئي ايپ ۾ رکي سگهان ٿو؟</string>
-    <string name="faq_a_business">جي ها. هوم اسڪرين تي مٿي پنهنجي دڪان جي نالي تي دٻايو، پوءِ نئون ڪاروبار شامل ڪريو. هر دڪان جو بلڪل الڳ کاتو رهي ٿو — الڳ گراهڪ، داخلائون ۽ تصويرون — ۽ هر هڪ جو بيڪ اپ به الڳ. نالي تي دٻائي دڪان بدلايو. وڌيڪ اختيارن لاءِ دير تائين دٻايو — نالو بدلايو يا ختم ڪريو.</string>
+    <string name="faq_a_business">جي ها. هوم اسڪرين تي مٿي پنهنجي دڪان جي نالي تي دٻايو، پوءِ نئون دڪان، پوءِ نئون ڪاروبار شامل ڪريو. هر دڪان جو بلڪل الڳ کاتو رهي ٿو — الڳ گراهڪ، داخلائون ۽ تصويرون — ۽ هر هڪ جو بيڪ اپ به الڳ. نالي تي دٻائي دڪان بدلايو. وڌيڪ اختيارن لاءِ دير تائين دٻايو — نالو بدلايو يا ختم ڪريو.</string>
     <string name="faq_q_snapshot">اڄ ڪجهه خراب ٿي ويو. ڇا ڪالهه واري حالت تي واپس وڃي سگهان ٿو؟</string>
     <string name="faq_a_snapshot">جي ها. ايپ هر دڪان جي کاتي جي ڪاپي روزانو رکي ٿي، گذريل ست ڏينهن جي. بيڪ اپ ۽ بحالي ← روزاني ڪاپيون کوليو ۽ ڏينهن چونڊيو. اڄ جو کاتو پهريان محفوظ ڪيو وڃي ٿو، ان ڪري هي به واپس ٿي سگهي ٿو.</string>
     <string name="faq_q_lock">کاتو ٻين کان ڪيئن لڪايان؟</string>
@@ -1728,7 +1733,7 @@
     <string name="inventory_subtitle">شيلف تي ڪيترو مال آهي، ۽ ان جي قيمت</string>
     <string name="po_subtitle">سپلائرن کان ڇا گهرايو، ۽ ڇا اچي ويو</string>
     <string name="products_note">هي ڳڻپ رڳو انهن داخلائن جي آهي جيڪي ڪنهن پراڊڪٽ سان ڳنڍيل آهن. جيڪي اڳ لکجي چڪيون آهن، انهن کي هيٺين بٽڻ سان ڳنڍيو.</string>
-    <string name="no_products">اڃا ڪو پراڊڪٽ ناهي. “پراڊڪٽ شامل ڪريو” دٻايو، هيٺان پراڻيون داخلائون ڳنڍيو، يا جڏهن ڪنهن بل تي نالو لکندؤ ته پراڊڪٽ پاڻ ٺهي ويندو.</string>
+    <string name="no_products">اڃا ڪو پراڊڪٽ ناهي. “پراڊڪٽ شامل ڪريو” دٻايو، “پراڻيون داخلائون پراڊڪٽس سان ڳنڍيو” دٻايو، يا جڏهن ڪنهن بل تي نالو لکندؤ ته پراڊڪٽ پاڻ ٺهي ويندو.</string>
     <string name="link_goods">پراڻيون داخلائون پراڊڪٽس سان ڳنڍيو</string>
     <string name="link_goods_explain">هي توهان جي بلن ۽ کاتن تي اڳ ۾ لکيل پراڊڪٽ جا نالا پڙهي ٿو، ۽ هر نالي جو هڪ پراڊڪٽ ٺاهي ٿو.\n\nجيڪو هي نه ڪندو: توهان جو لکيل نالو ڪڏهن نه بدلائيندو، ۽ جيڪو پراڊڪٽ توهان پاڻ چونڊيو هجي ان کي ڪڏهن نه بدلائيندو. هي هڪ ئي قدم ۾ ٿئي ٿو — يا پورو ٿيندو يا بلڪل نه — ۽ ٻيهر هلائڻ سان ڪجهه نٿو ٿئي.</string>
     <string name="link_goods_go">ڳنڍيو</string>
@@ -1755,6 +1760,7 @@
     <string name="duplicate_merge_go">ضم ڪريو</string>
     <string name="duplicate_merge_done">\u200F%1$s ۾ ضم ٿي ويو.</string>
     <string name="duplicate_merge_failed">ضم نه ٿي سگهيو. توهان جو کاتو جيئن هو تيئن ئي آهي.</string>
+    <string name="duplicate_merge_some">%2$d مان %1$d کي %3$s ۾ ملايو ويو. باقي جيئن جو تيئن آهن.</string>
     <string name="duplicate_not_duplicate">ٻٽو ناهي</string>
     <string name="duplicate_dismissed">جيسين ڪجهه نه بدلجي، وري نه ڏيکاريو ويندو.</string>
     <string name="stock_no_movement">اڃا ڏي وٺ ناهي</string>
@@ -2500,7 +2506,7 @@
     <string name="backup_saved_flash">بيڪ اپ ٿي ويو ✓</string>
     <!-- Helper's read-only phone (3 Oct 2026) -->
     <string name="viewer_title">مددگار جو فون</string>
-    <string name="viewer_subtitle">هڪ فون کاتو لکي ٿو. ٻيا فون رڳو ڏسن ٿا.</string>
+    <string name="viewer_subtitle">مددگار جو فون کاتو رڳو ڏسي ٿو. ان ۾ لکي نٿو سگهي.</string>
     <string name="viewer_on_note">هي فون رڳو مالڪ جو کاتو ڏيکاري ٿو. هتي نه ڪجهه وڌائي سگهجي ٿو، نه بدلائي، نه ميٽي، ۽ هي ڪڏهن به بيڪ اپ نٿو ڪري. هر صبح تازي ڪاپي وٺو.</string>
     <string name="viewer_refresh">\u200FDrive مان تازي ڪاپي وٺو</string>
     <string name="viewer_refresh_file">مالڪ جي نئين فائل کوليو</string>
@@ -3529,6 +3535,7 @@
     <string name="import_csv_go">انهن کي آڻيو</string>
     <string name="import_csv_done">گراهڪ شامل ٿيا: %1$d</string>
     <string name="import_csv_empty">هن فائل مان ڪو به گراهڪ پڙهي نه سگهيو. ان ۾ گهٽ ۾ گهٽ نالن جو هڪ ڪالم هجڻ گهرجي.</string>
+    <string name="import_csv_not_read">فائل پڙهي نه سگهي، تنهنڪري ڪجهه شامل نه ٿيو. ٻيهر ڪوشش ڪريو.</string>
     <string name="import_csv_too_big">هيءَ فائل فون تي پڙهڻ لاءِ تمام وڏي آهي (16 MB کان وڌيڪ). ان کي ننڍين فائلن ۾ ورهايو، يا ڪمپيوٽر تي امپورٽ ڪريو.</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
@@ -3856,6 +3863,7 @@
     <string name="restore_loss_intro">اهي هن کاتي ۾ آهن ۽ ڪاپي ۾ نه. ريسٽور کان پوءِ اهي ختم ٿي ويندا:</string>
     <string name="restore_loss_entries">داخلائون: %1$d</string>
     <string name="restore_loss_changed">ڪاپي کان پوءِ هتي بدليل يا ميٽيل داخلائون: %1$d</string>
+    <string name="restore_loss_edited">ڪاپي کان پوءِ هتي درست، حذف يا رد ڪيل ٻيا رڪارڊ (ڪيش بوڪ، وڪرو، چيڪ، بل، قيمتون، گراهڪ): %1$d</string>
     <string name="restore_loss_sales">ڪائونٽر وڪرا: %1$d</string>
     <string name="restore_loss_returns">واپسيون: %1$d</string>
     <string name="restore_loss_cash">ڪيش بڪ جون قطارون: %1$d</string>
@@ -3863,7 +3871,8 @@
     <string name="restore_loss_bills">سپلائر بل: %1$d</string>
     <string name="restore_loss_invoices">انوائس: %1$d</string>
     <string name="restore_loss_parties">گراهڪ ۽ سپلائر: %1$d</string>
-    <string name="restore_loss_other">ڪاپي کان پوءِ هتي ڪيل اسٽاڪ ڳڻپ، ڏينهن بندي، شفٽون، پوائنٽس، آرڊر ۽ منسوخيون: %1$d</string>
+    <string name="restore_loss_wages">پگهار جون ادائگيون ۽ حاضريون: %1$d</string>
+    <string name="restore_loss_other">ڪاپي کان پوءِ هتي ٺهيل ٻيا رڪارڊ (اسٽاڪ جي ڳڻپ، ڏينهن جو بند، شفٽ، پوائنٽ، آرڊر، پراڊڪٽ، اسٽاف، سيٽنگون): %1$d</string>
     <string name="restore_loss_newest">هتي سڀ کان نئون: %1$s · ڪاپي ۾ سڀ کان نئون: %2$s</string>
     <string name="restore_loss_kept">ڪجهه بدلائڻ کان اڳ هي کاتو روزاني ڪاپين ۾ محفوظ ٿئي ٿو، ان ڪري ريسٽور واپس ٿي سگهي ٿو.</string>
     <string name="restore_loss_agree">مان سمجهان ٿو ته اهي ختم ٿي ويندا</string>
@@ -4137,9 +4146,9 @@
     <string name="live_status_waiting">کاتو ڪمپيوٽر تائين پهچي ويو. ڳنڍڻ پورو ڪرڻ لاءِ اتي ها دٻايو.</string>
     <string name="live_status_live">\u200F%1$s سان لائيو. آخري تازگي: %2$s</string>
     <string name="live_status_unreachable">ڪمپيوٽر جواب نٿو ڏئي. ڇا ٻئي هڪ ئي وائي فائي تي آهن، ۽ ڇا ان تي روشن کاتو کليل آهي؟</string>
-    <string name="live_status_relay_down">دڪان جي وائي فائي کان پري آهيو، ۽ انٽرنيٽ واري ريلي جواب نه ڏنو (%1$s). فون ڪوشش ڪندو رهندو؛ دڪان تي وائي فائي ان کان سواءِ هلي ٿي.</string>
-    <string name="live_pc_relay_ok">انٽرنيٽ واري ريلي: هلي رهي آهي (آخري دور %1$s).</string>
-    <string name="live_pc_relay_down">انٽرنيٽ واري ريلي: جواب نٿي ڏئي (%1$s). دڪان تي وائي فائي ان کان سواءِ هلي ٿي.</string>
+    <string name="live_status_relay_down">دڪان جي وائي فائي کان پري آهيو، ۽ انٽرنيٽ وارو سرور جواب نه ڏنو (%1$s). فون ڪوشش ڪندو رهندو؛ دڪان تي وائي فائي ان کان سواءِ هلي ٿي.</string>
+    <string name="live_pc_relay_ok">انٽرنيٽ وارو سرور: هلي رهيو آهي (آخري دور %1$s).</string>
+    <string name="live_pc_relay_down">انٽرنيٽ وارو سرور: جواب نٿو ڏئي (%1$s). دڪان تي وائي فائي ان کان سواءِ هلي ٿي.</string>
     <string name="live_pair_other_phone">هي کاتو اڳ ۾ ئي فون «%1$s» سان هلي رهيو آهي. سڀ بدلائڻ سان اهو فون بيهي ويندو. هڪ کاتو = هڪ فون ۽ هڪ ڪمپيوٽر: ٻئي فون رکڻا هجن ته هن فون کي نئين ڪاروبار طور ڳنڍيو.</string>
     <string name="na_sync_conflict">\u200F%1$s داخلائون ٻنهي ڊوائيسن تي هڪ ئي وقت بدليون ويون</string>
     <string name="na_sync_conflict_sub">رکيل رقم شايد اها نه هجي جيڪا توهان چاهيو ٿي. لائيو سنڪ ← ڇا بدليو ڏسو.</string>
@@ -4162,10 +4171,10 @@
     <string name="live_sent">موڪليو ويو. ڪمپيوٽر تي ها دٻايو ته جيئن ان جو کاتو هن فون جي کاتي سان بدلجي وڃي.</string>
     <string name="live_receive">دڪان جو کاتو هن فون تي وٺو</string>
     <string name="live_receive_steps">جنهن فون تي دڪان جو کاتو آهي، ان تي بيڪ اپ ← ڪمپيوٽر سان لائيو سنڪ ← ڪمپيوٽر سان ڳنڍيو کوليو ۽ هي ڪوڊ اسڪين ڪريو. ٻئي فون هڪ ئي وائي فائي تي هجن. هيءَ دري 15 منٽ انتظار ڪري ٿي.</string>
-    <string name="live_receive_offer">\u200F“%1$s” هن فون کي دڪان جو کاتو ڏيڻ چاهي ٿو.\n\nڪوڊ: %2$s — اهي ئي چار انگ ان فون تي به نظر اچڻ گهرجن.\n\nهن فون جو پنهنجو کاتو دڪان جي کاتي سان بدلجي ويندو. ان کان پوءِ فون انٽرنيٽ ريلي ذريعي هڪ ئي کاتو گڏجي رکندا.</string>
+    <string name="live_receive_offer">\u200F“%1$s” هن فون کي دڪان جو کاتو ڏيڻ چاهي ٿو.\n\nڪوڊ: %2$s — اهي ئي چار انگ ان فون تي به نظر اچڻ گهرجن.\n\nهن فون جو پنهنجو کاتو دڪان جي کاتي سان بدلجي ويندو. ان کان پوءِ فون انٽرنيٽ سرور ذريعي هڪ ئي کاتو گڏجي رکندا.</string>
     <string name="live_receive_done">ٿي ويو. هي فون هاڻي دڪان جو کاتو ان جي ٻين ڊوائيسن سان گڏ رکي ٿو.</string>
     <string name="live_receive_no_wifi">هي فون ڪنهن وائي فائي تي ناهي. دڪان جي وائي فائي سان ڳنڍيو ۽ ٻيهر ڪوشش ڪريو.</string>
-    <string name="live_sent_phone">موڪليو ويو. ٻئي فون تي ها دٻايو ته جيئن اهو هي کاتو وٺي. پوءِ ٻئي فون انٽرنيٽ ريلي ذريعي ملندا.</string>
+    <string name="live_sent_phone">موڪليو ويو. ٻئي فون تي ها دٻايو ته جيئن اهو هي کاتو وٺي. پوءِ ٻئي فون انٽرنيٽ سرور ذريعي ملندا.</string>
     <string name="live_not_live_code">هي لائيو سنڪ جو ڪوڊ ناهي. ڪمپيوٽر تي لائيو سنڪ کوليو ۽ اتي ڏيکاريل ڪوڊ اسڪين ڪريو.</string>
     <string name="live_pc_steps">فون تي بيڪ اپ ← ڪمپيوٽر سان لائيو سنڪ ← ڪمپيوٽر سان ڳنڍيو کوليو ۽ هي ڪوڊ اسڪين ڪريو. توهان جي ها کان پوءِ فون جو کاتو هتي نئين ڪاروبار طور کلندو (هن ڪمپيوٽر جو پنهنجو کاتو ساڳيو رهندو)، ۽ پوءِ ٻئي هڪجهڙا رهندا.</string>
     <string name="live_pc_none">اڃا ڪو فون نه ڳنڍيو ويو آهي.</string>
@@ -4190,7 +4199,7 @@
     <string name="live_status_not_accepted">ڪمپيوٽر وقت تي ها نه ڪئي. ڳنڍڻ لاءِ ان جو لائيو سنڪ ڪوڊ ٻيهر اسڪين ڪريو.</string>
     <string name="live_status_not_here">ڪمپيوٽر جواب ڏنو، پر هن وقت هي کاتو ان تي ناهي. ڪمپيوٽر تي هن کاتي جو ڪاروبار کوليو.</string>
     <string name="live_status_relay">\u200F%1$s سان انٽرنيٽ ذريعي لائيو. آخري تازگي: %2$s</string>
-    <string name="live_relay_help">جڏهن فون دڪان جي وائي فائي کان پري هجي ته ان جون تبديليون Innovation 313 جي ريلي ذريعي وڃن ٿيون، هن کاتي جي پنهنجي چاٻي سان بند: ريلي انهن کي پڙهي نٿي سگهي، ۽ وڌ ۾ وڌ 7 ڏينهن رکي ٿي. ٻنهي ڊوائيسن لاءِ هڪ ئي سوئچ. جڏهن ايپ بند هجي ته Google جو Firebase فون کي ٻڌائي ٿو ته ڪجهه انتظار ۾ آهي، ۽ ننڍي تبديلي ساڳئي پيغام ۾ کاتي جي چاٻي سان بند ٿي وڃي سگهي ٿي: Google ان کي پڙهي نٿو سگهي.</string>
+    <string name="live_relay_help">جڏهن فون دڪان جي وائي فائي کان پري هجي ته ان جون تبديليون Innovation 313 جي سرور ذريعي وڃن ٿيون، هن کاتي جي پنهنجي چاٻي سان بند: سرور انهن کي پڙهي نٿو سگهي، ۽ وڌ ۾ وڌ 7 ڏينهن رکي ٿو. ٻنهي ڊوائيسن لاءِ هڪ ئي سوئچ. جڏهن ايپ بند هجي ته Google جو Firebase فون کي ٻڌائي ٿو ته ڪجهه انتظار ۾ آهي، ۽ ننڍي تبديلي ساڳئي پيغام ۾ کاتي جي چاٻي سان بند ٿي وڃي سگهي ٿي: Google ان کي پڙهي نٿو سگهي.</string>
     <string name="live_relay">انٽرنيٽ ذريعي به</string>
     <string name="wifi_take_too_big">ڪمپيوٽر جو کاتو هن فون جي ميموري يا خالي جاءِ لاءِ تمام وڏو آهي. ٻيون ايپس بند ڪري ٻيهر ڪوشش ڪريو، يا کاتو بيڪ اپ فائل ذريعي منتقل ڪريو.</string>
     <string name="live_devices_open">ڊوائيس ۽ گڏ تبديليون</string>
@@ -4204,8 +4213,8 @@
     <string name="live_why_unknown_device">اهڙي ڊوائيس مان تبديليون آيون جنهن کي هي کاتو نٿو سڃاڻي. ان کي ٻيهر ڳنڍيو</string>
     <string name="live_why_unreachable">ڪو جواب نه مليو</string>
     <string name="live_why_error">هن فون تي ڪا خرابي ٿي. ٿوري دير ۾ ٻيهر ڪوشش ٿيندي</string>
-    <string name="live_why_day_limit">ريلي تي اڄ جي حد پوري ٿي وئي</string>
-    <string name="live_why_relay_full">ريلي هن وقت ڀريل آهي</string>
+    <string name="live_why_day_limit">سرور تي اڄ جي حد پوري ٿي وئي</string>
+    <string name="live_why_relay_full">سرور هن وقت ڀريل آهي</string>
     <string name="drive_plan_replace">\u200F%1$s: هن فون تي %2$s جو کاتو ان سان بدلجي ويندو.</string>
     <string name="drive_plan_new">\u200F%1$s: نئين دڪان طور ايندي. هن فون جي %2$s الڳ دڪان آهي ۽ ائين ئي رهندي.</string>
     <string name="drive_plan_fresh">\u200F%1$s: هن فون تي هڪ دڪان طور واپس ايندي.</string>
@@ -4269,6 +4278,8 @@
     <string name="qty_not_zero">مقدار لکو، 0 نه.</string>
     <string name="fill_both_or_clear">ٻئي خانا ڀريو، يا ٻئي خالي ڇڏيو.</string>
     <string name="percent_over_100">سيڪڙو 100 کان وڌيڪ نٿو ٿي سگهي.</string>
+    <string name="pos_returns_none">گذريل 60 ڏينهن ۾ ڪا به واپسي نه ٿي آهي.</string>
+    <string name="scheme_same_target">ٻن درجن جو ٽارگيٽ ساڳيو آهي. هر درجي جو پنهنجو ٽارگيٽ لکو.</string>
     <string name="due_before_bill">ادائيگي جي تاريخ بل جي تاريخ کان اڳ آهي.</string>
     <string name="no_due_date">ادائيگي جي تاريخ ناهي</string>
     <string name="no_number_short">نمبر ناهي</string>
@@ -4340,6 +4351,8 @@
         <item quantity="other">%1$d شين جو هي بل خالي ڪريو؟</item>
     </plurals>
     <string name="entry_removed">هيءَ داخلا هاڻي کاتي ۾ ناهي.</string>
+    <string name="edit_refused_gone">محفوظ نه ٿيو: هي هاڻي کاتي ۾ ناهي. ان وچ ۾ ان کي حذف ڪيو ويو، شايد ڪنهن ٻئي ڊوائيس تي.</string>
+    <string name="edit_refused_changed">محفوظ نه ٿيو: ان وچ ۾ هن ۾ تبديلي ٿي، شايد ڪنهن ٻئي ڊوائيس تي. هن کي بند ڪري ٻيهر کوليو ۽ ڏسو ته هاڻي ڇا لکيل آهي.</string>
     <string name="home_no_entries">اڃا ڪا داخلا ناهي.</string>
     <string name="loading_quiet">هڪ گهڙي…</string>
     <string name="copy_failed_clip">ڪاپي نه ٿيو. لکت چونڊي Ctrl+C دٻايو.</string>
@@ -4443,7 +4456,7 @@
     </plurals>
     <string name="voice_language_missing_phone">هن فون ۾ اها ٻولي ناهي. فون جي پنهنجي ٻوليءَ ۾ ٻڌي رهيو آهي.</string>
     <string name="live_give">هي کاتو ڪنهن فون کي ڏيو</string>
-    <string name="live_give_steps">نئين فون تي بيڪ اپ ← دڪان جو کاتو هن فون تي وٺو ← ڪمپيوٽر جو ڪوڊ اسڪين ڪريو کوليو ۽ هي ڪوڊ اسڪين ڪريو. ٻئي هڪ ئي وائي فائي تي هجن. هي ڪوڊ صرف هڪ فون لاءِ آهي. کاتي جو انٽرنيٽ ريلي چالو ڪيو ويندو آهي، ته جيئن فون کاتي جي ٻين ڊوائيسن سان به ملندو رهي.</string>
+    <string name="live_give_steps">نئين فون تي بيڪ اپ ← دڪان جو کاتو هن فون تي وٺو ← ڪمپيوٽر جو ڪوڊ اسڪين ڪريو کوليو ۽ هي ڪوڊ اسڪين ڪريو. ٻئي هڪ ئي وائي فائي تي هجن. هي ڪوڊ صرف هڪ فون لاءِ آهي. کاتي جو انٽرنيٽ سرور چالو ڪيو ويندو آهي، ته جيئن فون کاتي جي ٻين ڊوائيسن سان به ملندو رهي.</string>
     <string name="live_give_sending">کاتو “%1$s” کي ڏنو پيو وڃي…</string>
     <string name="live_give_sent">کاتو “%1$s” تائين پهچي ويو.\n\nڪوڊ: %2$s — فون تي به اهي ئي چار انگ نظر ايندا. اتي مالڪ جي ها کان پوءِ، 15 منٽن اندر، فون هن کاتي ۾ شامل ٿي ويندو.</string>
     <string name="live_give_failed">کاتو فون تائين نه پهتو. نئون ڪوڊ ٺاهيو ۽ ٻيهر اسڪين ڪريو.</string>
@@ -4454,13 +4467,13 @@
     <string name="live_give_code_wrong_place">هي ڪوڊ ڪمپيوٽر جو کاتو ڪنهن فون کي ڏئي ٿو. ان کي وٺڻ لاءِ بيڪ اپ ← دڪان جو کاتو هن فون تي وٺو ← ڪمپيوٽر جو ڪوڊ اسڪين ڪريو کوليو.</string>
     <string name="live_receive_scan_pc">ڪمپيوٽر جو ڪوڊ اسڪين ڪريو</string>
     <string name="live_receive_not_give">هي ڪمپيوٽر جو کاتو ڏيڻ وارو ڪوڊ ناهي. ڪمپيوٽر تي وڌيڪ ← لائيو سنڪ ← هي کاتو ڪنهن فون کي ڏيو کوليو ۽ اتي ڏيکاريل ڪوڊ اسڪين ڪريو.</string>
-    <string name="live_receive_offer_pc">\u200F“%1$s” (ڪمپيوٽر) هن فون کي دڪان جو کاتو ڏيڻ چاهي ٿو.\n\nڪوڊ: %2$s — اهي ئي چار انگ ڪمپيوٽر تي به نظر اچڻ گهرجن.\n\nهن فون جو پنهنجو کاتو دڪان جي کاتي سان بدلجي ويندو. ان کان پوءِ هي فون ۽ ڪمپيوٽر دڪان جي وائي فائي ۽ انٽرنيٽ ريلي ذريعي هڪ ئي کاتو گڏجي رکندا.</string>
+    <string name="live_receive_offer_pc">\u200F“%1$s” (ڪمپيوٽر) هن فون کي دڪان جو کاتو ڏيڻ چاهي ٿو.\n\nڪوڊ: %2$s — اهي ئي چار انگ ڪمپيوٽر تي به نظر اچڻ گهرجن.\n\nهن فون جو پنهنجو کاتو دڪان جي کاتي سان بدلجي ويندو. ان کان پوءِ هي فون ۽ ڪمپيوٽر دڪان جي وائي فائي ۽ انٽرنيٽ سرور ذريعي هڪ ئي کاتو گڏجي رکندا.</string>
     <string name="live_receive_pc_refused">ڪمپيوٽر پنهنجو کاتو نه ڏنو. ان جو ڪوڊ هڪ ئي ڀيرو هلي ٿو، ۽ صرف تڏهن جڏهن ان جي لائيو سنڪ واري دري کليل هجي: اتي نئون ڪوڊ ٺاهيو ۽ ان کي اسڪين ڪريو.</string>
     <string name="live_receive_pc_unreachable">ڪمپيوٽر تائين پهچي نه سگهياسين. ڏسو ته ٻئي هڪ ئي وائي فائي تي آهن، ڪمپيوٽر تي لائيو سنڪ واري دري کليل آهي، ۽ ونڊوز روشن کاتي کي نيٽ ورڪ جي اجازت ڏني آهي.</string>
     <string name="report_sync_notes_included">— لائيو سنڪ نوٽس (ڪريش نه: اهي مسئلا جن کان پوءِ لائيو سنڪ ٻيهر ڪوشش ڪئي؛ ڪو نالو، رقم يا ڪنجي ناهي):</string>
-    <string name="live_phone_relay_ask">ٻه فون رڳو انٽرنيٽ ريلي ذريعي ملن ٿا. هي کاتو ٻئي فون ڏانهن موڪلڻ سان ان لاءِ “انٽرنيٽ ذريعي به” آن ٿي ويندو. جيڪڏهن ٻيو فون کاتو نه وٺي ته اهو سوئچ اڳ جهڙو ٿي ويندو.</string>
+    <string name="live_phone_relay_ask">ٻه فون رڳو انٽرنيٽ سرور ذريعي ملن ٿا. هي کاتو ٻئي فون ڏانهن موڪلڻ سان ان لاءِ “انٽرنيٽ ذريعي به” آن ٿي ويندو. جيڪڏهن ٻيو فون کاتو نه وٺي ته اهو سوئچ اڳ جهڙو ٿي ويندو.</string>
     <string name="live_pair_left_business">فون جو جوڙ تڏهن آيو جڏهن ڪاروبار “%1$s” کليل هو، ۽ هاڻي ٻيو ڪاروبار کليل آهي: ان کي ڇڏيو ويو ته جيئن اهو هن کاتي جي جاءِ نه وٺي. جوڙڻ لاءِ “%1$s” کوليو ۽ فون تي ڪوڊ ٻيهر اسڪين ڪريو.</string>
-    <string name="live_wake_off">ايپ بند هجي ته ريلي هن فون کي جاڳائي نٿو سگهي: ٻئي ڊوائيس جون تبديليون ايپ کلڻ تي اينديون.</string>
+    <string name="live_wake_off">ايپ بند هجي ته سرور هن فون کي جاڳائي نٿو سگهي: ٻئي ڊوائيس جون تبديليون ايپ کلڻ تي اينديون.</string>
     <string name="staff_name_taken">هن نالي جو عملو اڳ ۾ ئي فهرست ۾ آهي. فرق لاءِ ڪجهه ساڻ لکو، جيئن پيءُ جو نالو.</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -4511,6 +4524,7 @@
     <string name="order_paste">واٽس ايپ آرڊر پيسٽ ڪريو</string>
     <string name="order_paste_empty">پهريان گراهڪ جو آرڊر وارو پيغام ڪاپي ڪريو، پوءِ هتي پيسٽ ڪريو.</string>
     <string name="order_paste_check">پيغام مان پڙهيو ويو: محفوظ ڪرڻ کان اڳ هر شيءِ، مقدار ۽ ريٽ ڏسو.</string>
+    <string name="order_paste_left_out">هنن لفظن جي لائن نه ٺهي:</string>
     <string name="order_paste_none">پيغام مان ڪا شيءِ پڙهي نه سگهي. رڳو آرڊر جون لائينون ڪاپي ڪري ٻيهر ڪوشش ڪريو.</string>
     <string name="doc_accept">منظور ٿيل نشان لڳايو</string>
     <string name="doc_cancel_confirm">\u200F%1$s منسوخ ڪريو؟ هي پنهنجي نمبر سان رڪارڊ ۾ رهندو ۽ پوءِ بدلائي نٿو سگهجي.</string>
@@ -4848,7 +4862,7 @@
     <string name="contact_in_khata">کاتي ۾ اڳ ۾ ئي آهي</string>
     <string name="contacts_select_all">سڀ چونڊيو</string>
     <string name="contacts_point_shown_here">توهان جا رابطا رڳو هتي، هن فون تي ڏيکاريا وڃن ٿا</string>
-    <string name="contacts_point_not_uploaded">ڪجهه به اپلوڊ نٿو ٿئي، نه ئي ڪٿي موڪليو وڃي ٿو</string>
+    <string name="contacts_point_not_uploaded">توهان جي رابطن جي فهرست اپلوڊ نٿي ٿئي. جن کي توهان شامل ڪريو اهي توهان جي کاتي ۽ ان جي بيڪ اپ ۾ رهن ٿا</string>
     <string name="contacts_point_only_chosen">رڳو اهي ماڻهو محفوظ ٿين ٿا جن کي توهان چونڊيو — رڳو نالو ۽ نمبر</string>
     <string name="contacts_allow_access">اجازت ڏيو</string>
     <string name="contacts_permission_settings">روشن کاتي لاءِ رابطن جي اجازت بند آهي. فون جي سيٽنگز ۾ ان کي چالو ڪريو، يا گراهڪ هٿ سان شامل ڪريو.</string>
@@ -5803,6 +5817,7 @@
     <string name="receipt_reprint">آخري رسيد ٻيهر پرنٽ ڪريو</string>
     <string name="receipt_copy_mark">نقل</string>
     <string name="receipt_none_yet">اڃا ڪو بل نه ٺهيو آهي۔</string>
+    <string name="pos_saved_no_receipt">وڪرو محفوظ ٿي ويو. ان جي رسيد هاڻي پڙهي نه سگهي: ٿوري دير کان پوءِ آخري رسيد ٻيهر پرنٽ ڪريو.</string>
     <string name="pdf_copied_hint">پي ڊي ايف ڪاپي به ٿي وئي آهي: چيٽ ۾ ڪلڪ ڪري Ctrl+V دٻايو۔ اتي نه اچي ته فائل ڇڪي وجهو۔</string>
     <string name="pdf_copy_file">فائل ڪاپي ڪريو</string>
     <string name="pdf_file_copied">پي ڊي ايف ڪاپي ٿي وئي۔ جتي موڪلڻي هجي اتي Ctrl+V دٻايو۔</string>
@@ -5817,6 +5832,8 @@
     <string name="labels_copies">هر هڪ جا گهڻا</string>
     <string name="labels_total">ڪل %1$d ليبل</string>
     <string name="labels_roll_help">ايندڙ ونڊو ۾ ليبل پرنٽر چونڊيو۔ اتي ان جي ڪاغذ جو سائيز ليبل جيترو هجڻ گهرجي۔</string>
+    <string name="labels_too_many">هڪ ئي وقت تمام گهڻا. وڌ ۾ وڌ %1$d ليبل.</string>
+    <string name="labels_no_code">بارڪوڊ کان سواءِ سامان: %1$d. انهن جا ليبل لڪيرن کان سواءِ ڇپبا.</string>
     <string name="drop_unknown">روشن کاتو هي فائل نٿو پڙهي سگهي۔ کاتي جو بيڪ اپ، يا گراهڪن يا پروڊڪٽس جي CSV لسٽ هتي وجهو۔</string>
     <string name="drop_one">هڪ وقت ۾ هڪ ئي فائل وجهو۔</string>
     <string name="drop_title">وڌل فائل</string>
@@ -6026,4 +6043,12 @@
     <string name="hudhud_sign_answer">توهان لاءِ جواب</string>
     <string name="hudhud_sign_channel">اسسٽنٽ ڳالهائي رهيو آهي</string>
     <string name="hudhud_sign_channel_desc">جيستائين اسسٽنٽ ڳالهائي ٿو هي نظر اچي ٿو، آواز روڪڻ جي بٽڻ سان</string>
+    <string name="audit_seal_not_checked">هينئر جاچ نه ٿي سگهي ته رڪارڊ ۾ تبديلي ٿي يا نه. هي صفحو ٻيهر کوليو.</string>
+    <string name="audit_pin_changed">\u200FPIN بدلايو ويو</string>
+    <string name="audit_phone_changed">فون نمبر بدلايو ويو</string>
+    <string name="access_owner_pin_exists">هن کاتي ۾ مالڪ جو PIN اڳ ئي آهي. ڪجهه نه بدليو. ٻيهر کوليو ۽ پهرين اهو PIN لکو.</string>
+    <string name="viewer_photos_unread">تصويرون پڙهي نه سگهيون، ان ڪري هي ڪاپي انهن کان سواءِ ويندي.</string>
+    <string name="zone_settings_failed">فون جي تاريخ جون سيٽنگون نه کليون. پاڻ سيٽنگون کولي تاريخ ۽ وقت ڏسو.</string>
+    <string name="poster_heading_cut">سرخي هن ڊزائين لاءِ ڊگهي آهي: ان جو آخري حصو پوسٽر تي نه آيو. ان کي ننڍو ڪريو.</string>
+    <string name="poster_address_cut">دڪان جو پتو پوسٽر لاءِ ڊگهو آهي: ان جو آخري حصو نه ڇپبو. ان کي ڪاروباري پروفائل ۾ ننڍو ڪريو.</string>
 </resources>

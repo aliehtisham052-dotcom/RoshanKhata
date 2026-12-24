@@ -292,7 +292,7 @@ class InsightsActivity : BaseActivity() {
         val coverage = findViewById<TextView>(R.id.tvProfitCoverage)
 
         // The minus inside the left-to-right seal (RK-120): in an Urdu line it was drawn at the figure's far side.
-        fun signed(value: Double): String = Format.ltr(Format.signedIfNegative(value))
+        fun signed(value: Double): String = Format.inText(Format.signedIfNegative(value))
 
         if (now.isEmpty) {
             figure.text = "\u2014"
@@ -305,7 +305,7 @@ class InsightsActivity : BaseActivity() {
                 if (Money.isNegative(now.grossProfit)) R.color.bal_owed_to_me else R.color.bal_i_owe))
             net.visibility = View.VISIBLE
             net.text = getString(R.string.insights_profit_after_expenses,
-                signed(now.netAfterExpenses), Format.moneyLtr(now.expenses))
+                now.netOrNull?.let { signed(it) } ?: "\u2013", Format.moneyLtr(now.expenses))
             val pct = now.coveragePercent
             coverage.text = if (pct == null) getString(R.string.insights_profit_none)
                 else Digits.string(resources, R.string.insights_profit_coverage, pct)

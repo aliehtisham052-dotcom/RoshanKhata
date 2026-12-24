@@ -618,11 +618,14 @@ object AnswerBook {
         // Each option's entry: one entry, or the first of the entries one figure split into (BC-931), whose sums are said together.
         val firsts = ask.options.map { o -> (o as? Hudhud.Ask.Entry) ?: (o as Hudhud.Ask.Entries).entries.first() }
         val amount = (ask.options.first() as? Hudhud.Ask.Entries)?.entries?.joinToString(" + ") { Format.moneyLtr(it.amount) }
-            ?: Format.moneyLtr(firsts.first().amount)
+            // Two ways of two sums (BC-2982: a part paid, or the rest to be written): both are in the question, and each chip says its own.
+            ?: firsts.map { it.amount }.distinct().joinToString(" / ") { Format.moneyLtr(it) }
+        val apart = ask.options.all { it is Hudhud.Ask.Entry } && firsts.map { it.amount }.distinct().size > 1
         val question = context.getString(W.hudhud_ask_entry_side, amount)
         if (context.viewer()) return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.viewer_refused)))
         val labels = LinkedHashMap<Hudhud.Ask, String>()
         for ((o, e) in ask.options.zip(firsts)) labels[o] = context.getString(if (e.isGiven) W.i_gave else W.i_got)
+            .let { way -> if (apart) listOf(way, Format.moneyLtr(e.amount)).dotted() else way }
         // The man it names, when the words name one of the book; several are asked after the tap, by [entry]'s question (BC-930).
         val named = firsts.first().ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }.singleOrNull()
         return AnswerCard(

@@ -24,9 +24,13 @@ object BatchBuyersDialog {
 
     fun show(activity: Activity, scope: LifecycleCoroutineScope, dao: KhataDao, billItemId: Long) {
         scope.launch {
-            val item = dao.getBillItem(billItemId) ?: return@launch
-            val buyers = dao.buyersOfBatch(billItemId)
-            val untagged = item.productId?.let { dao.untaggedSalesOfProduct(it) } ?: 0
+            // A read that fails is said, with Try again (23 Dec 2026, BC-3150). A line gone meanwhile shows nothing, as before.
+            val read = ReadFailed.read(activity, retry = { show(activity, scope, dao, billItemId) }) {
+                val item = dao.getBillItem(billItemId)
+                Triple(item, if (item == null) emptyList() else dao.buyersOfBatch(billItemId), item?.productId?.let { dao.untaggedSalesOfProduct(it) } ?: 0)
+            } ?: return@launch
+            val (found, buyers, untagged) = read
+            val item = found ?: return@launch
             if (activity.isFinishing || activity.isDestroyed) return@launch
 
             val batch = item.batchNumber?.takeIf { it.isNotBlank() } ?: "—"

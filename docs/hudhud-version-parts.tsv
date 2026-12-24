@@ -42,6 +42,7 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceAsk.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudBareAmount.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAskedGate.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCounter.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudEveryday.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFaith.kt

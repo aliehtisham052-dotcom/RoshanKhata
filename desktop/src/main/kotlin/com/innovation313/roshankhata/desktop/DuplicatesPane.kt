@@ -184,14 +184,16 @@ fun DuplicatesPane(
                     confirming = false; reviewing = null
                     scope.launch {
                         notice = runCatching {
-                            withContext(Dispatchers.IO) {
-                                val losers = g.members.filter { it.partyId != keep.partyId }.map { it.partyId }
-                                // One left out (a customer made a supplier meanwhile, or gone) keeps his own photo: said as failed.
-                                check(dao.mergeParties(losers, keep.partyId) == losers.size) { "not all merged" }
-                                // The face follows the account; a picture that cannot move never fails the merge.
-                                if (home != null) runCatching { Photos.moveOnMerge(dao, home, businessId, losers, keep.partyId) }
+                            val losers = g.members.filter { it.partyId != keep.partyId }.map { it.partyId }
+                            val merged = withContext(Dispatchers.IO) {
+                                val n = dao.mergeParties(losers, keep.partyId)
+                                check(n > 0) { "none merged" }
+                                // The face follows the account; a picture that cannot move never fails the merge. One left out keeps his own.
+                                if (home != null) runCatching { Photos.moveOnMerge(dao, home, businessId, losers.filter { n == losers.size || dao.getParty(it)?.isDeleted == true }, keep.partyId) }
+                                n
                             }
-                            done
+                            // Some folded in is not "failed" (23 Dec 2026, BC-3153): how many is said.
+                            if (merged == losers.size) done else words.text(W.duplicate_merge_some, merged, losers.size, Format.isolate(keep.name))
                         }.getOrElse { failed }
                         onChanged()
                     }

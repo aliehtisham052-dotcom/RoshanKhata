@@ -115,10 +115,14 @@ class SalesReportActivity : BaseActivity() {
 
     private fun exportExcel() {
         if (latestRows == null) return
+        needExport { saveCsv.launch("RoshanKhata_Sales_" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date()) + ".csv") }
+    }
+
+    /** Every way the report leaves the phone asks EXPORT, the text as the file (BC-3060). */
+    private fun needExport(then: () -> Unit) {
         val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
-        val go = { saveCsv.launch("RoshanKhata_Sales_" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date()) + ".csv") }
-        if (com.innovation313.roshankhata.data.Access.can(p)) go()
-        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
+        if (com.innovation313.roshankhata.data.Access.can(p)) then()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> then() }
     }
 
     /** The heading, the column names and the rows, quoted cell by cell (CsvCell), with the mark Excel reads UTF-8 by. */
@@ -151,12 +155,16 @@ class SalesReportActivity : BaseActivity() {
     }
 
     private fun share() {
+        if (latest != null) needExport { shareText() }
+    }
+
+    private fun shareText() {
         val r = latest ?: return
         val text = getString(R.string.sales_report_title) + "\n" + Format.dateOnly(r.from) + " – " + Format.dateOnly(r.to - 1) + "\n\n" +
             getString(R.string.srep_revenue) + ": " + Format.money(r.revenue) + "\n" +
             getString(R.string.srep_col_count) + ": " + r.saleCount + "\n" +
             getString(R.string.srep_returns) + ": " + Format.money(r.returnsTotal) + "\n" +
-            getString(R.string.srep_cost) + ": " + Format.money(r.cost) + "\n" +
+            getString(R.string.srep_cost) + ": " + (r.costOrNull?.let { Format.money(it) } ?: "–") + "\n" +
             (if (com.innovation313.roshankhata.data.Money.isZero(r.rounding)) "" else getString(R.string.pos_round_off) + ": " + Format.ltr(Format.signedIfNegative(r.rounding)) + "\n") +
             getString(R.string.srep_gross) + ": " + (r.grossOrNull?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "–") + "\n" +
             getString(R.string.srep_expenses) + ": " + Format.money(r.expenses) + "\n" +
@@ -166,5 +174,8 @@ class SalesReportActivity : BaseActivity() {
             // The rest is said, never dropped unsaid (22 Dec 2026, H5-14).
             if (r.byItem.size > SHARED_ITEMS) "\n" + Digits.string(resources, R.string.showing_some, SHARED_ITEMS, r.byItem.size) else ""
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), getString(R.string.sales_report_title)))
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "sales report text") }
+        }
     }
 }

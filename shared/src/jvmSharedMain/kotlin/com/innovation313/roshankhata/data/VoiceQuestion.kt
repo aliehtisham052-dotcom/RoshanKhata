@@ -332,7 +332,7 @@ object VoiceQuestion {
     // Hindi's and Bengali's full stops "।" and "॥" are marks too (9 Dec 2026, BC-891): a sentence ending "... देगा।" kept the mark on its
     // last word, so its future ("-गा") and its "not" were never read, and a promise opened an entry. Arabic's semicolon with them.
     private val PUNCT = Regex("[\\p{Punct}،؟۔!?\u0964\u0965\u061B]")
-    private val SPACES = Regex("\\s+")
+    private val SPACES = Regex("[\\s\u00A0]+") // a figure pasted from the app carries a no-break space
 
     /** Each list word as it is spelt for matching, worked out once rather than at every question. */
     private val spelt = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -1101,7 +1101,9 @@ object VoiceQuestion {
             "आई", "आयी").map { normalise(it) }.toSet()
     }
     private val AAYA_GAVE: Set<String> by lazy {
-        listOf("de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
+        // Depositing and sending with one's own hands (BC-2972): "jama karwa aaya", "bhej aaya", "chuka aaya", "ada kar aaya".
+        listOf("jama", "karwa", "karva", "karwaa", "bhej", "chuka", "ada", "bhar", "جمع", "کروا", "بھیج", "چکا", "ادا", "بھر", "जमा", "करवा", "भेज", "चुका", "अदा", "भर",
+            "de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
             "pohnchaa", "دے", "دیکر", "دےکر", "دیکے", "چھوڑ", "تھما", "پکڑا", "پہنچا", "दे", "देकर", "देके", "छोड़", "छोड", "थमा", "पकड़ा", "पकडा",
             "पहुंचा", "पहुँचा").map { normalise(it) }.toSet()
     }

@@ -126,16 +126,19 @@ fun Section.need(): Access.Permission? = when (this) {
     else -> null
 }
 
+/** Who gave their PIN for the page on screen, or null when the signed-in user's own right was enough: the DAO's gated writes take it. */
+val LocalAllowedBy = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
+
 /**
  * In place of a page the signed-in user may not open alone: what it needs,
  * and the button that asks a manager or the owner.
  */
 @Composable
-fun LockedPage(p: Access.Permission, onAllowed: () -> Unit) {
+fun LockedPage(p: Access.Permission, onAllowed: (by: String?) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         // An owner-only page says the owner, not "a manager or the owner" (Marhala 4, part 9, the audit).
         EmptyState("ic_tile_settings", word(if (Access.ownerOnly(p)) W.access_page_owner_only else W.access_page_locked), whatWord(p)) {
-            FluentButton(word(if (Access.ownerOnly(p)) W.access_owner_needed_title else W.access_override_title), { Gates.need(p, onAllowed) }, kind = ButtonKind.ACCENT)
+            FluentButton(word(if (Access.ownerOnly(p)) W.access_owner_needed_title else W.access_override_title), { Gates.needBy(p, onAllowed) }, kind = ButtonKind.ACCENT)
         }
     }
 }

@@ -1949,6 +1949,8 @@ class PosterActivity : BaseActivity() {
             motionView.show(fit.motion)
             // A line longer than its panel ends in "…" on the poster: said under the box, not found out after sending.
             tilMessage.helperText = if (fit.messageCut) getString(R.string.too_long_not_printed) else null
+            findViewById<TextInputLayout>(R.id.tilTitle).helperText = if (fit.titleCut) getString(R.string.too_long_not_printed) else null
+            findViewById<TextView>(R.id.tvPosterAddressCut).visibility = if (fit.addressCut) View.VISIBLE else View.GONE
             if (fit.hero != heroPlace) { heroPlace = fit.hero; placeHero() }
             shown = bmp
             liveDrawn = true
@@ -1958,7 +1960,8 @@ class PosterActivity : BaseActivity() {
 
     private fun sharePoster(toWhatsApp: Boolean) {
         if (shopName().isBlank()) { showStep(3); return }
-        if (occasion == PosterOccasion.CUSTOM && etTitle.text.isNullOrBlank()) {
+        // Every design, not the Announcement alone (R7a-11): a cleared heading left the poster with an empty head.
+        if (etTitle.text.isNullOrBlank()) {
             showStep(2)
             findViewById<TextInputLayout>(R.id.tilTitle).error = getString(R.string.poster_heading_needed)
             etTitle.requestFocus()

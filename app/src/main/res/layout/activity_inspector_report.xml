@@ -154,7 +154,7 @@
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
-                <!-- The three figures an inspection turns on, always in sight. -->
+                <!-- The three figures an inspection turns on; they scroll away with the list. -->
                 <LinearLayout
                     android:id="@+id/insCountsBar"
                     android:layout_width="match_parent"

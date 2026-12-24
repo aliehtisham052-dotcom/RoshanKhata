@@ -36,7 +36,7 @@ fun List<PartyWithBalance>.shownBy(
         PartySide.ALL -> found
         PartySide.TO_GET -> found.filter { Money.isPositive(it.balance) }
         PartySide.TO_GIVE -> found.filter { Money.isNegative(it.balance) }
-        PartySide.SETTLED -> found.filter { Money.isZero(it.balance) }
+        PartySide.SETTLED -> found.filter { it.isSettled }
     }
     val byType = byType(bySide, type)
     return if (q.isNotEmpty()) {

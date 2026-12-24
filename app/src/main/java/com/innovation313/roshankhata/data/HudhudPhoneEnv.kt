@@ -137,7 +137,7 @@ class HudhudPhoneEnv(val context: Context, private val clock: () -> Long = { Sys
     override suspend fun syncSeenAt(): Long? = KhataDatabase.openNow(context)?.let { AnswerBook.syncSeenOf(LiveSync.state(it.syncSql())) }
 
     override suspend fun alerts(dao: KhataDao): List<AnswerAlert> =
-        HomeAlerts.compute(context, dao) { Format.money(it) }.map { AnswerAlert(kindOf(it.kind), it.title) }
+        HomeAlerts.compute(context, dao) { Format.moneyLtr(it) }.map { AnswerAlert(kindOf(it.kind), it.title) }
 
     override fun remindedToday(now: Long): Set<Long> = ReminderLog.openedToday(context, now)
     override val keepsSendLog: Boolean get() = true

@@ -332,7 +332,7 @@ class StatementPrint(
             periodEnd?.let { atEnd ->
                 g.color = muted
                 g.font = Font(PrintFonts.family, Font.PLAIN, 9)
-                val atEndLine = words.text(W.pdf_stmt_period_end_balance, Format.dateOnly(rows.last().e.entry.timestamp), Format.ltr(Format.signedIfNegative(atEnd)))
+                val atEndLine = words.text(W.pdf_stmt_period_end_balance, Format.dateOnly(rows.last().e.entry.timestamp), Format.inText(Format.signedIfNegative(atEnd)))
                 g.font = g.font.deriveFont(TablePrint.figureSize(listOf(PrintFonts.width(g, atEndLine) to pageW - 2 * margin)) * 0.9f)
                 g.text(atEndLine, margin, y + 6)
             }
@@ -477,12 +477,17 @@ class StatementPrint(
          * As [printDialog] for a label roll: the page is the chosen printer's own, as its driver is set (a 50 x 25 mm label), for
          * a page of ours sent to it was put on the nearest paper Windows knows and came out across three labels.
          */
-        fun printRoll(labels: Printable, jobName: String, onFail: ((Throwable) -> Unit)? = null): Boolean {
+        internal fun printRoll(labels: Printable, paper: LabelPaper, jobName: String, onFail: ((Throwable) -> Unit)? = null): Boolean {
             val job = PrinterJob.getPrinterJob()
             job.jobName = jobName
             job.setPrintable(labels)
             if (!job.printDialog()) return false
-            printAway({ job.setPrintable(labels, job.defaultPage()); job.print() }, onFail)
+            printAway({
+                // The paper is the printer's, its margins the app's own (LabelPaper.page).
+                val page = paper.page(job.defaultPage())
+                job.setPrintable(labels, paper.page(page, runCatching { job.validatePage(page) }.getOrNull()))
+                job.print()
+            }, onFail)
             return true
         }
 

@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.data.witnessHere
 
@@ -933,13 +934,16 @@ class BackupActivity : BaseActivity() {
         }
     }
 
+    /** In place of "Live with …" while the server answers and the other device has not been heard for a day; null: none such. */
+    private var liveSilent: String? = null
+
     /** The live card's second reading (relay switch, held changes, what waits) for the status shown last. */
     private var liveExtras: kotlinx.coroutines.Job? = null
 
     /** What live sync is doing, in a line; and whether it may be turned off. */
     private fun showLive(s: LiveRunner.Status) {
         val bidi = androidx.core.text.BidiFormatter.getInstance()
-        val text = when (s) {
+        val said = when (s) {
             LiveRunner.Status.Off -> getString(R.string.live_status_off)
             LiveRunner.Status.NotPaired -> getString(R.string.live_status_not_paired)
             LiveRunner.Status.Waiting -> getString(R.string.live_status_waiting)
@@ -962,6 +966,10 @@ class BackupActivity : BaseActivity() {
             LiveRunner.Status.Rejoin -> getString(R.string.live_status_rejoin)
             is LiveRunner.Status.Failed -> getString(R.string.live_status_failed, bidi.unicodeWrap(liveWhy(s.why)))
         }
+        // By the internet the server answered, which is not the computer answering (BC-3012): what the last reading found
+        // of devices not heard for a day stands in place of "Live with …".
+        if (s !is LiveRunner.Status.Live || !s.relay) liveSilent = null
+        val text = liveSilent ?: said
         val shown = if (LiveRunner.mismatch.value) text + "\n" + getString(R.string.live_mismatch) else text
         findViewById<android.widget.TextView>(R.id.tvLiveStatus).text = shown
         // The two roads (3 Nov 2026): the one in use, or none answering; hidden until a computer keeps this book.
@@ -1001,7 +1009,17 @@ class BackupActivity : BaseActivity() {
             val held = syncState?.held ?: 0
             // While no road answers: how many of this phone's changes wait to go (they go once a road answers).
             val waiting = (syncState?.waiting ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            if (roadsWait && waiting > 0) {
+            val clock = System.currentTimeMillis()
+            val peers = syncState?.peers.orEmpty()
+            val byRelay = s is LiveRunner.Status.Live && s.relay
+            val silent = if (byRelay) com.innovation313.roshankhata.data.LivePeers.silent(peers, clock) else emptyList()
+            val silentText = silent.takeIf { it.isNotEmpty() }?.joinToString("\n") { p ->
+                bidi.unicodeWrap(p.name?.takeIf { it.isNotBlank() } ?: "—") dot (p.seen?.takeIf { it <= clock }
+                    ?.let { getString(R.string.live_device_seen, bidi.unicodeWrap(Digits.toLatin(com.innovation313.roshankhata.ui.Format.dateTime(it)))) }
+                    ?: getString(R.string.live_device_never))
+            }
+            if (silentText != liveSilent) { liveSilent = silentText; showLive(s); return@launch }
+            if ((roadsWait && waiting > 0) || (byRelay && com.innovation313.roshankhata.data.LivePeers.changesWait(waiting.toLong(), peers, clock))) {
                 waitingChip.text = Digits.quantity(resources, R.plurals.live_changes_waiting, waiting, waiting)
                 if (waitingChip.visibility != android.view.View.VISIBLE) {
                     waitingChip.visibility = android.view.View.VISIBLE

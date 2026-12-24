@@ -100,7 +100,7 @@ object BillPhoto {
      */
     suspend fun <T> purgingOrphans(context: Context, dao: KhataDao, block: suspend () -> T): T {
         val before = referenced(dao)
-        val result = block()
+        val result = EntrySignature.purging(context, dao) { block() }
         val gone = before - referenced(dao)
         if (gone.isNotEmpty()) {
             val elsewhere = runCatching { referencedByOtherShops(context, gone) }.getOrNull() ?: return result

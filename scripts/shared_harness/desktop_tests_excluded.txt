@@ -50,3 +50,4 @@ HudhudSheetFreshBalanceTest.kt	Room DAO: CI only
 HudhudSoldTwoUnitsTest.kt	Room DAO: CI only
 HudhudSoldAfterRenameTest.kt	Room DAO: CI only (needs the MONEY batch: sales grouped by product)
 HudhudAppFiguresTruthTest.kt	Room DAO: CI only
+HudhudNoNumbersListedTest.kt	desktop book (Room, DesktopDatabase)

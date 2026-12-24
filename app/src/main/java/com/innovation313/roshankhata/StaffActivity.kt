@@ -202,12 +202,16 @@ class StaffActivity : BaseActivity() {
             }
         ) { which ->
             // On AppScope (RK-051, RK-052): leaving the screen cannot cancel it, and a failure says "not saved".
+            val by = allowedBy()
             AppScope.launch {
-                if (which == 0) dao.clearAttendance(person.id, d)
-                else dao.markAttendance(StaffAttendance(staffId = person.id, day = d, status = which + 1))
+                if (which == 0) dao.clearAttendance(person.id, d, by)
+                else dao.markAttendance(StaffAttendance(staffId = person.id, day = d, status = which + 1), by)
             }
         }
     }
+
+    /** Whose PIN opened this page for a cashier; null when his own right was enough. Read as the button is tapped. */
+    private fun allowedBy(): String? = com.innovation313.roshankhata.ui.AccessUi.allowedOn(this)
 
     private fun field(hint: Int, type: Int, value: String? = null) = com.innovation313.roshankhata.ui.FormBox.style(EditText(this)).apply {
         setHint(hint); inputType = type; value?.let { setText(it) }
@@ -285,7 +289,7 @@ class StaffActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.KeyboardFollow.dialog(dialog)
                 // Closed once the payment is in the book (17 Nov 2026, L003): a failed write keeps it typed.
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(dialog, staffDraft) { commit ->
-                    val v = com.innovation313.roshankhata.ui.Calc.evalAmount(amount.text.toString())
+                    val v = com.innovation313.roshankhata.ui.Calc.evalMoney(amount.text.toString())
                     if (v == null || v <= 0) {
                         // Only an amount is asked here (RK-201): the words said "a name and an amount".
                         Toast.makeText(this@StaffActivity,
@@ -299,7 +303,8 @@ class StaffActivity : BaseActivity() {
                         note = note.text.toString().trim().ifEmpty { null })
                     // On AppScope through the form's Save (5 Nov 2026; 17 Nov 2026, L003): Back right after Save cannot
                     // cancel it, a failure says "not saved" and keeps the form; the card shows only while there is a screen.
-                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.insertStaffPaymentAudited(payment) }) {
+                    val by = allowedBy()
+                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.insertStaffPaymentAudited(payment, by) }) {
                         if (!isFinishing && !isDestroyed) {
                             com.innovation313.roshankhata.ui.SavedCard.show(this@StaffActivity, getString(R.string.saved))
                         }
@@ -363,7 +368,7 @@ class StaffActivity : BaseActivity() {
                 dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.setOnClickListener {
                     if (saving) return@setOnClickListener
                     val n = name.text.toString().trim()
-                    val s = com.innovation313.roshankhata.ui.Calc.evalAmount(salary.text.toString())
+                    val s = com.innovation313.roshankhata.ui.Calc.evalMoney(salary.text.toString())
                     if (n.isEmpty() || s == null || s <= 0) {
                         Toast.makeText(this@StaffActivity, R.string.staff_invalid, Toast.LENGTH_LONG).show()
                         (if (n.isEmpty()) name else salary).requestFocus()
@@ -387,6 +392,7 @@ class StaffActivity : BaseActivity() {
                     val save: () -> Unit = save@{
                         if (saving) return@save
                         saving = true
+                        val by = allowedBy()
                         lifecycleScope.launch {
                             // The look-up and the write run on AppScope (5 Nov 2026): a failure is said as every other
                             // AppScope write's is ("not saved", AppFailures) — on the screen's own scope it crashed the
@@ -396,13 +402,15 @@ class StaffActivity : BaseActivity() {
                             var openShift = false
                             val write = AppScope.launch {
                                 // Two staff of one name would share a shift and a drawer (23 Oct 2026, the review).
-                                taken = dao.staffNameTaken(n, person?.id ?: 0L)
-                                if (!taken) {
-                                    if (person == null) dao.insertStaff(login(Staff(name = n, phone = p, monthlySalary = s)))
+                                // A new one is looked up and written in one step, with its row in Who did what and the salary in
+                                // whole coins, as the computer's (23 Dec 2026, BC-3204: a login added here left no trace).
+                                taken = if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s)), by) == null
+                                    else dao.staffNameTaken(n, person.id)
+                                if (!taken && person != null) {
                                     // Only what this form changed goes onto the row as it is now (RK-053): a salary or a
                                     // role that came from the computer meanwhile stays.
-                                    else try {
-                                        gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)))
+                                    try {
+                                        gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)), allowedBy = by)
                                     } catch (e: StaffRenameRefused) {
                                         // A shift is kept by name: renamed while it is open, it had no one (H4-16).
                                         openShift = true
@@ -465,7 +473,8 @@ class StaffActivity : BaseActivity() {
         MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.staff_remove_confirm, Format.isolate(person.name)))
             .setPositiveButton(R.string.staff_remove) { _, _ ->
-                AppScope.launch { dao.editStaff(person, person.copy(isActive = false)) }
+                val by = allowedBy()
+                AppScope.launch { dao.editStaff(person, person.copy(isActive = false), allowedBy = by) }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -494,7 +503,10 @@ class StaffActivity : BaseActivity() {
     private fun askDeletePayment(payment: StaffPayment) {
         MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.staff_payment_delete_ask, Format.moneyLtr(payment.amount)))
-            .setPositiveButton(R.string.delete) { _, _ -> AppScope.launch { dao.deleteStaffPaymentAudited(payment.id) } }
+            .setPositiveButton(R.string.delete) { _, _ ->
+                val by = allowedBy()
+                AppScope.launch { dao.deleteStaffPaymentAudited(payment.id, by) }
+            }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }

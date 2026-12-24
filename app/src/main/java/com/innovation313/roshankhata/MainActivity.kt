@@ -63,6 +63,9 @@ class MainActivity : BaseActivity() {
     /** Which book the figures on screen belong to. Null until the first read. */
     private var totalsBusinessId: Long? = null
 
+    /** The open shop's totals have been read; until then the figure is a dash, never "Rs 0" (BC-3160). */
+    private var totalsRead = false
+
     /** Tile views by label resource — the walkthrough needs them by name. */
     private val featureViews = mutableMapOf<Int, View>()
 
@@ -122,7 +125,7 @@ class MainActivity : BaseActivity() {
                         PaymentVoice.openTicket(this, runCatching { intent.getBundleExtra(EXTRA_OPEN_ARGS) }.getOrNull())
                     } else {
                         // Only the automations' own words for the screen (start the queue, last month's window…),
-                        // typed (3 Nov 2026 audit, L24): this door is exported, and another app's extras are not
+                        // typed (3 Nov 2026 audit, L24): what came through the gate's door, another app's extras among it, is not
                         // passed on to a screen. Opened once the book is (bookWait): that screen reads it on the main thread.
                         val open = { startActivity(Intent(this, target).apply { putExtras(openArgs()) }) }
                         if (!bookWait) open()
@@ -676,7 +679,7 @@ class MainActivity : BaseActivity() {
                     com.innovation313.roshankhata.data.HomeAlerts.compute(
                         this@MainActivity,
                         com.innovation313.roshankhata.data.KhataDatabase.get(this@MainActivity).khataDao()
-                    ) { Format.money(it) }
+                    ) { Format.moneyLtr(it) }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -957,6 +960,7 @@ class MainActivity : BaseActivity() {
             totalGet = 0.0
             totalGive = 0.0
             netBalance = 0.0
+            totalsRead = false
             renderBalance()
         }
         totalsBusinessId = openBusiness
@@ -974,6 +978,7 @@ class MainActivity : BaseActivity() {
                     totalGet = sides.get
                     totalGive = sides.give
                     netBalance = sides.net
+                    totalsRead = true
                     renderBalance()
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1045,6 +1050,9 @@ class MainActivity : BaseActivity() {
         if (hidden) {
             // Hidden figures never animate: a change chip would leak the size.
             tvNetBalance.text = BalancePrivacy.MASK
+            shownNet = null; shownGet = null; shownGive = null
+        } else if (!totalsRead) {
+            tvNetBalance.text = "\u2013"
             shownNet = null; shownGet = null; shownGive = null
         } else {
             // Figures go straight to their value (5 Oct, the owner's call: a
@@ -1245,8 +1253,8 @@ class MainActivity : BaseActivity() {
      * The sixteen-step tour needed most of a screen of empty space below the
      * last row, so it could lift a Tools tile to the top with its card
      * beneath; during the tour the owner could scroll into that blank page.
-     * The tour now ends at "See all", in the upper half of Home, and its card
-     * fits below or above it without any scrolling room. The spacer is kept
+     * The tour now ends at the Business and Tools sections, each lit whole, and its card
+     * fits below or above them without any scrolling room. The spacer is kept
      * at zero rather than deleted so an older layout id stays valid.
      */
     private fun sizeGridTail() {

@@ -27,33 +27,6 @@ import com.innovation313.roshankhata.data.PdfBranding
  */
 object AppRating {
 
-    /**
-     * Open the in-app review card, or the store listing if it cannot appear.
-     *
-     * The card is Play's to grant, not ours to demand: it does not show on a
-     * sideloaded build, it does not show when Play's own quota says the user
-     * has been asked recently, and when it does not show there is no error and
-     * nothing on screen. That silence is indistinguishable from a dead button,
-     * so anything other than a shown card falls through to the listing, where
-     * the owner can rate whenever they like.
-     */
-    fun launch(activity: Activity) {
-        val manager = ReviewManagerFactory.create(activity)
-        manager.requestReviewFlow()
-            .addOnCompleteListener { request ->
-                if (request.isSuccessful) {
-                    manager.launchReviewFlow(activity, request.result)
-                        .addOnCompleteListener {
-                            // Play never says whether a review was written, by
-                            // design — the owner is not reported on for what
-                            // they chose to say or not say.
-                        }
-                } else {
-                    openStoreListing(activity)
-                }
-            }
-    }
-
     /** The Play listing: the Play app if it is installed, the browser if not. */
     fun openStoreListing(activity: Activity) {
         // The real listing, also from the side-by-side dev build (see PdfBranding).

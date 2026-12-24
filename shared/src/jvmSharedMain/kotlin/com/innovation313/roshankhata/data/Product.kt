@@ -240,9 +240,26 @@ sealed class ProductAdd {
  */
 object ProductName {
 
-    /** Exact identity: trimmed, lower case, inner spacing evened out. */
-    fun key(name: String): String =
-        name.trim().lowercase().replace(Regex("\\s+"), " ")
+    /**
+     * Exact identity: trimmed, lower case, inner spacing evened out.
+     *
+     * The space is asked letter by letter, never by a pattern's "\\s" (23 Dec 2026, BC-3010): on Android that means every
+     * Unicode space, on the computer the plain ones only. A name pasted with a no-break space was one product on the phone
+     * and two on the computer, and the computer's backup then would not go into the phone at all.
+     */
+    fun key(name: String): String = buildString(name.length) {
+        for (c in name.trim()) if (!c.isWhitespace()) append(c) else if (last() != ' ') append(' ')
+    }.lowercase()
+
+    /** The key a computer gave [name] before 23 Dec 2026, when it is another one: the product stands in the book under it. */
+    fun oldKey(name: String): String? = name.trim().lowercase().replace(Regex("[ \\t\\n\\u000B\\f\\r]+"), " ").takeIf { it != key(name) }
+
+    /**
+     * The key a restored product keeps. It is worked out from the name, never taken on trust; but where the file's own key
+     * says the same name in an older device's spacing it stays, for its book may hold both as two products and one refused
+     * row would refuse the whole backup.
+     */
+    fun restoredKey(name: String, inFile: String?): String = inFile?.takeIf { it == oldKey(name) } ?: key(name)
 
     /** Similarity only. Never used to refuse a product. */
     fun normalised(name: String): String =

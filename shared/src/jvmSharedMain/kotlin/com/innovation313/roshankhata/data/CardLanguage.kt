@@ -95,3 +95,33 @@ object CardQrMessage {
     fun shown(saved: String?, default: String): String =
         if (saved == null || saved.trim() in oldDefaults) default else saved
 }
+
+/**
+ * What a business card keeps of its own, and what it goes on taking from the Business Profile (23 Dec 2026, BC-3251,
+ * BC-3252). Opening the card once used to copy the shop's phone, email and address into the card's own file: a number
+ * changed in the Profile later never reached the card or its QR. And a name box nobody touched was written back over a
+ * name just changed. One rule for the phone and the computer.
+ */
+object CardOwn {
+    /** How a box the owner emptied is kept: an older phone build wrote "" for a box that had simply never been filled. */
+    const val EMPTIED = " "
+
+    /** What the box shows: the card's own value, else the Profile's. [blankFollows]: an older build's "" was no choice. */
+    fun shown(kept: String?, profile: String?, blankFollows: Boolean = false): String =
+        (if (blankFollows && kept == "") null else kept?.trim()) ?: profile.orEmpty()
+
+    /** What the card's file keeps of [typed]; null: nothing, the Profile's own value is followed. */
+    fun toKeep(typed: String, profile: String?): String? =
+        typed.trim().takeIf { it != profile.orEmpty().trim() }?.ifEmpty { EMPTIED }
+
+    /** [toKeep] for a box that was filled with [filled] from the file's [kept]: untouched, the file's own value stands. */
+    fun toKeep(typed: String, filled: String, kept: String?, profile: String?): String? =
+        if (typed.trim() == filled.trim()) kept?.takeIf { it.trim() != profile.orEmpty().trim() } else toKeep(typed, profile)
+
+    /** The shop's new name when the owner changed the box since it was filled with [filled]; null: write nothing. */
+    fun rename(typed: String, filled: String, now: String?): String? =
+        typed.trim().takeIf { it.isNotEmpty() && it != filled.trim() && it != now.orEmpty().trim() }
+
+    /** A box nobody touched since it was filled with [filled] takes the Profile's new value; null: leave it as it is. */
+    fun refilled(typed: String, filled: String, now: String): String? = now.takeIf { typed.trim() == filled.trim() && it != typed }
+}

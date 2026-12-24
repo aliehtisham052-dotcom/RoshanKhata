@@ -80,7 +80,7 @@ class BillAdapter(
             // Still owed. Show how much is outstanding on this bill, and the
             // due date if the bill carried one.
             holder.tvStatus.visibility = View.VISIBLE
-            val owed = Format.money(onBill.getValue(b.id))
+            val owed = Format.moneyLtr(onBill.getValue(b.id))
             val due = b.dueDate
             // By the day, not the moment (22 Dec 2026, BC-1868): the day is kept as its first moment, so a bill due
             // today read "overdue" from midnight on. On the day itself it says so.

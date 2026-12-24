@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.first
 
 /**
  * The shop's daily work, said at its own time (31 Oct 2026, the owner: "koi automation rakh ke hum behtar
- * tareeqe se manage karein"). The bell and the daily sweep only said THAT something was due; these five
- * say what to do next and open the place to do it (six, since the cheque reminders of 14 Nov 2026):
+ * tareeqe se manage karein"). The bell and the daily sweep only said THAT something was due; these six
+ * say what to do next and open the place to do it (the cheque reminders since 14 Nov 2026):
  *
  *  - [Kind.COLLECT] in the morning: who to remind today, by Follow-up's own rule ([FollowUpRank]), with the
  *    total; a tap opens Follow-up and starts its one-by-one WhatsApp queue.
@@ -335,7 +335,7 @@ object Automations {
             else Notice(kind, words.text(W.auto_cheques_title), lines.joinToString("\n"))
         }
         Kind.DAY_END -> dayEnd(dao, now, tz).takeIf { it.moved }?.let { d ->
-            val body = words.text(W.auto_dayend_body, money(d.sales), money(d.received), (if (Money.isNegative(d.drawer)) "\u2212 " else "").let { if (it.isEmpty()) money(d.drawer) else Format.ltr(it + money(d.drawer)) })
+            val body = words.text(W.auto_dayend_body, money(d.sales), money(d.received), (if (Money.isNegative(d.drawer)) "\u2212\u00A0" else "").let { if (it.isEmpty()) money(d.drawer) else Format.ltr(it + money(d.drawer)) })
             Notice(kind, words.text(W.auto_dayend_title),
                 if (countsOnly) words.text(W.notif_open_to_see) else if (d.counted) body else body + "\n" + words.text(W.auto_dayend_uncounted))
         }

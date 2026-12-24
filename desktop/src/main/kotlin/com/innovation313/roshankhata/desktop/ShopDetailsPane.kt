@@ -35,6 +35,7 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -43,6 +44,16 @@ import kotlinx.coroutines.withContext
  * left, said as unsaved, with Save and Discard. One per business: keyed by that business's settings.
  */
 private data class ProfileDraft(val values: Map<String, String>, val currency: String, val country: ShopCountry, val calendar: ShopCalendar.Kind)
+
+/** The details by the names Who did what knows them by. */
+private fun ProfileDraft.forLog(): Map<String, String?> = com.innovation313.roshankhata.data.ShopDetailsLog.run {
+    linkedMapOf(
+        NAME to values[W.business_name], NAME_URDU to values[W.business_name_urdu], ADDRESS to values[W.business_address],
+        PHONE to values[W.bp_phone], EMAIL to values[W.bp_email], TAX to values[W.bp_strn], BANK to values[W.invoice_bank_name_hint],
+        TITLE to values[W.invoice_bank_title_hint], IBAN to values[W.invoice_bank_iban_hint], WALLET to values[W.invoice_bank_jazzcash_hint],
+        TERMS to values[W.invoice_terms], CURRENCY to currency, COUNTRY to country.name, CALENDAR to calendar.name
+    )
+}
 
 private val profileDrafts = java.util.WeakHashMap<ShopSettings, ProfileDraft>()
 
@@ -55,10 +66,10 @@ private const val SIGN_MOST = 5
  * carries them across both ways. The phone's four parts, each with its own help: Identity (names, phone, email,
  * address, the logo, country, currency, calendar), Getting paid (bank, wallet, the payment QR), Invoice &
  * statement (tax number, terms) and Stamp & signature. Saved together with one button; what is typed and not
- * saved waits ([ProfileDraft]). A picture is deleted only after the owner is told it cannot come back.
+ * saved waits ([ProfileDraft]). [onChanged] gets the names of the details changed, for Who did what (R5a-08). A picture is deleted only after the owner is told it cannot come back.
  */
 @Composable
-fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -> Unit) {
+fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onChanged: suspend (String) -> Unit = {}, onSaved: () -> Unit) {
     val c = LocalRoshanColors.current
     // One "version" per save, so the fields re-read what was actually stored (trimmed, blanks to null).
     var version by remember { mutableStateOf(0) }
@@ -105,6 +116,7 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
     fun save() {
         val now = draft
         val v = now.values
+        val changed = com.innovation313.roshankhata.data.ShopDetailsLog.changed(stored.forLog(), now.forLog())
         // Fourteen small writes, each forced to the disk: off the window's thread, once per click.
         saving.run(scope) {
             withContext(Dispatchers.IO) {
@@ -122,12 +134,14 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
                 settings.setCurrency(now.currency)
                 settings.setCountry(now.country)
                 settings.setCalendar(now.calendar)
+                if (changed.isNotEmpty()) onChanged(changed)
             }
             // Money signs and dates on screen and on paper follow at once.
             settings.refreshDisplay()
-            profileDrafts.remove(settings)
+            // What was typed while it was being written is still to be saved (23 Dec 2026, R6b-37): it was read over and lost.
+            if (draft == now) profileDrafts.remove(settings) else profileDrafts[settings] = draft
+            saved = draft == now
             version++
-            saved = true
             onSaved()
         }
     }
@@ -143,6 +157,7 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
         )
     }
     val pictures = rememberPictureState(images)
+    pictures.onQr = { scope.launch { withContext(Dispatchers.IO) { onChanged(com.innovation313.roshankhata.data.ShopDetailsLog.QR) } } }
     FluentPage(word(W.business_profile), word(W.business_settings_subtitle), actions = {
         if (unsaved) {
             Text(word(W.bp_unsaved), color = Look.warn, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -243,7 +258,8 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
                 ).forEach { (choice, label) ->
                     val usable = choice != com.innovation313.roshankhata.data.SealChoice.OWN || hasStamp
                     FluentPill(word(label), shown == choice, Modifier.alpha(if (usable) 1f else 0.45f)) {
-                        if (usable) { settings.setSealChoice(choice); seal = choice }
+                        // Written first: a full disk is said (the save scope), and the pill stays on what is kept.
+                        if (usable) saving.run(scope) { withContext(Dispatchers.IO) { settings.setSealChoice(choice) }; seal = choice }
                     }
                 }
             }
@@ -264,6 +280,8 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
  */
 private class PictureState(val images: ProfileImages) {
     var version by mutableStateOf(0)
+    /** The payment QR was put in, changed or taken out. */
+    var onQr: () -> Unit = {}
     /** The picture that could not be kept, or read, and the word that says so: under its own row, not at the page's foot. */
     var problem by mutableStateOf<Pair<ProfileImages.Kind, String>?>(null)
     /** A chosen picture waiting for the owner's crop (the phone's ImageCropActivity). */
@@ -279,7 +297,12 @@ private fun rememberPictureState(images: ProfileImages) = remember(images) { Pic
 @Composable
 private fun PictureRow(state: PictureState, kind: ProfileImages.Kind, title: String, help: String) {
     val c = LocalRoshanColors.current
-    val picture = remember(state.version, kind) { state.images.load(kind)?.image?.toComposeImageBitmap() }
+    // Read off the window's thread; until then the row says Change, not Add, where there is one.
+    val read by androidx.compose.runtime.produceState<Pair<Boolean, androidx.compose.ui.graphics.ImageBitmap?>>(state.images.has(kind) to null, state.version, kind, state.images) {
+        val bmp = withContext(Dispatchers.IO) { state.images.load(kind)?.image?.toComposeImageBitmap() }
+        value = (bmp != null) to bmp
+    }
+    val (there, picture) = read
     val chooseTitle = word(W.bp_add)
     val name = word(title)
     val scope = rememberSaveScope()
@@ -293,7 +316,7 @@ private fun PictureRow(state: PictureState, kind: ProfileImages.Kind, title: Str
             Text(word(help), color = c.textMuted, fontSize = 12.sp)
             state.problem?.takeIf { it.first == kind }?.let { StatusText(word(it.second), bad = true) }
         }
-        FluentButton(word(if (picture == null) W.bp_add else W.bp_change), icon = "ic_edit", enabled = !opening.busy, onClick = {
+        FluentButton(word(if (there) W.bp_change else W.bp_add), icon = "ic_edit", enabled = !opening.busy, onClick = {
             val dialog = java.awt.FileDialog(null as java.awt.Frame?, chooseTitle, java.awt.FileDialog.LOAD)
             startIn(dialog, "Pictures")
             dialog.setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".png") || it.endsWith(".jpg") || it.endsWith(".jpeg") || it.endsWith(".bmp") || it.endsWith(".gif") } }
@@ -303,18 +326,21 @@ private fun PictureRow(state: PictureState, kind: ProfileImages.Kind, title: Str
             // A phone's photo takes a moment to read: off the window's thread.
             if (file != null) opening.run(scope) {
                 state.problem = null
-                val img = withContext(Dispatchers.IO) { runCatching { javax.imageio.ImageIO.read(java.io.File(dialog.directory, file)) }.getOrNull() }
+                val img = withContext(Dispatchers.IO) { runCatching { Photos.readUpright(java.io.File(dialog.directory, file)) }.getOrNull() }
                 if (img != null) state.cropping = kind to img else state.problem = kind to W.crop_load_failed
             }
         })
         Spacer(Modifier.width(8.dp))
-        if (picture != null) FluentButton(word(W.delete), { state.deleting = kind to name }, kind = ButtonKind.DANGER)
+        if (there) FluentButton(word(W.delete), { state.deleting = kind to name }, kind = ButtonKind.DANGER)
     }
 }
 
 /** The crop before a picture is kept, and the question before one is deleted. */
 @Composable
 private fun PictureDialogs(state: PictureState) {
+    // Turned, searched for ink, cut and written off the window's thread: a 12-megapixel photo held it at every press (R6b-38).
+    val scope = rememberSaveScope()
+    val working = rememberSaving()
     state.cropping?.let { (kind, img) ->
         AppDialog(
             onCloseRequest = { state.cropping = null },
@@ -325,21 +351,33 @@ private fun PictureDialogs(state: PictureState) {
             // A logo is kept whole to start; a signature, stamp or QR starts at its ink.
             // A photo taken sideways is turned here; the crop starts again for each turn.
             Column(Modifier.fillMaxSize()) {
-            FluentButton(word(W.picture_rotate), { state.cropping = kind to quarterTurn(img) }, Modifier.padding(start = 16.dp, top = 10.dp), kind = ButtonKind.STANDARD)
+            FluentButton(word(W.picture_rotate), {
+                working.run(scope) {
+                    val turned = withContext(Dispatchers.Default) { quarterTurn(img) }
+                    if (state.cropping?.second === img) state.cropping = kind to turned
+                }
+            }, Modifier.padding(start = 16.dp, top = 10.dp), kind = ButtonKind.STANDARD, enabled = !working.busy)
             androidx.compose.runtime.key(img) {
             Box(Modifier.weight(1f)) {
-            val start = remember(img) { if (kind == ProfileImages.Kind.LOGO) java.awt.Rectangle(0, 0, img.width, img.height) else InkBounds.of(img) }
-            CropWindowContent(img, start, onUse = { cut ->
+            val start by androidx.compose.runtime.produceState<java.awt.Rectangle?>(null, img) {
+                value = if (kind == ProfileImages.Kind.LOGO) java.awt.Rectangle(0, 0, img.width, img.height) else withContext(Dispatchers.Default) { InkBounds.of(img) }
+            }
+            start?.let { from -> CropWindowContent(img, from, onUse = { cut ->
                 state.cropping = null
-                val kept = runCatching {
-                    val tmp = java.io.File.createTempFile("rk-crop", ".png")
-                    try {
-                        javax.imageio.ImageIO.write(cut, "png", tmp) && state.images.set(kind, tmp)
-                    } finally { tmp.delete() }
-                }.getOrDefault(false)
-                state.problem = if (kept) null else kind to W.crop_save_failed
-                state.version++
-            }, onCancel = { state.cropping = null })
+                working.run(scope) {
+                    val kept = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val tmp = java.io.File.createTempFile("rk-crop", ".png")
+                            try {
+                                javax.imageio.ImageIO.write(cut, "png", tmp) && state.images.set(kind, tmp)
+                            } finally { tmp.delete() }
+                        }.getOrDefault(false)
+                    }
+                    state.problem = if (kept) null else kind to W.crop_save_failed
+                    if (kept && kind == ProfileImages.Kind.QR) state.onQr()
+                    state.version++
+                }
+            }, onCancel = { state.cropping = null }) }
             }
             }
             }
@@ -347,7 +385,10 @@ private fun PictureDialogs(state: PictureState) {
     }
     state.deleting?.let { (kind, name) ->
         AskDialog(name, word(W.pic_delete_body_pc), word(W.delete), onConfirm = {
-            state.images.remove(kind)
+            // Windows may hold the file: then it is still there, and that is said under its row.
+            val gone = state.images.remove(kind)
+            state.problem = if (gone) null else kind to W.cash_delete_failed
+            if (gone && kind == ProfileImages.Kind.QR) state.onQr()
             state.deleting = null
             state.version++
         }, onDismiss = { state.deleting = null }, danger = true)

@@ -69,7 +69,7 @@ fun CashFlowPane(dao: KhataDao, reload: Int) {
         // The first week that runs short, on red; none, on green.
         val short = o.gapWeek != null
         Text(
-            o.gapWeek?.let { word(W.cf_gap, DateWords.format("d MMM", it.from), Format.money(o.gap)) } ?: word(W.cf_no_gap),
+            o.gapWeek?.let { word(W.cf_gap, DateWords.format("d MMM", it.from), Format.moneyLtr(o.gap)) } ?: word(W.cf_no_gap),
             Modifier.fillMaxWidth().background(if (short) Look.getTint else Look.accentTint, Look.card).padding(horizontal = 16.dp, vertical = 12.dp),
             color = if (short) c.owedToMe else Look.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
         )

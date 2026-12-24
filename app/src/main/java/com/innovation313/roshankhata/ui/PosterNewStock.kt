@@ -115,8 +115,18 @@ object PosterNewStock {
         PosterKit.glass(c, strip, radius = 72f, fill = 0x12FFFFFF)
         val ip = PosterKit.textPaint(context, items, if (urdu) 42f else if (small) 47f else 39f, Color.WHITE, urdu, page.locale, urdu)
         ip.textAlign = Paint.Align.CENTER
-        PosterKit.fitWidth(ip, items, strip.width() - 96f, floor = 26f)
-        PosterKit.inkLine(c, items, ip, 540f, strip.centerY())
+        val room = strip.width() - 96f
+        PosterKit.fitWidth(ip, items, room, floor = 26f)
+        if (ip.measureText(items) <= room) PosterKit.inkLine(c, items, ip, 540f, strip.centerY())
+        else {
+            // Goods too long for one line stand on two (BC-3257: the first and the last ran off both sides of the picture),
+            // broken between two goods where the rows come out nearest in width.
+            val rows = (1 until list.size).map { k -> listOf(list.take(k), list.drop(k)).map { it.joinToString("   ◆   ") } }
+                .minByOrNull { two -> two.maxOf { ip.measureText(it) } } ?: listOf(items)
+            ip.textSize = if (urdu) 38f else 34f
+            for (row in rows) { PosterKit.fitWidth(ip, row, room, floor = 20f); PosterKit.fitInk(ip, row, 60f, floor = 20f) }
+            rows.forEachIndexed { i, row -> PosterKit.inkLine(c, row, ip, 540f, strip.centerY() + (i - (rows.size - 1) / 2f) * 62f) }
+        }
 
         // The owner's line under it.
         val msg = page.message.ifBlank { NewStockWords.message(context, trade) }

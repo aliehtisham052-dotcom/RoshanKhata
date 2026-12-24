@@ -37,14 +37,17 @@ import java.util.Properties
  */
 class ReminderStore(private val file: File) {
     private var readAt = -1L
+    private var unread = false
     private val held = Properties()
     private val props: Properties
         get() {
             val at = file.lastModified()
             if (at != readAt) {
-                readAt = at
-                held.clear()
-                runCatching { if (file.exists()) file.inputStream().use { held.load(it) } }
+                // A file that could not be read is not an empty one (23 Dec 2026, BC-3215): what was held stays, it is tried
+                // again at the next question, and nothing is written over it meanwhile.
+                val fresh = Properties()
+                unread = runCatching { if (file.exists()) file.inputStream().use { fresh.load(it) } }.isFailure
+                if (!unread) { readAt = at; held.clear(); held.putAll(fresh) }
             }
             return held
         }
@@ -57,6 +60,7 @@ class ReminderStore(private val file: File) {
     fun record(partyId: Long, balanceNow: Double, now: Long = System.currentTimeMillis(), sent: Int? = null) {
         // The step the owner sent, not only the one offered (3 Nov 2026 audit, M33).
         props.setProperty(partyId.toString(), ReminderLadder.encode(ReminderLadder.next(state(partyId), balanceNow, now, sent)))
+        if (unread) return
         runCatching {
             val tmp = File(file.path + ".tmp")
             tmp.outputStream().use { props.store(it, "Roshan Khata: reminders opened on this computer") }

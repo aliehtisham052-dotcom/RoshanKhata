@@ -47,7 +47,7 @@ object TradePicker {
         activity: Activity,
         current: Trade?,
         required: Boolean,
-        /** Which first-run step this is (2 of 2), or null anywhere else. */
+        /** Which first-run step this is (2 of 3), or null anywhere else. */
         step: Int? = null,
         /** Closed (X or back) without a trade chosen; null to stay silent. */
         onClosed: (() -> Unit)? = null,
@@ -62,6 +62,8 @@ object TradePicker {
         bind(activity, dialog.window, root, current, required, step,
             onClose = { dialog.dismiss(); onClosed?.invoke() },
             onPicked = { dialog.dismiss(); onPicked(it) })
+        // It goes with its screen, and a turned phone says that nothing was chosen, as the X does (23 Dec 2026, R5a-33).
+        DialogLife.bind(activity, dialog) { if (dialog.isShowing) { runCatching { dialog.dismiss() }; onClosed?.invoke() } }
         dialog.show()
     }
 
@@ -244,6 +246,7 @@ object TradePicker {
                 onDone(OtherTrade.Words(etName.text.toString().trim().ifEmpty { null }, OtherTrade.split(etItems.text.toString())))
             }
             .show().also { dialog ->
+                DialogLife.bind(activity, dialog)
                 KeyboardFollow.dialog(dialog)
                 // Done on the keyboard's last box saves, as Save does.
                 etItems.setOnEditorActionListener { _, action, _ ->

@@ -399,8 +399,12 @@ object BackupImages {
                         // MAX_ENTRY bytes and the whole copy never past MAX_TOTAL; past either, what was written
                         // of that file is removed and the unpacking stops (the pictures before it stay). The picture
                         // already there gives way only to a whole one (22 Dec 2026, D-15).
+                        // A made logo's design describes the picture it was drawn for (23 Dec 2026, R5a-14): another logo put over it
+                        // takes the design away, or the next Save of a first shop name drew the design over the restored logo.
+                        val logoBefore = if (target == BusinessProfile.logoFile(context)) runCatching { target.readBytes() }.getOrNull() ?: ByteArray(0) else null
                         val size = PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, MAX_TOTAL - total))
                         if (size == null) { stopped = true; break }
+                        if (logoBefore != null && !logoBefore.contentEquals(target.readBytes())) BusinessProfile.setLogoDesign(context, null)
                         total += size
                         written++
                     }

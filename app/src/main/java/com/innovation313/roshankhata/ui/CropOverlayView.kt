@@ -33,6 +33,8 @@ class CropOverlayView @JvmOverloads constructor(
     var rect: RectF = RectF()
         set(value) {
             field = value
+            // At the first layout the box is still empty: the corners are asked back when it is given too (R5a-25).
+            keepCornersFromBackGesture()
             invalidate()
         }
 

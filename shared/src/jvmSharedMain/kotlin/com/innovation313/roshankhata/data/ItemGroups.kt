@@ -33,9 +33,12 @@ object ItemGroups {
         return grouped.map { (rootId, members) ->
             val main = byId.getValue(rootId)
             Group(main, NameOrder.sortedBy(members.filter { it.id != rootId }) { label(it) })
-        }.filter { g -> category == null || g.main.category == category || g.variants.any { it.category == category } }
+        }.filter { g -> category == null || g.main.isOf(category) || g.variants.any { it.isOf(category) } }
             .let { NameOrder.sortedBy(it) { g -> g.main.name } }
     }
+
+    /** By the word as [categories] lists it: one saved with a space at its end gave a filter that showed nothing (BC-3165). */
+    private fun Product.isOf(word: String) = category?.trim() == word.trim()
 
     fun categories(products: List<Product>): List<String> =
         products.filter { !it.isDeleted }.mapNotNull { it.category?.trim()?.ifBlank { null } }.distinct().let { NameOrder.sortedBy(it) { c -> c } }

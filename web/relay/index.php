@@ -285,6 +285,15 @@ function grow_on_ack($db, $device, $upTo) {
     if (one($db, 'SELECT 1 FROM parcels WHERE seq <= ? AND sender != ? LIMIT 1', [$upTo, $device]) !== false) set_meta($db, 'grown', '1');
 }
 
+/**
+ * The highest number this box ever gave a parcel. A device may acknowledge no further (23 Dec 2026, BC-3482): one that
+ * still owed "up to 500" to a box let go since had this new box drop parcels 1.. before they were handed out, and count
+ * every later one up to 500 as taken.
+ */
+function last_seq($db) {
+    return (int)(one($db, "SELECT seq FROM sqlite_sequence WHERE name = 'parcels'") ?: 0);
+}
+
 /** One parcel in: its number, or a refusal [code, why]. */
 function put_parcel($db, $store, $device, $now, $body) {
     if ($body === '' || $body === false) return [400, 'empty'];
@@ -902,6 +911,7 @@ try {
             $o = json_decode(file_get_contents('php://input', false, null, 0, 4096), true);
             $upTo = is_array($o) && isset($o['upTo']) && is_numeric($o['upTo']) ? (int)$o['upTo'] : -1;
             if ($upTo < 0) { $db->exec('ROLLBACK'); refuse(400, 'bad-ack'); }
+            $upTo = min($upTo, last_seq($db));
             grow_on_ack($db, $device, $upTo);
             $db->prepare('UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?')->execute([$upTo, $device]);
             touch_seen($db, $device, $now, false);
@@ -918,8 +928,9 @@ try {
             $after = isset($o['after']) && is_numeric($o['after']) ? max(0, (int)$o['after']) : 0;
             if (isset($o['upTo']) && $o['upTo'] !== null) {
                 if (!is_numeric($o['upTo']) || (int)$o['upTo'] < 0) { $db->exec('ROLLBACK'); refuse(400, 'bad-ack'); }
-                grow_on_ack($db, $device, (int)$o['upTo']);
-                $db->prepare('UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?')->execute([(int)$o['upTo'], $device]);
+                $upTo = min((int)$o['upTo'], last_seq($db));
+                grow_on_ack($db, $device, $upTo);
+                $db->prepare('UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?')->execute([$upTo, $device]);
                 prune_taken($db);
             }
             $seq = null;

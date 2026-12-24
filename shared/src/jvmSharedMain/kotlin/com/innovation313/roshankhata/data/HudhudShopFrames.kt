@@ -61,8 +61,9 @@ internal object HudhudShopFrames {
         val met = HudhudDialogue.peopleOf(a).orEmpty()
         if (met.isNotEmpty() && a !is Hudhud.Ask.Entry && w.any { it in PRIVATE_LIFE } && w.none { x -> x.any { it.isDigit() } }) {
             // "Umar ka balance" (BC-2657): the word is his own name, not his age.
-            val his = names.filter { it.id in met }.flatMap { words(it.name) }
-            if (w.any { it in PRIVATE_LIFE && it !in his }) return Hudhud.Ask.Unknown
+            // Met in every script (BC-2971): "عمر" of a customer saved "Zaid Umar" is his name too.
+            val his = names.filter { it.id in met }
+            if (w.indices.any { w[it] in PRIVATE_LIFE && (!Hudhud.wholeWordOf(w[it], his) || w.getOrNull(it - 1) in OWNS) }) return Hudhud.Ask.Unknown
         }
         if (a is Hudhud.Ask.Entry || a is Hudhud.Ask.Entries || HudhudDialogue.peopleOf(a) != null && a !is Hudhud.Ask.Person && a !is Hudhud.Ask.Parties) return null
         // "Why", "up or down": strict readers of whole sentences that no name can stand in; a crowded contact list had shut them out.
@@ -352,6 +353,8 @@ internal object HudhudShopFrames {
     private val FUTURE: Set<String> by lazy { set("hogi hoga hojayegi jayegi jayega will ہوگی ہوگا جائے होगी होगा जाएगी") }
     private val RATE: Set<String> by lazy { set("rate bhao price qeemat ریٹ بھاؤ قیمت रेट भाव कीमत") }
     private val PRIVATE_LIFE: Set<String> by lazy { set("shadi umar umr birthday saalgirah salgirah biwi bachay married age wife شادی عمر سالگرہ शादी उम्र जन्मदिन") }
+    /** "Zaid ki umar": a thing owned is no part of a name. */
+    private val OWNS: Set<String> by lazy { set("ki ka ke uski uska unki unka meri mera کی کا کے اسکی انکی की का के उसकी उनकी") }
     private val ASKS: Set<String> by lazy { set("kitna kitni kitne kab kya how when کتنی کتنا کب कितनी कितना कब") }
 
     // ------------------------------------------------------------------------------------------ a page asked for by its name

@@ -3,16 +3,17 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1605 kinds of mistake, 991 tests and checks.
+1721 kinds of mistake, 1041 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
-96 kinds, 0 open. Run first:
+107 kinds, 0 open. Run first:
 
 - `GoldenStoriesTest` (6)
 - `LiveSyncReviewTest` (4)
 - `WarisTest` (4)
 - `test_relay.py` (4)
+- `LivePeersAndRoadTest` (3)
 - `PartyTypeAnswerTest` (3)
 - `AnrImagesOffMainTest` (2)
 - `AnrLows2OffMainTest` (2)
@@ -20,11 +21,10 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `BookMergeTwiceTest` (2)
 - `ChequeClearedTwiceSyncTest` (2)
 - `HudhudKnowledgeLifecycleTest` (2)
-- `HudhudMicSheetSourceTest` (2)
 
 ## Backup and restore
 
-111 kinds, 1 open. Run first:
+121 kinds, 0 open. Run first:
 
 - `BackupSealTest` (9)
 - `BackupLockDesktopTest` (4)
@@ -58,12 +58,13 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong side: to give read as to get
 
-162 kinds, 2 open. Run first:
+174 kinds, 2 open. Run first:
 
 - `HudhudDialogueScenarioTest` (6)
 - `HudhudMoneyFirstTest` (6)
 - `HudhudSeventhReviewTest` (6)
 - `HudhudBatchHTest` (5)
+- `HudhudHarmClassesTest` (5)
 - `HudhudMoneySidePairsTest` (5)
 - `HudhudBatchITest` (4)
 - `HudhudFrontDoorF17Test` (4)
@@ -71,11 +72,10 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudRemainingShapesTest` (4)
 - `HudhudWaveTwoTest` (4)
 - `HudhudBoundaryAsksTest` (3)
-- `HudhudEntityMetricsTest` (3)
 
 ## Wrong days: today, month, time zone
 
-150 kinds, 4 open. Run first:
+155 kinds, 4 open. Run first:
 
 - `HudhudGoldenAnswersTest` (7)
 - `AnswerFiguresInsightsTest` (6)
@@ -87,12 +87,12 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudNoDataTest` (3)
 - `HudhudWaveThreeTest` (3)
 - `HudhudWaveTwoTest` (3)
+- `InvoicePagesLookTest` (3)
 - `AnswerAheadTest` (2)
-- `AnswerChipsTest` (2)
 
 ## Amount read or written wrongly
 
-179 kinds, 1 open. Run first:
+194 kinds, 1 open. Run first:
 
 - `HudhudBatchETest` (8)
 - `HudhudRoundFourTest` (6)
@@ -100,16 +100,16 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudSafeDraftTest` (4)
 - `HudhudUnitsAndRatesTest` (4)
 - `HudhudWaveThreeTest` (4)
+- `MoneyRulesReviewTest` (4)
 - `CreditLimitRuleTest` (3)
 - `HudhudBatchDTest` (3)
 - `HudhudBatchHTest` (3)
 - `HudhudKnowledgeTest` (3)
 - `HudhudMoneyFirstTest` (3)
-- `HudhudRolesMatrixTest` (3)
 
 ## Profit, cost, stock value
 
-42 kinds, 1 open. Run first:
+52 kinds, 1 open. Run first:
 
 - `PremiumLookTest` (4)
 - `PosterInkTest` (3)
@@ -119,14 +119,14 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `AnrLows2OffMainTest` (1)
 - `AnswerAheadTest` (1)
 - `AnswerFailsLoudPolicyTest` (1)
+- `AnswerFiguresStockTest` (1)
 - `BusinessSuiteTest` (1)
 - `CostAtSaleTest` (1)
-- `FormulaDisagreementsTest` (1)
-- `GoldenStoriesTest` (1)
+- `CountWhileSellingTest` (1)
 
 ## Cheque, plan, bill, promise
 
-81 kinds, 2 open. Run first:
+89 kinds, 2 open. Run first:
 
 - `AnrImagesOffMainTest` (2)
 - `AuditGapsTest` (2)
@@ -137,30 +137,30 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudWaveThreeTest` (2)
 - `PlanCentsTest` (2)
 - `PlanOwedOnlyTest` (2)
+- `RefusedIsSaidTest` (2)
 - `test_check_main_thread.py` (2)
 - `AnrLows2OffMainTest` (1)
-- `AnrLowsOffMainTest` (1)
 
 ## Somebody sees what he may not
 
-80 kinds, 0 open. Run first:
+93 kinds, 0 open. Run first:
 
+- `AccessTest` (4)
 - `HudhudVoiceSheetSourceTest` (4)
 - `OwnerDecisionsSourceTest` (4)
 - `test_check_main_thread.py` (4)
 - `HudhudRolesMatrixTest` (3)
-- `AccessTest` (2)
+- `ReviewR4SourceTest` (3)
 - `CardInkTest` (2)
 - `CheckLogOwnerOnlyTest` (2)
 - `OwnerDecidedGatesTest` (2)
 - `Poster3dOnDeviceTest` (2)
 - `PrefsFirstReadOffMainTest` (2)
 - `SecurityReviewTest` (2)
-- `StrictModeLowsOffMainTest` (2)
 
 ## Private data leaves or is written down
 
-42 kinds, 1 open. Run first:
+46 kinds, 1 open. Run first:
 
 - `KeyActionsDialogTest` (2)
 - `check_repo_guards.py` (2)
@@ -177,7 +177,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## App hangs or is slow
 
-63 kinds, 2 open. Run first:
+65 kinds, 2 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `HudhudHeldOutClassesTest` (3)
@@ -194,7 +194,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Crash
 
-12 kinds, 0 open. Run first:
+13 kinds, 0 open. Run first:
 
 - `AnrImagesOffMainTest` (1)
 - `AnswerFiguresReturnsTest` (1)
@@ -207,11 +207,11 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudSoldTwoUnitsTest` (1)
 - `InternalErrorTests` (1)
 - `KhataLinkDeskTest` (1)
-- `OrderSaveFailureKeepsFormTest` (1)
+- `ListRulesReviewTest` (1)
 
 ## Text cut, overlapping, too small
 
-37 kinds, 0 open. Run first:
+38 kinds, 0 open. Run first:
 
 - `CardInkTest` (3)
 - `HudhudManySameNameTest` (2)
@@ -228,7 +228,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Right-to-left, scripts, plurals, translations
 
-78 kinds, 1 open. Run first:
+79 kinds, 1 open. Run first:
 
 - `HudhudHeldOutClassesTest` (5)
 - `BusinessSuiteTest` (2)
@@ -245,7 +245,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Print, PDF, cards, posters
 
-56 kinds, 0 open. Run first:
+60 kinds, 0 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (3)
 - `CardInkTest` (2)
@@ -262,7 +262,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## The app says something untrue
 
-58 kinds, 1 open. Run first:
+63 kinds, 1 open. Run first:
 
 - `HudhudMicFlowTest` (3)
 - `BusinessSuiteTest` (2)
@@ -271,15 +271,15 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudSafeDraftTest` (2)
 - `HudhudSeventhReviewTest` (2)
 - `HudhudVoiceSheetSourceTest` (2)
+- `ReadsSaidTest` (2)
 - `AnrImagesOffMainTest` (1)
 - `Apply` (1)
 - `AutomationsClockTest` (1)
-- `BusinessApartSourceTest` (1)
-- `ChequesDueTest` (1)
+- `BookSealsTest` (1)
 
 ## A page answers instead of the figure, or the reverse
 
-37 kinds, 0 open. Run first:
+39 kinds, 0 open. Run first:
 
 - `HudhudSettingsSheetTest` (2)
 - `Ids` (2)
@@ -296,7 +296,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Build, checks and release
 
-123 kinds, 3 open. Run first:
+129 kinds, 3 open. Run first:
 
 - `check_repo_guards.py` (6)
 - `BusinessSuiteTest` (3)
@@ -313,7 +313,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Other
 
-157 kinds, 4 open. Run first:
+163 kinds, 4 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `hudhud_k2_generate.py` (4)

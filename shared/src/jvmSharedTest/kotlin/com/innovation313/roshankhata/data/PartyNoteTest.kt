@@ -22,7 +22,7 @@ class PartyNoteTest {
         assertEquals("Ask for his son", PartyNote.join(null, " Ask for his son "))
         assertEquals("Only cash", PartyNote.join("Only cash", "  "))
         assertNull(PartyNote.join(null, null))
-        // Joined, still no longer than a note may be.
-        assertEquals(PartyNote.MAX, PartyNote.join("a".repeat(400), "b".repeat(400))!!.length)
+        // Two long ones are kept whole, past a typed note's limit (24 Dec 2026, BC-3164).
+        assertEquals(801, PartyNote.join("a".repeat(400), "b".repeat(400))!!.length)
     }
 }

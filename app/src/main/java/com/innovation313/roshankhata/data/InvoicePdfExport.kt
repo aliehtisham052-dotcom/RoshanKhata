@@ -216,11 +216,11 @@ object InvoicePdfExport {
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -231,7 +231,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -324,11 +324,11 @@ object InvoicePdfExport {
             // Before anything else — a continuation page left white would
             // be a jarring break in the middle of a dark document.
             InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -339,7 +339,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -418,11 +418,11 @@ object InvoicePdfExport {
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -433,7 +433,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -519,11 +519,11 @@ object InvoicePdfExport {
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -534,7 +534,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -615,11 +615,11 @@ object InvoicePdfExport {
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -630,7 +630,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -707,11 +707,11 @@ object InvoicePdfExport {
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
             InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -722,7 +722,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -797,11 +797,11 @@ object InvoicePdfExport {
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
             InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -812,7 +812,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -894,11 +894,11 @@ object InvoicePdfExport {
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
             InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -909,7 +909,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -982,11 +982,11 @@ object InvoicePdfExport {
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
             InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
-            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+            val bandY = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
             return c to bandY
         }
 
-        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading)
+        var y = InvoiceTemplateKit.drawHeaderBand(c, context, palette, fonts, PAGE_W_A4, left, right, heading = heading, cancelled = InvoiceTemplateKit.cancelled(invoice))
         y = InvoiceTemplateKit.drawBillToAndMeta(c, context, palette, fonts, left, right, y, invoice)
 
         val (tableCanvas, tableY) = InvoiceTemplateKit.drawItemsTable(
@@ -997,7 +997,7 @@ object InvoicePdfExport {
 
         val totals = invoice.totals(items)
 
-        if (y > PAGE_H_A4 - 240f) {
+        if (y > PAGE_H_A4 - 240f || y + InvoiceTemplateKit.totalsRoom(context, fonts, left, right, invoice, totals) > PAGE_H_A4 - 44f) {
             val fresh = newPage()
             c = fresh.first
             y = fresh.second
@@ -1036,6 +1036,11 @@ object InvoicePdfExport {
         // name (an invoice says nothing more, as before), and a challan prints no rate, total or payment.
         val kind = invoice.kind
         val prices = DocKind.showsPrices(kind)
+        val gone = InvoiceTemplateKit.cancelled(invoice)
+        // The rule of the A4 designs (L120, BC-3253): a credit note or a cancelled paper asks for no money.
+        val askingMoney = InvoiceTemplateKit.asksMoney(invoice)
+        // The time is when the paper was written; a bill dated another day has none to give (R7a-19).
+        val timed = com.innovation313.roshankhata.data.DayMath.startOfDay(invoice.createdAt) == com.innovation313.roshankhata.data.DayMath.startOfDay(invoice.invoiceDate)
 
         // Height is computed, not guessed — a thermal roll has no fixed page,
         // and the alternative (a fixed too-short page) would silently cut the
@@ -1052,6 +1057,13 @@ object InvoicePdfExport {
         if (prices) estimatedH += InvoiceTemplateKit.wrapLines(NumberWords.amountInWords(context, totals.grandTotal), mWords, roll, 12).size * 12f
         if (rollStamp(context)) estimatedH += 50f
         if (kind != DocKind.INVOICE) estimatedH += 14f
+        if (gone) estimatedH += 26f
+        val who = InvoiceTemplateKit.wrapLines(invoice.customerName, mBold, roll, 2)
+        if (who.isNotEmpty()) estimatedH += 13f + who.size * 12f
+        // A line whose sum and total do not fit side by side takes one more row (R7a-20).
+        val sumOf = { item: InvoiceItem -> "${Format.qty(item.quantity, item.unit)} \u00d7 ${numberOnly(item.rate)}" }
+        val apart = { item: InvoiceItem -> prices && mWords.measureText(sumOf(item)) + 8f + mWords.measureText(numberOnly(item.lineTotal)) > roll }
+        estimatedH += items.count { apart(it) } * 11f
         if (BusinessProfile.strn(context) != null) estimatedH += 11f
         if (invoice.dueDate != null) estimatedH += 13f
         if (prices && totals.discountAmount > 0) estimatedH += 12f
@@ -1066,14 +1078,14 @@ object InvoicePdfExport {
             BusinessProfile.bankIban(context), BusinessProfile.bankJazzCash(context)
         // Its label's line, and a long value's own under it (as drawn below).
         ).sumOf { 1 + InvoiceTemplateKit.wrapLines(it, mWords, roll, 2).size }
-        if (bankLines > 0 || BusinessProfile.hasQr(context)) {
+        if (askingMoney && (bankLines > 0 || BusinessProfile.hasQr(context))) {
             estimatedH += 35f + bankLines * 12f
             if (BusinessProfile.hasQr(context)) estimatedH += 70f
         }
         val footerLineCount = listOfNotNull(invoice.note, BusinessProfile.termsAndConditions(context)).size
         if (footerLineCount > 0) {
             estimatedH += 32f + listOfNotNull(invoice.note?.takeIf { it.isNotBlank() }, BusinessProfile.termsAndConditions(context))
-                .sumOf { InvoiceTemplateKit.wrapLines(it, mTerms, roll, 12).size * 11 + 3 }
+                .sumOf { InvoiceTemplateKit.paragraphs(it, mTerms, roll).size * 11 + 3 }
         }
         // The download banner at the very end: 10 above it, its own height, 6 below.
         estimatedH += 16f + PdfBranding.COMPACT_BANNER_HEIGHT
@@ -1123,6 +1135,13 @@ object InvoicePdfExport {
             y += 14f
             PdfRtl.drawText(c, labels.heading(kind), cx, y, Paint(shopName).apply { textSize = 10f })
         }
+        // A roll has no colour to lean on: a cancelled paper says it white on black, right across (BC-3253).
+        if (gone) {
+            y += 8f
+            c.drawRect(pad, y, pageW - pad, y + 18f, Paint().apply { color = Color.BLACK })
+            PdfRtl.drawText(c, labels.cancelled, cx, y + 13f, Paint(shopName).apply { textSize = 11f; color = Color.WHITE })
+            y += 18f
+        }
         BusinessProfile.businessAddress(context)?.let {
             InvoiceTemplateKit.wrapLines(it, shopSub, pageW - 2 * pad, 3).forEachIndexed { i, line ->
                 y += if (i == 0) 12f else 10f
@@ -1152,9 +1171,17 @@ object InvoicePdfExport {
             PdfRtl.drawText(c, "${labels.dueDate}:", pad, y, mono)
             PdfRtl.drawText(c, Format.dateOnly(it), pageW - pad, y, monoR)
         }
-        y += 13f
-        PdfRtl.drawText(c, "${labels.time}:", pad, y, mono)
-        PdfRtl.drawText(c, timeFmt.format(Date(invoice.createdAt)), pageW - pad, y, monoR)
+        if (timed) {
+            y += 13f
+            PdfRtl.drawText(c, "${labels.time}:", pad, y, mono)
+            PdfRtl.drawText(c, timeFmt.format(Date(invoice.createdAt)), pageW - pad, y, monoR)
+        }
+        // Whose paper it is (R7a-18): every A4 design says it, the roll did not.
+        if (who.isNotEmpty()) {
+            y += 13f
+            PdfRtl.drawText(c, "${labels.billTo}:", pad, y, monoGrey)
+            who.forEach { line -> y += 12f; PdfRtl.drawText(c, line, pad, y, monoBold) }
+        }
 
         y += 16f
         c.drawLine(pad, y, pageW - pad, y, dash)
@@ -1167,10 +1194,8 @@ object InvoicePdfExport {
             }
             y += 11f
             if (prices) {
-                PdfRtl.drawText(c,
-                    "${Format.qty(item.quantity, item.unit)} × ${numberOnly(item.rate)}",
-                    pad, y, monoGrey
-                )
+                InvoiceTemplateKit.drawFit(c, sumOf(item), pad, y, monoGrey, roll)
+                if (apart(item)) y += 11f
                 PdfRtl.drawFigure(c, numberOnly(item.lineTotal), pageW - pad, y, monoGreyR, widest)
             } else {
                 PdfRtl.drawText(c, Format.qty(item.quantity, item.unit), pageW - pad, y, monoGreyR)
@@ -1239,7 +1264,7 @@ object InvoicePdfExport {
             BusinessProfile.bankJazzCash(context)?.let { (if (com.innovation313.roshankhata.data.ShopCountry.current == com.innovation313.roshankhata.data.ShopCountry.PAKISTAN) "JazzCash" else context.getString(R.string.pay_wallet_label)) to it }
         )
         val qr = BusinessProfile.loadQr(context)
-        if (prices && (bank.isNotEmpty() || qr != null)) {
+        if (askingMoney && (bank.isNotEmpty() || qr != null)) {
             y += 6f
             c.drawLine(pad, y, pageW - pad, y, dash)
             y += 16f
@@ -1318,7 +1343,7 @@ object InvoicePdfExport {
             typeface = InvoiceFonts.ibmPlexMono(context); textSize = size; color = 0xFF333333.toInt()
         }
         var y = startY
-        InvoiceTemplateKit.wrapLines(text, paint, maxWidth, 12).forEach { line ->
+        InvoiceTemplateKit.paragraphs(text, paint, maxWidth).forEach { line ->
             PdfRtl.drawText(c, line, x, y, paint)
             y += size + 3f
         }

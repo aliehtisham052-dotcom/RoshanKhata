@@ -35,6 +35,7 @@ import com.innovation313.roshankhata.ui.ReminderConfirm
 import com.innovation313.roshankhata.ui.SendPill
 import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -235,7 +236,13 @@ class FollowUpActivity : BaseActivity() {
                 queueIndex++
                 queueOpened++
                 queueWaiting = true
-                sendReminder(p)
+                // No WhatsApp, or a number it cannot use: nothing opened, so it is not counted and the next one is
+                // offered at once (23 Dec 2026, BC-3154) - onResume never comes when no app opened.
+                sendReminder(p, notOpened = {
+                    queueOpened--
+                    queueWaiting = false
+                    showQueueStep()
+                })
             }
             .setNeutralButton(R.string.followup_queue_skip) { _, _ ->
                 queueIndex++
@@ -283,10 +290,13 @@ class FollowUpActivity : BaseActivity() {
         observeDebtors()
     }
 
+    /** The list's reading; Try again takes its place. */
+    private var watching: kotlinx.coroutines.Job? = null
+
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun observeDebtors() {
         // Only while on screen (8 Nov 2026 review, L145): behind another screen it re-ran its reads on every write.
-        lifecycleScope.launch { repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+        watching = lifecycleScope.launch { repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             // The Payment Radar (2 Nov 2026): this shop's normal, read once here, and the switch on this phone.
             // L88 (8 Nov 2026 review): the Radar is for REPORTS (owner, manager); a cashier's list shows no "usually pays now".
             val radarOn = com.innovation313.roshankhata.ui.RadarUi.on(this@FollowUpActivity) && com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
@@ -322,6 +332,8 @@ class FollowUpActivity : BaseActivity() {
                 // A big book is thousands of lines; the arithmetic stays off
                 // the main thread.
                 .flowOn(Dispatchers.Default)
+                // A read that fails is said, with Try again (23 Dec 2026, BC-3150).
+                .catch { com.innovation313.roshankhata.ui.ReadFailed.say(this@FollowUpActivity, it) { watching?.cancel(); observeDebtors() } }
                 .collectLatest { state ->
                     val debtors = state.debtors
                     adapter.habits = state.habits
@@ -365,7 +377,7 @@ class FollowUpActivity : BaseActivity() {
      * handed to WhatsApp with the text ready. Nothing is sent silently —
      * WhatsApp itself is where the owner reads it and presses send.
      */
-    private fun sendReminder(party: PartyWithBalance, pill: com.google.android.material.button.MaterialButton? = null) {
+    private fun sendReminder(party: PartyWithBalance, pill: com.google.android.material.button.MaterialButton? = null, notOpened: () -> Unit = {}) {
         // The pill still belongs to this party's row (a recycled one is never animated for someone else).
         fun own() = pill?.takeIf { it.getTag(R.id.motion_pill_party) == party.id }
         own()?.let { com.innovation313.roshankhata.ui.SendPill.sending(it) }
@@ -394,7 +406,7 @@ class FollowUpActivity : BaseActivity() {
                 opened = {
                     pending = ReminderConfirm.Pending(party.id, party.name, party.balance, party.phone, message, 0, false)
                 },
-                failed = { own()?.let { SendPill.back(it) } }
+                failed = { own()?.let { SendPill.back(it) }; notOpened() }
             )
         }
     }

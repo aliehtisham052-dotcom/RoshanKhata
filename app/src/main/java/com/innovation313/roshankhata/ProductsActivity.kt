@@ -192,7 +192,7 @@ class ProductsActivity : BaseActivity() {
             object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: android.text.Editable?) = show()
+                override fun afterTextChanged(s: android.text.Editable?) = show(SEARCH_PAUSE_MS)
             })
         // The price check (3 Nov 2026): a code typed by a Bluetooth scanner, then its Enter, shows that product's
         // prices and stock; anything else typed only narrows the list, as before.
@@ -309,34 +309,43 @@ class ProductsActivity : BaseActivity() {
     /** A stock count (POS Phase 6): the shared form in a dialog; only the differences are written. */
     private fun countStock(allowedBy: String?, resume: List<String>? = null) {
         lifecycleScope.launch {
-            val draft = com.innovation313.roshankhata.screens.CountDraft(withContext(Dispatchers.IO) { Stock.of(dao) })
+            // A book that cannot be read is said, with Try again (23 Dec 2026, BC-3150).
+            val draft = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { countStock(allowedBy, resume) }) {
+                withContext(Dispatchers.Default) { com.innovation313.roshankhata.screens.CountDraft.open(dao) }
+            } ?: return@launch
             resume?.let { draft.restore(it) }
             val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
             val words = com.innovation313.roshankhata.data.AndroidWords(this@ProductsActivity)
             val view = androidx.compose.ui.platform.ComposeView(this@ProductsActivity)
             val dialog = MaterialAlertDialogBuilder(this@ProductsActivity).setTitle(R.string.stock_count_title).setView(view).create()
-            // Kept as it is typed; a rotation is not the end of the count, Save, Cancel or a tap outside is.
+            // Asked before the shelves counted so far are thrown away (23 Dec 2026, BC-3423): Cancel, Back or a tap beside it.
+            var leave: () -> Unit = { dialog.dismiss() }
+            // Kept as it is typed; a rotation is not the end of the count, Save or a Discard is.
             dialog.setOnDismissListener { if (!isChangingConfigurations) countKeep.write(null) }
             view.setContent {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     androidx.compose.runtime.snapshotFlow { draft.snapshot() }.collect { countKeep.write(listOf(allowedBy.orEmpty()) + it) }
                 }
+                // What the till sells while the shelves are counted (BC-3422).
+                androidx.compose.runtime.LaunchedEffect(Unit) { draft.follow(dao) }
                 com.innovation313.roshankhata.screens.RoshanTheme(dark = dark, phone = true) {
                     com.innovation313.roshankhata.words.ProvideWords(words) {
-                        com.innovation313.roshankhata.screens.StockCountForm(draft, onCancel = { dialog.dismiss() }, onSave = save@{
+                        com.innovation313.roshankhata.screens.StockCountForm(draft, onCancel = { leave() }, onSave = save@{
                             // One count a tap (22 Dec 2026, RK-213): the form's Save is shut until this one is through.
                             if (draft.saving) return@save
                             draft.saving = true
                             // AppScope, and a failed count says so and keeps the form (8 Nov 2026 review, L148/L149: it said "0 saved").
                             val counts = draft.counts()
+                            val movedThen = draft.movedThen()
                             val countNote = draft.note.trim().ifBlank { null }
                             com.innovation313.roshankhata.data.AppScope.launch {
-                                val r = withContext(Dispatchers.IO) { runCatching { dao.recordCount(counts, countNote, allowedBy = allowedBy) } }
+                                val r = withContext(Dispatchers.IO) { runCatching { dao.recordCount(counts, countNote, allowedBy = allowedBy, movedThen = movedThen) } }
                                 withContext(Dispatchers.Main) {
                                     draft.saving = false
                                     r.fold({ n ->
                                         Toast.makeText(applicationContext, com.innovation313.roshankhata.data.Digits.quantity(resources, R.plurals.stock_count_saved, n, n), Toast.LENGTH_LONG).show()
-                                        dialog.dismiss(); if (!isFinishing && !isDestroyed) refresh()
+                                        // The window may have gone with a turned phone: a count that is saved is never then called "not saved" (BC-3363).
+                                        runCatching { dialog.dismiss() }; if (!isFinishing && !isDestroyed) refresh()
                                     }, { Toast.makeText(applicationContext, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show() })
                                 }
                             }
@@ -345,6 +354,8 @@ class ProductsActivity : BaseActivity() {
                 }
             }
             dialog.show()
+            val opened = com.innovation313.roshankhata.screens.CountDraft(emptyList()).snapshot()
+            leave = com.innovation313.roshankhata.ui.FormGuard.guard(this@ProductsActivity, dialog, typed = { !draft.saving && draft.snapshot() != opened })
             // Root cause of "the keyboard never opens" (8 Nov 2026): AlertController sets FLAG_ALT_FOCUSABLE_IM unless the
             // view already holds a text box, and a ComposeView holds none until it has composed. Cleared here.
             com.innovation313.roshankhata.ui.FormFocus.allowKeyboard(dialog)
@@ -356,7 +367,9 @@ class ProductsActivity : BaseActivity() {
     /** One correction to the shelf (POS Phase 6): the product first, found by typing part of it (22 Dec 2026: a plain list of every product). */
     private fun adjustStock(allowedBy: String?) {
         lifecycleScope.launch {
-            val products = com.innovation313.roshankhata.data.NameOrder.sortedBy(withContext(Dispatchers.IO) { dao.productsOnce() }) { it.name }
+            val products = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { adjustStock(allowedBy) }) {
+                withContext(Dispatchers.Default) { com.innovation313.roshankhata.data.NameOrder.sortedBy(dao.productsOnce()) { it.name } }
+            } ?: return@launch
             if (products.isEmpty()) { Toast.makeText(this@ProductsActivity, R.string.no_products, Toast.LENGTH_LONG).show(); return@launch }
             if (isFinishing || isDestroyed) return@launch
             val box = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this@ProductsActivity)).apply {
@@ -485,7 +498,9 @@ class ProductsActivity : BaseActivity() {
     /** What the shelf is worth: cost price, else the last purchase rate; nothing guessed. */
     private fun showValuation() {
         lifecycleScope.launch {
-            val v = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Valuation.compute(dao) }
+            val v = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { showValuation() }) {
+                withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Valuation.compute(dao) }
+            } ?: return@launch
             if (isFinishing || isDestroyed) return@launch
             val priced = v.rows.filter { it.value != null }.sortedByDescending { it.value }
             val head = com.innovation313.roshankhata.data.Digits.string(resources, R.string.stock_valuation_known, v.known, v.rows.size)
@@ -515,8 +530,9 @@ class ProductsActivity : BaseActivity() {
     private fun refresh() {
         reading?.cancel()
         reading = lifecycleScope.launch {
+            // Read and put in order off the main thread (23 Dec 2026, BC-3157).
             val (stock, products) = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { refresh() }) {
-                com.innovation313.roshankhata.data.NameOrder.sortedBy(Stock.of(dao)) { it.name } to dao.productsOnce()
+                withContext(Dispatchers.Default) { com.innovation313.roshankhata.data.NameOrder.sortedBy(Stock.of(dao)) { it.name } to dao.productsOnce() }
             } ?: return@launch
             technicalById = products.mapNotNull { p -> p.technicalName?.takeIf { it.isNotBlank() }?.let { p.id to it } }.toMap()
             barcodeById = products.mapNotNull { p -> p.barcode?.trim()?.takeIf { it.isNotEmpty() }?.let { p.id to it } }.toMap()
@@ -536,20 +552,33 @@ class ProductsActivity : BaseActivity() {
      * stock" counts only products whose bought and sold sides count in the
      * same unit: one that cannot be subtracted is not called empty.
      */
-    private fun show() {
+    private val searching by lazy { com.innovation313.roshankhata.ui.LatestRender(lifecycleScope) }
+
+    private fun show(pause: Long = 0L) {
         val q = findViewById<android.widget.EditText>(R.id.etProductSearch).text.toString().trim()
-        // By name, technical name, barcode (whole, or four of its digits) or note: one rule with the computer's page.
-        val shown = if (q.isEmpty()) allStock
-        else allStock.filter {
-            com.innovation313.roshankhata.data.ProductFind.matches(it.name, technicalById[it.productId], barcodeById[it.productId], noteById[it.productId], q, otherNamesById[it.productId])
-        }
+        // Every product is folded for the search: off the main thread, the newest typing only (23 Dec 2026, BC-3157).
+        val stock = allStock
+        val technical = technicalById
+        val codes = barcodeById
+        val notes = noteById
+        val others = otherNamesById
+        searching.show(pause, compute = {
+            // By name, technical name, barcode (whole, or four of its digits) or note: one rule with the computer's page.
+            if (q.isEmpty()) stock
+            else stock.filter {
+                com.innovation313.roshankhata.data.ProductFind.matches(it.name, technical[it.productId], codes[it.productId], notes[it.productId], q, others[it.productId])
+            }
+        }) { draw(it) }
+    }
+
+    private fun draw(shown: List<Stock.ProductStock>) {
         adapter.submitList(shown.map { ProductAdapter.Row(it, noteById[it.productId], lowById[it.productId]) })
         tvEmptyText.setText(if (allStock.isEmpty()) R.string.no_products else R.string.products_no_match)
         tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         val figures = com.innovation313.roshankhata.data.Digits.FIGURES
         findViewById<TextView>(R.id.tvStatProducts).text = "%,d".format(figures, allStock.size)
         findViewById<TextView>(R.id.tvStatOut).text =
-            "%,d".format(figures, allStock.count { (it.onHand ?: 1.0) <= 0.0 })
+            "%,d".format(figures, allStock.count { !it.isUntouched && (it.onHand ?: 1.0) <= 0.0 })
     }
 
     private fun openCustomers(stock: Stock.ProductStock) {
