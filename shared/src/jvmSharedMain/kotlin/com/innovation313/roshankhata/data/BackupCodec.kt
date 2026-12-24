@@ -190,7 +190,7 @@ object BackupCodec {
         table("entryItems", dao::entryItemsPageForBackup, { it.id }, ::entryItemToJson)
         // The counter's tables and the cashbook grow with every ticket: a page at a time too (22 Oct 2026, the review).
         table("cashbook", dao::cashPageForBackup, { it.id }, ::cashToJson)
-        table("sales", dao::salesPageForBackup, { it.id }, ::saleToJson)
+        table("sales", dao::salesPageForBackup, { it.id }, { saleToJson(it, secrets) })
         table("saleItems", dao::saleItemsPageForBackup, { it.id }, { saleItemToJson(it, secrets) })
         table("salePayments", dao::salePaymentsPageForBackup, { it.id }, ::salePaymentToJson)
         table("auditLog", dao::auditPageForBackup, { it.id }, ::auditToJson)
@@ -246,6 +246,7 @@ object BackupCodec {
                     put("monthlySalary", st.monthlySalary); put("isActive", st.isActive); put("createdAt", st.createdAt)
                     put("role", st.role ?: JSONObject.NULL)
                     put("pinHash", st.pinHash?.takeIf { secrets } ?: JSONObject.NULL); put("pinSalt", st.pinSalt?.takeIf { secrets } ?: JSONObject.NULL)
+                    put("commissionPercent", st.commissionPercent?.takeIf { secrets } ?: JSONObject.NULL)
                     put("uid", st.uid ?: JSONObject.NULL)
                 })
             }
@@ -919,6 +920,8 @@ object BackupCodec {
                         createdAt = o.optLong("createdAt", 0L),
                         // Absent before format 10: no login.
                         role = o.optNullableString("role"), pinHash = o.optNullableString("pinHash"), pinSalt = o.optNullableString("pinSalt"),
+                        // Schema 47: absent in every older file.
+                        commissionPercent = o.optNullableDouble("commissionPercent"),
                         uid = o.uid())
                 }
             } ?: emptyList()
@@ -1397,6 +1400,7 @@ object BackupCodec {
         put("qrToken", p.qrToken ?: JSONObject.NULL)
         // Format 18 (schema 43): the owner's private note on this person.
         put("note", p.note?.takeIf { secrets } ?: JSONObject.NULL)
+        put("priceTier", p.priceTier ?: JSONObject.NULL)
     }
 
     private fun jsonToParty(o: JSONObject) = Party(
@@ -1417,6 +1421,7 @@ object BackupCodec {
         isDeleted = o.optBoolean("isDeleted", false),
         deletedAt = o.optNullableLong("deletedAt"),
         qrToken = o.optNullableString("qrToken")?.takeIf { it.isNotBlank() } ?: QrTag.newToken(),
+        priceTier = o.optNullableString("priceTier"),
         // Absent before format 18.
         note = o.optNullableString("note")?.takeIf { it.isNotBlank() }
     )
@@ -1563,7 +1568,7 @@ object BackupCodec {
         isReceived = o.getBoolean("isReceived"),
         chequeNumber = o.optNullableString("chequeNumber"),
         bankName = o.optNullableString("bankName"),
-        dueDate = o.getLong("dueDate"),
+        dueDate = DueDays.here("cheques", o.getLong("dueDate")),
         status = o.optInt("status", ChequeStatus.PENDING),
         settledAt = o.optNullableLong("settledAt"),
         ledgerEntryId = o.optNullableLong("ledgerEntryId"),
@@ -1640,7 +1645,7 @@ object BackupCodec {
         totalAmount = o.real("totalAmount"),
         installmentAmount = o.optNullableDouble("installmentAmount"),
         note = o.optNullableString("note"),
-        nextDueDate = o.optNullableLong("nextDueDate"),
+        nextDueDate = o.optNullableLong("nextDueDate")?.let { DueDays.here("payment_plans", it) },
         createdAt = o.optLong("createdAt", System.currentTimeMillis()),
         isClosed = o.optBoolean("isClosed", false),
         closedAt = o.optNullableLong("closedAt"),
@@ -1694,7 +1699,7 @@ object BackupCodec {
         billNumber = o.optNullableString("billNumber"),
         totalAmount = o.real("totalAmount"),
         billDate = o.optLong("billDate", System.currentTimeMillis()),
-        dueDate = o.optNullableLong("dueDate"),
+        dueDate = o.optNullableLong("dueDate")?.let { DueDays.here("supplier_bills", it) },
         ledgerEntryId = o.optNullableLong("ledgerEntryId"),
         isPaidInFull = o.optBoolean("isPaidInFull", false),
         note = o.optNullableString("note"),
@@ -1727,7 +1732,7 @@ object BackupCodec {
         billId = o.getLong("billId"),
         productName = o.optString("productName", ""),
         batchNumber = o.optNullableString("batchNumber"),
-        expiryDate = o.optNullableLong("expiryDate"),
+        expiryDate = o.optNullableLong("expiryDate")?.let { DueDays.here("bill_items", it) },
         quantity = o.real("quantity", 0.0),
         unit = o.optNullableString("unit"),
         rate = o.optNullableDouble("rate"),
@@ -1766,6 +1771,9 @@ object BackupCodec {
         put("variant", p.variant ?: JSONObject.NULL)
         // Format 20 (schema 45): the names the shop also knows it by. Not a secret.
         put("otherNames", p.otherNames ?: JSONObject.NULL)
+        // Schema 47: work that is no stock, the other price lists, the warranty.
+        put("isService", p.isService); put("wholesalePrice", p.wholesalePrice ?: JSONObject.NULL)
+        put("dealerPrice", p.dealerPrice ?: JSONObject.NULL); put("warrantyMonths", p.warrantyMonths ?: JSONObject.NULL)
         put("createdAt", p.createdAt)
         put("isDeleted", p.isDeleted)
         put("deletedAt", p.deletedAt ?: JSONObject.NULL)
@@ -1814,6 +1822,9 @@ object BackupCodec {
             variant = o.optNullableString("variant"),
             // Absent before format 20.
             otherNames = ProductFind.cleanOtherNames(o.optNullableString("otherNames")),
+            isService = o.optBoolean("isService", false),
+            wholesalePrice = o.optNullableDouble("wholesalePrice"), dealerPrice = o.optNullableDouble("dealerPrice"),
+            warrantyMonths = o.optNullableInt("warrantyMonths"),
             createdAt = o.optLong("createdAt", System.currentTimeMillis()),
             isDeleted = o.optBoolean("isDeleted", false),
             deletedAt = o.optNullableLong("deletedAt")
@@ -1851,7 +1862,7 @@ object BackupCodec {
         customerName = o.optString("customerName", ""),
         customerPhone = o.optNullableString("customerPhone"),
         invoiceDate = o.optLong("invoiceDate", System.currentTimeMillis()),
-        dueDate = o.optNullableLong("dueDate"),
+        dueDate = o.optNullableLong("dueDate")?.let { DueDays.here("invoices", it) },
         taxPercent = o.optNullableDouble("taxPercent"),
         discountPercent = o.optNullableDouble("discountPercent"),
         // Absent from every backup made before v31: reads as null, a percent discount.
@@ -1882,6 +1893,8 @@ object BackupCodec {
         put("unit", i.unit ?: JSONObject.NULL)
         put("rate", i.rate)
         put("isDeleted", i.isDeleted)
+        // Schema 47, no new format: an older version passes over it.
+        put("batchNumber", i.batchNumber ?: JSONObject.NULL)
     }
 
     private fun jsonToInvoiceItem(o: JSONObject) = InvoiceItem(
@@ -1892,7 +1905,8 @@ object BackupCodec {
         quantity = o.real("quantity", 0.0),
         unit = o.optNullableString("unit"),
         rate = o.real("rate", 0.0),
-        isDeleted = o.optBoolean("isDeleted", false)
+        isDeleted = o.optBoolean("isDeleted", false),
+        batchNumber = o.optNullableString("batchNumber")
     )
 
     private fun dismissedDuplicateToJson(d: DismissedDuplicate) = JSONObject().apply {
@@ -2008,6 +2022,8 @@ object BackupCodec {
     private fun JSONObject.optNullableLong(key: String): Long? =
         if (isNull(key)) null else optLong(key)
 
+    private fun JSONObject.optNullableInt(key: String): Int? = if (isNull(key)) null else optInt(key)
+
     private fun JSONObject.optNullableDouble(key: String): Double? =
         if (isNull(key)) null else optDouble(key).also { require(!it.isInfinite()) { "$key is no figure" } }
 
@@ -2017,7 +2033,7 @@ object BackupCodec {
 
     // ---------- The counter (format 8) ----------
 
-    private fun saleToJson(s: Sale) = JSONObject().apply {
+    private fun saleToJson(s: Sale, secrets: Boolean = true) = JSONObject().apply {
         put("id", s.id); put("saleNumber", s.saleNumber)
         put("partyId", s.partyId ?: JSONObject.NULL); put("customerName", s.customerName ?: JSONObject.NULL)
         put("timestamp", s.timestamp); put("subtotal", s.subtotal); put("discountAmount", s.discountAmount)
@@ -2030,6 +2046,11 @@ object BackupCodec {
         put("uid", s.uid ?: JSONObject.NULL)
         // Format 21 (schema 46): the held ticket it was rung up from.
         put("heldUid", s.heldUid ?: JSONObject.NULL)
+        // Schema 47: who sold it and his rate; the job card.
+        put("soldBy", s.soldBy ?: JSONObject.NULL); put("commissionPercent", s.commissionPercent?.takeIf { secrets } ?: JSONObject.NULL)
+        put("jobState", s.jobState ?: JSONObject.NULL); put("jobItem", s.jobItem ?: JSONObject.NULL)
+        put("jobFault", s.jobFault ?: JSONObject.NULL); put("jobPhone", s.jobPhone ?: JSONObject.NULL)
+        put("jobDue", s.jobDue ?: JSONObject.NULL); put("jobAdvanceId", s.jobAdvanceId ?: JSONObject.NULL)
     }
 
     private fun jsonToSale(o: JSONObject) = Sale(
@@ -2045,7 +2066,10 @@ object BackupCodec {
         voidedAt = o.optNullableLong("voidedAt"), isDeleted = o.optBoolean("isDeleted", false),
         deletedAt = o.optNullableLong("deletedAt"), uid = o.uid(),
         // Absent before format 21.
-        heldUid = o.optNullableString("heldUid")?.takeIf { it.isNotBlank() }
+        heldUid = o.optNullableString("heldUid")?.takeIf { it.isNotBlank() },
+        soldBy = o.optNullableLong("soldBy"), commissionPercent = o.optNullableDouble("commissionPercent"),
+        jobState = o.optNullableString("jobState"), jobItem = o.optNullableString("jobItem"), jobFault = o.optNullableString("jobFault"),
+        jobPhone = o.optNullableString("jobPhone"), jobDue = o.optNullableInt("jobDue"), jobAdvanceId = o.optNullableLong("jobAdvanceId")
     )
 
     // [secrets] false (a helper's copy, a Waris snapshot): the line's cost stays out, as the product's cost price does (m42).
@@ -2058,6 +2082,7 @@ object BackupCodec {
         put("costRate", i.costRate?.takeIf { secrets } ?: JSONObject.NULL); put("isDeleted", i.isDeleted)
         put("taxRate", i.taxRate ?: JSONObject.NULL); put("taxAmount", i.taxAmount ?: JSONObject.NULL)
         put("taxIncluded", i.taxIncluded ?: JSONObject.NULL)
+        put("serials", i.serials ?: JSONObject.NULL); put("warrantyTill", i.warrantyTill ?: JSONObject.NULL)
     }
 
     private fun jsonToSaleItem(o: JSONObject) = SaleItem(
@@ -2069,7 +2094,8 @@ object BackupCodec {
         costRate = o.optNullableDouble("costRate"), isDeleted = o.optBoolean("isDeleted", false),
         // Absent before format 12: no tax of its own.
         taxRate = o.optNullableDouble("taxRate"), taxAmount = o.optNullableDouble("taxAmount"),
-        taxIncluded = if (o.isNull("taxIncluded")) null else o.optBoolean("taxIncluded")
+        taxIncluded = if (o.isNull("taxIncluded")) null else o.optBoolean("taxIncluded"),
+        serials = o.optNullableString("serials"), warrantyTill = o.optNullableInt("warrantyTill")
     )
 
     private fun salePaymentToJson(p: SalePayment) = JSONObject().apply {
@@ -2132,13 +2158,15 @@ object BackupCodec {
         put("id", i.id); put("returnId", i.returnId); put("lineNo", i.lineNo); put("saleItemId", i.saleItemId ?: JSONObject.NULL)
         put("productId", i.productId ?: JSONObject.NULL); put("itemName", i.itemName); put("quantity", i.quantity)
         put("unit", i.unit ?: JSONObject.NULL); put("rate", i.rate); put("billItemId", i.billItemId ?: JSONObject.NULL); put("isDeleted", i.isDeleted)
+        put("serials", i.serials ?: JSONObject.NULL)
     }
 
     private fun jsonToReturnItem(o: JSONObject) = SaleReturnItem(
         uid = o.uid(),
         id = o.getLong("id"), returnId = o.getLong("returnId"), lineNo = o.optInt("lineNo", 0), saleItemId = o.optNullableLong("saleItemId"),
         productId = o.optNullableLong("productId"), itemName = o.optString("itemName", ""), quantity = o.real("quantity"),
-        unit = o.optNullableString("unit"), rate = o.real("rate"), billItemId = o.optNullableLong("billItemId"), isDeleted = o.optBoolean("isDeleted", false)
+        unit = o.optNullableString("unit"), rate = o.real("rate"), billItemId = o.optNullableLong("billItemId"), isDeleted = o.optBoolean("isDeleted", false),
+        serials = o.optNullableString("serials")
     )
 
     // ---------- Stock adjustments and purchase orders (format 11) ----------

@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-24.04
     # 45 until 3 Nov 2026: the run took 33 minutes; the big book written by the clock seeds in ~40 s for each of its six
     # tests, and 60 minutes stopped the run before the monkey (3 Nov 2026).
-    timeout-minutes: 80
+    timeout-minutes: 130
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

@@ -98,6 +98,8 @@ data class SaleReturnItem(
     val rate: Double,
     val billItemId: Long? = null,
     val isDeleted: Boolean = false,
+    /** Which of the sold pieces came back, as [SaleItem.serials] (schema 47). */
+    val serials: String? = null,
     /** This row's identity across devices and backups (schema 38, live sync). */
     val uid: String? = Uid.next()
 ) {
@@ -140,7 +142,9 @@ object ReturnNumber {
 
 /** The checks a return must pass before anything is written. */
 object ReturnMath {
-    enum class Problem { NO_LINES, BAD_QUANTITY, OVER_SOLD, BAD_REFUND, WALK_IN_NEEDS_CASH, NO_REASON, BAD_METHOD }
+    enum class Problem { NO_LINES, BAD_QUANTITY, OVER_SOLD, BAD_REFUND, WALK_IN_NEEDS_CASH, NO_REASON, BAD_METHOD,
+        /** A number that is not one of the line's pieces still out ([Serials.back], schema 47). */
+        BAD_SERIAL }
 
     /** A return refused by [check] inside the DAO, carrying the problem for the screen's words (23 Oct 2026). */
     class Refused(val problem: Problem) : IllegalArgumentException("return refused: $problem")

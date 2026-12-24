@@ -50,6 +50,7 @@ class Schema46Test {
             // Back to 45: the index and the two columns 46 added taken out, the version written back.
             BundledSQLiteDriver().open(file.absolutePath).let { c ->
                 try {
+                    for ((table, cols) in Schema47.newColumns) for (col in cols) c.execSQL("ALTER TABLE $table DROP COLUMN $col")
                     for (idx in Schema46.newIndices) c.execSQL("DROP INDEX IF EXISTS `$idx`")
                     for ((table, cols) in Schema46.newColumns) for (col in cols) c.execSQL("ALTER TABLE $table DROP COLUMN $col")
                     c.execSQL("PRAGMA user_version = 45")

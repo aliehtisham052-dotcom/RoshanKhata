@@ -87,7 +87,10 @@ data class Party(
      * printed on a statement, a reminder or the customer's card; the page shows only that there is one. See
      * [PartyNote]. Null on every party written before, and wherever nothing was written.
      */
-    val note: String? = null
+    val note: String? = null,
+
+    /** Which price list this customer buys at ([PriceTier], schema 47): null = the ordinary one, as every customer before. */
+    val priceTier: String? = null
 )
 
 /**
@@ -394,7 +397,9 @@ data class PartyWithBalance(
     val balance: Double,
     /** Timestamp of the most recent entry, or 0 if the ledger is empty. */
     val lastActivity: Long = 0,
-    val creditLimit: Double? = null
+    val creditLimit: Double? = null,
+    /** The price list he buys at ([PriceTier], schema 47). */
+    val priceTier: String? = null
 ) {
     /** Dealt with and square: someone with no entry yet has settled nothing (BC-2767); the count and the filter alike. */
     val isSettled: Boolean get() = Money.isZero(balance) && lastActivity > 0L

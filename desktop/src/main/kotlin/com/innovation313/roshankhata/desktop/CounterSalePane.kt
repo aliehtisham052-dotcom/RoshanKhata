@@ -318,6 +318,8 @@ fun CounterSalePane(
             SaleMath.Problem.UNREADABLE_DISCOUNT -> W.pos_err_discount_unread
             SaleMath.Problem.BAD_TAX -> W.pos_err_tax
             SaleMath.Problem.UNREADABLE_PAYMENT -> W.pos_err_payment_unread
+            SaleMath.Problem.SERIALS_OVER -> W.pos_err_serials_over
+            SaleMath.Problem.SERIAL_TWICE -> W.pos_err_serial_twice
         }
     )
 
@@ -1227,6 +1229,8 @@ object SaleReceipt {
                 "  " + Calc.trim(i.quantity) + (com.innovation313.roshankhata.data.UnitWords.label(i.unit).let { u -> if (u.isEmpty()) "" else " $u" }) + " × " + Format.money(i.rate) +
                     (if (i.discount > 0.0) "  −" + Format.money(i.discount) else ""), 18f, amount = Format.money(i.lineTotal)
             )
+            // The pieces' numbers and their warranty, as the phone's receipt says them (schema 47).
+            for (l in com.innovation313.roshankhata.data.SerialWords.lines(words, i)) out += ThermalReceipt.Line("  $l", 18f)
         }
         // The words at the reading side and the figure at the far side (W2-51: "label: value" ran on as a paragraph).
         fun sum(label: String, figure: String, size: Float = 18f, bold: Boolean = false, rule: Boolean = false) {

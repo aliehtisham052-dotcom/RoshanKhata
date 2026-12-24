@@ -29,7 +29,7 @@
     <string name="coach_title_insights">Analisis Penjualan</string>
     <string name="coach_desc_insights">Lihat apa yang laku, apa yang menumpuk, dan di mana uang Anda tertahan.</string>
     <string name="coach_title_bizcard">Kartu Nama</string>
-    <string name="coach_desc_bizcard">Buat kartu toko yang siap dibagikan dalam hitungan detik, dalam tiga gaya.</string>
+    <string name="coach_desc_bizcard">Buat kartu toko yang siap dibagikan dalam hitungan detik.</string>
     <string name="coach_title_invoice">Faktur</string>
     <string name="coach_desc_invoice">Buat faktur profesional untuk pelanggan Anda — pilih dari desain siap pakai dengan nama, stempel, dan QR Anda.</string>
     <!-- Waris ki Chaabi: heir access (4 Nov 2026) -->
@@ -156,7 +156,7 @@
     <string name="followup_today">Bertransaksi hari ini</string>
     <string name="followup_empty">Saat ini tidak ada yang berutang — semua lunas.</string>
     <string name="coach_title_followup">Penagihan</string>
-    <string name="coach_desc_followup">Semua yang berutang kepada Anda, utang terlama lebih dulu — dengan pengingat WhatsApp sekali ketuk untuk masing-masing.</string>
+    <string name="coach_desc_followup">Semua yang berutang kepada Anda: janji yang jatuh tempo dulu, lalu yang suka terlambat — dengan pengingat WhatsApp sekali ketuk untuk masing-masing.</string>
     <string name="coach_title_backup">Cadangan</string>
     <string name="coach_desc_backup">Simpan buku Anda dengan aman ke Google Drive Anda sendiri.</string>
     <string name="coach_desc_backup_pc">Setiap hari salinan buku Anda disimpan di komputer ini. Di Salinan harian, pilih tempat kedua untuknya: flashdisk USB atau folder Google Drive Anda.</string>
@@ -187,7 +187,7 @@
     <string name="tile_bin">Sampah</string>
     <string name="tile_products">Barang</string>
     <string name="tile_zakat">Zakat</string>
-    <string name="tile_insights">Wawasan</string>
+    <string name="tile_insights">Analisis</string>
     <string name="tile_seasons">Musim</string>
     <string name="today_backup">Cadangan</string>
     <string name="today_gap">Kas kurang</string>
@@ -207,7 +207,7 @@
     <string name="report_end_date">Tanggal akhir</string>
     <string name="ledger_report_from">Dari %1$s</string>
     <string name="ledger_report_till">Sampai %1$s</string>
-    <string name="add_party">Tambah Kontak</string>
+    <string name="add_party">Tambah Pelanggan</string>
     <string name="add_party_duplicate_with_phone">Pelanggan serupa sudah ada: %1$s — %2$s</string>
     <string name="add_party_duplicate_name_only">Pelanggan serupa sudah ada: %1$s</string>
     <string name="no_parties_yet">Belum ada pelanggan.\n\nTambahkan pelanggan pertama dan mulai buku Anda.</string>
@@ -254,7 +254,7 @@
     <string name="empty_bin_accounts_second">Tempat sampah juga berisi akun terhapus ini. Mengosongkannya akan menghapus akun-akun ini selamanya, beserta semua catatannya:</string>
     <string name="bin_read_failed">Tempat sampah tidak dapat dibaca, jadi tidak ada yang dihapus. Silakan coba lagi.</string>
     <string name="bin_empty">Tempat sampah kosong.</string>
-    <string name="bin_party_note">Kontak (catatannya ikut tersimpan)</string>
+    <string name="bin_party_note">Akun (catatannya ikut tersimpan)</string>
     <string name="bin_party_owed_to_me">berutang %1$s</string>
     <string name="bin_party_i_owe">Saya berutang %1$s</string>
     <plurals name="bin_party_entries">
@@ -286,7 +286,7 @@
 
     <!-- Delete actions -->
     <string name="delete">Hapus</string>
-    <string name="delete_party_title">Hapus kontak?</string>
+    <string name="delete_party_title">Hapus pelanggan atau pemasok ini?</string>
     <string name="delete_party_confirm">\"%1$s\" beserta catatannya akan dipindahkan ke Tempat Sampah. Kontak itu tetap di sana sampai Anda menghapusnya selamanya.</string>
     <string name="delete_entry_title">Hapus catatan?</string>
     <string name="delete_entry_confirm">Catatan ini akan dipindahkan ke Tempat Sampah. Anda dapat memulihkannya dalam 30 hari.</string>
@@ -356,7 +356,7 @@
     <string name="send_reminder">Kirim Pengingat</string>
     <string name="open_whatsapp">Buka WhatsApp</string>
     <string name="open_sms">Buka SMS</string>
-    <string name="no_phone_number">Nomor telepon kontak ini belum disimpan. Tambahkan dulu.</string>
+    <string name="no_phone_number">Nomor telepon pelanggan atau pemasok ini belum disimpan. Tambahkan dulu.</string>
     <string name="whatsapp_not_installed">WhatsApp tidak terpasang di ponsel ini.</string>
     <string name="no_sms_app">Tidak ada aplikasi SMS di ponsel ini.</string>
     <string name="nothing_outstanding">Tidak ada tagihan — akun sudah lunas.</string>
@@ -413,7 +413,7 @@
     <string name="app_lock_disabled">Kunci Aplikasi nonaktif.</string>
     <string name="app_lock_turn_on">Nyalakan Kunci Aplikasi</string>
     <string name="app_lock_turn_off">Nonaktifkan Kunci Aplikasi</string>
-    <string name="app_lock_explain">Menggunakan sidik jari, wajah, atau kunci layar yang sudah ada di ponsel ini. Roshan Khata tidak menyimpan PIN sendiri — Android menjaganya lebih aman daripada yang bisa kami lakukan.</string>
+    <string name="app_lock_explain">Menggunakan sidik jari, wajah, atau kunci layar yang sudah ada di ponsel ini. Kunci ini tidak punya PIN sendiri — Android menjaganya lebih aman daripada yang bisa kami lakukan.</string>
     <string name="screen_privacy">Privasi layar</string>
     <string name="screen_privacy_on">Aktif — tangkapan layar diblokir</string>
     <string name="screen_privacy_off">Nonaktif — tangkapan layar berfungsi normal</string>
@@ -630,7 +630,7 @@
     <string name="backup_pw_too_long">Kata sandi paling banyak 128 karakter.</string>
     <string name="backup_pw_warning">Jika Anda lupa kata sandi ini, cadangan yang dikunci dengannya tidak akan pernah bisa dibuka, bahkan oleh kami. Tulis dan simpan di tempat yang aman. Cadangan yang dibuat sebelumnya tetap seperti semula.</string>
     <string name="backup_pw_agree">Saya mengerti: kata sandi yang terlupa tidak dapat dipulihkan.</string>
-    <string name="backup_pw_helper_note">Ponsel pembantu yang membaca cadangan Google Drive Anda tidak akan bisa memuatnya lagi. Kirimkan salinan hari ini dari More → %1$s sebagai gantinya.</string>
+    <string name="backup_pw_helper_note">Ponsel pembantu yang membaca cadangan Google Drive Anda tidak akan bisa memuatnya lagi. Kirimkan salinan hari ini dari Lainnya → %1$s sebagai gantinya.</string>
     <string name="backup_pw_remove_body">Cadangan yang dibuat mulai sekarang tidak akan dikunci. Cadangan yang sudah dikunci tetap memerlukan kata sandi ini untuk dibuka.</string>
     <string name="backup_pw_saved">Kata sandi dipasang. Cadangan mulai sekarang dikunci.</string>
     <string name="backup_pw_removed">Kata sandi dihapus. Cadangan mulai sekarang tidak dikunci.</string>
@@ -1177,11 +1177,11 @@
     <string name="hudhud_kn_k404_title">FIFO dan FEFO</string>
     <string name="hudhud_kn_k404_def">FIFO (masuk pertama, keluar pertama) menjual barang yang paling lama lebih dulu. FEFO (kedaluwarsa pertama, keluar pertama) menjual lebih dulu batch yang paling cepat kedaluwarsa, dan menjadi aturan untuk barang bertanggal kedaluwarsa. Kasir aplikasi ini mengambil barang dari batch yang kedaluwarsa paling awal.</string>
     <string name="hudhud_kn_k404_ex">Batch A kedaluwarsa sebelum batch B: jual A lebih dulu, walaupun B datang lebih awal.</string>
-    <string name="hudhud_kn_k501_title">Batas kredit</string>
-    <string name="hudhud_kn_k501_def">Batas kredit adalah jumlah terbesar yang boleh diutang seorang pelanggan kepada toko pada satu waktu. Tetapkan sebelum memberi kredit, beri tahu pelanggan, dan jangan biarkan saldonya melewatinya. Di aplikasi ini, penjualan yang membuat pelanggan melewati batasnya ditanyakan lebih dulu.</string>
+    <string name="hudhud_kn_k501_title">Batas utang</string>
+    <string name="hudhud_kn_k501_def">Batas utang adalah jumlah terbesar yang boleh diutang seorang pelanggan kepada toko pada satu waktu. Tetapkan sebelum memberi kredit, beri tahu pelanggan, dan jangan biarkan saldonya melewatinya. Di aplikasi ini, penjualan yang membuat pelanggan melewati batasnya ditanyakan lebih dulu.</string>
     <string name="hudhud_kn_k501_ex">Batas 20.000 dan ia sudah berutang 18.000: penjualan kredit baru 5.000 akan melewati batas.</string>
     <string name="hudhud_kn_k502_title">Piutang menurut umur</string>
-    <string name="hudhud_kn_k502_def">Daftar umur piutang mengurutkan utang pelanggan menurut lamanya: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Yang paling lama dan paling besar ditindaklanjuti lebih dulu. Aturan khusus aplikasi ini: halaman piutang menurut umur memotong tiap pembayaran dari utang yang paling lama lebih dulu.</string>
+    <string name="hudhud_kn_k502_def">Daftar umur piutang mengurutkan utang pelanggan menurut lamanya: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Yang paling lama dan paling besar ditindaklanjuti lebih dulu. Aturan khusus aplikasi ini: halaman “Tagihan menurut umur” memotong tiap pembayaran dari utang yang paling lama lebih dulu.</string>
     <string name="hudhud_kn_k502_ex">Dari piutang 10.000, 6.000 berumur kurang dari 30 hari dan 4.000 lebih dari 90: telepon dulu untuk yang 4.000.</string>
     <string name="hudhud_kn_k503_title">Nada pengingat pembayaran</string>
     <string name="hudhud_kn_k503_def">Mulailah dengan ramah: mungkin pelanggan hanya lupa. Sebutkan jumlahnya, untuk apa, dan cara membayar. Jika pembayaran tidak datang, pengingat berikutnya lebih tegas, lalu pemberitahuan terakhir; masing-masing sopan dan tidak pernah mengancam, agar pelanggan tetap menjadi pelanggan. Pengingat aplikasi ini bergerak dari lembut ke tegas lalu serius.</string>
@@ -1228,7 +1228,7 @@
     <string name="hudhud_kn_worked_note">Ini angka yang Anda sebutkan, bukan angka buku Anda.</string>
     <string name="hudhud_kn_cost_sale">Modal %1$s · Jual %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s, dari modal %3$s dan harga jual %4$s.</string>
-    <string name="hudhud_kn_profit">Untung</string>
+    <string name="hudhud_kn_profit">Laba</string>
     <string name="hudhud_kn_need_roles">Mohon sebutkan angka mana yang modal dan mana yang harga jual, misalnya: harga beli 800, harga jual 1000, berapa margin?</string>
     <string name="hudhud_kn_no_figure">Ini tidak bisa dihitung dari angka-angka ini.</string>
     <string name="hudhud_kn_limit_title">Bukan hal yang saya jawab</string>
@@ -1277,7 +1277,7 @@
     <string name="hudhud_credit_not_late">Tidak lebih lambat dari pembayaran biasanya</string>
     <string name="hudhud_credit_late_unknown">Belum cukup jumlah yang dibayar kembali untuk mengatakan apakah ia terlambat membayar</string>
     <string name="hudhud_credit_yours">Ini fakta di buku Anda. Memberi utang lagi atau tidak, itu keputusan Anda.</string>
-    <string name="hudhud_t_concentration">Porsi piutang pada satu pihak</string>
+    <string name="hudhud_t_concentration">Porsi piutang pada satu pelanggan</string>
     <string name="hudhud_conc_line">%1$s berutang %2$s dari seluruh piutang Anda.</string>
     <string name="hudhud_conc_total">Semua uang yang terutang kepada Anda: %1$s</string>
     <string name="hudhud_conc_share">%1$s dari total</string>
@@ -1502,7 +1502,7 @@
     <string name="call">Telepon</string>
     <string name="no_dialer">Aplikasi telepon tidak ditemukan</string>
     <string name="select_all">Pilih semua</string>
-    <string name="clear_all">Hapus pilihan</string>
+    <string name="clear_all">Batalkan pilihan</string>
     <string name="insights_today">Hari ini</string>
     <string name="insights_today_received">Diterima</string>
     <string name="insights_today_given">Terjual</string>
@@ -1552,7 +1552,7 @@
     <string name="sig_take">Ambil tanda tangan pelanggan</string>
     <string name="sig_retake">Ganti tanda tangan</string>
     <string name="sig_title">Tanda tangan di sini</string>
-    <string name="sig_hint">Pelanggan menandatangani dengan jari. Hanya disimpan di ponsel ini dan cadangan Anda.</string>
+    <string name="sig_hint">Pelanggan menandatangani dengan jari. Disimpan di ponsel ini; hanya cadangan Drive dengan “Sertakan gambar” aktif yang membawanya, berkas cadangan tidak pernah.</string>
     <string name="sig_hint_pc">Pelanggan menandatangani dengan mouse atau di layar sentuh. Hanya tersimpan di komputer ini: berkas cadangan tidak membawa gambar.</string>
     <string name="sig_clear">Hapus</string>
     <string name="sig_empty">Tanda tangani dulu</string>
@@ -1594,7 +1594,7 @@
     <string name="notif_backup_body">Sudah lebih dari seminggu sejak cadangan terakhir. Catatan Anda hanya ada di ponsel ini.</string>
     <string name="notif_backup_body_pc">Sudah lebih dari seminggu sejak cadangan terakhir. Catatan Anda hanya ada di komputer ini.</string>
     <string name="notif_backup_failed_title">Cadangan otomatis gagal</string>
-    <string name="notif_backup_failed_body">Roshan Khata tidak dapat mencadangkan ke Drive. Alasannya ada di Cadangkan. Akan dicoba lagi secara otomatis.</string>
+    <string name="notif_backup_failed_body">Roshan Khata tidak dapat mencadangkan ke Drive. Alasannya ada di Cadangan. Akan dicoba lagi secara otomatis.</string>
 
     <!-- Business card -->
     <string name="biz_card">Kartu Nama</string>
@@ -1709,7 +1709,7 @@
     <string name="report_crash_included">— Catatan teknis kerusakan (tersimpan otomatis di ponsel Anda, disertakan untuk membantu menemukan kesalahannya):</string>
     <string name="products_stock">Produk &amp; stok</string>
     <string name="products_subtitle">Apa yang dijual toko, dan berapa sisanya</string>
-    <string name="no_products_pc">Belum ada produk. Tekan “Tambah produk”, bawa daftar Anda dengan impor CSV, atau produk dibuat saat pertama kali Anda menulis namanya di faktur pemasok.</string>
+    <string name="no_products_pc">Belum ada produk. Tekan “Tambah produk”, bawa daftar Anda dengan impor CSV, atau produk dibuat saat pertama kali Anda menulis namanya di tagihan pemasok.</string>
     <string name="no_matching_products">Tidak ada produk yang cocok dengan pencarian Anda.</string>
     <string name="inventory_subtitle">Apa yang ada di rak, dan berapa nilainya</string>
     <string name="po_subtitle">Apa yang Anda pesan dari pemasok, dan apa yang sudah datang</string>
@@ -1770,7 +1770,7 @@
     <plurals name="import_as_message">
         <item quantity="other">%1$d kontak akan disimpan sebagai:</item>
     </plurals>
-    <string name="bill_to_customer_title">Kontak ini adalah pelanggan</string>
+    <string name="bill_to_customer_title">Nama ini adalah pelanggan</string>
     <string name="bill_to_customer_warn">%1$s tersimpan sebagai pelanggan, bukan pemasok. Tagihan pemasok mencatat utang ANDA di akun mereka. Jika orang yang sama memang memasok barang kepada Anda, silakan lanjutkan — jika tidak, periksa namanya.</string>
     <string name="bill_new_supplier_title">Pemasok baru?</string>
     <string name="bill_new_supplier_msg">%1$s belum ada di buku Anda. Tambahkan sebagai pemasok dan simpan tagihan ini?</string>
@@ -2071,7 +2071,7 @@
     <string name="pdf_insp_footer">%1$s \u00B7 Halaman %2$d</string>
     <string name="pdf_insp_not_backup">Ini register untuk dibaca dan dicetak \u2014 BUKAN cadangan.</string>
     <string name="pdf_insp_how_to_read">Cara membaca: tiap batch menunjukkan sisanya menurut catatan.</string>
-    <string name="pdf_insp_how_1">Yaitu yang datang pada tagihannya, dikurangi yang terjual darinya, dikembalikan, atau dihapus dari stok.</string>
+    <string name="pdf_insp_how_1">Yaitu yang datang pada tagihannya, dikurangi yang terjual darinya, dikembalikan ke pemasok, atau dihapus dari stok, ditambah yang dikembalikan pelanggan.</string>
     <string name="pdf_insp_how_2">Penjualan tanpa tanda batch diambil dari batch yang paling dulu kedaluwarsa, jadi jumlah semua batch tidak pernah melebihi stok di rak. Strip berarti tidak pernah dicatat.</string>
     <string name="pdf_insp_sum_products">Produk dalam pembukuan</string>
     <string name="pdf_insp_sum_batches">Batch tersedia</string>
@@ -2301,7 +2301,7 @@
     <string name="followup_queue_skip">Lewati</string>
     <string name="followup_queue_stop">Berhenti</string>
     <string name="followup_queue_title">%1$d dari %2$d</string>
-    <string name="season_title">Musim Tanam</string>
+    <string name="season_title">Utang Musim Tanam</string>
     <string name="season_subtitle">Utang per musim tanam, terbaru lebih dulu</string>
     <string name="season_empty">Belum ada utang pelanggan.</string>
     <string name="season_rabi">Rabi %1$d-%2$02d</string>
@@ -2310,11 +2310,11 @@
     <string name="season_harvest_kharif">Panen: Okt–Nov %1$d</string>
     <string name="season_back_out">Kembali %1$s · Masih di luar %2$s</string>
     <string name="season_pace_none">%1$d dari %2$d lunas</string>
-    <string name="season_pace_before">%1$d dari %2$d lunas · biasanya saat panen</string>
+    <string name="season_pace_before">%1$d dari %2$d lunas · biasanya sebelum panen selesai</string>
     <string name="season_all_clear">Semua sudah melunasi musim ini.</string>
     <string name="season_owing_title">Masih berutang untuk %1$s</string>
     <string name="season_rec_due">%1$s: tagihan %2$s</string>
-    <string name="season_rec_before">%1$s: lunas saat panen</string>
+    <string name="season_rec_before">%1$s: lunas sebelum panen selesai</string>
     <string name="season_entry">Musim: %1$s</string>
     <string name="season_from_date">%1$s (dari tanggal)</string>
     <string name="season_change">Ganti</string>
@@ -2488,7 +2488,7 @@
     <string name="viewer_setup_body">Untuk ponsel pembantu. Ponsel ini menampilkan buku pemilik tetapi tidak bisa menambah, mengubah, atau menghapus apa pun. Buku milik ponsel ini sendiri, jika ada, disimpan aman dan kembali saat Anda mematikan mode ini.</string>
     <string name="viewer_from_file">Buka berkas dari pemilik</string>
     <string name="viewer_from_drive">Gunakan Google Drive pemilik</string>
-    <string name="viewer_refused">Ini ponsel hanya-lihat. Hanya ponsel pemilik yang bisa mengubah buku.</string>
+    <string name="viewer_refused">Ini ponsel hanya-lihat. Buku diubah di perangkat milik pemilik, bukan di sini.</string>
     <string name="viewer_shop">Toko: %1$s</string>
     <string name="viewer_data_at">Buku pemilik per %1$s</string>
     <string name="viewer_data_at_unknown">Buku pemilik (waktu tidak diketahui)</string>
@@ -2515,8 +2515,8 @@
     <string name="viewer_send_without_photos">Hanya saldo (berkas kecil)</string>
     <string name="viewer_loaded_no_photos">Buku pemilik dimuat, tetapi fotonya tidak dapat dibuka. Ponsel ini sekarang hanya-lihat.</string>
     <string name="drive_other_phone_title">Ponsel lain mencadangkan toko ini</string>
-    <string name="drive_other_phone_body">Cadangan di Drive dibuat pada %1$s, dan bukan dari ponsel ini. Jika Anda melanjutkan, buku di ponsel ini akan menggantikannya, dan apa pun yang hanya dicatat di ponsel lain tidak akan ada lagi di cadangan.\n\nSatu toko sebaiknya dicatat di satu ponsel. Jika catatan terbaru ada di ponsel lain, batalkan dan cadangkan dari ponsel itu.</string>
-    <string name="drive_other_phone_body_named">Cadangan di Drive dibuat dari ponsel lain (%1$s) pada %2$s. Jika Anda melanjutkan, buku di ponsel ini akan menggantikannya, dan apa pun yang hanya dicatat di ponsel lain tidak akan ada lagi di cadangan.\n\nSatu toko sebaiknya dicatat di satu ponsel. Jika catatan terbaru ada di ponsel lain, batalkan dan cadangkan dari ponsel itu.</string>
+    <string name="drive_other_phone_body">Cadangan di Drive dibuat pada %1$s, dan bukan dari ponsel ini. Jika Anda melanjutkan, buku di ponsel ini akan menggantikannya, dan apa pun yang hanya dicatat di ponsel lain tidak akan ada lagi di cadangan.\n\nKecuali kedua ponsel terhubung lewat Sinkron langsung, satu toko sebaiknya dicatat di satu ponsel. Jika catatan terbaru ada di ponsel lain, batalkan dan cadangkan dari ponsel itu.</string>
+    <string name="drive_other_phone_body_named">Cadangan di Drive dibuat dari ponsel lain (%1$s) pada %2$s. Jika Anda melanjutkan, buku di ponsel ini akan menggantikannya, dan apa pun yang hanya dicatat di ponsel lain tidak akan ada lagi di cadangan.\n\nKecuali kedua ponsel terhubung lewat Sinkron langsung, satu toko sebaiknya dicatat di satu ponsel. Jika catatan terbaru ada di ponsel lain, batalkan dan cadangkan dari ponsel itu.</string>
     <string name="drive_other_phone_replace">Pakai buku ponsel ini</string>
     <string name="notif_backup_other_phone_title">Pencadangan dihentikan</string>
     <string name="notif_backup_other_phone_body">Ponsel lain terakhir mencadangkan toko ini. Buka Cadangan dan pilih buku ponsel mana yang dipakai.</string>
@@ -2843,8 +2843,8 @@
     <string name="scheme_name_hint_general">Nama, mis. Promo Lebaran 2026</string>
     <string name="no_plans_general">Belum ada rencana cicilan.\n\nGunakan ini saat pelanggan akan melunasi suatu jumlah dengan mencicil selama beberapa bulan.</string>
     <string name="bill_entry_note">Tagihan %1$s</string>
-    <string name="backup_err_unreadable">File tidak dapat dibaca sebagai cadangan.</string>
-    <string name="backup_err_changed">File cadangan ini berubah atau rusak setelah dibuat. File tidak digunakan, dan buku Anda tidak disentuh. Gunakan salinan lain.</string>
+    <string name="backup_err_unreadable">Berkas tidak dapat dibaca sebagai cadangan.</string>
+    <string name="backup_err_changed">Berkas cadangan ini berubah atau rusak setelah dibuat. Berkas tidak digunakan, dan buku Anda tidak disentuh. Gunakan salinan lain.</string>
     <string name="backup_err_not_ours">Ini bukan berkas cadangan Roshan Khata.</string>
     <string name="backup_err_too_new">Cadangan ini dibuat oleh versi Roshan Khata yang lebih baru. Perbarui aplikasi dulu.</string>
     <string name="backup_err_incomplete">Cadangan ini tidak lengkap. Catatan yang pelanggannya tidak ada di berkas: %1$d.</string>
@@ -3501,9 +3501,9 @@
     <string name="import_csv_i_owe">Saya berutang kepada mereka</string>
     <string name="import_csv_go">Masukkan mereka</string>
     <string name="import_csv_done">Pelanggan ditambahkan: %1$d</string>
-    <string name="import_csv_empty">Tidak ada pelanggan yang dapat dibaca dari berkas ini. File perlu setidaknya satu kolom nama.</string>
+    <string name="import_csv_empty">Tidak ada pelanggan yang dapat dibaca dari berkas ini. Berkas perlu setidaknya satu kolom nama.</string>
     <string name="import_csv_not_read">Berkas tidak dapat dibaca, jadi tidak ada yang dimasukkan. Coba lagi.</string>
-    <string name="import_csv_too_big">File ini terlalu besar untuk dibaca di ponsel (lebih dari 16 MB). Bagi menjadi berkas yang lebih kecil, atau impor di komputer.</string>
+    <string name="import_csv_too_big">Berkas ini terlalu besar untuk dibaca di ponsel (lebih dari 16 MB). Bagi menjadi berkas yang lebih kecil, atau impor di komputer.</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
     <string name="wifi_send_title">Kirim ke komputer (WiFi)</string>
@@ -3569,14 +3569,14 @@
     <string name="pos_hold">Tahan</string>
     <string name="pos_hold_loses">Menahan hanya menyimpan barang dan pelanggan. Pembayaran yang diketik dan hari janji tidak disimpan.</string>
     <string name="pos_hold_anyway">Tahan saja</string>
-    <string name="pos_held_tickets">Nota ditahan (%1$d)</string>
+    <string name="pos_held_tickets">Struk ditahan (%1$d)</string>
     <string name="pos_resume">Lanjutkan</string>
-    <string name="pos_drop_held">Hapus nota ditahan</string>
-    <string name="pos_drop_held_confirm">Hapus nota ditahan ini? Isinya tidak bisa dikembalikan.</string>
+    <string name="pos_drop_held">Hapus struk ditahan</string>
+    <string name="pos_drop_held_confirm">Hapus struk ditahan ini? Isinya tidak bisa dikembalikan.</string>
     <string name="pos_still_due">Masih harus diterima</string>
     <string name="pos_post">Selesaikan penjualan</string>
     <string name="pos_post_and_print">Selesaikan &amp; cetak</string>
-    <string name="pos_clear">Kosongkan nota</string>
+    <string name="pos_clear">Kosongkan struk</string>
     <string name="pos_posted">Penjualan %1$s tersimpan</string>
     <string name="pos_void">Batalkan penjualan</string>
     <string name="pos_void_reason">Alasan pembatalan</string>
@@ -3589,7 +3589,7 @@
     <string name="pos_status_void">Batal</string>
     <string name="pos_recent">Penjualan terbaru</string>
     <string name="pos_all_tickets">Semua penjualan (60 hari terakhir)</string>
-    <string name="pos_ticket_search">Nomor nota atau nama pelanggan</string>
+    <string name="pos_ticket_search">Nomor struk atau nama pelanggan</string>
     <string name="pos_tickets_none">Tidak ada penjualan yang cocok dalam 60 hari terakhir.</string>
     <string name="pos_err_no_lines">Tambahkan minimal satu barang</string>
     <string name="pos_err_quantity">Jumlah harus lebih dari nol</string>
@@ -3660,7 +3660,7 @@
     <string name="z_cash_out">Kas keluar (buku + kas)</string>
     <string name="z_expected">Seharusnya di laci</string>
     <string name="z_variance">Selisih</string>
-    <string name="z_profit">Laba kasir (penjualan − biaya)</string>
+    <string name="z_profit">Laba kasir (penjualan − harga pokok)</string>
     <string name="dc_opening">Kas awal</string>
     <string name="dc_counted">Dihitung</string>
     <string name="z_no_close">Hari belum ditutup — hitung laci untuk melihat selisih</string>
@@ -3689,7 +3689,7 @@
     <string name="audit_empty">Belum ada catatan</string>
     <string name="audit_sale_posted">Penjualan</string>
     <string name="audit_sale_voided">Penjualan dibatalkan</string>
-    <string name="audit_sale_held">Nota ditahan</string>
+    <string name="audit_sale_held">Struk ditahan</string>
     <string name="audit_return_posted">Retur</string>
     <string name="audit_return_voided">Retur dibatalkan</string>
     <string name="audit_discount_override">Diskon diizinkan</string>
@@ -3756,11 +3756,11 @@
     <string name="srep_revenue">Pendapatan (tanpa pajak)</string>
     <string name="srep_returns">Retur</string>
     <string name="srep_cost">Harga pokok penjualan</string>
-    <string name="srep_cost_known">biaya diketahui untuk %1$s pendapatan</string>
+    <string name="srep_cost_known">harga pokok diketahui untuk %1$s pendapatan</string>
     <string name="srep_gross">Laba kotor</string>
     <string name="srep_expenses">Pengeluaran (buku kas + gaji karyawan)</string>
     <string name="srep_net">Laba bersih</string>
-    <string name="srep_net_unknown">Laba bersih tampil setelah harga modal setiap barang yang terjual diketahui. Isi di Barang.</string>
+    <string name="srep_net_unknown">Laba bersih tampil setelah harga modal setiap barang yang terjual diketahui. Isi di Barang. Penjualan kasir yang sudah dibuat tanpa harga modal, atau penjualan tanpa nama barang, tidak punya harga modal.</string>
     <string name="srep_tax_rate">Tarif</string>
     <string name="srep_tax_base">Kena pajak</string>
     <string name="srep_tax_amount">Pajak</string>
@@ -3770,7 +3770,7 @@
     <string name="srep_none">Tidak ada penjualan pada periode ini</string>
     <string name="srep_no_category">Tanpa kategori</string>
     <string name="srep_no_goods">Tanpa barang</string>
-    <string name="pos_credit_limit">Batas kredit %1$s — penjualan ini membawa akun ke %2$s</string>
+    <string name="pos_credit_limit">Batas utang %1$s — penjualan ini membawa akun ke %2$s</string>
 
     <!-- The owner's PIN, counter mode, screen gates and the audit seal (21 Oct 2026, the critical review) -->
     <string name="access_close_app">Tutup aplikasi</string>
@@ -3779,7 +3779,7 @@
     <string name="access_recovery_ask">Ketik kode pemulihan yang ditampilkan saat PIN pemilik dibuat, lalu pilih PIN baru.</string>
     <string name="access_recovery_wrong">Kode pemulihan itu salah.</string>
     <string name="access_owner_pin">PIN pemilik</string>
-    <string name="access_owner_pin_help">PIN milik pemilik sendiri, 6 sampai 8 angka. Dengan ini pemilik masuk di kasir, mengizinkan hal yang tidak boleh dilakukan kasir sendirian, dan mematikan Mode kasir. Hanya hash-nya yang disimpan, tidak pernah PIN-nya.</string>
+    <string name="access_owner_pin_help">PIN milik pemilik sendiri, 6 sampai 8 angka. Dengan ini pemilik masuk di kasir, mengizinkan hal yang tidak boleh dilakukan kasir sendirian, dan mematikan Mode kasir. PIN-nya sendiri tidak pernah disimpan, hanya bentuk acaknya.</string>
     <string name="access_owner_pin_invalid">PIN pemilik 6 sampai 8 angka</string>
     <string name="access_owner_pin_short">PIN pemilik Anda pendek. Ubah menjadi 6 sampai 8 angka: PIN pendek dapat ditebak dari berkas cadangan dalam beberapa menit.</string>
     <string name="access_recovery_title">Kode pemulihan Anda</string>
@@ -3837,7 +3837,7 @@
     <string name="restore_loss_invoices">Faktur: %1$d</string>
     <string name="restore_loss_parties">Pelanggan dan pemasok: %1$d</string>
     <string name="restore_loss_wages">Pembayaran gaji dan absensi: %1$d</string>
-    <string name="restore_loss_other">Catatan lain yang dibuat di sini sejak salinan (hitung stok, tutup hari, sif, poin, pesanan, produk, staf, setelan): %1$d</string>
+    <string name="restore_loss_other">Catatan lain yang dibuat di sini sejak salinan (hitung stok, tutup hari, sif, poin, pesanan, produk, karyawan, pengaturan): %1$d</string>
     <string name="restore_loss_newest">Terbaru di sini: %1$s · terbaru di salinan: %2$s</string>
     <string name="restore_loss_kept">Buku ini disalin ke Salinan harian sebelum apa pun diganti, jadi pemulihan bisa dibatalkan.</string>
     <string name="restore_loss_agree">Saya paham semua ini akan hilang</string>
@@ -3958,7 +3958,7 @@
     <string name="merge_written_twice">Diselesaikan di kedua salinan: %1$s cek atau pesanan. Satu pembayaran atau tagihan disimpan, yang lain masuk Tempat Sampah.</string>
     <string name="merge_cheque_bounced">Ditolak di salah satu salinan: %1$s cek. Di sini juga dianggap ditolak, dan pembayaran yang tercatat untuknya masuk Tempat Sampah.</string>
     <string name="merge_cheque_taken_back">Status cair dibatalkan di salinan: %1$s cek. Di sini juga menjadi menunggu, dan pembayaran yang tercatat untuk masing-masing masuk Tempat Sampah.</string>
-    <string name="merge_returned_twice">Barang dikembalikan di kedua salinan, lebih dari yang terjual: %1$s nota kasir. Periksa setelahnya.</string>
+    <string name="merge_returned_twice">Barang dikembalikan di kedua salinan, lebih dari yang terjual: %1$s struk kasir. Periksa setelahnya.</string>
     <string name="merge_other_shop">Salinan bernama %1$s — pastikan ini buku toko ini.</string>
     <string name="merge_done">%1$s baris ditambahkan dari salinan (%2$s diberi nomor baru).</string>
     <string name="merge_nothing">Salinan tidak berisi apa pun yang tidak ada di buku ini.</string>
@@ -4109,7 +4109,7 @@
     <string name="live_status_relay_down">Jauh dari WiFi toko, dan server di internet tidak menjawab (%1$s). Ponsel terus mencoba; di toko, WiFi bekerja tanpanya.</string>
     <string name="live_pc_relay_ok">Server di internet: bekerja (putaran terakhir %1$s).</string>
     <string name="live_pc_relay_down">Server di internet: tidak menjawab (%1$s). Di toko, WiFi bekerja tanpanya.</string>
-    <string name="live_pair_other_phone">Buku ini sudah berjalan dengan ponsel “%1$s”. Mengganti akan menghentikan ponsel itu. Satu buku = satu ponsel dan satu komputer: untuk menyimpan kedua ponsel, gabungkan ponsel ini sebagai usaha baru.</string>
+    <string name="live_pair_other_phone">Buku ini sudah berjalan dengan ponsel “%1$s”. Mengganti akan menghentikan ponsel itu. Untuk memakai kedua ponsel di satu toko, jangan mengganti: di sini buka Lainnya → Sinkron langsung → Berikan buku ini ke ponsel, lalu pindai kode itu dengan ponsel baru. Jika itu toko lain, gabungkan sebagai usaha baru.</string>
     <string name="na_sync_conflict">%1$s catatan diubah di kedua perangkat sekaligus</string>
     <string name="na_sync_conflict_sub">Jumlah yang disimpan mungkin bukan yang Anda maksud. Lihat Sinkron langsung → Apa yang berubah.</string>
     <string name="live_status_update_both">Perangkat lain menjalankan versi aplikasi yang lebih baru (%1$s). Perbarui perangkat ini; perubahannya menunggu sampai saat itu.</string>
@@ -4196,7 +4196,7 @@
     <string name="pos_void_failed">Penjualan tidak dapat dibatalkan. Tidak ada yang berubah.</string>
     <string name="pos_return_failed">Retur tidak tersimpan. Tidak ada yang ditulis.</string>
     <string name="book_merge_failed">Tidak ada yang ditambahkan. Buku ini tidak berubah.</string>
-    <string name="products_export_failed">File produk tidak dapat dibuat.</string>
+    <string name="products_export_failed">Berkas produk tidak dapat dibuat.</string>
     <string name="save_failed_storage_full">Tidak tersimpan: penyimpanan ponsel penuh. Kosongkan sedikit ruang, lalu masukkan lagi.</string>
     <string name="save_failed_not_saved">Tidak tersimpan: terjadi kesalahan. Silakan periksa dan masukkan lagi.</string>
     <!-- 22 Dec 2026, the audit round: words for the new states and questions (failed reads, twins for the computer). -->
@@ -4213,7 +4213,7 @@
     <string name="picture_not_saved">Tersimpan, tetapi gambarnya tidak dapat disimpan. Silakan tambahkan lagi.</string>
     <string name="business_figures_unknown">Angka toko ini tidak dapat dibaca saat ini.</string>
     <string name="backup_unreadable_title">Cadangan terakhir tidak dapat diperiksa</string>
-    <string name="backup_unreadable_body">Cadangan baru dibuat tetapi tidak dapat dibaca kembali, jadi cadangan lama Anda yang baik tetap disimpan. Buka Cadangkan dan coba lagi.</string>
+    <string name="backup_unreadable_body">Cadangan baru dibuat tetapi tidak dapat dibaca kembali, jadi cadangan lama Anda yang baik tetap disimpan. Buka Cadangan dan coba lagi.</string>
     <string name="copy_failed_title">Salinan harian tidak dibuat sejak %1$s</string>
     <string name="copy_failed_space">Penyimpanan penuh. Kosongkan sebagian ruang agar buku Anda bisa disalin setiap hari.</string>
     <string name="copy_failed_other">Salinan tidak dapat ditulis. Buka Salinan harian dan coba lagi.</string>
@@ -4233,7 +4233,7 @@
     <string name="audit_plan_reopened">Rencana cicilan dibuka lagi</string>
     <string name="audit_plan_deleted">Rencana cicilan dihapus</string>
     <string name="audit_party_edited">Data pelanggan atau pemasok diubah</string>
-    <string name="audit_credit_limit">Batas kredit diubah</string>
+    <string name="audit_credit_limit">Batas utang diubah</string>
     <string name="audit_staff_pay_deleted">Pembayaran karyawan dihapus</string>
     <string name="invoice_rounding_note">Pembulatan</string>
     <string name="restore_pointer_cleared">Beberapa tautan lama di berkas ini tidak menunjuk ke mana pun dan sudah dibersihkan. Tidak ada catatan atau jumlah yang berubah.</string>
@@ -4304,12 +4304,12 @@
     <string name="bill_total_box">Total tagihan</string>
     <string name="order_close_ask">Tutup pesanan %1$s? Pesanan tidak bisa dibuka lagi.</string>
     <string name="order_mark_sent">Tandai sudah dikirim</string>
-    <string name="pos_back_to_ticket">Kembali ke nota</string>
+    <string name="pos_back_to_ticket">Kembali ke struk</string>
     <string name="held_count">Ditahan (%1$d)</string>
     <string name="search_products">Cari produk</string>
-    <string name="close_app_ask">Nota ini belum selesai. Tetap tutup?</string>
+    <string name="close_app_ask">Struk ini belum selesai. Tetap tutup?</string>
     <plurals name="clear_ticket_ask">
-        <item quantity="other">Kosongkan nota berisi %1$d barang ini?</item>
+        <item quantity="other">Kosongkan struk berisi %1$d barang ini?</item>
     </plurals>
     <string name="entry_removed">Catatan ini sudah tidak ada di buku.</string>
     <string name="edit_refused_gone">Tidak disimpan: ini sudah tidak ada di buku. Sudah dihapus sementara itu, mungkin di perangkat lain.</string>
@@ -4361,8 +4361,8 @@
     <string name="import_not_a_list">Berkas ini bukan daftar yang bisa dibaca aplikasi. Pilih berkas CSV.</string>
     <string name="import_total_rows">Baris total yang dilewati: %1$d</string>
     <string name="import_twice">Nama yang sama dua kali di berkas ini, dilewati: %1$s</string>
-    <string name="import_ask_kind">Siapa orang-orang dalam file ini?</string>
-    <string name="import_same_name">Nama yang sama muncul lagi di file ini, jadi diberi nomor, seperti “Ali (2)”: %1$d</string>
+    <string name="import_ask_kind">Siapa orang-orang dalam berkas ini?</string>
+    <string name="import_same_name">Nama yang sama muncul lagi di berkas ini, jadi diberi nomor, seperti “Ali (2)”: %1$d</string>
     <string name="import_undo">Batalkan impor</string>
     <string name="import_undo_body">Orang dari impor terakhir (%1$d) masuk Tempat Sampah bersama saldo awalnya. Yang punya catatan lebih baru tetap ada.</string>
     <string name="import_undone_title">Impor dibatalkan</string>
@@ -4386,9 +4386,9 @@
     <string name="audit_shop_details">Rincian toko diubah</string>
     <string name="notif_open_to_see">Buka aplikasi untuk melihatnya.</string>
     <string name="drive_fail_storage">Penyimpanan Google Anda penuh, jadi cadangan baru tidak dibuat. Kosongkan sebagian ruang di akun Google Anda. Cadangan sebelumnya tidak tersentuh.</string>
-    <string name="drive_fail_permission">Google Drive tidak lagi mengizinkan aplikasi ini. Hubungkan Google Drive lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
-    <string name="drive_fail_signin">Sesi masuk Google Anda sudah berakhir. Masuk lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
-    <string name="drive_fail_clock">Google Drive tidak bisa dihubungi dengan aman karena tanggal ponsel ini tampak salah. Atur tanggal dan waktu di setelan ponsel, lalu cadangkan lagi.</string>
+    <string name="drive_fail_permission">Google Drive tidak lagi mengizinkan aplikasi ini. Hubungkan Google Drive lagi di Cadangan. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_signin">Sesi masuk Google Anda sudah berakhir. Masuk lagi di Cadangan. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_clock">Google Drive tidak bisa dihubungi dengan aman karena tanggal ponsel ini tampak salah. Atur tanggal dan waktu di pengaturan ponsel, lalu cadangkan lagi.</string>
     <string name="drive_fail_phone_full">Ponsel ini tidak punya ruang lagi untuk menyiapkan cadangan. Kosongkan sebagian ruang dan coba lagi.</string>
     <string name="drive_fail_other">Pencadangan ke Google Drive tidak berhasil (%1$s). Cadangan sebelumnya tidak tersentuh.</string>
     <string name="register_bill_no_items">Tagihan tanpa barang</string>
@@ -4462,7 +4462,7 @@
     <string name="muhar_open">Lihat segel</string>
     <string name="muhar_turn_on_body">Setiap hari hanya sidik jari catatan baru (32 byte, tidak ada yang bisa dibaca) dikirim ke tiga layanan waktu gratis: FreeTSA, Sectigo, dan DigiCert. Penyegelan dimulai hari ini: catatan sebelumnya tidak bisa dibuktikan satu per satu.</string>
     <string name="muhar_turn_on">Nyalakan</string>
-    <string name="muhar_help">Segel menunjukkan bahwa sebuah catatan sudah ada di buku Anda pada hari segelnya, dan tidak diubah sesudahnya. Segel mencakup nomor setiap catatan, jumlah uang, beri atau terima, tanggal dan waktu, keterangan, pelanggan, baris barang (barang, kuantitas, satuan, harga, barang gratis, dan batch), cara pembayaran dan referensinya, tanda Qardhul Hasan, serta apakah catatan ada di Tempat Sampah: ubah salah satunya, atau pindahkan catatan ke Tempat Sampah, maka catatan itu tidak lagi cocok dengan segelnya; perubahannya tercatat di Siapa melakukan apa. Hanya sidik jari yang keluar dari ponsel ini, tidak pernah nama atau jumlah uang. Penyegelan dimulai pada hari Anda menyalakannya. Aplikasi menyimpan jawaban layanan waktu hanya jika jawaban itu untuk segel tersebut dan ditandatangani dengan sertifikat yang dibawanya; apakah sertifikat itu benar milik layanan tersebut diperiksa dengan OpenSSL, seperti dijelaskan berkas bukti yang dibagikan. Waktunya diambil dari jawaban layanan yang ditandatangani; tanggal segel itu sendiri adalah jam ponsel ini. Ini bukan tanda tangan elektronik lanjutan menurut hukum: ini bukti, dan pengadilan yang menentukan bobotnya.</string>
+    <string name="muhar_help">Segel menunjukkan bahwa sebuah catatan sudah ada di buku Anda pada hari segelnya, dan tidak diubah sesudahnya.\n\nSegel mencakup nomor setiap catatan, jumlah uang, beri atau terima, tanggal dan waktu, keterangan, pelanggan, baris barang (barang, kuantitas, satuan, harga, barang gratis, dan batch), cara pembayaran dan referensinya, tanda Qardhul Hasan, serta apakah catatan ada di Tempat Sampah: ubah salah satunya, atau pindahkan catatan ke Tempat Sampah, maka catatan itu tidak lagi cocok dengan segelnya; perubahannya tercatat di Siapa melakukan apa.\n\nHanya sidik jari yang keluar dari ponsel ini, tidak pernah nama atau jumlah uang. Penyegelan dimulai pada hari Anda menyalakannya.\n\nAplikasi menyimpan jawaban layanan waktu hanya jika jawaban itu untuk segel tersebut dan ditandatangani dengan sertifikat yang dibawanya; apakah sertifikat itu benar milik layanan tersebut diperiksa dengan OpenSSL, seperti dijelaskan berkas bukti yang dibagikan. Waktunya diambil dari jawaban layanan yang ditandatangani; tanggal segel itu sendiri adalah jam ponsel ini.\n\nIni bukan tanda tangan elektronik lanjutan menurut hukum: ini bukti, dan pengadilan yang menentukan bobotnya.</string>
     <string name="muhar_witness_legend">● jawaban diterima · … masih diminta · ✕ tidak ada jawaban (dihentikan setelah seminggu)</string>
     <string name="muhar_first_seal">Segel pertama: penyegelan dimulai di sini</string>
     <string name="muhar_proof">Bukti segel</string>
@@ -4576,8 +4576,8 @@
     <string name="intro_plans_s1">Pilih pelanggan</string>
     <string name="intro_plans_s2">Atur cicilan</string>
     <string name="intro_plans_s3">Pengingat di harinya</string>
-    <string name="intro_followup_body">Setiap hari menunjukkan siapa yang perlu ditagih, yang terlama lebih dulu. Sekali ketuk mengirim pengingat sopan lewat WhatsApp.</string>
-    <string name="intro_followup_s1">Siapa berutang, terlama dulu</string>
+    <string name="intro_followup_body">Setiap hari menunjukkan siapa yang perlu ditagih, janji yang jatuh tempo dulu, lalu yang suka terlambat. Sekali ketuk mengirim pengingat sopan lewat WhatsApp.</string>
+    <string name="intro_followup_s1">Siapa yang ditagih, janji jatuh tempo dulu</string>
     <string name="intro_followup_s2">Ingatkan lewat WhatsApp</string>
     <string name="intro_followup_s3">Lalu yang berikutnya</string>
     <string name="intro_backup_body">Buku Anda hanya ada di ponsel ini. Cadangan di luar ponsel menjaganya tetap aman jika ponsel hilang.</string>
@@ -4733,7 +4733,7 @@
     <string name="mera_khata_offline">Tidak ada internet. Menampilkan saldo dari terakhir kali.</string>
     <string name="mera_khata_bad_link">Tautan buku ini tidak lengkap. Minta toko mengirimnya lagi.</string>
     <string name="mera_khata_remove">Hapus dari daftar ini</string>
-    <string name="mera_khata_remove_body">Toko hanya dihapus dari daftar ponsel ini. Rekening Anda di toko tetap seperti semula.</string>
+    <string name="mera_khata_remove_body">Toko hanya dihapus dari daftar ponsel ini. Buku Anda di toko itu tetap seperti semula.</string>
     <string name="mera_khata_own_title">Catat juga keuangan toko Anda</string>
     <string name="mera_khata_own_body">Roshan Khata gratis: utang, penagihan, tagihan, dan stok — semua di ponsel Anda.</string>
     <string name="mera_khata_own_button">Mulai buku saya sendiri</string>
@@ -4830,7 +4830,7 @@
     <!-- Type-the-word confirmations (8 Nov 2026) -->
     <string name="confirm_box_hint">Ketik di sini</string>
     <string name="erase_all_instruction">Ketik %1$s untuk menghapus semuanya</string>
-    <string name="business_delete_instruction">Ketik %1$s untuk menghapus bisnis ini</string>
+    <string name="business_delete_instruction">Ketik %1$s untuk menghapus usaha ini</string>
     <string name="muhar_badge_sealed">Disegel · %1$s</string>
     <string name="muhar_badge_tonight">Akan disegel malam ini</string>
     <string name="muhar_row_sealed">Disegel</string>
@@ -4926,7 +4926,7 @@
     <string name="hudhud_andaza_none">Tidak ada perkiraan tanggal: riwayat pembayaran sedikit atau tidak teratur.</string>
     <string name="hudhud_t_remind">Siapa yang diingatkan hari ini</string>
     <string name="hudhud_remind_none">Tidak ada yang perlu diingatkan hari ini.</string>
-    <string name="hudhud_remind_note">Menurut urutan Tindak lanjut: dulu yang hari janjinya sudah tiba, lalu yang terlambat dari kebiasaannya sendiri. Tidak ada yang dikirim dari sini.</string>
+    <string name="hudhud_remind_note">Menurut urutan Penagihan: dulu yang hari janjinya sudah tiba, lalu yang terlambat dari kebiasaannya sendiri. Tidak ada yang dikirim dari sini.</string>
     <string name="hudhud_chip_remind">Siapa yang diingatkan hari ini?</string>
     <string name="hudhud_t_reorder">Yang perlu dipesan (perkiraan)</string>
     <string name="hudhud_chip_reorder">Apa yang perlu dipesan?</string>
@@ -5001,7 +5001,7 @@
     <string name="hudhud_t_low">Stok menipis</string>
     <string name="hudhud_cost_none">Harga beli barang ini belum diketahui.</string>
     <string name="hudhud_l_cost">Harga beli</string>
-    <string name="hudhud_l_reg">Nomor registrasi</string>
+    <string name="hudhud_l_reg">Nomor pendaftaran</string>
     <string name="hudhud_l_technical">Nama teknis</string>
     <string name="hudhud_l_formulation">Formulasi</string>
     <string name="hudhud_l_pack">Kemasan</string>
@@ -5049,7 +5049,7 @@
     <string name="hudhud_chat_who_pc">Saya Hudhud, asisten toko Anda. Saya membaca buku Anda di komputer ini dan menjawab secara tertulis.</string>
     <string name="hudhud_chat_bye_pc">Sampai jumpa. Buku Anda tetap aman di komputer ini.</string>
     <string name="hudhud_about_app_pc">Roshan Khata adalah buku toko Anda di komputer ini: utang dan pembayaran, buku kas, stok, tagihan, faktur, dan laporan. Tidak perlu akun, dan buku Anda hanya keluar dari komputer untuk yang Anda nyalakan sendiri, seperti salinan di folder yang dipilih atau sinkronisasi.</string>
-    <string name="hudhud_about_privacy_pc">Buku Anda tetap di komputer ini, dan saya mencari setiap jawaban di sini. Tidak ada isi buku Anda yang keluar dari komputer kecuali Anda sendiri yang menyalakannya — salinan di folder yang dipilih, atau sinkronisasi.</string>
+    <string name="hudhud_about_privacy_pc">Buku Anda tetap di komputer ini, dan saya mencari setiap jawaban di sini. Tidak ada isi buku Anda yang keluar dari komputer kecuali Anda sendiri yang menyalakannya — salinan di folder yang dipilih, sinkronisasi, atau tautan buku pelanggan.</string>
     <string name="hudhud_about_languages_pc">Saya memahami sembilan bahasa aplikasi ini: Inggris, Urdu, Urdu Latin, Sindhi, Arab, Farsi, Hindi, Bengali, dan Indonesia. Tulislah dalam salah satunya. Saya menjawab dalam bahasa aplikasi.</string>
     <string name="hudhud_page_profile_pc">Klik nama toko Anda, lalu Profil Usaha. Di sana tulis nama, telepon, dan alamat toko, lalu tambahkan logo toko (atau buat dari nama toko), tanda tangan dan stempel Anda. Faktur, kartu nama, dan poster mencetaknya dari sana.</string>
     <string name="hudhud_page_on_phone">Ini ada di aplikasi ponsel, bukan di komputer ini. Di ponsel:</string>
@@ -5143,7 +5143,7 @@
     <string name="hudhud_salaam_reply_named">Waalaikumsalam, %1$s!</string>
     <string name="hudhud_need_phone">Nomor pelanggan terbaru</string>
     <string name="hudhud_need_payment">Pembayaran terakhir pelanggan terbaru</string>
-    <string name="hudhud_need_limit">Batas kredit pelanggan terbaru</string>
+    <string name="hudhud_need_limit">Batas utang pelanggan terbaru</string>
     <string name="hudhud_need_promise">Tanggal janji pelanggan terbaru</string>
     <string name="hudhud_need_recent">Pelanggan terbaru</string>
     <string name="hudhud_need_unknown_name">Tidak ada yang bernama %1$s di buku</string>
@@ -5189,7 +5189,7 @@
     <string name="hudhud_l_spent">Dipakai</string>
     <string name="hudhud_l_points_taken_back">Ditarik karena retur</string>
     <string name="hudhud_l_points_given_back">Dikembalikan karena retur</string>
-    <string name="hudhud_l_points_kept_by_void">Ditambah agar tidak minus setelah nota dibatalkan</string>
+    <string name="hudhud_l_points_kept_by_void">Ditambah agar tidak minus setelah struk dibatalkan</string>
     <string name="hudhud_l_points_left">Sisa poin</string>
     <string name="hudhud_l_book_counted">Buku %1$s, terhitung %2$s</string>
     <string name="hudhud_l_refunded">Uang dikembalikan</string>
@@ -5302,7 +5302,7 @@
     <string name="hudhud_page_profile">Ketuk nama toko Anda di atas Beranda, lalu Profil. Di sana tulis nama, telepon, dan alamat toko, lalu tambahkan logo toko (atau buat dari nama toko), tanda tangan dan stempel Anda. Faktur, kartu nama, dan poster mencetaknya dari sana.</string>
     <string name="hudhud_page_greeting">Lainnya → Sapaan pagi. Sekali sehari Hudhud menyapa Anda di Beranda dan memberi tahu apa yang perlu Anda urus hari ini; matikan atau nyalakan di sana. Hanya di ponsel ini.</string>
     <string name="hudhud_page_duplicates">Lainnya → Pelanggan ganda. Ini mengelompokkan data yang mirip — nama mirip atau nomor telepon sama. Ketuk “Tinjau &amp; gabungkan” dan pilih data mana yang dipertahankan. Tidak ada yang digabung sampai Anda mengonfirmasi. Yang lain dipindahkan ke yang ini — seluruh buku, tagihan, cek, dan rencana cicilannya ikut serta. Tidak ada uang yang ditambah atau dikurangi. Periksa nama dan nomornya; dua orang berbeda bisa saja kebetulan sama salah satunya — lalu ketuk “Bukan data ganda”. Data yang digabungkan masuk ke tempat sampah, tetapi kosong: bukunya sudah pindah, jadi memulihkannya nanti hanya mengembalikan namanya, bukan salinan kedua dari saldo.</string>
-    <string name="hudhud_page_viewer">Lainnya → Ponsel pembantu (hanya lihat). Satu ponsel menulis buku. Ponsel lain hanya melihat. Di ponsel Anda, ketuk “Kirim salinan”. Kirim berkasnya lewat WhatsApp. Di ponsel pembantu, buka layar ini dan pilih “Buka berkas dari pemilik”. Mereka bisa melihat saldo dan menagih pembayaran, tetapi tidak bisa mengubah apa pun. Ambil salinan baru setiap pagi.</string>
+    <string name="hudhud_page_viewer">Lainnya → Ponsel pembantu (hanya lihat). Ponsel pembantu hanya melihat buku, tidak bisa menulis di dalamnya. Di ponsel Anda, ketuk “Kirim salinan”. Kirim berkasnya lewat WhatsApp. Di ponsel pembantu, buka layar ini dan pilih “Buka berkas dari pemilik”. Mereka bisa melihat saldo dan menagih pembayaran, tetapi tidak bisa mengubah apa pun. Ambil salinan baru setiap pagi.</string>
     <string name="hudhud_page_waris">Lainnya → Kunci Ahli Waris. Ketuk “Nyalakan”. Salinan terkunci buku Anda akan disimpan di server internet Innovation 313. Tak seorang pun di sana bisa membukanya: hanya ponsel ahli waris yang Anda tunjuk, dan hanya setelah masa tunggu. PIN Anda tidak pernah ada di dalamnya. Lalu ketuk “Tambah ahli waris” dan berikan kartunya. Ia hanya bisa meminta. Anda langsung diberi tahu dan bisa menolak. Hanya jika Anda tidak menolak dalam masa tunggu, ia mendapat salinan yang hanya bisa dibaca. Siapa pun yang memegang kartu bisa meminta. Berikan hanya kepada orang yang Anda percaya.</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="other">%1$d orang masih harus mengembalikan</item>
@@ -5439,7 +5439,7 @@
     <string name="hudhud_cheque_stale">Bertanggal %1$s: enam bulan lewat pada %2$s, bank bisa menolaknya</string>
     <string name="hudhud_cheque_rule">Cek berlaku enam bulan sejak tanggalnya (aturan cek kedaluwarsa State Bank of Pakistan).</string>
     <string name="hudhud_t_limit_room">Kredit yang masih bisa diambilnya</string>
-    <string name="hudhud_t_limit_advice">Naikkan batas kreditnya?</string>
+    <string name="hudhud_t_limit_advice">Naikkan batas utangnya?</string>
     <string name="hudhud_t_habit">Kebiasaan bayarnya</string>
     <string name="hudhud_limit_set_offer">Anda bisa menetapkan batas di halamannya.</string>
     <string name="hudhud_limit_over">Melewati batas sebesar %1$s</string>
@@ -5614,7 +5614,7 @@
     <string name="hudhud_kn_k405_exc">Bandingkan hanya yang sejenis: barang yang laku lambat, seperti pupuk grosir, berputar jauh lebih sedikit dalam setahun daripada yang cepat.</string>
     <string name="hudhud_kn_k406_title">Bantalan: rak kosong atau uang tertahan</string>
     <string name="hudhud_kn_k406_def">Bantalan stok tambahan melindungi dari pengiriman terlambat atau pekan yang ramai, tetapi setiap unit bantalan adalah uang yang tertahan di rak. Bantalan lebih besar berarti rak kosong lebih sedikit dan uang tertahan lebih banyak.</string>
-    <string name="hudhud_kn_k406_ex">Penjualan 10 per hari dan pengiriman 5 hari: pesan pada 50. Dengan bantalan 20 Anda memesan pada 70, dan sekitar 60.000 lebih banyak tertahan di stok dengan biaya 3.000 per unit.</string>
+    <string name="hudhud_kn_k406_ex">Penjualan 10 per hari dan pengiriman 5 hari: pesan pada 50. Dengan bantalan 20 Anda memesan pada 70, dan sekitar 60.000 lebih banyak tertahan di stok dengan harga pokok 3.000 per unit.</string>
     <string name="hudhud_kn_k406_exc">Barang yang laku dengan kecepatan stabil dan tiba tepat waktu butuh bantalan lebih kecil daripada yang tidak teratur.</string>
     <string name="hudhud_kn_k407_title">Hitung sedikit barang sesering mungkin</string>
     <string name="hudhud_kn_k407_def">Daripada menghitung seluruh toko setahun sekali, hitung beberapa barang setiap pekan secara bergilir, dan hitung barang yang cepat laku atau mahal lebih sering. Selidiki setiap selisih segera.</string>
@@ -5624,9 +5624,9 @@
     <string name="hudhud_kn_k408_def">Selisih stok adalah stok yang ada di buku tetapi tidak ada di rak: kerusakan, pencurian, pembusukan, atau salah catat. Hitung, bandingkan dengan buku, dan cari penyebabnya.</string>
     <string name="hudhud_kn_k408_ex">Awal 500 + beli 300 - jual 650 = 150 seharusnya; hasil hitung 140: 10 unit hilang dengan modal 200 per unit berarti rugi 2.000.</string>
     <string name="hudhud_kn_k408_exc">Periksa dulu penjualan dan pengiriman yang belum dicatat: selisihnya bisa jadi catatan yang terlewat, bukan kerugian.</string>
-    <string name="hudhud_kn_k409_title">Biaya terlama dulu atau biaya rata-rata</string>
-    <string name="hudhud_kn_k409_def">FIFO menghitung biaya penjualan dari pembelian paling lama; biaya rata-rata mencampur semua pembelian menjadi satu biaya per unit. Saat harga beli berubah, kedua aturan menunjukkan laba yang berbeda untuk penjualan yang sama.</string>
-    <string name="hudhud_kn_k409_ex">10 karung dibeli 3.000, lalu 10 lagi 3.300; 10 dijual 3.600 (36.000). Biaya FIFO 30.000, laba 6.000; biaya rata-rata 31.500 (3.150 per karung), laba 4.500.</string>
+    <string name="hudhud_kn_k409_title">Harga pokok terlama dulu atau harga pokok rata-rata</string>
+    <string name="hudhud_kn_k409_def">FIFO menghitung harga pokok penjualan dari pembelian paling lama; harga pokok rata-rata mencampur semua pembelian menjadi satu harga pokok per unit. Saat harga beli berubah, kedua aturan menunjukkan laba yang berbeda untuk penjualan yang sama.</string>
+    <string name="hudhud_kn_k409_ex">10 karung dibeli 3.000, lalu 10 lagi 3.300; 10 dijual 3.600 (36.000). Harga pokok FIFO 30.000, laba 6.000; harga pokok rata-rata 31.500 (3.150 per karung), laba 4.500.</string>
     <string name="hudhud_kn_k409_exc">Pilih satu aturan dan tetap gunakan: mengganti aturan antarbulan membuat bulan-bulan itu tidak bisa dibandingkan.</string>
     <string name="hudhud_kn_k410_title">Barang yang tidak boleh habis</string>
     <string name="hudhud_kn_k410_def">Kelompokkan barang menurut penjualannya. Barang A laku cepat dan tidak boleh habis, barang B diawasi, dan barang C lambat serta boleh dikurangi.</string>
@@ -5638,7 +5638,7 @@
     <string name="hudhud_kn_k411_exc">Angka Anda sendiri bergantung pada toko; lebih tinggi untuk barang yang cepat rusak atau kedaluwarsa.</string>
     <string name="hudhud_kn_k412_title">Stok untuk musim</string>
     <string name="hudhud_kn_k412_def">Untuk barang musiman, lihat berapa yang terjual pada musim-musim lalu, tentukan berapa yang disimpan dan hari terakhir memesan. Kehabisan menjelang akhir musim lebih baik daripada membawa barang ke musim berikutnya.</string>
-    <string name="hudhud_kn_k412_ex">Tiga musim terakhir terjual 120. 150, dan 130: rata-rata sekitar 133; simpan sekitar 135 dan berhenti memesan ulang pada hari batas.</string>
+    <string name="hudhud_kn_k412_ex">Tiga musim terakhir terjual 120, 150, dan 130: rata-rata sekitar 133; simpan sekitar 135 dan berhenti memesan ulang pada hari batas.</string>
     <string name="hudhud_kn_k412_exc">Barang yang cepat rusak atau kedaluwarsa tidak dapat dibawa ke musim depan.</string>
     <string name="hudhud_kn_k413_title">Barang mendekati tanggal kedaluwarsa</string>
     <string name="hudhud_kn_k413_def">Jual dulu barang yang mendekati tanggal kedaluwarsa. Barang yang sudah lewat kedaluwarsa harus diturunkan dari rak, disimpan terpisah, dan dicatat, tidak pernah dijual.</string>
@@ -5656,8 +5656,8 @@
     <string name="hudhud_kn_k509_def">Sebelum penjualan kredit pertama, sepakati syaratnya dan tuliskan: batas, jumlah hari, dan cara ia membayar. Untuk pelanggan baru, mintalah beberapa referensi dan hubungi mereka.</string>
     <string name="hudhud_kn_k509_ex">Pelanggan baru meminta barang 25.000 secara kredit: batas 20.000, bayar dalam 30 hari; 5.000 di atas batas dibayar tunai.</string>
     <string name="hudhud_kn_k509_exc">Untuk pelanggan tetap yang sudah dikenal baik, catatan tertulis singkat mungkin cukup.</string>
-    <string name="hudhud_kn_k510_title">Cek bertanggal mundur</string>
-    <string name="hudhud_kn_k510_def">Cek bertanggal mundur (post-dated) bertanggal setelah hari Anda menerimanya. Negotiable Instruments Act tidak menganggap cek tidak sah hanya karena bertanggal mundur.</string>
+    <string name="hudhud_kn_k510_title">Cek mundur</string>
+    <string name="hudhud_kn_k510_def">Cek mundur (post-dated) memuat tanggal yang lebih akhir daripada hari Anda menerimanya. Negotiable Instruments Act tidak menganggap cek tidak sah hanya karena tanggalnya belum tiba.</string>
     <string name="hudhud_kn_k510_ex">Cek 50.000 bertanggal 15 Februari diterima pada 1 Februari: catat sebagai menunggu dengan tanggalnya, dan anggap uangnya diterima hanya setelah cek itu cair.</string>
     <string name="hudhud_kn_k510_exc">Menyimpan cek terlalu lama sebelum diajukan dapat menimbulkan masalah: ajukan tepat waktu.</string>
     <string name="hudhud_kn_k511_title">Cek yang ditolak bank</string>
@@ -5733,14 +5733,14 @@
     <string name="audit_order_saved">Pesanan disimpan</string>
     <string name="audit_order_sent">Pesanan ditandai terkirim</string>
     <string name="audit_order_closed">Pesanan ditutup</string>
-    <string name="audit_held_dropped">Nota ditahan dihapus</string>
+    <string name="audit_held_dropped">Struk ditahan dihapus</string>
     <string name="audit_barcodes_given">Barcode toko diberikan ke produk</string>
     <string name="audit_doc_design">Desain dokumen diubah</string>
     <string name="audit_scheme_claimed">Klaim program ditandai diterima</string>
     <string name="audit_scheme_unclaimed">Tanda klaim program dihapus</string>
-    <string name="ticket_found_title">Ada nota yang belum selesai</string>
+    <string name="ticket_found_title">Ada struk yang belum selesai</string>
     <plurals name="ticket_found_text">
-        <item quantity="other">Nota ini masih terbuka saat aplikasi tertutup (%2$s). Isinya %1$d barang dan belum disimpan. Kembalikan ke kasir?</item>
+        <item quantity="other">Struk ini masih terbuka saat aplikasi tertutup (%2$s). Isinya %1$d barang dan belum disimpan. Kembalikan ke kasir?</item>
     </plurals>
     <string name="ticket_found_back">Kembalikan</string>
     <string name="ticket_found_drop">Buang</string>
@@ -5757,10 +5757,10 @@
     <string name="printer_anyway">Tetap cetak</string>
     <string name="receipt_reprint">Cetak ulang struk terakhir</string>
     <string name="receipt_copy_mark">SALINAN</string>
-    <string name="receipt_none_yet">Belum ada nota yang dibuat.</string>
+    <string name="receipt_none_yet">Belum ada struk yang dibuat.</string>
     <string name="pos_saved_no_receipt">Penjualan tersimpan. Struknya belum dapat dibaca sekarang: cetak lagi struk terakhir sebentar lagi.</string>
     <string name="pdf_copied_hint">PDF juga sudah disalin: klik di chat lalu tekan Ctrl+V. Jika tidak muncul, seret filenya ke sana.</string>
-    <string name="pdf_copy_file">Salin file</string>
+    <string name="pdf_copy_file">Salin berkas</string>
     <string name="pdf_file_copied">PDF sudah disalin. Tekan Ctrl+V di tempat tujuannya.</string>
     <string name="palette_title">Cari apa saja</string>
     <string name="palette_hint">Halaman, pelanggan, produk, atau tugas</string>
@@ -5774,7 +5774,7 @@
     <string name="labels_total">Total %1$d label</string>
     <string name="labels_roll_help">Pilih printer label di jendela berikutnya. Ukuran kertasnya harus sama dengan label.</string>
     <string name="labels_too_many">Terlalu banyak sekaligus. Paling banyak %1$d label.</string>
-    <string name="labels_no_code">Produk tanpa kode batang: %1$d. Labelnya dicetak tanpa garis.</string>
+    <string name="labels_no_code">Produk tanpa barcode: %1$d. Labelnya dicetak tanpa garis.</string>
     <string name="drop_unknown">Roshan Khata tidak bisa membaca berkas ini. Jatuhkan cadangan buku, atau daftar CSV pelanggan atau produk.</string>
     <string name="drop_one">Jatuhkan satu berkas saja sekaligus.</string>
     <string name="drop_title">Berkas yang dijatuhkan</string>
@@ -5827,7 +5827,7 @@
     <string name="hudhud_t_spent">Pengeluaran untuk apa saja</string>
     <string name="hudhud_spent_none">Tidak ada pengeluaran di buku kas pada waktu ini.</string>
     <string name="hudhud_spent_most">Paling banyak untuk %1$s: %2$s</string>
-    <string name="hudhud_spent_note">Ini hanya buku kas; gaji staf tidak termasuk.</string>
+    <string name="hudhud_spent_note">Ini hanya buku kas; gaji karyawan tidak termasuk.</string>
     <string name="hudhud_spent_rest">Sisanya</string>
     <string name="hudhud_t_average">Rata-rata penjualan</string>
     <string name="hudhud_average_from">Total penjualan %1$s, jumlah transaksi %2$s</string>
@@ -5837,7 +5837,7 @@
     <string name="hudhud_kn_after_discount">Setelah diskon %1$s harganya %2$s</string>
     <!-- HK 22 Dec 2026, small sums: end. -->
     <!-- HK 22 Dec 2026, what a figure rests on: begin. -->
-    <string name="hudhud_basis_profit">Ini untung sebelum pengeluaran: penjualan dikurangi modal barang.</string>
+    <string name="hudhud_basis_profit">Ini laba sebelum pengeluaran: penjualan dikurangi harga pokok barang.</string>
     <string name="hudhud_basis_sales">Penjualan tunai dan penjualan utang keduanya termasuk.</string>
     <string name="hudhud_basis_get">Utang Anda kepada orang lain belum dikurangi darinya.</string>
     <string name="hudhud_basis_give">Piutang Anda dari orang lain belum dikurangi darinya.</string>
@@ -5845,34 +5845,34 @@
     <!-- HK 22 Dec 2026, module 9, the app's own figures: begin. -->
     <string name="hudhud_kn_k901_title">Saldo bersih di aplikasi ini</string>
     <string name="hudhud_kn_k901_def">Saldo bersih adalah semua yang akan Anda terima dikurangi semua yang harus Anda bayar, pelanggan dan pemasok digabung. Saldo awal juga termasuk.</string>
-    <string name="hudhud_kn_k901_ex">Akan diterima 50,000 dan harus dibayar 20,000: bersih 30,000 akan diterima.</string>
+    <string name="hudhud_kn_k901_ex">Akan diterima 50.000 dan harus dibayar 20.000: bersih 30.000 akan diterima.</string>
     <string name="hudhud_kn_k902_title">Akan diterima dan harus dibayar</string>
     <string name="hudhud_kn_k902_def">Akan diterima menjumlahkan semua pihak yang berutang kepada Anda. Harus dibayar menjumlahkan semua pihak yang Anda utangi. Pihak bersaldo nol tidak masuk keduanya.</string>
-    <string name="hudhud_kn_k902_ex">Aslam berutang 30,000 dan Bilal 20,000: akan diterima 50,000. Anda berutang 20,000 ke satu pemasok: harus dibayar 20,000.</string>
+    <string name="hudhud_kn_k902_ex">Aslam berutang 30.000 dan Bilal 20.000: akan diterima 50.000. Anda berutang 20.000 ke satu pemasok: harus dibayar 20.000.</string>
     <string name="hudhud_kn_k903_title">Saldo satu orang</string>
     <string name="hudhud_kn_k903_def">Saldo satu orang adalah yang Anda beri dikurangi yang Anda terima, dari semua catatannya. Kartu selalu menyebut sisinya: akan diterima atau harus dibayar.</string>
-    <string name="hudhud_kn_k903_ex">Anda memberi Aslam barang 12,000 dan menerima 5,000 darinya: 7,000 akan diterima.</string>
+    <string name="hudhud_kn_k903_ex">Anda memberi Aslam barang 12.000 dan menerima 5.000 darinya: 7.000 akan diterima.</string>
     <string name="hudhud_kn_k903_exc">Jika dua orang bernama sama, aplikasi bertanya yang mana; tidak menebak.</string>
     <string name="hudhud_kn_k904_title">Saldo berjalan</string>
     <string name="hudhud_kn_k904_def">Saldo hanya berubah lewat catatan: setiap Saya beri atau Saya terima menggesernya satu langkah. Saldo berjalan adalah saldo setelah tiap catatan, jadi terlihat hari mana yang mengubahnya.</string>
-    <string name="hudhud_kn_k904_ex">Akan diterima 7,000, lalu Saya Terima 2,000: saldo setelah catatan itu 5,000.</string>
+    <string name="hudhud_kn_k904_ex">Akan diterima 7.000, lalu Saya Terima 2.000: saldo setelah catatan itu 5.000.</string>
     <string name="hudhud_kn_k905_title">Cara aplikasi ini menghitung untung</string>
-    <string name="hudhud_kn_k905_def">Untung di halaman Analisis Penjualan dan di jawaban ini = harga barang terjual (setelah diskon dan pembulatan, tanpa pajak) dikurangi modalnya. Pengeluaran belum dikurangi: “Setelah pengeluaran” di bawahnya adalah sisa setelah pengeluaran buku kas dan gaji staf.</string>
-    <string name="hudhud_kn_k905_ex">Penjualan 180,000 - modal 118,000 = untung 62,000. Pengeluaran 20,800: setelah pengeluaran 41,200.</string>
+    <string name="hudhud_kn_k905_def">Untung di halaman Analisis Penjualan dan di jawaban ini = harga barang terjual (setelah diskon dan pembulatan, tanpa pajak) dikurangi modalnya. Pengeluaran belum dikurangi: “Setelah pengeluaran” di bawahnya adalah sisa setelah pengeluaran buku kas dan gaji karyawan.</string>
+    <string name="hudhud_kn_k905_ex">Penjualan 180.000 - modal 118.000 = untung 62.000. Pengeluaran 20.800: setelah pengeluaran 41.200.</string>
     <string name="hudhud_kn_k905_exc">Barang gratis tidak menghasilkan uang, jadi modalnya mengurangi untung. Barang yang modalnya tidak diketahui, dan penjualan yang ditulis jumlah uangnya saja tanpa barang, tidak dihitung.</string>
     <string name="hudhud_kn_k906_title">Untung di laporan penjualan</string>
-    <string name="hudhud_kn_k906_def">Laporan penjualan menampilkan dua untung. Laba kotor adalah penjualan tanpa pajak dikurangi modal barang. Laba bersih adalah sisanya setelah pengeluaran buku kas dan gaji staf.</string>
-    <string name="hudhud_kn_k906_ex">Penjualan 180,000, modal 118,000: laba kotor 62,000. Pengeluaran 20,800: laba bersih 41,200.</string>
+    <string name="hudhud_kn_k906_def">Laporan penjualan menampilkan dua untung. Laba kotor adalah penjualan tanpa pajak dikurangi modal barang. Laba bersih adalah sisanya setelah pengeluaran buku kas dan gaji karyawan.</string>
+    <string name="hudhud_kn_k906_ex">Penjualan 180.000, modal 118.000: laba kotor 62.000. Pengeluaran 20.800: laba bersih 41.200.</string>
     <string name="hudhud_kn_k907_title">Untung tampil sebagai garis</string>
     <string name="hudhud_kn_k907_def">Di laporan penjualan, laba bersih tampil sebagai garis sampai modal semua barang yang terjual pada hari-hari itu diketahui, karena untung tebakan akan salah. Laba kotor dihitung dari barang yang modalnya diketahui, dan menjadi garis hanya bila tidak ada satu pun yang diketahui.</string>
     <string name="hudhud_kn_k907_ex">10 barang terjual dan modal 1 barang tidak ditulis: laba kotor dari 9 barang lainnya, laba bersih berupa garis.</string>
-    <string name="hudhud_kn_k907_exc">Tulis harga modal pada produknya: penjualan di buku utang langsung memakainya, tetapi nota kasir tetap memakai modal pada harinya. Penjualan tanpa barang tertulis tidak punya modal, jadi garisnya tetap ada.</string>
+    <string name="hudhud_kn_k907_exc">Tulis harga modal pada produknya: penjualan di buku utang langsung memakainya, tetapi struk kasir tetap memakai modal pada harinya. Penjualan tanpa barang tertulis tidak punya modal, jadi garisnya tetap ada.</string>
     <string name="hudhud_kn_k908_title">Pengeluaran mana yang mengurangi untung</string>
-    <string name="hudhud_kn_k908_def">Pengeluaran dikurangi pada “Setelah pengeluaran” di Analisis Penjualan dan pada laba bersih laporan penjualan. Dua hal dihitung: pengeluaran yang ditulis di buku kas dan yang dibayar ke staf. Uang yang dikembalikan untuk barang retur di kasir bukan pengeluaran.</string>
-    <string name="hudhud_kn_k908_ex">Sewa 15,000 di buku kas dan 5,800 dibayar ke staf: 20,800 dikurangi.</string>
+    <string name="hudhud_kn_k908_def">Pengeluaran dikurangi pada “Setelah pengeluaran” di Analisis Penjualan dan pada laba bersih laporan penjualan. Dua hal dihitung: pengeluaran yang ditulis di buku kas dan yang dibayar ke karyawan. Uang yang dikembalikan untuk barang retur di kasir bukan pengeluaran.</string>
+    <string name="hudhud_kn_k908_ex">Sewa 15.000 di buku kas dan 5.800 dibayar ke karyawan: 20.800 dikurangi.</string>
     <string name="hudhud_kn_k909_title">Cara menghitung nilai stok</string>
     <string name="hudhud_kn_k909_def">Nilai stok = jumlah tiap produk di rak dikali modalnya, lalu dijumlahkan. Modalnya adalah harga modal yang Anda tulis, atau rata-rata harga beli Anda. Bukan harga jual.</string>
-    <string name="hudhud_kn_k909_ex">40 karung dengan modal 3,000 per karung: nilainya 120,000.</string>
+    <string name="hudhud_kn_k909_ex">40 karung dengan modal 3.000 per karung: nilainya 120.000.</string>
     <string name="hudhud_kn_k909_exc">Produk tanpa modal dan tanpa harga beli tidak masuk jumlah. Stok di bawah nol dihitung nol.</string>
     <string name="hudhud_kn_k910_title">Berapa hari stok akan cukup</string>
     <string name="hudhud_kn_k910_def">Perkiraan: stok yang ada dibagi rata-rata penjualan per hari selama 30 hari terakhir. Buku yang lebih baru memakai jumlah harinya sendiri. Bila penjualan makin cepat atau lambat, harinya ikut berubah.</string>
@@ -5886,17 +5886,17 @@
     <string name="hudhud_kn_k912_ex">Hari ini 10 Maret: cek menunggu bertanggal 8 Maret sudah jatuh tempo; yang 15 Maret belum.</string>
     <string name="hudhud_kn_k913_title">Kapan cek mengubah saldo</string>
     <string name="hudhud_kn_k913_def">Mencatat cek tidak mengubah saldo. Baru ketika Anda menandainya cair, satu catatan ditulis di buku, sekali saja.</string>
-    <string name="hudhud_kn_k913_ex">Akan diterima 50,000 dan ada cek 20,000 darinya: tetap 50,000. Tandai cair: 30,000.</string>
+    <string name="hudhud_kn_k913_ex">Akan diterima 50.000 dan ada cek 20.000 darinya: tetap 50.000. Tandai cair: 30.000.</string>
     <string name="hudhud_kn_k913_exc">Cek yang ditolak atau dibatalkan membiarkan saldo seperti semula.</string>
     <string name="hudhud_kn_k914_title">Hitungan rencana cicilan</string>
     <string name="hudhud_kn_k914_def">Rencana cicilan menunjukkan yang sudah dibayar dan sisa dari totalnya. Rencana itu sendiri tidak mengubah saldo; tiap cicilan yang diterima adalah satu pembayaran di buku.</string>
-    <string name="hudhud_kn_k914_ex">Rencana 20,000, sudah dibayar 5,000: sisa 15,000.</string>
+    <string name="hudhud_kn_k914_ex">Rencana 20.000, sudah dibayar 5.000: sisa 15.000.</string>
     <string name="hudhud_kn_k915_title">Rencana cicilan jatuh tempo</string>
     <string name="hudhud_kn_k915_def">Rencana jatuh tempo bila tanggal berikutnya hari ini atau sebelumnya dan masih ada sisa. Rencana tanpa tanggal, atau yang sudah lunas, tidak dihitung jatuh tempo.</string>
-    <string name="hudhud_kn_k915_ex">Tanggal berikutnya 5 Maret, hari ini 6 Maret, sisa 2,000: rencana itu jatuh tempo.</string>
+    <string name="hudhud_kn_k915_ex">Tanggal berikutnya 5 Maret, hari ini 6 Maret, sisa 2.000: rencana itu jatuh tempo.</string>
     <string name="hudhud_kn_k916_title">Cara umur piutang dihitung</string>
     <string name="hudhud_kn_k916_def">Utang yang masih tersisa dibagi empat kelompok umur: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Tiap pembayaran melunasi yang paling lama dulu. Yang harus Anda bayar ada di halaman yang sama, dalam daftar sendiri.</string>
-    <string name="hudhud_kn_k916_ex">Ia berutang 10,000 sejak 70 hari lalu dan 5,000 sejak 10 hari lalu, lalu membayar 4,000: tersisa 6,000 di 61 sampai 90 dan 5,000 di 0 sampai 30.</string>
+    <string name="hudhud_kn_k916_ex">Ia berutang 10.000 sejak 70 hari lalu dan 5.000 sejak 10 hari lalu, lalu membayar 4.000: tersisa 6.000 di 61 sampai 90 dan 5.000 di 0 sampai 30.</string>
     <string name="hudhud_kn_k917_title">Cara kerja Radar Pembayaran</string>
     <string name="hudhud_kn_k917_def">Perkiraan dari buku saja: melihat berapa hari utang terakhir pelanggan kembali, paling sedikit 3 dan paling banyak 12, lalu membandingkannya dengan hari yang biasa di toko Anda. Berapa lama utang tertua menunggu dan hari yang dijanjikannya juga dilihat.</string>
     <string name="hudhud_kn_k917_ex">3 utang terakhirnya kembali dalam 10, 12, dan 14 hari: biasanya 12 hari. Kebiasaan toko Anda 20, jadi ia membayar tepat waktu.</string>
@@ -5906,48 +5906,48 @@
     <string name="hudhud_kn_k918_ex">Ia biasanya membayar tiap 20 hari dan kini sudah 35 hari: ia dihitung.</string>
     <string name="hudhud_kn_k919_title">Porsi satu orang dalam piutang</string>
     <string name="hudhud_kn_k919_def">Piutang terbesar pada satu orang sebagai porsi dari seluruh piutang Anda. Porsi besar berarti banyak uang Anda bergantung pada satu orang.</string>
-    <string name="hudhud_kn_k919_ex">40,000 dari 100,000 ada pada satu orang: porsinya 40 persen.</string>
+    <string name="hudhud_kn_k919_ex">40.000 dari 100.000 ada pada satu orang: porsinya 40 persen.</string>
     <string name="hudhud_kn_k920_title">Berapa seharusnya di laci</string>
-    <string name="hudhud_kn_k920_def">Hitungan terakhir, ditambah uang tunai yang masuk sejak itu, dikurangi yang keluar: buku kas, kasir, catatan buku utang yang ditandai Tunai, serta tagihan dan staf yang dibayar tunai.</string>
-    <string name="hudhud_kn_k920_ex">Hitungan terakhir 20,000, tunai masuk 15,000, tunai keluar 5,000: seharusnya ada 30,000.</string>
+    <string name="hudhud_kn_k920_def">Hitungan terakhir, ditambah uang tunai yang masuk sejak itu, dikurangi yang keluar: buku kas, kasir, catatan buku utang yang ditandai Tunai, serta tagihan dan karyawan yang dibayar tunai.</string>
+    <string name="hudhud_kn_k920_ex">Hitungan terakhir 20.000, tunai masuk 15.000, tunai keluar 5.000: seharusnya ada 30.000.</string>
     <string name="hudhud_kn_k920_exc">Uang lewat bank, dompet, atau cek tidak ada di laci. Bila belum pernah dihitung, hitungannya mulai dari awal hari kerja.</string>
     <string name="hudhud_kn_k921_title">Laci kurang atau lebih</string>
     <string name="hudhud_kn_k921_def">Selisih adalah yang Anda hitung dikurangi yang ada di buku. Di bawah nol berarti laci kurang; di atas nol berarti lebih.</string>
-    <string name="hudhud_kn_k921_ex">Dihitung 41,700, menurut buku 44,000: kurang 2,300.</string>
+    <string name="hudhud_kn_k921_ex">Dihitung 41.700, menurut buku 44.000: kurang 2.300.</string>
     <string name="hudhud_kn_k921_exc">Aplikasi tidak tahu sebabnya. Periksa dulu pengeluaran atau pembayaran yang belum ditulis.</string>
     <string name="hudhud_kn_k922_title">Masuk, keluar, dan bersih buku kas</string>
     <string name="hudhud_kn_k922_def">Uang masuk dan uang keluar dijumlahkan; bersih adalah masuk dikurangi keluar. Halaman Buku Kas menampilkan seluruh buku; tanyakan di sini untuk satu hari, minggu, atau bulan. Utang di buku utang tidak termasuk.</string>
-    <string name="hudhud_kn_k922_ex">Masuk 40,000, keluar 25,000: bersih 15,000.</string>
+    <string name="hudhud_kn_k922_ex">Masuk 40.000, keluar 25.000: bersih 15.000.</string>
     <string name="hudhud_kn_k923_title">Cara utang ke pemasok dihitung</string>
     <string name="hudhud_kn_k923_def">Asalnya dari buku tiap pemasok: barang yang diambil secara utang menambahnya, yang Anda bayar menguranginya. Tagihan yang langsung dibayar tunai atau lewat bank tidak menyisakan utang.</string>
-    <string name="hudhud_kn_k923_ex">Barang 50,000 secara utang dan 30,000 dibayar: 20,000 harus dibayar.</string>
+    <string name="hudhud_kn_k923_ex">Barang 50.000 secara utang dan 30.000 dibayar: 20.000 harus dibayar.</string>
     <string name="hudhud_kn_k923_exc">Pemasok yang sudah Anda bayar di muka tidak masuk jumlah ini.</string>
     <string name="hudhud_kn_k924_title">Pesanan pembelian dan tagihan pemasok</string>
     <string name="hudhud_kn_k924_def">Pesanan hanyalah yang Anda minta: tidak mengubah stok atau saldo. Saat barang tiba dan Anda menandainya diterima, satu tagihan pemasok dibuat darinya, sekali saja.</string>
     <string name="hudhud_kn_k924_ex">Anda memesan 50 karung dan 45 datang: tagihannya untuk 45 karung.</string>
     <string name="hudhud_kn_k925_title">Hitungan poin</string>
-    <string name="hudhud_kn_k925_def">Nota kasir pelanggan yang punya akun mendapat poin sesuai tarif yang ditetapkan toko Anda. Poin yang dipakai berkurang, dan poin barang retur ditarik kembali. Nilainya juga mengikuti tarif toko. Poin bukan utang.</string>
-    <string name="hudhud_kn_k925_ex">2 poin untuk setiap 100: nota 1,500 mendapat 30 poin.</string>
+    <string name="hudhud_kn_k925_def">Struk kasir pelanggan yang punya akun mendapat poin sesuai tarif yang ditetapkan toko Anda. Poin yang dipakai berkurang, dan poin barang retur ditarik kembali. Nilainya juga mengikuti tarif toko. Poin bukan utang.</string>
+    <string name="hudhud_kn_k925_ex">2 poin untuk setiap 100: struk 1.500 mendapat 30 poin.</string>
     <string name="hudhud_kn_k926_title">Hitungan retur</string>
-    <string name="hudhud_kn_k926_def">Barang retur dari nota kasir dikreditkan dengan harga yang benar-benar dibayar, setelah diskon. Tidak bisa mengembalikan lebih dari yang terjual di baris itu.</string>
-    <string name="hudhud_kn_k926_ex">2 karung seharga 1,000 dengan diskon nota 200: tiap karung dibayar 900, jadi satu karung kembali bernilai 900.</string>
+    <string name="hudhud_kn_k926_def">Barang retur dari struk kasir dikreditkan dengan harga yang benar-benar dibayar, setelah diskon. Tidak bisa mengembalikan lebih dari yang terjual di baris itu.</string>
+    <string name="hudhud_kn_k926_ex">2 karung seharga 1.000 dengan diskon struk 200: tiap karung dibayar 900, jadi satu karung kembali bernilai 900.</string>
     <string name="hudhud_kn_k927_title">Cara gaji sebulan dihitung</string>
     <string name="hudhud_kn_k927_def">Upah = gaji dikali hari kerja, dibagi jumlah hari dalam bulan. Setengah hari dihitung setengah; cuti berbayar dan hari tanpa tanda dihitung bekerja. Sisa = upah dikurangi uang muka dan gaji yang sudah dibayar bulan itu.</string>
-    <string name="hudhud_kn_k927_ex">Gaji 30,000, sebulan 30 hari, 2 absen: diperoleh 28,000; kasbon 5,000: sisa 23,000.</string>
+    <string name="hudhud_kn_k927_ex">Gaji 30.000, sebulan 30 hari, 2 absen: diperoleh 28.000; kasbon 5.000: sisa 23.000.</string>
     <string name="hudhud_kn_k928_title">Perkiraan kas 30 hari ke depan</string>
     <string name="hudhud_kn_k928_def">Perkiraan dari tanggal yang Anda tulis: cek, cicilan, hari janji pelanggan, dan tagihan pemasok. Kekurangan berarti sampai minggu itu lebih banyak keluar daripada masuk.</string>
-    <string name="hudhud_kn_k928_ex">Sampai minggu itu 20,000 akan masuk dan 35,000 keluar: kekurangan 15,000.</string>
+    <string name="hudhud_kn_k928_ex">Sampai minggu itu 20.000 akan masuk dan 35.000 keluar: kekurangan 15.000.</string>
     <string name="hudhud_kn_k928_exc">Yang tidak ditulis dengan tanggal tidak termasuk, dan janji yang harinya sudah lewat tidak dihitung.</string>
     <string name="hudhud_kn_k929_title">Bulan ini dibanding bulan lalu</string>
     <string name="hudhud_kn_k929_def">Bulan ini sejauh ini dibandingkan dengan jumlah hari yang sama di bulan lalu, bukan sebulan penuh, supaya adil.</string>
     <string name="hudhud_kn_k929_ex">Pada 10 Maret, 1 sampai 10 Maret dibandingkan dengan 1 sampai 10 Februari.</string>
     <string name="hudhud_kn_k930_title">Tempat Sampah dan jumlah total</string>
     <string name="hudhud_kn_k930_def">Catatan, pihak, atau cek di Tempat Sampah tidak masuk saldo atau jumlah uang mana pun, dan barang yang dijual dalam catatan itu dihitung kembali ke stok. Pulihkan dan ia dihitung lagi.</string>
-    <string name="hudhud_kn_k930_ex">Penjualan 5,000 masuk Tempat Sampah: saldonya berkurang 5,000. Dipulihkan: bertambah 5,000 lagi.</string>
-    <string name="hudhud_kn_k930_exc">Pelanggan yang punya nota kasir tidak masuk Tempat Sampah sebelum nota itu dibatalkan.</string>
+    <string name="hudhud_kn_k930_ex">Penjualan 5.000 masuk Tempat Sampah: saldonya berkurang 5.000. Dipulihkan: bertambah 5.000 lagi.</string>
+    <string name="hudhud_kn_k930_exc">Pelanggan yang punya struk kasir tidak masuk Tempat Sampah sebelum struk itu dibatalkan.</string>
     <string name="hudhud_kn_k931_title">Apa yang diberitahukan lonceng</string>
     <string name="hudhud_kn_k931_def">Lonceng menyebut yang perlu perhatian Anda: cek dan cicilan jatuh tempo, tagihan pemasok yang segera jatuh tempo, batch hampir kedaluwarsa, stok rendah, pelanggan yang telat bayar, laci kemarin yang belum dihitung, dan kekurangan kas di depan. Di ponsel ia juga mengingatkan cadangan data.</string>
-    <string name="hudhud_kn_k931_ex">Hari ini cek 20,000 jatuh tempo dan stok 2 produk rendah: lonceng berisi dua baris.</string>
+    <string name="hudhud_kn_k931_ex">Hari ini cek 20.000 jatuh tempo dan stok 2 produk rendah: lonceng berisi dua baris.</string>
     <string name="hudhud_kn_k932_title">Perkiraan dan angka tercatat</string>
     <string name="hudhud_kn_k932_def">Saldo, penjualan, atau jumlah kas dijumlahkan dari yang Anda tulis. Perkiraan berasal dari pola hari yang lalu: berapa lama stok cukup, kapan pelanggan mungkin membayar, 30 hari ke depan. Ini membantu keputusan, bukan janji.</string>
     <string name="hudhud_kn_k932_ex">40 karung di rak dijumlahkan dari buku Anda; “cukup 20 hari” adalah perkiraan.</string>
@@ -5955,9 +5955,9 @@
     <string name="muhar_proof_merged">Tersegel. Sejak itu pelanggan digabung dengan catatan lain; tidak ada hal lain dari catatan ini yang berubah.</string>
     <string name="zone_title">Zona waktu</string>
     <string name="zone_note">Periksa zona waktu: hari di buku Anda memakai %1$s, perangkat ini memakai %2$s. Tanggal bisa tampil maju atau mundur satu hari.</string>
-    <string name="zone_body">Hari di buku Anda ditulis menurut %1$s. Perangkat ini sekarang memakai %2$s, jadi hari cek, cicilan, atau kehadiran bisa tampil maju atau mundur satu hari. Tidak ada catatan atau jumlah yang berubah.\n\nJika setelannya salah, perbaiki di setelan tanggal dan waktu perangkat. Jika Anda memang pindah, pilih “Ini sudah benar”.</string>
+    <string name="zone_body">Hari di buku Anda ditulis menurut %1$s. Perangkat ini sekarang memakai %2$s, jadi tanggal yang tertulis di tagihan atau faktur bisa tampil maju atau mundur satu hari. Hari jatuh tempo cek, cicilan, dan tagihan tetap benar. Tidak ada catatan atau jumlah yang berubah.\n\nJika setelannya salah, perbaiki di setelan tanggal dan waktu perangkat. Jika Anda memang pindah, pilih “Ini sudah benar”.</string>
     <string name="zone_ok">Ini sudah benar</string>
-    <string name="zone_settings">Setelan tanggal dan waktu</string>
+    <string name="zone_settings">Pengaturan tanggal dan waktu</string>
     <string name="invoice_khata_note">Uang yang dibayar kemudian di buku utang tidak mengubah faktur ini.</string>
     <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
     <string name="promo_message_plain">Halo %1$s. %2$s sudah tersedia lagi di toko kami. Beri tahu kami jika Anda membutuhkannya.</string>
@@ -5989,7 +5989,7 @@
     <string name="audit_phone_changed">Nomor telepon diubah</string>
     <string name="access_owner_pin_exists">Buku ini sudah punya PIN pemilik. Tidak ada yang diubah. Buka lagi dan ketik PIN itu dulu.</string>
     <string name="viewer_photos_unread">Foto tidak bisa dibaca, jadi salinan ini dikirim tanpa foto.</string>
-    <string name="zone_settings_failed">Setelan tanggal ponsel tidak terbuka. Buka Setelan sendiri dan cari Tanggal dan waktu.</string>
+    <string name="zone_settings_failed">Pengaturan tanggal ponsel tidak terbuka. Buka Pengaturan sendiri dan cari Tanggal dan waktu.</string>
     <string name="poster_heading_cut">Judul terlalu panjang untuk desain ini: bagian akhirnya tidak ada di poster. Buat lebih pendek.</string>
     <string name="poster_address_cut">Alamat toko terlalu panjang untuk poster: bagian akhirnya tidak akan tercetak. Pendekkan di Profil Usaha.</string>
     <string name="biz_card_lines_left_out">Desain ini tidak muat untuk semua baris Anda: sebagian tidak ada di kartu. Pilih desain lain atau pendekkan satu baris.</string>
@@ -6021,4 +6021,88 @@
     <string name="routine_counted">Laci sudah dihitung</string>
     <string name="routine_next">Berikutnya: %1$s</string>
     <string name="staff_slip_open">Slip gaji</string>
+    <string name="tools_title">Alat toko</string>
+    <string name="tools_help">Nyalakan yang dibutuhkan toko Anda. Yang mati hanya disembunyikan; catatan tidak hilang.</string>
+    <string name="tool_services">Jasa (pekerjaan, bukan stok)</string>
+    <string name="tool_services_help">Jahit, servis, potong rambut: dijual seperti barang, tidak dihitung stok.</string>
+    <string name="tool_jobs">Kartu servis</string>
+    <string name="tool_jobs_help">Barang yang diterima untuk dikerjakan, dengan hari janji dan uang muka.</string>
+    <string name="tool_serials">IMEI / nomor seri dan garansi</string>
+    <string name="tool_serials_help">Tulis nomor tiap barang di nota dan cari nanti siapa pembelinya.</string>
+    <string name="tool_tiers">Harga grosir dan agen</string>
+    <string name="tool_tiers_help">Tiap pelanggan bisa punya daftar harga sendiri.</string>
+    <string name="tool_variants">Ukuran dan warna</string>
+    <string name="tool_variants_help">Buat semua ukuran dan warna satu barang sekaligus, masing-masing dengan stoknya.</string>
+    <string name="tool_commission">Komisi karyawan</string>
+    <string name="tool_commission_help">Persen dari penjualan tiap karyawan, ditambahkan ke slip gaji.</string>
+    <string name="product_is_service">Ini jasa (tanpa stok)</string>
+    <string name="price_wholesale">Harga grosir</string>
+    <string name="price_dealer">Harga agen</string>
+    <string name="price_tiers_help">Jika kosong, dipakai harga biasa.</string>
+    <string name="warranty_months">Garansi (bulan)</string>
+    <string name="party_price_list">Daftar harga</string>
+    <string name="tier_retail">Biasa</string>
+    <string name="tier_wholesale">Grosir</string>
+    <string name="tier_dealer">Agen</string>
+    <string name="serial_label">IMEI / nomor seri</string>
+    <string name="serial_help">Satu nomor di tiap baris</string>
+    <string name="serial_find">Cari dengan IMEI / nomor seri</string>
+    <string name="serial_find_hint">Nomornya, atau 4 karakter terakhir atau lebih</string>
+    <string name="serial_none">Tidak ada barang bernomor ini yang terjual</string>
+    <string name="serial_sold_on">Terjual %1$s · %2$s</string>
+    <string name="serial_back_on">Kembali %1$s · %2$s</string>
+    <string name="warranty_till">Garansi sampai %1$s</string>
+    <string name="warranty_over">Garansi habis %1$s</string>
+    <string name="warranty_none">Tanpa garansi</string>
+    <string name="serial_sold_before">%1$s sudah terjual di %2$s (%3$s). Jual lagi?</string>
+    <string name="serial_sell_again">Jual lagi</string>
+    <string name="pos_err_serials_over">Satu baris punya nomor lebih banyak dari barang</string>
+    <string name="pos_err_serial_twice">Satu nomor tertulis dua kali</string>
+    <string name="return_which">Barang mana yang kembali?</string>
+    <string name="pos_err_serial_back">Pilih nomor yang kembali, sebanyak barangnya</string>
+    <string name="pos_sold_by">Dijual oleh</string>
+    <string name="pos_sold_by_none">Tidak ada</string>
+    <string name="staff_commission">Komisi penjualan (persen)</string>
+    <string name="staff_commission_help">Dihitung pada nota kasir yang memilih karyawan ini di Dijual oleh.</string>
+    <string name="staff_commission_line">Komisi penjualan: %1$s</string>
+    <string name="job_new">Kartu servis baru</string>
+    <string name="job_item">Barang yang diterima</string>
+    <string name="job_fault">Kerusakan atau pekerjaan</string>
+    <string name="job_due">Hari dijanjikan</string>
+    <string name="job_due_none">Hari belum dipilih</string>
+    <string name="job_lines">Suku cadang dan ongkos</string>
+    <string name="job_advance">Uang muka diterima sekarang</string>
+    <string name="job_advance_help">Uang muka dicatat di buku pelanggan. Nama baru ditambahkan ke pelanggan Anda.</string>
+    <string name="job_advance_has">Uang muka diterima: %1$s</string>
+    <string name="job_to_collect">Sisa yang ditagih</string>
+    <string name="job_worker">Karyawan</string>
+    <string name="job_state_received">Diterima</string>
+    <string name="job_state_working">Dikerjakan</string>
+    <string name="job_state_ready">Siap</string>
+    <string name="job_state_closed">Dikembalikan tanpa nota</string>
+    <string name="job_billed">Sudah dinotakan · %1$s</string>
+    <string name="job_late">Terlambat</string>
+    <string name="job_make_bill">Buat nota</string>
+    <string name="job_share">Bagikan slip</string>
+    <string name="job_none">Belum ada kartu servis</string>
+    <string name="job_delete_ask">Hapus kartu servis ini? Uang muka tetap di buku pelanggan.</string>
+    <string name="job_err_item">Tulis barang yang diterima</string>
+    <string name="job_err_customer">Tulis nama pelanggan</string>
+    <string name="job_err_line">Periksa jumlah dan harga tiap baris</string>
+    <string name="job_err_advance">Periksa uang muka</string>
+    <string name="job_err_gone">Kartu servis ini sudah dinotakan atau dihapus</string>
+    <string name="job_ready_msg">%1$s Anda sudah siap.</string>
+    <string name="job_filter_open">Terbuka</string>
+    <string name="job_filter_all">Semua</string>
+    <string name="job_bill_of">Nota untuk servis %1$s</string>
+    <string name="variants_make">Buat ukuran dan warna</string>
+    <string name="variants_sizes">Ukuran, dengan koma (S, M, L)</string>
+    <string name="variants_colours">Warna, dengan koma</string>
+    <string name="variants_will">Barang yang dibuat: %1$s</string>
+    <string name="variants_made">Barang dibuat: %1$s</string>
+    <string name="variants_left">Sudah ada di produk: %1$s</string>
+    <string name="variants_too_many">Paling banyak %1$s sekali buat</string>
+    <string name="audit_job_saved">Kartu servis disimpan</string>
+    <string name="audit_job_state">Kartu servis berlanjut</string>
+    <string name="audit_job_deleted">Kartu servis dihapus</string>
 </resources>

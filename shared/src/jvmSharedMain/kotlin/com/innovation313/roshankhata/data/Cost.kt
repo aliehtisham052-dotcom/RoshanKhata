@@ -91,6 +91,8 @@ object Cost {
      */
     inline fun rule(product: Product, purchases: () -> List<Purchase>, newestFirst: () -> List<Purchase>): Double? {
         product.costPrice?.let { return it }
+        // Work costs what the owner says it does, and nothing when he says nothing: a haircut's price is earned whole (schema 47).
+        if (product.isService) return 0.0
         average(product, purchases())?.let { return it }
         return lastInOwnUnit(product, newestFirst())
     }

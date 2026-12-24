@@ -1,0 +1,10 @@
+*.BackupCodecDesktopTest
+*.BackupEveryColumnTest
+*.CounterReviewTest
+*.HeldTicketSyncTest
+*.LiveSyncTest
+*.Schema45Test
+*.Schema46Test
+*.Schema47Test
+*.TradeGateSourceTest
+*.TradeToolsBookTest

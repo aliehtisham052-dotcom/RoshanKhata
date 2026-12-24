@@ -188,7 +188,8 @@ object Stock {
      * walk-ins), married here. The one call every stock screen makes.
      */
     suspend fun of(dao: KhataDao): List<ProductStock> = combine(
-        products = dao.productsOnce(),
+        // Work is sold and never on a shelf (schema 47): left out here, no list, count, value, order or warning meets it.
+        products = dao.productsOnce().filter { !it.isService },
         // One row per product AND unit (schema 36), so a pack converts and a stray unit shows.
         bought = dao.boughtPerProductUnit(),
         sold = dao.soldPerProductUnit(),

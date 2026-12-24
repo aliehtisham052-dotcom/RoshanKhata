@@ -45,6 +45,7 @@ class Schema45Test {
             // version written back.
             BundledSQLiteDriver().open(file.absolutePath).let { c ->
                 try {
+                    for ((table, cols) in Schema47.newColumns) for (col in cols) c.execSQL("ALTER TABLE $table DROP COLUMN $col")
                     for (idx in Schema46.newIndices) c.execSQL("DROP INDEX IF EXISTS `$idx`")
                     for ((table, cols) in Schema46.newColumns) for (col in cols) c.execSQL("ALTER TABLE $table DROP COLUMN $col")
                     c.execSQL("ALTER TABLE transactions DROP COLUMN entryKind")

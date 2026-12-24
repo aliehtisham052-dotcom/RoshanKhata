@@ -30,7 +30,7 @@ column	dismissed_duplicates	STRUCT	cols=partyIdsKey,dismissedAt	why=remembers th
 column	entry_items	READ	cols=itemName,quantity,unit	reader=AnswerFacts.topGoods	gate=REPORTS	screen=InsightsActivity	via=KhataDao.topProductsBetween
 column	entry_items	READ	cols=rate,isBonus	reader=AnswerFacts.person	gate=NONE	screen=EntryDetailActivity
 column	entry_items	READ	cols=crop,pest,dose	reader=AnswerFacts.person	gate=NONE	screen=EntryDetailActivity	via=ReceiptGoods.advice
-column	invoice_items	READ	cols=itemName,quantity,unit,rate	reader=AnswerFacts.lastInvoice	gate=NONE	screen=InvoicesActivity
+column	invoice_items	READ	cols=itemName,quantity,unit,rate,batchNumber	reader=AnswerFacts.lastInvoice	gate=NONE	screen=InvoicesActivity
 column	installments	READ	cols=amount	reader=AnswerRecordFacts.plan	gate=REPORTS	screen=PlansActivity	stricter=the screen lists the instalments to anyone who opens it, but Hudhud's card adds them up and that stays with REPORTS
 column	installments	READ	cols=paidAt,note	reader=AnswerRecordFacts.plan	gate=NONE	screen=PlansActivity
 column	invoices	READ	cols=invoiceNumber,customerName,invoiceDate	reader=AnswerFacts.count	gate=NONE	screen=InvoicesActivity

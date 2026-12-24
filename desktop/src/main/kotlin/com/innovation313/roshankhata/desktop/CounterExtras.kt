@@ -67,7 +67,7 @@ fun ItemGridPane(products: List<Product>, onHand: Map<Long, Double?>, draft: Cou
     var choosing by remember { mutableStateOf<ItemGroups.Group?>(null) }
     val categories = remember(products) { ItemGroups.categories(products) }
     val groups = remember(products, category) { ItemGroups.of(products, category) }
-    fun price(p: Product) = CounterDraft.priceOf(p, draft.hasParty)
+    fun price(p: Product) = CounterDraft.priceOf(p, draft.hasParty, draft.tier)
     fun onTicket(id: Long) = draft.lines.filter { it.productId == id }.sumOf { it.baseQty } // 2 cartons and 3 bottles are 27 bottles, never "5" (R6b-03, R1-26)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (categories.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

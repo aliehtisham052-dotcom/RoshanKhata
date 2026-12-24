@@ -38,7 +38,10 @@ class CounterDraft {
         /** A weighed item off the scale's label: its own line, never added to by a scan. */
         val weighed: Boolean = false,
         /** The shelf's rate the label was read at ([ScaleCode.Line.shelf]); for a weighed line only. */
-        labelShelf: Double? = null
+        labelShelf: Double? = null,
+        /** The pieces' numbers ([Serials]) and the months of warranty that go with them (schema 47). */
+        serials: String = "",
+        warranty: String = product?.warrantyMonths?.takeIf { it > 0 }?.toString().orEmpty()
     ) {
         /** This line's own number while the app runs: a list key that never repeats (RK-218; an object's hash can). */
         val key: Long = keys.incrementAndGet()
@@ -55,6 +58,13 @@ class CounterDraft {
         var unit by mutableStateOf(unit)
         var rate by mutableStateOf(rate)
         var discount by mutableStateOf(discount)
+        var serials by mutableStateOf(serials)
+        /** Months, as typed; empty = none. */
+        var warranty by mutableStateOf(warranty)
+        val warrantyMonths: Int? get() = Digits.toLatin(warranty.trim()).toIntOrNull()?.takeIf { it in 1..MAX_WARRANTY }
+        val warrantyUnreadable: Boolean get() = warranty.isNotBlank() && warrantyMonths == null && Digits.toLatin(warranty.trim()) != "0"
+        /** More numbers than pieces. */
+        val serialsOver: Boolean get() = serials.isNotBlank() && Serials.of(serials).size > baseQty + 1e-9
 
         val qtyValue: Double get() = Calc.evalAmount(qty) ?: 0.0
         /** The rate as typed; a rate of 0 is written "0" (a free item), never left empty. */
@@ -91,7 +101,7 @@ class CounterDraft {
          * follows: the pack's price (or the unit rate × the pack size), or
          * back to one unit's. The quantity stays as typed.
          */
-        fun switchUnit(unitRate: Double) {
+        fun switchUnit(unitRate: Double, tier: String? = null) {
             val p = product ?: return
             if (!Units.hasPack(p)) return
             if (Units.isPack(p, unit)) {
@@ -99,15 +109,19 @@ class CounterDraft {
                 rate = Calc.trim(unitRate)
             } else {
                 unit = p.packUnit
-                rate = Calc.trim(Units.rateFor(p, p.packUnit, unitRate))
+                rate = Calc.trim(PriceTier.rateFor(p, p.packUnit, unitRate, tier))
             }
         }
 
-        fun toItem() = SaleItem(
+        /** [soldAt]: the moment of the sale, which the warranty runs from. */
+        fun toItem(soldAt: Long = System.currentTimeMillis()) = SaleItem(
             saleId = 0, productId = productId, itemName = name.trim(), quantity = qtyValue,
             unit = unit, rate = rateValue, discount = discountValue, billItemId = billItemId,
-            taxRate = taxRate?.takeIf { it > 0.0 }, taxIncluded = if ((taxRate ?: 0.0) > 0.0) taxIncluded else null
+            taxRate = taxRate?.takeIf { it > 0.0 }, taxIncluded = if ((taxRate ?: 0.0) > 0.0) taxIncluded else null,
+            serials = Serials.kept(serials), warrantyTill = warrantyMonths?.let { DayNumber.plusMonths(DayNumber.of(soldAt), it) }
         )
+
+        private companion object { const val MAX_WARRANTY = 600 }
     }
 
     class Payment(method: String, amount: String, reference: String = "") {
@@ -139,6 +153,23 @@ class CounterDraft {
     var roundToWhole by mutableStateOf(false)
     /** The held ticket this draft came off, to drop once it is rung up. */
     var heldId by mutableStateOf<Long?>(null)
+
+    // ---- Schema 47: the customer's price list, who sold it, and the job card whose bill this is ----
+
+    /** The customer's own price list ([PriceTier]); null = the ordinary one. Set with the customer. */
+    var tier by mutableStateOf<String?>(null)
+        private set
+    /** The worker this sale is credited to ([Sale.soldBy]); null = nobody. */
+    var soldBy by mutableStateOf<Long?>(null)
+    /** The job card this ticket bills ("J-000012"), and the advance already on the customer's account for it. */
+    var jobNumber by mutableStateOf<String?>(null)
+        private set
+    var jobAdvance by mutableStateOf(0.0)
+    /** The owner's yes to a piece sold before ([Serials.AlreadySold]); for this ticket as it stands. */
+    var soldAgain by mutableStateOf(false)
+
+    /** What the customer still hands over: what is owed on the ticket less the advance his account already holds for this job. */
+    val toCollect: Double get() = if (jobAdvance > 0.0) LineMath.round((remaining - jobAdvance).coerceAtLeast(minOf(remaining, 0.0))) else remaining
     /** The book's setting (schema 36): products' prices already hold their tax. Read by the screen when it opens. */
     var pricesIncludeTax by mutableStateOf(false)
 
@@ -232,6 +263,8 @@ class CounterDraft {
             // Below nought too (BC-3063): "-17" was read and then charged as nothing, without a word.
             taxPercent.isNotBlank() && taxValue.let { it == null || it < 0.0 } -> SaleMath.Problem.BAD_TAX
             payments.any { it.unreadable } -> SaleMath.Problem.UNREADABLE_PAYMENT
+            Serials.twice(lines.map { it.serials }) != null -> SaleMath.Problem.SERIAL_TWICE
+            lines.any { it.serialsOver } -> SaleMath.Problem.SERIALS_OVER
             else -> SaleMath.check(lines.map { it.toItem() }, toPayments(), totals.grandTotal, hasParty)
         }
 
@@ -251,11 +284,12 @@ class CounterDraft {
     /** The ticket's lines that would sell more than the shelf holds. */
     val short: List<Line> get() = lines.filter { it.shortBy != null }
 
-    fun setParty(id: Long?, name: String?) {
+    fun setParty(id: Long?, name: String?, tier: String? = null) {
         if (id != partyId) { pointsUsed = 0.0; pointsBalance = 0.0; due = null }
         val before = lines.map { it to listRate(it) }
         partyId = id
         partyName = name
+        this.tier = if (id == null) null else PriceTier.of(tier)
         // Lines still at the old list price follow the ticket to its new one (the cash price for a
         // walk-in, the credit price on an account): a customer chosen after the scanning is the
         // usual order at a counter, and a line left at the walk-in price would read as repriced.
@@ -269,7 +303,7 @@ class CounterDraft {
     }
 
     /** The price the counter rings [line] up at, in its unit; null for an item typed in by hand. */
-    fun listRate(line: Line): Double? = line.product?.let { p -> Units.rateFor(p, line.unit, unitRate(p)) }
+    fun listRate(line: Line): Double? = line.product?.let { p -> PriceTier.rateFor(p, line.unit, unitRate(p), tier) }
 
     /**
      * Lines whose price is not the product's own (21 Oct 2026): changed on the
@@ -338,7 +372,7 @@ class CounterDraft {
     }
 
     /** One of [product]'s own unit at this ticket's price: the counter price, or the credit price on an account. */
-    fun unitRate(product: Product): Double = priceOf(product, hasParty) ?: 0.0
+    fun unitRate(product: Product): Double = priceOf(product, hasParty, tier) ?: 0.0
 
     /** A line typed free, for a thing not in the products list. */
     fun addFree(name: String, unit: String? = null): Line {
@@ -357,7 +391,7 @@ class CounterDraft {
 
     /** One cash payment for whatever is still owed. */
     fun payRestInCash() {
-        val rest = remaining
+        val rest = toCollect
         if (rest <= 0.0) return
         payments.firstOrNull { it.method == PaymentMethod.CASH && it.amountValue == 0.0 }
             ?.let { it.amount = Calc.trim(rest); return }
@@ -371,6 +405,7 @@ class CounterDraft {
         lines.clear(); payments.clear()
         discount = ""; taxPercent = ""; note = ""; heldId = null
         pointsUsed = 0.0; pointsBalance = 0.0
+        tier = null; soldBy = null; jobNumber = null; jobAdvance = 0.0; soldAgain = false
     }
 
     /**
@@ -382,25 +417,27 @@ class CounterDraft {
      */
     fun snapshot(createdBy: String? = Access.userName, now: Long = System.currentTimeMillis(), notes: List<AuditLog> = emptyList()): Counter.Ticket =
         Counter.Ticket(
-            sale = toSale(createdBy, now), items = toItems(), payments = toPayments(), roundToWhole = roundToWhole,
+            sale = toSale(createdBy, now), items = lines.map { it.toItem(now) }, payments = toPayments(), roundToWhole = roundToWhole,
             pointsUsed = pointsSpent, heldId = heldId, lines = lines.toList(), notes = notes, now = now,
-            due = due?.takeIf { hasParty && remaining > Money.halfCoin }
+            due = due?.takeIf { hasParty && toCollect > Money.halfCoin }, soldAgain = soldAgain
         )
 
     /**
      * The ticket as typed, flat, for the phone's [com.innovation313.roshankhata.screens.DraftKeep] (RK-087: a half-rung
-     * ticket was gone when Android ended the app behind the scanner). A mark, ten fields of the ticket, how many lines,
+     * ticket was gone when Android ended the app behind the scanner). A mark, fourteen fields of the ticket, how many lines,
      * then the lines and the payments. Not the ticket that is posted: that is [snapshot] with its cashier and time.
      */
     fun snapshot(): List<String> = buildList {
         add(KEPT)
         add(partyId?.toString().orEmpty()); add(partyName.orEmpty()); add(due?.toString().orEmpty())
         add(discount); add(taxPercent); add(note); add(roundToWhole.toString())
-        add(heldId?.toString().orEmpty()); add(pointsUsed.toString()); add(lines.size.toString())
+        add(heldId?.toString().orEmpty()); add(pointsUsed.toString())
+        add(tier.orEmpty()); add(soldBy?.toString().orEmpty()); add(jobNumber.orEmpty()); add(jobAdvance.toString()); add(lines.size.toString())
         for (l in lines) {
             add(l.productId?.toString().orEmpty()); add(l.name); add(l.qty); add(l.unit.orEmpty()); add(l.rate); add(l.discount)
             add(l.billItemId?.toString().orEmpty()); add(l.taxRate?.toString().orEmpty()); add(l.taxIncluded.toString())
             add(l.weighed.toString()); add(l.labelShelf?.toString().orEmpty())
+            add(l.serials); add(l.warranty)
         }
         for (p in payments) { add(p.method); add(p.amount); add(p.reference) }
     }
@@ -424,10 +461,13 @@ class CounterDraft {
         roundToWhole = saved[7].toBoolean()
         heldId = saved[8].toLongOrNull()
         pointsUsed = saved[9].toDoubleOrNull() ?: 0.0
+        tier = PriceTier.of(saved[10]); soldBy = saved[11].toLongOrNull()
+        jobNumber = saved[12].ifEmpty { null }; jobAdvance = saved[13].toDoubleOrNull() ?: 0.0
         rest.take(n * KEPT_LINE).chunked(KEPT_LINE).forEach { f ->
             lines += Line(
                 f[0].toLongOrNull(), f[1], f[2], f[3].ifEmpty { null }, f[4], f[5], f[6].toLongOrNull(),
-                taxRate = f[7].toDoubleOrNull(), taxIncluded = f[8].toBoolean(), weighed = f[9].toBoolean(), labelShelf = f[10].toDoubleOrNull()
+                taxRate = f[7].toDoubleOrNull(), taxIncluded = f[8].toBoolean(), weighed = f[9].toBoolean(), labelShelf = f[10].toDoubleOrNull(),
+                serials = f[11], warranty = f[12]
             )
         }
         paid.chunked(KEPT_PAYMENT).forEach { f -> payments += Payment(f[0], f[1], f[2]) }
@@ -455,12 +495,18 @@ class CounterDraft {
     }
 
     /** A held ticket back on the counter. */
-    fun load(held: SaleWithLines, onHandOf: (Long) -> Double? = { null }, productOf: (Long) -> Product? = { null }, keepBatch: Boolean = true) {
+    fun load(held: SaleWithLines, onHandOf: (Long) -> Double? = { null }, productOf: (Long) -> Product? = { null }, keepBatch: Boolean = true,
+             /** The customer's price list, and a job card's advance as the khata has it (schema 47). */
+             tier: String? = null, jobAdvance: Double = 0.0) {
         clear()
+        this.tier = if (held.sale.partyId == null) null else PriceTier.of(tier)
+        soldBy = held.sale.soldBy
+        if (held.sale.jobState != null) { jobNumber = held.sale.saleNumber; this.jobAdvance = jobAdvance }
         heldId = held.sale.id
         partyId = held.sale.partyId
         partyName = held.sale.customerName
-        note = held.sale.note.orEmpty()
+        // A bill made from a job card says which job, in place of the card's own private note.
+        note = if (held.sale.jobState != null) listOfNotNull(held.sale.saleNumber, held.sale.jobItem).joinToString(" · ") else held.sale.note.orEmpty()
         if (held.sale.discountAmount > 0.0) discount = Calc.trim(held.sale.discountAmount)
         held.sale.taxPercent?.let { taxPercent = Calc.trim(it) }
         // A finished ticket says whether it was rounded; the switch stood as the last ticket left it (BC-3062). A held one keeps no
@@ -472,10 +518,12 @@ class CounterDraft {
         for (i in held.items) {
             val product = i.productId?.let(productOf)
             lines += Line(
-                i.productId, i.itemName, Calc.trim(i.quantity), i.unit, Calc.trim(i.rate),
+                i.productId, i.itemName, Calc.trim(i.quantity), i.unit,
+                // A job card may leave a price open: its bill asks for it, never gives the work away (schema 47).
+                if (held.sale.jobState != null && i.rate == 0.0) "" else Calc.trim(i.rate),
                 if (i.discount > 0.0) Calc.trim(i.discount) else "", if (keepBatch) i.billItemId else null,
                 onHand = i.productId?.let(onHandOf), product = product,
-                taxRate = i.taxRate, taxIncluded = i.taxIncluded == true, weighed = fromScale(i, product)
+                taxRate = i.taxRate, taxIncluded = i.taxIncluded == true, weighed = fromScale(i, product), serials = i.serials.orEmpty()
             )
         }
     }
@@ -489,11 +537,11 @@ class CounterDraft {
      */
     fun reRing(
         voided: SaleWithLines, onHandOf: (Long) -> Double? = { null }, productOf: (Long) -> Product? = { null },
-        pointsSpent: Double = 0.0
+        pointsSpent: Double = 0.0, tier: String? = null
     ) {
         // No batch kept (8 Nov review L107): the voided lines pointed at the batches they came from, so 3 changed to 5
         // took 5 from a batch with 3 and left it at -2. The soonest-expiring batch is chosen again when it is posted.
-        load(voided, onHandOf, productOf, keepBatch = false)
+        load(voided, onHandOf, productOf, keepBatch = false, tier = tier)
         heldId = null
         // The ticket's discount held the loyalty points' money; the void gave the points back, so only the hand
         // discount returns (else the points were spent twice over, 8 Nov review M62).
@@ -512,9 +560,9 @@ class CounterDraft {
      * the customer's account needs nothing: the khata nets the return and the sale. Two documents still, each written
      * and reversed by its own rules; nothing new is posted until the sale is completed.
      */
-    fun startExchange(ret: SaleReturn) {
+    fun startExchange(ret: SaleReturn, tier: String? = null) {
         clear()
-        if (ret.partyId != null) setParty(ret.partyId, ret.customerName)
+        if (ret.partyId != null) setParty(ret.partyId, ret.customerName, tier)
         if (ret.refundMethod == PaymentMethod.CASH && ret.refundAmount > 0.0)
             addPayment(PaymentMethod.CASH, ret.refundAmount).reference = ret.returnNumber
     }
@@ -524,7 +572,7 @@ class CounterDraft {
         partyId = partyId, customerName = partyName?.trim()?.ifBlank { null },
         // The points spent are part of the ticket's discount (postSale checks them against the customer's points).
         timestamp = timestamp, subtotal = totals.subtotal, discountAmount = LineMath.round(handTyped + pointsValue),
-        taxPercent = taxValue?.takeIf { it > 0.0 }, taxAmount = totals.tax,
+        taxPercent = taxValue?.takeIf { it > 0.0 }, taxAmount = totals.tax, soldBy = soldBy,
         roundOff = totals.roundOff, grandTotal = totals.grandTotal, paidTotal = SaleMath.paid(toPayments()),
         note = note.trim().ifBlank { null }, createdBy = createdBy
     )
@@ -553,17 +601,18 @@ class CounterDraft {
         private val keys = java.util.concurrent.atomic.AtomicLong()
 
         /** The first field of a kept ticket ([snapshot]), and the sizes of its parts. */
-        private const val KEPT = "counter1"
-        private const val KEPT_HEAD = 11
-        private const val KEPT_LINE = 11
+        private const val KEPT = "counter2"
+        private const val KEPT_HEAD = 15
+        private const val KEPT_LINE = 13
         private const val KEPT_PAYMENT = 3
 
         /**
          * The one price rule of the counter (RK-218): the counter price, or the credit price on an account, each standing
          * in for the other; null when the product has neither. The search list, the item grid and the ticket all read it.
          */
-        fun priceOf(product: Product, onAccount: Boolean): Double? =
-            if (onAccount) product.creditPrice ?: product.salePrice else product.salePrice ?: product.creditPrice
+        fun priceOf(product: Product, onAccount: Boolean, tier: String? = null): Double? =
+            // A wholesale or dealer customer's own price, cash or on account; none set for this product, the ordinary rule (schema 47).
+            PriceTier.own(product, tier) ?: if (onAccount) product.creditPrice ?: product.salePrice else product.salePrice ?: product.creditPrice
 
         /**
          * The product whose own barcode [code] is, by the counter's one rule (BC-3062): digits read the same from any keyboard, and a
@@ -670,7 +719,9 @@ object Counter {
         val notes: List<AuditLog> = emptyList(),
         val now: Long = System.currentTimeMillis(),
         /** The customer's promised day for what went to his account ([CounterDraft.due]); null changes nothing. */
-        val due: Long? = null
+        val due: Long? = null,
+        /** The owner's yes to a piece sold before ([CounterDraft.soldAgain]). */
+        val soldAgain: Boolean = false
     )
 
     /** [post] for a ticket already taken from its draft. */
@@ -710,6 +761,8 @@ object Counter {
                     if (sold > have + 1e-9) throw ShortStock(item.itemName, have)
                 }
             }
+            // Work has no shelf and no batch (schema 47).
+            if (p.isService) { takes += null; continue }
             val lots = lotsOf.getOrPut(p.id) { Fefo.lots(dao, p, shelf).toMutableList() }
             val factor = Units.factor(p, item.unit)
             if (item.billItemId != null) {
@@ -738,7 +791,7 @@ object Counter {
         }
         // The held ticket comes off the hook in the sale's own transaction, and its audit notes go with it.
         val id = dao.postSale(ticket.sale, items, ticket.payments, ticket.roundToWhole, takes,
-            pointsUsed = ticket.pointsUsed, heldId = ticket.heldId, notes = ticket.notes)
+            pointsUsed = ticket.pointsUsed, heldId = ticket.heldId, notes = ticket.notes, soldAgain = ticket.soldAgain)
         // The promised day goes on the customer as a khata entry's does (Party.harvestPromise). It is not money,
         // and the sale is already written: a failure here must never read as "not posted" (the cashier would
         // ring the same goods up again), so it is passed over.

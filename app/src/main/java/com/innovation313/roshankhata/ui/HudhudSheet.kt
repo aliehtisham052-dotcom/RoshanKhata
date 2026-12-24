@@ -568,6 +568,8 @@ object HudhudSheet {
                     if (s.isNullOrEmpty()) return
                 }
             })
+            // Three lines on the screen, and still "send" on the keyboard: only the drawing is multi-line (R8c-25; it was one line that slid sideways).
+            etAsk.setRawInputType(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
             etAsk.setOnEditorActionListener { _, action, event ->
                 val enter = event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
                 if (action == EditorInfo.IME_ACTION_SEND || enter) { sendTyped(); true } else false
@@ -1125,7 +1127,7 @@ object HudhudSheet {
                 result.ask?.let {
                     val r = result.reply
                     talk = if (r == null) com.innovation313.roshankhata.data.HudhudDialogue.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis())
-                    else HudhudReply.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis(), r.sig, r.frame)
+                    else HudhudReply.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis(), r.sig, r.frame, result.answer.figure)
                 }
                 // The tab follows the answer: Personal for a matter of faith or his story, the shop's for the rest.
                 shownAsk = taken
@@ -1216,11 +1218,18 @@ object HudhudSheet {
         private fun markCheck(row: Int, right: Boolean) {
             btnRight.isEnabled = false
             btnWrong.isEnabled = false
-            tvCheck.setText(if (right) R.string.hudhud_check_marked_right else R.string.hudhud_check_marked_wrong)
+            // Said marked only once the row is written; a write that failed leaves the two buttons (R8c-22).
             // On the app's own scope (2 Dec 2026, BC-605): the screen's scope is cancelled when the sheet's screen goes, and
             // a mark tapped just before Back was lost with it — the card had already said "marked".
             val app = ctx.applicationContext
-            com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { runCatching { HudhudCheck.mark(app, row, right) } }
+            com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) {
+                val done = runCatching { HudhudCheck.mark(app, row, right) }.isSuccess
+                withContext(Dispatchers.Main) {
+                    if (closed) return@withContext
+                    if (done) tvCheck.setText(if (right) R.string.hudhud_check_marked_right else R.string.hudhud_check_marked_wrong)
+                    else { btnRight.isEnabled = true; btnWrong.isEnabled = true }
+                }
+            }
         }
 
         /**
