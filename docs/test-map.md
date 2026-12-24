@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1680 kinds of mistake, 1027 tests and checks.
+1697 kinds of mistake, 1032 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -24,20 +24,20 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Backup and restore
 
-121 kinds, 0 open. Run first:
+138 kinds, 0 open. Run first:
 
 - `BackupSealTest` (9)
+- `DriveRestoreOwnNumberTest` (7)
 - `BackupLockDesktopTest` (4)
 - `BackupPagedRestoreTest` (4)
 - `RestoreFuzzTest` (4)
 - `BackupSealCodecTest` (3)
+- `CloudCopyGuardsTest` (3)
+- `CopyRulesTest` (3)
 - `PrefsFirstReadOffMainTest` (3)
+- `RestoreUndoneWholeTest` (3)
 - `test_check_main_thread.py` (3)
 - `AnswerFiguresBinAuditTest` (2)
-- `BinnedPartyFiguresRuleTest` (2)
-- `BookRecoveryOnceTest` (2)
-- `HudhudBatchGTest` (2)
-- `PaneSaveFailsSaidTest` (2)
 
 ## Wrong person or wrong product
 

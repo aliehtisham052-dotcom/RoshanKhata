@@ -89,4 +89,20 @@ class RestoreUndoneWholeTest {
         assertTrue(young.isFile); assertFalse(old.exists()); assertFalse(alone.exists())
         assertTrue(CopyShop.fileOf(Snapshots.list(context).single { !it.beforeRestore }.file).isFile)
     }
+
+    @Test fun `the good copies of a lost book stay, and thirty are not kept for good`() {
+        copies.mkdirs()
+        fun copy(day: String, entries: Int) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(File(copies, "khata-$day.db"), null).use { db ->
+            db.execSQL("CREATE TABLE transactions (id INTEGER PRIMARY KEY, isDeleted INTEGER NOT NULL DEFAULT 0)")
+            repeat(entries) { db.execSQL("INSERT INTO transactions (isDeleted) VALUES (0)") }
+        }
+        fun days() = Snapshots.list(context).count { !it.beforeRestore }
+        copy("20200101", 40); for (d in 2..9) copy("2020010$d", 1)
+        runBlocking { KhataDatabase.get(context).khataDao().insertParty(Party(name = "Hina")) }
+        Snapshots.refreshToday(context)
+        assertEquals("nothing goes while a copy holds far more", 10, days())
+        File(copies, "khata-20200101.db").delete()
+        Snapshots.refreshToday(context)
+        assertEquals("seven again once it has gone", 7, days())
+    }
 }

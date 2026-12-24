@@ -417,7 +417,6 @@ object DriveBackup {
      */
     suspend fun ownerShrank(context: Context, dao: KhataDao, businessId: Long = Businesses.active(context).id) {
         rememberCount(context, businessId, dao.totalEntryCount())
-        Snapshots.ownerShrank(context, businessId)
         AlertNotes.clearShrank(context, businessId)
     }
 

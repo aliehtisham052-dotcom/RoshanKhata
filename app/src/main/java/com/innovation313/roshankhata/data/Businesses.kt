@@ -357,7 +357,7 @@ object Businesses {
         runCatching { com.innovation313.roshankhata.ui.HudhudCheck.forgetBusiness(context, id) }
         // Its daily copies too (21 Oct 2026): left behind, they were offered as "your copies" of
         // whichever shop came next. Named khata-b<id>-…db (Snapshots.list's rule).
-        File(context.filesDir, "snapshots").listFiles { f -> f.name.startsWith("khata-b$id-") }?.forEach { it.delete() }
+        File(context.filesDir, "snapshots").listFiles { f -> f.name.startsWith("khata-b$id-") || f.name == "entries_b$id.mark" }?.forEach { it.delete() }
         // What it left in preference files that other shops share, and its poster photo (24 Nov 2026, stage 4).
         runCatching { forgetLeftovers(context, id, target.file) }
         // The highest id stays remembered, so this one is never given out again.
@@ -431,7 +431,7 @@ object Businesses {
     }
 
     /** [endSharing] for every shop on this phone, before an erase; what stays and what ended is said, never passed over in silence. */
-    fun endSharingEverywhere(context: Context): SharingEnd {
+    suspend fun endSharingEverywhere(context: Context): SharingEnd {
         val open = active(context)
         val ends = list(context).map { b ->
             if (b.id != open.id) endSharingOf(context, b)
@@ -441,12 +441,12 @@ object Businesses {
     }
 
     /** [endSharing] for a shop that is not open, before it is deleted. Off the main thread. */
-    fun endSharingOf(context: Context, b: Business): SharingEnd {
+    suspend fun endSharingOf(context: Context, b: Business): SharingEnd {
         val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return SharingEnd(listOf(shownName(context, b)), emptyList())
         return try { endOne(context, db, b) } finally { runCatching { db.close() } }
     }
 
-    private fun endOne(context: Context, db: KhataDatabase, b: Business): SharingEnd {
+    private suspend fun endOne(context: Context, db: KhataDatabase, b: Business): SharingEnd {
         val had = shares(db)
         val name = listOf(shownName(context, b))
         return SharingEnd(left = if (endSharing(context, db)) emptyList() else name, ended = if (had && !shares(db)) name else emptyList())
@@ -456,11 +456,9 @@ object Businesses {
         displayName(context, b) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, b.id)
 
     /** Whether this book has an heir's vault or a customer's page now. */
-    private fun shares(db: KhataDatabase): Boolean = runCatching {
-        kotlinx.coroutines.runBlocking {
-            val dao = db.khataDao()
-            Waris.Owner(WarisAndroid.BookStore(dao)).state() != null || dao.allSettingsForBackup().any { it.key.startsWith(CustomerLink.PREFIX) && !it.value.isNullOrBlank() }
-        }
+    private suspend fun shares(db: KhataDatabase): Boolean = runCatching {
+        val dao = db.khataDao()
+        Waris.Owner(WarisAndroid.BookStore(dao)).state() != null || dao.allSettingsForBackup().any { it.key.startsWith(CustomerLink.PREFIX) && !it.value.isNullOrBlank() }
     }.getOrDefault(false)
 
     /**

@@ -685,15 +685,15 @@ object Snapshots {
         refreshToday(context.applicationContext)
     }
 
-    private fun bestKey(businessId: Long) = "best_entries" + (if (businessId == 1L) "" else "_b$businessId")
+    /** The daily copies' own small file: how many entries each holds ([CopyRules.readCounts]). */
+    private fun countsFile(dir: File, businessId: Long) = File(dir, "entries" + Businesses.suffixFor(businessId) + ".mark")
 
-    /**
-     * The owner made the book smaller himself ([DriveBackup.ownerShrank]): "the most entries this shop ever had" is counted
-     * from the next copy on. It never came down (24 Dec 2026, R3a-21), and the phone kept thirty copies in place of seven for good.
-     */
-    fun ownerShrank(context: Context, businessId: Long) {
-        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(bestKey(businessId)).apply()
-    }
+    /** The live entries in the copy [file]; 0 when it cannot be read. */
+    private fun entriesOf(file: File): Int = try {
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR).use { db ->
+            db.rawQuery("SELECT COUNT(*) FROM transactions WHERE isDeleted = 0", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+        }
+    } catch (_: Exception) { 0 }
 
     /** Today's copy, written again whatever the day marker says. */
     fun refreshToday(context: Context) {
@@ -771,17 +771,20 @@ object Snapshots {
             dir.listFiles { f -> (f.name.endsWith(".tmp") || f.name.endsWith(".tmp-wal") || f.name.endsWith(".tmp-shm")) && DeviceClock.elapsed(f.lastModified(), now) > 60 * 60_000L }
                 ?.forEach { it.delete() }
             // Never rotate out the last good copies of a book that shrank to almost nothing (8 Nov 2026 review,
-            // C3): when today's entry count is under half of the most this shop ever had in a copy, the old
-            // copies stay (up to KEEP_SHRUNK of them) until the book is back above half.
+            // C3): while a copy here holds more than twice today's entries, up to KEEP_SHRUNK of them stay. Asked of the
+            // copies themselves (24 Dec 2026, R3a-21): "the most this shop ever had" never came down, and a book the owner
+            // had made smaller kept thirty copies for good.
+            val byDay = dir.listFiles { f -> own.matches(f.name) }.orEmpty().associateBy { it.name.removeSuffix(".db").takeLast(8) }
             val entries = db.query("SELECT COUNT(*) FROM transactions WHERE isDeleted = 0").use { if (it.moveToFirst()) it.getInt(0) else 0 }
-            val bestKey = bestKey(business.id)
-            val best = prefs.getInt(bestKey, 0)
-            val shrunk = best >= 10 && entries * 2 < best
-            if (!shrunk) prefs.edit().putInt(bestKey, maxOf(best, entries)).apply()
+            val mark = countsFile(dir, business.id)
+            val known = runCatching { CopyRules.readCounts(mark.readText()) }.getOrDefault(emptyMap())
+            val held = LinkedHashMap<String, Int>()
+            for (f in byDay.values) held[f.name] = if (f.name == target.name) entries else known[f.name] ?: (if (byDay.size > KEEP) entriesOf(f) else continue)
+            if (held != known) runCatching { mark.writeText(CopyRules.writeCounts(held)) }
+            val shrunk = CopyRules.keep(entries, held.values, KEEP) != KEEP
             // Today's own copy never goes, and none goes while the clock is behind the book (22 Dec 2026, H3-02): by its
             // name the copy just written was the oldest, and was deleted as soon as it was made.
             val newest = db.query("SELECT COALESCE(MAX(timestamp), 0) FROM transactions").use { if (it.moveToFirst()) it.getLong(0) else 0L }
-            val byDay = dir.listFiles { f -> own.matches(f.name) }.orEmpty().associateBy { it.name.removeSuffix(".db").takeLast(8) }
             DeviceClock.copiesToDrop(
                 byDay.keys.toList(), today, if (shrunk) KEEP_SHRUNK else KEEP, DeviceClock.isBehind(System.currentTimeMillis(), newest)
             ).forEach { byDay[it]?.delete() }
