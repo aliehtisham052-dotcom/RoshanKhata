@@ -89,6 +89,13 @@ object KeyboardFollow {
     fun watch(box: View) {
         if (box.getTag(R.id.tag_keyboard_watch) != null) return
         box.setTag(R.id.tag_keyboard_watch, true)
+        // A dialog is a window of its own, its typing never passes BaseActivity's touch (24 Dec 2026, BC-3219): an owner who
+        // wrote for five minutes in a form on the counter was signed out at Save. Idle longer first, the session ends here.
+        (box as? EditText)?.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) { if (box.hasFocus()) com.innovation313.roshankhata.data.Access.touch() }
+        })
         box.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = follow(v)
             override fun onViewDetachedFromWindow(v: View) = Unit
@@ -146,6 +153,7 @@ object KeyboardFollow {
         window.setSoftInputMode(state or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val content = window.decorView.findViewById<View>(android.R.id.content) as? ViewGroup ?: return
         install(content, window.isFloating)
+        watchAll(content)
     }
 
     /** Room and the middle for a dialog's window, once. */

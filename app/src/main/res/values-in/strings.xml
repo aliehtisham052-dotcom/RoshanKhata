@@ -41,9 +41,9 @@
     <string name="waris_caution">Siapa pun yang memegang kartu bisa meminta. Berikan hanya kepada orang yang Anda percaya.</string>
     <string name="waris_heir_to_note">Jika seseorang menunjuk Anda sebagai ahli waris, pindai kartu yang ia berikan.</string>
     <string name="waris_my_heirs">Ahli waris saya</string>
-    <string name="waris_off_note">Kunci Ahli Waris mati. Buku Anda hanya ada di ponsel ini dan di cadangan Anda sendiri.</string>
+    <string name="waris_off_note">Kunci Ahli Waris mati. Tidak ada salinan buku Anda yang disimpan untuk ahli waris.</string>
     <string name="waris_turn_on">Nyalakan</string>
-    <string name="waris_turn_on_body">Salinan terkunci buku Anda akan disimpan di relai internet Innovation 313. Tak seorang pun di sana bisa membukanya: hanya ponsel ahli waris yang Anda tunjuk, dan hanya setelah masa tunggu. PIN Anda tidak pernah ada di dalamnya.</string>
+    <string name="waris_turn_on_body">Salinan terkunci buku Anda akan disimpan di server internet Innovation 313. Tak seorang pun di sana bisa membukanya: hanya ponsel ahli waris yang Anda tunjuk, dan hanya setelah masa tunggu. PIN Anda tidak pernah ada di dalamnya.</string>
     <string name="waris_add_heir">Tambah ahli waris</string>
     <string name="waris_heir_name">Nama ahli waris (anak, istri…)</string>
     <string name="waris_wait_title">Berapa lama mereka harus menunggu?</string>
@@ -62,7 +62,7 @@
     <string name="waris_remove_heir">Hapus ahli waris</string>
     <string name="waris_remove_heir_body">%1$s tidak akan bisa lagi meminta buku Anda. Kunci baru dibuat untuk ahli waris lainnya.</string>
     <string name="waris_turn_off">Matikan Kunci Ahli Waris</string>
-    <string name="waris_turn_off_body">Salinan terkunci dan kunci setiap ahli waris dihapus dari relai. Ahli waris Anda tidak bisa meminta lagi.</string>
+    <string name="waris_turn_off_body">Salinan terkunci dan kunci setiap ahli waris dihapus dari server. Ahli waris Anda tidak bisa meminta lagi.</string>
     <string name="waris_state_waiting_scan">Menunggu kode mereka dipindai</string>
     <string name="waris_state_linked">Terhubung</string>
     <string name="waris_state_asked">Sudah meminta. Terbuka pada %1$s kecuali Anda menolak.</string>
@@ -106,10 +106,10 @@
     <string name="waris_forget_body">Anda tidak akan bisa meminta buku %1$s dari ponsel ini. Simpan kartu ahli waris Anda jika mungkin diperlukan.</string>
     <string name="waris_heir_copy_banner">Salinan ahli waris %1$s · hanya dibaca · ketuk untuk keluar</string>
     <string name="waris_viewer_note">Ponsel ini menampilkan salinan yang hanya bisa dibaca. Untuk Kunci Ahli Waris, hentikan dulu salinan itu.</string>
-    <string name="waris_offline">Relai tidak dapat dijangkau. Periksa internet dan coba lagi; aplikasi juga akan mencoba lagi sendiri.</string>
-    <string name="waris_partly">Selesai, tetapi satu relai tidak dapat dijangkau. Aplikasi akan mencoba lagi sendiri.</string>
-    <string name="waris_halted">Relai sedang dihentikan. Silakan coba lagi nanti.</string>
-    <string name="waris_full">Relai sedang penuh. Silakan coba lagi nanti.</string>
+    <string name="waris_offline">Server tidak dapat dijangkau. Periksa internet dan coba lagi; aplikasi juga akan mencoba lagi sendiri.</string>
+    <string name="waris_partly">Selesai, tetapi satu server tidak dapat dijangkau. Aplikasi akan mencoba lagi sendiri.</string>
+    <string name="waris_halted">Server sedang dihentikan. Silakan coba lagi nanti.</string>
+    <string name="waris_full">Server sedang penuh. Silakan coba lagi nanti.</string>
     <string name="waris_max_heirs">Anda bisa menunjuk paling banyak %1$d ahli waris.</string>
     <string name="waris_working">Mohon tunggu…</string>
     <string name="waris_no_copy">Pemilik belum mengirim salinan.</string>
@@ -125,9 +125,9 @@
     </plurals>
     <string name="waris_state_open_now">Sudah meminta, dan masa tunggu selesai: mereka bisa membuka buku sekarang. Untuk menutupnya lagi, ketuk Tolak.</string>
     <string name="waris_asked_open_body">%1$s meminta membuka buku Anda dan masa tunggu sudah selesai: mereka bisa membukanya sekarang. Untuk menutupnya lagi, ketuk Tolak.</string>
-    <string name="waris_relay_refuses">Satu relai tidak lagi menerima kunci ponsel ini untuk salinan terkunci Anda: mungkin orang lain memegangnya di sana. Jika ini tidak hilang, matikan lalu nyalakan lagi Kunci Ahli Waris dan tambahkan lagi ahli waris Anda.</string>
-    <string name="waris_busy_today">Satu relai tidak menerima apa pun lagi hari ini. Silakan coba lagi besok; aplikasi juga akan mencoba lagi sendiri.</string>
-    <string name="waris_refusal_partial">Penolakan Anda belum sampai ke semua relai. Aplikasi terus mencoba sendiri; biarkan internet tetap menyala.</string>
+    <string name="waris_relay_refuses">Satu server tidak lagi menerima kunci ponsel ini untuk salinan terkunci Anda: mungkin orang lain memegangnya di sana. Jika ini tidak hilang, matikan lalu nyalakan lagi Kunci Ahli Waris dan tambahkan lagi ahli waris Anda.</string>
+    <string name="waris_busy_today">Satu server tidak menerima apa pun lagi hari ini. Silakan coba lagi besok; aplikasi juga akan mencoba lagi sendiri.</string>
+    <string name="waris_refusal_partial">Penolakan Anda belum sampai ke semua server. Aplikasi terus mencoba sendiri; biarkan internet tetap menyala.</string>
     <string name="waris_ask_restored">Buku ini berasal dari cadangan. Ponsel lama mungkin masih mengurus ahli waris Anda, jadi ponsel ini hanya memantau: Anda melihat permintaan dan dapat menolaknya, dan tidak ada lagi yang berubah dari sini sampai Anda memilih.</string>
     <string name="waris_ask_moved">Ponsel lain kini mengurus ahli waris Anda. Ponsel ini hanya memantau.</string>
     <string name="waris_take_over">Pakai ponsel ini untuk ahli waris</string>
@@ -269,6 +269,7 @@
     <string name="empty_bin_confirm">Semua isi tempat sampah akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="bin_kind_scheme">Program perusahaan</string>
     <string name="bin_restore_gone">Tidak dapat dipulihkan: sudah dipulihkan atau sudah dihapus.</string>
+    <string name="bin_purge_gone">Sudah tidak ada di Tempat Sampah: sudah dipulihkan atau sudah dihapus.</string>
     <string name="bin_restore_cash_confirm">Pulihkan catatan buku kas ini? Akan dihitung lagi di buku kas dan laci.</string>
     <string name="bin_restore_cheque_confirm">Pulihkan cek ini? Cek kembali dengan status sebelumnya.</string>
     <string name="bin_restore_cheque_blocked">Cek ini sudah cair dan pembayaran yang dicatatnya tidak ada lagi di buku, jadi tidak bisa dipulihkan. Pulihkan pembayaran itu dulu.</string>
@@ -280,6 +281,7 @@
     <string name="delete_entry_forever_confirm">Hapus %1$s selamanya? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="deleted_forever_done">Dihapus permanen.</string>
     <string name="delete_forever">Hapus selamanya</string>
+    <string name="deleting_now">Menghapus…</string>
     <string name="bin_emptied">Tempat sampah dikosongkan</string>
 
     <!-- Delete actions -->
@@ -566,6 +568,7 @@
 
     <string name="limit_warning_title">Ini akan melewati batas utangnya</string>
     <string name="limit_warning_message">%1$s saat ini berutang %2$s.\n\nCatatan sebesar %3$s ini membuatnya menjadi %4$s, melebihi batas %5$s yang Anda tetapkan.\n\nAnda tetap bisa melanjutkan — ini hanya peringatan.</string>
+    <string name="limit_warning_message_credit">Saat ini toko berutang %2$s kepada %1$s.\n\nSetelah catatan %3$s ini, ia berutang %4$s kepada toko, melebihi batas %5$s yang Anda tetapkan.\n\nAnda tetap bisa melanjutkan — ini hanya peringatan.</string>
     <string name="proceed_anyway">Lanjutkan</string>
 
     <!-- Report -->
@@ -682,6 +685,7 @@
     <string name="record_payment_help">Ini memasukkan satu catatan ke buku %1$s, mengurangi utangnya. Tidak dihitung dua kali.</string>
     <string name="payment_recorded">Pembayaran dicatat dan masuk ke buku</string>
     <string name="plan_closed_msg">Cicilan ditandai selesai</string>
+    <string name="plan_changed_meanwhile">Tidak disimpan: cicilan ini sudah diubah atau dihapus sementara itu.</string>
     <string name="plan_overpay_warning">Pembayaran ini lebih besar dari sisa cicilan (%1$s). Tetap akan dicatat penuh ke buku — periksa jumlahnya sebelum menyimpan.</string>
     <string name="plan_note_prefix">Pembayaran cicilan</string>
     <string name="plan_deleted">Cicilan dihapus. Pembayaran yang sudah masuk ke buku tetap ada — uangnya memang sudah diterima.</string>
@@ -698,11 +702,12 @@
     <string name="more_title">Lainnya</string>
     <string name="businesses_title">Usaha</string>
     <string name="businesses_subtitle">Setiap usaha memiliki buku tersendiri</string>
+    <string name="switch_saving_copies">Salinan terakhir toko ini sedang disimpan, lalu toko lain dibuka. Dengan USB yang lambat bisa perlu satu menit.</string>
     <string name="business_add">Tambah usaha</string>
     <string name="business_rename">Ganti nama usaha</string>
     <string name="business_delete">Hapus usaha</string>
     <string name="business_delete_confirm_title">Hapus %1$s?</string>
-    <string name="business_delete_confirm_body">%1$d pelanggan dan pemasok, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini akan dihapus permanen dari ponsel ini. Cadangan di Drive, jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="business_delete_confirm_body">%1$d pelanggan dan pemasok, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini, beserta salinan hariannya dan cadangan yang disimpan aplikasi, akan dihapus permanen dari ponsel ini. Cadangan di Drive, jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="business_delete_confirm_body_pc">%1$d pelanggan dan pemasok, saldo %2$s. Semua catatan, foto, dan faktur di usaha ini, beserta salinan hariannya, akan dihapus permanen dari komputer ini. Salinan di folder yang dipilih (flashdisk USB atau Google Drive), jika ada, tidak disentuh. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="business_delete_type_hint">Ketik “%1$s” untuk konfirmasi</string>
     <string name="business_delete_done">%1$s dihapus</string>
@@ -782,7 +787,6 @@
     <string name="bill_date">Tanggal tagihan</string>
     <string name="bill_due_date">Jatuh tempo pembayaran (opsional)</string>
     <string name="bill_paid_cash">Dibayar tunai saat barang datang</string>
-    <string name="bill_paid_cash_help">Centang ini hanya jika Anda membayar lunas. Jika tidak, jumlahnya masuk ke akun mereka di buku Anda, yaitu utang Anda kepada mereka.</string>
     <string name="bill_credit_note">Ini akan menambah %1$s ke utang Anda kepada %2$s, sebagai satu catatan di buku Anda.</string>
 
     <string name="bill_items_title">Isi kiriman</string>
@@ -1005,7 +1009,7 @@
     <string name="report_kind_other">Lainnya</string>
 
     <string name="report_describe">Apa yang terjadi?</string>
-    <string name="report_describe_help">Tulis dalam bahasa Indonesia atau Inggris \u2014 mana yang lebih mudah. Apa yang sedang Anda lakukan saat masalah terjadi?</string>
+    <string name="report_describe_help">Tulis dalam bahasa apa pun yang mudah bagi Anda. Apa yang sedang Anda lakukan saat masalah terjadi?</string>
     <string name="report_hint">Apa yang salah?</string>
     <string name="report_send">Kirim laporan</string>
     <string name="report_email_note">Ini membuka aplikasi email Anda. Jika Anda belum memiliki email, tulis ke innovation313.support@gmail.com dari ponsel mana pun.</string>
@@ -1031,6 +1035,7 @@
     <string name="drive_not_connected">Hubungkan akun Google Anda dan buku Anda bisa dicadangkan ke Google Drive MILIK ANDA SENDIRI. Ganti ponsel, masuk lagi, dan catatan Anda kembali. Nyalakan cadangan otomatis dan foto agar semuanya ikut kembali. Data Anda tetap di Drive Anda; tidak pernah sampai ke kami.</string>
     <string name="drive_connected">Terhubung sebagai %1$s. Cadangan cloud terakhir: %2$s</string>
     <string name="drive_connected_never">Terhubung sebagai %1$s. Belum ada cadangan cloud \u2014 ketuk \u201CCadangkan ke Drive sekarang\u201D.</string>
+    <string name="drive_connected_plain">Terhubung sebagai %1$s</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -1327,6 +1332,7 @@
     <string name="alias_deleted">Kata dihapus.</string>
     <string name="alias_delete_failed">Kata tidak dapat dihapus. Coba lagi.</string>
     <string name="alias_clear_title">Hapus semua kata?</string>
+    <string name="alias_clear_all">Lupakan semua kata</string>
     <string name="alias_clear_body">Setiap kata di daftar ini dilupakan. Pelanggan dan catatan Anda tetap seperti semula.</string>
     <string name="alias_cleared">Semua kata dihapus.</string>
     <string name="hudhud_you_asked">Anda bertanya: “%1$s”</string>
@@ -1614,7 +1620,7 @@
     <string name="faq_q_restore">Saya ganti ponsel. Bagaimana mengembalikan buku saya?</string>
     <string name="faq_a_restore">Pasang Roshan Khata di ponsel baru, buka Cadangkan &amp; Pulihkan, ketuk Pulihkan, dan masuk dengan akun Google yang sama. Aplikasi menanyakan ke Drive toko mana saja yang tersimpan dan menampilkannya berdasarkan nama, jadi Anda bisa mengembalikan satu atau semuanya. Apa pun yang dicatat setelah cadangan terakhir dibuat tidak ada di dalamnya.</string>
     <string name="faq_q_business">Saya punya dua toko. Bisakah keduanya disimpan di aplikasi?</string>
-    <string name="faq_a_business">Bisa. Ketuk nama toko Anda di bagian atas layar utama, lalu Tambah usaha. Setiap toko memiliki buku yang benar-benar terpisah — pelanggan, catatan, dan foto tersendiri — dan masing-masing dicadangkan terpisah. Ketuk nama untuk berpindah. Tekan lama untuk opsi lain — ganti nama atau hapus.</string>
+    <string name="faq_a_business">Bisa. Ketuk nama toko Anda di bagian atas layar utama, lalu Toko baru, lalu Tambah usaha. Setiap toko memiliki buku yang benar-benar terpisah — pelanggan, catatan, dan foto tersendiri — dan masing-masing dicadangkan terpisah. Ketuk nama untuk berpindah. Tekan lama untuk opsi lain — ganti nama atau hapus.</string>
     <string name="faq_q_snapshot">Ada yang salah hari ini. Bisakah saya kembali ke kemarin?</string>
     <string name="faq_a_snapshot">Bisa. Aplikasi diam-diam menyimpan salinan buku setiap toko setiap hari, untuk tujuh hari terakhir. Buka Cadangkan &amp; Pulihkan → Salinan harian dan pilih harinya. Buku hari ini disimpan lebih dulu, jadi ini pun bisa dibatalkan.</string>
     <string name="faq_q_lock">Bagaimana mencegah orang lain melihat buku saya?</string>
@@ -1707,7 +1713,7 @@
     <string name="inventory_subtitle">Apa yang ada di rak, dan berapa nilainya</string>
     <string name="po_subtitle">Apa yang Anda pesan dari pemasok, dan apa yang sudah datang</string>
     <string name="products_note">Angka-angka ini hanya menghitung catatan yang terkait dengan suatu produk. Gunakan tombol di bawah untuk mengaitkan catatan yang ditulis sebelumnya.</string>
-    <string name="no_products">Belum ada produk. Ketuk “Tambah produk”, kaitkan catatan lama Anda di bawah, atau produk akan muncul saat pertama kali Anda menuliskannya di tagihan.</string>
+    <string name="no_products">Belum ada produk. Ketuk “Tambah produk”, ketuk “Kaitkan catatan lama ke produk”, atau produk akan muncul saat pertama kali Anda menuliskannya di tagihan.</string>
     <string name="link_goods">Kaitkan catatan lama ke produk</string>
     <string name="link_goods_explain">Ini membaca nama produk yang sudah tertulis di tagihan dan catatan buku Anda, lalu membuat produk untuk masing-masing.\n\nYang TIDAK dilakukannya: tidak pernah mengubah nama yang Anda ketik, dan tidak pernah mengganti produk yang Anda pilih sendiri. Prosesnya berjalan sebagai satu langkah — semuanya terjadi atau tidak sama sekali — dan menjalankannya lagi tidak mengubah apa pun.</string>
     <string name="link_goods_go">Kaitkan</string>
@@ -1733,6 +1739,7 @@
     <string name="duplicate_merge_go">Gabungkan</string>
     <string name="duplicate_merge_done">Digabungkan ke %1$s.</string>
     <string name="duplicate_merge_failed">Tidak dapat digabungkan. Buku Anda tidak berubah.</string>
+    <string name="duplicate_merge_some">%1$d dari %2$d digabungkan ke %3$s. Sisanya dibiarkan apa adanya.</string>
     <string name="duplicate_not_duplicate">Bukan data ganda</string>
     <string name="duplicate_dismissed">Tidak akan disarankan lagi kecuali ada perubahan.</string>
     <string name="stock_no_movement">belum ada transaksi</string>
@@ -2468,7 +2475,7 @@
     <string name="backup_saved_flash">Dicadangkan ✓</string>
     <!-- Helper's read-only phone (3 Oct 2026) -->
     <string name="viewer_title">Ponsel pembantu</string>
-    <string name="viewer_subtitle">Satu ponsel menulis buku. Ponsel lain hanya melihat.</string>
+    <string name="viewer_subtitle">Ponsel pembantu hanya melihat buku, tidak bisa menulis di dalamnya.</string>
     <string name="viewer_on_note">Ponsel ini hanya menampilkan buku pemilik. Tidak ada yang bisa ditambah, diubah, atau dihapus di sini, dan ponsel ini tidak pernah mencadangkan. Ambil salinan baru setiap pagi.</string>
     <string name="viewer_refresh">Ambil salinan terbaru dari Drive</string>
     <string name="viewer_refresh_file">Buka berkas terbaru dari pemilik</string>
@@ -3494,6 +3501,7 @@
     <string name="import_csv_go">Masukkan mereka</string>
     <string name="import_csv_done">Pelanggan ditambahkan: %1$d</string>
     <string name="import_csv_empty">Tidak ada pelanggan yang dapat dibaca dari berkas ini. File perlu setidaknya satu kolom nama.</string>
+    <string name="import_csv_not_read">Berkas tidak dapat dibaca, jadi tidak ada yang dimasukkan. Coba lagi.</string>
     <string name="import_csv_too_big">File ini terlalu besar untuk dibaca di ponsel (lebih dari 16 MB). Bagi menjadi berkas yang lebih kecil, atau impor di komputer.</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
@@ -3819,6 +3827,7 @@
     <string name="restore_loss_intro">Ini ada di buku ini dan tidak ada di salinan. Setelah pemulihan semuanya akan hilang:</string>
     <string name="restore_loss_entries">Catatan: %1$d</string>
     <string name="restore_loss_changed">Catatan yang diubah atau dihapus di sini sejak salinan: %1$d</string>
+    <string name="restore_loss_edited">Catatan lain yang diperbaiki, dihapus, atau dibatalkan di sini sejak salinan (buku kas, penjualan, cek, tagihan, harga, pelanggan): %1$d</string>
     <string name="restore_loss_sales">Penjualan kasir: %1$d</string>
     <string name="restore_loss_returns">Retur: %1$d</string>
     <string name="restore_loss_cash">Baris buku kas: %1$d</string>
@@ -3826,7 +3835,8 @@
     <string name="restore_loss_bills">Tagihan pemasok: %1$d</string>
     <string name="restore_loss_invoices">Faktur: %1$d</string>
     <string name="restore_loss_parties">Pelanggan dan pemasok: %1$d</string>
-    <string name="restore_loss_other">Hitung stok, tutup hari, shift, poin, pesanan, dan pembatalan yang dibuat di sini sejak salinan: %1$d</string>
+    <string name="restore_loss_wages">Pembayaran gaji dan absensi: %1$d</string>
+    <string name="restore_loss_other">Catatan lain yang dibuat di sini sejak salinan (hitung stok, tutup hari, sif, poin, pesanan, produk, staf, setelan): %1$d</string>
     <string name="restore_loss_newest">Terbaru di sini: %1$s · terbaru di salinan: %2$s</string>
     <string name="restore_loss_kept">Buku ini disalin ke Salinan harian sebelum apa pun diganti, jadi pemulihan bisa dibatalkan.</string>
     <string name="restore_loss_agree">Saya paham semua ini akan hilang</string>
@@ -4095,9 +4105,9 @@
     <string name="live_status_waiting">Buku sudah sampai di komputer. Tekan ya di sana untuk menyelesaikan.</string>
     <string name="live_status_live">Langsung dengan %1$s. Pembaruan terakhir: %2$s</string>
     <string name="live_status_unreachable">Komputer tidak menjawab. Apakah keduanya di WiFi yang sama, dan Roshan Khata terbuka di sana?</string>
-    <string name="live_status_relay_down">Jauh dari WiFi toko, dan relai di internet tidak menjawab (%1$s). Ponsel terus mencoba; di toko, WiFi bekerja tanpanya.</string>
-    <string name="live_pc_relay_ok">Relai di internet: bekerja (putaran terakhir %1$s).</string>
-    <string name="live_pc_relay_down">Relai di internet: tidak menjawab (%1$s). Di toko, WiFi bekerja tanpanya.</string>
+    <string name="live_status_relay_down">Jauh dari WiFi toko, dan server di internet tidak menjawab (%1$s). Ponsel terus mencoba; di toko, WiFi bekerja tanpanya.</string>
+    <string name="live_pc_relay_ok">Server di internet: bekerja (putaran terakhir %1$s).</string>
+    <string name="live_pc_relay_down">Server di internet: tidak menjawab (%1$s). Di toko, WiFi bekerja tanpanya.</string>
     <string name="live_pair_other_phone">Buku ini sudah berjalan dengan ponsel “%1$s”. Mengganti akan menghentikan ponsel itu. Satu buku = satu ponsel dan satu komputer: untuk menyimpan kedua ponsel, gabungkan ponsel ini sebagai usaha baru.</string>
     <string name="na_sync_conflict">%1$s catatan diubah di kedua perangkat sekaligus</string>
     <string name="na_sync_conflict_sub">Jumlah yang disimpan mungkin bukan yang Anda maksud. Lihat Sinkron langsung → Apa yang berubah.</string>
@@ -4120,10 +4130,10 @@
     <string name="live_sent">Terkirim. Di komputer, tekan ya agar bukunya diganti dengan buku ponsel ini.</string>
     <string name="live_receive">Terima buku toko di ponsel ini</string>
     <string name="live_receive_steps">Di ponsel yang memegang buku toko, buka Cadangan → Sinkron langsung dengan komputer → Hubungkan ke komputer, lalu pindai kode ini. Kedua ponsel harus di WiFi yang sama. Jendela ini menunggu 15 menit.</string>
-    <string name="live_receive_offer">“%1$s” ingin memberikan buku toko ke ponsel ini.\n\nKode: %2$s — empat angka yang sama harus tampil di ponsel itu.\n\nBuku ponsel ini akan diganti dengan buku toko. Setelah itu, ponsel-ponsel menyimpan satu buku bersama melalui relai internet.</string>
+    <string name="live_receive_offer">“%1$s” ingin memberikan buku toko ke ponsel ini.\n\nKode: %2$s — empat angka yang sama harus tampil di ponsel itu.\n\nBuku ponsel ini akan diganti dengan buku toko. Setelah itu, ponsel-ponsel menyimpan satu buku bersama melalui server internet.</string>
     <string name="live_receive_done">Selesai. Ponsel ini kini menyimpan buku toko bersama perangkat lainnya.</string>
     <string name="live_receive_no_wifi">Ponsel ini tidak terhubung ke WiFi. Sambungkan ke WiFi toko lalu coba lagi.</string>
-    <string name="live_sent_phone">Terkirim. Di ponsel lain, tekan ya untuk menerima buku ini. Lalu kedua ponsel bertemu melalui relai internet.</string>
+    <string name="live_sent_phone">Terkirim. Di ponsel lain, tekan ya untuk menerima buku ini. Lalu kedua ponsel bertemu melalui server internet.</string>
     <string name="live_not_live_code">Ini bukan kode sinkron langsung. Di komputer, buka Sinkron langsung dan pindai kode yang ditampilkan.</string>
     <string name="live_pc_steps">Di ponsel buka Cadangan → Sinkron langsung dengan komputer → Hubungkan ke komputer, lalu pindai kode ini. Setelah Anda setuju, buku ponsel dibuka di sini sebagai usaha baru (buku komputer ini sendiri tetap seperti apa adanya), dan sejak itu keduanya tetap sama.</string>
     <string name="live_pc_none">Belum ada ponsel yang terhubung.</string>
@@ -4134,7 +4144,7 @@
     <string name="live_join_new_business">Gabung sebagai usaha baru</string>
     <string name="live_devices">Perangkat yang tergabung</string>
     <string name="live_remove">Hapus</string>
-    <string name="live_remove_confirm">Hapus %1$s? Perangkat itu berhenti sinkron dengan komputer ini. Bukunya sendiri tetap seperti apa adanya. Perangkat yang hilang masih memegang kunci buku dan bisa menjangkau relai; untuk memutusnya selamanya, hentikan sinkron langsung dan pasangkan ulang perangkat yang tersisa.</string>
+    <string name="live_remove_confirm">Hapus %1$s? Perangkat itu berhenti sinkron dengan komputer ini. Bukunya sendiri tetap seperti apa adanya. Perangkat yang hilang masih memegang kunci buku dan bisa menjangkau server; untuk memutusnya selamanya, hentikan sinkron langsung dan pasangkan ulang perangkat yang tersisa.</string>
     <string name="live_needs_owner">Menggabungkan perangkat ke sinkron langsung memerlukan PIN pemilik.</string>
     <string name="live_badge">Langsung · %1$s</string>
     <string name="live_conflicts_show">Lihat yang berubah</string>
@@ -4148,22 +4158,25 @@
     <string name="live_status_not_accepted">Komputer tidak menyetujui tepat waktu. Untuk menghubungkan, pindai lagi kode sinkron langsungnya.</string>
     <string name="live_status_not_here">Komputer menjawab, tetapi saat ini tidak memegang buku ini. Buka usaha buku ini di komputer.</string>
     <string name="live_status_relay">Langsung dengan %1$s lewat internet. Pembaruan terakhir: %2$s</string>
-    <string name="live_relay_help">Saat ponsel jauh dari WiFi toko, perubahannya lewat relai Innovation 313, terkunci dengan kunci buku ini sendiri: relai tidak bisa membacanya, dan menyimpannya paling lama 7 hari. Satu sakelar untuk kedua perangkat. Saat aplikasi tertutup, Firebase dari Google memberi tahu ponsel bahwa ada yang menunggu, dan perubahan kecil bisa ikut dalam pesan itu, tetap terkunci dengan kunci buku: Google tidak bisa membacanya.</string>
+    <string name="live_relay_help">Saat ponsel jauh dari WiFi toko, perubahannya lewat server Innovation 313, terkunci dengan kunci buku ini sendiri: server tidak bisa membacanya, dan menyimpannya paling lama 7 hari. Satu sakelar untuk kedua perangkat. Saat aplikasi tertutup, Firebase dari Google memberi tahu ponsel bahwa ada yang menunggu, dan perubahan kecil bisa ikut dalam pesan itu, tetap terkunci dengan kunci buku: Google tidak bisa membacanya.</string>
     <string name="live_relay">Juga lewat internet</string>
     <string name="wifi_take_too_big">Buku komputer terlalu besar untuk memori atau ruang kosong ponsel ini. Tutup aplikasi lain lalu coba lagi, atau pindahkan buku dengan berkas cadangan.</string>
     <string name="live_devices_open">Perangkat dan perubahan bersamaan</string>
     <string name="live_devices_none">Belum ada perangkat lain yang tergabung dengan buku ini.</string>
     <string name="live_device_seen">Terakhir terlihat: %1$s</string>
     <string name="live_device_never">Belum ada kabar</string>
-    <string name="live_remove_confirm_phone">Hapus %1$s dari buku ini? Ponsel ini berhenti sinkron dengannya. Bukunya sendiri tetap seperti apa adanya; untuk sinkron lagi, gabungkan lagi. Perangkat yang hilang masih memegang kunci buku dan bisa menjangkau relai; untuk memutusnya selamanya, hentikan sinkron langsung dan pasangkan ulang perangkat yang tersisa.</string>
+    <string name="live_knock">%1$s sudah dihapus dari buku ini di sini, tetapi masih mengirim perubahan. Perubahan itu tidak masuk ke buku ini. Untuk mengambilnya, gabungkan lagi.</string>
+    <string name="live_remove_confirm_phone">Hapus %1$s dari buku ini? Ponsel ini berhenti sinkron dengannya. Bukunya sendiri tetap seperti apa adanya; untuk sinkron lagi, gabungkan lagi. Perangkat yang hilang masih memegang kunci buku dan bisa menjangkau server; untuk memutusnya selamanya, hentikan sinkron langsung dan pasangkan ulang perangkat yang tersisa.</string>
     <string name="live_conflicts_none">Tidak ada yang diubah di dua perangkat bersamaan.</string>
     <string name="live_why_other_computer">komputer lain yang menjawab, bukan yang tergabung dengan ponsel ini. Gabungkan komputer lagi</string>
     <string name="live_why_other_book">perangkat lain menyimpan buku yang berbeda. Gabungkan lagi</string>
     <string name="live_why_unknown_device">perubahan datang dari perangkat yang tidak dikenal buku ini. Gabungkan lagi</string>
     <string name="live_why_unreachable">tidak ada jawaban</string>
     <string name="live_why_error">terjadi kesalahan di ponsel ini. Dicoba lagi sebentar lagi</string>
-    <string name="live_why_day_limit">batas hari ini di relai sudah tercapai</string>
-    <string name="live_why_relay_full">relai sedang penuh</string>
+    <string name="live_why_day_limit">batas hari ini di server sudah tercapai</string>
+    <string name="live_why_relay_full">server sedang penuh</string>
+    <string name="live_why_bad_answer">jawaban server tidak bisa dipakai</string>
+    <string name="live_why_too_big">satu catatan terlalu panjang untuk dikirim lewat internet. Akan terkirim saat kedua perangkat di WiFi yang sama</string>
     <string name="drive_plan_replace">%1$s: menggantikan buku %2$s di ponsel ini.</string>
     <string name="drive_plan_new">%1$s: masuk sebagai toko baru. %2$s di ponsel ini adalah toko lain dan dibiarkan apa adanya.</string>
     <string name="drive_plan_fresh">%1$s: kembali sebagai toko di ponsel ini.</string>
@@ -4227,6 +4240,8 @@
     <string name="qty_not_zero">Isi banyaknya, bukan 0.</string>
     <string name="fill_both_or_clear">Isi kedua kotak, atau kosongkan keduanya.</string>
     <string name="percent_over_100">Persentase tidak boleh lebih dari 100.</string>
+    <string name="pos_returns_none">Tidak ada retur dalam 60 hari terakhir.</string>
+    <string name="scheme_same_target">Dua jenjang punya target yang sama. Beri tiap jenjang target sendiri.</string>
     <string name="due_before_bill">Tanggal jatuh tempo lebih awal dari tanggal tagihan.</string>
     <string name="no_due_date">Tanpa jatuh tempo</string>
     <string name="no_number_short">Tanpa nomor</string>
@@ -4296,6 +4311,8 @@
         <item quantity="other">Kosongkan nota berisi %1$d barang ini?</item>
     </plurals>
     <string name="entry_removed">Catatan ini sudah tidak ada di buku.</string>
+    <string name="edit_refused_gone">Tidak disimpan: ini sudah tidak ada di buku. Sudah dihapus sementara itu, mungkin di perangkat lain.</string>
+    <string name="edit_refused_changed">Tidak disimpan: ini diubah sementara itu, mungkin di perangkat lain. Tutup lalu buka lagi untuk melihat isinya sekarang.</string>
     <string name="home_no_entries">Belum ada catatan.</string>
     <string name="loading_quiet">Sebentar…</string>
     <string name="copy_failed_clip">Tidak dapat menyalin. Pilih teksnya lalu tekan Ctrl+C.</string>
@@ -4370,6 +4387,7 @@
     <string name="drive_fail_storage">Penyimpanan Google Anda penuh, jadi cadangan baru tidak dibuat. Kosongkan sebagian ruang di akun Google Anda. Cadangan sebelumnya tidak tersentuh.</string>
     <string name="drive_fail_permission">Google Drive tidak lagi mengizinkan aplikasi ini. Hubungkan Google Drive lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
     <string name="drive_fail_signin">Sesi masuk Google Anda sudah berakhir. Masuk lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_clock">Google Drive tidak bisa dihubungi dengan aman karena tanggal ponsel ini tampak salah. Atur tanggal dan waktu di setelan ponsel, lalu cadangkan lagi.</string>
     <string name="drive_fail_phone_full">Ponsel ini tidak punya ruang lagi untuk menyiapkan cadangan. Kosongkan sebagian ruang dan coba lagi.</string>
     <string name="drive_fail_other">Pencadangan ke Google Drive tidak berhasil (%1$s). Cadangan sebelumnya tidak tersentuh.</string>
     <string name="register_bill_no_items">Tagihan tanpa barang</string>
@@ -4379,6 +4397,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">Sudah dihapus selamanya di perangkat lain. Di sini disimpan di Tempat Sampah.</string>
     <string name="erase_sharing_left">Salinan yang Anda bagikan dari toko-toko ini belum dapat ditarik kembali: %1$s. Periksa internet dan coba lagi. Jika Anda menghapus sekarang, ahli waris atau pelanggan mungkin masih bisa membukanya, dan ponsel ini tidak bisa lagi menghentikannya.</string>
+    <string name="erase_sharing_ended">Berbagi sudah berakhir di: %1$s. Akses ahli waris dan tautan pelanggan di sana mati, dan tetap mati jika Anda membatalkan. Anda bisa menyalakannya lagi di toko itu.</string>
     <string name="contacts_read_failed">Kontak ponsel tidak dapat dibaca. Silakan coba lagi.</string>
     <string name="stock_nothing_low">Tidak ada stok yang menipis.</string>
     <string name="picture_rotate">Putar gambar</string>
@@ -4396,7 +4415,7 @@
     </plurals>
     <string name="voice_language_missing_phone">Ponsel Anda tidak memiliki bahasa itu. Mendengarkan dalam bahasa ponsel sendiri.</string>
     <string name="live_give">Berikan buku ini ke ponsel</string>
-    <string name="live_give_steps">Di ponsel baru buka Cadangan → Terima buku toko di ponsel ini → Pindai kode komputer, lalu pindai kode ini. Keduanya harus di WiFi yang sama. Kode ini hanya untuk satu ponsel. Relai internet buku ini dinyalakan, sehingga ponsel juga bertemu perangkat lain dari buku ini.</string>
+    <string name="live_give_steps">Di ponsel baru buka Cadangan → Terima buku toko di ponsel ini → Pindai kode komputer, lalu pindai kode ini. Keduanya harus di WiFi yang sama. Kode ini hanya untuk satu ponsel. Server internet buku ini dinyalakan, sehingga ponsel juga bertemu perangkat lain dari buku ini.</string>
     <string name="live_give_sending">Memberikan buku ke “%1$s”…</string>
     <string name="live_give_sent">Buku sudah sampai ke “%1$s”.\n\nKode: %2$s — ponsel menampilkan empat angka yang sama. Ponsel bergabung ke buku ini setelah pemiliknya setuju di sana, dalam 15 menit.</string>
     <string name="live_give_failed">Buku tidak sampai ke ponsel. Buat kode baru dan pindai lagi.</string>
@@ -4407,13 +4426,13 @@
     <string name="live_give_code_wrong_place">Kode ini memberikan buku komputer ke ponsel. Untuk menerimanya, buka Cadangan → Terima buku toko di ponsel ini → Pindai kode komputer.</string>
     <string name="live_receive_scan_pc">Pindai kode komputer</string>
     <string name="live_receive_not_give">Ini bukan kode pemberian dari komputer. Di komputer buka Lainnya → Sinkron langsung → Berikan buku ini ke ponsel, lalu pindai kode yang ditampilkan.</string>
-    <string name="live_receive_offer_pc">“%1$s” (komputer) ingin memberikan buku toko ke ponsel ini.\n\nKode: %2$s — empat angka yang sama harus tampil di komputer.\n\nBuku ponsel ini akan diganti dengan buku toko. Setelah itu, ponsel ini dan komputer menyimpan satu buku bersama, lewat WiFi toko dan relai internet.</string>
+    <string name="live_receive_offer_pc">“%1$s” (komputer) ingin memberikan buku toko ke ponsel ini.\n\nKode: %2$s — empat angka yang sama harus tampil di komputer.\n\nBuku ponsel ini akan diganti dengan buku toko. Setelah itu, ponsel ini dan komputer menyimpan satu buku bersama, lewat WiFi toko dan server internet.</string>
     <string name="live_receive_pc_refused">Komputer tidak memberikan bukunya. Kodenya hanya berlaku sekali, dan hanya selama jendela Sinkron langsung terbuka: buat kode baru di sana lalu pindai.</string>
     <string name="live_receive_pc_unreachable">Komputer tidak terjangkau. Pastikan keduanya di WiFi yang sama, jendela Sinkron langsung di komputer terbuka, dan Windows mengizinkan Roshan Khata di jaringan.</string>
     <string name="report_sync_notes_included">— Catatan sinkron langsung (bukan kerusakan: masalah yang dilewati sinkron langsung lalu dicoba lagi; tanpa nama, jumlah, atau kunci):</string>
-    <string name="live_phone_relay_ask">Dua ponsel hanya bertemu melalui relai internet. Mengirim buku ini ke ponsel lain menyalakan “Juga lewat internet” untuk buku ini. Jika ponsel lain tidak menerima buku ini, sakelarnya kembali seperti semula.</string>
+    <string name="live_phone_relay_ask">Dua ponsel hanya bertemu melalui server internet. Mengirim buku ini ke ponsel lain menyalakan “Juga lewat internet” untuk buku ini. Jika ponsel lain tidak menerima buku ini, sakelarnya kembali seperti semula.</string>
     <string name="live_pair_left_business">Pemasangan ponsel datang saat usaha “%1$s” terbuka, dan sekarang usaha lain yang terbuka: pemasangan itu dilepas agar tidak menggantikan buku ini. Untuk memasangkan, buka “%1$s” lalu pindai kodenya lagi di ponsel.</string>
-    <string name="live_wake_off">Relai tidak dapat membangunkan ponsel ini saat aplikasi tertutup: perubahan dari perangkat lain masuk saat aplikasi dibuka.</string>
+    <string name="live_wake_off">Server tidak dapat membangunkan ponsel ini saat aplikasi tertutup: perubahan dari perangkat lain masuk saat aplikasi dibuka.</string>
     <string name="staff_name_taken">Sudah ada karyawan dengan nama ini. Tambahkan pembeda, misalnya nama ayah.</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -4463,6 +4482,7 @@
     <string name="order_paste">Tempel pesanan WhatsApp</string>
     <string name="order_paste_empty">Salin pesan pesanan pelanggan dulu, lalu tempel di sini.</string>
     <string name="order_paste_check">Dibaca dari pesan: periksa setiap barang, jumlah, dan harga sebelum menyimpan.</string>
+    <string name="order_paste_left_out">Tidak ada baris yang dibuat untuk:</string>
     <string name="order_paste_none">Tidak ada barang yang terbaca dari pesan. Salin baris pesanannya saja lalu coba lagi.</string>
     <string name="doc_accept">Tandai Diterima</string>
     <string name="doc_cancel_confirm">Batalkan %1$s? Dokumen tetap tercatat dengan nomornya dan tidak dapat diubah setelahnya.</string>
@@ -4789,7 +4809,7 @@
     <string name="contact_in_khata">Sudah ada di buku</string>
     <string name="contacts_select_all">Pilih semua</string>
     <string name="contacts_point_shown_here">Kontak Anda hanya ditampilkan di sini, di ponsel ini</string>
-    <string name="contacts_point_not_uploaded">Tidak ada yang diunggah atau dikirim ke mana pun</string>
+    <string name="contacts_point_not_uploaded">Daftar kontak Anda tidak diunggah. Yang Anda tambahkan disimpan di buku Anda dan cadangannya</string>
     <string name="contacts_point_only_chosen">Hanya orang yang Anda pilih yang disimpan — cukup nama dan nomornya</string>
     <string name="contacts_allow_access">Izinkan akses</string>
     <string name="contacts_permission_settings">Akses kontak untuk Roshan Khata dimatikan. Nyalakan di pengaturan ponsel, atau tambahkan pelanggan secara manual.</string>
@@ -5282,7 +5302,7 @@
     <string name="hudhud_page_greeting">Lainnya → Sapaan pagi. Sekali sehari Hudhud menyapa Anda di Beranda dan memberi tahu apa yang perlu Anda urus hari ini; matikan atau nyalakan di sana. Hanya di ponsel ini.</string>
     <string name="hudhud_page_duplicates">Lainnya → Pelanggan ganda. Ini mengelompokkan data yang mirip — nama mirip atau nomor telepon sama. Ketuk “Tinjau &amp; gabungkan” dan pilih data mana yang dipertahankan. Tidak ada yang digabung sampai Anda mengonfirmasi. Yang lain dipindahkan ke yang ini — seluruh buku, tagihan, cek, dan rencana cicilannya ikut serta. Tidak ada uang yang ditambah atau dikurangi. Periksa nama dan nomornya; dua orang berbeda bisa saja kebetulan sama salah satunya — lalu ketuk “Bukan data ganda”. Data yang digabungkan masuk ke tempat sampah, tetapi kosong: bukunya sudah pindah, jadi memulihkannya nanti hanya mengembalikan namanya, bukan salinan kedua dari saldo.</string>
     <string name="hudhud_page_viewer">Lainnya → Ponsel pembantu (hanya lihat). Satu ponsel menulis buku. Ponsel lain hanya melihat. Di ponsel Anda, ketuk “Kirim salinan”. Kirim berkasnya lewat WhatsApp. Di ponsel pembantu, buka layar ini dan pilih “Buka berkas dari pemilik”. Mereka bisa melihat saldo dan menagih pembayaran, tetapi tidak bisa mengubah apa pun. Ambil salinan baru setiap pagi.</string>
-    <string name="hudhud_page_waris">Lainnya → Kunci Ahli Waris. Ketuk “Nyalakan”. Salinan terkunci buku Anda akan disimpan di relai internet Innovation 313. Tak seorang pun di sana bisa membukanya: hanya ponsel ahli waris yang Anda tunjuk, dan hanya setelah masa tunggu. PIN Anda tidak pernah ada di dalamnya. Lalu ketuk “Tambah ahli waris” dan berikan kartunya. Ia hanya bisa meminta. Anda langsung diberi tahu dan bisa menolak. Hanya jika Anda tidak menolak dalam masa tunggu, ia mendapat salinan yang hanya bisa dibaca. Siapa pun yang memegang kartu bisa meminta. Berikan hanya kepada orang yang Anda percaya.</string>
+    <string name="hudhud_page_waris">Lainnya → Kunci Ahli Waris. Ketuk “Nyalakan”. Salinan terkunci buku Anda akan disimpan di server internet Innovation 313. Tak seorang pun di sana bisa membukanya: hanya ponsel ahli waris yang Anda tunjuk, dan hanya setelah masa tunggu. PIN Anda tidak pernah ada di dalamnya. Lalu ketuk “Tambah ahli waris” dan berikan kartunya. Ia hanya bisa meminta. Anda langsung diberi tahu dan bisa menolak. Hanya jika Anda tidak menolak dalam masa tunggu, ia mendapat salinan yang hanya bisa dibaca. Siapa pun yang memegang kartu bisa meminta. Berikan hanya kepada orang yang Anda percaya.</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="other">%1$d orang masih harus mengembalikan</item>
     </plurals>
@@ -5737,6 +5757,7 @@
     <string name="receipt_reprint">Cetak ulang struk terakhir</string>
     <string name="receipt_copy_mark">SALINAN</string>
     <string name="receipt_none_yet">Belum ada nota yang dibuat.</string>
+    <string name="pos_saved_no_receipt">Penjualan tersimpan. Struknya belum dapat dibaca sekarang: cetak lagi struk terakhir sebentar lagi.</string>
     <string name="pdf_copied_hint">PDF juga sudah disalin: klik di chat lalu tekan Ctrl+V. Jika tidak muncul, seret filenya ke sana.</string>
     <string name="pdf_copy_file">Salin file</string>
     <string name="pdf_file_copied">PDF sudah disalin. Tekan Ctrl+V di tempat tujuannya.</string>
@@ -5751,6 +5772,8 @@
     <string name="labels_copies">Berapa untuk tiap produk</string>
     <string name="labels_total">Total %1$d label</string>
     <string name="labels_roll_help">Pilih printer label di jendela berikutnya. Ukuran kertasnya harus sama dengan label.</string>
+    <string name="labels_too_many">Terlalu banyak sekaligus. Paling banyak %1$d label.</string>
+    <string name="labels_no_code">Produk tanpa kode batang: %1$d. Labelnya dicetak tanpa garis.</string>
     <string name="drop_unknown">Roshan Khata tidak bisa membaca berkas ini. Jatuhkan cadangan buku, atau daftar CSV pelanggan atau produk.</string>
     <string name="drop_one">Jatuhkan satu berkas saja sekaligus.</string>
     <string name="drop_title">Berkas yang dijatuhkan</string>
@@ -5960,4 +5983,16 @@
     <string name="hudhud_sign_answer">Jawaban untuk Anda</string>
     <string name="hudhud_sign_channel">Asisten sedang berbicara</string>
     <string name="hudhud_sign_channel_desc">Tampil selama asisten berbicara, dengan tombol untuk menghentikan suara</string>
+    <string name="audit_seal_not_checked">Catatan belum bisa diperiksa dari perubahan saat ini. Buka halaman ini lagi.</string>
+    <string name="audit_pin_changed">PIN diubah</string>
+    <string name="audit_phone_changed">Nomor telepon diubah</string>
+    <string name="access_owner_pin_exists">Buku ini sudah punya PIN pemilik. Tidak ada yang diubah. Buka lagi dan ketik PIN itu dulu.</string>
+    <string name="viewer_photos_unread">Foto tidak bisa dibaca, jadi salinan ini dikirim tanpa foto.</string>
+    <string name="zone_settings_failed">Setelan tanggal ponsel tidak terbuka. Buka Setelan sendiri dan cari Tanggal dan waktu.</string>
+    <string name="poster_heading_cut">Judul terlalu panjang untuk desain ini: bagian akhirnya tidak ada di poster. Buat lebih pendek.</string>
+    <string name="poster_address_cut">Alamat toko terlalu panjang untuk poster: bagian akhirnya tidak akan tercetak. Pendekkan di Profil Usaha.</string>
+    <string name="biz_card_lines_left_out">Desain ini tidak muat untuk semua baris Anda: sebagian tidak ada di kartu. Pilih desain lain atau pendekkan satu baris.</string>
+    <string name="pdf_gone_make_again">Kertas ini sudah tidak ada di ponsel. Buat lagi.</string>
+    <string name="pdf_page_not_shown">Halaman ini tidak dapat ditampilkan di sini. Buka kertas di aplikasi lain dari menu di atas.</string>
+    <string name="printer_none_installed">Tidak ada printer terpasang di Windows. Pasang dulu printer struk dengan drivernya, lalu cetak lagi.</string>
 </resources>

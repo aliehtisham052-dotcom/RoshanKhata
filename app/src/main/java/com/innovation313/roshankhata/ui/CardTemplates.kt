@@ -102,12 +102,13 @@ object CardTemplates {
             try {
                 step = fitted(d, w, h)
                 face(c, d, w, h, t)
-                d.logo?.let { CardLogo.draw(c, id, body, d, it, w, h, mirror = d.rtl) }
+                d.logo?.let { CardLogo.draw(c, id, body, d.tidy(), it, w, h, mirror = d.rtl) }
                 Unit
             } finally { nastaliq = before; step = stepBefore }
         }
 
-        private fun face(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
+        private fun face(c: Canvas, typed: CardData, w: Int, h: Int, t: Float) {
+            val d = typed.tidy()
             if (d.rtl && c !is CardLogo.Recorder) {
                 // Drawn once in a mirror: the layout's left becomes its right.
                 val own = look.get()!!
@@ -143,7 +144,10 @@ object CardTemplates {
             return best
         }
 
-        /** The card's ink as it will be drawn, for the tests. */
+        /** How many of the owner's lines find no room on this design and are not printed (BC-3270); searches, so off the main thread. */
+        fun leftOut(d: CardData): Int = ink(d, W, H).dropped
+
+        /** The card's ink as it will be drawn. */
         internal fun ink(d: CardData, w: Int, h: Int): CardInk.Recorder = with(look.get()!!) {
             val before = nastaliq
             nastaliq = d.nastaliq
@@ -164,7 +168,7 @@ object CardTemplates {
             nastaliq = d.nastaliq
             try {
                 step = fitted(d, w, h)
-                CardLogo.layout(body, d, w, h)
+                CardLogo.layout(body, d.tidy(), w, h)
             } finally { nastaliq = before; step = stepBefore }
         }
     }
@@ -385,8 +389,19 @@ object CardTemplates {
         return text.take(end).trimEnd() + "…"
     }
 
+    private val SPACES = Regex("\\s+")
+
+    /** The owner's lines with one space between words, on every design (BC-3269). */
+    private fun CardData.tidy(): CardData {
+        fun String.one() = if (contains("  ")) replace(SPACES, " ") else this
+        return copy(name = name.one(), type = type.one(), owner = owner.one(), address = address.one(), tagline = tagline.one())
+    }
+
     /** Break on word boundaries into at most [maxLines]; trim any line that still overflows. */
-    private fun wrap(text: String, p: Paint, max: Float, maxLines: Int = 2): List<String> {
+    private fun wrap(typed: String, p: Paint, max: Float, maxLines: Int = 2): List<String> {
+        // Two spaces in a row are one (BC-3269): the lines' length was compared with the text as typed, so a name with a
+        // double space was always taken for cut, set small and ended in dots though all of it was there.
+        val text = typed.trim().replace(SPACES, " ")
         if (wide(text, p) <= max) return listOf(text)
         val words = text.split(' ').filter { it.isNotEmpty() }
         val lines = mutableListOf<String>()
@@ -405,7 +420,7 @@ object CardTemplates {
         val kept = lines.take(maxLines).toMutableList()
         // Words left over after the last line: say so, rather than drop them silently.
         val used = kept.joinToString(" ").length
-        if (used < text.trim().length && kept.isNotEmpty()) {
+        if (used < text.length && kept.isNotEmpty()) {
             kept[kept.size - 1] = ellipsise(kept.last().trimEnd() + "…", p, max)
         }
         return kept.map { ellipsise(it, p, max) }.ifEmpty { listOf(ellipsise(text, p, max)) }
@@ -1036,7 +1051,10 @@ object CardTemplates {
 
     // ---------- QR ----------
 
-    private val qrCache = HashMap<String, BitMatrix?>()
+    /** One for each number and message typed: read from the screen's thread and the drawing ones, the oldest let go (BC-3273). */
+    private val qrCache = object : LinkedHashMap<String, BitMatrix?>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, BitMatrix?>) = size > 32
+    }
 
     /** wa.me link for the WhatsApp number (or the phone, if that is all there is). */
     internal fun qrPayload(d: CardData): String? {
@@ -1050,7 +1068,7 @@ object CardTemplates {
         return "https://wa.me/$n$text"
     }
 
-    private fun matrix(payload: String): BitMatrix? = qrCache.getOrPut(payload) {
+    private fun matrix(payload: String): BitMatrix? = synchronized(qrCache) { qrCache.getOrPut(payload) {
         try {
             QRCodeWriter().encode(
                 payload, BarcodeFormat.QR_CODE, 0, 0,
@@ -1062,7 +1080,7 @@ object CardTemplates {
         } catch (e: Exception) {
             null
         }
-    }
+    } }
 
     /**
      * A real, scannable QR on a white tile of [size] pixels.
@@ -1240,6 +1258,13 @@ object CardTemplates {
         watermark(c, d, w - 64f, h - 18f, onDark = true)
     }
 
+    /** [s] broken after the word that leaves its two rows nearest in width; null for one endless word. */
+    private fun twoRows(s: String, p: Paint, max: Float): List<String>? {
+        val words = s.trim().split(SPACES)
+        return (1 until words.size).map { listOf(words.take(it).joinToString(" "), words.drop(it).joinToString(" ")) }
+            .minByOrNull { rows -> rows.maxOf { wide(it, p) } }
+    }
+
     /** 5 · Band — a black vertical band carries the shop's name. */
     private fun band(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
         val amber = AMBER
@@ -1258,7 +1283,15 @@ object CardTemplates {
         within(c, RectF(bandL + 8f, h / 2f - 62f, bandL + 132f, h / 2f + 62f).let { across ->
             RectF(bandL + 70f - (h - 120f) / 2, across.top, bandL + 70f + (h - 120f) / 2, across.bottom)
         })
-        inBand(c, name, bandL + 70f, h / 2f + s * 0.35f, h / 2f - 58f, h / 2f + 58f, np, along)
+        val two = if (wide(name, np) > along) twoRows(name, np, along) else null
+        if (two == null) inBand(c, name, bandL + 70f, h / 2f + s * 0.35f, h / 2f - 58f, h / 2f + 58f, np, along)
+        else {
+            // A long name on two lines (BC-3271: from about 42 capitals its end was cut, and this card says it nowhere else).
+            np.textSize = 32f
+            while (np.textSize > 20f && two.any { wide(it, np) > along }) np.textSize -= 1f
+            inBand(c, two[0], bandL + 70f, h / 2f - 10f, h / 2f - 58f, h / 2f - 3f, np, along)
+            inBand(c, two[1], bandL + 70f, h / 2f + np.textSize * 0.72f + 10f, h / 2f + 3f, h / 2f + 58f, np, along)
+        }
         within(c, null)
         c.restore()
         c.drawCircle(bandL + 70f, h - 44f, 12f * (0.8f + 0.4f * wave(t)), fill(amber))

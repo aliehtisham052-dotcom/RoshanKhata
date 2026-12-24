@@ -133,7 +133,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Reads: the khata's lines as F10 reads them (KhataSales; BC-2620), soldLinesBetween and returnedLinesBetween (every counter ticket and return, tax out; A-01, 22 Dec 2026), profitPurchaseLinesBefore, cashbookExpensesBetween, staffPaidBetween
 - Window: [from,to); this month is the month start up to now [first, now + 1) and today the day so far [midnight, now + 1) (MonthWindow, D15-19, BC-1360 and BC-1361 fixed 16 Dec 2026: the page's and the cards' profit took the whole calendar month); last month whole
 - Left out: Qarz-e-Hasna, refunds; walk-in 'Return' refunds not expense
-- Rounding: each khata line to the coin, as F10 (BC-2620); Money.round of totals
+- Rounding: each khata line to the coin, as F10 (BC-2620); Money.round of totals; the net (gross less expenses) only when every sale has its cost, F11's rule (ProfitReport.netOrNull, BC-3056)
 - Gate: REPORTS (Hudhud)
 - Shown on: Insights profit card, Hudhud profit answers
 - Confidence: VERIFIED
@@ -291,7 +291,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 ### F29 Dues by age buckets
 - Function: `data/Aging.kt::Aging.compute`
 - Reads: LedgerLines.agingMoves
-- Window: 0-30, 31-60, 61-90, 90+ days; payments clear the oldest first
+- Window: 0-30, 31-60, 61-90, 90+ calendar days (DayMath.daysBetween, BC-3065); payments clear the oldest first
 - Left out: paid-now halves netted (PaymentRadar.netPairs); customers and suppliers both, in two lists: what is owed to the shop and what the shop owes (corrected 23 Dec 2026, BC-2940)
 - Rounding: Money
 - Gate: REPORTS
@@ -433,7 +433,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Reads: invoice_items, discount (percent or money), tax, charge, round-off
 - Window: document
 - Left out: cancelled documents
-- Rounding: Money.round at every step (L68)
+- Rounding: each line to the coin, then Money.round at every step, a typed discount, charge and received amount too (L68, BC-3057)
 - Gate: none (editing is gated)
 - Shown on: invoice form and PDF, both platforms
 - Confidence: VERIFIED
@@ -473,7 +473,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Reads: sales, loyalty
 - Window: ticket
 - Left out: points spent subtracted (pointsSpent)
-- Rounding: points to two places (LineMath.round), not whole: 1,500.50 at 2 per 100 earns 30.01
+- Rounding: points to two places (LineMath.round), not whole: 1,500.50 at 2 per 100 earns 30.01; the most a ticket may spend is cut DOWN (LoyaltyRule.maxSpend, BC-3052)
 - Gate: none
 - Shown on: counter
 - Confidence: VERIFIED
@@ -492,7 +492,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/CashFlow.kt::CashFlow.outlook`
 - Reads: promises, cheques, plans, bills
 - Window: next 30 days
-- Left out: items with amount <= 0.004 left out
+- Left out: items with amount <= 0.004 left out; a customer on a plan with no next day keeps his promised day (BC-3064)
 - Rounding: literal 0.004
 - Gate: none found
 - Shown on: Cash flow page, bell gap row

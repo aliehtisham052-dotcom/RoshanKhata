@@ -26,13 +26,17 @@ class BookMovedAsideSourceTest {
         val s = text("BookRecovery.kt")
         val create = s.substring(s.indexOf("override fun create("), s.indexOf("class MovedAside"))
         assertTrue("the helper Room gets is the refusing one", create.contains("return RefusingAfterMove(inner.create("))
-        assertTrue("with the same flag the callback sets", create.contains("), movedAside)"))
+        assertTrue("with the same flag the callback sets", create.contains("), movedAside, opening, tell)"))
         val wrap = s.substring(s.indexOf("private class RefusingAfterMove("))
-        assertEquals("both ways in are refused", 2, Regex("""if \(movedAside\.get\(\)\) throw MovedAside\(\)""").findAll(wrap).count())
+        assertTrue("both ways in go through one check", wrap.contains("get() = ask { inner.writableDatabase }") && wrap.contains("get() = ask { inner.readableDatabase }"))
+        // BC-1574: refused before it is asked, and again once it answered: what it gives then is the empty book Android made.
+        assertEquals("before and after", 2, Regex("""if \(movedAside\.get\(\)\) throw MovedAside\(\)""").findAll(wrap).count())
         assertTrue(wrap.contains("override val writableDatabase") && wrap.contains("override val readableDatabase"))
         // The refusal is checked BEFORE the inner helper is asked, so a closed inner helper is never reopened by path.
-        val w = wrap.substring(wrap.indexOf("override val writableDatabase"))
-        assertTrue(w.indexOf("throw MovedAside()") < w.indexOf("return inner.writableDatabase"))
+        val ask = wrap.substring(wrap.indexOf("private fun ask("))
+        assertTrue(ask.indexOf("throw MovedAside()") < ask.indexOf("open()"))
+        assertTrue("the rebuild starts only when that call is over", ask.indexOf("inner.close()") in ask.indexOf("finally")..ask.indexOf("tell()"))
+        assertTrue(create.contains("if (opening.get() == 0) tell()"))
     }
 
     @Test fun theOldInstanceIsClosedOffTheCallback() {

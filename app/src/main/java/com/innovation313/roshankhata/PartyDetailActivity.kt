@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.promiseDay
+import com.innovation313.roshankhata.data.promiseKept
 import com.innovation313.roshankhata.data.record
 import com.innovation313.roshankhata.data.state
 
@@ -58,6 +59,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.BatchOption
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.data.ProductName
@@ -632,7 +634,7 @@ class PartyDetailActivity : BaseActivity() {
                 // call ourselves — the owner presses the green button. That also
                 // means no CALL_PHONE permission is needed.
                 try {
-                    startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + partyPhone)))
+                    startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + partyPhone?.let { com.innovation313.roshankhata.data.Digits.toLatin(it) })))
                 } catch (e: Exception) {
                     Toast.makeText(this, R.string.no_dialer, Toast.LENGTH_SHORT).show()
                 }
@@ -891,7 +893,7 @@ class PartyDetailActivity : BaseActivity() {
             val e = dao.getEntry(entryId) ?: return@launch
             if (e.partyId != partyId || e.isDeleted) return@launch
             if (partyName.isEmpty()) dao.getParty(partyId)?.let { partyName = it.name }
-            showAddEntryDialog(e.isGiven, editing = EntryWithItems(e, dao.itemsOfEntry(entryId)), restore = restore)
+            showAddEntryDialog(e.isGiven, editing = com.innovation313.roshankhata.ui.EditOpened.entry(e, dao.itemsOfEntry(entryId), again = restore != null), restore = restore)
         }
     }
 
@@ -1207,6 +1209,13 @@ class PartyDetailActivity : BaseActivity() {
         // A batch to re-select once the product lookup returns (an item
         // tapped back out of the list keeps the batch it was drawn from).
         var pendingBatchId: Long? = null
+        // The name the three above were looked up for (ProductName.key); null: they are nobody's (R2a-11, BC-3109).
+        var matchedFor: String? = null
+        // An item tapped back out of the list, as it was: while its name stays, it stays tied to its own product and batch,
+        // also when that product was renamed or that batch is sold out and no longer offered.
+        var pulled: LineDraft? = null
+        // Names Save has asked the book about that are no product: not asked again.
+        val noProduct = HashSet<String>()
         // For a return: this customer's last price for the product.
         var lastSale: LastRate? = null
         // Set once the owner has seen (or not needed) the over-return
@@ -1265,13 +1274,15 @@ class PartyDetailActivity : BaseActivity() {
                 unit = UnitWords.canonical(etUnit.text.toString()),
                 rate = if (goodsListAllowed()) Digits.parse(etRate.text) else null,
                 productId = matchedProductId,
-                billItemId = selectedBatch?.id,
+                billItemId = selectedBatch?.id ?: pendingBatchId,
                 creditPrice = product?.creditPrice,
                 cashPrice = product?.salePrice,
                 productUnit = product?.defaultUnit,
                 rateEdited = rateWasTyped(),
                 updateProductRate = cbUpdateRate.visibility == View.VISIBLE && cbUpdateRate.isChecked,
-                addToProducts = cbAddProduct.visibility == View.VISIBLE && cbAddProduct.isChecked
+                addToProducts = cbAddProduct.visibility == View.VISIBLE && cbAddProduct.isChecked,
+                // Its spray advice is not in the boxes and stays with it, as on the computer (EntryGoods.boxesLine).
+                crop = pulled?.crop, pest = pulled?.pest, dose = pulled?.dose
             )
         }
 
@@ -1448,7 +1459,7 @@ class PartyDetailActivity : BaseActivity() {
                     R.string.update_product_rate,
                     product.name,
                     getString(if (chosenRateType() == RateType.CASH) R.string.rate_type_cash else R.string.rate_type_credit),
-                    Format.money(typedRate)
+                    Format.moneyLtr(typedRate)
                 )
                 cbUpdateRate.visibility = View.VISIBLE
                 if (pendingRateTick) { cbUpdateRate.isChecked = true; pendingRateTick = false }
@@ -1486,7 +1497,7 @@ class PartyDetailActivity : BaseActivity() {
                 // not to a StringBuilder — that broke the build once.
                 val rateText = if (d.isBonus) " (" + getString(R.string.bonus_tag) + ")"
                     else d.rate?.let { " × " + Format.money(it) }.orEmpty()
-                val totalText = if (d.isBonus) "" else d.total()?.let { " = " + Format.money(it) }.orEmpty()
+                val totalText = if (d.isBonus) "" else d.total()?.let { " = " + Format.moneyLtr(it) }.orEmpty()
                 val lineText = "${i + 1}. " +
                     Format.goods(d.itemName, d.quantity, d.unit).orEmpty() + rateText + totalText
                 val label = TextView(this).apply {
@@ -1563,6 +1574,8 @@ class PartyDetailActivity : BaseActivity() {
             autoRate = null
             matchedProduct = null
             matchedProductId = null
+            matchedFor = null
+            pulled = null
             selectedBatch = null
             pendingBatchId = null
             lastSale = null
@@ -1636,6 +1649,7 @@ class PartyDetailActivity : BaseActivity() {
                 lastCredit = null
                 lastCash = null
                 matchedProductId = null
+                matchedFor = null
                 // The product goes with the name: a cleared name must not
                 // leave the last product's rate sitting in the Rate box.
                 matchedProduct = null
@@ -1644,7 +1658,8 @@ class PartyDetailActivity : BaseActivity() {
                 return
             }
             lifecycleScope.launch {
-                val product = dao.productByKey(ProductName.key(typed))
+                val was = pulled?.takeIf { it.productId != null && ProductName.key(it.itemName.orEmpty()) == ProductName.key(typed) }
+                val product = was?.productId?.let { dao.productById(it) } ?: dao.liveProductByName(typed)
                 // Batches are what a SALE is drawn from; a return offers none.
                 // What is left of each batch as the counter would say it (Fefo.options, Marhala 3).
                 val options = if (isGiven) product?.let { com.innovation313.roshankhata.data.Fefo.options(dao, it) } ?: emptyList()
@@ -1659,6 +1674,7 @@ class PartyDetailActivity : BaseActivity() {
 
                 matchedProductId = product?.id
                 matchedProduct = product
+                matchedFor = ProductName.key(typed)
                 lastSale = last
                 lastCredit = lastCr
                 lastCash = lastCa
@@ -1677,14 +1693,17 @@ class PartyDetailActivity : BaseActivity() {
                 } else {
                     btnBatch.visibility = View.VISIBLE
                     // An item tapped back out of the list keeps its batch.
-                    selectedBatch = pendingBatchId?.let { id -> options.find { it.id == id } }
-                    pendingBatchId = null
+                    // One no longer offered (sold out, its bill line removed) stays the item's own, unless he picks another.
+                    val asked = selectedBatch?.id ?: pendingBatchId
+                    selectedBatch = asked?.let { id -> options.find { it.id == id } }
+                    pendingBatchId = asked.takeIf { selectedBatch == null }
                     btnBatch.text = selectedBatch?.let {
                         getString(R.string.batch_chosen, it.batchNumber ?: getString(R.string.batch_none))
                     } ?: getString(R.string.pick_batch)
                     btnBatch.setOnClickListener {
                         showBatchPicker(options) { chosen ->
                             selectedBatch = chosen
+                            pendingBatchId = null
                             btnBatch.text = if (chosen == null) {
                                 getString(R.string.pick_batch)
                             } else {
@@ -1720,6 +1739,8 @@ class PartyDetailActivity : BaseActivity() {
             autoRate = if (d.rateEdited) null else d.rate
             matchedProductId = d.productId
             pendingBatchId = d.billItemId
+            matchedFor = ProductName.key(d.itemName.orEmpty())
+            pulled = d
             renderLines()
             refreshBatchButton()
             refreshRateSuggestion()
@@ -1836,6 +1857,26 @@ class PartyDetailActivity : BaseActivity() {
         // would sit hidden while the name they name is already on screen.
         etItemName.setOnItemClickListener { _, _, _, _ -> refreshBatchButton() }
 
+        // The name moved on: the product and batch of the old one go at once (R2a-11, BC-3109). They waited for the box to lose
+        // focus, which a tap on Save or "Add item" does not take: "Urea" corrected to "DAP" was sold from Urea's stock.
+        etItemName.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(c: CharSequence?, a: Int, b: Int, cc: Int) {}
+            override fun onTextChanged(c: CharSequence?, a: Int, b: Int, cc: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (matchedFor == null || ProductName.key(s.toString()) == matchedFor) return
+                matchedFor = null
+                matchedProductId = null
+                matchedProduct = null
+                selectedBatch = null
+                pendingBatchId = null
+                lastSale = null
+                lastCredit = null
+                lastCash = null
+                btnBatch.visibility = View.GONE
+                refreshRateSuggestion()
+            }
+        })
+
         etQuantity.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(s: android.text.Editable?) = refreshRateSuggestion()
             override fun beforeTextChanged(c: CharSequence?, a: Int, b: Int, cc: Int) {}
@@ -1886,7 +1927,7 @@ class PartyDetailActivity : BaseActivity() {
             // 8 Nov 2026 review (C2): only for a CUSTOMER. Goods taken on credit from a supplier were paid by no
             // method, and a pre-ticked Cash made the drawer count them as money received; the section is hidden
             // for a supplier and nothing is ticked, once the party is known.
-            if (editing == null) {
+            if (editing == null && restore == null) {
                 val prevKnown = onCustomerKnown
                 // A supplier's "I got" is settled below (T43: "What did you get?", Goods to begin with — nothing ticked).
                 val settle: () -> Unit = {
@@ -2025,7 +2066,8 @@ class PartyDetailActivity : BaseActivity() {
                     cgSupplierGot.check(if (money) R.id.chipGotMoney else R.id.chipGotGoods)
                     showSupplierMoney(money)
                     // Money he paid with no way of paying written keeps none: Cash put in here would join a counted day's drawer (BC-2900).
-                    if (money && restore == null && editing != null && editing.entry.paymentMethod == null) cgPaymentMethod.clearCheck()
+                    // A rebuilt form keeps none when none was ticked on it (BC-3108).
+                    if (money && (if (restore != null) restore.getString(F_METHOD) == null else editing != null && editing.entry.paymentMethod == null)) cgPaymentMethod.clearCheck()
                     cgSupplierGot.setOnCheckedStateChangeListener { _, _ -> showSupplierMoney(supplierMoney()) }
                 } else if (!partyIsCustomer) {
                     // An opening balance owed to a supplier: goods or money, it was no way of paying.
@@ -2078,6 +2120,8 @@ class PartyDetailActivity : BaseActivity() {
                     dose = it.dose
                 )
             })
+            // An old line that was never tied stays as it was unless he writes in it: this edit is not about its stock.
+            lines.filter { it.productId == null }.forEach { noProduct += ProductName.key(it.itemName.orEmpty()) }
             // Saved at exactly its items' total: keeps following them. Saved
             // at a figure of its own (a discount, or items with no total):
             // keeps that figure.
@@ -2104,11 +2148,10 @@ class PartyDetailActivity : BaseActivity() {
             etNote.putWhole(restore.getString(F_NOTE))
             cbQarzeHasna.isChecked = restore.getBoolean(F_QARZ)
             restore.getInt(F_RECOVERY, View.NO_ID).takeIf { it != View.NO_ID && isGiven }?.let { rgRecovery.check(it) }
-            if (!isGiven) {
-                checkMethod(restore.getString(F_METHOD))
-                etPaymentRef.putWhole(restore.getString(F_REF))
-                showRefBox()
-            }
+            // Money paid to a supplier says its way and its reference too (R2a-10, BC-3108): only an "I got" had them back.
+            checkMethod(restore.getString(F_METHOD))
+            etPaymentRef.putWhole(restore.getString(F_REF))
+            showRefBox()
             amountOwn = restore.getBoolean(F_AMOUNT_OWN)
             amountByItems = restore.getBoolean(F_AMOUNT_BY_ITEMS)
             autoWriting = true
@@ -2155,7 +2198,9 @@ class PartyDetailActivity : BaseActivity() {
                 if (etItemName.text.isNotBlank()) refreshBatchButton()
                 refreshRateSuggestion(fill = false)
             }
-            if (customerKnown) afterLookup() else onCustomerKnown = afterLookup
+            // After what the form itself waits to settle, never in place of it (R2a-09, BC-3108): a supplier's "What did you get?"
+            // and "How was it paid?" were lost, and his 5,000 back was saved as goods, out of the drawer.
+            if (customerKnown) afterLookup() else { val prevKnown = onCustomerKnown; onCustomerKnown = { prevKnown(); afterLookup() } }
         }
 
         // The Save button's action, set once the dialog exists below; the
@@ -2187,7 +2232,7 @@ class PartyDetailActivity : BaseActivity() {
         // question has it now, and ends in [commit], in requestSave again, or in stay().
         fun trySave(commit: (com.innovation313.roshankhata.ui.FormGuard.Pending) -> Unit): Boolean {
             // Kept to the shop's coin (3 Nov 2026 audit, M08): a typed 1000/3 was saved as 333.3333333333333.
-            val amount = Calc.evalAmount(etAmount.text.toString())?.let { com.innovation313.roshankhata.data.LineMath.round(it) }
+            val amount = Calc.evalMoney(etAmount.text.toString())
             if (amount == null) {
                 Toast.makeText(this, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                 return false
@@ -2218,6 +2263,25 @@ class PartyDetailActivity : BaseActivity() {
             val at = editingIndex
             if (editor != null) {
                 if (at != null && at <= all.size) all.add(at, editor) else all.add(editor)
+            }
+
+            // A name typed last and saved at once was asked about by nobody: every named item with no product is looked up here,
+            // once, and tied (R2a-11, BC-3109). What the boxes show does not move under the owner's tap.
+            fun unasked(d: LineDraft?) = d != null && d.productId == null && !d.addToProducts &&
+                !d.itemName.isNullOrBlank() && ProductName.key(d.itemName.orEmpty()) !in noProduct
+            if ((isGiven || isReturn()) && all.any { unasked(it) }) {
+                readThen {
+                    for (name in all.filter { unasked(it) }.mapNotNull { it.itemName }.distinctBy { ProductName.key(it) }) {
+                        val key = ProductName.key(name)
+                        val p = dao.liveProductByName(name)
+                        if (p == null) { noProduct += key; continue }
+                        for (i in lines.indices) if (unasked(lines[i]) && ProductName.key(lines[i].itemName.orEmpty()) == key) lines[i] = lines[i].copy(productId = p.id)
+                        if (matchedProductId == null && ProductName.key(etItemName.text.toString()) == key) { matchedProduct = p; matchedProductId = p.id; matchedFor = key }
+                    }
+                    stay()
+                    requestSave()
+                }
+                return true
             }
             val items = all.mapNotNull { it.toItem() }
 
@@ -2390,7 +2454,8 @@ class PartyDetailActivity : BaseActivity() {
                 var pictureLost = false
                 commit(com.innovation313.roshankhata.ui.FormGuard.Pending(write = {
                     // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
-                    dao.updateEntryWithItemsAudited(updated, items)
+                    // Onto the entry as it is now, only what this form changed (BC-3302); refused, the form stays and it is said.
+                    dao.editEntryAudited(editing.entry, editing.orderedItems(), updated, items)
                     if (sigChanged) withContext(Dispatchers.IO) {
                         pictureLost = runCatching {
                             if (sig != null) com.innovation313.roshankhata.data.EntrySignature.save(ctx, updated.id, sig)
@@ -2572,7 +2637,7 @@ class PartyDetailActivity : BaseActivity() {
 
         onAmountChanged = {
             fitAmount(etAmount)
-            val value = Calc.evalAmount(etAmount.text.toString())
+            val value = Calc.evalMoney(etAmount.text.toString())
             val valid = value != null
             val shown = value ?: 0.0
             tvTitle.text = getString(
@@ -2761,7 +2826,8 @@ class PartyDetailActivity : BaseActivity() {
         com.google.android.material.snackbar.Snackbar
             .make(findViewById(android.R.id.content), R.string.moved_to_bin, 6000)
             .setAction(R.string.undo) {
-                AppScope.launch { entryIds.forEach { dao.restoreEntry(it) } }
+                // As the bin brings one back, with its row in Who did what (R2a-17, BC-3112): it said deleted, and the entry stood in the book.
+                AppScope.launch { dao.undoEntryDelete(entryIds) }
             }
             .show()
     }
@@ -2823,12 +2889,11 @@ class PartyDetailActivity : BaseActivity() {
                 lifecycleScope.launch {
                     // Half of a cash sale: ask about the other half first.
                     val pair = entry.pairedEntryId?.let { dao.getEntry(it) }?.takeIf { !it.isDeleted }
-                    val alsoPair = if (pair == null) false else askDeletePair(pair.entryNumber)
+                    // Backed out of: nothing is deleted (R2a-16, BC-3112). It deleted this half, and he owed the 600 he had paid.
+                    val alsoPair = if (pair == null) false else askDeletePair(pair.entryNumber) ?: return@launch
                     // One transaction, the pair and the audit rows with it (3 Nov 2026 audit, M13).
-                    AppScope.launch {
-                        dao.deleteEntryAudited(entry.id, entry.amount, pair?.id?.takeIf { alsoPair })
-                    }.join()
-                    offerUndo(listOfNotNull(entry.id, pair?.id?.takeIf { alsoPair }))
+                    if (AppScope.written { dao.deleteEntryAudited(entry.id, entry.amount, pair?.id?.takeIf { alsoPair }) })
+                        offerUndo(listOfNotNull(entry.id, pair?.id?.takeIf { alsoPair }))
                 }
             }
             .show()
@@ -2854,15 +2919,15 @@ class PartyDetailActivity : BaseActivity() {
         }
     }
 
-    /** Delete the other half of a cash sale too? Suspends until answered; true = both. */
-    private suspend fun askDeletePair(pairNumber: String): Boolean =
+    /** Delete the other half of a cash sale too? Suspends until answered; true = both, null = he went back. */
+    private suspend fun askDeletePair(pairNumber: String): Boolean? =
         kotlinx.coroutines.suspendCancellableCoroutine { cont ->
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_pair_title)
                 .setMessage(getString(R.string.delete_pair_message, pairNumber))
                 .setPositiveButton(R.string.delete_pair_both) { _, _ -> if (cont.isActive) cont.resume(true) }
                 .setNegativeButton(R.string.delete_pair_one) { _, _ -> if (cont.isActive) cont.resume(false) }
-                .setOnCancelListener { if (cont.isActive) cont.resume(false) }
+                .setOnCancelListener { if (cont.isActive) cont.resume(null) }
                 .show()
         }
 
@@ -2938,7 +3003,8 @@ class PartyDetailActivity : BaseActivity() {
                 lifecycleScope.launch {
                     // Entries a bill, plan, cheque, counter sale or return wrote are left, and said (22 Oct 2026, the review).
                     var left = 0
-                    AppScope.launch { left = dao.softDeleteOwnEntries(ids) }.join()
+                    // Not written (told already): the choice stays, to try again (BC-3100).
+                    if (!AppScope.written { left = dao.softDeleteOwnEntries(ids) }) return@launch
                     exitSelectionMode()
                     if (left > 0) {
                         MaterialAlertDialogBuilder(this@PartyDetailActivity)
@@ -3246,7 +3312,8 @@ class PartyDetailActivity : BaseActivity() {
 
         return when (sort) {
             EntrySort.NEWEST -> filtered.sortedByDescending { it.entry.timestamp }
-            EntrySort.OLDEST -> filtered.sortedBy { it.entry.timestamp }
+            // Two of one moment by when they were written, as the balance beside them runs (R2a-20, BC-3112).
+            EntrySort.OLDEST -> filtered.asReversed().sortedBy { it.entry.timestamp }
             EntrySort.AMOUNT_HIGH -> filtered.sortedByDescending { it.entry.amount }
             EntrySort.AMOUNT_LOW -> filtered.sortedBy { it.entry.amount }
         }
@@ -3515,9 +3582,7 @@ class PartyDetailActivity : BaseActivity() {
             // the one case here where cancelling loses something that cannot
             // be recovered by repeating the action, since the camera moment
             // has passed.
-            AppScope.launch {
-                dao.setPartyPhotoPath(partyId, path)
-            }
+            if (!AppScope.written { dao.setPartyPhotoPath(partyId, path) } || isFinishing || isDestroyed) return@launch
 
             refreshAvatar()
             Toast.makeText(this@PartyDetailActivity, R.string.photo_saved, Toast.LENGTH_SHORT).show()
@@ -3611,8 +3676,7 @@ class PartyDetailActivity : BaseActivity() {
         // warned about as if it did, and a cashier was sent for a PIN.
         val projected = currentBalance + EntryEffect.onBalance(entry.amount, entry.isGiven, paidNow, entry.rateType)
 
-        // The entry takes him past the limit from at or under it: CreditLimit's one rule (D28), the party list's and the cards'.
-        if (entry.isGiven && limit != null && CreditLimit.isOver(projected, limit) && !CreditLimit.isOver(currentBalance, limit)) {
+        if (limit != null && CreditLimit.asks(projected - currentBalance, projected, limit)) {
             warnOverLimit(entry, limit, projected, stay, go)
         } else {
             go()
@@ -3668,7 +3732,7 @@ class PartyDetailActivity : BaseActivity() {
             runCatching {
             // Paid up: the harvest promise has been kept, so it goes (v28).
             if (harvestPromise != null && !Money.isPositive(after)) {
-                dao.setHarvestPromise(partyId, null)
+                dao.promiseKept(partyId)
                 harvestPromise = null
             } else if (harvestPromise != null && !dueTouched && !Money.isPositive(before) && Money.isPositive(after)) {
                 // New udhar on an account that stood settled (its entries deleted to the bin, 4 Nov 2026): the day
@@ -3950,12 +4014,13 @@ class PartyDetailActivity : BaseActivity() {
             .setTitle(R.string.limit_warning_title)
             .setMessage(
                 getString(
-                    R.string.limit_warning_message,
+                    // Money he has with the shop is not "he owes" (R2a-21, BC-3112): 500 of his and 2,000 more read as 500 + 2,000 = 1,500.
+                    if (Money.isNegative(currentBalance)) R.string.limit_warning_message_credit else R.string.limit_warning_message,
                     Format.isolate(partyName),
-                    Format.money(currentBalance),
-                    Format.money(entry.amount),
-                    Format.money(projected),
-                    Format.money(limit)
+                    Format.moneyLtr(kotlin.math.abs(currentBalance)),
+                    Format.moneyLtr(entry.amount),
+                    Format.moneyLtr(projected),
+                    Format.moneyLtr(limit)
                 )
             )
             .setNegativeButton(R.string.cancel) { _, _ -> stay() }
@@ -4138,7 +4203,7 @@ class PartyDetailActivity : BaseActivity() {
                         fatherName = typed(etFather),
                         village = typed(etVillage),
                         noEntryShare = cbNoShare.isChecked,
-                        note = com.innovation313.roshankhata.data.PartyNote.clean(etNote.text.toString())
+                        note = com.innovation313.roshankhata.data.PartyNote.clean(etNote.text.toString(), party.note)
                     )
 
                     // Only what this form changed is written, onto the row as it is now (KhataDao.editParty): the whole
@@ -4296,9 +4361,7 @@ class PartyDetailActivity : BaseActivity() {
                 // scanning it would find nobody. Awaited rather than fired
                 // and forgotten, so the QR is only ever built from a token
                 // that is genuinely saved.
-                AppScope.launch {
-                    dao.setPartyQrToken(party.id, fresh)
-                }.join()
+                if (!AppScope.written { dao.setPartyQrToken(party.id, fresh) }) return@launch
                 fresh
             }
 

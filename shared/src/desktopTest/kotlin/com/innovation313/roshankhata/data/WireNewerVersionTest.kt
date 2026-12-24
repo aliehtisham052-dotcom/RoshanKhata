@@ -96,7 +96,7 @@ class WireNewerVersionTest {
             val action = url.substringAfterLast('/').substringBefore('?')
             if (action == "round" || action == "take") {
                 val p = JSONObject().put("seq", 1).put("from", "d".repeat(16)).put("body", B64.encode(this.body))
-                o.put("parcels", JSONArray().put(p)).put("more", false).put("seq", JSONObject.NULL)
+                o.put("parcels", JSONArray().put(p)).put("more", false).put("seq", 2) // what a relay answers for a posted parcel
             }
             return 200 to o.toString().toByteArray()
         }

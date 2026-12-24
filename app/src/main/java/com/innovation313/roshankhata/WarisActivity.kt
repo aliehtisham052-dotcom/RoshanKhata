@@ -101,6 +101,14 @@ class WarisActivity : BaseActivity() {
         findViewById<View>(R.id.btnWarisOff).setOnClickListener { askTurnOff() }
         findViewById<View>(R.id.btnWarisScanOwner).setOnClickListener { scan { takeOwnerCode(it) } }
         render()
+        lifecycleScope.launch {
+            untold.collect { said ->
+                if (said == null) return@collect
+                untold.value = null
+                if (said.isNotEmpty()) tell(said)
+                render()
+            }
+        }
         // The relays' word, read now (never more than the screen's own visit needs).
         if (!ViewerMode.isOn(this)) lifecycleScope.launch {
             withContext(Dispatchers.IO) { runCatching { WarisAndroid.checkIfDue(applicationContext, force = true) } }
@@ -209,7 +217,7 @@ class WarisActivity : BaseActivity() {
                 !h.linked -> null
                 last == null -> getString(R.string.waris_seen_never)
                 else -> {
-                    val d = ((now - last) / Waris.DAY_MS).toInt().coerceAtLeast(0)
+                    val d = com.innovation313.roshankhata.data.DayMath.daysBetween(last, now).coerceAtLeast(0)
                     if (d == 0) getString(R.string.waris_seen_today) else Digits.quantity(resources, R.plurals.waris_seen_days, d, d)
                 }
             }
@@ -345,8 +353,16 @@ class WarisActivity : BaseActivity() {
         if (busy) { Toast.makeText(this, R.string.waris_working, Toast.LENGTH_SHORT).show(); return }
         busy = true
         Toast.makeText(this, R.string.waris_working, Toast.LENGTH_SHORT).show()
+        val going = AppScope.async { runCatching { work() } }
+        // The phone turned while "Refuse" is on its way: this screen is gone when the answer comes, and a failure was told to
+        // nobody (24 Dec 2026, BC-3497). It is kept for the screen that took its place.
+        AppScope.launch(Dispatchers.Main) {
+            val r = going.await()
+            if (isDestroyed && isChangingConfigurations) untold.value = r.exceptionOrNull()?.let { getString(failed) }
+                ?: (r.getOrNull() as? Waris.Result.Failed)?.let { whyWords(it.why, failed) } ?: ""
+        }
         lifecycleScope.launch {
-            val result = runCatching { AppScope.async { work() }.await() }
+            val result = going.await()
             busy = false
             if (isFinishing || isDestroyed) return@launch
             result.onSuccess(done).onFailure {
@@ -374,19 +390,7 @@ class WarisActivity : BaseActivity() {
         return if (failed == R.string.waris_refuse_failed) getString(failed) + "\n\n" + getString(reason) else getString(reason)
     }
 
-    private fun whyWord(why: Waris.Why): Int? =
-        when (why) {
-            Waris.Why.HALTED -> R.string.waris_halted
-            Waris.Why.FULL -> R.string.waris_full
-            Waris.Why.BUSY -> R.string.waris_busy_today
-            Waris.Why.TOO_BIG -> R.string.waris_too_big
-            Waris.Why.BAD_CODE -> R.string.waris_code_wrong
-            Waris.Why.PASS -> R.string.waris_removed_you
-            Waris.Why.WAITING -> R.string.waris_not_open_yet
-            Waris.Why.NO_COPY -> R.string.waris_no_copy
-            Waris.Why.OFFLINE -> R.string.waris_offline
-            else -> null
-        }
+    private fun whyWord(why: Waris.Why): Int? = com.innovation313.roshankhata.ui.WarisWords.why(why)
 
     private fun confirm(title: String?, body: String, yes: String, go: () -> Unit) {
         MaterialAlertDialogBuilder(this).apply { title?.let { setTitle(it) } }
@@ -750,7 +754,7 @@ class WarisActivity : BaseActivity() {
                     c.drawBitmap(qr, ((w - qr.width) / 2).toFloat(), (60 + head.height + 40).toFloat(), null)
                     c.save(); c.translate(60f, (60 + head.height + 40 + qr.height + 40).toFloat()); body.draw(c); c.restore()
                     val f = cardFile().apply { parentFile?.mkdirs() }
-                    java.io.FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    com.innovation313.roshankhata.ui.ShareFiles.png(bmp, f)
                     f
                 }.getOrNull()
             }
@@ -770,6 +774,8 @@ class WarisActivity : BaseActivity() {
     }
 
     private companion object {
+        /** What an action came to while this screen was being turned: a failure's words, or "" for one that went well. */
+        val untold = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
         /** The card's picture in the cache's receipts/ folder; never left there (W7). */
         const val CARD_FILE = "waris_card.png"
         /** A code's tallest, as a share of the screen's height. */

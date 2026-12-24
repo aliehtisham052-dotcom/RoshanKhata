@@ -58,7 +58,9 @@ class RegisterPrint(
                     else -> country.taxLabelFor(words.text(W.tax_number_label)) + ": " + n
                 }
             }
-            return listOfNotNull(address?.trim()?.takeIf { it.isNotEmpty() }, tax).dotted().ifEmpty { null }
+            // An address of two lines on this one line (R6b-53: "Main BazaarPasrur").
+            val at = address?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ")
+            return listOfNotNull(at?.takeIf { it.isNotEmpty() }, tax).dotted().ifEmpty { null }
         }
     }
 
@@ -122,8 +124,12 @@ class RegisterPrint(
             }
         }
 
-        fun total(label: String, value: String, widest: Double) {
-            turnFor(20.0)
+        fun total(section: String, label: String, value: String, widest: Double) {
+            // Alone on a new page it says what it is the total of (R7a-37).
+            if (turnFor(20.0)) {
+                text(section, MARGIN, y, font(14f, true), BAND)
+                y += 18.0
+            }
             rule(MARGIN, PAGE_W - MARGIN, y)
             y += 16.0
             text(label, MARGIN + 4.0, y, font(11f, true), Color.BLACK)
@@ -139,7 +145,7 @@ class RegisterPrint(
             y += 18.0
         } else {
             // The amounts and their total stand under each other's last digit, whichever way the sheet runs.
-            val widestAmount = maxOf(widest(sales.map { Format.money(it.amount) }, font(11f)), widest(listOf(Format.money(salesTotal)), font(11f, true)))
+            val widestAmount = maxOf(widest(sales.map { Format.signedIfNegative(it.amount) }, font(11f)), widest(listOf(Format.signedIfNegative(salesTotal)), font(11f, true)))
             rows(sales.size, words.text(W.pdf_reg_section_sales_cont), words.text(W.pdf_reg_col_customer), widestAmount) { i ->
                 val s = sales[i]
                 val sub = listOfNotNull(
@@ -149,9 +155,10 @@ class RegisterPrint(
                     s.company?.takeIf { it.isNotBlank() },
                     s.refNumber?.takeIf { it.isNotBlank() }
                 ).ifEmpty { listOf("—") }
-                Triple(s.date, s.partyName, Format.money(s.amount) to sub)
+                // A discount on the whole sale is a row taken off: with its minus (BC-3050).
+                Triple(s.date, s.partyName, Format.signedIfNegative(s.amount) to sub)
             }
-            total(words.text(W.pdf_reg_total_sales), Format.money(salesTotal), widestAmount)
+            total(words.text(W.pdf_reg_section_sales_cont), words.text(W.pdf_reg_total_sales), Format.signedIfNegative(salesTotal), widestAmount)
         }
         // Under the sales themselves too, where the total is read (and under "no sales" when none had its goods).
         if (notCounted.isNotEmpty()) {
@@ -180,14 +187,14 @@ class RegisterPrint(
                     p.itemName,
                     // A whole bill, a difference or goods sent back has no quantity of its own (22 Dec 2026, H5-02).
                     Format.qty(p.quantity, p.unit).takeIf { !p.isSum(sumWords) },
-                    p.rate?.takeIf { !p.isSum(sumWords) }?.let { "@ " + Format.money(it) },
+                    p.rate?.takeIf { !p.isSum(sumWords) }?.let { "@ " + Format.moneyLtr(it) },
                     p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
                     p.expiryDate?.let { words.text(W.pdf_reg_expiry, rowDay.format(Date(it))) },
                     p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, it) }
                 )
                 Triple(p.date, p.supplierName, p.lineAmount?.let { Format.signedIfNegative(it) } to sub)
             }
-            total(words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), widestAmount)
+            total(words.text(W.pdf_reg_section_purchases_cont), words.text(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), widestAmount)
             if (missingRate > 0) {
                 y += 12.0
                 text(words.plural(WP.register_missing_rate, missingRate, missingRate), MARGIN + 4.0, y, font(9f), GREY)

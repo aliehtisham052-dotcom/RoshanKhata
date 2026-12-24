@@ -34,6 +34,7 @@ object KeptPhoto {
                 setImageBitmap(bitmap)
                 adjustViewBounds = true
                 contentDescription = title
+                setOnClickListener { zoom(activity, bitmap, title) }
             }
             MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
@@ -41,6 +42,16 @@ object KeptPhoto {
                 .setPositiveButton(R.string.close, null)
                 .show()
         }
+    }
+
+    /** The picture on the whole screen, to be enlarged (RK-172, R5a-26): a cheque's number could not be read at the dialog's width. */
+    fun zoom(activity: AppCompatActivity, bitmap: android.graphics.Bitmap, title: String) {
+        val dialog = android.app.Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        dialog.setContentView(R.layout.dialog_photo_viewer)
+        dialog.findViewById<ImageView>(R.id.ivFullPhoto).apply { contentDescription = title; setImageBitmap(bitmap) }
+        dialog.findViewById<android.view.View>(R.id.btnClosePhotoViewer).setOnClickListener { dialog.dismiss() }
+        DialogLife.bind(activity, dialog)
+        dialog.show()
     }
 
     /** A row's line wears a small camera when its row keeps a picture; nothing when it does not. */

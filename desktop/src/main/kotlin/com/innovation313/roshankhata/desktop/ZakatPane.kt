@@ -29,9 +29,19 @@ import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
+import kotlinx.coroutines.flow.catch
 
-/** What was typed on the Zakat page, kept while the app is open (as [CalcMemory]): leaving to check a khata lost the rate and the stock. */
-internal object ZakatMemory {
+/**
+ * What was typed on the Zakat page, kept while the app is open (as [CalcMemory]): leaving to check a khata lost the rate and
+ * the stock. One for each shop and person (R6b-16, BC-3426): the cash and stock typed for one shop stood in the other shop's
+ * wealth, and 50,000 too much was asked of it. A restored book starts again ([forget]).
+ */
+internal class ZakatMemory private constructor() {
+    companion object {
+        private val kept = HashMap<Pair<Long, String>, ZakatMemory>()
+        fun of(shop: Long, person: String): ZakatMemory = kept.getOrPut(shop to person) { ZakatMemory() }
+        fun forget(shop: Long) { kept.keys.removeAll { it.first == shop } }
+    }
     var price = ""
     var stock = ""
     var gold = false
@@ -65,19 +75,25 @@ internal fun doubtfulWord(counted: Boolean): String = if (counted) W.doubtful_re
  * default, as on the phone. A calculator, not a ruling: the page says so, and a scholar has the last word.
  */
 @Composable
-fun ZakatPane(dao: KhataDao) {
+fun ZakatPane(dao: KhataDao, shop: Long) {
     val c = LocalRoshanColors.current
-    val rows by remember { dao.observeZakatBalancesByParty() }.collectAsState(emptyList())
-    val inputs = remember(rows) { Zakat.fromParties(rows) }
-    var gold by remember { mutableStateOf(ZakatMemory.gold) }
-    var perTola by remember { mutableStateOf(ZakatMemory.perTola ?: com.innovation313.roshankhata.data.ShopCountry.current.tola) }
-    var priceText by remember { mutableStateOf(ZakatMemory.price) }
-    var stockText by remember { mutableStateOf(ZakatMemory.stock) }
-    var doubtful by remember { mutableStateOf(ZakatMemory.doubtful) }
+    val memory = remember(shop) { ZakatMemory.of(shop, CounterJournal.signedIn()) }
+    // Until the khata is read, and where it cannot be, there is no figure: the debts and dues stood as nothing (R6b-17, BC-256).
+    var again by remember { mutableStateOf(0) }
+    var readFailed by remember(again) { mutableStateOf(false) }
+    val rows by remember(again) {
+        dao.observeZakatBalancesByParty().catch { DeskKit.note("Zakat", it); readFailed = true }
+    }.collectAsState(null)
+    val inputs = remember(rows) { Zakat.fromParties(rows.orEmpty()) }
+    var gold by remember { mutableStateOf(memory.gold) }
+    var perTola by remember { mutableStateOf(memory.perTola ?: com.innovation313.roshankhata.data.ShopCountry.current.tola) }
+    var priceText by remember { mutableStateOf(memory.price) }
+    var stockText by remember { mutableStateOf(memory.stock) }
+    var doubtful by remember { mutableStateOf(memory.doubtful) }
     DisposableEffect(Unit) {
         onDispose {
-            ZakatMemory.gold = gold; ZakatMemory.perTola = perTola; ZakatMemory.price = priceText
-            ZakatMemory.stock = stockText; ZakatMemory.doubtful = doubtful
+            memory.gold = gold; memory.perTola = perTola; memory.price = priceText
+            memory.stock = stockText; memory.doubtful = doubtful
         }
     }
 
@@ -91,8 +107,8 @@ fun ZakatPane(dao: KhataDao) {
     val wealth = Zakat.zakatableWealth(inputs = inputs, cashAndStock = stock, includeDoubtful = doubtful)
     val due = Zakat.zakatDue(wealth, nisab)
     // A figure only where it stands on something: a dash, with the reason under it, is not "Rs 0".
-    val wealthShown = if (stockBox == ZakatBox.OK) Format.money(wealth) else "–"
-    val dueShown = if (stockBox == ZakatBox.OK && nisab > 0.0) Format.money(due) else "–"
+    val wealthShown = if (rows != null && stockBox == ZakatBox.OK) Format.money(wealth) else "–"
+    val dueShown = if (rows != null && stockBox == ZakatBox.OK && nisab > 0.0) Format.money(due) else "–"
 
     FluentPage(word(W.zakat_calculator), word(W.zakat_subtitle)) {
         // The disclaimer sits above everything, as on the phone.
@@ -100,6 +116,7 @@ fun ZakatPane(dao: KhataDao) {
             word(W.zakat_disclaimer), Modifier.fillMaxWidth().background(Look.warnTint, Look.card).padding(14.dp),
             color = Look.warn, fontSize = 13.sp
         )
+        if (rows == null) LoadBox(if (readFailed) LoadState.Failed else LoadState.Reading, onRetry = { again++ }) { }
         val questions: @Composable (Modifier) -> Unit = { m ->
             Column(m.card().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ZakatHeading(word(W.nisab_section))
@@ -137,10 +154,10 @@ fun ZakatPane(dao: KhataDao) {
                 if (stockBox == ZakatBox.UNREADABLE) StatusText(word(W.zakat_box_unreadable), bad = true)
 
                 ZakatHeading(word(W.from_your_ledger))
-                Text(word(W.certain_receivables, Format.money(inputs.certainReceivables)), color = c.ink, fontSize = 14.sp)
-                Text(word(W.qarze_hasna_given, Format.money(inputs.qarzeHasnaGiven)), color = c.ink, fontSize = 14.sp)
-                Text(word(doubtfulWord(doubtful), Format.money(inputs.doubtfulReceivables)), color = c.ink, fontSize = 14.sp)
-                Text(word(W.you_owe_others, Format.money(inputs.payables)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.certain_receivables, Format.moneyLtr(inputs.certainReceivables)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.qarze_hasna_given, Format.moneyLtr(inputs.qarzeHasnaGiven)), color = c.ink, fontSize = 14.sp)
+                Text(word(doubtfulWord(doubtful), Format.moneyLtr(inputs.doubtfulReceivables)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.you_owe_others, Format.moneyLtr(inputs.payables)), color = c.ink, fontSize = 14.sp)
                 // BC-1390 (mitigated 16 Dec 2026): which debts come off is for a qualified Hanafi scholar; the figure takes all.
                 Text(word(W.zakat_debts_scholar_note), color = c.textMuted, fontSize = 12.sp)
                 TickRow(doubtful, word(W.include_doubtful)) { doubtful = it }

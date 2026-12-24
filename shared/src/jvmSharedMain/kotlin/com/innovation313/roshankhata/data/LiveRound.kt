@@ -159,11 +159,13 @@ object LiveRound {
      * the copy's line and nothing of its own yet.
      */
     private suspend fun confirm(sql: SyncSql, device: String, name: String?) {
-        val from = confirmIn(sql, device, name)
+        val (from, before) = confirmIn(sql, device, name)
+        // What was held or announced for the computer it had goes with it (BC-3481: it stood in every message for good).
+        if (before != null) LiveCrew.forget(sql, before, removed = false)
         LiveCrew.joined(sql, device, name, from)
     }
 
-    private suspend fun confirmIn(sql: SyncSql, device: String, name: String?): Long = sql.write {
+    private suspend fun confirmIn(sql: SyncSql, device: String, name: String?): Pair<Long, String?> = sql.write {
         val m = readKeys(PENDING)
         val before = readKeys(listOf(DEVICE))[DEVICE]
         val from = m[P_FROM]?.toLongOrNull() ?: 0L
@@ -180,8 +182,15 @@ object LiveRound {
         // The computer this phone had before, if this is another one: replaced. Every other device stays.
         if (before != null && before != device) exec("DELETE FROM sync_peers WHERE device = ?", listOf(before))
         for (k in PENDING) put(k, null)
-        from
+        from to before?.takeIf { it != device }
     }
+
+    /**
+     * Whether the book has a device besides the computer the WiFi round just asked: [peers] known, less that computer,
+     * which is not among them while its first yes is awaited ([wifiPending]); or a phone's yes is awaited ([phoneYes]),
+     * which comes through the relay alone.
+     */
+    fun othersBeside(peers: Int, wifiPending: Boolean, phoneYes: Boolean): Boolean = phoneYes || peers > (if (wifiPending) 0 else 1)
 
     /** Step 1, on the phone: what to send. Null when this phone does not sync a book. */
     suspend fun request(sql: SyncSql, fingerprint: Boolean = false): JSONObject? {
@@ -258,8 +267,24 @@ object LiveRound {
         LiveCrew.joinsOut(sql)?.let { reply.put("joins", it) }
         reply.put("knows", org.json.JSONArray(LiveCrew.knows(sql)))
         LiveSync.mark(sql)?.let { reply.put("mark", it) }
-        if (request.has("fp")) reply.put("fp", LiveSync.fingerprint(sql))
+        // The figure is of this very "read": a relay round that wrote between the two would make them say different moments.
+        if (request.has("fp")) LiveSync.fingerprint(sql).let { fp ->
+            if (LiveSync.readOf(LiveSync.readNow(sql)) == LiveSync.readOf(reply.optJSONObject("read"))) reply.put("fp", fp)
+        }
         return reply
+    }
+
+    /**
+     * Whether the two have read every THIRD device of the book equally far. A row of the son's phone this phone has from the
+     * relay, and the computer will have at its next relay round, made the two fingerprints differ, and the owner was told
+     * to join again (a whole book replaced) when both were right (BC-3485). An app from before says no "read": with no third
+     * device here that changes nothing, else the check is not judged.
+     */
+    private fun sameThirds(request: JSONObject, reply: JSONObject, m: String, dev: String): Boolean {
+        fun thirds(o: JSONObject): Map<String, Long>? = LiveSync.readOf(o.optJSONObject("read"))?.filter { (d, n) -> d != m && d != dev && n > 0L }
+        val here = thirds(request) ?: return true
+        val there = thirds(reply) ?: return here.isEmpty()
+        return here == there
     }
 
     /** A refusal that means the two devices must be joined again. */
@@ -320,7 +345,8 @@ object LiveRound {
         // taken before the computer's changes reached it (22 Oct 2026: a round that carried the computer's
         // own changes was read as two different books). Otherwise: not known yet, asked again next round.
         val quiet = parcel.changes.isEmpty() && !parcel.more && !sentParcelMore && !reply.has("need") && refused == null
-        val fp = if (quiet && request.has("fp") && reply.has("fp")) request.getString("fp") == reply.getString("fp") else null
+        val fp = if (quiet && request.has("fp") && reply.has("fp") && sameThirds(request, reply, m = me, dev = dev))
+            request.getString("fp") == reply.getString("fp") else null
         return Took(parcel.more || sentParcelMore || reply.has("need"), wrote, fp, refused, joined)
     }
 }

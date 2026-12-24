@@ -51,7 +51,7 @@ object ScaleCode {
 
     /** The label, when [code] is one: 13 digits, this scale's prefix, its check digit right. */
     fun read(code: String, rule: Rule): Label? {
-        val c = code.trim()
+        val c = Digits.toLatin(code.trim())
         if (c.length != 13 || !c.all(Char::isDigit) || !c.startsWith(rule.prefix) || !Barcodes.isValidEan(c)) return null
         val item = c.substring(2, 7)
         val value = c.substring(7, 12).toInt()
@@ -61,14 +61,15 @@ object ScaleCode {
     /** The product whose barcode is the label's scale code, with or without its leading zeros. */
     fun productOf(products: List<Product>, item: String): Product? {
         val bare = item.trimStart('0')
-        return products.firstOrNull { p -> !p.isDeleted && p.barcode != null && (p.barcode == item || p.barcode.trimStart('0') == bare) }
+        return products.firstOrNull { p -> !p.isDeleted && p.barcode != null && Digits.toLatin(p.barcode.trim()).let { it == item || it.trimStart('0') == bare } }
     }
 
     /**
      * The whole reading: the product and how much of it. A weight label is
      * that many kilograms at the shelf's [rateOf]; a price label is the
      * weight that price buys (to the gram), at the rate that makes the line
-     * come to the label's price exactly. Null when the code is not a label
+     * come to the label's price exactly: a derived rate keeps [Cost.RATE_DECIMALS] (BC-3053; cut to two
+     * decimals, one label in four came a coin or more off). Null when the code is not a label
      * of a product this book has.
      */
     fun line(code: String, rule: Rule, products: List<Product>, rateOf: (Product) -> Double): Line? {
@@ -80,6 +81,6 @@ object ScaleCode {
         if (price <= 0.0) return null
         if (shelf <= 0.0) return Line(product, 1.0, price, shelf)
         val kg = BigDecimal.valueOf(price / shelf).setScale(3, RoundingMode.HALF_UP).toDouble().coerceAtLeast(0.001)
-        return Line(product, kg, BigDecimal.valueOf(price / kg).setScale(2, RoundingMode.HALF_UP).toDouble(), shelf)
+        return Line(product, kg, Cost.roundRate(price / kg), shelf)
     }
 }

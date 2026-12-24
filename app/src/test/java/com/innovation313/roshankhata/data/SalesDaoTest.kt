@@ -82,7 +82,7 @@ class SalesDaoTest {
         // Stock: counted once, through the khata lines; the sale lines add nothing on top.
         val stock = Stock.of(dao)
         assertEquals(3.0, stock.single { it.productId == dap }.soldQty, 0.0)
-        assertTrue(dao.walkInSoldPerProduct().isEmpty())
+        assertTrue(dao.walkInSoldPerProductUnit().isEmpty())
         assertEquals(AuditAction.SALE_POSTED, dao.latestAudit(1).single().action)
     }
 
@@ -107,7 +107,7 @@ class SalesDaoTest {
         assertEquals(12_250.0, dao.cashbookTotalBetween(true, 0, Long.MAX_VALUE), 0.001)
         // Stock: the sale lines are the movement.
         assertEquals(2.0, Stock.of(dao).single { it.productId == confidor }.soldQty, 0.0)
-        assertEquals(2, dao.walkInSoldPerProduct().size)
+        assertEquals(2, dao.walkInSoldPerProductUnit().size)
     }
 
     @Test

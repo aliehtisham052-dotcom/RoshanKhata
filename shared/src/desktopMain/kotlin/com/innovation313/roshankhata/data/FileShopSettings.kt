@@ -125,8 +125,12 @@ class FileShopSettings(private val file: File) : ShopSettings {
         ).filterValues { it.isNotEmpty() }
     )
 
-    private fun read(f: File): Properties =
-        Properties().apply { if (f.isFile) runCatching { f.reader(Charsets.UTF_8).use { load(it) } } }
+    /** [f], or the version before it where a power cut spoiled it (R6b-36): read as empty, the copy's older steps took its place. */
+    private fun read(f: File): Properties {
+        var p = Properties()
+        FileReplace.readOrBak(f) { from -> p = Properties(); from.reader(Charsets.UTF_8).use { p.load(it) }; true }
+        return p
+    }
 
     private fun ladder(): Map<String, String> =
         read(reminders).let { p -> p.stringPropertyNames().filter { it.toLongOrNull() != null }.associateWith { "s:" + p.getProperty(it) } }
@@ -139,6 +143,11 @@ class FileShopSettings(private val file: File) : ShopSettings {
      * computer's own choices, when the copy was made on a computer, over the ones here.
      */
     override fun setHabits(habits: ShopHabits) {
+        // Each file is tried; then one that could not be written is told to the restore, which says so (R6b-36).
+        val failures = ArrayList<Throwable>()
+        fun write(f: File, values: Map<String, String>, title: String, over: Boolean = true) {
+            runCatching { lay(f, values, title, over) }.onFailure { failures += it }
+        }
         val steps = habits.files[ShopHabits.LADDER].orEmpty()
         if (steps.isNotEmpty() || reminders.exists()) {
             write(reminders, ShopHabits.laid(ladder(), steps), "Roshan Khata: reminders opened on this computer", over = false)
@@ -151,19 +160,18 @@ class FileShopSettings(private val file: File) : ShopSettings {
         }.toMap()
         if (card.isNotEmpty()) write(beside("card_b$shop.properties"), card, "Roshan Khata card")
         if (poster.isNotEmpty()) write(beside("poster_b$shop.properties"), poster, "Roshan Khata poster")
-        if (invoice.isNotEmpty()) runCatching { DeskChoices.writeApp(beside(DeskChoices.APP_FILE), invoice) }
+        if (invoice.isNotEmpty()) runCatching { DeskChoices.writeApp(beside(DeskChoices.APP_FILE), invoice) }.onFailure { failures += it }
         if (card.isNotEmpty() || poster.isNotEmpty() || invoice.isNotEmpty()) DeskChoices.restored.update { it + 1 }
+        failures.firstOrNull()?.let { throw it }
     }
 
     /** [values] into [f] in one step, over what it has ([over]) or in its place; a failed write leaves the old file. */
-    private fun write(f: File, values: Map<String, String>, title: String, over: Boolean = true) {
+    private fun lay(f: File, values: Map<String, String>, title: String, over: Boolean) {
         val p = if (over) read(f) else Properties()
         values.forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
-        runCatching {
-            val tmp = File(f.path + ".tmp")
-            tmp.writer(Charsets.UTF_8).use { p.store(it, title) }
-            replaceAtomically(tmp, f)
-        }
+        val tmp = File(f.path + ".tmp")
+        tmp.writer(Charsets.UTF_8).use { p.store(it, title) }
+        replaceAtomically(tmp, f)
     }
 
     /** The computer prints from ShopCalendar.current and Currency.symbol: set them from the file. */

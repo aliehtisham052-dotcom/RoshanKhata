@@ -42,26 +42,26 @@
     <LinearLayout style="@style/CalcPadRow">
         <Button android:id="@+id/calcClear" style="@style/CalcPadKeyMuted" android:text="@string/calc_clear" />
         <Button android:id="@+id/calcPercent" style="@style/CalcPadKeyMuted" android:text="@string/calc_percent" />
-        <Button android:id="@+id/calcBackKey" style="@style/CalcPadKeyMuted" android:text="@string/calc_backspace" />
-        <Button android:id="@+id/calcDivide" style="@style/CalcPadKeyOp" android:text="@string/calc_divide" />
+        <Button android:id="@+id/calcBackKey" style="@style/CalcPadKeyMuted" android:contentDescription="@string/calc_settled_key_delete" android:text="@string/calc_backspace" />
+        <Button android:id="@+id/calcDivide" style="@style/CalcPadKeyOp" android:contentDescription="@string/cd_divide" android:text="@string/calc_divide" />
     </LinearLayout>
     <LinearLayout style="@style/CalcPadRow">
         <Button android:id="@+id/calc7" style="@style/CalcPadKey" android:text="7" />
         <Button android:id="@+id/calc8" style="@style/CalcPadKey" android:text="8" />
         <Button android:id="@+id/calc9" style="@style/CalcPadKey" android:text="9" />
-        <Button android:id="@+id/calcTimes" style="@style/CalcPadKeyOp" android:text="@string/calc_multiply" />
+        <Button android:id="@+id/calcTimes" style="@style/CalcPadKeyOp" android:contentDescription="@string/cd_multiply" android:text="@string/calc_multiply" />
     </LinearLayout>
     <LinearLayout style="@style/CalcPadRow">
         <Button android:id="@+id/calc4" style="@style/CalcPadKey" android:text="4" />
         <Button android:id="@+id/calc5" style="@style/CalcPadKey" android:text="5" />
         <Button android:id="@+id/calc6" style="@style/CalcPadKey" android:text="6" />
-        <Button android:id="@+id/calcMinus" style="@style/CalcPadKeyOp" android:text="@string/calc_minus" />
+        <Button android:id="@+id/calcMinus" style="@style/CalcPadKeyOp" android:contentDescription="@string/cd_minus" android:text="@string/calc_minus" />
     </LinearLayout>
     <LinearLayout style="@style/CalcPadRow">
         <Button android:id="@+id/calc1" style="@style/CalcPadKey" android:text="1" />
         <Button android:id="@+id/calc2" style="@style/CalcPadKey" android:text="2" />
         <Button android:id="@+id/calc3" style="@style/CalcPadKey" android:text="3" />
-        <Button android:id="@+id/calcPlus" style="@style/CalcPadKeyOp" android:text="@string/calc_plus" />
+        <Button android:id="@+id/calcPlus" style="@style/CalcPadKeyOp" android:contentDescription="@string/cd_plus" android:text="@string/calc_plus" />
     </LinearLayout>
     <LinearLayout style="@style/CalcPadRow">
         <Button android:id="@+id/calc00" style="@style/CalcPadKey" android:text="@string/calc_double_zero" />

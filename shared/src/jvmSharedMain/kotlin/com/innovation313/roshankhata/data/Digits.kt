@@ -83,6 +83,12 @@ object Digits {
     }
 
     /**
+     * The last ten digits of a phone number, in 0-9 whatever it was typed in (23 Dec 2026, BC-3014): "۰۳۰۰…" from an Urdu
+     * keyboard and "0300…" are one number. The country's part and the dashes fall away with it.
+     */
+    fun phoneTail(phone: String?): String = toLatin(phone.orEmpty()).filter { it in '0'..'9' }.takeLast(10)
+
+    /**
      * A typed number, in whichever digits the keyboard used.
      *
      * Same contract as the `text.toString().trim().toDoubleOrNull()` it

@@ -27,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import com.innovation313.roshankhata.words.WP
 import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -106,7 +108,8 @@ fun CashbookPane(
     // are the period's; the drawer's figure stays the day's own.
     var period by remember { mutableStateOf(com.innovation313.roshankhata.data.PartyWhen.ALL) }
     var page by remember { mutableStateOf(com.innovation313.roshankhata.data.CashPage(emptyList(), 0, 0, true)) }
-    LaunchedEffect(limit, period) { com.innovation313.roshankhata.data.CashTotals.observePage(dao, limit, period).collect { page = it } }
+    var pageRead by remember { mutableStateOf(false) }
+    LaunchedEffect(limit, period) { com.innovation313.roshankhata.data.CashTotals.observePage(dao, limit, period).collect { page = it; pageRead = true } }
     val entries = page.rows
     val lineCount by remember { dao.observeCashCount() }.collectAsState(0)
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -118,7 +121,7 @@ fun CashbookPane(
     val totals by remember(period) { com.innovation313.roshankhata.data.CashTotals.observe(dao, period = period) }.collectAsState(0.0 to 0.0)
     val income = totals.first
     val expense = totals.second
-    var adding by remember { mutableStateOf<Boolean?>(null) }
+    var adding by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val savingLine = rememberSaving()
     // A delete that failed is said as that; only a line a ticket or a return wrote is refused (W2-40).
     var deleteFailed by remember { mutableStateOf(false) }
@@ -126,10 +129,10 @@ fun CashbookPane(
     // A line a counter ticket or a return wrote: said where to change it (22 Oct 2026, the review).
     var ownedBy by remember { mutableStateOf<String?>(null) }
     // A written line being corrected (the phone's Edit on a cashbook row): the line and who let a cashier through (L023).
-    var editing by remember { mutableStateOf<CashEditing?>(null) }
+    var editing by rememberSaveable { mutableStateOf<CashEditing?>(null) }
     // The line was binned meanwhile: its correction is not written, and the owner is told.
     var editGone by remember { mutableStateOf(false) }
-    var closing by remember { mutableStateOf(false) }
+    var closing by rememberSaveable { mutableStateOf(false) }
     // The cashbook's sums, the last count and what the drawer should hold: dots for a cashier (H4-13), a PIN for one look.
     val totalsGate = rememberShopFigures()
     if (closing) DayCloseDialog(dao, figuresOpen = totalsGate.open) { closing = false }
@@ -149,13 +152,17 @@ fun CashbookPane(
     }
 
     val last by remember { dao.observeLastDayClose() }.collectAsState(null)
-    var viewingCount by remember { mutableStateOf(false) }
+    var viewingCount by rememberSaveable { mutableStateOf(false) }
     last?.let { l -> if (viewingCount) LastCountDialog(dao, l) { viewingCount = false } }
     // What should be in the drawer, by Close the day's rule — Home's "Cash in hand" and the day close's own
     // figure (25 Oct 2026, the audit: the cashbook's net, in every method, was a third "cash" that agreed with
     // neither). Read again when the cashbook or the last count changes.
     var drawer by remember { mutableStateOf<Double?>(null) }
-    LaunchedEffect(income, expense, last, lineCount) {
+    // A line's way of paying put right, or a cash "I got" from the phone, moves the drawer and none of those sums (R6a-43,
+    // BC-3311): any of the book's own tables written reads it again, settled so one sale is one reading.
+    var drawerTick by remember { mutableStateOf(0) }
+    LaunchedEffect(dao) { dao.observeBellSources().collectLatest { kotlinx.coroutines.delay(300); drawerTick++ } }
+    LaunchedEffect(income, expense, last, lineCount, drawerTick) {
         drawer = withContext(Dispatchers.IO) { runCatching { DayCloseMath.drawerByTheBooks(dao).expected }.getOrNull() }
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -165,7 +172,7 @@ fun CashbookPane(
     FluentPage(
         word(W.cashbook),
         // The COUNTED figure, as the phone says it (8 Nov 2026, the owner's test: it showed the difference, with a "+").
-        last?.let { word(W.dayclose_last, Format.dateOnly(it.closedAt), totalsGate.shown(Format.ltr(Format.signedIfNegative(it.counted)))) } ?: word(W.cashbook_subtitle),
+        last?.let { word(W.dayclose_last, Format.dateOnly(it.closedAt), totalsGate.shown(Format.inText(Format.signedIfNegative(it.counted)))) } ?: word(W.cashbook_subtitle),
         scroll = tight,
         actions = {
             // The day's profit and the till's difference are the shop's figures (23 Oct 2026, the review).
@@ -214,7 +221,8 @@ fun CashbookPane(
         }
         val rest = if (tight) Modifier.height(400.dp) else Modifier.weight(1f)
         if (entries.isEmpty()) {
-            if (page.read == 0) EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), rest)
+            if (!pageRead) LoadBox(LoadState.Reading, onRetry = {}) { }
+            else if (page.read == 0) EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), rest)
             else EmptyState("ic_tile_cashbook", word(W.no_entries_in_range), null, rest)
         } else ListCard(rest) {
             ListHead(word(W.cashbook), if (period == com.innovation313.roshankhata.data.PartyWhen.ALL) lineCount.toString() else entries.size.toString() + if (page.whole) "" else "+")
@@ -289,7 +297,7 @@ fun CashbookPane(
                             // The receipt's picture is copied in only now, with the row (a form left leaves nothing).
                             val kept = withContext(Dispatchers.IO) {
                                 val path = photo?.let { Photos.keep(home, it) }
-                                dao.insertCashEntryAudited(entry.copy(photoPath = path))
+                                withPicture(path) { dao.insertCashEntryAudited(entry.copy(photoPath = path)) }
                                 photo == null || path != null
                             }
                             adding = null
@@ -319,7 +327,7 @@ fun CashbookPane(
     deleting?.let { e ->
         AskDialog(
             word(W.delete_cash_entry), word(W.delete_cash_confirm), word(W.delete),
-            subtitle = cashCategoryWord(e.category) dot Format.ltr((if (e.isIncome) "+ " else "− ") + Format.money(e.amount)),
+            subtitle = cashCategoryWord(e.category) dot Format.ltr(Format.unbroken((if (e.isIncome) "+ " else "− ") + Format.money(e.amount))),
             danger = true,
             onConfirm = {
                 deleting = null
@@ -355,19 +363,19 @@ private class CashEditing(val entry: CashEntry, val by: String?)
 private fun CashForm(dao: KhataDao, income: Boolean, typed: androidx.compose.runtime.MutableState<Boolean>, saving: Boolean, onSave: (CashEntry, java.io.File?) -> Unit, onCancel: () -> Unit) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    var isIncome by remember { mutableStateOf(income) }
-    var amountText by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
+    var isIncome by rememberSaveable { mutableStateOf(income) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     // How the money moved (29 Oct 2026): Cash unless the owner says otherwise, as the khata's "I got" starts —
     // the day's count looks in the drawer only for cash (drawerByTheBooks); a bank or wallet payment carries
     // its reference (CashEntry.paymentRef).
-    var method by remember { mutableStateOf<String?>(PaymentMethod.CASH) }
-    var paymentRef by remember { mutableStateOf("") }
+    var method by rememberSaveable { mutableStateOf<String?>(PaymentMethod.CASH) }
+    var paymentRef by rememberSaveable { mutableStateOf("") }
     // The receipt's picture (schema 43): the file chosen, copied in when the row is written.
-    var photo by remember { mutableStateOf<java.io.File?>(null) }
+    var photo by rememberSaveable { mutableStateOf<java.io.File?>(null) }
     // When it moved (RK-255: yesterday's rent had to be saved as today's and then edited): null is the moment of Save.
-    var at by remember { mutableStateOf<Long?>(null) }
+    var at by rememberSaveable { mutableStateOf<Long?>(null) }
     var pickingDay by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }
     // Everything chosen counts as typing, the picture and the way of paying too (RK-256).
@@ -377,7 +385,7 @@ private fun CashForm(dao: KhataDao, income: Boolean, typed: androidx.compose.run
     var used by remember { mutableStateOf<List<String>>(emptyList()) }
     var problem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { used = withContext(Dispatchers.IO) { runCatching { dao.cashCategories() }.getOrDefault(emptyList()) } }
-    val amount = Calc.evalAmount(amountText)
+    val amount = Calc.evalMoney(amountText)
     val needAmount = word(Calc.amountWord(amountText))     // a figure typed below nought says so (BC-1392)
     val needCategory = word(W.enter_category)
 
@@ -413,9 +421,7 @@ private fun CashForm(dao: KhataDao, income: Boolean, typed: androidx.compose.run
         // The owner's own earlier categories, one click each, so they need not retype them.
         if (used.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(used) { u ->
-                    FluentPill(u, u == category) { category = u; problem = null }
-                }
+                items(used) { u -> val said = cashCategoryWord(u); FluentPill(said, said == category) { category = said; problem = null } } // the counter's own in the owner's words (R6b-32)
             }
         }
         // The day and the time of day, each its own box, as the edit form's.
@@ -461,14 +467,15 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     var figures by remember { mutableStateOf<DrawerFigures?>(null) }
-    var opening by remember { mutableStateOf("") }
-    var counted by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
+    var opening by rememberSaveable { mutableStateOf("") }
+    var counted by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     val needCount = word(W.dayclose_need_count)
     val noMinus = word(W.amount_no_minus)
     val needReason = word(W.z_variance_reason)
+    val badOpening = word(W.enter_valid_amount) + " — " + word(W.dayclose_opening)
     var problem by remember { mutableStateOf<String?>(null) }
-    var opened by remember { mutableStateOf("") }
+    var opened by rememberSaveable { mutableStateOf("") }
     var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
     var again by remember { mutableStateOf(0) }
     LaunchedEffect(again) {
@@ -476,8 +483,8 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
         when (val fig = loadOrFail("Close the day") { withContext(Dispatchers.IO) { DayCloseMath.drawerByTheBooks(dao) } }) {
             is LoadState.Ready -> {
                 // The last count is this stretch's opening, as on the phone.
-                fig.value.last?.let { opening = Calc.trim(it.counted) }
-                opened = opening
+                // Not over an opening he typed himself, brought back with the form after a lock (BC-3310).
+                if (opening == opened) { fig.value.last?.let { opening = Calc.trim(it.counted) }; opened = opening }
                 figures = fig.value
             }
             else -> read = LoadState.Failed
@@ -512,6 +519,8 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
                     CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
                     FluentButton(word(W.save), {
                         if (Calc.typedBelowZero(opening) || Calc.typedBelowZero(counted)) { problem = noMinus; return@FluentButton }
+                        // "5o00" was saved as an opening of nothing, and the count then showed a surplus (R6a-44).
+                        if (opening.isNotBlank() && Calc.figure(opening) == null) { problem = badOpening; return@FluentButton }
                         val n = count ?: run { problem = needCount; return@FluentButton }
                         // A drawer that does not match the books needs its reason written down (POS Phase 4).
                         if (kotlin.math.abs(com.innovation313.roshankhata.data.DayCloseMath.difference(n, expected)) >= com.innovation313.roshankhata.data.Money.halfCoin && note.isBlank()) {
@@ -542,7 +551,7 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
                 if (!blind || since == null) FluentField(opening, { opening = it }, Modifier.fillMaxWidth(),
                     label = word(if (since == null) W.dayclose_opening_first else W.dayclose_opening),
                     calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                if (!blind) Text(word(W.dayclose_breakdown, Format.money(f.cbIn), Format.money(f.kIn), Format.money(f.cbOut), Format.money(f.kOut), Format.ltr(Format.signedIfNegative(expected)), Format.money(f.otherOut)),
+                if (!blind) Text(word(W.dayclose_breakdown, Format.moneyLtr(f.cbIn), Format.moneyLtr(f.kIn), Format.moneyLtr(f.cbOut), Format.moneyLtr(f.kOut), Format.inText(Format.signedIfNegative(expected)), Format.moneyLtr(f.otherOut)),
                     color = c.inkSoft, fontSize = 13.sp)
                 Text(word(W.dayclose_help), color = c.textMuted, fontSize = 12.sp)
                 FluentField(counted, { counted = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.dayclose_counted), big = true, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
@@ -558,8 +567,8 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
                     DrawerResult(
                         kind,
                         when (kind) {
-                            DrawerKind.OVER -> word(W.dayclose_over, Format.money(d))
-                            DrawerKind.SHORT -> word(W.dayclose_short, Format.money(-d))
+                            DrawerKind.OVER -> word(W.dayclose_over, Format.moneyLtr(d))
+                            DrawerKind.SHORT -> word(W.dayclose_short, Format.moneyLtr(-d))
                             DrawerKind.MATCH -> word(W.dayclose_match)
                         }
                     )
@@ -579,7 +588,7 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
 fun LastCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.DayClose, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     var countedBy by remember(close.id) { mutableStateOf<String?>(null) }
-    var correcting by remember { mutableStateOf(false) }
+    var correcting by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(close.id) { countedBy = withContext(Dispatchers.IO) { runCatching { dao.dayCloseUser(close.id) }.getOrNull() } }
     if (correcting) {
         CorrectCountDialog(dao, close) { correcting = false; onClose() }
@@ -594,8 +603,8 @@ fun LastCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.Day
         }) {
             Text(
                 word(
-                    W.dayclose_count_body, Format.dateTime(close.closedAt), Format.ltr(Format.signedIfNegative(close.counted)),
-                    Format.ltr(Format.signedIfNegative(close.expected)), Format.ltr(Format.signedTotal(close.difference)), who
+                    W.dayclose_count_body, Format.dateTime(close.closedAt), Format.inText(Format.signedIfNegative(close.counted)),
+                    Format.inText(Format.signedIfNegative(close.expected)), Format.inText(Format.signedTotal(close.difference)), who
                 ),
                 color = c.ink, fontSize = 14.sp
             )
@@ -613,8 +622,8 @@ fun CorrectCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    var figure by remember { mutableStateOf(Calc.trim(close.counted)) }
-    var why by remember { mutableStateOf("") }
+    var figure by rememberSaveable { mutableStateOf(Calc.trim(close.counted)) }
+    var why by rememberSaveable { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val needCount = word(W.dayclose_need_count)

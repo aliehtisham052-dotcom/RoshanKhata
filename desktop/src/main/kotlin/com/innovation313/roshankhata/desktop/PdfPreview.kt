@@ -298,6 +298,9 @@ fun PreviewHost(images: com.innovation313.roshankhata.desktop.invoice.ProfileIma
     }
 }
 
+/** "Could not save the PDF: ..." without the system's own English after it (R7a-33). */
+internal fun pdfNotSaved(said: String): String = said.trim().trimEnd(':', '\uFF1A', ' ') + "."
+
 @Composable
 private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.innovation313.roshankhata.desktop.invoice.ProfileImages? = null) {
     val c = LocalRoshanColors.current
@@ -310,7 +313,7 @@ private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.
     val printFailed = word(W.print_failed)
     /** The pages' room, in dp: what the Fit choice fills. */
     var room by remember { mutableFloatStateOf(0f) }
-    val failedWord = word(W.pc_pdf_failed, "%s")
+    val failedWord = pdfNotSaved(word(W.pc_pdf_failed, ""))
     val copiedWord = word(W.pdf_file_copied)
     val copyFailedWord = word(W.copy_failed_clip)
     val savedWord = word(W.report_saved_to, "%s")
@@ -360,7 +363,11 @@ private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.
             result.onSuccess {
                 note.saved(file, savedWord.replace("%s", file.absolutePath))
                 openFile(file)
-            }.onFailure { note.failed(failedWord.replace("%s", it.message ?: it.toString())) }
+            }.onFailure {
+                // The system's own English stood in the middle of an Urdu sentence (R7a-33): it goes to the log.
+                DeskKit.note("Save PDF", it)
+                note.failed(failedWord)
+            }
         }
     }
     androidx.compose.runtime.SideEffect {

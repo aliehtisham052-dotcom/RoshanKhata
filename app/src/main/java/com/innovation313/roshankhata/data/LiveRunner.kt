@@ -95,6 +95,10 @@ object LiveRunner {
     )
     val carried: kotlinx.coroutines.flow.SharedFlow<Traffic> get() = traffic
     private var lastFingerprint = 0L
+    /** A check that could not be judged (something on its way, a third device read further on one side) waits: a minute, then twice that each time. */
+    private const val FINGERPRINT_AGAIN_MS = 60_000L
+    private var fingerprintAgainAt = 0L
+    private var fingerprintUnjudged = 0
     private var lastSeek = 0L
     private var quietCloud = 0
     /** Relay rounds that failed in a row: each waits twice as long, up to about 13 minutes. */
@@ -227,6 +231,8 @@ object LiveRunner {
         state.value = Status.Off
         fingerprintBad.value = false
         lastFingerprint = 0L
+        fingerprintAgainAt = 0L
+        fingerprintUnjudged = 0
         lastSeek = 0L
         quietCloud = 0
         relayMisses = 0
@@ -254,16 +260,22 @@ object LiveRunner {
     private suspend fun once(app: Context, db: KhataDatabase, sql: SyncSql): Long {
         if (LiveSync.identity(sql) == null) {
             LiveSync.lockTrouble?.let { state.value = Status.KeyBusy(it); return ROUND_MS * 3 }
-            state.value = if (LiveSync.offReason(sql) == LiveSync.OFF_RESTORED) Status.Rejoin else Status.Off
+            state.value = when (LiveSync.offReason(sql)) {
+                LiveSync.OFF_RESTORED -> Status.Rejoin
+                // Kept until live sync is turned on again: it stood for one round, and an owner who had put the phone
+                // down read only "off" (R3b-13).
+                LiveSync.OFF_NOT_ACCEPTED -> Status.NotAccepted
+                else -> Status.Off
+            }
             return ROUND_MS * 3
         }
         val now = System.currentTimeMillis()
         val pending = LiveRound.pending(sql)
-        if (pending != null && now - (pending.since ?: now) > PENDING_MS) {
+        if (pending != null && DeviceClock.since(pending.since ?: now, now) > PENDING_MS) {
             // Not said yes to in time (cancelled there, or never seen): given up; off again if it was off before.
             LiveCrew.dropCopyHold(sql)
             if (LiveRound.dropPending(sql, givenUp = true)) {
-                LiveSync.disable(sql)
+                LiveSync.disable(sql, LiveSync.OFF_NOT_ACCEPTED)
                 clearMark(db)
             }
             state.value = Status.NotAccepted
@@ -285,7 +297,8 @@ object LiveRunner {
         val key = LiveSync.identity(sql)?.key ?: return ROUND_MS
         // L7 (8 Nov 2026): the whole-book fingerprint reads every table, so it waits for the charger; a phone that
         // is never charged is still checked once a day.
-        val check = wifiPending == null && now - lastFingerprint > FINGERPRINT_EVERY_MS &&
+        val check = wifiPending == null && now - lastFingerprint > FINGERPRINT_EVERY_MS && 
+            !(now < fingerprintAgainAt && fingerprintAgainAt - now <= FINGERPRINT_UNPLUGGED_MS) &&
             (charging(app) || now - lastFingerprint > FINGERPRINT_UNPLUGGED_MS)
         val request = try {
             LiveRound.request(sql, fingerprint = check) ?: return ROUND_MS
@@ -303,6 +316,18 @@ object LiveRunner {
             target.device?.let { d -> ps.firstOrNull { it.device == d } } ?: ps.firstOrNull()
         }
         val hosts = (listOfNotNull(peer?.host) + target.hosts).distinct()
+        /**
+         * [wait] after a WiFi round, whatever it came to, with the relay round beside it when the book has other devices
+         * than the one asked here (or a phone's yes is awaited): the devices away from this WiFi hear this phone's changes
+         * (each device sends only its own). Until 24 Dec 2026 only a good WiFi round did it: with the computer standing on
+         * another shop all day, or out of date, the son's phone at home and this one heard nothing of each other (BC-3486).
+         */
+        suspend fun beside(wait: Long): Long {
+            if (!KhataDatabase.isOpen(db)) return wait
+            val others = LiveRound.othersBeside(LiveSync.state(sql).peers.size, wifiPending != null, pending?.phone == true)
+            if (!others) sideRefused = null
+            return minOf(wait, if (others && sideDue(sql, now)) relayRound(app, db, sql, peer?.name, target.computer, side = true) else Long.MAX_VALUE)
+        }
         return when (val a = LiveWire.round(hosts, target.port, key, request)) {
             is LiveWire.Answer.Got -> {
                 // The book was closed while the computer answered (a restore, a switch, an erase): the answer is
@@ -319,7 +344,7 @@ object LiveRunner {
                         return ROUND_MS * 3
                     }
                     state.value = if (LiveSync.needsUpdate(why)) Status.UpdateNeeded(why) else Status.Failed(why)
-                    return 60_000L
+                    return beside(60_000L)
                 }
                 LiveSync.noteMark(sql, marks(app))
                 markFrom(db, sql)
@@ -332,6 +357,13 @@ object LiveRunner {
                     // A difference is looked at again in five minutes, not thirty.
                     lastFingerprint = if (same) now else now - FINGERPRINT_EVERY_MS + 5 * 60_000L
                 }
+                // Every table is read for a check: one not judged is not made again at each round of four seconds.
+                if (check) {
+                    if (took.fingerprintMatches == null) {
+                        fingerprintAgainAt = now + (FINGERPRINT_AGAIN_MS shl fingerprintUnjudged)
+                        fingerprintUnjudged = minOf(fingerprintUnjudged + 1, 8)
+                    } else { fingerprintAgainAt = 0L; fingerprintUnjudged = 0 }
+                }
                 if (took.joined) fingerprintBad.value = false
                 quietCloud = 0
                 // A WiFi round that worked keeps the loop's short cadence: the relay's back-off starts again (R17).
@@ -339,22 +371,17 @@ object LiveRunner {
                 relayRetryAt = 0L
                 // A third device refused over a version, seen by the relay round beside this one (BC-259), keeps the status.
                 state.value = sideRefused?.let { Status.UpdateNeeded(it) } ?: Status.Live(System.currentTimeMillis(), peer?.name ?: target.computer)
-                // More than the computer in this book (another phone), or a phone's yes awaited: the relay too, so
-                // the devices away from this WiFi hear this phone's changes (each device sends only its own).
-                val others = LiveSync.state(sql).peers.size > 1 || pending?.phone == true
-                if (!others) sideRefused = null
-                val side = if (others && sideDue(sql, now)) relayRound(app, db, sql, peer?.name, target.computer, side = true) else Long.MAX_VALUE
-                minOf(if (took.more) 200L else ROUND_MS, side)
+                beside(if (took.more) 200L else ROUND_MS)
             }
             LiveWire.Answer.NotHere -> {
                 state.value = if (wifiPending != null) Status.Waiting else Status.NotHere
-                ROUND_MS * 2
+                beside(ROUND_MS * 2)
             }
             LiveWire.Answer.Unreachable -> {
-                if (wifiPending != null) { state.value = Status.Unreachable; return ROUND_MS * 2 }
+                if (wifiPending != null) { state.value = Status.Unreachable; return beside(ROUND_MS * 2) }
                 // The computer may have a new address on the same WiFi (a day off, a router restart): it is
                 // called for, at most twice a minute, and kept once it proves it holds this book's key.
-                if (now - lastSeek > SEEK_EVERY_MS) {
+                if (DeviceClock.since(lastSeek, now) > SEEK_EVERY_MS) {
                     lastSeek = now
                     val found = LiveWire.seek(key)
                     if (found != null && (found.host !in hosts || found.port != target.port)) {
@@ -365,7 +392,8 @@ object LiveRunner {
                 }
                 // Not on the shop's WiFi: the relay, when the owner turned it on for this book (Marhala 2). A relay
                 // backing off is not asked before its time, but the WiFi is tried again within a minute (R17).
-                if (now < relayRetryAt) return minOf(relayRetryAt - now, WIFI_RETRY_MS)
+                // A clock put back meanwhile must not hold the relay for ever: the longest wait it was ever given is minutes.
+                if (now < relayRetryAt && relayRetryAt - now <= WAKE_TELL_MAX_MS) return minOf(relayRetryAt - now, WIFI_RETRY_MS)
                 val wait = relayRound(app, db, sql, peer?.name, target.computer, side = false)
                 if (relayMisses > 0 && wait > WIFI_RETRY_MS) {
                     relayRetryAt = now + wait

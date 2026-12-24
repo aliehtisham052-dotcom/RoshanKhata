@@ -561,4 +561,8 @@ fun DayPicker(
  * (21 Oct 2026, the nine-language review: "sale refused: ..." reached Hindi and Arabic screens raw).
  */
 fun failText(words: com.innovation313.roshankhata.words.Words, e: Throwable): String =
-    words.text(W.action_failed_detail, e.message ?: e.javaClass.simpleName)
+    if (e is com.innovation313.roshankhata.data.EditRefused) words.text(when (e.why) {
+        com.innovation313.roshankhata.data.EditRefused.Why.GONE -> W.edit_refused_gone
+        com.innovation313.roshankhata.data.EditRefused.Why.CHANGED -> W.edit_refused_changed
+    })
+    else words.text(W.action_failed_detail, e.message ?: e.javaClass.simpleName)

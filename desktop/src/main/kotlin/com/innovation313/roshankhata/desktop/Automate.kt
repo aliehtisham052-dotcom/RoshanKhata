@@ -30,7 +30,7 @@ import com.innovation313.roshankhata.words.word
 import java.util.Calendar
 
 /**
- * The automations on the computer (31 Oct 2026, [Automations]): the same five, said as the tray's Windows
+ * The automations on the computer (31 Oct 2026, [Automations]): the same six, said as the tray's Windows
  * notifications while the app is open, each opening its page on a click. Their switches, hours and marks are
  * this computer's (app.properties), as the phone keeps its own: two devices of one shop each say their own.
  */

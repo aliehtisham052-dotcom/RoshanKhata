@@ -396,7 +396,7 @@ object PaymentVoice {
         val dao = KhataDatabase.get(ctx).khataDao()
         val since = System.currentTimeMillis() - REF_LOOKBACK_MS
         val earlier = ticket.reference?.trim()?.takeIf { it.isNotEmpty() }?.let { ref ->
-            dao.entryWithPaymentRef(ref, since) ?: dao.cashWithPaymentRef(ref, since)?.let { PaymentRefUse(it, null) }
+            dao.entryWithPaymentRef(ref, since) ?: dao.cashWithPaymentRef(ref, since)
         }
         val party = ticket.partyId?.let { dao.getParty(it) }?.let { PaymentNotice.PartyNow(it.uid, it.name, it.isDeleted) }
         return PaymentNotice.opening(ticket, party, earlier)
@@ -550,7 +550,7 @@ object PaymentVoice {
     private fun post(ctx: Context, appName: String, payment: IncomingPayment, matched: String?, key: String, ticket: PaymentTicket) {
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) return
         ensureChannel(ctx)
-        val money = Format.money(payment.amount)
+        val money = Format.moneyLtr(payment.amount)
         // App Lock on: no name and no amount in the shade (H3-07, the owner's yes 22 Dec 2026); both wait behind the lock.
         val locked = runCatching { AppLock.required(ctx) }.getOrDefault(true)
         val title = if (locked) ctx.getString(R.string.paisa_notif_public) dot appName else payment.sender?.let { ctx.getString(R.string.paisa_notif_title, Format.isolate(it), money, appName) }

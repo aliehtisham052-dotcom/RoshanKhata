@@ -10,7 +10,7 @@ class AutoBackupCutBetweenTextAndPhotosTest {
 
     @Test fun `the time, the signature and the count are written with the upload, whatever stops the run after it`() {
         val run = AppSource.body(drive, "private suspend fun autoOpenShop(")
-        assertTrue(AppSource.inOrder(run, "withContext(kotlinx.coroutines.NonCancellable) {", "backup(context, account, file", "BackupReminder.recordBackupOf(", "rememberSignature(", "rememberCount(", "AutoBackup.photosNext(context)"))
+        assertTrue(AppSource.inOrder(run, "withContext(kotlinx.coroutines.NonCancellable) {", "backup(context, account, file", "recordSent(", "rememberSignature(", "rememberCount(", "AutoBackup.photosNext(context)"))
         assertFalse("no photo is packed or sent in this run", run.contains("BackupImages.pack(") || run.contains("backupImages("))
     }
 

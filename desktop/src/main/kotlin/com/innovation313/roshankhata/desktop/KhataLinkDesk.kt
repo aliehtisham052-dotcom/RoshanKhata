@@ -48,16 +48,50 @@ import java.util.Properties
 
 /** This computer's own notes for the pages it sent (customer_link.properties beside app.properties): never in the book or a backup. */
 class DeskLinkPlace(private val file: File) : CustomerLink.Place {
-    private val props = Properties().apply {
-        if (file.isFile) runCatching { file.reader(Charsets.UTF_8).use { load(it) } }
+    private val props = Properties()
+    /** Notes made while the file could not be read: laid over it when it is. */
+    private val since = LinkedHashMap<String, String?>()
+    private var read = false
+
+    /**
+     * The notes, or false while a file that IS there cannot be read (held by a virus scanner, cut by a power loss with no
+     * .bak): it is asked again at the next note, and never written over with the few made since. That forgot which links
+     * were stopped and gave this computer a new writer's id: "another copy writes these pages" (24 Dec 2026, BC-3489).
+     */
+    private fun open(): Boolean {
+        if (read) return true
+        val fresh = Properties()
+        read = !file.exists() || com.innovation313.roshankhata.data.FileReplace.readOrBak(file) { f ->
+            fresh.clear()
+            f.reader(Charsets.UTF_8).use { fresh.load(it) }
+            true
+        }
+        // Its bytes can be had and say nothing (and no .bak does): there is nothing left in it to wait for.
+        if (!read) read = runCatching { file.readBytes() }.isSuccess
+        if (read) {
+            props.putAll(fresh)
+            for ((k, v) in since) {
+                // This computer's own name as a writer of pages is the one it had.
+                if (k.startsWith("clinkw|") && props.containsKey(k)) continue
+                if (v == null) props.remove(k) else props.setProperty(k, v)
+            }
+            since.clear()
+        }
+        return read
     }
 
     @Synchronized
-    override fun get(key: String): String? = props.getProperty(key)
+    override fun get(key: String): String? = if (!open() && key in since) since[key] else props.getProperty(key)
 
     @Synchronized
-    override fun put(key: String, value: String?) {
-        if (value == null) props.remove(key) else props.setProperty(key, value)
+    override fun put(key: String, value: String?) = putAll(mapOf(key to value))
+
+    /** One writing of the file for all of [values]: a note at a time, a thousand links were two thousand files forced to the disk. */
+    @Synchronized
+    override fun putAll(values: Map<String, String?>) {
+        if (values.isEmpty()) return
+        if (!open()) { since.putAll(values); return }
+        for ((key, value) in values) if (value == null) props.remove(key) else props.setProperty(key, value)
         // A note that cannot be written is lost (the next send writes it again), never a failure of the window.
         runCatching {
             file.parentFile?.mkdirs()

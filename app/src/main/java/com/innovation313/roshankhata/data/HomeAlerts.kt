@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.first
 /**
  * What needs the owner's eye today (6 Oct) — worked out on the phone from the
  * ledger itself; no server sends anything. Cheques due today, instalments due
- * or overdue, supplier bills due within three days, stock expiring within a
- * month, a backup older than a week, and a short week in the cash-flow
+ * or overdue, supplier bills due within three days, stock expiring within 60
+ * days, a backup older than a week, and a short week in the cash-flow
  * outlook. Since 7 Oct also the two things the daily worker could only say
  * as a phone notification — an automatic backup that failed, a backup found
  * written by another phone — and, once per update, that the app is new.
@@ -32,9 +32,10 @@ object HomeAlerts {
         // The ledger's own alerts come from :shared (LedgerAlerts, 20 Oct), so the
         // computer's bell says the same; the cash-flow gap still comes after backup.
         val sql = KhataDatabase.get(context).syncSql()
-        val conflicts = runCatching { LiveSync.moneyConflicts(sql) }.getOrDefault(0)
-        val syncOff = runCatching { LiveSync.offReason(sql) == LiveSync.OFF_RESTORED }.getOrDefault(false)
-        val ledger = LedgerAlerts.compute(AndroidWords(context), dao, money, conflicts, syncOff)
+        val conflicts = runCatching { LiveSync.moneyConflicts(sql) }
+        val syncOff = runCatching { LiveSync.offReason(sql) == LiveSync.OFF_RESTORED }
+        val ledger = LedgerAlerts.compute(AndroidWords(context), dao, money, conflicts.getOrDefault(0), syncOff.getOrDefault(false),
+            syncUnread = conflicts.isFailure || syncOff.isFailure)
             .map { a ->
                 val kind = when (a.kind) {
                     LedgerAlerts.Kind.CHEQUE -> Kind.CHEQUE
@@ -61,6 +62,9 @@ object HomeAlerts {
             val points = LedgerLines.owingOf(dao, parties)
             val promises = dao.observePromises().first().associate { it.partyId to it.due }
             FollowUpRank.lateCount(parties, points, promises)
+        }.onFailure {
+            // A read that failed is not "nobody is late" (23 Dec 2026, BC-3205), as the shelf's row has said since 24 Nov.
+            out += Alert(Kind.LATE, context.getString(R.string.hudhud_read_failed), "", context.getString(R.string.na_tag_failed))
         }.getOrDefault(0).takeIf { it > 0 }?.let { late ->
             out += Alert(Kind.LATE, Digits.quantity(context.resources, R.plurals.home_paying_late, late, late), "")
         }
@@ -108,6 +112,7 @@ object HomeAlerts {
             "drive_fail_permission" -> context.getString(R.string.drive_fail_permission)
             "drive_fail_signin" -> context.getString(R.string.drive_fail_signin)
             "drive_fail_phone_full" -> context.getString(R.string.drive_fail_phone_full)
+            "drive_fail_clock" -> context.getString(R.string.drive_fail_clock)
             "drive_fail_other" -> context.getString(R.string.drive_fail_other, code)
             else -> null
         }

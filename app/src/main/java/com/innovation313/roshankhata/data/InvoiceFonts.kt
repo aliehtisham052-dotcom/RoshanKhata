@@ -16,13 +16,12 @@ import com.innovation313.roshankhata.R
  * already caches internally, but a local cache avoids even that lookup on
  * every line of every invoice being drawn.
  *
- * Sora, Manrope and Playfair Display are variable-weight font files (a
- * single file covering the whole weight range) rather than one file per
- * weight — Android renders a variable font at its default instance weight
+ * Manrope is two files, a regular and a bold. Sora and Playfair Display are
+ * variable-weight font files (one file covering the whole weight range) — Android renders a variable font at its default instance weight
  * when loaded plainly like this, and [bold] below asks Android to
  * synthesise a bold from that rather than needing a second bundled file
- * per family. IBM Plex Mono is the one exception: a true bold file exists
- * and is used directly, since synthetic bold on a monospace face used for
+ * per family. IBM Plex Mono too has a true bold file,
+ * used directly, since synthetic bold on a monospace face used for
  * numbers and money is more noticeably rougher than on the others.
  */
 object InvoiceFonts {

@@ -83,11 +83,45 @@ object BookHealth {
                 val wait = c.prepare("PRAGMA busy_timeout = 5000")
                 try { wait.step() } finally { wait.close() }
                 val s = c.prepare("PRAGMA quick_check")
-                try { (if (s.step() && s.getText(0) == "ok") Verdict.SOUND else Verdict.DAMAGED) to null } finally { s.close() }
+                try {
+                    val said = ArrayList<String>()
+                    while (s.step()) said += s.getText(0)
+                    verdictOf(said) to null
+                } finally { s.close() }
             } finally { c.close() }
         } catch (e: Throwable) {
             classify(e) to e
         }
+    }
+
+    /**
+     * What quick_check's lines mean. A row that breaks a rule of its table (an empty field that must be filled) is read all the
+     * same: such a book is never swapped for an older copy (R6b-35, BC-3432). Anything else said is damage.
+     */
+    internal fun verdictOf(lines: List<String>): Verdict =
+        if (lines.isNotEmpty() && lines.all { it == "ok" || it.startsWith("NULL value in ") || it.startsWith("CHECK constraint failed in ") }) Verdict.SOUND
+        else Verdict.DAMAGED
+
+    /**
+     * The copy's shop details with the ones this computer still has over them (R6b-34, BC-3432): only the book was damaged, and
+     * an IBAN put right today printed as the old one again. A settings file that says nothing takes the copy's.
+     */
+    internal fun ownFirst(s: com.innovation313.roshankhata.data.ShopSettings, p: BackupCodec.BusinessProfileData): BackupCodec.BusinessProfileData {
+        val own = listOf(s.businessName(), s.businessPhone(), s.businessAddress(), s.bankIban(), s.bankJazzCash()).any { !it.isNullOrBlank() }
+        if (!own) return p
+        fun kept(mine: String?, copy: String?) = mine?.takeIf { it.isNotBlank() } ?: copy
+        return p.copy(
+            businessName = kept(s.businessName(), p.businessName), businessNameUrdu = kept(s.businessNameUrdu(), p.businessNameUrdu),
+            businessAddress = kept(s.businessAddress(), p.businessAddress), businessPhone = kept(s.businessPhone(), p.businessPhone),
+            businessEmail = kept(s.businessEmail(), p.businessEmail), bankName = kept(s.bankName(), p.bankName),
+            bankAccountTitle = kept(s.bankAccountTitle(), p.bankAccountTitle), bankIban = kept(s.bankIban(), p.bankIban),
+            bankJazzCash = kept(s.bankJazzCash(), p.bankJazzCash), termsAndConditions = kept(s.termsAndConditions(), p.termsAndConditions),
+            strn = kept(s.strn(), p.strn), currency = s.currency(), calendar = s.calendar().key, country = s.country().code,
+            trade = s.tradeKey() ?: p.trade, tradeOtherName = kept(s.otherTradeName(), p.tradeOtherName), tradeOtherItems = kept(s.otherTradeItems(), p.tradeOtherItems),
+            photoOnStatement = s.photoOnStatement(), sealChoice = s.sealChoice().name, paymentOnReminder = s.paymentOnReminder(),
+            // The steps and choices live in files of their own beside the book, untouched by its damage.
+            habits = null
+        )
     }
 
     /** True when SQLite finds [file] sound (kept for the tests and the old callers). */
@@ -232,7 +266,7 @@ object BookHealth {
         val profile = data.businessProfile
         if (profile != null) {
             val result = runBlocking {
-                RestoreAfterCommit.run(listOf(RestoreAfterCommit.Step(RestoreAfterCommit.PROFILE) { BackupCodec.restoreProfile(settings, profile) }))
+                RestoreAfterCommit.run(listOf(RestoreAfterCommit.Step(RestoreAfterCommit.PROFILE) { BackupCodec.restoreProfile(settings, ownFirst(settings, profile)) }))
             }
             profileNotSet = result.profileNotSet
         }

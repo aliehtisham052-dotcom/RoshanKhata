@@ -54,6 +54,8 @@ object JdkLines : LiveLines.Maker {
             return null
         }
         ping.set(pinger.scheduleAtFixedRate({ runCatching { ws.sendPing(ByteBuffer.allocate(0)) } }, 30, 30, TimeUnit.SECONDS))
+        // Closed before its ping stood: end() found none to stop, and it pinged for ever (R6b-63).
+        if (ended.get()) ping.get()?.cancel(false)
         val lock = Any()
         return object : LiveLines.Line {
             // java.net.http allows one send at a time: each is finished before the next.

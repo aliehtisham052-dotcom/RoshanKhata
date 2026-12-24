@@ -37,8 +37,11 @@ object LiveCrew {
     private const val NEW = "live_crew_new:"         // + device → {"name", "t"}: learned of within [NEW_MS]
     private const val MISS = "live_crew_miss:"       // + device → the new ones it does not name yet (comma list)
     private const val GONE = "live_crew_gone:"       // + device → when the owner removed it here: no other device's word brings it back
+    private const val IDS = "live_crew_ids:"         // + device → the joinings of it this device has heard of (comma list, newest last)
+    private const val KNOCK = "live_crew_knock:"     // + removed device → {"name", "t"}: it still sends, and nothing of it is taken here
+    private const val IDS_KEPT = 12
     /** How long a device is still told to those that do not name it: long enough for every phone to come online once. */
-    private const val NEW_MS = 7L * 24 * 60 * 60_000L // 24 h on purpose
+    private const val NEW_MS = 7L * 24 * 60 * 60_000L // seven days as time passed: 24 h on purpose
     private const val P_PEERS = "live_crew_p_peers"  // on a sender: the copy's {device: line} while a pairing waits
 
     private suspend fun SyncTx.meta(k: String): String? =
@@ -52,6 +55,24 @@ object LiveCrew {
     private suspend fun SyncTx.metaLike(prefix: String): Map<String, String> =
         rows("SELECT k, v FROM sync_meta WHERE k LIKE ?", listOf("$prefix%"), "TT")
             .associate { (it[0] as String).removePrefix(prefix) to (it[1] as String? ?: "") }
+
+    /**
+     * One joining of [d] is known here by its own id (23 Dec 2026, BC-3480). Kept when the device is removed: a joining
+     * this device never heard of is a new one, by whatever device it came and whatever the two clocks say.
+     */
+    private suspend fun SyncTx.knowJoining(d: String, id: String?) {
+        if (id == null || !id.matches(JOINING)) return
+        val had = joinings(d)
+        if (id !in had) setMeta(IDS + d, (had + id).takeLast(IDS_KEPT).joinToString(","))
+    }
+    private suspend fun SyncTx.joinings(d: String): List<String> = meta(IDS + d).orEmpty().split(',').filter { it.isNotBlank() }
+    private val JOINING = Regex("[0-9a-f]{8,32}")
+
+    /** Announcements nobody waits on any more are let go. */
+    private suspend fun SyncTx.dropUnwaited() {
+        val waiting = metaLike(WAITS).values.flatMap { it.split(',') }.filter { it.isNotBlank() }.toSet()
+        for (j in metaLike(JOIN).keys) if (j !in waiting) setMeta(JOIN + j, null)
+    }
 
     private suspend fun SyncTx.hasTables(): Boolean =
         rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'sync_peers'", types = "T").isNotEmpty()
@@ -72,6 +93,8 @@ object LiveCrew {
             val o = JSONObject().put("name", p.first ?: "").put("line", p.second)
             // Its letter in the book's numbers, as last heard (23 Oct 2026): the joiner never hands it out again.
             meta("mark:$d")?.takeIf { LiveSync.validMark(it) }?.let { o.put("mark", it) }
+            // Its last joining's id: the joiner may remove that device one day, and must know the old announcements of it.
+            joinings(d).lastOrNull()?.let { o.put("jid", it) }
             out.put(d, o)
         }
         out
@@ -106,12 +129,16 @@ object LiveCrew {
         exec("UPDATE sync_peers SET sent = MAX(sent, ?) WHERE device = ?", listOf(from, device))
         if (name != null) exec("UPDATE sync_peers SET name = ? WHERE device = ?", listOf(name, device))
         setMeta(GONE + device, null)
-        setMeta(NEW + device, JSONObject().put("name", name ?: "").put("t", System.currentTimeMillis()).toString())
+        setMeta(KNOCK + device, null)
+        val jid = LiveSync.newHex(8)
+        knowJoining(device, jid)
+        setMeta(NEW + device, JSONObject().put("name", name ?: "").put("t", System.currentTimeMillis()).put("jid", jid).toString())
         val copy = meta(P_PEERS)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         setMeta(P_PEERS, null)
         val at = JSONObject()
         for (d in copy.keys()) if (d != device) at.put(d, copy.getJSONObject(d).optLong("line", 0L))
-        setMeta(JOIN + device, JSONObject().put("name", name ?: "").put("at", at).toString())
+        // With no other device there is nobody to tell (the announcement then stood in every message for good, BC-3481).
+        setMeta(JOIN + device, if (at.length() == 0) null else JSONObject().put("name", name ?: "").put("at", at).put("jid", jid).toString())
         for (d in at.keys()) {
             val w = meta(WAITS + d).orEmpty().split(',').filter { it.isNotBlank() }.toMutableSet()
             w += device
@@ -135,7 +162,10 @@ object LiveCrew {
         val news = metaLike(NEW)
         for (d in metaLike(MISS).values.flatMap { it.split(',') }.toSet()) {
             val n = news[d]?.let { runCatching { JSONObject(it) }.getOrNull() } ?: continue
-            if (!out.has(d)) out.put(d, JSONObject().put("name", n.optString("name")).put("at", JSONObject()))
+            if (!out.has(d)) out.put(
+                d, JSONObject().put("name", n.optString("name")).put("at", JSONObject())
+                    .apply { n.optString("jid").takeIf { it.isNotBlank() }?.let { put("jid", it) } }
+            )
         }
         out.takeIf { it.length() > 0 }
     }
@@ -162,8 +192,7 @@ object LiveCrew {
             if (meta(P_PEERS)?.let { runCatching { JSONObject(it) }.getOrNull()?.has(from) } != true) setMeta(HOLD + from, null)
         } else setMeta(WAITS + from, left.joinToString(","))
         // An announcement nobody still waits on is done.
-        val waiting = metaLike(WAITS).values.flatMap { it.split(',') }.filter { it.isNotBlank() }.toSet()
-        for (j in metaLike(JOIN).keys) if (j !in waiting) setMeta(JOIN + j, null)
+        dropUnwaited()
     }
 
     // ------------------------------------------------------------------ everyone else
@@ -172,21 +201,37 @@ object LiveCrew {
      * Joiners another device announced ([joinsOut]): each one this device does not know is added, as having this
      * device's log up to the line its copy held (or, when the copy held nothing of it, this device's floor — all
      * that is left to send). [me] is this device; its own announcement is never taken.
+     *
+     * A device the owner removed here comes back only by a joining this device never heard of (23 Dec 2026, BC-3480: the
+     * shop's laptop, removed on one phone and joined again by the other, was never taken back there, and nobody was
+     * told). An old announcement of it, still on its way from a third device, names a joining already known here. An
+     * app from before names none: the device stays out, and [knocks] tells the owner that it still sends.
      */
     suspend fun takeJoins(sql: SyncSql, me: String, joins: JSONObject) = sql.write {
         if (!hasTables()) return@write
         val known = peers().keys
         val floor = meta("floor")?.toLongOrNull() ?: 0L
         for (d in joins.keys()) {
-            if (d == me || d in known || meta(GONE + d) != null) continue
-            if (!d.matches(Regex("[0-9a-f]{8,64}"))) continue
+            if (d == me || !d.matches(Regex("[0-9a-f]{8,64}"))) continue
             val j = joins.optJSONObject(d) ?: continue
+            val jid = j.optString("jid").takeIf { it.matches(JOINING) }
+            val gone = meta(GONE + d) != null
+            // Removed before this device ever heard an id of it (an older app told of it): the first id heard only names
+            // the joining it had, unless the announcement holds a line of this device's log, which only a copy made since does.
+            val again = jid != null && jid !in joinings(d) && (joinings(d).isNotEmpty() || j.optJSONObject("at")?.has(me) == true)
+            knowJoining(d, jid)
+            if (d in known || gone && !again) continue
+            setMeta(GONE + d, null)
+            setMeta(KNOCK + d, null)
             val at = j.optJSONObject("at")
             val line = if (at != null && at.has(me)) maxOf(at.getLong(me), floor) else floor
             exec("INSERT OR IGNORE INTO sync_peers (device) VALUES (?)", listOf(d))
             exec("UPDATE sync_peers SET sent = ?, recv = 0 WHERE device = ?", listOf(line, d))
             j.optString("name").takeIf { it.isNotBlank() }?.let { exec("UPDATE sync_peers SET name = ? WHERE device = ?", listOf(it.take(60), d)) }
-            setMeta(NEW + d, JSONObject().put("name", j.optString("name").take(60)).put("t", System.currentTimeMillis()).toString())
+            setMeta(
+                NEW + d, JSONObject().put("name", j.optString("name").take(60)).put("t", System.currentTimeMillis())
+                    .apply { jid?.let { put("jid", it) } }.toString()
+            )
         }
     }
 
@@ -221,6 +266,7 @@ object LiveCrew {
                 exec("UPDATE sync_peers SET sent = 0, recv = ? WHERE device = ?", listOf(p.optLong("line", 0L), d))
                 p.optString("name").takeIf { it.isNotBlank() }?.let { exec("UPDATE sync_peers SET name = ? WHERE device = ?", listOf(it.take(60), d)) }
                 p.optString("mark").takeIf { LiveSync.validMark(it) }?.let { LiveSync.rememberMarksIn(this, d, listOf(it)) }
+                knowJoining(d, p.optString("jid").takeIf { it.isNotBlank() })
             }
             // Every letter the sender knew was taken (its own and this device's included): never handed out from here.
             offer.marks?.let { LiveSync.rememberMarksIn(this, null, it) }
@@ -256,15 +302,18 @@ object LiveCrew {
      * any more. A device that never comes back would otherwise keep this one's acks toward the others held at a
      * copy's line for ever (it was a joiner they had to hear of), and the relays would keep every parcel for the
      * full seven days; and it would still be announced as a joiner and named in a waiting pairing's copy.
+     *
+     * [removed] false: the computer this phone had, replaced by another at a new pairing ([LiveRound]); the same is let
+     * go of, but another device that still has it may bring it back, as before.
      */
-    suspend fun forget(sql: SyncSql, device: String) = sql.write {
+    suspend fun forget(sql: SyncSql, device: String, removed: Boolean = true) = sql.write {
         if (!hasTables()) return@write
         setMeta(JOIN + device, null)
         setMeta(WAITS + device, null)
         setMeta(HOLD + device, null)
         setMeta(NEW + device, null)
         setMeta(MISS + device, null)
-        setMeta(GONE + device, System.currentTimeMillis().toString())
+        if (removed) setMeta(GONE + device, System.currentTimeMillis().toString())
         meta(PAIR_WAIT)?.split('|')?.let { if (it.size == 2 && it[1] == device) setMeta(PAIR_WAIT, null) }
         val copy = meta(P_PEERS)?.let { runCatching { JSONObject(it) }.getOrNull() }
         if (copy != null && copy.has(device)) {
@@ -281,5 +330,22 @@ object LiveCrew {
                 if (copy?.has(d) != true) setMeta(HOLD + d, null)
             } else setMeta(WAITS + d, left.joinToString(","))
         }
+        dropUnwaited()
+    }
+
+    /**
+     * A message sealed with this book's key came from [device], which this book does not have. When the owner removed it
+     * here, that is written down ([knocks]): its changes are passed over for good, and the screen said "Live".
+     */
+    suspend fun knocked(sql: SyncSql, device: String, name: String?, now: Long) = sql.write {
+        if (hasTables() && meta(GONE + device) != null)
+            setMeta(KNOCK + device, JSONObject().put("name", name?.take(60) ?: "").put("t", now).toString())
+    }
+
+    /** The removed devices that still sent something within [NEW_MS]: their names ("" when unnamed), for the devices' list. */
+    suspend fun knocks(sql: SyncSql, now: Long = System.currentTimeMillis()): List<String> = sql.read {
+        if (!hasTables()) return@read emptyList()
+        metaLike(KNOCK).values.mapNotNull { runCatching { JSONObject(it) }.getOrNull() }
+            .filter { DeviceClock.since(it.optLong("t"), now) < NEW_MS }.map { it.optString("name") }.sorted()
     }
 }

@@ -8,6 +8,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.innovation313.roshankhata.data.EscPos
 import java.util.UUID
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Sends a picture to a Bluetooth receipt printer the owner has ALREADY paired
@@ -60,8 +62,18 @@ object ReceiptPrinter {
      * Blocking: call off the main thread. Tries the secure socket first and
      * the insecure one second — many cheap printers only answer the latter.
      */
+    fun send(device: BluetoothDevice, data: ByteArray) = oneAtATime { sendNow(device, data) }
+
+    /**
+     * One send at a time (BC-3262): a cash sale's drawer pulse still held the printer when Print was tapped, a printer takes
+     * one link, and the ticket was refused as "could not reach the printer". Fair: they go out in the order they were asked.
+     */
+    internal fun <T> oneAtATime(work: () -> T): T = line.withLock(work)
+
+    private val line = ReentrantLock(true)
+
     @SuppressLint("MissingPermission")
-    fun send(device: BluetoothDevice, data: ByteArray) {
+    private fun sendNow(device: BluetoothDevice, data: ByteArray) {
         var socket: BluetoothSocket? = null
         try {
             socket = try {

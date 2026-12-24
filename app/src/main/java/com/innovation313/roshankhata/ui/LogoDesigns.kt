@@ -65,6 +65,17 @@ object LogoDesigns {
     fun styles(urduName: String?): List<Style> =
         Style.values().filter { it != Style.URDU || !urduName.isNullOrBlank() }
 
+    /**
+     * What each design draws differently for the owner's choice of big words (BC-3276): the monogram, the seal and the Urdu
+     * medallion never asked, the mark beside the name has no letters, and the badge's name is always under its letters.
+     */
+    fun choices(style: Style, urduName: String?): List<Show> = when (style) {
+        Style.RING, Style.SHIELD, Style.OUTLINE -> listOf(Show.NAME, Show.LETTERS, Show.URDU)
+        Style.SIDE -> listOf(Show.NAME, Show.URDU)
+        Style.BADGE -> listOf(Show.LETTERS, Show.URDU)
+        Style.MONOGRAM, Style.SEAL, Style.URDU -> emptyList()
+    }.filter { it != Show.URDU || !urduName.isNullOrBlank() }.takeIf { it.size > 1 }.orEmpty()
+
     /** Up to two letters: the first of the first two words that start with a letter. */
     fun letters(name: String): String {
         val words = name.split(Regex("[^\\p{L}\\p{N}]+")).filter { w -> w.isNotEmpty() && w.first().isLetter() }
@@ -130,6 +141,9 @@ object LogoDesigns {
         line(c, s.tagline.uppercase(), 500f, 756f, 360f, 34f, s.palette.accent, f.sans, spacing = 0.1f)
     }
 
+    /** Sixty capitals still end before the dots (R7b-23: at 30 they ran round into the trade's line and lost their last letters). */
+    private const val SEAL_LEAST = 18f
+
     private fun seal(context: Context, c: Canvas, s: Spec, f: Fonts) {
         c.drawCircle(500f, 500f, 480f, fill(s.palette.fill))
         c.drawCircle(500f, 500f, 455f, stroke(s.palette.accent, 6f))
@@ -145,9 +159,9 @@ object LogoDesigns {
         val name = s.name.uppercase()
         val tag = s.tagline.uppercase()
         val p = text(s.palette.ink, 66f, f.sansBold).apply { letterSpacing = 0.1f; textAlign = Paint.Align.LEFT }
-        while (p.measureText(name) > half && p.textSize > 30f) p.textSize -= 2f
+        while (p.measureText(name) > half && p.textSize > SEAL_LEAST) p.textSize -= 2f
         val q = text(s.palette.accent, 46f, f.sansBold).apply { letterSpacing = 0.12f; textAlign = Paint.Align.LEFT }
-        while (q.measureText(tag) > half && q.textSize > 24f) q.textSize -= 2f
+        while (q.measureText(tag) > half && q.textSize > SEAL_LEAST) q.textSize -= 2f
         val arc = (Math.PI * r).toFloat()
         // Each centred on its half of the ring; the letters' middle on the ring's middle line (on the top the
         // letters' foot faces the centre, on the bottom their head does, so the same offset serves both).

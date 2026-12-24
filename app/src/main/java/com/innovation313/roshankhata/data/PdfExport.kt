@@ -788,23 +788,16 @@ object PdfExport {
                 InvoiceTemplateKit.SEAL_SIZE, Format.dateOnly(System.currentTimeMillis()).uppercase(), "STATEMENT"
             )
 
-            val ratio = signature.height.toFloat() / signature.width.toFloat()
-            val drawH = (sigW * ratio).toInt().coerceAtMost(sigH)
-            PdfRtl.drawBitmap(c,
-                signature,
-                null,
-                Rect(sigLeft.toInt(), y.toInt(), (sigLeft + sigW).toInt(), y.toInt() + drawH),
-                null
-            )
+            // Its own shape kept (BC-3258): a tall one was pressed flat, a 300 x 300 crop drawn 150 x 60.
+            val drawH = (sigW * signature.height.toFloat() / signature.width.toFloat()).coerceAtMost(sigH.toFloat())
+            InvoiceTemplateKit.drawBitmapFit(c, signature, RectF(sigLeft, y, sigLeft + sigW, y + drawH))
             y += drawH + 6f
 
             c.drawLine(sigLeft, y, PAGE_W - MARGIN, y, muted)
             y += 14f
             muted.textSize = 9f
-            PdfRtl.drawText(c,
-                BusinessProfile.businessName(context) ?: context.getString(R.string.signature),
-                sigLeft, y, muted
-            )
+            // Within the line over it (R7a-25: a long name ran off the sheet's edge).
+            InvoiceTemplateKit.drawFit(c, BusinessProfile.businessName(context) ?: context.getString(R.string.signature), sigLeft, y, muted, sigW.toFloat())
             y += 22f
         } else if (InvoiceTemplateKit.sealToPrint(context) != SealChoice.NONE) {
             // No signature: the seal alone at the end side, in its own room above the foot line.
@@ -845,14 +838,13 @@ object PdfExport {
 
         // Written to cache: a statement is a throwaway artefact, not something
         // to quietly accumulate in the user's storage.
-        val dir = File(context.cacheDir, "statements").apply { mkdirs() }
         // Letters and digits of every script, with their vowel marks (23 Oct 2026, the review:
         // an Urdu or Hindi name was stripped to nothing and every file was "Statement_Party.pdf").
         // The words around it are the app's own, in its language.
         val fileSafe = { s: String -> s.replace(Regex("[^\\p{L}\\p{M}\\p{N} ]"), "").trim().replace(Regex("\\s+"), "_").take(60) }
         val safeName = fileSafe(partyName).ifEmpty { fileSafe(context.getString(R.string.party)) }
         val prefix = fileSafe(context.getString(R.string.statement_pdf)).ifEmpty { "Statement" }
-        val file = File(dir, "${prefix}_${safeName.ifEmpty { "Party" }}.pdf")
+        val file = com.innovation313.roshankhata.ui.ShareFiles.fresh(context, "statements", "${prefix}_${safeName.ifEmpty { "Party" }}.pdf")
 
         return try {
             FileOutputStream(file).use { doc.writeTo(it) }

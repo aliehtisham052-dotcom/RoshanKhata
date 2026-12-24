@@ -79,7 +79,6 @@ fun MergeDialog(
 ) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var plan by remember(data) { mutableStateOf<com.innovation313.roshankhata.data.BookMerge.Plan?>(null) }
     var refused by remember(data) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -102,8 +101,9 @@ fun MergeDialog(
             CancelButton(close, kind = ButtonKind.STANDARD, enabled = !busy)
             if (p != null && !p.none && refused == null) FluentButton(word(W.merge_button), {
                 busy = true
-                scope.launch {
-                    val result = withContext(Dispatchers.IO) { runCatching { keepFirst(); dao.mergeBook(data, shopHere) } }
+                // On the app's scope (R3b-41): the App Lock closing this window half way cancelled the merge, and nothing said so.
+                com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) {
+                    val result = runCatching { keepFirst(); dao.mergeBook(data, shopHere) }
                     busy = false
                     result.onSuccess { done -> onDone(words.text(W.merge_done, done.rows, done.renumbered)) }
                         .onFailure { onDone(failText(words, it)) }

@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,30 +66,35 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
         }
         Text(word(W.help_questions), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         faqs.forEachIndexed { i, (q, a) ->
+            val said = word(if (open == i) W.state_open else W.state_closed)
             Column(
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().card()
-                    .press(Look.card, name = word(if (open == i) W.state_open else W.state_closed)) { open = if (open == i) null else i }.padding(14.dp)
+                    // The question is the name, open or closed its state (R6b-60: "Closed" was read in place of the question).
+                    .semantics { stateDescription = said }
+                    .press(Look.card) { open = if (open == i) null else i }.padding(14.dp)
             ) {
                 Text(word(q), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 if (open == i) Text(word(a), Modifier.padding(top = 6.dp), color = c.inkSoft, fontSize = 14.sp)
             }
         }
-        // Report a problem (the phone's ReportProblemActivity): the kind, the owner's own words, and the app
-        // version and Windows version only — never a customer's name, number or balance. One window for it.
+        // Report a problem (the phone's ReportProblemActivity): the kind, the owner's own words, the app's and
+        // Windows' versions, how many entries the book has and the crash record (the window shows them) — never a customer's name, number or balance. One window for it.
         Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().card().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(word(W.report_problem), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(word(W.report_problem_sub), color = c.textMuted, fontSize = 13.sp)
             FluentButton(word(W.report_problem), onReport, kind = ButtonKind.ACCENT)
         }
         Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().card().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            var noMail by remember { mutableStateOf(false) } // said, not a button that does nothing (R6b-59)
             Text(word(W.help_still_stuck), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(word(W.help_contact_blurb), color = c.textMuted, fontSize = 13.sp)
             // The address itself, for a computer with no mail program to open.
             Text(Format.ltr(SUPPORT_EMAIL), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             FluentButton(word(W.help_email_us), {
                 val subject = URLEncoder.encode(words.text(W.help_email_subject), "UTF-8").replace("+", "%20")
-                runCatching { java.awt.Desktop.getDesktop().mail(URI("mailto:$SUPPORT_EMAIL?subject=$subject")) }
+                noMail = runCatching { java.awt.Desktop.getDesktop().mail(URI("mailto:$SUPPORT_EMAIL?subject=$subject")) }.isFailure
             }, kind = ButtonKind.STANDARD)
+            if (noMail) StatusText(word(W.report_no_mail_pc), bad = true)
         }
         Text(word(W.about_version, System.getProperty("jpackage.app-version") ?: "dev"), color = c.textMuted, fontSize = 12.sp)
     }

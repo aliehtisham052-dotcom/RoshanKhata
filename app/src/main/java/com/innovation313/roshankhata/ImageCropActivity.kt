@@ -20,7 +20,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 
 /**
  * Confirm or fix a crop before it is saved, instead of trusting an
@@ -183,10 +182,10 @@ class ImageCropActivity : BaseActivity() {
                 try {
                     val cropped = Bitmap.createBitmap(bmp, left, top, right - left, bottom - top)
                     val f = File(cacheDir, "crop_${System.currentTimeMillis()}.png")
-                    FileOutputStream(f).use { out ->
-                        cropped.compress(Bitmap.CompressFormat.PNG, 100, out)
-                    }
-                    f
+                    // Whole or not at all (23 Dec 2026, R5a-23): half a PNG from a full phone was handed on as the crop.
+                    if (com.innovation313.roshankhata.ui.ImageFiles.writePng(cropped, f)) f else { f.delete(); null }
+                } catch (e: OutOfMemoryError) {
+                    null
                 } catch (e: Exception) {
                     null
                 }

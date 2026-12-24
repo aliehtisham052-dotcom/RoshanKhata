@@ -126,6 +126,15 @@ object WifiSync {
         return bytes * 2 <= free
     }
 
+    /**
+     * [roomFor] for a book that goes straight onto the disk and is read from there: past [BackupCodec.pagedFromBytes] it is
+     * read a page at a time, so the memory left says nothing of it. A 110 MB book was refused here as "too big for this
+     * phone" while the same book by the give code, or as a chosen file, was taken (24 Dec 2026, BC-3491).
+     */
+    fun roomOnDisk(bytes: Long, folder: java.io.File?): Boolean =
+        if (bytes <= BackupCodec.pagedFromBytes) roomFor(bytes, folder)
+        else bytes <= MAX_BYTES && diskRoomFor(bytes, folder)
+
     /** 32 random bytes, as 64 hex digits (no Base64: the phone runs from Android 7). */
     fun newSecret(): String {
         val b = ByteArray(32)
@@ -229,7 +238,7 @@ object WifiSync {
     private fun sendStream(p: Pairing, length: Long, connectMs: Int, readMs: Int, body: () -> java.io.InputStream): Outcome {
         val head = java.nio.ByteBuffer.allocate(SEND_HEAD).putLong(length).array()
         for (host in p.hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try {
                 socket.connect(InetSocketAddress(host, p.port), connectMs)
             } catch (e: IOException) {
@@ -280,7 +289,7 @@ object WifiSync {
     private fun pullInto(p: Pairing, into: java.io.File, connectMs: Int, readMs: Int): Pulled {
         val ask = seal(p.secret, PULL)
         for (host in p.hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try {
                 socket.connect(InetSocketAddress(host, p.port), connectMs)
             } catch (e: IOException) {
@@ -303,7 +312,7 @@ object WifiSync {
                         val head = r.next(64) ?: return Pulled.Refused
                         if (head.size != 8) return Pulled.Refused
                         val length = java.nio.ByteBuffer.wrap(head).long
-                        if (!roomFor(length, into.parentFile)) return Pulled.TooBig
+                        if (!roomOnDisk(length, into.parentFile)) return Pulled.TooBig
                         if (!r.readTo(into, length) || into.length() != length) return Pulled.Refused
                         Pulled.Got(into)
                     } catch (e: IOException) { Pulled.Refused }

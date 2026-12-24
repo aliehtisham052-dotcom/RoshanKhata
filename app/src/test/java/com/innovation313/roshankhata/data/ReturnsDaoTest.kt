@@ -105,7 +105,7 @@ class ReturnsDaoTest {
         val cash = dao.allCashForBackup().single()
         assertEquals(CashCategory.RETURN, cash.category); assertEquals(3500.0, cash.amount, 0.0); assertTrue(!cash.isIncome)
         assertEquals(3500.0, dao.cashbookCashBetween(false, 0, Long.MAX_VALUE), 0.001)
-        assertEquals(1.0, dao.walkInReturnedPerProduct().single().qty, 0.0)
+        assertEquals(1.0, dao.walkInReturnedPerProductUnit().single().qty, 0.0)
         assertEquals(3.0, Stock.of(dao).single().returnedQty, 0.0)
         assertEquals("R-000002", dao.getReturn(wid)!!.returnNumber)
     }

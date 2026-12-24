@@ -165,4 +165,25 @@ class AccessTest {
         assertTrue(Access.monoLeftForTest() > 0L)
         Access.resetForTest()
     }
+
+    /** BC-3213 (23 Dec 2026): the computer's settings file loses its two lines and the app is opened again. */
+    @Test
+    fun `a wait or a count taken out of the settings file is still kept by the second keeper`() {
+        try {
+            val file = Prefs(); val guard = Prefs(); val now = System.currentTimeMillis()
+            Access.resetForTest(); Access.store = file; Access.guard = guard
+            repeat(4) { assertFalse(Access.pinTried(false, now, Access.OWNER)) }
+            // Closed, the lines deleted, opened again: nothing is left in memory or in the file.
+            fun again() { Access.resetForTest(); Access.store = Prefs(); Access.guard = guard }
+            again()
+            assertTrue("the fifth wrong PIN starts the wait all the same", Access.pinTried(false, now, Access.OWNER))
+            again()
+            assertTrue(Access.waitMillis(now, Access.OWNER) in 29_000L..30_000L)
+            assertEquals("another account is not held up", 0L, Access.waitMillis(now, "staff:abc"))
+            Access.pinTried(true, now, Access.OWNER)
+            again()
+            assertEquals("a right PIN clears both", 0L, Access.waitMillis(now, Access.OWNER))
+        } finally { Access.resetForTest() }
+    }
+
 }

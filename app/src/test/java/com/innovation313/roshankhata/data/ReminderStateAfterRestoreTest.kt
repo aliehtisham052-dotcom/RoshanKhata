@@ -8,7 +8,7 @@ class ReminderStateAfterRestoreTest {
     @Test fun `another book clears the open shop's steps, after the pictures were matched`() {
         val restore = AppSource.body(AppSource.text("data/Backup.kt"), "suspend fun restore(")
         assertTrue(restore.contains("if (!ImageReattach.after(context, dao, before)) forgetReminderSteps(context)"))
-        val forget = AppSource.body(AppSource.text("data/Backup.kt"), "private fun forgetReminderSteps(")
+        val forget = AppSource.body(AppSource.text("data/Backup.kt"), "internal fun forgetReminderSteps(")
         for (name in listOf("reminder_ladder", "reminder_log", "send_log")) assertTrue(name, forget.contains("\"$name\""))
     }
 

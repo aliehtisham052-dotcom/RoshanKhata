@@ -229,7 +229,8 @@ class CounterDraft {
         get() = when {
             lines.any { it.rateMissing } -> SaleMath.Problem.RATE_MISSING
             lines.any { it.discountUnreadable } || (discount.isNotBlank() && Calc.evalDiscount(discount, linesTotal) == null) -> SaleMath.Problem.UNREADABLE_DISCOUNT
-            taxPercent.isNotBlank() && taxValue == null -> SaleMath.Problem.BAD_TAX
+            // Below nought too (BC-3063): "-17" was read and then charged as nothing, without a word.
+            taxPercent.isNotBlank() && taxValue.let { it == null || it < 0.0 } -> SaleMath.Problem.BAD_TAX
             payments.any { it.unreadable } -> SaleMath.Problem.UNREADABLE_PAYMENT
             else -> SaleMath.check(lines.map { it.toItem() }, toPayments(), totals.grandTotal, hasParty)
         }
@@ -462,12 +463,19 @@ class CounterDraft {
         note = held.sale.note.orEmpty()
         if (held.sale.discountAmount > 0.0) discount = Calc.trim(held.sale.discountAmount)
         held.sale.taxPercent?.let { taxPercent = Calc.trim(it) }
+        // A finished ticket says whether it was rounded; the switch stood as the last ticket left it (BC-3062). A held one keeps no
+        // round-off, so there the shop's switch stays.
+        if (held.sale.status != SaleStatus.HELD) {
+            if (held.sale.roundOff != 0.0) roundToWhole = true
+            else if (held.sale.grandTotal % 1.0 != 0.0) roundToWhole = false
+        }
         for (i in held.items) {
+            val product = i.productId?.let(productOf)
             lines += Line(
                 i.productId, i.itemName, Calc.trim(i.quantity), i.unit, Calc.trim(i.rate),
                 if (i.discount > 0.0) Calc.trim(i.discount) else "", if (keepBatch) i.billItemId else null,
-                onHand = i.productId?.let(onHandOf), product = i.productId?.let(productOf),
-                taxRate = i.taxRate, taxIncluded = i.taxIncluded == true
+                onHand = i.productId?.let(onHandOf), product = product,
+                taxRate = i.taxRate, taxIncluded = i.taxIncluded == true, weighed = fromScale(i, product)
             )
         }
     }
@@ -556,6 +564,28 @@ class CounterDraft {
          */
         fun priceOf(product: Product, onAccount: Boolean): Double? =
             if (onAccount) product.creditPrice ?: product.salePrice else product.salePrice ?: product.creditPrice
+
+        /**
+         * The product whose own barcode [code] is, by the counter's one rule (BC-3062): digits read the same from any keyboard, and a
+         * 12-digit code (UPC) is the 13-digit one without its leading nought. The phone's camera compared the text as stored, so a
+         * product saved with Persian digits was found by typing and "unknown" by camera. Never a name that happens to hold the digits.
+         */
+        fun byCode(products: List<Product>, code: String): Product? {
+            val want = barcode(code).ifEmpty { return null }
+            return products.firstOrNull { p -> p.barcode?.let { barcode(it) } == want }
+        }
+
+        private fun barcode(code: String): String =
+            Digits.toLatin(code.trim()).let { if (it.length == 12 && it.all { c -> c in '0'..'9' }) "0$it" else it }
+
+        /**
+         * Whether [i], a line kept without the scale's own mark, came off its label: [product] is known to the scale (a code of five
+         * digits at most) and the weight is no whole number. Read back as an ordinary line, one more tap on the product joined it and
+         * sold a kilo more, and a price label's rate asked for the price permission (BC-3062).
+         */
+        private fun fromScale(i: SaleItem, product: Product?): Boolean =
+            i.quantity % 1.0 != 0.0 && product != null && i.unit == product.defaultUnit &&
+                product.barcode?.let { Digits.toLatin(it.trim()) }?.let { it.length in 1..5 && it.all { c -> c in '0'..'9' } } == true
 
         /**
          * The products that answer a counter search: an exact barcode first,

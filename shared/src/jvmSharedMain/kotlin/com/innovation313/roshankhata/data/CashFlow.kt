@@ -89,8 +89,9 @@ object CashFlow {
         // RK-018): used up over his plans, the soonest due first.
         val unused = HashMap(chequeIn)
         plans.sortedBy { it.due ?: Long.MAX_VALUE }.forEach { p ->
-            onPlan += p.partyId
+            // A plan with no next day, or nothing left, puts no money here: the day he promised stands then (BC-3064), or it is in no figure.
             val due = p.due ?: return@forEach
+            if (pos(p.left)) onPlan += p.partyId
             val cheque = minOf(unused[p.partyId] ?: 0.0, p.left.coerceAtLeast(0.0))
             if (cheque > 0.0) unused[p.partyId] = (unused[p.partyId] ?: 0.0) - cheque
             // The instalment due next is what the cheque pays first (BC-2501, 23 Dec 2026): off the end of the plan alone, a cheque

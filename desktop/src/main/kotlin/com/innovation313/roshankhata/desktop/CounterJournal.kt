@@ -83,6 +83,9 @@ internal class CounterJournal(val file: File) {
         return file.parentFile?.listFiles { f -> f.name.startsWith(start) && f.name.endsWith(".txt") }?.sortedBy { it.name }.orEmpty()
     }
 
+    /** The shop is deleted: every bill set aside for it goes too. */
+    fun forgetAsides() { synchronized(lock) { asides().forEach { runCatching { it.delete() } } } }
+
     /** The bills set aside and not answered yet, oldest first; one that is torn or a week old goes. */
     fun found(now: Long = System.currentTimeMillis()): List<Kept> = synchronized(lock) {
         asides().mapNotNull { f -> readFile(f, now).also { if (it == null) runCatching { f.delete() } } }

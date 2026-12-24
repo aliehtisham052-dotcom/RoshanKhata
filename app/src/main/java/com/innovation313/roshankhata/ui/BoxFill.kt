@@ -1,6 +1,5 @@
 package com.innovation313.roshankhata.ui
 
-import android.text.InputFilter
 import android.widget.EditText
 
 /**
@@ -10,8 +9,6 @@ import android.widget.EditText
  */
 fun EditText.putWhole(text: String?) {
     val whole = text.orEmpty()
-    filters = filters.map { f ->
-        if (f is InputFilter.LengthFilter && f.max < whole.length) InputFilter.LengthFilter(whole.length) else f
-    }.toTypedArray()
+    BoxLimits.roomFor(this, whole.length)
     setText(whole)
 }

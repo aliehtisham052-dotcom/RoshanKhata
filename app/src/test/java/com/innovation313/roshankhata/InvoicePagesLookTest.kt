@@ -139,4 +139,23 @@ class InvoicePagesLookTest {
         assertTrue("@color/gold_on_dark" in File(main, "res/color/chip_edge_on_band.xml").readText())
         assertTrue("@color/brand_green_dark\" android:state_checked" in File(main, "res/color/chip_bg_on_band.xml").readText())
     }
+
+    /** BC-2954: a chip lays its colour over white paper of its own; a see-through one left white words on white by day. */
+    @Test
+    fun `no chip's colour is see-through`() {
+        val used = File(main, "res").walkTopDown().filter { it.extension == "xml" }.flatMap { f ->
+            Regex("""chipBackgroundColor(?:">|=")@color/(\w+)""").findAll(f.readText()).map { it.groupValues[1] } }.toSet()
+        assertTrue("$used", "chip_bg_on_band" in used)
+        val named = listOf("values", "values-night").flatMap { d ->
+            Regex("""<color name="(\w+)">(#\w+|@color/\w+)<""").findAll(File(main, "res/$d/colors.xml").readText()).map { it.groupValues[1] to it.groupValues[2] } }
+        fun hexes(name: String): List<String> {
+            val own = File(main, "res/color/$name.xml").takeIf { it.isFile }?.readText()
+                ?.let { t -> Regex("""android:color="(#\w+|@color/\w+)"""").findAll(t).map { it.groupValues[1] }.toList() }
+                ?: named.filter { it.first == name }.map { it.second }
+            assertTrue("$name is nowhere", own.isNotEmpty())
+            return own.flatMap { if (it.startsWith("#")) listOf(it) else hexes(it.removePrefix("@color/")) }
+        }
+        val seeThrough = used.associateWith { n -> hexes(n).filter { it.length == 9 && !it.startsWith("#FF", true) } }.filterValues { it.isNotEmpty() }
+        assertEquals(emptyMap<String, List<String>>(), seeThrough)
+    }
 }

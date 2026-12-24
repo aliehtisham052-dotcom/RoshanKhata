@@ -39,9 +39,9 @@ object ReceiveMath {
     fun noRate(lines: List<Line>): List<String> =
         lines.filter { (Calc.evalAmount(it.quantity) ?: 0.0) > 0.0 && it.rate.isBlank() }.map { it.name.trim() }
 
-    /** What the lines come to, to the shop's coin. */
+    /** What the lines come to: each to the shop's coin, as the bill made of them counts its own (BC-3057). */
     fun total(lines: List<Line>): Double =
-        LineMath.round(lines.sumOf { (Calc.evalAmount(it.quantity) ?: 0.0) * (Calc.evalAmount(it.rate) ?: 0.0) })
+        LineMath.round(lines.sumOf { LineMath.lineTotal(Calc.evalAmount(it.quantity) ?: 0.0, Calc.evalAmount(it.rate) ?: 0.0) ?: 0.0 })
 
     /** [p] in the reader's words, for either platform's form. */
     fun say(words: Words, p: Problem): String = when (p.why) {

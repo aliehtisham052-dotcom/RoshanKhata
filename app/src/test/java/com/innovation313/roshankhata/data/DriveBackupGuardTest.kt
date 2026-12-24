@@ -14,6 +14,6 @@ class DriveBackupGuardTest {
 
     @Test fun `the backup is on record before its photos`() {
         val now = AppSource.body(screen, "private suspend fun driveBackupNow(")
-        assertTrue(AppSource.inOrder(now, "BackupReminder.recordBackupOf(this, shop)", "DriveBackup.sendPhotos("))
+        assertTrue(AppSource.inOrder(now, "DriveBackup.recordSent(app, shop)", "DriveBackup.sendPhotos("))
     }
 }

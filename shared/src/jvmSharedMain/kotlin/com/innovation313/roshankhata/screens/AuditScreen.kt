@@ -58,8 +58,10 @@ fun AuditScreen(dao: KhataDao, modifier: Modifier = Modifier) {
     val rows = (read as? Read.Ready)?.value.orEmpty()
     val staff by remember { dao.observeStaff() }.collectAsState(emptyList())
     var seal by remember { mutableStateOf<AuditChain.Result?>(null) }
+    // The check itself failed (23 Dec 2026, BC-3205): it said nothing, which reads as "all is well".
+    var sealUnread by remember { mutableStateOf(false) }
     // L35: re-checked when the newest row changes (the window holds [limit], so its size never moves once full), not per count.
-    LaunchedEffect(rows.firstOrNull()?.id) { seal = withContext(Dispatchers.IO) { runCatching { AuditChain.verifyAll { after, n -> dao.auditSliceAfter(after, n) } }.getOrNull() } }
+    LaunchedEffect(rows.firstOrNull()?.id) { seal = withContext(Dispatchers.IO) { runCatching { AuditChain.verifyAll { after, n -> dao.auditSliceAfter(after, n) } }.also { sealUnread = it.isFailure }.getOrNull() } }
     // Who a row concerns and which way a cash row went, looked up now (8 Nov 2026): the log keeps neither.
     val names by produceState(AuditNames.None, rows) { value = withContext(Dispatchers.IO) { AuditNames.load(dao, rows) } }
     if (read !is Read.Ready) {
@@ -79,6 +81,9 @@ fun AuditScreen(dao: KhataDao, modifier: Modifier = Modifier) {
                     color = if (s.intact) c.iOwe else c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                 )
             }
+        }
+        if (sealUnread) item(key = "seal-unread") {
+            Text(word(W.audit_seal_not_checked), Modifier.fillMaxWidth().padding(bottom = 8.dp), color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         items(rows, key = { it.id }) { a ->
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -118,7 +123,9 @@ private const val AUDIT_PAGE = 500
 fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staff>, names: AuditNames = AuditNames.None): String? {
     // A khata link's customer (new rows carry no detail; older ones "Send khata link · <name>").
     if (isKhataLinkRow(a)) return names.party[a.refId] ?: a.detail?.substringAfter(" \u00b7 ", "")?.takeIf { it.isNotBlank() }
-    val detail = a.detail?.takeIf { it.isNotBlank() } ?: return null
+    val detail = a.detail?.takeIf { it.isNotBlank() }
+        // A staff row from before what changed was written: whose it is, at least.
+        ?: return if (a.refTable == "staff") names.staffById[a.refId]?.let { Format.name(it) } else null
     return when (a.action) {
         // "Entry added · <customer> · Rs 800": the amount was stored as "800.00", the customer is looked up (8 Nov 2026).
         AuditAction.ENTRY_ADDED -> listOfNotNull(names.entryParty[a.refId], AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail).dotted()
@@ -142,8 +149,17 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
                 com.innovation313.roshankhata.data.TypeAnswer.KEEP -> null
             }).dotted()
         }
-        AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED, AuditAction.STAFF_PAID ->
+        AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED ->
             AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail
+        // "Hamid · Rs 5,000 · <who allowed it>": an advance or pay, and one taken back (23 Dec 2026: "5,000.00", with no sign and nobody).
+        AuditAction.STAFF_PAID, AuditAction.STAFF_PAY_DELETED -> {
+            val sum = detail.substringBefore(" \u00b7 ")
+            listOfNotNull(names.paidStaff[a.refId], AuditNames.amount(sum)?.let { Format.moneyLtr(it) } ?: sum,
+                detail.substringAfter(" \u00b7 ", "").takeIf { it.isNotBlank() }?.let { whoWord(it) }).dotted()
+        }
+        // "Hamid · Rs 25,000 → Rs 45,000 · Cashier → Manager · PIN changed" (StaffTrail).
+        AuditAction.STAFF_ADDED, AuditAction.STAFF_EDITED, AuditAction.STAFF_REMOVED ->
+            com.innovation313.roshankhata.data.StaffTrail.read(detail)?.let { staffChange(it, names.staffById[a.refId]) } ?: detail
         // "Cheque cleared · <customer> · Rs 5,000" (17 Nov 2026): the amount stored as "5,000.00", the party looked up.
         AuditAction.CHEQUE_CLEARED, AuditAction.CHEQUE_BOUNCED, AuditAction.CHEQUE_CANCELLED, AuditAction.CHEQUE_REOPENED,
         AuditAction.CHEQUE_EDITED ->
@@ -186,7 +202,11 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
             // The account whose PIN was guessed (Access.account): the owner, a staff row, or none named.
             detail == Access.OWNER -> word(W.access_owner)
             detail.startsWith("staff:") ->
-                detail.removePrefix("staff:").toLongOrNull()?.let { id -> staff.firstOrNull { it.id == id }?.name }?.let { Format.name(it) }
+                // By the row's uid, as Access.account writes it since 23 Oct 2026; an older row has his id. Read as a number
+                // only, every guessed staff PIN had lost its name (23 Dec 2026, BC-3204).
+                detail.removePrefix("staff:").let { who ->
+                    names.staffByUid[who] ?: who.toLongOrNull()?.let { id -> names.staffById[id] ?: staff.firstOrNull { it.id == id }?.name }
+                }?.let { Format.name(it) }
             detail == "any" -> null
             else -> detail
         }
@@ -202,6 +222,28 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
         AuditAction.PROMISE_SET -> detail.toLongOrNull()?.let { Format.dateOnly(it) } ?: detail
         else -> detail
     }
+}
+
+/** Who allowed it: the owner in the reader's words, or a manager by name. */
+@Composable
+private fun whoWord(who: String): String = if (who == Access.OWNER) word(W.access_owner) else Format.name(who)
+
+@Composable
+private fun staffChange(c: com.innovation313.roshankhata.data.StaffTrail.Change, name: String?): String {
+    @Composable fun role(r: String?) = word(when (r) {
+        com.innovation313.roshankhata.data.Role.MANAGER -> W.staff_role_manager
+        com.innovation313.roshankhata.data.Role.CASHIER -> W.staff_role_cashier
+        else -> W.staff_role_none
+    })
+    return listOfNotNull(
+        // A changed name is said whole ("Old > New"), and stands for whose row it is.
+        (c.name?.replaceFirst(">", " > ") ?: name)?.let { Format.name(it) },
+        c.salary?.let { (was, now) -> listOfNotNull(was?.let { Format.moneyLtr(it) }, Format.moneyLtr(now)).joinToString(" > ") },
+        c.role?.let { (was, now) -> if (was == null) role(now) else role(was) + " > " + role(now) },
+        if (c.pin) word(W.audit_pin_changed) else null,
+        if (c.phone) word(W.audit_phone_changed) else null,
+        c.by?.let { whoWord(it) }
+    ).dotted()
 }
 
 /** The word (a W name) for a code the computer's entry page writes as the detail of an edit; null for anything else. */
@@ -362,7 +404,11 @@ class AuditNames(
     val entryParty: Map<Long?, String>,
     val cashIncome: Map<Long?, Boolean>,
     /** The customer or supplier of a cheque the row names (a cheque settled by hand, 17 Nov 2026). */
-    val chequeParty: Map<Long?, String> = emptyMap()
+    val chequeParty: Map<Long?, String> = emptyMap(),
+    /** The staff by the row's id and by its uid (whose PIN was guessed), and the one an advance or pay was handed to. */
+    val staffById: Map<Long?, String> = emptyMap(),
+    val staffByUid: Map<String, String> = emptyMap(),
+    val paidStaff: Map<Long?, String> = emptyMap()
 ) {
     companion object {
         val None = AuditNames(emptyMap(), emptyMap(), emptyMap())
@@ -378,6 +424,10 @@ class AuditNames(
             val entryParty = HashMap<Long?, String>()
             val cash = HashMap<Long?, Boolean>()
             val cheque = HashMap<Long?, String>()
+            val paid = HashMap<Long?, String>()
+            val staff = if (rows.none { it.refTable == "staff" || it.refTable == "staff_payments" || it.action == AuditAction.PIN_WAIT }) emptyList()
+                else runCatching { dao.staffNamesOnce() }.getOrDefault(emptyList())
+            val byId = staff.associate { (it.id as Long?) to it.name }
             for (a in rows) {
                 val id = a.refId ?: continue
                 runCatching {
@@ -388,12 +438,14 @@ class AuditNames(
                             if (id !in entryParty) dao.getEntry(id)?.let { e -> dao.getPartyName(e.partyId)?.let { entryParty[id] = it } }
                         a.refTable == "cashbook" && (a.action == AuditAction.CASH_ADDED || a.action == AuditAction.CASH_EDITED || a.action == AuditAction.CASH_DELETED) ->
                             if (id !in cash) dao.cashIsIncome(id)?.let { cash[id] = it }
+                        a.refTable == "staff_payments" ->
+                            if (id !in paid) dao.staffPaymentById(id)?.let { p -> byId[p.staffId]?.let { paid[id] = it } }
                         a.refTable == "cheques" && a.action in CHEQUE_SETTLED ->
                             if (id !in cheque) dao.getCheque(id)?.let { q -> dao.getPartyName(q.partyId)?.let { cheque[id] = it } }
                     }
                 }
             }
-            return AuditNames(party, entryParty, cash, cheque)
+            return AuditNames(party, entryParty, cash, cheque, byId, staff.mapNotNull { s -> s.uid?.let { it to s.name } }.toMap(), paid)
         }
     }
 }

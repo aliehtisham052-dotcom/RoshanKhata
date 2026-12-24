@@ -30,6 +30,18 @@ object RateList {
         val credit: Double?
     )
 
+    /**
+     * The size the prices are printed at: [from], or a step smaller at a time until their columns ([width] of a size) take no
+     * more than [room]; never under [LEAST].
+     */
+    fun figureSize(from: Float, room: Float, width: (Float) -> Float): Float {
+        var size = from
+        while (width(size) > room && size > LEAST) size = maxOf(LEAST, size - 1f)
+        return size
+    }
+
+    const val LEAST = 20f
+
     /** A price worth printing: present and above zero. */
     private fun priced(v: Double?): Double? = v?.takeIf { it > 0.0 }
 

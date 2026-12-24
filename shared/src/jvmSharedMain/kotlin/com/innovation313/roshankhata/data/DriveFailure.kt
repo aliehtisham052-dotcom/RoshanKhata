@@ -6,7 +6,7 @@ package com.innovation313.roshankhata.data
  * is what [OTHER]'s sentence shows ("503", "IOException"), empty for the rest.
  */
 data class DriveFailure(val kind: Kind, val code: String = "") {
-    enum class Kind { NO_INTERNET, STORAGE_FULL, PERMISSION, SIGN_IN, PHONE_FULL, OTHER }
+    enum class Kind { NO_INTERNET, STORAGE_FULL, PERMISSION, SIGN_IN, PHONE_FULL, CLOCK, OTHER }
 
     val key: String get() = when (kind) {
         Kind.NO_INTERNET -> "drive_backup_failed"
@@ -14,6 +14,7 @@ data class DriveFailure(val kind: Kind, val code: String = "") {
         Kind.PERMISSION -> "drive_fail_permission"
         Kind.SIGN_IN -> "drive_fail_signin"
         Kind.PHONE_FULL -> "drive_fail_phone_full"
+        Kind.CLOCK -> "drive_fail_clock"
         Kind.OTHER -> "drive_fail_other"
     }
 
@@ -27,12 +28,15 @@ data class DriveFailure(val kind: Kind, val code: String = "") {
             if (status == 403) return when {
                 reason == "storageQuotaExceeded" -> DriveFailure(Kind.STORAGE_FULL)
                 // Too many calls at once: nothing is wrong with the permission, and asking for it again mends nothing.
-                reason?.contains("RateLimit", ignoreCase = true) == true -> DriveFailure(Kind.OTHER, "403")
+                reason?.contains("RateLimit", ignoreCase = true) == true || reason in setOf("dailyLimitExceeded", "quotaExceeded") -> DriveFailure(Kind.OTHER, "403")
                 else -> DriveFailure(Kind.PERMISSION)
             }
             if (status != null) return DriveFailure(Kind.OTHER, status.toString())
             val chain = generateSequence(cause) { it.cause }.take(8).toList()
             if (chain.any { val m = it.message.orEmpty(); "ENOSPC" in m || "No space left" in m }) return DriveFailure(Kind.PHONE_FULL)
+            // Google's certificate is "not valid yet" or "expired" only to a phone whose date is wrong: every backup failed, and
+            // the owner was sent to look at his internet for ever (24 Dec 2026, BC-3494).
+            if (chain.any { it is java.security.cert.CertificateNotYetValidException || it is java.security.cert.CertificateExpiredException }) return DriveFailure(Kind.CLOCK)
             val noNetwork = chain.any {
                 it is java.net.UnknownHostException || it is java.net.SocketException || it is java.io.InterruptedIOException ||
                     it is javax.net.ssl.SSLException || it is java.io.EOFException

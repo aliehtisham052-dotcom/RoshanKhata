@@ -81,6 +81,6 @@ class KhataVoiceOffMainTest {
         assertTrue("readSpoken does not ask KhataMicDraft.agreed", read.contains("KhataMicDraft.agreed("))
         // What is shown and opened is the checked amount and side, never parse's own.
         assertTrue(read.contains("SpokenRead.One(heard, party, safeAmount, safeSide"))
-        assertTrue(read.contains("SpokenRead.Pick(heard, safeAmount, safeSide ?: true"))
+        assertTrue(read.contains("SpokenRead.Pick(heard, safeAmount, safeSide, "))
     }
 }

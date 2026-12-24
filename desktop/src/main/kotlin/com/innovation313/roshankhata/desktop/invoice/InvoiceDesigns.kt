@@ -55,11 +55,61 @@ object InvoiceDesigns {
  * cut off. The narrow thermal design prints at its true width.
  */
 class DocumentPrint(val doc: PdfDocument) : Printable {
+    /** A piece of a page on one sheet of paper: points [from] to [to] down the page. */
+    private class Piece(val page: PdfDocument.Page, val from: Double, val to: Double)
+
+    private var piecesFor: Triple<Double, Double, Double>? = null
+    private var pieces: List<Piece> = emptyList()
+
+    /**
+     * What goes on each sheet of [format]. A roll receipt longer than the paper goes on over the next sheets at its own size
+     * (BC-3278: it was shrunk to one, 45 items at about 0.6), broken where no word stands.
+     */
+    @Synchronized
+    private fun pieces(format: PageFormat): List<Piece> {
+        val key = Triple(format.width, format.imageableWidth, format.imageableHeight)
+        if (piecesFor != key) {
+            pieces = doc.finished.flatMap { page ->
+                val w = page.info.pageWidth.toDouble()
+                val h = page.info.pageHeight.toDouble()
+                val room = format.imageableHeight / minOf(1.0, format.imageableWidth / w)
+                if (w > ROLL_WIDEST || h <= room || room < 72.0) listOf(Piece(page, 0.0, h)) else {
+                    val blank = blankRows(page)
+                    val out = ArrayList<Piece>()
+                    var from = 0.0
+                    while (h - from > room) {
+                        val last = (from + room).toInt()
+                        // The lowest white row that still fits, no more than a third of the sheet given up for it.
+                        val cut = (last downTo (from + room * 2 / 3).toInt()).firstOrNull { blank.getOrElse(it) { false } }?.toDouble() ?: last.toDouble()
+                        out += Piece(page, from, cut)
+                        from = cut
+                    }
+                    out += Piece(page, from, h)
+                    out
+                }
+            }
+            piecesFor = key
+        }
+        return pieces
+    }
+
+    /** Which rows of [page], a point each, carry nothing. */
+    private fun blankRows(page: PdfDocument.Page): BooleanArray {
+        val img = java.awt.image.BufferedImage(page.info.pageWidth, page.info.pageHeight, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        try {
+            g.color = java.awt.Color.WHITE
+            g.fillRect(0, 0, img.width, img.height)
+            page.canvas.replay(g)
+        } finally { g.dispose() }
+        return BooleanArray(img.height) { y -> (0 until img.width).all { x -> img.getRGB(x, y) and 0xF0F0F0 == 0xF0F0F0 } }
+    }
+
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
-        val page = doc.finished.getOrNull(pageIndex) ?: return Printable.NO_SUCH_PAGE
+        val piece = pieces(format).getOrNull(pageIndex) ?: return Printable.NO_SUCH_PAGE
         val g = graphics as Graphics2D
-        val w = page.info.pageWidth.toDouble()
-        val h = page.info.pageHeight.toDouble()
+        val w = piece.page.info.pageWidth.toDouble()
+        val h = piece.to - piece.from
         val fullSheet = w <= format.width + 1 && h <= format.height + 1 && w >= format.width * 0.9
         if (fullSheet) {
             // A4 on A4, at the paper's own corner: the design's 40pt margins already sit inside the printable area.
@@ -68,8 +118,14 @@ class DocumentPrint(val doc: PdfDocument) : Printable {
             g.translate(format.imageableX, format.imageableY)
             if (scale < 1.0) g.scale(scale, scale)
         }
-        g.clipRect(0, 0, w.toInt(), h.toInt())
-        page.canvas.replay(g)
+        g.translate(0.0, -piece.from)
+        g.clipRect(0, piece.from.toInt(), w.toInt(), kotlin.math.ceil(h).toInt())
+        piece.page.canvas.replay(g)
         return Printable.PAGE_EXISTS
+    }
+
+    private companion object {
+        /** Wider than this is no roll: an A4 page stays one sheet, made to fit. */
+        const val ROLL_WIDEST = 300.0
     }
 }
