@@ -114,7 +114,7 @@ fun JobList(rows: List<JobRow>, onNew: () -> Unit, onOpen: (JobRow) -> Unit, mod
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(Format.name(j.item.orEmpty()), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (Money.isPositive(j.total)) Text(Format.money(j.total), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        if (Money.isPositive(j.total)) Text(Format.money(j.total), Modifier.wholeFigure(), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                     Text(Format.ltr(j.number) dot j.customer?.let { Format.name(it) } dot j.phone?.let { Format.ltr(it) }, color = c.inkSoft, fontSize = 13.sp)
                     j.fault?.let { Text(it, color = c.textMuted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
@@ -188,7 +188,7 @@ fun JobForm(
                             Text(Format.name(line.name), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             line.shortBy?.let { Text(word(W.pos_stock_low, com.innovation313.roshankhata.ui.Calc.trim(line.onHand ?: 0.0)), color = c.owedToMe, fontSize = 12.sp) }
                         }
-                        Text(Format.money(line.total), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text(Format.money(line.total), Modifier.wholeFigure(), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         if (open) RemoveButton(line.name.ifBlank { word(W.item_name_hint) }) { draft.ticket.remove(line) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -204,7 +204,7 @@ fun JobForm(
                     matches.forEach { p ->
                         Row(Modifier.fillMaxWidth().clickable { draft.ticket.add(p, onHand[p.id]); query = "" }.heightIn(min = 48.dp).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(Format.name(p.name), Modifier.weight(1f), color = c.ink, fontSize = 14.sp)
-                            CounterDraft.priceOf(p, draft.ticket.hasParty, draft.ticket.tier)?.let { Text(Format.money(it), color = c.ink, fontSize = 14.sp, maxLines = 1, softWrap = false) }
+                            CounterDraft.priceOf(p, draft.ticket.hasParty, draft.ticket.tier)?.let { Text(Format.money(it), Modifier.wholeFigure(), color = c.ink, fontSize = 14.sp, maxLines = 1, softWrap = false) }
                         }
                         HorizontalDivider(color = c.line)
                     }
@@ -214,7 +214,7 @@ fun JobForm(
             }
             if (draft.ticket.lines.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(Format.money(draft.ticket.totals.grandTotal), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text(Format.money(draft.ticket.totals.grandTotal), Modifier.wholeFigure(), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
             if (open) SellerPick(draft.ticket, workers, word(W.job_worker))
             if (draft.customerFixed) Text(word(W.job_advance_has, Format.moneyLtr(draft.advanceBefore)), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

@@ -32,6 +32,7 @@ class EveryScreenHasAGateDecisionTest {
         "InvoiceEditorActivity" to "a new document; saving over an old one asks on its own",
         "CounterSaleActivity" to "the till; voids, returns, discounts and prices ask on their own",
         "ShiftActivity" to "the cashier's own shift",
+        "JobsActivity" to "job cards, a counter's daily work as a held ticket is; removing one asks VOID on its own",
         "OrdersActivity" to "purchase orders; receiving and changes ask on their own",
         "ProductsActivity" to "the goods list; prices, stock changes, export and stock value ask on their own",
         "ProductCustomersActivity" to "who may want one product: names, no totals",
