@@ -43,6 +43,8 @@ class ReceiveMissingRateTest {
         val s = paneSource("OrdersPane.kt").substringAfter("private fun ReceiveDialog(")
         assertFalse(s.contains("sumOf"))
         assertTrue(s.contains("draft.problem()") && s.contains("draft.noRate()") && s.contains("W.rate_missing_ask") && s.contains("val total = draft.total"))
-        assertTrue("a failure keeps the batches typed", s.contains(".onFailure { problem = words.text(W.save_failed_not_saved) }"))
+        assertTrue("a failure keeps the batches typed", s.contains(
+            // With its own words where the supplier's account went meanwhile (BC-3429); the form stays either way.
+            ".onFailure { problem = if (it is com.innovation313.roshankhata.data.EditRefused) failText(words, it) else words.text(W.save_failed_not_saved) }"))
     }
 }
