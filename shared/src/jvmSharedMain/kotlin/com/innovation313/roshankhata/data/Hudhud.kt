@@ -1110,8 +1110,8 @@ object Hudhud {
         // "2 aur 2 kitne hote hain" (BC-2655): figures and nothing else but how much they come to; two contacts were opened for it.
         HudhudCourtesy.plainSum(all)?.let { return Ask.OffTopic(OffTopicWhy.SUM, it, com.innovation313.roshankhata.ui.Calc.eval(it)) to HudhudKind.courtesy() }
         // Ordinary words of talk only (BC-2651): read with an empty book, so no saved name takes a word of it for its own.
-        // A shop that sells doors, footballs or biryani (R8a-04): its own product or customer said by that word is no talk of the topic.
-        val bookWord = (names + goods).any { x -> nameWords(x.name).singleOrNull()?.let { it in all && HudhudCourtesy.offTopic(all) } == true }
+        // A shop that sells doors, footballs or biryani (R8a-04): its own product said by that word is no talk of the topic. A contact saved as "Joke" is (BC-2655).
+        val bookWord = goods.any { x -> nameWords(x.name).singleOrNull()?.let { it in all && HudhudCourtesy.offTopic(all) } == true }
         if (!HudhudCourtesy.offTopic(all) && HudhudFaith.read(heard) == HudhudFaith.read(heard) { w -> wholeNameWord(w, names) } && generalTalk(all, names, goods, staff, before)) generalRead(heard, topics, language)?.let { return it to HudhudKind.courtesy() }
         // A topic no book holds, among ordinary words (BC-2655): a "Mausam Khan" or a "Cricket Club" of the book takes no word of it.
         if (!bookWord && offBookNamed(all, names, goods, staff)) {

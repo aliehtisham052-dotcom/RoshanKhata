@@ -1026,7 +1026,7 @@ object AnswerFacts {
             Hudhud.Thing.SUPPLIERS -> {
                 val all = parties.filter { !it.isCustomer }
                 val owed = all.count { Money.isNegative(it.balance) }
-                counted(c, W.hudhud_t_suppliers, null, all.size, listOf(line(c.getString(W.hudhud_side_give), n(owed))), ScreenId.KHATA)
+                counted(c, W.hudhud_t_suppliers, null, all.size, if (!reports()) emptyList() else listOf(line(c.getString(W.hudhud_side_give), n(owed))), ScreenId.KHATA)
             }
             Hudhud.Thing.PRODUCTS -> {
                 // Not caught (stage 7, F2): no low-stock line must never mean "nothing is low" for "the read failed".

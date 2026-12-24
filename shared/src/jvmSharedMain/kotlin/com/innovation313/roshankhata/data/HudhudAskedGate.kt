@@ -191,6 +191,16 @@ internal object HudhudAskedGate {
             if ((facet == Hudhud.GoodsFacet.OVERVIEW || facet == Hudhud.GoodsFacet.STOCK) && on(MANY) && wentOut(w) && !on(LEFT) && !on(WHOM_ALL))
                 return Hudhud.Ask.Goods(goods, Hudhud.GoodsFacet.SOLD, VoiceQuestion.windowOf(said) ?: VoiceQuestion.Window.YESTERDAY.takeIf { on(KAL) })
         }
+        // Arabic "كم دخل اليوم" (R8e-20): how much came in, never the till nor what the shop owes.
+        if ((a is Hudhud.Ask.Drawer || a is Hudhud.Ask.Figure) && on(CAME_IN_AR) && on(HOW_MANY_AR)) VoiceQuestion.windowOf(said)?.let { return Hudhud.Ask.Collected(it) }
+        // "Usko kitna diya" after what he paid this month (R8e-10): the same days, the other way.
+        val then = before?.let { unwrap(it) } as? Hudhud.Ask.Moved
+        if (then != null && a is Hudhud.Ask.Parties && a.ids.size == 1 && w.size <= 6 && on(MANY) && VoiceQuestion.windowOf(said) == null) {
+            if (on(TO_HIM) && on(GAVE_IT)) return Hudhud.Ask.Moved(a.ids, then.window, false)
+            if (on(BY_HIM) && on(GAVE_IT)) return Hudhud.Ask.Moved(a.ids, then.window, true)
+        }
+        // "Urea ka kitna udhaar baqi hai" (R8e-07): the khata is kept by man, not by product; the bags left are no answer to a sum of money.
+        if (a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.STOCK && on(CREDIT_SAID) && !on(STOCK_SAID)) return Hudhud.Ask.Unknown
         // "Kitne mazdoor hain": the staff, never the customers (R8d-08).
         if (a is Hudhud.Ask.Count && a.thing == Hudhud.Thing.CUSTOMERS && on(LABOUR)) return Hudhud.Ask.Count(Hudhud.Thing.STAFF, null)
         // "Kiraya kitna diya", "bijli ka bill kitna aaya" (R8e-11): that kind's own expense, never the whole cashbook.
@@ -244,6 +254,13 @@ internal object HudhudAskedGate {
     private fun wentOut(w: List<String>): Boolean = w.any { it in SOLD_VERB } || w.zipWithNext().any { (x, y) -> x in SELL_STEM && y in DONE } || w.last() in GONE || w.getOrNull(w.size - 2) in GONE && w.last() in IS
     private fun smallest(w: List<String>): Boolean = w.any { it in LEAST_ONE } || w.any { it in LITTLE_ONE } && w.any { it in SUPER } && w.none { it in MORE }
 
+    private val CAME_IN_AR by lazy { set("دخل") }
+    private val HOW_MANY_AR by lazy { set("كم") }
+    private val TO_HIM by lazy { set("ko usko کو اسکو को उसको") }
+    private val BY_HIM by lazy { set("ne usne نے اسنے ने उसने") }
+    private val GAVE_IT by lazy { set("diya diye di دیا دیے دی दिया दिए दी") }
+    private val CREDIT_SAID by lazy { set("udhaar udhar ادھار उधार credit") }
+    private val STOCK_SAID by lazy { set("stock bori bag bags اسٹاک بوری स्टॉक बोरी") }
     private val LABOUR by lazy { set("mazdoor mazdooron labour labor مزدور مزدوروں मज़दूर मजदूर") }
     private val UTILITY by lazy { set("kiraya kiraye rent bijli electricity petrol diesel gas pani internet mazdoori کرایہ بجلی پٹرول ڈیزل گیس مزدوری किराया बिजली पेट्रोल डीज़ल गैस मज़दूरी") }
     private val SELLING by lazy { set("bikne bikta bikti bikte biki bika sold selling بکنے بکتا بکتی बिकने बिकता बिकती") }

@@ -525,8 +525,6 @@ object HudhudDialogue {
         val things = goodsOf(last)
         if (other) {
             val nameWords = rest.filter { it !in OTHER && it !in ONE_WORDS }
-            // "Doosri dukaan kaise add karun", "show other customers" (R8a-02): a question of its own, and no other man or product.
-            if (nameWords.size > 1 && (if (things != null) goodsIn(nameWords.joinToString(" "), goods, language) else peopleIn(nameWords.joinToString(" "), names, language)).isEmpty()) return null
             // "The other one" after a choice he showed: the second of it.
             if ((people?.size ?: 0) > 1 || (things?.size ?: 0) > 1) return nth(last, 2)
             if (people != null) {

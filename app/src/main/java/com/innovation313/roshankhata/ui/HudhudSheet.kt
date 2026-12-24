@@ -1419,7 +1419,8 @@ object HudhudSheet {
         private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null) {
             if (paceRefused(a.voice)) { show(settingsRefused(), speak); return }
             // The guide (BC-1170) is no answer to show again: "phir se" after it is still the guide, never the guide as an answer.
-            if (a.voice == null && reply?.frame?.replaces != true) lastReal.keep(a, bookNow(), whoNow())
+            // Only an answer: the greeting or "the microphone is busy" is not what "phir se batao" asks for (R8c-21), as on the computer.
+            if (reply != null && a.voice == null && !reply.frame.replaces) lastReal.keep(a, bookNow(), whoNow())
             shownFrame = reply?.frame ?: HudhudReply.PLAIN
             // The day's greeting is a line said to him, over the card's own words, never its heading (BC-1596).
             tvLead.textOrGone(if (a.greets) a.label else reply?.shown?.lead)

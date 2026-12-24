@@ -1144,17 +1144,17 @@ object AnswerBook {
         parties: List<PartyWithBalance>
     ): AnswerCard {
         val (from, to) = MonthWindow.done(window, context.now())     // money that moved: so far (BC-1360/1361)
-        return movedOver(context, dao, ids, from, to, context.getString(windowWord(window)), got, parties)
+        return movedOver(context, dao, ids, from, to, context.getString(windowWord(window)), got, parties) { Hudhud.Ask.Moved(listOf(it), window, got) }
     }
 
     /** [moved] over [from, to), the span said in [words] (16 Nov 2026: also a day or a month named outright, audit T31). */
     private suspend fun movedOver(
         context: AnswerEnv, dao: KhataDao, ids: List<Long>, from: Long, to: Long, words: String, got: Boolean,
-        parties: List<PartyWithBalance>
+        parties: List<PartyWithBalance>, again: ((Long) -> Hudhud.Ask)? = null
     ): AnswerCard {
         val found = ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
         if (found.isEmpty()) return unknown(context)
-        if (found.size > 1) return pick(context, found)
+        if (found.size > 1) return pick(context, found, again = again)
         val p = found.first()
         // An opening balance (schema 45) is owed from before the book: nothing he paid or took in these days (17 Nov 2026).
         val moves = LedgerLines.of(dao, listOf(p.id))
@@ -1374,7 +1374,7 @@ object AnswerBook {
      * Several customers the words could be: each offered, his page a tap away. For the private note (14 Nov 2026) a tap
      * asks for that one's note instead — the note is what was asked, and Hudhud tells it, he does not open a page.
      */
-    internal fun pick(context: AnswerEnv, found: List<PartyWithBalance>, facet: Hudhud.Facet? = null): AnswerCard {
+    internal fun pick(context: AnswerEnv, found: List<PartyWithBalance>, facet: Hudhud.Facet? = null, again: ((Long) -> Hudhud.Ask)? = null): AnswerCard {
         // D46 (BC-815): none of the several is the one asked yet; his balance is shown once he is chosen (a cashier: the name only).
         val figures = AnswerGate.reports()
         return AnswerCard(
@@ -1382,7 +1382,8 @@ object AnswerBook {
             label = context.getString(W.hudhud_pick_party),
             rows = found.map {
                 Row(it.id, it.name, if (figures) money(abs(it.balance)) else "", if (figures) side(context, it.balance) else null,
-                    ask = if (facet == Hudhud.Facet.NOTE) Hudhud.Ask.Person(listOf(it.id), Hudhud.Facet.NOTE) else null)
+                    // The tap asks on what was asked, of that one man (R8b-26): his last payment, not only his page.
+                    ask = again?.invoke(it.id) ?: facet?.let { f -> Hudhud.Ask.Person(listOf(it.id), f) })
             },
             quiet = true,
             choice = true

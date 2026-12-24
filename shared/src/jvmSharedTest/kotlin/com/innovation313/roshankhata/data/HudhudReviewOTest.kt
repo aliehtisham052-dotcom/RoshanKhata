@@ -102,7 +102,7 @@ class HudhudReviewOTest {
         Row("ur-Latn", "Ali Raza ko do sau diye", "", "Entry", "1"),
         Row("ur-Latn", "Ali Raza ko do rupay diye", "", "Entry", "1"),
         // Changed 24 Dec 2026 (BC-3543, review R8d-22): his account opened and the 2,000 said was lost; the sum is kept and the side asked, as "ko 500 de do".
-        Row("ur-Latn", "Ali Raza ko do hazar do", "", "DidYouMean", "")
+        Row("ur-Latn", "Ali Raza ko do hazar do", "", "Unsure:SIDE", "")
     )
 
     @Test fun `a supplier's bills not paid are the bills that wait, in Arabic and Farsi invoice words too`() = check(

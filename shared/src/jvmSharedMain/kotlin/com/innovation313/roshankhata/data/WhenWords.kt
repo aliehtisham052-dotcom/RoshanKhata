@@ -40,10 +40,10 @@ object WhenWords {
         relativeDay(at, now, words, tz)?.let { return it }
         val day = DayMath.dayNumber(at, tz)
         val today = DayMath.dayNumber(now, tz)
-        // A weekday is one of the week just gone: a day to come ("Due Fri" of a cheque a month away, R8c-16) and a day of another year (R8c-17)
+        // A weekday is one of the week just gone, or tomorrow's: a day to come ("Due Fri" of a cheque a month away, R8c-16) and a day of another year (R8c-17)
         // are told by their date.
         return when {
-            day in today - 6..today -> DateWords.formatter("EEE").format(Date(at))
+            day in today - 6..today + 1 -> DateWords.formatter("EEE").format(Date(at))
             else -> com.innovation313.roshankhata.ui.Format.dateIn(if (yearOf(at, tz) == yearOf(now, tz)) "d MMM" else "d MMM yyyy", at)
         }
     }

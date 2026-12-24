@@ -117,6 +117,8 @@ class HudhudMeantAsSaidTest {
         assertEquals(Ask.Moved(kamran, Window.LAST_MONTH, got = true), ask("aur pichle mahine?", before = Ask.Parties(kamran)))
         assertEquals(Ask.Both(Ask.Cashbook(Window.THIS_MONTH, true), Ask.Cashbook(Window.LAST_MONTH, true)), ask("is mahine aur pichle mahine ke kharche ka farq"))
         assertTrue(raw("aaj, kal aur mele ki sale") is Ask.SpanLimit)
+        assertEquals(Ask.Moved(kamran, Window.THIS_MONTH, got = false), ask("usko kitna diya", before = Ask.Moved(kamran, Window.THIS_MONTH, got = true)))
+        assertEquals(Ask.Collected(Window.TODAY), ask("كم دخل اليوم", "ar"))
     }
 
     // ---------------------------------------------------------------- BC-3549, BC-3550: the right fact
@@ -128,6 +130,7 @@ class HudhudMeantAsSaidTest {
         assertEquals(listOf(id("Urea")), (ask("DAP nahi Urea ka rate") as Ask.Goods).ids)
         assertFalse(ask("sab se zyada discount kis ne liya") is Ask.Rank)
         assertFalse(ask("aaj gaari nahi aayi") is Ask.Record)
+        assertEquals(Ask.Unknown, ask("Urea ka kitna udhaar baqi hai"))
     }
 
     @Test fun `a secret is a secret whichever side its figures stand`() {
