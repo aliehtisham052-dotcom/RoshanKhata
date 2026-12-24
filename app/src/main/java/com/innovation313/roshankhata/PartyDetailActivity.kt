@@ -4203,7 +4203,7 @@ class PartyDetailActivity : BaseActivity() {
                         fatherName = typed(etFather),
                         village = typed(etVillage),
                         noEntryShare = cbNoShare.isChecked,
-                        note = com.innovation313.roshankhata.data.PartyNote.clean(etNote.text.toString())
+                        note = com.innovation313.roshankhata.data.PartyNote.clean(etNote.text.toString(), party.note)
                     )
 
                     // Only what this form changed is written, onto the row as it is now (KhataDao.editParty): the whole

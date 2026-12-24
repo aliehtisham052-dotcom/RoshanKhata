@@ -59,6 +59,7 @@ class LiveDevicesActivity : BaseActivity() {
             val read = withContext(Dispatchers.IO) {
                 runCatching {
                     val s = sql()
+                    knocks = com.innovation313.roshankhata.data.LiveCrew.knocks(s)
                     Triple(LiveSync.state(s), LiveSync.conflictViews(s), LiveSync.skewed(s))
                 }.getOrNull()
             }
@@ -70,6 +71,9 @@ class LiveDevicesActivity : BaseActivity() {
             showConflicts(read.second, read.first.conflicts)
         }
     }
+
+    /** Devices removed here that still send ([com.innovation313.roshankhata.data.LiveCrew.knocks]): nothing of theirs is taken, and the owner is told. */
+    private var knocks: List<String> = emptyList()
 
     /** "Could not read your book" with Try again, in the list's own place; made the first time it is needed. */
     private var failedBox: LinearLayout? = null
@@ -104,6 +108,9 @@ class LiveDevicesActivity : BaseActivity() {
      */
     private fun showDevices(state: LiveSync.State, skewed: Map<String, String>) {
         devices.removeAllViews()
+        if (state.on) for (name in knocks) devices.addView(
+            line(getString(R.string.live_knock, BidiFormatter.getInstance().unicodeWrap(name.ifBlank { "—" })), ContextCompat.getColor(this, R.color.red_gave_text), 14f)
+        )
         val peers = if (state.on) state.peers else emptyList()
         findViewById<TextView>(R.id.tvDevicesEmpty).apply {
             // Off: said as the Backup screen says it, not as "no device".
@@ -197,7 +204,9 @@ class LiveDevicesActivity : BaseActivity() {
 
     private fun clear(id: Long) {
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) { runCatching { LiveSync.clearConflict(sql(), id) } }
+            val cleared = withContext(Dispatchers.IO) { runCatching { LiveSync.clearConflict(sql(), id) } }.isSuccess
+            // The card came back without a word (R3b-38).
+            if (!cleared && !isFinishing && !isDestroyed) android.widget.Toast.makeText(this@LiveDevicesActivity, R.string.save_failed_not_saved, android.widget.Toast.LENGTH_LONG).show()
             refresh()
         }
     }

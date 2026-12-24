@@ -51,6 +51,26 @@ object Loyalty {
     suspend fun rule(dao: KhataDao): LoyaltyRule? =
         rule(dao.settingValue(BookSettings.LOYALTY_POINTS_PER_100), dao.settingValue(BookSettings.LOYALTY_POINT_VALUE))
 
+    /** The past worths kept at most; the oldest go first. */
+    private const val WORTHS_KEPT = 40
+
+    /**
+     * [was] ("until=worth;until=worth", oldest first) with the worth [old] that ends [now] added; null when nothing changes. A
+     * worth is kept as typed, so a decimal survives a change of the shop's currency.
+     */
+    fun keepWorth(was: String?, old: String?, new: String?, now: Long): String? {
+        val before = old?.let { Digits.parse(it) }?.takeIf { it > 0.0 } ?: return null
+        if (new?.let { Digits.parse(it) } == before) return null
+        return (was.orEmpty().split(';').filter { it.isNotBlank() } + "$now=$before").takeLast(WORTHS_KEPT).joinToString(";")
+    }
+
+    /** What one point was worth at [at]: the first past worth that ended after it, else [today]'s; 0 when neither is known. */
+    fun worthAt(was: String?, today: String?, at: Long): Double =
+        was.orEmpty().split(';').firstNotNullOfOrNull { row ->
+            val until = row.substringBefore('=').toLongOrNull() ?: return@firstNotNullOfOrNull null
+            row.substringAfter('=', "").toDoubleOrNull()?.takeIf { until > at }
+        } ?: today?.trim()?.let { Digits.parse(it) }?.takeIf { it > 0.0 } ?: 0.0
+
     /** What a ticket's points rows say: spent and earned. */
     fun ofSale(rows: List<LoyaltyEntry>): Pair<Double, Double> =
         LineMath.round(-rows.filter { it.points < 0 }.sumOf { it.points }) to LineMath.round(rows.filter { it.points > 0 }.sumOf { it.points })
@@ -68,8 +88,9 @@ object Loyalty {
         val rows = dao.ownLoyaltyOfSale(sale.id)
         if (rows.isEmpty()) return null
         val (used, earned) = ofSale(rows)
-        // At today's rule: the worth of the day is not kept (BC-3069, open). Never more than the ticket's own discount, which held it.
-        val value = minOf(rule(dao)?.value(used) ?: 0.0, sale.discountAmount)
+        // At the worth of the ticket's own day (BC-3069), whatever the rule is now. Never more than the ticket's own discount, which held it.
+        val worth = worthAt(dao.settingValue(BookSettings.LOYALTY_POINT_VALUE_WAS), dao.settingValue(BookSettings.LOYALTY_POINT_VALUE), sale.timestamp)
+        val value = minOf(LineMath.round(used * worth), sale.discountAmount)
         return OnReceipt(used, value, earned, LineMath.round(dao.loyaltyBalance(partyId)))
     }
 }

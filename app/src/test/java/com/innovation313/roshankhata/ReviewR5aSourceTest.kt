@@ -17,7 +17,7 @@ class ReviewR5aSourceTest {
     // BC-3360: a shop is never deleted after Cancel
     @Test fun `the work is locked and said before it starts, and a closed question deletes nothing`() {
         ordered(body("BusinessSwitchActivity.kt", "showDeleteConfirm"), "TypeToConfirm.working(dialog, R.string.deleting_now)", "endSharingThenDelete(")
-        ordered(body("BusinessSwitchActivity.kt", "endSharingThenDelete"), "endSharingOf(", "!dialog.isShowing) return@launch", "if (ended) { deleteNow(")
+        ordered(body("BusinessSwitchActivity.kt", "endSharingThenDelete"), "endSharingOf(", "!dialog.isShowing) return@launch", "if (end.left.isEmpty()) { deleteNow(")
         val lock = body("ui/TypeToConfirm.kt", "working")
         for (p in listOf("et.isEnabled = false", "setCancelable(false)", "BUTTON_NEGATIVE)?.isEnabled = false", "isEnabled = false }")) assertTrue(p, p in lock)
         assertTrue("a letter typed again never brings the button back", "et.isEnabled && matches(" in code("ui/TypeToConfirm.kt"))

@@ -43,7 +43,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import com.innovation313.roshankhata.ui.dotted
 
 /**
@@ -400,14 +399,12 @@ class RateListActivity : BaseActivity() {
      */
     private suspend fun makeFiles(inp: RateListImage.Input): List<File>? = withContext(Dispatchers.Default) {
         try {
-            val dir = File(cacheDir, "ratelists").apply { mkdirs() }
-            dir.listFiles()?.forEach { it.delete() }
             val plan = RateListImage.plan(this@RateListActivity, inp)
             plan.pages.indices.map { i ->
                 val bmp = RateListImage.draw(plan, i)
-                val f = File(dir, "rate_list_${i + 1}.png")
-                FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                bmp.recycle()
+                // A folder of its own each time (BC-3268): the pages were deleted under a share still reading them.
+                val f = com.innovation313.roshankhata.ui.ShareFiles.fresh(this@RateListActivity, "ratelists", "rate_list_${i + 1}.png")
+                try { com.innovation313.roshankhata.ui.ShareFiles.png(bmp, f) } finally { bmp.recycle() }
                 f
             }.takeIf { it.isNotEmpty() }
         } catch (e: Exception) {

@@ -166,10 +166,19 @@ object WarisAsk {
                 }.await()
             }.getOrNull()
             if (activity.isFinishing || activity.isDestroyed) return@launch
+            // A refusal that did not go through is not "no internet" in a toast (24 Dec 2026, BC-3497): the request is still
+            // open and the heir's days run on, whatever the reason was.
+            if (r !is Waris.Result.Done) {
+                val failed = activity.getString(if (refuse) R.string.waris_refuse_failed else R.string.waris_action_failed)
+                val reason = (r as? Waris.Result.Failed)?.let { WarisWords.why(it.why) }?.let { activity.getString(it) }
+                MaterialAlertDialogBuilder(activity).setTitle(R.string.waris_title)
+                    .setMessage(listOfNotNull(failed, reason).joinToString("\n\n"))
+                    .setPositiveButton(R.string.ok, null).show()
+                return@launch
+            }
             val words = when {
-                r is Waris.Result.Done && refuse && r.partly -> activity.getString(R.string.waris_refusal_partial)
-                r is Waris.Result.Done -> activity.getString(if (refuse) R.string.waris_refused else R.string.waris_allowed)
-                else -> activity.getString(R.string.waris_offline)
+                refuse && r.partly -> activity.getString(R.string.waris_refusal_partial)
+                else -> activity.getString(if (refuse) R.string.waris_refused else R.string.waris_allowed)
             }
             Toast.makeText(activity, words, Toast.LENGTH_LONG).show()
         }

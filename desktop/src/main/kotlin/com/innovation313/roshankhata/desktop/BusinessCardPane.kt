@@ -181,6 +181,7 @@ fun BusinessCardPane(
     var showLogo by remember { mutableStateOf(prefs.get("logo", "true") == "true") }
     var template by remember { mutableStateOf(prefs.get("template", CardTemplates.all.first().id.toString()).toIntOrNull() ?: CardTemplates.all.first().id) }
     var picture by remember { mutableStateOf<ImageBitmap?>(null) }
+    var leftOut by remember { mutableStateOf(0) }
     var told by remember { mutableStateOf<String?>(null) }
     val logo = remember(images, showLogo) { if (showLogo) images.load(ProfileImages.Kind.LOGO) else null }
 
@@ -252,6 +253,7 @@ fun BusinessCardPane(
         val d = data()
         val t = CardTemplates.byId(template)
         picture = withContext(Dispatchers.Default) { runCatching { CardDraw.preview(t, d).toComposeImageBitmap() }.getOrNull() }
+        leftOut = withContext(Dispatchers.Default) { runCatching { t.leftOut(d) }.getOrDefault(0) }
     }
 
     Row(Modifier.fillMaxSize()) {
@@ -326,6 +328,8 @@ fun BusinessCardPane(
                     }
                 })
             }
+            // Said, as on the poster (BC-3270): a line with no room was left off the card without a word.
+            if (leftOut > 0) StatusText(word(W.biz_card_lines_left_out), bad = true)
             Text(word(W.biz_card_template), color = c.ink, fontWeight = FontWeight.Bold)
             // The designs by name, the chosen one filled, as the phone's picker.
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -31,6 +31,8 @@ object BookSettings {
     /** Loyalty (schema 36): points earned per 100 of money spent, and what one point is worth when spent. Unset = loyalty off. */
     const val LOYALTY_POINTS_PER_100 = "loyalty_points_per_100"
     const val LOYALTY_POINT_VALUE = "loyalty_point_value"
+    /** What a point was worth before, each with the moment it ended ([Loyalty.keepWorth]): an old receipt printed again says its own day's worth. */
+    const val LOYALTY_POINT_VALUE_WAS = "loyalty_point_value_was"
 
     /**
      * A weighing scale's labels ([ScaleCode], 21 Oct 2026): their two-digit

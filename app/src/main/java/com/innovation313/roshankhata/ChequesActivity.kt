@@ -42,6 +42,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -64,6 +65,14 @@ class ChequesActivity : BaseActivity() {
     private val dao by lazy { KhataDatabase.get(this).khataDao() }
 
     private var parties: List<PartyWithBalance> = emptyList()
+
+    /** The moment "due" is asked as of: again at each return (BC-3160), or a page left open overnight went by yesterday. */
+    private val dueAsOf = kotlinx.coroutines.flow.MutableStateFlow(System.currentTimeMillis())
+
+    override fun onStart() {
+        super.onStart()
+        dueAsOf.value = System.currentTimeMillis()
+    }
 
     // ---------- The cheque's picture (schema 43, 4 Nov 2026) ----------
     //
@@ -158,7 +167,7 @@ class ChequesActivity : BaseActivity() {
         launch {
             combine(
                 dao.observeCheques(),
-                dao.observeDueCheques(System.currentTimeMillis())
+                dueAsOf.flatMapLatest { dao.observeDueCheques(it) }
             ) { all, due -> all to due }
                 .catch { failed(it) }
                 .collectLatest { (all, due) ->

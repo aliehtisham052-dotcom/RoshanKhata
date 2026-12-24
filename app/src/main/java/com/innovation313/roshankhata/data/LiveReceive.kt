@@ -39,6 +39,8 @@ class LiveReceive(private val context: Context) {
     sealed interface Pulled {
         data class Got(val arrived: Arrived) : Pulled
         object Refused : Pulled
+        /** The computer runs another version of the app ([LiveWire.Given.OtherVersion]). */
+        data class OtherVersion(val why: String) : Pulled
         object Unreachable : Pulled
     }
 
@@ -131,6 +133,7 @@ class LiveReceive(private val context: Context) {
                 Pulled.Got(Arrived(a.offer, a.file, a.counts, a.data, invite.copy(hosts = (listOf(given.host) + invite.hosts).distinct())))
             } ?: Pulled.Refused
             LiveWire.Given.Refused -> Pulled.Refused
+            is LiveWire.Given.OtherVersion -> Pulled.OtherVersion(given.why)
             LiveWire.Given.Unreachable -> Pulled.Unreachable
         }
     }

@@ -123,6 +123,7 @@ class OpenEntryForm(
     val rate: String = "",
     val autoRate: Double? = null,
     val batchId: Long? = null,
+    val batchCleared: Boolean = false,
     val photoPath: String? = null,
     val photoSource: java.io.File? = null,
     val signature: java.awt.image.BufferedImage? = null,
@@ -240,6 +241,7 @@ fun EntryEditor(
     var product by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
     var batches by remember { mutableStateOf<List<BatchOption>>(emptyList()) }
     var batchId by remember { mutableStateOf(kept?.batchId) }
+    var batchCleared by remember { mutableStateOf(kept?.batchCleared ?: false) }
     var batchMenu by remember { mutableStateOf(false) }
     var lastCredit by remember { mutableStateOf<com.innovation313.roshankhata.data.LastRate?>(null) }
     var lastCash by remember { mutableStateOf<com.innovation313.roshankhata.data.LastRate?>(null) }
@@ -260,7 +262,7 @@ fun EntryEditor(
 
     fun boxes(): LineDraft? = boxesLine(
         name, Calc.evalAmount(qty), com.innovation313.roshankhata.data.UnitWords.canonical(unit), typedRate, rateTyped,
-        product, batchId?.takeIf { isSale && (batches.any { b -> b.id == it } || it == goods.pulled?.billItemId) }, goods.pulled
+        product, batchId?.takeIf { isSale && (batches.any { b -> b.id == it } || it == goods.pulled?.billItemId) }, goods.pulled, batchCleared
     )
     val editor = boxes()
     val all = goods.all(editor)
@@ -316,7 +318,7 @@ fun EntryEditor(
     }
     fun clearBoxes() {
         name = ""; qty = ""; unit = ""; rate = ""; autoRate = null
-        product = null; batchId = null; batches = emptyList(); lastCredit = null; lastCash = null; lastAny = null
+        product = null; batchId = null; batchCleared = false; batches = emptyList(); lastCredit = null; lastCash = null; lastAny = null
         lineProblem = null
     }
     fun addLine() {
@@ -339,6 +341,7 @@ fun EntryEditor(
         rate = if (d.isBonus) "" else d.rate?.let { Calc.trim(it) }.orEmpty()
         autoRate = if (d.rateEdited || d.isBonus) null else d.rate
         batchId = d.billItemId
+        batchCleared = false
         lineProblem = null
     }
     // One press, one list: a second click while the last sale is being read added its goods twice (RK-004).
@@ -464,7 +467,7 @@ fun EntryEditor(
             amountText = amountText, amountOwn = amountOwn, amountByItems = amountByItems, at = at, note = note, qarz = qarz, doubtful = doubtful,
             method = method, paymentRef = paymentRef, supplierMoney = supplierMoney, cashRate = cashRate, paidNow = paidNow,
             due = due, dueTouched = dueTouched, lines = goods.lines.toList(), pulled = goods.pulled, pulledFrom = goods.editingIndex,
-            name = name, qty = qty, unit = unit, rate = rate, autoRate = autoRate, batchId = batchId,
+            name = name, qty = qty, unit = unit, rate = rate, autoRate = autoRate, batchId = batchId, batchCleared = batchCleared,
             photoPath = photoPath, photoSource = photoSource, signature = sig, signatureChanged = sigChanged,
             row = existing, rowItems = existingItems
         )
@@ -606,10 +609,10 @@ fun EntryEditor(
                                         ).dotted("  ·  ")
                                     )
                                 },
-                                onClick = { batchId = b.id; batchMenu = false }
+                                onClick = { batchId = b.id; batchCleared = false; batchMenu = false }
                             )
                         }
-                        DropdownMenuItem(text = { Text(word(W.pick_batch_clear)) }, onClick = { batchId = null; batchMenu = false })
+                        DropdownMenuItem(text = { Text(word(W.pick_batch_clear)) }, onClick = { batchId = null; batchCleared = true; batchMenu = false })
                     }
                 }
             }

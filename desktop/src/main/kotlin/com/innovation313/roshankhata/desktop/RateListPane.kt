@@ -43,7 +43,8 @@ import com.innovation313.roshankhata.words.word
 @Composable
 fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
     val c = LocalRoshanColors.current
-    val products by remember { dao.observeProducts() }.collectAsState(emptyList())
+    val productsRead by remember { dao.observeProducts() }.collectAsState(null)
+    val products = productsRead.orEmpty()
     var company by remember { mutableStateOf<String?>(null) }
     val companies = RateList.companies(products)
     val rows = RateList.rows(products, company, emptySet())
@@ -103,7 +104,8 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
             Text(word(W.rate_list_unpriced_title) + ": " + unpriced, Modifier.weight(1f, fill = false), color = c.textMuted, fontSize = 12.sp)
             FluentButton(word(W.add_prices), { pricing = true }, kind = ButtonKind.STANDARD)
         }
-        if (shown.isEmpty()) {
+        if (productsRead == null) LoadBox(LoadState.Reading, onRetry = {}) { }
+        else if (shown.isEmpty()) {
             Text(word(W.rate_list_none_pc), Modifier.padding(top = 24.dp), color = c.textMuted, fontSize = 15.sp)
         } else {
             ListBox(modifier = Modifier.fillMaxSize().card()) {

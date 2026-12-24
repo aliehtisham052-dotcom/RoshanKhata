@@ -53,7 +53,11 @@ class StatementPrint(
     /** The shop's own logo, at the band's start on a white tile (10 Nov 2026, the phone's statement too); null: none. */
     private val shopLogo: java.awt.image.BufferedImage? = null,
     /** The shop's payment QR, signature and seal under the closing bar, as the phone's statement (RK-268); null: none. */
-    private val marks: StatementMarks? = null
+    private val marks: StatementMarks? = null,
+    /** The shop's address, phone and way to be paid (BC-3265), as the phone's statement prints them; null: none. */
+    private val reach: StatementReach? = null,
+    /** The day the customer promised to pay (Party.harvestPromise); said under what is owed when it is today or later. */
+    payBy: Long? = null
 ) : Printable {
 
     private class Row(val e: EntryWithItems, val running: Double)
@@ -115,8 +119,26 @@ class StatementPrint(
     /** The lines row [i]'s detail is printed on (the tests read it). */
     internal fun detailLines(i: Int): List<String> = details[i]
 
-    /** What the last page keeps room for under its rows: the closing bar, and the shop's marks under it. */
-    private val closingH: Double = CLOSING_H + (marks?.height(Money.isPositive(closing)) ?: 0.0)
+    private val madeAt = System.currentTimeMillis()
+    private val owes = isCustomer && Money.isPositive(closing)
+    private val dueDay: Long? = payBy?.takeIf { owes && it >= com.innovation313.roshankhata.data.DayMath.startOfDay(madeAt) }
+
+    /** "How to pay", line by line, on a customer's statement with something to pay; true: a number, never cut. */
+    internal val payLines: List<Pair<String, Boolean>> = reach?.takeIf { owes && it.canPay }?.let { r ->
+        buildList {
+            if (r.bankWho != null) add(words.text(W.pdf_stmt_bank, r.bankWho) to false)
+            r.iban?.let { add((if (r.bankWho == null) words.text(W.pdf_stmt_bank, Format.ltr(it)) else Format.ltr(it)) to true) }
+            r.wallet?.let { add(words.text(W.pdf_stmt_wallet, Format.ltr(it)) to true) }
+            rows.lastOrNull { it.e.entry.isGiven }?.e?.entry?.entryNumber?.takeIf { it.isNotBlank() }
+                ?.let { add(words.text(W.pdf_stmt_mention_ref, Format.ltr(it)) to false) }
+        }
+    }.orEmpty()
+    private val barH: Double = if (dueDay != null) 64.0 else BAR_H
+    private val payH: Double = if (payLines.isEmpty()) barH else maxOf(barH, 26.0 + PAY_LINE * payLines.size)
+    private val askH: Double = if (reach?.phone != null) 20.0 else 0.0
+
+    /** What the last page keeps room for under its rows: the closing bar with How to pay beside it, whom to call, and the shop's marks. */
+    private val closingH: Double = CLOSING_H + (payH - BAR_H) + askH + (marks?.height(Money.isPositive(closing)) ?: 0.0)
 
     /** The rows each page holds, for rows of these [heights]; the last page carries rows beside the closing box. */
     fun layoutPages(heights: List<Double>): List<IntRange> {
@@ -153,6 +175,7 @@ class StatementPrint(
     // The phone's statement's green and gold (Marhala 4, part 7: it was navy here).
     private val navy = PhoneSheet.BAND
     private val gold = PhoneSheet.GOLD
+    private val goldSoft = Color(0xF1, 0xDF, 0xA8)
     private val red = Color(0xA3, 0x2D, 0x2D)
     private val green = Color(0x0A, 0x5A, 0x44)
     private val muted = Color(0x6B, 0x6B, 0x66)
@@ -215,13 +238,28 @@ class StatementPrint(
             margin + tile + 12.0
         } ?: margin
         g.color = Color.WHITE
+        // The closing figure is the whole account today: the sheet says which day that was.
+        val made = words.text(W.pdf_stmt_made_on, Format.dateOnly(madeAt))
+        g.font = Font(PrintFonts.family, Font.PLAIN, 8)
+        val madeW = PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(made))
+        g.color = goldSoft
+        g.text(made, pageW - margin, 28.0, end = true)
+        g.color = Color.WHITE
+        // With the shop's address and phone under them the two lines stand a little higher.
+        val at = listOfNotNull(reach?.address, reach?.phone?.let { Format.ltr(it) }).dotted("  \u00b7  ")
+        val lift = if (at.isEmpty()) 0.0 else 4.0
         g.font = Font(PrintFonts.family, Font.BOLD, 18)
-        g.text(PrintFonts.fit(g, shopName, pageW - margin - nameX), nameX, 32.0)
+        g.text(PrintFonts.fit(g, shopName, pageW - margin - nameX - madeW - 14), nameX, 32.0 - lift)
         g.font = Font(PrintFonts.family, Font.PLAIN, 11)
         val phone = partyPhone?.takeIf { it.isNotBlank() && it != partyName }
         // The number is never what is cut: the name gives way to it.
         val phonePart = phone?.let { "  ·  " + Format.ltr(it) } ?: ""
-        g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_title, Format.isolate(partyName)), pageW - margin - nameX - PrintFonts.width(g, phonePart)) + phonePart, nameX, 54.0)
+        g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_title, Format.isolate(partyName)), pageW - margin - nameX - PrintFonts.width(g, phonePart)) + phonePart, nameX, 54.0 - lift * 1.5)
+        if (at.isNotEmpty()) {
+            g.color = goldSoft
+            g.font = Font(PrintFonts.family, Font.PLAIN, 9)
+            g.text(PrintFonts.fit(g, at, pageW - margin - nameX), nameX, 68.0)
+        }
 
         var y = 96.0
         if (first) {
@@ -237,24 +275,35 @@ class StatementPrint(
             g.text(period, margin, y)
             if (pageCount() > 1) g.text(words.text(W.pdf_stmt_page, 1, pageCount()), pageW - margin, y, end = true)
             y += 12.0
-            // What was given and what was paid, in the table's own colours.
-            val gap = 10.0
-            val boxW = (pageW - 2 * margin - gap) / 2
+            // Where the account stood, what was given, what was paid, and where it stands: the phone's four boxes.
+            val gap = 8.0
+            val boxW = (pageW - 2 * margin - 3 * gap) / 4
             fun box(index: Int, label: String, value: String, tint: Color, ink: Color) {
                 val start = margin + index * (boxW + gap)
                 val left = if (rtl) pageW - start - boxW else start
                 g.color = tint
                 g.fillRoundRect(left.toInt(), y.toInt(), boxW.toInt(), 42, 10, 10)
-                g.color = ink
+                g.color = if (ink == Color.BLACK) line else ink
                 g.stroke = BasicStroke(1f)
                 g.drawRoundRect(left.toInt(), y.toInt(), boxW.toInt(), 42, 10, 10)
                 g.font = Font(PrintFonts.family, Font.PLAIN, 9)
-                g.text(label, start + 10, y + 15)
-                g.font = Font(PrintFonts.family, Font.BOLD, 14)
-                g.text(value, start + 10, y + 34)
+                g.color = ink
+                g.text(PrintFonts.fit(g, label, boxW - 16), start + 8, y + 15)
+                g.font = Font(PrintFonts.family, Font.BOLD, 13)
+                // A long figure comes down in size, never past its box.
+                val w = PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(value))
+                if (w > boxW - 16) g.font = g.font.deriveFont((13 * (boxW - 16) / w).toFloat().coerceAtLeast(7f))
+                g.text(value, start + 8, y + 34)
             }
-            box(0, words.text(if (isCustomer) W.pdf_stmt_total_taken else W.pdf_stmt_paid_to_you), Format.money(totalGave), Color(0xFD, 0xEC, 0xEA), red)
-            box(1, words.text(if (isCustomer) W.pdf_stmt_total_paid else W.pdf_stmt_you_supplied), Format.money(totalGot), Color(0xEA, 0xF7, 0xEF), green)
+            box(0, words.text(W.pdf_stmt_opening), Format.signedIfNegative(opening), Color.WHITE, Color.BLACK)
+            box(1, words.text(if (isCustomer) W.pdf_stmt_total_taken else W.pdf_stmt_paid_to_you), Format.money(totalGave), Color(0xFD, 0xEC, 0xEA), red)
+            box(2, words.text(if (isCustomer) W.pdf_stmt_total_paid else W.pdf_stmt_you_supplied), Format.money(totalGot), Color(0xEA, 0xF7, 0xEF), green)
+            box(3, words.text(when {
+                Money.isPositive(closing) -> W.pdf_stmt_still_to_pay
+                Money.isNegative(closing) -> W.pdf_stmt_you_will_receive
+                else -> W.pdf_stmt_settled_short
+            }), Format.money(kotlin.math.abs(closing)), if (Money.isPositive(closing)) Color(0xFD, 0xEC, 0xEA) else Color(0xEA, 0xF7, 0xEF),
+                if (Money.isPositive(closing)) red else green)
             y += 60.0
         } else {
             g.color = muted
@@ -339,26 +388,59 @@ class StatementPrint(
             // Room for that line always (CLOSING_H), so a page holds the same rows either way.
             y += 14
             g.color = navy
-            g.fillRect(margin.toInt(), y.toInt(), (pageW - 2 * margin).toInt(), 52)
+            val barW = pageW - 2 * margin - (if (payLines.isEmpty()) 0.0 else PAY_W + 12)
+            g.fillRect(leftOf(margin, barW).toInt(), y.toInt(), barW.toInt(), barH.toInt())
             g.color = gold
-            g.fillRect((if (rtl) pageW - margin - 4 else margin).toInt(), y.toInt(), 4, 52)
+            g.fillRect(leftOf(margin, 4.0).toInt(), y.toInt(), 4, barH.toInt())
             val label = when {
+                owes -> words.text(W.pdf_stmt_amount_still_to_pay)
                 Money.isPositive(closing) -> words.text(W.pdf_stmt_you_will_pay)
                 Money.isNegative(closing) -> words.text(W.pdf_stmt_you_will_receive)
                 else -> words.text(W.pdf_stmt_settled)
             }
             g.font = Font(PrintFonts.family, Font.PLAIN, 11)
-            g.text(label, margin + 16, y + 20)
+            g.text(PrintFonts.fit(g, label, barW - 24), margin + 16, y + 20)
             g.color = Color.WHITE
             g.font = Font(PrintFonts.family, Font.BOLD, 18)
             g.text(Format.money(closing), margin + 16, y + 43)
-            marks?.let { drawMarks(g, it, y + 52) }
+            dueDay?.let {
+                g.color = goldSoft
+                g.font = Font(PrintFonts.family, Font.PLAIN, 9)
+                g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_pay_by, Format.dateOnly(it)), barW - 24), margin + 16, y + 57)
+            }
+            if (payLines.isNotEmpty()) drawHowToPay(g, y)
+            y += payH
+            reach?.phone?.let {
+                g.color = muted
+                g.font = Font(PrintFonts.family, Font.PLAIN, 8)
+                g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_query, Format.ltr(it)), pageW - 2 * margin), margin, y + 14)
+                y += askH
+            }
+            marks?.let { drawMarks(g, it, y) }
         }
         return Printable.PAGE_EXISTS
     }
 
     /** Where something [w] wide lands on the paper when it starts [x] points from the start side. */
     private fun leftOf(x: Double, w: Double): Double = if (rtl) pageW - x - w else x
+
+    /** The bank, IBAN and wallet in a box beside the closing bar, with the number to quote. A name may be cut, a number only gets smaller. */
+    private fun drawHowToPay(g: Graphics2D, top: Double) {
+        val start = pageW - margin - PAY_W
+        g.color = line
+        g.stroke = BasicStroke(1f)
+        g.drawRoundRect(leftOf(start, PAY_W).toInt(), top.toInt(), PAY_W.toInt(), payH.toInt(), 8, 8)
+        g.color = navy
+        g.font = Font(PrintFonts.family, Font.BOLD, 8)
+        g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_how_to_pay), PAY_W - 16), start + 8, top + 13)
+        g.color = Color.BLACK
+        payLines.forEachIndexed { i, (said, number) ->
+            g.font = Font(PrintFonts.family, Font.PLAIN, 8)
+            val w = PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(said))
+            if (number && w > PAY_W - 16) g.font = g.font.deriveFont((8 * (PAY_W - 16) / w).toFloat())
+            g.text(if (number) said else PrintFonts.fit(g, said, PAY_W - 16), start + 8, top + 13 + PAY_LINE * (i + 1))
+        }
+    }
 
     /** The QR with the sum beside it, then the signature with the seal before it, or the seal alone: the phone's closing block. */
     private fun drawMarks(g: Graphics2D, m: StatementMarks, under: Double) {
@@ -440,6 +522,10 @@ class StatementPrint(
         fun rowHeight(lines: Int): Double = ROW_H + DETAIL_H * (lines - 1).coerceAtLeast(0)
         /** The closing box under the last row: 8 pt of space, the period's last balance (14 pt) and the 52 pt box. */
         const val CLOSING_H = 74.0
+        private const val BAR_H = 52.0
+        /** "How to pay": the box's width and the distance between its lines. */
+        private const val PAY_W = 200.0
+        private const val PAY_LINE = 12.0
 
         /**
          * Any sheet the owner asked for (a statement, an invoice, a report): opened in the

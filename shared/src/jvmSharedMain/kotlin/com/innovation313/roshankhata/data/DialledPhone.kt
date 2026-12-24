@@ -10,9 +10,15 @@ object DialledPhone {
     fun full(typed: String, code: String): String? {
         val text = typed.trim()
         val digits = text.filter { it in '0'..'9' }
-        // Eleven and more: no country's own number is that long without its 0, and a ten-digit Indian mobile may start with 91.
-        if (digits.startsWith(code) && digits.length >= 11 && digits.length - code.length >= 8) return "+$text"
+        if (hasCode(digits, code)) return "+$text"
         val national = text.removePrefix("0").trimStart()
         return if (national.isEmpty()) null else "+$code $national"
     }
+
+    /**
+     * Whether [digits] already start with the country's [code]. Eleven and more: no country's own number is that long without
+     * its 0, and a ten-digit Indian mobile may start with 91.
+     */
+    fun hasCode(digits: String, code: String): Boolean =
+        code.isNotEmpty() && digits.startsWith(code) && digits.length >= 11 && digits.length - code.length >= 8
 }

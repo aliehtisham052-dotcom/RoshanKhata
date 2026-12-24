@@ -17,19 +17,23 @@ object PartyNote {
     /** The longest note kept. */
     const val MAX = 500
 
-    /** What the owner typed, trimmed and cut to [MAX]; null for nothing. */
-    fun clean(typed: String?): String? =
-        typed?.trim()?.take(MAX)?.trim()?.ifEmpty { null }
+    /** The longest note this person's form takes: [MAX], or as long as what two merged records left him with ([join]). */
+    fun limit(stored: String?): Int = maxOf(MAX, stored?.length ?: 0)
+
+    /** What the owner typed, trimmed and cut to [limit] of what is [stored]; null for nothing. */
+    fun clean(typed: String?, stored: String? = null): String? =
+        typed?.trim()?.take(limit(stored))?.trim()?.ifEmpty { null }
 
     /**
      * Two customers merged into one ([KhataDao.mergeParty]): the kept one's note, then the merged-away one's on its
-     * own line — nothing the owner wrote about either is lost. A note the kept one already holds is not repeated.
+     * own line — nothing the owner wrote about either is lost, so the two whole ones may pass [MAX] (BC-3164: the
+     * second was cut at 500). A note the kept one already holds is not repeated.
      */
     fun join(kept: String?, merged: String?): String? {
-        val a = clean(kept)
-        val b = clean(merged) ?: return a
+        val a = clean(kept, kept)
+        val b = clean(merged, merged) ?: return a
         if (a == null) return b
         if (a.contains(b, ignoreCase = true)) return a
-        return clean(a + "\n" + b)
+        return a + "\n" + b
     }
 }

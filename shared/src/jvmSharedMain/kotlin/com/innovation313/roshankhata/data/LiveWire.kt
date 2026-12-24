@@ -76,6 +76,8 @@ object LiveWire {
     private const val AT_ONCE = 4
     const val OK: Int = 1
     const val BAD: Int = 2
+    /** A pairing refused because the two run different versions; the refuser's own schema follows (four bytes). An older app reads "refused". */
+    const val OTHER_VERSION: Int = 5
 
     /** A round's refusal when the other device does not speak this version's wire (24 Nov 2026): both must be updated. */
     const val WIRE_OTHER = "protocol wire"
@@ -328,6 +330,8 @@ object LiveWire {
         /** [code]: the pairing's code, for the owner to see on both screens ([pairCode]); null without a pair id. */
         data class Taken(val host: String, val code: String? = null) : Sent
         object Refused : Sent
+        /** The other device runs another version of the app: [why] is its own number ("schema 48"), as [LiveWhy.skewText] reads it. */
+        data class OtherVersion(val why: String) : Sent
         object Unreachable : Sent
     }
 
@@ -345,13 +349,36 @@ object LiveWire {
             socket.use { s ->
                 s.soTimeout = readMs
                 val out = DataOutputStream(s.getOutputStream().buffered(1 shl 16))
-                out.write(PAIR)
-                backup.inputStream().buffered(1 shl 16).use { body -> SealedChunks.write(out, WifiSync.chunkKey(invite.secret), PAIR, head, body) }
-                val answer = s.getInputStream().read()
-                return if (answer == OK) Sent.Taken(host, offer.pair?.let { pairCode(invite.secret, it) }) else Sent.Refused
+                val input = s.getInputStream()
+                // The refuser speaks before the book is through, and reads no more of it: its word is looked for as the book
+                // goes out. A book over 64 KB was written on into a closed connection, and the owner read "backup failed"
+                // instead of "refused" (24 Dec 2026, BC-3490).
+                try {
+                    out.write(PAIR)
+                    backup.inputStream().buffered(1 shl 16).use { body ->
+                        SealedChunks.write(out, WifiSync.chunkKey(invite.secret), PAIR, head, Until(body) { input.available() > 0 }) { }
+                    }
+                } catch (e: Answered) {
+                } catch (e: IOException) {
+                    // Closed on this side of the answer: what it said may still be there to read.
+                }
+                val answer = try { input.read() } catch (e: IOException) { -1 }
+                return when (answer) {
+                    OK -> Sent.Taken(host, offer.pair?.let { pairCode(invite.secret, it) })
+                    OTHER_VERSION -> Sent.OtherVersion(try { "schema " + DataInputStream(input).readInt() } catch (e: IOException) { WIRE_OTHER })
+                    BAD -> Sent.Refused
+                    // The connection broke with nothing said.
+                    else -> Sent.Unreachable
+                }
             }
         }
         return Sent.Unreachable
+    }
+
+    /** [answered] says the other side has spoken: the rest of the body is not sent. */
+    private class Answered : IOException("answered")
+    private class Until(from: java.io.InputStream, private val answered: () -> Boolean) : java.io.FilterInputStream(from) {
+        override fun read(b: ByteArray, off: Int, len: Int): Int { if (answered()) throw Answered(); return super.read(b, off, len) }
     }
 
     // ------------------------------------------------------------ a book given
@@ -372,6 +399,8 @@ object LiveWire {
         data class Got(val offer: Offer, val host: String) : Given
         /** The device answered but gave nothing (another code, a code already used, the book could not be made). */
         object Refused : Given
+        /** The device runs another version of the app: [why] is its number, as [LiveWhy.skewText] reads it. */
+        data class OtherVersion(val why: String) : Given
         object Unreachable : Given
     }
 
@@ -404,7 +433,7 @@ object LiveWire {
                     val pair = head?.pair
                     if (head == null || pair == null || r.done) return Given.Refused
                     // A device on another schema cannot sync with this one: its book is not taken (the giver is told BAD).
-                    if (!head.sameSchema) { out.write(BAD); out.flush(); return Given.Refused }
+                    if (!head.sameSchema) { out.write(BAD); out.flush(); return Given.OtherVersion("schema ${head.schema}") }
                     if (!r.readTo(file, MAX_BYTES.toLong())) return Given.Refused
                     val offer = head.withFile(file).withCode(pairCode(invite.secret, pair))
                     kept = try { accept(offer) } catch (e: Exception) { false }
@@ -531,7 +560,7 @@ object LiveWire {
                     if (head == null) { refuse(it, out); return@use }
                     // A phone on another schema cannot sync with this book however it is paired (LiveSync.skewOf): refused
                     // here, before its book is read or the owner is asked to replace anything.
-                    if (!head.sameSchema) { refuse(it, out); return@use }
+                    if (!head.sameSchema) { refuse(it, out, version = true); return@use }
                     // The sender holds the code's secret: its book is read now, a record at a time, onto the disk.
                     it.soTimeout = 60_000
                     val f = java.io.File.createTempFile("rk-pair-", ".part", spool?.apply { mkdirs() })
@@ -612,13 +641,15 @@ object LiveWire {
      * [BAD], then a moment for the other side to read it and close first: a little of what it still sends is read
      * and dropped (closing with bytes unread resets the connection, and the answer could be lost with it).
      */
-    private fun refuse(s: Socket, out: DataOutputStream) {
-        out.write(BAD); out.flush()
+    private fun refuse(s: Socket, out: DataOutputStream, version: Boolean = false) {
+        if (version) { out.write(OTHER_VERSION); out.writeInt(KHATA_DB_VERSION) } else out.write(BAD)
+        out.flush()
         try {
             s.soTimeout = 1000
             val input = s.getInputStream()
             val buf = ByteArray(4096)
-            var left = 64 * 1024
+            // A phone from before writes its whole book without looking: enough of it is read for the word to reach it.
+            var left = 4 * 1024 * 1024
             val until = System.currentTimeMillis() + 3000
             while (left > 0 && System.currentTimeMillis() < until) {
                 val n = input.read(buf, 0, minOf(buf.size, left))

@@ -73,6 +73,8 @@ object LiveSync {
     const val OFF_STOPPED = "stopped"
     /** The book was replaced by a restore, or went back to an older copy: the devices must be joined again. */
     const val OFF_RESTORED = "restored"
+    /** A pairing the other device never said yes to was given up, and nothing synced before it (R3b-13). */
+    const val OFF_NOT_ACCEPTED = "not-accepted"
 
     // ---------------------------------------------------------------- tables
 

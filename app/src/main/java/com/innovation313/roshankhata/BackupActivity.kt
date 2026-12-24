@@ -157,6 +157,9 @@ class BackupActivity : BaseActivity() {
         // A phone may take a shop's book from another phone (23 Oct 2026): it shows the code, the other scans it.
         findViewById<MaterialButton>(R.id.btnLiveReceive).setOnClickListener { showReceive() }
         // The relay on the internet: the owner's choice for the book (one switch for both devices), off until then.
+        // Both ask the owner at a tap, so neither is set back to "on" by Android's saved state after the phone is turned
+        // (24 Dec 2026, R3a-07): the listener took that for his tap and asked the PIN at every turn. The book sets them.
+        for (id in listOf(R.id.switchLiveRelay, R.id.switchSeal)) findViewById<View>(id).isSaveEnabled = false
         findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchLiveRelay).setOnCheckedChangeListener { b, on ->
             if (showingRelay) return@setOnCheckedChangeListener
             if (on) {
@@ -723,11 +726,14 @@ class BackupActivity : BaseActivity() {
         motion.start()
 
         lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
+            val app = applicationContext
+            // On the app's own scope (24 Dec 2026, R3a-08): leaving the screen let the file be made and nothing after it, so the
+            // backup was never recorded. Only the words wait for the screen.
+            val result = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
                 // Streamed to one cache file, then copied (P6, 7 Oct): the
                 // book is never held in memory as a string, however big.
                 val plain = try {
-                    Backup.exportToCache(this@BackupActivity, dao, progress = { pct ->
+                    Backup.exportToCache(app, dao, progress = { pct ->
                         runOnUiThread { if (!isFinishing && !isDestroyed) motion.progress(pct) }
                     })
                 } catch (e: Exception) { null }
@@ -737,38 +743,40 @@ class BackupActivity : BaseActivity() {
                 var unavailable = false
                 // Read back before it is called a backup (22 Dec 2026, B-02), with the reading a restore makes.
                 val readable = plain?.let { Backup.readsBack(it) } ?: true
-                val shop = Businesses.active(this@BackupActivity).id
-                if (plain != null) com.innovation313.roshankhata.data.BackupMarks.readBack(this@BackupActivity, shop, readable)
+                val shop = Businesses.active(app).id
+                if (plain != null) com.innovation313.roshankhata.data.BackupMarks.readBack(app, shop, readable)
                 val shareFile = plain?.let { p ->
                     if (!readable) { p.delete(); return@let null }
                     try {
-                        Backup.lockedCopy(this@BackupActivity, p, com.innovation313.roshankhata.data.BackupProtection.Way.DOWNLOADS)?.also { p.delete() } ?: p
+                        Backup.lockedCopy(app, p, com.innovation313.roshankhata.data.BackupProtection.Way.DOWNLOADS)?.also { p.delete() } ?: p
                     } catch (e: com.innovation313.roshankhata.data.BackupPassword.Unavailable) {
                         p.delete(); unavailable = true; null
                     } catch (e: Exception) {
                         p.delete(); null
                     }
                 }
-                val downloadPath = shareFile?.let { Backup.saveToDownloads(this@BackupActivity, it) }
-                shareFile?.let { Backup.writeInternalCopy(this@BackupActivity, it) }
+                val downloadPath = shareFile?.let { Backup.saveToDownloads(app, it) }
+                // Said to be saved only when one of the two was (24 Dec 2026, R3a-03): on a full phone neither was written, the
+                // dialog said "saved inside Roshan Khata", and the weekly reminder and the Drive backup were put off for it.
+                val inside = shareFile?.let { Backup.writeInternalCopy(app, it) }
+                val saved = downloadPath != null || inside != null
+                // A successful backup clears the home-screen reminder.
+                if (saved) BackupReminder.recordBackupOf(app, shop) else shareFile?.delete()
 
                 val why = if (!readable) R.string.backup_unreadable_body else if (unavailable) R.string.backup_pw_unavailable else R.string.backup_failed
-                Triple(downloadPath, shareFile, why)
-            }
+                Triple(downloadPath, shareFile.takeIf { saved }, why)
+            }.await()
 
             val (downloadPath, shareFile, why) = result
             val locked = shareFile != null && com.innovation313.roshankhata.data.BackupSeal.isSealed(shareFile)
 
-            if (downloadPath == null && shareFile == null) {
+            if (shareFile == null) {
                 backingUp = false
                 motion.failed()
                 if (why == R.string.backup_unreadable_body) sayUnreadable()
                 else Toast.makeText(this@BackupActivity, why, Toast.LENGTH_LONG).show()
                 return@launch
             }
-
-            // A successful backup clears the home-screen reminder.
-            com.innovation313.roshankhata.data.BackupReminder.recordBackup(this@BackupActivity)
 
             // The ring closes into its check first, then: tell the owner exactly where it went. "Backup
             // created" is useless if they cannot then find the thing.
@@ -1133,6 +1141,7 @@ class BackupActivity : BaseActivity() {
                 is LiveWire.Sent.Taken -> getString(if (invite.phone) R.string.live_sent_phone else R.string.live_sent) +
                     (sent.code?.let { "\n\n" + getString(R.string.live_pair_code, it) } ?: "")
                 LiveWire.Sent.Refused -> getString(R.string.wifi_send_refused)
+                is LiveWire.Sent.OtherVersion -> liveWhy(sent.why)
                 LiveWire.Sent.Unreachable -> getString(R.string.wifi_send_unreachable)
             }
             MaterialAlertDialogBuilder(this@BackupActivity)
@@ -1318,8 +1327,11 @@ class BackupActivity : BaseActivity() {
                 is com.innovation313.roshankhata.data.LiveReceive.Pulled.Got -> confirmReceive(receive, pulled.arrived)
                 else -> {
                     receive.close()
-                    val why = if (pulled == com.innovation313.roshankhata.data.LiveReceive.Pulled.Unreachable) R.string.live_receive_pc_unreachable
-                        else R.string.live_receive_pc_refused
+                    val why = when (pulled) {
+                        com.innovation313.roshankhata.data.LiveReceive.Pulled.Unreachable -> getString(R.string.live_receive_pc_unreachable)
+                        is com.innovation313.roshankhata.data.LiveReceive.Pulled.OtherVersion -> liveWhy(pulled.why)
+                        else -> getString(R.string.live_receive_pc_refused)
+                    }
                     MaterialAlertDialogBuilder(this@BackupActivity).setTitle(R.string.live_receive).setMessage(why)
                         .setPositiveButton(R.string.ok, null).show()
                 }
@@ -1658,7 +1670,8 @@ class BackupActivity : BaseActivity() {
                     // This book as it stands, kept first (Daily copies), so the merge can be undone;
                     // nothing is merged unless it was.
                     if (!com.innovation313.roshankhata.data.Snapshots.keepNow(this@BackupActivity)) error(getString(R.string.restore_keep_failed))
-                    dao.mergeBook(data, shop)
+                    // Today's copy is made again of the joined book: until then it lacked the merged rows (R3a-19).
+                    dao.mergeBook(data, shop).also { com.innovation313.roshankhata.data.Snapshots.refreshToday(applicationContext) }
                 }
             }.await()
             if (isFinishing) return@launch
@@ -1724,9 +1737,10 @@ class BackupActivity : BaseActivity() {
                         // From Drive (23 Oct 2026, the review): this phone now stands on that shop's backup, so
                         // its next upload continues it instead of being asked about "another phone's" file.
                         // Bookkeeping only: the book is already back, so a slip here is not a failed restore.
-                        if (drive != null && Businesses.active(appContext).id == drive.biz.id) runCatching {
-                            BackupReminder.recordBackupOf(appContext, drive.biz.id)
-                            DriveBackup.rememberSeen(appContext, drive.biz.modifiedAt, drive.biz.id)
+                        if (drive != null && DriveBackup.isOwnNumber(appContext, Businesses.active(appContext).id, drive.biz.id)) runCatching {
+                            val shop = Businesses.active(appContext).id
+                            DriveBackup.recordSent(appContext, shop)
+                            DriveBackup.rememberSeen(appContext, drive.biz.modifiedAt, shop)
                         }
                     }
                     kept
@@ -1846,15 +1860,15 @@ class BackupActivity : BaseActivity() {
      * stayed on the relays with no phone left to refuse them. Said, with the choice to try again or erase all the same;
      * nothing is erased before one of them.
      */
-    private fun endSharingThenErase() {
+    private fun endSharingThenErase(before: Businesses.SharingEnd? = null) {
         lifecycleScope.launch {
-            val left = withContext(Dispatchers.IO) { Businesses.endSharingEverywhere(applicationContext) }
+            val end = withContext(Dispatchers.IO) { Businesses.endSharingEverywhere(applicationContext).after(before) }
             if (isFinishing || isDestroyed) return@launch
-            if (left.isEmpty()) { eraseNow(); return@launch }
+            if (end.left.isEmpty()) { eraseNow(); return@launch }
             MaterialAlertDialogBuilder(this@BackupActivity)
                 .setTitle(R.string.erase_all_title)
-                .setMessage(getString(R.string.erase_sharing_left, left.joinToString(", ")))
-                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenErase() }
+                .setMessage(com.innovation313.roshankhata.ui.SharingWords.left(this@BackupActivity, end))
+                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenErase(end) }
                 .setPositiveButton(R.string.erase_all_button) { _, _ -> eraseNow() }
                 .setNeutralButton(R.string.cancel, null)
                 .show()
@@ -1953,13 +1967,19 @@ class BackupActivity : BaseActivity() {
         pickBackupFile.launch(arrayOf("*/*"))
     }
 
+    /** One of the app's own copies read; null, and said, when it does not fit in this phone's memory (R3a-09): the app closed. */
+    private suspend fun readOrTooBig(file: File, passwords: List<String>): Pair<BackupCodec.ImportResult, BackupCodec.ParsedBackup?>? = try {
+        withContext(Dispatchers.IO) { Backup.parseFile(file, passwords) }
+    } catch (e: OutOfMemoryError) {
+        Toast.makeText(this, R.string.wifi_take_too_big, Toast.LENGTH_LONG).show()
+        null
+    }
+
     private fun restoreFromFile(file: File, tries: Int = 0) {
         Toast.makeText(this, R.string.reading_backup, Toast.LENGTH_SHORT).show()
 
         lifecycleScope.launch {
-            val (result, data) = withContext(Dispatchers.IO) {
-                Backup.parseFile(file, backupPasswords())
-            }
+            val (result, data) = readOrTooBig(file, withContext(Dispatchers.IO) { backupPasswords() }) ?: return@launch
             lockedHint = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.BackupSeal.hintOf(file) }
             handleParseResult(result, data, tries = tries, again = { n -> restoreFromFile(file, n) })
         }
@@ -2196,20 +2216,19 @@ class BackupActivity : BaseActivity() {
         // for this and then reported no question appeared. He was right.
         offerAutoBackup()
 
-        // Show the connection itself the instant it happens -- don't make
-        // the owner wait on a network call just to see the email confirmed.
-        status.text = getString(R.string.drive_connected_never, name!!)
+        // The connection itself the instant it happens, with the backup this phone last saw there. "No cloud backup yet" is said
+        // only once Drive has answered so (24 Dec 2026, R3a-05): it stood here while Drive was asked, and for good without internet.
+        val known = DriveBackup.lastKnown(this)
+        status.text = if (known > 0L) getString(R.string.drive_connected, name!!, Format.dateTime(known)) else getString(R.string.drive_connected_plain, name!!)
 
-        // Then fetch the last-backup time in the background and refine the
-        // same line once it's known.
         lifecycleScope.launch {
-            val last = withContext(Dispatchers.IO) {
-                DriveBackup.lastBackupTime(this@BackupActivity, name!!)
-            }
-            status.text = if (last != null) {
-                getString(R.string.drive_connected, name, Format.dateTime(last))
-            } else {
-                getString(R.string.drive_connected_never, name)
+            val asked = DriveBackup.lastBackupTime(this@BackupActivity, name!!)
+            val last = asked.getOrNull()
+            status.text = when {
+                last != null -> getString(R.string.drive_connected, name, Format.dateTime(last))
+                asked.isSuccess -> getString(R.string.drive_connected_never, name)
+                known > 0L -> getString(R.string.drive_connected, name, Format.dateTime(known)) + "\n" + getString(R.string.drive_not_reached)
+                else -> getString(R.string.drive_connected_plain, name) + "\n" + getString(R.string.drive_not_reached)
             }
         }
     }
@@ -2247,9 +2266,22 @@ class BackupActivity : BaseActivity() {
 
     private suspend fun driveBackupNow(name: String, replaceOtherPhone: Boolean) {
         // The shop, once (23 Oct 2026, the review): everything below is about this one.
-        val shop = Businesses.active(this).id
-        val file = withContext(Dispatchers.IO) { Backup.exportToCache(this@BackupActivity, dao) }
-        val result = DriveBackup.backup(this, name, file, force = replaceOtherPhone, businessId = shop)
+        val app = applicationContext
+        val shop = Businesses.active(app).id
+        // The upload and its record on the app's own scope (24 Dec 2026, R3a-08): one that went through while the owner left the
+        // screen was never written down, and the next automatic one sent the whole book again.
+        val result = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
+            val file = Backup.exportToCache(app, dao)
+            DriveBackup.backup(app, name, file, force = replaceOtherPhone, businessId = shop).also {
+                // The book is safe on Drive from here: recorded before the photos, which may take long and may fail (22 Dec 2026,
+                // D-01). The owner's own backup also resets what the automatic one compares against (8 Nov 2026, C3), and earns
+                // the weekly nudge's silence.
+                if (it.isSuccess) {
+                    DriveBackup.recordSent(app, shop)
+                    DriveBackup.rememberCount(app, shop, dao.totalEntryCount())
+                }
+            }
+        }.await()
 
         if (result.isFailure) {
             val cause = result.exceptionOrNull()
@@ -2262,12 +2294,6 @@ class BackupActivity : BaseActivity() {
             } else sayDriveFailed(cause)
             return
         }
-
-        // The book is safe on Drive from here: recorded before the photos, which may take long and may fail (22 Dec 2026,
-        // D-01). The owner's own backup also resets what the automatic one compares against (8 Nov 2026, C3), and earns
-        // the weekly nudge's silence.
-        BackupReminder.recordBackupOf(this, shop)
-        DriveBackup.rememberCount(this, shop, dao.totalEntryCount())
 
         // Images ride separately, and only when the owner asked for them.
         // The text backup is already safe on Drive at this point; an image
@@ -2359,9 +2385,9 @@ class BackupActivity : BaseActivity() {
                 Digits.quantity(resources, R.plurals.drive_found_businesses, found.size, found.size),
                 choices,
                 secondary = ChoiceSheet.Action(getString(R.string.drive_restore_all)) {
-                    planDrive(account, found)
+                    planDrive(account, found, found.maxOf { it.id })
                 }
-            ) { which -> planDrive(account, listOf(found[which])) }
+            ) { which -> planDrive(account, listOf(found[which]), found.maxOf { it.id }) }
         }
     }
 
@@ -2400,14 +2426,14 @@ class BackupActivity : BaseActivity() {
         val ctx = applicationContext
         val file = DriveBackup.restoreByIdToFile(ctx, account, biz.backupFileId).getOrNull()
             ?: return DrivePlan(biz, label, null)
-        val (result, data) = Backup.parseFile(file, passwords)
+        val (result, data) = try { Backup.parseFile(file, passwords) } catch (e: OutOfMemoryError) { file.delete(); return DrivePlan(biz, label, null) }
         if (result !is BackupCodec.ImportResult.Ok || data == null) {
             file.delete()
             val why = (result as? BackupCodec.ImportResult.Failed)?.why
             val locked = why == BackupCodec.ImportResult.Why.LOCKED || why == BackupCodec.ImportResult.Why.WRONG_PASSWORD
             return DrivePlan(biz, label, null, locked = locked, wrong = why == BackupCodec.ImportResult.Why.WRONG_PASSWORD)
         }
-        val here = Businesses.list(ctx).firstOrNull { it.id == biz.id }
+        val here = DriveBackup.shopNumbered(ctx, biz.id)
             ?: return DrivePlan(biz, label, file)
         val hereName = Businesses.displayName(ctx, here)
         val differs = !biz.name.isNullOrBlank() && !hereName.isNullOrBlank() &&
@@ -2441,9 +2467,10 @@ class BackupActivity : BaseActivity() {
 
     /**
      * Read and weigh the chosen Drive shops, then ask. The open shop alone, replaced in place, takes
-     * the single restore's own question (figures, the wrong-shop line, live sync, Merge) and its photos.
+     * the single restore's own question (figures, the wrong-shop line, live sync, Merge) and its photos. [highest]: the
+     * highest number any shop bears on this Drive, chosen or not.
      */
-    private fun planDrive(account: String, businesses: List<DriveBackup.DriveBusiness>, tries: Int = 0) {
+    private fun planDrive(account: String, businesses: List<DriveBackup.DriveBusiness>, highest: Long, tries: Int = 0) {
         Toast.makeText(this, R.string.reading_backup, Toast.LENGTH_SHORT).show()
         val labels = businesses.map { biz -> biz.name ?: Digits.string(resources, R.string.business_numbered, biz.id) }
         lifecycleScope.launch {
@@ -2456,7 +2483,7 @@ class BackupActivity : BaseActivity() {
                 plans.forEach { it.file?.delete() }
                 lockedHint = null
                 // After the last try the copies are left, and said to be locked: no going round until Cancel.
-                if (!askOrGiveUp(tries) { planDrive(account, businesses, tries + 1) }) {
+                if (!askOrGiveUp(tries) { planDrive(account, businesses, highest, tries + 1) }) {
                     MaterialAlertDialogBuilder(this@BackupActivity)
                         .setTitle(R.string.backup_pw_ask_title)
                         .setMessage(getString(R.string.drive_restore_missed, plans.filter { it.locked }.joinToString("\n") { "• " + it.label }) +
@@ -2471,15 +2498,16 @@ class BackupActivity : BaseActivity() {
             if (one != null && oneFile != null && !one.asNew && one.hereId == Businesses.active(this@BackupActivity).id) {
                 // A big copy read a page at a time is read again from this file when it is restored (17 Nov 2026, L001):
                 // it stays, and the next Drive download's sweep takes it (an hour old), as one cut short is taken.
-                val (result, data) = withContext(Dispatchers.IO) { Backup.parseFile(oneFile, passwords).also { if (it.second?.paged == null) oneFile.delete() } }
+                val (result, data) = readOrTooBig(oneFile, passwords) ?: run { oneFile.delete(); return@launch }
+                if (data?.paged == null) oneFile.delete()
                 handleParseResult(result, data, DriveSource(account, one.biz), title = R.string.drive_section)
                 return@launch
             }
-            askDrivePlans(account, plans)
+            askDrivePlans(account, plans, highest)
         }
     }
 
-    private fun askDrivePlans(account: String, plans: List<DrivePlan>) {
+    private fun askDrivePlans(account: String, plans: List<DrivePlan>, highest: Long) {
         val ready = plans.filter { it.file != null }
         if (ready.isEmpty()) {
             MaterialAlertDialogBuilder(this)
@@ -2514,7 +2542,7 @@ class BackupActivity : BaseActivity() {
             .setTitle(if (anyLoss) R.string.restore_loss_title else R.string.restore_warning_title)
             .setMessage(message)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.restore_replace) { _, _ -> started = true; restoreAll(account, plans) }
+            .setPositiveButton(R.string.restore_replace) { _, _ -> started = true; restoreAll(account, plans, highest) }
             .setOnDismissListener { if (!started) plans.forEach { it.file?.delete() } }
         if (!anyLoss) { b.show(); return }
         // Work would be lost: the owner ticks that he understands before Replace works, as a single restore.
@@ -2538,8 +2566,12 @@ class BackupActivity : BaseActivity() {
      * On the app's own scope (23 Oct 2026, the review): a screen turned mid-restore used to stop it
      * half way, leave the phone on another shop and a syncing book paused. Only the summary waits for
      * the screen; with the screen gone the app is simply restarted on the shop it ends on.
+     *
+     * A shop that comes in as new gets a number above every one on this Drive ([highest]), and no book written in this run is
+     * written again (24 Dec 2026, R3a-01): the second shop got the number of the third, which was then restored over it, and
+     * both were ticked. One that fails leaves no empty shop behind (R3a-02, [Businesses.takeBack]).
      */
-    private fun restoreAll(account: String, plans: List<DrivePlan>) {
+    private fun restoreAll(account: String, plans: List<DrivePlan>, highest: Long) {
         // One step per shop, ticked once that shop's book is kept, replaced and its photos are back
         // (3 Nov 2026, the owner's mockup "Restore steps"); a shop that could not be restored gets its cross.
         val steps = com.innovation313.roshankhata.ui.RestoreSteps.show(
@@ -2555,15 +2587,24 @@ class BackupActivity : BaseActivity() {
             val done = mutableListOf<String>()
             val failed = mutableListOf<String>()
             val noPhotos = mutableListOf<String>()
+            val written = HashSet<Long>()
             for ((i, p) in plans.withIndex()) {
                 val file = p.file
                 if (file == null) { failed += p.label; steps.failed(i); continue }
                 steps.start(i)
+                val open = Businesses.active(app).id
+                var made: Long? = null
+                var replaced = false
                 try {
                     val (result, data) = Backup.parseFile(file, passwords)
                     if (result !is BackupCodec.ImportResult.Ok || data == null) { failed += p.label; steps.failed(i); continue }
-                    val target = if (p.asNew) Businesses.create(app, p.biz.name.orEmpty())
-                        else Businesses.ensure(app, p.biz.id, p.biz.name)
+                    val here = Businesses.list(app).map { it.id }.toSet()
+                    val target = when {
+                        p.asNew -> Businesses.create(app, p.biz.name.orEmpty(), above = highest)
+                        else -> Businesses.ensure(app, p.hereId ?: p.biz.id, p.biz.name)
+                    }
+                    if (target.id !in here) made = target.id
+                    if (!written.add(target.id)) { failed += p.label; steps.failed(i); continue }
                     Businesses.switchOffMain(app, target.id)
 
                     val liveDao = KhataDatabase.get(app).khataDao()
@@ -2574,6 +2615,7 @@ class BackupActivity : BaseActivity() {
                             .also { if (it) Backup.restore(app, liveDao, data) }
                     }.getOrDefault(false)
                     if (!kept) { failed += p.label; steps.failed(i); continue }
+                    replaced = true
 
                     // Images from the Drive shop's own archive, by its Drive number (23 Oct 2026, the
                     // review: a shop given a new number here took another shop's photos). A shop without
@@ -2587,21 +2629,22 @@ class BackupActivity : BaseActivity() {
 
                     // This phone now stands on that backup: its next upload continues it. Only when it
                     // is the same Drive file, which a shop given a new number here is not.
-                    if (target.id == p.biz.id) {
-                        BackupReminder.recordBackupOf(app, target.id)
+                    if (DriveBackup.isOwnNumber(app, target.id, p.biz.id)) {
+                        DriveBackup.recordSent(app, target.id)
                         DriveBackup.rememberSeen(app, p.biz.modifiedAt, target.id)
                     }
                     done += p.label
                     steps.done(i)
-                } catch (e: Exception) {
-                    failed += p.label
-                    steps.failed(i)
+                } catch (e: Throwable) {
+                    // Out of memory over a big copy too (R3a-09). After the replace the book is back: only what came after it failed.
+                    if (replaced) { done += p.label; noPhotos += p.label; steps.done(i) } else { failed += p.label; steps.failed(i) }
                 } finally {
                     file.delete()
+                    if (!replaced) made?.let { shop -> runCatching { Businesses.takeBack(app, shop, open) }.onFailure { com.innovation313.roshankhata.data.CrashLog.record(app, it) } }
                 }
             }
-            // Several shops: back to the one that was open. One shop: stay on it, it is what was asked for.
-            if (plans.size > 1 && Businesses.list(app).any { it.id == startId } && Businesses.active(app).id != startId) {
+            // Several shops, or none that came back: back to the one that was open. One shop: stay on it, it is what was asked for.
+            if ((plans.size > 1 || done.isEmpty()) && Businesses.list(app).any { it.id == startId } && Businesses.active(app).id != startId) {
                 Businesses.switchOffMain(app, startId)
             }
 

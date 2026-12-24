@@ -129,6 +129,8 @@ object PdfShare {
      * Everything built sight-unseen keeps going through [present].
      */
     fun shareDirect(context: Context, file: File) {
+        // Its seal is not one to play when some other paper opens next (R7b-24: an inspector's report, which has none, was stamped).
+        com.innovation313.roshankhata.data.SealMark.clear()
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file
         )
@@ -136,20 +138,7 @@ object PdfShare {
     }
 
     /**
-     * Open [file] straight in the phone's PDF viewer — no dialog in between.
-     *
-     * [present] already offers Open, but it offers Share alongside it, and a
-     * screen that has its own Share button would then show Share twice and
-     * make the owner choose a path to a path. A Preview BUTTON should do one
-     * thing, so this is that one thing: Preview, Download and Share sit side
-     * by side, each doing exactly what it says.
-     *
-     * If the phone has no PDF viewer the owner is told so plainly. Falling
-     * back to the share sheet here would be wrong — they asked to read the
-     * document, not to send it somewhere.
-     */
-    /**
-     * Shows the PDF inside the app (10 Nov 2026): it went to another app, whose own share button made Preview
+     * Shows the PDF inside the app, with no dialog in between, for a screen that has its own Share button (10 Nov 2026): it went to another app, whose own share button made Preview
      * and Share look like one thing. That app is still one tap away there ([openElsewhere]).
      */
     fun open(
@@ -177,10 +166,8 @@ object PdfShare {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         // Caught on the actual failure rather than checked with
-        // resolveActivity(), for the reason spelled out in present(): under
-        // Android 11 package visibility that check returns null even when a
-        // viewer exists, and acting on that wrong null is what once made
-        // Open behave as Share.
+        // resolveActivity(): under Android 11 package visibility that check
+        // returns null even when a viewer exists.
         try {
             context.startActivity(view)
         } catch (e: android.content.ActivityNotFoundException) {

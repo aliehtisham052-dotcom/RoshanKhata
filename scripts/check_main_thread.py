@@ -91,7 +91,7 @@ ALLOWED = {
         (1, "the news wait's check lambda: runs under runInterruptible on Dispatchers.IO, never on main"),
     (P + "ui/HudhudChirpPlayer.kt", "hold"):
         (1, "the bird call's worker executor holds the track open until it has played; never the main thread"),
-    (P + "ui/ReceiptPrinter.kt", "send"):
+    (P + "ui/ReceiptPrinter.kt", "sendNow"):
         (2, "Bluetooth writes paced for a slow printer; documented and called only from the print thread on IO"),
 }
 
@@ -106,6 +106,9 @@ WAITS = {
         (1, "(the nearest `fun` above the line is the listener's onFailure; the wait is in open()) the live line's "
             "handshake wait, 15 s bound; LiveLines.openLine is reached only from the live runner's own IO "
             "scope (the audit: live sync on its own IO scope)"),
+    (P + "data/EraseAll.kt", "wipe"):
+        (2, "the erase must see WorkManager's jobs gone before it deletes and restarts; 5 s bound each; its one caller "
+            "(BackupActivity) runs it inside withContext(Dispatchers.IO)"),
 }
 
 # (file, function) -> (most commit() hits, why it is safe there)

@@ -342,12 +342,14 @@ object LiveCloud {
     suspend fun round(
         sql: SyncSql, http: Http = plain, relay: String? = base, now: Long = System.currentTimeMillis(),
         tag: String = "", send: Boolean = true, useLines: Boolean = true,
+        /** The last round after the owner switched the relay off ([farewell]): the switch itself is what it carries. */
+        parting: Boolean = false,
         // Last, so a caller's trailing { } is this (22 Oct 2026: put before tag and send, the tests' { false } became send).
         halted: () -> Boolean = { LiveControl.halted() }
     ): Result {
         val root = relay?.trimEnd('/') ?: return Result.Off
         val id = LiveSync.identity(sql) ?: return Result.Off
-        if (!allowed(sql)) return Result.Off
+        if (!parting && !allowed(sql)) return Result.Off
         if (halted()) return Result.Halted
         val peers = LiveSync.state(sql).peers
         // No other device yet, but a book given to a phone waits for its word, which comes only through here (a
@@ -441,6 +443,7 @@ object LiveCloud {
             var parcelTo = 0L
             var parcelMore = false
             var parcelCount = 0
+            var tooBig = false
             if (send && (last > posted || acksNow != acksTold || needNow != needTold || heartbeat)) {
                 // Kept under the relay's own limit: a page of long rows goes as several smaller ones
                 // (22 Oct 2026, the review: a page over 1 MB was refused and sent again, unchanged, for ever).
@@ -456,7 +459,10 @@ object LiveCloud {
                     msg = try { message(sql, posted, page) } catch (e: LiveSync.Lost) { return lost(e) } ?: return Result.Off
                     s = LiveWire.seal(id.key, msg.toString().toByteArray(Charsets.UTF_8), LiveWire.Road.RELAY)
                 }
-                sealed = s
+                // One record longer than any relay takes: not sent again and again to be refused. The others' messages are still
+                // read, and the round says why; the WiFi carries it (R3b-11).
+                if (s.size > MAX_SEND) tooBig = true
+                sealed = s.takeIf { !tooBig }
                 val parcel = msg.getJSONObject("parcel")
                 parcelTo = parcel.getLong("to")
                 parcelCount = parcel.optJSONArray("c")?.length() ?: 0
@@ -580,6 +586,7 @@ object LiveCloud {
             }
             if (took == 0 && refusedWhy != null) return Result.Refused(refusedWhy!!)
             if (full != null) return Result.Refused(full)
+            if (tooBig) return Result.Refused("too-big")
             if (!oneCall && sealed != null) {
                 val (sc, so) = call("POST", "send", sealed, "application/octet-stream")
                 if (sc != 200) return Result.Refused(so?.optString("why") ?: "send $sc")
@@ -676,8 +683,52 @@ object LiveCloud {
         if (halted()) return Result.Halted
         val id = LiveSync.identity(sql)
         val lock = rounds.getOrPut(id?.book ?: "") { Mutex() }
-        return lock.withLock { roundAllLocked(sql, http, roads, now, id, readOthers) }
+        return lock.withLock {
+            if (id != null) farewell(sql, http, roads, now, id)
+            roundAllLocked(sql, http, roads, now, id, readOthers)
+        }
     }
+
+    private const val PARTING_AGAIN_MS = 10 * 60_000L
+    private const val PARTING_FOR_MS = 7 * 24 * 60 * 60_000L // as long as a relay keeps a parcel: 24 h on purpose
+    private const val PARTING_PAGES = 40
+
+    /**
+     * "One switch for both devices", also when it goes OFF (24 Dec 2026, BC-3492): the change stayed on the device it was
+     * made on, for its own relay rounds ended with it, and the shop's computer went on leaving parcels, its box still
+     * ticked, until the two met on one WiFi. Now this device says what it still has to say, the switch among it, in one last
+     * round on each relay it was using, and only then falls silent. The relay is not told that the device leaves: that
+     * would take away the very parcel just left. Not reached: tried again every ten minutes, for a week.
+     */
+    private suspend fun farewell(sql: SyncSql, http: Http, roads: List<Road>, now: Long, id: LiveSync.Identity) {
+        val key = k("parting", id.book)
+        val said = getMeta(sql, key).orEmpty()
+        if (allowed(sql)) {
+            // On: the next time it goes off, a word is owed.
+            if (said != ON) setMeta(sql, key, ON)
+            return
+        }
+        // Never seen on by this version (a book that never used the relay, or switched off before): nothing is owed.
+        if (said.isEmpty() || said == DONE) return
+        val since = said.substringBefore('|').toLongOrNull() ?: now
+        val tried = said.substringAfter('|', "").toLongOrNull()
+        if (tried != null && DeviceClock.since(tried, now) < PARTING_AGAIN_MS) return
+        var owed = false
+        for (road in roads) {
+            if (getMeta(sql, k("hello", id.book, road.tag)) != id.device) continue
+            val here = k("parted", id.book, road.tag)
+            if (getMeta(sql, here) == since.toString()) continue
+            var r: Result = Result.Off
+            for (page in 0 until PARTING_PAGES) {
+                r = round(sql, http, road.base, now, road.tag, useLines = false, parting = true, halted = { false })
+                if (!(r is Result.Done && r.more)) break
+            }
+            if (r is Result.Done || r == Result.NotPaired || r is Result.Refused && r.why == LiveRound.LOST) setMeta(sql, here, since.toString()) else owed = true
+        }
+        setMeta(sql, key, if (owed && DeviceClock.since(since, now) < PARTING_FOR_MS) "$since|$now" else DONE)
+    }
+    private const val ON = "on"
+    private const val DONE = "done"
 
     private suspend fun roundAllLocked(
         sql: SyncSql, http: Http, roads: List<Road>, now: Long, id: LiveSync.Identity?, readOthers: Boolean

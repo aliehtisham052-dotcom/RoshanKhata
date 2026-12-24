@@ -310,22 +310,6 @@ object Backup {
         }
     }
 
-    fun writeInternalCopy(context: Context, json: String): File? {
-        return try {
-            val dir = internalDir(context).apply { mkdirs() }
-            val file = File(dir, suggestedFileName(context))
-            file.writeText(json)
-
-            // Keep the last few, then stop. An unbounded pile of backups would
-            // quietly eat the phone's storage.
-            DeviceClock.beyond(dir.listFiles().orEmpty().toList(), file, 5) { it.lastModified() }.forEach { it.delete() }
-
-            file
-        } catch (e: Exception) {
-            null
-        }
-    }
-
     /** The app's own saved backups, newest first. */
     fun internalBackups(context: Context): List<File> {
         val dir = internalDir(context)
@@ -348,8 +332,22 @@ object Backup {
      * was rubbish afterwards would destroy the owner's books to import nothing.
      */
     fun parse(context: Context, uri: Uri, passwords: List<String> = emptyList()): Pair<ImportResult, ParsedBackup?> {
-        // Streamed straight off the Uri (P7, 7 Oct): a backup the size of a
-        // wholesaler's book is never held as one string.
+        // Through a file of the app's own (24 Dec 2026, R3a-06): only a file can be read a page at a time ([BackupCodec]'s
+        // PAGED_RESTORE_BYTES), and the 100 MB copy that restores from the app's folder was "too big" out of Downloads. A paged
+        // one is read again when it is restored, so it stays, and [sweepCache] takes it.
+        val dir = File(File(context.cacheDir, "backups"), OWN + java.util.UUID.randomUUID())
+        val own = File(dir, "picked.txt")
+        val copied = try {
+            dir.mkdirs()
+            context.contentResolver.openInputStream(uri)?.use { i -> own.outputStream().use { o -> i.copyTo(o) } } != null
+        } catch (e: Exception) { false }
+        if (copied) {
+            var keep = false
+            try { return parseFile(own, passwords).also { keep = it.second?.paged != null } }
+            finally { if (!keep) dir.deleteRecursively() }
+        }
+        dir.deleteRecursively()
+        // No room for the copy: streamed straight off the Uri (P7, 7 Oct), never held as one string.
         return try {
             context.contentResolver.openInputStream(uri)
                 ?.buffered(64 * 1024)
@@ -587,18 +585,23 @@ object Backup {
                 if (notebook != null) NotebookStore.restoreFrom(context, notebook)
                 if (aliases != null) AliasPrefs.restoreFrom(context, aliases)
                 if (askAliasesAgain) AliasPrefs.unconfirmAll(context)
-                if (profile != null) restoreBusinessProfile(context, profile)
+                // A pairing takes the other device's shop as it is; any other copy leaves what it has blank (R3a-12).
+                if (profile != null) BackupCodec.restoreProfile(AndroidShopSettings(context), profile, exact = !keepAccess)
             }
         } else null
         return kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             // A half-rung ticket, order or count named the rows of the book that is gone (22 Dec 2026, BC-2203).
             runCatching { com.innovation313.roshankhata.ui.PrefsDraftKeep.bookReplaced(context) }
-            RestoreAfterCommit.run(endLive, reattach, writeProfile)
+            RestoreAfterCommit.run(endLive, reattach, writeProfile).also {
+                // Today's copy is made again of this book, before "done" is said (24 Dec 2026, R3a-19): until the next sale it
+                // was the replaced book's, and a file damaged meanwhile came back as that one. Never throws.
+                if (!ViewerMode.isOn(context)) Snapshots.refreshToday(context)
+            }
         }
     }
 
     /** The open shop's reminder steps, who was reminded and the send list; on a helper's phone what it noted beside the copy too. */
-    private fun forgetReminderSteps(context: Context) {
+    internal fun forgetReminderSteps(context: Context) {
         val app = context.applicationContext ?: context
         for (name in listOf("reminder_ladder", "reminder_log", "send_log")) {
             app.deleteSharedPreferences(name + Businesses.suffix(context))
@@ -618,7 +621,4 @@ object Backup {
 
     private fun businessProfileToJson(context: Context): JSONObject =
         BackupCodec.profileToJson(AndroidShopSettings(context))
-
-    private fun restoreBusinessProfile(context: Context, p: BusinessProfileData) =
-        BackupCodec.restoreProfile(AndroidShopSettings(context), p)
 }

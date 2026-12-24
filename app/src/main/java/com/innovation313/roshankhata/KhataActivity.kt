@@ -807,7 +807,7 @@ class KhataActivity : BaseActivity() {
         body.addView(rowsBox)
 
         fun show(rows: List<com.innovation313.roshankhata.data.CsvImport.Row>) {
-            tvCount.text = Digits.quantity(resources, R.plurals.customer_count, rows.size, rows.size)
+            tvCount.text = Digits.quantity(resources, if (rows.isNotEmpty() && rows.all { it.isCustomer == false }) R.plurals.supplier_count else R.plurals.customer_count, rows.size, rows.size)
             tvGet.text = getString(R.string.you_will_get) + "  " + Format.moneyLtr(rows.filter { it.balance > 0 }.sumOf { it.balance })
             tvGive.text = getString(R.string.you_will_give) + "  " + Format.moneyLtr(rows.filter { it.balance < 0 }.sumOf { -it.balance })
             rowsBox.removeAllViews()

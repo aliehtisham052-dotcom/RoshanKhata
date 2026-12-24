@@ -36,7 +36,7 @@ object SupplierRates {
 
     private fun key(l: Line): String =
         (l.productId?.toString() ?: "n:" + l.productName.trim().lowercase(Locale.ROOT)) + "|" +
-            (l.unit?.trim()?.lowercase(Locale.ROOT).orEmpty())
+            Units.norm(l.unit).orEmpty() // one unit in any language's word (BC-3167)
 
     fun rows(lines: List<Line>, now: Long): List<Row> =
         lines.filter { it.rate > 0.0 }.groupBy(::key).values.map { group ->

@@ -14,7 +14,8 @@ import java.util.Locale
  *
  * The words, the layout direction and the type follow the app's language:
  * Urdu reads from the right in Nastaliq, English from the left in Playfair
- * and Manrope. NOTHING IS CUT: lines shrink step by step until they fit.
+ * and Manrope. Lines shrink step by step until they fit; what
+ * still does not ends in dots and is told ([Fit.messageCut] and its two sisters).
  *
  * Fixed colours, not the theme's: the picture goes to other people's phones.
  */

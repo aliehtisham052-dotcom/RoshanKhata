@@ -578,7 +578,7 @@ class ProductsActivity : BaseActivity() {
         val figures = com.innovation313.roshankhata.data.Digits.FIGURES
         findViewById<TextView>(R.id.tvStatProducts).text = "%,d".format(figures, allStock.size)
         findViewById<TextView>(R.id.tvStatOut).text =
-            "%,d".format(figures, allStock.count { (it.onHand ?: 1.0) <= 0.0 })
+            "%,d".format(figures, allStock.count { !it.isUntouched && (it.onHand ?: 1.0) <= 0.0 })
     }
 
     private fun openCustomers(stock: Stock.ProductStock) {

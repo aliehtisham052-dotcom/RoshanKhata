@@ -119,7 +119,7 @@ page, the seal's time stamps, Google's speech recogniser after the owner's yes).
   A customer card's QR typed by a USB scanner opens that customer.
   **The phone's printed designs run unchanged on the computer**: invoices
   (InvoicePdfExport, InvoiceTemplateKit), business cards (CardTemplates,
-  CardGlyphs, CardLogo) and posters (PosterKit, PosterDesigns, PosterFlat,
+  CardLogo) and posters (PosterKit, PosterDesigns, PosterFlat,
   PosterGlyphs, PosterNewStock, PosterFoot, PosterEmblems (written from the trade icons), PosterWords, PosterMotion, poster3d's Hero,
   CoinFace, SealFace, data's Poster and PosterFields) are COPIED by
   `scripts/gen_desktop_invoice.py`, `gen_desktop_cards.py` and

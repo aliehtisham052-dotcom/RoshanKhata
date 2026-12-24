@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.BackupCodec
 import com.innovation313.roshankhata.data.BackupSeal
+import com.innovation313.roshankhata.data.CopyRules
 import com.innovation313.roshankhata.data.DeviceClock
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.KhataDao
@@ -185,10 +186,12 @@ object DailyCopies {
         return listOfNotNull(named, f.lastModified()).firstOrNull { com.innovation313.roshankhata.data.DayMath.startOfDay(it) == day }
     }
 
+    // Within a day by when each was made ([CopyRules.madeAt]'s rule, the phone's too): the file's time, unless a cloud folder
+    // gave it another day's; then it is the day's first moment, behind a copy whose own name carries its time (R3a-19).
     private val byNewest: Comparator<File> =
-        compareByDescending<File> { dayOf(it) }.thenByDescending { it.lastModified() }
+        compareByDescending<File> { dayOf(it) }.thenByDescending { madeAt(it) ?: dayStart(it) ?: it.lastModified() }
 
-    /** The copies in [dir], newest day first (by name, then by file time within a day). */
+    /** The copies in [dir], newest day first (by name, then by when it was made within a day). */
     fun list(dir: File): List<File> =
         dir.listFiles { f -> f.isFile && f.name.endsWith(".txt") }?.sortedWith(byNewest) ?: emptyList()
 
@@ -294,9 +297,12 @@ object DailyCopies {
     /** [local] copied into [dir] as [target], read back there and only then given its name; then the old copies go. */
     private fun keep(local: File, dir: File, target: File, opens: List<String>, label: String?, now: Long, newestEntry: Long) {
         val tmp = File(dir, "${target.name}.${System.nanoTime()}.tmp")
+        var entries = 0
         try {
             java.nio.file.Files.copy(local.toPath(), tmp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            check(tmp.length() == local.length() && BackupCodec.parseFile(tmp, opens).first is BackupCodec.ImportResult.Ok) { "The copy did not read back" }
+            val (read, book) = BackupCodec.parseFile(tmp, opens)
+            check(tmp.length() == local.length() && read is BackupCodec.ImportResult.Ok) { "The copy did not read back" }
+            entries = book?.entryCount ?: 0
             java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         } finally {
             tmp.delete()
@@ -306,9 +312,30 @@ object DailyCopies {
         // copy just written, and nothing at all while the clock reads behind the copies.
         val behind = clockBehind(dir, now, newestEntry)
         val (labelled, days) = list(dir).partition { isLabelled(it) }
-        val gone = DeviceClock.copiesToDrop(days.map { clockDay(dayOf(it)) }.filter { it.isNotEmpty() }.distinct(), clockDay(dayText(now)), KEEP, behind).toSet()
+        fun toGo(keep: Int) = DeviceClock.copiesToDrop(days.map { clockDay(dayOf(it)) }.filter { it.isNotEmpty() }.distinct(), clockDay(dayText(now)), keep, behind).toSet()
+        val gone = toGo(KEEP).let { usual -> toGo(CopyRules.keep(entries, held(dir, days, target.takeIf { label == null }, entries, opens, look = usual.isNotEmpty()), KEEP)) }
         days.filter { it != target && clockDay(dayOf(it)) in gone }.forEach { it.delete() }
         if (!behind) labelled.filter { it != target }.drop(KEEP_LABELLED - (if (label != null) 1 else 0)).forEach { it.delete() }
+    }
+
+    private const val COUNTS = "entries.mark"
+
+    /**
+     * How many entries each day's copy in [dir] holds, kept in a small file beside them (24 Dec 2026, R3a-38): a book that was
+     * lost and begun near empty was copied every day, and on the eighth the last good copy was gone, here and on the USB stick.
+     * One not counted yet is opened once, and only when a copy is about to go ([look]).
+     */
+    private fun held(dir: File, days: List<File>, made: File?, entries: Int, opens: List<String>, look: Boolean): Collection<Int> {
+        val mark = File(dir, COUNTS)
+        val known = runCatching { CopyRules.readCounts(mark.readText()) }.getOrDefault(emptyMap())
+        val now = LinkedHashMap<String, Int>()
+        for (f in days) {
+            val n = if (f == made) entries else known[f.name]
+                ?: if (look) try { BackupCodec.parseFile(f, opens).second?.entryCount ?: 0 } catch (e: OutOfMemoryError) { null } else null
+            if (n != null) now[f.name] = n
+        }
+        if (now != known) runCatching { mark.writeText(CopyRules.writeCounts(now)) }
+        return now.values
     }
 
     private const val REBUILT = "rebuilt.mark"
@@ -565,7 +592,7 @@ fun DailyCopiesPane(
                             RestoreAfterCommit.Step("restore clear the open bill") { onBookReplaced() },
                             *beside.steps().toTypedArray(),
                             RestoreAfterCommit.Step(RestoreAfterCommit.PROFILE) {
-                                data.businessProfile?.let { BackupCodec.restoreProfile(settings, it) }
+                                data.businessProfile?.let { BackupCodec.restoreProfile(settings, it, exact = DailyCopies.kindOf(f) == DailyCopies.Kind.BEFORE_RESTORE) }
                             }
                         ))
                     }
@@ -658,7 +685,8 @@ private fun OutsideFolderCard(folder: File?, dir: File?, onFolder: (File?) -> Un
             !reachable -> Text(word(W.auto_folder_missing), color = c.owedToMe, fontSize = 13.sp)
             else -> {
                 Text(folder.absolutePath, color = c.ink, fontSize = 13.sp)
-                last?.let { Text(word(W.auto_folder_last, Format.dateTime(it.lastModified())), color = c.brandGreenText, fontSize = 13.sp) }
+                last?.let { // When it was made, never when a cloud folder last synced the file (R3a-39).
+                    Text(word(W.auto_folder_last, DailyCopies.madeAt(it)?.let { at -> Format.dateTime(at) } ?: copyDay(it)), color = c.brandGreenText, fontSize = 13.sp) }
             }
         }
         WrapRow {

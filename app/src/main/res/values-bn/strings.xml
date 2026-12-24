@@ -278,7 +278,6 @@
     <string name="empty_bin_confirm">বিনের সবকিছু স্থায়ীভাবে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
     <string name="bin_kind_scheme">কোম্পানির স্কিম</string>
     <string name="bin_restore_gone">ফেরানো যায়নি: এটি আগেই ফিরে এসেছে বা সরে গেছে।</string>
-    <string name="entry_edit_in_bin">সংরক্ষিত হয়নি: এই এন্ট্রি রিসাইকেল বিনে আছে। আগে এটি ফেরান।</string>
     <string name="bin_purge_gone">এটি আর রিসাইকেল বিনে নেই: এটি আগেই ফিরে এসেছে বা সরে গেছে।</string>
     <string name="bin_restore_cash_confirm">এই ক্যাশবুক এন্ট্রি ফিরিয়ে আনবেন? এটি আবার ক্যাশবুক ও ড্রয়ারে গণ্য হবে।</string>
     <string name="bin_restore_cheque_confirm">এই চেক ফিরিয়ে আনবেন? আগের অবস্থা নিয়েই ফিরবে।</string>
@@ -1058,6 +1057,7 @@
     <string name="drive_not_connected">আপনার Google অ্যাকাউন্ট যুক্ত করুন, আর আপনার খাতা আপনার নিজের Google Drive-এ ব্যাকআপ হতে পারবে। ফোন বদলান, আবার সাইন ইন করুন, আপনার রেকর্ড ফিরে আসবে। অটোমেটিক ব্যাকআপ ও ছবিও চালু করুন, যাতে সেগুলোও ফিরে আসে। আপনার ডেটা আপনার Drive-এ থাকে; আমাদের কাছে কখনো আসে না।</string>
     <string name="drive_connected">%1$s হিসেবে যুক্ত। শেষ ক্লাউড ব্যাকআপ: %2$s</string>
     <string name="drive_connected_never">%1$s হিসেবে যুক্ত। এখনো কোনো ক্লাউড ব্যাকআপ নেই \u2014 \u201Cএখনই Drive-এ ব্যাকআপ নিন\u201D চাপুন।</string>
+    <string name="drive_connected_plain">%1$s হিসেবে যুক্ত</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -4225,6 +4225,7 @@
     <string name="live_devices_none">এখনও এই খাতায় অন্য কোনো ডিভাইস যুক্ত হয়নি।</string>
     <string name="live_device_seen">শেষ দেখা: %1$s</string>
     <string name="live_device_never">এখনও কোনো যোগাযোগ হয়নি</string>
+    <string name="live_knock">%1$s এখানে এই খাতা থেকে সরানো হয়েছিল, কিন্তু সেটি এখনো বদল পাঠাচ্ছে। সেগুলো এই খাতায় লেখা হচ্ছে না। নিতে চাইলে এটিকে আবার যুক্ত করুন।</string>
     <string name="live_remove_confirm_phone">%1$s এই খাতা থেকে সরাবেন? এই ফোন এর সাথে সিঙ্ক বন্ধ করবে। এর নিজের খাতা যেমন আছে তেমনই থাকবে; আবার সিঙ্ক করতে এটিকে আবার যুক্ত করুন। হারানো ডিভাইস খাতার চাবি রাখে এবং সার্ভারে পৌঁছাতে পারে; চিরতরে কাটতে লাইভ সিঙ্ক বন্ধ করুন এবং বাকি ডিভাইসগুলো আবার যুক্ত করুন।</string>
     <string name="live_conflicts_none">কোনো কিছুই দুটি ডিভাইসে একসাথে বদলায়নি।</string>
     <string name="live_why_other_computer">অন্য একটি কম্পিউটার উত্তর দিয়েছে, যেটির সাথে এই ফোন যুক্ত সেটি নয়। কম্পিউটারটি আবার যুক্ত করুন</string>
@@ -4234,6 +4235,8 @@
     <string name="live_why_error">এই ফোনে একটি সমস্যা হয়েছে। একটু পরে আবার চেষ্টা হবে</string>
     <string name="live_why_day_limit">সার্ভারে আজকের সীমা পূর্ণ হয়েছে</string>
     <string name="live_why_relay_full">সার্ভার এখন পূর্ণ</string>
+    <string name="live_why_bad_answer">সার্ভারের উত্তর ব্যবহার করা যায়নি</string>
+    <string name="live_why_too_big">একটি রেকর্ড ইন্টারনেটে পাঠানোর জন্য খুব লম্বা। দুটি ডিভাইস একই ওয়াইফাইয়ে থাকলে চলে যাবে</string>
     <string name="drive_plan_replace">%1$s: এই ফোনে %2$s-এর খাতার জায়গা নেবে।</string>
     <string name="drive_plan_new">%1$s: নতুন দোকান হিসেবে আসবে। এই ফোনের %2$s আলাদা দোকান, সেটি যেমন আছে তেমনই থাকবে।</string>
     <string name="drive_plan_fresh">%1$s: এই ফোনে একটি দোকান হিসেবে ফিরে আসবে।</string>
@@ -4446,6 +4449,7 @@
     <string name="drive_fail_storage">আপনার Google স্টোরেজ ভরে গেছে, তাই নতুন ব্যাকআপ হয়নি। আপনার Google অ্যাকাউন্টে কিছু জায়গা খালি করুন। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
     <string name="drive_fail_permission">Google Drive আর এই অ্যাপকে অনুমতি দিচ্ছে না। ব্যাকআপে গিয়ে Google Drive আবার যুক্ত করুন। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
     <string name="drive_fail_signin">আপনার Google সাইন ইন শেষ হয়ে গেছে। ব্যাকআপে গিয়ে আবার সাইন ইন করুন। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
+    <string name="drive_fail_clock">গুগল ড্রাইভে নিরাপদ সংযোগ হয়নি, কারণ এই ফোনের তারিখ ভুল মনে হচ্ছে। ফোনের সেটিংসে তারিখ ও সময় ঠিক করুন, তারপর আবার ব্যাকআপ নিন।</string>
     <string name="drive_fail_phone_full">এই ফোনে ব্যাকআপ তৈরির জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
     <string name="drive_fail_other">Google Drive-এ ব্যাকআপ হয়নি (%1$s)। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
     <string name="register_bill_no_items">পণ্য ছাড়া বিল</string>
@@ -4455,6 +4459,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">অন্য ডিভাইসে চিরতরে মোছা হয়েছে। এখানে রিসাইকেল বিনে রাখা আছে।</string>
     <string name="erase_sharing_left">এই দোকানগুলোর শেয়ার করা কপি এখনো ফিরিয়ে নেওয়া যায়নি: %1$s। ইন্টারনেট দেখে আবার চেষ্টা করুন। এখন সব মুছলে ওয়ারিশ বা গ্রাহক তবুও সেগুলো খুলতে পারেন, আর এই ফোন তা থামাতে পারবে না।</string>
+    <string name="erase_sharing_ended">এই দোকানগুলোর শেয়ারিং শেষ হয়ে গেছে: %1$s। সেখানে ওয়ারিশের প্রবেশ ও গ্রাহকদের লিংক বন্ধ, আর বাতিল করলেও বন্ধই থাকবে। দোকানে গিয়ে আবার চালু করতে পারবেন।</string>
     <string name="contacts_read_failed">ফোনের কন্ট্যাক্ট পড়া যায়নি। দয়া করে আবার চেষ্টা করুন।</string>
     <string name="stock_nothing_low">কোনো পণ্যের স্টক কম নেই।</string>
     <string name="picture_rotate">ছবি ঘোরান</string>
@@ -4543,6 +4548,7 @@
     <string name="order_paste">WhatsApp অর্ডার পেস্ট করুন</string>
     <string name="order_paste_empty">আগে গ্রাহকের অর্ডারের বার্তা কপি করুন, তারপর এখানে পেস্ট করুন।</string>
     <string name="order_paste_check">বার্তা থেকে পড়া হয়েছে: সংরক্ষণের আগে প্রতিটি আইটেম, পরিমাণ ও রেট দেখে নিন।</string>
+    <string name="order_paste_left_out">এই কথাগুলোর জন্য কোনো লাইন তৈরি হয়নি:</string>
     <string name="order_paste_none">বার্তা থেকে কোনো আইটেম পড়া যায়নি। শুধু অর্ডারের লাইনগুলো কপি করে আবার চেষ্টা করুন।</string>
     <string name="doc_accept">গৃহীত চিহ্নিত করুন</string>
     <string name="doc_cancel_confirm">%1$s বাতিল করবেন? এটি নিজের নম্বরে রেকর্ডে থাকবে এবং পরে পরিবর্তন করা যাবে না।</string>
@@ -6069,4 +6075,8 @@
     <string name="zone_settings_failed">ফোনের তারিখের সেটিংস খোলেনি। নিজে সেটিংস খুলে তারিখ ও সময় দেখুন।</string>
     <string name="poster_heading_cut">শিরোনামটি এই ডিজাইনের জন্য বড়: এর শেষ অংশ পোস্টারে আসেনি। ছোট করুন।</string>
     <string name="poster_address_cut">দোকানের ঠিকানা পোস্টারের জন্য বড়: এর শেষ অংশ ছাপা হবে না। ব্যবসার প্রোফাইলে ছোট করুন।</string>
+    <string name="biz_card_lines_left_out">এই ডিজাইনে আপনার সব লাইনের জায়গা নেই: কিছু কার্ডে আসেনি। অন্য ডিজাইন বেছে নিন বা একটি লাইন ছোট করুন।</string>
+    <string name="pdf_gone_make_again">এই কাগজটি আর ফোনে নেই। আবার তৈরি করুন।</string>
+    <string name="pdf_page_not_shown">এই পাতাটি এখানে দেখানো গেল না। উপরের মেনু থেকে কাগজটি অন্য অ্যাপে খুলুন।</string>
+    <string name="printer_none_installed">উইন্ডোজে কোনো প্রিন্টার ইনস্টল করা নেই। আগে রসিদের প্রিন্টারটি তার ড্রাইভারসহ ইনস্টল করুন, তারপর আবার প্রিন্ট করুন।</string>
 </resources>

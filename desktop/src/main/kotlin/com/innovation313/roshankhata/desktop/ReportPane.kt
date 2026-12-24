@@ -155,6 +155,7 @@ fun ReportPane(
         }
         period = p
     }
+    OnNewDay { if (period != ReportWindow.CUSTOM) choose(period) }
     // Asked each time (DateWords keeps one per thread): the language and calendar in use now are the ones printed.
     val dayFmt = DateWords.formatter("d MMM yyyy")
     // The pill's words: the window's two days, an open end read as today (the phone's windowLabel).

@@ -42,28 +42,6 @@ object PdfBranding {
         }
     }
 
-    /**
-     * Draw the logo at the top-right of a header band, mirroring the business
-     * name on the left. Right-aligned so it never collides with the title.
-     */
-    fun drawInHeader(
-        canvas: Canvas,
-        logo: Bitmap?,
-        pageWidth: Int,
-        margin: Float,
-        bandHeight: Float
-    ) {
-        logo ?: return
-        val size = bandHeight - 20f
-        val right = pageWidth - margin
-        val top = (bandHeight - size) / 2f
-        val dst = RectF(right - size, top, right, top + size)
-        PdfRtl.drawBitmap(canvas, logo, Rect(0, 0, logo.width, logo.height), dst, Paint().apply {
-            isAntiAlias = true
-            isFilterBitmap = true
-        })
-    }
-
     // ------------------------------------------------------------------
     // The download banner
     // ------------------------------------------------------------------
@@ -172,14 +150,6 @@ object PdfBranding {
     }
 
     /**
-     * The brand line ("Roshan Khata — Har Hisaab Roshan") and a green
-     * DOWNLOAD button, in the brand's own colours with its own logo. The whole
-     * band is the tap target, not just the button, so a thumb that lands near
-     * it still works.
-     *
-     * Drawn at [top] across [width] and returns its bottom edge.
-     */
-    /**
      * The button's word in the document's language (21 Oct 2026, the owner's
      * nine-language check: it read DOWNLOAD on an Urdu, Arabic or Hindi
      * invoice). Capitals where the script has them; spaced letters only in
@@ -190,6 +160,14 @@ object PdfBranding {
 
     private fun latin(word: String): Boolean = word.all { it.code < 0x0250 }
 
+    /**
+     * The brand line ("Roshan Khata — Har Hisaab Roshan") and a green
+     * DOWNLOAD button, in the brand's own colours with its own logo. The whole
+     * band is the tap target, not just the button, so a thumb that lands near
+     * it still works.
+     *
+     * Drawn at [top] across [width] and returns its bottom edge.
+     */
     fun drawDownloadBanner(
         context: Context,
         doc: PdfDocument,

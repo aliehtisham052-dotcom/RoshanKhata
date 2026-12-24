@@ -270,6 +270,12 @@ class CounterSaleActivity : BaseActivity() {
             }
             val drawer = android.widget.CheckBox(this@CounterSaleActivity).apply { setText(R.string.printer_drawer); isChecked = printer.drawer }
             val drawerHelp = android.widget.TextView(this@CounterSaleActivity).apply { setText(R.string.printer_drawer_help); textSize = 13f }
+            // The two for a drawer that stays shut, shown while the drawer is on, as on the computer.
+            val otherPin = android.widget.CheckBox(this@CounterSaleActivity).apply { setText(R.string.printer_drawer_pin); isChecked = printer.otherPin }
+            val longPulse = android.widget.CheckBox(this@CounterSaleActivity).apply { setText(R.string.printer_drawer_long); isChecked = printer.longPulse }
+            fun showDrawer() = listOf(otherPin, longPulse).forEach { it.visibility = if (drawer.isChecked) android.view.View.VISIBLE else android.view.View.GONE }
+            showDrawer()
+            drawer.setOnCheckedChangeListener { _, _ -> showDrawer() }
             // Tickets print on the printer chosen last without asking (23 Oct 2026, the review); it is changed here.
             val choosePrinter = com.google.android.material.button.MaterialButton(this@CounterSaleActivity).apply {
                 setText(R.string.print_choose)
@@ -328,7 +334,7 @@ class CounterSaleActivity : BaseActivity() {
             }
             val view = android.widget.LinearLayout(this@CounterSaleActivity).apply {
                 orientation = android.widget.LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, pad / 2)
-                listOf(tools, toolsHelp, box, help, blockShort, blockShortHelp, head, wide, logo, drawer, drawerHelp, choosePrinter,
+                listOf(tools, toolsHelp, box, help, blockShort, blockShortHelp, head, wide, logo, drawer, drawerHelp, otherPin, longPulse, choosePrinter,
                     loyaltyHead, perHundred, pointValue, loyaltyHelp,
                     scaleHead, prefix, pricedLabel, decimalsLabel, decimalsGroup, example, scaleHelp).forEach { addView(it) }
             }
@@ -341,7 +347,7 @@ class CounterSaleActivity : BaseActivity() {
                 .setView(scroll)
                 .setPositiveButton(R.string.save) { _, _ ->
                     com.innovation313.roshankhata.ui.TextReceipt.setSettings(this@CounterSaleActivity,
-                        com.innovation313.roshankhata.ui.TextReceipt.Settings(wide.isChecked, logo.isChecked, drawer.isChecked))
+                        com.innovation313.roshankhata.ui.TextReceipt.Settings(wide.isChecked, logo.isChecked, drawer.isChecked, otherPin.isChecked, longPulse.isChecked))
                     fun typed(e: android.widget.EditText) = e.text.toString().trim().takeIf { t -> (com.innovation313.roshankhata.data.Digits.parse(t) ?: 0.0) > 0.0 }
                     val p = com.innovation313.roshankhata.data.Digits.toLatin(prefix.text.toString().trim())
                     // Read from the form here, on the main thread; written below.

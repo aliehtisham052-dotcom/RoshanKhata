@@ -35,10 +35,21 @@ object OrderPaste {
             .map { it.trim().trim('-', '•', '*', '.', '·', ':', ')', '(').trim() }
             .filter { it.isNotBlank() }
 
-    fun parse(text: String, products: List<Product>): List<Line> {
+    /** What was read, and the message's other words: a greeting, or an item the shop does not have with no number beside it. */
+    class Read(val lines: List<Line>, val leftOut: List<String>)
+
+    /**
+     * The message read whole. What made no line is handed back, to be shown (23 Dec 2026, BC-3166): "sulphate" asked for with
+     * no number was dropped from the order and nobody told.
+     */
+    fun read(text: String, products: List<Product>): Read {
         val live = products.filter { !it.isDeleted }
-        return segments(text).mapNotNull { line(it, live) }
+        val left = ArrayList<String>()
+        val lines = segments(text).mapNotNull { s -> line(s, live).also { if (it == null) left += s } }
+        return Read(lines, left)
     }
+
+    fun parse(text: String, products: List<Product>): List<Line> = read(text, products).lines
 
     /** A number in any script ("2", "2.5", "۲"), never a word. */
     private fun digits(token: String): Double? =

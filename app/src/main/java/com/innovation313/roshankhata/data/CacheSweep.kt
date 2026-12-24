@@ -31,7 +31,8 @@ object CacheSweep {
         for (name in FOLDERS) {
             val limit = if (name == "backups") minOf(before, now - IN_USE_MS) else before
             runCatching {
-                File(cache, name).walkBottomUp().filter { it.isFile && (it.lastModified() < limit || it.lastModified() > now + DAY_MS) }
+                File(cache, name).walkBottomUp().filter { it != File(cache, name) && (it.lastModified() < limit || it.lastModified() > now + DAY_MS) }
+                    // A share's own folder (ShareFiles) goes once it is empty: delete() leaves one that is not.
                     .forEach { it.delete() }
             }
         }

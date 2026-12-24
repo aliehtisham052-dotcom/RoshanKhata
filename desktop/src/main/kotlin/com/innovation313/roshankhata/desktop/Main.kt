@@ -763,7 +763,7 @@ private suspend fun restore(
     val profile = data.businessProfile
     if (profile != null) {
         try {
-            BackupCodec.restoreProfile(settings, profile)
+            BackupCodec.restoreProfile(settings, profile, exact = !keepAccess)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -960,9 +960,17 @@ private fun Book(
     // today's copy is written again — here and in the outside folder. A burst of sales is one copy
     // (each new one restarts the minute); the hourly copy and the copy on closing stay as they were.
     var saleCopyTick by remember { mutableIntStateOf(0) }
+    var bookCopyTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(saleCopyTick) {
         if (saleCopyTick == 0) return@LaunchedEffect
         kotlinx.coroutines.delay(60_000)
+        runCatching { DailyCopies.makeToday(dao, settings, dailyDir, refresh = true) }
+        outsideDir?.let { runCatching { DailyCopies.makeOutside(dao, settings, it, dailyDir) } }
+    }
+    // A book replaced or joined gets today's copy at once (24 Dec 2026, R3a-19): until the next hour the newest copy was the
+    // one kept before it, and a file damaged meanwhile was rebuilt from the very book the owner had replaced.
+    LaunchedEffect(bookCopyTick) {
+        if (bookCopyTick == 0) return@LaunchedEffect
         runCatching { DailyCopies.makeToday(dao, settings, dailyDir, refresh = true) }
         outsideDir?.let { runCatching { DailyCopies.makeOutside(dao, settings, it, dailyDir) } }
     }
@@ -1266,7 +1274,8 @@ private fun Book(
                         isCustomer = party.isCustomer,
                         shopLogo = withContext(Dispatchers.IO) { images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() } },
                         // The shop's QR, signature and seal, as on the phone's statement (RK-268).
-                        marks = withContext(Dispatchers.IO) { StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl)) }),
+                        marks = withContext(Dispatchers.IO) { StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl)) },
+                        reach = StatementReach.of(settings), payBy = withContext(Dispatchers.IO) { runCatching { dao.getParty(party.id)?.harvestPromise }.getOrNull() }),
                     words.text(W.pdf_stmt_title, party.name)
                 )
             }
@@ -1274,7 +1283,7 @@ private fun Book(
     }
     var shop by remember { mutableStateOf(shopName()) }
     // Another book under the page: who was open is a row number of the one that is gone, and may be somebody else here (R6a-22).
-    fun bookIsNew() { shop = shopName(); selected = null; pickedFor = null; editing = null; viewing = null; reload++ }
+    fun bookIsNew() { shop = shopName(); selected = null; pickedFor = null; ZakatMemory.forget(activeBusiness); editing = null; viewing = null; reload++; bookCopyTick++ }
     if (choosingBusiness) BusinessesDialog(
         businesses, activeBusiness, onSwitch = { choosingBusiness = false; onSwitch(it) }, onClose = { choosingBusiness = false },
         // The open business is renamed through the app's own settings, and its header follows at once (R27).
@@ -1759,7 +1768,7 @@ private fun Book(
                     }
                     Section.INVOICES -> Box(Modifier.fillMaxSize()) { InvoicesPane(dao, parties, words, rtl, shop, settings.businessAddress(), designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }, fields = invoiceFields, onFields = onInvoiceFields, openId = invoiceToOpen) }
                     Section.INSIGHTS -> Box(Modifier.fillMaxSize()) { InsightsPane(dao, reload) { id -> selected = id; section = Section.KHATA } }
-                    Section.ZAKAT -> Box(Modifier.fillMaxSize()) { ZakatPane(dao) }
+                    Section.ZAKAT -> Box(Modifier.fillMaxSize()) { ZakatPane(dao, activeBusiness) }
                     Section.RATES -> Box(Modifier.fillMaxSize()) { RateListPane(dao, words, rtl, shop) }
                     Section.STAFF -> Box(Modifier.fillMaxSize()) { StaffPane(dao) }
                     Section.FOLLOWUP -> Box(Modifier.fillMaxSize()) { FollowUpPane(dao, parties, words, shop, settings, reminders) }
@@ -1889,9 +1898,11 @@ private fun Book(
                                         val sheets = withContext(Dispatchers.IO) {
                                             val shopLogo = images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() }
                                             val marks = StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl))
+                                            val reach = StatementReach.of(settings)
                                             owing.map { p ->
                                                 StatementPrint(words, rtl, shopName() ?: words.text(W.app_name), p.name, p.phone,
-                                                    dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo, marks = marks)
+                                                    dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo, marks = marks,
+                                                    reach = reach, payBy = dao.getParty(p.id)?.harvestPromise)
                                             }
                                         }
                                         if (sheets.isNotEmpty()) {
@@ -2063,7 +2074,7 @@ private fun Book(
             // The book is kept first, and nothing is merged unless it was (21 Oct 2026: a copy that
             // failed to write was passed over and the merge went ahead regardless).
             keepFirst = { DailyCopies.makeToday(dao, settings, dailyDir, label = "before-merge-" + System.currentTimeMillis()) ?: error(words.text(W.restore_keep_failed)) },
-            onDone = { said -> told = words.text(W.merge_title) to said; reload++ },
+            onDone = { said -> told = words.text(W.merge_title) to said; reload++; bookCopyTick++ },
             onClose = { merging = null }
         )
     }
@@ -3002,7 +3013,7 @@ private fun Book(
     if (reporting) ReportProblemDialog(words, home, { dao.totalEntryCount() }) { reporting = false }
     // A cash sale whose receipt is not printed still puts money in the drawer (R6a-32; the phone opens it with the sale).
     fun drawerOnly(job: ThermalReceipt.Job, name: String? = ThermalReceipt.lastPrinter) {
-        if (job.cash && printer.drawer && name != null) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(name, printer) }
+        if (printer.drawer && name != null && job.takeDrawer()) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(name, printer) }
     }
     // The counter's own receipt went: said on its page in a line, no window. A "Printed" window after every sale took the next
     // customer's first scan, its Enter pressed OK, and that item was not on the bill (R6a-18, BC-3309).
@@ -3046,7 +3057,7 @@ private fun Book(
                 // A printer Windows knows to be off or out of paper keeps the job and prints it hours later: asked first.
                 val state = if (sure) null else withContext(Dispatchers.IO) { ThermalReceipt.state(name) }
                 if (state != null) { printerTrouble = Triple(job, name, ThermalReceipt.troubleWords(words, state)); return@launch }
-                val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(lines, rtl, printer, receiptLogo(), cash = job.cash)) }
+                val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(lines, rtl, printer, receiptLogo(), cash = job.takeDrawer())) }
                 if (ok) ThermalReceipt.lastPrinter = name
                 sayPrinted(job, ok)
             }
@@ -3062,7 +3073,7 @@ private fun Book(
             onConfirm = {
                 printerTrouble = null
                 scope.launch {
-                    val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(job.lines, rtl, printer, receiptLogo(), cash = job.cash)) }
+                    val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(job.lines, rtl, printer, receiptLogo(), cash = job.takeDrawer())) }
                     if (ok) ThermalReceipt.lastPrinter = name
                     sayPrinted(job, ok)
                 }

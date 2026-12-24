@@ -11,6 +11,7 @@ object DriveFailureWords {
         DriveFailure.Kind.PERMISSION -> context.getString(R.string.drive_fail_permission)
         DriveFailure.Kind.SIGN_IN -> context.getString(R.string.drive_fail_signin)
         DriveFailure.Kind.PHONE_FULL -> context.getString(R.string.drive_fail_phone_full)
+        DriveFailure.Kind.CLOCK -> context.getString(R.string.drive_fail_clock)
         DriveFailure.Kind.OTHER -> context.getString(R.string.drive_fail_other, why.code)
     }
 }

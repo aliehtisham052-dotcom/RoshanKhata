@@ -16,7 +16,9 @@ object EntrySearch {
         if (q.isEmpty()) return true
         val money = Format.money(e.amount).replace('\u00A0', ' ')
         val plain = q.replace(",", "")
-        return e.note?.lowercase()?.contains(q) == true || goods?.lowercase()?.contains(q) == true ||
+        // Their digits as the query's (BC-3161): a note written "۲ بوری" is found by "۲" and by "2".
+        fun String?.has() = this != null && Digits.toLatin(this).lowercase().contains(q)
+        return e.note.has() || goods.has() ||
             e.entryNumber.lowercase().contains(q) || money.contains(q, ignoreCase = true) || Calc.trim(e.amount).contains(q) ||
             (plain.isNotEmpty() && money.replace(",", "").contains(plain, ignoreCase = true))
     }

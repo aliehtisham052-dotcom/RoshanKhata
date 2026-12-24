@@ -103,7 +103,9 @@ class GoodsList(initial: List<LineDraft> = emptyList()) {
  */
 fun boxesLine(
     name: String, quantity: Double?, unit: String?, rate: Double?, rateTyped: Boolean,
-    product: Product?, batchId: Long?, was: LineDraft?
+    product: Product?, batchId: Long?, was: LineDraft?,
+    /** "No batch" was chosen for this item: the batch it was pulled back with is not put on it again (R6b-65, BC-3427). */
+    batchCleared: Boolean = false
 ): LineDraft? {
     val n = name.trim().ifEmpty { null }
     if (n == null && quantity == null) return null
@@ -117,7 +119,7 @@ fun boxesLine(
     return LineDraft(
         itemName = n, quantity = quantity, unit = unit, rate = rate,
         productId = was?.productId?.takeIf { same } ?: product?.id,
-        billItemId = batchId ?: was?.billItemId?.takeIf { same },
+        billItemId = batchId ?: was?.billItemId?.takeIf { same && !batchCleared },
         creditPrice = product?.creditPrice, cashPrice = product?.salePrice, productUnit = product?.defaultUnit,
         rateEdited = rateTyped,
         crop = was?.crop, pest = was?.pest, dose = was?.dose

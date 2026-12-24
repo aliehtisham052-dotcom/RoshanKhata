@@ -58,7 +58,9 @@ class RegisterPrint(
                     else -> country.taxLabelFor(words.text(W.tax_number_label)) + ": " + n
                 }
             }
-            return listOfNotNull(address?.trim()?.takeIf { it.isNotEmpty() }, tax).dotted().ifEmpty { null }
+            // An address of two lines on this one line (R6b-53: "Main BazaarPasrur").
+            val at = address?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ")
+            return listOfNotNull(at?.takeIf { it.isNotEmpty() }, tax).dotted().ifEmpty { null }
         }
     }
 

@@ -274,7 +274,6 @@
     <string name="empty_bin_confirm">همه محتویات سطل برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.</string>
     <string name="bin_kind_scheme">طرح شرکت</string>
     <string name="bin_restore_gone">بازگردانی انجام نشد: قبلاً بازگردانی شده یا حذف شده است.</string>
-    <string name="entry_edit_in_bin">ذخیره نشد: این ثبت در سطل بازیافت است. ابتدا آن را بازگردانید.</string>
     <string name="bin_purge_gone">دیگر در سطل بازیافت نیست: قبلاً بازگردانی شده یا حذف شده است.</string>
     <string name="bin_restore_cash_confirm">این ثبت دفتر نقد بازگردانی شود؟ دوباره در دفتر نقد و کشو حساب می‌شود.</string>
     <string name="bin_restore_cheque_confirm">این چک بازگردانی شود؟ با وضعیتی که داشت برمی‌گردد.</string>
@@ -1050,6 +1049,7 @@
     <string name="drive_not_connected">حساب Google خود را وصل کنید تا دفترتان در Google Drive خودتان پشتیبان‌گیری شود. گوشی را عوض کنید، دوباره وارد شوید، سوابقتان برمی‌گردد. پشتیبان‌گیری خودکار و عکس‌ها را هم روشن کنید تا آن‌ها هم برگردند. داده‌ها در Drive خودتان می‌ماند؛ هرگز نزد ما نمی‌آید.</string>
     <string name="drive_connected">متصل به‌عنوان %1$s. آخرین پشتیبان ابری: %2$s</string>
     <string name="drive_connected_never">متصل به‌عنوان %1$s. هنوز پشتیبان ابری نیست \u2014 روی «اکنون در Drive پشتیبان بگیر» بزنید.</string>
+    <string name="drive_connected_plain">متصل به‌عنوان %1$s</string>
     <string name="drive_backup_now">اکنون در Drive پشتیبان بگیر</string>
     <string name="drive_backup_images">تصاویر را هم شامل کن (عکس‌ها، عکس فاکتور، QR)</string>
     <string name="drive_auto_backup">پشتیبان‌گیری خودکار</string>
@@ -4205,6 +4205,7 @@
     <string name="live_devices_none">هنوز هیچ دستگاه دیگری به این دفتر وصل نشده.</string>
     <string name="live_device_seen">آخرین بار دیده شد: %1$s</string>
     <string name="live_device_never">هنوز خبری از آن نرسیده</string>
+    <string name="live_knock">\u200F%1$s اینجا از این دفتر برداشته شد، اما هنوز تغییرات می‌فرستد. آن‌ها در این دفتر نوشته نمی‌شوند. اگر می‌خواهید، دوباره وصلش کنید.</string>
     <string name="live_remove_confirm_phone">\u200F%1$s از این دفتر حذف شود؟ این گوشی دیگر با آن همگام نمی‌شود. دفتر خودش همان‌طور می‌ماند؛ برای همگام‌سازی دوباره، آن را دوباره وصل کنید. دستگاه گمشده کلید دفتر را نگه می‌دارد و هنوز به سرور دسترسی دارد؛ برای قطع کامل، همگام‌سازی زنده را متوقف کنید و دستگاه‌های باقی‌مانده را دوباره جفت کنید.</string>
     <string name="live_conflicts_none">هیچ چیزی هم‌زمان روی دو دستگاه تغییر نکرده است.</string>
     <string name="live_why_other_computer">رایانهٔ دیگری پاسخ داد، نه رایانه‌ای که این گوشی به آن وصل است. رایانه را دوباره وصل کنید</string>
@@ -4214,6 +4215,8 @@
     <string name="live_why_error">روی این گوشی خطایی رخ داد. کمی بعد دوباره امتحان می‌شود</string>
     <string name="live_why_day_limit">سقف امروزِ سرور پر شد</string>
     <string name="live_why_relay_full">سرور الان پر است</string>
+    <string name="live_why_bad_answer">پاسخ سرور قابل استفاده نبود</string>
+    <string name="live_why_too_big">یک رکورد برای رفتن از راه اینترنت خیلی بلند است. وقتی هر دو دستگاه روی یک وای‌فای باشند فرستاده می‌شود</string>
     <string name="drive_plan_replace">\u200F%1$s: جای دفتر %2$s را در این گوشی می‌گیرد.</string>
     <string name="drive_plan_new">\u200F%1$s: به‌عنوان یک فروشگاه تازه می‌آید. %2$s در این گوشی فروشگاه دیگری است و همان‌طور می‌ماند.</string>
     <string name="drive_plan_fresh">\u200F%1$s: به‌عنوان یک فروشگاه در این گوشی برمی‌گردد.</string>
@@ -4426,6 +4429,7 @@
     <string name="drive_fail_storage">فضای Google شما پر است، پس پشتیبان تازه ساخته نشد. در حساب Google خود کمی فضا خالی کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
     <string name="drive_fail_permission">\u200FGoogle Drive دیگر به این برنامه اجازه نمی‌دهد. در بخش پشتیبان‌گیری دوباره Google Drive را وصل کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
     <string name="drive_fail_signin">ورود شما به Google پایان یافته است. در بخش پشتیبان‌گیری دوباره وارد شوید. پشتیبان قبلی شما دست‌نخورده است.</string>
+    <string name="drive_fail_clock">اتصال امن به گوگل درایو برقرار نشد، چون تاریخ این گوشی نادرست به نظر می‌رسد. تاریخ و ساعت را در تنظیمات گوشی درست کنید و دوباره پشتیبان بگیرید.</string>
     <string name="drive_fail_phone_full">این گوشی جایی برای ساختن پشتیبان ندارد. کمی فضا خالی کنید و دوباره تلاش کنید.</string>
     <string name="drive_fail_other">پشتیبان‌گیری در Google Drive انجام نشد (%1$s). پشتیبان قبلی شما دست‌نخورده است.</string>
     <string name="register_bill_no_items">فاکتور بدون کالا</string>
@@ -4435,6 +4439,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">در دستگاه دیگر برای همیشه حذف شده است. اینجا در سطل بازیافت نگه داشته شده است.</string>
     <string name="erase_sharing_left">نسخه‌هایی که از این مغازه‌ها به اشتراک گذاشته‌اید هنوز پس گرفته نشده است: %1$s. اینترنت را بررسی و دوباره تلاش کنید. اگر اکنون پاک کنید، شاید وارث یا مشتری همچنان بتواند آن‌ها را باز کند و این گوشی دیگر نمی‌تواند جلویش را بگیرد.</string>
+    <string name="erase_sharing_ended">اشتراک‌گذاری در این مغازه‌ها پایان یافته است: %1$s. دسترسی وارث و پیوندهای مشتریان آنجا خاموش است و اگر لغو کنید هم خاموش می‌ماند. می‌توانید در همان مغازه دوباره روشنشان کنید.</string>
     <string name="contacts_read_failed">مخاطبان گوشی خوانده نشد. لطفاً دوباره تلاش کنید.</string>
     <string name="stock_nothing_low">موجودی هیچ کالایی کم نیست.</string>
     <string name="picture_rotate">چرخاندن تصویر</string>
@@ -4523,6 +4528,7 @@
     <string name="order_paste">چسباندن سفارش واتس‌اپ</string>
     <string name="order_paste_empty">اول پیام سفارش مشتری را کپی کنید، سپس اینجا بچسبانید.</string>
     <string name="order_paste_check">از پیام خوانده شد: پیش از ذخیره، هر کالا، مقدار و نرخ را بررسی کنید.</string>
+    <string name="order_paste_left_out">برای این کلمات سطری ساخته نشد:</string>
     <string name="order_paste_none">هیچ کالایی از پیام خوانده نشد. فقط سطرهای سفارش را کپی کنید و دوباره امتحان کنید.</string>
     <string name="doc_accept">علامت «تأیید شده»</string>
     <string name="doc_cancel_confirm">\u200F%1$s لغو شود؟ با شماره خود در سوابق می‌ماند و پس از آن قابل تغییر نیست.</string>
@@ -6049,4 +6055,8 @@
     <string name="zone_settings_failed">تنظیمات تاریخ گوشی باز نشد. خودتان تنظیمات را باز کنید و تاریخ و زمان را پیدا کنید.</string>
     <string name="poster_heading_cut">عنوان برای این طرح بلند است: پایان آن روی پوستر نیامده است. کوتاه‌ترش کنید.</string>
     <string name="poster_address_cut">نشانی مغازه برای پوستر بلند است: پایان آن چاپ نمی‌شود. آن را در پروفایل کسب‌وکار کوتاه کنید.</string>
+    <string name="biz_card_lines_left_out">این طرح جای همهٔ سطرهای شما را ندارد: برخی روی کارت نیامده‌اند. طرح دیگری برگزینید یا سطری را کوتاه کنید.</string>
+    <string name="pdf_gone_make_again">این برگه دیگر در گوشی نیست. آن را دوباره بسازید.</string>
+    <string name="pdf_page_not_shown">این صفحه اینجا نشان داده نشد. از منوی بالا برگه را در برنامهٔ دیگری باز کنید.</string>
+    <string name="printer_none_installed">هیچ چاپگری در ویندوز نصب نیست. نخست چاپگر رسید را با درایورش نصب کنید، سپس دوباره چاپ کنید.</string>
 </resources>

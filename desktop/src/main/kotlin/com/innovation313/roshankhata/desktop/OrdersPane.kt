@@ -75,7 +75,8 @@ fun OrdersPane(
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
-    val orders by remember { dao.observeOrders() }.collectAsState(emptyList())
+    val ordersRead by remember { dao.observeOrders() }.collectAsState(null)
+    val orders = ordersRead.orEmpty()
     var editing by rememberSaveable { mutableStateOf<OrderDraft?>(null) }
     var receiving by rememberSaveable { mutableStateOf<PurchaseOrderWithLines?>(null) }
     var told by remember { mutableStateOf<String?>(null) }
@@ -117,14 +118,15 @@ fun OrdersPane(
             say(words.text(W.po_saved, id.toString()))
         }
     }
-    receiving?.let { o -> ReceiveDialog(dao, o, words, onClose = { receiving = null }) { say(it); receiving = null; onChanged() } }
+    receiving?.let { o -> ReceiveDialog(dao, o, words, by = formBy, onClose = { receiving = null }) { say(it); receiving = null; onChanged() } }
 
     FluentPage(word(W.po_title), word(W.po_subtitle), scroll = false, actions = {
         FluentButton(word(W.po_from_low), { newOrder(true) }, kind = ButtonKind.STANDARD)
         FluentButton(word(W.po_new), { newOrder(false) }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
     }) {
         SaidLine(told, toldBad) { told = null }
-        if (orders.isEmpty()) EmptyState("ic_tile_bills", word(W.po_none), null, Modifier.weight(1f)) {
+        if (ordersRead == null) LoadBox(LoadState.Reading, onRetry = {}) { }
+        else if (orders.isEmpty()) EmptyState("ic_tile_bills", word(W.po_none), null, Modifier.weight(1f)) {
             FluentButton(word(W.po_new), { newOrder(false) }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
         } else ListCard(Modifier.weight(1f)) {
             ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -138,7 +140,7 @@ fun OrdersPane(
                         Tag(statusWord(o.status), if (o.status == OrderStatus.RECEIVED) Look.accent else c.inkSoft, if (o.status == OrderStatus.RECEIVED) Look.accentTint else Look.subtle)
                         OrderActions(dao, o, suppliers, words, rtl, shopName,
                             onEdit = { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> formBy = by; scope.launch { val full = readOrSay { dao.orderWithLines(o.id) } ?: return@launch; val products = readOrSay { dao.productsOnce() } ?: return@launch; editing = OrderDraft(full, products) } } },
-                            onReceive = { Gates.need(Access.Permission.STOCK_ADJUST) { scope.launch { receiving = readOrSay { dao.orderWithLines(o.id) } } } },
+                            onReceive = { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> formBy = by; scope.launch { receiving = readOrSay { dao.orderWithLines(o.id) } } } },
                             onChanged = { onChanged() }, onTell = { what, bad -> say(what, bad) })
                     }
                     Rule()
@@ -170,7 +172,9 @@ private fun OrderActions(
     // not written is said, as the phone's page says it.
     fun setStatus(status: String, by: String?) {
         scope.launch {
-            withContext(Dispatchers.IO) { runCatching { dao.setOrderStatusAudited(o.id, status, by) } }.onFailure { onTell(failText(words, it), true) }
+            withContext(Dispatchers.IO) { runCatching { dao.setOrderStatusAudited(o.id, status, by) } }
+                // Received or closed on the phone meanwhile: nothing was written, and that is said (R6b-24).
+                .onSuccess { if (!it) onTell(words.text(W.edit_refused_changed), true) }.onFailure { onTell(failText(words, it), true) }
             onChanged()
         }
     }
@@ -251,13 +255,17 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
                 problem = null
                 scope.launch {
                     val order = PurchaseOrder(id = draft.existing?.order?.id ?: 0, partyId = draft.partyId!!, note = draft.note.trim().ifBlank { null }, createdBy = Access.userName)
-                    val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrderAudited(order, draft.toItems(), by) }.getOrNull() }
-                    // Not written: the form stays with all that was typed (RK-085: it said nothing at all).
-                    if (id == null) { problem = words.text(W.save_failed_not_saved); return@launch }
+                    val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrderAudited(order, draft.toItems(), by) } }.getOrElse {
+                        // Not written: the form stays with all that was typed (RK-085: it said nothing at all).
+                        problem = if (it is com.innovation313.roshankhata.data.EditRefused) failText(words, it) else words.text(W.save_failed_not_saved)
+                        return@launch
+                    }
                     saved(withContext(Dispatchers.IO) { runCatching { dao.getOrder(id)?.orderNumber }.getOrNull() }.orEmpty())
                 }.invokeOnCompletion { draft.saving = false }
             }, kind = ButtonKind.ACCENT, enabled = draft.valid && !draft.saving)
         }) {
+            // One deleted or joined to another meanwhile is let go of, as the bill form does (R6b-18, BC-3429).
+            LaunchedEffect(suppliers, draft.partyId) { if (draft.partyId != null && suppliers.isNotEmpty() && suppliers.none { it.id == draft.partyId }) draft.partyId = null }
             PartyPicker(suppliers, draft.partyId, onPick = { draft.partyId = it }, label = word(W.po_supplier), hint = word(W.search_parties))
             // Why Save waits (3 Nov 2026, the owner's photo of the phone's form): no supplier chosen, or none in the book.
             if (suppliers.isEmpty()) Text(word(W.po_no_suppliers), Modifier.padding(top = 6.dp), color = c.textMuted, fontSize = 13.sp)
@@ -290,7 +298,7 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
  * figures, what stops Save and what is asked first are the shared rule's ([ReceiveDraft], [ReceiveMath]; RK-209).
  */
 @Composable
-private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words, onClose: () -> Unit, done: (String) -> Unit) {
+private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words, by: String?, onClose: () -> Unit, done: (String) -> Unit) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val draft = rememberSaveable(o) { ReceiveDraft(o) }
@@ -314,10 +322,10 @@ private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words
         val entry = if (total > 0.0) com.innovation313.roshankhata.data.LedgerEntry(partyId = o.order.partyId, amount = total, isGiven = false, note = o.order.orderNumber, entryNumber = "") else null
         val items = draft.toItems()
         scope.launch {
-            withContext(Dispatchers.IO) { runCatching { dao.receiveOrder(o.order.id, bill, items, entry) } }
+            withContext(Dispatchers.IO) { runCatching { dao.receiveOrder(o.order.id, bill, items, entry, by) } }
                 .onSuccess { done(words.text(W.po_status_received) + " " + o.order.orderNumber) }
                 // The form stays with every batch and expiry typed (RK-085: it closed on a failure).
-                .onFailure { problem = words.text(W.save_failed_not_saved) }
+                .onFailure { problem = if (it is com.innovation313.roshankhata.data.EditRefused) failText(words, it) else words.text(W.save_failed_not_saved) }
         }.invokeOnCompletion { draft.saving = false }
     }
     asking?.let { names ->

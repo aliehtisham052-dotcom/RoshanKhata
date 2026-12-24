@@ -29,6 +29,9 @@ class PosterNumberShapeTest {
         assertEquals("(042) 111-222-333", PosterContact.shown("(042) 111-222-333", "92"))
         assertEquals("0300 1234567", PosterContact.shown("0300 1234567", ""))
         assertEquals("12345", PosterContact.shown("12345", "92"))
+        // Its digits always 0-9 (BC-3274): a landline typed in Urdu digits could not be dialled as read.
+        assertEquals("(042) 111-222-333", PosterContact.shown("(۰۴۲) ۱۱۱-۲۲۲-۳۳۳", "92"))
+        assertEquals("0300 1234567", PosterContact.shown("۰۳۰۰ ۱۲۳۴۵۶۷", ""))
     }
 
     @Test

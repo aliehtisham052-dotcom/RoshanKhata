@@ -136,7 +136,8 @@ object WarisAndroid {
     suspend fun checkIfDue(context: Context, force: Boolean = false): Map<String, Waris.HeirView>? = withContext(Dispatchers.IO) {
         if (ViewerMode.isOn(context)) return@withContext null
         var views: Map<String, Waris.HeirView>? = null
-        runCatching {
+        // Not beside the daily run (R3b-28): the two read and wrote one shop's keys together.
+        runCatching { runLock.withLock {
             val owner = owner(context)
             if (owner.state() != null) {
                 if (force || DeviceClock.since(owner.statusAt(), System.currentTimeMillis()) >= Waris.STATUS_EVERY_MS) {
@@ -144,7 +145,7 @@ object WarisAndroid {
                     views?.let { notifyAsked(context, Businesses.active(context), owner, it) }
                 }
             } else if (owner.offPending()) owner.retry(null)
-        }
+        } }
         runCatching { heirSteps(context, heir(context)) }
         views
     }
@@ -163,7 +164,16 @@ object WarisAndroid {
     suspend fun daily(context: Context) = withContext(Dispatchers.IO) {
         val app = context.applicationContext
         runLock.withLock {
-            for (business in Businesses.list(app)) runCatching { runFor(app, business, full = true) }
+            // Every shop is tried; one that failed is told to the worker, which tries again within the hour (R3b-27).
+            var failed: Exception? = null
+            for (business in Businesses.list(app)) try {
+                runFor(app, business, full = true)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed = e
+            }
+            failed?.let { throw it }
         }
     }
 
@@ -292,7 +302,7 @@ object WarisAndroid {
             if (prefs.getBoolean(mark, false)) continue
             val name = heirs.firstOrNull { it.hid == v.hid }?.name ?: continue
             val at = v.openAt ?: continue
-            post(ctx, ID_BASE + (v.hid.hashCode() and 0xFF), ctx.getString(R.string.waris_asked_title), askedWords(ctx, name, at), shop, business.id)
+            post(ctx, v.hid, ctx.getString(R.string.waris_asked_title), askedWords(ctx, name, at), shop, business.id)
             prefs.edit().putBoolean(mark, true).apply()
         }
     }
@@ -300,11 +310,12 @@ object WarisAndroid {
     private fun notifyOpen(context: Context, link: Waris.Link) {
         val ctx = com.innovation313.roshankhata.ui.AppLanguage.context(context.applicationContext)
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) return
-        post(ctx, ID_BASE + 300 + (link.hid.hashCode() and 0xFF), ctx.getString(R.string.waris_title),
+        post(ctx, "open:" + link.hid, ctx.getString(R.string.waris_title),
             ctx.getString(R.string.waris_link_open_note, com.innovation313.roshankhata.ui.Format.isolate(link.shop)))
     }
 
-    private fun post(ctx: Context, id: Int, title: String, body: String, shop: String? = null, business: Long? = null) {
+    /** [tag]: whose notice it is, whole: by a number of 256 the second heir's request could take the first's place in the shade (R3b-29). */
+    private fun post(ctx: Context, tag: String, title: String, body: String, shop: String? = null, business: Long? = null) {
         ensureChannel(ctx)
         val intent = Intent(ctx, GateActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (business != null) {
@@ -313,7 +324,7 @@ object WarisAndroid {
             intent.putExtra(MainActivity.EXTRA_OPEN, WarisActivity::class.java.name)
             if (!ViewerMode.isOn(ctx)) intent.putExtra(MainActivity.EXTRA_OPEN_BUSINESS, business)
         }
-        val pending = PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val pending = PendingIntent.getActivity(ctx, tag.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setColor(ContextCompat.getColor(ctx, R.color.brand_green))
@@ -328,7 +339,7 @@ object WarisAndroid {
             .setPublicVersion(NotificationCompat.Builder(ctx, CHANNEL_ID).setSmallIcon(R.drawable.ic_stat_notify)
                 .setColor(ContextCompat.getColor(ctx, R.color.brand_green)).setContentTitle(title).build())
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) { }
+        try { NotificationManagerCompat.from(ctx).notify(tag, ID_BASE, n) } catch (_: SecurityException) { }
     }
 
     // ------------------------------------------------------------------ the heir's copy

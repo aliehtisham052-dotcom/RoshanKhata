@@ -53,4 +53,13 @@ class CounterWriteTest {
         // The drawer opens for a cash sale whose receipt is left, kept as a picture, or whose printer is in trouble.
         assertEquals(5, m.split("drawerOnly(job").size)
     }
+
+    @Test fun `one sale opens the drawer once, and only for cash`() {
+        val paid = ThermalReceipt.Job(emptyList(), cash = true, direct = true)
+        assertEquals("Esc, a click and Print anyway", listOf(true, false, false), List(3) { paid.takeDrawer() })
+        assertFalse(ThermalReceipt.Job(emptyList(), cash = false).takeDrawer())
+        val m = DeskSource.of("Main.kt")
+        assertFalse("a way to the drawer that does not ask the job", "job.cash" in m)
+        assertEquals("printed, printed anyway, not printed", 3, m.split("job.takeDrawer()").size - 1)
+    }
 }

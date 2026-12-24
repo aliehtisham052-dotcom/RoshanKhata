@@ -112,6 +112,7 @@ object HomeAlerts {
             "drive_fail_permission" -> context.getString(R.string.drive_fail_permission)
             "drive_fail_signin" -> context.getString(R.string.drive_fail_signin)
             "drive_fail_phone_full" -> context.getString(R.string.drive_fail_phone_full)
+            "drive_fail_clock" -> context.getString(R.string.drive_fail_clock)
             "drive_fail_other" -> context.getString(R.string.drive_fail_other, code)
             else -> null
         }

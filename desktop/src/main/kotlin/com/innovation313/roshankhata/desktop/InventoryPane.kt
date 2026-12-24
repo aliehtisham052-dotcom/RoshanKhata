@@ -202,6 +202,9 @@ fun InventoryPane(
     }
 }
 
+/** Whether [asked] is more than the shelf's [there]; a shelf not known says nothing. */
+internal fun overShelf(asked: Double?, there: Double?): Boolean = asked != null && there != null && asked - there > 1e-6
+
 /** How many corrections are drawn at once. */
 private const val CORRECTION_ROWS = 50
 
@@ -235,7 +238,7 @@ private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClos
         read = loadOrFail("Adjust stock") {
             withContext(Dispatchers.IO) {
                 products = dao.productsOnce()
-                onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+                onHand = com.innovation313.roshankhata.data.Counter.onHand(dao) // not caught here: with no figure nothing said why (R6b-09, BC-256)
             }
         }
     }
@@ -313,6 +316,7 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
     val others = remember { businesses.list().filter { it.id != activeBusiness } }
     fun nameOf(b: Businesses.Business) = b.name?.takeIf { it.isNotBlank() } ?: words.text(W.app_name) + " " + b.id
     var to by rememberSaveable { mutableStateOf(others.firstOrNull()) }
+    var blocks by remember { mutableStateOf(false) }
     var products by remember { mutableStateOf<List<Product>>(emptyList()) }
     var onHand by remember { mutableStateOf<Map<Long, Double?>>(emptyMap()) }
     var again by remember { mutableStateOf(0) }
@@ -321,7 +325,8 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
         read = loadOrFail("Send stock") {
             withContext(Dispatchers.IO) {
                 products = dao.productsOnce()
-                onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+                blocks = com.innovation313.roshankhata.data.BookSettings.isOn(dao.settingValue(com.innovation313.roshankhata.data.BookSettings.BLOCK_NEGATIVE_STOCK))
+                onHand = com.innovation313.roshankhata.data.Counter.onHand(dao) // not caught here: with no figure nothing said why (R6b-09, BC-256)
             }
         }
     }
@@ -330,6 +335,44 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
     var problem by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val ready = to != null && lines.isNotEmpty() && lines.all { (Calc.evalAmount(it.second.value) ?: 0.0) > 0.0 } && !busy
+    // More than this shop has (R6b-07, BC-3433): 50 bags went where 20 stood, unsaid. Asked; refused where the shop sells none it lacks.
+    var asking by remember { mutableStateOf(false) }
+    val short = lines.filter { overShelf(Calc.evalAmount(it.second.value), onHand[it.first.id]) }.map { it.first }
+    val here = remember { java.util.concurrent.atomic.AtomicBoolean(true) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { here.set(false) } }
+    fun send() {
+        val target = to ?: return
+        if (busy) return
+        busy = true
+        val goods = lines.map { com.innovation313.roshankhata.data.StockTransfer.Line(it.first, Calc.evalAmount(it.second.value) ?: 0.0) }
+        // On the app's own scope: the lock or a page change cannot stop it with one book written and not the other
+        // (RK-249: 20 bags reached the second shop and never left the first).
+        val work = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
+            val shopHere = businesses.list().firstOrNull { it.id == activeBusiness }?.let { nameOf(it) } ?: words.text(W.app_name)
+                runCatching {
+                    val other = com.innovation313.roshankhata.data.DesktopDatabase.open(businesses.dbFile(target.id))
+                    try {
+                        val now = System.currentTimeMillis()
+                        // Marked on the disk first: a power cut between the two books is put right at the next start (RK-031).
+                        businesses.transferMarks.during(com.innovation313.roshankhata.data.StockTransfer.number(now), activeBusiness, target.id, now) {
+                            com.innovation313.roshankhata.data.StockTransfer.send(
+                                dao, other.khataDao(),
+                                goods,
+                                fromShop = shopHere, toShop = nameOf(target), now = now, allowedBy = allowedBy
+                            )
+                        }
+                    } finally { other.close() }
+                }
+        }
+        // Its answer is not the page's either: left meanwhile, neither "sent" nor "failed" was said (R6b-11, BC-3301).
+        com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.Main) {
+            val result = try { work.await() } finally { busy = false }
+            result.onSuccess { number -> onClose(); done(words.text(W.transfer_done, Format.isolate(number), Format.isolate(nameOf(target)))) }
+                .onFailure { val why = failText(words, it); if (here.get()) problem = why else DeskKit.tellFailed(why) }
+        }
+    }
+    if (asking) AskDialog(title = word(W.transfer_title), text = word(W.pos_stock_negative) + ": " + short.joinToString(", ") { Format.isolate(it.name) },
+        confirm = word(W.proceed_anyway), onConfirm = { asking = false; send() }, onDismiss = { asking = false })
     val title = word(W.transfer_title)
     // Two books are written: it is never closed halfway (RK-249).
     val close = { if (!busy) onClose() }
@@ -338,33 +381,10 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
         DialogFrame(title, onClose = close, footerStart = { problem?.let { StatusText(it, bad = true) } }, footer = {
             CancelButton(close, kind = ButtonKind.STANDARD, enabled = !busy)
             FluentButton(word(W.transfer_title), {
-                val target = to ?: return@FluentButton
-                if (busy) return@FluentButton
-                busy = true
-                val goods = lines.map { com.innovation313.roshankhata.data.StockTransfer.Line(it.first, Calc.evalAmount(it.second.value) ?: 0.0) }
-                // On the app's own scope: the lock or a page change cannot stop it with one book written and not the other
-                // (RK-249: 20 bags reached the second shop and never left the first).
-                val work = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
-                    val shopHere = businesses.list().firstOrNull { it.id == activeBusiness }?.let { nameOf(it) } ?: words.text(W.app_name)
-                        runCatching {
-                            val other = com.innovation313.roshankhata.data.DesktopDatabase.open(businesses.dbFile(target.id))
-                            try {
-                                val now = System.currentTimeMillis()
-                                // Marked on the disk first: a power cut between the two books is put right at the next start (RK-031).
-                                businesses.transferMarks.during(com.innovation313.roshankhata.data.StockTransfer.number(now), activeBusiness, target.id, now) {
-                                    com.innovation313.roshankhata.data.StockTransfer.send(
-                                        dao, other.khataDao(),
-                                        goods,
-                                        fromShop = shopHere, toShop = nameOf(target), now = now, allowedBy = allowedBy
-                                    )
-                                }
-                            } finally { other.close() }
-                        }
-                }
-                scope.launch {
-                    val result = try { work.await() } finally { busy = false }
-                    result.onSuccess { number -> onClose(); done(words.text(W.transfer_done, Format.isolate(number), Format.isolate(nameOf(target)))) }
-                        .onFailure { problem = failText(words, it) }
+                when {
+                    short.isEmpty() -> send()
+                    blocks -> problem = words.text(W.pos_stock_negative) + ": " + short.joinToString(", ") { Format.isolate(it.name) }
+                    else -> asking = true
                 }
             }, kind = ButtonKind.ACCENT, enabled = ready)
         }) {
@@ -391,7 +411,8 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(Format.name(p.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        onHand[p.id]?.let { Text(word(W.inspector_col_left) + ": " + Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit).let { u -> if (u.isEmpty()) "" else " $u" }), color = c.textMuted, fontSize = 12.sp) }
+                        onHand[p.id]?.let { Text(word(W.inspector_col_left) + ": " + Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit).let { u -> if (u.isEmpty()) "" else " $u" }), color = if (p in short) c.owedToMe else c.textMuted, fontSize = 12.sp) }
+                        if (p in short) StatusText(word(W.pos_stock_negative), bad = true)
                     }
                     FluentField(qty.value, { qty.value = it }, Modifier.width(110.dp), placeholder = word(W.pos_col_qty), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
                     IconAction("ic_close", word(W.delete), { lines.removeAll { it.first.id == p.id } })

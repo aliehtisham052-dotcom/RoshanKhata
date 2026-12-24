@@ -745,7 +745,7 @@ class CashbookActivity : BaseActivity() {
         lifecycleScope.launch {
             val used = dao.cashCategories()
             val defaults = resources.getStringArray(R.array.cash_categories).toList()
-            val merged = (used + defaults).distinct()
+            val merged = (used.map { cashCategoryWord(it) } + defaults).distinct() // the counter's own in the owner's words (R6b-32)
 
             etCategory.setAdapter(
                 ArrayAdapter(

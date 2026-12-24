@@ -380,8 +380,14 @@ object BackupImages {
         var written = 0
         var total = 0L
         var stopped = false
+        // The owner's own archive has no cap when it is made: a shop with more photos than MAX_TOTAL could never have all of
+        // them back, the logo and stamp last by name the first lost (R3b-23). Half of what is free stays free.
+        val most = maxOf(MAX_TOTAL, minOf(MAX_TOTAL * 10, context.filesDir.usableSpace / 2))
+        var broken: java.io.IOException? = null
 
-        ZipInputStream(input.buffered()).use { zin ->
+        // An archive cut in half, or a full phone, ends the unpacking; the paths of the pictures already in are set all the same
+        // (24 Dec 2026, BC-3495: the bills kept the other phone's paths and the logo its "off").
+        try { ZipInputStream(input.buffered()).use { zin ->
             var entry: ZipEntry? = zin.nextEntry
             while (entry != null) {
                 val name = entry.name
@@ -402,7 +408,7 @@ object BackupImages {
                         // A made logo's design describes the picture it was drawn for (23 Dec 2026, R5a-14): another logo put over it
                         // takes the design away, or the next Save of a first shop name drew the design over the restored logo.
                         val logoBefore = if (target == BusinessProfile.logoFile(context)) runCatching { target.readBytes() }.getOrNull() ?: ByteArray(0) else null
-                        val size = PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, MAX_TOTAL - total))
+                        val size = PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, most - total))
                         if (size == null) { stopped = true; break }
                         if (logoBefore != null && !logoBefore.contentEquals(target.readBytes())) BusinessProfile.setLogoDesign(context, null)
                         total += size
@@ -412,10 +418,11 @@ object BackupImages {
                 zin.closeEntry()
                 entry = zin.nextEntry
             }
-        }
+        } } catch (e: java.io.IOException) { broken = e }
 
         remapBillPhotoPaths(context, dao)
         BusinessProfile.setImageFlagsFromDisk(context)
+        broken?.let { throw it }
         if (stopped) throw StoppedEarly(written)
 
         return written

@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 /*
  * Opening the ledger on Android (KMP Phase 3, 18 Oct). The database class
  * itself (tables, DAO) is in the shared module; how Android opens it - the
- * active shop's file, the 31 migrations, the unit clean-up on open, the
+ * active shop's file, the migrations, the unit clean-up on open, the
  * read-only copy on a helper's phone - stays here. Called exactly as before:
  * KhataDatabase.get(context), openOther(...), closeActive().
  */

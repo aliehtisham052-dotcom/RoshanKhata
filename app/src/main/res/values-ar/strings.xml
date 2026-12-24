@@ -309,7 +309,6 @@
     <string name="empty_bin_confirm">سيُحذف كل ما في السلة نهائيًا. لا يمكن التراجع.</string>
     <string name="bin_kind_scheme">عرض شركة</string>
     <string name="bin_restore_gone">تعذّرت الاستعادة: تمت استعادته من قبل أو أُزيل.</string>
-    <string name="entry_edit_in_bin">لم يُحفظ: هذا القيد في سلة المحذوفات. استعده أولًا.</string>
     <string name="bin_purge_gone">لم يعد في سلة المحذوفات: تمت استعادته من قبل أو أُزيل.</string>
     <string name="bin_restore_cash_confirm">استعادة قيد دفتر النقد هذا؟ سيُحتسب مجددًا في دفتر النقد والدرج.</string>
     <string name="bin_restore_cheque_confirm">استعادة هذا الشيك؟ سيعود بالحالة التي كان عليها.</string>
@@ -1110,6 +1109,7 @@
     <string name="drive_not_connected">اربط حساب Google ويمكن نسخ دفترك إلى Drive الخاص بك أنت. غيّر هاتفك وسجّل الدخول ثانية فتعود سجلاتك. شغّل النسخ التلقائي والصور لتعود هي أيضًا. بياناتك في Drive حسابك؛ لا تصلنا أبدًا.</string>
     <string name="drive_connected">متصل باسم %1$s. آخر نسخة سحابية: %2$s</string>
     <string name="drive_connected_never">متصل باسم %1$s. لا نسخة سحابية بعد \u2014 اضغط «نسخ إلى Drive الآن».</string>
+    <string name="drive_connected_plain">متصل باسم %1$s</string>
     <string name="drive_backup_now">نسخ إلى Drive الآن</string>
     <string name="drive_backup_images">تضمين الصور (الصور، صور الفواتير، QR)</string>
     <string name="drive_auto_backup">نسخ احتياطي تلقائي</string>
@@ -4417,6 +4417,7 @@
     <string name="live_devices_none">لم يُربط أي جهاز آخر بهذا الدفتر بعد.</string>
     <string name="live_device_seen">آخر ظهور: %1$s</string>
     <string name="live_device_never">لم يتصل بعد</string>
+    <string name="live_knock">أُزيل %1$s من هذا الدفتر هنا، لكنه ما زال يرسل تغييرات. لا تُضاف إلى هذا الدفتر. لأخذها اربطه من جديد.</string>
     <string name="live_remove_confirm_phone">إزالة %1$s من هذا الدفتر؟ سيتوقف هذا الهاتف عن المزامنة معه. يبقى دفتره كما هو؛ للمزامنة معه مجددًا اربطه من جديد. الجهاز المفقود يحتفظ بمفتاح الدفتر ويستطيع الوصول إلى الخادم؛ لقطعه نهائيًا أوقف المزامنة المباشرة واقرن الأجهزة المتبقية من جديد.</string>
     <string name="live_conflicts_none">لم يتغيّر أي شيء على جهازين معًا.</string>
     <string name="live_why_other_computer">أجاب حاسوب آخر، لا الحاسوب المربوط به هذا الهاتف. اربط الحاسوب من جديد</string>
@@ -4426,6 +4427,8 @@
     <string name="live_why_error">حدث خطأ على هذا الهاتف. ستُعاد المحاولة بعد قليل</string>
     <string name="live_why_day_limit">بلغ الخادم حدّ اليوم</string>
     <string name="live_why_relay_full">الخادم ممتلئ الآن</string>
+    <string name="live_why_bad_answer">أرسل الخادم ردًا لا يمكن استخدامه</string>
+    <string name="live_why_too_big">أحد السجلات أطول من أن يُرسل عبر الإنترنت. سيُرسل عندما يكون الجهازان على شبكة واي فاي واحدة</string>
     <string name="drive_plan_replace">\u200F%1$s: يحلّ محلّ دفتر %2$s على هذا الهاتف.</string>
     <string name="drive_plan_new">\u200F%1$s: يُضاف متجرًا جديدًا. %2$s على هذا الهاتف متجر آخر ويبقى كما هو.</string>
     <string name="drive_plan_fresh">\u200F%1$s: يعود متجرًا على هذا الهاتف.</string>
@@ -4646,6 +4649,7 @@
     <string name="drive_fail_storage">مساحة Google لديك ممتلئة، لذلك لم تُنشأ نسخة جديدة. أفرغ بعض المساحة في حساب Google. نسختك السابقة سليمة.</string>
     <string name="drive_fail_permission">لم يعد Google Drive يسمح لهذا التطبيق. اربط Google Drive من جديد من النسخ الاحتياطي. نسختك السابقة سليمة.</string>
     <string name="drive_fail_signin">انتهى تسجيل دخولك إلى Google. سجّل الدخول من جديد من النسخ الاحتياطي. نسختك السابقة سليمة.</string>
+    <string name="drive_fail_clock">تعذر الاتصال الآمن بـ Google Drive لأن تاريخ هذا الهاتف يبدو خاطئًا. اضبط التاريخ والوقت في إعدادات الهاتف ثم انسخ احتياطيًا من جديد.</string>
     <string name="drive_fail_phone_full">لا مساحة كافية على هذا الهاتف لإعداد النسخة. أفرغ بعض المساحة وحاول ثانية.</string>
     <string name="drive_fail_other">لم ينجح النسخ إلى Google Drive (%1$s). نسختك السابقة سليمة.</string>
     <string name="register_bill_no_items">فاتورة بلا أصناف</string>
@@ -4655,6 +4659,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">حُذف نهائيًا على الجهاز الآخر. أُبقي هنا في سلة المحذوفات.</string>
     <string name="erase_sharing_left">تعذر سحب النسخ التي شاركتها من هذه المتاجر بعد: %1$s. تحقق من الإنترنت وحاول ثانية. إن مسحت الآن فقد يظل الوارث أو العميل قادرًا على فتحها، ولن يستطيع هذا الهاتف إيقاف ذلك.</string>
+    <string name="erase_sharing_ended">انتهت المشاركة بالفعل في: %1$s. وصول الوارث وروابط العملاء هناك متوقفة، وتبقى متوقفة إن ألغيت. يمكنك تشغيلها من جديد من داخل المتجر.</string>
     <string name="contacts_read_failed">تعذرت قراءة جهات اتصال الهاتف. يُرجى المحاولة ثانية.</string>
     <string name="stock_nothing_low">لا يوجد منتج قليل المخزون.</string>
     <string name="picture_rotate">تدوير الصورة</string>
@@ -4759,6 +4764,7 @@
     <string name="order_paste">لصق طلب من واتساب</string>
     <string name="order_paste_empty">انسخ رسالة طلب العميل أولاً، ثم الصقها هنا.</string>
     <string name="order_paste_check">قُرئ من الرسالة: راجع كل صنف وكميته وسعره قبل الحفظ.</string>
+    <string name="order_paste_left_out">لم يُنشأ سطر لهذه الكلمات:</string>
     <string name="order_paste_none">لم يُقرأ أي صنف من الرسالة. انسخ سطور الطلب فقط وحاول مرة أخرى.</string>
     <string name="doc_accept">تعليم كمقبول</string>
     <string name="doc_cancel_confirm">إلغاء %1$s؟ يبقى في السجل برقمه ولا يمكن تغييره بعد ذلك.</string>
@@ -6358,4 +6364,8 @@
     <string name="zone_settings_failed">لم تُفتح إعدادات التاريخ في الهاتف. افتح الإعدادات بنفسك وابحث عن التاريخ والوقت.</string>
     <string name="poster_heading_cut">العنوان أطول من هذا التصميم: لم يظهر آخره على الملصق. اجعله أقصر.</string>
     <string name="poster_address_cut">عنوان المحل أطول من الملصق: لن يُطبع آخره. اجعله أقصر في ملف النشاط التجاري.</string>
+    <string name="biz_card_lines_left_out">لا يتسع هذا التصميم لكل أسطرك: بعضها غير موجود على البطاقة. اختر تصميمًا آخر أو قصّر سطرًا.</string>
+    <string name="pdf_gone_make_again">لم تعد هذه الورقة على الهاتف. أنشئها مرة أخرى.</string>
+    <string name="pdf_page_not_shown">تعذّر عرض هذه الصفحة هنا. افتح الورقة في تطبيق آخر من القائمة أعلاه.</string>
+    <string name="printer_none_installed">لا توجد طابعة مثبتة في ويندوز. ثبّت طابعة الإيصالات مع برنامج تشغيلها أولاً، ثم اطبع مرة أخرى.</string>
 </resources>

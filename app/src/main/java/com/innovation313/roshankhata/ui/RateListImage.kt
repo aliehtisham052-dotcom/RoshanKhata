@@ -159,6 +159,12 @@ object RateListImage {
     private fun vx(rtl: Boolean, start: Float, width: Float): Float =
         if (rtl) WIDTH - M - start - width else M + start
 
+    private fun unitWidth(texts: List<String>, p: TextPaint, title: String, head: TextPaint): Float =
+        max(widest(texts, p), min(head.measureText(title), 180f)).coerceIn(100f, 220f) + 4f
+
+    /** The narrowest a product's name is set. */
+    private const val NAME_LEAST = 320f
+
     fun plan(context: Context, input: Input): Plan {
         val rtl = PdfRtl.isRtl(context)
         val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
@@ -173,7 +179,8 @@ object RateListImage {
         val shopName = input.shopName.ifBlank { context.getString(R.string.rate_list_title) }
         val shop = block(shopName, paint(54f, 0xFFFFFFFF.toInt(), true, locale), textWidth, start, rtl, maxLines = 2)
         val contact = input.contact?.takeIf { it.isNotBlank() }?.let {
-            block(it, paint(28f, C_BAND_SOFT, false, locale), textWidth, start, rtl, maxLines = 2)
+            // As many lines as it takes: a long address ended in dots (R7b-20).
+            block(it, paint(28f, C_BAND_SOFT, false, locale), textWidth, start, rtl)
         }
         val textH = shop.height + (contact?.let { 8f + it.height } ?: 0f)
         val bandH = 2 * BAND_PAD + max(textH, if (hasLogo) LOGO else 0f)
@@ -208,11 +215,19 @@ object RateListImage {
         fun priceWidth(texts: List<String>, title: String): Float =
             max(widest(texts, pricePaint), min(headPaint.measureText(title), 260f)).coerceIn(150f, 300f) + 4f
 
-        val unitW = if (showUnit) (max(widest(unitTexts, unitPaint), min(headPaint.measureText(hUnit), 180f)).coerceIn(100f, 220f) + 4f) else 0f
+        // Every figure is on the picture whole (BC-3275: with a long unit and long prices in both columns the last digits of
+        // the credit price fell off its edge): the figures come down in size until the name keeps its room.
+        val gaps = listOf(showUnit, input.columns.cash, input.columns.credit).count { it } * GAP
+        RateList.figureSize(pricePaint.textSize, content - gaps - NAME_LEAST) { size ->
+            pricePaint.textSize = size
+            unitPaint.textSize = min(30f, size)
+            (if (showUnit) unitWidth(unitTexts, unitPaint, hUnit, headPaint) else 0f) +
+                (if (input.columns.cash) priceWidth(cashTexts, hCash) else 0f) + (if (input.columns.credit) priceWidth(creditTexts, hCredit) else 0f)
+        }
+        val unitW = if (showUnit) unitWidth(unitTexts, unitPaint, hUnit, headPaint) else 0f
         val cashW = if (input.columns.cash) priceWidth(cashTexts, hCash) else 0f
         val creditW = if (input.columns.credit) priceWidth(creditTexts, hCredit) else 0f
-        val gaps = listOf(showUnit, input.columns.cash, input.columns.credit).count { it } * GAP
-        val nameW = max(320f, content - unitW - cashW - creditW - gaps)
+        val nameW = max(NAME_LEAST, content - unitW - cashW - creditW - gaps)
 
         var at = 0f
         val nameCol = Col(vx(rtl, at, nameW), nameW.toInt(), start); at += nameW + GAP

@@ -78,6 +78,14 @@ internal fun rememberToday(): Long {
     return day
 }
 
+/** [then] when the day turns while the page is open: "this month" chosen on the 31st went on as the old month (R6b-46, BC-3431). */
+@Composable
+internal fun OnNewDay(then: () -> Unit) {
+    val day = rememberToday()
+    val opened = remember { day }
+    LaunchedEffect(day) { if (day != opened) then() }
+}
+
 /**
  * What a page just did, on a line of its own above its list (W2-54: it took the page's subtitle's place until the page
  * was left). Good news goes by itself after a while; a refusal stays until the next thing is said.
@@ -710,7 +718,7 @@ fun InvoicesPane(
                 val copied = withContext(Dispatchers.IO) { copyFile(file) }
                 val chat = withContext(Dispatchers.IO) { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number")) } }
                 told = words.text(W.invoice_whatsapp_pc, file.absolutePath) + (if (copied) "\n\n" + words.text(W.pdf_copied_hint) else "") + (chat.exceptionOrNull()?.let { "\n\n" + failText(words, it) } ?: "")
-            }.onFailure { told = words.text(W.pc_pdf_failed, it.message ?: it.toString()) }
+            }.onFailure { DeskKit.note("Save PDF", it); told = pdfNotSaved(words.text(W.pc_pdf_failed, "")) }
         }
     }
     // The step on: the DAO copies the row and its lines into the next kind and marks this one converted
@@ -839,10 +847,13 @@ fun InvoicesPane(
                     }.getOrNull()?.trim().orEmpty()
                     if (text.isEmpty()) { refused = words.text(W.order_paste_empty); return@launch }
                     val products = withContext(Dispatchers.IO) { runCatching { dao.productsOnce() }.getOrDefault(emptyList()) }
-                    val lines = com.innovation313.roshankhata.data.OrderPaste.parse(text, products)
+                    val read = com.innovation313.roshankhata.data.OrderPaste.read(text, products)
+                    val lines = read.lines
                     if (lines.isEmpty()) { refused = words.text(W.order_paste_none); return@launch }
                     pasted = lines.map { com.innovation313.roshankhata.data.InvoiceItem(invoiceId = 0, itemName = it.name, quantity = it.quantity, unit = it.unit, rate = it.rate) }
                     adding = com.innovation313.roshankhata.data.DocKind.SALES_ORDER
+                    // What made no line is shown to be read (BC-3166), as on the phone.
+                    if (read.leftOut.isNotEmpty()) refused = words.text(W.order_paste_check) + "\n\n" + words.text(W.order_paste_left_out) + "\n" + read.leftOut.joinToString("\n") { Format.isolate(it) }
                 }
             }, kind = ButtonKind.STANDARD)
             FluentButton(word(W.doc_add), { pickingKind = true }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")

@@ -168,7 +168,6 @@ app/src/main/java/com/innovation313/roshankhata/ui/BillScanFlow.kt	4f2ca0eb4bf52
 app/src/main/java/com/innovation313/roshankhata/ui/BinAdapter.kt	872da4432e4c20d7825d60046f70c3d8789b67e5	2026-12-22	named	audit of 22 Dec, reports H1,P5			
 app/src/main/java/com/innovation313/roshankhata/ui/BrandDatePickerDialog.kt	f8b743224331ec3a2cb62e35ff88a17c12d4da06	2026-12-22	named	audit of 22 Dec, reports H1,H3			
 app/src/main/java/com/innovation313/roshankhata/ui/CalcPad.kt	a5d501448fac2858e2d8898fc8a4d7c18dd3a3bb	2026-12-22	named	audit of 22 Dec, reports H1,P1,S1,X1			
-app/src/main/java/com/innovation313/roshankhata/ui/CardGlyphs.kt	83c64f0c698d4037d2c32b6e837515c9b789e966	2026-12-22	named	audit of 22 Dec, reports W4,X3			
 app/src/main/java/com/innovation313/roshankhata/ui/CardLogo.kt	1f592c52514f38c486ae40f4358d8dac7a0885cd	2026-12-22	named	audit of 22 Dec, reports W4,X3			
 app/src/main/java/com/innovation313/roshankhata/ui/CardPreviewView.kt	67924ba4b48ca087d29ae6b15376e4c3fd8ca8aa	2026-12-22	named	audit of 22 Dec, reports H1			
 app/src/main/java/com/innovation313/roshankhata/ui/CardTemplates.kt	764f769ba648e5bc848b587d569311a16626c335	2026-12-22	named	audit of 22 Dec, reports P4,W4,X1,X3			
@@ -613,7 +612,6 @@ desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/TradeKit.kt	418498
 desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/UpdateCheck.kt	4c7542e205188898d9b3e49e3aa8a061b33194de	2026-12-22	named	audit of 22 Dec, reports C,E,H3,H5,W4,X3			
 desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/UsageCounts.kt	da84d60f36d7ced267a1c7b8296d300f2a308352	2026-12-22	named	audit of 22 Dec, reports W4,X3			
 desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/ZakatPane.kt	0811e8135d0d6f309d5bd59e8786a7e3da6df2e5	2026-12-22	named	audit of 22 Dec, reports P5,W3,X3			
-desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/card/CardGlyphs.kt	71eddd83417834d8c0fc476551298c8014299a8e	2026-12-22	named	audit of 22 Dec, reports W4,X3			
 desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/card/CardLogo.kt	c48fa947d61ea7d70b652d828d25b759e8acbe56	2026-12-22	named	audit of 22 Dec, reports W4,X3			
 desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/card/CardTemplates.kt	e569424413bd8b0d34fc8f9cf3f7fb9a50497f04	2026-12-22	named	audit of 22 Dec, reports P4,W4,X1,X3			
 desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/gfx/Graphics.kt	a41aa5d237b9b0e797b223d48d3c1ddc6bcc463d	2026-12-22	named	audit of 22 Dec, reports W4,X3			

@@ -232,17 +232,17 @@ class BusinessSwitchActivity : BaseActivity() {
      * What the shop put in other hands is taken back first, and said when it could not be (22 Dec 2026, H7-08), as Erase all
      * does: deleted without internet, an heir's copy and the customers' pages stayed online with no book left to stop them.
      */
-    private fun endSharingThenDelete(business: Businesses.Business, display: String, dialog: androidx.appcompat.app.AlertDialog) {
+    private fun endSharingThenDelete(business: Businesses.Business, display: String, dialog: androidx.appcompat.app.AlertDialog, before: Businesses.SharingEnd? = null) {
         lifecycleScope.launch {
-            val ended = withContext(Dispatchers.IO) { Businesses.endSharingOf(applicationContext, business) }
+            val end = withContext(Dispatchers.IO) { Businesses.endSharingOf(applicationContext, business).after(before) }
             // The question closed meanwhile, whatever closed it, is a no.
             if (isFinishing || isDestroyed || !dialog.isShowing) return@launch
-            if (ended) { deleteNow(business, display, dialog); return@launch }
+            if (end.left.isEmpty()) { deleteNow(business, display, dialog); return@launch }
             MaterialAlertDialogBuilder(this@BusinessSwitchActivity)
                 .setTitle(getString(R.string.business_delete_confirm_title, display))
-                .setMessage(getString(R.string.erase_sharing_left, display))
+                .setMessage(com.innovation313.roshankhata.ui.SharingWords.left(this@BusinessSwitchActivity, end))
                 .setCancelable(false)
-                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenDelete(business, display, dialog) }
+                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenDelete(business, display, dialog, end) }
                 .setPositiveButton(R.string.delete) { _, _ -> deleteNow(business, display, dialog) }
                 .setNeutralButton(R.string.cancel) { _, _ -> dialog.dismiss() }
                 .show()

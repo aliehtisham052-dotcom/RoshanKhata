@@ -313,7 +313,8 @@ fun dayWords(at: Long): String {
         day == today -> word(W.range_today)
         day == today.minusDays(1) -> word(W.range_yesterday)
         // Asked each time: DateWords keeps its own formatters, and follows the shop's calendar as it changes.
-        else -> com.innovation313.roshankhata.data.DateWords.formatter("EEE, d MMM").format(java.util.Date(at))
+        // Of another year with its year, as the phone's list: two years ago read like last month (R6b-29).
+        else -> com.innovation313.roshankhata.data.DateWords.formatter(if (day.year == today.year) "EEE, d MMM" else "d MMM yyyy").format(java.util.Date(at))
     }
 }
 

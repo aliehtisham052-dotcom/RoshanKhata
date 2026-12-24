@@ -62,8 +62,14 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
     var reminding by remember { mutableStateOf<Pair<PartyWithBalance, ReminderText.Facts>?>(null) }
     var closed by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
-    val points by remember { com.innovation313.roshankhata.data.LedgerLines.observeOwing(dao) }.collectAsState(emptyList())
-    val promiseRows by remember { dao.observePromises() }.collectAsState(emptyList())
+    val pointsRead by remember { com.innovation313.roshankhata.data.LedgerLines.observeOwing(dao) }.collectAsState(null)
+    val promisesRead by remember { dao.observePromises() }.collectAsState(null)
+    // An order without the habits and promises is not the order: nothing is shown until both are read (R6b-26).
+    val points = pointsRead.orEmpty()
+    val promiseRows = promisesRead.orEmpty()
+    val readBoth = pointsRead != null && promisesRead != null
+    // Left open past midnight, "today" is the new day (R6b-46, BC-3431).
+    val today0 = rememberToday()
     val now = System.currentTimeMillis()
     val tz = TimeZone.getDefault()
     // Worked out off the window's thread, as the phone's FollowUpActivity does (3 Nov 2026, the speed work): every
@@ -76,7 +82,7 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
     val promises = promiseRows.associate { it.partyId to it.due }
     val debtors = parties.filter { Money.isPositive(it.balance) }
     // Re-read when a reminder closes: one opened just now counts.
-    val reminded = remember(reminders, closed) { reminders.openedToday(now, tz) }
+    val reminded = remember(reminders, closed, today0) { reminders.openedToday(now, tz) }
     // "Reminded on …, nothing received since" (PaymentRequest, 29 Oct 2026): the last reminder from this
     // computer against the customer's newest payment, from the points already read for his habit.
     val lastReminded = remember(reminders, closed) { reminders.lastReminded() }
@@ -84,7 +90,7 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
     // Those in their usual paying days lead after promises come due (the Payment Radar, 2 Nov 2026).
     val radarOn = RadarDesk.on
     var likely by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    LaunchedEffect(points, promiseRows, radarOn) {
+    LaunchedEffect(points, promiseRows, radarOn, today0) {
         likely = if (!radarOn) emptySet() else runCatching {
             val shop = RadarDesk.shopDays(dao)
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -93,8 +99,8 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
         }.getOrDefault(emptySet())
     }
     // Null only until the first order is known (a moment): the page then shows nothing rather than "no one owes".
-    val ranked by produceState<Pair<List<PartyWithBalance>, Int>?>(null, debtors, habits, promises, reminded, likely) {
-        value = withContext(Dispatchers.Default) {
+    val ranked by produceState<Pair<List<PartyWithBalance>, Int>?>(null, debtors, habits, promises, reminded, likely, today0, readBoth) {
+        if (readBoth) value = withContext(Dispatchers.Default) {
             val order = FollowUpRank.order(debtors, habits, promises, now, tz, reminded, likely)
             order to order.count { FollowUpRank.remindToday(it.id, habits, promises, now, tz, reminded, likely) }
         }

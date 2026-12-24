@@ -111,6 +111,7 @@
 *.ConflictFieldsAllShownTest
 *.ConflictTableWordsTest
 *.ConflictWordsTest
+*.CopyRulesTest
 *.CostAtSaleTest
 *.CostRuleFiguresTest
 *.CostSameRuleFiguresTest
@@ -150,6 +151,7 @@
 *.DocumentsTest
 *.DottedLineTest
 *.DrawerByTheBooksTest
+*.DrawerPulseTest
 *.DriveFailureWordsTest
 *.DueChequeSideTest
 *.DuplicateDetectorBucketTest
@@ -180,6 +182,7 @@
 *.GoldenRandomBooksTest
 *.GoldenStoriesTest
 *.GoldenStoryTest
+*.GoneMeanwhileTest
 *.HalfCoinInDecimalsTest
 *.HeldTicketSyncTest
 *.HelperCopyWordsTest
@@ -212,6 +215,7 @@
 *.LedgerLinesTest
 *.LedgerPaceFiguresTest
 *.LineSetSyncTest
+*.ListRulesReviewTest
 *.LiveCloudTest
 *.LiveControlFetchTest
 *.LiveDevicesTest
@@ -225,6 +229,7 @@
 *.LocalMonthNamesTest
 *.LogTextTest
 *.LoyaltyTallyTest
+*.LoyaltyWorthKeptTest
 *.MedianTest
 *.MergeMixedTypeDrawerTest
 *.MergeRenamedAndBinnedTest
@@ -309,6 +314,7 @@
 *.PurgedBillBackupTest
 *.PurgedBillSyncBackupTest
 *.QrTagTest
+*.RateListFiguresTest
 *.ReattachAfterKillAtCommitTest
 *.RebuildSchemaCheckSourceTest
 *.ReceiptBalanceTest
@@ -320,6 +326,7 @@
 *.RegisterBillWithoutLinesTest
 *.RegisterGoodsWithNoUnitTest
 *.RegisterStyleTest
+*.RelayPartingTest
 *.RelayRoadsPolicyTest
 *.ReminderTextTest
 *.RemovedProductNotTiedTest
@@ -407,6 +414,7 @@
 *.TakenBackAndToldTest
 *.TaxHalfCoinTest
 *.ThreeDeviceConvergeTest
+*.ThreeDevicesHearAllTest
 *.TickRowMergedTest
 *.TicketInvoiceSameTotalTest
 *.TicketMomentTest

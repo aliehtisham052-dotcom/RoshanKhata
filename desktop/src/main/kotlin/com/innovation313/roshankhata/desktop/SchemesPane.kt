@@ -51,7 +51,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val saving = rememberSaving()
-    val schemes by remember { dao.observeSchemes() }.collectAsState(emptyList())
+    val schemes by remember { dao.observeSchemes() }.collectAsState(null)
     var rows by remember { mutableStateOf<List<SchemeRow>>(emptyList()) }
     var suppliers by remember { mutableStateOf<List<Party>>(emptyList()) }
     var form by rememberSaveable { mutableStateOf<Scheme?>(null) }
@@ -78,6 +78,8 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     }
 
     LaunchedEffect(schemes, reload, again) {
+        // Not read yet is not "none" (R6b-26, BC-256).
+        val schemes = schemes ?: return@LaunchedEffect
         val now = loadOrFail("Schemes") { withContext(Dispatchers.IO) {
             val sup = dao.suppliersOnce()
             val names = sup.associate { it.id to it.name }

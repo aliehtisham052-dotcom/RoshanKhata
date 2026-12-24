@@ -27,4 +27,12 @@ class DriveFailureWordsTest {
         assertEquals(DriveFailure.Kind.OTHER, DriveFailure.of(FileNotFoundException("photos")).kind)
         assertEquals("IllegalStateException", DriveFailure.of(IllegalStateException("x")).code)
     }
+
+    @Test fun `a phone whose date is wrong is not sent to look at its internet`() {
+        fun ssl(c: Throwable) = javax.net.ssl.SSLHandshakeException("Chain validation failed").apply { initCause(java.security.cert.CertificateException(c)) }
+        assertEquals("drive_fail_clock", key(ssl(java.security.cert.CertificateNotYetValidException())))
+        assertEquals("drive_fail_clock", key(IOException(ssl(java.security.cert.CertificateExpiredException()))))
+        assertEquals("drive_backup_failed", key(javax.net.ssl.SSLHandshakeException("connection closed")))
+        assertEquals(DriveFailure(DriveFailure.Kind.OTHER, "403"), DriveFailure.of(null, 403, "dailyLimitExceeded"))
+    }
 }

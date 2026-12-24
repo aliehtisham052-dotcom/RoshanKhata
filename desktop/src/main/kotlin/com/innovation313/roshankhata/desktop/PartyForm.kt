@@ -135,7 +135,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                 error = if (limitRead is Calc.Limit.Unreadable) word(W.enter_valid_amount) else null,
                 calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
             FluentField(
-                note, { note = it.take(com.innovation313.roshankhata.data.PartyNote.MAX) }, Modifier.fillMaxWidth(),
+                note, { note = it.take(com.innovation313.roshankhata.data.PartyNote.limit(existing?.note)) }, Modifier.fillMaxWidth(),
                 label = word(W.party_note_label), help = word(W.party_note_help), singleLine = false
             )
         }
@@ -155,7 +155,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                     photoPath = if (existing == null) null else photo,
                     // A cleared limit is "no limit", never zero.
                     creditLimit = if (existing == null) null else (limitRead as? Calc.Limit.Set)?.value,
-                    note = if (existing == null) null else com.innovation313.roshankhata.data.PartyNote.clean(note)
+                    note = if (existing == null) null else com.innovation313.roshankhata.data.PartyNote.clean(note, existing.note)
                 )
                 val source = photoSource
                 val face = if (existing != null && home != null) Photos.newPartyFile(home, businessId, existing.id) else null

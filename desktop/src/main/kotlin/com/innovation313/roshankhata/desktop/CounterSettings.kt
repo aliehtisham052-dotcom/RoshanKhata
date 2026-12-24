@@ -108,7 +108,7 @@ fun CounterSettingsDialog(
     }
     // What was typed and could not be kept as typed was changed in silence (W2-45): said under its box, and not saved.
     val badPrefix = tools && !prefixOk(prefix)
-    val badLoyalty = tools && loyaltyHalf(perHundred, pointValue)
+    val badLoyalty = if (tools) loyaltyFault(perHundred, pointValue) else null
     val close = { if (!saving.busy) onClose() }
     val title = word(W.counter_settings)
     AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(600.dp), height = fitH(720.dp))) {
@@ -119,25 +119,27 @@ fun CounterSettingsDialog(
                 saving.run(scope) {
                     withContext(Dispatchers.IO) {
                         // The owner's word on the big-shop tools, kept either way so the book's own guess no longer decides.
-                        dao.setSetting(BookSettings.COUNTER_ADVANCED, if (tools) "1" else "0")
-                        dao.setSetting(BookSettings.PRICES_INCLUDE_TAX, if (taxInside) "1" else null)
+                        val set = LinkedHashMap<String, String?>()
+                        set[BookSettings.COUNTER_ADVANCED] = if (tools) "1" else "0"
+                        set[BookSettings.PRICES_INCLUDE_TAX] = if (taxInside) "1" else null
                         // The stock rule (29 Oct 2026): the book's word, read by Counter.post on every device.
-                        dao.setSetting(BookSettings.BLOCK_NEGATIVE_STOCK, if (blockShort) "1" else null)
+                        set[BookSettings.BLOCK_NEGATIVE_STOCK] = if (blockShort) "1" else null
                         // An empty or nothing box keeps loyalty off; a prefix outside 20–29 never reaches here (prefixOk).
                         fun positive(t: String) = t.trim().takeIf { (com.innovation313.roshankhata.data.Digits.parse(it) ?: 0.0) > 0.0 }
-                        dao.setSetting(BookSettings.LOYALTY_POINTS_PER_100, positive(perHundred))
-                        dao.setSetting(BookSettings.LOYALTY_POINT_VALUE, positive(pointValue))
+                        set[BookSettings.LOYALTY_POINTS_PER_100] = positive(perHundred)
+                        set[BookSettings.LOYALTY_POINT_VALUE] = positive(pointValue)
                         val p = com.innovation313.roshankhata.data.Digits.toLatin(prefix.trim())
                         // The default is kept as nothing (25 Oct 2026): a stored "21" read as a scale in use.
-                        dao.setSetting(BookSettings.SCALE_PREFIX, p.takeIf { it.length == 2 && it.startsWith("2") && it.all(Char::isDigit) && it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_PREFIX })
-                        dao.setSetting(BookSettings.SCALE_PRICE, if (pricedLabel) "1" else null)
-                        dao.setSetting(BookSettings.SCALE_PRICE_DECIMALS, decimals.takeIf { it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_DECIMALS }?.toString())
+                        set[BookSettings.SCALE_PREFIX] = p.takeIf { it.length == 2 && it.startsWith("2") && it.all(Char::isDigit) && it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_PREFIX }
+                        set[BookSettings.SCALE_PRICE] = if (pricedLabel) "1" else null
+                        set[BookSettings.SCALE_PRICE_DECIMALS] = decimals.takeIf { it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_DECIMALS }?.toString()
+                        dao.setSettings(set)
                     }
                     onPrinter(printerNow())
                     ThermalReceipt.lastPrinter = receiptPrinter
                     onClose()
                 }
-            }, kind = ButtonKind.ACCENT, enabled = loaded && !saving.busy && !badPrefix && !badLoyalty)
+            }, kind = ButtonKind.ACCENT, enabled = loaded && !saving.busy && !badPrefix && badLoyalty == null)
         }) {
             if (read is LoadState.Failed) LoadBox(read, onRetry = { again++ }) { }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -190,7 +192,7 @@ fun CounterSettingsDialog(
                     FluentField(perHundred, { perHundred = it }, Modifier.weight(1f), label = word(W.loyalty_per_100), placeholder = "0")
                     FluentField(pointValue, { pointValue = it }, Modifier.weight(1f), label = word(W.loyalty_value), placeholder = "0", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 }
-                if (badLoyalty) StatusText(word(W.loyalty_half), bad = true)
+                badLoyalty?.let { StatusText(word(it), bad = true) }
                 Text(word(W.loyalty_help), color = c.textMuted, fontSize = 12.sp)
             }
             if (tools) Rule()
@@ -222,9 +224,18 @@ internal fun prefixOk(typed: String): Boolean {
     return p.isEmpty() || (p.length == 2 && p[0] == '2' && p[1].isDigit())
 }
 
-/** One loyalty figure without the other (or one that cannot be read): points that are earned and buy nothing, or the reverse. */
-internal fun loyaltyHalf(perHundred: String, value: String): Boolean {
-    fun on(t: String) = (com.innovation313.roshankhata.data.Digits.parse(t.trim()) ?: 0.0) > 0.0
-    fun bad(t: String) = t.isNotBlank() && com.innovation313.roshankhata.data.Digits.parse(t.trim()) == null
-    return bad(perHundred) || bad(value) || on(perHundred) != on(value)
+/**
+ * What is wrong with the two loyalty figures, in its own words (R6b-52: "1/2" was answered "fill in both boxes", and two below
+ * nought were saved as off, unsaid): not readable, below nought, or one without the other. Null: they may be kept.
+ */
+internal fun loyaltyFault(perHundred: String, value: String): String? {
+    val typed = listOf(perHundred, value).map { it.trim() }.filter { it.isNotEmpty() }
+    fun figure(t: String) = com.innovation313.roshankhata.data.Digits.parse(t)
+    fun on(t: String) = (figure(t.trim()) ?: 0.0) > 0.0
+    return when {
+        typed.any { com.innovation313.roshankhata.ui.Calc.typedBelowZero(it) || (figure(it) ?: 0.0) < 0.0 } -> W.amount_no_minus
+        typed.any { figure(it) == null } -> W.enter_valid_amount
+        on(perHundred) != on(value) -> W.loyalty_half
+        else -> null
+    }
 }

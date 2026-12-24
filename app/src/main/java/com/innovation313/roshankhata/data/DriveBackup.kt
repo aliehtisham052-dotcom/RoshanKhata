@@ -90,6 +90,7 @@ object DriveBackup {
     // and the phone's model name, stored as private properties of the
     // owner's own backup file on his own Drive. Nothing is sent anywhere else.
     private const val KEY_SEEN_AT = "drive_seen_modified"
+    private const val KEY_SENT_AT = "drive_sent_at"
     private const val KEY_CONFLICT_TOLD = "drive_conflict_told"
     private const val KEY_DEVICE = "drive_device_id"
     private const val PROP_DEVICE = "device"
@@ -271,6 +272,7 @@ object DriveBackup {
             .remove(KEY_CONFLICT_TOLD + suffix)
             .remove(KEY_PENDING_MD5 + suffix)
             .remove(KEY_NUMBER + suffix)
+            .remove(KEY_SENT_AT + suffix)
             .apply()
     }
 
@@ -387,6 +389,20 @@ object DriveBackup {
         // missed without a word. It leaves a bell row now (HomeAlerts), until a newer backup exists.
         AlertNotes.backupShrank(context, businessId)
         return true
+    }
+
+    /**
+     * A backup of this shop stands on Drive as of now. With a time of its own beside the shop's "last backup" (24 Dec 2026,
+     * R3a-17): a file saved on the phone at nine in the evening held the night's Drive backup back for twenty hours.
+     */
+    fun recordSent(context: Context, businessId: Long) {
+        BackupReminder.recordBackupOf(context, businessId)
+        prefs(context).edit().putLong(key(businessId, KEY_SENT_AT), System.currentTimeMillis()).apply()
+    }
+
+    /** When this shop last went to Drive; 0 never. Of a phone from before [recordSent], its last backup if it has one there. */
+    internal fun sentAt(context: Context, businessId: Long): Long = prefs(context).getLong(key(businessId, KEY_SENT_AT), -1L).let {
+        if (it >= 0L) it else if (seenAt(context, businessId) > 0L) BackupReminder.lastBackupAtOf(context, businessId) else 0L
     }
 
     fun rememberCount(context: Context, businessId: Long, count: Int) {
@@ -641,7 +657,7 @@ object DriveBackup {
         if (shrunkTooFar(context, businessId, count)) return@withContext AutoResult.Skipped
 
         // Due by time? Reuse the same last-backup timestamp the screen shows.
-        val last = BackupReminder.lastBackupAtOf(context, businessId)
+        val last = sentAt(context, businessId)
         // A last time in the future (a clock that ran ahead) is due, never "not until then" (22 Dec 2026, H3-04).
         val dueByTime = last == 0L || DeviceClock.elapsed(last, System.currentTimeMillis()) >= minIntervalMs
         if (!dueByTime) return@withContext AutoResult.Skipped
@@ -662,7 +678,7 @@ object DriveBackup {
             file.delete()
             // What Drive holds is this very book: as good as backed up now (22 Dec 2026, H7-14). A quiet shop was told after
             // a week that its backup is old, and wrote its whole book out at every run to find out.
-            BackupReminder.recordBackupOf(context, businessId)
+            recordSent(context, businessId)
             if (photosWait(context, businessId)) AutoBackup.photosNext(context)
             return@withContext AutoResult.Skipped
         }
@@ -675,7 +691,7 @@ object DriveBackup {
                 file.delete()
                 if (it.isSuccess) {
                     if (includeImages(context, businessId)) markImages(context, businessId, ok = false, signature = null)
-                    BackupReminder.recordBackupOf(context, businessId)
+                    recordSent(context, businessId)
                     rememberSignature(context, signature, businessId)
                     rememberCount(context, businessId, count)
                 }
@@ -753,7 +769,7 @@ object DriveBackup {
         if (!autoBackup(context, businessId)) return AutoResult.Skipped
         val account = DriveAuth.accountName(context) ?: return AutoResult.Skipped
 
-        val last = BackupReminder.lastBackupAtOf(context, businessId)
+        val last = sentAt(context, businessId)
         val now = System.currentTimeMillis()
         if (last != 0L && DeviceClock.elapsed(last, now) < minIntervalMs) return AutoResult.NotYet(last + minIntervalMs)
 
@@ -773,13 +789,13 @@ object DriveBackup {
             val signature = contentSignature(file) + Backup.passwordMark(context)
             val stands = if (signature == lastSignature(context, businessId)) standsOnDrive(context, account, businessId) ?: return AutoResult.Skipped else false
             if (stands) {
-                BackupReminder.recordBackupOf(context, businessId)
+                recordSent(context, businessId)
                 return AutoResult.Skipped
             }
             val result = withContext(kotlinx.coroutines.NonCancellable) {
                 backup(context, account, file, businessId = businessId).also {
                     if (it.isSuccess) {
-                        BackupReminder.recordBackupOf(context, businessId)
+                        recordSent(context, businessId)
                         rememberSignature(context, signature, businessId)
                         rememberCount(context, businessId, count)
                     }
@@ -925,7 +941,7 @@ object DriveBackup {
             // The name on the file's own properties (8 Nov 2026 review, M7: every shop's whole backup was downloaded
             // into memory just for it). A backup written before this has none: it is streamed, the ledger skipped
             // value by value, never held.
-            val named = found.map { biz ->
+            val named = newestOfEach(found).map { biz ->
                 val name = biz.nameKnown ?: try {
                     val tmp = File(context.cacheDir, "restore").apply { mkdirs() }.let { File(it, "name-${biz.backupFileId}.tmp") }
                     try {
@@ -1014,21 +1030,29 @@ object DriveBackup {
         }
     }
 
-    /** When was the last cloud backup made? Null if none. */
-    suspend fun lastBackupTime(context: Context, accountName: String): Long? =
+    /** When was the last cloud backup made? Null in it if there is none; a failure when Drive did not answer (24 Dec 2026, R3a-05). */
+    suspend fun lastBackupTime(context: Context, accountName: String): Result<Long?> =
         withContext(Dispatchers.IO) {
             try {
-                val drive = driveFor(context, accountName)
-                val id = findBackupId(drive, context, Businesses.active(context).id) ?: return@withContext null
-                drive.files().get(id)
-                    .setFields("modifiedTime")
-                    .execute()
-                    .modifiedTime
-                    ?.value
+                Result.success(findBackup(driveFor(context, accountName), context, Businesses.active(context).id)?.modifiedTime?.value)
             } catch (e: Exception) {
-                null
+                Result.failure(e)
             }
         }
+
+    /** The open shop's backup on Drive as this phone last saw it; 0 when it never did. For what is said while Drive is asked. */
+    fun lastKnown(context: Context): Long = seenAt(context, Businesses.active(context).id)
+
+    /** This phone's shop whose own files on this Drive bear [number], or null (a shop renumbered there, [ownNumber]). */
+    fun shopNumbered(context: Context, number: Long): Businesses.Business? =
+        Businesses.list(context).let { all -> all.firstOrNull { ownNumber(context, it.id) == number } ?: all.firstOrNull { it.id == number } }
+
+    /** Whether the Drive files numbered [number] are this phone's shop [businessId]'s own. */
+    fun isOwnNumber(context: Context, businessId: Long, number: Long): Boolean = ownNumber(context, businessId) == number
+
+    /** One backup a shop: of two files with one number (an older version's double first upload) the newest, as [findBackup] takes it. */
+    internal fun newestOfEach(found: List<DriveBusiness>): List<DriveBusiness> =
+        found.groupBy { it.id }.map { (_, same) -> same.maxBy { it.modifiedAt } }
 
     /**
      * The owner's backup for one business, by that business's id — for a
@@ -1200,21 +1224,10 @@ object DriveBackup {
     fun accountChanged(context: Context) {
         prefs(context).edit().apply {
             for (b in Businesses.list(context)) {
-                for (k in listOf(KEY_LAST_SIG, KEY_IMAGES_SIG, KEY_LAST_COUNT, KEY_SEEN_AT, KEY_CONFLICT_TOLD, KEY_PENDING_MD5, KEY_NUMBER)) remove(key(b.id, k))
+                for (k in listOf(KEY_LAST_SIG, KEY_IMAGES_SIG, KEY_LAST_COUNT, KEY_SEEN_AT, KEY_CONFLICT_TOLD, KEY_PENDING_MD5, KEY_NUMBER, KEY_SENT_AT)) remove(key(b.id, k))
                 putBoolean(key(b.id, KEY_IMAGES_DIRTY), true)
             }
         }.apply()
-    }
-
-    private fun findBackupId(drive: Drive, context: Context, businessId: Long): String? {
-        val result = drive.files().list()
-            .setSpaces(APP_DATA_FOLDER)
-            .setQ("name = '${backupName(ownNumber(context, businessId))}'")
-            .setOrderBy("modifiedTime desc")
-            .setFields("files(id, modifiedTime)")
-            .execute()
-
-        return result.files?.firstOrNull()?.id
     }
 
     /** This shop's photo archive on Drive, with its size, or null. */

@@ -2529,19 +2529,23 @@ interface KhataDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveSchemeRow(s: Scheme): Long
 
-    @Query("SELECT uid FROM schemes WHERE id = :id")
-    suspend fun schemeUid(id: Long): String?
+    @Query("SELECT * FROM schemes WHERE id = :id")
+    suspend fun schemeById(id: Long): Scheme?
 
     /**
      * A scheme saved, new or edited. An edit keeps the row's own uid (22 Oct
      * 2026, the review): the forms built the scheme afresh, and REPLACE gave
      * the edited row a new identity, so a book kept live on two devices got
-     * a second copy of the scheme on the other one with every edit.
+     * a second copy of the scheme on the other one with every edit. The claim is
+     * the row's own too, and one deleted meanwhile stays deleted (24 Dec 2026,
+     * R6b-27, BC-3430): a form left open here put back "not received" over the
+     * Rs 25,000 marked on the other device. Throws [EditRefused].
      */
     @Transaction
     suspend fun saveScheme(s: Scheme): Long {
-        val keep = if (s.id != 0L) schemeUid(s.id) else null
-        return saveSchemeRow(if (keep != null) s.copy(uid = keep) else s)
+        val now = if (s.id != 0L) schemeById(s.id) else null
+        if (now?.isDeleted == true) throw EditRefused(EditRefused.Why.GONE)
+        return saveSchemeRow(if (now != null) s.copy(uid = now.uid, claimedAmount = now.claimedAmount, claimedAt = now.claimedAt) else s)
     }
 
     @Query("UPDATE schemes SET isDeleted = 1 WHERE id = :id")
@@ -4668,6 +4672,11 @@ interface KhataDao {
         return balanceThrough(entry.partyId, last.timestamp, last.id)
     }
 
+    /** A form left open while its account was deleted or joined to another writes nothing on the account in the bin (R6b-18, BC-3429). */
+    suspend fun requireLiveParty(partyId: Long) {
+        if (getParty(partyId)?.isDeleted == true) throw EditRefused(EditRefused.Why.GONE)
+    }
+
     /**
      * A new supplier bill, as ONE all-or-nothing write.
      *
@@ -4695,6 +4704,7 @@ interface KhataDao {
          */
         paidBy: String? = null
     ): List<Product> {
+        requireLiveParty(bill.partyId)
         // On the bill's own day (3 Nov 2026 audit, L09): a bill dated 1 Oct typed on 2 Nov was in October's register
         // and November's supplier statement.
         val ledgerId = entry?.let { insertEntryNumbered(it.copy(timestamp = onBillDay(it.timestamp, bill.billDate))) }
@@ -4860,6 +4870,8 @@ interface KhataDao {
         reassignLoyaltyToParty(loserId, survivorId)
         reassignOrdersToParty(loserId, survivorId)
         reassignSchemesToParty(loserId, survivorId)
+        // The page the customer was sent goes on showing his account (24 Dec 2026, BC-3488).
+        CustomerLink.followMerge(this, loser.uid, survivor.uid)
         softDeleteParty(loserId, now)
         return true
     }
@@ -6188,6 +6200,7 @@ interface KhataDao {
      */
     @Transaction
     suspend fun saveOrderAudited(order: PurchaseOrder, items: List<PurchaseOrderItem>, allowedBy: String? = null): Long {
+        requireLiveParty(order.partyId)
         val id = saveOrder(order, items)
         log(AuditAction.ORDER_SAVED, Access.userName, "purchase_orders", id, getOrder(id)?.orderNumber.orEmpty() + Access.allowedNote(allowedBy))
         return id
@@ -6212,13 +6225,14 @@ interface KhataDao {
      * received with the bill's id. One transaction. Returns the bill's id.
      */
     @Transaction
-    suspend fun receiveOrder(orderId: Long, bill: SupplierBill, received: List<BillItem>, entry: LedgerEntry?): Long {
+    suspend fun receiveOrder(orderId: Long, bill: SupplierBill, received: List<BillItem>, entry: LedgerEntry?,
+                             /** Whose PIN let a cashier receive it, for Who did what (R6b-22). */ allowedBy: String? = null): Long {
         val o = getOrder(orderId) ?: throw IllegalArgumentException("no such order")
         require(o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) { "already received" }
         insertSupplierBill(entry, bill.copy(partyId = o.partyId), received)
         val billId = latestBillId()
         updateOrder(o.copy(status = OrderStatus.RECEIVED, billId = billId))
-        insertAudit(AuditLog(user = Access.userName, action = AuditAction.ORDER_RECEIVED, refTable = "purchase_orders", refId = orderId, detail = o.orderNumber))
+        insertAudit(AuditLog(user = Access.userName, action = AuditAction.ORDER_RECEIVED, refTable = "purchase_orders", refId = orderId, detail = o.orderNumber + Access.allowedNote(allowedBy)))
         return billId
     }
 
@@ -6445,8 +6459,15 @@ interface KhataDao {
     /** A setting written, or removed when [value] is null. */
     @Transaction
     suspend fun setSetting(key: String, value: String?) {
+        // What a point was worth until now, kept for the receipts of those days (24 Dec 2026, BC-3069).
+        if (key == BookSettings.LOYALTY_POINT_VALUE) Loyalty.keepWorth(settingValue(BookSettings.LOYALTY_POINT_VALUE_WAS), settingValue(key), value, System.currentTimeMillis())
+            ?.let { putSetting(BookSetting(BookSettings.LOYALTY_POINT_VALUE_WAS, it)) }
         if (value == null) dropSetting(key) else putSetting(BookSetting(key, value))
     }
+
+    /** One form's settings, all or none (R6b-51): a failure half way kept some while "not saved" was said of all. */
+    @Transaction
+    suspend fun setSettings(values: Map<String, String?>) { values.forEach { (k, v) -> setSetting(k, v) } }
 
     @Query("SELECT * FROM book_settings ORDER BY `key`")
     suspend fun allSettingsForBackup(): List<BookSetting>

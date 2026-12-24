@@ -44,8 +44,10 @@
 *.DeleteShopStopsLinksDeskTest
 *.DeskCrashAgeTest
 *.DeskFilesTest
+*.DeskFilesUnreadTest
 *.DeskFormTruthTest
 *.DeskMotionOffTest
+*.DeskPanesTruthTest
 *.DeskWordsTest
 *.DesktopAppLockWaitTest
 *.DesktopModulesTest
@@ -108,6 +110,7 @@
 *.PaneWriteFailsDeskTest
 *.PaperFitTest
 *.PaperInkTest
+*.PaperS5Test
 *.PartyListArrowsTest
 *.PartyPhotoCancelTest
 *.PartyTypeDeskTest
@@ -119,6 +122,7 @@
 *.PhoneWindowsPaletteTest
 *.PhotoOrientationTest
 *.PhotoPathTest
+*.PicturesFollowTheirRowsTest
 *.PosterBodyDesktopTest
 *.PosterContactDesktopTest
 *.PosterDesignsTest
@@ -152,6 +156,7 @@
 *.ScrollbarSourceTest
 *.SealNamesProofTest
 *.SecondStartTest
+*.ShrunkBookKeepsCopiesDeskTest
 *.SignatureAfterRestoreDeskTest
 *.StaffSaveOnceTest
 *.StatementHalfRangeTest

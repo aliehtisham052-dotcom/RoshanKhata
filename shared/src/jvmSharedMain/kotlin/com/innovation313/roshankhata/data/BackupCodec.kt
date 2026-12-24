@@ -526,13 +526,9 @@ object BackupCodec {
 
     // ---------- The big tables a page at a time (17 Nov 2026, the audit's L001: the first step) ----------
     //
-    // A restore today holds every row of the copy at once (ParsedBackup's lists: 141 of the emulator's 192 MB for a
-    // 197 MB file). [readPages] is the reader a page-at-a-time restore will stand on: one pass over the file, through the
-    // lock, the same converters as [parsePlain], each table that grows with the shop handed out [pageRows] rows at a time
-    // and let go. NOTHING CALLS IT YET — what remains before a restore can use it: the orphan check and the cleared
-    // cash-sale pairings on id sets instead of lists ([parseRoot]), RestoreCheck from a summary of the copy, restoreAll
-    // written a page at a time in one transaction, and every caller (the phone's and the computer's restores, Drive,
-    // a live pairing, BookMerge). See the 17 Nov 2026 note in CLAUDE.md.
+    // [readPages] is the reader the page-at-a-time restore stands on (a file past 32 MB): one pass over the file, through
+    // the lock, the same converters as [parsePlain], each table that grows with the shop handed out [pageRows] rows at a
+    // time and let go. A whole read held 141 of the emulator's 192 MB for a 197 MB file.
 
     /** One page of one of the tables that grow with the shop, in the file's order ([readPages]). */
     sealed class Page {
@@ -1939,25 +1935,39 @@ object BackupCodec {
         put(HABITS_KEY, s.habits().toJson())
     }
 
-    fun restoreProfile(s: ShopSettings, p: BusinessProfileData) {
-        s.setBusinessName(p.businessName)
-        s.setBusinessNameUrdu(p.businessNameUrdu)
-        s.setBusinessAddress(p.businessAddress)
-        s.setBusinessPhone(p.businessPhone)
-        s.setBusinessEmail(p.businessEmail)
-        s.setBankName(p.bankName)
-        s.setBankAccountTitle(p.bankAccountTitle)
-        s.setBankIban(p.bankIban)
-        s.setBankJazzCash(p.bankJazzCash)
-        s.setTermsAndConditions(p.termsAndConditions)
-        s.setStrn(p.strn)
+    /** The profile a copy or a side file carries, as [profileToJson] wrote it. */
+    fun profileOf(json: String): BusinessProfileData = jsonToBusinessProfile(JSONObject(json))
+
+    /**
+     * The copy's shop details put on this shop. A detail the copy has blank leaves the one here while both are one shop
+     * (24 Dec 2026, R3a-12): a backup made before the owner typed his IBAN wiped it. Of ANOTHER shop's copy every blank is
+     * taken, or that shop's papers would ask for payment into this one's account. [exact]: taken as it stands, blanks too
+     * (a pairing, which is the other device's shop; a restore undone).
+     */
+    fun restoreProfile(s: ShopSettings, p: BusinessProfileData, exact: Boolean = false) {
+        val same = !exact && !BackupShrink.otherShop(p.businessName, s.businessName())
+        fun of(copy: String?, here: String?) = if (same && copy.isNullOrBlank()) here else copy
+        s.setBusinessName(of(p.businessName, s.businessName()))
+        s.setBusinessNameUrdu(of(p.businessNameUrdu, s.businessNameUrdu()))
+        s.setBusinessAddress(of(p.businessAddress, s.businessAddress()))
+        s.setBusinessPhone(of(p.businessPhone, s.businessPhone()))
+        s.setBusinessEmail(of(p.businessEmail, s.businessEmail()))
+        // One account, its three lines together: never the copy's bank over the number of the one here.
+        if (!same || listOf(p.bankName, p.bankAccountTitle, p.bankIban).any { !it.isNullOrBlank() }) {
+            s.setBankName(p.bankName)
+            s.setBankAccountTitle(p.bankAccountTitle)
+            s.setBankIban(p.bankIban)
+        }
+        s.setBankJazzCash(of(p.bankJazzCash, s.bankJazzCash()))
+        s.setTermsAndConditions(of(p.termsAndConditions, s.termsAndConditions()))
+        s.setStrn(of(p.strn, s.strn()))
         s.setCurrency(p.currency)
         s.setCalendar(ShopCalendar.Kind.of(p.calendar))
         // A copy from before the country existed keeps the shop's own choice (or Pakistan).
         p.country?.let { s.setCountry(ShopCountry.of(it)) }
         s.refreshDisplay()
         p.trade?.let { s.setTradeKey(it) }
-        s.setOtherTrade(p.tradeOtherName, p.tradeOtherItems)
+        if (!same || !p.tradeOtherName.isNullOrBlank() || !p.tradeOtherItems.isNullOrBlank()) s.setOtherTrade(p.tradeOtherName, p.tradeOtherItems)
         s.setPhotoOnStatement(p.photoOnStatement)
         // A copy from before these two were carried says nothing of them: the shop's own choice stays.
         p.sealChoice?.let { s.setSealChoice(SealChoice.parse(it)) }

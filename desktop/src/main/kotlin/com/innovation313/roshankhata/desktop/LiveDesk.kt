@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.BookSettings
+import com.innovation313.roshankhata.data.FileReplace
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.LiveCloud
 import com.innovation313.roshankhata.data.LiveControl
@@ -229,9 +230,24 @@ object LiveDesk {
     /** This computer's own install id, made once and kept beside the books. */
     fun install(home: File): String {
         val f = File(home, "live.install")
-        runCatching { f.readText().trim() }.getOrNull()?.takeIf { it.length == 32 }?.let { return it }
+        var had: String? = null
+        FileReplace.readOrBak(f) { x -> had = x.readText().trim().takeIf { it.length == 32 }; had != null }
+        fun save(id: String) = runCatching {
+            home.mkdirs()
+            val tmp = File(f.path + ".tmp")
+            tmp.writeText(id)
+            replaceAtomically(tmp, f)
+        }
+        had?.let { id ->
+            if (!File(f.path + ".bak").exists()) save(id)
+            return id
+        }
+        // It is there and cannot be read now (a virus scanner holds it): no new id. One was made and written over it, the
+        // book then looked like another install's, and live sync went off for no reason (24 Dec 2026, BC-3489).
+        if (f.exists()) f.readBytes()
         val id = LiveSync.newHex(16)
-        runCatching { home.mkdirs(); f.writeText(id) }
+        save(id)
+        save(id)
         return id
     }
 
@@ -249,11 +265,17 @@ object LiveDesk {
 
     private class FileMarks(private val store: File, private val file: String) : LiveSync.LogMarks {
         private fun k(book: String) = "$file|$book"
-        private fun load() = java.util.Properties().also { p -> runCatching { store.inputStream().use { p.load(it) } } }
-        override fun get(book: String): Long? = synchronized(MARKS_LOCK) { load().getProperty(k(book))?.toLongOrNull() }
+        /** Null while the file is there and cannot be read: the next mark would leave only one book's line in it. */
+        private fun load(): java.util.Properties? {
+            var p = java.util.Properties()
+            if (!store.exists()) return p
+            if (FileReplace.readOrBak(store) { f -> p = java.util.Properties(); f.inputStream().use { p.load(it) }; true }) return p
+            return if (runCatching { store.readBytes() }.isSuccess) java.util.Properties() else null
+        }
+        override fun get(book: String): Long? = synchronized(MARKS_LOCK) { load()?.getProperty(k(book))?.toLongOrNull() }
         override fun put(book: String, seq: Long) {
             synchronized(MARKS_LOCK) {
-                val p = load()
+                val p = load() ?: return
                 if (p.getProperty(k(book)) == seq.toString()) return
                 p.setProperty(k(book), seq.toString())
                 runCatching {
@@ -318,6 +340,8 @@ object LiveDesk {
         val sock: ServerSocket = s ?: runCatching { ServerSocket(0) }.getOrNull() ?: return null
         server = sock
         stopped = false
+        // Raised before any thread that compares itself with it is started (R3b-18).
+        ++generation
         serveOn(sock)
         // A phone that lost this computer's address calls for it on the same port (UDP): answered here, with
         // proof of the book's key and the port the rounds are served on.
@@ -332,7 +356,7 @@ object LiveDesk {
         // Not on LiveWire.PORT: a phone already joined will not find this port, so the right one is asked
         // for again every ten seconds and served as well once it is free.
         if (sock.localPort != LiveWire.PORT) {
-            val mineNow = generation + 1
+            val mineNow = generation
             thread(isDaemon = true, name = "live-port") {
                 while (!stopped && generation == mineNow) {
                     try { Thread.sleep(10_000) } catch (e: InterruptedException) { break }
@@ -348,7 +372,7 @@ object LiveDesk {
         // this book, never while live sync is stopped for everyone, and only while the phone has not been seen
         // on the WiFi for a while; quiet rounds wait longer and longer (22 Oct 2026, the review: every computer
         // asked every 15 s, all day, against one daily limit shared by every book).
-        val mine = ++generation
+        val mine = generation
         thread(isDaemon = true, name = "live-cloud") {
             var wait = CLOUD_MS
             while (!stopped && generation == mine) {
@@ -616,6 +640,8 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
     suspend fun relayStored(): Boolean? = withContext(Dispatchers.IO) { runCatching { book.khataDao().settingValue(BookSettings.LIVE_RELAY) == "1" }.getOrNull() }
     // The devices whose last parcel this version refused, by device, with the reason ("schema 47"): which one to update.
     var skews by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    // The devices removed here that still send: nothing of theirs is taken, and the owner is told (BC-3480).
+    var knocks by remember { mutableStateOf<List<String>>(emptyList()) }
     // The relay on the internet: one switch for the book (BookSettings.LIVE_RELAY), off until the owner turns it on.
     var relay by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -665,6 +691,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
         while (true) {
             readState()
             skews = withContext(Dispatchers.IO) { runCatching { LiveSync.skewed(book.syncSql()) }.getOrDefault(emptyMap()) }
+            knocks = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.LiveCrew.knocks(book.syncSql()) }.getOrDefault(emptyList()) }
             delay(2000)
         }
     }
@@ -850,6 +877,8 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
                     }
                 }
             }
+            if (s != null && s.on) for (name in knocks)
+                Text(word(W.live_knock, Format.isolate(name.ifBlank { "—" })), color = c.owedToMe, fontSize = 13.sp)
             if (s != null && s.on) {
                 // Also through the internet: the owner's choice, said plainly (22 Oct 2026, the review).
                 // The box shows what the book holds after the write, never what was only asked for.

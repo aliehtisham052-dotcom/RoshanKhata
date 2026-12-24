@@ -104,6 +104,11 @@ fun BillForm(
     val needDue = word(W.due_before_bill)
 
     val chosen = parties.firstOrNull { it.id == supplierId }
+    // Deleted or joined to another on the phone while this form is open: let go of, and asked again. It was still held behind
+    // an empty box, won over the name typed there, and the bill was written on the account in the bin (R6b-18, BC-3429).
+    androidx.compose.runtime.LaunchedEffect(parties, supplierId) {
+        if (supplierId != null && parties.isNotEmpty() && chosen == null) { supplierId = null; problem = needSupplier }
+    }
     /** [apart]: the chosen name is a customer's, and the bill goes to a supplier's own account of that name (the owner, 22 Dec 2026). */
     fun saveNow(apart: Boolean = false) {
         val typed = if (apart) chosen?.name.orEmpty().trim() else search.trim()
@@ -194,6 +199,8 @@ fun BillForm(
             FluentField(totalText, { totalText = it; problem = null }, Modifier.weight(1.3f), label = word(W.bill_total_hint), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = total?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[1])
             FluentField(number, { number = it }, Modifier.weight(1f), label = word(W.bill_number_hint))
         }
+        // The lines and the paper's total do not agree: both may be right (a discount), so it is said, not refused (R6b-20).
+        com.innovation313.roshankhata.data.BillCheck.itemsTotalIfOther(items, total)?.let { Text(word(W.receipt_items_total, Format.moneyLtr(it)), color = c.owedToMe, fontSize = 12.5.sp) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // A label and a hint that are not the same words (25 Oct 2026, the audit).
             DateBox(word(W.bill_date), Format.dateOnly(billDate), word(W.pick_date), { picking = 0 }, Modifier.weight(1f))
@@ -294,7 +301,7 @@ internal fun ItemForm(
     var batch by rememberSaveable { mutableStateOf(existing?.batchNumber.orEmpty()) }
     var expiry by rememberSaveable { mutableStateOf(existing?.expiryDate) }
     // A new line typed but not added yet: the bill's Save waits for it (25 Oct 2026, the audit).
-    val busy = existing == null && (name.isNotBlank() || qty.isNotBlank() || rate.isNotBlank() || batch.isNotBlank() || expiry != null)
+    val busy = existing == null && (name.isNotBlank() || qty.isNotBlank() || unit.isNotBlank() || rate.isNotBlank() || batch.isNotBlank() || expiry != null)
     androidx.compose.runtime.LaunchedEffect(busy) { onBusy(busy) }
     // The dialog around this line asks before Esc throws it away (RK-256).
     fun formNow(): List<Any?> = listOf(name, qty, unit, rate, batch, expiry)
@@ -304,6 +311,7 @@ internal fun ItemForm(
     var problem by remember { mutableStateOf<String?>(null) }
     val needProduct = word(W.enter_product)
     val needQty = word(W.enter_valid_amount)
+    val badRate = needQty + " — " + word(W.rate_hint)
     val noMinus = word(W.amount_no_minus)
     Column(Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The shop's products as the name is typed (the phone's bill form suggests them): a pick fills the name,
@@ -315,7 +323,7 @@ internal fun ItemForm(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Outlined(qty, { qty = it; problem = null }, label = { Text(word(W.qty_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
             Outlined(unit, { unit = it }, label = { Text(LocalTrade.current.unitHint()) }, singleLine = true, modifier = Modifier.weight(1f))
-            Outlined(rate, { rate = it }, label = { Text(word(W.rate_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+            Outlined(rate, { rate = it; problem = null }, label = { Text(word(W.rate_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
         }
         Outlined(batch, { batch = it }, label = { Text(word(W.batch_number_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Text(word(W.batch_why), color = c.textMuted, fontSize = 11.sp)
@@ -338,6 +346,8 @@ internal fun ItemForm(
                 // A quantity or rate typed below nought stops the line with its reason (BC-1443): never added with no rate.
                 Calc.anyBelowZero(qty, rate) -> problem = noMinus
                 q == null -> problem = needQty
+                // "32o0" went in with no rate, unsaid (R6b-19, RK-257's rule).
+                rate.isNotBlank() && Calc.evalAmount(rate) == null -> problem = badRate
                 else -> {
                     val line = BillItem(
                         billId = 0, productName = name.trim(), batchNumber = batch.trim().ifEmpty { null },

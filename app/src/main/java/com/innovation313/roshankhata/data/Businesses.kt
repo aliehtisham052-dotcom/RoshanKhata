@@ -112,20 +112,34 @@ object Businesses {
      * The name is written straight into the new business's own profile too,
      * so the moment it is opened its header and its invoices already carry
      * it — the registry copy is only the fallback.
+     *
+     * [above]: a number the new one must be past (24 Dec 2026, R3a-01): the highest on the owner's Drive. A Drive shop brought in
+     * as new was given the number of the next Drive shop to come, which was then restored over it.
      */
     @Synchronized
-    fun create(context: Context, name: String): Business {
+    fun create(context: Context, name: String, above: Long = 0L): Business {
         val all = list(context)
         // Past every id this phone ever gave out, not only the ones still listed (21 Oct 2026, the
         // critical review): a deleted shop's number went to the next new shop, and with it the old
         // shop's daily copies, signatures and Drive backup name.
         // Past every book on the disk too: a shop whose row could not be read is off the list, its book is not.
-        val id = maxOf(all.maxOf { it.id }, prefs(context).getLong(KEY_HIGHEST, 0L), ShopRegister.highestIn(context.databaseList().toList())) + 1
+        val id = maxOf(all.maxOf { it.id }, prefs(context).getLong(KEY_HIGHEST, 0L), above, ShopRegister.highestIn(context.databaseList().toList())) + 1
         keep(context, "highest id") { putLong(KEY_HIGHEST, id) }
         val fresh = Business(id, name.trim(), "roshan_khata_b$id.db")
         save(context, all + fresh)
         BusinessProfile.setNameOf(context, id, name)
         return fresh
+    }
+
+    /**
+     * A shop made for a restore that then failed goes again, once [back] is the open one (24 Dec 2026, R3a-02): it stood empty in
+     * the list, the phone stayed on it, and "Open the book" showed an owner nothing. Only one with nothing in it, never on a guess.
+     */
+    fun takeBack(context: Context, made: Long, back: Long) {
+        if (active(context).id != back) switchTo(context, back)
+        val shop = list(context).firstOrNull { it.id == made } ?: return
+        val book = context.getDatabasePath(shop.file)
+        if (canDelete(context, made) && (!book.isFile || Snapshots.ledgerRows(book) == 0L)) delete(context, made, sharingAsked = true)
     }
 
     /** Rename everywhere a name lives: the business's own profile and the registry. */
@@ -343,7 +357,7 @@ object Businesses {
         runCatching { com.innovation313.roshankhata.ui.HudhudCheck.forgetBusiness(context, id) }
         // Its daily copies too (21 Oct 2026): left behind, they were offered as "your copies" of
         // whichever shop came next. Named khata-b<id>-…db (Snapshots.list's rule).
-        File(context.filesDir, "snapshots").listFiles { f -> f.name.startsWith("khata-b$id-") }?.forEach { it.delete() }
+        File(context.filesDir, "snapshots").listFiles { f -> f.name.startsWith("khata-b$id-") || f.name == "entries_b$id.mark" }?.forEach { it.delete() }
         // What it left in preference files that other shops share, and its poster photo (24 Nov 2026, stage 4).
         runCatching { forgetLeftovers(context, id, target.file) }
         // The highest id stays remembered, so this one is never given out again.
@@ -407,25 +421,45 @@ object Businesses {
         }.getOrDefault(false)
 
     /**
-     * [endSharing] for every shop on this phone, before an erase: the names of those whose heirs' copy or customer pages
-     * could not be taken back, or whose book cannot be opened to ask it (said, not passed over in silence).
+     * How the sharing of some shops ended, by their names. [left]: something may still be out there, or the book cannot be
+     * opened to ask it. [ended]: it had an heir's way in or customer pages and has none now, reached or not (24 Dec 2026,
+     * R3a-04): a Cancel after this keeps the books, and the owner must know that his sharing is off.
      */
-    fun endSharingEverywhere(context: Context): List<String> {
-        val open = active(context)
-        return list(context).filter { b ->
-            if (b.id == open.id) return@filter !runCatching { endSharing(context, KhataDatabase.get(context)) }.getOrDefault(true)
-            !endSharingOf(context, b)
-        }.map { displayName(context, it) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, it.id) }
+    class SharingEnd(val left: List<String>, val ended: List<String>) {
+        /** This one, tried again after [first]: what ended then has nothing left to end now, and is still told. */
+        fun after(first: SharingEnd?) = SharingEnd(left, (first?.ended.orEmpty() + ended).distinct())
     }
 
-    /**
-     * [endSharing] for a shop that is not open, before it is deleted: false when something it shared is still out there, or
-     * its book cannot be opened to ask it. Off the main thread.
-     */
-    fun endSharingOf(context: Context, b: Business): Boolean {
-        val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return false
-        return try { endSharing(context, db) } finally { runCatching { db.close() } }
+    /** [endSharing] for every shop on this phone, before an erase; what stays and what ended is said, never passed over in silence. */
+    suspend fun endSharingEverywhere(context: Context): SharingEnd {
+        val open = active(context)
+        val ends = list(context).map { b ->
+            if (b.id != open.id) endSharingOf(context, b)
+            else runCatching { KhataDatabase.get(context).let { endOne(context, it, b) } }.getOrDefault(SharingEnd(emptyList(), emptyList()))
+        }
+        return SharingEnd(ends.flatMap { it.left }, ends.flatMap { it.ended })
     }
+
+    /** [endSharing] for a shop that is not open, before it is deleted. Off the main thread. */
+    suspend fun endSharingOf(context: Context, b: Business): SharingEnd {
+        val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return SharingEnd(listOf(shownName(context, b)), emptyList())
+        return try { endOne(context, db, b) } finally { runCatching { db.close() } }
+    }
+
+    private suspend fun endOne(context: Context, db: KhataDatabase, b: Business): SharingEnd {
+        val had = shares(db)
+        val name = listOf(shownName(context, b))
+        return SharingEnd(left = if (endSharing(context, db)) emptyList() else name, ended = if (had && !shares(db)) name else emptyList())
+    }
+
+    private fun shownName(context: Context, b: Business): String =
+        displayName(context, b) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, b.id)
+
+    /** Whether this book has an heir's vault or a customer's page now. */
+    private suspend fun shares(db: KhataDatabase): Boolean = runCatching {
+        val dao = db.khataDao()
+        Waris.Owner(WarisAndroid.BookStore(dao)).state() != null || dao.allSettingsForBackup().any { it.key.startsWith(CustomerLink.PREFIX) && !it.value.isNullOrBlank() }
+    }.getOrDefault(false)
 
     /**
      * The relays are told this phone is done with [db]'s live book (best effort, at most 5 s): a

@@ -78,6 +78,9 @@ object LiveWhy {
         else words.text(key, who, kindText(words, s, s.theirs), kindText(words, s, s.ours))
     }
 
+    /** A step of a relay round and the bare status it got ("round 500", "hello 502"). */
+    private val HTTP = Regex("(hello|round|take|send|ack) [0-9]{3}")
+
     /** The word's name ([W]) for [why], or null when the code is not one of the known ones. */
     fun wordFor(why: String): String? = skew(why)?.let {
         when (it.update) { Update.THIS -> W.live_skew_this; Update.OTHER -> W.live_skew_other; Update.EITHER -> W.live_skew_unknown }
@@ -92,7 +95,12 @@ object LiveWhy {
         "day-limit", "day-bytes" -> W.live_why_day_limit
         // No room at the relay: every book ("full"), today's new books, the book's devices, or the book's own box.
         "full", "new-books", "too-many-devices", "book-full" -> W.live_why_relay_full
-        else -> null
+        "too-big" -> W.live_why_too_big
+        "echo" -> W.live_why_other_computer
+        LiveRound.LOST -> W.live_status_rejoin
+        // The server's own trouble, in whatever word or number it came (24 Dec 2026, R3b-39: English codes in an Urdu line).
+        "bad answer", "round no seq", "server", "pass", "wrong-pass", "no-pass", "bad-round", "bad-parcel", "bad-ack", "empty" -> W.live_why_bad_answer
+        else -> if (HTTP.matches(why)) W.live_why_bad_answer else null
     }
 
     /** [why] in [words]' language, or the code itself when it is not known. */

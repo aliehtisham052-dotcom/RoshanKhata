@@ -643,11 +643,18 @@ class InvoiceEditorActivity : BaseActivity() {
      */
     private suspend fun loadFromPaste(text: String, announce: Boolean) {
         val products = withContext(Dispatchers.IO) { runCatching { dao.productsOnce() }.getOrDefault(emptyList()) }
-        val lines = com.innovation313.roshankhata.data.OrderPaste.parse(text, products)
+        val read = com.innovation313.roshankhata.data.OrderPaste.read(text, products)
+        val lines = read.lines
         if (lines.isEmpty()) addRow()
         else lines.forEach { l -> addRow(InvoiceItem(invoiceId = 0, itemName = l.name, quantity = l.quantity, unit = l.unit, rate = l.rate)) }
         showStep(1)
-        if (announce) Toast.makeText(this, if (lines.isEmpty()) R.string.order_paste_none else R.string.order_paste_check, Toast.LENGTH_LONG).show()
+        if (!announce || isFinishing || isDestroyed) return
+        // What made no line is shown to be read, not lost with a passing word (BC-3166).
+        if (lines.isNotEmpty() && read.leftOut.isNotEmpty()) MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.order_paste_check) + "\n\n" + getString(R.string.order_paste_left_out) + "\n" + read.leftOut.joinToString("\n") { Format.isolate(it) })
+            .setPositiveButton(R.string.ok, null)
+            .show()
+        else Toast.makeText(this, if (lines.isEmpty()) R.string.order_paste_none else R.string.order_paste_check, Toast.LENGTH_LONG).show()
     }
 
     /**

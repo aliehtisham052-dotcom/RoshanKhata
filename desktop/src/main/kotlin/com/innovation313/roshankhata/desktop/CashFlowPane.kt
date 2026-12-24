@@ -75,7 +75,7 @@ fun CashFlowPane(dao: KhataDao, reload: Int) {
         )
         ListCard(Modifier.fillMaxWidth()) {
             o.weeks.forEach { w ->
-                val spanDays = ((w.to - w.from) / (24L * 60 * 60 * 1000)).toInt()
+                val spanDays = (com.innovation313.roshankhata.data.DayMath.dayNumber(w.to) - com.innovation313.roshankhata.data.DayMath.dayNumber(w.from)).toInt() // by the calendar: a week the clocks change in is 7 days (R6b-49)
                 WeekRow(
                     word(W.cf_week, DateWords.format("d MMM", w.from), DateWords.format("d MMM", w.to - 1)),
                     // The last week is short when the period is not a whole number of weeks (30 days: 2 days left over).

@@ -54,7 +54,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import com.innovation313.roshankhata.data.Digits
 
 /**
@@ -317,7 +316,11 @@ class EntryDetailActivity : BaseActivity() {
         lifecycleScope.launch {
             val (doc, lines) = com.innovation313.roshankhata.data.NoteDocument.debitNote(e, items, party, getString(R.string.invoice_rounding_note))
             val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { InvoicePdfExport.build(this@EntryDetailActivity, doc, lines) }.getOrNull()
+                runCatching {
+                    // The shop's own design, as the credit note and the computer's debit note (R7a-36).
+                    val design = KhataDatabase.get(this@EntryDetailActivity).khataDao().newestDocumentTemplate() ?: 1
+                    InvoicePdfExport.build(this@EntryDetailActivity, doc.copy(templateId = design), lines)
+                }.getOrNull()
             }
             if (file == null) {
                 Toast.makeText(this@EntryDetailActivity, R.string.invoice_pdf_failed, Toast.LENGTH_LONG).show()
@@ -1236,7 +1239,7 @@ class EntryDetailActivity : BaseActivity() {
                     val bitmap = withSeal(slip)
                     val dir = File(cacheDir, "receipts").apply { mkdirs() }
                     val f = File(dir, "receipt_${entryId}.png")
-                    FileOutputStream(f).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    com.innovation313.roshankhata.ui.ShareFiles.png(bitmap, f)
                     f
                 }
                 val uri = FileProvider.getUriForFile(this@EntryDetailActivity, "$packageName.fileprovider", file)

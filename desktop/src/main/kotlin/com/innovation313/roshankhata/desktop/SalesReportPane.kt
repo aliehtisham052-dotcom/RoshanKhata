@@ -86,7 +86,8 @@ fun SalesReportPane(
         onStarted()
     }
     val asked = SalesAsk(period, custom)
-    LaunchedEffect(asked, reload, again) {
+    val day = rememberToday()
+    LaunchedEffect(asked, reload, again, day) {
         if (load !is LoadState.Ready) load = LoadState.Reading
         val (from, to) = periodWindow(asked.period, custom = asked.custom)
         load = loadOrFail("Sales report") { Windowed(asked, withContext(Dispatchers.IO) { SalesReport.compute(dao, from, to) }) }

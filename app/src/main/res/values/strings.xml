@@ -278,7 +278,6 @@
     <string name="empty_bin_confirm">Everything in the bin will be permanently deleted. This cannot be undone.</string>
     <string name="bin_kind_scheme">Company scheme</string>
     <string name="bin_restore_gone">It could not be restored: it was already restored or removed.</string>
-    <string name="entry_edit_in_bin">Not saved: this entry is in the Recycle Bin. Restore it first.</string>
     <string name="bin_purge_gone">It is no longer in the bin: it was already restored or removed.</string>
     <string name="bin_restore_cash_confirm">Restore this cashbook entry? It will count in the cashbook and the drawer again.</string>
     <string name="bin_restore_cheque_confirm">Restore this cheque? It comes back with the status it had.</string>
@@ -1059,6 +1058,7 @@
     <string name="drive_not_connected">Connect your Google account and your Khata can back up to your OWN Google Drive. Change your phone, sign in again, and your records are back. Turn on automatic backup and photos to have them back too. Your data stays in your Drive; it never goes to us.</string>
     <string name="drive_connected">Connected as %1$s. Last cloud backup: %2$s</string>
     <string name="drive_connected_never">Connected as %1$s. No cloud backup yet \u2014 tap \u201CBack up to Drive now\u201D.</string>
+    <string name="drive_connected_plain">Connected as %1$s</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -4390,6 +4390,7 @@
     <string name="live_devices_none">No other device has joined this book yet.</string>
     <string name="live_device_seen">Last seen: %1$s</string>
     <string name="live_device_never">Not heard from yet</string>
+    <string name="live_knock">%1$s was removed from this book here, but it still sends changes. They are not added to this book. To take them, join it again.</string>
     <string name="live_remove_confirm_phone">Remove %1$s from this book? This phone stops syncing with it. Its own book stays as it is; to sync with it again, join it again. A lost device keeps the book’s key and can still reach our internet server; to cut it off for good, stop live sync and pair the remaining devices again.</string>
     <string name="live_conflicts_none">Nothing was changed on two devices at once.</string>
     <string name="live_why_other_computer">another computer answered, not the one this phone is joined to. Join the computer again</string>
@@ -4399,6 +4400,8 @@
     <string name="live_why_error">something went wrong on this phone. It is tried again shortly</string>
     <string name="live_why_day_limit">today’s limit at our internet server was reached</string>
     <string name="live_why_relay_full">our internet server is full right now</string>
+    <string name="live_why_bad_answer">our internet server gave an answer that could not be used</string>
+    <string name="live_why_too_big">one record is too long to go through the internet. It goes when both devices are on the same WiFi</string>
     <string name="drive_plan_replace">%1$s: replaces the book of %2$s on this phone.</string>
     <string name="drive_plan_new">%1$s: comes in as a new shop. This phone\'s %2$s is a different shop and is left as it is.</string>
     <string name="drive_plan_fresh">%1$s: comes back as a shop on this phone.</string>
@@ -4611,6 +4614,7 @@
     <string name="drive_fail_storage">Your Google storage is full, so no new backup was made. Free some space in your Google account. Your previous backup is untouched.</string>
     <string name="drive_fail_permission">Google Drive no longer allows this app. Connect Google Drive again under Backup. Your previous backup is untouched.</string>
     <string name="drive_fail_signin">Your Google sign-in has ended. Sign in again under Backup. Your previous backup is untouched.</string>
+    <string name="drive_fail_clock">Google Drive could not be reached safely, because this phone’s date looks wrong. Set the date and time in the phone’s settings, then back up again.</string>
     <string name="drive_fail_phone_full">This phone has no space left to prepare the backup. Free some space and try again.</string>
     <string name="drive_fail_other">Backup to Google Drive did not work (%1$s). Your previous backup is untouched.</string>
     <string name="register_bill_no_items">Bill without items</string>
@@ -4620,6 +4624,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">Deleted for good on the other device. It is kept here, in the Recycle Bin.</string>
     <string name="erase_sharing_left">Copies you shared from these shops could not be taken back yet: %1$s. Check the internet and try again. If you erase now, an heir or a customer may still be able to open them, and this phone will no longer be able to stop it.</string>
+    <string name="erase_sharing_ended">Sharing has already ended in: %1$s. The heir\u2019s access and the customer links there are off, and stay off if you cancel. You can turn them on again in the shop.</string>
     <string name="contacts_read_failed">The phone\'s contacts could not be read. Please try again.</string>
     <string name="stock_nothing_low">Nothing is low on stock.</string>
     <string name="picture_rotate">Turn the picture</string>
@@ -4708,6 +4713,7 @@
     <string name="order_paste">Paste a WhatsApp order</string>
     <string name="order_paste_empty">Copy the customer\'s order message first, then paste it here.</string>
     <string name="order_paste_check">Read from the message: check each item, quantity and rate before saving.</string>
+    <string name="order_paste_left_out">No line was made for:</string>
     <string name="order_paste_none">No item could be read from the message. Copy only the order lines and try again.</string>
     <string name="doc_accept">Mark as Accepted</string>
     <string name="doc_cancel_confirm">Cancel %1$s? It stays on record under its number and cannot be changed afterwards.</string>
@@ -6242,4 +6248,8 @@
     <string name="zone_settings_failed">The phone\'s date settings did not open. Open Settings yourself and look for Date and time.</string>
     <string name="poster_heading_cut">The heading is too long for this design: its end is not on the poster. Make it shorter.</string>
     <string name="poster_address_cut">The shop\'s address is too long for a poster: its end is not printed. Shorten it in Business Profile.</string>
+    <string name="biz_card_lines_left_out">This design has no room for all your lines: some are not on the card. Choose another design or shorten a line.</string>
+    <string name="pdf_gone_make_again">This paper is no longer on the phone. Make it again.</string>
+    <string name="pdf_page_not_shown">This page could not be shown here. Open the paper in another app from the menu above.</string>
+    <string name="printer_none_installed">No printer is installed in Windows. Install the receipt printer with its own driver first, then print again.</string>
 </resources>

@@ -74,4 +74,10 @@ class ReviewR4SourceTest {
         assertTrue(code("AutomationWorker.kt").contains("onFailed = { _, e -> noteFailed(ctx, e) }"))
         assertTrue(code("ViewerActivity.kt").contains("if (bytes == null) Toast.makeText(this@ViewerActivity, R.string.viewer_photos_unread"))
     }
+
+    @Test fun `the account picked for the owner's Drive book outlives a turned phone`() {
+        val s = code("ViewerActivity.kt")
+        assertTrue(s.contains("pendingAccount = savedInstanceState?.getString(STATE_ACCOUNT)"))
+        assertTrue(PhoneSource.body(s, "onSaveInstanceState").contains("outState.putString(STATE_ACCOUNT, it)"))
+    }
 }

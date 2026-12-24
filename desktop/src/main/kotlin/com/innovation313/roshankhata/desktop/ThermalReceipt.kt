@@ -55,17 +55,21 @@ object ThermalReceipt {
     )
 
     /**
-     * A receipt on its way to the printer (21 Oct 2026): its lines, and
-     * whether the cash drawer opens with it — a counter sale paid at least
-     * partly in cash, when the drawer setting is on.
-     */
-    /**
-     * One receipt to print. [direct]: a counter ticket goes straight to the
+     * One receipt to print (21 Oct 2026): its lines, and whether the cash drawer opens with it ([cash]: a counter
+     * sale paid at least partly in cash, when the drawer setting is on). [direct]: a counter ticket goes straight to the
      * printer used last when Windows still has it (23 Oct 2026, the review: the
      * busiest button asked which printer every time, while the drawer opened on
      * the remembered one without asking); the counter's settings change it.
      */
-    class Job(val lines: List<Line>, val cash: Boolean = false, val direct: Boolean = false)
+    class Job(val lines: List<Line>, val cash: Boolean = false, val direct: Boolean = false) {
+        private val drawer = java.util.concurrent.atomic.AtomicBoolean(cash)
+
+        /**
+         * Whether the drawer is still to be opened for this receipt: once, by whichever way takes it first, and never without
+         * cash. A box dismissed twice before it was off the screen (Esc and a click) opened it twice (24 Dec 2026, BC-3314).
+         */
+        fun takeDrawer(): Boolean = drawer.getAndSet(false)
+    }
 
     /**
      * This computer's receipt printer (21 Oct 2026, kept in app.properties —
@@ -194,11 +198,8 @@ object ThermalReceipt {
         return if (cash && settings.drawer) pulse(settings) + paper else paper
     }
 
-    /** ESC p m t1 t2 for this computer's drawer: the usual one is the shared [EscPos.DRAWER_KICK]; t1 counts in 2 ms. */
-    fun pulse(settings: Settings): ByteArray = EscPos.DRAWER_KICK.copyOf().also { b ->
-        if (settings.otherPin) b[2] = 1
-        if (settings.longPulse) b[3] = 100
-    }
+    /** This computer's drawer pulse ([EscPos.pulse]). */
+    fun pulse(settings: Settings): ByteArray = EscPos.pulse(settings.otherPin, settings.longPulse)
 
     /** The drawer opened with no receipt (a cash sale rung up without printing): its pulse alone. */
     fun openDrawer(printer: String, settings: Settings = Settings()): Boolean = send(printer, pulse(settings))
@@ -283,7 +284,7 @@ fun PrinterChoiceDialog(names: List<String>, onCancel: () -> Unit, onSavePicture
         DialogFrame(title, onClose = onCancel, footerStart = {
             if (onSavePicture != null) FluentButton(word(W.receipt_save_picture), onSavePicture, kind = ButtonKind.STANDARD, icon = "ic_download")
         }, footer = { CancelButton(onCancel, kind = ButtonKind.STANDARD) }) {
-            if (shown.isEmpty()) Text(word(W.print_failed), color = c.owedToMe, fontSize = 14.sp)
+            if (shown.isEmpty()) Text(word(W.printer_none_installed), color = c.owedToMe, fontSize = 14.sp)
             Column {
                 shown.forEachIndexed { i, n ->
                     val on = n == last

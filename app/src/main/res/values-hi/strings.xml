@@ -278,7 +278,6 @@
     <string name="empty_bin_confirm">बिन की हर चीज़ हमेशा के लिए मिट जाएगी। इसे वापस नहीं किया जा सकता।</string>
     <string name="bin_kind_scheme">कंपनी स्कीम</string>
     <string name="bin_restore_gone">वापस नहीं लाया जा सका: यह पहले ही वापस आ चुका है या हट चुका है।</string>
-    <string name="entry_edit_in_bin">सेव नहीं हुआ: यह एंट्री रीसायकल बिन में है। पहले इसे वापस लाएँ।</string>
     <string name="bin_purge_gone">यह अब रीसायकल बिन में नहीं है: यह पहले ही वापस आ चुका है या हट चुका है।</string>
     <string name="bin_restore_cash_confirm">यह कैशबुक एंट्री वापस लाएँ? यह फिर से कैशबुक और गल्ले में गिनी जाएगी।</string>
     <string name="bin_restore_cheque_confirm">यह चेक वापस लाएँ? यह अपनी पहले वाली स्थिति के साथ लौटेगा।</string>
@@ -1058,6 +1057,7 @@
     <string name="drive_not_connected">अपना Google अकाउंट जोड़ें और आपका खाता आपकी अपनी Google Drive में बैकअप हो सकता है। फ़ोन बदलें, फिर साइन इन करें, और आपका रिकॉर्ड वापस। ऑटोमैटिक बैकअप और तस्वीरें भी चालू करें ताकि वे भी वापस मिलें। आपका डेटा आपकी Drive में रहता है; हमारे पास कभी नहीं आता।</string>
     <string name="drive_connected">%1$s के रूप में जुड़ा है। आख़िरी क्लाउड बैकअप: %2$s</string>
     <string name="drive_connected_never">%1$s के रूप में जुड़ा है। अभी कोई क्लाउड बैकअप नहीं \u2014 \u201Cअभी Drive पर बैकअप लें\u201D दबाएँ।</string>
+    <string name="drive_connected_plain">%1$s के रूप में जुड़ा है</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -4225,6 +4225,7 @@
     <string name="live_devices_none">अभी इस खाते में कोई दूसरा डिवाइस नहीं जुड़ा।</string>
     <string name="live_device_seen">आख़िरी बार देखा गया: %1$s</string>
     <string name="live_device_never">अभी कोई संपर्क नहीं हुआ</string>
+    <string name="live_knock">%1$s को यहाँ इस खाते से हटाया गया था, मगर वह अब भी बदलाव भेज रहा है। वे इस खाते में नहीं लिखे जा रहे। लेने हों तो उसे दोबारा जोड़ें।</string>
     <string name="live_remove_confirm_phone">%1$s को इस खाते से हटाएँ? यह फ़ोन उसके साथ सिंक करना बंद कर देगा। उसका अपना खाता वैसा ही रहेगा; फिर से सिंक के लिए उसे दोबारा जोड़ें। खोया हुआ डिवाइस खाते की कुंजी रखता है और सर्वर तक पहुँच सकता है; उसे हमेशा के लिए काटने के लिए लाइव सिंक बंद करें और बाकी डिवाइस दोबारा जोड़ें।</string>
     <string name="live_conflicts_none">किसी चीज़ में दो डिवाइस पर एक साथ बदलाव नहीं हुआ।</string>
     <string name="live_why_other_computer">किसी दूसरे कंप्यूटर ने जवाब दिया, वह नहीं जिससे यह फ़ोन जुड़ा है। कंप्यूटर को दोबारा जोड़ें</string>
@@ -4234,6 +4235,8 @@
     <string name="live_why_error">इस फ़ोन पर कोई गड़बड़ी हुई। थोड़ी देर में फिर कोशिश होगी</string>
     <string name="live_why_day_limit">सर्वर पर आज की सीमा पूरी हो गई</string>
     <string name="live_why_relay_full">सर्वर अभी भरा हुआ है</string>
+    <string name="live_why_bad_answer">सर्वर का जवाब इस्तेमाल के लायक़ नहीं था</string>
+    <string name="live_why_too_big">एक रिकॉर्ड इंटरनेट से जाने के लिए बहुत लंबा है। दोनों डिवाइस एक वाई-फ़ाई पर होंगे तो चला जाएगा</string>
     <string name="drive_plan_replace">%1$s: इस फ़ोन पर %2$s का खाता इससे बदल जाएगा।</string>
     <string name="drive_plan_new">%1$s: नई दुकान के रूप में आएगी। इस फ़ोन की %2$s अलग दुकान है और वैसी ही रहेगी।</string>
     <string name="drive_plan_fresh">%1$s: इस फ़ोन पर एक दुकान के रूप में वापस आएगी।</string>
@@ -4446,6 +4449,7 @@
     <string name="drive_fail_storage">आपका Google स्टोरेज भर गया है, इसलिए नया बैकअप नहीं बना। अपने Google अकाउंट में कुछ जगह खाली करें। आपका पिछला बैकअप वैसा ही है।</string>
     <string name="drive_fail_permission">Google Drive अब इस ऐप को अनुमति नहीं दे रही। बैकअप में जाकर Google Drive दोबारा जोड़ें। आपका पिछला बैकअप वैसा ही है।</string>
     <string name="drive_fail_signin">आपका Google साइन इन ख़त्म हो गया है। बैकअप में जाकर दोबारा साइन इन करें। आपका पिछला बैकअप वैसा ही है।</string>
+    <string name="drive_fail_clock">गूगल ड्राइव से सुरक्षित संपर्क नहीं हो सका, क्योंकि इस फ़ोन की तारीख़ ग़लत लगती है। फ़ोन की सेटिंग में तारीख़ और समय ठीक करें, फिर बैकअप लें।</string>
     <string name="drive_fail_phone_full">इस फ़ोन में बैकअप बनाने की जगह नहीं बची। कुछ जगह खाली करके दोबारा कोशिश करें।</string>
     <string name="drive_fail_other">Google Drive पर बैकअप नहीं हो सका (%1$s)। आपका पिछला बैकअप वैसा ही है।</string>
     <string name="register_bill_no_items">बिना चीज़ों का बिल</string>
@@ -4455,6 +4459,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">दूसरे डिवाइस पर हमेशा के लिए मिटाया जा चुका है। यहाँ रीसायकल बिन में रखा गया है।</string>
     <string name="erase_sharing_left">इन दुकानों की साझा की हुई कॉपियाँ अभी वापस नहीं ली जा सकीं: %1$s। इंटरनेट देखकर दोबारा कोशिश करें। अगर अभी सब मिटा दें, तो वारिस या ग्राहक उन्हें फिर भी खोल सकता है, और यह फ़ोन उसे रोक नहीं सकेगा।</string>
+    <string name="erase_sharing_ended">इन दुकानों की शेयरिंग ख़त्म हो चुकी है: %1$s। वहाँ वारिस की पहुँच और ग्राहकों के लिंक बंद हैं, और रद्द करने पर भी बंद रहेंगे। आप दुकान में जाकर उन्हें फिर चालू कर सकते हैं।</string>
     <string name="contacts_read_failed">फ़ोन के संपर्क पढ़े नहीं जा सके। कृपया दोबारा कोशिश करें।</string>
     <string name="stock_nothing_low">किसी चीज़ का स्टॉक कम नहीं है।</string>
     <string name="picture_rotate">तस्वीर घुमाएँ</string>
@@ -4543,6 +4548,7 @@
     <string name="order_paste">WhatsApp ऑर्डर पेस्ट करें</string>
     <string name="order_paste_empty">पहले ग्राहक का ऑर्डर वाला संदेश कॉपी करें, फिर यहाँ पेस्ट करें।</string>
     <string name="order_paste_check">संदेश से पढ़ा गया: सेव करने से पहले हर आइटम, मात्रा और रेट देख लें।</string>
+    <string name="order_paste_left_out">इन शब्दों की लाइन नहीं बनी:</string>
     <string name="order_paste_none">संदेश से कोई आइटम नहीं पढ़ा जा सका। सिर्फ़ ऑर्डर की लाइनें कॉपी करके फिर कोशिश करें।</string>
     <string name="doc_accept">स्वीकृत चिह्नित करें</string>
     <string name="doc_cancel_confirm">%1$s रद्द करें? यह अपने नंबर के साथ रिकॉर्ड में रहेगा और बाद में बदला नहीं जा सकेगा।</string>
@@ -6069,4 +6075,8 @@
     <string name="zone_settings_failed">फ़ोन की तारीख़ की सेटिंग नहीं खुली। ख़ुद सेटिंग खोलकर तारीख़ और समय देखें।</string>
     <string name="poster_heading_cut">शीर्षक इस डिज़ाइन के लिए लंबा है: उसका आख़िरी हिस्सा पोस्टर पर नहीं आया। इसे छोटा करें।</string>
     <string name="poster_address_cut">दुकान का पता पोस्टर के लिए लंबा है: उसका आख़िरी हिस्सा नहीं छपेगा। इसे बिज़नेस प्रोफ़ाइल में छोटा करें।</string>
+    <string name="biz_card_lines_left_out">इस डिज़ाइन में आपकी सभी पंक्तियों की जगह नहीं: कुछ कार्ड पर नहीं आईं। दूसरा डिज़ाइन चुनें या कोई पंक्ति छोटी करें।</string>
+    <string name="pdf_gone_make_again">यह काग़ज़ अब फ़ोन में नहीं है। इसे दोबारा बनाएँ।</string>
+    <string name="pdf_page_not_shown">यह पन्ना यहाँ नहीं दिखाया जा सका। ऊपर के मेन्यू से काग़ज़ किसी दूसरे ऐप में खोलें।</string>
+    <string name="printer_none_installed">विंडोज़ में कोई प्रिंटर इंस्टॉल नहीं है। पहले रसीद वाला प्रिंटर उसके ड्राइवर के साथ इंस्टॉल करें, फिर दोबारा प्रिंट करें।</string>
 </resources>

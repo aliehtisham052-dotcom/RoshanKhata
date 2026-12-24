@@ -666,6 +666,8 @@ class BillsActivity : BaseActivity() {
                 R.string.bill_scan_items_ready,
                 Digits.quantity(resources, R.plurals.items_count, pendingItems.size, pendingItems.size)
             ))
+            // Beside the paper's total typed above, so the two can be compared (R6b-20).
+            com.innovation313.roshankhata.data.BillCheck.itemsTotal(pendingItems)?.let { add(getString(R.string.receipt_items_total, Format.moneyLtr(it))) }
             if (scanKeptPhoto != null) add(getString(R.string.bill_scan_photo_kept))
             if (pendingItems.isNotEmpty()) add(getString(R.string.bill_items_tap_hint))
         }
@@ -925,6 +927,11 @@ class BillsActivity : BaseActivity() {
                     } else if (qty == null || qty <= 0.0) {
                         etQty.error = getString(R.string.pos_err_quantity)
                         etQty.requestFocus()
+                        false
+                    } else if (etRate.text.isNotBlank() && Digits.parse(etRate.text) == null) {
+                        // Not readable: named, never saved with no rate (R6b-19).
+                        etRate.error = getString(R.string.enter_valid_amount)
+                        etRate.requestFocus()
                         false
                     } else {
                         done = true

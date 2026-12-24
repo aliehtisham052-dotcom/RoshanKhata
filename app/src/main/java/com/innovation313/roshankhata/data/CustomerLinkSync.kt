@@ -33,6 +33,8 @@ object CustomerLinkSync {
     private const val KEY_BUSINESS = "business"
     /** Set the first time this phone sends a customer his link. */
     private const val USED = "clink_used"
+    /** The app's language as the owner sees it, noted when he leaves the screen: a background send cannot ask for it. */
+    private const val LANGUAGE = "clink_app_language"
 
     /** This phone's own notes for the pages it sent: preferences, outside the book and every backup. */
     class Prefs(context: Context) : CustomerLink.Place {
@@ -40,6 +42,12 @@ object CustomerLinkSync {
         override fun get(key: String): String? = p.getString(key, null)
         override fun put(key: String, value: String?) {
             if (value == null) p.edit().remove(key).apply() else p.edit().putString(key, value).apply()
+        }
+        override fun putAll(values: Map<String, String?>) {
+            if (values.isEmpty()) return
+            val e = p.edit()
+            for ((k, v) in values) if (v == null) e.remove(k) else e.putString(k, v)
+            e.apply()
         }
     }
 
@@ -72,6 +80,7 @@ object CustomerLinkSync {
         if (CustomerLink.base == null || ViewerMode.isOn(context)) return
         // A phone that never sent a link asks for nothing at all.
         if (Prefs(context).get(USED) == null) return
+        runCatching { look(context).language.let { if (Prefs(context).get(LANGUAGE) != it) Prefs(context).put(LANGUAGE, it) } }
         runCatching {
             val req = OneTimeWorkRequestBuilder<Worker>()
                 .setInitialDelay(GAP_MIN, TimeUnit.MINUTES)
@@ -101,7 +110,8 @@ object CustomerLinkSync {
         return try {
             // Null from openOther is "the open shop", or a shop with no book yet; and it may have been left just now.
             if (other == null && Businesses.active(context).id != shop.id) return CustomerLink.Result.Unreachable
-            val look = look(context).copy(title = BusinessProfile.nameOf(context, shop.id), currency = BusinessProfile.currencyOf(context, shop.id))
+            // The phone's own language stood in for the app's here (androidx reads it only with a screen open): the noted one.
+            val look = look(context).copy(language = Prefs(context).get(LANGUAGE).orEmpty(), title = BusinessProfile.nameOf(context, shop.id), currency = BusinessProfile.currencyOf(context, shop.id))
             CustomerLink.flush(db.khataDao(), Prefs(context), shop.file, look, runCatching { LiveSync.identity(db.syncSql())?.key }.getOrNull(), claim)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

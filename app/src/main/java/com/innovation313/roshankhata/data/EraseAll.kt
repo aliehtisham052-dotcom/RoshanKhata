@@ -50,6 +50,13 @@ object EraseAll {
     fun wipe(context: Context) {
         // Customer names in the shade outlived the erase (3 Nov 2026 audit, M21).
         runCatching { androidx.core.app.NotificationManagerCompat.from(context).cancelAll() }
+        // Work already asked for carries shop numbers and would run after the erase (24 Dec 2026, R3b-32): its own store is
+        // emptied by its owner, and the rest of that folder goes with the files below.
+        runCatching {
+            val work = androidx.work.WorkManager.getInstance(context)
+            work.cancelAllWork().result.get(5, java.util.concurrent.TimeUnit.SECONDS)
+            work.pruneWork().result.get(5, java.util.concurrent.TimeUnit.SECONDS)
+        }
         // Close the open ledger first: deleting a database out from under a
         // live connection is the one order of operations that can corrupt
         // instead of remove.
@@ -76,6 +83,10 @@ object EraseAll {
 
         // Cached documents: generated statements, invoices, reports.
         context.cacheDir?.listFiles()?.forEach { it.deleteRecursively() }
+
+        runCatching { context.noBackupFilesDir?.listFiles()?.filterNot { it.name.startsWith("androidx.work") }?.forEach { it.deleteRecursively() } }
+        runCatching { context.codeCacheDir?.listFiles()?.forEach { it.deleteRecursively() } }
+        runCatching { (context.externalCacheDirs + context.getExternalFilesDirs(null)).filterNotNull().forEach { d -> d.listFiles()?.forEach { it.deleteRecursively() } } }
 
         // Preferences, through deleteSharedPreferences rather than deleting
         // the files by hand: the framework clears its own in-memory copy at

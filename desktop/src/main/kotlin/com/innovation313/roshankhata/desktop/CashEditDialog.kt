@@ -121,7 +121,7 @@ fun CashEditDialog(
                 // The owner's own earlier categories, one click each.
                 if (used.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(used) { u -> FluentPill(u, u == category) { category = u; problem = null } }
+                        items(used) { u -> val said = cashCategoryWord(u); FluentPill(said, said == category) { category = said; problem = null } } // the counter's own in the owner's words (R6b-32)
                     }
                 }
                 // When the money moved: the day and the time of day, each its own box, as the entry form's.

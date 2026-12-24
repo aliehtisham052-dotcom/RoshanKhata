@@ -42,6 +42,18 @@
             android:layout_marginTop="16dp"
             android:contentDescription="@string/biz_card" />
 
+        <!-- A line of the owner's found no room on this design: said here, beside the picture. -->
+        <TextView
+            android:id="@+id/tvCardLeftOut"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/biz_card_lines_left_out"
+            android:textAlignment="viewStart"
+            android:textColor="@color/ink"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <!--
           The card's language (12 Oct): an Urdu card is wholly Urdu and reads
           right to left; an English one wholly English. Each keeps its own

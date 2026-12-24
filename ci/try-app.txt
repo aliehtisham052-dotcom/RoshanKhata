@@ -51,6 +51,7 @@
 *.ChequeAdapterDiffTest
 *.ChequeDaysClockChangeTest
 *.ChoiceSheetLongListTest
+*.CloudCopyGuardsTest
 *.ComposeDialogKeyboardSourceTest
 *.ContactsTest
 *.ContrastPairsTest
@@ -73,6 +74,7 @@
 *.DriveDiscoverWordsTest
 *.DriveNamesTest
 *.DrivePhotosStreamedRestoreTest
+*.DriveRestoreOwnNumberTest
 *.DuplicateDetectorTest
 *.EditBillNoScanButtonTest
 *.EngineDeadlineTest
@@ -144,6 +146,7 @@
 *.LiveSizeTest
 *.LiveStopFailureTest
 *.LockScreenRulesTest
+*.LogoChoicesTest
 *.LostUploadAnswerIsOursTest
 *.LoyaltyTransferDaoTest
 *.MeraKhataStoreTest
@@ -220,8 +223,10 @@
 *.RestoreAfterCommitTest
 *.RestoreAllPhotosNoteTest
 *.RestoreCheckTest
+*.RestoreUndoneWholeTest
 *.RestoredFormAsksTest
 *.ReturnsDaoTest
+*.ReviewR2bSourceTest
 *.ReviewR4SourceTest
 *.ReviewR5aSourceTest
 *.RowLayoutGuardsTest
@@ -247,6 +252,7 @@
 *.ScrollingHeadersTest
 *.SeasonBookTest
 *.SetupProgressTest
+*.ShareAndPrintTest
 *.SharedFilesSweepTest
 *.SharedRendererTest
 *.SheetLifeGuardTest
@@ -276,6 +282,7 @@
 *.SupplierRatesTest
 *.SwitchKeepsPaymentAndHeirNoticesTest
 *.SymbolsSpokenTest
+*.SyncAndHeirSaidTest
 *.SyncLogTest
 *.TextFitTest
 *.TextFloorTest
@@ -288,6 +295,7 @@
 *.TradeVocabTest
 *.TwoPhoneGuardTest
 *.TypeCountsTest
+*.TypingIsNotIdleTest
 *.UnitNormalizeTest
 *.UnitWordsTest
 *.UsageLogTest

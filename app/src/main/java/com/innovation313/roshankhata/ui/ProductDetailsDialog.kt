@@ -245,6 +245,9 @@ object ProductDetailsDialog {
             val packSize = (Digits.parse(typed(etPackSize)) ?: 0.0) > 0.0
             if (packName && !packSize) return on(etPackSize, R.string.fill_both_or_clear)
             if (!packName && (typed(etPackSize) != null || typed(etPackPrice) != null)) return on(etPackUnit, R.string.fill_both_or_clear)
+            // A figure that cannot be read is not "no price" (BC-3167): said on its box, as the computer's form does.
+            for (box in listOf(etSalePrice, etCreditPrice, etCostPrice, etLowStock, etPackSize, etPackPrice))
+                if (typed(box) != null && Digits.parse(typed(box)) == null) return on(box, R.string.enter_valid_amount)
             if (mainProduct().unmatched) return on(etVariantOf, R.string.products_no_match)
             return false
         }

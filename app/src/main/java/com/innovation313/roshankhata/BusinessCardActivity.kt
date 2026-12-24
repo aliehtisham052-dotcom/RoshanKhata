@@ -33,7 +33,6 @@ import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.ui.CardPreviewView
 import com.innovation313.roshankhata.ui.CardTemplates
 import java.io.File
-import java.io.FileOutputStream
 import java.util.Locale
 
 /**
@@ -463,8 +462,20 @@ class BusinessCardActivity : BaseActivity() {
         return bmp
     }
 
+    private var movesJob: kotlinx.coroutines.Job? = null
+    private var renderJob: kotlinx.coroutines.Job? = null
+
     private fun render() {
-        preview.show(CardTemplates.byId(template), cardData())
+        val tpl = CardTemplates.byId(template)
+        val data = cardData()
+        renderJob?.cancel()
+        renderJob = lifecycleScope.launch {
+            // How tightly this card must be laid out is searched for with up to nineteen drawings of it: off the screen's
+            // thread (BC-3273), and the preview then finds the answer kept.
+            val left = withContext(Dispatchers.Default) { tpl.leftOut(data) }
+            preview.show(tpl, data)
+            findViewById<TextView>(R.id.tvCardLeftOut).visibility = if (left > 0) android.view.View.VISIBLE else android.view.View.GONE
+        }
     }
 
     // ---------- Share ----------
@@ -485,10 +496,8 @@ class BusinessCardActivity : BaseActivity() {
                 val tpl = CardTemplates.byId(template)
                 val data = cardData()
                 val file = withContext(Dispatchers.IO) {
-                    val dir = File(cacheDir, "cards").apply { mkdirs() }
-                    val f = File(dir, "dukan-card.png")
-                    FileOutputStream(f).use { drawCard(tpl, data).compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    f
+                    com.innovation313.roshankhata.ui.ShareFiles.fresh(this@BusinessCardActivity, "cards", "dukan-card.png")
+                        .also { com.innovation313.roshankhata.ui.ShareFiles.png(drawCard(tpl, data), it) }
                 }
                 val uri = FileProvider.getUriForFile(this@BusinessCardActivity, "$packageName.fileprovider", file)
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
@@ -513,8 +522,14 @@ class BusinessCardActivity : BaseActivity() {
 
     /** Offered only for a design that really moves; a still card has nothing to record. */
     private fun updateMovingButton() {
-        btnMoving.visibility = if (CardVideo.moves(CardTemplates.byId(template), cardData()))
-            android.view.View.VISIBLE else android.view.View.GONE
+        // Two whole drawings of the card: off the screen's thread, the newest design's answer kept (BC-3273).
+        val tpl = CardTemplates.byId(template)
+        val data = cardData()
+        movesJob?.cancel()
+        movesJob = lifecycleScope.launch {
+            val moves = withContext(Dispatchers.Default) { CardVideo.moves(tpl, data) }
+            btnMoving.visibility = if (moves) android.view.View.VISIBLE else android.view.View.GONE
+        }
     }
 
     /** The card's own motion as a 4-second silent looping MP4, sent to WhatsApp (else the share sheet). */
@@ -550,7 +565,7 @@ class BusinessCardActivity : BaseActivity() {
             .setCancelable(false)
             .setNegativeButton(R.string.cancel) { _, _ -> videoJob?.cancel() }
             .show()
-        val out = File(File(cacheDir, "cards").apply { mkdirs() }, "dukan-card.mp4")
+        val out = com.innovation313.roshankhata.ui.ShareFiles.fresh(this, "cards", "dukan-card.mp4")
         videoJob = lifecycleScope.launch {
             var made = false
             try {

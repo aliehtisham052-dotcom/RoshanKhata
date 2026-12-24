@@ -104,6 +104,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         p.window()?.let { (s, e) -> from = s; till = e }
         period = p
     }
+    OnNewDay { if (period != ReportWindow.CUSTOM) choose(period) }
     val shown = (load as? LoadState.Ready)?.value
     // Only the asked window's own rows go on paper.
     val current = load.answers(asked)?.takeIf { !it.rows.isEmpty }

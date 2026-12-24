@@ -63,7 +63,8 @@ fun rememberProductShelf(dao: KhataDao): ProductShelf? {
     val label = word(W.vocab_suggested)
     var shelf by remember(dao) { mutableStateOf<ProductShelf?>(null) }
     LaunchedEffect(dao, starters, label) {
-        shelf = withContext(Dispatchers.IO) { ProductShelf(dao.productsOnce(), starters, label) }
+        // Not readable just now: a plain box, as before it is read (R6b-64).
+        shelf = (loadOrFail("Product names") { withContext(Dispatchers.IO) { ProductShelf(dao.productsOnce(), starters, label) } } as? LoadState.Ready)?.value
     }
     return shelf
 }

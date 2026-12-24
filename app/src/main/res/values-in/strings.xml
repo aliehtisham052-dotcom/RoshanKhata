@@ -269,7 +269,6 @@
     <string name="empty_bin_confirm">Semua isi tempat sampah akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="bin_kind_scheme">Program perusahaan</string>
     <string name="bin_restore_gone">Tidak dapat dipulihkan: sudah dipulihkan atau sudah dihapus.</string>
-    <string name="entry_edit_in_bin">Tidak disimpan: catatan ini ada di Tempat Sampah. Pulihkan dulu.</string>
     <string name="bin_purge_gone">Sudah tidak ada di Tempat Sampah: sudah dipulihkan atau sudah dihapus.</string>
     <string name="bin_restore_cash_confirm">Pulihkan catatan buku kas ini? Akan dihitung lagi di buku kas dan laci.</string>
     <string name="bin_restore_cheque_confirm">Pulihkan cek ini? Cek kembali dengan status sebelumnya.</string>
@@ -1036,6 +1035,7 @@
     <string name="drive_not_connected">Hubungkan akun Google Anda dan buku Anda bisa dicadangkan ke Google Drive MILIK ANDA SENDIRI. Ganti ponsel, masuk lagi, dan catatan Anda kembali. Nyalakan cadangan otomatis dan foto agar semuanya ikut kembali. Data Anda tetap di Drive Anda; tidak pernah sampai ke kami.</string>
     <string name="drive_connected">Terhubung sebagai %1$s. Cadangan cloud terakhir: %2$s</string>
     <string name="drive_connected_never">Terhubung sebagai %1$s. Belum ada cadangan cloud \u2014 ketuk \u201CCadangkan ke Drive sekarang\u201D.</string>
+    <string name="drive_connected_plain">Terhubung sebagai %1$s</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -4165,6 +4165,7 @@
     <string name="live_devices_none">Belum ada perangkat lain yang tergabung dengan buku ini.</string>
     <string name="live_device_seen">Terakhir terlihat: %1$s</string>
     <string name="live_device_never">Belum ada kabar</string>
+    <string name="live_knock">%1$s sudah dihapus dari buku ini di sini, tetapi masih mengirim perubahan. Perubahan itu tidak masuk ke buku ini. Untuk mengambilnya, gabungkan lagi.</string>
     <string name="live_remove_confirm_phone">Hapus %1$s dari buku ini? Ponsel ini berhenti sinkron dengannya. Bukunya sendiri tetap seperti apa adanya; untuk sinkron lagi, gabungkan lagi. Perangkat yang hilang masih memegang kunci buku dan bisa menjangkau server; untuk memutusnya selamanya, hentikan sinkron langsung dan pasangkan ulang perangkat yang tersisa.</string>
     <string name="live_conflicts_none">Tidak ada yang diubah di dua perangkat bersamaan.</string>
     <string name="live_why_other_computer">komputer lain yang menjawab, bukan yang tergabung dengan ponsel ini. Gabungkan komputer lagi</string>
@@ -4174,6 +4175,8 @@
     <string name="live_why_error">terjadi kesalahan di ponsel ini. Dicoba lagi sebentar lagi</string>
     <string name="live_why_day_limit">batas hari ini di server sudah tercapai</string>
     <string name="live_why_relay_full">server sedang penuh</string>
+    <string name="live_why_bad_answer">jawaban server tidak bisa dipakai</string>
+    <string name="live_why_too_big">satu catatan terlalu panjang untuk dikirim lewat internet. Akan terkirim saat kedua perangkat di WiFi yang sama</string>
     <string name="drive_plan_replace">%1$s: menggantikan buku %2$s di ponsel ini.</string>
     <string name="drive_plan_new">%1$s: masuk sebagai toko baru. %2$s di ponsel ini adalah toko lain dan dibiarkan apa adanya.</string>
     <string name="drive_plan_fresh">%1$s: kembali sebagai toko di ponsel ini.</string>
@@ -4384,6 +4387,7 @@
     <string name="drive_fail_storage">Penyimpanan Google Anda penuh, jadi cadangan baru tidak dibuat. Kosongkan sebagian ruang di akun Google Anda. Cadangan sebelumnya tidak tersentuh.</string>
     <string name="drive_fail_permission">Google Drive tidak lagi mengizinkan aplikasi ini. Hubungkan Google Drive lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
     <string name="drive_fail_signin">Sesi masuk Google Anda sudah berakhir. Masuk lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_clock">Google Drive tidak bisa dihubungi dengan aman karena tanggal ponsel ini tampak salah. Atur tanggal dan waktu di setelan ponsel, lalu cadangkan lagi.</string>
     <string name="drive_fail_phone_full">Ponsel ini tidak punya ruang lagi untuk menyiapkan cadangan. Kosongkan sebagian ruang dan coba lagi.</string>
     <string name="drive_fail_other">Pencadangan ke Google Drive tidak berhasil (%1$s). Cadangan sebelumnya tidak tersentuh.</string>
     <string name="register_bill_no_items">Tagihan tanpa barang</string>
@@ -4393,6 +4397,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">Sudah dihapus selamanya di perangkat lain. Di sini disimpan di Tempat Sampah.</string>
     <string name="erase_sharing_left">Salinan yang Anda bagikan dari toko-toko ini belum dapat ditarik kembali: %1$s. Periksa internet dan coba lagi. Jika Anda menghapus sekarang, ahli waris atau pelanggan mungkin masih bisa membukanya, dan ponsel ini tidak bisa lagi menghentikannya.</string>
+    <string name="erase_sharing_ended">Berbagi sudah berakhir di: %1$s. Akses ahli waris dan tautan pelanggan di sana mati, dan tetap mati jika Anda membatalkan. Anda bisa menyalakannya lagi di toko itu.</string>
     <string name="contacts_read_failed">Kontak ponsel tidak dapat dibaca. Silakan coba lagi.</string>
     <string name="stock_nothing_low">Tidak ada stok yang menipis.</string>
     <string name="picture_rotate">Putar gambar</string>
@@ -4477,6 +4482,7 @@
     <string name="order_paste">Tempel pesanan WhatsApp</string>
     <string name="order_paste_empty">Salin pesan pesanan pelanggan dulu, lalu tempel di sini.</string>
     <string name="order_paste_check">Dibaca dari pesan: periksa setiap barang, jumlah, dan harga sebelum menyimpan.</string>
+    <string name="order_paste_left_out">Tidak ada baris yang dibuat untuk:</string>
     <string name="order_paste_none">Tidak ada barang yang terbaca dari pesan. Salin baris pesanannya saja lalu coba lagi.</string>
     <string name="doc_accept">Tandai Diterima</string>
     <string name="doc_cancel_confirm">Batalkan %1$s? Dokumen tetap tercatat dengan nomornya dan tidak dapat diubah setelahnya.</string>
@@ -5985,4 +5991,8 @@
     <string name="zone_settings_failed">Setelan tanggal ponsel tidak terbuka. Buka Setelan sendiri dan cari Tanggal dan waktu.</string>
     <string name="poster_heading_cut">Judul terlalu panjang untuk desain ini: bagian akhirnya tidak ada di poster. Buat lebih pendek.</string>
     <string name="poster_address_cut">Alamat toko terlalu panjang untuk poster: bagian akhirnya tidak akan tercetak. Pendekkan di Profil Usaha.</string>
+    <string name="biz_card_lines_left_out">Desain ini tidak muat untuk semua baris Anda: sebagian tidak ada di kartu. Pilih desain lain atau pendekkan satu baris.</string>
+    <string name="pdf_gone_make_again">Kertas ini sudah tidak ada di ponsel. Buat lagi.</string>
+    <string name="pdf_page_not_shown">Halaman ini tidak dapat ditampilkan di sini. Buka kertas di aplikasi lain dari menu di atas.</string>
+    <string name="printer_none_installed">Tidak ada printer terpasang di Windows. Pasang dulu printer struk dengan drivernya, lalu cetak lagi.</string>
 </resources>

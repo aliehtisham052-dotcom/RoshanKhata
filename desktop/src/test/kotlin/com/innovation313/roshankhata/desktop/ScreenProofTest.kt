@@ -399,7 +399,7 @@ class ScreenProofTest {
                 AgingPane(dao, words, rtl = false, shopName = "Al-Noor Agri Store", reload = 0) {}
             }
             shoot("screen-laptop-zakat-en", ur = false, dark = false, dir = dir, width = 1366, height = 768, scale = 1.25f, section = Section.ZAKAT, waits = 2) {
-                ZakatPane(dao)
+                ZakatPane(dao, 1L)
             }
             CalcMemory.text = "12500+3700*2"
             shoot("screen-laptop-calculator-short-ur", ur = true, dark = false, dir = dir, width = 1366, height = 669, scale = 1.25f, section = Section.CALC) {
