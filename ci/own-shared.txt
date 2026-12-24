@@ -1,2 +1,3 @@
 *.DottedLineTest
 *.HudhudShortTest
+*.HudhudTalkFrameTest

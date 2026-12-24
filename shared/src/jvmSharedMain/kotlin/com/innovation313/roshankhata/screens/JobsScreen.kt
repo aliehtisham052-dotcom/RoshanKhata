@@ -157,7 +157,7 @@ fun JobForm(
             }
             val open = billed == null
             OutlinedTextField(draft.item, { draft.item = it }, Modifier.fillMaxWidth().testTag("jobItem"), enabled = open, singleLine = true, label = { Text(word(W.job_item), maxLines = 1, overflow = TextOverflow.Ellipsis) })
-            OutlinedTextField(draft.fault, { draft.fault = it }, Modifier.fillMaxWidth(), enabled = open, maxLines = 4, label = { Text(word(W.job_fault), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+            OutlinedTextField(draft.fault, { draft.fault = it }, Modifier.fillMaxWidth().tabLeaves(), enabled = open, maxLines = 4, label = { Text(word(W.job_fault), maxLines = 1, overflow = TextOverflow.Ellipsis) })
             // The customer: a name typed, with the shop's own customers of that name one tap away.
             OutlinedTextField(draft.name, { draft.name = it; if (draft.ticket.partyId != null) draft.customer(null) }, Modifier.fillMaxWidth().testTag("jobCustomer"), enabled = open && !draft.customerFixed,
                 singleLine = true, label = { Text(word(W.customer), maxLines = 1, overflow = TextOverflow.Ellipsis) })
@@ -228,7 +228,7 @@ fun JobForm(
                     Text(word(W.job_advance_help), color = c.textMuted, fontSize = 12.sp)
                 }
             }
-            OutlinedTextField(draft.note, { draft.note = it }, Modifier.fillMaxWidth(), enabled = open, maxLines = 3, label = { Text(word(W.note_label), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+            OutlinedTextField(draft.note, { draft.note = it }, Modifier.fillMaxWidth().tabLeaves(), enabled = open, maxLines = 3, label = { Text(word(W.note_label), maxLines = 1, overflow = TextOverflow.Ellipsis) })
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onShare != null) OutlinedButton(onClick = onShare) { Text(word(W.job_share), color = c.ink, maxLines = 1, softWrap = false) }
                 if (onDelete != null && open) TextButton(onClick = onDelete, modifier = Modifier.testTag("jobDelete")) { Text(word(W.delete), color = c.owedToMe, maxLines = 1, softWrap = false) }

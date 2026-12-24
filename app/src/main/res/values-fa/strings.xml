@@ -6088,8 +6088,8 @@
     <string name="routine_counted">صندوق شمرده شد</string>
     <string name="routine_next">بعدی: %1$s</string>
     <string name="staff_slip_open">فیش حقوق</string>
-    <string name="tools_title">ابزارهای مغازه</string>
-    <string name="tools_help">هرچه مغازه‌تان لازم دارد روشن کنید. آنچه خاموش است فقط پنهان است و چیزی از نوشته‌ها پاک نمی‌شود.</string>
+    <string name="tools_title">ابزارهای فروشگاه</string>
+    <string name="tools_help">هرچه فروشگاه‌تان لازم دارد روشن کنید. آنچه خاموش است فقط پنهان است و چیزی از نوشته‌ها پاک نمی‌شود.</string>
     <string name="tool_services">خدمات (کار، نه کالا)</string>
     <string name="tool_services_help">دوخت، تعمیر، اصلاح مو: مثل کالا فروخته می‌شود و در موجودی شمرده نمی‌شود.</string>
     <string name="tool_jobs">کارت‌های کار</string>

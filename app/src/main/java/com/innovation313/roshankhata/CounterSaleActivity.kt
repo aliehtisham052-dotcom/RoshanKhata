@@ -562,8 +562,10 @@ class CounterSaleActivity : BaseActivity() {
         val words = AndroidWords(this)
         val book = dao
         val view = ComposeView(this)
-        MaterialAlertDialogBuilder(this).setTitle(R.string.serial_find).setView(view).setPositiveButton(R.string.close, null).show()
-            .also { com.innovation313.roshankhata.ui.FormFocus.allowKeyboard(it); com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+        val dialog = MaterialAlertDialogBuilder(this).setTitle(R.string.serial_find).setView(view).setPositiveButton(R.string.close, null).create()
+        dialog.show()
+        com.innovation313.roshankhata.ui.FormFocus.allowKeyboard(dialog)
+        com.innovation313.roshankhata.ui.KeyboardFollow.dialog(dialog)
         view.setContent {
             RoshanTheme(dark = dark, phone = true) {
                 ProvideWords(words) { com.innovation313.roshankhata.screens.SerialFinder(book, onScan = { put -> scanCode(put) }) }

@@ -66,7 +66,7 @@ import kotlinx.coroutines.withContext
 fun SerialBoxes(line: CounterDraft.Line, onScan: (() -> Unit)? = null, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
-            line.serials, { line.serials = it }, Modifier.fillMaxWidth().testTag("posSerials"),
+            line.serials, { line.serials = it }, Modifier.fillMaxWidth().tabLeaves().testTag("posSerials"),
             label = { Text(word(W.serial_label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingText = { Text(word(if (line.serialsOver) W.pos_err_serials_over else W.serial_help)) }, isError = line.serialsOver,
             // A scanner that ends with Enter goes on to the next piece's line.
@@ -237,8 +237,8 @@ fun VariantForm(parent: Product, onMake: suspend (List<String>) -> Pair<Int, Lis
     Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(Format.name(parent.name), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(word(W.tool_variants_help), color = c.textMuted, fontSize = 12.sp)
-        OutlinedTextField(sizes, { sizes = it; made = null }, Modifier.fillMaxWidth().testTag("variantSizes"), label = { Text(word(W.variants_sizes), maxLines = 1, overflow = TextOverflow.Ellipsis) })
-        OutlinedTextField(colours, { colours = it; made = null }, Modifier.fillMaxWidth(), label = { Text(word(W.variants_colours), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+        OutlinedTextField(sizes, { sizes = it; made = null }, Modifier.fillMaxWidth().tabLeaves().testTag("variantSizes"), label = { Text(word(W.variants_sizes), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+        OutlinedTextField(colours, { colours = it; made = null }, Modifier.fillMaxWidth().tabLeaves(), label = { Text(word(W.variants_colours), maxLines = 1, overflow = TextOverflow.Ellipsis) })
         if (labels.size > VariantMaker.MAX) Text(word(W.variants_too_many, VariantMaker.MAX.toString()), color = c.owedToMe, fontSize = 13.sp)
         else if (labels.isNotEmpty() && made == null) {
             Text(word(W.variants_will, labels.size.toString()), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

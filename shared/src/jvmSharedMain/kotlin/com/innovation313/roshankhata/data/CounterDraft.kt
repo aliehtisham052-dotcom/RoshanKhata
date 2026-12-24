@@ -507,7 +507,7 @@ class CounterDraft {
         partyId = held.sale.partyId
         partyName = held.sale.customerName
         // A bill made from a job card says which job, in place of the card's own private note.
-        note = if (held.sale.jobState != null) listOfNotNull(held.sale.saleNumber, held.sale.jobItem).joinToString(" · ") else held.sale.note.orEmpty()
+        note = if (held.sale.jobState != null) listOfNotNull(held.sale.saleNumber, held.sale.jobItem).joinToString(", ") else held.sale.note.orEmpty()
         if (held.sale.discountAmount > 0.0) discount = Calc.trim(held.sale.discountAmount)
         held.sale.taxPercent?.let { taxPercent = Calc.trim(it) }
         // A finished ticket says whether it was rounded; the switch stood as the last ticket left it (BC-3062). A held one keeps no
