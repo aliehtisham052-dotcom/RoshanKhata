@@ -21,6 +21,8 @@ import java.util.TimeZone
  * An expiry day read off a scanned bill was kept as its NOON until 24 Dec 2026. In that column ([AT_NOON]) this device's own
  * noon is left alone, and so is a moment that may be a noon in Britain ([maybeNoon]).
  *
+ * An attendance day has its own such rule since 22 Dec ([PlainDay]), beside its unique key; it is not touched here.
+ *
  * Left as it is: a moment that already is this device's midnight (in one zone nothing is ever moved), one that is no
  * midnight anywhere, and everything on a device west of Hawaii or on Kiribati's Line Islands, whose midnight could not be
  * read back. Kept as moments on purpose: a bill's and an invoice's own date, which stand with a khata entry's time.

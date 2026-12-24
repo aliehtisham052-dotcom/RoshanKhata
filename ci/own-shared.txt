@@ -1,3 +1,4 @@
+*.AnswerFiguresInvoiceTest
 *.AttendanceTwoZonesTest
 *.AuditedAddsTest
 *.BackupCodecDesktopTest

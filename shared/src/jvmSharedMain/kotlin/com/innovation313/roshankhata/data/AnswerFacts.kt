@@ -2327,7 +2327,8 @@ object AnswerFacts {
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_none_yet)), open = ScreenId.INVOICES)
         val lines = dao.invoiceItems(inv.id).filter { !it.isDeleted }
         val itemLines = lines.take(ITEM_LINES).map { i ->
-            Format.isolate(Format.goods(i.itemName, i.quantity, i.unit).orEmpty() + " \u00D7 " + AnswerBook.money(i.rate))
+            Format.isolate(Format.goods(i.itemName, i.quantity, i.unit).orEmpty() + " \u00D7 " + AnswerBook.money(i.rate) +
+                i.batchNumber?.takeIf { it.isNotBlank() }?.let { " \u00B7 " + c.getString(W.batch_label, it) }.orEmpty())
         }
         // The invoice's own record beside its summary (15 Nov 2026, the catalog's invoice columns): the day it was written, the phone
         // printed for the customer, the extra charge with its own label, and the note. The charge and the note can hold sums, so

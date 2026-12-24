@@ -3,11 +3,11 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1841 kinds of mistake, 1077 tests and checks.
+1844 kinds of mistake, 1080 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
-123 kinds, 0 open. Run first:
+124 kinds, 0 open. Run first:
 
 - `GoldenStoriesTest` (6)
 - `ThreeDevicesHearAllTest` (6)
@@ -75,7 +75,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong days: today, month, time zone
 
-162 kinds, 4 open. Run first:
+163 kinds, 4 open. Run first:
 
 - `HudhudGoldenAnswersTest` (7)
 - `AnswerFiguresInsightsTest` (6)
@@ -92,7 +92,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Amount read or written wrongly
 
-201 kinds, 1 open. Run first:
+202 kinds, 1 open. Run first:
 
 - `HudhudBatchETest` (8)
 - `HudhudRoundFourTest` (6)

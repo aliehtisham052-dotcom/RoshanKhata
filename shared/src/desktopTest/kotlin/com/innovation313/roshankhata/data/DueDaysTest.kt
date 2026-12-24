@@ -77,7 +77,7 @@ class DueDaysTest {
             listOf(BillItem(billId = 0, productName = "Soap", batchNumber = "B-7", quantity = 4.0, rate = 200.0, expiryDate = due))
         )
         d.saveInvoiceWithItems(
-            Invoice(invoiceNumber = "INV-9", dueDate = due), listOf(InvoiceItem(invoiceId = 0, itemName = "Soap", quantity = 1.0, rate = 250.0))
+            Invoice(invoiceNumber = "INV-9", customerName = "Tariq", dueDate = due), listOf(InvoiceItem(invoiceId = 0, itemName = "Soap", quantity = 1.0, rate = 250.0))
         )
     }
 
