@@ -192,7 +192,10 @@ class HudhudVoiceSheetSourceTest {
     @Test fun `the header never changes height from turn to turn`() {
         assertFalse("no hint line of its own", layout.contains("tvHudHint") || sheet.contains("tvHint"))
         val state = element(layout, "tvHudState")
-        assertTrue(state.contains("android:maxLines=\"1\"") && state.contains("android:ellipsize=\"end\""))
+        assertTrue(state.contains("android:lines=\"1\"") && state.contains("android:ellipsize=\"end\""))
+        // At large text two lines, always two: set with the room, never with the word (HudhudSheet.fit).
+        assertEquals(1, Regex("tvState\\.setLines\\(").findAll(sheet).count())
+        assertTrue(body(sheet, "fit").contains("tvState.setLines(HudhudSheetSize.stateLines(scale))"))
     }
 
     @Test fun `one end of a session re-opens at most once, and a fresh start of an old turn does nothing`() {
@@ -229,7 +232,7 @@ class HudhudVoiceSheetSourceTest {
         assertEquals("only refresh writes the status line", 1, Regex("tvState\\.text\\s*=").findAll(sheet).count())
         assertFalse("no second way to set the status", sheet.contains("fun setState("))
         val r = body(sheet, "refresh")
-        for (k in listOf("look.offer(", "voiceRing.show(shown", "HudhudVoiceMode.status(shown, armed = ears.open || boxUp", "HudhudPose.of(shown, mood", "syncAction()",
+        for (k in listOf("look.offer(", "voiceRing.show(shown", "HudhudVoiceMode.status(shown, armed = ears.open || boxUp", "puppet.doing(HudhudActing.doingOf(shown))", "syncAction()",
             "focus.hold(HudhudVoiceMode.holdsFocus(shown, conversing, resumed, sounding))", "HudhudVoiceMode.speakingNow(talking, voiceJob?.isActive == true, speakJob?.isActive == true, resumed)",
             "btnMic.alpha = if (shown == HudhudVoiceMode.Phase.THINKING) THINKING_ALPHA else 1f"))
             assertTrue(k, r.contains(k))
@@ -255,11 +258,60 @@ class HudhudVoiceSheetSourceTest {
     @Test fun `while his voice goes on into the next listening, the pose does not flick to a mood in between`() {
         val settle = body(sheet, "settle")
         val going = settle.indexOf("listenSoon(spokenToEnd)")
-        assertTrue(going in 0 until settle.indexOf("gladMoment()"))
-        // The look says "listening" through the breath (rearming) and the pose is asked from the look alone (HudhudPose, 22 Dec 2026).
-        assertTrue(settle.substring(going, settle.indexOf("gladMoment()")).contains("return"))
-        assertEquals("one writer of the pose", 1, Regex("\\bpose = HudhudPose\\.of\\(").findAll(sheet).count())
-        assertFalse(sheet.contains("showPose("))
+        assertTrue(going >= 0 && settle.substring(going).contains("return"))
+        // The look says "listening" through the breath (rearming), and what he does is asked from the look alone (22 Dec 2026).
+        assertEquals("one writer of what he is doing", 1, Regex("puppet\\.doing\\(").findAll(sheet).count())
+        assertFalse(settle.contains("puppet."))
+    }
+
+    // ------------------------------------------------------------------------------- Hudhud himself (wp33)
+
+    private val puppet = read(ui + "HudhudPuppetView.kt")
+
+    @Test fun `what he does comes from what was asked and from the card, and his thought is told as soon as it is known`() {
+        val show = body(sheet, "show")
+        assertTrue(show.contains("puppet.play(HudhudActChoice.of(") && show.contains("moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets"))
+        val answer = body(sheet, "answer")
+        assertTrue(answer.indexOf("puppet.think(HudhudActing.Thought.ANY)") in 0 until answer.indexOf("puppet.think(HudhudActChoice.thought(ask))"))
+        assertTrue("before the book is read", answer.indexOf("puppet.think(HudhudActChoice.thought(ask))") < answer.indexOf("HudhudBook.answerCard("))
+        assertTrue(answer.contains("asked = result.ask"))
+        // Outside the answer only what is not about a figure: a tap, and a thing that did not work.
+        assertEquals(3, Regex("puppet\\.play\\(").findAll(sheet).count())
+    }
+
+    @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {
+        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("cut(res)"))
+        assertTrue(puppet.contains("catch (e: OutOfMemoryError)"))
+        val moves = puppet.substringAfter("private fun moves(): Boolean =").substringBefore("\n")
+        for (w in listOf("isAttachedToWindow", "isShown", "windowVisibility == VISIBLE", "Motion.enabled(context)")) assertTrue(w, moves.contains(w))
+        assertTrue(body(puppet, "onDetachedFromWindow").contains("halt()"))
+        assertTrue(element(layout, "hudSky").contains("android:layoutDirection=\"ltr\""))
+        assertFalse(sheet.contains("scaleX = -1f") || puppet.contains("LAYOUT_DIRECTION_RTL"))
+        // A screen reader hears one name: his own, not his picture's or the title's too.
+        assertTrue(element(layout, "hudStage").contains("android:contentDescription=\"@string/hudhud_name\""))
+        for (id in listOf("hudPuppet", "tvHudName", "hudGround", "hudShadow")) assertTrue(id, element(layout, id).contains("android:importantForAccessibility=\"no\""))
+    }
+
+    @Test fun `the six old drawings are the computer's alone, and the phone has his parts`() {
+        val res = File(app, "res")
+        val six = listOf("idle", "listening", "thinking", "talking", "happy", "alert")
+        for (d in res.listFiles().orEmpty()) for (p in six) assertFalse("${d.name}/hudhud_$p", File(d, "hudhud_$p.webp").exists())
+        val desk = listOf("../desktop/src/main/resources/bird", "desktop/src/main/resources/bird").map(::File).first { it.isDirectory }
+        for (p in six) assertTrue(p, File(desk, "hudhud_$p.webp").isFile)
+        assertTrue(File(res, "drawable-nodpi/hudhud_parts.webp").length() in 1..60_000)
+    }
+
+    @Test fun `nothing waits for a call that does not sound`() {
+        // R8a-01: a static track is ready only once its sound is written.
+        val hold = read(ui + "HudhudChirpPlayer.kt").substringAfter("internal fun hold(")
+        assertTrue(hold.indexOf("track.write(") in 0 until hold.indexOf("STATE_INITIALIZED) return"))
+        assertTrue(body(sheet, "called").contains("else ears.hurry("))
+        val called = body(read(ui + "HudhudVoice.kt"), "called")
+        assertTrue(called.contains("main.removeCallbacks(go)") && called.contains("go.run()"))
+        // A start that comes after its answer was stopped opens no beak, and every end shuts it.
+        val voice = read(ui + "HudhudVoice.kt")
+        assertTrue(voice.contains("if (utteranceId != null && ours(utteranceId)) mouth.started(utteranceId, now)"))
+        for (f in listOf("finish", "failedTry", "stopNow", "shutdown")) assertTrue(f, body(voice, f).contains("mouth.clear()"))
     }
 
     // ------------------------------------------------------------------------------- the premium microphone (the owner, 8 Dec 07:11)
@@ -299,17 +351,17 @@ class HudhudVoiceSheetSourceTest {
         assertTrue(sync.indexOf("!Motion.enabled(ctx)") in 0 until sync.indexOf("ValueAnimator.ofInt"))
     }
 
-    @Test fun `the sheet has one height, one perch, and buttons a finger can take`() {
+    @Test fun `the sheet has one height, one place to stand, and buttons a finger can take`() {
         assertTrue(sheet.contains("sheet.behavior.maxHeight =") && sheet.contains("HudhudSheetSize.height("))
         assertFalse("nothing eases the height any more", sheet.contains("SheetEase"))
-        assertTrue(layout.contains("@+id/hudPerch\"") && !layout.contains("hudPerchA"))
+        assertTrue(layout.contains("@+id/hudGround\"") && !layout.contains("hudPerch"))
         for (b in listOf("btnHudVoice", "btnHudSettings", "btnHudClose", "btnHudReplay")) {
             val e = element(layout, b)
             assertTrue(b, e.contains("android:layout_width=\"48dp\"") && e.contains("android:layout_height=\"48dp\""))
         }
         assertTrue(element(layout, "hudMicBox").contains("android:layout_width=\"72dp\""))
         // The word of what he is doing keeps its line, outside the part that scrolls.
-        assertTrue(layout.indexOf("@+id/tvHudState") > layout.indexOf("</androidx.core.widget.NestedScrollView>"))
+        assertTrue(layout.indexOf("@+id/tvHudState") in 0 until layout.indexOf("<androidx.core.widget.NestedScrollView"))
         assertTrue("the Personal tab is never there by itself", element(layout, "hudTabs").contains("android:visibility=\"gone\""))
     }
 

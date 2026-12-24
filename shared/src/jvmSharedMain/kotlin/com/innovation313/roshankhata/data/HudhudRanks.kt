@@ -133,7 +133,8 @@ object HudhudRanks {
             for (r in rows.sortedWith(compareBy<Move> { it.timestamp }.thenBy { if (it.isGiven) 0 else 1 })) {
                 val before = balance
                 balance += if (r.isGiven) r.amount else -r.amount
-                if (!r.isGiven && !r.isOpening) lastPaid = r.timestamp
+                // The paired half of a cash sale pays that sale only, not what he owes (R8a-12).
+                if (!r.isGiven && !r.isOpening && r.pairedEntryId == null) lastPaid = r.timestamp
                 when {
                     !Money.isPositive(balance) -> owedSince = null
                     !Money.isPositive(before) -> owedSince = r.timestamp

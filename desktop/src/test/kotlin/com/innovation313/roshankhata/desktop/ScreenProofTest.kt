@@ -71,8 +71,21 @@ class ScreenProofTest {
                 com.innovation313.roshankhata.data.EntryWithParty(5, 6, "Khalid Javed", 6400.0, true, "DAP 2 bags", "E-5", now - 4 * day),
                 com.innovation313.roshankhata.data.EntryWithParty(6, 3, "Haji Bashir Ahmad", 9000.0, false, "Cash", "E-6", now - 9 * day)
             ),
-            promisedToday = setOf(5L)
+            promisedToday = listOf(com.innovation313.roshankhata.data.PromisedToday.Row(5L, 1_000.0, byDate = false))
         )
+    }
+
+    /** A morning of the day's work, its first step done (24 Dec 2026). */
+    private fun work(): com.innovation313.roshankhata.data.Routine.Day {
+        val kinds = com.innovation313.roshankhata.data.Automations.Kind.values().associateBy { it.key }
+        fun step(key: String, state: com.innovation313.roshankhata.data.Routine.State, waiting: Int, done: Int, detail: com.innovation313.roshankhata.data.Routine.Detail) =
+            com.innovation313.roshankhata.data.Routine.Step(kinds.getValue(key), state, waiting, done, detail)
+        return com.innovation313.roshankhata.data.Routine.Day(listOf(
+            step("collect", com.innovation313.roshankhata.data.Routine.State.DONE, 0, 4, com.innovation313.roshankhata.data.Routine.Detail.Collect(emptyList(), 0, 0.0)),
+            step("cheques", com.innovation313.roshankhata.data.Routine.State.WAITING, 1, 0, com.innovation313.roshankhata.data.Routine.Detail.Cheques(1, 25_000.0, 0, 0.0, 0, listOf("Akram Demo"))),
+            step("reorder", com.innovation313.roshankhata.data.Routine.State.WAITING, 3, 0, com.innovation313.roshankhata.data.Routine.Detail.Reorder(listOf("Demo Spray", "Demo Urea", "Demo Seed"))),
+            step("dayend", com.innovation313.roshankhata.data.Routine.State.LATER, 0, 0, com.innovation313.roshankhata.data.Routine.Detail.DayEnd(0.0, 0.0, 0.0, false, 21))
+        ))
     }
 
     private fun alerts() = listOf(
@@ -94,7 +107,7 @@ class ScreenProofTest {
             HomePane(
                 parties, late = 2, alerts = alerts(), extra = emptyList(),
                 figuresOf = { figures() }, reload = 0,
-                onOpen = {}, onCustomer = {}, onGave = {}, onGot = {}, onStatement = {}, onNewBill = {}
+                onOpen = {}, onCustomer = {}, onGave = {}, onGot = {}, onStatement = {}, onNewBill = {}, routine = work()
             )
         }
     ): File {

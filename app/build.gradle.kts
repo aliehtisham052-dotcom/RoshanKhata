@@ -459,9 +459,9 @@ android.sourceSets.getByName("main").java.srcDir(generateWordIds.map { it.output
 tasks.named("preBuild") { dependsOn(generateWordIds) }
 
 // A test that never ends once held CI for over an hour and no line said which (23 Dec 2026, BC-2921): each class is named as it
-// begins, a failure says its own message, as in the shared and desktop modules, and the whole set is stopped after 45 minutes.
+// begins, a failure says its own message, as in the shared and desktop modules, and the whole set is stopped after 100 minutes (24 Dec 2026: 45 cut a healthy run short; the set has grown).
 tasks.withType<Test>().configureEach {
-    timeout.set(Duration.ofMinutes(45))
+    timeout.set(Duration.ofMinutes(100))
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

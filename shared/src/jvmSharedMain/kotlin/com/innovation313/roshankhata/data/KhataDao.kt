@@ -4176,6 +4176,26 @@ interface KhataDao {
     )
     suspend fun customerReceivedBetween(from: Long, to: Long): Double
 
+    /**
+     * The entries of one party that are money, either way (R8b-05, 24 Dec 2026): by [customerReceivedBetween]'s own rule no goods line, no bill's row and
+     * no opening balance. A goods return was told as his last payment.
+     */
+    @Query("SELECT t.id FROM transactions t WHERE t.partyId = :partyId AND t.isDeleted = 0 AND t.entryKind != 'OPENING' " +
+        "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
+        "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id)")
+    suspend fun moneyEntryIds(partyId: Long): List<Long>
+
+    /**
+     * Money the khata says went OUT in [from, to) (R8b-08, 24 Dec 2026): a supplier paid, a loan lent, and an "I gave" whose way of paying is written.
+     * Never goods (a line, a bill's row), never an opening balance.
+     */
+    @Query("SELECT COALESCE(SUM(t.amount), 0) FROM transactions t JOIN parties p ON p.id = t.partyId WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 " +
+        "AND t.entryKind NOT IN ('OPENING', 'SOLD') AND (t.isQarzeHasna = 1 OR t.entryKind = 'SUPPLIER' OR p.isCustomer = 0 OR (t.paymentMethod IS NOT NULL AND t.paymentMethod != '')) " +
+        "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
+        "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) " +
+        "AND t.timestamp >= :from AND t.timestamp < :to")
+    suspend fun khataMoneyGivenBetween(from: Long, to: Long): Double
+
     /** How many ledger entries in a time range. */
     @Query("SELECT COUNT(*) FROM transactions " +
            "WHERE isDeleted = 0 AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND timestamp >= :from AND timestamp < :to")

@@ -35,7 +35,7 @@ class BusinessApartSourceTest {
         assertTrue(captured in 0 until opened)
         assertTrue("settings take the captured shop", work.contains("AndroidAutomationSettings(ctx, shop)"))
         assertTrue("a switch during the reading ends the run", Regex("""active\(ctx\)\.id != shop""").findAll(work).count() >= 2)
-        val post = s.substring(s.indexOf("private fun post("), s.indexOf("val id = ID_BASE"))
+        val post = s.substring(s.indexOf("private fun post("), s.indexOf("val id = if (n.parts.isNotEmpty()) ID_ROUTINE else ID_BASE"))
         assertTrue("the notice names the captured shop", post.contains("EXTRA_OPEN_BUSINESS, shop)"))
     }
 

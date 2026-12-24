@@ -51,6 +51,7 @@ class ScreenProofLangTest(
             ScreenProofKit.shoot(look, app, "$look-$name", intent, settleMs)
 
         shoot("01-home", open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) })
+        shoot("01b-todays-work", open(AlertsActivity::class.java))
         shoot("02-khata", open(KhataActivity::class.java))
         shoot("03-customer", open(PartyDetailActivity::class.java) { putExtra(PartyDetailActivity.EXTRA_PARTY_ID, big) })
         // The add-entry form open with a seven-figure amount, as 04-add-entry of the four full looks.

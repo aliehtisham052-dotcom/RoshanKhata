@@ -22,7 +22,7 @@ object HudhudPaperOwner {
 
     /** The comparable key of a phone: its digits, the last ten; null when it has fewer than [MIN_DIGITS]. */
     fun phoneKey(phone: String?): String? {
-        val digits = phone?.filter { it in '0'..'9' } ?: return null
+        val digits = phone?.mapNotNull { c -> Character.digit(c, 10).takeIf { it >= 0 } }?.joinToString("") ?: return null
         return if (digits.length < MIN_DIGITS) null else digits.takeLast(10)
     }
 

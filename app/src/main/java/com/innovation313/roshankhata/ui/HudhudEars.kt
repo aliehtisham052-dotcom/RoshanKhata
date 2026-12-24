@@ -261,6 +261,14 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         main.postDelayed(go, wait)
     }
 
+    /** The call the microphone waited for does not sound: it opens now, but never sooner after the last listening than it must. [least]: what else it waits for. */
+    fun hurry(least: Long = 0L) {
+        val go = lead ?: return
+        main.removeCallbacks(go)
+        val gap = maxOf(least, HudhudListen.gapWait(now(), lastClosedAt))
+        if (gap > 0L) main.postDelayed(go, gap) else go.run()
+    }
+
     private fun begin(appTag: String) {
         appTagNow = appTag
         // [online] already answers false until the owner said yes to the online recogniser (and while the switch keeps

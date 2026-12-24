@@ -45,6 +45,9 @@ import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.LedgerAlerts
 import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.PartyWithBalance
+import com.innovation313.roshankhata.data.PromisedToday
+import com.innovation313.roshankhata.data.Routine
+import com.innovation313.roshankhata.data.RoutineWords
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.balanceColour
 import com.innovation313.roshankhata.ui.Format
@@ -75,8 +78,8 @@ class HomeFigures(
     val lastCount: DayClose? = null,
     /** The book's last entries, newest first (Recent dealings), today's or older; null: not read. */
     val recent: List<EntryWithParty>? = today,
-    /** The parties whose earliest open promise (a plan's next instalment or the day they named) falls today; null: not read. */
-    val promisedToday: Set<Long>? = emptySet()
+    /** Who is to pay today and how much: today's instalment of a plan, all he owes when he named the day (R6a-55); null: not read. */
+    val promisedToday: List<PromisedToday.Row>? = emptyList()
 )
 
 /** How many of the book's last entries Home lists. */
@@ -96,8 +99,7 @@ suspend fun homeFigures(dao: KhataDao): HomeFigures = withContext(Dispatchers.IO
         drawer = drawer?.expected,
         lastCount = drawer?.last,
         recent = runCatching { dao.recentEntries(HOME_RECENT) }.getOrNull(),
-        promisedToday = runCatching { dao.observePromises().first() }.getOrNull()
-            ?.filter { it.due in start..end }?.map { it.partyId }?.toSet()
+        promisedToday = runCatching { PromisedToday.of(dao, dao.partiesWithBalanceOnce(), start) }.getOrNull()
     )
 }
 
@@ -147,7 +149,10 @@ fun HomePane(
     hidden: Boolean = false,
     onHidden: (Boolean) -> Unit = {},
     /** Moves when the day changes under an open window (Main's): "today" is then read again (RK-227). */
-    dayTick: Int = 0
+    dayTick: Int = 0,
+    /** The day's work ([Routine]); its rows are not said again in the card under it. */
+    routine: Routine.Day = Routine.Day(emptyList()),
+    onStep: (Routine.Step) -> Unit = {}
 ) {
     val sides = com.innovation313.roshankhata.data.PartyTotals.of(parties.map { it.balance })
     val get = sides.get
@@ -177,6 +182,9 @@ fun HomePane(
         ZoneNote(dayTick)
         HeroCard(get, give, late, parties, figures, hidden, onHidden, onOpen)
 
+        RoutineCard(routine, hidden, onStep)
+        val also = alerts.filter { RoutineWords.also(routine, it.kind) }
+        val lateRow = if (Routine.saysLate(routine)) 0 else late
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // Three side by side when the window has the room (the mockup's laptop shows them so), else the
             // dealings above and the other two beside each other, else one under the other.
@@ -191,19 +199,19 @@ fun HomePane(
             when {
                 w >= 760.dp -> Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     RecentCard(recent, empty, retry, hidden, onCustomer, onOpen, Modifier.weight(1.2f).fillMaxHeight())
-                    NeedsALook(alerts, extra, late, hidden, onOpen, Modifier.weight(1f).fillMaxHeight())
+                    NeedsALook(also, extra, lateRow, hidden, onOpen, Modifier.weight(1f).fillMaxHeight())
                     QuickActions(onGave, onGot, onStatement, onNewBill, onOpen, Modifier.weight(0.95f).fillMaxHeight())
                 }
                 w >= 560.dp -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     RecentCard(recent, empty, retry, hidden, onCustomer, onOpen, Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        NeedsALook(alerts, extra, late, hidden, onOpen, Modifier.weight(1f).fillMaxHeight())
+                        NeedsALook(also, extra, lateRow, hidden, onOpen, Modifier.weight(1f).fillMaxHeight())
                         QuickActions(onGave, onGot, onStatement, onNewBill, onOpen, Modifier.weight(1f).fillMaxHeight())
                     }
                 }
                 else -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     RecentCard(recent, empty, retry, hidden, onCustomer, onOpen, Modifier.fillMaxWidth())
-                    NeedsALook(alerts, extra, late, hidden, onOpen, Modifier.fillMaxWidth())
+                    NeedsALook(also, extra, lateRow, hidden, onOpen, Modifier.fillMaxWidth())
                     QuickActions(onGave, onGot, onStatement, onNewBill, onOpen, Modifier.fillMaxWidth())
                 }
             }
@@ -280,8 +288,7 @@ private fun HeroCard(
             val entries = f?.today
             val gave = entries?.count { it.isGiven } ?: 0
             val got = entries?.count { !it.isGiven } ?: 0
-            val promisedIds = f?.promisedToday
-            val promised = parties.filter { p -> promisedIds != null && p.id in promisedIds && Money.isPositive(p.balance) }
+            val promised = f?.promisedToday
             Row(m.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val tm = if (stretch) Modifier.weight(1f).fillMaxHeight() else Modifier.width(132.dp * scale).fillMaxHeight()
                 HeroFigure(
@@ -299,8 +306,8 @@ private fun HeroCard(
                     if (entries == null) "" else word(W.home_gave_got_count, gave, got), tm
                 ) { onOpen(Section.REPORT) }
                 HeroFigure(
-                    word(W.home_promised_today), if (f == null) "…" else if (promisedIds == null) "—" else shown(promised.sumOf { it.balance }),
-                    if (promisedIds == null) "" else plural(WP.customer_count, promised.size, promised.size), tm
+                    word(W.home_promised_today), if (f == null) "…" else if (promised == null) "—" else shown(promised.sumOf { it.amount }),
+                    if (promised == null) "" else plural(WP.customer_count, promised.size, promised.size), tm
                 ) { onOpen(Section.FOLLOWUP) }
             }
         }
@@ -512,11 +519,16 @@ class ExtraAlert(val section: Section, val title: String, val sub: String, val o
 
 /** The bell's list (the phone's AlertsActivity): each alert on its page's tile, a click opens the page. */
 @Composable
-fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = emptyList(), late: Int = 0, hidden: Boolean = false, onOpen: (Section) -> Unit) {
-    @Suppress("NAME_SHADOWING") val alerts = alertsFor(alerts)
+fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = emptyList(), late: Int = 0, hidden: Boolean = false, routine: Routine.Day = Routine.Day(emptyList()), onStep: (Routine.Step) -> Unit = {}, onOpen: (Section) -> Unit) {
+    @Suppress("NAME_SHADOWING") val alerts = alertsFor(alerts).filter { RoutineWords.also(routine, it.kind) }
+    @Suppress("NAME_SHADOWING") val late = if (Routine.saysLate(routine)) 0 else late
     val c = LocalRoshanColors.current
     ScrollBox(Modifier.fillMaxSize().background(Look.layer), padding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
-        if (alerts.isEmpty() && extra.isEmpty() && late <= 0) Text(word(W.na_none), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
+        val work = routine.steps.any { it.state != Routine.State.NOTE }
+        if (work) RoutineCard(routine, hidden, onStep)
+        if (work && (alerts.isNotEmpty() || extra.isNotEmpty() || late > 0))
+            Text(word(W.routine_also), Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        if (!work && alerts.isEmpty() && extra.isEmpty() && late <= 0) Text(word(W.na_none), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
         // The late payers first, as Home and the phone's list have them (3 Nov 2026 audit, L50).
         if (late > 0) LookRow(plural(WP.home_paying_late, late, late), null, Section.FOLLOWUP) { onOpen(Section.FOLLOWUP) }
         // The eye shut on Home shuts here too: the bell showed what Home had just hidden (R6a-56).

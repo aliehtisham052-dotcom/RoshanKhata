@@ -236,6 +236,8 @@ object HudhudFaith {
             if (COUNT.has(w)) { count = true; ok = true }
             if (TAWHEED_W.has(w)) { tawheed = true; ok = true }
             if (SHIRK.has(w)) { shirk = true; ok = true }
+            // A customer called Sana or Hamad, asked by that one word, is he (R8a-05).
+            if (HAMD_NOUN.has(w) && known(w) && said.none { it != w && (HAMD_NOUN.has(it) || ALLAH.has(it) || DHIKR.has(it)) }) return null
             if (HAMD_NOUN.has(w)) { hamdNoun = true; ok = true }
             if (DHIKR.has(w)) { dhikr = true; ok = true }
             if (HAMD_CONTEXT.has(w)) ok = true

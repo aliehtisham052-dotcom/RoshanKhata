@@ -371,7 +371,8 @@ class EveryInputNamedTest {
         for (screen in listOf("PartyDetailActivity.kt", "EntryDetailActivity.kt")) {
             assertFalse(screen, Regex("(etNote|etEditNote|etPaymentRef|etVillage|etFather|etPhone)\\.setText\\((e|party)\\.").containsMatchIn(PhoneASource.kt(screen)))
         }
-        assertTrue(PhoneASource.kt("ui/BoxFill.kt").contains("InputFilter.LengthFilter(whole.length)"))
+        assertTrue(PhoneASource.kt("ui/BoxFill.kt").contains("BoxLimits.roomFor(this, whole.length)\n    setText(whole)"))
+        assertTrue(PhoneASource.kt("ui/BoxLimits.kt").contains("it.max < longest) InputFilter.LengthFilter(longest)"))
     }
 }
 

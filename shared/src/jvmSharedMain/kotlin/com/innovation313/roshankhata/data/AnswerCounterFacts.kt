@@ -63,6 +63,7 @@ internal object AnswerCounterFacts {
     private fun reasonWord(c: AnswerEnv, reason: String): String = when (reason) {
         AdjustReason.COUNT -> c.getString(W.adjust_reason_count)
         AdjustReason.DAMAGE -> c.getString(W.adjust_reason_damage)
+        AdjustReason.TRANSFER -> c.getString(W.adjust_reason_transfer)
         AdjustReason.EXPIRED -> c.getString(W.adjust_reason_expired)
         AdjustReason.THEFT -> c.getString(W.adjust_reason_theft)
         AdjustReason.OTHER -> c.getString(W.adjust_reason_other)

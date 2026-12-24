@@ -12,9 +12,9 @@ import org.junit.Test
  */
 class OwnerDecisionsSourceTest {
 
-    private fun phone(path: String) = File(StringsFiles.root, "app/src/main/java/com/innovation313/roshankhata/$path").readText()
-    private fun pc(path: String) = File(StringsFiles.root, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/$path").readText()
-    private fun layout(name: String) = File(StringsFiles.root, "app/src/main/res/layout/$name.xml").readText()
+    private fun phone(path: String) = File(StringsFiles.root, "app/src/main/java/com/innovation313/roshankhata/$path").readText().replace("\r\n", "\n")
+    private fun pc(path: String) = File(StringsFiles.root, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/$path").readText().replace("\r\n", "\n")
+    private fun layout(name: String) = File(StringsFiles.root, "app/src/main/res/layout/$name.xml").readText().replace("\r\n", "\n")
 
     /** RK-182: money the shop owes a worker is green, as in the khata; paid over is red. */
     @Test fun `staff pay wears the khata's colours`() {

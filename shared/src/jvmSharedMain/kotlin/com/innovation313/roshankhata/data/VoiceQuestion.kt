@@ -600,9 +600,12 @@ object VoiceQuestion {
         return raw.filterIndexed { i, _ -> i !in found.figures }.joinToString(" ")
     }
 
+    private val ID_HINT = setOf("penjualan", "laba", "untung", "keuntungan", "bulan", "berapa", "pada", "tahun", "tanggal", "omzet", "pengeluaran", "di", "untuk", "dari", "akhir", "awal", "total")
+
     private fun dateFound(heard: String, isName: (String) -> Boolean): DateFound? {
         val raw = heard.trim().split(SPACES).filter { it.isNotEmpty() }
-        if (raw.isEmpty()) return null
+        // "4-5 hazaar" is somewhere between two sums, never the fourth of May (R8c-01).
+        if (raw.isEmpty() || SumWords.range(heard) != null) return null
         // Each raw word's normalised words, each remembering the raw word it came from.
         val word = ArrayList<String>()
         val from = ArrayList<Int>()
@@ -657,7 +660,9 @@ object VoiceQuestion {
         }
         // ---- a month, with its day and year beside it
         for (j in word.indices) {
-            val (m, sure) = monthAt(j) ?: continue
+            // Roman Urdu types "mein" as "mei" ("is mahine mei kitni sale"), Indonesian's May (R8b-01): sure only among Indonesian words.
+            val (m, sure) = monthAt(j)?.let { (m, s) -> m to (s && (word[j] != "mei" || word.any { it in ID_HINT })) } ?: continue
+            if (word[j] == "mei" && !sure && dayAt(j - 1) == null && yearAt(j + 1) == null) continue
             val dayBefore = dayAt(j - 1)
             val dayAfter = if (dayBefore == null) dayAt(j + 1) else null
             val day = dayBefore ?: dayAfter
@@ -742,8 +747,14 @@ object VoiceQuestion {
      */
     fun saysFuture(heard: String): Boolean {
         val t = normalise(Digits.toLatin(heard))
-        return saysAny(t, FUTURE_WORDS) || t.split(' ').any { w -> w.length >= 3 && FUTURE_ENDS.any { e -> w.endsWith(e) && w != e } }
+        val said = t.split(' ')
+        return saysAny(t, FUTURE_WORDS) || said.indices.any { i -> said[i].length >= 3 && FUTURE_ENDS.any { e -> said[i].endsWith(e) && said[i] != e } && !namesSomebody(said, i) }
     }
+
+    /** "Omega Traders ko", "दुर्गा को", "योगी ने" (R8b-10): a word with a case word after it, or after the word it stands with, is a name, no verb. */
+    private fun namesSomebody(w: List<String>, i: Int): Boolean = w.getOrNull(i + 1).let { it in NAME_MARKS || it != null && it !in PRONOUNS && w.getOrNull(i + 2) in NAME_MARKS && i == 0 }
+    private val NAME_MARKS by lazy { listOf("ko", "ne", "se", "ka", "ki", "ke", "کو", "نے", "سے", "کا", "کی", "کے", "को", "ने", "से", "का", "की", "के").map { normalise(it) }.toSet() }
+    private val PRONOUNS by lazy { listOf("us", "is", "un", "in", "mujh", "hum", "jo", "to", "phir", "aur", "اس", "ان", "مجھ", "ہم", "उस", "इस", "उन", "मुझ", "हम").map { normalise(it) }.toSet() }
 
     /**
      * The Khata microphone's "money still to come" (16 Dec 2026, BC-934), read per clause as Hudhud reads it (BC-898): [saysFuture], unless
@@ -1101,7 +1112,9 @@ object VoiceQuestion {
             "आई", "आयी").map { normalise(it) }.toSet()
     }
     private val AAYA_GAVE: Set<String> by lazy {
-        listOf("de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
+        // Depositing and sending with one's own hands (BC-2972): "jama karwa aaya", "bhej aaya", "chuka aaya", "ada kar aaya".
+        listOf("jama", "karwa", "karva", "karwaa", "bhej", "chuka", "ada", "bhar", "جمع", "کروا", "بھیج", "چکا", "ادا", "بھر", "जमा", "करवा", "भेज", "चुका", "अदा", "भर",
+            "de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
             "pohnchaa", "دے", "دیکر", "دےکر", "دیکے", "چھوڑ", "تھما", "پکڑا", "پہنچا", "दे", "देकर", "देके", "छोड़", "छोड", "थमा", "पकड़ा", "पकडा",
             "पहुंचा", "पहुँचा").map { normalise(it) }.toSet()
     }
@@ -1527,7 +1540,7 @@ object VoiceQuestion {
     private val SHOP_WILL_ENDS = listOf("يندس", "ينداسين").map { normalise(it) }
 
     /** A giving or taking denied ([moneyNotMoved], BC-321). */
-    internal fun moveDenied(t: String): Boolean = saysAny(t, NOT_PAID) || saysAny(t, NOT_MOVED)
+    internal fun moveDenied(t: String): Boolean = saysAny(t, NOT_PAID) || saysAny(t, NOT_MOVED) || NotWords.movedNot(t)
 
     /** A sum still owed, either way ([moneyNotMoved], BC-322). */
     internal fun stillOwed(t: String): Boolean =
@@ -1602,8 +1615,8 @@ object VoiceQuestion {
         // A span ahead ("agle mahine ki bikri", "next week") is no span of the book at all.
         val ahead = saysAny(t, NEXT) && (saysAny(t, MONTH) || saysAny(t, WEEK) || saysAny(t, YEAR))
         if (saysAny(t, FISCAL) || saysAny(t, DAY_BEFORE) || ahead) return NOT_OURS
-        val last = saysAny(t, LAST)
         val year = saysAny(t, YEAR)
+        val last = saysAny(t, LAST) && lastIsUnits(t)
         val window = when {
             saysAny(t, LAST_YEAR) || (last && year) -> Window.LAST_YEAR
             year || saysAny(t, THIS_YEAR) -> Window.THIS_YEAR
@@ -1620,6 +1633,19 @@ object VoiceQuestion {
         }
         return if (window == null) NO_SPAN else Spans(window, false)
     }
+
+    /**
+     * Whether a "last" of [t] is the month's, the week's or the year's own (R8b-03): beside it, or with one little word between. "Kamran ki last
+     * payment is mahine" and "how much did he last pay this month" ask this month; "is" or "this" straight before the unit settles it.
+     */
+    private fun lastIsUnits(t: String): Boolean {
+        val w = t.split(' ')
+        val units = w.indices.filter { i -> saysAny(w[i], MONTH) || saysAny(w[i], WEEK) || saysAny(w[i], YEAR) }
+        if (units.isEmpty()) return true
+        if (units.all { w.getOrNull(it - 1) in THIS_ONE }) return false
+        return units.any { u -> w.getOrNull(u - 1) !in THIS_ONE && (u - 2..u + 2).any { k -> k != u && k in w.indices && saysAny(w[k], LAST) } }
+    }
+    private val THIS_ONE by lazy { listOf("is", "iss", "isi", "this", "اس", "اسی", "इस", "इसी", "এই", "هن", "این", "هذا", "ini").map { normalise(it) }.toSet() }
 
     private enum class SpanUnit { DAY, WEEK, MONTH, YEAR }
 
@@ -2677,6 +2703,8 @@ object VoiceQuestion {
      * Never for the shop's own payment ([ownPaymentSaid]), and never for who owes most by his balance ("sab se zyada udhaar kis ka
      * hai", "kis par sab se zyada udhaar hai", "kis ne sab se zyada dena hai"): those have no verb of taking.
      */
+    private val NOT_GOODS_TAKEN by lazy { listOf("discount", "riayat", "riyayat", "chhoot", "chhut", "rebate", "point", "points", "time", "chutti", "رعایت", "ڈسکاؤنٹ", "چھوٹ", "छूट", "रियायत", "डिस्काउंट").map { normalise(it) }.toSet() }
+
     fun rankOf(heard: String, itemNamed: Boolean = false): Rank? {
         val t = normalise(heard)
         if (t.isEmpty() || ownLatePay(t)) return null
@@ -2694,6 +2722,8 @@ object VoiceQuestion {
         if (!itemNamed && boughtMostFrom(t, w)) return Rank(RankBy.TOP_SUPPLIER, credit, window)
         // Who pays quickest: a habit of paying ("deta hai"), with a word of first/quick/on time. Today's or a past "diye" is the money
         // that came in, not a habit.
+        // "Kaun waqt pe paise nahi deta": who does NOT pay on time is no list of the quickest (R8b-02).
+        if (saysAny(t, PAYS_HABIT) && saysAny(t, QUICK) && NotWords.said(t)) return null
         if (saysAny(t, QUICK) && saysAny(t, PAYS_HABIT) && !saysAny(t, TODAY) && !saysAny(t, YESTERDAY)) return Rank(RankBy.QUICKEST_PAYER)
         val buyer = saysAny(t, BUYER_WORDS)
         if (saysAny(t, ACTIVE) && (buyer || saysAny(t, WHO_ASKED))) return Rank(RankBy.MOST_ACTIVE, window = window)
@@ -2709,6 +2739,8 @@ object VoiceQuestion {
                 itemNamed -> Rank(RankBy.ONE_ITEM, credit, window)
                 saysAny(t, ITEMS_WORDS) -> Rank(RankBy.MOST_ITEMS, credit, window)
                 saysAny(t, GOODS_WORDS) -> Rank(RankBy.BIGGEST_BUYER, credit, window)
+                // "Sab se zyada discount kis ne liya" (R8b-12): taken, but no goods; there is no such ranking.
+                w.any { it in NOT_GOODS_TAKEN } -> null
                 credit -> Rank(RankBy.MOST_CREDIT, true, window)
                 else -> Rank(RankBy.BIGGEST_BUYER, credit, window)
             }
@@ -3022,7 +3054,8 @@ object VoiceQuestion {
         val amount = base * scale
         if (amount <= 0.0) return null
         val before = normalise(raw.substring(0, m.range.first))
-        val after = normalise(raw.substring(m.range.last + 1))
+        // "10000 rupay se zyada" (R8b-11): the currency word between the figure and its bound is stepped over.
+        val after = normalise(raw.substring(m.range.last + 1)).let { a -> a.substringBefore(' ').let { if (it in CURRENCY_WORD) a.removePrefix(it).trim() else a } }
         fun ends(s: String, list: List<String>) = list.any { s == it || s.endsWith(" $it") }
         fun starts(s: String, list: List<String>) = list.any { s == it || s.startsWith("$it ") }
         return when {
@@ -3034,6 +3067,7 @@ object VoiceQuestion {
         }
     }
 
+    private val CURRENCY_WORD by lazy { listOf("rs", "rupay", "rupaye", "rupee", "rupees", "rupya", "روپے", "روپیہ", "रुपये", "रुपए", "रुपया", "টাকা", "ريال", "تومان").map { normalise(it) }.toSet() }
     private val THRESHOLD_FIGURE = Regex("(\\d[\\d,]*(?:\\.\\d+)?)\\s*(k|hazaar|hazar|hajar|thousand|lakhs|lakh|lac|ہزار|لاکھ|हज़ार|हजार|लाख)?(?![\\d])")
     private val OVER_AFTER = listOf("se zyada", "se ziada", "se zayada", "se zaida", "se zyda", "se ziyada", "se jyada", "se upar",
         "se oopar", "se uper", "se ooper", "se adhik", "se bara", "se barh", "سے زیادہ", "سے اوپر",

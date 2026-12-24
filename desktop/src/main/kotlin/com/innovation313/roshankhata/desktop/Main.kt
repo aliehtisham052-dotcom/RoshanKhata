@@ -1352,6 +1352,22 @@ private fun Book(
         // Not worked out is not "nothing needs a look" (R6a-25, BC-1850 on the phone): the last list stays, and the bell says so.
         now.onSuccess { alerts = it; alertsReady = true; alertsUnread = false }.onFailure { DeskKit.note("Alerts", it); alertsUnread = true }
     }
+    // "Aaj ka kaam" (24 Dec 2026, Routine): the day's work, read again with the bell, when somebody else signs in, and on coming
+    // back to Home (a reminder opened on Follow-up writes no row of the book).
+    var routine by remember(dao) { mutableStateOf(com.innovation313.roshankhata.data.Routine.Day(emptyList())) }
+    val routineViewer = com.innovation313.roshankhata.data.Routine.Viewer.now(readOnly = false)
+    LaunchedEffect(dao, reload, dayTick, bookTick, slowTick, routineViewer, section == Section.HOME, showAlerts) {
+        val read = withContext(Dispatchers.IO) {
+            runCatching {
+                com.innovation313.roshankhata.data.Routine.read(
+                    dao, routineViewer, ReminderStore.forBusiness(home, activeBusiness).openedToday(), radar = RadarDesk.on,
+                    closingHour = DesktopAutomationSettings(appPrefs, activeBusiness).hour(com.innovation313.roshankhata.data.Automations.Kind.DAY_END),
+                    onFailed = { kind, e -> DeskKit.note("Routine " + kind.key, e) }
+                )
+            }
+        }
+        read.onSuccess { routine = it }.onFailure { DeskKit.note("Routine", it) }
+    }
     // The last real backup (25 Oct 2026, the audit): a "Back up now" file, or a copy in the outside folder
     // (a USB stick, Google Drive for Desktop). The daily copies on this computer's own disk are written on
     // opening, every hour and after sales, so counting them meant the week-old reminder could never come.
@@ -1375,6 +1391,18 @@ private fun Book(
     var showAutomations by remember { mutableStateOf(false) }
     var showRadar by remember { mutableStateOf(false) }
     var orderLowAsked by remember { mutableStateOf(false) }
+    var closeDayAsked by remember { mutableStateOf(false) }
+    // A step of the day's work opens its prepared place, as its notice does; one already done its page alone.
+    val onStep: (com.innovation313.roshankhata.data.Routine.Step) -> Unit = { step ->
+        if (step.state == com.innovation313.roshankhata.data.Routine.State.FAILED) slowTick++
+        else {
+            val fresh = step.state != com.innovation313.roshankhata.data.Routine.State.DONE
+            if (fresh && step.kind == com.innovation313.roshankhata.data.Automations.Kind.REORDER) orderLowAsked = true
+            if (fresh && step.kind == com.innovation313.roshankhata.data.Automations.Kind.DAY_END) closeDayAsked = true
+            showAlerts = false
+            section = routineSection(step.kind)
+        }
+    }
     var reportWindowAsked by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     // What a Hudhud card asked its page to open on (17 Nov 2026): the sales report's days, the day report's day, a product's
     // buyers. Taken by that page once; let go of if another page is opened first, so a later visit opens as usual.
@@ -1403,10 +1431,11 @@ private fun Book(
                     // The counter's screen is seen by whoever stands there: the day's and the month's money only to who may open the reports.
                     val shown = Reminders.show(words.text(W.app_name), n.title, noticeBody(n, com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS), words)) {
                         bringForward()
-                        when (n.kind) {
+                        // The morning's one notice opens the day's list.
+                        if (n.parts.isNotEmpty()) showAlerts = true else when (n.kind) {
                             com.innovation313.roshankhata.data.Automations.Kind.COLLECT -> section = Section.FOLLOWUP
                             com.innovation313.roshankhata.data.Automations.Kind.CHEQUES -> section = Section.CHEQUES
-                            com.innovation313.roshankhata.data.Automations.Kind.DAY_END -> section = Section.CASHBOOK
+                            com.innovation313.roshankhata.data.Automations.Kind.DAY_END -> { closeDayAsked = true; section = Section.CASHBOOK }
                             com.innovation313.roshankhata.data.Automations.Kind.REORDER -> { orderLowAsked = true; section = Section.ORDERS }
                             com.innovation313.roshankhata.data.Automations.Kind.MONTH -> {
                                 reportWindowAsked = com.innovation313.roshankhata.data.Automations.lastMonth(n.extra?.let { it + 40L * 24 * 60 * 60 * 1000 } ?: System.currentTimeMillis())
@@ -1416,7 +1445,7 @@ private fun Book(
                         }
                     }
                     // Nobody saw it (no tray icon could be made): it is still to be said (BC-3214).
-                    if (!shown) autoSettings.setSaid(n.kind, saidBefore[n.kind] ?: 0L)
+                    if (!shown) n.parts.ifEmpty { listOf(n.kind) }.forEach { k -> autoSettings.setSaid(k, saidBefore[k] ?: 0L) }
                 }
                 kotlinx.coroutines.delay(6000)
             }
@@ -1627,7 +1656,10 @@ private fun Book(
                 }
             } },
             // The late payers' row counts as Home counts it (3 Nov 2026 audit, L50: Home said 4 while the bell said 3).
-            alerts = bookAlerts.size + extraAlerts.size + (if (late > 0) 1 else 0),
+            // The day's steps that wait count too, and what they say is not counted twice (24 Dec 2026).
+            alerts = com.innovation313.roshankhata.data.RoutineWords.attention(routine) +
+                bookAlerts.count { com.innovation313.roshankhata.data.RoutineWords.also(routine, it.kind) } + extraAlerts.size +
+                (if (late > 0 && !com.innovation313.roshankhata.data.Routine.saysLate(routine)) 1 else 0),
             onAlerts = { showAlerts = true },
             onHudhud = { showHudhud = true },
             // What the rail does not hold, in the phone's groups (25 Oct 2026, the audit: the menu repeated the
@@ -1707,7 +1739,8 @@ private fun Book(
                             onGot = { pickedFor = selected; picking = HomePick.GOT },
                             onStatement = { pickedFor = selected; picking = HomePick.STATEMENT },
                             onNewBill = { newBill = true; section = Section.BILLS },
-                            hidden = totalsHidden, onHidden = setTotalsHidden, dayTick = dayTick
+                            hidden = totalsHidden, onHidden = setTotalsHidden, dayTick = dayTick,
+                            routine = routine, onStep = onStep
                         )
                     }
                     Section.COUNTER -> Box(Modifier.fillMaxSize()) {
@@ -1756,7 +1789,8 @@ private fun Book(
                     Section.CASHBOOK -> Box(Modifier.fillMaxSize()) {
                         CashbookPane(
                             dao, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) },
-                            startDay = (hudhudStart as? DeskStart.DayReport)?.day, onStartedDay = { hudhudStart = null }
+                            startDay = (hudhudStart as? DeskStart.DayReport)?.day, onStartedDay = { hudhudStart = null },
+                            startClose = closeDayAsked, onStartedClose = { closeDayAsked = false }
                         )
                     }
                     Section.CHEQUES -> Box(Modifier.fillMaxSize()) { ChequesPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }) { reload++ } }
@@ -1770,7 +1804,7 @@ private fun Book(
                     Section.INSIGHTS -> Box(Modifier.fillMaxSize()) { InsightsPane(dao, reload) { id -> selected = id; section = Section.KHATA } }
                     Section.ZAKAT -> Box(Modifier.fillMaxSize()) { ZakatPane(dao, activeBusiness) }
                     Section.RATES -> Box(Modifier.fillMaxSize()) { RateListPane(dao, words, rtl, shop) }
-                    Section.STAFF -> Box(Modifier.fillMaxSize()) { StaffPane(dao) }
+                    Section.STAFF -> Box(Modifier.fillMaxSize()) { StaffPane(dao, shopName()) }
                     Section.FOLLOWUP -> Box(Modifier.fillMaxSize()) { FollowUpPane(dao, parties, words, shop, settings, reminders) }
                     Section.AGING -> Box(Modifier.fillMaxSize()) { AgingPane(dao, words, rtl, shop, reload) { id -> selected = id; section = Section.KHATA } }
                     Section.CALC -> Box(Modifier.fillMaxSize()) { CalculatorPane(onKhata = { v -> pickedFor = selected; carry = v }) }
@@ -3325,10 +3359,10 @@ private fun Book(
         AppDialog(
             onCloseRequest = { showAlerts = false },
             onPreviewKeyEvent = escCloses { showAlerts = false },
-            title = word(W.na_title),
+            title = word(if (routineViewer.none) W.na_title else W.routine_title),
             state = rememberDialogState(width = fitW(520.dp), height = fitH(600.dp))
         ) {
-            AlertsList(bookAlerts, extraAlerts, late, hidden = totalsHidden) { s -> showAlerts = false; section = s }
+            AlertsList(bookAlerts, extraAlerts, late, hidden = totalsHidden, routine = routine, onStep = onStep) { s -> showAlerts = false; section = s }
         }
     }
     if (choosingTextSize) {

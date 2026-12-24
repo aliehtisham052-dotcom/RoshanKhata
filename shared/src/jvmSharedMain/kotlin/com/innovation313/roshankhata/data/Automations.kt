@@ -89,7 +89,38 @@ object Automations {
     const val QUIET_FROM = 22
 
     /** One thing to say: [title] and [body] in the owner's language, and where a tap goes. */
-    data class Notice(val kind: Kind, val title: String, val body: String, val extra: Long? = null)
+    data class Notice(
+        val kind: Kind, val title: String, val body: String, val extra: Long? = null,
+        /** The same in one line, for the morning's one notice ([together]). */
+        val short: String = body,
+        /** The automations this one notice stands for ([together]); empty for a notice of its own. Its tap opens the day's list. */
+        val parts: List<Kind> = emptyList()
+    )
+
+    /** The morning's work: what the day's list ([Routine]) holds before the evening. */
+    val MORNING = listOf(Kind.COLLECT, Kind.CHEQUES, Kind.REORDER, Kind.EXPIRY)
+
+    /**
+     * What is looked at now (24 Dec 2026, the owner: one morning notice in place of the ones it repeats): every kind that is
+     * [due], and with the first of [MORNING] also those of it set for a later hour before noon. One the owner set for the
+     * afternoon or the evening keeps its own hour.
+     */
+    internal fun lookedAt(settings: Settings, now: Long, tz: TimeZone): List<Kind> {
+        val due = Kind.values().filter { due(it, settings, now, tz) }
+        if (due.none { it in MORNING }) return due
+        val nowHour = Calendar.getInstance(tz).apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
+        return Kind.values().filter { k ->
+            k in due || (k in MORNING && settings.isOn(k) && settings.hour(k) in (nowHour + 1) until 12 && settings.lastSaid(k) != stamp(k, now, tz))
+        }
+    }
+
+    /** Two or more of the morning's notices as one, each a line of it; one alone stays itself and opens its own place. */
+    internal fun together(all: List<Notice>, words: Words): List<Notice> {
+        val morning = all.filter { it.kind in MORNING }
+        if (morning.size < 2) return all
+        val one = Notice(morning.first().kind, words.text(W.routine_title), morning.joinToString("\n") { it.short }, parts = morning.map { it.kind })
+        return listOf(one) + all.filter { it.kind !in MORNING }
+    }
 
     // ---------------------------------------------------------------- the six
 
@@ -101,7 +132,9 @@ object Automations {
         /** The first three to remind, as Follow-up orders them (12 Nov 2026: Hudhud's morning card lists them). */
         val top: List<PartyWithBalance> = emptyList(),
         /** Of those to remind, who is in his usual paying days ([PaymentRadar.likelyNow]). */
-        val likelyIds: Set<Long> = emptySet()
+        val likelyIds: Set<Long> = emptySet(),
+        /** Due by the same rule but already reminded today, so no longer in [count]: what the day's list ticks ([Routine]). */
+        val reminded: Int = 0
     )
 
     /**
@@ -128,8 +161,11 @@ object Automations {
         val due = FollowUpRank.order(debtors, habits, promises, now, tz, remindedToday, likely).filter {
             !it.phone.isNullOrBlank() && FollowUpRank.remindToday(it.id, habits, promises, now, tz, remindedToday, likely)
         }
+        val reminded = debtors.count {
+            it.id in remindedToday && !it.phone.isNullOrBlank() && FollowUpRank.remindToday(it.id, habits, promises, now, tz, emptySet(), likely)
+        }
         return Collect(due.size, due.sumOf { it.balance }, due.take(3).map { it.name }, due.count { it.id in likely },
-            top = due.take(3), likelyIds = likely)
+            top = due.take(3), likelyIds = likely, reminded = reminded)
     }
 
     data class DayEnd(val sales: Double, val received: Double, val drawer: Double, val counted: Boolean, val moved: Boolean)
@@ -164,10 +200,16 @@ object Automations {
      * on the shelf, at least 1 — the "Order the low stock" button's old figure was only the second half. The
      * supplier is the one on the newest bill that carried the product (by product, else by name).
      */
-    suspend fun reorder(dao: KhataDao, now: Long): List<ReorderLine> {
+    suspend fun reorder(dao: KhataDao, now: Long): List<ReorderLine> = shelf(dao, now).lines
+
+    /** The low shelf in its two parts: [lines] still to order ([reorder]) and how many low products an order on its way already carries. */
+    data class LowShelf(val lines: List<ReorderLine>, val onOrder: Int)
+
+    /** [reorder]'s own reading, with what it left out counted ([Routine] ticks the order when everything low is on one). */
+    suspend fun shelf(dao: KhataDao, now: Long): LowShelf {
         // A valuation that failed is no "nothing is low" (24 Nov 2026, BC-256): it goes up to the caller's own catch.
         val low = Valuation.compute(dao).low
-        if (low.isEmpty()) return emptyList()
+        if (low.isEmpty()) return LowShelf(emptyList(), 0)
         val onOrder = mutableSetOf<Long>()
         // Only an order still on its way (3 Nov 2026 audit, M30): a CLOSED one carried its lines for ever and the
         // product was never offered again.
@@ -186,7 +228,7 @@ object Automations {
             val seen = lastSupplier[k]
             if (seen == null || bill.billDate > seen.first) lastSupplier[k] = bill.billDate to bill.partyId
         }
-        return low.filter { it.productId !in onOrder }.map { r ->
+        val lines = low.filter { it.productId !in onOrder }.map { r ->
             val p = products[r.productId]
             val unit = r.unit ?: p?.defaultUnit
             // Packs counted in the product's own unit (3 Nov 2026 audit, M31): 8 cartons of 12 and 10 bottles are
@@ -197,6 +239,7 @@ object Automations {
             val supplier = (lastSupplier["#${r.productId}"] ?: lastSupplier[key(r.name)])?.second
             ReorderLine(r.productId, r.name, kotlin.math.ceil(want).coerceAtLeast(1.0), unit, supplier)
         }
+        return LowShelf(lines, low.size - lines.size)
     }
 
     /**
@@ -293,8 +336,7 @@ object Automations {
         onFailed: (Kind, Throwable) -> Unit = { _, _ -> }
     ): List<Notice> {
         val out = mutableListOf<Notice>()
-        for (kind in Kind.values()) {
-            if (!due(kind, settings, now, tz)) continue
+        for (kind in lookedAt(settings, now, tz)) {
             val notice = try {
                 noticeOf(kind, dao, words, money, date, monthName, remindedToday, now, tz, radar, settings.countsOnly)
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -309,7 +351,7 @@ object Automations {
             settings.setSaid(kind, stamp(kind, now, tz))
             notice?.let { out += it }
         }
-        return out
+        return together(out, words)
     }
 
     private suspend fun noticeOf(
@@ -320,9 +362,11 @@ object Automations {
             val names = c.names.joinToString(", ") { Format.isolate(it) }
             // How many of them usually pay around now (the Payment Radar) — they lead the names.
             val likely = if (c.likely > 0) "\n" + words.text(W.auto_collect_likely, c.likely.toString()) else ""
-            if (countsOnly) Notice(kind, words.text(W.auto_collect_title), words.plural(WP.auto_collect_count, c.count, c.count))
-            else Notice(kind, words.text(W.auto_collect_title),
-                words.plural(WP.auto_collect_body, c.count, c.count, money(c.total)) + "\n" + names + likely)
+            // Sums of the shop are for who may open its reports (a counter's screen or shade is seen by whoever stands there).
+            if (countsOnly || !Access.can(Access.Permission.REPORTS)) Notice(kind, words.text(W.auto_collect_title), words.plural(WP.auto_collect_count, c.count, c.count))
+            else words.plural(WP.auto_collect_body, c.count, c.count, money(c.total)).let { head ->
+                Notice(kind, words.text(W.auto_collect_title), head + "\n" + names + likely, short = head)
+            }
         }
         Kind.CHEQUES -> cheques(dao, now, tz).takeIf { it.count > 0 }?.let { c ->
             // Each direction with its sum, how many of them are past their day, then who — the oldest cheque's first.
@@ -330,9 +374,10 @@ object Automations {
             if (c.received > 0) lines += words.plural(WP.auto_cheques_in_body, c.received, c.received, money(c.receivedTotal))
             if (c.issued > 0) lines += words.plural(WP.auto_cheques_out_body, c.issued, c.issued, money(c.issuedTotal))
             if (c.late > 0) lines += words.plural(WP.auto_cheques_late, c.late, c.late)
+            val short = lines.joinToString("\n")
             if (c.names.isNotEmpty()) lines += c.names.joinToString(", ") { Format.isolate(it) }
-            if (countsOnly) Notice(kind, words.text(W.auto_cheques_title), words.plural(WP.notif_cheques_body, c.count, c.count))
-            else Notice(kind, words.text(W.auto_cheques_title), lines.joinToString("\n"))
+            if (countsOnly || !Access.can(Access.Permission.REPORTS)) Notice(kind, words.text(W.auto_cheques_title), words.plural(WP.notif_cheques_body, c.count, c.count))
+            else Notice(kind, words.text(W.auto_cheques_title), lines.joinToString("\n"), short = short)
         }
         Kind.DAY_END -> dayEnd(dao, now, tz).takeIf { it.moved }?.let { d ->
             val body = words.text(W.auto_dayend_body, money(d.sales), money(d.received), (if (Money.isNegative(d.drawer)) "\u2212\u00A0" else "").let { if (it.isEmpty()) money(d.drawer) else Format.ltr(it + money(d.drawer)) })
@@ -342,7 +387,8 @@ object Automations {
         Kind.REORDER -> reorder(dao, now).takeIf { it.isNotEmpty() }?.let { lines ->
             val names = lines.take(3).joinToString(", ") { Format.isolate(it.name) }
             Notice(kind, words.text(W.auto_reorder_title), 
-                if (countsOnly) words.plural(WP.auto_reorder_count, lines.size, lines.size) else words.plural(WP.auto_reorder_body, lines.size, lines.size, names))
+                if (countsOnly) words.plural(WP.auto_reorder_count, lines.size, lines.size) else words.plural(WP.auto_reorder_body, lines.size, lines.size, names),
+                short = words.text(W.routine_low, lines.size.toString()))
         }
         Kind.MONTH -> month(dao, now, tz).takeIf { it.entries > 0 }?.let { m ->
             Notice(kind, words.text(W.auto_month_title, monthName(m.from)),
@@ -358,7 +404,9 @@ object Automations {
                 b.batchNumber?.takeIf { it.isNotBlank() }?.let { Format.isolate(it) } ?: "-", Format.isolate(left), date(b.expiryDate))
             val more = if (list.size > 1) "\n" + words.plural(WP.auto_expiry_more, list.size - 1, list.size - 1) else ""
             Notice(kind, words.text(if (expired) W.auto_expiry_expired_title else W.auto_expiry_title),
-                if (countsOnly) words.text(W.na_expiring, list.size.toString()) else head + more, extra = b.itemId)
+                if (countsOnly) words.text(W.na_expiring, list.size.toString()) else head + more, extra = b.itemId,
+                short = if (expired) words.text(W.auto_expiry_expired_title) + ": " + list.count { it.expiryDate < DayMath.startOfDay(now, tz) }
+                    else words.text(W.na_expiring, list.size.toString()))
         }
     }
 

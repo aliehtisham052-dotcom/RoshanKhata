@@ -14,20 +14,33 @@
         android:padding="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/tvRoutineTitle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/na_title"
+            android:textAlignment="viewStart"
+            android:text="@string/routine_title"
             android:textColor="@color/header_light_ink"
             android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/tvRoutineSub"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="@string/na_subtitle"
+            android:textAlignment="viewStart"
+            android:text="@string/routine_promise"
             android:textColor="@color/header_light_ink_soft"
             android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/routineBars"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="10dp"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="horizontal"
+            android:visibility="gone" />
     </LinearLayout>
 
     <ScrollView

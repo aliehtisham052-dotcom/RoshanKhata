@@ -39,7 +39,7 @@ internal object HudhudRecords {
     /** How a pack is made and sold. */
     private val PACK = listOf("pack", "packing", "pack size", "packet", "carton", "dibba", "dabba", "per pack", "pack mein", "pack me", "پیک", "پیکنگ",
         "پیک سائز", "پیکٹ", "ڈبہ", "ڈبے", "کارٹن", "عبوة", "علبة", "تعبئة", "بسته", "بسته‌بندی", "کارتن", "पैक", "पैकिंग", "पैकेट", "कार्टन",
-        "डिब्बा", "প্যাক", "প্যাকিং", "প্যাকেট", "কার্টন", "kemasan", "isi")
+        "डिब्बा", "প্যাক", "প্যাকিং", "প্যাকেট", "কার্টন", "kemasan", "berapa isi", "isi berapa", "isinya", "isi per")
 
     /** The tax on one unit sold. */
     private val TAX = listOf("tax", "gst", "sales tax", "vat", "ppn", "ٹیکس", "سیلز ٹیکس", "ضريبة", "ضريبة المبيعات", "مالیات", "ٽيڪس", "टैक्स",
@@ -48,7 +48,7 @@ internal object HudhudRecords {
     /** The place on the shelf, the product's own note. */
     private val SHELF = listOf("shelf", "rack", "location", "jagah", "jaga", "shelf pe", "rack pe", "shelf par", "rack par", "note", "notes", "جگہ",
         "شیلف", "ریک", "رف", "نوٹ", "مکان", "رف پر", "شیلف پر", "ریک پر", "موقع", "موقعیت", "قفسه", "جایگاه", "یادداشت", "رف تي", "جاءِ", "जगह",
-        "शेल्फ", "रैक", "नोट", "तक", "জায়গা", "তাক", "শেলফ", "র‍্যাক", "নোট", "rak", "tempat", "letak", "lokasi", "catatan")
+        "शेल्फ", "रैक", "नोट", "ताक", "জায়গা", "তাক", "শেলফ", "র‍্যাক", "নোট", "rak", "tempat", "letak", "lokasi", "catatan")
     private val KEPT = listOf("rakhi", "rakha", "rakhe", "rakhi hui", "rakha hua", "rakhta", "kept", "stored", "placed", "رکھی", "رکھا",
         "رکھے", "رکھی ہے", "رکھا ہے", "رکھتے", "موضوعة", "موجودة", "مخزنة", "مخزن", "گذاشته", "قرار", "रखी", "रखा", "रखे", "রাখা", "রাখি", "রাখো",
         "disimpan", "ditaruh", "diletakkan", "disusun")
@@ -63,7 +63,7 @@ internal object HudhudRecords {
 
     /** A batch, its lot and its expiry. */
     private val BATCH = listOf("batch", "batches", "batch number", "batch no", "lot", "lot number", "expiry", "expiry date", "expire", "expires",
-        "expiring", "expired", "expiration", "kab expire", "bach", "بیچ", "بیچ نمبر", "لاٹ", "ایکسپائری", "ایکسپائر", "میعاد", "تاریخ ختم", "تاریخ انقضا",
+        "expiring", "expired", "expiration", "kab expire", "bach number", "bach no", "بیچ", "بیچ نمبر", "لاٹ", "ایکسپائری", "ایکسپائر", "میعاد", "تاریخ ختم", "تاریخ انقضا",
         "انقضاء", "انقضا", "ختم ہونے", "خراب ہونے", "ميعاد", "دفعة", "رقم الدفعة", "تاريخ الانتهاء", "انتهاء الصلاحية", "الصلاحية", "صلاحية", "تنتهي", "ينتهي", "انتهاء", "تاريخ انقضاء",
         "تاریخ انقضاء", "انقضای", "बैच", "बैच नंबर", "लॉट", "एक्सपायरी", "समाप्ति", "समाप्ति तिथि", "ব্যাচ", "ব্যাচ নম্বর", "লট", "মেয়াদ", "এক্সপায়ারি",
         "মেয়াদ শেষ", "kedaluwarsa", "tanggal kedaluwarsa", "masa berlaku", "nomor batch", "nomor lot")

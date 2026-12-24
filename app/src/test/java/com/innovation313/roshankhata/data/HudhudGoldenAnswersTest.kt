@@ -553,7 +553,8 @@ internal object HudhudGolden {
         missing.forEach { problems += "$it: new file, no golden yet" }
         for ((path, text) in actual) {
             val want = expected(path)?.replace("\r\n", "\n") ?: continue
-            if (want != text) problems += path + ": " + firstDifference(want, text)
+            // "Rs" and its amount stand on one line by a space that does not break (BC-2981); on paper here both spaces are one.
+            if (want.plain() != text.plain()) problems += path + ": " + firstDifference(want.plain(), text.plain())
         }
         // A golden file nothing produced any more: an ask removed, or a subtype renamed.
         val here = source()
@@ -565,7 +566,7 @@ internal object HudhudGolden {
             // On CI the artifact host is not reachable from every session but the job log is: the full text of every file that is new
             // or differs goes into the failure, between markers, so the goldens can be rebuilt from the log (4 Dec 2026).
             val dump = if (System.getenv("CI") == "true") {
-                actual.filter { (path, text) -> expected(path)?.replace("\r\n", "\n") != text }
+                actual.filter { (path, text) -> expected(path)?.replace("\r\n", "\n")?.plain() != text.plain() }
                     .entries.joinToString("") { (path, text) -> "\n@@@GOLDEN-BEGIN $path\n$text\n@@@GOLDEN-END $path" }
             } else ""
             fail(
@@ -577,6 +578,8 @@ internal object HudhudGolden {
     }
 
     /** The first line where the two differ, with the ask whose block it is in. */
+    private fun String.plain() = replace('\u00A0', ' ').replace('\u202F', ' ')
+
     private fun firstDifference(want: String, got: String): String {
         val w = want.lines()
         val g = got.lines()

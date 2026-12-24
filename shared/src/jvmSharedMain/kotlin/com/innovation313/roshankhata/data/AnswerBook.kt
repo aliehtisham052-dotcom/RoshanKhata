@@ -498,11 +498,16 @@ object AnswerBook {
         }
         val diff = a - b
         val signed = (if (Money.isPositive(diff)) "+" else "") + money(diff)
+        // A month still running beside a whole one (R8b-24): said, and no warning for a month that has days to come.
+        val running = listOf(ask.first, ask.second).mapNotNull { (it as? Hudhud.Ask.Period)?.window }.firstOrNull { it in STILL_RUNNING }
         return AnswerCard(
-            if (diff < 0 && !Money.isZero(diff)) Mood.CARE else Mood.CALM, label = title, figure = signed,
-            lines = lines + (context.getString(W.z_variance) + ": " + signed), money = true
+            if (running == null && diff < 0 && !Money.isZero(diff)) Mood.CARE else Mood.CALM, label = title, figure = signed,
+            lines = lines + listOfNotNull(context.getString(W.z_variance) + ": " + signed,
+                running?.let { context.getString(W.hudhud_compare_running, context.getString(windowWord(it))) }), money = true
         )
     }
+
+    private val STILL_RUNNING = setOf(VoiceQuestion.Window.TODAY, VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.THIS_YEAR)
 
     /** One side of a comparison: its card's heading and its figure, or null figure when it is not known (a profit with no cost). */
     private suspend fun spanFigure(context: AnswerEnv, dao: KhataDao, a: Hudhud.Ask): Pair<String, Double?>? = when (a) {
@@ -618,11 +623,14 @@ object AnswerBook {
         // Each option's entry: one entry, or the first of the entries one figure split into (BC-931), whose sums are said together.
         val firsts = ask.options.map { o -> (o as? Hudhud.Ask.Entry) ?: (o as Hudhud.Ask.Entries).entries.first() }
         val amount = (ask.options.first() as? Hudhud.Ask.Entries)?.entries?.joinToString(" + ") { Format.moneyLtr(it.amount) }
-            ?: Format.moneyLtr(firsts.first().amount)
+            // Two ways of two sums (BC-2982: a part paid, or the rest to be written): both are in the question, and each chip says its own.
+            ?: firsts.map { it.amount }.distinct().joinToString(" / ") { Format.moneyLtr(it) }
+        val apart = ask.options.all { it is Hudhud.Ask.Entry } && firsts.map { it.amount }.distinct().size > 1
         val question = context.getString(W.hudhud_ask_entry_side, amount)
         if (context.viewer()) return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.viewer_refused)))
         val labels = LinkedHashMap<Hudhud.Ask, String>()
         for ((o, e) in ask.options.zip(firsts)) labels[o] = context.getString(if (e.isGiven) W.i_gave else W.i_got)
+            .let { way -> if (apart) listOf(way, Format.moneyLtr(e.amount)).dotted() else way }
         // The man it names, when the words name one of the book; several are asked after the tap, by [entry]'s question (BC-930).
         val named = firsts.first().ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }.singleOrNull()
         return AnswerCard(
@@ -1136,21 +1144,23 @@ object AnswerBook {
         parties: List<PartyWithBalance>
     ): AnswerCard {
         val (from, to) = MonthWindow.done(window, context.now())     // money that moved: so far (BC-1360/1361)
-        return movedOver(context, dao, ids, from, to, context.getString(windowWord(window)), got, parties)
+        return movedOver(context, dao, ids, from, to, context.getString(windowWord(window)), got, parties) { Hudhud.Ask.Moved(listOf(it), window, got) }
     }
 
     /** [moved] over [from, to), the span said in [words] (16 Nov 2026: also a day or a month named outright, audit T31). */
     private suspend fun movedOver(
         context: AnswerEnv, dao: KhataDao, ids: List<Long>, from: Long, to: Long, words: String, got: Boolean,
-        parties: List<PartyWithBalance>
+        parties: List<PartyWithBalance>, again: ((Long) -> Hudhud.Ask)? = null
     ): AnswerCard {
         val found = ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
         if (found.isEmpty()) return unknown(context)
-        if (found.size > 1) return pick(context, found)
+        if (found.size > 1) return pick(context, found, again = again)
         val p = found.first()
         // An opening balance (schema 45) is owed from before the book: nothing he paid or took in these days (17 Nov 2026).
         val moves = LedgerLines.of(dao, listOf(p.id))
             .filter { it.timestamp >= from && it.timestamp < to && it.isGiven == !got && !it.isOpening }
+            // What a customer PAID is money: goods he brought back are none (R8b-05). What he took, and a supplier's own rows, stay goods and money alike.
+            .let { l -> if (got && p.isCustomer && l.isNotEmpty()) dao.moneyEntryIds(p.id).toSet().let { ids -> l.filter { it.id in ids } } else l }
         val way = if (got) W.i_got else W.i_gave
         // Nothing of his in these days (Marhala 6, BC-376): no record, said in words — not "Rs 0".
         if (moves.isEmpty()) {
@@ -1364,7 +1374,7 @@ object AnswerBook {
      * Several customers the words could be: each offered, his page a tap away. For the private note (14 Nov 2026) a tap
      * asks for that one's note instead — the note is what was asked, and Hudhud tells it, he does not open a page.
      */
-    internal fun pick(context: AnswerEnv, found: List<PartyWithBalance>, facet: Hudhud.Facet? = null): AnswerCard {
+    internal fun pick(context: AnswerEnv, found: List<PartyWithBalance>, facet: Hudhud.Facet? = null, again: ((Long) -> Hudhud.Ask)? = null): AnswerCard {
         // D46 (BC-815): none of the several is the one asked yet; his balance is shown once he is chosen (a cashier: the name only).
         val figures = AnswerGate.reports()
         return AnswerCard(
@@ -1372,7 +1382,8 @@ object AnswerBook {
             label = context.getString(W.hudhud_pick_party),
             rows = found.map {
                 Row(it.id, it.name, if (figures) money(abs(it.balance)) else "", if (figures) side(context, it.balance) else null,
-                    ask = if (facet == Hudhud.Facet.NOTE) Hudhud.Ask.Person(listOf(it.id), Hudhud.Facet.NOTE) else null)
+                    // The tap asks on what was asked, of that one man (R8b-26): his last payment, not only his page.
+                    ask = again?.invoke(it.id) ?: facet?.let { f -> Hudhud.Ask.Person(listOf(it.id), f) })
             },
             quiet = true,
             choice = true
@@ -2417,7 +2428,8 @@ object AnswerBook {
             var t = HudhudSpeech.clean(text)
             for (secret in secrets) {
                 val v = HudhudSpeech.clean(secret)
-                if (v.isNotEmpty()) t = t.replace(v, onScreen)
+                // A secret only where it stands whole: batch "12" is no part of "120 bags" (R8b-25).
+                if (v.isNotEmpty()) t = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(v) + "(?![\\p{L}\\p{N}])").replace(t) { onScreen }
             }
             return t
         }

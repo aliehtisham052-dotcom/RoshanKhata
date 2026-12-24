@@ -40,9 +40,15 @@ object WhenWords {
         relativeDay(at, now, words, tz)?.let { return it }
         val day = DayMath.dayNumber(at, tz)
         val today = DayMath.dayNumber(now, tz)
-        return if (day > today - 7) DateWords.formatter("EEE").format(Date(at))
-        else com.innovation313.roshankhata.ui.Format.dateIn("d MMM", at)
+        // A weekday is one of the week just gone, or tomorrow's: a day to come ("Due Fri" of a cheque a month away, R8c-16) and a day of another year (R8c-17)
+        // are told by their date.
+        return when {
+            day in today - 6..today + 1 -> DateWords.formatter("EEE").format(Date(at))
+            else -> com.innovation313.roshankhata.ui.Format.dateIn(if (yearOf(at, tz) == yearOf(now, tz)) "d MMM" else "d MMM yyyy", at)
+        }
     }
+
+    private fun yearOf(at: Long, tz: TimeZone): Int = java.util.Calendar.getInstance(tz).apply { timeInMillis = at }.get(java.util.Calendar.YEAR)
 
     /** [dayWord] with the time of day: "Today 9:40 AM", "Yesterday 5:15 PM", "Thu 4:10 PM", "12 Oct 6:20 PM". */
     fun whenWords(at: Long, now: Long, words: Words, tz: TimeZone = TimeZone.getDefault()): String =

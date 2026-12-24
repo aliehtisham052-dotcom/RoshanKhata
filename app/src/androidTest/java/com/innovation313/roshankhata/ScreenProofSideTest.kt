@@ -74,6 +74,7 @@ class ScreenProofSideTest(
         shoot("17-counter", open(CounterSaleActivity::class.java), settleMs = 2500)
         shoot("19-sales-report", open(SalesReportActivity::class.java), settleMs = 2500)
         shoot("28-calculator", open(CalculatorActivity::class.java))
+        shoot("01b-todays-work", open(AlertsActivity::class.java))
         org.junit.Assert.assertTrue("pictures taken upright, not on their side: $upright", upright.isEmpty())
     }
 

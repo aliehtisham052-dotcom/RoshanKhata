@@ -92,7 +92,7 @@ class DeskFormTruthTest {
         assertTrue("startsWith(\"rk-backup-\")" in main && "writeWhole(file) { java.nio.file.Files.copy(local" in main)
         assertTrue("fun bookIsNew() { shop = shopName(); selected = null; pickedFor = null" in main)
         assertTrue("if (r.purge()) null else words.text(W.bin_purge_gone)" in DeskSource.of("BinKinds.kt"))
-        assertTrue("AlertsList(bookAlerts, extraAlerts, late, hidden = totalsHidden)" in main)
+        assertTrue("AlertsList(bookAlerts, extraAlerts, late, hidden = totalsHidden," in main)
         assertTrue("UnitWords.canonical(packUnit)" in DeskSource.of("ProductEdit.kt") && "dao.addProduct(updated, allowedBy)" in DeskSource.of("ProductEdit.kt"))
         assertTrue("CounterJournal.of(home, id).forgetAsides()" in DeskSource.of("Businesses.kt"))
         val records = DeskSource.of("RecordsPanes.kt")

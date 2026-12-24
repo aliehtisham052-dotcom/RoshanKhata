@@ -350,7 +350,7 @@ object HudhudDialogue {
         about ?: return null
         if (about !is Hudhud.Ask.Person && about !is Hudhud.Ask.WhenPays && about !is Hudhud.Ask.Moved) return null
         val before = peopleOf(about)?.takeIf { it.size == 1 } ?: return null
-        var ws = said.flatMap { w -> if (w.length > 3 && w.startsWith(JOINED_AND)) listOf(JOINED_AND, w.drop(1)) else listOf(w) }
+        var ws = said.flatMap { w -> if (w.length > 3 && w.startsWith(JOINED_AND) && peopleIn(w, names, language).isEmpty()) listOf(JOINED_AND, w.drop(1)) else listOf(w) }
         if (ws.firstOrNull() in AND) ws = ws.drop(1)
         // English's "what about Tahir?", "how about Tahir?" (BC-954): the same "and Tahir?", as Indonesian's "bagaimana" already was.
         if (ws.size > 2 && ws[0] in WHAT_HOW && ws[1] == "about") ws = ws.drop(2)

@@ -6,15 +6,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.HudhudChirp
+import com.innovation313.roshankhata.data.HudhudLips
 import com.innovation313.roshankhata.data.HudhudPronounce
 import com.innovation313.roshankhata.data.HudhudSay
 import com.innovation313.roshankhata.data.HudhudSpeech
@@ -56,8 +59,6 @@ class HudhudVoice(context: Context) {
     /** What the sheet hears of the speech, on the main thread. */
     interface Listener {
         fun onStart() {}
-        /** A word begins (Android 8+): Hudhud bobs with it. */
-        fun onWord() {}
         fun onDone() {}
         /** The engine was stopped by something that is not Hudhud (a call, another app): not the end of the answer. */
         fun onInterrupted() = onDone()
@@ -105,10 +106,18 @@ class HudhudVoice(context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
 
+    /** How far his beak is open while he speaks or calls. */
+    val mouth = HudhudLips.Mouth()
+
     // The engine calls these on a thread of its own: each is handed to the main thread, where the state lives.
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) {
-            main.post { started(utteranceId) }
+            val now = SystemClock.uptimeMillis()
+            main.post {
+                // A start that comes after its answer was stopped opens no beak.
+                if (utteranceId != null && ours(utteranceId)) mouth.started(utteranceId, now)
+                started(utteranceId)
+            }
         }
 
         override fun onDone(utteranceId: String?) {
@@ -130,7 +139,17 @@ class HudhudVoice(context: Context) {
         }
 
         override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
-            main.post { if (ours(utteranceId)) listener?.onWord() }
+            if (utteranceId != null) mouth.word(utteranceId, SystemClock.uptimeMillis(), end - start, frame)
+        }
+
+        // The sound itself, a copy of it before it is heard (Android 7+): his beak goes with it ([HudhudLips.Mouth]). Read for its loudness alone, on
+        // the engine's own thread, and kept nowhere.
+        override fun onBeginSynthesis(utteranceId: String?, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) {
+            if (utteranceId != null && !utteranceId.endsWith(WARM)) mouth.begin(utteranceId, sampleRateInHz, channelCount, audioFormat == AudioFormat.ENCODING_PCM_16BIT)
+        }
+
+        override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
+            if (utteranceId != null && audio != null) mouth.add(utteranceId, audio)
         }
     }
 
@@ -148,6 +167,7 @@ class HudhudVoice(context: Context) {
 
     /** What was being said is over: its listener hears so once. */
     private fun finish(interrupted: Boolean = false) {
+        mouth.clear()
         cancelPending()
         current = null
         lastPart = null
@@ -163,6 +183,7 @@ class HudhudVoice(context: Context) {
      */
     private fun failedTry() {
         val text = words
+        mouth.clear()
         cancelPending()
         current = null
         lastPart = null
@@ -229,7 +250,7 @@ class HudhudVoice(context: Context) {
         val t = tts
         if (p == null || t == null || current != null || listener != null) return@plan
         LINE.run {
-            if (t.setVoice(p.voice) == TextToSpeech.SUCCESS) t.playSilentUtterance(20L, TextToSpeech.QUEUE_ADD, "hudhud-warm")
+            if (t.setVoice(p.voice) == TextToSpeech.SUCCESS) t.playSilentUtterance(20L, TextToSpeech.QUEUE_ADD, "hudhud$WARM")
         }
     }
 
@@ -330,7 +351,7 @@ class HudhudVoice(context: Context) {
         if (said == null) { this.listener = null; listener.onDone(); return }
         words = said
         tries = 0
-        val lead = chirp?.let { HudhudChirpPlayer.play(app, it) } ?: 0
+        val lead = chirp?.let { HudhudChirpPlayer.play(app, it) { sounds -> called(it, sounds) } } ?: 0
         if (lead <= 0) {
             play(t, said)
             return
@@ -342,7 +363,21 @@ class HudhudVoice(context: Context) {
             if (engine != null) play(engine, said) else finish()
         }
         pending = go
+        callFor = go
         main.postDelayed(go, lead.toLong())
+    }
+
+    /** What waits for the call before the words. */
+    private var callFor: Runnable? = null
+
+    /** The call [kind] sounds, and his beak opens with it; or the phone would not play it, and the words are not kept waiting for it. */
+    private fun called(kind: HudhudChirp.Kind, sounds: Boolean) {
+        val go = callFor
+        callFor = null
+        if (sounds) { if (go != null && pending === go) mouth.call(HudhudChirp.samples(kind), HudhudChirp.SAMPLE_RATE, SystemClock.uptimeMillis()); return }
+        if (go == null || pending !== go) return
+        main.removeCallbacks(go)
+        go.run()
     }
 
     /**
@@ -465,6 +500,7 @@ class HudhudVoice(context: Context) {
     }
 
     private fun stopNow() {
+        mouth.clear()
         cancelPending()
         turn++
         val had = current != null || listener != null
@@ -481,6 +517,7 @@ class HudhudVoice(context: Context) {
 
     /** Lets the engine go. */
     fun shutdown() {
+        mouth.clear()
         cancelPending()
         turn++
         engineTurn++
@@ -562,6 +599,9 @@ class HudhudVoice(context: Context) {
 
         /** The wait before the one more try. */
         private const val RETRY_MS = 700L
+
+        /** The end of the id of the silent piece that wakes the voice: no beak moves for it. */
+        private const val WARM = "-warm"
 
         /** How long a voice may take to start (a voice loading for the first time takes a second or two). */
         private const val START_WAIT_MS = 8000L

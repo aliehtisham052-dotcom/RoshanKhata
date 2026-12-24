@@ -1304,6 +1304,7 @@
     <string name="hudhud_date_ahead">اهو ڏينهن اڃا نه آيو آهي، تنهن ڪري کاتي ۾ ان جو ڪجهه ناهي.</string>
     <string name="hudhud_compare_title">ڀيٽ</string>
     <string name="hudhud_compare_unknown">ٻنهي مان هڪ رقم معلوم ناهي، تنهن ڪري فرق نه ٿو ٻڌائي سگهان.</string>
+    <string name="hudhud_compare_running">%1$s اڃا ختم نه ٿيو آهي: هي رقم هينئر تائين جي آهي.</string>
     <string name="hudhud_call_me_confirm">ڇا مان توهان کي %1$s سڏيان؟ محفوظ ڪريو دٻايو ته سڏيندس.</string>
     <string name="hudhud_owner_only">معاف ڪجو، هي رقم رڳو مالڪ يا مئنيجر ڏسي سگهن ٿا.</string>
     <string name="hudhud_own_sales_label">توهان جو اڄ جو وڪرو</string>
@@ -6061,4 +6062,29 @@
     <string name="pdf_gone_make_again">هي ڪاغذ هاڻي فون ۾ ناهي. ان کي ٻيهر ٺاهيو.</string>
     <string name="pdf_page_not_shown">هي صفحو هتي ڏيکاري نه سگهيو. مٿئين مينيو مان ڪاغذ ڪنهن ٻي ايپ ۾ کوليو.</string>
     <string name="printer_none_installed">ونڊوز ۾ ڪو پرنٽر انسٽال ناهي. پهرين رسيد وارو پرنٽر ان جي ڊرائيور سان انسٽال ڪريو، پوءِ ٻيهر پرنٽ ڪريو.</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">اڄ جو ڪم</string>
+    <string name="routine_progress">\u200F%2$s مان %1$s ٿي ويا</string>
+    <string name="routine_promise">توهان جي ٽيپ کان سواءِ ڪجهه به نه موڪليو يا لکيو ويندو</string>
+    <string name="routine_messages_ready">پيغام تيار آهن</string>
+    <string name="routine_start">ياد ڏيارڻ شروع ڪريو</string>
+    <string name="routine_see_cheques">چيڪ ڏسو</string>
+    <string name="routine_low">گهٽ اسٽاڪ: %1$s</string>
+    <string name="routine_order_ready">آرڊر تيار آهي، ڏسي وٺو</string>
+    <string name="routine_see_order">تيار آرڊر ڏسو</string>
+    <string name="routine_batch">\u200F%1$s، بيچ %2$s: %3$s باقي. هن کي نه وڪڻو.</string>
+    <string name="routine_see_batch">بيچ ڏسو</string>
+    <string name="routine_from">\u200F%1$s کان</string>
+    <string name="routine_also">هي به ڏسي وٺو</string>
+    <string name="routine_all_done">اڄ جو ڪم پورو ٿيو</string>
+    <string name="routine_all_done_sub">توهان جي کاتي ۾ هر ڪم ٿي چڪو آهي.</string>
+    <string name="routine_clear">اڄ ڪو ڪم باقي ناهي.</string>
+    <string name="routine_clear_sub">کاتي ۾ ڪو ڪم نڪتو ته هتي پاڻ اچي ويندو.</string>
+    <string name="routine_reminded">اڄ ياد ڏياريل گراهڪ: %1$s</string>
+    <string name="routine_settled">اڄ نبيريل چيڪ: %1$s</string>
+    <string name="routine_on_order">گهٽ اسٽاڪ واريون شيون آرڊر تي: %1$s</string>
+    <string name="routine_written_off">کاتي مان ڪڍيل ختم ٿيل بيچ: %1$s</string>
+    <string name="routine_counted">گلو ڳڻيو ويو</string>
+    <string name="routine_next">اڳيون: %1$s</string>
+    <string name="staff_slip_open">پگهار سلپ</string>
 </resources>

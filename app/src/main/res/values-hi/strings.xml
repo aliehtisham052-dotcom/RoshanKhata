@@ -1316,6 +1316,7 @@
     <string name="hudhud_date_ahead">वह दिन अभी आया नहीं, इसलिए खाते में उसका कुछ नहीं है।</string>
     <string name="hudhud_compare_title">तुलना</string>
     <string name="hudhud_compare_unknown">दोनों में से एक रकम पता नहीं, इसलिए अंतर नहीं बता सकता।</string>
+    <string name="hudhud_compare_running">%1$s अभी पूरा नहीं हुआ: यह रकम अब तक की है।</string>
     <string name="hudhud_call_me_confirm">क्या मैं आपको %1$s कहूँ? सेव करें दबाएँ, तो कहूँगा।</string>
     <string name="hudhud_owner_only">माफ़ कीजिए, यह रकम सिर्फ़ मालिक या मैनेजर देख सकते हैं।</string>
     <string name="hudhud_own_sales_label">आपकी आज की बिक्री</string>
@@ -6079,4 +6080,29 @@
     <string name="pdf_gone_make_again">यह काग़ज़ अब फ़ोन में नहीं है। इसे दोबारा बनाएँ।</string>
     <string name="pdf_page_not_shown">यह पन्ना यहाँ नहीं दिखाया जा सका। ऊपर के मेन्यू से काग़ज़ किसी दूसरे ऐप में खोलें।</string>
     <string name="printer_none_installed">Windows में कोई प्रिंटर इंस्टॉल नहीं है। पहले रसीद वाला प्रिंटर उसके ड्राइवर के साथ इंस्टॉल करें, फिर दोबारा प्रिंट करें।</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">आज का काम</string>
+    <string name="routine_progress">%2$s में से %1$s हो गए</string>
+    <string name="routine_promise">आपके टैप किए बिना कुछ नहीं भेजा या लिखा जाता</string>
+    <string name="routine_messages_ready">संदेश तैयार हैं</string>
+    <string name="routine_start">याद दिलाना शुरू करें</string>
+    <string name="routine_see_cheques">चेक देखें</string>
+    <string name="routine_low">कम स्टॉक: %1$s</string>
+    <string name="routine_order_ready">ऑर्डर तैयार है, देख लें</string>
+    <string name="routine_see_order">तैयार ऑर्डर देखें</string>
+    <string name="routine_batch">%1$s, बैच %2$s: %3$s बाकी। इसे न बेचें।</string>
+    <string name="routine_see_batch">बैच देखें</string>
+    <string name="routine_from">%1$s से</string>
+    <string name="routine_also">यह भी देख लें</string>
+    <string name="routine_all_done">आज का काम पूरा हुआ</string>
+    <string name="routine_all_done_sub">आपके खाते में हर काम हो चुका है।</string>
+    <string name="routine_clear">आज कोई काम बाकी नहीं।</string>
+    <string name="routine_clear_sub">खाते में कोई काम निकला तो यहाँ अपने आप आ जाएगा।</string>
+    <string name="routine_reminded">आज याद दिलाए गए ग्राहक: %1$s</string>
+    <string name="routine_settled">आज निपटाए गए चेक: %1$s</string>
+    <string name="routine_on_order">कम स्टॉक वाली चीज़ें ऑर्डर पर: %1$s</string>
+    <string name="routine_written_off">खाते से हटाए गए एक्सपायर बैच: %1$s</string>
+    <string name="routine_counted">गल्ला गिन लिया गया</string>
+    <string name="routine_next">अगला: %1$s</string>
+    <string name="staff_slip_open">तनख़्वाह स्लिप</string>
 </resources>

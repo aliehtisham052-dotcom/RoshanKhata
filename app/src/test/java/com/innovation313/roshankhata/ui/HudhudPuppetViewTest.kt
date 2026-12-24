@@ -1,0 +1,161 @@
+package com.innovation313.roshankhata.ui
+
+import android.animation.ValueAnimator
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.media.AudioTrack
+import android.os.Looper
+import android.provider.Settings
+import android.view.View
+import android.widget.FrameLayout
+import com.innovation313.roshankhata.data.HudhudActing
+import com.innovation313.roshankhata.data.HudhudActing.Act
+import com.innovation313.roshankhata.data.HudhudActing.Doing
+import com.innovation313.roshankhata.data.HudhudChirp
+import com.innovation313.roshankhata.data.HudhudRig
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
+import java.time.Duration
+
+/**
+ * Hudhud on a real view (wp33, 24 Dec 2026, BC-2990 to 2993), stepped by hand: HudhudActingTest holds what he does, this holds that the phone draws it, that
+ * his clock stops when nobody sees him or nothing may move, and that his call sounds.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HudhudPuppetViewTest {
+
+    private lateinit var activity: Activity
+    private lateinit var him: HudhudPuppetView
+
+    /** The phone's own speed of animations; the test runner has them off, as a battery saver has. */
+    private fun speed(scale: Float) = ValueAnimator::class.java.getDeclaredMethod("setDurationScale", Float::class.javaPrimitiveType).run { isAccessible = true; invoke(null, scale) }
+
+    private fun pass(ms: Long) {
+        var left = ms
+        while (left > 0) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(minOf(16L, left))); left -= 16L }
+    }
+
+    private fun put() {
+        activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        him = HudhudPuppetView(activity)
+        activity.setContentView(FrameLayout(activity).apply { addView(him, FrameLayout.LayoutParams(SIDE, SIDE)) })
+        // His parts are read on a thread of their own.
+        val end = System.currentTimeMillis() + 20_000
+        while (!him.drawn && System.currentTimeMillis() < end) { pass(16); Thread.sleep(10) }
+        assertTrue("his parts were not read", him.drawn)
+        assertTrue(him.isAttachedToWindow && him.width == SIDE && him.isShown)
+    }
+
+    // Frames come by the clock: unpaused, each one is given at once and moves the time itself, and a clock that listens on never lets a test end.
+    @Before fun moving() { speed(1f); ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
+    @After fun still() { speed(0f) }
+
+    private fun picture(): Bitmap = Bitmap.createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888).also { him.draw(Canvas(it)) }
+    private fun sole(b: Bitmap, f: HudhudFeet.Foot) = (b.height - 1 downTo 0).first { y -> (f.left.toInt()..f.right.toInt()).any { x -> b.getPixel(x, y) ushr 24 > 60 } }
+
+    @Test fun `his picture holds every part, and he stands on his feet where his shadow is`() {
+        put()
+        val cut = HudhudParts.cut(activity.resources)
+        HudhudRig.Part.entries.forEachIndexed { i, p -> assertEquals("$p", p.w to p.h, cut[i].width to cut[i].height) }
+        val b = picture()
+        for (f in HudhudFeet.BOTH) assertEquals("the foot at ${f.middle}", f.sole, sole(b, f).toFloat(), 3f)
+        assertTrue("his body", b.getPixel(250, 300) ushr 24 > 250)
+        assertEquals("nothing round him", 0, b.getPixel(4, 4) ushr 24)
+    }
+
+    @Test fun `every act moves him on the screen and brings him back`() {
+        put()
+        for (act in Act.entries) {
+            him.play(act)
+            var most = 0f
+            repeat(40) { val was = him.pose.v.copyOf(); him.advance(50f); most = maxOf(most, was.indices.maxOf { kotlin.math.abs(him.pose.v[it] - was[it]) }) }
+            assertTrue("$act: he did not move", act == Act.PLAIN || most > 0.05f)
+            repeat(30) { him.advance(50f) }
+            assertEquals("$act: he hangs in the air", 0f, him.pose.rise, 0.5f)
+            assertEquals("$act: a wing stayed open", 0f, him.pose.far + him.pose.right, 0.1f)
+        }
+    }
+
+    @Test fun `his shadow is told how high he hops, and comes back`() {
+        put()
+        var high = 0f; var last = -1f
+        him.onRise = { high = maxOf(high, it); last = it }
+        him.play(Act.HOP)
+        repeat(200) { him.advance(16f) }
+        assertTrue("$high", high in 20f..HudhudActing.MAX_RISE)
+        assertEquals(0f, last, 0.01f)
+    }
+
+    @Test fun `his clock stops when he is not seen and goes on when he is`() {
+        put()
+        him.doing(Doing.LISTEN)
+        pass(100)
+        assertTrue(him.alive)
+        him.visibility = View.GONE
+        assertFalse("hidden, his clock ran on", him.alive)
+        him.play(Act.LEDGER)
+        assertFalse(him.alive)
+        him.visibility = View.VISIBLE
+        assertTrue(him.alive)
+        (him.parent as FrameLayout).removeView(him)
+        assertFalse("taken off the screen, his clock ran on", him.alive)
+    }
+
+    @Test fun `with the animations off or a battery saver on he stands still and looks what he means`() {
+        put()
+        for (saver in listOf(true, false)) {
+            if (saver) speed(0f) else Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+            try {
+                him.doing(Doing.LISTEN); him.doing(Doing.REST)
+                him.play(Act.WARN)
+                pass(200)
+                assertFalse(him.alive)
+                assertTrue("he looks grave", him.pose.sad < -0.5f)
+                val was = him.pose.v.copyOf()
+                pass(1_000)
+                assertTrue("he moved", was.contentEquals(him.pose.v))
+            } finally {
+                speed(1f); Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+            }
+        }
+    }
+
+    @Test fun `his beak opens with the sound and is shut without it`() {
+        put()
+        var loud = 0.8f
+        him.beak = { loud }
+        him.doing(Doing.SPEAK)
+        repeat(20) { him.advance(16f) }
+        assertTrue("${him.pose.beak}", him.pose.beak > 0.5f)
+        loud = 0f
+        repeat(60) { him.advance(16f) }
+        assertTrue("${him.pose.beak}", him.pose.beak < 0.05f)
+    }
+
+    /** R8a-01: the call's track was refused before its sound was written, so no call was ever heard. */
+    @Test fun `his call really sounds`() {
+        for (kind in HudhudChirp.Kind.entries) {
+            var began = false
+            var track: AudioTrack? = null
+            val samples = HudhudChirp.samples(kind)
+            HudhudChirpPlayer.hold(samples, 1, { began = true }, { track = it; assertEquals(AudioTrack.PLAYSTATE_PLAYING, it.playState) })
+            assertTrue("$kind did not sound", began)
+            assertNotNull(track)
+        }
+    }
+
+    private companion object { const val SIDE = 512 }
+}

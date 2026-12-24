@@ -82,7 +82,8 @@ class HudhudWriteAsksTest {
     @Test fun `an expense asked is the cashbook's amount over the days said, never a count or a sale`() {
         assertEquals(Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH), plain(read("mazdoori kitni di")))
         assertEquals(Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH), plain(read("مزدوری کتنی دی")))
-        assertEquals(Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH), plain(read("इस महीने बिजली का बिल कितना भरा")))
+        // Changed 24 Dec 2026 (BC-3549, review R8e-11): the whole month's cashbook was told as the electricity bill; now that kind's own expense.
+        assertEquals(Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH, spent = true, kind = "bijli"), plain(read("इस महीने बिजली का बिल कितना भरा")))
         assertEquals(Ask.Cashbook(VoiceQuestion.Window.LAST_MONTH), plain(read("bilty kitni lagi pichle mahine")))
         // What is left after the expenses, and the staff's cost, are not the cashbook's.
         for (s in listOf("Kharcha nikal kar kitna bacha", "Staff ka total kharcha kitna hai")) assertFalse(s, plain(read(s)) is Ask.Cashbook)

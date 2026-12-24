@@ -32,7 +32,9 @@ class VoiceAmountWordsTest {
     @Test fun `a Hindi number word that may be another word, or a number the list lacks, gives no amount`() {
         assertNull(amount("अली को पैसे दो", "hi"))             // दो: "give"
         assertNull(amount("एक ग्राहक ने पैसे दिए", "hi"))       // एक: "a"
-        assertNull(amount("पच्चीस हज़ार दिए", "hi"))            // twenty-five is not in the list: never a bare thousand
+        // Every number to 99 is in the list since 24 Dec 2026 (R8c-26); a spelling it lacks is still never a bare thousand.
+        assertEquals(25_000.0, amount("पच्चीस हज़ार दिए", "hi")!!, 0.0)
+        assertNull(amount("पचीसेक हज़ार दिए", "hi"))
         assertNull(amount("दस बीस दिए", "hi"))                   // two numbers side by side
         assertNull(amount("दस बीस हज़ार दिए", "hi"))              // "ten or twenty thousand": no one figure
     }

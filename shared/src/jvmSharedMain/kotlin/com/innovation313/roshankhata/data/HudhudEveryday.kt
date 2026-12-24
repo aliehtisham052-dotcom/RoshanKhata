@@ -36,7 +36,7 @@ internal object HudhudEveryday {
     )
 
     /** True when the sentence denies what it says. */
-    fun negated(joined: String): Boolean = has(joined, NEGATION) || (has(joined, TAK) && !has(joined, UNTIL_SAID))
+    fun negated(joined: String): Boolean = has(joined, NEGATION) || NotWords.said(joined) || (has(joined, TAK) && !has(joined, UNTIL_SAID))
 
     /** Who: the person who gives, in a question. */
     private val WHO = listOf(
@@ -230,7 +230,9 @@ internal object HudhudEveryday {
         "kharidne aaye", "kharidne aye", "kharidne aaya", "kharidne aate", "came to buy", "bought today", "خریدنے آئے", "خریدنے آتے", "खरीदने आए", "खरीदने आते",
         "কিনতে এসেছে", "কিনতে এলো", "اشترى", "خريد آمدند", "datang beli", "datang membeli"
     )
-    private val SALES_COUNT = listOf("how many sales", "kitni sales", "کتنی سیلز", "कितनी सेल्स")
+    /** Farsi's "does not give": beside it "کی" is "who", in Urdu it is "of" (R8a-15). */
+    private val FARSI_NOT = listOf("نداد", "نداده", "نمیدهد", "نمی دهد", "نمیده", "نپرداخت", "نپرداخته", "نمی پردازد")
+    private val SALES_COUNT = listOf("how many sales", "kitni sales")
 
     // ----------------------------------------------------------------------------------------- where the money goes
 
@@ -343,7 +345,7 @@ internal object HudhudEveryday {
             if (past) return Hudhud.Ask.Collected(day)
         }
         // Who does not pay, as a habit or a fact ("kaun nahi deta", "who never pays", "من لا يدفع"): the ones not paid.
-        if ((who || has(joined, listOf("کی"))) && negated && has(joined, GIVES + PAID + GAVE) && !has(joined, SHOP_PAID) && !has(joined, WHEN)) {
+        if ((who || has(joined, listOf("کی")) && has(joined, FARSI_NOT)) && negated && has(joined, GIVES + PAID + GAVE) && !has(joined, SHOP_PAID) && !has(joined, WHEN)) {
             return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
         }
 

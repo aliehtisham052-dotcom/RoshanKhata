@@ -1,7 +1,8 @@
 package com.innovation313.roshankhata.data
 
 /**
- * Hudhud's pose, from what he is doing (22 Dec 2026, BC-1594): one pure rule for the phone's sheet and the computer's panel. The sheet used to
+ * Hudhud's pose, from what he is doing (22 Dec 2026, BC-1594): one pure rule, the computer's panel's since the phone draws him from his parts
+ * (wp33: [HudhudActing], [HudhudActChoice]). The phone's sheet used to
  * set the pose in fourteen places while the halo, the status words and the button followed the steady look
  * ([HudhudVoiceMode.Shown]), so he could cup his ear with the microphone closed. Now the pose is asked here from the same look.
  */
