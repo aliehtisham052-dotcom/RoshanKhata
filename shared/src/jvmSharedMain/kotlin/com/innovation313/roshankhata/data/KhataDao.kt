@@ -73,9 +73,21 @@ interface KhataDao {
      * pocket, and a scan of it should say "not found" rather than open a
      * ledger the owner chose to remove. Restore the customer from the bin and
      * the same card works again — the token survives deletion.
+     *
+     * A record merged into another is not deleted: its card opens the record he was merged into ([CardFollow], BC-2934).
      */
+    suspend fun partyByQrToken(token: String): Party? = partyByOwnQrToken(token) ?: CardFollow.find(this, token)
+
     @Query("SELECT * FROM parties WHERE qrToken = :token AND isDeleted = 0 LIMIT 1")
-    suspend fun partyByQrToken(token: String): Party?
+    suspend fun partyByOwnQrToken(token: String): Party?
+
+    /** The record a card was printed for, the bin's too ([CardFollow]). */
+    @Query("SELECT * FROM parties WHERE qrToken = :token LIMIT 1")
+    suspend fun partyByQrTokenAny(token: String): Party?
+
+    /** The record of this uid, the bin's too ([CardFollow]). */
+    @Query("SELECT * FROM parties WHERE uid = :uid LIMIT 1")
+    suspend fun partyByUidAny(uid: String): Party?
 
     /**
      * An existing customer of this name, if there is one.
@@ -372,6 +384,7 @@ interface KhataDao {
     @Transaction
     suspend fun restorePartyWithEntries(partyId: Long, deletedAt: Long?) {
         restoreParty(partyId)
+        CardFollow.restored(this, getParty(partyId))
         if (deletedAt != null) restoreEntriesOfParty(partyId, deletedAt)
     }
 
@@ -4892,6 +4905,8 @@ interface KhataDao {
         reassignSchemesToParty(loserId, survivorId)
         // The page the customer was sent goes on showing his account (24 Dec 2026, BC-3488).
         CustomerLink.followMerge(this, loser.uid, survivor.uid)
+        // The card printed for him opens it too (BC-2934).
+        CardFollow.merged(this, loser, survivor)
         softDeleteParty(loserId, now)
         return true
     }

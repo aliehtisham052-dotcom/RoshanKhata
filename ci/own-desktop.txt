@@ -1,0 +1,12 @@
+*.BookSwapSafetyTest
+*.ChequeRefusalSaidTest
+*.DeskFormTruthTest
+*.DocOpenOldTest
+*.InvoiceDesignsTest
+*.InvoiceDiscountTest
+*.InvoiceFitTest
+*.LiveSkewLineTest
+*.PaperInkTest
+*.PaperS5Test
+*.PdfFilesTest
+*.ProductShelfTest

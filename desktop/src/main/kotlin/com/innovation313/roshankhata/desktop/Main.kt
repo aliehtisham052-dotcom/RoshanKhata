@@ -333,6 +333,8 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // Live sync is let go of before the book closes (a business switch): a round in flight must not reopen the
     // old file through a closed handle (23 Oct 2026, the second review).
     DisposableEffect(db) { onDispose { runCatching { LiveDesk.detach(db) }; runCatching { db.close() } } }
+    // The due days as this computer's zone has them, read once a run as Java reads the zone (24 Dec 2026).
+    LaunchedEffect(db) { withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.DueDays.follow(db.syncSql()) } } }
     // The shop's logo, signature, stamp and payment QR for its invoices, one set per business.
     val images = remember(active) { com.innovation313.roshankhata.desktop.invoice.ProfileImages.forBusiness(home, active) }
     LaunchedEffect(db) {
@@ -986,7 +988,7 @@ private fun Book(
     var pairEdit by remember { mutableStateOf<PairEdit?>(null) }
     // An entry shown as its receipt (Marhala 4, part 6b: a click opened its editor), and a sale becoming an invoice.
     var viewing by remember { mutableStateOf<LedgerEntry?>(null) }
-    var invoiceFrom by rememberSaveable { mutableStateOf<Pair<LedgerEntry, List<com.innovation313.roshankhata.data.EntryItem>>?>(null) }
+    var invoiceFrom by rememberSaveable { mutableStateOf<Pair<LedgerEntry, Pair<List<com.innovation313.roshankhata.data.EntryItem>, Map<Long, String>>>?>(null) }
     var bin by remember { mutableStateOf(false) }
     // The phone's book over WiFi (Backup → Send to computer on the phone): the QR window is open.
     var phoneSync by remember { mutableStateOf(false) }
@@ -2602,7 +2604,7 @@ private fun Book(
             onInvoice = { e, id ->
                 // The invoice made from this sale opens on its page; else a new one starts from the sale (the phone's way).
                 if (id != null) { viewing = null; invoiceToOpen = id; section = Section.INVOICES }
-                else scope.launch { invoiceFrom = e to withContext(Dispatchers.IO) { dao.itemsOfEntry(e.id) } }
+                else scope.launch { invoiceFrom = e to withContext(Dispatchers.IO) { dao.itemsOfEntry(e.id).let { it to com.innovation313.roshankhata.data.EntryInvoice.batches(dao, e, it) } } }
             },
             onChanged = { reload++ },
             isCustomer = partyRow?.isCustomer ?: forParty?.isCustomer ?: true,
@@ -2622,9 +2624,10 @@ private fun Book(
             }
         )
     }
-    invoiceFrom?.let { (e, items) ->
+    invoiceFrom?.let { (e, sold) ->
+        val (items, batches) = sold
         val party = forParty
-        val goods = remember(e, items) { com.innovation313.roshankhata.data.EntryInvoice.rows(e, items) }
+        val goods = remember(e, items) { com.innovation313.roshankhata.data.EntryInvoice.rows(e, items, batches) }
         val rounding = word(W.invoice_rounding_note)
         val closeFrom = { if (!savingEntry.busy) invoiceFrom = null }
         AppDialog(onCloseRequest = closeFrom, onPreviewKeyEvent = escCloses(closeFrom), title = word(W.add_invoice), state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {

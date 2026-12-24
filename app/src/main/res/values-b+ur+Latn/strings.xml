@@ -5991,7 +5991,7 @@
     <string name="muhar_proof_merged">Muhar lagi hai. Is ke baad gahak ko doosre khate se milaya gaya; is entry mein aur kuch nahi badla.</string>
     <string name="zone_title">Time zone</string>
     <string name="zone_note">Time zone dekhein: aap ke khate ke din %1$s ke hain, ye device %2$s par hai. Tareekh ek din aage peechhe dikh sakti hai.</string>
-    <string name="zone_body">Aap ke khate ke din %1$s ke hisaab se likhe gaye. Ye device ab %2$s par hai, is liye cheque, qist ya hazri ka din ek din aage peechhe dikh sakta hai. Koi entry ya raqam nahi badalti.\n\nAgar setting ghalat hai to device ki date aur time ki setting mein theek karein. Agar aap kisi aur jagah aa gaye hain to “Ye durust hai” chunein.</string>
+    <string name="zone_body">Aap ke khate ke din %1$s ke hisaab se likhe gaye. Ye device ab %2$s par hai, is liye bill ki apni tareekh ya hazri ka din ek din aage peechhe dikh sakta hai. Cheque, qist aur bill ki adaigi ka din sahi rehta hai. Koi entry ya raqam nahi badalti.\n\nAgar setting ghalat hai to device ki date aur time ki setting mein theek karein. Agar aap kisi aur jagah aa gaye hain to “Ye durust hai” chunein.</string>
     <string name="zone_ok">Ye durust hai</string>
     <string name="zone_settings">Date aur time ki setting</string>
     <string name="invoice_khata_note">Khate mein baad mein mili raqam se ye invoice nahi badalti.</string>

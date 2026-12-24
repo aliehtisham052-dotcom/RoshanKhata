@@ -6210,7 +6210,7 @@
     <!-- H3-11 (22 Dec 2026): the device's time zone is not the one the book's days were written in -->
     <string name="zone_title">Time zone</string>
     <string name="zone_note">Check the time zone: your book\'s days are in %1$s, this device is on %2$s. A date can show a day early or late.</string>
-    <string name="zone_body">The days in your book were written in %1$s. This device is now set to %2$s, so the day of a cheque, an instalment or an attendance mark can show one day early or late. No entry and no amount changes.\n\nIf the setting is wrong, correct it in the device\'s date and time settings. If you have moved, choose “This is right”.</string>
+    <string name="zone_body">The days in your book were written in %1$s. This device is now set to %2$s, so a bill\'s own date or an attendance mark can show one day early or late. The due days of cheques, instalments and bills stay right. No entry and no amount changes.\n\nIf the setting is wrong, correct it in the device\'s date and time settings. If you have moved, choose “This is right”.</string>
     <string name="zone_ok">This is right</string>
     <string name="zone_settings">Date and time settings</string>
     <!-- RK-091 (22 Dec 2026): under the invoice form -->
