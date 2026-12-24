@@ -328,7 +328,7 @@
     <string name="doubtful_receivables">مشڪوڪ رقمون: %1$s (شامل ناهن)</string>
     <string name="you_owe_others">جيڪو مون کي ٻين کي ڏيڻو آهي: %1$s (ڪٽيل)</string>
     <string name="include_doubtful">مشڪوڪ رقمون به ڳڻيو</string>
-    <string name="include_doubtful_help">گهڻن عالمن جو چوڻ آهي ته مشڪوڪ قرض تي زڪوات تڏهن واجب ٿئي ٿي جڏهن اهو واقعي وصول ٿئي. صرف وڌيڪ احتياط چاهيو ته هي نشان لڳايو.</string>
+    <string name="include_doubtful_help">جيڪڏهن هو قرض مڃي ٿو ۽ رڳو دير ڪري ٿو ته ان جي زڪوات هر سال ٺهي ٿي ۽ رقم ملڻ تي، گذريل سالن سميت، ڏني ويندي آهي (دارالافتاء اهلسنت، فتويٰ IEC-0274). هاڻي ڏيڻ چاهيو ته هي نشان لڳايو.</string>
 
     <string name="zakatable_wealth">زڪوات جوڳو مال</string>
     <string name="zakat_due_label">زڪوات (2.5%)</string>
@@ -5780,7 +5780,7 @@
     <string name="hudhud_kn_k809_ex">هڪ ئي تيل جي 1 ليٽر ۽ 5 ليٽر جي بوتل جا ٻه الڳ نمبر آهن؛ 5 ليٽر جي بوتل اسڪين ڪرڻ تي ان جي پنهنجي قيمت 2,400 لڳي ٿي، ليٽر واري جي نه.</string>
     <string name="hudhud_kn_k809_exc">کليل مال ۽ دڪان جي پنهنجي پيڪ تي جي ايس ون نمبر نه هوندو آهي: انهن کي پنهنجو ڪوڊ ڏيو.</string>
     <string name="amount_no_minus">رقم مائنس کان سواءِ لکو: 500، نه −500.</string>
-    <string name="zakat_debts_scholar_note">ڪهڙا قرض ڪاٽي سگهجن ٿا (مثال طور صرف اهي جيڪي هاڻي ادا ڪرڻا آهن)، اهو ڪنهن مستند حنفي عالم کان پڇو؛ هتي جي رقم توهان جو سڄو ڏيڻو ڪاٽي ٿي.</string>
+    <string name="zakat_debts_scholar_note">هتي توهان جو سڄو ڏيڻو ڪٽجي ٿو، ايندڙ قسطون به؛ وياج نٿو ڪٽجي (دارالافتاء اهلسنت، فتويٰ Kan-14461). پنهنجي صورت لاءِ ڪنهن مستند حنفي عالم کان پڇو.</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
     <string name="hudhud_sync_stale">آخري سنڪ %1$s اڳ ٿيو؛ ان کان پوءِ ٻي ڊوائيس جون داخلائون هن ۾ شامل ناهن.</string>
     <plurals name="hudhud_sync_minutes">

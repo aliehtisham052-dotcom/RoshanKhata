@@ -78,7 +78,7 @@ class HudhudPuppetViewTest {
         put()
         for (act in Act.entries) {
             him.play(act)
-            val seen = HashSet<HudhudPicture>()
+            val seen = hashSetOf(him.pose.now)
             var high = 0f
             repeat(60) { him.advance(50f); seen += him.pose.now; high = maxOf(high, him.pose.rise) }
             assertTrue("$act: he did not move", act == Act.PLAIN || seen.size > 1 || high > 5f)

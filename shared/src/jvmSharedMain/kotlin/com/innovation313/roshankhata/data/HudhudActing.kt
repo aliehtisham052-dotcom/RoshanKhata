@@ -174,8 +174,8 @@ class HudhudActing(private var seed: Int = 7) {
         for (i in 0 until SPRINGS) if (spring(i, dt / 1000f)) moving = true
         if (blinkT < 0f && t >= blinkAt && !asleep) blinkT = 0f
         if (blinkT >= 0f) { blinkT += dt; moving = true; if (blinkT > BLINK_MS) { blinkT = -1f; blinkAt = t + if (!twice && chance() < 0.18f) { twice = true; 140f } else { twice = false; 2_200f + 4_200f * chance() } } }
-        if (doing == Doing.REST && script == null && turning < 0 && !asleep) {
-            if (glanceT < 0f && t >= glanceAt) { glanceT = 0f; glanceTo = (if (glanceTo > 0f) -1f else 1f) * (2f + 2f * chance()) }
+        if (doing == Doing.REST && script == null && turning < 0) {
+            if (glanceT < 0f && t >= glanceAt && !asleep) { glanceT = 0f; glanceTo = (if (glanceTo > 0f) -1f else 1f) * (2f + 2f * chance()) }
             if (glanceT >= 0f) { glanceT += dt; if (glanceT > GLANCE_MS) { glanceT = -1f; glanceAt = t + 6_000f + 6_000f * chance() } }
         }
         compose()

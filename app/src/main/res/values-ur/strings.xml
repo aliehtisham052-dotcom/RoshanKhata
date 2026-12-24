@@ -325,7 +325,7 @@
     <string name="doubtful_receivables">مشکوک وصولیاں: %1$s (شامل نہیں)</string>
     <string name="you_owe_others">جو مجھے دوسروں کو دینا ہے: %1$s (منہا)</string>
     <string name="include_doubtful">مشکوک وصولیاں بھی شمار کریں</string>
-    <string name="include_doubtful_help">بہت سے علماء کے نزدیک مشکوک قرض کی زکوٰۃ وصول ہونے پر واجب ہوتی ہے۔ یہ صرف اس وقت لگائیں جب آپ زیادہ احتیاط چاہیں۔</string>
+    <string name="include_doubtful_help">اگر وہ قرض مانتا ہے اور صرف دیر کرتا ہے تو اس کی زکوٰۃ ہر سال بنتی ہے اور رقم ملنے پر، گزرے سالوں سمیت، دی جاتی ہے (دارالافتاء اہلسنت، فتویٰ IEC-0274)۔ ابھی دینا چاہیں تو یہ لگائیں۔</string>
 
     <string name="zakatable_wealth">قابلِ زکوٰۃ مال</string>
     <string name="zakat_due_label">واجب زکوٰۃ (2.5%)</string>
@@ -5752,7 +5752,7 @@
     <string name="hudhud_kn_k809_ex">ایک ہی تیل کی 1 لیٹر اور 5 لیٹر کی بوتل کے دو الگ نمبر ہیں؛ 5 لیٹر کی بوتل اسکین کرنے پر اس کی اپنی قیمت 2,400 لگتی ہے، لیٹر والی کی نہیں۔</string>
     <string name="hudhud_kn_k809_exc">کھلا مال اور دکان کے اپنے پیک پر جی ایس ون نمبر نہیں ہوتا: انہیں اپنا کوڈ دیں۔</string>
     <string name="amount_no_minus">رقم مائنس کے بغیر لکھیں: 500، نہ کہ −500۔</string>
-    <string name="zakat_debts_scholar_note">کون سے قرض منہا ہو سکتے ہیں (مثلاً صرف وہ جو اب واجب الادا ہیں)، یہ کسی مستند حنفی عالم سے پوچھیں؛ یہاں کی رقم آپ کا سارا واجب الادا منہا کرتی ہے۔</string>
+    <string name="zakat_debts_scholar_note">یہاں آپ کا سارا دینا منہا ہوتا ہے، آنے والی قسطیں بھی؛ سود منہا نہیں ہوتا (دارالافتاء اہلسنت، فتویٰ Kan-14461)۔ اپنی صورت کے لیے کسی مستند حنفی عالم سے پوچھیں۔</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. -->
     <string name="hudhud_sync_stale">آخری سنک %1$s پہلے ہوا؛ اس کے بعد دوسری ڈیوائس کے اندراجات اس میں شامل نہیں۔</string>
     <plurals name="hudhud_sync_minutes">

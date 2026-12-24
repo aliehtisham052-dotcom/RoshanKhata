@@ -365,7 +365,7 @@
     <string name="doubtful_receivables">مستحقات مشكوك فيها: %1$s (غير مشمولة)</string>
     <string name="you_owe_others">ما عليّ للآخرين: %1$s (مخصوم)</string>
     <string name="include_doubtful">احسب المستحقات المشكوك فيها أيضًا</string>
-    <string name="include_doubtful_help">يرى كثير من العلماء أن زكاة الدين المشكوك فيه تجب عند قبضه فقط. فعّل هذا إن أردت مزيد الاحتياط.</string>
+    <string name="include_doubtful_help">إن كان المدين مقرًّا بالدين ويؤخّره فقط، فزكاته تُحسب كل سنة وتُدفع عند قبض المال عن السنوات الماضية أيضًا (دار الإفتاء أهل السنة، الفتوى IEC-0274). فعّل هذا لتدفعها الآن.</string>
 
     <string name="zakatable_wealth">المال الزكوي</string>
     <string name="zakat_due_label">الزكاة الواجبة (2.5%)</string>
@@ -6077,7 +6077,7 @@
     <string name="hudhud_kn_k809_ex">لزجاجة زيت سعة 1 لتر وأخرى سعة 5 لترات رقمان مختلفان؛ ومسح زجاجة 5 لترات يحسب سعرها الخاص 2,400 لا سعر اللتر.</string>
     <string name="hudhud_kn_k809_exc">البضاعة السائبة وعبوات المتجر الخاصة ليس لها رقم GS1: أعطها رمزك الخاص.</string>
     <string name="amount_no_minus">اكتب المبلغ بدون علامة الناقص: 500 وليس −500.</string>
-    <string name="zakat_debts_scholar_note">أيّ الديون يجوز خصمها (كالحالّة منها فقط) مسألة تُسأل عنها عالمًا حنفيًا مؤهلًا؛ هذا الرقم يخصم كل ما عليك من ديون.</string>
+    <string name="zakat_debts_scholar_note">يُخصم هنا كل ما عليك من ديون، ومنه الأقساط القادمة؛ أما الربا فلا يُخصم (دار الإفتاء أهل السنة، الفتوى Kan-14461). ولحالتك الخاصة اسأل عالمًا حنفيًا مؤهلًا.</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
     <string name="hudhud_sync_stale">آخر مزامنة قبل %1$s؛ قيود الجهاز الآخر بعدها غير مشمولة هنا.</string>
     <plurals name="hudhud_sync_minutes">

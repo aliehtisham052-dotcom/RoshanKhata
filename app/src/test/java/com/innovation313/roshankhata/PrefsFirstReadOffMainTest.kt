@@ -137,7 +137,7 @@ class PrefsFirstReadOffMainTest {
         assertEquals("and only there", 1, Regex("""HudhudCheck\.isOn\(""").findAll(offer).count())
         assertTrue("off: nothing written, nothing shown", offer.contains("if (!HudhudCheck.isOn(ctx)) return@withContext null"))
         val mark = body(sheet, "private fun markCheck(", "        ")
-        assertTrue("on the app's own scope", mark.contains("AppScope.launch(Dispatchers.IO) { runCatching { HudhudCheck.mark(app, row, right) } }"))
+        assertTrue("on the app's own scope", Regex("""AppScope\.launch\(Dispatchers\.IO\) \{\s+val done = runCatching \{ HudhudCheck\.mark\(app, row, right\) \}""").containsMatchIn(mark))
         assertFalse("not the screen's scope, cancelled with it", mark.contains("lifecycleScope"))
         assertTrue("the sheet's switches on the application's context",
             sheet.contains("val prefs = host.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)"))
