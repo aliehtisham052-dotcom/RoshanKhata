@@ -1,3 +1,4 @@
-*.MigrationChainTest
-*.OldBooksMigrationEveryVersionTest
-*.ViewerDaoTest
+*.JobsOnPhoneTest
+*.ProductAddTest
+*.ReturnsDaoTest
+*.SalesDaoTest

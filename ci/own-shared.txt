@@ -1,11 +1,6 @@
-*.BackupCodecDesktopTest
-*.BackupEveryColumnTest
-*.CounterReviewTest
-*.CounterSimpleTest
-*.HeldTicketSyncTest
-*.LiveSyncTest
-*.Schema45Test
-*.Schema46Test
-*.Schema47Test
-*.TradeGateSourceTest
-*.TradeToolsBookTest
+*.AttendanceTwoZonesTest
+*.ConflictTableWordsTest
+*.LineSetSyncTest
+*.OldBackupShapesTest
+*.ShopHabitsBackupTest
+*.StaffWritesAskWhoTest
