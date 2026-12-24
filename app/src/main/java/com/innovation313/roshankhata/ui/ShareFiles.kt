@@ -17,6 +17,7 @@ object ShareFiles {
         File(File(File(cache, folder), java.util.UUID.randomUUID().toString().take(8)).apply { mkdirs() }, name)
 
     /** [picture] as a PNG in [file]. A phone with no room left answers false and leaves half a picture: that is a failure (R7b-03). */
+    @androidx.annotation.WorkerThread
     fun png(picture: Bitmap, file: File) {
         val whole = file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         if (!whole) { file.delete(); throw IOException("The picture could not be written") }

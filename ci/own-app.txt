@@ -1,10 +1,4 @@
 *.CardInkTest
 *.CardTemplatesTest
-*.LogoChoicesTest
-*.OffMainPaintTest
-*.PosterContactTest
-*.PosterKitTrackTest
-*.PosterNumberShapeTest
 *.ShareAndPrintTest
-*.SharedFilesSweepTest
 *.StrictModeLowsOffMainTest

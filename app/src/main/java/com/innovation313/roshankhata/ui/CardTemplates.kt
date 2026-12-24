@@ -102,12 +102,13 @@ object CardTemplates {
             try {
                 step = fitted(d, w, h)
                 face(c, d, w, h, t)
-                d.logo?.let { CardLogo.draw(c, id, body, d, it, w, h, mirror = d.rtl) }
+                d.logo?.let { CardLogo.draw(c, id, body, d.tidy(), it, w, h, mirror = d.rtl) }
                 Unit
             } finally { nastaliq = before; step = stepBefore }
         }
 
-        private fun face(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
+        private fun face(c: Canvas, typed: CardData, w: Int, h: Int, t: Float) {
+            val d = typed.tidy()
             if (d.rtl && c !is CardLogo.Recorder) {
                 // Drawn once in a mirror: the layout's left becomes its right.
                 val own = look.get()!!
@@ -167,7 +168,7 @@ object CardTemplates {
             nastaliq = d.nastaliq
             try {
                 step = fitted(d, w, h)
-                CardLogo.layout(body, d, w, h)
+                CardLogo.layout(body, d.tidy(), w, h)
             } finally { nastaliq = before; step = stepBefore }
         }
     }
@@ -389,6 +390,12 @@ object CardTemplates {
     }
 
     private val SPACES = Regex("\\s+")
+
+    /** The owner's lines with one space between words, on every design (BC-3269). */
+    private fun CardData.tidy(): CardData {
+        fun String.one() = if (contains("  ")) replace(SPACES, " ") else this
+        return copy(name = name.one(), type = type.one(), owner = owner.one(), address = address.one(), tagline = tagline.one())
+    }
 
     /** Break on word boundaries into at most [maxLines]; trim any line that still overflows. */
     private fun wrap(typed: String, p: Paint, max: Float, maxLines: Int = 2): List<String> {

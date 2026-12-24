@@ -91,7 +91,7 @@ ALLOWED = {
         (1, "the news wait's check lambda: runs under runInterruptible on Dispatchers.IO, never on main"),
     (P + "ui/HudhudChirpPlayer.kt", "hold"):
         (1, "the bird call's worker executor holds the track open until it has played; never the main thread"),
-    (P + "ui/ReceiptPrinter.kt", "send"):
+    (P + "ui/ReceiptPrinter.kt", "sendNow"):
         (2, "Bluetooth writes paced for a slow printer; documented and called only from the print thread on IO"),
 }
 
