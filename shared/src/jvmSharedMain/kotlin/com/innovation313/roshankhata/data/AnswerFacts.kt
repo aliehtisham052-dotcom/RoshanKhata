@@ -1168,7 +1168,7 @@ object AnswerFacts {
     private fun repaidOf(points: List<LedgerPoint>): Map<Long, List<Int>> =
         points.groupBy { it.partyId }.mapValues { (_, rows) -> PaymentRadar.book(rows).repaidDays }
 
-    /** "4.5 days on average · 6 paid back", or null when he has too few credits paid back to say. */
+    /** "4.5 days on average", then "6 paid back", or null when he has too few credits paid back to say. */
     private fun paceLine(c: AnswerEnv, repaid: List<Int>?): String? {
         val p = HudhudRanks.quickest(mapOf(0L to repaid.orEmpty())).firstOrNull() ?: return null
         return c.getString(W.hudhud_rank_quick_row, HudhudRanks.days(p.avgDays), p.counted)

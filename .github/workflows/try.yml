@@ -48,3 +48,10 @@ jobs:
                       print('TRYFAIL', c.get('classname').split('.')[-1], '|', c.get('name'), '|', (x.get('message') or '')[:600].replace('\n', ' / '))
           print('TRYSUM', n, 'run', bad, 'failed')
           P
+      - name: Changed answers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hudhud-golden
+          path: app/build/hudhud-golden
+          if-no-files-found: ignore

@@ -1,1 +1,1 @@
-*.BinnedPartyFiguresRuleTest
+*.DottedLineTest
