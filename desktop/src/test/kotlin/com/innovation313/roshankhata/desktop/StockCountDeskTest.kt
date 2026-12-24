@@ -24,6 +24,19 @@ class StockCountDeskTest {
     }
 
     @Test
+    fun `Cancel asks too, on the computer and on the phone`() {
+        assertTrue("BC-3423", count.contains("onCancel = guardedClose(close)"))
+        val phone = phoneSource("ProductsActivity.kt").between("private fun countStock(", "private fun adjustStock(")
+        assertTrue(phone.contains("onCancel = { leave() }") && phone.contains("leave = com.innovation313.roshankhata.ui.FormGuard.guard("))
+    }
+
+    @Test
+    fun `both hosts keep the moment each shelf was counted`() {
+        val phone = phoneSource("ProductsActivity.kt").between("private fun countStock(", "private fun adjustStock(")
+        for (host in listOf(count, phone)) assertTrue("BC-3422", host.contains("draft.follow(dao)") && host.contains("movedThen = "))
+    }
+
+    @Test
     fun `what the stock cost is not a cashier's to see`() {
         val pane = paneSource("InventoryPane.kt")
         assertTrue(pane.contains("val seesCost = Access.can(Access.Permission.REPORTS)"))

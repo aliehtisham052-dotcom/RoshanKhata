@@ -336,7 +336,9 @@
     return crypto.subtle.importKey("raw", unb64url(m[2]), "AES-GCM", false, ["decrypt"]).then(function (key) {
       return open(key, text, m[1]).then(function (d) {
         var before = kept(m[1]);
-        if (!before || seqOf(d) >= before.q) { keep(m[1], seqOf(d), text); return { d: d, older: false }; }
+        // A counter more than a day ahead was sealed by a shop clock that ran wrong: it holds back no page of a real time.
+        var day = Date.now() + 864e5;
+        if (!before || seqOf(d) >= before.q || (before.q > day && seqOf(d) <= day)) { keep(m[1], seqOf(d), text); return { d: d, older: false }; }
         return open(key, before.b, m[1]).then(function (o) {
           return { d: o, older: !same(o, d) };
         }, function () { return { d: d, older: true }; });

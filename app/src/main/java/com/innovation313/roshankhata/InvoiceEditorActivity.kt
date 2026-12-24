@@ -624,7 +624,14 @@ class InvoiceEditorActivity : BaseActivity() {
         sourceEntryId = entry.id
         invoiceDate = entry.timestamp
         btnDate.text = getString(R.string.invoice_date_set, Format.dateOnly(invoiceDate))
-        EntryInvoice.rows(entry, dao.itemsOfEntry(entryId)).forEach { addRow(it) }
+        val sold = dao.itemsOfEntry(entryId)
+        val goods = EntryInvoice.rows(entry, sold)
+        goods.forEach { addRow(it) }
+        // What was agreed for the whole sale, where it is not the goods' own sum: a discount or an added line (BC-3054).
+        val agreed = EntryInvoice.agreed(Invoice(customerName = ""), entry, sold, goods, getString(R.string.invoice_rounding_note))
+        discountAmount = agreed.discountAmount
+        chargeLabel = agreed.additionalChargeLabel
+        chargeAmount = agreed.additionalChargeAmount
         showStep(1)
     }
 
@@ -1096,8 +1103,8 @@ class InvoiceEditorActivity : BaseActivity() {
             signed = setOf(etChargeAmount)
         )
         // In % the phone's keyboard comes back for the discount: its number
-        // pad with the decimal point, as before. setRawInputType keeps the
-        // pad's characters in the box's digits filter (inputType = would not).
+        // pad with the decimal point, as before. setRawInputType keeps the box's
+        // own characters (DecimalBoxes: the pad's, and the comma where it marks the fraction); inputType = would not.
         fun discountKeyboard() {
             etDiscount.setRawInputType(
                 if (inMoney()) android.text.InputType.TYPE_CLASS_PHONE
@@ -1111,7 +1118,8 @@ class InvoiceEditorActivity : BaseActivity() {
         discountKeyboard()
         fun discountValue(): Double? =
             if (inMoney()) com.innovation313.roshankhata.ui.CalcPad.figure(etDiscount.text)
-            else Digits.parse(etDiscount.text)
+            // "17%" beside the % switch is seventeen, as in every per cent box (Calc.evalPercent); it was read as no discount.
+            else com.innovation313.roshankhata.ui.Calc.evalPercent(etDiscount.text.toString())
 
         /** What the invoice would be with the sheet as it stands, before Apply. */
         fun trial(): Invoice {
@@ -1511,7 +1519,13 @@ class InvoiceEditorActivity : BaseActivity() {
         // and an edited document's own number is its own.
         if (number.isEmpty() || number == loaded?.invoiceNumber) { write(invoice, items); return }
         lifecycleScope.launch {
-            val used = withContext(Dispatchers.IO) { runCatching { dao.invoiceNumberUsed(number) > 0 }.getOrDefault(false) }
+            // Not read is not "not used" (BC-3059): the save waits and says so, or two documents carry one number unasked.
+            val used = withContext(Dispatchers.IO) { runCatching { dao.invoiceNumberUsed(number) > 0 }.getOrNull() }
+            if (used == null) {
+                Toast.makeText(this@InvoiceEditorActivity, R.string.read_failed, Toast.LENGTH_LONG).show()
+                saveOver()
+                return@launch
+            }
             if (!used) { write(invoice, items); return@launch }
             MaterialAlertDialogBuilder(this@InvoiceEditorActivity)
                 .setMessage(getString(R.string.doc_number_used, Format.ltr(number)))

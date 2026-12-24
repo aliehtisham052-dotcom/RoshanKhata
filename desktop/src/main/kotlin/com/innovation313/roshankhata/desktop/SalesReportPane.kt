@@ -172,7 +172,7 @@ fun SalesReportPane(
             // expenses alone, shown as a loss); else a dash and what it needs.
             val net = r.netOrNull
             FigureCard(word(W.srep_net), net?.let { Format.ltr(Format.signedIfNegative(it)) } ?: "–", if ((net ?: 0.0) < 0) c.owedToMe else Look.accent, Modifier.weight(1f),
-                under = if (r.costComplete) words.text(W.srep_cost_known, Format.money(r.costKnownRevenue)) else null)
+                under = if (r.costComplete) words.text(W.srep_cost_known, Format.moneyLtr(r.costKnownRevenue)) else null)
         }
         // Why there is no net profit, and what to do about it, whole: under the card its end was cut (22 Dec 2026).
         if (!r.costComplete) Note(word(W.srep_net_unknown))

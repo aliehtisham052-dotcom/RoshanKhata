@@ -108,7 +108,7 @@ IMAGE_PLANTS = [
      "AppScope.async { BusinessProfile.removeSignature(app) }.await()", "BusinessProfile.removeSignature(app)",
      "calls BusinessProfile.removeSignature"),
     ("the QR saved on main", P + "BusinessSettingsActivity.kt",
-     "AppScope.async { BusinessProfile.saveQr(app, uri).also { forgetCrop(app, uri) } }.await()",
+     "AppScope.async { BusinessProfile.saveStamp(app, uri).also { forgetCrop(app, uri) } }.await()",
      "BusinessProfile.saveQr(app, uri)", "calls BusinessProfile.saveQr"),
     ("the logo redrawn on main on Save", P + "BusinessSettingsActivity.kt",
      "AppScope.async { LogoRename.apply(screen, newName) }.await()", "LogoRename.apply(screen, newName)",

@@ -123,14 +123,13 @@ class InspectorReportActivity : BaseActivity() {
      */
     private fun needExport(then: () -> Unit) {
         val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
-        val go = {
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "stock register") } }
-            }
-            then()
-        }
-        if (com.innovation313.roshankhata.data.Access.can(p)) go()
-        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
+        if (com.innovation313.roshankhata.data.Access.can(p)) then()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> then() }
+    }
+
+    /** Told once the file is made, as the ledger report is (BC-3061): a build that failed was written as an export. */
+    private suspend fun logExport() = withContext(Dispatchers.IO) {
+        runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "stock register") }
     }
 
     /**
@@ -255,6 +254,7 @@ class InspectorReportActivity : BaseActivity() {
                 Toast.makeText(this@InspectorReportActivity, R.string.inspector_failed, Toast.LENGTH_LONG).show()
                 return@launch
             }
+            logExport()
             then(file)
         }
     }

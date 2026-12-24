@@ -23,7 +23,7 @@ class ThemeCleanupTest {
         assertFalse(File(ThemeRes.res, "layout/view_delta_chip.xml").exists())
         for (c in listOf("gold_bright", "brand_gold_soft", "home_header_start", "home_header_mid", "home_header_end", "home_header_sweep"))
             assertFalse("colour $c is back", ThemeRes.day.containsKey(c))
-        for (s in listOf("CalcCellTall", "LangKey", "ProfileTile", "ProfileTileTitle")) assertFalse("style $s is back", ThemeRes.styles.containsKey(s))
+        for (s in listOf("CalcCell", "CalcCellTall", "LangKey", "ProfileTile", "ProfileTileTitle")) assertFalse("style $s is back", ThemeRes.styles.containsKey(s))
         assertFalse(File(ThemeRes.java, "com/innovation313/roshankhata/ui/Motion.kt").readText(Charsets.UTF_8).contains("fun delta("))
     }
 
@@ -48,7 +48,7 @@ class ThemeCleanupTest {
             Regex("""@(drawable|color|style|layout|anim)/([\w.]+)""").findAll(f.readText(Charsets.UTF_8)).forEach { check(f.name, it.groupValues[1], it.groupValues[2]) }
         }
         ThemeRes.java.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            Regex("""\bR\.(drawable|color|layout|anim)\.(\w+)""").findAll(f.readText(Charsets.UTF_8)).forEach { check(f.name, it.groupValues[1], it.groupValues[2]) }
+            Regex("""(?<!appcompat\.)\bR\.(drawable|color|layout|anim)\.(\w+)""").findAll(f.readText(Charsets.UTF_8)).forEach { check(f.name, it.groupValues[1], it.groupValues[2]) }
         }
         assertTrue("names with no file: $missing", missing.isEmpty())
     }

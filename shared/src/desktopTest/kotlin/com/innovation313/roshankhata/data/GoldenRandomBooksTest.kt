@@ -161,7 +161,7 @@ class GoldenRandomBooksTest {
                         plans += dao.insertPlanAudited(PaymentPlan(partyId = p, totalAmount = amount(), createdAt = at())) to p; return "plan"
                     }
                     val (id, p) = any(plans); val a = amount(); val m = way(); val who = home(p)!!
-                    if (dao.getParty(who)!!.isDeleted) return "-"
+                    if (dao.getParty(who)!!.isDeleted || dao.getPlan(id)!!.isClosed) return "-" // a closed plan takes no money (BC-3105)
                     dao.recordPlanPayment(id, who, a, 0.0, "plan", null, at(), m)
                     s.add(Fact(p, -coins(a), received = coins(a), cash = cashOf(m, coins(a)))); return "instalment $a $m"
                 }

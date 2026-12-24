@@ -80,7 +80,7 @@ class FefoDaoTest {
         val karate = product("Karate", 700.0)
         bill(karate, "Karate", Triple("OLD", now - 5 * day, 2.0))
         try { sell(karate, 1.0); fail("an expired lot was sold") } catch (e: Counter.ExpiredStock) { assertEquals("Karate", e.item) }
-        assertTrue("nothing was written", dao.walkInSoldPerProduct().isEmpty())
+        assertTrue("nothing was written", dao.walkInSoldPerProductUnit().isEmpty())
         val old = dao.batchesOfProduct(karate).single().id
         assertEquals(2.0, Fefo.writeOff(dao, old, "OLD")!!, 0.0)
         assertEquals(0.0, Fefo.lotOf(dao, old)!!.second.left, 0.0)

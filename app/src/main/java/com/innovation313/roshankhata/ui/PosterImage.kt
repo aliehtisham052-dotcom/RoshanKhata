@@ -14,7 +14,8 @@ import java.util.Locale
  *
  * The words, the layout direction and the type follow the app's language:
  * Urdu reads from the right in Nastaliq, English from the left in Playfair
- * and Manrope. NOTHING IS CUT: lines shrink step by step until they fit.
+ * and Manrope. Lines shrink step by step until they fit; what
+ * still does not ends in dots and is told ([Fit.messageCut] and its two sisters).
  *
  * Fixed colours, not the theme's: the picture goes to other people's phones.
  */
@@ -61,7 +62,10 @@ object PosterImage {
          */
         val hero: android.graphics.RectF? = null,
         /** The owner's line was longer than its panel and ends in an ellipsis. */
-        val messageCut: Boolean = false
+        val messageCut: Boolean = false,
+        /** The same for the heading, and for the address (BC-3255, BC-3256). */
+        val titleCut: Boolean = false,
+        val addressCut: Boolean = false
     )
 
     /** Draw the poster. Returns the bitmap (caller recycles) and how the text fitted. */
@@ -77,6 +81,6 @@ object PosterImage {
             dialing = com.innovation313.roshankhata.data.BusinessProfile.country(context).dialing
         )
         val o = PosterDesigns.draw(input.occasion, page)
-        return bmp to Fit(o.titleSize, o.titleLines, o.messageSize, o.messageLines, o.motion, o.hero, page.messageCut)
+        return bmp to Fit(o.titleSize, o.titleLines, o.messageSize, o.messageLines, o.motion, o.hero, page.messageCut, page.titleCut, page.addressCut)
     }
 }

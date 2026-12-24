@@ -80,6 +80,21 @@ object NameOrder {
         }
     }
 
-    fun <T> sortedBy(items: Iterable<T>, name: (T) -> String?): List<T> = items.sortedWith(compareBy(byName, name))
-    fun <T> sortedByDescending(items: Iterable<T>, name: (T) -> String?): List<T> = items.sortedWith(compareByDescending(byName, name))
+    /** [byName]'s order with each name's key made once, not at every comparison (23 Dec 2026, BC-3157: thousands of products). */
+    fun <T> sortedBy(items: Iterable<T>, name: (T) -> String?): List<T> = sorted(items, name, keyed)
+    fun <T> sortedByDescending(items: Iterable<T>, name: (T) -> String?): List<T> = sorted(items, name, keyed.reversed())
+
+    private val keyed: Comparator<IntArray?> = Comparator { a, b ->
+        when {
+            a == null && b == null -> 0
+            a == null -> 1
+            b == null -> -1
+            else -> compareKeys(a, b)
+        }
+    }
+
+    private fun <T> sorted(items: Iterable<T>, name: (T) -> String?, order: Comparator<IntArray?>): List<T> =
+        items.map { item -> item to name(item)?.takeIf { it.isNotBlank() }?.let { key(it) } }
+            .sortedWith { a, b -> order.compare(a.second, b.second) }
+            .map { it.first }
 }

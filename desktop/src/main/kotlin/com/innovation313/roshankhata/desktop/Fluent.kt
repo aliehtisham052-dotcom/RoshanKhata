@@ -656,7 +656,7 @@ fun PartyPicker(
                     // The balance with its side's words, as the khata says it (Marhala 4: "- Rs 5,000" said nothing of
                     // which way it ran); a settled account says so.
                     val side = com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.screens.balanceSideWord(chosen.balance))
-                    val owed = if (com.innovation313.roshankhata.data.Money.isZero(chosen.balance)) side else Format.money(chosen.balance) + " " + side
+                    val owed = if (com.innovation313.roshankhata.data.Money.isZero(chosen.balance)) side else Format.moneyLtr(chosen.balance) + " " + side
                     Text(
                         listOfNotNull(chosen.phone?.takeIf { !samePhone(it, chosen.name) }?.let { Format.ltr(it) }, owed).dotted(),
                         color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis

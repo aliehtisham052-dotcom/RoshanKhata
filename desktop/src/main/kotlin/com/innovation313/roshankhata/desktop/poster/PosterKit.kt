@@ -80,6 +80,9 @@ object PosterKit {
     ) {
         /** Set as the message is drawn: it was longer than its panel at the smallest size and ends in an ellipsis. */
         var messageCut = false
+        /** The same for the heading and for the address (BC-3256). */
+        var titleCut = false
+        var addressCut = false
 
         val urdu = urduScript(locale)
         /** The numbers this poster shows: the call number and, when the owner gave one, a WhatsApp number of its own. */
@@ -341,11 +344,23 @@ object PosterKit {
                 head, TextPaint(p), W / 2, base, null)
         }
         p.textAlign = Paint.Align.LEFT
-        val l = balanced(block(head, p, width.toInt(), page.rtl, 1.0f), head, p, page.rtl, 1.0f, Layout.Alignment.ALIGN_CENTER)
+        // Two lines and no more (BC-3256): a 60-letter heading took three at its smallest size and ran through what stood under it.
+        val made = fitBlock(head, p, width.toInt(), page.rtl, 2, min(floor, HEAD_TWO_LINES), 1.0f) { page.titleCut = true }
+        val lines = balanced(made, head, p, page.rtl, 1.0f, Layout.Alignment.ALIGN_CENTER)
+        val said = lines.text.toString()
+        // Two tall lines under a line of their own above: smaller, until their ink keeps out of it.
+        var l = lines
+        if (maxInk > 0f) {
+            fun ink(): Float { val i = Rect(); p.getTextBounds(said, 0, said.length, i); return l.getLineBaseline(l.lineCount - 1) - l.getLineBaseline(0) + (i.bottom - i.top).toFloat() }
+            while (ink() > maxInk + TWO_LINE_LEAN && p.textSize > HEAD_TWO_LINES) {
+                p.textSize -= 2f
+                l = balanced(block(said, p, width.toInt(), page.rtl, 1.0f), said, p, page.rtl, 1.0f, Layout.Alignment.ALIGN_CENTER)
+            }
+        }
         val top = cy - l.height / 2f
         // The block is drawn from its own top, so the foil is measured from there, once over each line's ink. It was laid over
         // the picture's rows instead: both lines fell before its start and came out plain (BC-2875).
-        val b = Rect(); p.getTextBounds(head, 0, head.length, b)
+        val b = Rect(); p.getTextBounds(said, 0, said.length, b)
         val pitch = if (l.lineCount > 1) (l.getLineBaseline(1) - l.getLineBaseline(0)).toFloat() else l.height.toFloat()
         val inked = min(0.98f, (b.bottom - b.top) / pitch)
         val from = l.getLineBaseline(0) + b.top.toFloat()
@@ -355,8 +370,12 @@ object PosterKit {
         val x = (W - l.width) / 2
         put(c, l, x, top)
         p.setShadowLayer(0f, 0f, 0f, 0)
-        return p to PosterMotion.Glint(RectF(x, top, x + l.width, top + l.height), head, TextPaint(p), x, top, l)
+        return p to PosterMotion.Glint(RectF(x, top, x + l.width, top + l.height), said, TextPaint(p), x, top, l)
     }
+
+    /** The smallest a two-line heading is set, and how far past a one-line heading's band its two lines may reach. */
+    private const val HEAD_TWO_LINES = 48f
+    private const val TWO_LINE_LEAN = 24f
 
     /**
      * An Arabic-script headline that ends in "!": Nastaliq and Ruqaa leave as much as a letter's width before it, so it read
@@ -657,14 +676,19 @@ object PosterKit {
     private const val ADDRESS_ICON_GAP = 14f
     private const val ADDRESS_BETWEEN = 54f
 
+    /** One row of the address and the email: its mark (0 a pin, 1 an envelope, 2 none: an address going on), its words, their paint. */
+    private class ContactRow(val kind: Int, val text: String, val paint: TextPaint)
+
     /**
-     * How the address and the email stand: [lines] is 1 or 2, [size] the text size of the one line (0 for two), [pitch]
-     * the distance from the first row to the second, [first] and [last] half the height of the first and the last row as drawn.
-     * An address written in Arabic script (Nastaliq) has tails and
-     * stacked marks that reach into the row under it at the Latin pitch of 48 (13 Nov proofs), so it has 58.
+     * How the address and the email stand: side by side on one line ([oneLine]), or in [lines] rows, one under the other.
+     * [pitch] is the distance from a row to the next, [first] and [last] half the height of the first and the last row as
+     * drawn. An address written in Arabic script (Nastaliq) has tails and stacked marks that reach into the row under it at
+     * the Latin pitch of 48 (13 Nov proofs), so it has 58.
      */
-    private class AddressPlan(val items: List<Pair<Int, String>>, val lines: Int, val size: Float, val first: Float,
-                              val last: Float = first, val pitch: Float = PosterFoot.LINE)
+    private class AddressPlan(val rows: List<ContactRow>, val oneLine: Boolean, val first: Float,
+                              val last: Float = first, val pitch: Float = PosterFoot.LINE) {
+        val lines: Int get() = if (oneLine) 1 else rows.size
+    }
 
     private fun addressPaint(page: Page, text: String, size: Float, colour: Int): TextPaint {
         val p = if (hasArabic(text)) textPaint(page.context, text, size, colour, false, page.locale, page.urdu)
@@ -675,78 +699,97 @@ object PosterKit {
 
     private fun addressWidth(text: String, p: TextPaint) = ADDRESS_ICON + ADDRESS_ICON_GAP + p.measureText(text)
 
-    /** One line when the address and the email fit 900 wide at 30 or more, else two; null when neither is shown. */
+    /** One line when the address and the email fit 900 wide at 30 or more, else a row each; null when neither is shown. */
     private fun addressPlan(page: Page, colour: Int): AddressPlan? {
-        val a = page.address?.trim()?.takeIf { it.isNotEmpty() }
+        val a = page.address?.replace(SPACES, " ")?.trim()?.takeIf { it.isNotEmpty() }
         val e = page.email?.trim()?.takeIf { it.isNotEmpty() }
         if (a == null && e == null) return null
-        val items = listOfNotNull(a?.let { 0 to it }, e?.let { 1 to it })
-        fun half(text: String, p: TextPaint) = max(ADDRESS_ICON / 2f, inkHalf(text, p))
-        if (items.size == 1) return AddressPlan(items, 1, 0f, half(items[0].second, addressAlone(page, items[0].second, colour)))
-        var size = if (page.urdu) 38f else 36f
-        while (size >= 30f) {
-            val ps = items.map { addressPaint(page, it.second, size, colour) }
-            val total = addressWidth(items[0].second, ps[0]) + ADDRESS_BETWEEN + addressWidth(items[1].second, ps[1])
-            if (total <= 900f) return AddressPlan(items, 1, size, max(half(items[0].second, ps[0]), half(items[1].second, ps[1])))
-            size -= 2f
+        fun half(r: ContactRow) = max(ADDRESS_ICON / 2f, inkHalf(r.text, r.paint))
+        if (a != null && e != null) {
+            var size = if (page.urdu) 38f else 36f
+            while (size >= 30f) {
+                val pair = listOf(ContactRow(0, a, addressPaint(page, a, size, colour)), ContactRow(1, e, addressPaint(page, e, size, colour)))
+                val total = addressWidth(a, pair[0].paint) + ADDRESS_BETWEEN + addressWidth(e, pair[1].paint)
+                if (total <= 900f) return AddressPlan(pair, true, max(half(pair[0]), half(pair[1])))
+                size -= 2f
+            }
         }
-        val first = half(items[0].second, addressRow(page, items[0].second, colour))
-        val last = half(items[1].second, addressRow(page, items[1].second, colour))
-        val pitch = max(if (hasArabic(items[0].second)) PosterFoot.LINE_ARABIC else PosterFoot.LINE, first + PosterFoot.AIR_FROM + last)
-        return AddressPlan(items, 2, 0f, first, last, pitch)
+        val alone = a == null || e == null
+        val rows = listOfNotNull(a?.let { 0 to it }, e?.let { 1 to it }).flatMap { (kind, text) -> contactRows(page, kind, text, alone, colour) }
+        if (rows.size == 1) return AddressPlan(rows, false, half(rows[0]))
+        val pitch = rows.zipWithNext { x, y ->
+            max(if (hasArabic(x.text)) PosterFoot.LINE_ARABIC else PosterFoot.LINE, half(x) + PosterFoot.AIR_FROM + half(y))
+        }.max()
+        return AddressPlan(rows, false, half(rows.first()), half(rows.last()), pitch)
     }
 
-    /** The paint of the address or the email in a row of its own under or over the other, and of one shown alone. */
-    private fun addressRow(page: Page, text: String, colour: Int): TextPaint =
-        addressPaint(page, text, if (page.urdu && hasArabic(text)) 36f else 33f, colour).also {
-            fitWidth(it, text, 900f - ADDRESS_ICON - ADDRESS_ICON_GAP, floor = 24f)
+    /**
+     * The address or the email in a row of its own ([alone]: the only one), or in two when it is still too wide at the
+     * smallest size (BC-3255: a 99-letter address ran off both sides of the picture, its pin with it). Only what two rows at
+     * [ROW_LEAST] cannot hold ends in dots, and the page is told.
+     */
+    private fun contactRows(page: Page, kind: Int, text: String, alone: Boolean, colour: Int): List<ContactRow> {
+        val p = addressPaint(page, text, if (alone) (if (page.urdu) 39f else 38f) else if (page.urdu && hasArabic(text)) 36f else 33f, colour)
+        val room = (if (alone) 860f else 900f) - ADDRESS_ICON - ADDRESS_ICON_GAP
+        fitWidth(p, text, room, floor = if (alone) 26f else 24f)
+        if (p.measureText(text) <= room) return listOf(ContactRow(kind, text, p))
+        val wide = ROW_WIDEST - ADDRESS_ICON - ADDRESS_ICON_GAP
+        val two = addressPaint(page, text, 32f, colour)
+        // Broken where the two rows come out nearest in width, after a word; an email or one endless word in its middle.
+        val breaks = text.indices.filter { text[it] == ' ' }.ifEmpty { listOf(text.length / 2) }
+        val at = breaks.minByOrNull { max(two.measureText(text.substring(0, it).trim()), two.measureText(text.substring(it).trim())) } ?: (text.length / 2)
+        val parts = listOf(text.substring(0, at).trim(), text.substring(at).trim())
+        for (part in parts) fitWidth(two, part, wide, floor = ROW_LEAST)
+        return parts.mapIndexed { i, part ->
+            var said = part
+            if (two.measureText(part) > wide) {
+                page.addressCut = true
+                var n = part.length
+                while (n > 1 && two.measureText(shortened(part, n - 1)) > wide) n--
+                said = shortened(part, n - 1)
+            }
+            ContactRow(if (i == 0) kind else 2, said, TextPaint(two))
         }
+    }
 
-    private fun addressAlone(page: Page, text: String, colour: Int): TextPaint =
-        addressPaint(page, text, if (page.urdu) 39f else 38f, colour).also {
-            fitWidth(it, text, 860f - ADDRESS_ICON - ADDRESS_ICON_GAP, floor = 26f)
-        }
+    private val SPACES = Regex("\\s+")
 
-    /** How many rows [address] draws for this page: 0 with neither an address nor an email, else 1 or 2. */
+    /** The widest a row of a two-row address may be, its mark included, and its smallest letters. */
+    private const val ROW_WIDEST = 984f
+    private const val ROW_LEAST = 22f
+
+    /** How many rows [address] draws for this page: 0 with neither an address nor an email, else 1 to 3. */
     fun addressLines(page: Page): Int = addressPlan(page, 0)?.lines ?: 0
 
-    /** The distance between the first and the second row of [address], when there are two (see [AddressPlan]). */
+    /** The distance between the rows of [address], when there are several (see [AddressPlan]). */
     fun addressPitch(page: Page): Float = addressPlan(page, 0)?.pitch ?: PosterFoot.LINE
 
     /**
-     * The address and the email under the call button, each with its mark:
-     * on one line when both fit, else the address over the email (48 lower, 58 for an Arabic-script address).
-     * Nothing is drawn for what the owner left out.
+     * The address and the email under the call button, each with its mark: on one line when both fit, else the address over
+     * the email. Nothing is drawn for what the owner left out.
      */
     fun address(page: Page, cy: Float, colour: Int = 0xD9F6EBD0.toInt(), pin: Int = GOLD) {
         val plan = addressPlan(page, colour) ?: return
-        val items = plan.items
-        if (items.size == 2 && plan.lines == 1) {
-            val ps = items.map { addressPaint(page, it.second, plan.size, colour) }
-            val total = addressWidth(items[0].second, ps[0]) + ADDRESS_BETWEEN + addressWidth(items[1].second, ps[1])
+        if (plan.oneLine) {
+            val total = addressWidth(plan.rows[0].text, plan.rows[0].paint) + ADDRESS_BETWEEN + addressWidth(plan.rows[1].text, plan.rows[1].paint)
             // Reading order: the address first, from the right on an Urdu poster.
             var x = if (page.rtl) W / 2 + total / 2 else W / 2 - total / 2
-            for ((i, item) in items.withIndex()) {
-                val w = addressWidth(item.second, ps[i])
+            for (row in plan.rows) {
+                val w = addressWidth(row.text, row.paint)
                 val left = if (page.rtl) x - w else x
-                contactItem(page, item.first, item.second, ps[i], left, cy, ADDRESS_ICON, ADDRESS_ICON_GAP, pin)
+                contactItem(page, row.kind, row.text, row.paint, left, cy, ADDRESS_ICON, ADDRESS_ICON_GAP, pin)
                 x = if (page.rtl) x - w - ADDRESS_BETWEEN else x + w + ADDRESS_BETWEEN
             }
             return
         }
-        if (items.size == 2) {
-            // Two lines: the address, then the email under it.
-            for ((i, item) in items.withIndex()) {
-                val p = addressRow(page, item.second, colour)
-                val w = addressWidth(item.second, p)
-                contactItem(page, item.first, item.second, p, W / 2 - w / 2, cy + i * plan.pitch, ADDRESS_ICON * 0.9f, ADDRESS_ICON_GAP, pin)
-            }
-            return
+        val icon = if (plan.rows.size == 1) ADDRESS_ICON else ADDRESS_ICON * 0.9f
+        // Three rows (a two-row address and an email) may be more than the design kept room for: they move up, never off the picture.
+        val from = if (plan.rows.size < 3) cy else min(cy, H - 12f - plan.last - (plan.rows.size - 1) * plan.pitch)
+        for ((i, row) in plan.rows.withIndex()) {
+            val y = from + i * plan.pitch
+            if (row.kind == 2) { inkLine(page.c, row.text, row.paint, W / 2 - row.paint.measureText(row.text) / 2, y); continue }
+            contactItem(page, row.kind, row.text, row.paint, W / 2 - addressWidth(row.text, row.paint) / 2, y, icon, ADDRESS_ICON_GAP, pin)
         }
-        val (kind, text) = items[0]
-        val p = addressAlone(page, text, colour)
-        val w = addressWidth(text, p)
-        contactItem(page, kind, text, p, W / 2 - w / 2, cy, ADDRESS_ICON, ADDRESS_ICON_GAP, pin)
     }
 
     /**

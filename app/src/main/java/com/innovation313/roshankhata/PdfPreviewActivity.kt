@@ -94,6 +94,8 @@ class PdfPreviewActivity : BaseActivity() {
     }
 
     private var pfd: ParcelFileDescriptor? = null
+    private val opening = Any()
+    private var gone = false
     private var renderer: PdfRenderer? = null
     private val renderLock = Mutex()
     private lateinit var file: File
@@ -140,6 +142,8 @@ class PdfPreviewActivity : BaseActivity() {
             // is opened; Share and "open in another app" are given the file only once it passed.
             val checked = withContext(Dispatchers.IO) { ownCacheFile(path) }
             if (checked == null) {
+                // Android cleared the cache while the app was away (R7b-25): said, not a screen that only shuts.
+                android.widget.Toast.makeText(this@PdfPreviewActivity, R.string.pdf_gone_make_again, android.widget.Toast.LENGTH_LONG).show()
                 finish()
                 return@launch
             }
@@ -160,8 +164,12 @@ class PdfPreviewActivity : BaseActivity() {
             val opened = withContext(Dispatchers.IO) {
                 runCatching {
                     val d = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-                    pfd = d
-                    PdfRenderer(d).also { renderer = it }.pageCount
+                    val r = try { PdfRenderer(d) } catch (e: Throwable) { runCatching { d.close() }; throw e }
+                    val pages = r.pageCount
+                    // The screen left while the file was being opened found nothing to close, and both stayed open (R7b-27).
+                    val kept = synchronized(opening) { if (!gone) { pfd = d; renderer = r }; !gone }
+                    if (!kept) { runCatching { r.close() }; runCatching { d.close() } }
+                    if (kept) pages else 0
                 }.getOrNull()
             }
             if (opened == null || opened == 0) {
@@ -313,18 +321,38 @@ class PdfPreviewActivity : BaseActivity() {
                     holder.image.minimumHeight = 0
                     holder.image.setImageBitmap(bmp)
                     if (pendingSeal != null) holder.image.post { stampWhenShown(position) }
+                } else if (holder.image.tag == position && !gone) {
+                    // A page there was no memory for (R7b-26): words on it, never a blank sheet that reads as an empty page.
+                    holder.image.setImageDrawable(PageWords(getString(R.string.pdf_page_not_shown), resources.displayMetrics.scaledDensity))
+                    holder.image.contentDescription = getString(R.string.pdf_page_not_shown)
                 }
             }
         }
     }
 
+    /** [words] in the middle of an empty sheet. */
+    private class PageWords(private val words: String, scale: Float) : android.graphics.drawable.Drawable() {
+        private val ink = android.text.TextPaint(android.text.TextPaint.ANTI_ALIAS_FLAG).apply { color = 0xFF5F5E5A.toInt(); textSize = 16f * scale }
+        override fun draw(canvas: android.graphics.Canvas) {
+            val w = (bounds.width() * 0.8f).toInt().coerceAtLeast(1)
+            val l = android.text.StaticLayout.Builder.obtain(words, 0, words.length, ink, w).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).build()
+            canvas.save()
+            canvas.translate(bounds.left + (bounds.width() - w) / 2f, bounds.top + (bounds.height() - l.height) / 2f)
+            l.draw(canvas)
+            canvas.restore()
+        }
+        override fun setAlpha(alpha: Int) { ink.alpha = alpha }
+        override fun setColorFilter(filter: android.graphics.ColorFilter?) { ink.colorFilter = filter }
+        @Deprecated("Deprecated in Java") override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         // The renderer and its file closed on the same lock the pages use, so a page being drawn finishes first.
-        val r = renderer
-        val d = pfd
-        renderer = null
-        pfd = null
+        val (r, d) = synchronized(opening) {
+            gone = true
+            (renderer to pfd).also { renderer = null; pfd = null }
+        }
         com.innovation313.roshankhata.data.AppScope.launch {
             renderLock.withLock {
                 runCatching { r?.close() }

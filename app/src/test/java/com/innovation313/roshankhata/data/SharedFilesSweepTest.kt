@@ -44,6 +44,6 @@ class SharedFilesSweepTest {
     }
 
     @Test fun `deleting a shop asks for it`() {
-        assertTrue(AppSource.body(AppSource.text("data/Businesses.kt"), "fun delete(context: Context, id: Long)").contains("CacheSweep.all(context)"))
+        assertTrue(AppSource.body(AppSource.text("data/Businesses.kt"), "fun delete(context: Context, id: Long, sharingAsked: Boolean = false)").contains("CacheSweep.all(context)"))
     }
 }

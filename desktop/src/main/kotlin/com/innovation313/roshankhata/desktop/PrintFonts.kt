@@ -106,7 +106,14 @@ object PrintFonts {
         while (left.isNotEmpty() && out.size < most) {
             if (out.size == most - 1) { out += fit(g, left.joinToString(" "), room); break }
             var line = left.removeFirst()
-            if (width(g, line) > room) line = fit(g, line, room)
+            // One word wider than the line goes on under it (BC-3277: a long code ended in dots with lines left for the rest).
+            if (width(g, line) > room) {
+                var n = line.codePointCount(0, line.length)
+                while (n > 1 && width(g, line.substring(0, line.offsetByCodePoints(0, n))) > room) n--
+                val at = line.offsetByCodePoints(0, n)
+                left.addFirst(line.substring(at))
+                line = line.substring(0, at)
+            }
             else while (left.isNotEmpty() && width(g, line + " " + left.first()) <= room) line += " " + left.removeFirst()
             out += line
         }

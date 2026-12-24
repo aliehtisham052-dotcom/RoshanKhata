@@ -238,6 +238,24 @@ class BookSealsTest {
         assertTrue(BookSeals.proofOf(dao, loose) is BookSeals.Proof.Sealed)
     }
 
+    /** BC-3208 (23 Dec 2026): older seals taken out of the book left a proof that said the chain was whole. */
+    @Test
+    fun aSealTakenOutFromUnderTheOthersBreaksTheChain() = runBlocking {
+        val ali = dao.insertParty(Party(name = "Ali"))
+        BookSeals.turnOn(dao, t0)
+        var last = 0L
+        for (d in 1..3) { last = entry(ali, 100.0 * d); BookSeals.sealIfDue(dao, t0 + d * day) }
+        val all = dao.allSealsForBackup()
+        suspend fun chainWith(kept: List<BookSeal>): BookSeals.Chain {
+            dao.wipeSeals(); dao.restoreSeals(kept)
+            return (BookSeals.proofOf(dao, last) as BookSeals.Proof.Sealed).chain
+        }
+        assertEquals(BookSeals.Chain(3, true), chainWith(all))
+        assertFalse("the oldest is gone", chainWith(all.drop(1)).intact)
+        assertFalse("one in the middle is gone", chainWith(all.filterIndexed { i, _ -> i != 1 }).intact)
+        assertFalse("every older one is gone", chainWith(all.takeLast(1)).intact)
+    }
+
     @Test
     fun aSealMadeWithE1StillChecksAndTheChainGoesOnInE2() = runBlocking {
         val ali = dao.insertParty(Party(name = "Ali"))

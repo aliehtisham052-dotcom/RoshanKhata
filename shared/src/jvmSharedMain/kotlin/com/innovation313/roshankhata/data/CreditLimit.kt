@@ -40,6 +40,13 @@ object CreditLimit {
     fun isOver(balance: Double, limit: Double?): Boolean = state(balance, limit) == State.OVER
 
     /**
+     * Whether an entry is asked about (a manager's PIN for a cashier) before it is written: it [adds] to what he owes and leaves him over
+     * ([after]). Also when he was over already (R2a-13, BC-3111, decided 23 Dec 2026): 50,000 more for a man at 10,500 of 10,000 went
+     * through unasked on the khata, while the counter asks ([CounterDraft.creditOver]).
+     */
+    fun asks(adds: Double, after: Double, limit: Double?): Boolean = Money.isPositive(adds) && isOver(after, limit)
+
+    /**
      * How much of the limit [balance] uses, in percent, two decimals half up, worked in decimals (BC-1370: the account card printed the raw
      * quotient, "36.66833333333333%"). Nought when he owes nothing (or is owed). The figure never contradicts [state]: 100.00 only at the limit,
      * so a balance just under it reads 99.99 and one just over it 100.01 (two decimals alone would say 100.00 for 2,999.85 of 3,000.00, with

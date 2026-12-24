@@ -750,7 +750,7 @@ class WarisActivity : BaseActivity() {
                     c.drawBitmap(qr, ((w - qr.width) / 2).toFloat(), (60 + head.height + 40).toFloat(), null)
                     c.save(); c.translate(60f, (60 + head.height + 40 + qr.height + 40).toFloat()); body.draw(c); c.restore()
                     val f = cardFile().apply { parentFile?.mkdirs() }
-                    java.io.FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    com.innovation313.roshankhata.ui.ShareFiles.png(bmp, f)
                     f
                 }.getOrNull()
             }

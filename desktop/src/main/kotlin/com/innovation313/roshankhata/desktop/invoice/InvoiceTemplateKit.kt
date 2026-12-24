@@ -6,6 +6,7 @@ import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.DocKind
+import com.innovation313.roshankhata.data.DocStatus
 import com.innovation313.roshankhata.data.Invoice
 import com.innovation313.roshankhata.data.InvoiceItem
 import com.innovation313.roshankhata.data.InvoiceTotals
@@ -356,6 +357,7 @@ object InvoiceTemplateKit {
         val accountTitle: String = context.getString(R.string.pdf_label_account_title)
         val thankYou: String = context.getString(R.string.pdf_label_thank_you)
         val visitAgain: String = context.getString(R.string.pdf_label_visit_again)
+        val cancelled: String = context.getString(R.string.doc_status_cancelled).uppercase()
 
         /**
          * The heading a document of [kind] prints where an invoice prints
@@ -465,7 +467,9 @@ object InvoiceTemplateKit {
         left: Float,
         right: Float,
         subtitle: String = "",
-        heading: String = Labels(context).invoice
+        heading: String = Labels(context).invoice,
+        /** The paper was cancelled: said under the band of every page (BC-3253). */
+        cancelled: Boolean = false
     ): Float {
         if (palette.bandFilled) {
             val band = Paint().apply {
@@ -563,7 +567,7 @@ object InvoiceTemplateKit {
             }
         }
 
-        return 124f
+        return if (cancelled) drawCancelled(c, context, palette, fonts, left, right, 106f) else 124f
     }
 
     /** Bill To (left) and Invoice Details (right, meta rows for number/date/due date). Returns the y position work should continue from. */
@@ -720,7 +724,7 @@ object InvoiceTemplateKit {
         if (!DocKind.showsPrices(invoice.kind)) return blockTop
         val labels = Labels(context)
         // A credit note returns money: it carries no "how to pay" box and no payment QR (L120).
-        val askingMoney = invoice.kind != DocKind.CREDIT_NOTE
+        val askingMoney = asksMoney(invoice)
         val bankRows = if (!askingMoney) emptyList() else listOfNotNull(
             BusinessProfile.bankName(context)?.let { labels.bank to it },
             BusinessProfile.bankAccountTitle(context)?.let { labels.accountTitle to it },
@@ -819,6 +823,55 @@ object InvoiceTemplateKit {
         return maxOf(by, ty) + 14f
     }
 
+    /** Dropped, or the credit note of a return that was taken back (NoteDocument): it stands for nothing any more. */
+    fun cancelled(invoice: Invoice): Boolean = invoice.status == DocStatus.CANCELLED
+
+    /** Whether this paper asks its reader for money: a credit note returns it, a challan names none, a cancelled one is void. */
+    fun asksMoney(invoice: Invoice): Boolean =
+        DocKind.showsPrices(invoice.kind) && invoice.kind != DocKind.CREDIT_NOTE && !cancelled(invoice)
+
+    /** "CANCELLED" in red across the paper under its head, on every page. Returns the y position work continues from. */
+    private fun drawCancelled(c: Canvas, context: Context, palette: Palette, fonts: Fonts, left: Float, right: Float, y: Float): Float {
+        // On a dark design the red is a light one: #A32D2D on black is 2.2:1.
+        val red = if (palette.pageBackground != null) 0xFFFF8A80.toInt() else 0xFFA32D2D.toInt()
+        c.drawRoundRect(RectF(left, y, right, y + 24f), 6f, 6f, Paint().apply {
+            isAntiAlias = true; color = red; style = Paint.Style.STROKE; strokeWidth = 1.4f
+        })
+        PdfRtl.drawText(c, Labels(context).cancelled, (left + right) / 2f, y + 17f, paint(fonts, 14f, red, bold = true, align = Paint.Align.CENTER))
+        return y + 44f
+    }
+
+    /**
+     * The height [drawPaymentAndTotals] and the amount in words take together, measured by drawing them on a scrap (R7a-21):
+     * with "Received" and two lines of words the block ran into "Page 1 of 2" at the foot of the page.
+     */
+    fun totalsRoom(context: Context, fonts: Fonts, left: Float, right: Float, invoice: Invoice, totals: InvoiceTotals): Float {
+        if (!DocKind.showsPrices(invoice.kind)) return 0f
+        val scrap = Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888))
+        val palette = Palette(ink = 0, primary = 0, primaryEnd = 0, muted = 0, ruleColor = 0, boxFill = 0, zebra = 0)
+        val y = drawPaymentAndTotals(scrap, context, palette, fonts, left, right, 0f, invoice, totals)
+        // The strip's own foot, without the space kept under it.
+        return drawAmountInWords(scrap, context, palette, fonts, left, right, y, totals.grandTotal) - 16f
+    }
+
+    /**
+     * The owner's terms or note as he wrote them: each line he began stands on its own (R7a-22: numbered terms ran together),
+     * wrapped to [maxW], up to [PARAGRAPH_LINES] in all. The profile's 300 letters fit whole.
+     */
+    fun paragraphs(text: String, p: Paint, maxW: Float): List<String> {
+        val parts = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        val out = ArrayList<String>()
+        for ((i, part) in parts.withIndex()) {
+            val left = PARAGRAPH_LINES - out.size
+            if (left <= 0) break
+            // The last line there is room for takes what is left, so that it ends in dots when that is not all.
+            out += if (left == 1) wrapLines(parts.drop(i).joinToString(" "), p, maxW, 1) else wrapLines(part, p, maxW, left)
+        }
+        return out
+    }
+
+    private const val PARAGRAPH_LINES = 12
+
     /** The tinted "AMOUNT IN WORDS" strip. Returns the y position work should continue from. */
     fun drawAmountInWords(c: Canvas, context: Context, palette: Palette, fonts: Fonts, left: Float, right: Float, y: Float, grandTotal: Double): Float {
         c.drawRoundRect(RectF(left, y, right, y + 34f), 7f, 7f, solid(palette.boxFill))
@@ -853,7 +906,7 @@ object InvoiceTemplateKit {
         var termsH = 0f
         if (footerLines.isNotEmpty()) {
             val termsP = paint(fonts, 9f, 0)
-            termsH = 27f + 12f * footerLines.sumOf { wrapLines(it, termsP, right - sigW - 16f - left, 3).size }
+            termsH = 27f + 12f * footerLines.sumOf { paragraphs(it, termsP, right - sigW - 16f - left).size }
         }
         val block = maxOf(sigH, termsH) + 16f
         val seal = if (sealToPrint(context) != SealChoice.NONE) SEAL_GAP + SEAL_SIZE + SEAL_GAP else 10f
@@ -890,10 +943,10 @@ object InvoiceTemplateKit {
         if (footerLines.isNotEmpty()) {
             PdfRtl.drawText(c, Labels(context).terms, left, y + 12f, paint(fonts, 8.5f, palette.primary, bold = true))
             var fy = y + 27f
-            // Wrapped to the room left of the signature box, three lines each (M76).
+            // Wrapped to the room left of the signature box (M76), as the owner wrote them.
             val termsP = paint(fonts, 9f, palette.muted)
             footerLines.forEach {
-                wrapLines(it, termsP, right - sigW - 16f - left, 3).forEach { line ->
+                paragraphs(it, termsP, right - sigW - 16f - left).forEach { line ->
                     PdfRtl.drawText(c, line, left, fy, termsP)
                     fy += 12f
                 }

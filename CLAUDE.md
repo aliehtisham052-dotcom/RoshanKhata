@@ -119,7 +119,7 @@ page, the seal's time stamps, Google's speech recogniser after the owner's yes).
   A customer card's QR typed by a USB scanner opens that customer.
   **The phone's printed designs run unchanged on the computer**: invoices
   (InvoicePdfExport, InvoiceTemplateKit), business cards (CardTemplates,
-  CardGlyphs, CardLogo) and posters (PosterKit, PosterDesigns, PosterFlat,
+  CardLogo) and posters (PosterKit, PosterDesigns, PosterFlat,
   PosterGlyphs, PosterNewStock, PosterFoot, PosterEmblems (written from the trade icons), PosterWords, PosterMotion, poster3d's Hero,
   CoinFace, SealFace, data's Poster and PosterFields) are COPIED by
   `scripts/gen_desktop_invoice.py`, `gen_desktop_cards.py` and
@@ -230,7 +230,7 @@ leaves an **audit row** with the signed-in name.
   khata "I gave" with the goods as entry_items (stock and statements see it
   as any sale) and an "I got" per payment (cash/bank/cheque/online — a
   split is several); a walk-in's payments are cashbook income with their
-  method, and its lines are counted in stock by `walkInSoldPerProduct`
+  method, and its lines are counted in stock by `walkInSoldPerProductUnit`
   (`Stock.of` is the one call every stock figure makes). `postSale`
   recomputes totals, runs `SaleMath.check` again and writes it all in one
   transaction; `voidSale` bins exactly the rows the sale remembers.

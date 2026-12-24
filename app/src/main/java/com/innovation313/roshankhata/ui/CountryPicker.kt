@@ -187,6 +187,7 @@ object CountryPicker {
 
         fitBars(dialog, root, activity)
         TextFit.relax(root)
+        DialogLife.bind(activity, dialog)
         dialog.show()
         // The page opens on the chosen country when it is far down the list.
         rows.firstOrNull { it.country == current }?.view?.let { chosen ->

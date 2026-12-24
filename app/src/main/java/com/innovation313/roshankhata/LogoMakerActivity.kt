@@ -24,6 +24,7 @@ import com.google.android.material.chip.ChipGroup
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.data.Trade
 import com.innovation313.roshankhata.ui.LogoDesigns
+import com.innovation313.roshankhata.ui.putWhole
 import androidx.annotation.WorkerThread
 import com.innovation313.roshankhata.data.AppScope
 import kotlinx.coroutines.Dispatchers
@@ -98,7 +99,8 @@ class LogoMakerActivity : BaseActivity() {
         findViewById<View>(R.id.btnLogoOthers).setOnClickListener { showStep(edit = false) }
 
         val etName: EditText = findViewById(R.id.etLogoName)
-        etName.setText(name)
+        // The profile's name may be longer than this box takes (R7b-22): shown whole, so typing on does not cut the logo's name.
+        etName.putWhole(name)
         etName.hint = getString(R.string.business_name_hint)
         etName.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -112,7 +114,6 @@ class LogoMakerActivity : BaseActivity() {
             }
         })
 
-        buildShowChips()
         buildColours()
 
         rv = findViewById(R.id.rvLogos)
@@ -146,6 +147,7 @@ class LogoMakerActivity : BaseActivity() {
         findViewById<View>(R.id.logoEdit).visibility = if (edit) View.VISIBLE else View.GONE
         findViewById<View>(R.id.logoUseBar).visibility = if (edit) View.VISIBLE else View.GONE
         if (edit) {
+            buildShowChips()
             findViewById<androidx.core.widget.NestedScrollView>(R.id.logoEdit).scrollTo(0, 0)
             redrawBig(delayMs = 0)
         } else {
@@ -159,20 +161,26 @@ class LogoMakerActivity : BaseActivity() {
         }
     }
 
-    /** Name, Letters and - when an Urdu name is kept - Urdu name. */
+    /** Name, Letters and - when an Urdu name is kept - Urdu name: only those the chosen design answers to (BC-3276). */
     private fun buildShowChips() {
         val group: ChipGroup = findViewById(R.id.cgLogoShow)
-        val options = buildList {
-            add(LogoDesigns.Show.NAME to R.string.logo_show_name)
-            add(LogoDesigns.Show.LETTERS to R.string.logo_show_letters)
-            if (urduName != null) add(LogoDesigns.Show.URDU to R.string.logo_show_urdu)
-        }
-        options.forEach { (which, label) ->
+        val options = LogoDesigns.choices(styles[chosen], urduName)
+        group.setOnCheckedStateChangeListener(null)
+        group.removeAllViews()
+        group.visibility = if (options.isEmpty()) View.GONE else View.VISIBLE
+        // What the design draws when it does not know the kept choice is its first.
+        val now = show.takeIf { it in options } ?: options.firstOrNull()
+        options.forEach { which ->
+            val label = when (which) {
+                LogoDesigns.Show.NAME -> R.string.logo_show_name
+                LogoDesigns.Show.LETTERS -> R.string.logo_show_letters
+                LogoDesigns.Show.URDU -> R.string.logo_show_urdu
+            }
             val chip = layoutInflater.inflate(R.layout.item_rate_list_chip, group, false) as Chip
             chip.id = View.generateViewId()
             chip.text = getString(label)
             chip.tag = which
-            chip.isChecked = which == show
+            chip.isChecked = which == now
             group.addView(chip)
         }
         group.setOnCheckedStateChangeListener { g, ids ->

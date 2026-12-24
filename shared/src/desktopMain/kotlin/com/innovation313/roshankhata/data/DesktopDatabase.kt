@@ -3,6 +3,8 @@ package com.innovation313.roshankhata.data
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.execSQL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
@@ -10,7 +12,7 @@ import java.io.File
 
 /**
  * The computer's book: the same Room database as the phone (KhataDatabase,
- * schema 31), in one SQLite file. SQLite itself comes bundled with the app
+ * its schema number is there), in one SQLite file. SQLite itself comes bundled with the app
  * (BundledSQLiteDriver), so nothing has to be installed on the computer.
  *
  * A new file starts at the current schema. The computer's first books were
@@ -136,19 +138,12 @@ object DesktopDatabase {
     fun open(file: File): KhataDatabase {
         file.parentFile?.mkdirs()
         return Room.databaseBuilder<KhataDatabase>(name = file.absolutePath)
-            .setDriver(BundledSQLiteDriver())
+            .setDriver(ShopDriver(BundledSQLiteDriver()))
             .setQueryCoroutineContext(Dispatchers.IO)
             .addMigrations(*MIGRATIONS)
-            // A larger page cache and temporary tables in memory (21 Oct 2026, the critical review):
-            // SQLite's default 2 MB cache made every balance list read the file again on a laptop's
-            // slow disk. Settings of this connection only; nothing in the file changes.
+            // Run by Room for the first connection of its pool only: what every connection needs is [ShopDriver]'s.
             .addCallback(object : androidx.room.RoomDatabase.Callback() {
                 override fun onOpen(connection: androidx.sqlite.SQLiteConnection) {
-                    runCatching { connection.execSQL("PRAGMA cache_size = -16000") }
-                    runCatching { connection.execSQL("PRAGMA temp_store = MEMORY") }
-                    // FULL (8 Nov 2026 review, L133): in WAL mode NORMAL can lose the last commits when the power goes (load-shedding);
-                    // a shop's sales are worth the extra sync. Per connection, nothing in the file changes.
-                    runCatching { connection.execSQL("PRAGMA synchronous = FULL") }
                     // Units saved as a label ("بوری", "bori") become their key ("bag"), as the phone
                     // does on every open (23 Oct 2026, R02): otherwise stock reads "?" and a product splits.
                     // One read first, then one savepoint kept out of live sync's log (UnitWords.repairStored).
@@ -175,6 +170,34 @@ object DesktopDatabase {
             })
             .build()
     }
+
+    /**
+     * The settings every connection to the book has (23 Dec 2026, R6b-14, BC-3420). Room keeps a pool: one connection that
+     * writes and a few that read, each opened when it is first wanted. Set in onOpen they reached only the first one, a
+     * reader when the app begins by reading; and Room itself sets a WAL connection to `synchronous = NORMAL` after it is
+     * opened, so setting it at the opening is not enough either. This driver sets them at the opening and answers a later
+     * "synchronous = less" with FULL.
+     *
+     * FULL (8 Nov 2026 review, L133): in WAL mode NORMAL can lose the last commits when the power goes (load-shedding); a
+     * shop's sales are worth the extra sync. A larger page cache and temporary tables in memory (21 Oct 2026): SQLite's
+     * default 2 MB made every balance list read the file again on a laptop's slow disk. Nothing in the file changes.
+     */
+    internal class ShopDriver(private val real: SQLiteDriver) : SQLiteDriver {
+        override fun open(fileName: String): SQLiteConnection {
+            val connection = Kept(real.open(fileName))
+            for (sql in EVERY_CONNECTION) runCatching { connection.execSQL(sql) }
+            return connection
+        }
+
+        private class Kept(private val real: SQLiteConnection) : SQLiteConnection by real {
+            override fun prepare(sql: String): SQLiteStatement = real.prepare(if (LESS_SAFE.containsMatchIn(sql)) FULL else sql)
+        }
+    }
+
+    private const val FULL = "PRAGMA synchronous = FULL"
+    private val EVERY_CONNECTION = listOf(FULL, "PRAGMA cache_size = -16000", "PRAGMA temp_store = MEMORY")
+    /** A statement that sets `synchronous` (asking for its value has no "="). */
+    private val LESS_SAFE = Regex("^\\s*PRAGMA\\s+synchronous\\s*=", RegexOption.IGNORE_CASE)
 
     /** Where the book lives: %APPDATA%\Roshan Khata on Windows, ~/.roshankhata elsewhere. */
     fun home(): File {

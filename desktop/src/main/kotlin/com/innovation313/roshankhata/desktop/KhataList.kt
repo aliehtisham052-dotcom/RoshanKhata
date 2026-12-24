@@ -170,7 +170,7 @@ fun KhataInfoRow(
     val c = LocalRoshanColors.current
     val cutoff = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000
     val overdue = shown.count { Money.isPositive(it.balance) && it.lastActivity in 1 until cutoff }
-    val settled = shown.count { Money.isZero(it.balance) }
+    val settled = shown.count { it.isSettled }
     val order = word(sort.word)
     val line = (if (overdue > 0) plural(WP.summary_with_overdue, overdue, order, overdue) else order) wideDot when {
         settled == 0 -> null

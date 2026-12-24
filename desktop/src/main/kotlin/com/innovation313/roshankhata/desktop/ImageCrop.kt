@@ -80,10 +80,10 @@ internal const val CROP_WHOLE = 4
 internal data class CropBox(val l: Float, val t: Float, val r: Float, val b: Float) {
     /** [handle] (0..3: top-left, top-right, bottom-left, bottom-right; [CROP_WHOLE]) moved by [dx], [dy], inside a picture [w] x [h]. */
     fun moved(handle: Int, dx: Float, dy: Float, w: Float, h: Float, min: Float = CROP_MIN): CropBox = when (handle) {
-        0 -> copy(l = (l + dx).coerceIn(0f, r - min), t = (t + dy).coerceIn(0f, b - min))
-        1 -> copy(r = (r + dx).coerceIn(l + min, w), t = (t + dy).coerceIn(0f, b - min))
-        2 -> copy(l = (l + dx).coerceIn(0f, r - min), b = (b + dy).coerceIn(t + min, h))
-        3 -> copy(r = (r + dx).coerceIn(l + min, w), b = (b + dy).coerceIn(t + min, h))
+        0 -> copy(l = near(l + dx, r, min), t = near(t + dy, b, min))
+        1 -> copy(r = far(r + dx, l, w, min), t = near(t + dy, b, min))
+        2 -> copy(l = near(l + dx, r, min), b = far(b + dy, t, h, min))
+        3 -> copy(r = far(r + dx, l, w, min), b = far(b + dy, t, h, min))
         CROP_WHOLE -> {
             val mx = dx.coerceIn(-l, w - r)
             val my = dy.coerceIn(-t, h - b)
@@ -91,6 +91,11 @@ internal data class CropBox(val l: Float, val t: Float, val r: Float, val b: Flo
         }
         else -> this
     }
+
+    // A box or a picture under [min] at the edge has no room to be smaller (23 Dec 2026, R6b-56): it stands, where the
+    // empty range threw out of the drag.
+    private fun near(v: Float, far: Float, min: Float) = v.coerceIn(0f, (far - min).coerceAtLeast(0f))
+    private fun far(v: Float, near: Float, most: Float, min: Float) = v.coerceIn((near + min).coerceAtMost(most), most)
 
     /** What the pointer at ([x], [y]) takes hold of, the picture drawn at [scale]: a corner within [reach], else the box, else -1. */
     fun hit(x: Float, y: Float, scale: Float, reach: Float): Int {

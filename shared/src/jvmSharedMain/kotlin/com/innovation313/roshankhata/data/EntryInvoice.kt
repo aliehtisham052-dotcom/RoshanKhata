@@ -64,6 +64,21 @@ object EntryInvoice {
     private fun qty(q: Double?): Double = q?.takeIf { it > 0 } ?: 1.0
 
     private fun divide(total: BigDecimal, q: Double): Double =
-        // Never fewer than two places, and the shop's own when it has more (KWD: 3): a rate is a price, not a total.
-        total.divide(BigDecimal.valueOf(q), maxOf(2, LineMath.scale()), RoundingMode.HALF_UP).toDouble()
+        // A derived rate keeps six places, as a cost's does ([Cost.RATE_DECIMALS], BC-3054): 10,000 for 300 kg at 33.33 was 9,999.
+        total.divide(BigDecimal.valueOf(q), Cost.RATE_DECIMALS, RoundingMode.HALF_UP).toDouble()
+
+    /**
+     * [start] (a new invoice from [entry]) brought to what the khata sale came to (BC-3054), as the debit note is (RK-016): goods of
+     * 1,000 written at an agreed 900 opened at 1,000 and nothing said so. Less than the goods is a discount; more is an added line
+     * named [adjustLabel]. With a line whose rate is not known (0, for the owner to fill) nothing is added: the rest is its price.
+     */
+    fun agreed(start: Invoice, entry: LedgerEntry, items: List<EntryItem>, rows: List<InvoiceItem>, adjustLabel: String): Invoice {
+        val gap = LineMath.round(entry.amount - InvoiceMath.subtotalOf(rows))
+        val rateOpen = rows.count { it.rate == 0.0 } > items.count { it.isBonus || it.rate == 0.0 }
+        return when {
+            Money.isNegative(gap) -> start.copy(discountAmount = -gap)
+            Money.isPositive(gap) && !rateOpen -> start.copy(additionalChargeLabel = adjustLabel, additionalChargeAmount = gap)
+            else -> start
+        }
+    }
 }

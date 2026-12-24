@@ -143,7 +143,8 @@ object StatementDetails {
             if (text(etWallet).isNotEmpty()) BusinessProfile.setBankJazzCash(activity, text(etWallet))
             if (text(etPhone).isNotEmpty()) BusinessProfile.setBusinessPhone(activity, text(etPhone))
             if (text(etAddress).isNotEmpty()) BusinessProfile.setBusinessAddress(activity, text(etAddress))
-            if (changed.isNotEmpty()) AppScope.launch { dao.log(AuditAction.SHOP_DETAILS, Access.userName, detail = changed) }
+            // As the profile's own Save does: the row is best effort, the details are kept either way.
+            if (changed.isNotEmpty()) AppScope.launch { runCatching { dao.log(AuditAction.SHOP_DETAILS, Access.userName, detail = changed) } }
         }
 
         val scroll = ScrollView(activity).apply { addView(body) }
@@ -173,19 +174,25 @@ object StatementDetails {
             )
         }
 
-        var warned = false
+        // The very numbers already warned about, as the profile remembers them (23 Dec 2026, R5a-30): another wrong one is warned about too.
+        var doubtSaid: String? = null
         FormGuard.onSave(dialog) {
             if (all().all { text(it).isEmpty() }) {
                 note.setText(R.string.stmt_add_nothing)
                 note.visibility = View.VISIBLE
                 return@onSave false
             }
-            val problems = buildList {
-                if (ProfileChecks.ibanLooksWrong(text(etIban), pakistani)) add(activity.getString(R.string.bp_iban_bad))
-                if (ProfileChecks.mobileLooksWrong(text(etWallet), pakistani)) add(activity.getString(R.string.bp_mobile_bad))
-            }
-            if (problems.isNotEmpty() && !warned) {
-                warned = true
+            // Marked on the box itself: the line below says "the box marked above" (R5a-31).
+            val doubts = listOfNotNull(
+                etIban?.takeIf { ProfileChecks.ibanLooksWrong(text(it), pakistani) }?.let { it to activity.getString(R.string.bp_iban_bad) },
+                etWallet?.takeIf { ProfileChecks.mobileLooksWrong(text(it), pakistani) }?.let { it to activity.getString(R.string.bp_mobile_bad) }
+            )
+            val problems = doubts.map { it.second }
+            val seen = text(etIban) + "|" + text(etWallet)
+            if (doubts.isNotEmpty() && doubtSaid != seen) {
+                doubtSaid = seen
+                doubts.forEach { (box, why) -> box.error = why }
+                doubts.first().first.requestFocus()
                 note.text = (problems + activity.getString(R.string.stmt_add_check_then_save)).joinToString("\n")
                 note.visibility = View.VISIBLE
                 return@onSave false

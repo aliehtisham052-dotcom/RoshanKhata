@@ -15,6 +15,22 @@ object DeviceClock {
     fun elapsed(last: Long, now: Long): Long = if (last > now) Long.MAX_VALUE else now - last
 
     /**
+     * Which of [all] go so that [keep] stay, by when each was written; never [made], the one just written: with the clock
+     * behind it is by its time the oldest of all, and it was deleted the moment it was made (23 Dec 2026, BC-3019).
+     */
+    fun <T> beyond(all: List<T>, made: T, keep: Int, at: (T) -> Long): List<T> =
+        all.filter { it != made }.sortedByDescending(at).drop((keep - 1).coerceAtLeast(0))
+
+    /** A clock is put right by a little all day long: this much in the future is only that. */
+    private const val SLACK_MS = 10L * 60 * 1000
+
+    /**
+     * [elapsed] for a wait counted in seconds or minutes (23 Dec 2026, BC-3011): a [last] a few minutes ahead is a clock
+     * nudged into place, so just now; one further ahead was stamped by a clock that ran wrong, and the wait is over.
+     */
+    fun since(last: Long, now: Long): Long = if (last > now && last - now <= SLACK_MS) 0L else elapsed(last, now)
+
+    /**
      * The moment the recycle bin counts its days from: [now], but never later than a day after the book's own newest
      * entry ([newestEntry], 0 = none). A clock years ahead would otherwise put everything past its 30 days at once.
      */

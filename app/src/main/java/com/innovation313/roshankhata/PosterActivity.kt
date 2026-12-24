@@ -1949,6 +1949,8 @@ class PosterActivity : BaseActivity() {
             motionView.show(fit.motion)
             // A line longer than its panel ends in "…" on the poster: said under the box, not found out after sending.
             tilMessage.helperText = if (fit.messageCut) getString(R.string.too_long_not_printed) else null
+            findViewById<TextInputLayout>(R.id.tilTitle).helperText = if (fit.titleCut) getString(R.string.too_long_not_printed) else null
+            findViewById<TextView>(R.id.tvPosterAddressCut).visibility = if (fit.addressCut) View.VISIBLE else View.GONE
             if (fit.hero != heroPlace) { heroPlace = fit.hero; placeHero() }
             shown = bmp
             liveDrawn = true
@@ -1958,7 +1960,8 @@ class PosterActivity : BaseActivity() {
 
     private fun sharePoster(toWhatsApp: Boolean) {
         if (shopName().isBlank()) { showStep(3); return }
-        if (occasion == PosterOccasion.CUSTOM && etTitle.text.isNullOrBlank()) {
+        // Every design, not the Announcement alone (R7a-11): a cleared heading left the poster with an empty head.
+        if (etTitle.text.isNullOrBlank()) {
             showStep(2)
             findViewById<TextInputLayout>(R.id.tilTitle).error = getString(R.string.poster_heading_needed)
             etTitle.requestFocus()
@@ -1999,10 +2002,8 @@ class PosterActivity : BaseActivity() {
         val bmp = stillPicture(ctx) ?: return null
         return withContext(Dispatchers.Default) {
             try {
-                val dir = File(cacheDir, "posters").apply { mkdirs() }
-                val f = File(dir, "poster.png")
-                FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                f
+                com.innovation313.roshankhata.ui.ShareFiles.fresh(this@PosterActivity, "posters", "poster.png")
+                    .also { com.innovation313.roshankhata.ui.ShareFiles.png(bmp, it) }
             } catch (e: Exception) {
                 null
             } finally {
@@ -2064,7 +2065,9 @@ class PosterActivity : BaseActivity() {
         return try {
             val inp = input(placeholder = false).copy(hero = null, heroOverlay = stage != null)
             val (base, fit) = withContext(Dispatchers.Default) { PosterImage.draw(ctx, inp) }
-            val out = File(File(cacheDir, "posters").apply { mkdirs() }, "poster.mp4")
+            // Cancel pressed while the still under it was being drawn: there was no job yet to stop (R7a-12).
+            if (cancelled) { base.recycle(); return null }
+            val out = com.innovation313.roshankhata.ui.ShareFiles.fresh(this, "posters", "poster.mp4")
             var made = false
             val job = lifecycleScope.launch {
                 // Caught here: an encoder that refuses must not take the screen down

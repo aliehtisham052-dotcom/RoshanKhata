@@ -11,8 +11,8 @@ import java.util.TimeZone
  *
  * [shortLabel] is what fits under a bar on a phone ("Oct"); [fullLabel] is what
  * the reader needs when they tap it and two Octobers could be meant ("Oct 2025").
- * Month names stay in English like every other date in this app, so a date read
- * on the ledger and a date read on the chart are the same word.
+ * Month names are the app's own words ([DateWords]), so a date read on the
+ * ledger and a date read on the chart are the same word.
  */
 data class MonthSale(
     val shortLabel: String,

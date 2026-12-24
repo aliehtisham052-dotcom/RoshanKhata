@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +31,6 @@ import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.AdjustReason
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.Product
-import com.innovation313.roshankhata.data.Stock
 import com.innovation313.roshankhata.data.StockAdjust
 import com.innovation313.roshankhata.data.Valuation
 import com.innovation313.roshankhata.screens.CountDraft
@@ -64,7 +64,7 @@ fun InventoryPane(
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
-    var sending by remember { mutableStateOf(false) }
+    var sending by rememberSaveable { mutableStateOf(false) }
     var state by remember { mutableStateOf<LoadState<Valuation>>(LoadState.Reading) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(reload, tick) {
@@ -79,8 +79,8 @@ fun InventoryPane(
     val correctionRows by remember(tick, most) { dao.observeAdjustments(most + 1) }.collectAsState(emptyList())
     val corrections = correctionRows.take(most)
     val moreCorrections = correctionRows.size > most
-    var counting by remember { mutableStateOf<CountDraft?>(null) }
-    var adjusting by remember { mutableStateOf(false) }
+    var counting by rememberSaveable { mutableStateOf<CountDraft?>(null) }
+    var adjusting by rememberSaveable { mutableStateOf(false) }
     var told by remember { mutableStateOf<String?>(null) }
     var toldBad by remember { mutableStateOf(false) }
     fun say(what: String, bad: Boolean = false) { told = what; toldBad = bad }
@@ -90,23 +90,25 @@ fun InventoryPane(
     var showCorrections by remember { mutableStateOf(false) }
     // A cashier's count, correction or transfer waits for a manager's PIN, as the rest of the counter does
     // (23 Oct 2026, the review: they were refused flatly); who gave it goes to the DAO as allowedBy.
-    var stockBy by remember { mutableStateOf<String?>(null) }
+    var stockBy by rememberSaveable { mutableStateOf<String?>(null) }
 
     counting?.let { draft ->
         // Closed only once the count is in the book (RK-085: a locked file closed it with "0 saved", and 180 shelves were
         // counted for nothing); Esc asks first, and nothing closes it while it writes.
         var problem by remember(draft) { mutableStateOf<String?>(null) }
-        val opened = remember(draft) { draft.snapshot() }
+        val opened = rememberSaveable(draft) { draft.snapshot() }
         val close = { if (!draft.saving) counting = null }
+        // What the till sells while the shelves are counted (BC-3422).
+        LaunchedEffect(draft) { draft.follow(dao) }
         AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), dirty = { !draft.saving && draft.snapshot() != opened },
             title = word(W.stock_count_title), state = rememberDialogState(width = fitW(640.dp), height = fitH(760.dp))) {
             DialogFrame(word(W.stock_count_title), onClose = close, scroll = false, footerStart = { problem?.let { StatusText(it, bad = true) } }, footer = {}) {
-                StockCountForm(draft, onCancel = close, onSave = {
+                StockCountForm(draft, onCancel = guardedClose(close), onSave = {
                     if (!draft.saving) {
                         draft.saving = true
                         problem = null
                         scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { dao.recordCount(draft.counts(), draft.note.trim().ifBlank { null }, allowedBy = stockBy) } }
+                            withContext(Dispatchers.IO) { runCatching { dao.recordCount(draft.counts(), draft.note.trim().ifBlank { null }, allowedBy = stockBy, movedThen = draft.movedThen()) } }
                                 .onSuccess { n ->
                                     say(words.plural(com.innovation313.roshankhata.words.WP.stock_count_saved, n, n))
                                     counting = null; tick++; onChanged()
@@ -125,7 +127,10 @@ fun InventoryPane(
         FluentButton(word(W.stock_count_title), {
             Gates.needBy(Access.Permission.STOCK_ADJUST) { by ->
                 stockBy = by
-                scope.launch { counting = CountDraft(withContext(Dispatchers.IO) { Stock.of(dao) }) }
+                scope.launch {
+                    val read = loadOrFail("Stock count") { withContext(Dispatchers.IO) { CountDraft.open(dao) } }
+                    if (read is LoadState.Ready) counting = read.value else say(words.text(W.read_failed), bad = true)
+                }
             }
         }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
         FluentButton(word(W.stock_adjust), { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> stockBy = by; adjusting = true } }, kind = ButtonKind.STANDARD, icon = "ic_edit")
@@ -148,12 +153,18 @@ fun InventoryPane(
             if (corrections.isNotEmpty()) FluentPill(word(W.stock_adjustments) + " (" + corrections.size + (if (moreCorrections) "+" else "") + ")", showCorrections) { showCorrections = true }
         }
         if (showCorrections) ListCard(Modifier.weight(1f)) {
-            val names = (v?.rows ?: emptyList()).associate { it.productId to it.name }
+            // A product deleted since has its name still in its row (23 Dec 2026, R6b-08: "57" stood for it).
+            val live = (v?.rows ?: emptyList()).associate { it.productId to it.name }
+            val unnamed = if (v == null) emptyList() else corrections.map { it.productId }.distinct().filter { it !in live }
+            val gone by androidx.compose.runtime.produceState(emptyMap<Long, String>(), unnamed) {
+                value = withContext(Dispatchers.IO) { runCatching { unnamed.mapNotNull { id -> dao.productById(id)?.let { id to it.name } }.toMap() }.getOrDefault(emptyMap()) }
+            }
+            val names = live + gone
             ListBox(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(corrections, key = { it.id }) { a ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(Format.dateTime(a.timestamp), Modifier.width(textWide(130, 2f).dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
-                        Text(names[a.productId] ?: a.productId.toString(), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(names[a.productId] ?: "–", Modifier.weight(1f), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(reasonWord(a.reason) dot a.note, Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text((if (a.quantity > 0) "+" else "") + Calc.trim(a.quantity) + (com.innovation313.roshankhata.data.UnitWords.label(a.unit).let { u -> if (u.isEmpty()) "" else " $u" }), color = if (a.quantity < 0) c.owedToMe else c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
@@ -229,10 +240,10 @@ private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClos
         }
     }
     var query by remember { mutableStateOf("") }
-    var chosen by remember { mutableStateOf<Product?>(null) }
-    var qty by remember { mutableStateOf("") }
-    var reason by remember { mutableStateOf(AdjustReason.DAMAGE) }
-    var note by remember { mutableStateOf("") }
+    var chosen by rememberSaveable { mutableStateOf<Product?>(null) }
+    var qty by rememberSaveable { mutableStateOf("") }
+    var reason by rememberSaveable { mutableStateOf(AdjustReason.DAMAGE) }
+    var note by rememberSaveable { mutableStateOf("") }
     val title = word(W.stock_adjust)
     val typed = Calc.evalPad(qty)
     val amount = typed?.takeIf { it != 0.0 }?.let { StockAdjust.signed(reason, it) }
@@ -301,7 +312,7 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
     val scope = rememberSaveScope()
     val others = remember { businesses.list().filter { it.id != activeBusiness } }
     fun nameOf(b: Businesses.Business) = b.name?.takeIf { it.isNotBlank() } ?: words.text(W.app_name) + " " + b.id
-    var to by remember { mutableStateOf(others.firstOrNull()) }
+    var to by rememberSaveable { mutableStateOf(others.firstOrNull()) }
     var products by remember { mutableStateOf<List<Product>>(emptyList()) }
     var onHand by remember { mutableStateOf<Map<Long, Double?>>(emptyMap()) }
     var again by remember { mutableStateOf(0) }
@@ -315,7 +326,7 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
         }
     }
     var query by remember { mutableStateOf("") }
-    val lines = remember { androidx.compose.runtime.mutableStateListOf<Pair<Product, androidx.compose.runtime.MutableState<String>>>() }
+    val lines = rememberSaveable { androidx.compose.runtime.mutableStateListOf<Pair<Product, androidx.compose.runtime.MutableState<String>>>() }
     var problem by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val ready = to != null && lines.isNotEmpty() && lines.all { (Calc.evalAmount(it.second.value) ?: 0.0) > 0.0 } && !busy

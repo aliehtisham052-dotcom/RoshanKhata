@@ -311,6 +311,32 @@ object DailyCopies {
         if (!behind) labelled.filter { it != target }.drop(KEEP_LABELLED - (if (label != null) 1 else 0)).forEach { it.delete() }
     }
 
+    private const val REBUILT = "rebuilt.mark"
+
+    /** The book was damaged and rebuilt from a copy: remembered in [own], this computer's folder, past a restart ([setAsideNewer]). */
+    fun bookRebuilt(own: File) { runCatching { own.mkdirs(); File(own, REBUILT).writeText("1") } }
+
+    /**
+     * The first copy to go to the outside folder [dir] after a rebuild (R6a-20, BC-3312): today's copy there may be the only
+     * one of the book as it stood before the damage, and the older book was written over it. It is kept under a safety copy's
+     * name, where Daily copies lists it; the mark goes once a copy of this book stands there (makeOutside). False: the folder did not answer, so nothing is written there now.
+     */
+    internal suspend fun setAsideNewer(dir: File, own: File, now: Long = System.currentTimeMillis()): Boolean = withContext(Dispatchers.IO) {
+        val mark = File(own, REBUILT)
+        if (!mark.isFile) return@withContext true
+        try {
+            lockOf(dir).withLock {
+                onFolder(dir, OUTSIDE_MS) {
+                    val today = File(dir, dayText(now) + ".txt")
+                    if (today.isFile) java.nio.file.Files.move(today.toPath(), File(dir, dayText(now) + "-before-restore-$now.txt").toPath())
+                    true
+                }
+            } ?: false
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) { DeskKit.note("Outside copy set aside", e); false }
+    }
+
     /**
      * Today's copy in the owner's outside folder ([outside]: a USB stick, Google Drive for Desktop), rewritten: locked
      * with the backup password BY DEFAULT (D14, 25 Nov 2026; before it, only when one was set) — this copy leaves the
@@ -321,7 +347,12 @@ object DailyCopies {
      * for days to protect a file that was already open; the password card says "set a password" meanwhile. The owner's
      * switch for files turns the lock off, then the copy is plain as before. The hint travels in the file's header.
      */
-    suspend fun makeOutside(dao: KhataDao, settings: FileShopSettings, dir: File): File? {
+    suspend fun makeOutside(dao: KhataDao, settings: FileShopSettings, dir: File, own: File): File? {
+        if (!setAsideNewer(dir, own)) return null
+        return writeOutside(dao, settings, dir)?.also { File(own, REBUILT).delete() }
+    }
+
+    private suspend fun writeOutside(dao: KhataDao, settings: FileShopSettings, dir: File): File? {
         val plan = withContext(Dispatchers.IO) { DeskBackupPassword.plan(com.innovation313.roshankhata.data.BackupProtection.Way.OUTSIDE_FOLDER) }
         return when (plan) {
             com.innovation313.roshankhata.data.BackupProtection.Plan.Plain,

@@ -37,7 +37,7 @@
     <string name="waris_caution">من يحمل البطاقة يستطيع الطلب. لا تعطها إلا لمن تثق به.</string>
     <string name="waris_heir_to_note">إذا سمّاك أحدهم وارثًا له، فامسح البطاقة التي أعطاك إياها.</string>
     <string name="waris_my_heirs">ورثتي</string>
-    <string name="waris_off_note">مفتاح الوارث متوقف. دفترك موجود على هذا الهاتف وفي نسخك الاحتياطية فقط.</string>
+    <string name="waris_off_note">مفتاح الوارث متوقف. لا تُحفظ أي نسخة من دفترك لوريث.</string>
     <string name="waris_turn_on">تشغيل</string>
     <string name="waris_turn_on_body">ستُحفظ نسخة مقفلة من دفترك على خوادم الترحيل لدى Innovation 313 على الإنترنت. لا أحد هناك يستطيع فتحها: فقط هاتف الوارث الذي تسميه، وبعد مدة الانتظار. رموز PIN الخاصة بك ليست فيها أبدًا.</string>
     <string name="waris_add_heir">إضافة وارث</string>
@@ -309,6 +309,8 @@
     <string name="empty_bin_confirm">سيُحذف كل ما في السلة نهائيًا. لا يمكن التراجع.</string>
     <string name="bin_kind_scheme">عرض شركة</string>
     <string name="bin_restore_gone">تعذّرت الاستعادة: تمت استعادته من قبل أو أُزيل.</string>
+    <string name="entry_edit_in_bin">لم يُحفظ: هذا القيد في سلة المحذوفات. استعده أولًا.</string>
+    <string name="bin_purge_gone">لم يعد في سلة المحذوفات: تمت استعادته من قبل أو أُزيل.</string>
     <string name="bin_restore_cash_confirm">استعادة قيد دفتر النقد هذا؟ سيُحتسب مجددًا في دفتر النقد والدرج.</string>
     <string name="bin_restore_cheque_confirm">استعادة هذا الشيك؟ سيعود بالحالة التي كان عليها.</string>
     <string name="bin_restore_cheque_blocked">كان هذا الشيك قد صُرف والدفعة التي سجّلها لم تعد في الدفتر، لذا لا يمكن استعادته. استعد تلك الدفعة أولًا.</string>
@@ -320,6 +322,7 @@
     <string name="delete_entry_forever_confirm">حذف %1$s نهائيًا؟ لا يمكن التراجع.</string>
     <string name="deleted_forever_done">تم الحذف نهائيًا.</string>
     <string name="delete_forever">حذف نهائي</string>
+    <string name="deleting_now">جارٍ الحذف…</string>
     <string name="bin_emptied">أُفرغت السلة</string>
 
     <string name="delete">حذف</string>
@@ -615,6 +618,7 @@
 
     <string name="limit_warning_title">سيتجاوز هذا حد ائتمانه</string>
     <string name="limit_warning_message">على %1$s حاليًا %2$s.\n\nهذا القيد بمبلغ %3$s يوصله إلى %4$s، وهو فوق حد %5$s الذي عيّنته.\n\nيمكنك المتابعة — هذا تحذير فقط.</string>
+    <string name="limit_warning_message_credit">على المتجر الآن لـ %1$s مبلغ %2$s.\n\nبعد هذا القيد بمبلغ %3$s يصبح عليه للمتجر %4$s، وهو فوق حد %5$s الذي عيّنته.\n\nيمكنك المتابعة — هذا تحذير فقط.</string>
     <string name="proceed_anyway">متابعة</string>
 
     <string name="report">تقرير</string>
@@ -727,6 +731,7 @@
     <string name="record_payment_help">يقيد هذا قيدًا واحدًا في دفتر %1$s يخفض ما عليه. لا يُحسب مرتين.</string>
     <string name="payment_recorded">سُجلت الدفعة وقُيدت في الدفتر</string>
     <string name="plan_closed_msg">عُلمت الخطة مكتملة</string>
+    <string name="plan_changed_meanwhile">لم يُحفظ: تغيّرت هذه الخطة أو حُذفت في هذه الأثناء.</string>
     <string name="plan_overpay_warning">هذه الدفعة أكبر من المتبقي على الخطة (%1$s). ستُقيد كاملة في الدفتر — راجع المبلغ قبل الحفظ.</string>
     <string name="plan_note_prefix">دفعة قسط</string>
     <string name="plan_deleted">حُذفت الخطة. الدفعات المقيدة في الدفتر تبقى — المال قُبض فعلًا.</string>
@@ -741,11 +746,12 @@
     <string name="more_title">المزيد</string>
     <string name="businesses_title">أنشطتك التجارية</string>
     <string name="businesses_subtitle">لكل نشاط تجاري دفتر حسابات منفصل خاص به</string>
+    <string name="switch_saving_copies">تُحفظ آخر نسخ هذا المتجر، ثم يُفتح الآخر. قد يستغرق ذلك دقيقة مع ذاكرة USB بطيئة.</string>
     <string name="business_add">إضافة نشاط تجاري</string>
     <string name="business_rename">إعادة تسمية النشاط التجاري</string>
     <string name="business_delete">حذف النشاط التجاري</string>
     <string name="business_delete_confirm_title">حذف %1$s؟</string>
-    <string name="business_delete_confirm_body">عدد العملاء والمورّدين %1$d، الرصيد %2$s. سيُحذف نهائيًا من هذا الهاتف كل قيد وصورة وفاتورة في هذا النشاط. النسخة الاحتياطية على درايف، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
+    <string name="business_delete_confirm_body">عدد العملاء والمورّدين %1$d، الرصيد %2$s. سيُحذف نهائيًا من هذا الهاتف كل قيد وصورة وفاتورة في هذا النشاط، ونسخه اليومية والنسخ الاحتياطية المحفوظة داخل التطبيق. النسخة الاحتياطية على درايف، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
     <string name="business_delete_confirm_body_pc">عدد العملاء والمورّدين %1$d، الرصيد %2$s. سيُحذف نهائيًا من هذا الحاسوب كل قيد وصورة وفاتورة في هذا النشاط، ونسخه اليومية. النسخ في المجلد المختار (ذاكرة USB أو درايف)، إن وُجدت، تبقى كما هي. لا يمكن التراجع.</string>
     <string name="business_delete_type_hint">اكتب «%1$s» للتأكيد</string>
     <string name="business_delete_done">تم حذف %1$s</string>
@@ -843,7 +849,6 @@
     <string name="bill_date">تاريخ الفاتورة</string>
     <string name="bill_due_date">استحقاق الدفع (اختياري)</string>
     <string name="bill_paid_cash">مدفوعة نقدًا عند التسليم</string>
-    <string name="bill_paid_cash_help">فعّله فقط إن دفعت فورًا. وإلا ذهب المبلغ على حسابهم في دفترك، وهو ما عليك لهم.</string>
     <string name="bill_credit_note">سيضيف هذا %1$s إلى ما عليك لـ %2$s، كقيد واحد في دفترك.</string>
 
     <string name="bill_items_title">ما كان في التسليم</string>
@@ -1081,7 +1086,7 @@
     <string name="report_kind_other">شيء آخر</string>
 
     <string name="report_describe">ماذا حدث؟</string>
-    <string name="report_describe_help">اكتب بالعربية أو الإنجليزية \u2014 أيهما أسهل. ماذا كنت تفعل حين حدث الخلل؟</string>
+    <string name="report_describe_help">اكتب بأي لغة تسهل عليك. ماذا كنت تفعل حين حدث الخلل؟</string>
     <string name="report_hint">ما الذي حدث؟</string>
     <string name="report_send">إرسال البلاغ</string>
     <string name="report_email_note">سيفتح هذا تطبيق بريدك. إن لم يكن لديك بريد، فاكتب إلى innovation313.support@gmail.com من أي هاتف.</string>
@@ -1397,6 +1402,7 @@
     <string name="alias_deleted">حُذفت الكلمة.</string>
     <string name="alias_delete_failed">تعذّر حذف الكلمة. حاول مرة أخرى.</string>
     <string name="alias_clear_title">حذف كل الكلمات؟</string>
+    <string name="alias_clear_all">نسيان كل الكلمات</string>
     <string name="alias_clear_body">تُنسى كل كلمة في هذه القائمة. يبقى عملاؤك وقيودك كما هي.</string>
     <string name="alias_cleared">حُذفت كل الكلمات.</string>
     <string name="hudhud_you_asked">سألت: “%1$s”</string>
@@ -1724,7 +1730,7 @@
     <string name="faq_q_restore">غيّرت هاتفي. كيف أستعيد دفتري؟</string>
     <string name="faq_a_restore">ثبّت روشن كهاتا على الهاتف الجديد، افتح النسخ الاحتياطي والاستعادة، اضغط استعادة، وسجّل الدخول بنفس حساب جوجل. يسأل التطبيق درايف عن المتاجر الموجودة ويعرضها بالاسم — يمكنك استعادة واحد أو كلها. ما أُدخل بعد آخر نسخة احتياطية ليس فيها.</string>
     <string name="faq_q_business">لدي متجران. هل يمكنني الاحتفاظ بكليهما في التطبيق؟</string>
-    <string name="faq_a_business">نعم. اضغط على اسم متجرك أعلى الشاشة الرئيسية، ثم إضافة نشاط تجاري. لكل متجر دفتر منفصل تمامًا — عملاء وقيود وصور منفصلة — ولكل منها نسخة احتياطية خاصة. اضغط على الاسم للتبديل. اضغط مطولاً لمزيد من الخيارات — إعادة التسمية أو الحذف.</string>
+    <string name="faq_a_business">نعم. اضغط على اسم متجرك أعلى الشاشة الرئيسية، ثم متجر جديد، ثم إضافة نشاط تجاري. لكل متجر دفتر منفصل تمامًا — عملاء وقيود وصور منفصلة — ولكل منها نسخة احتياطية خاصة. اضغط على الاسم للتبديل. اضغط مطولاً لمزيد من الخيارات — إعادة التسمية أو الحذف.</string>
     <string name="faq_q_snapshot">حدث خطأ ما اليوم. هل يمكنني العودة إلى الأمس؟</string>
     <string name="faq_a_snapshot">نعم. يحتفظ التطبيق بنسخة من دفتر كل متجر يوميًا، لآخر سبعة أيام. افتح النسخ الاحتياطي والاستعادة ← النسخ اليومية واختر يومًا. تُحفظ حالة اليوم أولاً، لذا يمكن التراجع عن هذا أيضًا.</string>
     <string name="faq_q_lock">كيف أمنع الآخرين من رؤية دفتري؟</string>
@@ -1832,7 +1838,7 @@
     <string name="inventory_subtitle">ما على الرف، وكم يساوي</string>
     <string name="po_subtitle">ما طلبته من المورّدين، وما وصل</string>
     <string name="products_note">هذه الأرقام تحسب فقط القيود المرتبطة بمنتج. اربط ما كُتب سابقاً بالزر أدناه.</string>
-    <string name="no_products">لا توجد منتجات بعد. اضغط «إضافة منتج»، أو اربط قيودك السابقة أدناه، أو سيظهر منتج أول مرة تسمّيه في فاتورة.</string>
+    <string name="no_products">لا توجد منتجات بعد. اضغط «إضافة منتج»، أو اضغط «اربط القيود السابقة بالمنتجات»، أو سيظهر منتج أول مرة تسمّيه في فاتورة.</string>
     <string name="link_goods">اربط القيود السابقة بالمنتجات</string>
     <string name="link_goods_explain">يقرأ هذا أسماء المنتجات المكتوبة أصلاً في فواتيرك وقيودك، ويُنشئ منتجاً لكل اسم.\n\nما لن يفعله: لن يغيّر اسماً كتبته أبداً، ولن يستبدل منتجاً اخترته بنفسك. يجري في خطوة واحدة — إما كله أو لا شيء — وتشغيله مرة أخرى لا يفعل شيئاً.</string>
     <string name="link_goods_go">اربطها</string>
@@ -1863,6 +1869,7 @@
     <string name="duplicate_merge_go">دمج</string>
     <string name="duplicate_merge_done">تم الدمج في %1$s.</string>
     <string name="duplicate_merge_failed">تعذّر الدمج. دفترك كما هو دون تغيير.</string>
+    <string name="duplicate_merge_some">تم دمج %1$d من %2$d في %3$s. بقيت السجلات الأخرى كما هي.</string>
     <string name="duplicate_not_duplicate">ليس مكررًا</string>
     <string name="duplicate_dismissed">لن يُقترح مرة أخرى ما لم يتغيّر شيء.</string>
     <string name="stock_no_movement">لا حركة بعد</string>
@@ -2670,7 +2677,7 @@
     <string name="backup_saved_flash">تم النسخ الاحتياطي ✓</string>
     <!-- Helper's read-only phone (3 Oct 2026) -->
     <string name="viewer_title">هاتف المساعد</string>
-    <string name="viewer_subtitle">هاتف واحد يكتب الدفتر. الهواتف الأخرى تعرضه فقط.</string>
+    <string name="viewer_subtitle">هاتف المساعد يعرض الدفتر فقط، ولا يكتب فيه.</string>
     <string name="viewer_on_note">هذا الهاتف يعرض دفتر المالك فقط. لا يمكن هنا إضافة شيء أو تغييره أو حذفه، ولا يأخذ نسخة احتياطية أبدًا. خذ نسخة جديدة كل صباح.</string>
     <string name="viewer_refresh">أحضر أحدث نسخة من Drive</string>
     <string name="viewer_refresh_file">افتح أحدث ملف من المالك</string>
@@ -3711,6 +3718,7 @@
     <string name="import_csv_go">أضفهم</string>
     <string name="import_csv_done">تمت إضافة العملاء: %1$d</string>
     <string name="import_csv_empty">تعذّر قراءة أي عميل من هذا الملف. يجب أن يحتوي على عمود للأسماء على الأقل.</string>
+    <string name="import_csv_not_read">تعذّرت قراءة الملف، فلم يُستورد شيء. حاول مرة أخرى.</string>
     <string name="import_csv_too_big">هذا الملف أكبر من أن يُقرأ على الهاتف (أكثر من 16 MB). قسّمه إلى ملفات أصغر، أو استورده على الحاسوب.</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
@@ -4046,6 +4054,7 @@
     <string name="restore_loss_intro">هذه موجودة في هذا الدفتر وليست في النسخة. ستزول بعد الاستعادة:</string>
     <string name="restore_loss_entries">القيود: %1$d</string>
     <string name="restore_loss_changed">قيود عُدّلت أو حُذفت هنا بعد النسخة: %1$d</string>
+    <string name="restore_loss_edited">سجلات أخرى صُحّحت أو حُذفت أو أُلغيت هنا بعد النسخة (دفتر النقد، المبيعات، الشيكات، الفواتير، الأسعار، العملاء): %1$d</string>
     <string name="restore_loss_sales">مبيعات الكاشير: %1$d</string>
     <string name="restore_loss_returns">المرتجعات: %1$d</string>
     <string name="restore_loss_cash">صفوف دفتر النقد: %1$d</string>
@@ -4053,7 +4062,8 @@
     <string name="restore_loss_bills">فواتير الموردين: %1$d</string>
     <string name="restore_loss_invoices">الفواتير: %1$d</string>
     <string name="restore_loss_parties">العملاء والموردون: %1$d</string>
-    <string name="restore_loss_other">جرد المخزون وإقفال الأيام والورديات والنقاط والطلبات والإلغاءات التي تمت هنا بعد النسخة: %1$d</string>
+    <string name="restore_loss_wages">دفعات الرواتب وسجلات الحضور: %1$d</string>
+    <string name="restore_loss_other">سجلات أخرى أُنشئت هنا بعد النسخة (جرد المخزون، إقفال اليوم، الورديات، النقاط، الطلبات، المنتجات، الموظفون، الإعدادات): %1$d</string>
     <string name="restore_loss_newest">الأحدث هنا: %1$s · الأحدث في النسخة: %2$s</string>
     <string name="restore_loss_kept">يُحفظ هذا الدفتر في النسخ اليومية قبل استبدال أي شيء، فيمكن التراجع عن الاستعادة.</string>
     <string name="restore_loss_agree">أفهم أن هذه ستزول</string>
@@ -4347,9 +4357,9 @@
     <string name="live_status_waiting">وصل الدفتر إلى الحاسوب. اضغط نعم هناك لإتمام الربط.</string>
     <string name="live_status_live">مباشر مع %1$s. آخر تحديث: %2$s</string>
     <string name="live_status_unreachable">الحاسوب لا يجيب. هل الجهازان على شبكة الواي فاي نفسها، وهل روشن كهاتا مفتوح عليه؟</string>
-    <string name="live_status_relay_down">بعيد عن واي فاي المتجر، ولم يُجب المُرحِّل على الإنترنت (%1$s). يواصل الهاتف المحاولة؛ في المتجر يعمل واي فاي بدونه.</string>
-    <string name="live_pc_relay_ok">المُرحِّل على الإنترنت: يعمل (آخر جولة %1$s).</string>
-    <string name="live_pc_relay_down">المُرحِّل على الإنترنت: لا يُجيب (%1$s). في المتجر يعمل واي فاي بدونه.</string>
+    <string name="live_status_relay_down">بعيد عن واي فاي المتجر، ولم يُجب الخادم على الإنترنت (%1$s). يواصل الهاتف المحاولة؛ في المتجر يعمل واي فاي بدونه.</string>
+    <string name="live_pc_relay_ok">الخادم على الإنترنت: يعمل (آخر جولة %1$s).</string>
+    <string name="live_pc_relay_down">الخادم على الإنترنت: لا يُجيب (%1$s). في المتجر يعمل واي فاي بدونه.</string>
     <string name="live_pair_other_phone">هذا الدفتر يعمل بالفعل مع الهاتف «%1$s». الاستبدال يوقف ذلك الهاتف. دفتر واحد = هاتف واحد وحاسوب واحد: للاحتفاظ بالهاتفين، أضف هذا الهاتف كنشاط تجاري جديد.</string>
     <string name="na_sync_conflict">\u200F%1$s قيود تغيّرت على الجهازين في الوقت نفسه</string>
     <string name="na_sync_conflict_sub">قد لا يكون المبلغ المحفوظ هو ما قصدته. انظر المزامنة المباشرة ← ما الذي تغيّر.</string>
@@ -4372,10 +4382,10 @@
     <string name="live_sent">أُرسل. اضغط نعم على الحاسوب ليُستبدل دفتره بدفتر هذا الهاتف.</string>
     <string name="live_receive">استلام دفتر المتجر على هذا الهاتف</string>
     <string name="live_receive_steps">على الهاتف الذي يحمل دفتر المتجر افتح النسخ الاحتياطي ← مزامنة مباشرة مع الحاسوب ← الربط بالحاسوب، وامسح هذا الرمز. يجب أن يكون الهاتفان على شبكة واي فاي نفسها. تنتظر هذه النافذة 15 دقيقة.</string>
-    <string name="live_receive_offer">\u200F«%1$s» يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على ذلك الهاتف.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ الهاتفان بدفتر واحد معًا عبر مُرحِّل الإنترنت.</string>
+    <string name="live_receive_offer">\u200F«%1$s» يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على ذلك الهاتف.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ الهاتفان بدفتر واحد معًا عبر خادم الإنترنت.</string>
     <string name="live_receive_done">تم. يحتفظ هذا الهاتف الآن بدفتر المتجر مع أجهزته الأخرى.</string>
     <string name="live_receive_no_wifi">هذا الهاتف ليس على شبكة واي فاي. اتصل بواي فاي المتجر وحاول مجددًا.</string>
-    <string name="live_sent_phone">أُرسل. على الهاتف الآخر اضغط نعم ليستلم هذا الدفتر. بعدها يلتقي الهاتفان عبر مُرحِّل الإنترنت.</string>
+    <string name="live_sent_phone">أُرسل. على الهاتف الآخر اضغط نعم ليستلم هذا الدفتر. بعدها يلتقي الهاتفان عبر خادم الإنترنت.</string>
     <string name="live_not_live_code">هذا ليس رمز مزامنة مباشرة. افتح المزامنة المباشرة على الحاسوب وامسح الرمز الذي يظهره.</string>
     <string name="live_pc_steps">على الهاتف افتح النسخ الاحتياطي ← مزامنة مباشرة مع الحاسوب ← الربط بالحاسوب، وامسح هذا الرمز. بعد موافقتك يُفتح دفتر الهاتف هنا كنشاط تجاري جديد (ويبقى دفتر هذا الحاسوب كما هو)، ومن بعدها يبقى الاثنان متطابقين.</string>
     <string name="live_pc_none">لم يُربط أي هاتف بعد.</string>
@@ -4386,7 +4396,7 @@
     <string name="live_join_new_business">الانضمام كنشاط تجاري جديد</string>
     <string name="live_devices">الأجهزة المتصلة</string>
     <string name="live_remove">إزالة</string>
-    <string name="live_remove_confirm">إزالة %1$s؟ سيتوقف عن المزامنة مع هذا الحاسوب. يبقى دفتره كما هو. الجهاز المفقود يحتفظ بمفتاح الدفتر ويستطيع الوصول إلى المرحّل؛ لقطعه نهائيًا أوقف المزامنة المباشرة واقرن الأجهزة المتبقية من جديد.</string>
+    <string name="live_remove_confirm">إزالة %1$s؟ سيتوقف عن المزامنة مع هذا الحاسوب. يبقى دفتره كما هو. الجهاز المفقود يحتفظ بمفتاح الدفتر ويستطيع الوصول إلى الخادم؛ لقطعه نهائيًا أوقف المزامنة المباشرة واقرن الأجهزة المتبقية من جديد.</string>
     <string name="live_needs_owner">ربط جهاز بالمزامنة المباشرة يتطلب رمز PIN الخاص بالمالك.</string>
     <string name="live_badge">مباشر · %1$s</string>
     <string name="live_conflicts_show">عرض ما تغيّر</string>
@@ -4400,22 +4410,22 @@
     <string name="live_status_not_accepted">لم يوافق الحاسوب في الوقت المحدد. للربط، امسح رمز المزامنة المباشرة مرة أخرى.</string>
     <string name="live_status_not_here">أجاب الحاسوب، لكنه لا يحتفظ بهذا الدفتر الآن. افتح نشاط هذا الدفتر على الحاسوب.</string>
     <string name="live_status_relay">مباشر مع %1$s عبر الإنترنت. آخر تحديث: %2$s</string>
-    <string name="live_relay_help">حين يكون الهاتف بعيدًا عن واي فاي المتجر تمرّ تغييراته عبر مُرحِّل Innovation 313، مقفلةً بمفتاح هذا الدفتر نفسه: لا يستطيع المُرحِّل قراءتها، ولا يحتفظ بها أكثر من 7 أيام. مفتاح واحد للجهازين. حين يكون التطبيق مغلقًا، ينبّه Firebase من Google الهاتف بأن شيئًا ينتظر، وقد يمرّ تغيير صغير داخل الرسالة نفسها وهو مقفل بمفتاح الدفتر: لا تستطيع Google قراءته.</string>
+    <string name="live_relay_help">حين يكون الهاتف بعيدًا عن واي فاي المتجر تمرّ تغييراته عبر خادم Innovation 313، مقفلةً بمفتاح هذا الدفتر نفسه: لا يستطيع الخادم قراءتها، ولا يحتفظ بها أكثر من 7 أيام. مفتاح واحد للجهازين. حين يكون التطبيق مغلقًا، ينبّه Firebase من Google الهاتف بأن شيئًا ينتظر، وقد يمرّ تغيير صغير داخل الرسالة نفسها وهو مقفل بمفتاح الدفتر: لا تستطيع Google قراءته.</string>
     <string name="live_relay">عبر الإنترنت أيضًا</string>
     <string name="wifi_take_too_big">دفتر الحاسوب أكبر من ذاكرة هذا الهاتف أو مساحته الفارغة. أغلق التطبيقات الأخرى وحاول مرة أخرى، أو انقل الدفتر بملف نسخة احتياطية.</string>
     <string name="live_devices_open">الأجهزة والتعارضات</string>
     <string name="live_devices_none">لم يُربط أي جهاز آخر بهذا الدفتر بعد.</string>
     <string name="live_device_seen">آخر ظهور: %1$s</string>
     <string name="live_device_never">لم يتصل بعد</string>
-    <string name="live_remove_confirm_phone">إزالة %1$s من هذا الدفتر؟ سيتوقف هذا الهاتف عن المزامنة معه. يبقى دفتره كما هو؛ للمزامنة معه مجددًا اربطه من جديد. الجهاز المفقود يحتفظ بمفتاح الدفتر ويستطيع الوصول إلى المرحّل؛ لقطعه نهائيًا أوقف المزامنة المباشرة واقرن الأجهزة المتبقية من جديد.</string>
+    <string name="live_remove_confirm_phone">إزالة %1$s من هذا الدفتر؟ سيتوقف هذا الهاتف عن المزامنة معه. يبقى دفتره كما هو؛ للمزامنة معه مجددًا اربطه من جديد. الجهاز المفقود يحتفظ بمفتاح الدفتر ويستطيع الوصول إلى الخادم؛ لقطعه نهائيًا أوقف المزامنة المباشرة واقرن الأجهزة المتبقية من جديد.</string>
     <string name="live_conflicts_none">لم يتغيّر أي شيء على جهازين معًا.</string>
     <string name="live_why_other_computer">أجاب حاسوب آخر، لا الحاسوب المربوط به هذا الهاتف. اربط الحاسوب من جديد</string>
     <string name="live_why_other_book">الجهاز الآخر يحمل دفترًا مختلفًا. اربطه من جديد</string>
     <string name="live_why_unknown_device">وصلت تغييرات من جهاز لا يعرفه هذا الدفتر. اربطه من جديد</string>
     <string name="live_why_unreachable">لا يوجد رد</string>
     <string name="live_why_error">حدث خطأ على هذا الهاتف. ستُعاد المحاولة بعد قليل</string>
-    <string name="live_why_day_limit">بلغ المُرحِّل حدّ اليوم</string>
-    <string name="live_why_relay_full">المُرحِّل ممتلئ الآن</string>
+    <string name="live_why_day_limit">بلغ الخادم حدّ اليوم</string>
+    <string name="live_why_relay_full">الخادم ممتلئ الآن</string>
     <string name="drive_plan_replace">\u200F%1$s: يحلّ محلّ دفتر %2$s على هذا الهاتف.</string>
     <string name="drive_plan_new">\u200F%1$s: يُضاف متجرًا جديدًا. %2$s على هذا الهاتف متجر آخر ويبقى كما هو.</string>
     <string name="drive_plan_fresh">\u200F%1$s: يعود متجرًا على هذا الهاتف.</string>
@@ -4479,6 +4489,8 @@
     <string name="qty_not_zero">اكتب كمية غير 0.</string>
     <string name="fill_both_or_clear">املأ الخانتين معًا، أو اتركهما فارغتين.</string>
     <string name="percent_over_100">لا يمكن أن تزيد النسبة على 100.</string>
+    <string name="pos_returns_none">لا توجد مرتجعات في آخر 60 يومًا.</string>
+    <string name="scheme_same_target">لمستويين الهدف نفسه. اكتب لكل مستوى هدفًا خاصًا به.</string>
     <string name="due_before_bill">تاريخ الاستحقاق قبل تاريخ الفاتورة.</string>
     <string name="no_due_date">بلا تاريخ استحقاق</string>
     <string name="no_number_short">بلا رقم</string>
@@ -4558,6 +4570,8 @@
         <item quantity="other">إفراغ هذه الفاتورة؟ عدد الأصناف: %1$d</item>
     </plurals>
     <string name="entry_removed">لم يعد هذا القيد في الدفتر.</string>
+    <string name="edit_refused_gone">لم يُحفظ: لم يعد هذا في الدفتر. حُذف في هذه الأثناء، ربما على جهاز آخر.</string>
+    <string name="edit_refused_changed">لم يُحفظ: تغيّر هذا في هذه الأثناء، ربما على جهاز آخر. أغلقه وافتحه مرة أخرى لترى ما هو مكتوب الآن.</string>
     <string name="home_no_entries">لا قيود بعد.</string>
     <string name="loading_quiet">لحظة واحدة…</string>
     <string name="copy_failed_clip">تعذر النسخ. حدد النص واضغط Ctrl+C.</string>
@@ -4673,7 +4687,7 @@
     </plurals>
     <string name="voice_language_missing_phone">هذا الهاتف لا يحتوي على تلك اللغة. الاستماع بلغة الهاتف نفسه.</string>
     <string name="live_give">أعطِ هذا الدفتر لهاتف</string>
-    <string name="live_give_steps">على الهاتف الجديد افتح النسخ الاحتياطي ← استلام دفتر المتجر على هذا الهاتف ← امسح رمز الحاسوب، وامسح هذا الرمز. يجب أن يكونا على شبكة الواي فاي نفسها. هذا الرمز لهاتف واحد فقط. يُشغَّل مُرحِّل الإنترنت لهذا الدفتر، فيلتقي الهاتف أيضًا بأجهزة الدفتر الأخرى.</string>
+    <string name="live_give_steps">على الهاتف الجديد افتح النسخ الاحتياطي ← استلام دفتر المتجر على هذا الهاتف ← امسح رمز الحاسوب، وامسح هذا الرمز. يجب أن يكونا على شبكة الواي فاي نفسها. هذا الرمز لهاتف واحد فقط. يُشغَّل خادم الإنترنت لهذا الدفتر، فيلتقي الهاتف أيضًا بأجهزة الدفتر الأخرى.</string>
     <string name="live_give_sending">جارٍ إعطاء الدفتر إلى «%1$s»…</string>
     <string name="live_give_sent">وصل الدفتر إلى «%1$s».\n\nالرمز: %2$s — يعرض الهاتف الأرقام الأربعة نفسها. ينضم إلى هذا الدفتر بعد أن يوافق صاحبه هناك، خلال 15 دقيقة.</string>
     <string name="live_give_failed">لم يصل الدفتر إلى الهاتف. أنشئ رمزًا جديدًا وامسحه مرة أخرى.</string>
@@ -4684,13 +4698,13 @@
     <string name="live_give_code_wrong_place">هذا الرمز يعطي دفتر الحاسوب لهاتف. لاستلامه افتح النسخ الاحتياطي ← استلام دفتر المتجر على هذا الهاتف ← امسح رمز الحاسوب.</string>
     <string name="live_receive_scan_pc">امسح رمز الحاسوب</string>
     <string name="live_receive_not_give">هذا ليس رمز الإعطاء من الحاسوب. على الحاسوب افتح المزيد ← المزامنة المباشرة ← أعطِ هذا الدفتر لهاتف، وامسح الرمز الذي يظهره.</string>
-    <string name="live_receive_offer_pc">\u200F«%1$s» (الحاسوب) يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على الحاسوب.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ هذا الهاتف والحاسوب بدفتر واحد معًا، عبر واي فاي المتجر ومُرحِّل الإنترنت.</string>
+    <string name="live_receive_offer_pc">\u200F«%1$s» (الحاسوب) يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على الحاسوب.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ هذا الهاتف والحاسوب بدفتر واحد معًا، عبر واي فاي المتجر وخادم الإنترنت.</string>
     <string name="live_receive_pc_refused">لم يعطِ الحاسوب دفتره. رمزه يعمل مرة واحدة، وفقط ما دامت نافذة المزامنة المباشرة مفتوحة: أنشئ هناك رمزًا جديدًا وامسحه.</string>
     <string name="live_receive_pc_unreachable">تعذّر الوصول إلى الحاسوب. تأكد أنهما على شبكة الواي فاي نفسها، وأن نافذة المزامنة المباشرة مفتوحة على الحاسوب، وأن ويندوز سمح لروشن كهاتا بالشبكة.</string>
     <string name="report_sync_notes_included">— ملاحظات المزامنة المباشرة (ليست أعطالًا: مشكلات تجاوزتها المزامنة المباشرة وأعادت المحاولة؛ بلا أسماء أو مبالغ أو مفاتيح):</string>
-    <string name="live_phone_relay_ask">لا يلتقي هاتفان إلا عبر مُرحِّل الإنترنت. إرسال هذا الدفتر إلى الهاتف الآخر يُشغِّل له «عبر الإنترنت أيضًا». وإن لم يستلم الهاتف الآخر الدفتر، يعود المفتاح كما كان.</string>
+    <string name="live_phone_relay_ask">لا يلتقي هاتفان إلا عبر خادم الإنترنت. إرسال هذا الدفتر إلى الهاتف الآخر يُشغِّل له «عبر الإنترنت أيضًا». وإن لم يستلم الهاتف الآخر الدفتر، يعود المفتاح كما كان.</string>
     <string name="live_pair_left_business">وصل اقتران الهاتف حين كان النشاط «%1$s» مفتوحًا، والمفتوح الآن نشاط آخر: لذلك تُرك، فلا يحل محل هذا الدفتر. للاقتران افتح «%1$s» وامسح الرمز مرة أخرى على الهاتف.</string>
-    <string name="live_wake_off">لا يستطيع المُرحِّل إيقاظ هذا الهاتف والتطبيق مغلق: تصل تغييرات الجهاز الآخر عند فتح التطبيق.</string>
+    <string name="live_wake_off">لا يستطيع الخادم إيقاظ هذا الهاتف والتطبيق مغلق: تصل تغييرات الجهاز الآخر عند فتح التطبيق.</string>
     <string name="staff_name_taken">يوجد في قائمة الموظفين من يحمل هذا الاسم. أضف ما يميّزه، مثل اسم الأب.</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -5126,7 +5140,7 @@
     <string name="contact_in_khata">موجود بالفعل في الدفتر</string>
     <string name="contacts_select_all">تحديد الكل</string>
     <string name="contacts_point_shown_here">تُعرض جهات اتصالك هنا فقط، على هذا الهاتف</string>
-    <string name="contacts_point_not_uploaded">لا يُرفع شيء ولا يُرسل إلى أي مكان</string>
+    <string name="contacts_point_not_uploaded">لا تُرفع قائمة جهات اتصالك. ومن تضيفهم يُحفظون في دفترك وفي نسخه الاحتياطية</string>
     <string name="contacts_point_only_chosen">لا يُحفظ إلا من تختارهم — الاسم والرقم فقط</string>
     <string name="contacts_allow_access">السماح بالوصول</string>
     <string name="contacts_permission_settings">الوصول إلى جهات الاتصال متوقف لروشن كهاتا. فعّله من إعدادات الهاتف، أو أضف العملاء يدويًا.</string>
@@ -6110,6 +6124,7 @@
     <string name="receipt_reprint">إعادة طباعة آخر إيصال</string>
     <string name="receipt_copy_mark">نسخة</string>
     <string name="receipt_none_yet">لم تُنشأ أي فاتورة بعد.</string>
+    <string name="pos_saved_no_receipt">حُفظ البيع. تعذّرت قراءة إيصاله الآن: اطبع آخر إيصال مرة أخرى بعد قليل.</string>
     <string name="pdf_copied_hint">نُسخ ملف PDF أيضًا: انقر داخل الدردشة واضغط Ctrl+V. إن لم يظهر فاسحب الملف إليها.</string>
     <string name="pdf_copy_file">نسخ الملف</string>
     <string name="pdf_file_copied">نُسخ ملف PDF. اضغط Ctrl+V حيث تريده.</string>
@@ -6124,6 +6139,8 @@
     <string name="labels_copies">كم نسخة من كل منتج</string>
     <string name="labels_total">المجموع %1$d ملصقًا</string>
     <string name="labels_roll_help">اختر طابعة الملصقات في النافذة التالية. يجب أن يطابق مقاس ورقها الملصق.</string>
+    <string name="labels_too_many">العدد كبير جدًا دفعة واحدة. الحد الأقصى %1$d ملصقًا.</string>
+    <string name="labels_no_code">منتجات بلا باركود: %1$d. تُطبع ملصقاتها بلا خطوط.</string>
     <string name="drop_unknown">لا يستطيع روشن كهاتا قراءة هذا الملف. أسقط نسخة احتياطية للدفتر أو قائمة CSV للعملاء أو المنتجات.</string>
     <string name="drop_one">أسقط ملفًا واحدًا في كل مرة.</string>
     <string name="drop_title">الملف المُسقَط</string>
@@ -6333,4 +6350,16 @@
     <string name="hudhud_sign_answer">إجابة لك</string>
     <string name="hudhud_sign_channel">المساعد يتحدث</string>
     <string name="hudhud_sign_channel_desc">يظهر أثناء حديث المساعد، مع زر لإيقاف الصوت</string>
+    <string name="audit_seal_not_checked">تعذّر الآن التحقق من عدم تغيير السجل. افتح هذه الصفحة مرة أخرى.</string>
+    <string name="audit_pin_changed">تم تغيير رمز PIN</string>
+    <string name="audit_phone_changed">تم تغيير رقم الهاتف</string>
+    <string name="access_owner_pin_exists">لهذا الدفتر رمز PIN للمالك بالفعل. لم يتغير شيء. افتح هذا مرة أخرى واكتب ذلك الرمز أولاً.</string>
+    <string name="viewer_photos_unread">تعذّرت قراءة الصور، لذلك ستُرسل هذه النسخة بدونها.</string>
+    <string name="zone_settings_failed">لم تُفتح إعدادات التاريخ في الهاتف. افتح الإعدادات بنفسك وابحث عن التاريخ والوقت.</string>
+    <string name="poster_heading_cut">العنوان أطول من هذا التصميم: لم يظهر آخره على الملصق. اجعله أقصر.</string>
+    <string name="poster_address_cut">عنوان المحل أطول من الملصق: لن يُطبع آخره. اجعله أقصر في ملف النشاط التجاري.</string>
+    <string name="biz_card_lines_left_out">لا يتسع هذا التصميم لكل أسطرك: بعضها غير موجود على البطاقة. اختر تصميمًا آخر أو قصّر سطرًا.</string>
+    <string name="pdf_gone_make_again">لم تعد هذه الورقة على الهاتف. أنشئها مرة أخرى.</string>
+    <string name="pdf_page_not_shown">تعذّر عرض هذه الصفحة هنا. افتح الورقة في تطبيق آخر من القائمة أعلاه.</string>
+    <string name="printer_none_installed">لا توجد طابعة مثبتة في ويندوز. ثبّت طابعة الإيصالات مع برنامج تشغيلها أولاً، ثم اطبع مرة أخرى.</string>
 </resources>

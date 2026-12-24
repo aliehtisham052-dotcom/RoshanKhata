@@ -115,12 +115,20 @@ object Profit {
         /** Sale lines that went in. */
         val countedLines: Int,
         /** What the goods given free had cost, less those brought back: it is off [grossProfit], and the page says so (BC-2901). */
-        val freeCost: Double = 0.0
+        val freeCost: Double = 0.0,
+        /** Every sale in the span has its cost, a sale written as money alone included (the sales report's [SalesReport.costComplete]). */
+        val costComplete: Boolean = skippedLines == 0
     ) {
         /** The page names [freeCost] only when it took something off. */
         val saysFree: Boolean get() = Money.isPositive(freeCost)
 
         val netAfterExpenses: Double get() = grossProfit - expenses
+
+        /**
+         * The net, or null until every sale has its cost: the sales report's rule (BC-3056). The expenses are the whole shop's, so with
+         * a cost known for 30% of the sales, a rent of 40,000 stood here as a big loss while the sales report showed a dash.
+         */
+        val netOrNull: Double? get() = if (costComplete) netAfterExpenses else null
 
         /** Nothing could be worked out at all. */
         val isEmpty: Boolean get() = countedLines == 0
@@ -184,7 +192,9 @@ object Profit {
         /** Goods back from those tickets: the margin their sale made comes off again, where its cost was known. */
         ticketReturns: List<ReturnedLine> = emptyList(),
         /** Goods brought back on the khata, line by line as [KhataSales] reads them: each takes off what such a sale put on. */
-        khataReturns: List<SoldLine> = emptyList()
+        khataReturns: List<SoldLine> = emptyList(),
+        /** Whether every sale has its cost, where the caller knows of sales that reach no line here; null reads it from the lines left out. */
+        costComplete: Boolean? = null
     ): ProfitReport {
         val byProduct = purchases.filter { it.productId != null }.groupBy { it.productId!! }
 
@@ -272,7 +282,8 @@ object Profit {
             products = perProduct.values.sortedByDescending { it.profit },
             skippedLines = skipped,
             countedLines = counted,
-            freeCost = LineMath.round(free)
+            freeCost = LineMath.round(free),
+            costComplete = costComplete ?: (skipped == 0)
         )
     }
 
@@ -282,11 +293,14 @@ object Profit {
         val bought = dao.profitPurchaseLinesBefore(to).filter { it.productId != null }.groupBy { it.productId!! }
         // The khata's goods by the sales report's own lines (BC-2620): each cut to the coin and an entry's discount shared over them
         // once. Worked out here a second time and never rounded, a month of part bags said a few coins less here than there.
-        suspend fun khata(rows: List<KhataSaleRow>): List<SoldLine> = KhataSales.lines(rows) { id ->
+        suspend fun every(rows: List<KhataSaleRow>): List<SoldLine> = KhataSales.lines(rows) { id ->
             KhataSales.Shelf(products[id] ?: dao.productById(id), bought[id].orEmpty()
                 .sortedWith(compareByDescending<PurchaseLine> { it.billDate }.thenByDescending { it.id })
                 .map { Cost.Dated(it.quantity, it.unit, it.rate, it.billDate) })
-        }.filter { it.itemName.isNotEmpty() || it.productId != null }   // money with no goods is in no line of profit
+        }
+        fun goods(lines: List<SoldLine>) = lines.filter { it.itemName.isNotEmpty() || it.productId != null }   // money with no goods is in no line of profit
+        val counter = SoldLines.spread(dao.soldLinesBetween(from, to))
+        val onKhata = every(KhataSales.rowsBetween(dao, from, to))
         return compute(
             sales = emptyList(),
             purchases = emptyList(),
@@ -297,9 +311,10 @@ object Profit {
             // Staff pay is a cost too (3 Nov 2026 audit, M03): it lives in its own table, so profit never saw it.
             expenses = dao.cashbookExpensesBetween(from - 1, to - 1) + dao.staffPaidBetween(from - 1, to - 1),
             // Each ticket's lines cut to the coin, as the sales report reads them (BC-252): one gross on both screens.
-            tickets = SoldLines.spread(dao.soldLinesBetween(from, to)) + khata(KhataSales.rowsBetween(dao, from, to)),
+            tickets = counter + goods(onKhata),
             ticketReturns = ReturnedLines.spread(dao, dao.returnedLinesBetween(from, to)),
-            khataReturns = khata(dao.khataReturnRowsBetween(from, to))
+            khataReturns = goods(every(dao.khataReturnRowsBetween(from, to))),
+            costComplete = (counter + onKhata).all { it.cost != null }
         )
     }
 

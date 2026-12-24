@@ -86,6 +86,14 @@ object Access {
             ownerIn = false
         }
 
+    /**
+     * A second keeper of the wrong-PIN counts and waits, for a device whose settings are a file anyone at the till can edit
+     * (23 Dec 2026, BC-3213): two lines taken out of the computer's app.properties cleared the wait, and the owner's PIN
+     * could be guessed without end. The larger of the two counts holds. Null on the phone, whose own settings only the app
+     * can reach.
+     */
+    @Volatile var guard: DeviceStore? = null
+
     /** The signed-in staff member, or null. */
     var current: Staff? by mutableStateOf(null)
         private set
@@ -112,7 +120,8 @@ object Access {
     /**
      * Told after every sign-in, sign-out and change of counter mode, on the thread that made it (22 Dec 2026, RK-084,
      * contract C9): the phone's AccessUi drops a PIN's allowance not used yet and closes what the last person had open.
-     * One listener, set once at the start; null on the computer and in tests that do not need it.
+     * One listener, set once at the start; null on the computer and in tests that do not need it. It
+     * may be called with a write of the book under way ([requireAllowed]), so it only posts what it has to do.
      */
     @Volatile var onSession: (() -> Unit)? = null
 
@@ -192,6 +201,9 @@ object Access {
      * [CounterRefused] with [CounterRefused.Why.NOT_ALLOWED], and nothing is written.
      */
     fun requireAllowed(p: Permission, allowedBy: String?) {
+        // A counter's session idle too long ends before its rights are used (23 Dec 2026, BC-3202): the owner's form left open
+        // on the counter was the cashier's to save.
+        expireIfIdle()
         if (!can(p) && allowedBy.isNullOrBlank()) throw CounterRefused(CounterRefused.Why.NOT_ALLOWED, "not allowed: $p")
     }
 
@@ -362,12 +374,17 @@ object Access {
      * if this one is forgotten. The screens ask for the old PIN, or the
      * recovery code, before replacing one. One audit row.
      */
-    suspend fun setOwnerPin(dao: KhataDao, pin: String): String {
+    suspend fun setOwnerPin(dao: KhataDao, pin: String): String = checkNotNull(writeOwnerPin(dao, pin, first = false))
+
+    /** [setOwnerPin] for a book believed to have none; null, and nothing written, when it has one after all: that one is asked for. */
+    suspend fun setFirstOwnerPin(dao: KhataDao, pin: String): String? = writeOwnerPin(dao, pin, first = true)
+
+    private suspend fun writeOwnerPin(dao: KhataDao, pin: String, first: Boolean): String? {
         require(PinHash.validOwner(pin)) { "the owner's PIN is 6 to 8 digits" }
         val salt = PinHash.salt()
         val code = RecoveryCode.next()
         val codeSalt = PinHash.salt()
-        dao.saveOwnerPin(PinHash.hash(pin, salt), salt, PinHash.hash(RecoveryCode.normal(code), codeSalt), codeSalt, userName)
+        if (!dao.saveOwnerPin(PinHash.hash(pin, salt), salt, PinHash.hash(RecoveryCode.normal(code), codeSalt), codeSalt, userName, first)) return null
         rememberOwner(dao)
         ownerPinShort = false
         return code
@@ -435,8 +452,15 @@ object Access {
     private val memWaitUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private fun key(base: String, account: String) = if (account == ANY) base else "$base:$account"
-    private fun misses(account: String): Int = store?.get(key(KEY_MISSES, account))?.toIntOrNull() ?: memMisses[account] ?: 0
-    private fun waitUntil(account: String): Long = store?.get(key(KEY_WAIT_UNTIL, account))?.toLongOrNull() ?: memWaitUntil[account] ?: 0L
+    /** What the settings, their second keeper and this run's own memory say, each null when it says nothing. */
+    private fun kept(base: String, account: String): List<Long> =
+        listOfNotNull(store, guard).mapNotNull { k -> runCatching { k.get(key(base, account)) }.getOrNull()?.toLongOrNull() }
+    private fun keep(base: String, account: String, value: String?) {
+        store?.put(key(base, account), value)
+        guard?.let { g -> runCatching { g.put(key(base, account), value) } }
+    }
+    private fun misses(account: String): Int = kept(KEY_MISSES, account).maxOrNull()?.toInt() ?: memMisses[account] ?: 0
+    private fun waitUntil(account: String): Long = kept(KEY_WAIT_UNTIL, account).maxOrNull() ?: memWaitUntil[account] ?: 0L
 
     /**
      * Milliseconds still to wait before another PIN of [account] may be tried;
@@ -473,18 +497,18 @@ object Access {
         if (right) {
             // Only this account's count is cleared: another's right PIN says nothing about this one.
             memMisses.remove(account); memWaitUntil.remove(account); monoUntil.remove(account)
-            store?.put(key(KEY_MISSES, account), null); store?.put(key(KEY_WAIT_UNTIL, account), null)
+            keep(KEY_MISSES, account, null); keep(KEY_WAIT_UNTIL, account, null)
             return false
         }
         val n = misses(account) + 1
         memMisses[account] = n
-        store?.put(key(KEY_MISSES, account), n.toString())
+        keep(KEY_MISSES, account, n.toString())
         if (n % MISSES_PER_WAIT != 0) return false
         val doublings = (n / MISSES_PER_WAIT - 1).coerceAtMost(10)
         val wait = (FIRST_WAIT_MS shl doublings).coerceAtMost(LONGEST_WAIT_MS)
         memWaitUntil[account] = now + wait
         monoUntil[account] = System.nanoTime() + wait * 1_000_000L
-        store?.put(key(KEY_WAIT_UNTIL, account), (now + wait).toString())
+        keep(KEY_WAIT_UNTIL, account, (now + wait).toString())
         return true
     }
 
@@ -503,6 +527,7 @@ object Access {
     /** For tests: forget the device and every count. */
     fun resetForTest() {
         store = null
+        guard = null
         machineId = null
         memMisses.clear(); memWaitUntil.clear(); monoUntil.clear()
         counterMode = false

@@ -7,9 +7,9 @@ import android.widget.TextView
 import com.innovation313.roshankhata.R
 
 /**
- * "Step 1 of 2" and its dots, on each first-run screen (9 Oct).
+ * "Step 1 of 3" and its dots, on each first-run screen (9 Oct).
  *
- * Language and shop type are one setup in two steps. Without a
+ * Language, shop type and shop name are one setup in three steps. Without a
  * marker each looked like a separate interruption, and the owner could not
  * tell how many more were coming. The current step is a short green bar,
  * the others small dots - the pattern every onboarding uses.

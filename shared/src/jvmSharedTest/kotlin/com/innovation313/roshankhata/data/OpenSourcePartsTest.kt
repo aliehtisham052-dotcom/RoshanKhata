@@ -41,7 +41,7 @@ class OpenSourcePartsTest {
         for (computer in listOf(true, false)) {
             val texts = OpenSourceParts.texts(computer).toMap()
             for (p in OpenSourceParts.of(computer) + OpenSourceParts.fonts)
-                assertTrue(p.name, p.licence in texts || p.licence == "Public Domain" || p.link.startsWith("openjdk.org"))
+                assertTrue(p.name, p.licence in texts || p.licence == "Public Domain")
             assertTrue(texts.getValue(OpenSourceParts.APACHE).any { it.startsWith("9. Accepting Warranty") })
             assertTrue(texts.getValue(OpenSourceParts.OFL).any { "THE FONT SOFTWARE IS PROVIDED" in it })
             assertFalse(texts.values.flatten().any { it.isBlank() || '\n' in it })

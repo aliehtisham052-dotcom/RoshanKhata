@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.ui
 
 import com.innovation313.roshankhata.data.Digits
+import com.innovation313.roshankhata.data.SchemeMath
 
 /**
  * The scheme form's levels, a target and its reward each (22 Dec 2026, BC-1873). A level with only one of its two boxes
@@ -11,7 +12,7 @@ import com.innovation313.roshankhata.data.Digits
  */
 object SchemeSlabs {
 
-    enum class Why { TARGET_MISSING, REWARD_MISSING, PERCENT_OVER_100 }
+    enum class Why { TARGET_MISSING, REWARD_MISSING, PERCENT_OVER_100, SAME_TARGET }
 
     class Fault(val level: Int, val why: Why)
 
@@ -26,6 +27,7 @@ object SchemeSlabs {
             val r = Digits.parse(rewards[i])?.takeIf { it > 0.0 } ?: return Read(slabs, Fault(i, Why.REWARD_MISSING))
             if (percent && r > 100.0) return Read(slabs, Fault(i, Why.PERCENT_OVER_100))
             slabs += t to r
+            if (SchemeMath.sameTarget(slabs.map { it.first }) != null) return Read(slabs, Fault(i, Why.SAME_TARGET))
         }
         return Read(slabs.sortedBy { it.first }, null)
     }

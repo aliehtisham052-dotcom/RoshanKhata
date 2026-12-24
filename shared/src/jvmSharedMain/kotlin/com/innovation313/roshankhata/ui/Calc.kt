@@ -60,6 +60,13 @@ object Calc {
         else evalPad(input)?.let { kotlin.math.abs(it) }?.takeIf { it > 0.0 } // L69 undone 8 Nov: quantities (0.125 kg) go through here too; money is rounded when written
 
     /**
+     * [evalAmount] of a box that holds MONEY, to the shop's coin as the book writes it; null when nothing is left of it (R2a-19, BC-3107:
+     * "0.004" passed as an amount, was rounded as it was written, and an entry of Rs 0 stood in the khata). Quantities and rates do not
+     * come here.
+     */
+    fun evalMoney(input: String): Double? = evalAmount(input)?.let { com.innovation313.roshankhata.data.Money.round(it) }?.takeIf { it > 0.0 }
+
+    /**
      * Whether the box holds a figure typed below nought: it starts with a
      * minus and comes out below nought (BC-1392). "-500+800" is a sum that
      * comes to 300 and is not; "7926-35554" does not start with a minus.
@@ -197,6 +204,17 @@ object Calc {
         val t = text?.toString() ?: return null
         if (typedBelowZero(t)) return null
         return evalPad(t)?.let { kotlin.math.abs(it) }
+    }
+
+    /**
+     * What "=" on the pad writes in a box, or null when it writes nothing (BC-3051). A sum is written as a magnitude ("7926-35554" is
+     * 27628), but a figure typed below nought is left as it stands with its red line: "=" made a refused "-500" an accepted 500. A box
+     * that may hold a minus ([signed]: the invoice's round-off charge) keeps it: "=" on -0.40 raised the bill by 0.80.
+     */
+    fun equalsText(typed: String, signed: Boolean = false): String? {
+        val v = evalPad(typed) ?: return null
+        if (signed) return trim(v)
+        return if (typedBelowZero(typed)) null else trim(kotlin.math.abs(v))
     }
 
     /**

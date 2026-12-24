@@ -24,8 +24,11 @@ class CounterRecallPostingSourceTest {
 
     private fun holdsTheGuard(block: String) {
         val on = block.indexOf("draft.posting = true")
-        val hold = block.indexOf("Counter.hold(dao, parked)")
-        val off = block.indexOf("finally { draft.posting = false }")
+        // The computer's one way to park since 23 Dec 2026 (parkTicket, BC-3301), or the call itself.
+        val hold = maxOf(block.indexOf("Counter.hold(dao, parked)"), block.indexOf("parkTicket(dao, draft, parked)"))
+        // Where a screen that is left cannot cut it short between the book and the till (R6a-02).
+        assertTrue("the park outlives its screen", block.contains("AppScope.async"))
+        val off = maxOf(block.indexOf("finally { draft.posting = false }"), block.indexOf("{ till.posting = false }"))
         assertTrue("posting is set before the park", on in 0 until hold)
         assertTrue("and cleared in a finally after it", off > hold)
     }

@@ -211,7 +211,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="@string/bill_paid_cash_help"
                 android:textColor="@color/text_muted"
                 android:textSize="12sp" />
         </LinearLayout>

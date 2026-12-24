@@ -1,0 +1,9 @@
+*.CardInkTest
+*.CardTemplatesTest
+*.LogoChoicesTest
+*.PosterContactTest
+*.PosterKitTrackTest
+*.PosterNumberShapeTest
+*.ShareAndPrintTest
+*.SharedFilesSweepTest
+*.StrictModeLowsOffMainTest
