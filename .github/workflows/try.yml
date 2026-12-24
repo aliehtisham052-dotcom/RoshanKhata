@@ -23,6 +23,8 @@ jobs:
         with:
           cache-read-only: true
           gradle-version: 8.14.3
+      - name: Compiler memory
+        run: sed -i 's/^kotlin.daemon.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5g/' gradle.properties
       - name: Tests
         run: |
           set -o pipefail
