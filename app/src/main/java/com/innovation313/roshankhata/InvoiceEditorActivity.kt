@@ -138,7 +138,7 @@ class InvoiceEditorActivity : BaseActivity() {
     private fun addScannedRows(kept: List<com.innovation313.roshankhata.data.ScannedItem>) {
         if (kept.isEmpty()) return
         val blank = rows.filter { r ->
-            listOf(r.name, r.qty, r.unit, r.rate).all { it.text.isNullOrBlank() }
+            listOf(r.name, r.qty, r.unit, r.rate, r.batch).all { it.text.isNullOrBlank() }
         }
         kept.forEach { item ->
             addRow(InvoiceItem(invoiceId = 0, itemName = item.name, quantity = item.quantity, unit = item.unit, rate = item.rate))
@@ -188,7 +188,7 @@ class InvoiceEditorActivity : BaseActivity() {
         o.put("tpl", templateId())
         val arr = org.json.JSONArray()
         rows.forEach { r ->
-            arr.put(org.json.JSONArray().put(r.name.text.toString()).put(r.qty.text.toString()).put(r.unit.text.toString()).put(r.rate.text.toString()))
+            arr.put(org.json.JSONArray().put(r.name.text.toString()).put(r.qty.text.toString()).put(r.unit.text.toString()).put(r.rate.text.toString()).put(r.batch.text.toString()))
         }
         return o.put("rows", arr).toString()
     }
@@ -226,6 +226,7 @@ class InvoiceEditorActivity : BaseActivity() {
                     r.name.letIn(t.optString(0)); r.unit.letIn(t.optString(2))
                     r.name.setText(t.optString(0), false); r.qty.setText(t.optString(1))
                     r.unit.setText(t.optString(2)); r.rate.setText(t.optString(3))
+                    r.batch.letIn(t.optString(4)); r.batch.setText(t.optString(4), false)
                 }
             }
             renumberRows()
@@ -366,6 +367,7 @@ class InvoiceEditorActivity : BaseActivity() {
         val qty: EditText,
         val unit: EditText,
         val rate: EditText,
+        val batch: AutoCompleteTextView,
         /** The rate with its label: hidden together where no price is printed. */
         val rateBox: View,
         val remove: View,
@@ -413,6 +415,21 @@ class InvoiceEditorActivity : BaseActivity() {
     /** Offer the loaded products on one row's name box. */
     private fun offerProducts(row: Row) {
         if (productSuggestions.isNotEmpty()) SmartSuggest.attach(row.name, productSuggestions)
+    }
+
+    /** The batches in stock of the product this line names, offered as its batch box is entered; anything may be typed. */
+    private fun offerBatches(row: Row) {
+        row.batch.setOnFocusChangeListener { _, here ->
+            val name = row.name.text.toString().trim()
+            if (!here || name.isEmpty()) return@setOnFocusChangeListener
+            lifecycleScope.launch {
+                val known = withContext(Dispatchers.IO) {
+                    runCatching { dao.liveProductByName(name)?.let { com.innovation313.roshankhata.data.Fefo.options(dao, it) } }.getOrNull().orEmpty()
+                }.filter { it.remaining > 0 }.mapNotNull { it.batchNumber?.trim()?.takeIf { b -> b.isNotEmpty() } }.distinct()
+                row.batch.setAdapter(ArrayAdapter(this@InvoiceEditorActivity, R.layout.item_suggestion, R.id.tvSuggestion, known))
+                if (known.isNotEmpty() && row.batch.isFocused && row.batch.text.isNullOrBlank()) row.batch.showDropDown()
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -625,7 +642,7 @@ class InvoiceEditorActivity : BaseActivity() {
         invoiceDate = entry.timestamp
         btnDate.text = getString(R.string.invoice_date_set, Format.dateOnly(invoiceDate))
         val sold = dao.itemsOfEntry(entryId)
-        val goods = EntryInvoice.rows(entry, sold)
+        val goods = EntryInvoice.rows(entry, sold, EntryInvoice.batches(dao, entry, sold))
         goods.forEach { addRow(it) }
         // What was agreed for the whole sale, where it is not the goods' own sum: a discount or an added line (BC-3054).
         val agreed = EntryInvoice.agreed(Invoice(customerName = ""), entry, sold, goods, getString(R.string.invoice_rounding_note))
@@ -869,7 +886,8 @@ class InvoiceEditorActivity : BaseActivity() {
 
     private fun missingIn(r: Row): InvoiceFormRules.Missing? = InvoiceFormRules.missing(
         r.name.text.toString(), r.qty.text.toString(), Digits.parse(r.qty.text),
-        r.unit.text.toString(), r.rate.text.toString(), Digits.parse(r.rate.text), prices
+        // A batch written on a line with no name is something typed, never dropped in silence.
+        r.unit.text.toString() + r.batch.text, r.rate.text.toString(), Digits.parse(r.rate.text), prices
     )
 
     // ---------- Items ----------
@@ -887,6 +905,7 @@ class InvoiceEditorActivity : BaseActivity() {
             v.findViewById(R.id.etRowQty),
             v.findViewById(R.id.etRowUnit),
             v.findViewById(R.id.etRowRate),
+            v.findViewById(R.id.etRowBatch),
             v.findViewById(R.id.rowRateBox),
             v.findViewById(R.id.btnRemoveRow),
             v.findViewById(R.id.tvRowNumber),
@@ -898,18 +917,19 @@ class InvoiceEditorActivity : BaseActivity() {
         // by id: after a turn the last row's text was written over every row and the total changed without a word
         // (22 Dec 2026, P0). The draft above keeps each row by its place; Android must keep none of them. Every box
         // of a row belongs in this list.
-        listOf(row.name, row.qty, row.unit, row.rate).forEach { it.isSaveEnabled = false }
+        listOf(row.name, row.qty, row.unit, row.rate, row.batch).forEach { it.isSaveEnabled = false }
         if (existing != null) {
             row.name.letIn(existing.itemName)
             row.name.setText(existing.itemName, false)
             row.qty.setText(Format.plain(existing.quantity))
             UnitWords.label(existing.unit).let { row.unit.letIn(it); row.unit.setText(it) }
             row.rate.setText(Format.plain(existing.rate))
+            row.batch.letIn(existing.batchNumber.orEmpty()); row.batch.setText(existing.batchNumber.orEmpty(), false)
         }
         row.remove.setOnClickListener {
             // The last row stays, emptied: with none at all there is nothing to type into.
             if (rows.size == 1) {
-                listOf(row.name, row.qty, row.unit, row.rate).forEach { box -> box.setText(""); box.error = null }
+                listOf(row.name, row.qty, row.unit, row.rate, row.batch).forEach { box -> box.setText(""); box.error = null }
             } else {
                 itemRows.removeView(v)
                 rows.remove(row)
@@ -917,15 +937,16 @@ class InvoiceEditorActivity : BaseActivity() {
                 refreshTotals()
             }
         }
+        offerBatches(row)
         // Every keystroke in these three changes the line and the total.
-        listOf(row.name, row.qty, row.unit, row.rate).forEach { field ->
+        listOf(row.name, row.qty, row.unit, row.rate, row.batch).forEach { field ->
             field.doAfterTextChanged {
                 refreshRow(row)
                 refreshTotals()
             }
         }
         // Next on a line's last box goes on to the line below, and from the last line makes a new one.
-        val last = if (prices) row.rate else row.unit
+        val last = row.batch
         last.setOnEditorActionListener { _, action, _ ->
             if (action != android.view.inputmethod.EditorInfo.IME_ACTION_NEXT) return@setOnEditorActionListener false
             if (missingIn(row) != null || row.name.text.isNullOrBlank()) return@setOnEditorActionListener false
@@ -1022,7 +1043,8 @@ class InvoiceEditorActivity : BaseActivity() {
             itemName = name,
             quantity = qty,
             unit = UnitWords.canonical(r.unit.text.toString()),
-            rate = rate
+            rate = rate,
+            batchNumber = r.batch.text.toString().trim().ifEmpty { null }
         )
     }
 

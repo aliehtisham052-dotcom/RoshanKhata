@@ -24,10 +24,17 @@ page, the seal's time stamps, Google's speech recogniser after the owner's yes).
 - About 3,531 string lines (3,525 translatable keys checked by `scripts/check_strings.py`) and 75 plurals in
   values/strings.xml (counted 14 Nov 2026; earlier counts are in git) × 9 locales — English, Urdu, Roman Urdu (`b+ur+Latn`), Sindhi,
   Arabic, Farsi, Hindi, Bengali, Indonesian (`in`)
-- Room database, version 46 (46: cashbook.createdBy and sales.heldUid with its index, 17 Nov 2026; 45: transactions.entryKind and products.otherNames, 16 Nov 2026; 44: book_seals, 5 Nov 2026; 43: a party's private note, a cashbook row's and a cheque's picture path, 4 Nov 2026; 42: one covering index in place of another, 3 Nov 2026; 41: indexes only, 30 Oct 2026; schema JSON checked in: only app/schemas/.../31.json and 46.json exist; files 32-45 were never committed (CI writes them when it builds), so a migration test that needs one of them cannot read it from the repository);
+- Room database, version 47 (47: invoice_items.batchNumber and the trades' tools - see below, 24 Dec 2026; 46: cashbook.createdBy and sales.heldUid with its index, 17 Nov 2026; 45: transactions.entryKind and products.otherNames, 16 Nov 2026; 44: book_seals, 5 Nov 2026; 43: a party's private note, a cashbook row's and a cheque's picture path, 4 Nov 2026; 42: one covering index in place of another, 3 Nov 2026; 41: indexes only, 30 Oct 2026; schema JSON checked in: only app/schemas/.../31.json, 46.json and 47.json exist; files 32-45 were never committed (CI writes them when it builds), so a migration test that needs one of them cannot read it from the repository);
   backup format 21 (the cashbook's writer and a sale's held ticket, 17 Nov 2026; 20 entry kind and a product's other names, 16 Nov 2026; 19 the seals, 5 Nov 2026; 18 the note and the two picture paths, 4 Nov 2026; 17 documents, 29 Oct 2026; 16 the payment reference; 15 the bill photo path); every backup ends with a check sum of its own text since 22 Dec 2026
   (`BackupSum`, no format bump: a file without one is an older release's and is read as before; a test that edits a
   backup and expects it taken removes both of its keys)
+- **The trades' tools (24 Dec 2026, schema 47, no new table):** `ShopTools` says which a shop's screens show (the owner's switch
+  `tool_*` in book_settings, else the book already uses it, else the trade). Services: `products.isService`; `Stock.of` leaves them
+  out, a page that LISTS products reads `Stock.listed`. Job card: a held ticket with `sales.jobState` (`JobCard`, `JobDraft`,
+  `KhataDao.saveJob`); "billed" is never written, it is a done sale whose `heldUid` is the card's uid; its advance is a khata
+  "I got". Serials and warranty on `sale_items` (`Serials`, `DayNumber` = plain date 20270115). Price lists: `PriceTier`
+  (counter: `CounterDraft.priceOf`, khata forms: `PriceTier.forCustomer`). Sizes and colours: `VariantMaker` over parentId/variant.
+  Commission: `sales.soldBy` and that day's percent, `Commission.between` feeds every `Payroll.month` call.
 - CI builds the **dev** APK on every push to `main` and publishes it to the
   rolling `latest` release: the release code with R8 and resource shrinking,
   ARM only, package `.dev` ("Roshan Khata TEST"). The on-device workflow

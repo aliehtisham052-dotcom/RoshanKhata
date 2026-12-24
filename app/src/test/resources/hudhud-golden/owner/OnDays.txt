@@ -1,7 +1,7 @@
 === OnDays(of=SALES, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: GOOD
 label: Sale · <date>
-figure: Rs 13,200
+figure: Rs 13,200
 open: SalesReportActivity
 openExtras: sales_report_first_day=<millis>, sales_report_last_day=<millis>
 money: true
@@ -21,7 +21,7 @@ ask: OnDays(of=SALES, days=Dated(day=null, month=null, year=null, daysBack=2, mo
 === OnDays(of=PROFIT, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: GOOD
 label: Profit · <date>
-figure: Rs 1,030
+figure: Rs 1,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 money: true
 speech: Profit, <date>: Rs 1,030. Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
@@ -39,10 +39,10 @@ ask: OnDays(of=PROFIT, days=Dated(day=null, month=null, year=null, daysBack=2, m
 === OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: GOOD
 label: Money that came in · <date>
-figure: Rs 5,200
-line: From customers: Rs 5,000
-line: Walk-in customer: Rs 200
-line: Cash: Rs 5,200
+figure: Rs 5,200
+line: From customers: Rs 5,000
+line: Walk-in customer: Rs 200
+line: Cash: Rs 5,200
 open: DayBookActivity
 openExtras: day=<millis>
 money: true
@@ -63,8 +63,8 @@ ask: OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=2
 mood: CALM
 label: What happened · <date>
 line: Entries: 4
-line: Money in: Rs 5,200
-line: Money out: Rs 2,550
+line: Money in: Rs 5,200
+line: Money out: Rs 2,550
 line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
@@ -90,7 +90,7 @@ ask: OnDays(of=ACTIVITY, days=Dated(day=null, month=null, year=null, daysBack=2,
 === OnDays(of=PAID, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[1])
 mood: CALM
 label: Ali Raza
-figure: Rs 1,000
+figure: Rs 1,000
 line: I Got · <date>
 openParty: 1
 money: true
@@ -111,7 +111,7 @@ ask: OnDays(of=PAID, days=Dated(day=null, month=null, year=null, daysBack=2, mon
 === OnDays(of=TOOK, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[1])
 mood: CALM
 label: Ali Raza
-figure: Rs 9,000
+figure: Rs 9,000
 line: I Gave · <date>
 openParty: 1
 money: true

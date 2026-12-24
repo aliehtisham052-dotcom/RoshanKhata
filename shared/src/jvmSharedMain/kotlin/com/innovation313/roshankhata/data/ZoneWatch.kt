@@ -4,8 +4,9 @@ import java.util.TimeZone
 
 /**
  * Whether this device's time zone is still the one the book's days were written in (H3-11, the owner's yes 22 Dec 2026). A
- * cheque's, a plan's or an attendance's day is kept as its local midnight, so a phone taken to Riyadh, or a computer left on
- * another country's zone, shows 25 December as the 24th. In Pakistan, on a clock set right, this never speaks.
+ * day is kept as its local midnight, so a phone taken to Riyadh, or a computer left on another country's zone, shows
+ * 25 December as the 24th. Due days follow the device since 24 Dec ([DueDays]) and attendance since 22 Dec ([PlainDay]);
+ * the date on a bill or an invoice stands with a khata entry's time and does not, so the owner is still told. In Pakistan, on a clock set right, this never speaks.
  *
  * Plain Kotlin, for the phone's Home and the computer's. The platform keeps one word for the open shop on this device (the
  * zone it was last used in, [Check.keep]) and shows [Check.change] until the owner puts the clock right or says it is.

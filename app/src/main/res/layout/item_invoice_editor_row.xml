@@ -154,6 +154,29 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Optional (24 Dec 2026): printed under the item's name only when written. -->
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etRowBatch"
+        android:text="@string/batch_number_hint"
+        android:textAlignment="viewStart" />
+
+    <AutoCompleteTextView
+        android:id="@+id/etRowBatch"
+        style="@style/EditorField"
+        android:layout_marginTop="2dp"
+        android:completionThreshold="1"
+        android:dropDownVerticalOffset="4dp"
+        android:imeOptions="actionNext"
+        android:inputType="textCapCharacters|textNoSuggestions"
+        android:maxLength="40"
+        android:paddingStart="10dp"
+        android:paddingEnd="8dp"
+        android:popupBackground="@drawable/bg_dropdown_popup"
+        android:textAlignment="viewStart"
+        android:textSize="14sp" />
+
     <LinearLayout
         android:id="@+id/rowTotalLine"
         android:layout_width="match_parent"

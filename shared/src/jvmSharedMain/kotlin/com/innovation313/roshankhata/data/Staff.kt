@@ -35,6 +35,8 @@ data class Staff(
     /** The PIN they sign in with, as a salted hash ([PinHash]) — never the PIN. Null = no PIN set. */
     val pinHash: String? = null,
     val pinSalt: String? = null,
+    /** What he earns on the counter tickets he sold, in percent (schema 47, [Commission]); null or 0 = salary only. */
+    val commissionPercent: Double? = null,
     /** This row's identity across devices and backups (schema 38, live sync). */
     val uid: String? = Uid.next()
 )
@@ -139,17 +141,19 @@ object Payroll {
         val leave: Int,
         val earned: Double,
         val advances: Double,
-        val paid: Double
+        val paid: Double,
+        /** What he earned on his sales this month ([Commission], schema 47). */
+        val commission: Double = 0.0
     ) {
         /** Above zero: still to pay. Below zero: more handed over than earned. */
-        val due: Double get() = earned - advances - paid
+        val due: Double get() = earned + commission - advances - paid
     }
 
     /**
      * Earned = salary × (days in month − absent − ½ × half days) ÷ days in month.
      * Advances and payments count in the month they were handed over.
      */
-    fun month(salary: Double, daysInMonth: Int, statuses: List<Int>, payments: List<StaffPayment>): Month {
+    fun month(salary: Double, daysInMonth: Int, statuses: List<Int>, payments: List<StaffPayment>, commission: Double = 0.0): Month {
         val absent = statuses.count { it == ABSENT }
         val half = statuses.count { it == HALF }
         val leave = statuses.count { it == LEAVE }
@@ -160,7 +164,8 @@ object Payroll {
         return Month(
             absent, half, leave, earned,
             advances = live.filter { it.kind == ADVANCE }.sumOf { it.amount },
-            paid = live.filter { it.kind == SALARY }.sumOf { it.amount }
+            paid = live.filter { it.kind == SALARY }.sumOf { it.amount },
+            commission = commission
         )
     }
 

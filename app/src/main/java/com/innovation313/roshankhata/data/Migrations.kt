@@ -820,6 +820,13 @@ val MIGRATION_45_46 = object : Migration(45, 46) {
     }
 }
 
+/** v47 (24 Dec 2026): the batch number on an invoice's line — the shared [Schema47] list. */
+val MIGRATION_46_47 = object : Migration(46, 47) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        for (sql in Schema47.statements) db.execSQL(sql)
+    }
+}
+
 /** Every migration, in order. Register all of them or Room will not find the path. */
 val ALL_MIGRATIONS = arrayOf(
     MIGRATION_1_2,
@@ -866,5 +873,6 @@ val ALL_MIGRATIONS = arrayOf(
     MIGRATION_42_43,
     MIGRATION_43_44,
     MIGRATION_44_45,
-    MIGRATION_45_46
+    MIGRATION_45_46,
+    MIGRATION_46_47
 )

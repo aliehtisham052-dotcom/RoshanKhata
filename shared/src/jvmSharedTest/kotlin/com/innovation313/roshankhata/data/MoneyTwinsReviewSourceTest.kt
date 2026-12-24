@@ -66,8 +66,8 @@ class MoneyTwinsReviewSourceTest {
     }
 
     @Test fun `BC-3062 the open ticket is not read back over itself`() {
-        has(phone("CounterSaleActivity.kt"), "if (draft.heldId == held[i].id && draft.lines.isNotEmpty()) return@launch", "CounterDraft.byCode(products, code)")
-        has(pc("CounterSalePane.kt"), "if (draft.heldId == h.id && draft.lines.isNotEmpty())", "ScanBurst.product(products, q)")
+        has(phone("CounterSaleActivity.kt"), "if (draft.heldId == heldId && draft.lines.isNotEmpty()) return@launch", "CounterDraft.byCode(products, code)")
+        has(pc("CounterSalePane.kt"), "if (draft.heldId == heldId && draft.lines.isNotEmpty())", "ScanBurst.product(products, q)")
         has(pc("ScanBurst.kt"), "CounterDraft.byCode(products, code)")
         has(shared("screens/CounterSaleScreen.kt"), ".sumOf { it.baseQty }")
     }

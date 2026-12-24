@@ -1,7 +1,7 @@
 === Figure(kind=PROFIT_MONTH)
 mood: GOOD
 label: This month's profit
-figure: Rs 1,030
+figure: Rs 1,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 open: InsightsActivity
 money: true
@@ -30,8 +30,8 @@ ask: Figure(kind=NOT_PAID)
 === Figure(kind=WHO_OWES_MOST)
 mood: CALM
 label: Who owes the most
-row: party=1 | Ali Raza | Rs 17,000 | -
-row: party=2 | Bashir Ahmad | Rs 3,000 | -
+row: party=1 | Ali Raza | Rs 17,000 | -
+row: party=2 | Bashir Ahmad | Rs 3,000 | -
 open: KhataActivity
 money: true
 speech: Who owes the most. Ali Raza, Rs 17,000. Bashir Ahmad, Rs 3,000.
@@ -41,8 +41,8 @@ ask: Figure(kind=WHO_OWES_MOST)
 === Figure(kind=WHO_OWES_LEAST)
 mood: CALM
 label: Who owes the least
-row: party=2 | Bashir Ahmad | Rs 3,000 | -
-row: party=1 | Ali Raza | Rs 17,000 | -
+row: party=2 | Bashir Ahmad | Rs 3,000 | -
+row: party=1 | Ali Raza | Rs 17,000 | -
 open: KhataActivity
 money: true
 speech: Who owes the least. Bashir Ahmad, Rs 3,000. Ali Raza, Rs 17,000.
@@ -52,7 +52,7 @@ ask: Figure(kind=WHO_OWES_LEAST)
 === Figure(kind=SALES_TODAY)
 mood: GOOD
 label: Today's sale
-figure: Rs 13,200
+figure: Rs 13,200
 open: InsightsActivity
 money: true
 speech: Today's sale: Rs 13,200.
@@ -61,7 +61,7 @@ ask: Figure(kind=SALES_TODAY)
 === Figure(kind=SALES_MONTH)
 mood: GOOD
 label: This month's sale
-figure: Rs 13,200
+figure: Rs 13,200
 open: InsightsActivity
 money: true
 speech: This month's sale: Rs 13,200.
@@ -70,7 +70,7 @@ ask: Figure(kind=SALES_MONTH)
 === Figure(kind=TO_GIVE)
 mood: CALM
 label: Total I have to give
-figure: Rs 164,000
+figure: Rs 164,000
 open: KhataActivity
 money: true
 speech: Total I have to give: Rs 164,000.
@@ -79,7 +79,7 @@ ask: Figure(kind=TO_GIVE)
 === Figure(kind=TO_GET)
 mood: CALM
 label: Total I have to get
-figure: Rs 20,000
+figure: Rs 20,000
 open: KhataActivity
 money: true
 speech: Total I have to get: Rs 20,000.

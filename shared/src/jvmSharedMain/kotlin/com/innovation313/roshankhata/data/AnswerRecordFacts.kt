@@ -65,8 +65,9 @@ internal object AnswerRecordFacts {
         if (people.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
         val marks = dao.observeAttendanceBetween(from, to).first()
         val pays = dao.observeStaffPaymentsBetween(from, to).first()
+        val sold = Commission.between(dao, from, to)
         val months = people.map { p ->
-            p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id })
+            p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id }, sold[p.id] ?: 0.0)
         }
         val title = AnswerFacts.heading(c, W.hudhud_t_salary, if (window == VoiceQuestion.Window.LAST_MONTH) window else VoiceQuestion.Window.THIS_MONTH)   // the month told (R8c-12)
         if (months.size > 1) {
@@ -84,6 +85,7 @@ internal object AnswerRecordFacts {
         return AnswerCard(if (due > Money.halfCoin) Mood.CARE else Mood.GOOD, label = p.name dot title, figure = AnswerBook.money(abs(due)),
             lines = listOfNotNull(
                 c.getString(W.staff_salary_line, AnswerBook.money(p.monthlySalary)),
+                if (m.commission != 0.0) c.getString(W.staff_commission_line, AnswerBook.money(m.commission)) else null,
                 c.getString(W.staff_money, AnswerBook.money(m.earned), AnswerBook.money(m.advances), AnswerBook.money(m.paid)),
                 if (m.absent + m.half + m.leave > 0) c.getString(W.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString()) else null,
                 state

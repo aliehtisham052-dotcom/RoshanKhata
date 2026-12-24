@@ -60,6 +60,10 @@ class CounterSaleActivity : BaseActivity() {
     /** The big-shop tools (BookSettings.counterAdvanced, 24 Oct 2026): shifts, who is at the counter, the tax box. */
     private var advanced by mutableStateOf(false)
     private var shiftItem: android.view.MenuItem? = null
+    /** The trades' tools this shop shows (ShopTools, schema 47), and who may be chosen as the seller. */
+    private var tools by mutableStateOf<Set<com.innovation313.roshankhata.data.ShopTool>>(emptySet())
+    private var sellers by mutableStateOf<List<com.innovation313.roshankhata.data.KhataDao.StaffName>>(emptyList())
+    private var serialItem: android.view.MenuItem? = null
     private var whoItem: android.view.MenuItem? = null
 
     /** An open return form's typed lines (M88, 8 Nov 2026): the ticket, who allowed it, then ReturnDraft's snapshot. */
@@ -146,6 +150,9 @@ class CounterSaleActivity : BaseActivity() {
                     getString(R.string.counter_settings)) { counterSettings() }
                 true
             }
+            // Whose piece is this, and is it under warranty (schema 47): where pieces are sold by their number.
+            serialItem = menu.add(R.string.serial_find).setOnMenuItemClickListener { findSerial(); true }
+            serialItem?.isVisible = false
             // Shifts (21 Oct 2026): the float in, the cash counted out, per person. A big-shop tool (24 Oct 2026).
             shiftItem = menu.add(R.string.shift_title).setOnMenuItemClickListener { startActivity(Intent(this@CounterSaleActivity, ShiftActivity::class.java)); true }
             // Who is at the counter (POS Phase 5): with the big-shop tools, or wherever counter mode is on.
@@ -179,12 +186,15 @@ class CounterSaleActivity : BaseActivity() {
                         onChooseDue = { draft.partyName?.let { name -> com.innovation313.roshankhata.ui.DuePicker.choose(this@CounterSaleActivity, com.innovation313.roshankhata.ui.Format.name(name), draft.due) { at -> draft.due = at } } },
                         onShowRecent = { showRecent() },
                         itemHint = com.innovation313.roshankhata.data.TradeVocab.itemHint(this@CounterSaleActivity),
-                        payStep = payStep
+                        payStep = payStep, tools = tools, sellers = sellers,
+                        onScanSerial = { line -> scanCode { code -> line.serials = listOf(line.serials.trim(), code).filter { it.isNotEmpty() }.joinToString("\n") } }
                     )
                 }
             }
         }
         reload()
+        // A job card's "Make the bill": its lines come up on the till, once, on a fresh screen.
+        if (savedInstanceState == null) intent.getLongExtra(JobsActivity.EXTRA_JOB, 0L).takeIf { it > 0L }?.let { resumeHeld(it) }
     }
 
     /**
@@ -211,7 +221,9 @@ class CounterSaleActivity : BaseActivity() {
                     com.innovation313.roshankhata.data.BookSettings.isOn(dao.settingValue(com.innovation313.roshankhata.data.BookSettings.PRICES_INCLUDE_TAX)),
                     com.innovation313.roshankhata.data.Loyalty.rule(dao),
                     com.innovation313.roshankhata.data.ScaleCode.rule(dao),
-                    com.innovation313.roshankhata.data.BookSettings.counterAdvanced(dao)
+                    com.innovation313.roshankhata.data.BookSettings.counterAdvanced(dao),
+                    runCatching { com.innovation313.roshankhata.data.ShopTools.of(dao, com.innovation313.roshankhata.data.BusinessProfile.trade(this@CounterSaleActivity)) }.getOrDefault(emptySet()),
+                    runCatching { dao.sellersOnce() }.getOrDefault(emptyList())
                 )
             }
             products = loaded.products; parties = loaded.parties; onHand = loaded.onHand; heldCount = loaded.held
@@ -221,6 +233,7 @@ class CounterSaleActivity : BaseActivity() {
             draft.loyalty = loaded.loyalty
             scaleRule = loaded.scale
             advanced = loaded.advanced
+            tools = loaded.tools; sellers = loaded.sellers
             showTools()
         }
     }
@@ -228,6 +241,7 @@ class CounterSaleActivity : BaseActivity() {
     /** The top bar's big-shop items follow the switch; who is at the counter also shows wherever counter mode is on. */
     private fun showTools() {
         shiftItem?.isVisible = advanced
+        serialItem?.isVisible = com.innovation313.roshankhata.data.ShopTool.SERIALS in tools
         whoItem?.isVisible = advanced || com.innovation313.roshankhata.data.Access.counterMode || com.innovation313.roshankhata.data.Access.current != null
     }
 
@@ -385,11 +399,27 @@ class CounterSaleActivity : BaseActivity() {
     private class Loaded(
         val products: List<Product>, val parties: List<PartyWithBalance>, val onHand: Map<Long, Double?>, val held: Int, val taxInside: Boolean,
         val loyalty: com.innovation313.roshankhata.data.LoyaltyRule?, val scale: com.innovation313.roshankhata.data.ScaleCode.Rule,
-        val advanced: Boolean
+        val advanced: Boolean, val tools: Set<com.innovation313.roshankhata.data.ShopTool>, val sellers: List<com.innovation313.roshankhata.data.KhataDao.StaffName>
     )
 
     /** The camera as a scanner: a pack's barcode rings its product up; an unknown code says so. */
-    private fun scan() {
+    private fun scan() = scanCode { code ->
+        val product = CounterDraft.byCode(products, code)
+        // A weighing scale's label (21 Oct 2026): the item and its weight in one code.
+        val weighed = if (product == null) com.innovation313.roshankhata.data.ScaleCode.line(code, scaleRule, products) { draft.unitRate(it) } else null
+        if (weighed != null) {
+            val line = draft.addWeighed(weighed, onHand[weighed.product.id])
+            message = line.shortBy?.let { getString(R.string.pos_stock_low, com.innovation313.roshankhata.ui.Calc.trim(onHand[weighed.product.id] ?: 0.0)) }
+        } else if (product == null) {
+            message = getString(R.string.pos_barcode_unknown) + " (" + code + ")"
+        } else {
+            val line = draft.add(product, onHand[product.id])
+            message = line.shortBy?.let { getString(R.string.pos_stock_low, com.innovation313.roshankhata.ui.Calc.trim(onHand[product.id] ?: 0.0)) }
+        }
+    }
+
+    /** The camera read once: a pack's barcode, or a piece's own number. */
+    private fun scanCode(then: (String) -> Unit) {
         val options = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
             .enableAutoZoom()
@@ -398,18 +428,7 @@ class CounterSaleActivity : BaseActivity() {
             .addOnSuccessListener { barcode ->
                 val code = barcode.rawValue?.trim().orEmpty()
                 if (code.isEmpty()) return@addOnSuccessListener
-                val product = CounterDraft.byCode(products, code)
-                // A weighing scale's label (21 Oct 2026): the item and its weight in one code.
-                val weighed = if (product == null) com.innovation313.roshankhata.data.ScaleCode.line(code, scaleRule, products) { draft.unitRate(it) } else null
-                if (weighed != null) {
-                    val line = draft.addWeighed(weighed, onHand[weighed.product.id])
-                    message = line.shortBy?.let { getString(R.string.pos_stock_low, com.innovation313.roshankhata.ui.Calc.trim(onHand[weighed.product.id] ?: 0.0)) }
-                } else if (product == null) {
-                    message = getString(R.string.pos_barcode_unknown) + " (" + code + ")"
-                } else {
-                    val line = draft.add(product, onHand[product.id])
-                    message = line.shortBy?.let { getString(R.string.pos_stock_low, com.innovation313.roshankhata.ui.Calc.trim(onHand[product.id] ?: 0.0)) }
-                }
+                then(code)
             }
             .addOnFailureListener { toast(R.string.qr_scan_failed) }
     }
@@ -517,11 +536,45 @@ class CounterSaleActivity : BaseActivity() {
                         is Counter.ShortStock -> getString(R.string.pos_short_stock, e.item, com.innovation313.roshankhata.ui.Calc.trim(e.onHand))
                         else -> failWord(e, R.string.pos_post_failed)
                     }
+                    // A number the book says a customer has: a slip of the scanner, or a piece bought back. Asked, never guessed.
+                    if (e is com.innovation313.roshankhata.data.Serials.AlreadySold) { message = null; askSoldAgain(e.piece) { draft.soldAgain = true; complete(priceBy, discountBy, creditBy) } }
                     // A held ticket another counter rang up meanwhile: this one is no longer held.
-                    if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE) draft.heldId = null
+                    // A job card keeps its name: let go, a second press would bill the same work again.
+                    if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE && draft.jobNumber == null) draft.heldId = null
                 }
         }
     }
+
+    /** "This number was sold on S-000012 to Bilal. Sell it again?" */
+    private fun askSoldAgain(p: com.innovation313.roshankhata.data.Serials.Sold, yes: () -> Unit) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.serial_label)
+            .setMessage(getString(R.string.serial_sold_before, com.innovation313.roshankhata.ui.Format.ltr(p.serial), com.innovation313.roshankhata.ui.Format.ltr(p.saleNumber),
+                p.customer?.let { com.innovation313.roshankhata.ui.Format.name(it) } ?: getString(R.string.pos_walk_in)))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.serial_sell_again) { _, _ -> yes() }
+            .show()
+    }
+
+    /** Whose piece is this: the shared finder in a dialog, with the camera to read the number. */
+    private fun findSerial() {
+        val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val words = AndroidWords(this)
+        val book = dao
+        val view = ComposeView(this)
+        val dialog = MaterialAlertDialogBuilder(this).setTitle(R.string.serial_find).setView(view).setPositiveButton(R.string.close, null).create()
+        dialog.show()
+        com.innovation313.roshankhata.ui.FormFocus.allowKeyboard(dialog)
+        com.innovation313.roshankhata.ui.KeyboardFollow.dialog(dialog)
+        view.setContent {
+            RoshanTheme(dark = dark, phone = true) {
+                ProvideWords(words) { com.innovation313.roshankhata.screens.SerialFinder(book, onScan = { put -> scanCode(put) }) }
+            }
+        }
+    }
+
+    /** The price list of the customer [id] ([com.innovation313.roshankhata.data.PriceTier]). */
+    private fun tierOf(id: Long?): String? = parties.firstOrNull { it.id == id }?.priceTier
 
     /** The sale-saved sheet; [arriving] false puts it back as it was after the screen was rebuilt (22 Dec 2026: the change was gone). */
     private fun showSaved(sale: SavedSale, arriving: Boolean = true) {
@@ -608,6 +661,41 @@ class CounterSaleActivity : BaseActivity() {
         }
     }
 
+    /** A held ticket, or a job card whose bill is wanted, back on the till; the ticket open there is parked first. */
+    private fun resumeHeld(heldId: Long) {
+        lifecycleScope.launch {
+            // The ticket already open: read back, what was added to it since was thrown away (BC-3062).
+            if (draft.heldId == heldId && draft.lines.isNotEmpty()) return@launch
+            val full = withContext(Dispatchers.IO) { dao.saleWithLines(heldId) } ?: return@launch
+            // A ticket being rung up is parked first, never wiped (8 Nov review M65).
+            if (draft.lines.isNotEmpty() && draft.heldId != heldId) {
+                if (draft.posting) return@launch
+                val parked = Counter.holdTicket(draft)
+                // Charge waits while the open ticket is parked, as it does for Hold (21 Dec 2026 review, L4,
+                // BC-1581): a ticket charged meanwhile was also kept as held, and charging that later sold it twice.
+                draft.posting = true
+                // As hold(): on the app's scope and cleared with it, or the screen turned in between kept the
+                // ticket on the till as well as held (23 Dec 2026, R6a-02's sibling, BC-3301).
+                val till = draft
+                val ok = com.innovation313.roshankhata.data.AppScope.async {
+                    try {
+                        runCatching { Counter.hold(dao, parked) }.isSuccess.also { held ->
+                            if (held) withContext(NonCancellable + Dispatchers.Main) { till.clearAfter(parked) }
+                        }
+                    } finally {
+                        withContext(NonCancellable + Dispatchers.Main) { till.posting = false }
+                    }
+                }.await()
+                if (!ok) { message = getString(R.string.pos_hold_failed); return@launch }
+            }
+            val goods = products.ifEmpty { withContext(Dispatchers.IO) { dao.productsOnce() } }
+            val shelf = onHand.ifEmpty { withContext(Dispatchers.IO) { runCatching { Counter.onHand(dao) }.getOrDefault(emptyMap()) } }
+            val list = tierOf(full.sale.partyId) ?: full.sale.partyId?.let { pid -> withContext(Dispatchers.IO) { dao.getParty(pid)?.priceTier } }
+            val advance = if (full.sale.jobState != null) withContext(Dispatchers.IO) { dao.jobAdvance(heldId) } else 0.0
+            draft.load(full, onHandOf = { shelf[it] }, productOf = { id -> goods.firstOrNull { it.id == id } }, tier = list, jobAdvance = advance)
+        }
+    }
+
     private fun showHeld() {
         lifecycleScope.launch {
             val held = withContext(Dispatchers.IO) { dao.heldSalesOnce() }
@@ -615,35 +703,7 @@ class CounterSaleActivity : BaseActivity() {
             val labels = held.map { (it.customerName ?: getString(R.string.pos_walk_in)) dot com.innovation313.roshankhata.ui.Format.moneyLtr(it.grandTotal) }.toTypedArray()
             MaterialAlertDialogBuilder(this@CounterSaleActivity)
                 .setTitle(com.innovation313.roshankhata.data.Digits.string(resources, R.string.pos_held_tickets, held.size))
-                .setItems(labels) { _, i ->
-                    lifecycleScope.launch {
-                        // The ticket already open: read back, what was added to it since was thrown away (BC-3062).
-                        if (draft.heldId == held[i].id && draft.lines.isNotEmpty()) return@launch
-                        val full = withContext(Dispatchers.IO) { dao.saleWithLines(held[i].id) } ?: return@launch
-                        // A ticket being rung up is parked first, never wiped (8 Nov review M65).
-                        if (draft.lines.isNotEmpty() && draft.heldId != held[i].id) {
-                            if (draft.posting) return@launch
-                            val parked = Counter.holdTicket(draft)
-                            // Charge waits while the open ticket is parked, as it does for Hold (21 Dec 2026 review, L4,
-                            // BC-1581): a ticket charged meanwhile was also kept as held, and charging that later sold it twice.
-                            draft.posting = true
-                            // As hold(): on the app's scope and cleared with it, or the screen turned in between kept the
-                            // ticket on the till as well as held (23 Dec 2026, R6a-02's sibling, BC-3301).
-                            val till = draft
-                            val ok = com.innovation313.roshankhata.data.AppScope.async {
-                                try {
-                                    runCatching { Counter.hold(dao, parked) }.isSuccess.also { held ->
-                                        if (held) withContext(NonCancellable + Dispatchers.Main) { till.clearAfter(parked) }
-                                    }
-                                } finally {
-                                    withContext(NonCancellable + Dispatchers.Main) { till.posting = false }
-                                }
-                            }.await()
-                            if (!ok) { message = getString(R.string.pos_hold_failed); return@launch }
-                        }
-                        draft.load(full, onHandOf = { onHand[it] }, productOf = { id -> products.firstOrNull { it.id == id } })
-                    }
-                }
+                .setItems(labels) { _, i -> resumeHeld(held[i].id) }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
@@ -884,7 +944,7 @@ class CounterSaleActivity : BaseActivity() {
             val ret = withContext(Dispatchers.IO) { runCatching { dao.getReturn(returnId) }.getOrNull() }?.takeIf { !it.isDeleted } ?: return@launch
             if (isFinishing || isDestroyed) return@launch
             if (!draft.isEmpty) { message = getString(R.string.pos_void_till_busy); return@launch }
-            draft.startExchange(ret)
+            draft.startExchange(ret, tierOf(ret.partyId))
             message = if (ret.refundMethod == com.innovation313.roshankhata.data.PaymentMethod.CASH && ret.refundAmount > 0.0)
                 getString(R.string.pos_exchange_started_cash, ret.returnNumber, com.innovation313.roshankhata.ui.Format.moneyLtr(ret.refundAmount))
             else getString(R.string.pos_exchange_started, ret.returnNumber)
@@ -991,7 +1051,7 @@ class CounterSaleActivity : BaseActivity() {
                         val (full, spentPoints, stock) = again
                         // Only onto an empty counter, asked again here: the ticket being rung up is never cleared.
                         if (till.isEmpty) {
-                            till.reRing(full, onHandOf = { stock[it] }, productOf = { id -> goods.firstOrNull { it.id == id } }, pointsSpent = spentPoints)
+                            till.reRing(full, onHandOf = { stock[it] }, productOf = { id -> goods.firstOrNull { it.id == id } }, pointsSpent = spentPoints, tier = tierOf(full.sale.partyId))
                             true
                         } else false
                     }
@@ -1029,7 +1089,8 @@ class CounterSaleActivity : BaseActivity() {
             val full = withContext(Dispatchers.IO) { dao.saleWithLines(saleId) } ?: return@launch
             val back = withContext(Dispatchers.IO) { dao.returnedOfSale(saleId) }.associate { it.saleItemId to it.qty }
             val creditedBefore = withContext(Dispatchers.IO) { dao.returnedTotalOfSale(saleId) }
-            val draft = com.innovation313.roshankhata.screens.ReturnDraft(full, back, creditedBefore)
+            val draft = com.innovation313.roshankhata.screens.ReturnDraft(full, back, creditedBefore,
+                withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Serials.backOf(dao, full.items) })
             resume?.let { draft.restore(it) }
             val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES

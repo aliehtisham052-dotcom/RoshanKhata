@@ -39,7 +39,7 @@ ask: Tally(q=Tally(of=PESTICIDES, amount=null, above=true, inclusive=false), goo
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=false), goods=[])
 mood: CALM
-label: Customers who owe more than Rs 10,000
+label: Customers who owe more than Rs 10,000
 line: I'm sorry, only the owner or a manager can see this figure.
 speech: Customers who owe more than Rs 10,000. I'm sorry, only the owner or a manager can see this figure.
 speechHidden: I'm sorry, only the owner or a manager can see this figure. [an amount left out]
@@ -47,7 +47,7 @@ ask: Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=fa
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=5000.0, above=false, inclusive=false), goods=[])
 mood: CALM
-label: Customers who owe less than Rs 5,000
+label: Customers who owe less than Rs 5,000
 line: I'm sorry, only the owner or a manager can see this figure.
 speech: Customers who owe less than Rs 5,000. I'm sorry, only the owner or a manager can see this figure.
 speechHidden: I'm sorry, only the owner or a manager can see this figure. [an amount left out]

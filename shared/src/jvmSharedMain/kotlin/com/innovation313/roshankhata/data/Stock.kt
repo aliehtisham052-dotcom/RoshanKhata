@@ -53,7 +53,9 @@ object Stock {
          */
         val mixedUnits: Boolean = false,
         /** The shelf was corrected by hand: ten bought and all ten written off is "none left", not "never traded" (BC-3159). */
-        val corrected: Boolean = false
+        val corrected: Boolean = false,
+        /** Work, listed beside the goods with no figure of its own ([listed], schema 47). */
+        val isService: Boolean = false
     ) {
 
         /**
@@ -188,7 +190,8 @@ object Stock {
      * walk-ins), married here. The one call every stock screen makes.
      */
     suspend fun of(dao: KhataDao): List<ProductStock> = combine(
-        products = dao.productsOnce(),
+        // Work is sold and never on a shelf (schema 47): left out here, no list, count, value, order or warning meets it.
+        products = dao.productsOnce().filter { !it.isService },
         // One row per product AND unit (schema 36), so a pack converts and a stray unit shows.
         bought = dao.boughtPerProductUnit(),
         sold = dao.soldPerProductUnit(),
@@ -197,4 +200,11 @@ object Stock {
         walkInReturned = dao.walkInReturnedPerProductUnit(),
         adjusted = dao.adjustedPerProductUnit()
     )
+
+    /**
+     * Every product a list shows: the goods with their stock ([of]), and the shop's services, which have none (schema 47). Only for a
+     * page that lists products to open them; a sum, a count or a warning reads [of].
+     */
+    suspend fun listed(dao: KhataDao): List<ProductStock> = of(dao) + dao.productsOnce().filter { it.isService }
+        .map { ProductStock(it.id, it.name, 0.0, 0.0, 0.0, it.defaultUnit, null, isService = true) }
 }

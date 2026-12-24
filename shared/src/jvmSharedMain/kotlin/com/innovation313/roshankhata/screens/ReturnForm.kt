@@ -53,7 +53,9 @@ import com.innovation313.roshankhata.words.word
  * on the account. The same form on the phone and inside the computer's
  * dialog frame; the host posts it ([ReturnDraft.toReturn]).
  */
-class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, private val returnedMoney: Double = 0.0) {
+class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, private val returnedMoney: Double = 0.0,
+    /** Per sold line, the numbers already back ([com.innovation313.roshankhata.data.Serials.backOf]). */
+    serialsBack: Map<Long, List<String>> = emptyMap()) {
     class Line(val item: com.innovation313.roshankhata.data.SaleItem, val left: Double, private val sale: com.innovation313.roshankhata.data.Sale) {
         var qty by mutableStateOf("")
         val qtyValue: Double get() = Calc.evalAmount(qty) ?: 0.0
@@ -62,10 +64,25 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
         /** Per unit as paid for: the line's own discount and its share of the ticket's spread over it (the DAO's own rule). */
         val rate: Double get() = ReturnMath.paidRate(sale, item)
         val total: Double get() = com.innovation313.roshankhata.data.SaleMath.lineTotal(qtyValue, rate)
+
+        /** The numbers of the pieces still with the customer (schema 47), and the ones he brought. */
+        var serialsLeft by mutableStateOf<List<String>>(emptyList())
+        var serialsBack by mutableStateOf<Set<String>>(emptySet())
+        fun flip(n: String) {
+            serialsBack = if (n in serialsBack) serialsBack - n else serialsBack + n
+            // A piece ticked is a piece coming back: the quantity follows while it says less.
+            if (qtyValue < serialsBack.size) qty = Calc.trim(serialsBack.size.toDouble())
+        }
+        /** The whole of what is left is back, or as many are ticked as came: nobody is left to say which. */
+        val serialsSaid: Boolean get() = qtyValue <= 0.0 || serialsLeft.isEmpty() || qtyValue + 1e-9 >= left || serialsBack.isNotEmpty()
     }
 
     val lines: SnapshotStateList<Line> = mutableStateListOf<Line>().apply {
-        sale.items.forEach { add(Line(it, com.innovation313.roshankhata.data.ReturnedLines.soldLeft(it.quantity, returnedSoFar[it.id] ?: 0.0), sale.sale)) }
+        sale.items.forEach { i ->
+            add(Line(i, com.innovation313.roshankhata.data.ReturnedLines.soldLeft(i.quantity, returnedSoFar[i.id] ?: 0.0), sale.sale).also { l ->
+                l.serialsLeft = com.innovation313.roshankhata.data.Serials.less(i.serials, serialsBack[i.id].orEmpty())
+            })
+        }
     }
     var reason by mutableStateOf("")
     /** Being posted: the button waits, so a double tap never writes the return twice (21 Oct 2026). */
@@ -87,7 +104,8 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
      * (RK-046: a cash refund came back "on the account" after a rotation), then "saleItemId=qty" per line with a quantity
      * (M88). A form kept before the tags still reads.
      */
-    fun snapshot(): List<String> = listOf(reason, refundText, "$KEPT_METHOD=$refundMethod", "$KEPT_UID=$uid") + lines.filter { it.qty.isNotBlank() }.map { it.item.id.toString() + "=" + it.qty }
+    fun snapshot(): List<String> = listOf(reason, refundText, "$KEPT_METHOD=$refundMethod", "$KEPT_UID=$uid") + lines.filter { it.qty.isNotBlank() }.map { it.item.id.toString() + "=" + it.qty } +
+        lines.flatMap { l -> l.serialsBack.map { KEPT_SERIAL + l.item.id + "=" + it } }
 
     fun restore(saved: List<String>) {
         reason = saved.getOrNull(0).orEmpty()
@@ -99,6 +117,10 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
                 // Only a way this ticket may be refunded: a walk-in has no account to keep it on.
                 KEPT_METHOD -> { if (value in PaymentMethod.ALL || (value == SaleReturn.ACCOUNT && hasParty)) refundMethod = value; return@forEach }
                 KEPT_UID -> { if (value.isNotBlank()) uid = value; return@forEach }
+            }
+            if (e.startsWith(KEPT_SERIAL) && i > 0) {
+                lines.firstOrNull { KEPT_SERIAL + it.item.id == e.substring(0, i) }?.let { if (value in it.serialsLeft) it.serialsBack = it.serialsBack + value }
+                return@forEach
             }
             if (i > 0) lines.firstOrNull { it.item.id.toString() == e.substring(0, i) }?.let { it.qty = e.substring(i + 1) }
         }
@@ -117,12 +139,14 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
     fun toItems(): List<SaleReturnItem> = lines.filter { it.qtyValue > 0.0 }.map { l ->
         SaleReturnItem(
             returnId = 0, saleItemId = l.item.id, productId = l.item.productId, itemName = l.item.itemName,
-            quantity = l.qtyValue, unit = l.item.unit, rate = l.rate, billItemId = l.item.billItemId
+            quantity = l.qtyValue, unit = l.item.unit, rate = l.rate, billItemId = l.item.billItemId,
+            serials = l.serialsBack.takeIf { it.isNotEmpty() }?.joinToString("\n")
         )
     }
 
     val problem: ReturnMath.Problem?
         get() = ReturnMath.check(toItems(), refundMethod, refund, total, hasParty, reason, lines.associate { it.item.id to it.left })
+            ?: ReturnMath.Problem.BAD_SERIAL.takeIf { lines.any { !it.serialsSaid || it.serialsBack.size > it.qtyValue * maxOf(1.0, it.serialsLeft.size / maxOf(it.left, 1.0)) + 1e-9 } }
 
     fun toReturn(createdBy: String? = com.innovation313.roshankhata.data.Access.userName) = SaleReturn(
         saleId = sale.sale.id, partyId = sale.sale.partyId, customerName = sale.sale.customerName,
@@ -132,6 +156,7 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
     private companion object {
         const val KEPT_METHOD = "method"
         const val KEPT_UID = "uid"
+        const val KEPT_SERIAL = "serial#"
     }
 }
 
@@ -143,6 +168,7 @@ fun returnProblemWord(p: ReturnMath.Problem): String = when (p) {
     ReturnMath.Problem.WALK_IN_NEEDS_CASH -> W.pos_err_walk_in_cash
     ReturnMath.Problem.NO_REASON -> W.pos_err_reason
     ReturnMath.Problem.BAD_METHOD -> W.pos_err_payment
+    ReturnMath.Problem.BAD_SERIAL -> W.pos_err_serial_back
 }
 
 /**
@@ -187,6 +213,13 @@ fun ReturnForm(draft: ReturnDraft, onPost: () -> Unit, onCancel: () -> Unit, mod
                 // ~44 dp for the figure and "Miqdar" was clipped).
                 CalcField(l.qty, { l.qty = it }, Modifier.weight(0.45f), kind = CalcKind.QUANTITY, label = word(W.pos_col_qty), enabled = l.left > 0.0,
                     error = if (l.unread) word(W.enter_valid_amount) else null)
+            }
+            // Sold with numbers: which piece is on the counter now.
+            if (l.serialsLeft.isNotEmpty()) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(word(W.return_which), color = c.inkSoft, fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    l.serialsLeft.forEach { n -> FilterChip(selected = n in l.serialsBack, onClick = { l.flip(n) }, label = { Text(Format.ltr(n), fontSize = 12.sp, maxLines = 1, softWrap = false) }) }
+                }
             }
         }
         OutlinedTextField(draft.reason, { draft.reason = it }, Modifier.fillMaxWidth(), label = { Text(word(W.pos_return_reason)) }, singleLine = true)

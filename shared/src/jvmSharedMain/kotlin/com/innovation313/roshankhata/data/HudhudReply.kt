@@ -91,6 +91,8 @@ object HudhudReply {
         val replaces: Boolean = false,
         /** What was understood, said first (track A, restate-first): drawn before the card, never inside it ([understood]). */
         val understood: Understood? = null,
+        /** What a tap on each row of the card would ask ([HudhudTalk.listed]): kept by the talk for "the first one", "the second". */
+        val listed: List<Hudhud.Ask> = emptyList(),
         /**
          * The one next step offered after the answer (track A): a question the app answers by its own reader ([AnswerBook.offerFor]),
          * shown first among the chips with a short tail asking whether to give it; "haan" takes it only while it is the one offer
@@ -394,7 +396,7 @@ object HudhudReply {
         return plan.copy(tails = plan.tails + Line(W.hudhud_chat_thanks))
     }
 
-    /** S7: misses in a row before this one that turn a fourth "not understood" into the manual route (the third miss). */
+    /** S7: misses in a row before this one that turn the next "not understood", the third in a row, into the manual route. */
     const val MISSES_TO_MANUAL = 2
 
     /**
@@ -551,11 +553,12 @@ object HudhudReply {
     }
 
     /** The talk after the turn: [HudhudDialogue.after] (a correction counted as a miss) and LIGHT given, once per talk. */
-    fun after(s: HudhudDialogue.State, asked: Hudhud.Ask, reverent: Boolean, now: Long, sig: Signals, frame: Frame): HudhudDialogue.State =
-        HudhudDialogue.after(s, asked, reverent, now, corrected = sig.correction)
+    fun after(s: HudhudDialogue.State, asked: Hudhud.Ask, reverent: Boolean, now: Long, sig: Signals, frame: Frame, figure: String? = null): HudhudDialogue.State =
+        HudhudDialogue.after(s, asked, reverent, now, corrected = sig.correction).copy(figure = figure)
             .let { if (frame.plan == Plan.LIGHT) it.copy(laughed = true) else it }
             .let { if (frame.lead?.key == W.hudhud_act_read_only) it.copy(toldReadOnly = true) else it }
             .let { offered(it, frame.offer) }
+            .let { HudhudTalk.withList(it, frame.listed) }
 
     /**
      * The one offer made pending (track A): "haan" next takes exactly it, "nahi" drops it ([HudhudDialogue.read]'s own yes and no of a

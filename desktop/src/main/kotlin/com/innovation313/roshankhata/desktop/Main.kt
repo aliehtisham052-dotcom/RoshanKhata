@@ -333,6 +333,8 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // Live sync is let go of before the book closes (a business switch): a round in flight must not reopen the
     // old file through a closed handle (23 Oct 2026, the second review).
     DisposableEffect(db) { onDispose { runCatching { LiveDesk.detach(db) }; runCatching { db.close() } } }
+    // The due days as this computer's zone has them, read once a run as Java reads the zone (24 Dec 2026).
+    LaunchedEffect(db) { withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.DueDays.follow(db.syncSql()) } } }
     // The shop's logo, signature, stamp and payment QR for its invoices, one set per business.
     val images = remember(active) { com.innovation313.roshankhata.desktop.invoice.ProfileImages.forBusiness(home, active) }
     LaunchedEffect(db) {
@@ -447,7 +449,17 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     }
     // The shop's trade (its words, units and which pages show), re-read when the owner changes it.
     var tradeTick by remember { mutableIntStateOf(0) }
-    val trade = remember(active, tradeTick) { TradeKit.of(settings.tradeKey(), settings.otherTradeItems()) }
+    val tradeAlone = remember(active, tradeTick) { TradeKit.of(settings.tradeKey(), settings.otherTradeItems()) }
+    // The tools it shows (schema 47): asked of the book, and again when a switch, a product, a customer or a worker changes there.
+    var bookTools by remember(active, tradeTick) { mutableStateOf<Set<com.innovation313.roshankhata.data.ShopTool>?>(null) }
+    LaunchedEffect(active, tradeTick, db) {
+        try {
+            db.khataDao().observeToolSources().collect {
+                bookTools = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.ShopTools.of(db.khataDao(), tradeAlone.chosen) }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { RestoreAfterCommit.noteToLog("Shop tools", e) }
+    }
+    val trade = remember(tradeAlone, bookTools) { bookTools?.let { tradeAlone.copy(tools = it) } ?: tradeAlone }
     // The second place for the copies (USB, Google Drive folder): today's copy there on opening,
     // and again on closing so the day's last work leaves the computer too. A missing stick
     // never stops the app; the Daily copies page says it could not be reached.
@@ -986,7 +998,7 @@ private fun Book(
     var pairEdit by remember { mutableStateOf<PairEdit?>(null) }
     // An entry shown as its receipt (Marhala 4, part 6b: a click opened its editor), and a sale becoming an invoice.
     var viewing by remember { mutableStateOf<LedgerEntry?>(null) }
-    var invoiceFrom by rememberSaveable { mutableStateOf<Pair<LedgerEntry, List<com.innovation313.roshankhata.data.EntryItem>>?>(null) }
+    var invoiceFrom by rememberSaveable { mutableStateOf<Pair<LedgerEntry, Pair<List<com.innovation313.roshankhata.data.EntryItem>, Map<Long, String>>>?>(null) }
     var bin by remember { mutableStateOf(false) }
     // The phone's book over WiFi (Backup → Send to computer on the phone): the QR window is open.
     var phoneSync by remember { mutableStateOf(false) }
@@ -1044,6 +1056,9 @@ private fun Book(
     var deletingParty by remember { mutableStateOf<PartyWithBalance?>(null) }
     // Home first, as the phone opens on its Home.
     var section by rememberSaveable { mutableStateOf(Section.HOME) }
+    // The job card whose bill the counter opens with ("Make the bill", schema 47).
+    var jobToBill by remember { mutableStateOf<Long?>(null) }
+    var shopTools by remember { mutableStateOf(false) }
     var choosingTheme by remember { mutableStateOf(false) }
     var choosingTextSize by remember { mutableStateOf(false) }
     var lockSettings by remember { mutableStateOf(false) }
@@ -1676,6 +1691,7 @@ private fun Book(
                 MenuLine(word(W.home_sec_business), null),
                 MenuLine(word(W.businesses_title)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { choosingBusiness = true } },
                 MenuLine(word(W.trade_kicker_change)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { choosingTrade = true } },
+                MenuLine(word(W.tools_title)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { shopTools = true } },
                 MenuLine(word(W.settings_group_display), null),
                 MenuLine(word(W.language)) { choosingLanguage = true },
                 MenuLine(word(W.theme)) { choosingTheme = true },
@@ -1770,9 +1786,13 @@ private fun Book(
                                 }
                             },
                             draft = counterDraft,
+                            jobToBill = jobToBill, onJobTaken = { jobToBill = null },
                             onPosting = { at, typed -> CounterJournal.of(home, activeBusiness).posting(at, typed) },
                             shopPhone = settings.businessPhone()?.trim()?.takeIf { it.isNotEmpty() }
                         )
+                    }
+                    Section.JOBS -> Box(Modifier.fillMaxSize()) {
+                        JobsPane(dao, parties, words, shop, reload, onBill = { id -> jobToBill = id; section = Section.COUNTER }) { reload++ }
                     }
                     Section.AUDIT -> Box(Modifier.fillMaxSize()) { AuditPane(dao) }
                     Section.INVENTORY -> Box(Modifier.fillMaxSize()) { InventoryPane(dao, words, reload, businesses = businesses, activeBusiness = activeBusiness) { reload++ } }
@@ -2480,7 +2500,7 @@ private fun Book(
                 EntryEditor(
                     partyId = forParty.id, partyName = forParty.name, isGiven = way,
                     existing = null, startAmount = entryAmount, startTime = entryTime, startNote = entryNote,
-                    isCustomer = forParty.isCustomer, dao = dao, promise = partyRow?.harvestPromise,
+                    isCustomer = forParty.isCustomer, dao = dao, promise = partyRow?.harvestPromise, tier = partyRow?.priceTier,
                     busy = savingEntry.busy, keep = entryKeep,
                     onSave = { d ->
                         savingEntry.run(scope) {
@@ -2549,7 +2569,7 @@ private fun Book(
                 EntryEditor(
                     partyId = e.partyId, partyName = forParty?.name.orEmpty(), isGiven = e.isGiven,
                     existing = e, existingItems = loaded,
-                    isCustomer = parties.firstOrNull { it.id == e.partyId }?.isCustomer ?: true, dao = dao, promise = partyRow?.harvestPromise,
+                    isCustomer = parties.firstOrNull { it.id == e.partyId }?.isCustomer ?: true, dao = dao, promise = partyRow?.harvestPromise, tier = partyRow?.priceTier,
                     signature = signed,
                     busy = savingEntry.busy, keep = entryKeep,
                     onSave = { d -> Gates.edit {
@@ -2602,7 +2622,7 @@ private fun Book(
             onInvoice = { e, id ->
                 // The invoice made from this sale opens on its page; else a new one starts from the sale (the phone's way).
                 if (id != null) { viewing = null; invoiceToOpen = id; section = Section.INVOICES }
-                else scope.launch { invoiceFrom = e to withContext(Dispatchers.IO) { dao.itemsOfEntry(e.id) } }
+                else scope.launch { invoiceFrom = e to withContext(Dispatchers.IO) { dao.itemsOfEntry(e.id).let { it to com.innovation313.roshankhata.data.EntryInvoice.batches(dao, e, it) } } }
             },
             onChanged = { reload++ },
             isCustomer = partyRow?.isCustomer ?: forParty?.isCustomer ?: true,
@@ -2622,9 +2642,10 @@ private fun Book(
             }
         )
     }
-    invoiceFrom?.let { (e, items) ->
+    invoiceFrom?.let { (e, sold) ->
+        val (items, batches) = sold
         val party = forParty
-        val goods = remember(e, items) { com.innovation313.roshankhata.data.EntryInvoice.rows(e, items) }
+        val goods = remember(e, items) { com.innovation313.roshankhata.data.EntryInvoice.rows(e, items, batches) }
         val rounding = word(W.invoice_rounding_note)
         val closeFrom = { if (!savingEntry.busy) invoiceFrom = null }
         AppDialog(onCloseRequest = closeFrom, onPreviewKeyEvent = escCloses(closeFrom), title = word(W.add_invoice), state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {
@@ -3169,6 +3190,7 @@ private fun Book(
     // opening until a name is written; "Later" leaves it for Business Profile.
     // The phone's first run, step 2 before the name (ShopTypeActivity): the shop's trade, now
     // required (the owner, 20 Oct) — every unit, example and suggestion follows it.
+    if (shopTools) ShopToolsDialog(dao, onChanged = {}) { shopTools = false }
     val tradeMandatory = Trades.of(settings.tradeKey()) == null
     if (choosingTrade) {
         AppDialog(

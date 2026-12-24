@@ -5,9 +5,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * BC-1390 (MITIGATED 16 Dec 2026, not fixed): the Zakat page subtracts everything the shop owes, while the Hanafi fatwa the knowledge
- * card rests on subtracts only debts that are due. No ruling is made by the app: until a qualified Hanafi scholar rules, the page on
- * both platforms says so in one line under the "debts subtracted" figure, and the formula is unchanged. Invented: stock 500,000, cash
+ * BC-1390: the Zakat page subtracts everything the shop owes. Darul Ifta Ahlesunnat's fatwa Kan-14461 (the owner's own source, 24 Dec 2026) says
+ * the same: all instalments still owed come off, interest does not. The app rules nothing itself: the page on
+ * both platforms names the fatwa in one line under the "debts subtracted" figure, and the formula is unchanged. Invented: stock 500,000, cash
  * 100,000, a supplier owed 150,000 and a 2-year machine loan of 200,000: the base stays 250,000, with the line beneath it.
  */
 class ZakatDebtsNoteTest {
@@ -32,6 +32,8 @@ class ZakatDebtsNoteTest {
             assertTrue("$d has the line", s.contains("<string name=\"zakat_debts_scholar_note\">"))
         }
         val en = text("app/src/main/res/values/strings.xml")
-        assertTrue("it names the scholar and what the figure does", en.contains("qualified Hanafi scholar; the figure here subtracts everything you owe"))
+        assertTrue("it says what the figure does and names the scholar", en.contains("Everything you owe is subtracted here") && en.contains("ask a qualified Hanafi scholar"))
+        // the fatwas the two notes rest on (Darul Ifta Ahlesunnat, read 24 Dec 2026) stand in each language, so the owner can look them up
+        for (d in dirs) { val s = text("app/src/main/res/$d/strings.xml"); assertTrue(d, s.contains("Kan-14461") && s.contains("IEC-0274")) }
     }
 }

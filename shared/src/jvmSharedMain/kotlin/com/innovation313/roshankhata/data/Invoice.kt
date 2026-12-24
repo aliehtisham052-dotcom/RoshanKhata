@@ -147,9 +147,10 @@ data class Invoice(
  *
  * Free text, the same as a bill's [BillItem.productName] — an invoice line is
  * whatever the owner is selling today, not necessarily a [Product] this shop
- * tracks stock for. No batch, no expiry, no link to stock: those exist to
+ * tracks stock for. No expiry and no link to stock: those exist to
  * protect purchased-in stock against an Insecticide Act inspection, which is
- * not what a customer-facing price document is for.
+ * not what a customer-facing price document is for. A batch number may be
+ * written on it ([batchNumber], schema 47); it moves no stock.
  */
 @Entity(
     tableName = "invoice_items",
@@ -172,7 +173,9 @@ data class InvoiceItem(
     val rate: Double,
     val isDeleted: Boolean = false,
     /** This row's identity across devices and backups (schema 38, live sync). */
-    val uid: String? = Uid.next()
+    val uid: String? = Uid.next(),
+    /** The batch, as printed on the pack (schema 47). Null: none was written, and the paper says nothing of it. */
+    val batchNumber: String? = null
 )
 
 /**

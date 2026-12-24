@@ -105,6 +105,8 @@ class StaffActivity : BaseActivity() {
         load()
     }
 
+    private var sold: Map<Long, Double> = emptyMap()
+
     private fun load() {
         val (from, to, days) = Payroll.monthRange(monthAt)
         findViewById<TextView>(R.id.tvMonth).text = DateWords.format("MMMM yyyy", from)
@@ -114,9 +116,13 @@ class StaffActivity : BaseActivity() {
         }
         job?.cancel()
         job = lifecycleScope.launch {
-            combine(dao.observeStaff(), dao.observeAttendanceBetween(from, to), dao.observeStaffPaymentsBetween(from, to)) { s, a, p ->
+            combine(dao.observeStaff(), dao.observeAttendanceBetween(from, to), dao.observeStaffPaymentsBetween(from, to), dao.observeCommissionSources()) { s, a, p, _ ->
                 Triple(s, a, p)
-            }.collect { (staff, marks, pays) -> render(staff, marks, pays, from, to, days) }
+            }.collect { (staff, marks, pays) ->
+                // What each earned on his counter tickets this month (schema 47); read again whenever a ticket or a return is written.
+                sold = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.innovation313.roshankhata.data.Commission.between(dao, from, to) }
+                render(staff, marks, pays, from, to, days)
+            }
         }
     }
 
@@ -136,14 +142,15 @@ class StaffActivity : BaseActivity() {
         for (person in staff) {
             val mine = marks.filter { it.staffId == person.id }
             val paid = pays.filter { it.staffId == person.id && !it.isDeleted }
-            val m = Payroll.month(person.monthlySalary, days, mine.map { it.status }, paid)
+            val m = Payroll.month(person.monthlySalary, days, mine.map { it.status }, paid, sold[person.id] ?: 0.0)
             val card = layoutInflater.inflate(R.layout.item_staff, list, false)
             card.findViewById<TextView>(R.id.tvStaffName).text = person.name
             card.findViewById<TextView>(R.id.tvStaffSalary).text = getString(R.string.staff_salary_line, Format.moneyLtr(person.monthlySalary))
             card.findViewById<TextView>(R.id.tvStaffCounts).text =
                 getString(R.string.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString())
             card.findViewById<TextView>(R.id.tvStaffMoney).apply {
-                text = getString(R.string.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid))
+                text = getString(R.string.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid)) +
+                    (if (m.commission == 0.0) "" else "\n" + getString(R.string.staff_commission_line, Format.moneyLtr(m.commission)))
                 // The month's payments behind the figures (RK-183); with none there is nothing to open.
                 if (paid.isNotEmpty()) {
                     setOnClickListener { showPayments(person, paid) }
@@ -340,14 +347,20 @@ class StaffActivity : BaseActivity() {
         val roleLabel = android.widget.TextView(this).apply { setText(R.string.staff_role); textSize = 12f }
         val pin = field(R.string.staff_pin, InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
         val pinNote = android.widget.TextView(this).apply { setText(R.string.staff_pin_keep); textSize = 12f; visibility = if (person?.pinHash != null) View.VISIBLE else View.GONE }
-        val views = if (mayEditLogin) arrayOf<View>(name, phone, salary, roleLabel, roleBox, pin, pinNote) else arrayOf<View>(name, phone, salary)
+        // A percent of what he sells at the counter (schema 47, ShopTools): where the owner switched it on, or he already has one.
+        val commission = field(R.string.staff_commission, InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        person?.commissionPercent?.let { commission.setText(Format.plain(it)) }
+        val commissionNote = android.widget.TextView(this).apply { setText(R.string.staff_commission_help); textSize = 12f }
+        val pays = if (person?.commissionPercent != null || com.innovation313.roshankhata.data.ShopTool.COMMISSION in com.innovation313.roshankhata.data.BusinessProfile.tools(this))
+            arrayOf<View>(commission, commissionNote) else emptyArray()
+        val views = if (mayEditLogin) arrayOf<View>(name, phone, salary, *pays, roleLabel, roleBox, pin, pinNote) else arrayOf<View>(name, phone, salary, *pays)
         val form = withPad(box(*views), salary, padShown = false)
         // The form as it opened (blank, or the person as saved; the PIN box is always blank), to tell what the
         // owner changed from what he only looked at.
-        val opened = listOf(name, phone, salary).map { it.text.toString() }
+        val opened = listOf(name, phone, salary, commission).map { it.text.toString() }
         val openedRole = roleBox.selectedItemPosition
-        com.innovation313.roshankhata.ui.FormDraft.fill(listOf(name, phone, salary), restore?.texts)
-        staffDraft.open(2, { person?.id ?: 0L }) { listOf(name, phone, salary) }
+        com.innovation313.roshankhata.ui.FormDraft.fill(listOf(name, phone, salary, commission), restore?.texts)
+        staffDraft.open(2, { person?.id ?: 0L }) { listOf(name, phone, salary, commission) }
         MaterialAlertDialogBuilder(this)
             .setTitle(if (person == null) R.string.staff_add else R.string.staff_edit)
             .setView(form)
@@ -375,6 +388,14 @@ class StaffActivity : BaseActivity() {
                         return@setOnClickListener
                     }
                     val p = phone.text.toString().trim().ifEmpty { null }
+                    val typedPercent = commission.text.toString().trim()
+                    val percent = com.innovation313.roshankhata.data.Digits.parse(typedPercent)
+                    if (typedPercent.isNotEmpty() && (percent == null || percent < 0.0 || percent > com.innovation313.roshankhata.data.Commission.MAX_PERCENT)) {
+                        commission.error = getString(R.string.enter_valid_amount)
+                        commission.requestFocus()
+                        return@setOnClickListener
+                    }
+                    val share = com.innovation313.roshankhata.data.Commission.kept(percent)
                     val role = if (mayEditLogin) roles[roleBox.selectedItemPosition] else person?.role
                     val typedPin = pin.text.toString()
                     val needsPin = mayEditLogin && role != null && (person?.pinHash == null || typedPin.isNotEmpty())
@@ -404,13 +425,13 @@ class StaffActivity : BaseActivity() {
                                 // Two staff of one name would share a shift and a drawer (23 Oct 2026, the review).
                                 // A new one is looked up and written in one step, with its row in Who did what and the salary in
                                 // whole coins, as the computer's (23 Dec 2026, BC-3204: a login added here left no trace).
-                                taken = if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s)), by) == null
+                                taken = if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s, commissionPercent = share)), by) == null
                                     else dao.staffNameTaken(n, person.id)
                                 if (!taken && person != null) {
                                     // Only what this form changed goes onto the row as it is now (RK-053): a salary or a
                                     // role that came from the computer meanwhile stays.
                                     try {
-                                        gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)), allowedBy = by)
+                                        gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s, commissionPercent = share)), allowedBy = by)
                                     } catch (e: StaffRenameRefused) {
                                         // A shift is kept by name: renamed while it is open, it had no one (H4-16).
                                         openShift = true
@@ -450,7 +471,7 @@ class StaffActivity : BaseActivity() {
                     activity = this@StaffActivity,
                     dialog = dialog,
                     typed = {
-                        listOf(name, phone, salary).map { it.text.toString() } != opened ||
+                        listOf(name, phone, salary, commission).map { it.text.toString() } != opened ||
                             roleBox.selectedItemPosition != openedRole || pin.text.isNotEmpty()
                     }
                 )

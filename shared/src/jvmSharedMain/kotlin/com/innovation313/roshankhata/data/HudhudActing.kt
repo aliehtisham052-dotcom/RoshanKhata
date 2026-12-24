@@ -1,166 +1,157 @@
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.data.HudhudPicture.*
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * How Hudhud acts (wp33, 23 Dec 2026; the owner: he must react when he is asked, and his act must belong to what was asked). What he is doing sets
- * where each part of him wants to be; every part goes there on a spring of its own, from wherever it is and at whatever speed it has, so any
- * change is taken up at once and nothing jumps. At rest he stands exactly as he was drawn. An answer's [Act] ([HudhudActChoice]) adds a few
- * beats; it never holds the answer back, never repeats by itself, and is quieter when the same one comes again. Pure, and the same
- * each time for the same calls; [HudhudRig] draws from [pose].
+ * How Hudhud acts (the owner, 23 Dec 2026: he must react when he is asked, and his act must belong to what was asked; 24 Dec: with his own pictures,
+ * and no wing that looks cut off). What he is doing says which [HudhudPicture] he should be; he gets there only over pictures that lie next to
+ * each other ([NEXT]): a wing always opens and folds through all its steps, and one head leans over into the other. The nod, the breath, a hop
+ * are springs on top ([Pose]). An answer's [Act] never holds the answer back and never repeats by itself.
  *
- * While he speaks his body is quiet (14 Nov 2026, the owner: "bolte waqt hilta rehta hai"): the beak goes with the voice, and one wing opens slowly,
- * waits and comes down, the same one all through an answer, once to a phrase and with a rest between; both only for a sum, a welcome and joy.
+ * Pure, and the same each time for the same calls. [HudhudRig] says where a picture is drawn, the phone and the computer draw it.
  */
 class HudhudActing(private var seed: Int = 7) {
 
     /** What he does with an answer. */
     enum class Act {
         /** Only the words. */ PLAIN,
-        /** Somebody's ledger: he bends to the page under him, reads along a line, and looks up with it. */ LEDGER,
-        /** More than before: his look and his wing go up. */ UP,
-        /** Less than before: they go down, plainly. */ DOWN,
+        /** Somebody's ledger: he reads the page, then shows it. */ LEDGER,
+        /** More than before: he shows it, and gives a little hop. */ UP,
+        /** Less than before: plainly, and he is sorry with the owner. */ DOWN,
         /** A day that comes, a cheque: he looks up to remember the day, then is serious. */ DUE,
-        /** Goods running out or past their date: he looks over to the shelf and points once. */ STOCK,
-        /** The drawer: he counts, two small nods, and looks up with the sum. */ CASH,
-        /** Something to be written: he takes it down, then looks at the owner to have it confirmed. */ NOTE,
-        /** How something is done: he points down to where the button is. */ SHOW,
+        /** Goods running out or past their date: he points once, then is serious. */ STOCK,
+        /** The drawer: he counts, then shows the sum. */ CASH,
+        /** Something to be written: he looks it over, then holds it out to have it confirmed. */ NOTE,
+        /** How something is done: he points to it. */ SHOW,
         /** He asks back: head to one side, waiting. */ ASK,
-        /** He does not know, or did not understand: an honest small shrug. */ SORRY,
+        /** He does not know, or did not understand. */ SORRY,
         /** Very good news: both wings. */ JOY,
         WARN, SOFT, SALAAM, JOKE, BYE,
-        /** The owner's finger on him: one small hop. */ TAP,
-        /** What he can be asked to show: he flies up from his place, dances, hops. */ FLY, DANCE, HOP
+        /** The owner's finger on him: a hop, and every second time he turns about once. */ TAP,
+        /** What he can be asked to show. */ FLY, DANCE, HOP
     }
 
-    /** What he is thinking about: each has its own look, in two ways at least, and never the same way twice running. */
+    /** What he is thinking about: each has its own look, in three ways, and never the same way twice running. */
     enum class Thought { ANY, READ, ADD, DAY, SHELF, PONDER, PUZZLED }
 
     enum class Doing { REST, LISTEN, THINK, SPEAK }
 
-    /** Where every part of him is. All 0 but [crest], which is 1: he stands as he was drawn. */
-    class Pose(val v: FloatArray = FloatArray(PARTS)) {
-        val crest get() = v[CREST]; val crestLate get() = v[CREST_LATE]
-        val tilt get() = v[TILT]; val duck get() = v[DUCK]; val turn get() = v[TURN]
-        val lookX get() = v[LOOK_X]; val lookY get() = v[LOOK_Y]
-        val lid get() = v[LID]; val smile get() = v[SMILE]; val brow get() = v[BROW]; val sad get() = v[SAD]
-        val beak get() = v[BEAK]
-        val lean get() = v[LEAN]; val bow get() = v[BOW]; val shrug get() = v[SHRUG]; val breath get() = v[BREATH]
-        val far get() = v[FAR]; val raise get() = v[RAISE]; val lag get() = v[LAG]
-        val tail get() = v[TAIL]; val rise get() = v[RISE]; val squash get() = v[SQUASH]; val lift get() = v[LIFT]; val liftRight get() = v[LIFT_RIGHT]; val sizeRight get() = v[SIZE_RIGHT]
-        /** His left wing opens as the raised one of the glad drawing, not as the speaking drawing has it: only high up, for joy. */
-        val glad get() = v[GLAD] > 0.5f
-        /** His left wing is [far], [raise], [lag], [lift]; his right one the same with Right. Fanned out 0 to 1, degrees above level, the tips' bend, the shoulder. */
-        val right get() = v[RIGHT]; val raiseRight get() = v[RAISE_RIGHT]; val lagRight get() = v[LAG_RIGHT]; val follow get() = v[FOLLOW]
-        val aside get() = v[ASIDE]; val weight get() = v[WEIGHT]
+    /** One picture as it is drawn now: how clearly, its head bent so far from its own place, and turned about like a mirror or not. */
+    class Layer(@JvmField var picture: HudhudPicture = STAND) {
+        @JvmField var alpha = 1f
+        @JvmField var bend = 0f
+        @JvmField var dx = 0f
+        @JvmField var dy = 0f
+        @JvmField var mirrored = false
+    }
+
+    /** All that is to be drawn: [under], then [over] when a change is on its way ([changing]), and on a straight head the [lid] over his eyes and the [beak]. */
+    class Pose {
+        val under = Layer()
+        val over = Layer()
+        var changing = false; internal set
+        /** 0: his eyes are open. */
+        var lid = 0f; internal set
+        /** 0 shut, 1 half open, 2 open. */
+        var beak = 0; internal set
+        var tilt = 0f; internal set
+        var lean = 0f; internal set
+        var rise = 0f; internal set
+        var squash = 0f; internal set
+        var aside = 0f; internal set
+        var breath = 0f; internal set
+        /** The picture he is, or is becoming. */
+        val now: HudhudPicture get() = if (changing) over.picture else under.picture
     }
 
     val pose = Pose()
 
-    private val at = FloatArray(PARTS)
-    private val speed = FloatArray(PARTS)
-    private val want = FloatArray(PARTS)
-    private val leftWing = HudhudWing(LEFT_REST)
-    private val rightWing = HudhudWing(RIGHT_REST)
-    /** How long both have been at his sides. */
-    private var wingsRest = 9_000f
-    private var lead = 0f
+    /** Whether a picture can be drawn already; he waits as he stands until it can, and is told of each one he will need. */
+    var ready: (HudhudPicture) -> Boolean = { true }
+
     private var doing = Doing.REST
     private var act = Act.PLAIN
-    private var beats: Array<Beat>? = null
-    private var beatT = 0f
-    /** How much of the act is played: all of it, less when the same comes again. */
-    private var much = 1f
+    private var thought = Thought.ANY
+
+    /** Where he is, where to, and how far on the way (0 to 1); mirrored only while he turns about. */
+    private var here = STAND
+    private var there: HudhudPicture? = null
+    private var hereTurned = false
+    private var thereTurned = false
+    private var way = 0f
+    private var wayMs = 1f
+
+    private var script: List<Beat>? = null
+    private var scriptT = 0f
+    private var turning = -1
+    private var taps = 0
+
+    private val at = FloatArray(SPRINGS)
+    private val speed = FloatArray(SPRINGS)
+    private val want = FloatArray(SPRINGS)
+
     private var t = 0f
     private var since = 0f
     private var quietSince = 0f
     private var level = 0f
     private var voice = 0f
+    private var beakT = 0f
     private var hush = 0f
     private var phrase = false
+    private var nod = 0f
+    /** The wing he talks with: open since, or -1; which one; and how long both have been at his sides. */
     private var openT = -1f
-    private var opened = 0
-    private var wingHigh = 20f
-    private var wingHold = 1f
-    private var actHigh = 0f
-    /** The wing of this answer is his right one; the next answer takes the other. */
-    private var right = false
-    private var mirror = false
-    private var thought = Thought.ANY
-    private var way = 0
+    private var near = false
+    private var wingsRest = 9_000f
+    private var ways: List<Beat> = THOUGHTS.getValue(Thought.ANY)[0]
     private val lastWay = IntArray(Thought.entries.size) { -1 }
     private var thinkT = 0f
-    /** This time's own pace: no two of the same are quite as long. */
-    private var pace = 1f
-    private var thinkPace = 1f
-    /** The wing that opens a little while he thinks: his left, his right, in turn. */
-    private var thinkRight = false
-    private var tiltTo = 1f
-    private var stand = 0f
-    private var standAt = 7_000f
-    private var twice = false
     private var blinkAt = 1_500f
     private var blinkT = -1f
-    private var slowBlink = false
-    private var glanceAt = 3_400f
+    private var twice = false
+    private var tiltTo = 1f
+    private var glanceAt = 5_000f
     private var glanceT = -1f
     private var glanceTo = 0f
 
-    init { aim(); want.copyInto(at); wings(0f); compose() }
+    init { compose() }
 
     /** What he is doing changed. An act goes on while he says its answer; the microphone or a new question ends it at once. */
     fun doing(now: Doing) {
         if (now == doing) return
-        if (now == Doing.LISTEN || now == Doing.THINK) beats = null
-        if (now == Doing.LISTEN) { blink(); tiltTo = -tiltTo }
+        if (now == Doing.LISTEN || now == Doing.THINK) { script = null; act = Act.PLAIN }
+        if (now == Doing.LISTEN) tiltTo = -tiltTo
         if (now == Doing.THINK) think(Thought.ANY)
         doing = now
-        since = 0f; quietSince = 0f
-        level = 0f; voice = 0f; hush = 0f
-        phrase = now == Doing.SPEAK; openT = -1f; opened = 0
-        glanceT = -1f; glanceAt = t + 3_000f
+        since = 0f; quietSince = 0f; level = 0f; voice = 0f; hush = 0f
+        phrase = now == Doing.SPEAK; openT = -1f; nod = 0f; glanceT = -1f; glanceAt = t + 4_000f
     }
 
-    /**
-     * What he is thinking about, as soon as it is known; until then he only looks up. The way of it is not the last one, and its pace is its own.
-     * An answer that is ready never waits for it.
-     */
+    /** What he is thinking about, as soon as it is known. The way of it is not the last one. An answer that is ready never waits for it. */
     fun think(about: Thought) {
         if (doing == Doing.THINK && about == thought && thinkT < 200f) return
         thought = about
-        val ways = THOUGHTS.getValue(about).size
+        val all = THOUGHTS.getValue(about)
         val i = about.ordinal
-        way = if (lastWay[i] < 0) (chance() * ways).toInt().coerceAtMost(ways - 1) else (lastWay[i] + 1 + (chance() * (ways - 1)).toInt().coerceAtMost(ways - 2)) % ways
-        lastWay[i] = way
+        lastWay[i] = if (lastWay[i] < 0) (chance() * all.size).toInt().coerceAtMost(all.size - 1) else (lastWay[i] + 1 + (chance() * (all.size - 1)).toInt().coerceAtMost(all.size - 2)) % all.size
+        ways = all[lastWay[i]]
         thinkT = 0f
-        thinkPace = 0.86f + 0.3f * chance()
-        thinkRight = !thinkRight
     }
 
     /** The answer is on show: what he does with it. */
     fun play(what: Act) {
-        much = if (what == act) (much * AGAIN).coerceAtLeast(LEAST) else 1f
         act = what
-        quietSince = 0f
-        beatT = 0f
-        pace = 0.92f + 0.16f * chance()
-        // each time a little higher or lower than the last
-        val was = actHigh
-        do actHigh = -11f + 22f * chance() while (abs(actHigh - was) < 8f)
-        mirror = !mirror
-        right = if (what in LEFT_ONLY) false else !right
-        wingsRest = maxOf(wingsRest, WINGS_REST_MS)
-        openT = -1f
-        glanceT = -1f; glanceAt = t + 4_000f
-        // his eyes stay open through the moment itself
-        if (blinkAt < t + 900f) blinkAt = t + 900f
-        beats = BEATS[what]
+        quietSince = 0f; scriptT = 0f; openT = -1f; wingsRest = 0f
+        glanceT = -1f; glanceAt = t + 5_000f
+        if (blinkAt < t + 700f) blinkAt = t + 700f
+        script = SCRIPTS[what]
+        if (what == Act.TAP && ++taps % 2 == 0 && turning < 0) { script = null; turning = 0 }
     }
 
     /** How loud the owner is, 0 to 1. */
@@ -169,434 +160,319 @@ class HudhudActing(private var seed: Int = 7) {
     /** How loud his own voice is now, 0 to 1 (from the sound itself, or [HudhudLips] when the phone gives none). */
     fun say(loud: Float) { voice = loud.coerceIn(0f, 1f) }
 
-    /**
-     * [ms] have passed. The answer: 0 draw the next frame; more: nothing moves for so many milliseconds; [STILL]: nothing moves until
-     * something happens.
-     */
+    /** [ms] have passed. The answer: 0 draw the next frame; more: nothing moves for so many milliseconds; [STILL]: nothing moves until something happens. */
     fun step(ms: Float): Float {
         val dt = ms.coerceIn(0f, MAX_STEP_MS)
-        t += dt; since += dt; quietSince += dt
+        t += dt; since += dt; quietSince += dt; beakT += dt
         val asleep = doing == Doing.REST && quietSince >= STILL_AFTER_MS
-        if (doing == Doing.THINK) thinkT += dt / thinkPace
-        beats?.let { beatT += dt / pace; if (beatT >= it.last().at) beats = null }
+        if (doing == Doing.THINK) thinkT += dt
+        script?.let { scriptT += dt; if (scriptT >= it.last().until) script = null }
         phrases(dt)
         aim()
-        var moving = false
-        for (i in 0 until PARTS) if (i !in OF_WINGS && spring(i, dt / 1000f)) moving = true
-        if (wings(dt / 1000f)) moving = true
-        if (blinkT < 0f && t >= blinkAt && !asleep) blink()
-        if (blinkT >= 0f) { blinkT += dt; moving = true; if (blinkT > BLINK_MS * (if (slowBlink) 2f else 1f)) { blinkT = -1f; blinkAt = t + if (!twice && chance() < 0.18f) { twice = true; 140f } else { twice = false; 1_900f + 4_600f * chance() } } }
-        if (t >= standAt && !asleep) { stand = if (stand > 0f) -2.5f * chance() - 1f else 2.5f * chance() + 1f; standAt = t + 7_000f + 7_000f * chance() }
-        if (doing == Doing.REST && beats == null && !asleep) {
-            if (glanceT < 0f && t >= glanceAt) { glanceT = 0f; glanceTo = (if (glanceTo > 0f == (chance() < 0.72f)) -1f else 1f) * (0.65f + 0.35f * chance()) }
-            if (glanceT >= 0f) { glanceT += dt; if (glanceT > GLANCE_MS) { glanceT = -1f; glanceAt = t + 5_000f + 5_000f * chance() } }
+        go(dt)
+        var moving = there != null
+        for (i in 0 until SPRINGS) if (spring(i, dt / 1000f)) moving = true
+        if (blinkT < 0f && t >= blinkAt && !asleep) blinkT = 0f
+        if (blinkT >= 0f) { blinkT += dt; moving = true; if (blinkT > BLINK_MS) { blinkT = -1f; blinkAt = t + if (!twice && chance() < 0.18f) { twice = true; 140f } else { twice = false; 2_200f + 4_200f * chance() } } }
+        if (doing == Doing.REST && script == null && turning < 0) {
+            if (glanceT < 0f && t >= glanceAt && !asleep) { glanceT = 0f; glanceTo = (if (glanceTo > 0f) -1f else 1f) * (2f + 2f * chance()) }
+            if (glanceT >= 0f) { glanceT += dt; if (glanceT > GLANCE_MS) { glanceT = -1f; glanceAt = t + 6_000f + 6_000f * chance() } }
         }
         compose()
-        if (doing != Doing.REST || moving || beats != null || glanceT >= 0f) return 0f
+        if (doing != Doing.REST || moving || script != null || turning >= 0 || glanceT >= 0f || here != aimed()) return 0f
         if (asleep) return if (breathing()) 0f else STILL
         if (breathing()) return 0f
-        val breath = HudhudMotion.REST_EVERY_MS - quietSince % HudhudMotion.REST_EVERY_MS
-        return minOf(breath, blinkAt - t, glanceAt - t, standAt - t).coerceAtLeast(1f)
+        return minOf(HudhudMotion.REST_EVERY_MS - quietSince % HudhudMotion.REST_EVERY_MS, blinkAt - t, glanceAt - t, graveLeft()).coerceAtLeast(1f)
     }
 
     /** At once as he ends up, for a phone with its animations off: nothing moves, but he still looks what he means. */
     fun settle() {
-        beats = null; blinkT = -1f; glanceT = -1f; openT = -1f; phrase = false
-        aim()
-        want.copyInto(at); speed.fill(0f)
-        repeat(2) { wings(0f); leftWing.settle(); rightWing.settle(); lead = 0f }
-        wings(0f)
-        compose()
+        script = null; blinkT = -1f; glanceT = -1f; openT = -1f; phrase = false; turning = -1; there = null; way = 0f; hereTurned = false; thereTurned = false
+        val shown = if (doing == Doing.REST || doing == Doing.SPEAK) MEANT[act] ?: STAND else aimed()
+        if (ready(shown)) here = shown
+        want.fill(0f); at.fill(0f); speed.fill(0f)
+        voice = 0f
+        compose(); pose.breath = 0f; pose.lid = 0f
     }
 
-    // ------------------------------------------------------------------------------------------- inside
+    // ------------------------------------------------------------------------------------------- where to
 
-    private fun every(): Long = if (doing == Doing.SPEAK) HudhudMotion.SPEAK_EVERY_MS else HudhudMotion.REST_EVERY_MS
     private fun breathing(): Boolean = quietSince % HudhudMotion.REST_EVERY_MS < HudhudMotion.BREATH_MS && quietSince < STILL_AFTER_MS + HudhudMotion.BREATH_MS
 
-    /** A new phrase begins with the first sound after a silence; his wing opens with it if it has rested long enough. */
-    private fun phrases(dt: Float) {
-        if (doing != Doing.SPEAK) return
-        if (voice < 0.08f) hush += dt else { if (hush > PHRASE_GAP_MS) phrase = true; hush = 0f }
-        if (openT >= 0f) { openT += dt / wingHold; if (openT > HOLD_MS) openT = -1f }
-        if (openT < 0f && phrase && beats == null && wingsRest >= WINGS_REST_MS && act !in QUIET_WING) {
-            openT = 0f; opened++; phrase = false
-            // the same wing all through one answer, each time a little higher or lower, a little longer or shorter
-            val was = wingHigh
-            do wingHigh = 5f + 21f * chance() while (abs(wingHigh - was) < 7f)
-            wingHold = 0.9f + 0.3f * chance()
+    private fun beat(all: List<Beat>, ms: Float): Beat { for (b in all) if (ms < b.until) return b; return all.last() }
+
+    /** After an answer that is grave or soft he goes on looking so while he says it, and a little longer. */
+    private fun mooded(): HudhudPicture? = if (doing == Doing.SPEAK || quietSince < GRAVE_MS) STAYS[act] else null
+    private fun graveLeft(): Float = if (act in STAYS && quietSince < GRAVE_MS) GRAVE_MS - quietSince else Float.MAX_VALUE
+
+    /** The picture he should be now. */
+    private fun aimed(): HudhudPicture {
+        script?.let { return beat(it, scriptT).look }
+        return when (doing) {
+            Doing.LISTEN -> LISTEN
+            Doing.THINK -> beat(ways, thinkT % ways.last().until).look
+            Doing.SPEAK -> mooded() ?: if (openT >= 0f) (if (near) HALF_NEAR else SHOW) else STAND
+            Doing.REST -> mooded() ?: STAND
         }
     }
 
-    /** The two wings, towards what is wanted. True while they move. */
-    private fun wings(dt: Float): Boolean {
-        val soft = if (act == Act.SOFT) 1.35f else 1f
-        val l = want[FAR] > 0.3f
-        val r = want[RIGHT] > 0.3f
-        val both = l && r
-        if (l && !leftWing.open && leftWing.folded) at[GLAD] = if (act == Act.JOY || act == Act.FLY) 1f else 0f
-        // as a pair they take the same time, though the left one has further to come; his right one leads
-        if (both && !rightWing.open && !leftWing.open) lead = 0.06f + 0.04f * chance()
-        val as1 = if (both) (want[RAISE] - LEFT_REST) / HudhudWing.FASTEST + 0.15f else 0f
-        val large = act == Act.JOY || act == Act.FLY
-        // lost in thought a wing opens only a little, and slowly
-        val part = if (doing == Doing.THINK) A_LITTLE else 1f
-        val slow = if (doing == Doing.THINK) 1.5f else soft
-        rightWing.want(r, want[RAISE_RIGHT], large, slow, as1, part)
-        if (both && !leftWing.open && lead > 0f) lead -= dt else leftWing.want(l, want[RAISE], large, slow, as1, part)
-        val a = leftWing.step(dt); val b = rightWing.step(dt)
-        wingsRest = if (leftWing.folded && rightWing.folded) wingsRest + dt * 1000f else 0f
-        at[FAR] = leftWing.fan.x; at[RAISE] = leftWing.high.x; at[LIFT] = leftWing.lift.x
-        at[RIGHT] = rightWing.fan.x; at[RAISE_RIGHT] = rightWing.high.x; at[LIFT_RIGHT] = rightWing.lift.x; at[SIZE_RIGHT] = rightWing.size.x
-        return a || b || lead > 0f && both
+    /** A new phrase begins with the first sound after a silence: a small nod, and now and then one wing, the far one and the near one in turn. */
+    private fun phrases(dt: Float) {
+        wingsRest = if (here in CLOSED && openT < 0f) wingsRest + dt else 0f
+        if (doing != Doing.SPEAK) return
+        if (voice < 0.08f) hush += dt else { if (hush > PHRASE_GAP_MS) phrase = true; hush = 0f }
+        if (openT >= 0f) { openT += dt; if (openT > HOLD_MS) openT = -1f }
+        if (phrase && script == null) {
+            phrase = false
+            nod = (if (nod > 0f) -1f else 1f) * (1.2f + 1.6f * chance())
+            if (openT < 0f && wingsRest >= WINGS_REST_MS && act !in STAYS && act !in QUIET_WING) { openT = 0f; near = !near }
+        }
     }
 
     private fun aim() {
         want.fill(0f)
-        want[CREST] = 1f
+        val b = script?.let { beat(it, scriptT) } ?: if (doing == Doing.THINK) beat(ways, thinkT % ways.last().until) else null
+        if (b != null) { want[TILT] = b.tilt; want[LEAN] = b.lean; want[RISE] = b.rise; want[SQUASH] = b.squash; want[ASIDE] = b.aside; return }
         when (doing) {
-            Doing.REST -> mooded()
-            Doing.LISTEN -> {
-                want[CREST] = 0.97f + 0.09f * level
-                want[TURN] = 1f
-                want[LEAN] = 1.5f + 4f * level
-                want[TILT] = (if (tiltTo > 0f) 4f else -1f) + 5f * level
-                want[BROW] = 0.7f + 0.3f * level
-                want[TAIL] = 0.5f
-            }
-            Doing.THINK -> {
-                val w = THOUGHTS.getValue(thought)[way]
-                // it goes round again after its last beat, for a book that takes long
-                put(w, thinkT % w.last().at, 1f, thinkRight, false)
-            }
-            Doing.SPEAK -> {
-                want[CREST] = 0.84f
-                want[TURN] = 0.6f
-                mooded()
-                if (openT >= 0f) { want[if (right) RIGHT else FAR] = 1f; want[if (right) RAISE_RIGHT else RAISE] = wingHigh; want[TILT] += if (right) -1.2f else 1.2f }
-            }
-        }
-        beats?.let { put(it, beatT, much, right, if (act in LEFT_ONLY) mirror && act != Act.STOCK && act != Act.SHOW else right) }
-        // he stands now more on one leg, now on the other, and leans a little away from the wing that opens
-        want[WEIGHT] = stand - 3.5f * want[FAR].coerceAtMost(1f) + 3.5f * want[RIGHT].coerceAtMost(1f)
-        // the folded wings come after: they lift with a breath, swing on after a bow or a nod, and give a little when the other one opens
-        want[FOLLOW] = 1.6f * HudhudMotion.breath(quietSince.toLong(), every()) + 0.5f * at[LEAN] + 0.4f * at[BOW] + 0.16f * at[TILT] + 3.4f * at[FAR] + 3.4f * at[RIGHT] + 0.6f * at[ASIDE]
-    }
-
-    /** The places of the beat at [ms] of [all], [part] of the way; [swap]: with the other wing; [turned]: he looks the other way. */
-    private fun put(all: Array<Beat>, ms: Float, part: Float, swap: Boolean, turned: Boolean = swap) {
-        var now = all[0]
-        for (x in all) if (ms >= x.at) now = x
-        for (k in now.parts.indices) {
-            var i = now.parts[k]
-            var place = now.places[k]
-            if (turned && i == LOOK_X) place = -place
-            if (swap) when (i) {
-                FAR -> i = RIGHT
-                RAISE -> i = RAISE_RIGHT
-                RIGHT -> i = FAR
-                RAISE_RIGHT -> i = RAISE
-            }
-            // a wing is open or it is not; a quieter time only holds it less high
-            want[i] = if (i == FAR || i == RIGHT) place else if (i == RAISE || i == RAISE_RIGHT) 14f + (place - 14f) * (0.4f + 0.6f * part) + actHigh else want[i] + (place - want[i]) * part
+            Doing.LISTEN -> { want[TILT] = tiltTo * 1.5f + 4f * level; want[LEAN] = 1f + 2.5f * level }
+            Doing.SPEAK -> want[TILT] = nod
+            else -> if (glanceT >= 0f) want[TILT] = glanceTo
         }
     }
 
-    /** How he goes on standing while such an answer is on show. */
-    private fun mooded() {
-        when (act) {
-            Act.JOY, Act.UP, Act.JOKE, Act.BYE, Act.SALAAM, Act.TAP, Act.FLY, Act.DANCE, Act.HOP -> if (doing == Doing.SPEAK || quietSince < GLAD_MS) { want[SMILE] = 0.6f; want[CREST] = 1f; want[BROW] = 0.45f }
-            Act.DUE, Act.STOCK, Act.WARN -> if (doing == Doing.SPEAK || quietSince < GRAVE_MS) { want[CREST] = 1f; want[BROW] = -0.4f; want[SAD] = -0.7f; want[TURN] = 0.8f; want[TILT] = 3f }
-            Act.SORRY -> { want[CREST] = 0f; want[SAD] = 0.7f; want[TILT] = 5f }
-            Act.SOFT -> { want[CREST] = 0f; want[SAD] = 1f; want[TILT] = 8f; want[DUCK] = 2f; want[LID] = 0.32f; want[TURN] = 0.7f; if (doing == Doing.SPEAK && since > 1_300f && since < 3_900f) { want[if (right) RIGHT else FAR] = 1f; want[if (right) RAISE_RIGHT else RAISE] = 6f } }
-            Act.ASK, Act.NOTE -> { want[TILT] = 9f; want[TURN] = 0.9f; want[BROW] = 0.8f }
-            else -> Unit
+    // ------------------------------------------------------------------------------------------- from picture to picture
+
+    private fun go(dt: Float) {
+        var left = dt
+        while (true) {
+            if (there == null) next()
+            val to = there ?: return
+            way += left / wayMs
+            if (way < 1f) return
+            // what is over of this step's time goes into the next one, so a slow phone is as quick as a fast one
+            left = (way - 1f) * wayMs
+            here = to; hereTurned = thereTurned; there = null; way = 0f
+            if (left <= 0f) return
         }
+    }
+
+    private fun next() {
+        if (turning >= 0) {
+            // the turn begins and ends as he stands
+            if (here != STAND && turning == 0) { towards(STAND); return }
+            if (turning >= TURN.size) { turning = -1; return }
+            val (p, m) = TURN[turning]
+            // its pictures are read only now; if they do not come he lets it be
+            if (!TURN.all { ready(it.first) }) { if (quietSince > TURN_WAITS_MS) turning = -1; return }
+            there = p; thereTurned = m; wayMs = TURN_MS; way = 0f; turning++
+            return
+        }
+        val to = aimed()
+        if (here != to) towards(to)
+    }
+
+    private fun towards(to: HudhudPicture) {
+        val first = PATHS[here.ordinal][to.ordinal] ?: return
+        if (!ready(first) or !ready(to)) return
+        there = first; thereTurned = false; way = 0f
+        val folding = first in CLOSED || steps(first) < steps(here)
+        wayMs = when {
+            here in WINGS && first in WINGS -> if (folding) FOLD_MS else OPEN_MS
+            else -> HEAD_MS
+        } * if (act == Act.SOFT) 1.4f else 1f
+        // the body gives a little with the head: a change of look is a movement of all of him
+        if (first !in WINGS || here !in WINGS) speed[SQUASH] += 0.22f
+    }
+
+    private fun compose() {
+        val o = pose
+        val to = there
+        o.under.picture = here; o.under.mirrored = hereTurned
+        o.changing = to != null
+        o.under.alpha = 1f; o.under.bend = 0f; o.under.dx = 0f; o.under.dy = 0f
+        if (to != null) {
+            // turning about, the two are apart from each other: a quick change, no lingering of both
+            val p = if (turning >= 0) HudhudRig.smooth(0.34f, 0.66f, way) else HudhudRig.smooth(0f, 1f, way)
+            // the new one comes over the old one, which goes only when the new one is there: nothing behind him shines through
+            o.under.alpha = ((1f - p) * 2f).coerceAtMost(1f)
+            o.over.picture = to; o.over.mirrored = thereTurned
+            o.over.alpha = (p * 2f).coerceAtMost(1f)
+            val d = to.bend - here.bend; val x = to.dx - here.dx; val y = to.dy - here.dy
+            o.under.bend = p * d; o.under.dx = p * x; o.under.dy = p * y
+            o.over.bend = (p - 1f) * d; o.over.dx = (p - 1f) * x; o.over.dy = (p - 1f) * y
+        }
+        o.tilt = at[TILT]; o.lean = at[LEAN]; o.rise = at[RISE].coerceIn(0f, MAX_RISE); o.squash = at[SQUASH]; o.aside = at[ASIDE]
+        val every = if (doing == Doing.SPEAK) HudhudMotion.SPEAK_EVERY_MS else HudhudMotion.REST_EVERY_MS
+        o.breath = if (quietSince < STILL_AFTER_MS + HudhudMotion.BREATH_MS) HudhudMotion.breath(quietSince.toLong(), every) else 0f
+        o.lid = if (blinkT < 0f) 0f else if (blinkT < 50f) blinkT / 50f else if (blinkT < 110f) 1f else (1f - (blinkT - 110f) / (BLINK_MS - 110f)).coerceIn(0f, 1f)
+        // three beaks, one at a time; never quicker than an eye can follow
+        val open = if (voice > (if (o.beak == 2) 0.42f else 0.52f)) 2 else if (voice > (if (o.beak >= 1) 0.08f else 0.14f)) 1 else 0
+        if (open != o.beak && (beakT >= BEAK_MS || voice == 0f)) { o.beak = if (abs(open - o.beak) > 1) 1 else open; beakT = 0f }
     }
 
     /** A damped spring worked out exactly, so a slow phone's long step is as safe as a short one. True while it still moves. */
     private fun spring(i: Int, dt: Float): Boolean {
-        val soft = act == Act.SOFT && doing != Doing.LISTEN && doing != Doing.THINK && i != LID && i != LOOK_X && i != LOOK_Y
-        val slow = if (soft) 0.5f else 1f
-        val w = 2f * PI.toFloat() * QUICK[i] * slow
-        val z = if (soft) 1f else DAMP[i]
+        val w = 2f * PI.toFloat() * QUICK[i]
+        val z = DAMP[i]
         val x0 = at[i] - want[i]
         val v0 = speed[i]
         if (abs(x0) < THERE[i] && abs(v0) < THERE[i] * 4f) { at[i] = want[i]; speed[i] = 0f; return false }
-        val x: Float
-        val v: Float
-        if (z >= 1f) {
-            val e = exp(-w * dt)
-            val c = v0 + w * x0
-            x = (x0 + c * dt) * e
-            v = (c - w * (x0 + c * dt)) * e
-        } else {
-            val e = exp(-z * w * dt)
-            val wd = w * sqrt(1f - z * z)
-            val c = (v0 + z * w * x0) / wd
-            val co = cos(wd * dt)
-            val si = sin(wd * dt)
-            x = e * (x0 * co + c * si)
-            v = e * ((c * wd - z * w * x0) * co - (x0 * wd + z * w * c) * si)
-        }
-        at[i] = want[i] + x
-        speed[i] = v
+        val e = exp(-z * w * dt)
+        val wd = w * sqrt(1f - z * z)
+        val c = (v0 + z * w * x0) / wd
+        val co = cos(wd * dt); val si = sin(wd * dt)
+        at[i] = want[i] + e * (x0 * co + c * si)
+        speed[i] = e * ((c * wd - z * w * x0) * co - (x0 * wd + z * w * c) * si)
         return true
     }
 
-    private fun compose() {
-        val o = pose.v
-        at.copyInto(o)
-        o[CREST_LATE] = at[CREST] - speed[CREST] * 0.05f
-        o[LAG] = leftWing.lag
-        o[LAG_RIGHT] = rightWing.lag
-        // his voice, or his call before the microphone opens
-        if (voice > 0f) o[BEAK] = maxOf(o[BEAK], voice.toDouble().pow(0.75).toFloat() * if (act == Act.SOFT) SPEAKS_SOFT else SPEAKS)
-        if (blinkT >= 0f) {
-            val b = blinkT / (if (slowBlink) 2f else 1f)
-            val shut = when { b < 70f -> b / 70f; b < 110f -> 1f; else -> 1f - (b - 110f) / (BLINK_MS - 110f) }
-            o[LID] = maxOf(o[LID], HudhudRig.smooth(0f, 1f, shut))
-        }
-        // eyes that look down bring their lids with them
-        o[LID] = maxOf(o[LID], 0.3f * o[LOOK_Y])
-        if (glanceT >= 0f) {
-            val g = HudhudRig.smooth(0f, 90f, glanceT) * (1f - HudhudRig.smooth(GLANCE_MS - 110f, GLANCE_MS, glanceT))
-            val h = HudhudRig.smooth(60f, 420f, glanceT) * (1f - HudhudRig.smooth(GLANCE_MS - 380f, GLANCE_MS, glanceT))
-            o[LOOK_X] += glanceTo * g
-            o[TURN] -= 0.7f * glanceTo * h
-        }
-        o[BREATH] = if (quietSince < STILL_AFTER_MS + HudhudMotion.BREATH_MS) HudhudMotion.breath(quietSince.toLong(), every()) else 0f
-        o[LID] = o[LID].coerceIn(0f, 1f); o[SMILE] = o[SMILE].coerceIn(0f, 1f); o[BEAK] = o[BEAK].coerceIn(0f, 1f)
-        o[CREST] = o[CREST].coerceIn(0f, 1.07f)
-        o[RISE] = o[RISE].coerceIn(0f, MAX_RISE)
-    }
-
-    private fun blink() { blinkT = 0f; slowBlink = act == Act.SOFT }
     private fun chance(): Float { seed = seed * 1_103_515_245 + 12_345; return ((seed ushr 16) and 0x7fff) / 32_768f }
 
-    /** From [at] milliseconds into an act these [parts] want these [places]. */
-    private class Beat(val at: Float, vararg to: Pair<Int, Float>) {
-        val parts = IntArray(to.size) { to[it].first }
-        val places = FloatArray(to.size) { to[it].second }
-    }
+    /** Until so many milliseconds of a script he is to be [look], his head and body so. */
+    internal class Beat(val until: Float, val look: HudhudPicture, val tilt: Float, val lean: Float, val rise: Float, val squash: Float, val aside: Float)
 
     companion object {
         const val STILL = -1f
         const val STILL_AFTER_MS = HudhudMotion.STILL_AFTER_MS.toFloat()
         const val MAX_STEP_MS = 100f
-        const val BLINK_MS = 230f
-        const val GLANCE_MS = 1_250f
-        /** So long a phrase's wing is wanted up. */
-        const val HOLD_MS = 1_400f
+        const val BLINK_MS = 190f
+        const val GLANCE_MS = 1_500f
+        const val HOLD_MS = 1_500f
         const val PHRASE_GAP_MS = 150f
-        const val GLAD_MS = 2_600f
         const val GRAVE_MS = 4_000f
-        const val SPEAKS = 0.9f
-        const val SPEAKS_SOFT = 0.5f
-        /** The same act again: this much of the last, and never less than so much. */
-        const val AGAIN = 0.55f
-        const val LEAST = 0.3f
+        const val BEAK_MS = 55f
+        /** A wing's step open, a wing's step shut, a head's change, a step of the turn. */
+        const val OPEN_MS = 70f
+        const val FOLD_MS = 90f
+        const val HEAD_MS = 210f
+        const val TURN_MS = 130f
+        private const val TURN_WAITS_MS = 1_500f
+        /** Both wings at his sides at least so long between two gestures. */
+        const val WINGS_REST_MS = 2_600f
         /** A hop's height on the 512 drawing. */
         const val MAX_RISE = 60f
-        /** Pointed to one place on the screen, always with his left wing. */
-        private val LEFT_ONLY = setOf(Act.STOCK, Act.SHOW, Act.CASH, Act.SALAAM, Act.JOY, Act.FLY, Act.DANCE)
-        private val OF_WINGS = setOf(FAR, RAISE, LAG, LIFT, GLAD, RIGHT, RAISE_RIGHT, LAG_RIGHT, LIFT_RIGHT, SIZE_RIGHT)
-        /** How his folded wings point, in degrees above level. */
-        internal const val LEFT_REST = -92.5f
-        internal const val RIGHT_REST = -61f
-        /** Both wings at his sides at least so long between two gestures. */
-        const val WINGS_REST_MS = 1_200f
-        /** How much of its reach a wing opens while he thinks. */
-        const val A_LITTLE = 0.36f
-        private val QUIET_WING = setOf(Act.SOFT, Act.ASK, Act.NOTE, Act.SORRY)
 
-        internal const val CREST = 0; internal const val TILT = 1; internal const val DUCK = 2; internal const val TURN = 3; internal const val LOOK_X = 4; internal const val LOOK_Y = 5
-        internal const val LID = 6; internal const val SMILE = 7; internal const val BROW = 8; internal const val SAD = 9; internal const val BEAK = 10; internal const val LEAN = 11
-        internal const val BOW = 12; internal const val SHRUG = 13; internal const val FAR = 14; internal const val RAISE = 15; internal const val GLAD = 16; internal const val SIZE_RIGHT = 17
-        internal const val TAIL = 18; internal const val RISE = 19; internal const val SQUASH = 20; internal const val BREATH = 21; internal const val LAG = 22; internal const val CREST_LATE = 23
-        internal const val LIFT = 24
-        internal const val RIGHT = 25; internal const val RAISE_RIGHT = 26; internal const val LAG_RIGHT = 27; internal const val FOLLOW = 28; internal const val WEIGHT = 29; internal const val ASIDE = 30; internal const val LIFT_RIGHT = 31
-        const val PARTS = 32
+        private const val TILT = 0; private const val LEAN = 1; private const val RISE = 2; private const val SQUASH = 3; private const val ASIDE = 4
+        private const val SPRINGS = 5
+        /** How quick each is (swings a second), how firmly it stops, and when it is there. */
+        private val QUICK = floatArrayOf(2.2f, 1.8f, 3.4f, 4.2f, 2.4f)
+        private val DAMP = floatArrayOf(0.8f, 0.9f, 0.95f, 0.62f, 0.85f)
+        private val THERE = floatArrayOf(0.04f, 0.04f, 0.1f, 0.0008f, 0.1f)
 
-        /** How quick each part is (swings a second), how firmly it stops (1: no swing past), and when it is there. */
-        private val QUICK = floatArrayOf(2.4f, 2.2f, 2.2f, 2.1f, 7f, 7f, 5f, 4f, 4.5f, 3f, 6f, 1.8f, 1.6f, 2.8f, 2.1f, 2f, 2.3f, 2.1f, 2.1f, 3.4f, 4.5f, 5f, 5f, 5f, 5f, 1.95f, 1.9f, 5f, 1.7f, 1.1f, 2.4f, 5f)
-        private val DAMP = floatArrayOf(0.55f, 0.8f, 0.9f, 0.9f, 1f, 1f, 1f, 1f, 0.9f, 1f, 1f, 0.9f, 0.95f, 0.8f, 0.74f, 0.72f, 0.68f, 0.85f, 0.45f, 0.95f, 0.7f, 1f, 1f, 1f, 1f, 0.74f, 0.72f, 1f, 0.34f, 0.9f, 0.85f, 1f)
-        private val THERE = FloatArray(PARTS) { if (it == TILT || it == LEAN || it == BOW || it == RAISE || it == RISE || it == DUCK || it == RAISE_RIGHT || it == FOLLOW || it == WEIGHT || it == ASIDE) 0.04f else 0.003f }
+        private val QUIET_WING = setOf(Act.ASK, Act.NOTE, Act.SORRY)
+        private val STAYS = mapOf(Act.SOFT to SOFT, Act.WARN to WARN, Act.DUE to WARN)
+        /** What he looks like for each act with the animations off. */
+        internal val MEANT = mapOf(
+            Act.LEDGER to SHOW, Act.UP to SHOW, Act.DOWN to SOFT, Act.DUE to WARN, Act.STOCK to WARN, Act.CASH to SHOW, Act.NOTE to SHOW, Act.SHOW to SHOW, Act.ASK to PUZZLED, Act.SORRY to PUZZLED,
+            Act.JOY to GLAD, Act.WARN to WARN, Act.SOFT to SOFT, Act.SALAAM to SALAAM, Act.JOKE to GLAD, Act.BYE to BYE
+        )
+        /** Pictures with an open wing, each with how far, and the ones with both at his sides. */
+        private val WINGS = mapOf(STAND to 0, LIFT to 1, LIFTED to 2, TURNED to 3, HALF to 4, SHOW to 4, LEVEL to 5, GLAD to 6, HALF_NEAR to 1, LEVEL_NEAR to 2, BYE to 3)
+        private val CLOSED = setOf(STAND, SALAAM, READ, COUNT, PUZZLED, PONDER, LISTEN, WARN, SOFT)
+        private fun steps(p: HudhudPicture) = WINGS[p] ?: 0
 
-        private infix fun Int.at(place: Float) = this to place
-        private fun b(from: Int, vararg to: Pair<Int, Float>) = Beat(from.toFloat(), *to)
-        private fun reads(from: Int, x: Float) = b(from, BOW at 5f, TILT at 17f, DUCK at 7f, LOOK_Y at 1f, LOOK_X at x, TURN at 0.1f, BROW at 0.2f, CREST at 0.8f)
-
-        /** Each begins with the small move the other way or the look that explains it, then the move, then he is himself again: two seconds at most. */
-        private val BEATS: Map<Act, Array<Beat>> = mapOf(
-            Act.LEDGER to arrayOf(
-                reads(0, -0.9f), reads(330, -0.2f), reads(560, 0.5f), reads(780, 1f),
-                b(1_000, TILT at -2f, LOOK_Y at 0f, LOOK_X at 0f, TURN at 1f, BROW at 0.9f, CREST at 1f, FAR at 1f, RAISE at 31f, SMILE at 0.2f),
-                b(1_950)
-            ),
-            Act.UP to arrayOf(
-                b(0, TILT at 5f, FAR at 1f, RAISE at 14f, LOOK_Y at 0.4f, LOOK_X at 0.6f),
-                b(420, TILT at -8f, FAR at 1f, RAISE at 46f, LOOK_Y at -0.9f, LOOK_X at 0.9f, SMILE at 0.6f, BROW at 1f, CREST at 1.05f, TAIL at 1f, TURN at -0.3f),
-                b(1_150, TILT at -2f, FAR at 1f, RAISE at 46f, SMILE at 0.75f, BROW at 0.7f, CREST at 1.03f, TURN at 0.9f),
-                b(1_800)
-            ),
-            Act.DOWN to arrayOf(
-                b(0, TILT at -3f, FAR at 1f, RAISE at 32f, LOOK_X at 0.9f, LOOK_Y at -0.3f),
-                b(620, TILT at 8f, FAR at 1f, RAISE at -4f, LOOK_Y at 0.9f, LOOK_X at 0.9f, SAD at 0.4f, CREST at 0.6f, TURN at -0.2f),
-                b(1_200, TILT at 3f, FAR at 1f, RAISE at -4f, SAD at 0.4f, CREST at 0.7f, TURN at 0.9f),
-                b(1_850)
-            ),
-            Act.DUE to arrayOf(
-                b(0, TILT at -10f, LOOK_Y at -1f, LOOK_X at 0.6f, BROW at 0.8f, CREST at 0.6f, TURN at -0.4f),
-                b(700, TILT at 7f, LOOK_Y at 0f, LOOK_X at 0f, BROW at -0.6f, SAD at -1f, CREST at 1.05f, TURN at 1f, LEAN at 3f, FAR at 1f, RAISE at 45f),
-                b(1_750)
-            ),
-            Act.STOCK to arrayOf(
-                b(0, TURN at -1f, LOOK_X at 1f, TILT at -2f, CREST at 0.75f, BROW at 0.3f),
-                b(280, TURN at -1f, LOOK_X at 1f, TILT at 2f, CREST at 1f, FAR at 1f, RAISE at 37f, BROW at -0.2f, LEAN at 2.5f),
-                b(1_000, TURN at 1f, LOOK_X at 0f, TILT at 5f, CREST at 1.03f, FAR at 1f, RAISE at 33f, BROW at -0.5f, SAD at -0.8f),
-                b(1_700)
-            ),
-            Act.CASH to arrayOf(
-                b(0, TILT at 9f, DUCK at 3f, LOOK_Y at 1f, LOOK_X at -0.9f, TURN at 0.2f, CREST at 0.8f),
-                b(260, TILT at 15f, DUCK at 6f, LOOK_Y at 1f, LOOK_X at -0.9f, TURN at 0.2f, CREST at 0.8f),
-                b(480, TILT at 8f, DUCK at 3f, LOOK_Y at 1f, LOOK_X at 0.9f, TURN at 0.2f, CREST at 0.8f),
-                b(720, TILT at 15f, DUCK at 6f, LOOK_Y at 1f, LOOK_X at 0.9f, TURN at 0.2f, CREST at 0.8f),
-                b(960, TILT at -2f, TURN at 1f, BROW at 0.8f, CREST at 1.02f, FAR at 1f, RAISE at 20f, RIGHT at 1f, RAISE_RIGHT at 20f, SMILE at 0.3f),
-                b(1_800)
-            ),
-            Act.NOTE to arrayOf(
-                b(0, TILT at 13f, DUCK at 4f, LOOK_Y at 1f, LOOK_X at -0.6f, TURN at 0.2f, CREST at 0.7f),
-                b(280, TILT at 11f, DUCK at 4f, LOOK_Y at 1f, LOOK_X at 0f, TURN at 0.2f, CREST at 0.7f),
-                b(480, TILT at 13f, DUCK at 5f, LOOK_Y at 1f, LOOK_X at 0.6f, TURN at 0.2f, CREST at 0.7f),
-                b(760, TILT at 9f, TURN at 1f, BROW at 1f, CREST at 1.04f, LEAN at 2f, FAR at 1f, RAISE at 11f),
-                b(1_700)
-            ),
-            Act.SHOW to arrayOf(
-                b(0, TILT at -3f, TURN at 0.8f, FAR at 1f, RAISE at 33f, BROW at 0.5f),
-                b(240, TILT at 11f, TURN at -0.6f, LOOK_X at 1f, LOOK_Y at 1f, FAR at 1f, RAISE at -11f, LEAN at 3f),
-                b(1_050, TILT at 2f, TURN at 1f, FAR at 1f, RAISE at -9f, SMILE at 0.4f, BROW at 0.7f),
-                b(1_700)
-            ),
-            Act.ASK to arrayOf(
-                b(0, TILT at -4f, BROW at 0.4f),
-                b(170, TILT at 13f, TURN at 1f, BROW at 1f, CREST at 1.05f, LEAN at 2.5f, FAR at 1f, RAISE at 11f),
-                b(1_500)
-            ),
-            Act.SORRY to arrayOf(
-                b(0, SHRUG at -0.3f, CREST at 0.6f),
-                b(140, SHRUG at 1.2f, FAR at 1f, RAISE at 8f, TILT at 13f, DUCK at 4f, CREST at 0f, SAD at 1f, BROW at 0.6f, TURN at 0.9f),
-                b(1_350)
-            ),
-            Act.JOY to arrayOf(
-                b(0, CREST at 0.6f, SQUASH at 0.075f, TILT at 6f, DUCK at 3f, RIGHT at 1f, RAISE_RIGHT at 46f, FAR at 1f, RAISE at 46f),
-                b(190, CREST at 1.06f, RISE at 38f, RIGHT at 1f, RAISE_RIGHT at 46f, FAR at 1f, RAISE at 46f, SMILE at 0.8f, BROW at 1f, TILT at -6f, TAIL at 1.2f, BEAK at 1f, TURN at 0.5f),
-                b(420, CREST at 1.06f, RIGHT at 1f, RAISE_RIGHT at 46f, FAR at 1f, RAISE at 46f, SMILE at 0.8f, BROW at 1f, TILT at -5f, SQUASH at 0.03f, BEAK at 1f, TURN at 0.6f),
-                b(880, CREST at 1.05f, RIGHT at 1f, RAISE_RIGHT at 54f, FAR at 1f, RAISE at 54f, SMILE at 0.8f, BROW at 0.8f, TILT at -4f, BEAK at 0.9f, TURN at 0.8f),
-                b(1_300, CREST at 1.05f, RIGHT at 1f, RAISE_RIGHT at 46f, FAR at 1f, RAISE at 46f, SMILE at 0.8f, BROW at 0.8f, TILT at -4f, BEAK at 0.8f, TURN at 0.8f),
-                b(1_750)
-            ),
-            Act.WARN to arrayOf(
-                b(0, CREST at 0.55f, TILT at -4f, BROW at 0.7f),
-                b(150, CREST at 1.06f, TILT at 7f, LEAN at 3.5f, BROW at -0.6f, SAD at -1f, TURN at 1f, FAR at 1f, RAISE at 47f),
-                b(1_450)
-            ),
-            // no wing: his right one cannot be bent to his chest from the drawings, and the left is not for a salaam
-            Act.SALAAM to arrayOf(
-                b(0, TILT at -3f, TURN at 1f, SMILE at 0.4f, BROW at 0.7f),
-                b(200, BOW at 11f, TILT at 17f, DUCK at 5f, LID at 0.85f, CREST at 0.45f, TURN at 0.8f, SMILE at 0.5f),
-                b(1_050, TURN at 1f, SMILE at 0.8f, CREST at 1.05f, BROW at 0.8f, TILT at -2f, RIGHT at 1f, RAISE_RIGHT at 24f, FAR at 1f, RAISE at 24f),
-                b(1_950)
-            ),
-            Act.SOFT to arrayOf(
-                b(0, CREST at 0f, SAD at 1f, TILT at 14f, DUCK at 5f, BOW at 4f, LID at 0.6f, TURN at 0.7f),
-                b(1_300)
-            ),
-            Act.JOKE to arrayOf(
-                b(0, TILT at 5f, SMILE at 0.4f),
-                b(150, TILT at -8f, SMILE at 0.95f, SHRUG at 0.7f, BEAK at 0.5f, BROW at 0.8f, CREST at 1.05f),
-                b(380, TILT at -5f, SMILE at 0.95f, BEAK at 0.35f, BROW at 0.7f, CREST at 0.95f),
-                b(580, TILT at -7f, SMILE at 0.95f, SHRUG at 0.5f, BEAK at 0.45f, BROW at 0.7f, CREST at 1.04f),
-                b(1_000)
-            ),
-            Act.BYE to arrayOf(
-                b(0, FAR at 1f, RAISE at 55f, SMILE at 0.7f, TURN at 1f),
-                b(480, FAR at 1f, RAISE at 29f, SMILE at 0.7f, TURN at 1f),
-                b(800, FAR at 1f, RAISE at 55f, SMILE at 0.7f, TURN at 1f, TILT at 5f),
-                b(1_120, FAR at 1f, RAISE at 33f, SMILE at 0.7f, TURN at 1f, TILT at 3f),
-                b(1_600)
-            ),
-            Act.TAP to arrayOf(
-                b(0, SQUASH at 0.05f, BROW at 0.8f, SMILE at 0.6f, TURN at 1f),
-                b(90, RISE at 26f, SMILE at 0.8f, BROW at 1f, CREST at 1.05f, TURN at 1f, TAIL at 0.8f),
-                b(230, SMILE at 0.8f, BROW at 0.7f, CREST at 1.05f, TURN at 1f, SQUASH at 0.03f),
-                b(700)
-            ),
-            Act.FLY to arrayOf(
-                b(0, SQUASH at 0.08f, TILT at 6f, CREST at 0.7f, RIGHT at 1f, RAISE_RIGHT at 50f, FAR at 1f, RAISE at 50f),
-                b(420, RIGHT at 1f, RAISE_RIGHT at 50f, FAR at 1f, RAISE at 50f, RISE at 60f, TILT at -6f, SMILE at 0.7f, TAIL at 1.2f), b(640, RIGHT at 1f, RAISE_RIGHT at 14f, FAR at 1f, RAISE at 14f, RISE at 60f, TILT at -5f, SMILE at 0.7f, TAIL at 1.2f),
-                b(900, RIGHT at 1f, RAISE_RIGHT at 50f, FAR at 1f, RAISE at 50f, RISE at 54f, TILT at -5f, SMILE at 0.7f, TAIL at 1.2f), b(1_160, RIGHT at 1f, RAISE_RIGHT at 14f, FAR at 1f, RAISE at 14f, RISE at 56f, TILT at -5f, SMILE at 0.7f, TAIL at 1f),
-                b(1_420, RIGHT at 1f, RAISE_RIGHT at 40f, FAR at 1f, RAISE at 40f, RISE at 20f, TILT at -3f, SMILE at 0.7f), b(1_600, RIGHT at 1f, RAISE_RIGHT at 40f, FAR at 1f, RAISE at 40f, SQUASH at 0.04f, SMILE at 0.7f),
-                b(1_800)
-            ),
-            Act.DANCE to arrayOf(
-                b(0, ASIDE at -16f, LEAN at -4f, TILT at 6f, SMILE at 0.8f, RIGHT at 1f, RAISE_RIGHT at 20f, FAR at 1f, RAISE at 20f), b(480, ASIDE at 16f, LEAN at 4f, TILT at -6f, SMILE at 0.8f, RIGHT at 1f, RAISE_RIGHT at 40f, FAR at 1f, RAISE at 6f),
-                b(960, ASIDE at -16f, LEAN at -4f, TILT at 6f, SMILE at 0.8f, RIGHT at 1f, RAISE_RIGHT at 6f, FAR at 1f, RAISE at 40f), b(1_440, SMILE at 0.8f, TILT at 0f, RIGHT at 1f, RAISE_RIGHT at 24f, FAR at 1f, RAISE at 24f), b(1_850)
-            ),
-            Act.HOP to arrayOf(
-                b(0, SQUASH at 0.07f, SMILE at 0.7f), b(110, RISE at 44f, SMILE at 0.7f, CREST at 1.05f, TAIL at 1f), b(270, SQUASH at 0.05f, SMILE at 0.7f), b(400, RISE at 34f, SMILE at 0.7f, CREST at 1.05f, TAIL at 1f),
-                b(550, SQUASH at 0.04f, SMILE at 0.7f), b(680, RISE at 24f, SMILE at 0.7f, CREST at 1.05f), b(820, SQUASH at 0.02f, SMILE at 0.7f), b(1_150)
-            )
+        /** The pictures that lie next to each other: he goes from one to the other only so. */
+        internal val NEXT: List<Pair<HudhudPicture, HudhudPicture>> = listOf(
+            STAND to LIFT, LIFT to LIFTED, LIFTED to TURNED, TURNED to HALF, HALF to LEVEL, LEVEL to GLAD, TURNED to SHOW,
+            STAND to HALF_NEAR, HALF_NEAR to LEVEL_NEAR, LEVEL_NEAR to BYE,
+            STAND to SALAAM, STAND to READ, STAND to COUNT, STAND to PUZZLED, STAND to PONDER, STAND to LISTEN, STAND to WARN, STAND to SOFT, READ to COUNT, WARN to SOFT
         )
 
-        private fun down(from: Int, x: Float, y: Float, tilt: Float) = b(from, BOW at 4f, TILT at tilt, DUCK at 6f, LOOK_X at x, LOOK_Y at y, CREST at 0.72f, TURN at 0.1f, BROW at 0.15f)
-        private fun sum(from: Int, x: Float, tilt: Float, wing: Float) = b(from, LOOK_X at x, LOOK_Y at -0.25f, TILT at tilt, CREST at 0.62f, BROW at 0.35f, TURN at 0.3f - 0.4f * x, SHRUG at wing)
+        /** For each picture and where he wants to go, the next one on the shortest way. */
+        internal val PATHS: Array<Array<HudhudPicture?>> = run {
+            val all = HudhudPicture.entries
+            Array(all.size) { from ->
+                val first = arrayOfNulls<HudhudPicture>(all.size)
+                val seen = BooleanArray(all.size); seen[from] = true
+                val line = ArrayDeque(listOf(all[from]))
+                while (line.isNotEmpty()) {
+                    val p = line.removeFirst()
+                    for ((a, b) in NEXT) {
+                        val q = if (a == p) b else if (b == p) a else continue
+                        if (seen[q.ordinal]) continue
+                        seen[q.ordinal] = true
+                        first[q.ordinal] = if (p.ordinal == from) q else first[p.ordinal]
+                        line.addLast(q)
+                    }
+                }
+                first
+            }
+        }
 
-        /**
-         * Each kind of thought, the ways of it: the head to one side and the other, the eyes up or along, the crest half down, one wing (here his left; the
-         * other the next time) a little open and back, a blink, in another order each time. A way goes round after its last beat.
-         */
-        private val THOUGHTS: Map<Thought, List<Array<Beat>>> = mapOf(
+        /** Once about, the way a bird turns round: from the side, from behind, and round the other side. */
+        internal val TURN: List<Pair<HudhudPicture, Boolean>> = listOf(
+            SIDE to false, BEHIND to false, BACK to false, BEHIND to true, SIDE to true, STAND to true, FRONT to false, STAND to false
+        )
+
+        private fun b(ms: Int, look: HudhudPicture, tilt: Float = 0f, lean: Float = 0f, rise: Float = 0f, squash: Float = 0f, aside: Float = 0f) = Beat(ms.toFloat(), look, tilt, lean, rise, squash, aside)
+
+        /** Lengths, one after the other, made into the moments they end at. */
+        private fun all(vararg beats: Beat): List<Beat> { var t = 0f; return beats.map { t += it.until; Beat(t, it.look, it.tilt, it.lean, it.rise, it.squash, it.aside) } }
+
+        internal val SCRIPTS: Map<Act, List<Beat>> = mapOf(
+            Act.LEDGER to all(b(360, READ, -2f), b(420, READ, 2f), b(1_300, SHOW)),
+            Act.UP to all(b(420, SHOW), b(150, SHOW, rise = 20f), b(900, SHOW)),
+            Act.DOWN to all(b(1_700, SOFT)),
+            Act.DUE to all(b(750, PONDER, -2f), b(1_200, WARN, 1f)),
+            Act.STOCK to all(b(1_150, SHOW, lean = 1.5f), b(1_100, WARN)),
+            Act.CASH to all(b(320, COUNT, 2f), b(320, COUNT, -2f), b(320, COUNT, 2f), b(1_200, SHOW)),
+            Act.NOTE to all(b(400, READ, 2f), b(400, READ, -1f), b(1_200, SHOW)),
+            Act.SHOW to all(b(1_900, SHOW, lean = 1.5f)),
+            Act.ASK to all(b(1_800, PUZZLED)),
+            Act.SORRY to all(b(900, PUZZLED), b(900, SOFT)),
+            Act.JOY to all(b(230, LEVEL, squash = 0.05f), b(200, GLAD, rise = 34f), b(300, GLAD), b(180, GLAD, rise = 18f), b(900, GLAD)),
+            Act.WARN to all(b(1_600, WARN, lean = 1.5f)),
+            Act.SOFT to all(b(1_600, SOFT, 1.5f)),
+            Act.SALAAM to all(b(500, SALAAM, 3f), b(1_300, SALAAM)),
+            Act.JOKE to all(b(500, GLAD), b(150, GLAD, rise = 14f), b(600, GLAD)),
+            // he waves: up, a little down, up
+            Act.BYE to all(b(560, BYE), b(130, LEVEL_NEAR), b(330, BYE), b(130, LEVEL_NEAR), b(330, BYE), b(130, LEVEL_NEAR), b(500, BYE)),
+            Act.TAP to all(b(90, STAND, squash = 0.05f), b(150, LIFTED, rise = 26f), b(460, STAND, squash = 0.02f)),
+            Act.FLY to all(
+                b(230, HALF, squash = 0.07f), b(150, GLAD, rise = 40f), b(150, HALF, rise = 56f), b(190, GLAD, rise = 50f), b(150, HALF, rise = 58f), b(190, GLAD, rise = 50f), b(150, HALF, rise = 58f),
+                b(190, GLAD, rise = 40f), b(220, LEVEL), b(260, HALF, squash = 0.03f)
+            ),
+            Act.DANCE to all(b(420, HALF, 5f, -3f, aside = -14f), b(420, LEVEL, -5f, 3f, aside = 14f), b(420, HALF, 5f, -3f, aside = -14f), b(420, LEVEL, -5f, 3f, aside = 14f), b(300, HALF)),
+            Act.HOP to all(b(110, STAND, squash = 0.06f), b(170, LIFTED, rise = 44f), b(130, LIFT, squash = 0.04f), b(160, LIFTED, rise = 34f), b(130, LIFT, squash = 0.03f), b(150, LIFTED, rise = 24f), b(420, STAND))
+        )
+
+        /** Each kind of thought, three ways of it; a way goes round after its last beat, for a book that takes long. */
+        internal val THOUGHTS: Map<Thought, List<List<Beat>>> = mapOf(
             // not known yet what about: he only takes it in
             Thought.ANY to listOf(
-                arrayOf(b(0, TILT at -5f, LOOK_X at 0.6f, LOOK_Y at -0.6f, CREST at 0.8f, BROW at 0.5f, TURN at 0.4f), b(700, TILT at -5f, LOOK_X at 0.2f, LOOK_Y at -0.8f, CREST at 0.62f, BROW at 0.6f, TURN at 0.5f, FAR at 1f), b(2_000, TILT at 6f, LOOK_X at -0.5f, LOOK_Y at -0.7f, CREST at 0.6f, BROW at 0.5f, TURN at 0.7f), b(3_300)),
-                arrayOf(b(0, TILT at 7f, LOOK_X at -0.6f, LOOK_Y at -0.5f, CREST at 0.84f, BROW at 0.4f, TURN at 0.8f), b(900, TILT at -4f, LOOK_X at 0.7f, LOOK_Y at -0.8f, CREST at 0.58f, BROW at 0.7f), b(1_300, TILT at -6f, LOOK_X at 0.7f, LOOK_Y at -0.8f, CREST at 0.58f, BROW at 0.7f, FAR at 1f), b(2_600, TILT at 2f, CREST at 0.66f, LOOK_Y at -0.5f), b(3_300)),
-                arrayOf(b(0, TILT at 2f, LOOK_Y at 0.5f, LOOK_X at 0.3f, CREST at 0.7f, TURN at 0.3f, FAR at 1f), b(520, TILT at 2f, LOOK_Y at 0.3f, LOOK_X at 0.3f, CREST at 0.62f, LID at 0.95f, TURN at 0.3f, FAR at 1f), b(650, TILT at -7f, LOOK_Y at -0.9f, LOOK_X at 0.3f, CREST at 0.6f, BROW at 0.7f, FAR at 1f), b(1_400, TILT at -7f, LOOK_Y at -0.9f, LOOK_X at -0.4f, CREST at 0.6f, BROW at 0.7f), b(2_900))
+                all(b(1_300, PONDER, -1.5f), b(1_100, PONDER, 3f)),
+                all(b(900, PONDER, 2f), b(1_200, READ, 1f)),
+                all(b(700, READ, -1f), b(1_500, PONDER, 1.5f))
             ),
             Thought.READ to listOf(
-                // along one line, then the next
-                arrayOf(down(0, -0.9f, 0.75f, 13f), down(280, 0f, 0.75f, 13f), down(480, 0.9f, 0.78f, 13f), down(760, -0.9f, 1f, 16f), down(1_010, 0f, 1f, 16f), down(1_230, 0.9f, 1f, 16f), b(1_560, TILT at -4f, LOOK_Y at -0.6f, CREST at 0.6f, BROW at 0.6f, FAR at 1f), b(2_700)),
-                // down the column of figures, his wing a little out as if it kept the place
-                arrayOf(b(0, BOW at 3f, TILT at 9f, DUCK at 3f, LOOK_X at 0.8f, LOOK_Y at 0.4f, CREST at 0.7f, TURN at -0.5f, FAR at 1f), b(420, BOW at 4f, TILT at 13f, DUCK at 5f, LOOK_X at 0.8f, LOOK_Y at 0.7f, CREST at 0.62f, TURN at -0.5f, FAR at 1f),
-                    b(840, BOW at 5f, TILT at 17f, DUCK at 7f, LOOK_X at 0.8f, LOOK_Y at 1f, CREST at 0.56f, TURN at -0.5f, FAR at 1f), b(1_400, BOW at 2f, TILT at 5f, LOOK_Y at 0.5f, LOOK_X at -0.4f, CREST at 0.6f), b(2_600)),
-                // over the whole page, then back to one place
-                arrayOf(down(0, 0.8f, 0.6f, 11f), down(360, -0.8f, 1f, 15f), down(800, 0.1f, 0.9f, 18f), b(1_300, TILT at 8f, LOOK_X at -0.5f, LOOK_Y at -0.5f, CREST at 0.6f, TURN at 0.8f, BROW at 0.5f, FAR at 1f), b(2_500))
+                all(b(420, READ, -3f), b(420, READ, 0f), b(420, READ, 3f), b(700, READ, -3f), b(900, PONDER)),
+                all(b(700, READ, 2f), b(1_100, COUNT, -1f), b(700, READ, -2f)),
+                all(b(600, COUNT, 1f), b(420, READ, -3f), b(420, READ, 1f), b(800, READ, 3f))
             ),
             Thought.ADD to listOf(
-                arrayOf(sum(0, -0.9f, 1f, 0f), sum(300, 0.8f, 5f, 0f), sum(620, -0.6f, 1f, 0f), sum(900, 0.9f, 6f, 0f), b(1_280, TILT at -5f, LOOK_Y at -0.8f, CREST at 0.6f, BROW at 0.6f, FAR at 1f), b(2_500)),
-                // counted off with his shoulder
-                arrayOf(sum(0, 0.6f, -6f, 0.55f), sum(260, 0.6f, 2f, 0.1f), sum(520, 0f, -6f, 0.55f), sum(780, 0f, 2f, 0.1f), sum(1_040, -0.7f, -6f, 0.55f), b(1_360, TILT at 6f, LOOK_X at -0.7f, LOOK_Y at -0.4f, CREST at 0.55f, FAR at 1f), b(2_500)),
-                arrayOf(b(0, LID at 0.72f, TILT at 5f, TURN at 0.6f, CREST at 0.5f, BROW at 0.6f, FAR at 1f), b(420, LID at 0.72f, TILT at 9f, TURN at 0.6f, CREST at 0.5f, BROW at 0.6f, FAR at 1f), b(640, LID at 0.5f, TILT at 2f, TURN at 0f, CREST at 0.6f, BROW at 0.7f, FAR at 1f), b(1_250, TILT at -5f, LOOK_X at 0.6f, LOOK_Y at -0.6f, CREST at 0.6f), b(2_400))
+                all(b(330, COUNT, 2f), b(330, COUNT, -2f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(1_000, PONDER)),
+                all(b(800, PONDER, -1f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(700, COUNT, 1f)),
+                all(b(600, READ, 1f), b(330, COUNT, -2f), b(330, COUNT, 2f), b(900, COUNT))
             ),
             Thought.DAY to listOf(
-                arrayOf(b(0, TILT at -11f, LOOK_Y at -1f, LOOK_X at 0.7f, CREST at 0.55f, BROW at 0.8f, TURN at -0.3f), b(700, TILT at -9f, LOOK_Y at -1f, LOOK_X at 0f, CREST at 0.5f, BROW at 0.7f, FAR at 1f), b(1_900, TILT at -4f, LOOK_Y at -0.6f, LOOK_X at -0.5f, CREST at 0.6f, BROW at 0.6f), b(2_900)),
-                arrayOf(b(0, TILT at 6f, LOOK_Y at -0.9f, LOOK_X at -0.8f, CREST at 0.6f, BROW at 0.6f, TURN at 0.9f, FAR at 1f), b(900, TILT at -8f, LOOK_Y at -1f, LOOK_X at 0.2f, CREST at 0.5f, BROW at 0.8f, TURN at 0.4f, FAR at 1f), b(1_500, TILT at -11f, LOOK_Y at -1f, LOOK_X at 0.6f, CREST at 0.55f, BROW at 0.8f), b(2_800)),
-                arrayOf(b(0, TILT at 2f, LOOK_Y at 0.4f, LID at 0.4f, CREST at 0.6f), b(420, TILT at -10f, LOOK_Y at -1f, LOOK_X at -0.6f, CREST at 0.48f, BROW at 0.8f), b(1_100, TILT at -10f, LOOK_Y at -1f, LOOK_X at 0.5f, CREST at 0.48f, BROW at 0.8f, FAR at 1f), b(2_300, TILT at -3f, LOOK_Y at -0.4f, CREST at 0.6f), b(3_000))
+                all(b(1_200, PONDER, -2f), b(1_200, PONDER, 3f)),
+                all(b(900, PONDER, 2f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(700, COUNT)),
+                all(b(600, READ, 1f), b(1_600, PONDER, -1f))
             ),
             Thought.SHELF to listOf(
-                arrayOf(b(0, TURN at -1f, LOOK_X at 1f, LOOK_Y at 0f, TILT at -2f, CREST at 0.7f, LEAN at 2f), b(620, TURN at -1f, LOOK_X at 1f, LOOK_Y at 0.8f, TILT at 6f, CREST at 0.62f, LEAN at 3f, FAR at 1f), b(1_800, TURN at 0.6f, TILT at 3f, LOOK_Y at -0.4f, CREST at 0.6f), b(2_700)),
-                arrayOf(b(0, TURN at -1f, LOOK_X at 1f, LOOK_Y at -0.8f, TILT at -7f, DUCK at -6f, CREST at 0.66f, LEAN at 1f, BROW at 0.6f, FAR at 1f), b(900, TURN at -0.8f, LOOK_X at 0.9f, LOOK_Y at 0.3f, TILT at 1f, CREST at 0.6f, LEAN at 3f, FAR at 1f), b(1_400, TURN at -0.8f, LOOK_X at 0.9f, LOOK_Y at 0.9f, TILT at 8f, CREST at 0.55f, LEAN at 2f), b(2_600)),
-                arrayOf(b(0, TILT at 7f, TURN at 0.6f, LOOK_X at -0.6f, LOOK_Y at -0.4f, CREST at 0.7f), b(500, TURN at -1f, LOOK_X at 1f, LOOK_Y at 0.1f, TILT at -3f, CREST at 0.6f, LEAN at 2f), b(1_000, TURN at -1f, LOOK_X at 1f, LOOK_Y at -0.6f, TILT at -6f, CREST at 0.6f, LEAN at 2f, FAR at 1f), b(2_200, TURN at -0.4f, LOOK_X at 0.6f, CREST at 0.65f), b(2_900))
+                all(b(900, SHOW), b(1_100, READ, 1f)),
+                all(b(700, PONDER, 2f), b(1_100, SHOW)),
+                all(b(700, READ, -2f), b(500, READ, 2f), b(1_000, SHOW))
             ),
             Thought.PONDER to listOf(
-                arrayOf(b(0, CREST at 0.5f, TILT at -10f, LOOK_Y at -1f, LOOK_X at 0.55f, BROW at 0.7f, LEAN at -1.5f), b(800, CREST at 0.44f, TILT at -10f, LOOK_Y at -1f, LOOK_X at 0.2f, BROW at 0.8f, LEAN at -1.5f, FAR at 1f), b(2_100, CREST at 0.5f, TILT at 8f, LOOK_Y at -0.7f, LOOK_X at -0.6f, BROW at 0.6f, TURN at 0.8f), b(3_400)),
-                arrayOf(b(0, CREST at 0.62f, TILT at 9f, LOOK_Y at -0.7f, LOOK_X at -0.8f, BROW at 0.5f, TURN at 0.9f, FAR at 1f), b(1_200, CREST at 0.5f, TILT at 9f, LOOK_Y at -0.7f, LOOK_X at -0.8f, BROW at 0.5f, TURN at 0.9f), b(1_500, CREST at 0.46f, TILT at -7f, LOOK_Y at -0.9f, LOOK_X at 0.5f, BROW at 0.8f, TURN at 0.3f), b(3_000)),
-                arrayOf(b(0, CREST at 0.56f, TILT at 10f, DUCK at 3f, LOOK_Y at 0.8f, LOOK_X at 0.2f, BROW at 0.2f), b(700, CREST at 0.5f, TILT at 6f, LID at 0.95f, LOOK_Y at 0.2f), b(840, CREST at 0.5f, TILT at -8f, LOOK_Y at -1f, LOOK_X at -0.5f, BROW at 0.8f), b(1_300, CREST at 0.5f, TILT at -8f, LOOK_Y at -1f, LOOK_X at 0.4f, BROW at 0.8f, FAR at 1f), b(2_600, CREST at 0.56f, TILT at 3f, LOOK_Y at -0.4f), b(3_300))
+                all(b(1_300, PONDER), b(1_300, PONDER, 4f)),
+                all(b(1_000, PONDER, 2f), b(1_100, PUZZLED)),
+                all(b(700, WARN, 2f), b(1_500, PONDER, -1f))
             ),
             Thought.PUZZLED to listOf(
-                arrayOf(b(0, TILT at 14f, TURN at 1f, BROW at 0.9f, CREST at 0.8f), b(500, TILT at 14f, TURN at 1f, BROW at 0.9f, CREST at 0.7f, LID at 1f, FAR at 1f), b(610, TILT at 14f, TURN at 1f, BROW at 1f, CREST at 0.66f, FAR at 1f), b(1_700, TILT at -5f, TURN at 0.6f, BROW at 0.6f, CREST at 0.7f), b(2_600)),
-                arrayOf(b(0, TILT at -9f, TURN at 0.3f, BROW at -0.3f, CREST at 0.5f, LOOK_X at -0.5f, FAR at 1f), b(600, TILT at -9f, TURN at 0.3f, CREST at 0.5f, LID at 0.9f, FAR at 1f), b(720, TILT at 3f, TURN at 1f, BROW at 0.8f, CREST at 0.7f, FAR at 1f), b(1_300, TILT at 11f, TURN at 1f, BROW at 0.9f, CREST at 0.7f), b(2_500)),
-                arrayOf(b(0, TILT at 4f, TURN at 1f, BROW at 0.4f, LOOK_X at 0.5f, LOOK_Y at -0.4f, CREST at 0.6f), b(450, TILT at 13f, TURN at 1f, BROW at 0.9f, LOOK_X at -0.4f, CREST at 0.55f), b(1_000, TILT at -8f, TURN at 0.7f, BROW at 0.9f, LOOK_X at 0.3f, CREST at 0.6f, FAR at 1f), b(2_200, TILT at 5f, TURN at 1f, BROW at 0.7f, CREST at 0.7f), b(2_900))
+                all(b(1_200, PUZZLED), b(1_000, PUZZLED, 4f)),
+                all(b(900, PUZZLED), b(1_100, PONDER, 1f)),
+                all(b(700, PONDER, -1f), b(1_300, PUZZLED, 2f))
             )
         )
 

@@ -56,7 +56,9 @@ object ProductImportNote {
  * the first ("by=owner"). The PIN itself and the phone number are never written.
  */
 object StaffTrail {
-    class Change(val by: String?, val salary: Pair<Double?, Double>?, val role: Pair<String?, String?>?, val pin: Boolean, val phone: Boolean, val name: String?)
+    class Change(val by: String?, val salary: Pair<Double?, Double>?, val role: Pair<String?, String?>?, val pin: Boolean, val phone: Boolean, val name: String?,
+        /** What he earns on his sales, before and after ([Commission], schema 47): "" for none. */
+        val commission: Pair<String, String>? = null)
 
     fun edited(before: Staff, after: Staff, allowedBy: String? = null): String? = listOfNotNull(
         by(allowedBy),
@@ -64,13 +66,17 @@ object StaffTrail {
         if (before.role != after.role) "role=${before.role.orEmpty()}>${after.role.orEmpty()}" else null,
         if (before.pinHash != after.pinHash) "pin" else null,
         if (before.phone != after.phone) "phone" else null,
+        if (before.commissionPercent != after.commissionPercent) "commission=${percent(before.commissionPercent)}>${percent(after.commissionPercent)}" else null,
         if (before.name != after.name) "name=${before.name}>${after.name}" else null
     ).joinToString("|").ifEmpty { null }
 
     /** A new worker: the salary he starts on, and his counter login when he has one. */
     fun added(staff: Staff, allowedBy: String? = null): String = listOfNotNull(
-        by(allowedBy), "salary=>${auditAmount(staff.monthlySalary)}", staff.role?.let { "role=>$it" }
+        by(allowedBy), "salary=>${auditAmount(staff.monthlySalary)}", staff.role?.let { "role=>$it" },
+        staff.commissionPercent?.let { "commission=>${percent(it)}" }
     ).joinToString("|")
+
+    private fun percent(p: Double?): String = p?.let { Digits.toLatin(com.innovation313.roshankhata.ui.Calc.trim(it)) }.orEmpty()
 
     private fun by(who: String?) = who?.takeIf { it.isNotBlank() }?.let { "by=" + it.replace('|', ' ') }
 
@@ -78,7 +84,7 @@ object StaffTrail {
     fun read(detail: String): Change? {
         val nameAt = if (detail.startsWith("name=")) 0 else detail.indexOf("|name=").let { if (it < 0) -1 else it + 1 }
         val codes = (if (nameAt < 0) detail else detail.substring(0, nameAt)).split('|').filter { it.isNotEmpty() }
-        if (codes.any { it != "pin" && it != "phone" && it.substringBefore('=', "") !in setOf("by", "salary", "role") }) return null
+        if (codes.any { it != "pin" && it != "phone" && it.substringBefore('=', "") !in setOf("by", "salary", "role", "commission") }) return null
         fun pair(key: String) = codes.firstOrNull { it.startsWith("$key=") }?.substringAfter('=')
         fun figure(t: String) = t.replace(",", "").toDoubleOrNull()
         return Change(
@@ -86,7 +92,8 @@ object StaffTrail {
             salary = pair("salary")?.let { t -> figure(t.substringAfter('>'))?.let { figure(t.substringBefore('>')) to it } },
             role = pair("role")?.let { t -> t.substringBefore('>').ifEmpty { null } to t.substringAfter('>').ifEmpty { null } },
             pin = "pin" in codes, phone = "phone" in codes,
-            name = if (nameAt < 0) null else detail.substring(nameAt + 5)
+            name = if (nameAt < 0) null else detail.substring(nameAt + 5),
+            commission = pair("commission")?.let { it.substringBefore('>') to it.substringAfter('>') }
         )
     }
 }

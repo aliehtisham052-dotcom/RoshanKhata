@@ -158,8 +158,8 @@ object HudhudRanks {
 
     /**
      * D65 (the owner's Q2, 4 Dec 2026): customers whose usual days to pay (the median of their last [RECENT] credits
-     * paid back, needing [MIN_PAID_BACK]) is over twice the shop's [shopDays] — the Payment Radar's own red line and
-     * [light]'s CARE rule, so one reading everywhere. With no shop pace known (null) nobody is called slow: the pace is not guessed.
+     * paid back, needing [MIN_PAID_BACK]) is over twice the shop's [shopDays] (the owner's own line, a little
+     * before the Payment Radar's red, which is two and a half times: the two are not one rule). With no shop pace known (null) nobody is called slow: the pace is not guessed.
      */
     fun slow(repaid: Map<Long, List<Int>>, shopDays: Int?): Set<Long> {
         if (shopDays == null) return emptySet()

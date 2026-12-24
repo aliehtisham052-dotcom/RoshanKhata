@@ -23,9 +23,9 @@ class RestoreTellsEveryTableTest {
     private class Col(val name: String, val type: String, val notNull: Boolean, val pk: Boolean)
     private val cols = HashMap<String, List<Col>>()
 
-    /** Figures of a ticket and its lines that never change alone: the ticket's own total does with them. */
+    /** Figures of a ticket and its lines that never change alone: the ticket's own total does with them, and a worker's percent is written once, with the sale. */
     private val withTheTotal = setOf(
-        "sales.subtotal", "sales.discountAmount", "sales.taxPercent", "sales.taxAmount", "sales.roundOff",
+        "sales.subtotal", "sales.discountAmount", "sales.taxPercent", "sales.taxAmount", "sales.roundOff", "sales.commissionPercent",
         "sale_items.costRate", "sale_items.taxRate", "sale_items.taxAmount", "transactions.quantity"
     )
 

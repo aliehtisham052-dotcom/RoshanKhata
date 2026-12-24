@@ -2,8 +2,8 @@
 mood: CARE
 label: Whom to chase first
 line: By age, as “Dues by age” counts it (0–30, 31–60, 61–90, over 90 days): the oldest band first; in one band, those the Payment Radar calls late first, then the larger amount. Nothing is sent from here.
-row: party=1 | Ali Raza | Rs 17,000 | Oldest unpaid amount has waited 75 days · Often pays late
-row: party=2 | Bashir Ahmad | Rs 3,000 | Oldest unpaid amount has waited 90 days · Often pays late
+row: party=1 | Ali Raza | Rs 17,000 | Oldest unpaid amount has waited 75 days · Often pays late
+row: party=2 | Bashir Ahmad | Rs 3,000 | Oldest unpaid amount has waited 90 days · Often pays late
 open: FollowUpActivity
 money: true
 speech: Whom to chase first. By age, as “Dues by age” counts it (0–30, 31–60, 61–90, over 90 days): the oldest band first; in one band, those the Payment Radar calls late first, then the larger amount. Nothing is sent from here. Ali Raza, Rs 17,000, Oldest unpaid amount has waited 75 days, Often pays late. Bashir Ahmad, Rs 3,000, Oldest unpaid amount has waited 90 days, Often pays late.

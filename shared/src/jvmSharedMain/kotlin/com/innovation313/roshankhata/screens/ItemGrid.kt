@@ -54,6 +54,8 @@ fun ItemGrid(
     onHand: Map<Long, Double?>,
     onTicket: (Long) -> Double,
     hasParty: Boolean,
+    /** The customer's price list ([com.innovation313.roshankhata.data.PriceTier]): the tile says what he will pay. */
+    tier: String? = null,
     onPick: (Product) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,7 +64,7 @@ fun ItemGrid(
     var choosing by remember { mutableStateOf<ItemGroups.Group?>(null) }
     val categories = remember(products) { ItemGroups.categories(products) }
     val groups = remember(products, category) { ItemGroups.of(products, category) }
-    fun price(p: Product) = CounterDraft.priceOf(p, hasParty)
+    fun price(p: Product) = CounterDraft.priceOf(p, hasParty, tier)
     Column(modifier) {
         if (categories.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(selected = category == null, onClick = { category = null }, label = { Text(word(W.pos_all), fontSize = 12.sp) })
