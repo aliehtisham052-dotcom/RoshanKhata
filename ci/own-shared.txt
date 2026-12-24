@@ -1,5 +1,3 @@
-*.DottedLineTest
 *.MultiLineTabLeavesTest
 *.RestoreTellsEveryTableTest
-*.TradeToolsBookTest
 *.WordsMeanTheSameTest

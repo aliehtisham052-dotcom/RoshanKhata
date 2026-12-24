@@ -6404,7 +6404,7 @@
     <string name="tool_serials">الرقم التسلسلي IMEI والضمان</string>
     <string name="tool_serials_help">اكتب رقم كل قطعة في الفاتورة واعرف لاحقًا من اشتراها.</string>
     <string name="tool_tiers">أسعار الجملة والوكيل</string>
-    <string name="tool_tiers_help">يمكن أن يكون لكل زبون قائمة أسعاره.</string>
+    <string name="tool_tiers_help">يمكن أن يكون لكل عميل قائمة أسعاره.</string>
     <string name="tool_variants">المقاسات والألوان</string>
     <string name="tool_variants_help">أنشئ كل مقاسات الصنف وألوانه دفعة واحدة، ولكل منها مخزونه.</string>
     <string name="tool_commission">عمولة العاملين</string>
@@ -6446,7 +6446,7 @@
     <string name="job_due_none">لم يُحدد يوم</string>
     <string name="job_lines">القطع وأجرة العمل</string>
     <string name="job_advance">العربون المستلم الآن</string>
-    <string name="job_advance_help">يُكتب العربون في حساب الزبون، ويُضاف الاسم الجديد إلى زبائنك.</string>
+    <string name="job_advance_help">يُكتب العربون في حساب العميل، ويُضاف الاسم الجديد إلى عملائك.</string>
     <string name="job_advance_has">العربون المستلم: %1$s</string>
     <string name="job_to_collect">المتبقي للتحصيل</string>
     <string name="job_worker">العامل</string>
@@ -6459,9 +6459,9 @@
     <string name="job_make_bill">إصدار الفاتورة</string>
     <string name="job_share">مشاركة الإيصال</string>
     <string name="job_none">لا بطاقات عمل بعد</string>
-    <string name="job_delete_ask">إزالة بطاقة العمل هذه؟ يبقى العربون في حساب الزبون.</string>
+    <string name="job_delete_ask">إزالة بطاقة العمل هذه؟ يبقى العربون في حساب العميل.</string>
     <string name="job_err_item">اكتب الغرض المستلم</string>
-    <string name="job_err_customer">اكتب اسم الزبون</string>
+    <string name="job_err_customer">اكتب اسم العميل</string>
     <string name="job_err_line">راجع الكمية والسعر في كل سطر</string>
     <string name="job_err_advance">راجع العربون</string>
     <string name="job_err_gone">صدرت فاتورة هذه البطاقة أو أُزيلت</string>

@@ -1,1 +1,1 @@
-*.ComposeDialogKeyboardSourceTest
+*.RestoreCheckTest

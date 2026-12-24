@@ -157,7 +157,7 @@ fun JobForm(
             }
             val open = billed == null
             OutlinedTextField(draft.item, { draft.item = it }, Modifier.fillMaxWidth().testTag("jobItem"), enabled = open, singleLine = true, label = { Text(word(W.job_item), maxLines = 1, overflow = TextOverflow.Ellipsis) })
-            OutlinedTextField(draft.fault, { draft.fault = it }, Modifier.fillMaxWidth(), enabled = open, maxLines = 4, label = { Text(word(W.job_fault), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+            OutlinedTextField(draft.fault, { draft.fault = it }, Modifier.fillMaxWidth().tabLeaves(), enabled = open, maxLines = 4, label = { Text(word(W.job_fault), maxLines = 1, overflow = TextOverflow.Ellipsis) })
             // The customer: a name typed, with the shop's own customers of that name one tap away.
             OutlinedTextField(draft.name, { draft.name = it; if (draft.ticket.partyId != null) draft.customer(null) }, Modifier.fillMaxWidth().testTag("jobCustomer"), enabled = open && !draft.customerFixed,
                 singleLine = true, label = { Text(word(W.customer), maxLines = 1, overflow = TextOverflow.Ellipsis) })
