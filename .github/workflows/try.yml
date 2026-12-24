@@ -23,6 +23,11 @@ jobs:
         with:
           cache-read-only: true
           gradle-version: 8.14.3
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts', 'gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-
       - name: Compiler memory
         run: sed -i 's/^kotlin.daemon.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5g/' gradle.properties
       - name: Tests
@@ -52,6 +57,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hudhud-golden
-          path: app/build/hudhud-golden
+          name: seen
+          path: |
+            app/build/hudhud-golden
+            desktop/build/bird
           if-no-files-found: ignore

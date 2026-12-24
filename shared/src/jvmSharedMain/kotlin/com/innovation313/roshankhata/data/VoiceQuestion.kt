@@ -2571,6 +2571,58 @@ object VoiceQuestion {
         return late || on(NOT_COME) || NotWords.said(t) && on(COME)
     }
 
+    /** Whose money a question of lateness is about, when the sentence brings the shop's own side into it ([lateSide]). */
+    enum class LateSide { SHOP_OWES, OWED_TO_SHOP, UNCLEAR }
+
+    /**
+     * The shop's OWN side of a question of late or pending payments (BC-3801, the owner, 24 Dec 2026): "meri payment kis ko late
+     * hai", "main ne kis kis ko dena hai jo late hai", "hamari taraf se kis ki payment late hai", a supplier's payment: what HE
+     * owes, never those who owe him. "Mera" alone does not say the side ("meri payment kis ne roki" is money coming to him), so
+     * who gives is read first: "kis ne", "kis se", "kis ki taraf", a word of taking are those who owe him; "meri payment kis ki
+     * late hai" says neither and is asked back. Null: not such a question; BC-1128 ([whosePaymentLate]) stands as it was.
+     */
+    fun lateSide(heard: String): LateSide? {
+        val t = normalise(Digits.toLatin(heard))
+        if (t.isEmpty() || t.any { it.isDigit() }) return null
+        val w = t.split(' ')
+        fun on(s: Set<String>) = w.any { it in s }
+        val late = w.indices.any { w[it] in LATE_SAID && !(w[it] == LET && w.getOrNull(it + 1) in LET_ME) } || saysAny(t, PENDING)
+        // A count, a paper, a salary and who is latest of all are their own questions; "kis ko reminder bhejun" is something to do.
+        if (!late || on(LATE_NOT) || saysAny(t, MOST) || saysAny(t, LEAST) || saysAny(t, OWN_ACTION)) return null
+        val asksWho = saysAny(t, WHOSE_LATE) || saysAny(t, TO_WHOM)
+        val outward = saysAny(t, FROM_OUR_SIDE) || saysAny(t, OWN_OWING)
+        val supplier = saysAny(t, SUPPLIER_SIDE) && !saysAny(t, COMING_IN)
+        if (!asksWho && !outward) return null
+        if (saysAny(t, THEY_GIVE)) return LateSide.OWED_TO_SHOP
+        if (outward || supplier) return LateSide.SHOP_OWES
+        val mine = saysAny(t, OWN_MINE)
+        if (saysAny(t, TO_WHOM) && (mine || saysAny(t, OWN_GIVING))) return LateSide.SHOP_OWES
+        if (saysAny(t, OWN_DOER) && saysAny(t, OWN_GIVING)) return LateSide.SHOP_OWES
+        return if (mine && on(LATE_MONEY)) LateSide.UNCLEAR else null
+    }
+
+    private val TO_WHOM = listOf("kis ko", "kisko", "kis kis ko", "kinko", "kin ko", "kin logon ko", "to whom", "whom", "کس کو", "کس کس کو", "کسے", "کن کو", "किस को", "किसको", "किस किस को", "किसे", "किन को", "किनको")
+    private val FROM_OUR_SIDE = listOf("hamari taraf se", "humari taraf se", "meri taraf se", "apni taraf se", "hamari side se", "meri side se", "hamari janib se", "meri janib se",
+        "from our side", "on our side", "from my side", "on my side", "from our end", "from my end",
+        "ہماری طرف سے", "میری طرف سے", "اپنی طرف سے", "ہماری جانب سے", "میری جانب سے", "हमारी तरफ से", "मेरी तरफ से", "अपनी तरफ से", "हमारी ओर से", "मेरी ओर से")
+    private val OWN_OWING = listOf("do i owe", "do we owe", "i owe", "we owe", "am i late", "are we late", "i am late", "we are late", "have i delayed", "have we delayed",
+        "i have delayed", "we have delayed", "i delayed", "we delayed", "have i not paid", "have we not paid", "do i have to pay", "do we have to pay", "i have to pay", "we have to pay",
+        "i need to pay", "we need to pay", "hum ne kis ki payment late ki", "main ne kis ki payment late ki", "ham ne kis ki payment late ki")
+    /** Somebody gives, or the shop takes: then the money is coming to the shop. */
+    private val THEY_GIVE = listOf("kis ne", "kisne", "kin ne", "kin logon ne", "kis se", "kisse", "kin se", "kis ki taraf", "kis ke paas", "kis par", "kis pe", "kis kis ne", "kis kis se",
+        "lena", "lene", "leni", "lain", "wasool", "wasooli", "wusool", "milni", "milna", "aani", "aana", "aayi", "aaya", "owes me", "owes us", "owe me", "owe us", "pay me", "pay us",
+        "کس نے", "کس سے", "کس کی طرف", "کس کے پاس", "کس پر", "کن سے", "لینا", "لینے", "لینی", "وصول", "ملنی", "آنی", "आनी", "किस ने", "किसने", "किस से", "किससे", "किस की तरफ", "किस के पास", "किस पर", "लेना", "लेने", "लेनी", "वसूल", "मिलनी")
+    /** "Mine": never "me" or "mujhe", which is only who is to be told ("mujhe batao kis ki payment late hai"). */
+    private val OWN_MINE = listOf("meri", "mera", "mere", "hamari", "hamara", "hamare", "humari", "humara", "apni", "apna", "my", "our",
+        "میری", "میرا", "میرے", "ہماری", "ہمارا", "ہمارے", "اپنی", "اپنا", "मेरी", "मेरा", "मेरे", "हमारी", "हमारा", "हमारे", "अपनी", "अपना")
+    private val OWN_DOER = listOf("main ne", "mai ne", "maine", "hum ne", "humne", "ham ne", "hamne", "mujhe", "hamein", "humein", "hum", "ham", "i", "we",
+        "میں نے", "ہم نے", "مجھے", "ہمیں", "ہم", "मैंने", "मैं ने", "हम ने", "हमने", "मुझे", "हमें", "हम")
+    private val OWN_GIVING = listOf("dena", "dene", "deni", "denay", "karni", "karna", "chukana", "chukani", "chukane", "ada karna", "ada karni", "pay", "paying", "owe",
+        "دینا", "دینے", "دینی", "کرنی", "کرنا", "چکانا", "چکانی", "देना", "देने", "देनी", "करनी", "करना", "चुकाना", "चुकानी")
+    /** A thing to be done about a late payment, not who it is with. */
+    private val OWN_ACTION = listOf("reminder", "reminders", "remind", "yaad", "call", "phone", "message", "msg", "sms", "whatsapp", "bhejun", "bhejna", "bhejni", "bhejen", "bataun", "request", "send",
+        "یاد", "ریمائنڈر", "فون", "کال", "میسج", "پیغام", "बताऊं", "याद", "रिमाइंडर", "फ़ोन", "फोन", "कॉल", "मैसेज", "संदेश")
+
     private fun lateSet(s: String): Set<String> = s.split(' ', '\n').filter { it.isNotBlank() }.map { normalise(it) }.toSet()
     private val WHOSE_LATE = listOf("kis ki", "kis ka", "kis ke", "kiski", "kiska", "kiske", "kin ki", "kin ka", "kinki", "kinka", "kin logon ki", "kin logon ka", "kin logo ki", "kis kis ki", "kis kis ka",
         "kis kis ne", "kis ne", "kisne", "kaun", "kon", "kis customer", "kis gahak", "kin customers", "kin gahakon", "whose", "who", "which customer", "which customers",

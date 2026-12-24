@@ -215,6 +215,16 @@ internal object HudhudAskedGate {
         if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && on(FORGOT) && on(WHICH_ONE)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
         val days = VoiceQuestion.windowOf(said)
         // "Kis ki payment late hai" (BC-1128, the owner's word of 24 Dec 2026): those he is to get from, no side asked; a named man keeps his page.
+        // The shop's own side in it (BC-3801, the owner, 24 Dec 2026): what he owes, never who owes him; neither said: asked.
+        if (lateFrom(a)) VoiceQuestion.lateSide(said)?.let { side ->
+            val owes = Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
+            val owed = Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
+            return when (side) {
+                VoiceQuestion.LateSide.SHOP_OWES -> owes
+                VoiceQuestion.LateSide.OWED_TO_SHOP -> owed
+                VoiceQuestion.LateSide.UNCLEAR -> Hudhud.Ask.DidYouMean(listOf(owed, owes), Hudhud.Unsure.SIDE)
+            }
+        }
         if (lateFrom(a) && VoiceQuestion.whosePaymentLate(said)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
         // "Kamran ki pichle mahine kitni entries" (BC-3734, R8e-05): counted over the days said, never the whole book's.
         if (a is Hudhud.Ask.Person && a.facet == Hudhud.Facet.ENTRIES && a.window == null && days != null && days != VoiceQuestion.Window.ALL_TIME) return a.copy(window = days)

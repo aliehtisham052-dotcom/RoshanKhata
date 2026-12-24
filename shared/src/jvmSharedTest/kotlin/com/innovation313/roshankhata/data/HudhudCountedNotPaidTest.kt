@@ -133,12 +133,34 @@ class HudhudCountedNotPaidTest {
 
     @Test fun `the shop's own delay, a man and the other questions stay as they were`() {
         // Not turned by this rule: the shop's side, a supplier, whom he pays, a paper, a pending sum with no side, a count, "let me know".
-        for (s in listOf("hum ne kis ki payment late ki", "supplier ko dena late hai", "kis supplier ki payment late hai", "meri payment kis ko late hai", "kis ko payment karni hai", "kaun sa bill late hai",
-            "kis ki qist late hai", "kis ki payment baqi hai", "kitne logon ki payment late hai", "whose payment have I delayed", "which supplier payment is late", "let me know whose payment is pending", "Kamran ki payment late hai"))
+        for (s in listOf("supplier ko dena late hai", "kis supplier ki payment late hai", "kis ko payment karni hai", "kaun sa bill late hai",
+            "kis ki qist late hai", "kis ki payment baqi hai", "kitne logon ki payment late hai", "which supplier payment is late", "let me know whose payment is pending", "Kamran ki payment late hai"))
             assertFalse(s, VoiceQuestion.whosePaymentLate(s))
-        assertEquals(Hudhud.Unsure.SIDE, (raw("hum ne kis ki payment late ki") as Ask.DidYouMean).unsure)
         assertEquals(Hudhud.Unsure.SIDE, (raw("kis ki payment baqi hai") as Ask.DidYouMean).unsure)
         for (s in listOf("supplier ko dena late hai", "kis supplier ki payment late hai")) assertEquals(s, Ask.Figure(VoiceQuestion.Kind.TO_GIVE), ask(s))
         assertEquals(Ask.Parties(kamran), ask("Kamran ki payment late hai"))
+    }
+
+    @Test fun `the shop's own late payments are what he owes, never those who owe him (BC-3801)`() {
+        val owes = Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
+        for ((s, l) in listOf("meri payment kis ko late hai" to "ur-Latn", "main ne kis kis ko dena hai jo late hai" to "ur-Latn", "hamari taraf se kis ki payment late hai" to "ur-Latn",
+            "meri taraf se kis kis ki payment late ho gayi" to "ur-Latn", "mujhe kis ko payment karni hai jo late hai" to "ur-Latn", "hum ne kis ko dene hain jo late ho gaye" to "ur-Latn",
+            "hum ne kis ki payment late ki" to "ur-Latn", "kis ko hamari payment late hai" to "ur-Latn", "kis supplier ki payment late hai" to "ur-Latn", "supplier ko kis ki payment late hai" to "ur-Latn",
+            "میری پیمنٹ کس کو لیٹ ہے" to "ur", "میں نے کس کس کو دینا ہے جو لیٹ ہے" to "ur", "ہماری طرف سے کس کی پیمنٹ لیٹ ہے" to "ur",
+            "मेरी पेमेंट किसको लेट है" to "hi", "हमारी तरफ से किसकी पेमेंट लेट है" to "hi", "मुझे किस को पैसे देने हैं जो लेट हैं" to "hi",
+            "whom do I owe that is late" to "en", "which payments from our side are late" to "en", "who am I late paying, to whom do I owe" to "en", "whose payment have I delayed" to "en"))
+            assertEquals("[$l] $s", owes, ask(s, l))
+    }
+
+    @Test fun `money coming to him stays those who owe him, and an unsaid side is asked (BC-3801)`() {
+        val owed = Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
+        for (s in listOf("meri payment kis ne late ki hai", "meri payment kis ki taraf late hai", "mujhe kis kis ne dena hai jo late hai", "mujhe kis se lena hai jo late hai", "kis ki payment late hai"))
+            assertEquals(s, owed, ask(s))
+        val unsure = ask("meri payment kis ki late hai") as Ask.DidYouMean
+        assertEquals(Hudhud.Unsure.SIDE, unsure.unsure)
+        assertEquals(listOf(owed, Ask.Figure(VoiceQuestion.Kind.TO_GIVE)), unsure.options)
+        // Not this question at all: an action, a count, a paper.
+        for (s in listOf("kis ko late payment ka reminder bhejun", "kitne logon ko meri payment late hai", "meri kis ko qist late hai", "Kamran ki payment late hai"))
+            assertEquals(s, null, VoiceQuestion.lateSide(s))
     }
 }
