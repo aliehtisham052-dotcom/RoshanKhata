@@ -1,3 +1,7 @@
 *.CounterFitTest
+*.CounterJournalTest
+*.PageTabsTest
 *.PaySlipSheetTest
 *.ProductPriceAuditTest
+*.TileIconsTest
+*.TradeToolsFormsTest

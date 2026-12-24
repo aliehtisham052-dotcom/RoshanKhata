@@ -70,7 +70,7 @@ class TradeToolsBookTest {
 
     // ---- 2 job cards
 
-    private suspend fun job(d: KhataDao, screen: Product, advance: Double = 500.0, name: String = "Bilal", phone: String = "0300 0000011"): Long =
+    private suspend fun job(d: KhataDao, screen: Product, advance: Double = 500.0, name: String = "Bilal", phone: String = "0300 0000001"): Long =
         JobDraft().apply {
             item = "Samsung A15"; fault = "Broken glass"; this.name = name; this.phone = phone; due = 20270115
             ticket.add(screen); ticket.addFree("Labour").rate = "400"
@@ -108,7 +108,7 @@ class TradeToolsBookTest {
         // Not twice, not changed, not moved, not removed.
         val again = CounterDraft().apply { load(d.saleWithLines(id)!!, productOf = { screen }); payRestInCash() }
         try { Counter.post(d, again); fail("billed twice") } catch (e: CounterRefused) { assertEquals(CounterRefused.Why.HELD_GONE, e.why) }
-        for (w in listOf<suspend () -> Unit>({ d.setJobState(id, JobCard.READY) }, { d.deleteJob(id) }, { d.saveJob(d.getSale(id)!!, emptyList()) }))
+        for (w in listOf<suspend () -> Unit>({ d.saveJob(d.getSale(id)!!.copy(jobState = JobCard.READY), d.saleItems(id)) }, { d.deleteJob(id) }, { d.saveJob(d.getSale(id)!!, emptyList()) }))
             try { w(); fail("a billed card was changed") } catch (e: JobCard.Refused) { assertEquals(JobCard.Problem.BILLED, e.problem) }
         assertEquals(3.0, onHand(d, screen)!!, 0.0)
 
@@ -161,7 +161,8 @@ class TradeToolsBookTest {
         assertTrue(d.heldSalesOnce().isEmpty())
         assertEquals(2_500.0, d.observeJobs().first().single().total, 0.0)
         assertFalse("a held ticket's Remove does not take a card", d.dropHeldSaleAudited(id))
-        d.setJobState(id, JobCard.READY)
+        d.saveJob(d.getSale(id)!!.copy(jobState = JobCard.READY), d.saleItems(id))
+        assertEquals("the step is in Who did what", "J-000001 ready", d.latestAudit(1).single { it.action == AuditAction.JOB_STATE }.detail)
         d.deleteJob(id)
         assertTrue(d.observeJobs().first().isEmpty())
         assertEquals(-500.0, balance(d, d.getSale(id)!!.partyId!!), 0.0)
@@ -188,7 +189,7 @@ class TradeToolsBookTest {
     fun `a piece is found by its number, is not sold twice, and comes back by its number`() = book { db ->
         val d = db.khataDao()
         val phone = d.make("Phone X", 30_000.0, more = { it.copy(warrantyMonths = 12) })
-        val him = d.insertParty(Party(name = "Bilal", phone = "0300 0000011"))
+        val him = d.insertParty(Party(name = "Bilal", phone = "0300 0000001"))
         val soldAt = Calendar.getInstance().apply { clear(); set(2026, 11, 24, 15, 0) }.timeInMillis
         val id = sell(d, soldAt) { setParty(him, "Bilal"); add(phone, qty = 2.0).serials = "35-1111 000001\n۳۵۱۱۱۱۰۰۰۰۰۲" }
         assertEquals("351111000001\n351111000002", d.saleItems(id).single().serials)
@@ -352,7 +353,7 @@ class TradeToolsBookTest {
         val line = d.saleItems(sale).single()
         d.postReturn(SaleReturn(saleId = sale, total = 0.0, refundMethod = PaymentMethod.CASH, refundAmount = 30_000.0, reason = "fault"),
             listOf(SaleReturnItem(returnId = 0, saleItemId = line.id, itemName = "", quantity = 1.0, rate = 0.0)))
-        JobDraft().apply { item = "Samsung A15"; fault = "Glass"; name = "Bilal"; phone = "0300 0000011"; due = 20270115; advance = "500"; ticket.addFree("Labour").rate = "900"; ticket.soldBy = worker }.save(d)
+        JobDraft().apply { item = "Samsung A15"; fault = "Glass"; name = "Bilal"; phone = "0300 0000001"; due = 20270115; advance = "500"; ticket.addFree("Labour").rate = "900"; ticket.soldBy = worker }.save(d)
     }
 
     private suspend fun seen(d: KhataDao): String = listOf(

@@ -32,7 +32,7 @@ class PageTabsTest {
     fun `the rail holds the mockup's pages and no more`() {
         val rail = Section.entries.filter { PageTabs.inRail(it) }
         // 34 places, 25 rows (before the trade hides Seasons for a shop that is not agri).
-        assertEquals(34, Section.entries.size)
+        assertEquals(35, Section.entries.size)
         assertEquals(25, rail.size)
         assertEquals(
             listOf(Section.COUNTER, Section.PRODUCTS, Section.INVENTORY, Section.ORDERS, Section.INVOICES),

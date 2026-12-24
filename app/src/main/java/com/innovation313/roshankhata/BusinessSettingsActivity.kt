@@ -1067,6 +1067,7 @@ class BusinessSettingsActivity : BaseActivity() {
             val trade = BusinessProfile.trade(this)
             val view = androidx.compose.ui.platform.ComposeView(this)
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.tools_title).setView(view).setPositiveButton(R.string.close, null).show()
+                .also { com.innovation313.roshankhata.ui.FormFocus.allowKeyboard(it) }
             view.setContent {
                 com.innovation313.roshankhata.screens.RoshanTheme(dark = dark, phone = true) {
                     com.innovation313.roshankhata.words.ProvideWords(words) { com.innovation313.roshankhata.screens.ShopToolSwitches(dao, trade) }

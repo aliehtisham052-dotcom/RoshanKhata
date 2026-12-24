@@ -464,6 +464,7 @@ object ProductDetailsDialog {
         val words = com.innovation313.roshankhata.data.AndroidWords(activity)
         val view = androidx.compose.ui.platform.ComposeView(activity)
         val dialog = MaterialAlertDialogBuilder(activity).setTitle(R.string.tool_variants).setView(view).setPositiveButton(R.string.close, null).show()
+        FormFocus.allowKeyboard(dialog)
         KeyboardFollow.dialog(dialog)
         view.setContent {
             com.innovation313.roshankhata.screens.RoshanTheme(dark = dark, phone = true) {

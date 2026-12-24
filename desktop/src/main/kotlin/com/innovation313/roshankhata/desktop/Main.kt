@@ -457,7 +457,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
             db.khataDao().observeToolSources().collect {
                 bookTools = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.ShopTools.of(db.khataDao(), tradeAlone.chosen) }
             }
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { noteToLog("Shop tools", e) }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { RestoreAfterCommit.noteToLog("Shop tools", e) }
     }
     val trade = remember(tradeAlone, bookTools) { bookTools?.let { tradeAlone.copy(tools = it) } ?: tradeAlone }
     // The second place for the copies (USB, Google Drive folder): today's copy there on opening,
@@ -1691,7 +1691,7 @@ private fun Book(
                 MenuLine(word(W.home_sec_business), null),
                 MenuLine(word(W.businesses_title)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { choosingBusiness = true } },
                 MenuLine(word(W.trade_kicker_change)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { choosingTrade = true } },
-                MenuLine(word(W.tools_title)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { shopTools = true } }
+                MenuLine(word(W.tools_title)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { shopTools = true } },
                 MenuLine(word(W.settings_group_display), null),
                 MenuLine(word(W.language)) { choosingLanguage = true },
                 MenuLine(word(W.theme)) { choosingTheme = true },

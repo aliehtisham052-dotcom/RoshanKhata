@@ -5710,6 +5710,7 @@ interface KhataDao {
         updateSaleItems(changed + gone.map { it.copy(isDeleted = true) })
         insertSaleItems(added.map { it.copy(saleId = id, uid = Uid.next()) })
         log(AuditAction.JOB_SAVED, Access.userName, "sales", id, getSale(id)!!.saleNumber + " " + item + (if (Money.isPositive(advance)) " " + auditAmount(advance) else ""))
+        if (was != null && was.jobState != row.jobState) log(AuditAction.JOB_STATE, Access.userName, "sales", id, was.saleNumber + " " + row.jobState)
         return id
     }
 
@@ -5718,16 +5719,6 @@ interface KhataDao {
         val s = getSale(id)?.takeIf { !it.isDeleted && it.status == SaleStatus.HELD && it.jobState != null } ?: throw JobCard.Refused(JobCard.Problem.GONE)
         if (s.uid != null && doneSaleFromHeld(s.uid) != null) throw JobCard.Refused(JobCard.Problem.BILLED)
         return s
-    }
-
-    /** How far the work is ([JobCard.STATES]). */
-    @Transaction
-    suspend fun setJobState(id: Long, state: String) {
-        require(state in JobCard.STATES) { "no such state: $state" }
-        val s = openJob(id)
-        if (s.jobState == state) return
-        updateSale(s.copy(jobState = state))
-        log(AuditAction.JOB_STATE, Access.userName, "sales", id, s.saleNumber + " " + state)
     }
 
     /** A card taken off the list: VOID's right or a PIN. Its advance stays on the customer's account, as money taken. */
