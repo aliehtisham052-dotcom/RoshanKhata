@@ -164,10 +164,10 @@ class Schema47Test {
         val pf = File(d, "phone.db"); val cf = File(d, "pc.db")
         lateinit var me: LiveSync.Identity; lateinit var pcId: LiveSync.Identity
         book(pf) { phone -> book(cf) { pc ->
-            fill(phone.khataDao())
             me = LiveSync.enable(phone.syncSql(), install = "i1", name = "Phone")
             pcId = LiveSync.enable(pc.syncSql(), install = "i2", name = "PC", adopt = me.book to me.key)
             LiveSync.putPeer(pc.syncSql(), me.device, name = "Phone", sent = 0, recv = 0); LiveSync.putPeer(phone.syncSql(), pcId.device, name = "PC", sent = 0, recv = 0)
+            fill(phone.khataDao())
             assertTrue(LiveSync.applyFrom(pc.syncSql(), LiveSync.export(phone.syncSql(), 0), theirAck = 0) is LiveSync.Applied.Done)
         } }
         // The computer is still the older book; what it wrote since waits in it.

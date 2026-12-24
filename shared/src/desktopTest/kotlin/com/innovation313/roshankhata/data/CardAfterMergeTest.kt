@@ -57,11 +57,11 @@ class CardAfterMergeTest {
     @Test
     fun `the other device and a restored backup know it too`() = books(3) { (phone, pc, third) ->
         val d = phone.khataDao()
-        val a = d.who("Saleem"); val b = d.who("Saleem K"); val c = d.who("Saleem Khan")
         val me = LiveSync.enable(phone.syncSql(), install = "i1", name = "Phone")
         val pcId = LiveSync.enable(pc.syncSql(), install = "i2", name = "PC", adopt = me.book to me.key)
         LiveSync.putPeer(pc.syncSql(), me.device, name = "Phone", sent = 0, recv = 0)
         LiveSync.putPeer(phone.syncSql(), pcId.device, name = "PC", sent = 0, recv = 0)
+        val a = d.who("Saleem"); val b = d.who("Saleem K"); val c = d.who("Saleem Khan")
         assertTrue(LiveSync.applyFrom(pc.syncSql(), LiveSync.export(phone.syncSql(), 0), theirAck = 0) is LiveSync.Applied.Done)
         // Apart: a into b here, b into c there. Each card still ends at the one left.
         d.mergeParties(listOf(a.id), b.id)

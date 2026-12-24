@@ -110,10 +110,10 @@ class DueDaysTest {
     fun `two devices in two zones sync both ways, each on its own midnight, with one fingerprint and no clash`() = books(2) { (phone, pc) ->
         val a = phone.syncSql(); val b = pc.syncSql()
         live("Asia/Karachi")
-        fill(phone.khataDao())
         val me = LiveSync.enable(a, install = "i1", name = "Phone")
         val it2 = LiveSync.enable(b, install = "i2", name = "PC", adopt = me.book to me.key)
         LiveSync.putPeer(b, me.device, name = "Phone", sent = 0, recv = 0); LiveSync.putPeer(a, it2.device, name = "PC", sent = 0, recv = 0)
+        fill(phone.khataDao())
         val out = LiveSync.export(a, 0)
         live("Asia/Riyadh")
         assertTrue(LiveSync.applyFrom(b, out, theirAck = 0) is LiveSync.Applied.Done)

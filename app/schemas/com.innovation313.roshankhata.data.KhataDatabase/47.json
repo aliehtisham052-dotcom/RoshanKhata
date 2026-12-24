@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 47,
-    "identityHash": "80432f05351259c8bab7cb455f98e20c",
+    "identityHash": "6f89985e73baa564c166a06233e75e5a",
     "entities": [
       {
         "tableName": "parties",
@@ -3520,7 +3520,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '80432f05351259c8bab7cb455f98e20c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6f89985e73baa564c166a06233e75e5a')"
     ]
   }
 }
