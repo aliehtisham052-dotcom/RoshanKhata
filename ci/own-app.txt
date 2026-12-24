@@ -1,6 +1,7 @@
 *.CardInkTest
 *.CardTemplatesTest
 *.LogoChoicesTest
+*.OffMainPaintTest
 *.PosterContactTest
 *.PosterKitTrackTest
 *.PosterNumberShapeTest

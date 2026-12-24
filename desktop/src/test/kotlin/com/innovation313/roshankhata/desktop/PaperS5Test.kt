@@ -69,6 +69,72 @@ class PaperS5Test {
         for (none in listOf(said(false, entries(2)), said(true, entries(3).takeLast(1)))) assertTrue("$none", none.isEmpty())
     }
 
+    private fun shopContext(): Context {
+        val tmp = Files.createTempDirectory("rk-s5").toFile()
+        val st = FileShopSettings(File(tmp, "s.properties"))
+        st.setBusinessName("Demo Traders"); st.setBankName("Sample Bank"); st.setBankIban("PK00SMPL0000000000000001")
+        return Context(desktopWords(Locale.ENGLISH), st, ProfileImages(tmp), false, Locale.ENGLISH)
+    }
+
+    /** Pictures of two papers differ: something was drawn on one that is not on the other. */
+    private fun ink(img: BufferedImage, rows: IntRange, wanted: (Color) -> Boolean): Int =
+        rows.sumOf { y -> (0 until img.width).count { x -> wanted(Color(img.getRGB(x, y))) } }
+
+    /** BC-3253: on all ten designs a cancelled paper is not the valid one, and it asks for no money. */
+    @Test fun `a cancelled paper says so on every design`() = speaking("en") {
+        val ctx = shopContext()
+        val items = listOf(com.innovation313.roshankhata.data.InvoiceItem(invoiceId = 1, itemName = "Urea", quantity = 10.0, unit = "bag", rate = 4650.0))
+        for (design in 1..10) {
+            val valid = com.innovation313.roshankhata.data.Invoice(id = 1, invoiceNumber = "INV-0007", customerName = "Kamran Sample", invoiceDate = 1_760_000_000_000L, templateId = design)
+            val gone = valid.copy(status = com.innovation313.roshankhata.data.DocStatus.CANCELLED)
+            fun drawn(i: com.innovation313.roshankhata.data.Invoice) = com.innovation313.roshankhata.desktop.invoice.InvoicePdfExport.build(ctx, i, items)!!.picture(0, 1f)
+            val a = drawn(valid); val b = drawn(gone)
+            // The word's own band: red under an A4 head, white on black across a roll.
+            val mark: (Color) -> Boolean = if (design == 10) { c -> c.red < 40 && c.green < 40 && c.blue < 40 } else { c -> c.red > 140 && c.red - c.green > 70 && c.red - c.blue > 70 }
+            assertTrue("design $design", ink(b, 0..150, mark) > ink(a, 0..150, mark) + 300)
+            assertTrue("design $design asks for money", com.innovation313.roshankhata.desktop.invoice.InvoiceTemplateKit.let { it.asksMoney(valid) && !it.asksMoney(gone) && !it.asksMoney(valid.copy(kind = com.innovation313.roshankhata.data.DocKind.CREDIT_NOTE)) })
+        }
+    }
+
+    /** BC-3255, BC-3256, BC-3257: words at the picture's two edges are words cut off. */
+    @Test fun `no poster's long goods, address or heading reaches the picture's edge`() = speaking("en") {
+        val ctx = shopContext()
+        val address = "Shop 14, Block C, Main Boulevard Commercial Market, near the Old Water Tank, Sample Town, Sample District"
+        fun poster(address: String?, items: List<String>) = com.innovation313.roshankhata.desktop.poster.PosterDraw.drawn(ctx, com.innovation313.roshankhata.desktop.poster.PosterInput(
+            com.innovation313.roshankhata.desktop.poster.PosterOccasion.NEW_STOCK, "New stock", "Come and see", "Demo Traders", "0300-0000001", address, null, null,
+            com.innovation313.roshankhata.desktop.poster.PosterFields(items = items)))
+        val plain = poster(null, emptyList())
+        for ((what, p) in listOf("address" to poster(address, emptyList()), "goods" to poster(null, listOf("Basmati rice twenty five", "Cooking oil of five litre", "Red chilli half a kilo a", "Green tea of ninety bags")))) {
+            var changed = 0
+            for (y in 0 until 1920) for (x in (0 until 30) + (1050 until 1080)) if (plain.image.getRGB(x, y) != p.image.getRGB(x, y)) changed++
+            assertEquals("$what at the edge", 0, changed)
+            assertTrue("$what: nothing is cut", !p.addressCut)
+        }
+        val long = com.innovation313.roshankhata.desktop.poster.PosterDraw.drawn(ctx, com.innovation313.roshankhata.desktop.poster.PosterInput(
+            com.innovation313.roshankhata.desktop.poster.PosterOccasion.EID_FITR, "Our shop is moving to a new place near the main bazaar gate", "Open", "Demo Traders", null, null, null, null))
+        assertTrue("sixty letters stand on two lines", !long.titleCut)
+    }
+
+    /** BC-3259: Java's default page keeps 72 points on every side of a 50 x 25 mm label. */
+    @Test fun `a roll's label is drawn on the whole label, not inside an inch of margin`() {
+        val r = LabelPaper.ROLL_50_25
+        val own = java.awt.print.PageFormat().apply { paper = java.awt.print.Paper().apply { setSize(r.w, r.h); setImageableArea(72.0, 72.0, 1.0, 1.0) } }
+        val page = r.page(own)
+        assertEquals(1.0, r.fit(page.imageableWidth, page.imageableHeight), 1e-6)
+        assertEquals(0.0, page.imageableX, 1e-6)
+        val driver = java.awt.print.PageFormat().apply { paper = java.awt.print.Paper().apply { setSize(r.w, r.h); setImageableArea(4.0, 0.0, r.w - 8.0, r.h) } }
+        assertEquals("a printer's own small margin is kept", 4.0, r.page(own, driver).imageableX, 1e-6)
+    }
+
+    /** BC-3254, BC-3260, BC-3261: rules a form keeps, read in its source. */
+    @Test fun `hints are not printed, a payment is not invoiced, a register's company is named again`() {
+        val poster = DeskSource.of("PosterPane.kt")
+        assertTrue(poster.contains("fun originalTitle(o: PosterOccasion) = if (o.hasWords) o.titleIn(context(), trade) else \"\""))
+        assertTrue(poster.contains("if (title.isBlank()) { told = needHeading; return@save }"))
+        assertTrue(DeskSource.of("EntryReceipt.kt").contains("e.isGiven && !e.isDeleted && (isCustomer || invoiceId != null)"))
+        assertTrue(DeskSource.of("invoice/InspectorReport.kt").contains("lefts = breakTable(s3, n3, cols); band()"))
+    }
+
     /** BC-3278. */
     @Test fun `a roll longer than the sheet goes on over the next at its own size, no line cut or lost`() {
         val doc = PdfDocument()
@@ -123,7 +189,7 @@ class PaperS5Test {
             fun said(name: String) = t.ink(card(name), CardTemplates.W, CardTemplates.H).lines.map { it.words }
             assertEquals("design ${t.id}", said("Demo General Store and Wholesale Traders"), said("Demo  General Store and Wholesale Traders"))
         }
-        val band = CardTemplates.byId(5)
+        val band = CardTemplates.byId(105)
         val long = "AL-NOOR GENERAL STORE AND WHOLESALE TRADERS OF SAMPLE TOWN"
         val lines = band.ink(card(long), CardTemplates.W, CardTemplates.H).lines.map { it.words }
         assertTrue("$lines", long.split(" ").all { w -> lines.any { l -> w in l.split(" ") } })

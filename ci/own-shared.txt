@@ -1,4 +1,5 @@
 *.CardOwnTest
 *.DrawerPulseTest
 *.EscPosTest
+*.HudhudSendLogPathsTest
 *.RateListFiguresTest

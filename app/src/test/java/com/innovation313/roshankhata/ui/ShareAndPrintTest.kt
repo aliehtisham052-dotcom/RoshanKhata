@@ -59,6 +59,14 @@ class ShareAndPrintTest {
         assertTrue(AppSource.inOrder(AppSource.text("PosterActivity.kt"), "if (cancelled) { base.recycle(); return null }", "PosterVideo.make("))
     }
 
+    @Test fun `the card is laid out off the screen's thread, each drawing has its own brushes, a signature keeps its shape`() {
+        val card = AppSource.text("BusinessCardActivity.kt")
+        assertTrue(AppSource.inOrder(card, "private fun render()", "withContext(Dispatchers.Default) { tpl.leftOut(data) }", "preview.show(tpl, data)"))
+        assertTrue(card.contains("withContext(Dispatchers.Default) { CardVideo.moves(tpl, data) }"))
+        assertFalse(Regex("\\n    private val \\w+ = (Text)?Paint\\(").containsMatchIn(AppSource.text("ui/PosterMotion.kt").substringBefore("class Cache")))
+        assertTrue(AppSource.text("data/PdfExport.kt").contains("InvoiceTemplateKit.drawBitmapFit(c, signature,"))
+    }
+
     @Test fun `no picture is offered to another app without asking whether it was written`() {
         for (f in listOf("PosterActivity.kt", "BusinessCardActivity.kt", "RateListActivity.kt", "EntryDetailActivity.kt", "WarisActivity.kt"))
             assertTrue(f, AppSource.text(f).contains("ShareFiles.png("))

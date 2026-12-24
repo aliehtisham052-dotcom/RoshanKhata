@@ -1894,7 +1894,7 @@ private fun Book(
                                             owing.map { p ->
                                                 StatementPrint(words, rtl, shopName() ?: words.text(W.app_name), p.name, p.phone,
                                                     dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo, marks = marks,
-                                                    reach = reach, payBy = p.harvestPromise)
+                                                    reach = reach, payBy = dao.getParty(p.id)?.harvestPromise)
                                             }
                                         }
                                         if (sheets.isNotEmpty()) {

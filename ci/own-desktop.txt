@@ -13,6 +13,7 @@
 *.PosterFootDesktopTest
 *.PosterInkTest
 *.PosterLongTextTest
+*.PreviewFailureTest
 *.PrinterStateTest
 *.StatementPrintTest
 *.ThermalReceiptTest
