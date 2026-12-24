@@ -14,7 +14,7 @@ object LogText {
 
     // Figures of any script (\\p{Nd}): the app writes Urdu and Arabic ones too.
     private val MONEY = Regex("(?i)(?:\\b(?:rs|pkr|inr|bdt|aed|sar|usd)\\b\\.?|[\u20a8\u20b9\u09f3\ufdfc$])[\\s\\p{Cf}]*-?\\p{Nd}[\\p{Nd},.\u066b\u066c]*")
-    private val LONG_FIGURE = Regex("\\+?\\p{Nd}(?:[ ,()\u00a0\u202f\u066c-]{0,2}\\p{Nd}){5,}(?:[.\u066b]\\p{Nd}{1,3})?")
+    private val LONG_FIGURE = Regex("(?:\\+|\\()?\\p{Nd}(?:[ ,()\u00a0\u202f\u066c-]{0,2}\\p{Nd}){5,}(?:[.\u066b]\\p{Nd}{1,3})?")
     private val AMOUNT = Regex("\\p{Nd}{1,3}(?:[,\u066c]\\p{Nd}{2,3})+(?:[.\u066b]\\p{Nd}+)?|(?<![\\p{Nd}.])\\p{Nd}{3,}[.\u066b]\\p{Nd}{1,2}(?![\\p{Nd}.])")
 
     /**

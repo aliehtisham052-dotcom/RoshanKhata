@@ -290,7 +290,7 @@ fun ChequesPane(
                     FluentButton(word(W.cheque_reopen), { takeBack(false) }, kind = ButtonKind.STANDARD)
                     FluentButton(word(W.mark_bounced), { takeBack(true) }, kind = ButtonKind.DANGER)
                 }) {
-                Text(word(W.cheque_take_back_message, Format.isolate(ch.partyName), Format.money(ch.amount)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.cheque_take_back_message, Format.isolate(ch.partyName), Format.moneyLtr(ch.amount)), color = c.ink, fontSize = 14.sp)
             }
         }
     }

@@ -4832,7 +4832,7 @@
     <string name="contact_in_khata">Khata mein pehle se hai</string>
     <string name="contacts_select_all">Sab chunein</string>
     <string name="contacts_point_shown_here">Aap ke contacts sirf yahan, isi phone par dikhte hain</string>
-    <string name="contacts_point_not_uploaded">Aap ki contact list upload nahi hoti. Jinhein aap shamil karein woh aap ke khate aur us ke backup mein rehte hain</string>
+    <string name="contacts_point_not_uploaded">Aap ki contact list upload nahi hoti. Jinhein aap shamil karein wo aap ke khate aur us ke backup mein rehte hain</string>
     <string name="contacts_point_only_chosen">Sirf wahi log mehfooz hote hain jinhein aap chunein — sirf naam aur number</string>
     <string name="contacts_allow_access">Ijazat dein</string>
     <string name="contacts_permission_settings">Roshan Khata ke liye contacts ki ijazat band hai. Phone ki settings mein ise on karein, ya gahak haath se shamil karein.</string>
@@ -5802,7 +5802,7 @@
     <string name="labels_copies">Har ek ke kitne</string>
     <string name="labels_total">Kul %1$d labels</string>
     <string name="labels_roll_help">Agli window mein label printer chunein. Wahan us ka kaghaz ka size label jitna hona chahiye.</string>
-    <string name="labels_too_many">Ek saath bohot ziada. Zyada se zyada %1$d label.</string>
+    <string name="labels_too_many">Ek saath bahut zyada. Zyada se zyada %1$d label.</string>
     <string name="labels_no_code">Barcode ke baghair maal: %1$d. In ke label lakeeron ke baghair chhapenge.</string>
     <string name="drop_unknown">Roshan Khata ye file nahi parh sakti. Khate ka backup, ya gahakon ya products ki CSV list yahan daalein.</string>
     <string name="drop_one">Ek waqt mein ek hi file daalein.</string>
@@ -6013,12 +6013,12 @@
     <string name="hudhud_sign_answer">Aap ke liye jawab</string>
     <string name="hudhud_sign_channel">Assistant bol raha hai</string>
     <string name="hudhud_sign_channel_desc">Jab tak assistant bolta hai ye nazar aata hai, awaaz rokne ke button ke saath</string>
-    <string name="audit_seal_not_checked">Abhi ye jaanch nahin ho saki ke record mein tabdeeli hui ya nahin. Ye safha dobara kholein.</string>
+    <string name="audit_seal_not_checked">Abhi ye jaanch nahi ho saki ke record mein tabdeeli hui ya nahi. Ye safha dobara kholein.</string>
     <string name="audit_pin_changed">PIN badla gaya</string>
     <string name="audit_phone_changed">Phone number badla gaya</string>
-    <string name="access_owner_pin_exists">Is khate mein malik ka PIN pehle se hai. Kuch nahin badla. Dobara kholein aur pehle wohi PIN likhein.</string>
-    <string name="viewer_photos_unread">Tasveerein parhi nahin ja sakin, is liye ye copy un ke baghair jayegi.</string>
-    <string name="zone_settings_failed">Phone ki tareekh ki settings nahin khulin. Khud Settings khol kar Date and time dekhein.</string>
+    <string name="access_owner_pin_exists">Is khate mein malik ka PIN pehle se hai. Kuch nahi badla. Dobara kholein aur pehle wohi PIN likhein.</string>
+    <string name="viewer_photos_unread">Tasveerein parhi nahi ja sakin, is liye ye copy un ke baghair jayegi.</string>
+    <string name="zone_settings_failed">Phone ki tareekh ki settings nahi khulin. Khud Settings khol kar Date and time dekhein.</string>
     <string name="poster_heading_cut">Heading is design ke liye lambi hai: is ka aakhri hissa poster par nahi aaya. Ise chhota karein.</string>
     <string name="poster_address_cut">Dukan ka pata poster ke liye lamba hai: is ka aakhri hissa nahi chhapega. Ise Business Profile mein chhota karein.</string>
 </resources>

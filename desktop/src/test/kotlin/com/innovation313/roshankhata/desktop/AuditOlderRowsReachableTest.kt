@@ -9,7 +9,7 @@ class AuditOlderRowsReachableTest {
     @Test
     fun `a full page offers the next rows`() {
         val t = DeskSource.text("AccessDialogs.kt")
-        assertTrue(t.contains("remember(limit) { dao.observeAudit(limit) }"))
+        assertTrue(t.contains("remember(again, limit) { dao.observeAudit(limit)"))
         assertTrue(t.contains("if (rows.size >= limit) item(key = \"more\")") && t.contains("limit += AUDIT_PAGE"))
     }
 }

@@ -367,7 +367,7 @@ object BookSeals {
      * How the seals before one stand: [seals] read back along its prevDigest links, and whether each recomputed to its
      * own digest and was the one the next pointed at ([intact]). It goes back as far as the seals go.
      */
-    class Chain(val seals: Int, val intact: Boolean)
+    data class Chain(val seals: Int, val intact: Boolean)
 
     /** Where one entry stands. */
     sealed class Proof {

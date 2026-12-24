@@ -468,7 +468,7 @@ class PlansActivity : BaseActivity() {
                             .setMessage(
                                 getString(
                                     R.string.plan_overpay_warning,
-                                    Format.money(plan.remaining)
+                                    Format.moneyLtr(plan.remaining)
                                 )
                             )
                             .setNegativeButton(R.string.cancel, null)

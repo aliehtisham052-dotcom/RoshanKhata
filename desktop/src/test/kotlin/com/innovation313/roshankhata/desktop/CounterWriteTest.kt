@@ -50,7 +50,7 @@ class CounterWriteTest {
         assertEquals("every print goes by the one way", 1, m.split("W.print_done").size - 1)
         assertTrue("if (slow && !job.direct) TellDialog(" in m)
         assertTrue("SaidLine(word(W.print_done))" in DeskSource.of("CounterSalePane.kt"))
-        // The drawer opens for a cash sale whose receipt is left or kept as a picture.
-        assertEquals(4, m.split("drawerOnly(job").size)
+        // The drawer opens for a cash sale whose receipt is left, kept as a picture, or whose printer is in trouble.
+        assertEquals(5, m.split("drawerOnly(job").size)
     }
 }

@@ -14,10 +14,10 @@ object EntrySearch {
         // A figure pasted from a sentence on screen carries a no-break space ([Format.unbroken]).
         val q = Digits.toLatin(query.replace('\u00A0', ' ').trim()).lowercase()
         if (q.isEmpty()) return true
-        val money = Format.money(e.amount)
+        val money = Format.money(e.amount).replace('\u00A0', ' ')
         val plain = q.replace(",", "")
         return e.note?.lowercase()?.contains(q) == true || goods?.lowercase()?.contains(q) == true ||
-            e.entryNumber.lowercase().contains(q) || money.contains(q) || Calc.trim(e.amount).contains(q) ||
-            (plain.isNotEmpty() && money.replace(",", "").contains(plain))
+            e.entryNumber.lowercase().contains(q) || money.contains(q, ignoreCase = true) || Calc.trim(e.amount).contains(q) ||
+            (plain.isNotEmpty() && money.replace(",", "").contains(plain, ignoreCase = true))
     }
 }

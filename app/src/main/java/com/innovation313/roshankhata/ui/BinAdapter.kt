@@ -136,7 +136,7 @@ class BinAdapter(
                     Digits.quantity(ctx.resources, R.plurals.bin_party_entries, item.entryCount, item.entryCount),
                     if (Money.isNotZero(item.balance)) ctx.getString(
                         if (Money.isPositive(item.balance)) R.string.bin_party_owed_to_me else R.string.bin_party_i_owe,
-                        Format.money(item.balance)
+                        Format.moneyLtr(item.balance)
                     ) else null
                 ).dotted()
             }

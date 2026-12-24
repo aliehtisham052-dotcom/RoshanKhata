@@ -311,7 +311,7 @@ class ProductsActivity : BaseActivity() {
         lifecycleScope.launch {
             // A book that cannot be read is said, with Try again (23 Dec 2026, BC-3150).
             val draft = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { countStock(allowedBy, resume) }) {
-                withContext(Dispatchers.IO) { com.innovation313.roshankhata.screens.CountDraft.open(dao) }
+                withContext(Dispatchers.Default) { com.innovation313.roshankhata.screens.CountDraft.open(dao) }
             } ?: return@launch
             resume?.let { draft.restore(it) }
             val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES

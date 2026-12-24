@@ -77,7 +77,8 @@ class MoneyRulesReviewTest {
         assertEquals(1.257, SaleMath.lineTotal(dinar.quantity, dinar.rate), 0.0)
     }
 
-    private fun entry(amount: Double, qty: Double? = null, name: String? = "Demo Feed") = LedgerEntry(id = 3, partyId = 1, amount = amount, isGiven = true, entryNumber = "", quantity = qty, unit = "kg", itemName = name)
+    // A sale as an older version saved it, goods on the entry itself: copied on, since no code may make a new one so.
+    private fun entry(amount: Double, qty: Double? = null, name: String? = "Demo Feed") = LedgerEntry(id = 3, partyId = 1, amount = amount, isGiven = true, entryNumber = "").copy(quantity = qty, unit = "kg", itemName = name)
     private fun item(q: Double, rate: Double?, bonus: Boolean = false) = EntryItem(entryId = 3, itemName = "Demo Feed", quantity = q, unit = "kg", rate = rate, isBonus = bonus)
 
     @Test fun `BC-3054 an invoice from a khata sale comes to the sale`() {

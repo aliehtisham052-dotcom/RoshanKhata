@@ -65,6 +65,17 @@ class RestoreTellsEveryTableTest {
         exec("INSERT INTO `$table` (${c.joinToString { "`${it.name}`" }}) VALUES (${c.joinToString { "?" }})", values)
     }
 
+    /** Which rows the check reads as corrected, for the message of a failure. */
+    private suspend fun differs(copy: BackupCodec.ParsedBackup): String {
+        suspend fun <T> of(o: RestoreCheck.Other<T>): List<String> {
+            val there = o.there(copy).associateBy { o.uid(it) }
+            return o.here(db.khataDao()).mapNotNull { r -> there[o.uid(r)]?.let { c -> if (o.says(r) != o.says(c)) "${o.table}: ${o.says(r)} / ${o.says(c)}" else null } }
+        }
+        val d = db.khataDao()
+        return (RestoreCheck.OTHERS.flatMap { of(it) } + "cash ${d.allCashForBackup()} / ${copy.cash}" + "sales ${d.allSalesForBackup()} / ${copy.sales}" +
+            "settings ${d.allSettingsForBackup()} / ${copy.settings}").joinToString("; ")
+    }
+
     private suspend fun copy(): BackupCodec.ParsedBackup {
         val out = java.io.StringWriter()
         BackupCodec.exportTo(db.khataDao(), "Shop", JSONObject(), out)
@@ -83,7 +94,7 @@ class RestoreTellsEveryTableTest {
     @Test
     fun `a row more here, in any table, is told`() = runBlocking {
         val copy = copy()
-        assertTrue("the same book loses nothing: ${RestoreCheck.of(db.khataDao(), copy)}", RestoreCheck.of(db.khataDao(), copy).none)
+        assertTrue("the same book loses nothing: ${RestoreCheck.of(db.khataDao(), copy)} ${differs(copy)}", RestoreCheck.of(db.khataDao(), copy).none)
         for (t in tables - RestoreCheck.NOT_TOLD.keys) {
             db.syncSql().write { insert(t, 2) }
             assertTrue("$t: a row made here since the copy", !RestoreCheck.of(db.khataDao(), copy).none)

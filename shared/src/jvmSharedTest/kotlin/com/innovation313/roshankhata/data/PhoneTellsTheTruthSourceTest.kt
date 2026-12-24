@@ -38,7 +38,7 @@ class PhoneTellsTheTruthSourceTest {
 
     @Test fun `an owner that could not be read changes nothing`() {
         val check = kt("ui/LinkedEntry.kt")
-        assertTrue(check.indexOf("if (read.isFailure)") in 1 until check.indexOf("if (owner == null) { go()"))
+        assertTrue(check.indexOf("read.exceptionOrNull()?.let") in 1 until check.indexOf("if (owner == null) { go()"))
         assertFalse(desk("EntryReceipt.kt").contains("entryOwner(e.id) }.getOrNull()"))
         assertFalse(desk("Main.kt").contains("entryOwner(e.id) }.getOrNull()"))
     }

@@ -48,7 +48,7 @@ class ThemeCleanupTest {
             Regex("""@(drawable|color|style|layout|anim)/([\w.]+)""").findAll(f.readText(Charsets.UTF_8)).forEach { check(f.name, it.groupValues[1], it.groupValues[2]) }
         }
         ThemeRes.java.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            Regex("""\bR\.(drawable|color|layout|anim)\.(\w+)""").findAll(f.readText(Charsets.UTF_8)).forEach { check(f.name, it.groupValues[1], it.groupValues[2]) }
+            Regex("""(?<!appcompat\.)\bR\.(drawable|color|layout|anim)\.(\w+)""").findAll(f.readText(Charsets.UTF_8)).forEach { check(f.name, it.groupValues[1], it.groupValues[2]) }
         }
         assertTrue("names with no file: $missing", missing.isEmpty())
     }

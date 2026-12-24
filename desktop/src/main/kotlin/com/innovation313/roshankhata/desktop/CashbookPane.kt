@@ -327,7 +327,7 @@ fun CashbookPane(
     deleting?.let { e ->
         AskDialog(
             word(W.delete_cash_entry), word(W.delete_cash_confirm), word(W.delete),
-            subtitle = cashCategoryWord(e.category) dot Format.inText((if (e.isIncome) "+ " else "− ") + Format.money(e.amount)),
+            subtitle = cashCategoryWord(e.category) dot Format.ltr(Format.unbroken((if (e.isIncome) "+ " else "− ") + Format.money(e.amount))),
             danger = true,
             onConfirm = {
                 deleting = null
@@ -569,8 +569,8 @@ fun DayCloseDialog(dao: KhataDao, figuresOpen: Boolean, onClose: () -> Unit) {
                     DrawerResult(
                         kind,
                         when (kind) {
-                            DrawerKind.OVER -> word(W.dayclose_over, Format.money(d))
-                            DrawerKind.SHORT -> word(W.dayclose_short, Format.money(-d))
+                            DrawerKind.OVER -> word(W.dayclose_over, Format.moneyLtr(d))
+                            DrawerKind.SHORT -> word(W.dayclose_short, Format.moneyLtr(-d))
                             DrawerKind.MATCH -> word(W.dayclose_match)
                         }
                     )

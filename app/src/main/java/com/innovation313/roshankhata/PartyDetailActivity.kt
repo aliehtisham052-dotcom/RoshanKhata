@@ -1459,7 +1459,7 @@ class PartyDetailActivity : BaseActivity() {
                     R.string.update_product_rate,
                     product.name,
                     getString(if (chosenRateType() == RateType.CASH) R.string.rate_type_cash else R.string.rate_type_credit),
-                    Format.money(typedRate)
+                    Format.moneyLtr(typedRate)
                 )
                 cbUpdateRate.visibility = View.VISIBLE
                 if (pendingRateTick) { cbUpdateRate.isChecked = true; pendingRateTick = false }
@@ -4017,10 +4017,10 @@ class PartyDetailActivity : BaseActivity() {
                     // Money he has with the shop is not "he owes" (R2a-21, BC-3112): 500 of his and 2,000 more read as 500 + 2,000 = 1,500.
                     if (Money.isNegative(currentBalance)) R.string.limit_warning_message_credit else R.string.limit_warning_message,
                     Format.isolate(partyName),
-                    Format.money(kotlin.math.abs(currentBalance)),
-                    Format.money(entry.amount),
-                    Format.money(projected),
-                    Format.money(limit)
+                    Format.moneyLtr(kotlin.math.abs(currentBalance)),
+                    Format.moneyLtr(entry.amount),
+                    Format.moneyLtr(projected),
+                    Format.moneyLtr(limit)
                 )
             )
             .setNegativeButton(R.string.cancel) { _, _ -> stay() }

@@ -204,7 +204,7 @@ fun BillsPane(
     }
     toCredit?.let { b ->
         AskDialog(
-            title = word(W.bill_to_credit), text = word(W.bill_to_credit_msg, Format.money(b.totalAmount), Format.isolate(b.partyName)),
+            title = word(W.bill_to_credit), text = word(W.bill_to_credit_msg, Format.moneyLtr(b.totalAmount), Format.isolate(b.partyName)),
             confirm = word(W.bill_paid_credit), height = 320,
             onConfirm = {
                 toCredit = null
@@ -342,7 +342,7 @@ private fun BillState(b: BillSummary, onBill: Double?, today: Long) {
         val overdue = com.innovation313.roshankhata.data.BillOwed.isOverdue(b.dueDate)
         val dueToday = b.dueDate?.let { DayMath.startOfDay(it) == today } == true
         Text(
-            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(onBill)) wideDot if (dueToday) word(W.due_today) else null,
+            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.moneyLtr(onBill)) wideDot if (dueToday) word(W.due_today) else null,
             // Red once it is overdue, else plain, as the phone's list (RK-182's class: what the shop owes is never the red of a debt to it).
             color = if (overdue) c.owedToMe else c.ink, fontSize = 13.sp
         )
@@ -961,10 +961,10 @@ fun InvoicesPane(
                                 // Received is shown only when the owner recorded it on the invoice: nothing
                                 // recorded is not the same as nothing paid (Invoice.receivedAmount).
                                 full?.receivedAmount?.takeIf { priced }?.let { got ->
-                                    Text(word(W.invoice_received_line, Format.money(got)), color = c.iOwe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                    Text(word(W.invoice_received_line, Format.moneyLtr(got)), color = c.iOwe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     // The paper's balance (InvoiceMath: total less received, rounded once; BC-1310).
                                     val due = com.innovation313.roshankhata.data.LineMath.round(open.grandTotal - got)
-                                    if (Money.isPositive(due)) Text(word(W.invoice_balance_due_line, Format.money(due)), color = c.owedToMe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                    if (Money.isPositive(due)) Text(word(W.invoice_balance_due_line, Format.moneyLtr(due)), color = c.owedToMe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -1238,7 +1238,7 @@ internal fun mayHavePlan(p: PartyWithBalance): Boolean = if (p.isCustomer) !Mone
 /** A refused plan or instalment in the shop's words (RK-002); any other failure is "not saved". */
 internal fun planFailText(words: Words, e: Throwable, balance: Double): String =
     if (e is PlanRefused) when (e.why) {
-        PlanRefused.Why.YOU_OWE -> words.text(W.plan_you_owe_them, Format.money(balance))
+        PlanRefused.Why.YOU_OWE -> words.text(W.plan_you_owe_them, Format.moneyLtr(balance))
         PlanRefused.Why.OWES_NOTHING -> words.text(W.plan_owes_nothing)
         PlanRefused.Why.GONE -> words.text(W.plan_changed_meanwhile)
     } else words.text(W.save_failed_not_saved)
@@ -1316,7 +1316,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
             title = word(W.close_plan),
             subtitle = Format.name(p.partyName),
             // What is being closed, said in figures: a plan with money left can still be marked complete.
-            text = word(W.plan_close_confirm, Format.money(p.paidSoFar), Format.money(p.remaining)),
+            text = word(W.plan_close_confirm, Format.moneyLtr(p.paidSoFar), Format.moneyLtr(p.remaining)),
             confirm = word(W.close_plan),
             onConfirm = {
                 closing = null
@@ -1373,7 +1373,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                 if (PaymentRef.applies(method)) FluentField(reference, { reference = it }, Modifier.fillMaxWidth(), label = word(W.pos_reference_hint), ltr = true)
                 FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.note_optional))
                 // More than is left: said before Save, still posted in full if the owner goes ahead.
-                if (over) Text(word(W.plan_overpay_warning, Format.money(p.remaining)), color = c.owedToMe, fontSize = 13.sp)
+                if (over) Text(word(W.plan_overpay_warning, Format.moneyLtr(p.remaining)), color = c.owedToMe, fontSize = 13.sp)
             }
         }
     }
@@ -1406,8 +1406,8 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                     trackColor = c.pageBg
                 )
                 Text(
-                    word(W.plan_paid, Format.money(p.paidSoFar), Format.money(p.totalAmount)) wideDot
-                        word(W.plan_remaining, Format.money(p.remaining)),
+                    word(W.plan_paid, Format.moneyLtr(p.paidSoFar), Format.moneyLtr(p.totalAmount)) wideDot
+                        word(W.plan_remaining, Format.moneyLtr(p.remaining)),
                     color = c.inkSoft, fontSize = 13.sp
                 )
                 if (!p.isClosed) {
@@ -1528,8 +1528,8 @@ fun SupplierRatesPane(dao: KhataDao, reload: Int) {
                     Text(word(W.sr_last, Format.moneyLtr(r.last.rate), Format.isolate(r.last.supplierName), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", r.last.date)),
                         color = c.inkSoft, fontSize = 13.sp)
                     val pct = Format.percent(kotlin.math.round(kotlin.math.abs(r.percent) * 10.0) / 10.0) + "%" // in the reader's own marks (W2-54)
-                    if (r.previous != null && r.change > com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_up, Format.money(r.change), pct), color = c.owedToMe, fontSize = 13.sp)
-                    if (r.previous != null && r.change < -com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_down, Format.money(-r.change), pct), color = c.iOwe, fontSize = 13.sp)
+                    if (r.previous != null && r.change > com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_up, Format.moneyLtr(r.change), pct), color = c.owedToMe, fontSize = 13.sp)
+                    if (r.previous != null && r.change < -com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_down, Format.moneyLtr(-r.change), pct), color = c.iOwe, fontSize = 13.sp)
                     r.cheaperElsewhere?.let { q ->
                         Text(word(W.sr_cheaper, Format.isolate(q.supplierName), Format.moneyLtr(q.rate), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", q.date)),
                             color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.Bold)

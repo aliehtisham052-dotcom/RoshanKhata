@@ -29,7 +29,10 @@ class MoneyStaysWholeTest {
         val breaks = BreakIterator.getLineInstance(locale).apply { setText(line) }
         var at = line.indexOf(figure)
         while (at >= 0) {
-            if ((at + 1 until at + figure.length).any { breaks.isBoundary(it) }) return true
+            // From the first letter or sign a reader sees: a break beside the invisible direction marks that open the figure
+            // moves the whole figure to the next line (the JDK's own line rules allow one there).
+            val seen = at + figure.indexOfFirst { Character.getType(it) != Character.FORMAT.toInt() }
+            if ((seen + 1 until at + figure.length).any { breaks.isBoundary(it) }) return true
             at = line.indexOf(figure, at + 1)
         }
         return false

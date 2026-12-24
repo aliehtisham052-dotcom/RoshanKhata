@@ -68,7 +68,7 @@ class ProductPriceAuditTest {
         assertTrue(s.contains("val mayPrice = mayPriceProduct(allowedBy)"))
         assertEquals("cash, credit, cost, pack price, tax", 5, Regex("enabled = mayPrice,").findAll(s).count())
         assertTrue("what it cost stays hidden, PIN or not", s.contains("if (!seesCost) Outlined(word(W.cost_owner_only)"))
-        assertTrue("the price's row names whose PIN", s.contains("changes.joinToString(\", \") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy)"))
+        assertTrue("the price's row names whose PIN", s.contains("set.joinToString(\", \") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy)"))
         // The last edit's PIN never reaches a new product's form.
         assertTrue(paneSource("RecordsPanes.kt").contains("normalisedName = \"\"); editingBy = null }"))
     }

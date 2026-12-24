@@ -2686,8 +2686,8 @@ private fun Book(
             plural(WP.delete_parties_title, gone.size, gone.size),
             plural(WP.delete_parties_confirm, gone.size, gone.size) + if (owing.isEmpty()) "" else "\n\n" + plural(
                 WP.delete_parties_owing, owing.size, owing.size,
-                PartyTotals.of(owing.map { it.balance }).let { Format.money(it.get) },
-                PartyTotals.of(owing.map { it.balance }).let { Format.money(it.give) }
+                PartyTotals.of(owing.map { it.balance }).let { Format.moneyLtr(it.get) },
+                PartyTotals.of(owing.map { it.balance }).let { Format.moneyLtr(it.give) }
             ),
             word(W.move_selected_to_bin, gone.size), danger = true, height = if (owing.isEmpty()) 280 else 340,
             onDismiss = { deletingMany = false },

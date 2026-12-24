@@ -57,7 +57,7 @@ class BinnedPartyFiguresRuleTest {
     private val exempt = mapOf(
         // one party's or one entry's own rows: a binned party's page is not open, the bin reads his worth on purpose (F06)
         "ledgerPointsOf" to "own", "seasonLinesOf" to "own", "observeEntries" to "own", "sameDayTwin" to "own",
-        "newestGaveNumber" to "own", "getEntry" to "own", "lastSaleRate" to "own", "lastSaleWithItems" to "own",
+        "newestGaveNumber" to "own", "entryOwner" to "own", "getEntry" to "own", "lastSaleRate" to "own", "lastSaleWithItems" to "own",
         "netGoodsWithParty" to "own", "observeEntriesWithItems" to "own", "latestEntriesWithItems" to "own",
         "liveBalance" to "own", "balanceThrough" to "own", "agingMovesOf" to "own", "sealLineOf" to "own",
         "sealEntryOf" to "own", "binnedPartyBalance" to "own", "binnedPartyEntryCount" to "own", "binnedPartyFigures" to "own",
@@ -271,7 +271,7 @@ class BinnedPartyFiguresRuleTest {
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
         "batchRowsOnce" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",
-        "batchesOfProduct" to "stock", "purchasesOfProduct" to "stock", "datedPurchasesOfProduct" to "stock",
+        "batchesOfProduct" to "stock", "purchasesOfProduct" to "stock", "datedPurchasesOfProduct" to "stock", "allPurchaseRates" to "stock",
         "purchaseRatesNewestFirst" to "stock", "lastPurchaseRate" to "stock", "profitPurchaseLinesBefore" to "stock",
         "schemePurchased" to "stock", "schemeUnpricedLines" to "stock",
         // the book's housekeeping: backup, sync, photos, which record owns a khata entry (a type change asks it too), change signals

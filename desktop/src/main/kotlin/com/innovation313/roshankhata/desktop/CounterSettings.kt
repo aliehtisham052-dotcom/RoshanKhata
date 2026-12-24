@@ -204,7 +204,7 @@ fun CounterSettingsDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         (0..3).forEach { d -> FluentPill(d.toString(), d == decimals, onClick = { decimals = d }) }
                     }
-                    Text(word(W.scale_price_example, com.innovation313.roshankhata.ui.Format.money(com.innovation313.roshankhata.data.ScaleCode.example(decimals))), color = c.textMuted, fontSize = 12.sp)
+                    Text(word(W.scale_price_example, com.innovation313.roshankhata.ui.Format.moneyLtr(com.innovation313.roshankhata.data.ScaleCode.example(decimals))), color = c.textMuted, fontSize = 12.sp)
                 }
                 Text(word(W.scale_help), color = c.textMuted, fontSize = 12.sp)
             }

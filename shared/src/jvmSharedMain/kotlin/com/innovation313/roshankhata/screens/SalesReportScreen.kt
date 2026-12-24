@@ -142,7 +142,7 @@ fun reportCells(r: SalesReport, view: ReportView): Pair<List<String>, List<List<
         ReportView.PROFIT -> listOf(word(W.srep_profit), word(W.amount)) to listOfNotNull(
             listOf(word(W.srep_revenue), plain(r.revenue)),
             listOf(word(W.srep_returns), plain(-r.returnsTotal)),
-            listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.money(r.costKnownRevenue)) + ")", r.costOrNull?.let { plain(-it) }.orEmpty()),
+            listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.moneyLtr(r.costKnownRevenue)) + ")", r.costOrNull?.let { plain(-it) }.orEmpty()),
             if (Money.isZero(r.rounding)) null else listOf(word(W.pos_round_off), plain(r.rounding)),
             listOf(word(W.srep_gross), r.grossOrNull?.let { plain(it) }.orEmpty()),
             listOf(word(W.srep_expenses), plain(-r.expenses)),

@@ -123,7 +123,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     }
     unclaiming?.let { s ->
         AskDialog(
-            title = word(W.scheme_unmark_claimed), subtitle = Format.name(s.name), text = word(W.scheme_unclaim_ask, Format.money(s.claimedAmount ?: 0.0)),
+            title = word(W.scheme_unmark_claimed), subtitle = Format.name(s.name), text = word(W.scheme_unclaim_ask, Format.moneyLtr(s.claimedAmount ?: 0.0)),
             confirm = word(W.scheme_unmark_claimed), danger = true,
             onConfirm = { unclaiming = null; write { dao.setSchemeClaimAudited(s.id, s.name, null, allowedBy = claimBy) } }, onDismiss = { unclaiming = null }
         )
@@ -204,7 +204,7 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
             when {
                 achieved == null -> word(W.scheme_nothing_yet)
                 s.rewardKind == SchemeMath.UNITS -> word(W.scheme_earned, rewardText(s, achieved))
-                else -> word(W.scheme_earned, p.earned?.let { Format.money(it) } ?: rewardText(s, achieved))
+                else -> word(W.scheme_earned, p.earned?.let { Format.moneyLtr(it) } ?: rewardText(s, achieved))
             },
             color = c.iOwe, fontSize = 14.sp, fontWeight = FontWeight.Bold
         )
@@ -213,7 +213,7 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
             when (status) {
                 SchemeMath.Status.RUNNING -> word(W.scheme_status_running)
                 SchemeMath.Status.CLAIM_DUE -> word(W.scheme_status_claim_due)
-                SchemeMath.Status.CLAIMED -> word(W.scheme_status_claimed, Format.money(s.claimedAmount ?: 0.0))
+                SchemeMath.Status.CLAIMED -> word(W.scheme_status_claimed, Format.moneyLtr(s.claimedAmount ?: 0.0))
                 SchemeMath.Status.MISSED -> word(W.scheme_status_missed)
             },
             color = if (status == SchemeMath.Status.CLAIM_DUE) c.owedToMe else c.textMuted, fontSize = 13.sp,

@@ -1198,8 +1198,8 @@ class KhataActivity : BaseActivity() {
                         R.plurals.delete_parties_owing,
                         owing,
                         owing,
-                        Format.money(toCollect),
-                        Format.money(toPay)
+                        Format.moneyLtr(toCollect),
+                        Format.moneyLtr(toPay)
                     )
                 )
             }

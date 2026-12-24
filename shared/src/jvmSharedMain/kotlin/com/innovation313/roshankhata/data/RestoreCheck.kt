@@ -104,7 +104,10 @@ object RestoreCheck {
             fun line(i: EntryItem) = entryGoods.add(i)
             fun line(i: SaleItem) = saleGoods.add(i)
             fun paid(p: SalePayment) = saleGoods.add(p)
-            fun build() = CopyMarks(entries, cash, sales, seals, entryGoods.of, saleGoods.of)
+            // Lines made from a sale's own goods, for a file from before goods lines: used only if the file turns out to have none.
+            private val legacyGoods = Goods()
+            fun legacyLine(i: EntryItem) = legacyGoods.add(i)
+            fun build(fromLegacy: Boolean = false) = CopyMarks(entries, cash, sales, seals, (if (fromLegacy) legacyGoods else entryGoods).of, saleGoods.of)
         }
 
         companion object {

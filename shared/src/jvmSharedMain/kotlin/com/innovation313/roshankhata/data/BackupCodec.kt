@@ -666,7 +666,7 @@ object BackupCodec {
                     is Page.Entries -> for (e in page.rows) {
                         keys.entry(e.id, e.partyId, e.productId, e.billItemId)
                         marks.entry(e)
-                        EntryItem.fromLegacy(e)?.let { keepLegacy(it) }
+                        EntryItem.fromLegacy(e)?.let { keepLegacy(it); marks.legacyLine(it) }
                     }
                     is Page.EntryItems -> for (i in page.rows) { keys.entryItem(i.entryId, i.productId, i.billItemId); marks.line(i) }
                     is Page.Cash -> for (c in page.rows) marks.cash(c)
@@ -692,7 +692,7 @@ object BackupCodec {
         if (rootResult !is ImportResult.Ok || data == null) return rootResult to null
         val counts = pagedRead.counts
         return rootResult.copy(entries = counts["entries"] ?: 0, cash = counts["cashbook"] ?: 0) to data.copy(
-            paged = Paged(file, passwords, sha, counts, pagedRead.hadEntryItems, keys, marks.build())
+            paged = Paged(file, passwords, sha, counts, pagedRead.hadEntryItems, keys, marks.build(fromLegacy = !pagedRead.hadEntryItems))
         )
     }
 
