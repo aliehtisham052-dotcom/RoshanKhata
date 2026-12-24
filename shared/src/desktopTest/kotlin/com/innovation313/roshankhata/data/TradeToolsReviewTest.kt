@@ -255,7 +255,7 @@ class TradeToolsReviewTest {
     fun `two shops' cards of one number are two numbers in the joined book, with their advances`() = runBlocking {
         val e = b.khataDao()
         // One book copied to a second computer in the morning, and a card written on each.
-        d.insertParty(Party(name = "Waqas"))
+        sell(d) { addFree("Tea").rate = "50"; payRestInCash() }
         val morning = StringWriter(); BackupCodec.exportTo(d, "Al-Noor", org.json.JSONObject(), morning)
         BackupCodec.restoreLedger(e, BackupCodec.parseText(morning.toString()).second!!)
         JobDraft().apply { item = "Fan"; name = "Bilal"; advance = "500" }.save(d)

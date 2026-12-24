@@ -6123,7 +6123,7 @@
     <string name="serial_sell_again">فروش دوباره</string>
     <string name="pos_err_serials_over">در یک سطر شماره‌ها بیشتر از قطعه‌هاست</string>
     <string name="pos_err_serial_twice">یک شماره دو بار نوشته شده است</string>
-    <string name="pos_err_warranty">گارانتی از ۱ تا ۶۰۰ ماه، به عدد</string>
+    <string name="pos_err_warranty">گارانتی از 1 تا 600 ماه، به عدد</string>
     <string name="conflict_serial_twice">این کالا در دو دستگاه فروخته شد: یک شماره در دو فاکتور</string>
     <string name="conflict_held_twice">یک فاکتور نگه‌داشته‌شده در دو دستگاه ثبت شد</string>
     <string name="conflict_void_return">این فاکتور باطل شد، اما کالا هم روی آن برگشته است</string>

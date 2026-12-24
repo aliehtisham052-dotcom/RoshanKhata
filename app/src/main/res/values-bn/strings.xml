@@ -6143,7 +6143,7 @@
     <string name="serial_sell_again">আবার বেচুন</string>
     <string name="pos_err_serials_over">এক লাইনে পিসের চেয়ে বেশি নম্বর আছে</string>
     <string name="pos_err_serial_twice">একটি নম্বর দুবার লেখা হয়েছে</string>
-    <string name="pos_err_warranty">ওয়ারেন্টি ১ থেকে ৬০০ মাস, সংখ্যায় লিখুন</string>
+    <string name="pos_err_warranty">ওয়ারেন্টি 1 থেকে 600 মাস, সংখ্যায় লিখুন</string>
     <string name="conflict_serial_twice">এই জিনিসটি দুই ডিভাইসে বিক্রি হয়েছে: একই নম্বর দুই বিলে</string>
     <string name="conflict_held_twice">একটি আটকে রাখা বিল দুই ডিভাইসে তৈরি হয়েছে</string>
     <string name="conflict_void_return">এই বিল বাতিল হয়েছে, কিন্তু এতে মালও ফেরত এসেছে</string>
