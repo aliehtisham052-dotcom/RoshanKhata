@@ -113,7 +113,7 @@ object CrashLog {
             // The last one noted is remembered apart (23 Dec 2026, BC-3217): its note may have been pushed out by newer
             // records, and the same old freeze was then written again with today's date, as the week's newest. Each note is
             // dated by its exit.
-            val prefs = context.getSharedPreferences(DIR, Context.MODE_PRIVATE)
+            val prefs = context.applicationContext.getSharedPreferences(DIR, Context.MODE_PRIVATE)
             val seen = maxOf(last, prefs.getLong(KEY_NOTED, 0L))
             for (r in toNote(rows, seen).sortedBy { it.time }) {
                 File(dir, "exit-${r.time}.txt").apply { writeText(exitText(r)); setLastModified(r.time) }

@@ -9,7 +9,7 @@ class ShopDetailsLogTest {
     private val before = mapOf("name" to "Noor Traders", "iban" to null, "wallet" to "0300 1234567", "terms" to " ")
 
     @Test fun `only what changed is named, in order, with no value`() {
-        val said = ShopDetailsLog.changed(before, mapOf("name" to "Noor Traders ", "iban" to "PK00TEST0000001234567890", "wallet" to "0301 7654321", "terms" to null))
+        val said = ShopDetailsLog.changed(before, mapOf("name" to "Noor Traders ", "iban" to "PK00TEST0000001234567890", "wallet" to "0300 7654321", "terms" to null))
         assertEquals("iban, wallet", said)
         assertFalse(said.any { it.isDigit() })
     }

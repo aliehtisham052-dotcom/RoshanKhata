@@ -11,7 +11,7 @@ class PaymentRefAndPromiseTest {
 
     @Test
     fun `a reference found in the cashbook brings its amount, so another amount is another payment`() = moneyBook { dao, _ ->
-        dao.insertCashbookEntry(CashbookEntry(amount = 700.0, isIncome = true, timestamp = MONEY_DAY, paymentRef = "TEST778899"))
+        dao.insertCashEntry(CashEntry(amount = 700.0, isIncome = true, category = "Sale", timestamp = MONEY_DAY, paymentRef = "TEST778899"))
         val use = dao.cashWithPaymentRef(" test778899", MONEY_DAY - 1)!!
         assertEquals(PaymentRefUse(MONEY_DAY, null, 700.0), use)
         assertNull(dao.cashWithPaymentRef("TEST778899", MONEY_DAY + 1))

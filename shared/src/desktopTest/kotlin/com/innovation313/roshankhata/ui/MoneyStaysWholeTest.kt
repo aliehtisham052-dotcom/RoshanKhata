@@ -87,7 +87,7 @@ class MoneyStaysWholeTest {
                     while (end < text.length && depth >= 0) { when (text[end]) { '(' -> depth++; ')' -> depth-- }; end++ }
                     val inside = text.substring(m.range.last + 1, end - 1)
                     // The words a copied or shared message is made of are named copy_ and entry_share_.
-                    if (bare.containsMatchIn(inside) && !inside.startsWith("W.copy_") && !inside.startsWith("R.string.entry_share_"))
+                    if (bare.containsMatchIn(inside) && !inside.startsWith("W." + "copy_") && !inside.startsWith("R.string.entry_share_"))
                         found += "${f.name}:${text.substring(0, m.range.first).count { it == '\n' } + 1}"
                 }
             }

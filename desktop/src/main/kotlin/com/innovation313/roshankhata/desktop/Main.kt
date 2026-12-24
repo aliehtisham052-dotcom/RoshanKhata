@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.promiseDay
+import com.innovation313.roshankhata.data.promiseKept
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -2355,7 +2356,7 @@ private fun Book(
     fun sayPictureLost(lost: Boolean) { if (lost) told = words.text(W.app_name) to words.text(W.picture_not_saved) }
     /** After an entry is written: the promised day kept only while money is owed (the phone's saveEntry rule). */
     suspend fun keepPromise(partyId: Long, d: EntryDraft, after: Double) {
-        if (partyRow?.harvestPromise != null && !Money.isPositive(after)) dao.setHarvestPromise(partyId, null)
+        if (partyRow?.harvestPromise != null && !Money.isPositive(after)) dao.promiseKept(partyId)
         else if (d.dueTouched) dao.promiseDay(partyId, if (Money.isPositive(after)) d.due else null)
     }
     /** The one write of a new entry. Called inside [savingEntry]'s run only, so a second click finds it busy (RK-004). */

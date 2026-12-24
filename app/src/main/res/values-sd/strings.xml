@@ -5832,6 +5832,8 @@
     <string name="labels_copies">هر هڪ جا گهڻا</string>
     <string name="labels_total">ڪل %1$d ليبل</string>
     <string name="labels_roll_help">ايندڙ ونڊو ۾ ليبل پرنٽر چونڊيو۔ اتي ان جي ڪاغذ جو سائيز ليبل جيترو هجڻ گهرجي۔</string>
+    <string name="labels_too_many">هڪ ئي وقت تمام گهڻا. وڌ ۾ وڌ %1$d ليبل.</string>
+    <string name="labels_no_code">بارڪوڊ کان سواءِ سامان: %1$d. انهن جا ليبل لڪيرن کان سواءِ ڇپبا.</string>
     <string name="drop_unknown">روشن کاتو هي فائل نٿو پڙهي سگهي۔ کاتي جو بيڪ اپ، يا گراهڪن يا پروڊڪٽس جي CSV لسٽ هتي وجهو۔</string>
     <string name="drop_one">هڪ وقت ۾ هڪ ئي فائل وجهو۔</string>
     <string name="drop_title">وڌل فائل</string>
@@ -6042,7 +6044,7 @@
     <string name="hudhud_sign_channel">اسسٽنٽ ڳالهائي رهيو آهي</string>
     <string name="hudhud_sign_channel_desc">جيستائين اسسٽنٽ ڳالهائي ٿو هي نظر اچي ٿو، آواز روڪڻ جي بٽڻ سان</string>
     <string name="audit_seal_not_checked">هينئر جاچ نه ٿي سگهي ته رڪارڊ ۾ تبديلي ٿي يا نه. هي صفحو ٻيهر کوليو.</string>
-    <string name="audit_pin_changed">PIN بدلايو ويو</string>
+    <string name="audit_pin_changed">\u200FPIN بدلايو ويو</string>
     <string name="audit_phone_changed">فون نمبر بدلايو ويو</string>
     <string name="access_owner_pin_exists">هن کاتي ۾ مالڪ جو PIN اڳ ئي آهي. ڪجهه نه بدليو. ٻيهر کوليو ۽ پهرين اهو PIN لکو.</string>
     <string name="viewer_photos_unread">تصويرون پڙهي نه سگهيون، ان ڪري هي ڪاپي انهن کان سواءِ ويندي.</string>

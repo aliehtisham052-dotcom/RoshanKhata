@@ -17,8 +17,8 @@ class CountWhileSellingTest {
 
     private suspend fun KhataDao.sell(id: Long, n: Double) {
         postSale(Sale(subtotal = n * 500, grandTotal = n * 500, paidTotal = n * 500),
-            listOf(SaleItem(productId = id, itemName = "Oil", quantity = n, unit = "bottle", rate = 500.0)),
-            listOf(SalePayment(method = PaymentMethod.CASH, amount = n * 500)))
+            listOf(SaleItem(saleId = 0, productId = id, itemName = "Oil", quantity = n, unit = "bottle", rate = 500.0)),
+            listOf(SalePayment(saleId = 0, method = PaymentMethod.CASH, amount = n * 500)))
     }
 
     private suspend fun KhataDao.onHand(id: Long) = Stock.of(this).first { it.productId == id }.onHand

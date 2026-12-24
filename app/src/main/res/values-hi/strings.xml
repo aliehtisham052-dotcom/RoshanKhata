@@ -5850,6 +5850,8 @@
     <string name="labels_copies">हर एक के कितने</string>
     <string name="labels_total">कुल %1$d लेबल</string>
     <string name="labels_roll_help">अगली विंडो में लेबल प्रिंटर चुनें। वहाँ उसके काग़ज़ का साइज़ लेबल जितना होना चाहिए।</string>
+    <string name="labels_too_many">एक साथ बहुत ज़्यादा। ज़्यादा से ज़्यादा %1$d लेबल।</string>
+    <string name="labels_no_code">बिना बारकोड वाला सामान: %1$d। इनके लेबल बिना धारियों के छपेंगे।</string>
     <string name="drop_unknown">रोशन खाता यह फ़ाइल नहीं पढ़ सकता। खाते का बैकअप, या ग्राहकों या प्रोडक्टों की CSV लिस्ट यहाँ डालें।</string>
     <string name="drop_one">एक बार में एक ही फ़ाइल डालें।</string>
     <string name="drop_title">डाली गई फ़ाइल</string>

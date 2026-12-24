@@ -5804,6 +5804,8 @@
     <string name="labels_copies">ہر ایک کے کتنے</string>
     <string name="labels_total">کل %1$d لیبل</string>
     <string name="labels_roll_help">اگلی ونڈو میں لیبل پرنٹر چنیں۔ وہاں اس کے کاغذ کا سائز لیبل جتنا ہونا چاہیے۔</string>
+    <string name="labels_too_many">ایک ساتھ بہت زیادہ۔ زیادہ سے زیادہ %1$d لیبل۔</string>
+    <string name="labels_no_code">بارکوڈ کے بغیر مال: %1$d۔ ان کے لیبل لکیروں کے بغیر چھپیں گے۔</string>
     <string name="drop_unknown">روشن کھاتہ یہ فائل نہیں پڑھ سکتا۔ کھاتے کا بیک اپ، یا گاہکوں یا پروڈکٹس کی CSV لسٹ یہاں ڈالیں۔</string>
     <string name="drop_one">ایک وقت میں ایک ہی فائل ڈالیں۔</string>
     <string name="drop_title">ڈالی گئی فائل</string>
@@ -6014,7 +6016,7 @@
     <string name="hudhud_sign_channel">اسسٹنٹ بول رہا ہے</string>
     <string name="hudhud_sign_channel_desc">جب تک اسسٹنٹ بولتا ہے یہ نظر آتا ہے، آواز روکنے کے بٹن کے ساتھ</string>
     <string name="audit_seal_not_checked">ابھی یہ جانچ نہیں ہو سکی کہ ریکارڈ میں تبدیلی ہوئی یا نہیں۔ یہ صفحہ دوبارہ کھولیں۔</string>
-    <string name="audit_pin_changed">PIN بدلا گیا</string>
+    <string name="audit_pin_changed">\u200FPIN بدلا گیا</string>
     <string name="audit_phone_changed">فون نمبر بدلا گیا</string>
     <string name="access_owner_pin_exists">اس کھاتے میں مالک کا PIN پہلے سے ہے۔ کچھ نہیں بدلا۔ دوبارہ کھولیں اور پہلے وہی PIN لکھیں۔</string>
     <string name="viewer_photos_unread">تصویریں پڑھی نہیں جا سکیں، اس لیے یہ کاپی ان کے بغیر جائے گی۔</string>

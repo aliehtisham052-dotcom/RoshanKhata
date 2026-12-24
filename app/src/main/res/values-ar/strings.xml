@@ -6139,6 +6139,8 @@
     <string name="labels_copies">كم نسخة من كل منتج</string>
     <string name="labels_total">المجموع %1$d ملصقًا</string>
     <string name="labels_roll_help">اختر طابعة الملصقات في النافذة التالية. يجب أن يطابق مقاس ورقها الملصق.</string>
+    <string name="labels_too_many">العدد كبير جدًا دفعة واحدة. الحد الأقصى %1$d ملصقًا.</string>
+    <string name="labels_no_code">منتجات بلا باركود: %1$d. تُطبع ملصقاتها بلا خطوط.</string>
     <string name="drop_unknown">لا يستطيع روشن كهاتا قراءة هذا الملف. أسقط نسخة احتياطية للدفتر أو قائمة CSV للعملاء أو المنتجات.</string>
     <string name="drop_one">أسقط ملفًا واحدًا في كل مرة.</string>
     <string name="drop_title">الملف المُسقَط</string>

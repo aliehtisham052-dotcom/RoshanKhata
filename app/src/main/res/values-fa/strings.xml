@@ -5830,6 +5830,8 @@
     <string name="labels_copies">از هر کدام چند تا</string>
     <string name="labels_total">در مجموع %1$d برچسب</string>
     <string name="labels_roll_help">در پنجرهٔ بعد چاپگر برچسب را انتخاب کنید. اندازهٔ کاغذ آن باید با برچسب یکی باشد.</string>
+    <string name="labels_too_many">تعداد یکجا بیش از حد است. حداکثر %1$d برچسب.</string>
+    <string name="labels_no_code">کالاهای بدون بارکد: %1$d. برچسب آن‌ها بدون خط چاپ می‌شود.</string>
     <string name="drop_unknown">روشن خاتا نمی‌تواند این فایل را بخواند. پشتیبان دفتر یا فهرست CSV مشتریان یا کالاها را اینجا رها کنید.</string>
     <string name="drop_one">هر بار فقط یک فایل رها کنید.</string>
     <string name="drop_title">فایل رهاشده</string>
@@ -6040,7 +6042,7 @@
     <string name="hudhud_sign_channel">دستیار در حال صحبت است</string>
     <string name="hudhud_sign_channel_desc">هنگام صحبت دستیار نمایش داده می‌شود، با دکمه‌ای برای توقف صدا</string>
     <string name="audit_seal_not_checked">اکنون نشد بررسی شود که سابقه تغییر کرده است یا نه. این صفحه را دوباره باز کنید.</string>
-    <string name="audit_pin_changed">PIN تغییر کرد</string>
+    <string name="audit_pin_changed">\u200FPIN تغییر کرد</string>
     <string name="audit_phone_changed">شماره تلفن تغییر کرد</string>
     <string name="access_owner_pin_exists">این دفتر از قبل PIN مالک دارد. چیزی تغییر نکرد. دوباره باز کنید و اول همان PIN را بنویسید.</string>
     <string name="viewer_photos_unread">عکس‌ها خوانده نشدند، پس این نسخه بدون آن‌ها فرستاده می‌شود.</string>

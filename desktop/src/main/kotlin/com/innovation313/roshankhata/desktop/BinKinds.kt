@@ -54,7 +54,7 @@ private class BinRow(
     val restoreAsk: String,
     /** Brings it back; null when it did, else why it could not. */
     val restore: suspend () -> String?,
-    val purge: suspend () -> Unit
+    val purge: suspend () -> Boolean
 )
 
 @Composable

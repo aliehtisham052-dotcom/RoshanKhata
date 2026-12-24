@@ -1061,8 +1061,8 @@ object InvoicePdfExport {
         val who = InvoiceTemplateKit.wrapLines(invoice.customerName, mBold, roll, 2)
         if (who.isNotEmpty()) estimatedH += 13f + who.size * 12f
         // A line whose sum and total do not fit side by side takes one more row (R7a-20).
-        fun sumOf(item: InvoiceItem) = "${Format.qty(item.quantity, item.unit)} \u00d7 ${numberOnly(item.rate)}"
-        fun apart(item: InvoiceItem) = prices && mWords.measureText(sumOf(item)) + 8f + mWords.measureText(numberOnly(item.lineTotal)) > roll
+        val sumOf = { item: InvoiceItem -> "${Format.qty(item.quantity, item.unit)} \u00d7 ${numberOnly(item.rate)}" }
+        val apart = { item: InvoiceItem -> prices && mWords.measureText(sumOf(item)) + 8f + mWords.measureText(numberOnly(item.lineTotal)) > roll }
         estimatedH += items.count { apart(it) } * 11f
         if (BusinessProfile.strn(context) != null) estimatedH += 11f
         if (invoice.dueDate != null) estimatedH += 13f

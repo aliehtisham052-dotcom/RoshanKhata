@@ -110,6 +110,8 @@ WAITS = {
 
 # (file, function) -> (most commit() hits, why it is safe there)
 COMMITS = {
+    (P + "data/DriveBackup.kt", "backup"):
+        (1, "a shop's new number on Drive must be on disk before its file is made there; inside withContext(Dispatchers.IO)"),
     (P + "PaymentVoice.kt", "save"):
         (1, "a payment notice's one-time ticket must be on disk before its form opens (lesson 82); issued on the "
             "listener's Default thread, redeemed on IO (openTicket), cleared on AppScope (setOn) since 25 Nov 2026"),

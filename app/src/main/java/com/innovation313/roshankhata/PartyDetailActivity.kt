@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.promiseDay
+import com.innovation313.roshankhata.data.promiseKept
 import com.innovation313.roshankhata.data.record
 import com.innovation313.roshankhata.data.state
 
@@ -3731,7 +3732,7 @@ class PartyDetailActivity : BaseActivity() {
             runCatching {
             // Paid up: the harvest promise has been kept, so it goes (v28).
             if (harvestPromise != null && !Money.isPositive(after)) {
-                dao.setHarvestPromise(partyId, null)
+                dao.promiseKept(partyId)
                 harvestPromise = null
             } else if (harvestPromise != null && !dueTouched && !Money.isPositive(before) && Money.isPositive(after)) {
                 // New udhar on an account that stood settled (its entries deleted to the bin, 4 Nov 2026): the day

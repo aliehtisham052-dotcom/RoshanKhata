@@ -6019,6 +6019,8 @@
     <string name="labels_copies">How many of each</string>
     <string name="labels_total">%1$d labels in all</string>
     <string name="labels_roll_help">Choose the label printer in the next window. Its paper size there must match the label.</string>
+    <string name="labels_too_many">Too many at once. At most %1$d labels.</string>
+    <string name="labels_no_code">Products without a barcode: %1$d. Their labels print without bars.</string>
     <string name="drop_unknown">Roshan Khata cannot read this file. Drop a backup of the book, or a CSV list of customers or products.</string>
     <string name="drop_one">Drop one file at a time.</string>
     <string name="drop_title">Dropped file</string>
