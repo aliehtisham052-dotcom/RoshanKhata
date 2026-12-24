@@ -92,7 +92,6 @@ object PdfRtl {
 
     fun isMirrored(c: Canvas): Boolean = mirrored.containsKey(c)
 
-    /** [Canvas.drawText], readable on a mirrored page. Same arguments, same meaning of [x] and the paint's alignment. */
     /**
      * Text bent along [path] - the seal's rim (11 Nov 2026) - shaped whole first, so joined scripts stay joined.
      * Drawn only inside [asOne], where the page is never mirrored, so the words read the right way on every page.
@@ -101,6 +100,7 @@ object PdfRtl {
         c.drawTextOnPath(com.innovation313.roshankhata.data.Digits.forPrint(raw), path, hOffset, vOffset, paint)
     }
 
+    /** [Canvas.drawText], readable on a mirrored page. Same arguments, same meaning of [x] and the paint's alignment. */
     fun drawText(c: Canvas, raw: String, x: Float, y: Float, paint: Paint) {
         // The language's own digits when the owner chose them for printed sheets (21 Oct 2026).
         val text = com.innovation313.roshankhata.data.Digits.forPrint(raw)

@@ -560,7 +560,7 @@ fun guardedClose(close: () -> Unit): () -> Unit {
 
 /** How a form opened, to judge it against: the values as they were on its first drawing (see [typedSince]). */
 @Composable
-fun rememberOpened(now: List<Any?>): List<Any?> = remember { now }
+fun rememberOpened(now: List<Any?>): List<Any?> = androidx.compose.runtime.saveable.rememberSaveable { now }
 
 /** Whether a form differs from how it opened ([rememberOpened]): any value changed, in the same order. */
 fun typedSince(opened: List<Any?>, now: List<Any?>): Boolean = opened != now

@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.button.MaterialButton
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.data.Currency
+import com.innovation313.roshankhata.data.DialledPhone
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.SetupProgress
 import com.innovation313.roshankhata.data.ShopCalendar
@@ -185,7 +186,8 @@ class ShopNameActivity : BaseActivity() {
     /**
      * The number as the profile keeps it: with the country's calling code in front, the national
      * 0 dropped ("0300 1234567" in Pakistan is "+92 300 1234567"); a number typed with + or 00 is
-     * kept as the owner wrote it. Digits in any script are kept as 0-9 (lesson 28).
+     * kept as the owner wrote it, and one typed with the code and no + gets only the + ([DialledPhone]). Digits in any script are
+     * kept as 0-9 (lesson 28).
      */
     private fun fullPhone(): String? {
         val typed = Digits.toLatin(etPhone.text.toString()).trim()
@@ -193,8 +195,7 @@ class ShopNameActivity : BaseActivity() {
         if (typed.startsWith("+")) return typed
         if (typed.startsWith("00")) return "+" + typed.drop(2).trimStart()
         if (country.dialing.isEmpty()) return typed
-        val national = typed.removePrefix("0").trimStart()
-        return if (national.isEmpty()) null else "+${country.dialing} $national"
+        return DialledPhone.full(typed, country.dialing)
     }
 
     /** What the phone box shows of a kept number: without the shown country's own code. */

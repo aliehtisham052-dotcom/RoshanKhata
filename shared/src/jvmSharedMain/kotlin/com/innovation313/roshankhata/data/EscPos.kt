@@ -23,6 +23,12 @@ object EscPos {
      */
     val DRAWER_KICK: ByteArray = byteArrayOf(0x1B, 0x70, 0x00, 0x19, 0xFA.toByte())
 
+    /** ESC p m t1 t2 for this shop's drawer: [DRAWER_KICK] as it is, on the socket's other pin, or pushed longer (t1 counts in 2 ms). */
+    fun pulse(otherPin: Boolean, longer: Boolean): ByteArray = DRAWER_KICK.copyOf().also { b ->
+        if (otherPin) b[2] = 1
+        if (longer) b[3] = 100
+    }
+
     /** Rows per raster block: small printers drop a picture sent as one huge block. */
     const val BAND = 256
 

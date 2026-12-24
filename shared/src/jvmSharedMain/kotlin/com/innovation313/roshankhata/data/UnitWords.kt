@@ -113,7 +113,10 @@ object UnitWords {
     /** [label] beside a count (BC-2766: "24 bottle" in English). Any other language, and the owner's own words, as [label] gives them. */
     fun counted(stored: String?, quantity: Double, locale: Locale = DateWords.appLocale()): String {
         val one = label(stored, locale)
-        return if (tableOf(locale) in LABELS || quantity == 1.0 || quantity == -1.0) one else ENGLISH_MANY[one] ?: one
+        if (tableOf(locale) in LABELS || quantity == 1.0 || quantity == -1.0) return one
+        // Saved with a capital ("Bag", as he wrote it) it is counted all the same, and keeps it (23 Dec 2026, R5a-36).
+        val many = ENGLISH_MANY[one.lowercase(Locale.ROOT)] ?: return one
+        return if (one[0].isUpperCase()) many.replaceFirstChar { it.uppercase(Locale.ROOT) } else many
     }
 
     /** The list the owner picks from, in the app's language. */

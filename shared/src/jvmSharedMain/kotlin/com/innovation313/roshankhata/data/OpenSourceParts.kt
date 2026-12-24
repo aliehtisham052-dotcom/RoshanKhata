@@ -15,6 +15,7 @@ object OpenSourceParts {
     const val APACHE = "Apache License 2.0"
     const val OFL = "SIL Open Font License 1.1"
     const val BSD = "BSD 3-Clause License"
+    const val GPL = "GNU GPL version 2 with the Classpath Exception"
 
     private val all = listOf(
         Part("Kotlin", APACHE, "github.com/JetBrains/kotlin"),
@@ -34,7 +35,7 @@ object OpenSourceParts {
         Part("Java Native Access (JNA)", APACHE, "github.com/java-native-access/jna", On.COMPUTER),
         Part("JSON-java (org.json)", "Public Domain", "github.com/stleary/JSON-java", On.COMPUTER),
         Part("SQLite", "Public Domain", "sqlite.org/copyright.html", On.COMPUTER),
-        Part("OpenJDK 17", "GNU GPL version 2 with the Classpath Exception", "openjdk.org/legal/gplv2+ce.html", On.COMPUTER)
+        Part("OpenJDK 17", GPL, "openjdk.org/legal/gplv2+ce.html", On.COMPUTER)
     )
 
     /** Each with the copyright line its own file carries. */
@@ -53,6 +54,7 @@ object OpenSourceParts {
     fun texts(computer: Boolean): List<Pair<String, List<String>>> = listOfNotNull(
         APACHE to apache, OFL to ofl,
         if (computer) BSD to bsd else null,
+        if (computer) GPL to GplText.paragraphs else null,
         if (computer) "Apache PDFBox: NOTICE" to pdfBoxNotice else null
     )
 

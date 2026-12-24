@@ -70,12 +70,12 @@ class PlanAdapter(
 
         holder.tvPaid.text = ctx.getString(
             R.string.plan_paid,
-            Format.ltr(Format.money(p.paidSoFar)),
-            Format.ltr(Format.money(p.totalAmount))
+            Format.moneyLtr(p.paidSoFar),
+            Format.moneyLtr(p.totalAmount)
         )
         holder.tvRemaining.text = ctx.getString(
             R.string.plan_remaining,
-            Format.ltr(Format.money(p.remaining))
+            Format.moneyLtr(p.remaining)
         )
 
         // A finished plan is quiet by its colour and weight, never by fading the row (22 Dec 2026, RK-136): at 60% its words

@@ -21,8 +21,8 @@ import kotlinx.coroutines.delay
 
 /**
  * Hudhud himself on the computer's panel (22 Dec 2026): small, in one place, in the pose of what he is doing — thinking while the book is
- * read, glad a moment after good news, concerned while there is something to see to. The rule is the phone's own ([HudhudPose]); the
- * drawings are the phone's, copied at build time (desktop/build.gradle.kts). No perch, no flight and no voice here: those are the phone's.
+ * read, glad a moment after good news, concerned while there is something to see to. The rule is [HudhudPose]; the six
+ * drawings are the program's own (resources/bird), since wp33 the phone draws him from his parts, cut from them (scripts/bird/build_parts.py). No perch, no flight and no voice here: those are the phone's.
  */
 object HudhudDeskPose {
     const val GLAD_MS = 1_400L
@@ -35,7 +35,7 @@ object HudhudDeskPose {
     )
 
     /** Its picture among the program's own resources. */
-    fun picture(pose: HudhudPose): String = "hudhud/hudhud_" + pose.name.lowercase() + ".webp"
+    fun picture(pose: HudhudPose): String = "bird/hudhud_" + pose.name.lowercase() + ".webp"
 }
 
 /** [card]: the answer on show (a new one with good news is glad again). He says nothing to a screen reader: the answer does. */

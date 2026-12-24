@@ -58,7 +58,7 @@ fun StockPane(
     var window by remember { mutableStateOf(60) }
     // Read again whenever stock moves anywhere (a sale here or on the phone, a return, a write-off), as Expiry is.
     var moved by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) { dao.observeBatchMoves().collect { moved++ } }
+    LaunchedEffect(Unit) { runCatching { dao.observeBatchMoves().collect { moved++ } }.onFailure { DeskKit.note("Stock moves", it) } }
     LaunchedEffect(reload, moved, again) {
         // What is left of each batch by the one rule (Fefo.register, Marhala 3): written off, returned and
         // sold in packs taken off too, never more than the shelf; a batch with nothing left is not listed.
@@ -88,11 +88,16 @@ fun StockPane(
             // masthead, six summary cards, current stock, batch and expiry, company-wise stock, the label checklist.
             if (designs != null) {
                 scope.launch {
-                    val doc = withContext(Dispatchers.IO) {
-                        runCatching { com.innovation313.roshankhata.desktop.invoice.InspectorReport.build(designs(), dao, window, style) }.getOrNull()
+                    told = null
+                    // The whole shelf leaves the book: a manager's PIN and a row in Who did what, as on the phone (R6b-12, BC-3428).
+                    exportSheet(dao, words.text(W.inspector_title)) {
+                        val doc = withContext(Dispatchers.IO) {
+                            runCatching { com.innovation313.roshankhata.desktop.invoice.InspectorReport.build(designs(), dao, window, style) }
+                                .onFailure { DeskKit.note("Stock register paper", it) }.getOrNull()
+                        }
+                        if (doc == null) told = words.text(W.sheet_failed)
+                        else StatementPrint.show(com.innovation313.roshankhata.desktop.invoice.DocumentPrint(doc), words.text(W.inspector_title))
                     }
-                    if (doc == null) told = failText(words, IllegalStateException("inspector"))
-                    else StatementPrint.show(com.innovation313.roshankhata.desktop.invoice.DocumentPrint(doc), words.text(W.inspector_title))
                 }
                 return@FluentButton
             }
@@ -103,12 +108,12 @@ fun StockPane(
                     Format.qty(b.remaining, b.unit)
                 )
             }
-            StatementPrint.show(
+            scope.launch { exportSheet(dao, words.text(W.inspector_title)) { StatementPrint.show(
                 TablePrint(rtl, shopName ?: words.text(W.app_name), words.text(W.inspector_title) wideDot Format.dateOnly(System.currentTimeMillis()),
                     listOf(words.text(W.inspector_col_product), words.text(W.inspector_col_expiry), words.text(W.inspector_col_left)), rows, made = madeLine(words)
                 ) { p, of -> words.text(W.pdf_stmt_page, p, of) },
                 words.text(W.inspector_title)
-            )
+            ) } }
         })
     }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

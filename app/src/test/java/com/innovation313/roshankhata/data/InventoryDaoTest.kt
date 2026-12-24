@@ -121,7 +121,7 @@ class InventoryDaoTest {
         try {
             assertEquals("Ahmad", again.khataDao().partiesWithBalanceOnce().single { it.id == a }.name)
             assertTrue(again.khataDao().allOrdersForBackup().isEmpty())
-            assertNull(again.khataDao().adjustedPerProduct().firstOrNull())
+            assertNull(again.khataDao().adjustedPerProductUnit().firstOrNull())
         } finally { again.close(); context.deleteDatabase(name) }
     }
 }

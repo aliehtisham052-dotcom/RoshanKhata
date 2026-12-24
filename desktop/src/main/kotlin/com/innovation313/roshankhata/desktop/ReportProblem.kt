@@ -145,8 +145,10 @@ fun ReportProblemDialog(words: Words, home: File, entryCount: suspend () -> Int?
                     // A long report overran what a mailto link can carry and "no mail program" was said (m89): the mail gets the
                     // first part, the whole report goes to the clipboard to paste, and the owner is told so.
                     val full = body()
-                    val cut = full.length > MAIL_BODY_MAX
-                    val uri = "mailto:innovation313.support@gmail.com?subject=" + enc(subject()) + "&body=" + enc(if (cut) full.take(MAIL_BODY_MAX) + "…" else full)
+                    val head = "mailto:innovation313.support@gmail.com?subject=" + enc(subject()) + "&body="
+                    val part = mailPart(full, MAIL_LINK_MAX - head.length)
+                    val cut = part.length < full.length
+                    val uri = head + enc(if (cut) "$part…" else full)
                     val copied = !cut || copyText(subject() + "\n\n" + full)
                     told = if (runCatching { java.awt.Desktop.getDesktop().mail(URI(uri)) }.isSuccess) (if (cut) words.text(if (copied) W.report_copied else W.copy_failed_clip) else null) else noMail
                 }
@@ -173,8 +175,24 @@ fun ReportProblemDialog(words: Words, home: File, entryCount: suspend () -> Int?
     }
 }
 
-/** The most of the report a mailto link carries (escaped, 900 letters stay well under the 2,000 or so a Windows mail link survives). */
-private const val MAIL_BODY_MAX = 900
+/** The longest mailto link a Windows mail program surely opens (about 2,000 letters), escaped, with room for the "…". */
+private const val MAIL_LINK_MAX = 1_900
+
+/**
+ * As much of [full] from its start as fits in [room] letters once escaped, whole characters only (R6b-45): the count was of the
+ * letters before escaping, an Urdu one becomes six, and some 350 of them passed what the link can carry.
+ */
+internal fun mailPart(full: String, room: Int): String {
+    var used = 0
+    var i = 0
+    while (i < full.length) {
+        val next = full.offsetByCodePoints(i, 1)
+        used += enc(full.substring(i, next)).length
+        if (used > room) break
+        i = next
+    }
+    return full.substring(0, i)
+}
 
 /** RFC 3986 escaping for a mailto part: spaces as %20, newlines as %0A (URLEncoder's + would arrive as plus signs). */
 private fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20").replace("%0D%0A", "%0A")

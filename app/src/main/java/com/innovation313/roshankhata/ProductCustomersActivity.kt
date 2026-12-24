@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
  * within a minute is what gets that number restricted, and the owner's
  * WhatsApp is their shop. The list is the work; pressing send stays theirs.
  *
- * The message names what they actually bought and when. A shopkeeper who
+ * The message names the customer and what they actually bought. A shopkeeper who
  * writes "the urea you took last October is in again" is doing business; the
  * same shopkeeper sending "GREAT OFFER" to eleven hundred people is doing
  * something else, and the app should not make the second one easier.

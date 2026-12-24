@@ -73,14 +73,14 @@ object PosterMotion {
 
     /** Draw [spec] at [t] seconds on [c], already in poster pixels. */
     fun draw(c: Canvas, spec: Spec, t: Float, cache: Cache) {
-        spec.aurora?.let { aurora(c, it, t) }
-        spec.fireworks?.let { fireworks(c, it, t) }
+        spec.aurora?.let { aurora(c, it, t, cache) }
+        spec.fireworks?.let { fireworks(c, it, t, cache) }
         spec.flag?.let { flag(c, it, t, cache) }
         spec.neon?.let { neon(c, it, t, cache) }
-        spec.embers?.let { embers(c, it, t) }
-        if (spec.stars.isNotEmpty()) stars(c, spec.stars, t)
-        spec.glint?.let { glint(c, it, t) }
-        if (spec.confetti) confetti(c, t)
+        spec.embers?.let { embers(c, it, t, cache) }
+        if (spec.stars.isNotEmpty()) stars(c, spec.stars, t, cache)
+        spec.glint?.let { glint(c, it, t, cache) }
+        if (spec.confetti) confetti(c, t, cache)
     }
 
     /** A steady pseudo-random number in 0..1 for piece [i], kind [k]: the same every frame. */
@@ -90,11 +90,10 @@ object PosterMotion {
         return ((x xor (x ushr 16)) and 0xFFFF) / 65535f
     }
 
-    private val piece = Paint(Paint.ANTI_ALIAS_FLAG)
     private val CONFETTI = intArrayOf(0xFFF3CF6A.toInt(), 0xFFFFF4D0.toInt(), 0xFFFFFFFF.toInt(), 0xFFE2B44C.toInt(), 0xFFFF8A80.toInt())
 
     /** Forty pieces of paper falling, turning and drifting, each on its own course. */
-    private fun confetti(c: Canvas, t: Float) {
+    private fun confetti(c: Canvas, t: Float, cache: Cache) {
         for (i in 0 until 40) {
             val speed = 140f + 220f * rnd(i, 1)
             val y = ((rnd(i, 2) * (PosterKit.H + 200f) + t * speed) % (PosterKit.H + 200f)) - 100f
@@ -103,15 +102,13 @@ object PosterMotion {
             val w = 10f + 10f * rnd(i, 7)
             // Turning about its own long axis: the paper narrows and widens.
             val h = (18f + 10f * rnd(i, 8)) * abs(cos((t * (1.5f + rnd(i, 9)) + i) * PI).toFloat()).coerceAtLeast(0.15f)
-            piece.color = CONFETTI[i % CONFETTI.size]
-            c.save(); c.rotate(spin, x, y); c.drawRect(x - w / 2, y - h / 2, x + w / 2, y + h / 2, piece); c.restore()
+            cache.piece.color = CONFETTI[i % CONFETTI.size]
+            c.save(); c.rotate(spin, x, y); c.drawRect(x - w / 2, y - h / 2, x + w / 2, y + h / 2, cache.piece); c.restore()
         }
     }
 
-    private val ember = Paint(Paint.ANTI_ALIAS_FLAG)
-
     /** Thirty golden motes rising slowly, swaying, glowing brighter then fading near the top. */
-    private fun embers(c: Canvas, area: RectF, t: Float) {
+    private fun embers(c: Canvas, area: RectF, t: Float, cache: Cache) {
         for (i in 0 until 30) {
             val speed = 40f + 60f * rnd(i, 1)
             val f = ((rnd(i, 2) * area.height() + t * speed) % area.height()) / area.height()
@@ -119,33 +116,32 @@ object PosterMotion {
             val x = area.left + rnd(i, 3) * area.width() + 18f * sin((t * 0.5f + rnd(i, 4) * 6f) * 2 * PI).toFloat()
             val r = 2.5f + 3.5f * rnd(i, 5)
             val life = sin(f * PI).toFloat()
-            ember.shader = RadialGradient(x, y, r * 3f, intArrayOf(0xFFFFE9A8.toInt(), 0x00F3CF6A), null, Shader.TileMode.CLAMP)
-            ember.alpha = (220 * life).toInt().coerceIn(0, 255)
-            c.drawCircle(x, y, r * 3f, ember)
+            cache.ember.shader = RadialGradient(x, y, r * 3f, intArrayOf(0xFFFFE9A8.toInt(), 0x00F3CF6A), null, Shader.TileMode.CLAMP)
+            cache.ember.alpha = (220 * life).toInt().coerceIn(0, 255)
+            c.drawCircle(x, y, r * 3f, cache.ember)
         }
     }
 
-    private val spark = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val FIRE = intArrayOf(0xFFFFFFFF.toInt(), 0xFF9EF0B8.toInt(), 0xFFF3CF6A.toInt())
 
     /** Bursts in turn, each 1.6 s: sparks fly out, slow, fall a little and fade. */
-    private fun fireworks(c: Canvas, fw: Fireworks, t: Float) {
+    private fun fireworks(c: Canvas, fw: Fireworks, t: Float, cache: Cache) {
         val cycle = 1.6f
         for ((k, p) in fw.at.withIndex()) {
             val local = (t - k * 0.55f) % (cycle * fw.at.size.coerceAtLeast(1) * 0.75f)
             if (local < 0f || local > cycle) continue
             val f = local / cycle
             val reach = 150f * (1f - (1f - f) * (1f - f))
-            spark.color = FIRE[k % FIRE.size]
-            spark.alpha = (255 * (1f - f)).toInt()
-            spark.strokeWidth = 5f
+            cache.spark.color = FIRE[k % FIRE.size]
+            cache.spark.alpha = (255 * (1f - f)).toInt()
+            cache.spark.strokeWidth = 5f
             for (i in 0 until 16) {
                 val a = 2 * PI * i / 16 + k
                 val x0 = p.x + (reach * 0.55f * cos(a)).toFloat()
                 val y0 = p.y + (reach * 0.55f * sin(a)).toFloat() + 40f * f * f
                 val x1 = p.x + (reach * cos(a)).toFloat()
                 val y1 = p.y + (reach * sin(a)).toFloat() + 60f * f * f
-                c.drawLine(x0, y0, x1, y1, spark)
+                c.drawLine(x0, y0, x1, y1, cache.spark)
             }
         }
     }
@@ -183,28 +179,24 @@ object PosterMotion {
         c.drawBitmapMesh(cloth, cols, rows, verts, 0, colours, 0, null)
     }
 
-    private val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFF4D0.toInt() }
-
-    private fun stars(c: Canvas, stars: List<Star>, t: Float) {
+    private fun stars(c: Canvas, stars: List<Star>, t: Float, cache: Cache) {
         for ((i, s) in stars.withIndex()) {
             val period = 2.2f + (i % 5) * 0.45f
             val k = 0.5f + 0.5f * sin((t / period + i * 0.37f) * 2 * PI).toFloat()
-            starPaint.alpha = (60 + 195 * k).toInt()
-            c.drawCircle(s.x, s.y, s.r * (0.8f + 0.5f * k), starPaint)
+            cache.starPaint.alpha = (60 + 195 * k).toInt()
+            c.drawCircle(s.x, s.y, s.r * (0.8f + 0.5f * k), cache.starPaint)
             if (k > 0.75f) {
                 // A brief four-point sparkle at the brightest moment.
                 val len = s.r * 5f * (k - 0.75f) * 4f
-                starPaint.strokeWidth = s.r * 0.45f
-                c.drawLine(s.x - len, s.y, s.x + len, s.y, starPaint)
-                c.drawLine(s.x, s.y - len, s.x, s.y + len, starPaint)
+                cache.starPaint.strokeWidth = s.r * 0.45f
+                c.drawLine(s.x - len, s.y, s.x + len, s.y, cache.starPaint)
+                c.drawLine(s.x, s.y - len, s.x, s.y + len, cache.starPaint)
             }
         }
     }
 
-    private val glintPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
-
     /** Every 4.5 s a band of light crosses the lettering in 1.3 s. */
-    private fun glint(c: Canvas, g: Glint, t: Float) {
+    private fun glint(c: Canvas, g: Glint, t: Float, cache: Cache) {
         val cycle = 4.5f
         val run = 1.3f
         val at = t % cycle
@@ -225,14 +217,23 @@ object PosterMotion {
             p.shader = keep
             return
         }
-        glintPaint.set(g.paint)
-        glintPaint.clearShadowLayer()
-        glintPaint.shader = band
-        c.drawText(g.text, g.x, g.y, glintPaint)
+        cache.glintPaint.set(g.paint)
+        cache.glintPaint.clearShadowLayer()
+        cache.glintPaint.shader = band
+        c.drawText(g.text, g.x, g.y, cache.glintPaint)
     }
 
-    /** Pre-drawn glows, made once per spec (blur is costly to draw every frame). */
+    /**
+     * What one place that draws the motion keeps: pre-drawn glows, made once per spec (blur is costly to draw every frame),
+     * and its own brushes (BC-3272: one set for the whole app was changed by the live preview and the video at once).
+     */
     class Cache {
+        internal val piece = Paint(Paint.ANTI_ALIAS_FLAG)
+        internal val ember = Paint(Paint.ANTI_ALIAS_FLAG)
+        internal val spark = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+        internal val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFF4D0.toInt() }
+        internal val glintPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+        internal val blob = Paint(Paint.ANTI_ALIAS_FLAG)
         var neonGlow: Bitmap? = null
         var neonFor: Neon? = null
         var flag: Bitmap? = null
@@ -279,8 +280,6 @@ object PosterMotion {
         c.drawBitmap(src, null, dst, p)
     }
 
-    private val blob = Paint(Paint.ANTI_ALIAS_FLAG)
-
     @Suppress("DEPRECATION")
     private fun clipOut(c: Canvas, r: RectF) {
         if (android.os.Build.VERSION.SDK_INT >= 26) c.clipOutRect(r)
@@ -288,7 +287,7 @@ object PosterMotion {
     }
 
     /** Three slow lights drifting behind the glass. */
-    private fun aurora(c: Canvas, a: Aurora, t: Float) {
+    private fun aurora(c: Canvas, a: Aurora, t: Float, cache: Cache) {
         c.save()
         for (r in a.keepClear) clipOut(c, r)
         val centres = listOf(
@@ -300,8 +299,8 @@ object PosterMotion {
             val col = a.colours[i % a.colours.size]
             val alpha = (0x38 * (0.6f + 0.4f * abs(sin(t * 2 * PI / (9 + i * 3)).toFloat()))).toInt()
             val from = (col and 0x00FFFFFF) or (alpha shl 24)
-            blob.shader = RadialGradient(ctr.first, ctr.second, ctr.third, from, col and 0x00FFFFFF, Shader.TileMode.CLAMP)
-            c.drawCircle(ctr.first, ctr.second, ctr.third, blob)
+            cache.blob.shader = RadialGradient(ctr.first, ctr.second, ctr.third, from, col and 0x00FFFFFF, Shader.TileMode.CLAMP)
+            c.drawCircle(ctr.first, ctr.second, ctr.third, cache.blob)
         }
         c.restore()
     }

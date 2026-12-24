@@ -507,4 +507,74 @@ class CustomerLinkTest {
         assertEquals(CustomerLink.Result.Done(1, 0), d.flushWith(server, newPhone))
         assertFalse(server.calls.last().has("claim"))
     }
+
+    @Test
+    fun `the page follows the shop's new currency and name, and mends one written before this was so`() = book { d, _ ->
+        val ali = d.insertParty(Party(name = "Sajid"))
+        d.insertEntryNumbered(LedgerEntry(partyId = ali, amount = 540.0, isGiven = true, entryNumber = ""))
+        val uid = d.getParty(ali)!!.uid!!
+        val server = Server(); val notes = Notes()
+        val link = CustomerLink.create(d, uid, look)
+        fun page() = JSONObject(CustomerLink.open(link, server.pages.getValue(link.id))!!)
+        suspend fun send(l: CustomerLink.Look, key: String? = null, n: Notes = notes) = CustomerLink.flush(d, n, "khata.db", l, key, http = server, root = root, now = 1_000_000L)
+        // The book says "Rs" from the first link; this device's profile says AED since: the first send mends it.
+        send(look.copy(currency = "AED"))
+        assertEquals("AED", page().getString("c"))
+        // Renamed: every page goes again. The same look: nothing goes.
+        assertEquals(CustomerLink.Result.Done(1, 0), send(look.copy(currency = "AED", title = "Noor and Sons")))
+        assertEquals("Noor and Sons", page().getString("s"))
+        assertEquals(CustomerLink.Result.Idle, send(look.copy(currency = "AED", title = "Noor and Sons")))
+        // A background send knows no language, and an unreadable profile no name: neither changes the page.
+        assertEquals(CustomerLink.Result.Idle, send(CustomerLink.Look(null, "AED", "")))
+        // The app's language changed here: the page's words follow.
+        send(CustomerLink.Look("Noor and Sons", "AED", "en"))
+        assertEquals("en", page().getString("l"))
+    }
+
+    @Test
+    fun `two devices whose own names differ do not write over each other's look`() = book { d, _ ->
+        val uid = d.getParty(d.insertParty(Party(name = "Sajid")))!!.uid!!
+        val server = Server(); val phone = Notes(); val pc = Notes()
+        val key = "ab".repeat(32)
+        CustomerLink.create(d, uid, look, key)
+        val other = look.copy(title = "Office PC", currency = "$")
+        repeat(3) {
+            CustomerLink.flush(d, phone, "khata.db", look, key, http = server, root = root, now = 1_000_000L)
+            CustomerLink.flush(d, pc, "khata.db", other, key, http = server, root = root, now = 1_000_000L)
+        }
+        assertEquals("Noor Traders", d.settingValue(CustomerLink.TITLE))
+        assertEquals("Rs", d.settingValue(CustomerLink.MONEY))
+        // A change made on one of them is taken.
+        CustomerLink.flush(d, pc, "khata.db", other.copy(currency = "AED"), key, http = server, root = root, now = 1_000_000L)
+        assertEquals("AED", d.settingValue(CustomerLink.MONEY))
+        CustomerLink.flush(d, phone, "khata.db", look, key, http = server, root = root, now = 1_000_000L)
+        assertEquals("AED", d.settingValue(CustomerLink.MONEY))
+    }
+
+    @Test
+    fun `two records of one customer merged, the link he holds goes on showing his account`() = book { d, _ ->
+        suspend fun who(name: String, owes: Double): Long = d.insertParty(Party(name = name)).also {
+            d.insertEntryNumbered(LedgerEntry(partyId = it, amount = owes, isGiven = true, entryNumber = ""))
+        }
+        val one = who("Sajid", 100.0); val two = who("Sajid K", 40.0)
+        val uid1 = d.getParty(one)!!.uid!!; val uid2 = d.getParty(two)!!.uid!!
+        val server = Server(); val notes = Notes()
+        fun balance(l: CustomerLink.Link) = JSONObject(CustomerLink.open(l, server.pages.getValue(l.id))!!).let { if (it.has("z")) null else it.getDouble("b") }
+        val his = CustomerLink.create(d, uid1, look)
+        d.flushWith(server, notes)
+        d.mergeParties(listOf(one), two)
+        assertEquals("the kept record has the link now", his, CustomerLink.linkOf(d, uid2))
+        d.flushWith(server, notes)
+        assertEquals(140.0, balance(his)!!, 0.001)
+        // Both had one: each shows the one account left, and stopping it stops both.
+        val three = who("Sajid Khan", 60.0)
+        val third = CustomerLink.create(d, d.getParty(three)!!.uid!!, look)
+        d.mergeParties(listOf(two), three)
+        d.flushWith(server, notes)
+        assertEquals(200.0, balance(his)!!, 0.001)
+        assertEquals(200.0, balance(third)!!, 0.001)
+        CustomerLink.remove(d, d.getParty(three)!!.uid!!, notes)
+        d.flushWith(server, notes)
+        assertTrue(server.pages.isEmpty())
+    }
 }

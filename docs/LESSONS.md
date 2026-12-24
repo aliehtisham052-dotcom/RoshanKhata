@@ -151,6 +151,8 @@ running list is in CLAUDE.md ("Conventions, learned the hard way"); this file is
   while the row's moment plays, reset every animated part in bind, and let the list move on afterwards.
 - **Letter spacing breaks joined scripts.** Urdu, Arabic and the headline of Hindi and Bengali come apart when
   spaced: spaced capitals only for Latin letters.
+  The phone's own text drawing already leaves these scripts unspaced (Android 6 on: minikin's isScriptOkForLetterspacing), so
+  a letterSpacing in a phone layout or style is no fault there (checked 23 Dec 2026, R5b-01). The computer's drawing is not so kind.
 - **Animate on a change of answer, not on every keystroke.** A difference typed digit by digit redraws its mark
   only when it changes from short to matches to over.
 - **Report counts the engine really has.** "Changes waiting" is the log not yet acknowledged; "page 2 of 5" is the

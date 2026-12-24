@@ -344,6 +344,20 @@ class LiveCloudTest {
     }
 
     @Test
+    fun `a parcel sent while the phone's clock ran two years ahead is still sent again once the clock is right`() = runBlocking {
+        // BC-3011: "sent at" stood two years ahead, so the wait for the next sending never ended, with "Live" shown.
+        phone.khataDao().insertParty(Party(name = "Waiting"))
+        val right = clock + 1000
+        val ahead = right + 730L * 24 * 3_600_000
+        assertTrue(LiveCloud.round(phone.syncSql(), relay, "https://relay.test", ahead) { false } is LiveCloud.Result.Done)
+        val first = relay.seq
+        LiveCloud.round(phone.syncSql(), relay, "https://relay.test", right) { false }
+        assertEquals("sent again at the first round under the right clock", first + 1, relay.seq)
+        repeat(4) { LiveCloud.round(phone.syncSql(), relay, "https://relay.test", right + (it + 1) * 15_000L) { false } }
+        assertEquals("and then waits as always", first + 1, relay.seq)
+    }
+
+    @Test
     fun `a computer whose pointer went back is caught up, not asked for ever`() = runBlocking {
         // The phone's line reaches the computer, but the computer's word that it read it has not come back yet,
         // so the phone still keeps the line.

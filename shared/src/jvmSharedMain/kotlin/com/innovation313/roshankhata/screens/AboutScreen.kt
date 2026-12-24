@@ -21,6 +21,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -121,15 +125,21 @@ fun AboutScreen(
         // A tap opens a letter to it (RK-221); held, it can still be selected and copied, which is what is left on a device
         // with no mail app, where opening it is refused.
         val links = LocalUriHandler.current
+        // Said under it when there is no mail app (23 Dec 2026, R5a-39): the tap did nothing and said nothing.
+        var noMail by remember { mutableStateOf(false) }
         SelectionContainer {
             Text(
                 supportEmail,
                 Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp).heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) { runCatching { links.openUri("mailto:$supportEmail") } }
+                    .clickable(role = Role.Button) { noMail = runCatching { links.openUri("mailto:$supportEmail") }.isFailure }
                     .wrapContentHeight().testTag("aboutEmail"),
                 color = c.brandGreenText, fontSize = 13.sp, textAlign = TextAlign.Center
             )
         }
+        if (noMail) Text(
+            word(W.report_no_email), Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("aboutNoMail"),
+            color = c.inkSoft, fontSize = 13.sp, textAlign = TextAlign.Center
+        )
         if (onLicences != null) Text(
             word(W.licences_title),
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLicences)

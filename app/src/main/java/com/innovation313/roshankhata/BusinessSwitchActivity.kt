@@ -169,7 +169,9 @@ class BusinessSwitchActivity : BaseActivity() {
             if (Businesses.canDelete(this, b.id)) ChoiceSheet.delete(getString(R.string.business_delete)) else null
         )
         ChoiceSheet.show(this, display, choices) { which ->
-            if (which == 0) promptRename(b.id, display) else promptDelete(b, display)
+            // The shop's own name or an empty box (23 Dec 2026, R5a-02): the app's name, offered for a shop that has none, was one
+            // tap from being the seller on its invoices.
+            if (which == 0) promptRename(b.id, Businesses.displayName(this, b)) else promptDelete(b, display)
         }
     }
 
@@ -219,7 +221,9 @@ class BusinessSwitchActivity : BaseActivity() {
             word = display
         ) { dialog ->
             // Disabled at once: file deletion is disk work done off the main thread below, and a
-            // second tap mid-delete must not start a second one.
+            // second tap mid-delete must not start a second one. Said and locked (23 Dec 2026, R5a-01): Cancel pressed while
+            // the sharing was being taken back closed the question, and the shop was deleted seconds later.
+            com.innovation313.roshankhata.ui.TypeToConfirm.working(dialog, R.string.deleting_now)
             endSharingThenDelete(business, display, dialog)
         }
     }
@@ -228,28 +232,31 @@ class BusinessSwitchActivity : BaseActivity() {
      * What the shop put in other hands is taken back first, and said when it could not be (22 Dec 2026, H7-08), as Erase all
      * does: deleted without internet, an heir's copy and the customers' pages stayed online with no book left to stop them.
      */
-    private fun endSharingThenDelete(business: Businesses.Business, display: String, dialog: android.content.DialogInterface) {
+    private fun endSharingThenDelete(business: Businesses.Business, display: String, dialog: androidx.appcompat.app.AlertDialog, before: Businesses.SharingEnd? = null) {
         lifecycleScope.launch {
-            val ended = withContext(Dispatchers.IO) { Businesses.endSharingOf(applicationContext, business) }
-            if (isFinishing || isDestroyed) return@launch
-            if (ended) { deleteNow(business, display, dialog); return@launch }
+            val end = withContext(Dispatchers.IO) { Businesses.endSharingOf(applicationContext, business).after(before) }
+            // The question closed meanwhile, whatever closed it, is a no.
+            if (isFinishing || isDestroyed || !dialog.isShowing) return@launch
+            if (end.left.isEmpty()) { deleteNow(business, display, dialog); return@launch }
             MaterialAlertDialogBuilder(this@BusinessSwitchActivity)
                 .setTitle(getString(R.string.business_delete_confirm_title, display))
-                .setMessage(getString(R.string.erase_sharing_left, display))
+                .setMessage(com.innovation313.roshankhata.ui.SharingWords.left(this@BusinessSwitchActivity, end))
                 .setCancelable(false)
-                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenDelete(business, display, dialog) }
+                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenDelete(business, display, dialog, end) }
                 .setPositiveButton(R.string.delete) { _, _ -> deleteNow(business, display, dialog) }
                 .setNeutralButton(R.string.cancel) { _, _ -> dialog.dismiss() }
                 .show()
         }
     }
 
-    private fun deleteNow(business: Businesses.Business, display: String, dialog: android.content.DialogInterface) {
+    private fun deleteNow(business: Businesses.Business, display: String, dialog: androidx.appcompat.app.AlertDialog) {
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                Businesses.delete(this@BusinessSwitchActivity, business.id)
+            val failure = withContext(Dispatchers.IO) {
+                runCatching { Businesses.delete(this@BusinessSwitchActivity, business.id, sharingAsked = true) }.exceptionOrNull()
             }
-            Toast.makeText(
+            // Not done is said, and the shop is still in the list to try again.
+            if (failure != null) com.innovation313.roshankhata.data.AppFailures.report(failure)
+            else Toast.makeText(
                 this@BusinessSwitchActivity,
                 getString(R.string.business_delete_done, display),
                 Toast.LENGTH_SHORT

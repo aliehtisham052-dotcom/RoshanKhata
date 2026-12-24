@@ -20,9 +20,9 @@ class PosterLongTextTest {
 
     /** S-10 (BC-2589): the drawing knew, the page never said. */
     @Test fun `the page says when the message was cut`() {
-        assertTrue(DeskSource.of("poster/PosterDraw.kt").contains("to page.messageCut"))
+        assertTrue(DeskSource.of("poster/PosterDraw.kt").contains("page.messageCut, page.titleCut, page.addressCut"))
         val pane = DeskSource.of("PosterPane.kt")
-        assertTrue(pane.contains("messageCut = cut"))
+        assertTrue(pane.contains("messageCut = d.messageCut; titleCut = d.titleCut; addressCut = d.addressCut"))
         assertTrue(pane.contains("if (messageCut) StatusText(word(W.poster_message_cut), bad = true)"))
     }
 

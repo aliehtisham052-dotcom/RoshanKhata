@@ -7,7 +7,7 @@ import org.junit.Test
 class EraseSharingToldTest {
     @Test fun `the erase waits for the answer`() {
         val erase = AppSource.body(AppSource.text("BackupActivity.kt"), "private fun endSharingThenErase(")
-        assertTrue(AppSource.inOrder(erase, "Businesses.endSharingEverywhere(", "if (left.isEmpty()) {", "R.string.erase_sharing_left", "R.string.try_again", "R.string.erase_all_button"))
+        assertTrue(AppSource.inOrder(erase, "Businesses.endSharingEverywhere(", "if (end.left.isEmpty()) {", "SharingWords.left(", "R.string.try_again", "R.string.erase_all_button"))
     }
 
     @Test fun `what is left is told, not swallowed`() {

@@ -78,11 +78,11 @@ fun ImportPreviewDialog(
                 }
                 // Two figures, never one net (25 Oct 2026, the audit): what comes in to collect and what
                 // comes in owed out, each with its side, so flipping the file's sign shows on screen.
-                Text(plural(WP.customer_count, rows.size, rows.size), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(plural(if (rows.isNotEmpty() && rows.all { it.isCustomer == false }) WP.supplier_count else WP.customer_count, rows.size, rows.size), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 // Two lines where one does not hold them (RK-277).
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(word(W.you_will_get) + "  " + Format.money(rows.filter { it.balance > 0 }.sumOf { it.balance }), color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text(word(W.you_will_give) + "  " + Format.money(rows.filter { it.balance < 0 }.sumOf { -it.balance }), color = c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(word(W.you_will_get) + "  " + Format.moneyLtr(rows.filter { it.balance > 0 }.sumOf { it.balance }), color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(word(W.you_will_give) + "  " + Format.moneyLtr(rows.filter { it.balance < 0 }.sumOf { -it.balance }), color = c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
                 // Which column was taken as the balance (H2-01, H2-02): said first, so a wrong one is seen before anything is written.
                 read?.let { r ->
@@ -98,7 +98,7 @@ fun ImportPreviewDialog(
                 incoming?.let { left ->
                     val twice = left.twice
                     if (twice.isNotEmpty()) {
-                        Text(word(W.import_twice, twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.ltr(Format.money(kotlin.math.abs(it.balance))) }), color = c.owedToMe, fontSize = 13.sp)
+                        Text(word(W.import_twice, twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.moneyLtr(kotlin.math.abs(it.balance)) }), color = c.owedToMe, fontSize = 13.sp)
                         if (twice.size > 5) Text(word(W.showing_some, 5, twice.size), color = c.textMuted, fontSize = 12.sp)
                     }
                     if (left.sameName > 0) Text(word(W.import_same_name, left.sameName), color = c.ink, fontSize = 13.sp)

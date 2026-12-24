@@ -99,9 +99,14 @@ object PhoneSync {
         // Only the newest is kept (R41, 23 Oct 2026: five whole books, PIN hashes included, stayed for
         // ever); it goes too once the owner has answered its question (forgetIncoming).
         dir.listFiles { f -> f.name.startsWith(INCOMING_PREFIX) && f.name.endsWith(".txt") }
-            ?.sortedByDescending { it.name }?.drop(1)?.forEach { it.delete() }
+            ?.sortedByDescending { it.name }?.drop(1)
+            // A big one is read again from its file when its question is answered (R3b-35): it goes at the next opening.
+            ?.filter { it.length() <= com.innovation313.roshankhata.data.BackupCodec.pagedFromBytes }?.forEach { it.delete() }
         return file
     }
+
+    /** A half-way book of any road between the devices (rk-phone-, rk-pair-, rk-give-, rk-pull-). */
+    private fun isPart(name: String): Boolean = name.startsWith("rk-") && name.endsWith(".part")
 
     private const val INCOMING_PREFIX = "RoshanKhata_FromPhone_"
 
@@ -128,9 +133,12 @@ object PhoneSync {
     fun clearIncoming(home: File) {
         runCatching {
             File(home, "from-phone").listFiles { f ->
-                f.isFile && f.name.startsWith(INCOMING_PREFIX) && (f.name.endsWith(".txt") || f.name.endsWith(".txt.tmp"))
+                f.isFile && (f.name.startsWith(INCOMING_PREFIX) && f.name.substringAfter(".txt", "?") in listOf("", ".tmp", ".bak") || isPart(f.name))
             }?.forEach { runCatching { it.delete() } }
         }
+        // A pairing's book and one given or pulled, each whole and in plain text with the PIN hashes, were removed only by
+        // the run that made them: a power cut left them for good (24 Dec 2026, BC-3493).
+        runCatching { File(home, "to-phone").listFiles { f -> f.isFile && isPart(f.name) }?.forEach { runCatching { it.delete() } } }
     }
 }
 

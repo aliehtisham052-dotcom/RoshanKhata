@@ -494,6 +494,16 @@ export class Daakiya extends DurableObject<Env> {
   }
 
   /** M1: a book grows once a device acknowledges a parcel that another device sent (read before the taken ones go). */
+  /**
+   * The highest number of the parcels held here: a device may acknowledge no further (24 Dec 2026, BC-3482). One that
+   * still owed "up to 500" to a box forgotten since made the new one, whose numbers begin again, drop parcels 1.. before
+   * they were handed out and count every later one up to 500 as taken. web/relay and supabase hold the same rule. (One
+   * already pruned needs no acknowledgement any more, so the figure may fall behind the last number given.)
+   */
+  private lastSeq(): number {
+    return this.sql.exec<{ s: number | null }>(`SELECT MAX(seq) AS s FROM parcels`).one().s ?? 0;
+  }
+
   private growOnAck(device: string, upTo: number): void {
     if (this.meta("grown") !== "0") return;
     if (this.sql.exec(`SELECT 1 FROM parcels WHERE seq <= ? AND sender != ? LIMIT 1`, upTo, device).toArray().length > 0) this.setMeta("grown", "1");
@@ -902,8 +912,9 @@ export class Daakiya extends DurableObject<Env> {
     const no = (status: number, why: string) => ({ body: { ok: false, why }, status });
     const after = Math.max(0, Number(o.after ?? 0) || 0);
     if (o.upTo != null) {
-      const upTo = Number(o.upTo);
-      if (!Number.isFinite(upTo) || upTo < 0) return no(400, "bad-ack");
+      const said = Number(o.upTo);
+      if (!Number.isFinite(said) || said < 0) return no(400, "bad-ack");
+      const upTo = Math.min(said, this.lastSeq());
       this.growOnAck(device, upTo);
       this.sql.exec(`UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?`, upTo, device);
       this.pruneTaken();
@@ -984,8 +995,9 @@ export class Daakiya extends DurableObject<Env> {
 
   private async ack(request: Request, device: string, now: number): Promise<Response> {
     const o = (await request.json().catch(() => null)) as { upTo?: number } | null;
-    const upTo = Number(o?.upTo ?? NaN);
-    if (!Number.isFinite(upTo) || upTo < 0) return refuse(400, "bad-ack");
+    const said = Number(o?.upTo ?? NaN);
+    if (!Number.isFinite(said) || said < 0) return refuse(400, "bad-ack");
+    const upTo = Math.min(said, this.lastSeq());
     this.growOnAck(device, upTo);
     this.sql.exec(`UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?`, upTo, device);
     this.touch(device, now, false);

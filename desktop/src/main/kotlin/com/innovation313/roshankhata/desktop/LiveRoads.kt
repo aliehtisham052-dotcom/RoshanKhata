@@ -74,7 +74,9 @@ fun LiveRoads(road: LiveRoad, modifier: Modifier = Modifier) {
     val said = when (road) {
         LiveRoad.WIFI -> "WiFi"
         LiveRoad.RELAY -> word(W.live_relay)
-        LiveRoad.DOWN, LiveRoad.IDLE -> word(W.live_why_unreachable)
+        LiveRoad.DOWN -> word(W.live_why_unreachable)
+        // Nothing asked yet, or no road in use: no failure (R3b-36).
+        LiveRoad.IDLE -> word(W.live_device_never)
     }
     androidx.compose.foundation.layout.Column(modifier.fillMaxWidth()) {
     Canvas(Modifier.fillMaxWidth().height(80.dp).semantics { contentDescription = said }) {

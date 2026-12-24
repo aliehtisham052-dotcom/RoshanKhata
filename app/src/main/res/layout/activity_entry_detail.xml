@@ -212,12 +212,6 @@
                         </TableRow>
                     </TableLayout>
 
-                    <!--
-                      The bill this entry came from. Below the figures rather
-                      than beside them: it is evidence for the numbers above,
-                      and it is the thing the owner scrolls to when a customer
-                      disputes one.
-                    -->
                     <!-- The customer's signature (6 Oct): part of the card, so the
                          shared picture and the printed receipt carry it. -->
                     <LinearLayout

@@ -100,8 +100,8 @@ enum class ShopCountry(
      */
     val oic: Boolean get() = this in OIC_MEMBERS
 
-    /** Gold and silver are quoted by the tola in Pakistan, India and Bangladesh; by the gram elsewhere. */
-    val tola: Boolean get() = this == PAKISTAN || this == INDIA || this == BANGLADESH || this == AFGHANISTAN
+    /** Gold and silver are quoted by the tola in Pakistan, India, Bangladesh, Afghanistan and Nepal; by the gram elsewhere. */
+    val tola: Boolean get() = this == PAKISTAN || this == INDIA || this == BANGLADESH || this == AFGHANISTAN || this == NEPAL
 
     /** The country's own name, in the app's language, from the JDK's locale data. */
     fun displayName(locale: Locale): String =

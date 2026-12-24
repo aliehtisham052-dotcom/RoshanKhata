@@ -27,7 +27,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -57,8 +56,8 @@ import com.innovation313.roshankhata.data.HudhudChirp
 import com.innovation313.roshankhata.data.HudhudGate
 import com.innovation313.roshankhata.data.HudhudReply
 import com.innovation313.roshankhata.data.HudhudListen
-import com.innovation313.roshankhata.data.HudhudMotion
-import com.innovation313.roshankhata.data.HudhudPose
+import com.innovation313.roshankhata.data.HudhudActChoice
+import com.innovation313.roshankhata.data.HudhudActing
 import com.innovation313.roshankhata.data.HudhudVoiceMode
 import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.KhataDatabase
@@ -82,7 +81,7 @@ import kotlin.coroutines.resume
 
 /**
  * Hudhud's sheet (12 Nov 2026): the shop's assistant, opened from his bar on Home (and from Insights' microphone,
- * the one other place a question was asked by voice: one way in, NN/g). He stands at the top in the pose of what he
+ * the one other place a question was asked by voice: one way in, NN/g). He stands at the top and acts what he
  * is doing — listening, thinking, speaking, glad, or concerned — beside his name; under him, what he understood, then
  * his answer on a card with the one screen it comes from; the questions he knows as chips; a box and a microphone.
  *
@@ -97,11 +96,12 @@ import kotlin.coroutines.resume
  *    the screen is his again: an answer ready the moment the voice-search box closed was said into its closing and
  *    lost ([sayWhenHere]). No amount is said aloud while Home's balance is hidden (a customer may be standing at the
  *    counter), nor a phone or account number.
- *  - He has one perch and one pose for what he is doing, decided in [Ui.refresh] alone ([HudhudPose], 22 Dec 2026). A tap on him is
- *    answered by a small hop and the finger's own light tap; he flies, dances or jumps in his place when he is asked to ([HudhudActs]).
+ *  - He has one place, and what he does there follows the look decided in [Ui.refresh] alone ([HudhudPuppetView], wp33); with an answer
+ *    he does what belongs to it ([HudhudActChoice]: never joy over a debt, a loss or a refusal). A tap on him is answered by a small hop
+ *    and the finger's own light tap; he flies, dances or jumps in his place when he is asked to.
  *  - The sheet has one height from opening to closing ([HudhudSheetSize]); only the answer scrolls.
  *  - It belongs to the person who opened it: a lock, a sign-in or a session that ran out closes it.
- *  - With the phone's animations off he changes pose without fading, and never hops, sways or breathes.
+ *  - With the phone's animations off he stands still, looking what he means.
  *  - He listens himself ([HudhudEars], 13 Nov 2026: no voice-search box) once the microphone is allowed — on the
  *    phone itself when it has the language; without the permission, the phone's voice-search box as before
  *    (RecognizerIntent, as voice entry). Nothing is recorded or kept; the words come back as text.
@@ -118,16 +118,6 @@ object HudhudSheet {
      * ([HudhudLookDoor]) is opened by the app, not by the test, so the test cannot hold it from `open`'s answer.
      */
     internal fun current(): BottomSheetDialog? = shown?.get()?.takeIf { it.isShowing }
-
-    /** The drawing of each pose ([HudhudPose]): the same size and the same feet, so one can fade into the next. */
-    private fun drawing(pose: HudhudPose): Int = when (pose) {
-        HudhudPose.IDLE -> R.drawable.hudhud_idle
-        HudhudPose.LISTENING -> R.drawable.hudhud_listening
-        HudhudPose.THINKING -> R.drawable.hudhud_thinking
-        HudhudPose.TALKING -> R.drawable.hudhud_talking
-        HudhudPose.HAPPY -> R.drawable.hudhud_happy
-        HudhudPose.ALERT -> R.drawable.hudhud_alert
-    }
 
     /**
      * Opens the sheet, or brings back the one already open. [ask] is answered at once (the proofs, a chip from
@@ -203,8 +193,12 @@ object HudhudSheet {
         val dao by lazy { KhataDatabase.get(host).khataDao() }
         val voice = HudhudVoice(host)
         val stage: View = view.findViewById(R.id.hudStage)
-        val poseA: ImageView = view.findViewById(R.id.ivHudPoseA)
-        val poseB: ImageView = view.findViewById(R.id.ivHudPoseB)
+        /** The light he stands in and the shadow at his feet (BC-2954). */
+        val ground: HudhudGround = view.findViewById<HudhudGround>(R.id.hudGround).also { it.stage = stage }
+        val feet: HudhudFootShadow = view.findViewById<HudhudFootShadow>(R.id.hudShadow).also { it.stage = stage }
+        /** Hudhud himself: what he is doing is told him in [refresh], what he does with an answer in [show] ([HudhudActChoice]). */
+        val puppet: HudhudPuppetView = view.findViewById(R.id.hudPuppet)
+        val tvName: TextView = view.findViewById(R.id.tvHudName)
         val tvState: TextView = view.findViewById(R.id.tvHudState)
         /** The one voice indicator: the halo around the round button (listening, thinking, speaking; nothing when idle). */
         val voiceRing: HudhudVoiceRing = view.findViewById(R.id.hudVoiceRing)
@@ -242,6 +236,10 @@ object HudhudSheet {
         val btnMic: ImageButton = view.findViewById(R.id.btnHudMic)
         val btnSettings: ImageButton = view.findViewById(R.id.btnHudSettings)
         val sky: FrameLayout = view.findViewById(R.id.hudSky)
+        /** Beside him: the three buttons, and his name with the word of what he does. */
+        val head: View = view.findViewById(R.id.hudHead)
+        val names: View = view.findViewById(R.id.hudNames)
+        val moreAt: View = view.findViewById(R.id.hudMoreAt)
         /** The answer's frame (BC-2710: it cuts, the sheet does not) and the column that scrolls in it. */
         val answerFrame: View = view.findViewById(R.id.hudAnswerFrame)
         val column: LinearLayout = view.findViewById(R.id.hudColumn)
@@ -260,18 +258,11 @@ object HudhudSheet {
         // folder on the disk the first time it asks for a file, on the main thread; the file and values are the same.
         val prefs = host.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-        /** His pose now, decided in [refresh] and nowhere else, and the drawing on show (an act may hold another a moment). */
-        var pose = HudhudPose.IDLE
-        var drawn = HudhudPose.IDLE
-        var wingsHeld: Boolean? = null
-        /** What the pose is asked from besides the look: how the answer sits, the owner typing, a glad moment, a thing that did not work. */
-        var mood: AnswerCard.Mood? = null
-        var typingNow = false
-        var goodMoment = false
+        /** A thing that did not work (nothing heard, the microphone refused or busy). */
         var trouble = false
+        private var troubled = false
         /** The card he opened with: while it is on show, the chips are the day's own and his usual ones. */
         var helloCard: HudhudBook.Answer? = null
-        var front: ImageView = poseA
         var last: HudhudBook.Answer? = null
         var job: Job? = null
         var listenLauncher: ActivityResultLauncher<Intent>? = null
@@ -282,12 +273,6 @@ object HudhudSheet {
         private var chipsWait = false
         /** The places in [offered] of the chips on show. */
         private var onShow: List<Int> = emptyList()
-        /** His movements on his one perch ([HudhudActs]); his wings during an act are the glad drawing (up) and the quiet one (down). */
-        val acts = HudhudActs(stage, view.findViewById(R.id.hudShadow)) { up ->
-            wingsHeld = up
-            draw(fade = false)
-        }
-
         /**
          * A conversation (14 Nov 2026, the owner: "baar baar tap nahi, guftagu ho"): the microphone, tapped once with his
          * voice on, goes on listening by itself after each spoken answer, until the owner says enough, is silent, types,
@@ -381,6 +366,7 @@ object HudhudSheet {
         var action = Action.MIC
         /** How much of the sheet stands around the answer now ([HudhudSheetSize.level]), and the check row's height once it has stood. */
         var level = HudhudSheetSize.Level.FULL
+        private var banded = false
         var checkHigh = 0
         var keyboardWatch: ViewTreeObserver.OnGlobalLayoutListener? = null
         var closed = false
@@ -409,7 +395,7 @@ object HudhudSheet {
                 // The voice shows in the halo (HudhudVoiceRing: still with animations off); the button itself no longer
                 // swells with it — its scale is the press's alone (animator/hudhud_mic_press).
                 voiceRing.setLevel(level)
-                acts.attend(level)
+                puppet.hear(level)
             }
 
             override fun onHeard(guesses: List<String>) {
@@ -535,11 +521,8 @@ object HudhudSheet {
             host.lifecycle.addObserver(lifeWatch)
             // One person's answers never stay open for the next (BC-1612): the counter locking, a sign-in or a sign-out closes the sheet.
             removeLock = AccessUi.onLock { if (!closed) sheet.dismiss() }
-            // He faces into the sheet: the drawings look right, so they are turned in right-to-left.
-            if (view.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-                poseA.scaleX = -1f
-                poseB.scaleX = -1f
-            }
+            puppet.beak = { now -> voice.mouth.at(now) }
+            puppet.onRise = { px -> feet.lift(px) }
             showVoiceSwitch()
             btnVoice.setOnClickListener {
                 if (stopsAtTop()) { stopSpeaking(); return@setOnClickListener }
@@ -583,9 +566,6 @@ object HudhudSheet {
                     }
                     syncAction()
                     if (s.isNullOrEmpty()) return
-                    if (!typingNow) { typingNow = true; refresh() }
-                    etAsk.removeCallbacks(easeAfterTyping)
-                    etAsk.postDelayed(easeAfterTyping, EASE_AFTER_TYPING_MS)
                 }
             })
             etAsk.setOnEditorActionListener { _, action, event ->
@@ -614,8 +594,6 @@ object HudhudSheet {
                 val card = HudhudBook.intro(ctx, greet)
                 helloCard = card
                 show(card, speak = speakAllowed && voiceOn)
-                // Touched, he answers with a small hop as he arrives (13 Nov 2026, the owner; a flight until 22 Dec).
-                stage.postDelayed({ if (!closed && look.shown == HudhudVoiceMode.Phase.IDLE) acts.play(HudhudMotion.Act.LITTLE_HOP) }, ARRIVE_ACT_MS)
             } else {
                 val card = HudhudBook.hello(ctx)
                 helloCard = card
@@ -654,7 +632,6 @@ object HudhudSheet {
             focus.release()
             keyboardWatch?.let { w -> view.viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(w) }
             keyboardWatch = null
-            acts.stop()
             stopJob(LOST_SHEET_CLOSED)
             speakJob?.cancel()
             voiceJob?.cancel()
@@ -809,10 +786,11 @@ object HudhudSheet {
             // sound he makes): the microphone opens when it has ended, so it does not hear him. Only on the owner's own tap
             // (8 Dec 2026, [HudhudVoiceMode.readyCall]): a conversation listening again after his answer plays no sound —
             // the halo says it ("beeps" was part of the owner's complaint).
-            val lead = if (HudhudVoiceMode.readyCall(again, voiceOn)) HudhudChirpPlayer.play(ctx, HudhudChirp.Kind.READY) else 0
             // TalkBack says the button's new name first: the microphone waits for it, or it would hear TalkBack.
-            val wait = maxOf(if (lead > 0) lead + READY_GAP_MS else 0L, if (afterSpeech) HudhudListen.AFTER_SPEECH_MS else 0L) +
-                (if (touchReader()) READER_WAIT_MS else 0L)
+            val reader = if (touchReader()) READER_WAIT_MS else 0L
+            val spoken = if (afterSpeech) HudhudListen.AFTER_SPEECH_MS else 0L
+            val lead = if (HudhudVoiceMode.readyCall(again, voiceOn)) HudhudChirpPlayer.play(ctx, HudhudChirp.Kind.READY) { sounds -> called(sounds, spoken + reader) } else 0
+            val wait = maxOf(if (lead > 0) lead + READY_GAP_MS else 0L, spoken) + reader
             ears.start(Locale.getDefault().toLanguageTag(), wait, again)
             // What the ears say now, never "listening" by assumption (BC-794): a start that failed at once has already put the
             // microphone at rest (onTrouble), and a Stop drawn after it stood over nothing. The owner's own tap shows at once.
@@ -824,8 +802,17 @@ object HudhudSheet {
             voiceRing.setLevel(0f)
             partial = null
             heardEnd = false
-            acts.sitBack()
+            puppet.hear(0f)
             refresh()
+        }
+
+        /** His "I am listening" sounds: his beak opens with it. Or the phone would not play it: the microphone does not wait for what nobody hears, only [least] for what else it must. */
+        private fun called(sounds: Boolean, least: Long) {
+            if (closed) return
+            if (sounds) {
+                voice.mouth.call(HudhudChirp.samples(HudhudChirp.Kind.READY), HudhudChirp.SAMPLE_RATE, SystemClock.uptimeMillis())
+                puppet.speaks()
+            } else ears.hurry(least)
         }
 
         /** A screen reader that speaks what is touched (TalkBack) is on. */
@@ -872,12 +859,6 @@ object HudhudSheet {
             }
             hideStopChip()
             last?.let { settle(it.mood) }
-        }
-
-        /** While the owner types, he turns to listen; a little after the typing stops he is at ease again. */
-        private val easeAfterTyping = Runnable {
-            typingNow = false
-            if (!closed) refresh()
         }
 
         /**
@@ -1050,6 +1031,7 @@ object HudhudSheet {
             // The last answer's voice, still being got ready, is not said over the new question (BC-792).
             silence()
             trouble = false
+            puppet.think(HudhudActing.Thought.ANY)
             // The book as it is now, for this question (its card and what is said of it).
             parties.cancel()
             parties = readParties()
@@ -1070,6 +1052,8 @@ object HudhudSheet {
                     val read = withContext(Dispatchers.Default) { understand(names, products, staff) }
                     val heard = read.heard
                     val ask = read.ask
+                    // What it is about is known: he looks it up in that thing's own way; the answer never waits for him.
+                    puppet.think(HudhudActChoice.thought(ask))
                     // A shop's word that named the man, or put him first in a which-man question: marked used (at most one write a
                     // day, AliasBook.touch) on the app's own scope, off the main thread; a lost mark only brings M1-04's question sooner.
                     (read.taken ?: read.first)?.let { used ->
@@ -1129,7 +1113,7 @@ object HudhudSheet {
                 // Words he could not place are said once; the microphone does not open again by itself after them.
                 lastNotUnderstood = result.ask == Hudhud.Ask.Unknown
                 val given = withFaithOffer(result.answer)
-                show(given, speak = true, reply = result.reply)
+                show(given, speak = true, reply = result.reply, asked = result.ask)
                 tvAlias.textOrGone(result.taken?.let { com.innovation313.roshankhata.data.HudhudAliasWords.takenAs(aliasWords, it, Format::isolate) })
                 showAliasCard(result.aliasCard)
                 offerCheck(result.heard, result.ask, given, input)
@@ -1416,7 +1400,7 @@ object HudhudSheet {
         private fun settingsRefused() = HudhudBook.Answer(HudhudBook.Mood.CALM, label = ctx.getString(R.string.hudhud_settings),
             lines = listOf(ctx.getString(R.string.hudhud_limit_manager)), voice = Hudhud.VoiceChange.VOLUME)
 
-        private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null) {
+        private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null, asked: Hudhud.Ask? = null) {
             if (paceRefused(a.voice)) { show(settingsRefused(), speak); return }
             // The guide (BC-1170) is no answer to show again: "phir se" after it is still the guide, never the guide as an answer.
             if (a.voice == null && reply?.frame?.replaces != true) lastReal.keep(a, bookNow(), whoNow())
@@ -1432,8 +1416,6 @@ object HudhudSheet {
             last = a
             // Every new card is read from its top, not only an asked one (BC-2740: a card of the sheet's own opened where the last was left).
             scroll.scrollTo(0, 0)
-            mood = moodOf(a.mood)
-            goodMoment = false
             trouble = false
             // A screen reader does not read the card out while he says it.
             view.findViewById<View>(R.id.cardHud).accessibilityLiveRegion =
@@ -1488,8 +1470,8 @@ object HudhudSheet {
             showButtons(a)
             note(if (offerFor === a) R.string.hudhud_faith_offer else null)
             a.voice?.let { change(it) }
-            // One of his acts, asked for ("urr ke dikhao"): it plays in his place as the card arrives.
-            a.act?.let { move -> stage.postDelayed({ if (!closed && last === a) acts.play(acts.of(move)) }, AFTER_FIT_MS) }
+            // What he does with it, from what was asked and what the card says; one of his acts when it was asked for ("urr ke dikhao").
+            puppet.play(HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets)))
             if (speak && canSay(a)) {
                 // The words follow once the screen is his ([sayWhenHere]).
                 sayWhenHere(a)
@@ -1678,10 +1660,6 @@ object HudhudSheet {
                     refresh()
                 }
 
-                // No nod with each word (14 Nov 2026, the owner: "bolte waqt hilta rehta hai"): while he speaks he sits steady
-                // in his speaking drawing; only his breath moves.
-                override fun onWord() {}
-
                 override fun onDone() {
                     // Said to its end only when no stop of the sheet's made this "done" ([hush]) and it is still the answer.
                     val toEnd = !hushing && last === a
@@ -1729,24 +1707,10 @@ object HudhudSheet {
             drawChips()
         }
 
-        /** A tap on Hudhud (13 Nov 2026, the owner): the finger's own light tap, his glad drawing a moment and one small hop. */
+        /** A tap on Hudhud (13 Nov 2026, the owner): the finger's own light tap, and one small hop; while he listens, thinks or speaks he goes on with that. */
         private fun tapped() {
             Motion.confirm(stage)
-            gladMoment()
-            acts.play(HudhudMotion.Act.LITTLE_HOP)
-        }
-
-        /** His glad pose for a moment ([HudhudPose]); what he is doing comes before it. */
-        private fun gladMoment() {
-            goodMoment = true
-            view.removeCallbacks(gladOver)
-            view.postDelayed(gladOver, HAPPY_MS)
-            refresh()
-        }
-
-        private val gladOver = Runnable {
-            goodMoment = false
-            if (!closed) refresh()
+            if (look.shown == HudhudVoiceMode.Phase.IDLE) puppet.play(HudhudActing.Act.TAP)
         }
 
         private fun moodOf(m: HudhudBook.Mood): AnswerCard.Mood = when (m) {
@@ -1777,16 +1741,8 @@ object HudhudSheet {
                 // A card he does not say (a choice, a guess) ended the talk: one written line says how to go on, never on his greeting.
                 if (last?.quiet == true && last !== helloCard && tvNote.visibility != View.VISIBLE) note(R.string.hudhud_conversation_wait)
             }
-            if (mood == HudhudBook.Mood.GOOD) {
-                gladMoment()
-                // One small hop for the first good news of a sheet; after that the glad drawing alone.
-                if (!hopped) { hopped = true; stage.postDelayed({ if (!closed) acts.play(HudhudMotion.Act.LITTLE_HOP) }, AFTER_FIT_MS) }
-            }
             refresh()
         }
-
-        /** The good news of this sheet has had its hop. */
-        private var hopped = false
 
         private fun go(a: HudhudBook.Answer) {
             val party = a.openParty
@@ -1955,39 +1911,6 @@ object HudhudSheet {
         }
 
         // ------------------------------------------------------------------------------------- Hudhud himself
-
-        /**
-         * The drawing for his pose, or for his wings while an act holds them ([wingsHeld]). Only [refresh] and an act's wings come here: the
-         * pose has one writer.
-         */
-        private fun draw(fade: Boolean) {
-            val want = when (wingsHeld) {
-                true -> HudhudPose.HAPPY
-                false -> HudhudPose.IDLE
-                null -> pose
-            }
-            if (want == drawn) return
-            drawn = want
-            val back = if (front === poseA) poseB else poseA
-            back.setImageResource(drawing(want))
-            val fromFront = front
-            front = back
-            back.animate().cancel()
-            fromFront.animate().cancel()
-            // The new drawing is the one on top.
-            back.translationZ = 1f
-            fromFront.translationZ = 0f
-            if (!fade || !Motion.enabled(ctx)) {
-                back.alpha = 1f
-                fromFront.alpha = 0f
-                return
-            }
-            // It comes in over the old one, and the old one goes only once the new one is half there: two drawings
-            // fading through each other at the same time left him half see-through for a moment (13 Nov 2026).
-            back.alpha = 0f
-            back.animate().alpha(1f).setStartDelay(0).setDuration(POSE_MS).setInterpolator(MotionKit.STANDARD).start()
-            fromFront.animate().alpha(0f).setStartDelay(POSE_MS / 2).setDuration(POSE_MS / 2).setInterpolator(MotionKit.STANDARD).start()
-        }
 
         /** The box's own hint: while he listens, the last of what he heard, or an example before the first word. */
         private fun showHint() {
@@ -2164,6 +2087,7 @@ object HudhudSheet {
             val shown = look.shown
             if (shown != before) HudhudListen.micLog.note(now, HudhudListen.MicNote.SHOWN, shown.ordinal)
             voiceRing.show(shown, armed = ears.open || boxUp)
+            ground.show(shown)
             // The one short word of what he does (HudhudVoiceMode.status): "listening" only while the microphone really hears, "speaking" only
             // once he is heard. What a tap will do is the round button's own picture and name.
             val status = when (HudhudVoiceMode.status(shown, armed = ears.open || boxUp, heardEnd = heardEnd, sounding = sounding)) {
@@ -2181,26 +2105,28 @@ object HudhudSheet {
                 tvState.setTypeface(null, if (sounding) Typeface.BOLD else Typeface.NORMAL)
                 tvState.setCompoundDrawablesRelativeWithIntrinsicBounds(if (sounding) R.drawable.ic_hudhud_speaking else 0, 0, 0, 0)
                 ViewCompat.setStateDescription(stage, status.ifEmpty { null })
+                nameTurns()
             }
             showVoiceSwitch()
             showHint()
-            // His pose and his movement, from the same look and nowhere else (BC-1594). A microphone or a question ends an act at once.
-            pose = HudhudPose.of(shown, mood, typing = typingNow, goodMoment = goodMoment, trouble = trouble)
-            if (shown != before && (shown == HudhudVoiceMode.Phase.LISTENING || shown == HudhudVoiceMode.Phase.THINKING)) acts.interrupt()
-            draw(fade = true)
-            acts.loop(
-                when (shown) {
-                    HudhudVoiceMode.Phase.IDLE -> HudhudActs.Loop.REST
-                    HudhudVoiceMode.Phase.LISTENING -> HudhudActs.Loop.NONE
-                    HudhudVoiceMode.Phase.THINKING -> HudhudActs.Loop.LOOK
-                    HudhudVoiceMode.Phase.SPEAKING -> HudhudActs.Loop.SPEAK
-                }
-            )
-            if (resumed) acts.resume()
+            // What he does follows the same look and nothing else (BC-1594); typing leaves him as he is. A microphone or a question ends an act at once.
+            puppet.doing(HudhudActing.doingOf(shown))
+            if (sounding) puppet.speaks()
+            if (trouble && !troubled) puppet.play(HudhudActing.Act.SORRY)
+            troubled = trouble
             syncAction()
             // While he works an answer out a tap changes nothing (HudhudVoiceMode.tap's KEEP): the button says so by resting dimmed.
             btnMic.alpha = if (shown == HudhudVoiceMode.Phase.THINKING) THINKING_ALPHA else 1f
             focus.hold(HudhudVoiceMode.holdsFocus(shown, conversing, resumed, sounding))
+        }
+
+        /** Where there is no room for both ([HudhudSheetSize.turns]) his name goes while the word of what he does is there. */
+        private fun nameTurns() {
+            val one = HudhudSheetSize.turns(level, ctx.resources.configuration.fontScale)
+            val busy = !tvState.text.isNullOrEmpty()
+            // Never gone: its height is asked for while the other stands there.
+            tvName.visibility = if (one && busy) View.INVISIBLE else View.VISIBLE
+            tvState.visibility = if (one && !busy) View.INVISIBLE else View.VISIBLE
         }
 
         /** The screen went to the background ([lifeWatch]): see there. */
@@ -2226,7 +2152,6 @@ object HudhudSheet {
             }
             if (!sounding) focus.release()
             refresh()
-            acts.stop()
         }
 
         // ---------------------------------------------------------------------------------------------- the room
@@ -2259,8 +2184,8 @@ object HudhudSheet {
                 if (child === answerFrame || child === more || child === checkRow || child === choices || child.visibility == View.GONE) continue
                 fixed += if (child === sky) high(child) - child.height else high(child)
             }
-            // The sky gone takes its margin with it; counted always, so the sums do not change with the level.
-            if (sky.visibility == View.GONE) fixed += (sky.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+            val scale = ctx.resources.configuration.fontScale
+            val nameHigh = tvName.height / density
             val answer = last != null && last !== helloCard && last?.act == null
             // A question he waits on is seen whole with its answers, wherever they stand now.
             val waits = choices.visibility == View.VISIBLE
@@ -2268,9 +2193,9 @@ object HudhudSheet {
             val sheetHigh = view.height / density
             val chipsHigh = if (more.visibility == View.GONE) 0f else high(more) / density
             val next = HudhudSheetSize.level(
-                sheetHigh, fixed / density, chipsHigh, keyboardUp(), level, answer, ctx.resources.configuration.fontScale, whole
+                sheetHigh, fixed / density, chipsHigh, keyboardUp(), level, answer, scale, whole, nameHigh
             )
-            val fits = whole <= HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next)
+            val fits = whole <= HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next, scale, nameHigh)
             if (waits) {
                 // Too high even with the sky gone: the answers leave the scroll and stand under it, always in sight. Two or three men of
                 // the card's rows are named there too, with what tells them apart.
@@ -2280,23 +2205,33 @@ object HudhudSheet {
                 }
                 stand(choices, column.takeIf { fits } ?: group, after = if (fits) card else answerFrame)
             }
-            val room = HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next) - (if (waits && !fits) high(choices) / density else 0f)
+            val room = HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next, scale, nameHigh) - (if (waits && !fits) high(choices) / density else 0f)
             val tight = room < HudhudSheetSize.CHECK_ROOM_DP
             stand(checkRow, if (tight) column else group, after = if (choices.parent === (if (tight) column else group)) choices else if (tight) card else answerFrame)
-            if (next == level) return
+            if (next == level && banded) return
+            banded = true
             level = next
-            fun px(dp: Int) = (dp * density).toInt()
-            acts.stop()
-            acts.compact = next != HudhudSheetSize.Level.FULL
-            sky.visibility = if (next.skyDp == 0) View.GONE else View.VISIBLE
-            if (next.skyDp > 0) {
-                sky.layoutParams = sky.layoutParams.apply { height = px(next.skyDp) }
-                stage.layoutParams = stage.layoutParams.apply {
-                    width = px(next.birdWidthDp)
-                    height = px(next.birdHeightDp)
-                }
+            fun px(dp: Number) = (dp.toFloat() * density).toInt()
+            tvState.setLines(HudhudSheetSize.stateLines(scale))
+            nameTurns()
+            sky.layoutParams = sky.layoutParams.apply { height = px(HudhudSheetSize.band(next, scale, nameHigh)) }
+            val here = if (next.birdDp > 0) View.VISIBLE else View.GONE
+            for (v in listOf(stage, ground, feet)) v.visibility = here
+            if (next.birdDp > 0) stage.layoutParams = (stage.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                width = px(next.birdDp)
+                height = px(next.birdDp)
+                bottomMargin = px(next.groundDp)
             }
-            stand(more, if (next.chips) group else column, after = if (next.chips) tvState else column.getChildAt(column.childCount - 1))
+            // With him gone his name stands beside the buttons, not under them.
+            head.layoutParams = (head.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = px(if (next.birdDp > 0) next.birdDp + HEAD_GAP_DP else HEAD_ALONE_DP) }
+            // One over the other when they take turns, one under the other else.
+            (tvState.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (HudhudSheetSize.turns(next, scale)) -tvName.height else 0
+            names.layoutParams = (names.layoutParams as FrameLayout.LayoutParams).apply {
+                gravity = (if (next.birdDp > 0) Gravity.BOTTOM else Gravity.CENTER_VERTICAL) or Gravity.START
+                marginEnd = if (next.birdDp > 0) 0 else px(BUTTONS_WIDE_DP)
+                bottomMargin = if (next.birdDp > 0) px(4) else 0
+            }
+            stand(more, if (next.chips) group else column, after = if (next.chips) moreAt else column.getChildAt(column.childCount - 1))
             view.requestLayout()
             refresh()
         }
@@ -2320,8 +2255,10 @@ object HudhudSheet {
 
     private const val PREFS = "hudhud"
     private const val KEY_VOICE = "voice"
-    private const val POSE_MS = 160L
-    private const val HAPPY_MS = 1600L
+    /** Between him and the words, their place when he is gone, and the three buttons' width. */
+    private const val HEAD_GAP_DP = 10
+    private const val HEAD_ALONE_DP = 12
+    private const val BUTTONS_WIDE_DP = 144
     private const val KEYBOARD_AFTER_MS = 250L
     /** The round button's three jobs. */
     private enum class Action { MIC, SEND, STOP }
@@ -2354,9 +2291,4 @@ object HudhudSheet {
     private const val HEARD_TAIL = 24
     /** TalkBack's own words for the button, before the microphone opens. */
     private const val READER_WAIT_MS = 1_000L
-    private const val EASE_AFTER_TYPING_MS = 1600L
-    /** The hop he answers a tap on his face with, once the sheet has risen. */
-    private const val ARRIVE_ACT_MS = 380L
-    /** An act waits until his sky has taken its height for the new card ([Ui.fit] stops what is playing). */
-    private const val AFTER_FIT_MS = 100L
 }

@@ -53,6 +53,8 @@ class ViewerActivity : BaseActivity() {
     /** Drive account picked in this visit, waiting for the consent screen. */
     private var pendingAccount: String? = null
 
+    private companion object { const val STATE_ACCOUNT = "viewer_account" }
+
     private val pickFile = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? -> if (uri != null) loadFromFile(uri) }
@@ -63,7 +65,9 @@ class ViewerActivity : BaseActivity() {
         val account = pendingAccount
         try {
             DriveAuth.resultFromIntent(this, result.data)
-            if (account != null) chooseDriveBook(account) else setBusy(false)
+            if (account != null) chooseDriveBook(account)
+            // Allowed, but the app was closed in between and the account is not known any more: said, not left at nothing.
+            else { setBusy(false); Toast.makeText(this, R.string.viewer_load_failed, Toast.LENGTH_LONG).show() }
         } catch (e: Exception) {
             Toast.makeText(this, R.string.drive_permission_needed, Toast.LENGTH_LONG).show()
             setBusy(false)
@@ -72,6 +76,8 @@ class ViewerActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Kept over a rebuilt screen (23 Dec 2026, BC-3216): the consent screen lies over this one while the phone may be turned.
+        pendingAccount = savedInstanceState?.getString(STATE_ACCOUNT)
         setContentView(R.layout.activity_viewer)
         ScreenInsets.on(this)
 
@@ -91,6 +97,11 @@ class ViewerActivity : BaseActivity() {
         findViewById<MaterialButton>(R.id.btnViewerLeave).setOnClickListener { confirmLeave() }
 
         render()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingAccount?.let { outState.putString(STATE_ACCOUNT, it) }
     }
 
     private fun render() {
@@ -144,10 +155,12 @@ class ViewerActivity : BaseActivity() {
                     BackupImages.copyImageBytes(
                         this@ViewerActivity, KhataDatabase.get(this@ViewerActivity).khataDao()
                     )
-                }.getOrDefault(0L)
+                }.getOrNull()
             }
             setBusy(false)
-            if (bytes <= 0L) {
+            // Photos that could not be looked at are not "no photos": the copy goes without them, and says so (BC-3205).
+            if (bytes == null) Toast.makeText(this@ViewerActivity, R.string.viewer_photos_unread, Toast.LENGTH_LONG).show()
+            if (bytes == null || bytes <= 0L) {
                 shareCopy(withPhotos = false)
                 return@launch
             }

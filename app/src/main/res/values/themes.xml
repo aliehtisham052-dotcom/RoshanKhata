@@ -139,7 +139,6 @@
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
-    <!-- One tab of the All / Customers / Suppliers track (11 Oct). -->
     <!-- Backup screen buttons (13 Oct): sentence case, one height, one radius. -->
     <style name="BackupPrimaryButton" parent="Widget.MaterialComponents.Button">
         <item name="android:layout_width">match_parent</item>
@@ -301,30 +300,6 @@
         <item name="windowSplashScreenBackground">@color/page_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.RoshanKhata</item>
-    </style>
-
-    <!-- Calculator keys for the GridLayout pad -->
-    <style name="CalcCell" parent="Widget.AppCompat.Button">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">52dp</item>
-        <item name="android:layout_margin">4dp</item>
-        <item name="android:textSize">20sp</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:includeFontPadding">false</item>
-        <!--
-          MaterialButton's own padding is 16dp a side, which took 32dp out of
-          a key barely a third of the screen wide — enough that "Roman Urdu"
-          had nowhere to go and was clipped to "Roman". The label needs the
-          width more than the key needs the inset.
-        -->
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">4dp</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:insetLeft">0dp</item>
-        <item name="android:insetRight">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <!-- Calculator keypad. Four keys to a row, each row an equal share. -->

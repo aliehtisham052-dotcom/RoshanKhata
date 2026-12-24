@@ -65,15 +65,16 @@ object PosterContact {
      * "0300-1234567", "03001234567" and "+923001234567" print alike as "+92 300 1234567", and the call and the WhatsApp
      * numbers read the same way. Only when that shape is whole: with no calling code, or a number that is not ten digits
      * after it (a landline with its area code, another country's number, a short one), the number is printed as it was
-     * typed, as before — never "+92 42111222333".
+     * typed, as before — never "+92 42111222333" — but with its digits as 0-9, so it can be dialled as read (BC-3274).
      */
     fun shown(number: String, dialing: String): String {
         val typed = number.trim()
         val n = clean(typed)
-        if (dialing.isEmpty() || !usable(n)) return typed
+        val plain = typed.map { asciiDigit(it) ?: it }.joinToString("")
+        if (dialing.isEmpty() || !usable(n)) return plain
         // Named in full: the generator rewrites a ui import into the computer's poster package.
         val shaped = com.innovation313.roshankhata.ui.DuplicateDetector.displayPhone(n, dialing).filterNot { it in BIDI_MARKS }
-        return if (WHOLE.matches(shaped)) shaped else typed
+        return if (WHOLE.matches(shaped)) shaped else plain
     }
 
     /** A digit of any script as 0-9, or null for anything that is not a decimal digit. */

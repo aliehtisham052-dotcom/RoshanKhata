@@ -136,7 +136,7 @@ class BinAdapter(
                     Digits.quantity(ctx.resources, R.plurals.bin_party_entries, item.entryCount, item.entryCount),
                     if (Money.isNotZero(item.balance)) ctx.getString(
                         if (Money.isPositive(item.balance)) R.string.bin_party_owed_to_me else R.string.bin_party_i_owe,
-                        Format.money(item.balance)
+                        Format.moneyLtr(item.balance)
                     ) else null
                 ).dotted()
             }
@@ -167,7 +167,8 @@ class BinAdapter(
             }
             is BinItem.DeletedDoc -> {
                 kind(ctx.getString(docKindLabel(item.kind)))
-                holder.tvTitle.text = "${Format.ltr(item.number)} — ${Format.moneyLtr(item.amount)}"
+                // A challan's paper has no prices, nor does its row (BC-3058).
+                holder.tvTitle.text = Format.ltr(item.number) + if (com.innovation313.roshankhata.data.DocKind.showsPrices(item.kind)) " — " + Format.moneyLtr(item.amount) else ""
                 holder.tvSubtitle.text = Format.isolate(item.customerName)
             }
             is BinItem.DeletedScheme -> {

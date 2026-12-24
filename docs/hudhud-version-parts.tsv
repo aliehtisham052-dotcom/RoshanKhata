@@ -136,3 +136,9 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudShopFrames.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudShopFrames.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTaxAsk.kt
+# 24 Dec 2026 (wp33): how he looks and moves on the phone; none of it says or changes a word of an answer.
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudActChoice.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudActing.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudLips.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudRig.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudWing.kt

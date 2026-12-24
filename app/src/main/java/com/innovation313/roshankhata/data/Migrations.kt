@@ -777,7 +777,7 @@ val MIGRATION_39_40 = object : Migration(39, 40) {
     }
 }
 
-// KHATA_DB_VERSION (44) moved to the shared module with the database class (KMP Phase 3).
+// KHATA_DB_VERSION moved to the shared module with the database class (KMP Phase 3).
 /** v41 (30 Oct 2026, the speed review): indexes only — the shared [Schema41] list. */
 val MIGRATION_40_41 = object : Migration(40, 41) {
     override fun migrate(db: SupportSQLiteDatabase) {

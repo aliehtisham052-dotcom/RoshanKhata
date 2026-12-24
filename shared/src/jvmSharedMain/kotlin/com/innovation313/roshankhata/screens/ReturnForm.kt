@@ -54,17 +54,6 @@ import com.innovation313.roshankhata.words.word
  * dialog frame; the host posts it ([ReturnDraft.toReturn]).
  */
 class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, private val returnedMoney: Double = 0.0) {
-    /**
-     * What each rupee of the sold lines came to in the end (21 Oct 2026): the
-     * ticket's discount (with any points spent), the tax added on top and the
-     * round-off, spread over the lines by their worth — what the customer
-     * actually paid for each. A return gives back that, not the shelf price:
-     * two bottles at 1,250 with 250 off the ticket come back at 1,125 each,
-     * and 10,000 of goods with 17% tax on top at 11,700. Until then the line
-     * price came back, so a discounted walk-in was refunded more than he paid.
-     */
-    val share: Double = sale.sale.subtotal.takeIf { it > 0.0 }?.let { sale.sale.grandTotal / it } ?: 1.0
-
     class Line(val item: com.innovation313.roshankhata.data.SaleItem, val left: Double, private val sale: com.innovation313.roshankhata.data.Sale) {
         var qty by mutableStateOf("")
         val qtyValue: Double get() = Calc.evalAmount(qty) ?: 0.0
@@ -76,7 +65,7 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
     }
 
     val lines: SnapshotStateList<Line> = mutableStateListOf<Line>().apply {
-        sale.items.forEach { add(Line(it, it.quantity - (returnedSoFar[it.id] ?: 0.0), sale.sale)) }
+        sale.items.forEach { add(Line(it, com.innovation313.roshankhata.data.ReturnedLines.soldLeft(it.quantity, returnedSoFar[it.id] ?: 0.0), sale.sale)) }
     }
     var reason by mutableStateOf("")
     /** Being posted: the button waits, so a double tap never writes the return twice (21 Oct 2026). */

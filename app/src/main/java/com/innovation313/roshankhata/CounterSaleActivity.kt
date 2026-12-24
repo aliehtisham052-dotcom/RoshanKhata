@@ -270,6 +270,12 @@ class CounterSaleActivity : BaseActivity() {
             }
             val drawer = android.widget.CheckBox(this@CounterSaleActivity).apply { setText(R.string.printer_drawer); isChecked = printer.drawer }
             val drawerHelp = android.widget.TextView(this@CounterSaleActivity).apply { setText(R.string.printer_drawer_help); textSize = 13f }
+            // The two for a drawer that stays shut, shown while the drawer is on, as on the computer.
+            val otherPin = android.widget.CheckBox(this@CounterSaleActivity).apply { setText(R.string.printer_drawer_pin); isChecked = printer.otherPin }
+            val longPulse = android.widget.CheckBox(this@CounterSaleActivity).apply { setText(R.string.printer_drawer_long); isChecked = printer.longPulse }
+            fun showDrawer() = listOf(otherPin, longPulse).forEach { it.visibility = if (drawer.isChecked) android.view.View.VISIBLE else android.view.View.GONE }
+            showDrawer()
+            drawer.setOnCheckedChangeListener { _, _ -> showDrawer() }
             // Tickets print on the printer chosen last without asking (23 Oct 2026, the review); it is changed here.
             val choosePrinter = com.google.android.material.button.MaterialButton(this@CounterSaleActivity).apply {
                 setText(R.string.print_choose)
@@ -328,7 +334,7 @@ class CounterSaleActivity : BaseActivity() {
             }
             val view = android.widget.LinearLayout(this@CounterSaleActivity).apply {
                 orientation = android.widget.LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, pad / 2)
-                listOf(tools, toolsHelp, box, help, blockShort, blockShortHelp, head, wide, logo, drawer, drawerHelp, choosePrinter,
+                listOf(tools, toolsHelp, box, help, blockShort, blockShortHelp, head, wide, logo, drawer, drawerHelp, otherPin, longPulse, choosePrinter,
                     loyaltyHead, perHundred, pointValue, loyaltyHelp,
                     scaleHead, prefix, pricedLabel, decimalsLabel, decimalsGroup, example, scaleHelp).forEach { addView(it) }
             }
@@ -341,7 +347,7 @@ class CounterSaleActivity : BaseActivity() {
                 .setView(scroll)
                 .setPositiveButton(R.string.save) { _, _ ->
                     com.innovation313.roshankhata.ui.TextReceipt.setSettings(this@CounterSaleActivity,
-                        com.innovation313.roshankhata.ui.TextReceipt.Settings(wide.isChecked, logo.isChecked, drawer.isChecked))
+                        com.innovation313.roshankhata.ui.TextReceipt.Settings(wide.isChecked, logo.isChecked, drawer.isChecked, otherPin.isChecked, longPulse.isChecked))
                     fun typed(e: android.widget.EditText) = e.text.toString().trim().takeIf { t -> (com.innovation313.roshankhata.data.Digits.parse(t) ?: 0.0) > 0.0 }
                     val p = com.innovation313.roshankhata.data.Digits.toLatin(prefix.text.toString().trim())
                     // Read from the form here, on the main thread; written below.
@@ -392,7 +398,7 @@ class CounterSaleActivity : BaseActivity() {
             .addOnSuccessListener { barcode ->
                 val code = barcode.rawValue?.trim().orEmpty()
                 if (code.isEmpty()) return@addOnSuccessListener
-                val product = products.firstOrNull { it.barcode == code }
+                val product = CounterDraft.byCode(products, code)
                 // A weighing scale's label (21 Oct 2026): the item and its weight in one code.
                 val weighed = if (product == null) com.innovation313.roshankhata.data.ScaleCode.line(code, scaleRule, products) { draft.unitRate(it) } else null
                 if (weighed != null) {
@@ -548,7 +554,6 @@ class CounterSaleActivity : BaseActivity() {
         return if (name.isEmpty()) getString(fallback) else getString(com.innovation313.roshankhata.data.WordIds.string(name))
     }
 
-    /** Park the ticket; cleared only once it is safely held (21 Oct 2026: a failed hold lost it). */
     /**
      * Back, on a ticket being rung up, asks first (8 Nov review M66: eight lines vanished on one Back, even from the
      * payment step). An empty counter leaves at once.
@@ -564,6 +569,7 @@ class CounterSaleActivity : BaseActivity() {
             .show()
     }
 
+    /** Park the ticket; cleared only once it is safely held (21 Oct 2026: a failed hold lost it). */
     private fun hold(sure: Boolean = false) {
         if (draft.posting || draft.lines.isEmpty()) return
         if (!sure && draft.holdLoses) {
@@ -606,11 +612,13 @@ class CounterSaleActivity : BaseActivity() {
         lifecycleScope.launch {
             val held = withContext(Dispatchers.IO) { dao.heldSalesOnce() }
             if (held.isEmpty()) return@launch
-            val labels = held.map { (it.customerName ?: getString(R.string.pos_walk_in)) dot com.innovation313.roshankhata.ui.Format.money(it.grandTotal) }.toTypedArray()
+            val labels = held.map { (it.customerName ?: getString(R.string.pos_walk_in)) dot com.innovation313.roshankhata.ui.Format.moneyLtr(it.grandTotal) }.toTypedArray()
             MaterialAlertDialogBuilder(this@CounterSaleActivity)
                 .setTitle(com.innovation313.roshankhata.data.Digits.string(resources, R.string.pos_held_tickets, held.size))
                 .setItems(labels) { _, i ->
                     lifecycleScope.launch {
+                        // The ticket already open: read back, what was added to it since was thrown away (BC-3062).
+                        if (draft.heldId == held[i].id && draft.lines.isNotEmpty()) return@launch
                         val full = withContext(Dispatchers.IO) { dao.saleWithLines(held[i].id) } ?: return@launch
                         // A ticket being rung up is parked first, never wiped (8 Nov review M65).
                         if (draft.lines.isNotEmpty() && draft.heldId != held[i].id) {
@@ -619,11 +627,19 @@ class CounterSaleActivity : BaseActivity() {
                             // Charge waits while the open ticket is parked, as it does for Hold (21 Dec 2026 review, L4,
                             // BC-1581): a ticket charged meanwhile was also kept as held, and charging that later sold it twice.
                             draft.posting = true
-                            val ok = try {
-                                withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) }.isSuccess }
-                            } finally { draft.posting = false }
+                            // As hold(): on the app's scope and cleared with it, or the screen turned in between kept the
+                            // ticket on the till as well as held (23 Dec 2026, R6a-02's sibling, BC-3301).
+                            val till = draft
+                            val ok = com.innovation313.roshankhata.data.AppScope.async {
+                                try {
+                                    runCatching { Counter.hold(dao, parked) }.isSuccess.also { held ->
+                                        if (held) withContext(NonCancellable + Dispatchers.Main) { till.clearAfter(parked) }
+                                    }
+                                } finally {
+                                    withContext(NonCancellable + Dispatchers.Main) { till.posting = false }
+                                }
+                            }.await()
                             if (!ok) { message = getString(R.string.pos_hold_failed); return@launch }
-                            draft.clearAfter(parked)
                         }
                         draft.load(full, onHandOf = { onHand[it] }, productOf = { id -> products.firstOrNull { it.id == id } })
                     }
@@ -751,8 +767,10 @@ class CounterSaleActivity : BaseActivity() {
     private fun showReturns() {
         lifecycleScope.launch {
             val now = System.currentTimeMillis()
-            val all = withContext(Dispatchers.IO) { runCatching { dao.returnsBetween(now - 60L * 24 * 60 * 60 * 1000, now + 60_000) }.getOrDefault(emptyList()) }
-            if (all.isEmpty()) { toast(R.string.pos_lines_empty); return@launch }
+            val all = withContext(Dispatchers.IO) { runCatching { dao.returnsBetween(now - 60L * 24 * 60 * 60 * 1000, now + 60_000) }.getOrNull() }
+            // A list that could not be read is not an empty one, and an empty one is not an empty ticket (BC-3059).
+            if (all == null) { toast(R.string.read_failed); return@launch }
+            if (all.isEmpty()) { toast(R.string.pos_returns_none); return@launch }
             val walkIn = getString(R.string.pos_walk_in)
             val voidWord = getString(R.string.pos_status_void)
             val first = withContext(Dispatchers.Default) { returnLines(all, "", walkIn, voidWord) }

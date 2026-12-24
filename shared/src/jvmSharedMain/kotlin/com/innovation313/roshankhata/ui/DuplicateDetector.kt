@@ -56,9 +56,8 @@ object DuplicateDetector {
      * one — the same reasoning as leaning on [ProductName.normalised] above.
      */
     internal fun normalisedPhone(phone: String?): String? {
-        val digits = phone?.filter { it.isDigit() } ?: return null
-        if (digits.length < 7) return null
-        return digits.takeLast(10)
+        val digits = com.innovation313.roshankhata.data.Digits.phoneTail(phone)
+        return digits.takeIf { it.length >= 7 }
     }
 
     /**
@@ -158,11 +157,12 @@ object DuplicateDetector {
      * another country, or a shop with no calling code, stays as typed. A blank number is a dash.
      */
     fun displayPhone(raw: String?, dialing: String): String {
-        val typed = raw?.trim().orEmpty()
+        val typed = com.innovation313.roshankhata.data.Digits.toLatin(raw?.trim().orEmpty())
         if (typed.isEmpty()) return "\u2014"
         if (dialing.isEmpty()) return Format.ltr(typed)
         val digits = typed.filter { it.isDigit() }
-        val international = typed.startsWith("+") || typed.startsWith("00")
+        // "923001234567", saved without its plus, already has the country's code (DialledPhone's rule, BC-3162).
+        val international = typed.startsWith("+") || typed.startsWith("00") || com.innovation313.roshankhata.data.DialledPhone.hasCode(digits, dialing)
         val bare = if (typed.startsWith("00")) digits.drop(2) else digits
         val national = when {
             international && bare.startsWith(dialing) -> bare.removePrefix(dialing)

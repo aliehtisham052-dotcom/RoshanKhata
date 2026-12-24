@@ -27,12 +27,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.innovation313.roshankhata.data.Branding
 import com.innovation313.roshankhata.data.CardLanguage
+import com.innovation313.roshankhata.data.CardOwn
 import com.innovation313.roshankhata.data.Businesses
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.ui.CardPreviewView
 import com.innovation313.roshankhata.ui.CardTemplates
 import java.io.File
-import java.io.FileOutputStream
 import java.util.Locale
 
 /**
@@ -116,8 +116,8 @@ class BusinessCardActivity : BaseActivity() {
         val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
         cardLang = CardLanguage.of(prefs.getString(KEY_LANG, null)) ?: defaultLanguage()
         loading = true
-        // A card that has no number of its own takes the profile's (L127: a changed profile phone left the card blank).
-        etPhone.putWhole(prefs.getString(KEY_PHONE, "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessPhone(this).orEmpty())
+        // A card that has no number of its own takes the profile's (L127, CardOwn).
+        fill(etPhone, following(prefs, KEY_PHONE, BusinessProfile.businessPhone(this)))
         etWhatsapp.putWhole(prefs.getString(KEY_WHATSAPP, ""))
         // WhatsApp on the call number (13 Oct): on when it was saved so, or
         // when the two boxes already held the same number.
@@ -130,7 +130,7 @@ class BusinessCardActivity : BaseActivity() {
             render()
         }
         // The card's own email, else the shop's (Profile, 12 Oct).
-        etEmail.putWhole(prefs.getString(KEY_EMAIL, null)?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessEmail(this).orEmpty())
+        fill(etEmail, following(prefs, KEY_EMAIL, BusinessProfile.businessEmail(this)))
         etWeb.putWhole(prefs.getString(KEY_WEB, ""))
         fillLanguageFields()
         loading = false
@@ -187,9 +187,45 @@ class BusinessCardActivity : BaseActivity() {
         super.onResume()
         // The owner may have just added or changed the logo in Profile.
         if (::preview.isInitialized) {
+            readProfileAgain()
             loadLogo()
             render()
         }
+    }
+
+    /** What each box that follows the Profile was filled with: a box that still holds it was not touched. */
+    private val filled = HashMap<EditText, String>()
+
+    private fun fill(box: EditText, value: String) { box.putWhole(value); filled[box] = value }
+
+    /** The card's own value under [key], else the Profile's. */
+    private fun following(prefs: android.content.SharedPreferences, key: String, profile: String?): String =
+        CardOwn.shown(prefs.getString(key, null), profile, blankFollows = true)
+
+    /** Back from Business Profile: a box nobody touched takes the name, number, email or address as it is now (R7b-01). */
+    private fun readProfileAgain() {
+        val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
+        loading = true
+        for ((box, now) in listOf(
+            etBizName to storedName(),
+            etPhone to following(prefs, KEY_PHONE, BusinessProfile.businessPhone(this)),
+            etEmail to following(prefs, KEY_EMAIL, BusinessProfile.businessEmail(this)),
+            etAddress to following(prefs, k(KEY_ADDRESS), BusinessProfile.businessAddress(this))
+        )) CardOwn.refilled(box.text.toString(), filled[box].orEmpty(), now)?.let { fill(box, it) }
+        loading = false
+        lockName()
+    }
+
+    /** The shop's own two names belong to its Profile: without that permission the box is read, not typed in (R7b-02). */
+    private fun lockName() {
+        val shops = cardLang == CardLanguage.ENGLISH || cardLang == CardLanguage.URDU
+        val locked = shops && etBizName.text.isNotBlank() &&
+            !com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)
+        etBizName.isFocusable = !locked
+        etBizName.isFocusableInTouchMode = !locked
+        etBizName.isCursorVisible = !locked
+        if (locked) etBizName.setOnClickListener { Toast.makeText(this, R.string.access_page_owner_only, Toast.LENGTH_SHORT).show() }
+        else etBizName.setOnClickListener(null)
     }
 
     // ---------- Language ----------
@@ -275,13 +311,14 @@ class BusinessCardActivity : BaseActivity() {
     /** The fields each language keeps for itself, and the way they are typed. */
     private fun fillLanguageFields() {
         val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
-        etBizName.putWhole(storedName())
+        fill(etBizName, storedName())
+        lockName()
         etType.putWhole(prefs.getString(k(KEY_TYPE), ""))
         etOwner.putWhole(prefs.getString(k(KEY_OWNER), ""))
-        etAddress.putWhole(prefs.getString(k(KEY_ADDRESS), "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessAddress(this).orEmpty())
+        fill(etAddress, following(prefs, k(KEY_ADDRESS), BusinessProfile.businessAddress(this)))
         etTagline.putWhole(prefs.getString(k(KEY_TAGLINE), ""))
         // Pre-filled until the owner changes it; an emptied box stays empty.
-        etQrMessage.setText(com.innovation313.roshankhata.data.CardQrMessage.shown(prefs.getString(k(KEY_QR_MESSAGE), null), cardContext().getString(
+        etQrMessage.putWhole(com.innovation313.roshankhata.data.CardQrMessage.shown(prefs.getString(k(KEY_QR_MESSAGE), null), cardContext().getString(
             if (com.innovation313.roshankhata.ui.HudhudPrefs.customerFaithWords(this)) R.string.biz_card_qr_message_default else R.string.biz_card_qr_message_plain)))
         applyCardLanguage()
     }
@@ -425,8 +462,20 @@ class BusinessCardActivity : BaseActivity() {
         return bmp
     }
 
+    private var movesJob: kotlinx.coroutines.Job? = null
+    private var renderJob: kotlinx.coroutines.Job? = null
+
     private fun render() {
-        preview.show(CardTemplates.byId(template), cardData())
+        val tpl = CardTemplates.byId(template)
+        val data = cardData()
+        renderJob?.cancel()
+        renderJob = lifecycleScope.launch {
+            // How tightly this card must be laid out is searched for with up to nineteen drawings of it: off the screen's
+            // thread (BC-3273), and the preview then finds the answer kept.
+            val left = withContext(Dispatchers.Default) { tpl.leftOut(data) }
+            preview.show(tpl, data)
+            findViewById<TextView>(R.id.tvCardLeftOut).visibility = if (left > 0) android.view.View.VISIBLE else android.view.View.GONE
+        }
     }
 
     // ---------- Share ----------
@@ -447,10 +496,8 @@ class BusinessCardActivity : BaseActivity() {
                 val tpl = CardTemplates.byId(template)
                 val data = cardData()
                 val file = withContext(Dispatchers.IO) {
-                    val dir = File(cacheDir, "cards").apply { mkdirs() }
-                    val f = File(dir, "dukan-card.png")
-                    FileOutputStream(f).use { drawCard(tpl, data).compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    f
+                    com.innovation313.roshankhata.ui.ShareFiles.fresh(this@BusinessCardActivity, "cards", "dukan-card.png")
+                        .also { com.innovation313.roshankhata.ui.ShareFiles.png(drawCard(tpl, data), it) }
                 }
                 val uri = FileProvider.getUriForFile(this@BusinessCardActivity, "$packageName.fileprovider", file)
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
@@ -475,8 +522,14 @@ class BusinessCardActivity : BaseActivity() {
 
     /** Offered only for a design that really moves; a still card has nothing to record. */
     private fun updateMovingButton() {
-        btnMoving.visibility = if (CardVideo.moves(CardTemplates.byId(template), cardData()))
-            android.view.View.VISIBLE else android.view.View.GONE
+        // Two whole drawings of the card: off the screen's thread, the newest design's answer kept (BC-3273).
+        val tpl = CardTemplates.byId(template)
+        val data = cardData()
+        movesJob?.cancel()
+        movesJob = lifecycleScope.launch {
+            val moves = withContext(Dispatchers.Default) { CardVideo.moves(tpl, data) }
+            btnMoving.visibility = if (moves) android.view.View.VISIBLE else android.view.View.GONE
+        }
     }
 
     /** The card's own motion as a 4-second silent looping MP4, sent to WhatsApp (else the share sheet). */
@@ -512,7 +565,7 @@ class BusinessCardActivity : BaseActivity() {
             .setCancelable(false)
             .setNegativeButton(R.string.cancel) { _, _ -> videoJob?.cancel() }
             .show()
-        val out = File(File(cacheDir, "cards").apply { mkdirs() }, "dukan-card.mp4")
+        val out = com.innovation313.roshankhata.ui.ShareFiles.fresh(this, "cards", "dukan-card.mp4")
         videoJob = lifecycleScope.launch {
             var made = false
             try {
@@ -569,21 +622,29 @@ class BusinessCardActivity : BaseActivity() {
         // allowed to change them (25 Oct 2026, the audit: a box left empty was saved on leaving the
         // screen, and the shop's name was erased).
         val typed = etBizName.text.toString().trim()
-        val mayRename = typed.isNotEmpty() &&
-            com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)
-        when (cardLang) {
-            CardLanguage.ENGLISH -> if (mayRename) BusinessProfile.setBusinessName(this, typed)
-            CardLanguage.URDU -> if (mayRename) BusinessProfile.setBusinessNameUrdu(this, typed)
-            else -> prefs.edit().putString(k(KEY_NAME), typed).apply()
+        val mayRename = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)
+        // And only a name the owner changed here (BC-3252: an untouched box wrote the old name over a new one).
+        fun renamed(now: String?) = if (mayRename) CardOwn.rename(typed, filled[etBizName].orEmpty(), now) else null
+        val edit = prefs.edit()
+        fun keep(key: String, box: EditText, profile: String?) {
+            val own = CardOwn.toKeep(box.text.toString(), profile)
+            if (own == null) edit.remove(key) else edit.putString(key, own)
         }
-        prefs.edit()
+        when (cardLang) {
+            CardLanguage.ENGLISH -> renamed(BusinessProfile.businessName(this))?.let { BusinessProfile.setBusinessName(this, it); filled[etBizName] = it }
+            CardLanguage.URDU -> renamed(BusinessProfile.businessNameUrdu(this))?.let { BusinessProfile.setBusinessNameUrdu(this, it); filled[etBizName] = it }
+            // An emptied box never erases the name the card had in this language (the computer's rule too).
+            else -> if (typed.isNotEmpty()) keep(k(KEY_NAME), etBizName, if (cardLang.latin) BusinessProfile.businessName(this) else "")
+        }
+        // The number, email and address are kept only where they differ from the Profile's (BC-3251, CardOwn).
+        keep(KEY_PHONE, etPhone, BusinessProfile.businessPhone(this))
+        keep(KEY_EMAIL, etEmail, BusinessProfile.businessEmail(this))
+        keep(k(KEY_ADDRESS), etAddress, BusinessProfile.businessAddress(this))
+        edit
             .putString(k(KEY_TYPE), etType.text.toString().trim())
             .putString(k(KEY_OWNER), etOwner.text.toString().trim())
-            .putString(KEY_PHONE, etPhone.text.toString().trim())
-            .putString(k(KEY_ADDRESS), etAddress.text.toString().trim())
             .putString(KEY_WHATSAPP, etWhatsapp.text.toString().trim())
             .putBoolean(KEY_WA_SAME, waSame.isChecked)
-            .putString(KEY_EMAIL, etEmail.text.toString().trim())
             .putString(KEY_WEB, etWeb.text.toString().trim())
             .putString(k(KEY_TAGLINE), etTagline.text.toString().trim())
             .putString(k(KEY_QR_MESSAGE), etQrMessage.text.toString().trim())

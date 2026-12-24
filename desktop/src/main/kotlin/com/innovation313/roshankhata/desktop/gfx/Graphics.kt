@@ -348,7 +348,7 @@ object TextDirectionHeuristics {
  * shader or shadow set on it after the layout is built is what is drawn.
  */
 class StaticLayout private constructor(
-    private val text: String,
+    val text: String,
     val paint: TextPaint,
     val width: Int,
     private val alignment: Layout.Alignment,
@@ -397,6 +397,8 @@ class StaticLayout private constructor(
                 while (rest.isNotEmpty() && !fits(rest)) {
                     var n = rest.length - 1
                     while (n > 1 && !fits(rest.substring(0, n))) n--
+                    // Between two characters, never inside one (R6b-62: an emoji left two broken marks).
+                    if (rest[n - 1].isHighSurrogate()) n += if (n > 1) -1 else 1
                     out += rest.substring(0, n)
                     rest = rest.substring(n)
                 }

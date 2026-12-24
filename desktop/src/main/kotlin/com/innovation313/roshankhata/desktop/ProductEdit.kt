@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,29 +49,29 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
     val saving = rememberSaving()
     // What it cost the shop is not a cashier's to see (RK-035: the box was greyed, the figure in it plain).
     val seesCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
-    var name by remember { mutableStateOf(product.name) }
-    var company by remember { mutableStateOf(product.company.orEmpty()) }
-    var unit by remember { mutableStateOf(UnitWords.label(product.defaultUnit)) }
-    var cash by remember { mutableStateOf(product.salePrice?.let { Calc.trim(it) }.orEmpty()) }
-    var credit by remember { mutableStateOf(product.creditPrice?.let { Calc.trim(it) }.orEmpty()) }
-    var type by remember { mutableStateOf(product.productType.orEmpty()) }
-    var technical by remember { mutableStateOf(product.technicalName.orEmpty()) }
-    var formulation by remember { mutableStateOf(product.formulation.orEmpty()) }
-    var registration by remember { mutableStateOf(product.registrationNumber.orEmpty()) }
-    var barcode by remember { mutableStateOf(product.barcode.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(product.name) }
+    var company by rememberSaveable { mutableStateOf(product.company.orEmpty()) }
+    var unit by rememberSaveable { mutableStateOf(UnitWords.label(product.defaultUnit)) }
+    var cash by rememberSaveable { mutableStateOf(product.salePrice?.let { Calc.trim(it) }.orEmpty()) }
+    var credit by rememberSaveable { mutableStateOf(product.creditPrice?.let { Calc.trim(it) }.orEmpty()) }
+    var type by rememberSaveable { mutableStateOf(product.productType.orEmpty()) }
+    var technical by rememberSaveable { mutableStateOf(product.technicalName.orEmpty()) }
+    var formulation by rememberSaveable { mutableStateOf(product.formulation.orEmpty()) }
+    var registration by rememberSaveable { mutableStateOf(product.registrationNumber.orEmpty()) }
+    var barcode by rememberSaveable { mutableStateOf(product.barcode.orEmpty()) }
     // Where it is kept, or a word about it (3 Nov 2026): the product's note, on a form for the first time.
-    var note by remember { mutableStateOf(product.note.orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(product.note.orEmpty()) }
     // The names the shop also knows it by (schema 45, the audit's T34): "یوریا, यूरिया" for "Urea", found by the search and Hudhud.
-    var otherNames by remember { mutableStateOf(product.otherNames.orEmpty()) }
-    var cost by remember { mutableStateOf(product.costPrice?.takeIf { seesCost }?.let { Calc.trim(it) }.orEmpty()) }
-    var lowStock by remember { mutableStateOf(product.lowStockLevel?.let { Calc.trim(it) }.orEmpty()) }
-    var packUnit by remember { mutableStateOf(product.packUnit.orEmpty()) }
-    var packSize by remember { mutableStateOf(product.packSize?.let { Calc.trim(it) }.orEmpty()) }
-    var packPrice by remember { mutableStateOf(product.packPrice?.let { Calc.trim(it) }.orEmpty()) }
-    var taxRate by remember { mutableStateOf(product.taxRate?.let { Calc.trim(it) }.orEmpty()) }
+    var otherNames by rememberSaveable { mutableStateOf(product.otherNames.orEmpty()) }
+    var cost by rememberSaveable { mutableStateOf(product.costPrice?.takeIf { seesCost }?.let { Calc.trim(it) }.orEmpty()) }
+    var lowStock by rememberSaveable { mutableStateOf(product.lowStockLevel?.let { Calc.trim(it) }.orEmpty()) }
+    var packUnit by rememberSaveable { mutableStateOf(UnitWords.label(product.packUnit)) }
+    var packSize by rememberSaveable { mutableStateOf(product.packSize?.let { Calc.trim(it) }.orEmpty()) }
+    var packPrice by rememberSaveable { mutableStateOf(product.packPrice?.let { Calc.trim(it) }.orEmpty()) }
+    var taxRate by rememberSaveable { mutableStateOf(product.taxRate?.let { Calc.trim(it) }.orEmpty()) }
     // Variants (21 Oct 2026): this product as one size, colour or flavour of a main product.
-    var parentId by remember { mutableStateOf(product.parentId) }
-    var variant by remember { mutableStateOf(product.variant.orEmpty()) }
+    var parentId by rememberSaveable { mutableStateOf(product.parentId) }
+    var variant by rememberSaveable { mutableStateOf(product.variant.orEmpty()) }
     var parentQuery by remember { mutableStateOf("") }
     var others by remember { mutableStateOf<List<Product>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -125,7 +126,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
             costPrice = if (seesCost) typed(cost)?.let { Calc.evalPad(it) } else product.costPrice,
             lowStockLevel = typed(lowStock)?.let { Calc.evalPad(it) },
             // A pack needs both its name and how many are in it; half of one is no pack.
-            packUnit = typed(packUnit)?.takeIf { (typed(packSize)?.let { Calc.evalPad(it) } ?: 0.0) > 0.0 },
+            // By its key, as the other unit: "carton" stood in an Urdu window, and one typed in Urdu was kept as typed (R6a-52).
+            packUnit = UnitWords.canonical(packUnit)?.takeIf { (typed(packSize)?.let { Calc.evalPad(it) } ?: 0.0) > 0.0 },
             packSize = typed(packSize)?.let { Calc.evalPad(it) }?.takeIf { it > 0.0 && typed(packUnit) != null },
             packPrice = typed(packPrice)?.let { Calc.evalPad(it) }?.takeIf { typed(packUnit) != null },
             taxRate = typed(taxRate)?.let { Calc.evalPercent(it) }?.takeIf { it > 0.0 },
@@ -142,9 +144,17 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
             } else if (product.id == 0L) {
                 // A new product (L91, 8 Nov 2026 review): the phone's Add product, on the computer — the DAO checks the name
                 // and the code again and brings a deleted product of that name back with its id and uid.
-                val added = withContext(Dispatchers.IO) { dao.addProduct(updated) }
+                val added = withContext(Dispatchers.IO) { dao.addProduct(updated, allowedBy) }
                 when (added) {
-                    is com.innovation313.roshankhata.data.ProductAdd.Added -> onClose()
+                    is com.innovation313.roshankhata.data.ProductAdd.Added -> {
+                        // The prices it came with, and whose PIN let them be set (R6a-40), as the phone writes it.
+                        val set = priceChanges(product, updated, words)
+                        if (set.isNotEmpty()) withContext(Dispatchers.IO) { runCatching {
+                            dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName, "products", added.id,
+                                updated.name + ": " + set.joinToString(", ") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy))
+                        } }
+                        onClose()
+                    }
                     is com.innovation313.roshankhata.data.ProductAdd.NameTaken -> problem = words.text(W.product_name_taken, added.name)
                     is com.innovation313.roshankhata.data.ProductAdd.BarcodeTaken -> problem = words.text(W.product_barcode_taken, added.name)
                 }
@@ -152,11 +162,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
                 // Only what this form changed is written, onto the row as it is now (RK-053): a price that came from the phone
                 // while the form stood open is not undone by it.
                 val there = withContext(Dispatchers.IO) {
-                    dao.editProduct(product, updated, allowedBy = allowedBy).also { ok ->
-                        val changes = priceChanges(product, updated, words)
-                        if (ok && changes.isNotEmpty()) dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName,
-                            "products", product.id, updated.name + ": " + changes.joinToString(", ") + com.innovation313.roshankhata.data.Access.allowedNote(allowedBy))
-                    }
+                    // The prices' row in Who did what is the write's own: failing after it, the saved product was "not saved" (R6a-51).
+                    dao.editProduct(product, updated, allowedBy = allowedBy, prices = priceChanges(product, updated, words).joinToString(", "))
                 }
                 if (there) onClose() else problem = words.text(W.save_failed_not_saved)
             }
@@ -167,7 +174,7 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
         listOf(product.name, product.company.orEmpty(), UnitWords.label(product.defaultUnit), product.salePrice?.let { Calc.trim(it) }.orEmpty(),
             product.creditPrice?.let { Calc.trim(it) }.orEmpty(), product.productType.orEmpty(), product.technicalName.orEmpty(), product.formulation.orEmpty(),
             product.registrationNumber.orEmpty(), product.barcode.orEmpty(), product.note.orEmpty(), product.costPrice?.takeIf { seesCost }?.let { Calc.trim(it) }.orEmpty(),
-            product.lowStockLevel?.let { Calc.trim(it) }.orEmpty(), product.packUnit.orEmpty(), product.packSize?.let { Calc.trim(it) }.orEmpty(),
+            product.lowStockLevel?.let { Calc.trim(it) }.orEmpty(), UnitWords.label(product.packUnit), product.packSize?.let { Calc.trim(it) }.orEmpty(),
             product.packPrice?.let { Calc.trim(it) }.orEmpty(), product.taxRate?.let { Calc.trim(it) }.orEmpty(), product.variant.orEmpty(),
             product.otherNames.orEmpty())
     }

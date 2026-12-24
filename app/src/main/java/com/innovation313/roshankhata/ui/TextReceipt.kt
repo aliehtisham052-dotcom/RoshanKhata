@@ -31,23 +31,30 @@ import kotlinx.coroutines.withContext
  */
 object TextReceipt {
 
-    data class Settings(val wide: Boolean = false, val logo: Boolean = false, val drawer: Boolean = false) {
+    data class Settings(
+        val wide: Boolean = false, val logo: Boolean = false, val drawer: Boolean = false,
+        /** The drawer on the socket's other line, and a longer push: the computer's two settings (BC-3264, EscPos.pulse). */
+        val otherPin: Boolean = false, val longPulse: Boolean = false
+    ) {
         val width: Int get() = if (wide) EscPos.WIDTH_80MM else EscPos.WIDTH_58MM
     }
 
     private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences("printer", Activity.MODE_PRIVATE)
 
     fun settings(context: Context): Settings = prefs(context).let {
-        Settings(it.getBoolean(KEY_WIDE, false), it.getBoolean(KEY_LOGO, false), it.getBoolean(KEY_DRAWER, false))
+        Settings(it.getBoolean(KEY_WIDE, false), it.getBoolean(KEY_LOGO, false), it.getBoolean(KEY_DRAWER, false), it.getBoolean(KEY_PIN, false), it.getBoolean(KEY_PULSE, false))
     }
 
     fun setSettings(context: Context, s: Settings) {
-        prefs(context).edit().putBoolean(KEY_WIDE, s.wide).putBoolean(KEY_LOGO, s.logo).putBoolean(KEY_DRAWER, s.drawer).apply()
+        prefs(context).edit().putBoolean(KEY_WIDE, s.wide).putBoolean(KEY_LOGO, s.logo).putBoolean(KEY_DRAWER, s.drawer)
+            .putBoolean(KEY_PIN, s.otherPin).putBoolean(KEY_PULSE, s.longPulse).apply()
     }
 
     private const val KEY_WIDE = "width_80mm"
     private const val KEY_LOGO = "logo"
     private const val KEY_DRAWER = "drawer"
+    private const val KEY_PIN = "drawer_other_pin"
+    private const val KEY_PULSE = "drawer_long_pulse"
 
     /** The logo's box at the top of the roll: at most this tall, and 60% of the roll across. */
     private const val LOGO_HEIGHT = 120
@@ -106,14 +113,18 @@ object TextReceipt {
      * Bluetooth permission or the drawer switch is off.
      */
     fun kickDrawer(activity: Activity, scope: LifecycleCoroutineScope) {
-        if (!settings(activity).drawer) return
+        val settings = settings(activity)
+        if (!settings.drawer) return
         if (!PermissionAsk.granted(activity, android.Manifest.permission.BLUETOOTH_CONNECT)) return
         val adapter = ReceiptPrinter.adapter(activity) ?: return
         if (!adapter.isEnabled) return
         val address = prefs(activity).getString("address", null) ?: return
         val device = ReceiptPrinter.paired(activity).firstOrNull { it.address == address } ?: return
-        scope.launch(Dispatchers.IO) { try { ReceiptPrinter.send(device, EscPos.DRAWER_KICK) } catch (e: Exception) { } }
+        scope.launch(Dispatchers.IO) { try { ReceiptPrinter.send(device, EscPos.pulse(settings.otherPin, settings.longPulse)) } catch (e: Exception) { } }
     }
+
+    /** The tickets being sent now, by their words. */
+    private val onTheWay: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
 
     /** The paired printers to choose from, the choice kept for the next receipt; nothing is printed (the counter's settings). */
     fun choosePrinter(activity: Activity, scope: LifecycleCoroutineScope) = printOrChoose(activity, scope, null, false, false)
@@ -146,18 +157,25 @@ object TextReceipt {
             prefs.edit().putString("address", devices[which].address).apply()
             val words = text ?: return@send
             Toast.makeText(activity, R.string.print_sending, Toast.LENGTH_SHORT).show()
+            // The same ticket still on its way: a second tap prints no second one (BC-3263).
+            if (!onTheWay.add(words)) return@send
             val appContext = activity.applicationContext
             scope.launch {
                 val ok = withContext(Dispatchers.IO) {
-                    val logo = if (settings.logo) com.innovation313.roshankhata.data.BusinessProfile.loadLogo(appContext) else null
-                    val bmp = picture(words, settings.width, logo)
+                    // The logo's read and the picture too (R7b-08): what they threw closed the app.
+                    var logo: Bitmap? = null
+                    var bmp: Bitmap? = null
                     try {
-                        ReceiptPrinter.send(devices[which], EscPos.withDrawer(ReceiptPrinter.bytes(bmp, settings.width), cash && settings.drawer))
+                        logo = if (settings.logo) com.innovation313.roshankhata.data.BusinessProfile.loadLogo(appContext) else null
+                        val slip = picture(words, settings.width, logo).also { bmp = it }
+                        val paper = ReceiptPrinter.bytes(slip, settings.width)
+                        ReceiptPrinter.send(devices[which], if (cash && settings.drawer) EscPos.pulse(settings.otherPin, settings.longPulse) + paper else paper)
                         true
-                    } catch (e: Exception) { false } finally { bmp.recycle(); logo?.recycle() }
+                    } catch (e: Exception) { false } finally { bmp?.recycle(); logo?.recycle() }
                 }
                 Toast.makeText(activity, if (ok) R.string.print_done else R.string.print_failed, Toast.LENGTH_LONG).show()
-            }
+                // Also when the screen went first and nothing of the job ran.
+            }.invokeOnCompletion { onTheWay.remove(words) }
             Unit
         }
         if (direct && last >= 0) { send(last); return }

@@ -174,7 +174,7 @@ object ProductDetailsDialog {
         }
         val etLowStock = field(R.id.etLowStock).apply { setText(product.lowStockLevel?.let { Format.plain(it) } ?: "") }
         // Packs and tax (schema 36). The pack price and the tax are prices: a cashier sees them, the owner sets them.
-        val etPackUnit = field(R.id.etPackUnit).apply { BoxLimits.put(this, product.packUnit) }
+        val etPackUnit = field(R.id.etPackUnit).apply { BoxLimits.put(this, UnitWords.label(product.packUnit)) }
         val etPackSize = field(R.id.etPackSize).apply { setText(product.packSize?.let { Format.plain(it) } ?: "") }
         val etPackPrice = field(R.id.etPackPrice).apply { setText(product.packPrice?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
         val etTaxRate = field(R.id.etTaxRate).apply { setText(product.taxRate?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
@@ -245,6 +245,9 @@ object ProductDetailsDialog {
             val packSize = (Digits.parse(typed(etPackSize)) ?: 0.0) > 0.0
             if (packName && !packSize) return on(etPackSize, R.string.fill_both_or_clear)
             if (!packName && (typed(etPackSize) != null || typed(etPackPrice) != null)) return on(etPackUnit, R.string.fill_both_or_clear)
+            // A figure that cannot be read is not "no price" (BC-3167): said on its box, as the computer's form does.
+            for (box in listOf(etSalePrice, etCreditPrice, etCostPrice, etLowStock, etPackSize, etPackPrice))
+                if (typed(box) != null && Digits.parse(typed(box)) == null) return on(box, R.string.enter_valid_amount)
             if (mainProduct().unmatched) return on(etVariantOf, R.string.products_no_match)
             return false
         }
@@ -275,7 +278,8 @@ object ProductDetailsDialog {
             costPrice = if (maySeeCost) Digits.parse(typed(etCostPrice)) else product.costPrice,
             lowStockLevel = Digits.parse(typed(etLowStock)),
             // A pack needs both its name and how many are in it; half of one is no pack.
-            packUnit = typed(etPackUnit)?.takeIf { (Digits.parse(typed(etPackSize)) ?: 0.0) > 0.0 },
+            // By its key, as the other unit (R6a-52).
+            packUnit = UnitWords.canonical(etPackUnit.text.toString())?.takeIf { (Digits.parse(typed(etPackSize)) ?: 0.0) > 0.0 },
             packSize = Digits.parse(typed(etPackSize))?.takeIf { it > 0.0 && typed(etPackUnit) != null },
             packPrice = Digits.parse(typed(etPackPrice))?.takeIf { typed(etPackUnit) != null },
             taxRate = typed(etTaxRate)?.let { com.innovation313.roshankhata.ui.Calc.evalPercent(it) }?.takeIf { it > 0.0 },

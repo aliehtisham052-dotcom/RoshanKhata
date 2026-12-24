@@ -470,6 +470,9 @@ class SalesReport(
     /** The gross, or null when goods sold and none of them has a known cost (a 0 there reads as "no profit"). */
     val grossOrNull: Double? get() = if (lines.isNotEmpty() && lines.none { it.cost != null }) null else grossProfit
 
+    /** The cost, or null when goods sold and none of them has a known cost: "Cost: Rs 0" in a shared text read as goods that cost nothing (BC-3056). */
+    val costOrNull: Double? get() = if (lines.isNotEmpty() && lines.none { it.cost != null }) null else cost
+
     /** The net, or null until every line sold has its cost ([costComplete]). */
     val netOrNull: Double? get() = if (costComplete) netProfit else null
 

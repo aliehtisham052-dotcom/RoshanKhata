@@ -124,15 +124,20 @@ fun EntryReceiptCard(
     LaunchedEffect(entryId, reload, version) {
         withContext(Dispatchers.IO) {
             val found = runCatching { dao.getEntry(entryId) }
-            val e = found.getOrNull()
+            // The goods and the record that wrote it are read with it: one that cannot be read is "could not be read", never a
+            // receipt without its goods, or an entry open to an edit its bill does not hear of (R7a-35).
+            val parts = found.getOrNull()?.let { e ->
+                runCatching { dao.itemsOfEntry(entryId).sortedWith(compareBy({ it.lineNo }, { it.id })) to dao.entryOwner(e.id).orEmpty() }
+            }
+            val e = found.getOrNull()?.takeIf { parts?.isSuccess == true }
             entry = e
-            unread = found.isFailure
+            unread = found.isFailure || parts?.isFailure == true
             looked = true
             if (e != null) {
-                items = runCatching { dao.itemsOfEntry(entryId) }.getOrDefault(emptyList()).sortedWith(compareBy({ it.lineNo }, { it.id }))
+                items = parts?.getOrNull()?.first.orEmpty()
                 after = runCatching { dao.balanceAfterEntry(e) }.getOrNull()
                 invoiceId = if (e.isGiven) runCatching { dao.invoiceForEntry(e.id) }.getOrNull() else null
-                owner = runCatching { dao.entryOwner(e.id) }.getOrNull().orEmpty()
+                owner = parts?.getOrNull()?.second.orEmpty()
                 signature = EntrySignatures.load(home, businessId, e.id)
                 signedAt = EntrySignatures.signedAt(home, businessId, e.id)
             }
@@ -159,17 +164,17 @@ fun EntryReceiptCard(
             subtitle = e?.let { Format.ltr(it.entryNumber) wideDot Format.dateTime(it.timestamp) },
             onClose = onClose,
             footerStart = {
-                if (e != null && !e.isDeleted) FluentButton(word(W.delete), { if (!owner.isNullOrEmpty()) linkedSaid = true else onDelete(e) }, kind = ButtonKind.DANGER)
+                if (e != null && !e.isDeleted) FluentButton(word(W.delete), { if (owner == "") onDelete(e) else if (owner != null) linkedSaid = true }, kind = ButtonKind.DANGER)
             },
             footer = {
                 if (e == null && looked) FluentButton(word(W.close), onClose, kind = ButtonKind.ACCENT)
                 if (e != null) {
                     IconAction("ic_print", word(W.print_receipt), { onPrint(e, items) })
                     // A supplier's "I gave" with goods is a return to him: its paper is a debit note, not an invoice.
-                    val supplierReturn = !isCustomer && e.isGiven && items.isNotEmpty() && onDebitNote != null
+                    val supplierReturn = !com.innovation313.roshankhata.data.EntryKind.asCustomer(e.entryKind, isCustomer) && e.isGiven && items.isNotEmpty() && onDebitNote != null
                     if (supplierReturn && !e.isDeleted) FluentButton(word(W.doc_kind_debit_note), { onDebitNote!!(e, items) }, icon = "ic_tile_invoice")
-                    else if (e.isGiven && !e.isDeleted) FluentButton(word(if (invoiceId != null) W.entry_open_invoice else W.entry_make_invoice), { onInvoice(e, invoiceId) }, icon = "ic_tile_invoice")
-                    if (!e.isDeleted) FluentButton(word(W.edit), { if (!owner.isNullOrEmpty()) linkedSaid = true else onEdit(e) }, kind = ButtonKind.ACCENT, icon = "ic_edit")
+                    else if (e.isGiven && !e.isDeleted && (isCustomer || invoiceId != null)) FluentButton(word(if (invoiceId != null) W.entry_open_invoice else W.entry_make_invoice), { onInvoice(e, invoiceId) }, icon = "ic_tile_invoice")
+                    if (!e.isDeleted) FluentButton(word(W.edit), { if (owner == "") onEdit(e) else if (owner != null) linkedSaid = true }, kind = ButtonKind.ACCENT, icon = "ic_edit")
                 }
             }
         ) {
@@ -262,7 +267,7 @@ fun EntryReceiptCard(
     if (photo && e != null) PhotoDialog(word(W.bill_photo_label), e.billPhotoPath) { photo = false }
     if (signing && e != null) SignatureDialog(
         title = word(W.sig_title),
-        subtitle = Format.name(partyName) wideDot word(if (e.isGiven) W.you_gave else W.you_got) + " " + Format.money(e.amount),
+        subtitle = Format.name(partyName) wideDot word(if (e.isGiven) W.you_gave else W.you_got) + " " + Format.moneyLtr(e.amount),
         onDone = { picture ->
             signing = false
             val replaced = signature != null

@@ -91,7 +91,7 @@ ALLOWED = {
         (1, "the news wait's check lambda: runs under runInterruptible on Dispatchers.IO, never on main"),
     (P + "ui/HudhudChirpPlayer.kt", "hold"):
         (1, "the bird call's worker executor holds the track open until it has played; never the main thread"),
-    (P + "ui/ReceiptPrinter.kt", "send"):
+    (P + "ui/ReceiptPrinter.kt", "sendNow"):
         (2, "Bluetooth writes paced for a slow printer; documented and called only from the print thread on IO"),
 }
 
@@ -106,10 +106,15 @@ WAITS = {
         (1, "(the nearest `fun` above the line is the listener's onFailure; the wait is in open()) the live line's "
             "handshake wait, 15 s bound; LiveLines.openLine is reached only from the live runner's own IO "
             "scope (the audit: live sync on its own IO scope)"),
+    (P + "data/EraseAll.kt", "wipe"):
+        (2, "the erase must see WorkManager's jobs gone before it deletes and restarts; 5 s bound each; its one caller "
+            "(BackupActivity) runs it inside withContext(Dispatchers.IO)"),
 }
 
 # (file, function) -> (most commit() hits, why it is safe there)
 COMMITS = {
+    (P + "data/DriveBackup.kt", "backup"):
+        (1, "a shop's new number on Drive must be on disk before its file is made there; inside withContext(Dispatchers.IO)"),
     (P + "PaymentVoice.kt", "save"):
         (1, "a payment notice's one-time ticket must be on disk before its form opens (lesson 82); issued on the "
             "listener's Default thread, redeemed on IO (openTicket), cleared on AppScope (setOn) since 25 Nov 2026"),
@@ -121,17 +126,17 @@ COMMITS = {
             "that often follows; rare"),
     (P + "data/BookRecovery.kt", "recoverIfNeeded"):
         (1, "only after a damaged book was set aside, inside KhataDatabase.get's rebuild (audit 5.3); rare"),
-    (P + "data/Businesses.kt", "create"):
-        (1, "the highest id ever given; callers on AppScope (BusinessSwitchActivity since 25 Nov 2026, BackupActivity)"),
-    (P + "data/Businesses.kt", "switchTo"):
-        (1, "the open shop; a killed process must wake in the shop it switched to. Screens call switchOffMain (IO, BC-246)"),
-    (P + "data/Businesses.kt", "delete"):
-        (1, "the highest id after a delete; delete runs on Dispatchers.IO"),
-    (P + "data/Businesses.kt", "save"):
-        (1, "the registry, the map to every book; from create, ensure, rename and delete, all off the main thread "
-            "since 25 Nov 2026 (rename on AppScope)"),
+    (P + "data/Businesses.kt", "keep"):
+        (1, "every write of the shops' register (the list, the open shop, the highest id), its answer read and a failure thrown "
+            "(BC-3361); from create, ensure, rename, delete and switchTo, all off the main thread (AppScope or IO)"),
     (P + "data/DriveBackup.kt", "deviceId"):
         (1, "made once per install, inside the Drive upload's withContext(Dispatchers.IO)"),
+    (P + "data/NotebookStore.kt", "delete"):
+        (1, "a note is said deleted only once on disk (BC-3152); NotebookActivity calls it inside withContext(Dispatchers.IO)"),
+    (P + "data/NotebookStore.kt", "change"):
+        (1, "a note is said saved only once on disk (BC-3152); NotebookActivity calls add and edit inside withContext(Dispatchers.IO)"),
+    (P + "data/NotebookStore.kt", "restoreFrom"):
+        (1, "the restored notebook; Backup.restore runs off the main thread"),
     (P + "data/SetupProgress.kt", "markStarted"):
         (1, "on the main thread, once per install: it must be on disk before the first language is saved, or an "
             "update would take this setup for an old one and skip it"),
@@ -449,7 +454,7 @@ PICTURE_WORK = {
         (1, "called only inside onCreate's withContext(Dispatchers.IO) (the poster's own photo)"),
     (P + "data/PdfBranding.kt", "logo"):
         (1, "PdfExport's page drawing, inside the screens' withContext(Dispatchers.IO); decoded once, then kept"),
-    (P + "data/PhotoDecode.kt", "read"):
+    (P + "data/PhotoDecode.kt", "readWhole"):
         (2, "from the picture keepers' saves (BillPhoto, BusinessProfile, PartyPhoto — worker threads), "
             "ImageCropActivity's and BillOcr's withContext(Dispatchers.IO)"),
 }

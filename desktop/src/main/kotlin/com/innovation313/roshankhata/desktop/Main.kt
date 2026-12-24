@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.promiseDay
+import com.innovation313.roshankhata.data.promiseKept
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -168,7 +170,8 @@ private fun clearOldNativeCopies() {
         val dayAgo = System.currentTimeMillis() - 24L * 60 * 60 * 1000
         // A crash mid-copy leaves a whole book (PIN hashes and all) as rk-copy-*.tmp: gone after an hour (m85).
         val hourAgo = System.currentTimeMillis() - 60L * 60 * 1000
-        tmp.listFiles { f -> f.isFile && f.name.startsWith("rk-copy-") && f.name.endsWith(".tmp") && f.lastModified() < hourAgo }
+        // "Back up now" writes such a book too, as rk-backup-* (R6a-28).
+        tmp.listFiles { f -> f.isFile && (f.name.startsWith("rk-copy-") || f.name.startsWith("rk-backup-")) && f.name.endsWith(".tmp") && f.lastModified() < hourAgo }
             ?.forEach { runCatching { it.delete() } }
         tmp.listFiles { f -> f.isFile && f.name.startsWith("sqliteJni", ignoreCase = true) && f.name.endsWith(".dll", ignoreCase = true) && f.lastModified() < dayAgo }
             ?.forEach { runCatching { it.delete() } }
@@ -257,6 +260,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     val appPrefs = remember {
         AppPrefs(File(home, "app.properties")).also {
             com.innovation313.roshankhata.data.Access.store = it.accessStore
+            com.innovation313.roshankhata.data.Access.guard = AppPrefs.AccessGuard.pinGuard()
             // Which computer this is comes from Windows, not from a file anyone can edit (22 Oct 2026, the review).
             com.innovation313.roshankhata.data.Access.machineId = { MachineId.read() }
             com.innovation313.roshankhata.data.Digits.nativeOnPrint = it.nativeDigits()
@@ -331,7 +335,12 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     DisposableEffect(db) { onDispose { runCatching { LiveDesk.detach(db) }; runCatching { db.close() } } }
     // The shop's logo, signature, stamp and payment QR for its invoices, one set per business.
     val images = remember(active) { com.innovation313.roshankhata.desktop.invoice.ProfileImages.forBusiness(home, active) }
-    LaunchedEffect(db) { runCatching { DailyCopies.makeToday(db.khataDao(), settings, dailyDir) } }
+    LaunchedEffect(db) {
+        // A rebuilt book is older than the one that was damaged: what stands in the outside folder is set aside before the
+        // first copy of this one goes there, whenever that is (R6a-20, BC-3312).
+        if (book.corruptKept != null) withContext(Dispatchers.IO) { DailyCopies.bookRebuilt(dailyDir) }
+        runCatching { DailyCopies.makeToday(db.khataDao(), settings, dailyDir) }
+    }
     // Live sync with the phone (22 Oct 2026): listening while this book syncs.
     var liveFailed by remember(active) { mutableStateOf<String?>(null) }
     // A phone's book that found no empty shop to go into (22 Dec 2026): nothing was written, and the owner is told.
@@ -402,12 +411,14 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
             withContext(Dispatchers.IO) { if (worth) ticketJournal.keep(typed, by) else ticketJournal.forget() }
         }
     }
-    DisposableEffect(active) {
-        CounterJournal.listen(home, active) { java.awt.EventQueue.invokeLater { counterDraft.clear(); ticketsFound = emptyList() } }
-        onDispose { CounterJournal.listen(home, active, null) }
-    }
     // And the entry form that was open, typing and all (RK-228): App Lock takes the page away, the window keeps this.
     val entryKeep = remember(active) { EntryKeep() }
+    // And every other form of the page, for the person who typed it (BC-3310).
+    val pageKeep = remember(active) { PageKeep() }
+    DisposableEffect(active) {
+        CounterJournal.listen(home, active) { java.awt.EventQueue.invokeLater { counterDraft.clear(); ticketsFound = emptyList(); pageKeep.forget(); entryKeep.clear() } }
+        onDispose { CounterJournal.listen(home, active, null) }
+    }
     var unlocked by remember { mutableStateOf(!appPrefs.hasPin() || com.innovation313.roshankhata.data.Access.counterMode) }
     // And it comes back by itself after a while with nothing typed or clicked in any of the app's
     // windows (21 Oct 2026: it was asked once at the start, then the book stayed open all day).
@@ -444,7 +455,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     val outsideDir = outsideFolder?.let { DailyCopies.outside(it, active) }
     LaunchedEffect(db, outsideDir) {
         // Not when the book was just rebuilt from an older copy: the outside one may be the newer.
-        if (outsideDir != null && book.corruptKept == null) runCatching { DailyCopies.makeOutside(db.khataDao(), settings, outsideDir) }
+        if (outsideDir != null && book.corruptKept == null) runCatching { DailyCopies.makeOutside(db.khataDao(), settings, outsideDir, dailyDir) }
     }
     // Auto backup (20 Oct): today's copy, here and in the outside folder, rewritten every hour the
     // app stays open, so a day's work is never more than an hour behind in the copies.
@@ -452,7 +463,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
         while (true) {
             kotlinx.coroutines.delay(60L * 60 * 1000)
             runCatching { DailyCopies.makeToday(db.khataDao(), settings, dailyDir, refresh = true) }
-            if (outsideDir != null) runCatching { DailyCopies.makeOutside(db.khataDao(), settings, outsideDir) }
+            if (outsideDir != null) runCatching { DailyCopies.makeOutside(db.khataDao(), settings, outsideDir, dailyDir) }
         }
     }
     // A business switch (R76, 23 Oct 2026): the book being left gets its closing copies first, here and in the
@@ -468,7 +479,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
         if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget()
         waitAtMost(90_000) {
             runCatching { DailyCopies.makeToday(db.khataDao(), settings, dailyDir, refresh = true) }
-            outsideDir?.let { dir -> runCatching { DailyCopies.makeOutside(db.khataDao(), settings, dir) } }
+            outsideDir?.let { dir -> runCatching { DailyCopies.makeOutside(db.khataDao(), settings, dir, dailyDir) } }
         }
         waitAtMost(5_000) {
             val place = KhataLinkDesk.place(home)
@@ -497,10 +508,15 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // A ticket on the counter or typing in a form is asked about first, on closing and on a switch alike (22 Dec 2026: both
     // threw it away without a word); [leaving] is what goes on once that is answered.
     var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
+    // On the PIN screen nobody has said who he is (R6a-16, BC-3307): the open bill is neither shown nor given up there. It
+    // stays in its file for the next opening; typing in a form is asked about in one plain sentence.
+    val behindLock = { !unlocked || com.innovation313.roshankhata.data.Access.locked }
     val leaveAsked: (() -> Unit) -> Unit = { go ->
-        if (nothingUnfinished(counterDraft.isEmpty, OpenDialogs.anyTyped(), entryKeep.open != null && OpenDialogs.count == 0)) go() else leaving = go
+        val kept = pageKeep.anyTyped || entryKeep.open != null && OpenDialogs.count == 0
+        if (nothingUnfinished(counterDraft.isEmpty || behindLock(), OpenDialogs.anyTyped(), kept)) go() else leaving = go
     }
-    val closeApp: () -> Unit = { leaveAsked { closing = true } }
+    // Not in the middle of a switch: that shop's copies are being written, and the window says so.
+    val closeApp: () -> Unit = { if (switchingTo == null) leaveAsked { closing = true } }
     if (closing) LaunchedEffect(Unit) {
         Reminders.remove()
         withContext(Dispatchers.IO) { leaveBook() }
@@ -555,10 +571,16 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                     LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(screen.density, screen.fontScale * TEXT_FACTORS[textSize])
                 ) {
+                    val shut = behindLock()
+                    val person = CounterJournal.signedIn()
+                    // Asked as the lock comes down, before the page leaves the drawing: whose typing goes with it.
+                    val lastIn = remember(active) { arrayOf<String?>(null) }
+                    remember(active, shut) { if (shut) lastIn[0]?.let { pageKeep.typed(it, OpenDialogs.anyTyped()) } }
+                    androidx.compose.runtime.SideEffect { if (!shut) lastIn[0] = person }
                     if (!unlocked) LockScreen(appPrefs) { unlocked = true }
                     // A counter with nobody signed in: nothing of the book until someone does (21 Oct 2026).
                     else if (com.innovation313.roshankhata.data.Access.locked) key(active) { CounterGate(db.khataDao(), settings.businessName(), onClose = closeApp) }
-                    else key(active) { GateHost(db.khataDao()) { BackupPasswordHost(); CompositionLocalProvider(LocalTrade provides trade) { Book(
+                    else key(active) { pageKeep.Page(person, leftBy = { lastIn[0] ?: person }) { GateHost(db.khataDao()) { BackupPasswordHost(); CompositionLocalProvider(LocalTrade provides trade) { Book(
                         keys = keys,
                         db = db,
                         dao = db.khataDao(),
@@ -591,7 +613,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         onBackupFolder = { f -> appPrefs.setBackupFolder(f); outsideFolder = f },
                         onTradeChanged = { tradeTick++ },
                         appPrefs = appPrefs
-                    ) } } }
+                    ) } } } }
                     // An owner's PIN from before six digits were asked: a longer one, once the owner is in (22 Oct 2026).
                     var changingOwnerPin by remember { mutableStateOf(false) }
                     if (com.innovation313.roshankhata.data.Access.ownerPinShort && !com.innovation313.roshankhata.data.Access.locked && !changingOwnerPin) {
@@ -605,12 +627,17 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         changingOwnerPin = false
                         com.innovation313.roshankhata.data.Access.ownerPinShort = false
                     }
+                    // Up to a minute and a half with a slow stick: over the page, so no bill or entry is begun in a book that is
+                    // being left (R6a-15, BC-3308; the other shop cannot be deleted under it either, R6a-50).
+                    if (switchingTo != null) AppDialog({}, rememberDialogState(width = fitW(460.dp), height = fitH(200.dp)), word(W.businesses_title), closable = false) {
+                        Text(word(W.switch_saving_copies), Modifier.padding(24.dp), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+                    }
                     SaveFailedHost()
                     // The customer's own screen stays when the shopkeeper opens another page (22 Dec 2026, W2-41); it goes with
                     // the lock, as the counter page does.
                     if (unlocked && !com.innovation313.roshankhata.data.Access.locked) CustomerWindow.Host(
                         counterDraft, settings.businessName() ?: words.text(W.app_name),
-                        images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR).takeIf { it.isFile }
+                        images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR)
                     )
                     // Over an empty till only: a bill being typed is never put away for an old one.
                     if (unlocked && !com.innovation313.roshankhata.data.Access.locked && counterDraft.isEmpty)
@@ -620,7 +647,12 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                             }
                         }
                     leaving?.let { go ->
-                        LeaveQuestion(
+                        if (shut) {
+                            if (pageKeep.anyTyped || entryKeep.open != null) AskDialog(
+                                word(W.form_discard_title), word(W.form_discard_msg), word(W.bp_leave_discard), danger = true,
+                                onConfirm = { leaving = null; go() }, onDismiss = { leaving = null }
+                            ) else LaunchedEffect(Unit) { leaving = null }
+                        } else LeaveQuestion(
                             counterDraft, db.khataDao(), onPosting = ticketJournal::posting,
                             // Thrown away on the owner's word: it is not offered again tomorrow.
                             onLeave = { leaving = null; counterDraft.clear(); go() },
@@ -693,7 +725,8 @@ private suspend fun backup(
         com.innovation313.roshankhata.data.BackupSeal.writer(local.outputStream(), seal?.password, hint = seal?.hint).use {
             BackupCodec.exportTo(db.khataDao(), settings.businessName(), BackupCodec.profileToJson(settings), it, progress = progress)
         }
-        java.nio.file.Files.copy(local.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        // Whole or not at all: straight onto an older file, a full stick left half of the new one and none of the old (R6a-27).
+        writeWhole(file) { java.nio.file.Files.copy(local.toPath(), it.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
     } finally {
         local.delete()
     }
@@ -730,7 +763,7 @@ private suspend fun restore(
     val profile = data.businessProfile
     if (profile != null) {
         try {
-            BackupCodec.restoreProfile(settings, profile)
+            BackupCodec.restoreProfile(settings, profile, exact = !keepAccess)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -760,8 +793,10 @@ private fun LeaveQuestion(
     var problem by remember { mutableStateOf<String?>(null) }
     val ticket = !draft.isEmpty
     val title = word(if (ticket) W.close_app_ask else W.form_discard_title)
-    AppDialog(onCloseRequest = onStay, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(300.dp))) {
-        DialogFrame(title, onClose = onStay, footer = {
+    // Not closed while the bill is being held: cut short, it was held and still on the till (BC-3301).
+    val stay = { if (!holding.busy) onStay() }
+    AppDialog(onCloseRequest = stay, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(300.dp))) {
+        DialogFrame(title, onClose = stay, footer = {
             FluentButton(word(W.bp_leave_keep), onStay, kind = ButtonKind.STANDARD, enabled = !holding.busy)
             FluentButton(word(W.bp_leave_discard), onLeave, kind = ButtonKind.DANGER, enabled = !holding.busy)
             if (draft.lines.isNotEmpty()) FluentButton(word(W.pos_hold), {
@@ -769,8 +804,8 @@ private fun LeaveQuestion(
                     // The ticket as it stands now, taken once; it leaves the counter only when it is written.
                     val parked = com.innovation313.roshankhata.data.Counter.holdTicket(draft)
                     val typed: List<String> = draft.snapshot()
-                    val held = withContext(Dispatchers.IO) { onPosting(parked.now, typed); runCatching { com.innovation313.roshankhata.data.Counter.hold(dao, parked) } }
-                    held.onSuccess { draft.clearAfter(parked); onHeld() }.onFailure { e ->
+                    val held = withContext(kotlinx.coroutines.NonCancellable) { parkTicket(dao, draft, parked) { onPosting(parked.now, typed) } }
+                    held.onSuccess { onHeld() }.onFailure { e ->
                         DeskKit.note("Hold before leaving", e)
                         problem = words.text(W.pos_hold_failed)
                     }
@@ -899,9 +934,9 @@ private fun Book(
     // A restore's steps while it runs and once it is through (3 Nov 2026, the owner's mockup "Restore steps").
     var restoreRun by remember { mutableStateOf<RestoreRun?>(null) }
     var about by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<Long?>(null) }
+    var selected by rememberSaveable { mutableStateOf<Long?>(null) }
     var entryWay by remember { mutableStateOf<Boolean?>(null) }
-    var addParty by remember { mutableStateOf(false) }
+    var addParty by rememberSaveable { mutableStateOf(false) }
     var backedUp by remember { mutableStateOf<BackupSaid?>(null) }
     // A finished export or import: (title, what happened).
     var told by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -918,17 +953,26 @@ private fun Book(
     // A receipt waiting for the owner to pick the thermal printer (Phase 9e); a counter sale's
     // says whether it was paid in cash, for the drawer (21 Oct 2026).
     var receipt by remember { mutableStateOf<ThermalReceipt.Job?>(null) }
+    var counterPrinted by remember { mutableIntStateOf(0) }
     // A receipt its printer cannot take just now: the job, the printer, and why, until the owner says print or leave it.
     var printerTrouble by remember { mutableStateOf<Triple<ThermalReceipt.Job, String, String>?>(null) }
     // Auto backup after a sale (21 Oct 2026): a minute after the last ticket, return or void,
     // today's copy is written again — here and in the outside folder. A burst of sales is one copy
     // (each new one restarts the minute); the hourly copy and the copy on closing stay as they were.
     var saleCopyTick by remember { mutableIntStateOf(0) }
+    var bookCopyTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(saleCopyTick) {
         if (saleCopyTick == 0) return@LaunchedEffect
         kotlinx.coroutines.delay(60_000)
         runCatching { DailyCopies.makeToday(dao, settings, dailyDir, refresh = true) }
-        outsideDir?.let { runCatching { DailyCopies.makeOutside(dao, settings, it) } }
+        outsideDir?.let { runCatching { DailyCopies.makeOutside(dao, settings, it, dailyDir) } }
+    }
+    // A book replaced or joined gets today's copy at once (24 Dec 2026, R3a-19): until the next hour the newest copy was the
+    // one kept before it, and a file damaged meanwhile was rebuilt from the very book the owner had replaced.
+    LaunchedEffect(bookCopyTick) {
+        if (bookCopyTick == 0) return@LaunchedEffect
+        runCatching { DailyCopies.makeToday(dao, settings, dailyDir, refresh = true) }
+        outsideDir?.let { runCatching { DailyCopies.makeOutside(dao, settings, it, dailyDir) } }
     }
     var printer by remember { mutableStateOf(appPrefs.receipt()) }
     // Printed sheets in the language's own digits, offered where it has its own (21 Oct 2026).
@@ -942,7 +986,7 @@ private fun Book(
     var pairEdit by remember { mutableStateOf<PairEdit?>(null) }
     // An entry shown as its receipt (Marhala 4, part 6b: a click opened its editor), and a sale becoming an invoice.
     var viewing by remember { mutableStateOf<LedgerEntry?>(null) }
-    var invoiceFrom by remember { mutableStateOf<Pair<LedgerEntry, List<com.innovation313.roshankhata.data.EntryItem>>?>(null) }
+    var invoiceFrom by rememberSaveable { mutableStateOf<Pair<LedgerEntry, List<com.innovation313.roshankhata.data.EntryItem>>?>(null) }
     var bin by remember { mutableStateOf(false) }
     // The phone's book over WiFi (Backup → Send to computer on the phone): the QR window is open.
     var phoneSync by remember { mutableStateOf(false) }
@@ -999,7 +1043,7 @@ private fun Book(
     }
     var deletingParty by remember { mutableStateOf<PartyWithBalance?>(null) }
     // Home first, as the phone opens on its Home.
-    var section by remember { mutableStateOf(Section.HOME) }
+    var section by rememberSaveable { mutableStateOf(Section.HOME) }
     var choosingTheme by remember { mutableStateOf(false) }
     var choosingTextSize by remember { mutableStateOf(false) }
     var lockSettings by remember { mutableStateOf(false) }
@@ -1016,6 +1060,7 @@ private fun Book(
     var alerts by remember { mutableStateOf<List<com.innovation313.roshankhata.data.LedgerAlerts.Alert>>(emptyList()) }
     // The list above has been worked out at least once for this book (Hudhud reads it instead of working it out again).
     var alertsReady by remember { mutableStateOf(false) }
+    var alertsUnread by remember { mutableStateOf(false) }
     var showAlerts by remember { mutableStateOf(false) }
     // Hudhud's panel (16 Nov 2026, audit T23): the phone's assistant, typed, on the shared answers.
     var showHudhud by remember { mutableStateOf(false) }
@@ -1027,7 +1072,7 @@ private fun Book(
     // The counter's open ticket lives as long as this business's window, not the page (25 Oct 2026, the audit).
     // Home's You gave, You got and Statement: the customer is chosen in a small window first.
     var picking by remember { mutableStateOf<HomePick?>(null) }
-    var pickedFor by remember { mutableStateOf<Long?>(null) }
+    var pickedFor by rememberSaveable { mutableStateOf<Long?>(null) }
     // The calculator's answer on its way to a khata (Marhala 4, part 7, the phone's "Add to a khata"): whose is
     // asked first, then that customer's entry opens filled in with it ([entryAmount]); nothing is saved until he saves.
     var carry by remember { mutableStateOf<Double?>(null) }
@@ -1045,7 +1090,7 @@ private fun Book(
     // Ctrl+F: the Khata page's search box takes the typing.
     var searchTick by remember { mutableIntStateOf(0) }
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    var editingParty by remember { mutableStateOf<Party?>(null) }
+    var editingParty by rememberSaveable { mutableStateOf<Party?>(null) }
     // What to say after (null: nothing): a customer the bin keeps is said, not "deleted forever" (22 Oct 2026).
     var purging by remember { mutableStateOf<Pair<String, suspend () -> String?>?>(null) }
     // An account's second question (D54, 3 Dec 2026): set with [purging] for Delete forever on an account and for
@@ -1070,7 +1115,7 @@ private fun Book(
             // The phone's sweep (binSweep): the other kinds, then the entries deleted on their own, their pictures with
             // them. A deleted account and its entries are never swept (D54, 3 Dec 2026): purgeOldParties erased every
             // account 30 days after its deletion; it goes now only by Delete forever or Empty bin, asked twice.
-            runCatching { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { dao.binSweep(cutoff, kindsDue) } }
+            runCatching { EntrySignatures.purging(dao, home, activeBusiness) { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { dao.binSweep(cutoff, kindsDue) } } }
         }
     }
     // A transfer to another shop the power cut in half is put right before anyone counts the shelf (23 Dec 2026, RK-031).
@@ -1122,7 +1167,14 @@ private fun Book(
     keys.gave = { entryKey(true) }
     keys.got = { entryKey(false) }
     keys.newParty = { addParty = true }
-    keys.statement = { parties.firstOrNull { it.id == selected }?.let { statementFor = it } }
+    // A whole account on paper: the reports' right or a manager's PIN, as on the phone (AccessUi's ReportActivity), and a row in
+    // Who did what, as for all statements at once (R6a-19, BC-3306: a cashier printed and saved any customer's, unseen).
+    fun askStatement(p: PartyWithBalance) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.REPORTS) { statementFor = p }
+    // Off the Khata page nobody is open: asked whose, as Home's own button does (R6a-26, F2's rule).
+    keys.statement = {
+        val open = parties.firstOrNull { it.id == selected }?.takeIf { section == Section.KHATA }
+        if (open != null) askStatement(open) else if (section != Section.KHATA) { pickedFor = selected; picking = HomePick.STATEMENT }
+    }
     keys.khata = { section = Section.KHATA }
     // Ctrl+K (22 Dec 2026): one box to every page, task, customer and product.
     var showPalette by remember { mutableStateOf(false) }
@@ -1209,6 +1261,7 @@ private fun Book(
         StatementRangeDialog(party.name, partyEntries, onCancel = { statementFor = null }) { from, till ->
             statementFor = null
             scope.launch {
+                withContext(Dispatchers.IO) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, "parties", party.id, detail = words.text(W.statement_pdf)) } }
                 val all = withContext(Dispatchers.IO) { dao.latestEntriesWithItems(party.id, Int.MAX_VALUE) }
                 // A period: its own entries, the balance carried in before it, and the whole
                 // account as the closing figure (the phone's ReportActivity rule).
@@ -1221,13 +1274,16 @@ private fun Book(
                         isCustomer = party.isCustomer,
                         shopLogo = withContext(Dispatchers.IO) { images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() } },
                         // The shop's QR, signature and seal, as on the phone's statement (RK-268).
-                        marks = withContext(Dispatchers.IO) { StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl)) }),
+                        marks = withContext(Dispatchers.IO) { StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl)) },
+                        reach = StatementReach.of(settings), payBy = withContext(Dispatchers.IO) { runCatching { dao.getParty(party.id)?.harvestPromise }.getOrNull() }),
                     words.text(W.pdf_stmt_title, party.name)
                 )
             }
         }
     }
     var shop by remember { mutableStateOf(shopName()) }
+    // Another book under the page: who was open is a row number of the one that is gone, and may be somebody else here (R6a-22).
+    fun bookIsNew() { shop = shopName(); selected = null; pickedFor = null; ZakatMemory.forget(activeBusiness); editing = null; viewing = null; reload++; bookCopyTick++ }
     if (choosingBusiness) BusinessesDialog(
         businesses, activeBusiness, onSwitch = { choosingBusiness = false; onSwitch(it) }, onClose = { choosingBusiness = false },
         // The open business is renamed through the app's own settings, and its header follows at once (R27).
@@ -1238,7 +1294,15 @@ private fun Book(
     var backupHook by remember { mutableStateOf({}) }
     fun backupNowLater() = backupHook()
 
-    LaunchedEffect(reload) { parties = withContext(Dispatchers.IO) { load() } }
+    // Until it is read, and where it could not be, Home said net 0 and Khata "no customers yet" (R6a-23, BC-256).
+    var partiesRead by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
+    LaunchedEffect(reload) {
+        when (val got = loadOrFail("Parties") { withContext(Dispatchers.IO) { load() } }) {
+            is LoadState.Ready -> { parties = got.value; partiesRead = LoadState.Ready(Unit) }
+            // A later read that fails leaves the list last read in sight.
+            else -> if (partiesRead !is LoadState.Ready) partiesRead = LoadState.Failed
+        }
+    }
     // A computer left on overnight: the bell and Home's chips (cheques due, expiring) are worked out again when the day
     // changes, not only when a page is opened (8 Nov 2026 review, L137).
     var dayTick by remember { mutableIntStateOf(0) }
@@ -1277,14 +1341,16 @@ private fun Book(
         while (true) { kotlinx.coroutines.delay(BELL_QUIET_MS); slowTick++ }
     }
     LaunchedEffect(dao, reload, dayTick, bookTick, slowTick) {
-        alerts = withContext(Dispatchers.IO) {
+        val now = withContext(Dispatchers.IO) {
             runCatching {
-                val conflicts = runCatching { LiveSync.moneyConflicts(db.syncSql()) }.getOrDefault(0)
-                val syncOff = runCatching { LiveSync.offReason(db.syncSql()) == LiveSync.OFF_RESTORED }.getOrDefault(false)
-                com.innovation313.roshankhata.data.LedgerAlerts.compute(words, dao, { Format.money(it) }, conflicts, syncOff)
-            }.getOrDefault(emptyList())
+                val conflicts = runCatching { LiveSync.moneyConflicts(db.syncSql()) }
+                val syncOff = runCatching { LiveSync.offReason(db.syncSql()) == LiveSync.OFF_RESTORED }
+                com.innovation313.roshankhata.data.LedgerAlerts.compute(words, dao, { Format.moneyLtr(it) }, conflicts.getOrDefault(0), syncOff.getOrDefault(false),
+                    syncUnread = conflicts.isFailure || syncOff.isFailure)
+            }
         }
-        alertsReady = true
+        // Not worked out is not "nothing needs a look" (R6a-25, BC-1850 on the phone): the last list stays, and the bell says so.
+        now.onSuccess { alerts = it; alertsReady = true; alertsUnread = false }.onFailure { DeskKit.note("Alerts", it); alertsUnread = true }
     }
     // The last real backup (25 Oct 2026, the audit): a "Back up now" file, or a copy in the outside folder
     // (a USB stick, Google Drive for Desktop). The daily copies on this computer's own disk are written on
@@ -1319,21 +1385,23 @@ private fun Book(
         kotlinx.coroutines.delay(8000)
         while (true) {
             // No tray, no notice: asking marks it as said, and nobody could have seen it.
+            val saidBefore = com.innovation313.roshankhata.data.Automations.Kind.values().associateWith { autoSettings.lastSaid(it) }
             val notices = if (!java.awt.SystemTray.isSupported()) emptyList() else withContext(Dispatchers.IO) {
                 runCatching {
                     com.innovation313.roshankhata.data.Automations.noticesDue(
-                        dao, autoSettings, words, money = { Format.money(it) },
+                        dao, autoSettings, words, money = { Format.moneyLtr(it) },
                         date = { com.innovation313.roshankhata.data.DateWords.format("d MMM", it) },
                         monthName = { com.innovation313.roshankhata.data.DateWords.format("MMMM yyyy", it) },
                         remindedToday = reminders.openedToday(),
-                        radar = RadarDesk.on
+                        radar = RadarDesk.on,
+                        onFailed = { kind, e -> DeskKit.note("Automation " + kind.key, e) }
                     )
-                }.getOrDefault(emptyList())
+                }.onFailure { DeskKit.note("Automations", it) }.getOrDefault(emptyList())
             }
             notices.forEach { n ->
                 runCatching {
                     // The counter's screen is seen by whoever stands there: the day's and the month's money only to who may open the reports.
-                    Reminders.show(words.text(W.app_name), n.title, noticeBody(n, com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS), words)) {
+                    val shown = Reminders.show(words.text(W.app_name), n.title, noticeBody(n, com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS), words)) {
                         bringForward()
                         when (n.kind) {
                             com.innovation313.roshankhata.data.Automations.Kind.COLLECT -> section = Section.FOLLOWUP
@@ -1347,6 +1415,8 @@ private fun Book(
                             com.innovation313.roshankhata.data.Automations.Kind.EXPIRY -> section = Section.EXPIRY
                         }
                     }
+                    // Nobody saw it (no tray icon could be made): it is still to be said (BC-3214).
+                    if (!shown) autoSettings.setSaid(n.kind, saidBefore[n.kind] ?: 0L)
                 }
                 kotlinx.coroutines.delay(6000)
             }
@@ -1431,6 +1501,7 @@ private fun Book(
     // The bell's rows beyond the ledger's own: the backup's age and a newer version (the phone's HomeAlerts adds the same).
     val backupOld = lastBackupAt == null || System.currentTimeMillis() - lastBackupAt!! > Reminders.BACKUP_WEEK_MS
     val extraAlerts = listOfNotNull(
+        if (alertsUnread) ExtraAlert(Section.DAILY, words.text(W.read_failed), words.text(W.try_again)) { slowTick++ } else null,
         if (backupOld) ExtraAlert(Section.DAILY, words.text(W.notif_backup_title),
             lastBackupAt?.let { words.text(W.na_backup, ((System.currentTimeMillis() - it) / (24L * 60 * 60 * 1000)).toInt()) } ?: words.text(W.summary_backup_never)) { backupNowLater() } else null,
         newerVersion?.let { v -> ExtraAlert(Section.HELP, words.text(W.update_available, v), words.text(W.update_open)) { UpdateCheck.openPage() } },
@@ -1452,7 +1523,9 @@ private fun Book(
         val now = remember(dayTick) { System.currentTimeMillis() }
         val dueCheques by remember(now) { dao.observeDueChequeCount(now) }.collectAsState(0)
         // Batches that still hold something, by the one rule (Marhala 3): a sold-out or written-off lot no longer counts.
-        val expiring by remember(now) { com.innovation313.roshankhata.data.Fefo.observeExpiringCount(dao, com.innovation313.roshankhata.data.ExpiryWindow.cutoff(now)) }.collectAsState(0)
+        // Null: not read; no chip then, never "0 expiring" (BC-3151).
+        val expiringRead by remember(now) { com.innovation313.roshankhata.data.Fefo.observeExpiringCount(dao, com.innovation313.roshankhata.data.ExpiryWindow.cutoff(now)) }.collectAsState(0)
+        val expiring = expiringRead ?: 0
         // The whole book out is gated wherever it is asked for — the header, Home's quick action,
         // the bell's row (21 Oct 2026: only the header's button asked a cashier for the PIN) — and
         // the audit log says who took it. Owner-only BACKUP, as the phone's BackupActivity (R33,
@@ -1616,11 +1689,14 @@ private fun Book(
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                 // A page a cashier may not open alone shows what it needs until a manager or the owner allows it.
                 val need = page.need()
-                var allowedHere by remember(page) { mutableStateOf(false) }
-                if (need != null && !allowedHere && !com.innovation313.roshankhata.data.Access.can(need)) LockedPage(need) { allowedHere = true }
-                else when (page) {
+                // For the person it was allowed to, and no other (23 Dec 2026, BC-3201): the next one to sign in is asked afresh.
+                val session = com.innovation313.roshankhata.data.Access.current?.id to com.innovation313.roshankhata.data.Access.ownerIn
+                var allowedHere by remember(page, session) { mutableStateOf<String?>(null) }
+                if (need != null && allowedHere == null && !com.innovation313.roshankhata.data.Access.can(need)) LockedPage(need) { by -> allowedHere = by }
+                else CompositionLocalProvider(LocalAllowedBy provides allowedHere) { when (page) {
                     Section.HOME -> Box(Modifier.fillMaxSize()) {
-                        HomePane(
+                        if (partiesRead !is LoadState.Ready) LoadBox(partiesRead, onRetry = { partiesRead = LoadState.Reading; reload++ }) { }
+                        else HomePane(
                             parties = parties, late = late, alerts = bookAlerts, extra = extraAlerts,
                             figuresOf = { homeFigures(dao) }, reload = reload,
                             onOpen = { section = it },
@@ -1637,7 +1713,7 @@ private fun Book(
                     Section.COUNTER -> Box(Modifier.fillMaxSize()) {
                         CounterSalePane(
                             dao, parties, words, rtl, shop, com.innovation313.roshankhata.data.Currency.symbol, reload,
-                            onChanged = { reload++; saleCopyTick++ }, onReceipt = { receipt = it }, keys = keys,
+                            onChanged = { reload++; saleCopyTick++ }, onReceipt = { receipt = it }, keys = keys, printed = counterPrinted,
                             onInvoice = { id -> invoiceToOpen = id; section = Section.INVOICES },
                             // A cash sale rung up without a receipt still opens the drawer, through the printer used last.
                             onDrawer = {
@@ -1646,7 +1722,7 @@ private fun Book(
                             },
                             printer = printer, hasLogo = images.has(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO),
                             onPrinter = { r -> appPrefs.setReceipt(r); printer = r },
-                            paymentQr = images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR).takeIf { it.isFile },
+                            paymentQr = images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR),
                             // A return as a credit note (29 Oct 2026): drawn in the shop's design, opened in the preview, never saved.
                             onCreditNote = { r ->
                                 scope.launch {
@@ -1685,14 +1761,14 @@ private fun Book(
                     }
                     Section.CHEQUES -> Box(Modifier.fillMaxSize()) { ChequesPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }) { reload++ } }
                     Section.PLANS -> Box(Modifier.fillMaxSize()) { PlansPane(dao, parties, words) { reload++ } }
-                    Section.EXPIRY -> Box(Modifier.fillMaxSize()) { ExpiryPane(dao) }
+                    Section.EXPIRY -> Box(Modifier.fillMaxSize()) { ExpiryPane(dao) { reload++ } }
                     Section.BILLS -> Box(Modifier.fillMaxSize()) { BillsPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }, startAdding = newBill, onStarted = { newBill = false }, onExpiry = { section = Section.EXPIRY }) { reload++ } }
                     Section.PRODUCTS -> Box(Modifier.fillMaxSize()) {
                         ProductsPane(dao, words, startQuery = productAsked, onStartedQuery = { productAsked = null }, startFile = productFile, onStartedFile = { productFile = null }, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
                     }
                     Section.INVOICES -> Box(Modifier.fillMaxSize()) { InvoicesPane(dao, parties, words, rtl, shop, settings.businessAddress(), designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }, fields = invoiceFields, onFields = onInvoiceFields, openId = invoiceToOpen) }
                     Section.INSIGHTS -> Box(Modifier.fillMaxSize()) { InsightsPane(dao, reload) { id -> selected = id; section = Section.KHATA } }
-                    Section.ZAKAT -> Box(Modifier.fillMaxSize()) { ZakatPane(dao) }
+                    Section.ZAKAT -> Box(Modifier.fillMaxSize()) { ZakatPane(dao, activeBusiness) }
                     Section.RATES -> Box(Modifier.fillMaxSize()) { RateListPane(dao, words, rtl, shop) }
                     Section.STAFF -> Box(Modifier.fillMaxSize()) { StaffPane(dao) }
                     Section.FOLLOWUP -> Box(Modifier.fillMaxSize()) { FollowUpPane(dao, parties, words, shop, settings, reminders) }
@@ -1706,9 +1782,11 @@ private fun Book(
                     Section.HELP -> Box(Modifier.fillMaxSize()) { HelpPane(words) { reporting = true } }
                     Section.REGISTER -> Box(Modifier.fillMaxSize()) { RegisterPane(dao, words, rtl, shop, reload, settings) }
                     Section.STOCK -> Box(Modifier.fillMaxSize()) { StockPane(dao, words, rtl, shop, reload, designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }) }
-                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, home, activeBusiness, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, onBookReplaced = { CounterJournal.bookReplaced(home, activeBusiness) }, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { shop = shopName(); reload++ } }
+                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, home, activeBusiness, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, onBookReplaced = { CounterJournal.bookReplaced(home, activeBusiness) }, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { bookIsNew() } }
                     Section.REPORT -> Box(Modifier.fillMaxSize()) { ReportPane(dao, words, rtl, shop, reload, parties, startWindow = reportWindowAsked, onStartedWindow = { reportWindowAsked = null }) }
-                    Section.SHOP -> Box(Modifier.fillMaxSize()) { ShopDetailsPane(settings, images) { shop = shopName() } }
+                    Section.SHOP -> Box(Modifier.fillMaxSize()) { ShopDetailsPane(settings, images, onChanged = { what ->
+                        runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.SHOP_DETAILS, com.innovation313.roshankhata.data.Access.userName, detail = what) }
+                    }) { shop = shopName() } }
                     Section.CARD -> key(choicesBack) { Box(Modifier.fillMaxSize()) { BusinessCardPane(settings, images, home, activeBusiness, words) { shop = shopName() } } }
                     Section.POSTER -> key(choicesBack) { Box(Modifier.fillMaxSize()) { PosterPane(settings, images, home, activeBusiness, words) } }
                     Section.KHATA -> Column(Modifier.fillMaxSize()) {
@@ -1820,9 +1898,11 @@ private fun Book(
                                         val sheets = withContext(Dispatchers.IO) {
                                             val shopLogo = images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO).takeIf { it.isFile }?.let { runCatching { javax.imageio.ImageIO.read(it) }.getOrNull() }
                                             val marks = StatementMarks.of(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl))
+                                            val reach = StatementReach.of(settings)
                                             owing.map { p ->
                                                 StatementPrint(words, rtl, shopName() ?: words.text(W.app_name), p.name, p.phone,
-                                                    dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo, marks = marks)
+                                                    dao.latestEntriesWithItems(p.id, Int.MAX_VALUE), isCustomer = p.isCustomer, shopLogo = shopLogo, marks = marks,
+                                                    reach = reach, payBy = dao.getParty(p.id)?.harvestPromise)
                                             }
                                         }
                                         if (sheets.isNotEmpty()) {
@@ -1861,6 +1941,7 @@ private fun Book(
                                 when {
                                     // An empty book says how to begin; a search with nothing found says so (the audit: it
                                     // showed an empty card).
+                                    partiesRead !is LoadState.Ready -> Box(Modifier.weight(1f)) { LoadBox(partiesRead, onRetry = { partiesRead = LoadState.Reading; reload++ }) { } }
                                     parties.isEmpty() -> EmptyState("ic_tile_khata", word(W.nav_khata), word(W.no_parties_yet), Modifier.weight(1f)) {
                                         FluentButton(word(W.add_party), { addParty = true }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
                                     }
@@ -1886,7 +1967,11 @@ private fun Book(
                             if (party == null) NoPartyChosen(Modifier.weight(1f).fillMaxHeight())
                             else {
                                 // With their goods lines, so the search finds what was sold (25 Oct 2026, the audit).
-                                val withItems by remember(party.id, reload) { dao.observeEntriesWithItems(party.id) }.collectAsState(emptyList())
+                                // One state per account: carried over, the last one's rows stood under this one's name (R6a-24).
+                                val withItems = androidx.compose.runtime.key(party.id) {
+                                    val rows by remember(reload) { dao.observeEntriesWithItems(party.id) }.collectAsState(emptyList())
+                                    rows
+                                }
                                 val facts = customerFacts(dao, party, reload)
                                 val radar = rememberRadar(dao, party.id, party.isCustomer, withItems, facts.promiseAt)
                                 CustomerPane(
@@ -1899,7 +1984,7 @@ private fun Book(
                                         if (Money.isZero(party.balance)) told = words.text(W.send_reminder) to words.text(W.nothing_outstanding)
                                         else scope.launch { reminding = party to withContext(Dispatchers.IO) { reminderFacts(dao, party.id) } }
                                     },
-                                    onStatement = { statementFor = party },
+                                    onStatement = { askStatement(party) },
                                     onEdit = { Gates.edit { scope.launch { editingParty = withContext(Dispatchers.IO) { dao.getParty(party.id) } } } },
                                     onDelete = { Gates.edit { deletingParty = party } },
                                     onEntry = { viewing = it },
@@ -1972,7 +2057,7 @@ private fun Book(
                             )
                         }
                     }
-                }
+                } }
                 }  // the page under its tabs
                 }  // the tabs and the page
                 }
@@ -1989,7 +2074,7 @@ private fun Book(
             // The book is kept first, and nothing is merged unless it was (21 Oct 2026: a copy that
             // failed to write was passed over and the merge went ahead regardless).
             keepFirst = { DailyCopies.makeToday(dao, settings, dailyDir, label = "before-merge-" + System.currentTimeMillis()) ?: error(words.text(W.restore_keep_failed)) },
-            onDone = { said -> told = words.text(W.merge_title) to said; reload++ },
+            onDone = { said -> told = words.text(W.merge_title) to said; reload++; bookCopyTick++ },
             onClose = { merging = null }
         )
     }
@@ -2178,10 +2263,7 @@ private fun Book(
                                         null
                                     }
                                     if (p.live != null) LiveDesk.offers.value = null
-                                    if (replaced) {
-                                        shop = shopName()
-                                        reload++
-                                    }
+                                    if (replaced) bookIsNew()
                                     if (failure != null) {
                                         run.failRunning()
                                         run.finish(
@@ -2196,10 +2278,7 @@ private fun Book(
                                     }
                                 }
                             } catch (e: Exception) {
-                                if (replaced) {
-                                    shop = shopName()
-                                    reload++
-                                }
+                                if (replaced) bookIsNew()
                                 run.failRunning()
                                 run.finish(words.text(if (replaced) W.restore_done else W.restore_not_done), failText(words, e))
                             } finally {
@@ -2232,7 +2311,8 @@ private fun Book(
             val row = k.entryId?.let { id -> withContext(Dispatchers.IO) { dao.getEntry(id) } }
             if (parties.any { it.id == k.partyId } && (k.entryId == null || (row != null && !row.isDeleted))) {
                 selected = k.partyId; section = Section.KHATA
-                if (row != null) editing = row else entryWay = k.isGiven
+                // The entry as the form opened with it, not as it is now: the typing on it was made over that one (BC-3302).
+                if (row != null) editing = k.row ?: row else entryWay = k.isGiven
             } else entryKeep.clear()
         }
         keepRead = true
@@ -2247,8 +2327,25 @@ private fun Book(
     // Its title says what it is about (25 Oct 2026, the audit: a credit-limit warning was headed "Already written today?").
     var confirmTitle by remember { mutableStateOf(W.twin_entry_title) }
     // The open party's own row: its promised payment day (Party.harvestPromise).
-    var partyRow by remember { mutableStateOf<Party?>(null) }
-    LaunchedEffect(forParty?.id, reload) { partyRow = forParty?.let { p -> withContext(Dispatchers.IO) { dao.getParty(p.id) } } }
+    // With whose it is: read a moment after the party is chosen, so until then it is the LAST party's, and a form drawn from
+    // it opened as a customer's for a supplier. His cash was saved with no way of paying and the drawer read short (R6a-09, BC-3305).
+    var rowRead by remember { mutableStateOf<Pair<Long, Party?>?>(null) }
+    LaunchedEffect(forParty?.id, reload) {
+        rowRead = forParty?.let { p -> p.id to withContext(Dispatchers.IO) { runCatching { dao.getParty(p.id) }.onFailure { DeskKit.note("Party", it) }.getOrNull() } }
+    }
+    val partyRow = rowRead?.takeIf { it.first == forParty?.id }?.second
+    val formReady = forParty != null && rowRead?.first == forParty.id
+    // His account deleted or joined to another on the phone while the form is open: said; the form used to vanish and stand
+    // empty over the next customer clicked (R6a-21).
+    var formFor by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(way, editing, forParty?.id) {
+        if (way == null && editing == null) formFor = null
+        else if (forParty != null) formFor = forParty.id
+        else if (formFor != null) {
+            formFor = null; entryWay = null; editing = null
+            told = words.text(W.app_name) to words.text(W.edit_refused_gone)
+        }
+    }
     /**
      * The bill's picture chosen on the form, copied in as the entry is written (Marhala 4, part 6): a form that is
      * cancelled leaves nothing behind. The path the entry keeps, or what it had when nothing new was chosen.
@@ -2270,7 +2367,7 @@ private fun Book(
     fun sayPictureLost(lost: Boolean) { if (lost) told = words.text(W.app_name) to words.text(W.picture_not_saved) }
     /** After an entry is written: the promised day kept only while money is owed (the phone's saveEntry rule). */
     suspend fun keepPromise(partyId: Long, d: EntryDraft, after: Double) {
-        if (partyRow?.harvestPromise != null && !Money.isPositive(after)) dao.setHarvestPromise(partyId, null)
+        if (partyRow?.harvestPromise != null && !Money.isPositive(after)) dao.promiseKept(partyId)
         else if (d.dueTouched) dao.promiseDay(partyId, if (Money.isPositive(after)) d.due else null)
     }
     /** The one write of a new entry. Called inside [savingEntry]'s run only, so a second click finds it busy (RK-004). */
@@ -2283,7 +2380,7 @@ private fun Book(
                 val entry = d.entry.copy(billPhotoPath = photo, createdBy = d.entry.createdBy ?: com.innovation313.roshankhata.data.Access.userName)
                 val lines = d.items.map { linked(dao, it) ?: it }
                 // Its ENTRY_ADDED row in the same transaction (21 Dec 2026 review, L3, BC-1576).
-                val (id, gotId) = dao.insertEntryWithItemsAudited(entry, lines, d.paidNow)
+                val (id, gotId) = withPicture(photo.takeIf { it != d.entry.billPhotoPath }) { dao.insertEntryWithItemsAudited(entry, lines, d.paidNow) }
                 val signed = keepSignature(id, d)
                 val after = if (gotId != null) before else before + if (d.entry.isGiven) d.entry.amount else -d.entry.amount
                 keepPromise(d.entry.partyId, d, after)
@@ -2310,7 +2407,7 @@ private fun Book(
                         val goodsLines = loaded.filter { !it.itemName.isNullOrBlank() }.map { i ->
                             ThermalReceipt.Line(
                                 listOfNotNull(i.itemName, i.quantity?.let { q -> com.innovation313.roshankhata.ui.Calc.trim(q) + (com.innovation313.roshankhata.data.UnitWords.label(i.unit).let { u -> if (u.isEmpty()) "" else " $u" }) },
-                                    i.rate?.let { r -> "@ " + Format.money(r) }, words.text(W.bonus_tag).takeIf { i.isBonus }).joinToString("  "), 20f
+                                    i.rate?.let { r -> "@ " + Format.moneyLtr(r) }, words.text(W.bonus_tag).takeIf { i.isBonus }).joinToString("  "), 20f
                             )
                         }
                         receipt = ThermalReceipt.Job(listOfNotNull(
@@ -2336,10 +2433,12 @@ private fun Book(
                         ))
         }
     }
-    if (way != null && forParty != null) {
+    if (way != null && forParty != null && formReady) {
+        // Not while it is being written: if that write then fails, the typing is still here (R6a-33).
+        val closeNew = { if (!savingEntry.busy) entryWay = null }
         AppDialog(
-            onCloseRequest = { entryWay = null },
-            onPreviewKeyEvent = escCloses { entryWay = null },
+            onCloseRequest = closeNew,
+            onPreviewKeyEvent = escCloses(closeNew),
             title = word(if (way) W.you_gave else W.you_got),
             state = rememberDialogState(width = fitW(600.dp), height = fitH(800.dp))
         ) {
@@ -2347,7 +2446,7 @@ private fun Book(
                 EntryEditor(
                     partyId = forParty.id, partyName = forParty.name, isGiven = way,
                     existing = null, startAmount = entryAmount, startTime = entryTime, startNote = entryNote,
-                    isCustomer = partyRow?.isCustomer ?: true, dao = dao, promise = partyRow?.harvestPromise,
+                    isCustomer = forParty.isCustomer, dao = dao, promise = partyRow?.harvestPromise,
                     busy = savingEntry.busy, keep = entryKeep,
                     onSave = { d ->
                         savingEntry.run(scope) {
@@ -2360,15 +2459,13 @@ private fun Book(
                             // What it does to the balance: nothing for a sale paid now, its cash "I got" is written with it (M21).
                             val moved = com.innovation313.roshankhata.data.EntryEffect.onBalance(e.amount, e.isGiven, d.paidNow, e.rateType)
                             val projected = forParty.balance + moved
-                            // Past the limit from at or under it: CreditLimit's one rule (D28), the phone's and the cards'.
-                            val overLimit = moved > 0.0 && limit != null && com.innovation313.roshankhata.data.CreditLimit.isOver(projected, limit) &&
-                                !com.innovation313.roshankhata.data.CreditLimit.isOver(forParty.balance, limit)
+                            val overLimit = com.innovation313.roshankhata.data.CreditLimit.asks(moved, projected, limit)
                             val warnings = listOfNotNull(
                                 twin?.let {
                                     words.text(W.twin_entry_body, Format.moneyLtr(it.amount), words.text(if (e.isGiven) W.i_gave else W.i_got), Format.dateTime(it.timestamp))
                                 },
                                 if (overLimit && limit != null)
-                                    words.text(W.limit_warning_message, Format.isolate(forParty.name), Format.money(forParty.balance), Format.money(e.amount), Format.money(projected), Format.money(limit))
+                                    words.text(if (Money.isNegative(forParty.balance)) W.limit_warning_message_credit else W.limit_warning_message, Format.isolate(forParty.name), Format.moneyLtr(kotlin.math.abs(forParty.balance)), Format.moneyLtr(e.amount), Format.moneyLtr(projected), Format.moneyLtr(limit))
                                 else null
                             )
                             if (warnings.isEmpty()) writeNew(d) else {
@@ -2377,7 +2474,7 @@ private fun Book(
                             }
                         }
                     },
-                    onCancel = { entryWay = null }
+                    onCancel = closeNew
                 )
             }
         }
@@ -2397,16 +2494,20 @@ private fun Book(
         // ticket's entry is changed there, so the two never disagree. "" = its own entry.
         var owner by remember(e.id) { mutableStateOf<String?>(null) }
         LaunchedEffect(e.id) {
-            owner = withContext(Dispatchers.IO) { runCatching { dao.entryOwner(e.id) }.getOrNull() } ?: ""
-            items = withContext(Dispatchers.IO) { dao.itemsOfEntry(e.id).sortedWith(compareBy({ it.lineNo }, { it.id })) }
+            // Not known is not "its own": a bill's entry opened for editing (R6a-30). Not readable just now: said, and not opened.
+            owner = withContext(Dispatchers.IO) { runCatching { dao.entryOwner(e.id).orEmpty() } }.getOrElse {
+                DeskKit.note("Entry's owner", it); editing = null; told = words.text(W.edit) to words.text(W.read_failed); return@LaunchedEffect
+            }
+            items = entryKeep.forForm(e.partyId, e.isGiven, e.id)?.takeIf { it.row != null }?.rowItems
+                ?: withContext(Dispatchers.IO) { dao.itemsOfEntry(e.id).sortedWith(compareBy({ it.lineNo }, { it.id })) }
             signed = withContext(Dispatchers.IO) { EntrySignatures.load(home, activeBusiness, e.id) }
         }
         val loaded = items
         val by = owner
         if (by != null && by.isNotEmpty()) TellDialog(word(W.entry_linked_title), word(com.innovation313.roshankhata.data.EntryOwner.wordFor(by)), { editing = null })
-        else if (loaded != null && by != null) AppDialog(
-            onCloseRequest = { editing = null },
-            onPreviewKeyEvent = escCloses { editing = null },
+        else if (loaded != null && by != null && (formReady || forParty?.id != e.partyId)) AppDialog(
+            onCloseRequest = { if (!savingEntry.busy) editing = null },
+            onPreviewKeyEvent = escCloses { if (!savingEntry.busy) editing = null },
             title = word(W.edit),
             state = rememberDialogState(width = fitW(600.dp), height = fitH(800.dp))
         ) {
@@ -2414,25 +2515,35 @@ private fun Book(
                 EntryEditor(
                     partyId = e.partyId, partyName = forParty?.name.orEmpty(), isGiven = e.isGiven,
                     existing = e, existingItems = loaded,
-                    isCustomer = partyRow?.isCustomer ?: true, dao = dao, promise = partyRow?.harvestPromise,
+                    isCustomer = parties.firstOrNull { it.id == e.partyId }?.isCustomer ?: true, dao = dao, promise = partyRow?.harvestPromise,
                     signature = signed,
                     busy = savingEntry.busy, keep = entryKeep,
                     onSave = { d -> Gates.edit {
                         savingEntry.run(scope) {
                             var lost = false
-                            val follow = withContext(Dispatchers.IO) {
+                            val written = withContext(Dispatchers.IO) { runCatching {
                                 // The phone's edit: the entry and its whole list of goods, all or nothing (every line is on the
                                 // form since Marhala 4, part 6).
                                 // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
                                 val photo = photoPathOf(d)
-                                dao.updateEntryWithItemsAudited(d.entry.copy(billPhotoPath = photo), d.items.map { linked(dao, it) ?: it })
+                                // Onto the entry as it is now: only what this form changed (BC-3302).
+                                withPicture(photo.takeIf { it != d.entry.billPhotoPath }) {
+                                    dao.editEntryAudited(e, loaded, d.entry.copy(billPhotoPath = photo), d.items.map { linked(dao, it) ?: it })
+                                }
                                 lost = !keepSignature(e.id, d) || photoLost(d, photo)
-                                val sign = { x: LedgerEntry -> if (x.isGiven) x.amount else -x.amount }
-                                if (d.dueTouched) keepPromise(e.partyId, d, (forParty?.balance ?: 0.0) - sign(e) + sign(d.entry))
+                                if (d.dueTouched) keepPromise(e.partyId, d, dao.liveBalance(e.partyId))
                                 // Half of a cash sale whose amount changed: its other half is asked about (3 Nov 2026 audit, M13).
                                 if (Money.isZero(d.entry.amount - e.amount)) null
                                 else runCatching { dao.pairToFollow(e, e.amount) }.getOrNull()?.let { PairEdit(it, e.amount, d.entry.amount) }
+                            } }
+                            written.exceptionOrNull()?.let { x ->
+                                // Deleted or changed on the other device meanwhile: the form stays, and it is said which (R6a-12).
+                                if (x !is com.innovation313.roshankhata.data.EditRefused) throw x
+                                told = words.text(W.edit) to failText(words, x)
+                                reload++
+                                return@run
                             }
+                            val follow = written.getOrNull()
                             entryKeep.clear()
                             editing = null
                             reload++
@@ -2440,7 +2551,7 @@ private fun Book(
                             sayPictureLost(lost)
                         }
                     } },
-                    onCancel = { editing = null },
+                    onCancel = { if (!savingEntry.busy) editing = null },
                     onDelete = { Gates.edit { deleting = e; editing = null } },
                     onPrint = { printReceipt(e, loaded) }
                 )
@@ -2479,6 +2590,8 @@ private fun Book(
     }
     invoiceFrom?.let { (e, items) ->
         val party = forParty
+        val goods = remember(e, items) { com.innovation313.roshankhata.data.EntryInvoice.rows(e, items) }
+        val rounding = word(W.invoice_rounding_note)
         val closeFrom = { if (!savingEntry.busy) invoiceFrom = null }
         AppDialog(onCloseRequest = closeFrom, onPreviewKeyEvent = escCloses(closeFrom), title = word(W.add_invoice), state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {
             Box(Modifier.fillMaxSize()) {
@@ -2486,8 +2599,12 @@ private fun Book(
                     parties = parties,
                     // A khata sale as a NEW invoice (the phone's EntryInvoice): the customer, the day and the goods,
                     // every field still the owner's until Save; the invoice remembers the sale it came from.
-                    start = com.innovation313.roshankhata.data.Invoice(customerName = party?.name.orEmpty(), customerPhone = party?.phone, invoiceDate = e.timestamp, sourceEntryId = e.id),
-                    startLines = com.innovation313.roshankhata.data.EntryInvoice.rows(e, items),
+                    // It comes to what the sale came to: the agreed discount, or an added line (BC-3054).
+                    start = com.innovation313.roshankhata.data.EntryInvoice.agreed(
+                        com.innovation313.roshankhata.data.Invoice(customerName = party?.name.orEmpty(), customerPhone = party?.phone, invoiceDate = e.timestamp, sourceEntryId = e.id),
+                        e, items, goods, rounding
+                    ),
+                    startLines = goods,
                     preview = { inv, lines -> com.innovation313.roshankhata.desktop.invoice.InvoiceDesigns.pages(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl), inv, lines)?.picture(0, 3f) },
                     fields = invoiceFields,
                     products = rememberProductShelf(dao),
@@ -2535,7 +2652,10 @@ private fun Book(
             if (!both) return
             scope.launch {
                 // One transaction with its audit row; nothing if the half changed meanwhile (3 Nov 2026 audit, M13).
-                withContext(Dispatchers.IO) { runCatching { dao.setPairAmount(p.pair.id, p.pair.pairedEntryId ?: 0L, p.now) } }
+                // A write that fails is said by the save scope (BC-3100): swallowed, the other half kept the old amount unsaid.
+                val changed = withContext(Dispatchers.IO) { dao.setPairAmount(p.pair.id, p.pair.pairedEntryId ?: 0L, p.now) }
+                // The other half was deleted or parted meanwhile: he would owe the difference, so it is said (R6a-14, BC-3304).
+                if (!changed) told = words.text(W.edit_pair_title) to words.text(W.edit_refused_changed)
                 reload++
             }
         }
@@ -2545,7 +2665,7 @@ private fun Book(
                 FluentButton(word(W.edit_pair_both), { answer(both = true) }, kind = ButtonKind.ACCENT)
             }) {
                 Text(
-                    word(W.edit_pair_message, p.pair.entryNumber, Format.money(p.was), Format.money(p.now)),
+                    word(W.edit_pair_message, p.pair.entryNumber, Format.moneyLtr(p.was), Format.moneyLtr(p.now)),
                     color = c.ink, fontSize = 14.sp
                 )
             }
@@ -2577,8 +2697,8 @@ private fun Book(
             plural(WP.delete_parties_title, gone.size, gone.size),
             plural(WP.delete_parties_confirm, gone.size, gone.size) + if (owing.isEmpty()) "" else "\n\n" + plural(
                 WP.delete_parties_owing, owing.size, owing.size,
-                PartyTotals.of(owing.map { it.balance }).let { Format.money(it.get) },
-                PartyTotals.of(owing.map { it.balance }).let { Format.money(it.give) }
+                PartyTotals.of(owing.map { it.balance }).let { Format.moneyLtr(it.get) },
+                PartyTotals.of(owing.map { it.balance }).let { Format.moneyLtr(it.give) }
             ),
             word(W.move_selected_to_bin, gone.size), danger = true, height = if (owing.isEmpty()) 280 else 340,
             onDismiss = { deletingMany = false },
@@ -2652,7 +2772,7 @@ private fun Book(
                         when (pick) {
                             HomePick.GAVE -> { section = Section.KHATA; entryWay = true }
                             HomePick.GOT -> { section = Section.KHATA; entryWay = false }
-                            HomePick.STATEMENT -> parties.firstOrNull { it.id == id }?.let { statementFor = it }
+                            HomePick.STATEMENT -> parties.firstOrNull { it.id == id }?.let { askStatement(it) }
                         }
                     }
                 }, kind = ButtonKind.ACCENT, enabled = pickedFor != null)
@@ -2669,7 +2789,7 @@ private fun Book(
         }
     })
     // A live pairing just finished in this book (here or as a new business): every page reads again.
-    LaunchedEffect(Unit) { LiveDesk.joined.drop(1).collect { shop = shopName(); reload++ } }
+    LaunchedEffect(Unit) { LiveDesk.joined.drop(1).collect { bookIsNew() } }
     if (phoneSync) {
         // The phone may also take this computer's book (Backup → Take the computer's book): the
         // same text a backup file holds, made fresh when asked.
@@ -2775,7 +2895,7 @@ private fun Book(
                         val bal = withContext(Dispatchers.IO) { runCatching { dao.binnedPartyBalance(p.id) }.getOrNull() }
                         val ask = words.text(W.delete_party_forever_confirm, Format.isolate(p.name))
                         val money = bal?.takeIf { Money.isNotZero(it) }?.let { b ->
-                            "\n\n" + words.text(if (Money.isPositive(b)) W.bin_party_owed_to_me else W.bin_party_i_owe, Format.money(b))
+                            "\n\n" + words.text(if (Money.isPositive(b)) W.bin_party_owed_to_me else W.bin_party_i_owe, Format.moneyLtr(b))
                         }.orEmpty()
                         // The second question names the account, its balance and its entries, read again here (D54).
                         val count = withContext(Dispatchers.IO) { runCatching { dao.binnedPartyEntryCount(p.id) }.getOrNull() }
@@ -2816,7 +2936,7 @@ private fun Book(
                     // A failure says what went wrong (it said "backup failed" for a delete). The pictures the
                     // purge leaves with no row go too, unless another business's book points at them.
                     val said = withContext(Dispatchers.IO) {
-                        runCatching { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { go() } }.getOrElse { failText(words, it) }
+                        runCatching { EntrySignatures.purging(dao, home, activeBusiness) { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { go() } } }.getOrElse { failText(words, it) }
                     }
                     reload++
                     if (said != null) told = words.text(W.delete_forever) to said
@@ -2852,7 +2972,11 @@ private fun Book(
             // An edit writes only what this form changed onto the row as it is now, and a customer made a supplier
             // (or back) goes through the one rule that keeps closed days' cash as it was (editParty, RK-053, RK-078).
             val id = withContext(Dispatchers.IO) {
-                if (existing == null) dao.insertPartyAudited(p) else p.id.takeIf { dao.editParty(existing, p, answer = answer) }
+                if (existing == null) dao.insertPartyAudited(p)
+                // The old face goes only once the row names the new one, and the new one if it never does (BC-3424).
+                else p.id.takeIf {
+                    Photos.withFace(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }, existing.photoPath, p.photoPath) { dao.editParty(existing, p, answer = answer) }
+                }
             }
             addParty = false; editingParty = null
             reload++
@@ -2887,11 +3011,21 @@ private fun Book(
         askingType?.let { ask -> TypeQuestionDialog(ask) { answer -> askingType = null; savingParty.run(scope) { saveParty(ask.after, answer) } } }
     }
     if (reporting) ReportProblemDialog(words, home, { dao.totalEntryCount() }) { reporting = false }
+    // A cash sale whose receipt is not printed still puts money in the drawer (R6a-32; the phone opens it with the sale).
+    fun drawerOnly(job: ThermalReceipt.Job, name: String? = ThermalReceipt.lastPrinter) {
+        if (printer.drawer && name != null && job.takeDrawer()) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(name, printer) }
+    }
+    // The counter's own receipt went: said on its page in a line, no window. A "Printed" window after every sale took the next
+    // customer's first scan, its Enter pressed OK, and that item was not on the bill (R6a-18, BC-3309).
+    fun sayPrinted(job: ThermalReceipt.Job, ok: Boolean) {
+        if (ok && job.direct) counterPrinted++ else told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
+    }
     receipt?.let { job ->
         val lines = job.lines
         // The receipt as a picture too (the phone's EntryDetail share), for WhatsApp or a folder.
         val savePicture = {
             receipt = null
+            drawerOnly(job)
             val file = saveAs(words.text(W.receipt_save_picture), "RoshanKhata_Receipt", "png", folder = "Pictures")
             if (file != null) {
                 scope.launch {
@@ -2914,7 +3048,7 @@ private fun Book(
             // Said only when it takes a while, so an ordinary printer's list does not flash a note first.
             var slow by remember(job) { mutableStateOf(false) }
             LaunchedEffect(job) { kotlinx.coroutines.delay(500); slow = true }
-            if (slow) TellDialog(word(W.print_receipt), word(W.loading_quiet), { receipt = null })
+            if (slow && !job.direct) TellDialog(word(W.print_receipt), word(W.loading_quiet), { receipt = null })
             return@let
         }
         fun printOn(name: String, sure: Boolean = false) {
@@ -2923,15 +3057,15 @@ private fun Book(
                 // A printer Windows knows to be off or out of paper keeps the job and prints it hours later: asked first.
                 val state = if (sure) null else withContext(Dispatchers.IO) { ThermalReceipt.state(name) }
                 if (state != null) { printerTrouble = Triple(job, name, ThermalReceipt.troubleWords(words, state)); return@launch }
-                val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(lines, rtl, printer, receiptLogo(), cash = job.cash)) }
+                val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(lines, rtl, printer, receiptLogo(), cash = job.takeDrawer())) }
                 if (ok) ThermalReceipt.lastPrinter = name
-                told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
+                sayPrinted(job, ok)
             }
         }
         // A counter ticket goes to the printer used last, without asking, while Windows still has it.
         val auto = if (job.direct) ThermalReceipt.lastPrinter?.takeIf { it in names } else null
         if (auto != null) LaunchedEffect(job) { printOn(auto) }
-        else PrinterChoiceDialog(names, onCancel = { receipt = null }, onSavePicture = savePicture) { name -> printOn(name) }
+        else PrinterChoiceDialog(names, onCancel = { receipt = null; drawerOnly(job) }, onSavePicture = savePicture) { name -> printOn(name) }
     }
     printerTrouble?.let { (job, name, why) ->
         AskDialog(
@@ -2939,15 +3073,15 @@ private fun Book(
             onConfirm = {
                 printerTrouble = null
                 scope.launch {
-                    val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(job.lines, rtl, printer, receiptLogo(), cash = job.cash)) }
+                    val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(job.lines, rtl, printer, receiptLogo(), cash = job.takeDrawer())) }
                     if (ok) ThermalReceipt.lastPrinter = name
-                    told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
+                    sayPrinted(job, ok)
                 }
             },
             onDismiss = {
                 printerTrouble = null
                 // The money still goes in the drawer: a printer with no paper can still open it.
-                if (job.cash && printer.drawer) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(name, printer) }
+                drawerOnly(job, name)
             }
         )
     }
@@ -3024,7 +3158,8 @@ private fun Book(
             )
         }
     }
-    var namingShop by remember { mutableStateOf(shop.isNullOrBlank()) }
+    // Not asked of a cashier: with the name go the country, the currency and the calendar (R6a-29).
+    var namingShop by remember { mutableStateOf(shop.isNullOrBlank() && com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)) }
     // No shortcut while a question in this window waits (R156, 23 Oct 2026): F2 or Ctrl+N stacked a form
     // over "Delete these customers?". Every question is the app's dialog now (Marhala 4: the last Material
     // AlertDialogs went), counted by OpenDialogs, which KeyActions reads; their states stay named here too,
@@ -3111,7 +3246,7 @@ private fun Book(
                 // D14: copies in this folder are locked, so the first one asks for the password (and a hint) before it is kept.
                 val ok = withContext(Dispatchers.IO) { runCatching { folder.mkdirs(); folder.isDirectory }.getOrDefault(false) } &&
                     BackupPasswordPrompt.first(com.innovation313.roshankhata.data.BackupProtection.Way.OUTSIDE_FOLDER, dao) == BackupPasswordPrompt.First.READY &&
-                    runCatching { DailyCopies.makeOutside(dao, settings, DailyCopies.outside(folder, activeBusiness)) }.getOrNull() != null
+                    runCatching { DailyCopies.makeOutside(dao, settings, DailyCopies.outside(folder, activeBusiness), dailyDir) }.getOrNull() != null
                 if (ok) {
                     onBackupFolder(folder)
                     cloudTold = words.text(W.cloud_offer_done, folder.absolutePath)
@@ -3193,7 +3328,7 @@ private fun Book(
             title = word(W.na_title),
             state = rememberDialogState(width = fitW(520.dp), height = fitH(600.dp))
         ) {
-            AlertsList(bookAlerts, extraAlerts, late) { s -> showAlerts = false; section = s }
+            AlertsList(bookAlerts, extraAlerts, late, hidden = totalsHidden) { s -> showAlerts = false; section = s }
         }
     }
     if (choosingTextSize) {
@@ -3304,7 +3439,7 @@ private fun StatementRangeDialog(
                     }
                 }
                 Text(
-                    word(if (window == null) W.closing_note_all else W.closing_note_range, Format.money(closing) dot word(com.innovation313.roshankhata.screens.balanceSideWord(closing))),
+                    word(if (window == null) W.closing_note_all else W.closing_note_range, Format.moneyLtr(closing) dot word(com.innovation313.roshankhata.screens.balanceSideWord(closing))),
                     color = c.ink, fontSize = 13.sp
                 )
             }
@@ -3320,7 +3455,7 @@ private suspend fun linked(dao: KhataDao, item: com.innovation313.roshankhata.da
     val i = item ?: return null
     if (i.productId != null) return i
     val name = i.itemName ?: return i
-    return i.copy(productId = dao.productByKey(com.innovation313.roshankhata.data.ProductName.key(name))?.id)
+    return i.copy(productId = dao.liveProductByName(name)?.id)
 }
 
 @Composable
@@ -3536,8 +3671,8 @@ internal fun entryMatches(e: com.innovation313.roshankhata.data.LedgerEntry, goo
 private fun binAccountFigures(words: Words, balance: Double, entries: Int): String {
     val side = when {
         !Money.isNotZero(balance) -> words.text(W.bin_account_settled)
-        Money.isPositive(balance) -> words.text(W.bin_party_owed_to_me, Format.money(balance))
-        else -> words.text(W.bin_party_i_owe, Format.money(balance))
+        Money.isPositive(balance) -> words.text(W.bin_party_owed_to_me, Format.moneyLtr(balance))
+        else -> words.text(W.bin_party_i_owe, Format.moneyLtr(balance))
     }
     return side dot words.plural(WP.bin_party_entries, entries, entries)
 }

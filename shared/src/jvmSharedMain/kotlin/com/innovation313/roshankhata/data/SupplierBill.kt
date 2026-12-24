@@ -384,8 +384,8 @@ data class PurchaseRegisterRow(
     val company: String?,
     val registrationNumber: String?
 ) {
-    /** Quantity times rate, or null when no rate was ever entered. */
-    val lineAmount: Double? get() = rate?.let { quantity * it }
+    /** Quantity times rate to the shop's coin ([LineMath], BC-3163: 3 x 1,950.10 was 5850.299999999999), or null when no rate was ever entered. */
+    val lineAmount: Double? get() = LineMath.lineTotal(quantity, rate)
 
     /**
      * This row stands for a sum, not for goods counted (a bill's difference, a bill with no items, goods sent back;

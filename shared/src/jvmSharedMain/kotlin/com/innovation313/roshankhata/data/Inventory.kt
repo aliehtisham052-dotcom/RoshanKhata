@@ -171,10 +171,11 @@ data class Valuation(val rows: List<Row>) {
         suspend fun compute(dao: KhataDao): Valuation {
             val products = dao.productsOnce().associateBy { it.id }
             val stock = Stock.of(dao)
+            val bought = dao.allPurchaseRates().groupBy({ it.productId }) { Cost.Purchase(it.qty, it.unit, it.rate) }
             return Valuation(stock.map { s ->
                 val p = products[s.productId]
                 // The owner's cost, else the weighted average purchase cost, else the last rate (Cost).
-                Row.of(s, p, Cost.perUnit(dao, p))
+                Row.of(s, p, p?.let { Cost.rule(it, { bought[it.id].orEmpty() }, { bought[it.id].orEmpty() }) })
             }.let { NameOrder.sortedBy(it) { r -> r.name } })
         }
     }
@@ -192,6 +193,25 @@ object StockCount {
     fun difference(book: Double, counted: Double): Double? {
         if (!book.isFinite() || !counted.isFinite() || counted < 0.0) return null
         return Units.roundQty(counted - book).takeIf { it != 0.0 }
+    }
+
+    /**
+     * What each product has moved by everything but counts: the shelf by the book ([stock]) less the corrections counts
+     * wrote. A count taken at ten and saved at noon is compared with the book of ten: this figure then, plus every count
+     * now, so that what was sold in between stays sold, and a second count of the same shelf (a helper's, on another
+     * device) is not added to the first (BC-3422). A product whose units do not convert has none.
+     */
+    suspend fun moved(dao: KhataDao, stock: List<Stock.ProductStock>): Map<Long, Double> {
+        val counts = counts(dao)
+        return stock.mapNotNull { s -> s.onHand?.let { s.productId to Units.roundQty(it - (counts[s.productId] ?: 0.0)) } }.toMap()
+    }
+
+    /** The corrections counts have written, per product, in its own unit. */
+    suspend fun counts(dao: KhataDao): Map<Long, Double> {
+        val rows = dao.countedPerProductUnit()
+        if (rows.isEmpty()) return emptyMap()
+        val products = dao.productsOnce().associateBy { it.id }
+        return rows.groupBy { it.productId }.mapValues { (id, l) -> Units.roundQty(l.sumOf { Units.toBase(products[id], it.qty, it.unit).first }) }
     }
 }
 

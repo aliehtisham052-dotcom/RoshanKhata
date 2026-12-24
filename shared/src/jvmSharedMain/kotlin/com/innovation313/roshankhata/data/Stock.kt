@@ -51,7 +51,9 @@ object Stock {
          * bag and in kg, with no pack saying how many kg a bag is): its sum
          * means nothing, so there is no figure on hand.
          */
-        val mixedUnits: Boolean = false
+        val mixedUnits: Boolean = false,
+        /** The shelf was corrected by hand: ten bought and all ten written off is "none left", not "never traded" (BC-3159). */
+        val corrected: Boolean = false
     ) {
 
         /**
@@ -84,7 +86,7 @@ object Stock {
 
         /** Nothing has moved either way — a product created but never traded. */
         val isUntouched: Boolean
-            get() = boughtQty == 0.0 && soldQty == 0.0 && returnedQty == 0.0
+            get() = !corrected && boughtQty == 0.0 && soldQty == 0.0 && returnedQty == 0.0
     }
 
     /**
@@ -121,6 +123,7 @@ object Stock {
         val boughtBy = side(byId, bought, adjusted)
         val soldBy = side(byId, sold, walkIn)
         val returnedBy = side(byId, returned, walkInReturned)
+        val corrected = adjusted.mapTo(HashSet()) { it.productId }
 
         return products.map { p ->
             val b = boughtBy[p.id]
@@ -135,7 +138,8 @@ object Stock {
                 boughtUnit = b?.unit ?: p.defaultUnit,
                 soldUnit = s?.unit,
                 mixedUnits = (b?.mixed ?: false) || (s?.mixed ?: false) || (r?.mixed ?: false) ||
-                    returnsDisagree(r?.unit, s?.unit ?: b?.unit)
+                    returnsDisagree(r?.unit, s?.unit ?: b?.unit),
+                corrected = p.id in corrected
             )
         }
     }

@@ -238,7 +238,9 @@ class LanguageActivity : BaseActivity() {
 
     /** The phone's own language as a picker tag, when it is one of the nine; else null. */
     private fun phoneTag(): String? {
-        val system = Resources.getSystem().configuration.locales
+        // From Android 13 the app has a language of its own, and only this list is sure to be the phone's (R5a-22).
+        val system = if (android.os.Build.VERSION.SDK_INT >= 33) getSystemService(android.app.LocaleManager::class.java).systemLocales
+        else Resources.getSystem().configuration.locales
         if (system.isEmpty) return null
         val tag = tagOf(system[0])
         return langs.firstOrNull { it.tag == tag }?.tag

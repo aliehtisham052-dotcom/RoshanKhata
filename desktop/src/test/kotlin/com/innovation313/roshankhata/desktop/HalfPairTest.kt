@@ -1,5 +1,8 @@
 package com.innovation313.roshankhata.desktop
 
+import com.innovation313.roshankhata.words.W
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,11 +31,14 @@ class HalfPairTest {
 
     @Test
     fun `half a loyalty rule and a prefix no scale prints are refused`() {
-        assertTrue(loyaltyHalf("1", ""))
-        assertTrue(loyaltyHalf("", "2"))
-        assertTrue(loyaltyHalf("1x", "2"))
-        assertFalse(loyaltyHalf("", ""))
-        assertFalse(loyaltyHalf("1", "2"))
+        assertEquals(W.loyalty_half, loyaltyFault("1", ""))
+        assertEquals(W.loyalty_half, loyaltyFault("", "2"))
+        // Each with its own reason (24 Dec 2026, R6b-52): both boxes were filled, and "fill in both boxes" was the answer.
+        assertEquals(W.enter_valid_amount, loyaltyFault("1x", "2"))
+        assertEquals(W.enter_valid_amount, loyaltyFault("1/2", "2"))
+        assertEquals(W.amount_no_minus, loyaltyFault("-1", "-2"))
+        assertNull(loyaltyFault("", ""))
+        assertNull(loyaltyFault("1", "2"))
         assertTrue(prefixOk("21") && prefixOk("29") && prefixOk("") && prefixOk("۲۵"))
         assertFalse(prefixOk("31") || prefixOk("2") || prefixOk("2a"))
     }

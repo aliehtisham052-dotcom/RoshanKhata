@@ -63,17 +63,30 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val notices = try { runCatching {
             Automations.noticesDue(
                 dao, AndroidAutomationSettings(ctx, shop), AndroidWords(ctx),
-                money = { Format.money(it) },
+                money = { Format.moneyLtr(it) },
                 date = { Format.dateIn("d MMM", it) },
                 monthName = { DateWords.format("MMMM yyyy", it) },
                 remindedToday = ReminderLog.openedToday(ctx),
-                radar = com.innovation313.roshankhata.ui.RadarUi.on(ctx)
+                radar = com.innovation313.roshankhata.ui.RadarUi.on(ctx),
+                onFailed = { _, e -> noteFailed(ctx, e) }
             )
-        }.getOrDefault(emptyList()) } finally { java.util.Locale.setDefault(previous) }
+        }.onFailure { if (it !is kotlinx.coroutines.CancellationException) noteFailed(ctx, it) }.getOrDefault(emptyList()) } finally { java.util.Locale.setDefault(previous) }
         // Still the same shop after the reading? Else these are another shop's figures and nothing is said.
         if (com.innovation313.roshankhata.data.Businesses.active(ctx).id != shop) return Result.success()
         notices.forEach { post(ctx, it, shop) }
         return Result.success()
+    }
+
+    /**
+     * A notice whose figures could not be read (23 Dec 2026, BC-3205: it never came and left no trace anywhere): in the
+     * phone's own record, which Report a Problem can carry. Once a day, for the worker tries again every hour and the
+     * record keeps only a few.
+     */
+    private fun noteFailed(ctx: Context, e: Throwable) {
+        val day = System.currentTimeMillis() / 86_400_000L // 24 h on purpose
+        if (failedDay == day) return
+        failedDay = day
+        com.innovation313.roshankhata.data.CrashLog.record(ctx, e)
     }
 
     /** Milliseconds until the working day ends (04:00, DayCloseMath.businessDayOf's line), at least an hour. */
@@ -176,6 +189,9 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
     }
 
     companion object {
+        /** The day a failed reading was last written down (noteFailed), in this process. */
+        @Volatile private var failedDay = -1L
+
         private const val CHANNEL_ID = "automations"
         private const val WORK_NAME = "automations_hourly"
         /** Clear of ReminderWorker's bands (1001-4999). */

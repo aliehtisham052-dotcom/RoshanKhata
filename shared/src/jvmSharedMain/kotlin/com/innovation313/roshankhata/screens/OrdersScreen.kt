@@ -162,17 +162,24 @@ fun OrdersScreen(
         }
     }
 
+    // A read that fails is said in the page's own line (23 Dec 2026, BC-3150): uncaught, it closed the app.
+    suspend fun <T> readOrSay(block: suspend () -> T): T? = when (val r = readOf(block)) {
+        is Read.Ready -> { if (told == words.text(W.read_failed)) told = null; r.value }
+        else -> { told = words.text(W.read_failed); null }
+    }
+
     fun newOrder(lowOnly: Boolean) = gated {
         scope.launch {
-            val products = withContext(Dispatchers.IO) { dao.productsOnce() }
+            val products = readOrSay { dao.productsOnce() } ?: return@launch
             val draft = OrderDraft(null, products)
             if (lowOnly) {
                 // The automation's rule (31 Oct 2026): 30 days' sales or twice the low level, whichever is more, less the
                 // shelf; nothing already on an open order; one supplier at a time, the one these came from last.
-                val lines = withContext(Dispatchers.IO) { runCatching { Automations.reorder(dao, System.currentTimeMillis()) }.getOrDefault(emptyList()) }
+                // Not worked out is not "nothing is low" (R2b-25): no empty order is opened.
+                val lines = readOrSay { Automations.reorder(dao, System.currentTimeMillis()) } ?: return@launch
                 val (supplier, picked) = Automations.firstOrder(lines)
                 picked.forEach { r -> products.firstOrNull { it.id == r.productId }?.let { p -> draft.add(p, r.qty) } }
-                val known = withContext(Dispatchers.IO) { dao.partiesWithBalanceOnce().filter { !it.isCustomer }.map { it.id }.toSet() }
+                val known = readOrSay { dao.partiesWithBalanceOnce().filter { !it.isCustomer }.map { it.id }.toSet() } ?: return@launch
                 if (supplier != null && supplier in known) draft.partyId = supplier
             }
             failed = null
@@ -277,13 +284,13 @@ fun OrdersScreen(
                         if (o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(modifier = Modifier.weight(1f), onClick = {
                                 scope.launch {
-                                    val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
+                                    val full = readOrSay { dao.orderWithLines(o.id) } ?: return@launch
                                     onSend(suppliers.firstOrNull { it.id == o.partyId }?.phone, orderText(words, shopName, full, o.partyName))
                                     handedOver = o.id
                                 }
                             }) { Text(word(W.po_send), color = c.brandGreenText, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                             if (offered) TextButton(modifier = Modifier.weight(1f), onClick = { gated { scope.launch {
-                                val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
+                                val full = readOrSay { dao.orderWithLines(o.id) } ?: return@launch
                                 failed = null
                                 receiving = ReceiveDraft(full)
                             } } }) { Text(word(W.po_receive), color = c.brandGreenText, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
@@ -299,8 +306,8 @@ fun OrdersScreen(
                         if ((o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) && offered) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (o.status == OrderStatus.DRAFT) TextButton(onClick = { gated {
                                 scope.launch {
-                                    val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
-                                    val products = withContext(Dispatchers.IO) { dao.productsOnce() }
+                                    val full = readOrSay { dao.orderWithLines(o.id) } ?: return@launch
+                                    val products = readOrSay { dao.productsOnce() } ?: return@launch
                                     failed = null
                                     editing = OrderDraft(full, products)
                                 }

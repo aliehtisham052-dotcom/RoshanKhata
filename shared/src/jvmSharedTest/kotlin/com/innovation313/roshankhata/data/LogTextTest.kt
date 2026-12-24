@@ -30,4 +30,15 @@ class LogTextTest {
         assertEquals("cannot write <file> now", LogText.clean("cannot write C:\\Users\\u\\Documents\\Statement_Test Traders.pdf now"))
         assertEquals("HTTP 503 from port 47313", LogText.clean("HTTP 503 from port 47313"))
     }
+
+    /** BC-3212 (23 Dec 2026): commas and spaces inside a figure hid it from "six digits in a row". */
+    @Test
+    fun `an amount or a number written with commas, spaces or dashes goes too`() {
+        for (book in listOf("1,250,000", "0300 1234567", "+92 300 1234567", "0300-1234567", "(042) 3578 1234", "12,50,000", "1,250", "1250.75", "Rs 4500", "Rs. 90",
+            "PKR 25000", "\u20a8 800", "\u06f1\u06f2\u066c\u06f5\u06f0\u06f0", "35201-2345671-1", "1,250,000.50"))
+            assertEquals(book, "owes # to Ali", LogText.clean("owes $book to Ali"))
+        for (plain in listOf("HTTP 503 from port 47313", "code 1299 at row 12", "version 2.1.0", "schema 48, table 3", "exit 137 after 20 s"))
+            assertEquals(plain, LogText.clean(plain))
+    }
+
 }
