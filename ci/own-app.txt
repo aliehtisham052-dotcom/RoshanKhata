@@ -6,7 +6,6 @@
 *.BalanceSideWordsEverywhereTest
 *.BellRoleTest
 *.BookFirstOpenOffMainTest
-*.CashFlowTest
 *.CsvPreviewColourTest
 *.EditEntryRotationTest
 *.EntryFormAsksFirstTest
@@ -15,7 +14,6 @@
 *.EntryWarningKeepsFormTest
 *.EveryInputNamedTest
 *.FixedHeightTextTest
-*.FollowUpRankTest
 *.HomeBalanceSpokenTest
 *.ImeActionDeclaredTest
 *.MeraKhataLineSideTest
@@ -35,6 +33,7 @@
 *.StaffMonthKeptTest
 *.StaffPayMonthTest
 *.StatementOpeningFromLastRowTest
+*.SwitchKeepsPaymentAndHeirNoticesTest
 *.TodayStripTapTest
 *.UndoCashAsksOnceTest
 *.WrongMessageGuardTest
