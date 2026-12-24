@@ -47,6 +47,9 @@ object HudhudChirp {
         )
     }
 
+    /** [samples] as the phone's sound takes them: two bytes each, the low one first. */
+    fun bytes(samples: ShortArray): ByteArray = ByteArray(samples.size * 2) { i -> (samples[i / 2].toInt() shr (8 * (i % 2))).toByte() }
+
     /** How long [kind] lasts, in milliseconds. */
     fun durationMillis(kind: Kind): Int = notes(kind).sumOf { it.millis + it.gapMillis } + TAIL_MILLIS
 

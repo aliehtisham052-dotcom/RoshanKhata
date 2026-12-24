@@ -87,7 +87,8 @@ object HudhudChirpPlayer {
             // A static track has the state NO_STATIC_DATA until all its sound is written, and only then INITIALIZED (Android's reference): asked
             // before the write it was never ready, and no call was ever heard.
             if (track.state == AudioTrack.STATE_UNINITIALIZED) return
-            if (track.write(pcm, 0, pcm.size) != pcm.size) return
+            val sound = HudhudChirp.bytes(pcm)
+            if (track.write(sound, 0, sound.size) != sound.size) return
             if (track.state != AudioTrack.STATE_INITIALIZED) return
             track.play()
             if (track.playState != AudioTrack.PLAYSTATE_PLAYING) return

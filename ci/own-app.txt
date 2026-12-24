@@ -1,5 +1,1 @@
-*.FixedRowsGrowTest
 *.HudhudPuppetViewTest
-*.HudhudVoiceSlowEngineTest
-*.LargeTextEveryLayoutTest
-*.MotionFirstTimesTest

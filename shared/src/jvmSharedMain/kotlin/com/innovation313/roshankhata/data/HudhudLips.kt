@@ -98,7 +98,7 @@ object HudhudLips {
         /** His bird's call sounds from [now]: the beak opens with each note of it. */
         @Synchronized fun call(samples: ShortArray, rate: Int, now: Long) {
             val sound = Sound(rate)
-            sound.add(ByteArray(samples.size * 2) { i -> (samples[i / 2].toInt() shr (8 * (i % 2))).toByte() })
+            sound.add(HudhudChirp.bytes(samples))
             pieces[CALL] = Piece(sound, rate)
             saying = CALL
             from = now

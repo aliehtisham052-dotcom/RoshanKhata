@@ -257,11 +257,21 @@ class HudhudActingTest {
                 val up = (from until to).first { turned(w[it].angle, rest) > top * 0.97f }; val down = (from until to).last { turned(w[it].angle, rest) > top * 0.97f }
                 val opening = (up - from) * 1000 / 30; val closing = (to - down) * 1000 / 30
                 // one the end of the answer cut short in its opening is not a whole gesture
-                if (to < w.size && down - up > 6) { assertTrue("$side opens in $opening ms", opening in 380..700); assertTrue("$side closes in $closing ms, from $from up $up down $down to $to of ${w.size}: ${(from until to step 8).map { "${w[it].angle.toInt()}/${(w[it].fan * 100).toInt()}" }}", closing < 900); assertTrue("softer than it opens: $opening $closing", closing > opening) }
+                if (to < w.size && down - up > 6) { assertTrue("$side opens in $opening ms", opening in 380..700); assertTrue("$side closes in $closing ms", closing < 900); assertTrue("softer than it opens: $opening $closing", closing > opening) }
                 assertTrue("$side: ${(from - ended) * 1000 / 30} ms after the last", (from - ended) * 1000 / 30 >= 1_190)
                 ended = to; n++
             }
             assertTrue("$side $n", n >= 2)
+        }
+    }
+
+    /** Found by the test above: an answer that ended while a wing was only beginning to open left its feathers spread at his side for eight seconds. */
+    @Test fun `a wing called back at any moment of its opening is folded within a second and a half`() {
+        for (after in 1..40) {
+            val w = HudhudWing(HudhudActing.LEFT_REST)
+            w.want(true, 20f); repeat(after) { w.step(1f / 60) }
+            w.want(false, 20f); repeat(90) { w.step(1f / 60) }
+            assertTrue("called back after $after frames: ${w.fan.x} still spread", w.folded)
         }
     }
 

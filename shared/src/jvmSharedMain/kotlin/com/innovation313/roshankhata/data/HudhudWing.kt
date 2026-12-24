@@ -91,20 +91,27 @@ class HudhudWing(private val rest: Float) {
         private var most = 1f
         private var gather = 1f
         private var next = start
-        private var nextMost = 1f
-        private var nextGather = 1f
+        private var nextSeconds = 1f
+        private var nextFastest = Float.MAX_VALUE
         private var wait = -1f
 
         val still: Boolean get() = wait < 0f && x == to && speed == 0f
 
         fun go(aim: Float, seconds: Float, after: Float, fastest: Float = Float.MAX_VALUE) {
-            val far = abs(aim - x).coerceAtLeast(there)
-            val ramp = seconds * RAMP
             next = aim
-            nextMost = min(far / (seconds - ramp), fastest)
-            // it never brakes harder than a wing at full speed gathers: a wish close by, taken up at speed, is passed a little and come back to
-            nextGather = min(maxOf(nextMost, abs(speed)) / ramp, if (fastest < Float.MAX_VALUE) fastest / 0.115f else Float.MAX_VALUE)
+            nextSeconds = seconds
+            nextFastest = fastest
             wait = after
+        }
+
+        /** The wish takes hold. Its speed is measured from where it is now, not from where it was when it was wished: feathers that went on spreading meanwhile took eight seconds to fold. */
+        private fun takeUp() {
+            val far = abs(next - x).coerceAtLeast(there)
+            val ramp = nextSeconds * RAMP
+            to = next
+            most = min(far / (nextSeconds - ramp), nextFastest)
+            // it never brakes harder than a wing at full speed gathers: a wish close by, taken up at speed, is passed a little and come back to
+            gather = min(maxOf(most, abs(speed)) / ramp, if (nextFastest < Float.MAX_VALUE) nextFastest / 0.115f else Float.MAX_VALUE)
         }
 
         fun step(dt: Float): Boolean {
@@ -113,7 +120,7 @@ class HudhudWing(private val rest: Float) {
             while (left > 1e-6f) {
                 val h = min(left, FINE)
                 left -= h
-                if (wait >= 0f) { wait -= h; if (wait < 0f) { to = next; most = nextMost; gather = nextGather } }
+                if (wait >= 0f) { wait -= h; if (wait < 0f) takeUp() }
                 val off = to - x
                 // as fast as it may, and as slow as it must to stop there; the last of it is let go gently
                 val wish = sign(off) * min(most, min(sqrt(2f * gather * abs(off)), SOFT * abs(off)))
