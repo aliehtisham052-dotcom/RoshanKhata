@@ -322,7 +322,7 @@
     <string name="doubtful_receivables">Piutang yang diragukan: %1$s (tidak dihitung)</string>
     <string name="you_owe_others">Utang saya kepada pihak lain: %1$s (dikurangkan)</string>
     <string name="include_doubtful">Hitung juga piutang yang diragukan</string>
-    <string name="include_doubtful_help">Banyak ulama berpendapat bahwa zakat atas piutang yang diragukan baru wajib setelah benar-benar diterima. Centang ini hanya jika Anda ingin lebih berhati-hati.</string>
+    <string name="include_doubtful_help">Jika ia mengakui utangnya dan hanya terlambat, zakatnya dihitung tiap tahun dan dibayar saat uangnya diterima, termasuk tahun-tahun lalu (Darul Ifta Ahlesunnat, fatwa IEC-0274). Centang ini untuk membayarnya sekarang.</string>
 
     <string name="zakatable_wealth">Harta wajib zakat</string>
     <string name="zakat_due_label">Zakat yang wajib (2,5%)</string>
@@ -5720,7 +5720,7 @@
     <string name="hudhud_kn_k809_ex">Botol minyak 1 liter dan 5 liter dari merek yang sama punya dua nomor berbeda; memindai botol 5 liter menagih harganya sendiri 2.400, bukan harga satu liter.</string>
     <string name="hudhud_kn_k809_exc">Barang curah dan kemasan buatan toko sendiri tidak punya nomor GS1: beri kode Anda sendiri.</string>
     <string name="amount_no_minus">Tulis jumlahnya tanpa tanda minus: 500, bukan −500.</string>
-    <string name="zakat_debts_scholar_note">Utang mana yang boleh dikurangkan (misalnya hanya yang sudah jatuh tempo) adalah pertanyaan untuk ulama Hanafi yang berwenang; angka ini mengurangkan semua utang Anda.</string>
+    <string name="zakat_debts_scholar_note">Semua utang Anda dikurangkan di sini, termasuk cicilan yang akan datang; riba tidak dikurangkan (Darul Ifta Ahlesunnat, fatwa Kan-14461). Untuk keadaan Anda sendiri tanyakan kepada ulama Hanafi yang berwenang.</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
     <string name="hudhud_sync_stale">Sinkron terakhir %1$s yang lalu; catatan dari perangkat lain sesudahnya belum termasuk.</string>
     <plurals name="hudhud_sync_minutes">

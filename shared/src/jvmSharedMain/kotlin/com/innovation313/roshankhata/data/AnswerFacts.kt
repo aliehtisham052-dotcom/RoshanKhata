@@ -510,7 +510,7 @@ object AnswerFacts {
                 val sold = StockCover.soldBase(soldRows, p, stockUnit ?: unit)
                 when (val cover = StockCover.of(onHand, sold, windowDays)) {
                     is StockCover.Cover.Days -> {
-                        val basis = c.getString(W.hudhud_cover_basis, windowDays, Format.qty(cover.perDay, stockUnit ?: unit))
+                        val basis = c.getString(W.hudhud_cover_basis, windowDays, Format.qty(Format.rough(cover.perDay), stockUnit ?: unit))
                         if (cover.days == 0) {
                             AnswerCard(Mood.CARE, label = label, lines = listOf(c.getString(W.hudhud_cover_under_day), basis), open = open)
                         } else {
@@ -2333,8 +2333,8 @@ object AnswerFacts {
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_none_yet)), open = ScreenId.INVOICES)
         val lines = dao.invoiceItems(inv.id).filter { !it.isDeleted }
         val itemLines = lines.take(ITEM_LINES).map { i ->
-            Format.isolate(Format.goods(i.itemName, i.quantity, i.unit).orEmpty() + " \u00D7 " + AnswerBook.money(i.rate) +
-                i.batchNumber?.takeIf { it.isNotBlank() }?.let { " \u00B7 " + c.getString(W.batch_label, it) }.orEmpty())
+            Format.isolate((Format.goods(i.itemName, i.quantity, i.unit).orEmpty() + " \u00D7 " + AnswerBook.money(i.rate)) dot
+                i.batchNumber?.takeIf { it.isNotBlank() }?.let { c.getString(W.batch_label, it) })
         }
         // The invoice's own record beside its summary (15 Nov 2026, the catalog's invoice columns): the day it was written, the phone
         // printed for the customer, the extra charge with its own label, and the note. The charge and the note can hold sums, so

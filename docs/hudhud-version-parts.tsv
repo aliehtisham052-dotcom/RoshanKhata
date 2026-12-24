@@ -116,11 +116,10 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Answer
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAct.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTurn.kt
 # 22 Dec 2026 (audit round): HudhudFaithMode (what faith content is shown to whom) and HudhudKept (the kept answer belongs to one person in one book) are guards;
-# HudhudSmallTalk reads a sentence as 'only chatting' (parser); HudhudPose is the look of the sheet, never what an answer says (unversioned); HudhudVoiceLabel (23 Dec 2026, MIC-13) names the phone's voices in the settings and says nothing in an answer (unversioned).
+# HudhudSmallTalk reads a sentence as 'only chatting' (parser); HudhudVoiceLabel (23 Dec 2026, MIC-13) names the phone's voices in the settings and says nothing in an answer (unversioned).
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFaithMode.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKept.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSmallTalk.kt
-unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPose.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudVoiceLabel.kt
 # 22 Dec 2026 (HK): the app's own figures explained (HudhudAppFigures.kt, the strict reader of module 9), the three small sums' reader and the price-with-a-percent
 # reader decide what a sentence asks (parser); AnswerSmallSums.kt makes their cards (guards, as the whole Answer layer).
@@ -145,3 +144,4 @@ unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/H
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudWing.kt
 # 23 Dec 2026 (wp34, BC-3000 to BC-3009): HudhudTalk.kt keeps the talk part by part (man, product, the shop's question with its days, the list shown) and decides what a turn takes from it; it shapes answers beside HudhudDialogue.kt, so it is listed with it.
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTalk.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPicture.kt

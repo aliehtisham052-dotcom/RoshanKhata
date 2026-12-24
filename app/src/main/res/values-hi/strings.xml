@@ -332,7 +332,7 @@
     <string name="doubtful_receivables">शक वाली वसूली: %1$s (शामिल नहीं)</string>
     <string name="you_owe_others">जो मुझे दूसरों को देना है: %1$s (घटाया गया)</string>
     <string name="include_doubtful">शक वाली वसूली भी गिनें</string>
-    <string name="include_doubtful_help">बहुत से आलिमों के मुताबिक शक वाले कर्ज़ पर ज़कात तभी वाजिब होती है जब वह सच में मिल जाए। ज़्यादा एहतियात चाहें तभी इसे चुनें।</string>
+    <string name="include_doubtful_help">अगर वह क़र्ज़ मानता है और सिर्फ़ देर करता है तो उसकी ज़कात हर साल बनती है और रकम मिलने पर, पिछले सालों समेत, दी जाती है (दारुल इफ़्ता अहले सुन्नत, फ़तवा IEC-0274)। अभी देना चाहें तो इसे चुनें।</string>
 
     <string name="zakatable_wealth">ज़कात योग्य माल</string>
     <string name="zakat_due_label">वाजिब ज़कात (2.5%)</string>
@@ -5801,7 +5801,7 @@
     <string name="hudhud_kn_k809_ex">एक ही तेल की 1 लीटर और 5 लीटर की बोतल के दो अलग नंबर हैं; 5 लीटर की बोतल स्कैन करने पर उसकी अपनी कीमत 2,400 लगती है, लीटर वाली की नहीं।</string>
     <string name="hudhud_kn_k809_exc">खुला माल और दुकान के अपने पैक पर जीएस वन नंबर नहीं होता: उन्हें अपना कोड दें।</string>
     <string name="amount_no_minus">रकम बिना माइनस के लिखें: 500, −500 नहीं।</string>
-    <string name="zakat_debts_scholar_note">कौन से क़र्ज़ घटाए जा सकते हैं (जैसे सिर्फ़ वे जो अभी देय हैं), यह किसी योग्य हनफ़ी आलिम से पूछें; यहाँ की रकम आपका सारा देना घटाती है।</string>
+    <string name="zakat_debts_scholar_note">यहाँ आपका सारा देना घटता है, आने वाली क़िस्तें भी; ब्याज नहीं घटता (दारुल इफ़्ता अहले सुन्नत, फ़तवा Kan-14461)। अपनी सूरत के लिए किसी योग्य हनफ़ी आलिम से पूछें।</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. -->
     <string name="hudhud_sync_stale">आख़िरी सिंक %1$s पहले हुआ; उसके बाद दूसरे डिवाइस की एंट्रियाँ इसमें शामिल नहीं।</string>
     <plurals name="hudhud_sync_minutes">

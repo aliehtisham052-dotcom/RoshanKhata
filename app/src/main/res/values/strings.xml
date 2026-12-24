@@ -332,7 +332,7 @@
     <string name="doubtful_receivables">Doubtful receivables: %1$s (excluded)</string>
     <string name="you_owe_others">What I owe others: %1$s (deducted)</string>
     <string name="include_doubtful">Also count doubtful receivables</string>
-    <string name="include_doubtful_help">Many scholars hold that Zakat on a doubtful debt falls due only once it is actually received. Tick this only if you wish to be more cautious.</string>
+    <string name="include_doubtful_help">If he admits the debt and only pays late, its Zakat is counted every year and paid when the money comes, past years included (Darul Ifta Ahlesunnat, fatwa IEC-0274). Tick this to pay it now.</string>
 
     <string name="zakatable_wealth">Zakatable wealth</string>
     <string name="zakat_due_label">Zakat due (2.5%)</string>
@@ -5970,7 +5970,7 @@
     <string name="hudhud_kn_k809_ex">A 1-litre and a 5-litre bottle of the same oil have two different numbers; scanning the 5-litre bottle charges its own price of 2,400, not the litre\'s.</string>
     <string name="hudhud_kn_k809_exc">Loose goods and the shop\'s own packs have no GS1 number: give them your own code.</string>
     <string name="amount_no_minus">Write the amount without a minus: 500, not −500.</string>
-    <string name="zakat_debts_scholar_note">Which debts may be subtracted (for example, only those due now) is a question for a qualified Hanafi scholar; the figure here subtracts everything you owe.</string>
+    <string name="zakat_debts_scholar_note">Everything you owe is subtracted here, instalments still to come included; interest is not a debt to subtract (Darul Ifta Ahlesunnat, fatwa Kan-14461). For your own case ask a qualified Hanafi scholar.</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. -->
     <string name="hudhud_sync_stale">Last sync %1$s ago; entries made on the other device since then are not included.</string>
     <plurals name="hudhud_sync_minutes">

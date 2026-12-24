@@ -328,7 +328,7 @@
     <string name="doubtful_receivables">طلب‌های مشکوک: %1$s (به‌حساب نیامده)</string>
     <string name="you_owe_others">بدهی من به دیگران: %1$s (کسر شده)</string>
     <string name="include_doubtful">طلب‌های مشکوک هم حساب شود</string>
-    <string name="include_doubtful_help">بسیاری از علما بر این‌اند که زکاتِ طلبِ مشکوک تنها پس از وصول واجب می‌شود. فقط اگر می‌خواهید محتاط‌تر باشید این را علامت بزنید.</string>
+    <string name="include_doubtful_help">اگر بدهکار بدهی را قبول دارد و فقط دیر می‌پردازد، زکات آن هر سال حساب می‌شود و هنگام دریافت پول، همراه سال‌های گذشته، پرداخت می‌شود (دارالافتاء اهل‌سنت، فتوای IEC-0274). برای پرداخت همین حالا علامت بزنید.</string>
 
     <string name="zakatable_wealth">دارایی مشمول زکات</string>
     <string name="zakat_due_label">زکات (2.5%)</string>
@@ -5781,7 +5781,7 @@
     <string name="hudhud_kn_k809_ex">بطری یک‌لیتری و پنج‌لیتری یک روغن دو شماره متفاوت دارند؛ اسکن بطری پنج‌لیتری قیمت خودش یعنی 2,400 را می‌زند، نه قیمت یک لیتر را.</string>
     <string name="hudhud_kn_k809_exc">کالای فله و بسته‌های خود فروشگاه شماره GS1 ندارند: کد خودتان را به آن‌ها بدهید.</string>
     <string name="amount_no_minus">مبلغ را بدون علامت منفی بنویسید: 500، نه −500.</string>
-    <string name="zakat_debts_scholar_note">اینکه کدام بدهی‌ها را می‌توان کسر کرد (مثلاً فقط بدهی‌های سررسیدشده) را از یک عالم حنفی صاحب‌نظر بپرسید؛ این رقم همهٔ بدهی‌های شما را کسر می‌کند.</string>
+    <string name="zakat_debts_scholar_note">اینجا همهٔ بدهی شما کسر می‌شود، قسط‌های آینده نیز؛ ربا کسر نمی‌شود (دارالافتاء اهل‌سنت، فتوای Kan-14461). برای وضعیت خودتان از یک عالم حنفی صاحب‌نظر بپرسید.</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
     <string name="hudhud_sync_stale">آخرین همگام‌سازی %1$s پیش؛ ثبت‌های دستگاه دیگر پس از آن در این رقم نیست.</string>
     <plurals name="hudhud_sync_minutes">

@@ -2589,7 +2589,7 @@ object VoiceQuestion {
         val late = w.indices.any { w[it] in LATE_SAID && !(w[it] == LET && w.getOrNull(it + 1) in LET_ME) } || saysAny(t, PENDING)
         // A count, a paper, a salary and who is latest of all are their own questions; "kis ko reminder bhejun" is something to do.
         if (!late || on(LATE_NOT) || saysAny(t, MOST) || saysAny(t, LEAST) || saysAny(t, OWN_ACTION)) return null
-        val asksWho = saysAny(t, WHOSE_LATE) || saysAny(t, LATE_TO_WHOM)
+        val asksWho = saysAny(t, WHOSE_LATE) || saysAny(t, LATE_TO_WHOM) || saysAny(t, FROM_WHOM)
         val outward = saysAny(t, FROM_OUR_SIDE) || saysAny(t, OWN_OWING)
         val supplier = saysAny(t, SUPPLIER_SIDE) && !saysAny(t, COMING_IN)
         if (!asksWho && !outward) return null
@@ -2602,6 +2602,7 @@ object VoiceQuestion {
     }
 
     private val LATE_TO_WHOM = listOf("kis ko", "kisko", "kis kis ko", "kinko", "kin ko", "kin logon ko", "to whom", "whom", "کس کو", "کس کس کو", "کسے", "کن کو", "किस को", "किसको", "किस किस को", "किसे", "किन को", "किनको")
+    private val FROM_WHOM = listOf("kis se", "kisse", "kis kis se", "kin se", "کس سے", "کس کس سے", "किस से", "किससे", "किस किस से")
     private val FROM_OUR_SIDE = listOf("hamari taraf se", "humari taraf se", "meri taraf se", "apni taraf se", "hamari side se", "meri side se", "hamari janib se", "meri janib se",
         "from our side", "on our side", "from my side", "on my side", "from our end", "from my end",
         "ہماری طرف سے", "میری طرف سے", "اپنی طرف سے", "ہماری جانب سے", "میری جانب سے", "हमारी तरफ से", "मेरी तरफ से", "अपनी तरफ से", "हमारी ओर से", "मेरी ओर से")
