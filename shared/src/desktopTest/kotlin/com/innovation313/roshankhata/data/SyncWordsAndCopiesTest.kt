@@ -15,7 +15,7 @@ class SyncWordsAndCopiesTest {
 
     @Test fun `nobody is told of a relay, in any language`() {
         val res = generateSequence(File(".").absoluteFile) { it.parentFile }.map { File(it, "app/src/main/res") }.first { it.isDirectory }
-        val word = Regex("\\brelays?\\b|\\brelai\\b|ریلے|رله|ريلي|रिले(?![\u0900-\u0963])|রিলে(?![\u0980-\u09BD])|مُرحِّل|المرحّل", RegexOption.IGNORE_CASE)
+        val word = Regex("\\brelays?\\b|\\brelai\\b|ریلے|رله|ريلي|रिले(?![\u0900-\u0963])|রিলে(?![\u0980-\u09BD])|مُرحِّل|المرحّل|الترحيل|رلي(?![\u0621-\u06ff])", RegexOption.IGNORE_CASE)
         val dirs = res.listFiles { f -> f.name.startsWith("values") && File(f, "strings.xml").isFile }!!
         assertEquals(9, dirs.size)
         for (d in dirs) for (m in Regex("""<string name="([^"]+)"[^>]*>([^<]*)<""").findAll(File(d, "strings.xml").readText()))

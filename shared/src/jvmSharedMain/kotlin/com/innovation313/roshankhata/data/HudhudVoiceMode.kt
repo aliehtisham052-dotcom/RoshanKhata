@@ -54,7 +54,7 @@ object HudhudVoiceMode {
         START,
         /** "That is all": the conversation ends; what was heard so far is answered, nothing more is listened for. */
         FINISH,
-        /** He wants to talk now: his voice (or the answer being worked out) stops and the microphone opens at once. */
+        /** He wants to talk now: his voice stops (an answer being worked out is kept, [Tap.KEEP]) and the microphone opens at once. */
         BARGE_IN,
         /** The microphone is already open (what he saw was a moment old): it stays open; only the look catches up. */
         KEEP

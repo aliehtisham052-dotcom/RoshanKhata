@@ -52,8 +52,16 @@ object SchemaRewind {
         indices.filter { idx -> columns.none { idx.contains("`$it`") } }.forEach { raw.execSQL(it) }
     }
 
-    /** Undo version 46: who wrote a cashbook row, and a sale's held ticket with its index (17 Nov 2026). */
+    /** Undo version 47: the batch number on an invoice's line (24 Dec 2026). */
+    fun undo47(raw: SQLiteDatabase) {
+        raw.execSQL("PRAGMA foreign_keys = OFF")
+        raw.execSQL("PRAGMA legacy_alter_table = ON")
+        for ((table, cols) in Schema47.newColumns) stripColumns(raw, table, cols)
+    }
+
+    /** Undo version 46: who wrote a cashbook row, and a sale's held ticket with its index (17 Nov 2026). Undoes 47 first. */
     fun undo46(raw: SQLiteDatabase) {
+        undo47(raw)
         raw.execSQL("PRAGMA foreign_keys = OFF")
         raw.execSQL("PRAGMA legacy_alter_table = ON")
         for (idx in Schema46.newIndices) raw.execSQL("DROP INDEX IF EXISTS `$idx`")

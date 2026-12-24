@@ -325,6 +325,9 @@ object HudhudSheet {
             }
         }
         var reopenedFor: HudhudBook.Answer? = null
+        /** The last question came through the microphone; the choice card he says "Kaunsa?" over, once ([HudhudListen.asksWhichAloud]). */
+        private var byVoice = false
+        private var whichFor: HudhudBook.Answer? = null
         /** Which [say] marked him [talking] last (BC-792): only that one unmarks him on its way out. */
         var sayTurn = 0
 
@@ -568,6 +571,8 @@ object HudhudSheet {
                     if (s.isNullOrEmpty()) return
                 }
             })
+            // Three lines on the screen, and still "send" on the keyboard: only the drawing is multi-line (R8c-25; it was one line that slid sideways).
+            etAsk.setRawInputType(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
             etAsk.setOnEditorActionListener { _, action, event ->
                 val enter = event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
                 if (action == EditorInfo.IME_ACTION_SEND || enter) { sendTyped(); true } else false
@@ -686,6 +691,7 @@ object HudhudSheet {
             conversing = speakAllowed && voiceOn && HudhudEars.canHear(ctx) && HudhudEars.micGranted(ctx)
             turns = 0
             reopenedFor = null
+            whichFor = null
             when {
                 !HudhudEars.canHear(ctx) -> boxOrLocal()
                 HudhudEars.micGranted(ctx) -> hearMyself(afterSpeech = cutSpeech)
@@ -1023,6 +1029,7 @@ object HudhudSheet {
             val moodWords = if (input == CheckLog.Input.VOICE || input == CheckLog.Input.TYPED) heardFirst else ""
             val typed = input == CheckLog.Input.TYPED
             tappedMan = null
+            byVoice = input == CheckLog.Input.VOICE
             stopJob(LOST_NEW_QUESTION)
             if (ears.listening) {
                 ears.cancel(HudhudEars.CANCEL_NEW_QUESTION)
@@ -1125,7 +1132,7 @@ object HudhudSheet {
                 result.ask?.let {
                     val r = result.reply
                     talk = if (r == null) com.innovation313.roshankhata.data.HudhudDialogue.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis())
-                    else HudhudReply.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis(), r.sig, r.frame)
+                    else HudhudReply.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis(), r.sig, r.frame, result.answer.figure)
                 }
                 // The tab follows the answer: Personal for a matter of faith or his story, the shop's for the rest.
                 shownAsk = taken
@@ -1216,11 +1223,18 @@ object HudhudSheet {
         private fun markCheck(row: Int, right: Boolean) {
             btnRight.isEnabled = false
             btnWrong.isEnabled = false
-            tvCheck.setText(if (right) R.string.hudhud_check_marked_right else R.string.hudhud_check_marked_wrong)
+            // Said marked only once the row is written; a write that failed leaves the two buttons (R8c-22).
             // On the app's own scope (2 Dec 2026, BC-605): the screen's scope is cancelled when the sheet's screen goes, and
             // a mark tapped just before Back was lost with it — the card had already said "marked".
             val app = ctx.applicationContext
-            com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { runCatching { HudhudCheck.mark(app, row, right) } }
+            com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) {
+                val done = runCatching { HudhudCheck.mark(app, row, right) }.isSuccess
+                withContext(Dispatchers.Main) {
+                    if (closed) return@withContext
+                    if (done) tvCheck.setText(if (right) R.string.hudhud_check_marked_right else R.string.hudhud_check_marked_wrong)
+                    else { btnRight.isEnabled = true; btnWrong.isEnabled = true }
+                }
+            }
         }
 
         /**
@@ -1473,7 +1487,13 @@ object HudhudSheet {
             a.voice?.let { change(it) }
             // What he does with it, from what was asked and what the card says; one of his acts when it was asked for ("urr ke dikhao").
             puppet.play(HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets)))
-            if (speak && canSay(a)) {
+            // A choice of names asked by voice: "Kaunsa?" aloud and one listening (MIC-8 (b)); a second choice in a row is only written.
+            val which = speak && asked != null && HudhudListen.asksWhichAloud(
+                a.choice, byVoice, conversing, guessed = asked is Hudhud.Ask.Guessed, askedBefore = whichFor != null, reader = touchReader()
+            )
+            byVoice = false
+            if (which) whichFor = a else if (!a.choice) whichFor = null
+            if (which || speak && canSay(a)) {
                 // The words follow once the screen is his ([sayWhenHere]).
                 sayWhenHere(a)
                 refresh()
@@ -1553,7 +1573,7 @@ object HudhudSheet {
          * the Urdu words for Roman Urdu, which an Urdu voice reads. What he leaves out he says once on the card.
          */
         private fun say(a: HudhudBook.Answer) {
-            if (!canSay(a)) return
+            if (!canSay(a) && whichFor !== a) return
             takeTurnFromMic()
             // What he was saying ends first (Hear again while he speaks), then he speaks from the moment the answer is
             // his to say, not only once the engine starts: no stale "Listening…" while the phone's voice wakes up.
@@ -1585,6 +1605,11 @@ object HudhudSheet {
                     notSaying()
                     note(R.string.hudhud_no_voice)
                     settle(a.mood)
+                    return@launch
+                }
+                // A choice of names: the question alone, never a name or a figure of its rows.
+                if (whichFor === a) {
+                    speakNow(a, plan.words.getString(R.string.hudhud_which_one), plan)
                     return@launch
                 }
                 val ask = a.ask

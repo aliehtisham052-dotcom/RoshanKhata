@@ -1,0 +1,13 @@
+*.BusinessSuiteTest
+*.HudhudAheadTest
+*.HudhudBoundaryAsksTest
+*.HudhudDialogueScenarioTest
+*.HudhudDialogueTest
+*.HudhudKeptAnswerRoleTest
+*.HudhudKindGateTest
+*.HudhudListenTest
+*.HudhudNBestAskTest
+*.HudhudPoliteOrCapabilityTest
+*.HudhudReplyScenarioTest
+*.HudhudTalkFrameTest
+*.HudhudTurnTest

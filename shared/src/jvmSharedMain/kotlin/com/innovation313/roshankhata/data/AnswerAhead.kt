@@ -12,7 +12,7 @@ import com.innovation313.roshankhata.words.WP
  * card is the app's OWN computation for one of its screens, read through the very function that screen uses, never re-ranked and
  * never a figure of its own:
  *
- *  - [remind]: whom to remind today, Follow-up's list ([Automations.collect]: [FollowUpRank.order] and [FollowUpRank.remindToday]).
+ *  - [remind]: whom to remind today; no question comes here now (Ask.Remind is told by AnswerAdvisor's chase card). Follow-up's list ([Automations.collect]: [FollowUpRank.order] and [FollowUpRank.remindToday]).
  *  - [reorder]: what to order, the Orders screen's "order the low stock" lines ([Automations.reorder]); with [Hudhud.Ask.Reorder.draft]
  *    the first order of them ([Automations.firstOrder]), with a button that opens that very draft for the owner to check and save.
  *
