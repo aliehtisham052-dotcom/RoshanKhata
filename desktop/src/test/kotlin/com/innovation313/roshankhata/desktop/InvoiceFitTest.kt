@@ -72,4 +72,19 @@ class InvoiceFitTest {
         val label = "Loading, unloading and freight charges from the wholesale market to the shop"
         for (design in 1..10) assertTrue("design $design", words(draw(invoice(design, 500.0, label), lines(2)), 0).none { it.contains(label) })
     }
+
+    @Test fun `a batch is printed under its item in every design, only when written, and no figure moves for it`() {
+        val batch = context.getString(W.batch_label, "SMP-0417")
+        for (design in 1..10) {
+            val plain = words(draw(invoice(design), lines(3)), 0)
+            val with = words(draw(invoice(design), lines(3).mapIndexed { i, l -> if (i == 1) l.copy(batchNumber = "SMP-0417") else l }), 0)
+            assertEquals("design $design", 1, with.count { batch in it })
+            assertEquals("design $design: the rest is word for word as without it", plain, with.filter { batch !in it })
+            assertEquals("design $design: a blank one prints nothing", plain, words(draw(invoice(design), lines(3).map { it.copy(batchNumber = "  ") }), 0))
+        }
+        // Sixty lines each with a batch still end above the foot, on numbered sheets.
+        val many = draw(invoice(1), lines(60).map { it.copy(batchNumber = "SMP-0417") })
+        assertEquals(60, many.finished.indices.sumOf { p -> words(many, p).count { batch in it } })
+        assertTrue(many.finished.size > draw(invoice(1), lines(60)).finished.size)
+    }
 }

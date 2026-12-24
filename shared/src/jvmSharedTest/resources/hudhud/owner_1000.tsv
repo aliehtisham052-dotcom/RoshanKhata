@@ -329,7 +329,7 @@ K0326	Sab se zyada kis ko dena hai	17	Figure:TO_GIVE|Status:BILLS
 K0327	Company ka kitna dena hai	17	Figure:TO_GIVE|Status:BILLS
 K0328	Maal wale ko kitna dena hai	17	Figure:TO_GIVE|Status:BILLS
 K0329	Mera qarz kitna hai	17	Figure:TO_GIVE|Status:BILLS
-K0330	Kis ki payment late ho gayi	17	Figure:TO_GIVE|Status:BILLS
+K0330	Kis ki payment late ho gayi	17	Figure:NOT_PAID
 K0331	Total payable kitna hai	17	Figure:TO_GIVE|Status:BILLS
 K0332	Mujhe kitna chukana hai	17	Figure:TO_GIVE|Status:BILLS
 K0333	Kis kis ka paisa mere paas hai	17	Figure:TO_GIVE|Status:BILLS

@@ -635,7 +635,7 @@ object VoiceEntry {
     internal fun withoutOtherNumbers(text: String): String = withoutOtherNumbers(text) { false }
 
     private fun withoutOtherNumbers(text: String, isGoods: (String) -> Boolean): String {
-        var t = withoutTimeCounts(withoutGoodsCounts(withoutCountAfterSum(text, isGoods)))
+        var t = withoutTimeCounts(withoutGoodsCounts(withoutCountAfterSum(text, isGoods), isGoods))
         for (rx in PHONE_LIKE) t = rx.replace(t) { m -> " ".repeat(m.value.length) }
         t = SERIES.replace(t) { m -> " ".repeat(m.value.length) }
         // The word for "number" goes with its figure: Roman Urdu's "no" is also nine ("no sau"), and "receipt no 77" read Rs 9.
@@ -808,10 +808,32 @@ object VoiceEntry {
     /** [goodsReading] of the words of [text] as said (split on spaces, the end's stops off). */
     internal fun goodsReading(text: String): GoodsReading = goodsReading(wordsOf(text))
 
+    /**
+     * Goods counted with no unit said (24 Dec 2026, BC-3730, R8c-03): "3 urea diye" of a product of the book, "2 mobile diye" of any shop. The figure is
+     * how many, never Rs 3. A price of it ("500 urea ke", "500 mobile load"), a figure of a thousand or more and a way of paying are no count.
+     */
+    private val COUNTED_NOUNS: List<String> = listOf(
+        "mobile", "mobiles", "charger", "chargers", "shirt", "shirts", "kameez", "pant", "pants", "topi", "chadar", "chaddar", "dupatta", "joota", "joote", "juta", "jute", "chappal", "sandal",
+        "kursi", "kursiyan", "bulb", "bulbs", "pankha", "pankhe", "battery", "batteries", "tyre", "tyres", "tire", "tires", "pipe", "pipes", "cable", "cables", "murgi", "murgiyan", "bakra", "bakre",
+        "bakri", "anda", "ande", "anday", "eggs", "roti", "rotiyan", "naan", "samosa", "samose", "copy", "copies", "kitab", "kitaben", "pencil", "pencils", "plate", "plates",
+        "موبائل", "چارجر", "شرٹ", "قمیض", "جوتے", "چپل", "کرسی", "کرسیاں", "بلب", "پنکھا", "پنکھے", "بیٹری", "ٹائر", "پائپ", "مرغی", "مرغیاں", "بکرا", "بکرے", "انڈے", "انڈا", "روٹی", "روٹیاں", "سموسے",
+        "کاپی", "کتاب", "کتابیں", "پلیٹ", "मोबाइल", "चार्जर", "शर्ट", "जूते", "चप्पल", "कुर्सी", "कुर्सियां", "बल्ब", "पंखा", "पंखे", "बैटरी", "टायर", "पाइप", "मुर्गी", "मुर्गियां", "बकरा", "बकरे", "अंडे", "अंडा",
+        "रोटी", "रोटियां", "समोसे", "कॉपी", "किताब", "किताबें", "प्लेट"
+    )
+    private val COUNTED_KEYS: Set<String> by lazy { COUNTED_NOUNS.map { VoiceQuestion.normalise(it) }.toSet() }
+    /** After a product, these make the figure its price or another thing's ("500 urea wale ko", "500 mobile load"). */
+    private val NOT_COUNTED_BEFORE: Set<String> by lazy {
+        listOf("wala", "wale", "wali", "load", "recharge", "balance", "account", "number", "bill", "rupay", "rupees", "rs", "والا", "والے", "والی", "لوڈ", "روپے", "वाला", "वाले", "वाली", "रुपये").map { VoiceQuestion.normalise(it) }.toSet()
+    }
+    private val NOT_AN_ITEM: Set<String> by lazy {
+        listOf("cash", "naqd", "nakad", "bank", "online", "cheque", "check", "jazzcash", "easypaisa", "raast", "advance", "udhaar", "udhar", "credit", "کیش", "نقد", "بینک", "چیک", "ادھار", "कैश", "नकद", "बैंक", "चेक", "उधार")
+            .map { VoiceQuestion.normalise(it) }.toSet()
+    }
+
     private fun wordsOf(text: String): List<String> =
         text.split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }
 
-    internal fun goodsReading(words: List<String>): GoodsReading {
+    internal fun goodsReading(words: List<String>, isItem: (String) -> Boolean = { false }): GoodsReading {
         val n = words.size
         val keys = words.map { VoiceQuestion.normalise(it) }
         fun key(i: Int) = keys.getOrElse(i) { "" }
@@ -828,7 +850,23 @@ object VoiceEntry {
             k in MAN_KEYS -> key(i + 1) in NOUN_KEYS || key(i + 1) in MAN_VERB_KEYS || priceAfter(i + 1)
             else -> false
         }
-        val unitAt = BooleanArray(n) { i -> !figure(i) && unit(key(i), i, i > 0 && bareFigure(i - 1)) }
+        // How many stands just before [i], under [most]: "3 urea", "do urea"; never "5000 urea" nor the order's "do" ("likh do urea").
+        fun countBefore(i: Int, most: Int): Boolean {
+            if (bareFigure(i - 1)) return words[i - 1].toIntOrNull()?.let { it in 1 until most } == true && words[i - 1][0] != '0' && !numberWord(i - 2)
+            if (!numberWord(i - 1) || orderGive(words, i - 1, SPOKEN_NUMBERS)) return false
+            var k = i - 1
+            while (numberWord(k)) { if ((MULTIPLIERS[words[k]] ?: HINDI_SCALES[words[k]] ?: 0.0) >= most) return false; k-- }
+            return !figure(k)
+        }
+        fun product(i: Int): Boolean = i in 0 until n && !figure(i) && key(i).let { k -> k.length >= 2 && k !in NOT_AN_ITEM && k !in TIME_KEYS } && !numberWord(i) &&
+            words[i] !in STOPWORDS && words[i] !in GAVE && words[i] !in GOT && isItem(words[i])
+        fun item(i: Int): Boolean {
+            val noun = key(i) in COUNTED_KEYS || key(i) in NOUN_KEYS
+            if (!noun && !product(i)) return false
+            if (key(i + 1) in NOT_COUNTED_BEFORE || key(i + 1) in OF_WORDS_RATE && key(i + 2) !in UNIT_KEYS) return false
+            return countBefore(i, if (noun) 100 else 1000)
+        }
+        val unitAt = BooleanArray(n) { i -> !figure(i) && (unit(key(i), i, i > 0 && bareFigure(i - 1)) || i > 0 && item(i)) }
         val blank = sortedSetOf<Int>()
         val keep = sortedSetOf<Int>()
         var figureCount = false
@@ -850,6 +888,12 @@ object VoiceEntry {
                 while (k >= 0 && numberWord(k)) { blank += k; keep += k; k-- }
                 keep += i; counted = true
             }
+        }
+        // "Urea 3 Kamran ko di": a small figure straight after a product of the book is how many; "urea 90 ka", "urea 90 rupay" is its price.
+        for (i in 1 until n) {
+            if (!bareFigure(i) || i in blank || (i - 1) in keep || (words[i].toIntOrNull() ?: 0) !in 1..99 || !product(i - 1) || countBefore(i - 1, 1000)) continue
+            if (key(i + 1) in OF_WORDS_RATE || key(i + 1) in MONEY_WORDS || key(i + 1) in EACH_WORDS || figure(i + 1) || numberWord(i + 1) || unitAt.getOrElse(i + 1) { false }) continue
+            blank += i; keep += i - 1; keep += i; counted = true
         }
         // "bori 4500 ki 3 di" (BC-824): a unit, its price, "ki" and a count — the price of each one and the count, never Rs 4,500 or 3.
         for (i in 1 until n) {
@@ -911,11 +955,18 @@ object VoiceEntry {
      */
     fun goodsSaid(text: String, isProduct: (String) -> Boolean = { false }): String? {
         val words = wordsOf(text)
-        val keep = goodsReading(words).keep.toSortedSet()
+        val keep = goodsReading(words, isProduct).keep.toSortedSet()
         if (keep.isEmpty()) return null
         for (i in words.indices) if (isProduct(words[i])) keep += i
         return keep.joinToString(" ") { words[it] }
     }
+
+    /**
+     * Whether the figure of [text] is only how many of a product ([isProduct]; "3 urea diye", BC-3730): the Khata microphone reads the sentence before it
+     * knows the shop's products, and then has no sum to put in the form.
+     */
+    fun onlyCounts(text: String, language: String?, isProduct: (String) -> Boolean): Boolean =
+        parse(text, emptyList(), language).amount != null && parse(text, emptyList(), language, isProduct).amount == null
 
     /** A word as every reader looks it up ([VoiceQuestion.normalise]): for the Khata microphone's product words (BC-827). */
     fun spokenKey(w: String): String = VoiceQuestion.normalise(w)
@@ -924,9 +975,9 @@ object VoiceEntry {
      * [text] with every count and price of each one blanked ([withoutOtherNumbers]'s BC-808 rule, read by [goodsReading]): a figure's
      * digits, number words whole. Spaces only, so every other figure stays where it was.
      */
-    internal fun withoutGoodsCounts(text: String): String {
+    internal fun withoutGoodsCounts(text: String, isGoods: (String) -> Boolean = { false }): String {
         val tokens = Regex("\\S+").findAll(text).toList()
-        val blank = goodsReading(tokens.map { it.value.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }).blank
+        val blank = goodsReading(tokens.map { it.value.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }, isGoods).blank
         if (blank.isEmpty()) return text
         val sb = StringBuilder(text)
         for (i in blank) {
@@ -1277,6 +1328,10 @@ object VoiceEntry {
         "محمد", "دین", "بخش", "داد", "मुहम्मद", "मोहम्मद", "मुहमद", "दीन", "बख्श"
     ).map { nfc(it) }.toSet()
 
+    /** [bestCandidate] with no language told. */
+    fun bestCandidate(candidates: List<String>, knownNames: List<String>, nameScore: (List<String>) -> Double): Int =
+        bestCandidate(candidates, knownNames, null, nameScore)
+
     /**
      * Which of the recogniser's answers to act on, by index.
      *
@@ -1309,6 +1364,8 @@ object VoiceEntry {
     fun bestCandidate(
         candidates: List<String>,
         knownNames: List<String>,
+        /** The microphone's language: a Persian or Indonesian sum in words is read only in its own (R8c-07). */
+        language: String?,
         nameScore: (List<String>) -> Double
     ): Int {
         if (candidates.size < 2) return 0
@@ -1323,7 +1380,7 @@ object VoiceEntry {
         var best = Double.NEGATIVE_INFINITY
 
         for ((i, candidate) in candidates.withIndex()) {
-            val parsed = parse(candidate, knownNames)
+            val parsed = parse(candidate, knownNames, language)
             val amount = parsed.amount
 
             var score = 0.0
@@ -1588,8 +1645,23 @@ object VoiceEntry {
         // (10 Dec 2026, BC-923, the review's C3: round 3's grouping cut "25,0000" to 25).
         if (!dotGroups && !wellGrouped(m.value)) return null
         val digits = digitsOf(m.value, dotGroups) ?: return null
+        if (!dotGroups && biggerPartAfter(text, m)) return null
         // "5k", "2lac": a scale joined to the figure, then a non-letter or the end. "5 hazaar" — a digit followed by a multiplier word.
         return digits * (scaleAfter(text, m)?.first ?: 1.0) + restOfSum(text, m, dotGroups).first
+    }
+
+    /**
+     * "5 hazaar bara sau": 6,200 to one, two sums to another (BC-3731, the rest of R8c-26). The part after the scale is as large as the scale itself,
+     * so the small rest was dropped and Rs 5,000 stood in the form: no sum is read, he is asked.
+     */
+    private fun biggerPartAfter(text: String, m: MatchResult): Boolean {
+        val (scale, at) = scaleAfter(text, m) ?: return false
+        val rest = text.substring(at).trimStart()
+        if (rest.isEmpty() || rest[0].isDigit() || rest[0] in ",،") return false
+        val ws = rest.split(' ', ',', '،').filter { it.isNotEmpty() }
+        val lex = if (HINDI_NUMBERS.has(ws[0])) HINDI_NUMBERS else SPOKEN_NUMBERS
+        if (!lex.has(ws[0]) || lex.scale(ws[0]) != null) return false
+        return numberRuns(ws, lex)?.firstOrNull()?.takeIf { it.from == 0 && it.scaled }?.value?.let { it >= scale } == true
     }
 
     private fun digitsOf(run: String, dotGroups: Boolean): Double? =

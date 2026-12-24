@@ -745,6 +745,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         val request = lastIntent
         val onDevice = onDeviceNow
         val turn = turnId
+        val quiet = heardQuiet
         drop(old)
         freshPending?.let { main.removeCallbacks(it) }
         val go = Runnable go@{
@@ -760,7 +761,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 return@go
             }
             recognizer = r
-            heardQuiet = if (heardSoFar != null) (now() - changedAt).coerceAtLeast(0L) else -1L
+            // The silence really heard is kept from [carry]; the time without a recogniser is no silence of his (R8a-19).
+            heardQuiet = if (heardSoFar == null) -1L else if (quiet >= 0L) quiet else (now() - changedAt).coerceAtLeast(0L)
             rearmAt = now()
             listen(r, request, onDevice, newTurn = false)
             // The turn's watch goes on with the new recogniser at once (the ready wait is only the first session's): one
@@ -1070,10 +1072,16 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 tag?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) }
             }
+            // A speech service that never answers: told as online only after the same 2 s, and the recogniser is let go (R8a-20).
+            var told = false
             val done = { s: Status ->
-                runCatching { r.destroy() }
-                then(s)
+                if (!told) {
+                    told = true
+                    runCatching { r.destroy() }
+                    then(s)
+                }
             }
+            Handler(Looper.getMainLooper()).postDelayed({ done(Status.ONLINE_ONLY) }, HAS_PACK_WAIT_MS)
             try {
                 r.checkRecognitionSupport(probe, ContextCompat.getMainExecutor(context), object : RecognitionSupportCallback {
                     override fun onSupportResult(support: RecognitionSupport) {
