@@ -36,7 +36,7 @@ internal object HudhudEveryday {
     )
 
     /** True when the sentence denies what it says. */
-    fun negated(joined: String): Boolean = has(joined, NEGATION) || (has(joined, TAK) && !has(joined, UNTIL_SAID))
+    fun negated(joined: String): Boolean = has(joined, NEGATION) || NotWords.said(joined) || (has(joined, TAK) && !has(joined, UNTIL_SAID))
 
     /** Who: the person who gives, in a question. */
     private val WHO = listOf(

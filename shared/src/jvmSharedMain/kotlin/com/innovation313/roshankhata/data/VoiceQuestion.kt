@@ -600,9 +600,12 @@ object VoiceQuestion {
         return raw.filterIndexed { i, _ -> i !in found.figures }.joinToString(" ")
     }
 
+    private val ID_HINT = setOf("penjualan", "laba", "untung", "keuntungan", "bulan", "berapa", "pada", "tahun", "tanggal", "omzet", "pengeluaran", "di", "untuk", "dari", "akhir", "awal", "total")
+
     private fun dateFound(heard: String, isName: (String) -> Boolean): DateFound? {
         val raw = heard.trim().split(SPACES).filter { it.isNotEmpty() }
-        if (raw.isEmpty()) return null
+        // "4-5 hazaar" is somewhere between two sums, never the fourth of May (R8c-01).
+        if (raw.isEmpty() || SumWords.range(heard) != null) return null
         // Each raw word's normalised words, each remembering the raw word it came from.
         val word = ArrayList<String>()
         val from = ArrayList<Int>()
@@ -657,7 +660,9 @@ object VoiceQuestion {
         }
         // ---- a month, with its day and year beside it
         for (j in word.indices) {
-            val (m, sure) = monthAt(j) ?: continue
+            // Roman Urdu types "mein" as "mei" ("is mahine mei kitni sale"), Indonesian's May (R8b-01): sure only among Indonesian words.
+            val (m, sure) = monthAt(j)?.let { (m, s) -> m to (s && (word[j] != "mei" || word.any { it in ID_HINT })) } ?: continue
+            if (word[j] == "mei" && !sure && dayAt(j - 1) == null && yearAt(j + 1) == null) continue
             val dayBefore = dayAt(j - 1)
             val dayAfter = if (dayBefore == null) dayAt(j + 1) else null
             val day = dayBefore ?: dayAfter
@@ -1529,7 +1534,7 @@ object VoiceQuestion {
     private val SHOP_WILL_ENDS = listOf("يندس", "ينداسين").map { normalise(it) }
 
     /** A giving or taking denied ([moneyNotMoved], BC-321). */
-    internal fun moveDenied(t: String): Boolean = saysAny(t, NOT_PAID) || saysAny(t, NOT_MOVED)
+    internal fun moveDenied(t: String): Boolean = saysAny(t, NOT_PAID) || saysAny(t, NOT_MOVED) || NotWords.movedNot(t)
 
     /** A sum still owed, either way ([moneyNotMoved], BC-322). */
     internal fun stillOwed(t: String): Boolean =
@@ -1604,8 +1609,8 @@ object VoiceQuestion {
         // A span ahead ("agle mahine ki bikri", "next week") is no span of the book at all.
         val ahead = saysAny(t, NEXT) && (saysAny(t, MONTH) || saysAny(t, WEEK) || saysAny(t, YEAR))
         if (saysAny(t, FISCAL) || saysAny(t, DAY_BEFORE) || ahead) return NOT_OURS
-        val last = saysAny(t, LAST)
         val year = saysAny(t, YEAR)
+        val last = saysAny(t, LAST) && lastIsUnits(t)
         val window = when {
             saysAny(t, LAST_YEAR) || (last && year) -> Window.LAST_YEAR
             year || saysAny(t, THIS_YEAR) -> Window.THIS_YEAR
@@ -1622,6 +1627,19 @@ object VoiceQuestion {
         }
         return if (window == null) NO_SPAN else Spans(window, false)
     }
+
+    /**
+     * Whether a "last" of [t] is the month's, the week's or the year's own (R8b-03): beside it, or with one little word between. "Kamran ki last
+     * payment is mahine" and "how much did he last pay this month" ask this month; "is" or "this" straight before the unit settles it.
+     */
+    private fun lastIsUnits(t: String): Boolean {
+        val w = t.split(' ')
+        val units = w.indices.filter { i -> saysAny(w[i], MONTH) || saysAny(w[i], WEEK) || saysAny(w[i], YEAR) }
+        if (units.isEmpty()) return true
+        if (units.all { w.getOrNull(it - 1) in THIS_ONE }) return false
+        return units.any { u -> w.getOrNull(u - 1) !in THIS_ONE && (u - 2..u + 2).any { k -> k != u && k in w.indices && saysAny(w[k], LAST) } }
+    }
+    private val THIS_ONE by lazy { listOf("is", "iss", "isi", "this", "اس", "اسی", "इस", "इसी", "এই", "هن", "این", "هذا", "ini").map { normalise(it) }.toSet() }
 
     private enum class SpanUnit { DAY, WEEK, MONTH, YEAR }
 
@@ -2696,6 +2714,8 @@ object VoiceQuestion {
         if (!itemNamed && boughtMostFrom(t, w)) return Rank(RankBy.TOP_SUPPLIER, credit, window)
         // Who pays quickest: a habit of paying ("deta hai"), with a word of first/quick/on time. Today's or a past "diye" is the money
         // that came in, not a habit.
+        // "Kaun waqt pe paise nahi deta": who does NOT pay on time is no list of the quickest (R8b-02).
+        if (saysAny(t, PAYS_HABIT) && saysAny(t, QUICK) && NotWords.said(t)) return null
         if (saysAny(t, QUICK) && saysAny(t, PAYS_HABIT) && !saysAny(t, TODAY) && !saysAny(t, YESTERDAY)) return Rank(RankBy.QUICKEST_PAYER)
         val buyer = saysAny(t, BUYER_WORDS)
         if (saysAny(t, ACTIVE) && (buyer || saysAny(t, WHO_ASKED))) return Rank(RankBy.MOST_ACTIVE, window = window)

@@ -24,28 +24,63 @@ internal object HudhudAskedGate {
 
     fun of(said: String, read: Hudhud.Ask, before: Hudhud.Ask? = null): Hudhud.Ask? {
         val a = unwrap(read)
-        if (!shopFigure(a)) return null
+        // "Aaj koi nahi aaya", "aaj gaari nahi aayi" (R8d-17): the day complained of, or a thing that did not come; no worker's absence.
+        if (a is Hudhud.Ask.Record && a.facet == Hudhud.RecordFacet.ATTENDANCE && a.ids.isEmpty() && words(said).let { w -> w.none { it in WORKER } })
+            // "Kis ka cheque nahi aaya": the cheques, never who of the staff is away.
+            return if (words(said).any { HudhudMind.meaningOf(it).contains(HudhudMind.C.CHEQUE) }) Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES) else if (words(said).any { it in NOBODY }) Hudhud.Ask.Chat(Hudhud.Talk.LOW) else Hudhud.Ask.Unknown
         val w = words(said)
+        // "Urea kis ne nahi li", "kis supplier se maal nahi aaya", "kya nahi bika" (R8e-03): the list of those that did is the opposite of what is asked.
+        if (NotWords.verbDenied(w) && listOfDone(a, w)) return Hudhud.Ask.Unknown
+        // "Aaj kitne customers aaye", "kitne naye customers bane" (R8d-04, R8e-06): the book does not count them; all he has is told as all he has.
+        if (a is Hudhud.Ask.Count && (a.thing == Hudhud.Thing.CUSTOMERS || a.thing == Hudhud.Thing.SUPPLIERS) && read !is Hudhud.Ask.Now && (w.any { it in NEW_OR_CAME } || NotWords.verbDenied(w)))
+            return Hudhud.Ask.Now(Hudhud.Ask.Count(a.thing, null))
+        if (a is Hudhud.Ask.WhenPays && a.ids.isNotEmpty() && w.none { it in WHEN_SAID } && w.indices.any { it > 0 && NotWords.at(w, it) }) return Hudhud.Ask.Parties(a.ids)
+        if (!shopFigure(a)) return null
         if (w.any { x -> x.any { it.isDigit() } } && a !is Hudhud.Ask.Today) return null
         return when {
-            w.any { it in DIFFERENCE } -> Hudhud.Ask.Unknown
+            // The drawer's own difference (counted against the books) is a figure he has.
+            w.indices.any { w[it] in DIFFERENCE && w.getOrNull(it - 1) !in OF } && a !is Hudhud.Ask.Counter && a !is Hudhud.Ask.Drawer -> Hudhud.Ask.Unknown
             workedOut(w) || where(w) -> Hudhud.Ask.Unknown
-            advice(w) -> Hudhud.Ask.Unknown
+            advice(w) && !(todo(w) && (page(a) || a is Hudhud.Ask.Today && w.any { it in LOOK })) -> Hudhud.Ask.Unknown
             // The day complained of ("aaj koi nahi aaya", "aaj dil nahi lag raha"): heard, never counted.
-            (a is Hudhud.Ask.Today && w.none { it in DAY_ASKED || VoiceQuestion.keywordsIn(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null } ||
+            (a is Hudhud.Ask.Today && w.size > 1 && w.none { it in DAY_ASKED || VoiceQuestion.keywordsIn(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null } ||
                 (a is Hudhud.Ask.Deliveries || a is Hudhud.Ask.Activity) && w.any { it in NOBODY }) && w.any { it in LOW_DAY } -> Hudhud.Ask.Chat(Hudhud.Talk.LOW)
             ability(w) -> Hudhud.Ask.Abilities
             othersShop(w) -> Hudhud.Ask.Unknown
             // Whether goods will be taken back or come one day is no list of what was.
             (a is Hudhud.Ask.Returns || a is Hudhud.Ask.Deliveries || a is Hudhud.Ask.Counter) && w.any { it in WILL } -> Hudhud.Ask.Unknown
             // The day's account is only for a sentence that asks for it: "aaj dil nahi lag raha" says the day and asks nothing.
-            a is Hudhud.Ask.Today && w.none { it in DAY_ASKED || VoiceQuestion.keywordsIn(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null } -> Hudhud.Ask.Unknown
+            a is Hudhud.Ask.Today && w.size > 1 && w.none { it in DAY_ASKED || VoiceQuestion.keywordsIn(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null } -> Hudhud.Ask.Unknown
             (a is Hudhud.Ask.Deliveries || a is Hudhud.Ask.Activity) && w.any { it in NOBODY } -> Hudhud.Ask.Unknown
             // A guess of the learnt sense with no word of the shop's figures in the sentence.
-            read is Hudhud.Ask.Guessed && a !is Hudhud.Ask.Today && w.none { VoiceQuestion.keywordsIn(it).isNotEmpty() || HudhudMind.meaningOf(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null || before != null && VoiceQuestion.windowOf(it) != null } -> Hudhud.Ask.Unknown
+            // Not for one word alone ("collections", "kas") nor in a talk ("nahi, cash"): there the word is the whole question.
+            read is Hudhud.Ask.Guessed && a !is Hudhud.Ask.Today && w.size > (if (before == null) 1 else 2) && w.none { it in SHOP_SAID || VoiceQuestion.keywordsIn(it).isNotEmpty() || HudhudMind.meaningOf(it).isNotEmpty() && VoiceQuestion.windowOf(it) == null } -> Hudhud.Ask.Unknown
             else -> null
         }
     }
+
+    /** What was taken, sold, bought, came or came back: figures of a thing done, with nothing in them of what was not. */
+    private fun listOfDone(a: Hudhud.Ask, w: List<String>): Boolean = when (a) {
+        is Hudhud.Ask.Rank, is Hudhud.Ask.Returns, is Hudhud.Ask.Deliveries, is Hudhud.Ask.Took, is Hudhud.Ask.TopGoods -> true
+        is Hudhud.Ask.Period, is Hudhud.Ask.Figure -> measureOf(a) == Of.SALES && w.any { it in WHAT } && w.none { it in MANY }
+        is Hudhud.Ask.Goods -> a.facet == Hudhud.GoodsFacet.BUYERS || a.facet == Hudhud.GoodsFacet.SUPPLIERS || a.facet == Hudhud.GoodsFacet.LAST_IN || a.facet == Hudhud.GoodsFacet.SOLD
+        is Hudhud.Ask.Activity, is Hudhud.Ask.OnDays -> w.any { it in WHOM_ALL } || w.any { it in WHAT }
+        else -> false
+    }
+    private val NEW_OR_CAME by lazy { set("naye naya nayay new aaye aaya came bane bana added joined نئے نیا آئے بنے नए नया आए बने baru datang নতুন جدد جديد جدید") }
+    private val WHEN_SAID by lazy { set("kab when کب कब متى") }
+
+    /** "Aaj kya dekhna chahiye", "expire hone se pehle kya bechun": what is there to do, which a list of the shop answers; no advice on a sum. */
+    private fun todo(w: List<String>): Boolean = w.indices.any { i -> (w[i] in WHAT || w[i] in HOW) && i + 1 < w.size }
+    private fun page(a: Hudhud.Ask): Boolean = a is Hudhud.Ask.Status || a is Hudhud.Ask.Drawer || a is Hudhud.Ask.Cashbook || a is Hudhud.Ask.Counter ||
+        a == Hudhud.Ask.Figure(VoiceQuestion.Kind.EXPIRING)
+    private val WORKER by lazy { set("staff worker workers mulazim mulazmeen mazdoor attendance hazri hazir haazri haziri ghair ghairhazir chutti absent present kaun kon who employee employees karigar larka larke munshi " +
+        "عملہ ملازم ملازمین مزدور حاضری حاضر غیر غیرحاضر چھٹی کون اسٹاف سٹاف کاریگر لڑکا منشی स्टाफ कर्मचारी मज़दूर मजदूर हाज़िरी हाजिरी हाज़िर हाजिर छुट्टी कौन ग़ैरहाज़िर الموظف الموظفين حضور غياب غائب من کارمند کارمندان حاضر غایب عملو ملازم حاضري ڪير গরহাজির হাজিরা কর্মচারী কে অনুপস্থিত উপস্থিত karyawan absen hadir siapa pegawai") }
+    private val LOOK by lazy { set("dekhna dekhun dekhoon دیکھنا دیکھوں देखना देखूं देखूँ") }
+    private val WHAT by lazy { set("kya what کیا क्या") }
+    private val OF by lazy { set("ka ki of کا کی का की") }
+    /** Words of the shop's figures the keyword lists hold in one form only. */
+    private val SHOP_SAID by lazy { set("cash nakad naqad galla gallay baqaye baqayay kami کیش نقد گلہ بقائے کمی कैश नकद गल्ला बकाये कमी") }
 
     /**
      * The term whose meaning is asked ("munafa aur bikri mein kya farq hai", "profit kaise nikalta hai"), as the knowledge cards are asked for it,
@@ -101,7 +136,7 @@ internal object HudhudAskedGate {
     private val ASKING_ENDS by lazy { listOf("پکاؤں", "ائوں", "जाऊँ", "जाऊं").map { VoiceQuestion.normalise(it).takeLast(3) }.toSet() }
     private val CHAHIYE by lazy { set("chahiye chahye chaiye chahiay چاہیے چاہئے चाहिए चाहिये") }
     private val INFINITIVE by lazy { listOf("na", "ni", "ne", "نا", "نی", "نے", "ना", "नी", "ने") }
-    private val LENA_DENA by lazy { set("lena lene leni dena dene deni aana aane milna milne hona hone لینا لینے لینی دینا دینے دینی آنا آنے ملنا ملنے ہونا लेना लेने लेनी देना देने देनी आना आने मिलना होना होने") }
+    private val LENA_DENA by lazy { set("lena lene leni dena dene deni aana aane milna milne milni hona hone honi aani لینا لینے لینی دینا دینے دینی آنا آنے ملنا ملنے ملنی ہونا ہونے ہونی آنی लेना लेने लेनी देना देने देनी आना आने मिलना मिलनी होना होने होनी आनी") }
     private val TAKING by lazy { set("lena lene leni wasool wasooli yaad لینا لینے وصول یاد लेना लेने वसूल याद") }
     private val LOW_DAY by lazy { set("nahi nahin na mushkil thak thaka udas pareshan bore manda sust nobody slow tired boring sad نہیں تھک اداس پریشان مندا سست नहीं थक उदास परेशान मंदा सुस्त capek sepi lelah bosan sedih تعبت ملل خسته") }
     private val FAVOUR by lazy { set("discount riayat riyayat udhaar udhar credit qarz rayat رعایت ڈسکاؤنٹ ادھار قرض छूट रियायत डिस्काउंट उधार") }
@@ -112,7 +147,7 @@ internal object HudhudAskedGate {
      * ho"), or to be shown ("can I see my profit"), it is the figure that is wanted.
      */
     private fun ability(w: List<String>): Boolean {
-        val can = w.indexOfFirst { it in CAN }
+        val can = w.indices.firstOrNull { w[it] in CAN && (w[it] != "may" || w.getOrNull(it + 1).let { x -> x in OTHERS || x == "i" || x == "we" }) } ?: -1
         if (can >= 0 && (w.none { it in TELLS } || w.getOrNull(can + 1) in OTHERS)) return true
         return w.any { it in THIS_APP } && w.zipWithNext().any { (a, b) -> a in HAPPENS && b in IS }
     }
@@ -129,8 +164,8 @@ internal object HudhudAskedGate {
 
     private val WILL by lazy { set("legi lega lenge degi dega denge hogi hoga ayegi ayega aayegi aayega will لے گی گا لیگی دے گی ہوگی ہوگا آئے लेगी लेगा देगी देगा होगी होगा आएगी आएगा गी गा گی گے") - set("لے دے آئے") }
     private val NOBODY by lazy { set("nobody koi کوئی कोई none") }
-    private val DAY_ASKED by lazy { set("kya kaisa kaisi kaise kesa kesi how what kitna kitni kitne hisab hisaab summary khulasa report haal batao bata dikhao dikha sunao suna show tell give kaam karna yaad reminder today's todays update " +
-        "کیا کیسا کیسی کیسے کتنا کتنی کتنے حساب خلاصہ رپورٹ حال بتاؤ بتا دکھاؤ دکھا سناؤ سنا کام یاد क्या कैसा कैसी कैसे कितना कितनी कितने हिसाब सारांश रिपोर्ट हाल बताओ दिखाओ सुनाओ काम याद ملخص ماذا كيف خلاصه چه چطور " +
+    private val DAY_ASKED by lazy { set("kya kaisa kaisi kaise kesa kesi how what kitna kitni kitne hisab hisaab summary khulasa report haal batao bata dikhao dikha sunao suna show tell give kaam karna yaad reminder today's todays update khata khaata roznamcha bahi " +
+        "کھاتہ کھاتا روزنامچہ بہی खाता रोज़नामचा रोजनामचा बही کیا کیسا کیسی کیسے کتنا کتنی کتنے حساب خلاصہ رپورٹ حال بتاؤ بتا دکھاؤ دکھا سناؤ سنا کام یاد क्या कैसा कैसी कैसे कितना कितनी कितने हिसाब सारांश रिपोर्ट हाल बताओ दिखाओ सुनाओ काम याद ملخص ماذا كيف خلاصه چه چطور " +
         "ringkasan apa bagaimana gimana laporan আজকের হিসাব সারাংশ কী কি কেমন اڄ ڇا خلاصو حساب ڪيئن") }
 
     // ------------------------------------------------------------------------------------------ the right thing, the wrong fact

@@ -439,7 +439,8 @@ class HudhudCasualNameTest {
         ))
         // A name the book does not have, tied to the rest, keeps the calling word's man as before the fix (the name may begin
         // with it): "Yar Muhammad" in a book whose only Yar is Yar Test.
-        expect(callers, listOf("Yar Muhammad se 2000 lene hain" to Ask.Parties(listOf(1L))))
+        // Changed 24 Dec 2026 (BC-3541, review R8b-04): that opened another man's account, 2,000 told on Yar Test. He is asked whose.
+        assertTrue(read("Yar Muhammad se 2000 lene hain", callers) is Ask.NeedName)
     }
 
     @Test

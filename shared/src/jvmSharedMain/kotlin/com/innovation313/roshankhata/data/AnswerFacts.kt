@@ -155,7 +155,8 @@ object AnswerFacts {
             Hudhud.Facet.LAST_PAYMENT -> {
                 val points = LedgerLines.of(dao, listOf(p.id))
                 // A customer pays with an "I got"; the shop pays a supplier with an "I gave".
-                val last = points.filter { it.isGiven != p.isCustomer }.maxByOrNull { it.timestamp }
+                val money = dao.moneyEntryIds(p.id).toSet()   // goods brought back, a bill's row or an opening balance is no payment (R8b-05)
+                val last = points.filter { it.isGiven != p.isCustomer && it.id in money }.maxByOrNull { it.timestamp }
                 if (last == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOfNotNull(c.getString(W.hudhud_no_payment), balance), openParty = p.id)
                 } else {
@@ -1821,7 +1822,8 @@ object AnswerFacts {
         val rows = DayBook.rows(dao, from, to)
         // Money in by the one rule (16 Nov 2026, audit T3 / D-01): what Insights and [collected] say came in.
         val moneyIn = dao.customerReceivedBetween(from, to)
-        val moneyOut = rows.filter { it.kind == DayBook.Kind.CASH_OUT || it.kind == DayBook.Kind.BILL_PAID || it.kind == DayBook.Kind.STAFF_PAID }.sumOf { it.amount }
+        val moneyOut = rows.filter { it.kind == DayBook.Kind.CASH_OUT || it.kind == DayBook.Kind.BILL_PAID || it.kind == DayBook.Kind.STAFF_PAID }.sumOf { it.amount } +
+            dao.khataMoneyGivenBetween(from, to)   // a supplier paid from his khata went out too (R8b-08)
         val invoices = dao.observeInvoicesFrom(from).first().count { it.invoiceDate < to && it.isInvoiceMade() }
         val bills = dao.observeBills().first().count { it.billDate >= from && it.billDate < to }
         val tickets = dao.doneSaleCount(from, to)
@@ -1941,7 +1943,8 @@ object AnswerFacts {
                 }
                 Hudhud.Facet.LAST_PAYMENT -> {
                     // A customer pays with an "I got"; the shop pays a supplier with an "I gave".
-                    val last = LedgerLines.of(dao, listOf(p.id)).filter { it.isGiven != p.isCustomer }.maxByOrNull { it.timestamp }
+                    val money = dao.moneyEntryIds(p.id).toSet()
+                    val last = LedgerLines.of(dao, listOf(p.id)).filter { it.isGiven != p.isCustomer && it.id in money }.maxByOrNull { it.timestamp }
                     if (last == null) Row(p.id, p.name, "", c.getString(W.hudhud_no_payment))
                     else Row(p.id, p.name, if (figures) AnswerBook.money(last.amount) else "", whenOf(c, last.timestamp))
                 }

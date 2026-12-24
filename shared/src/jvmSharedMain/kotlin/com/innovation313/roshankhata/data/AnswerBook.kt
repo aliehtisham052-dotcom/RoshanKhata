@@ -1154,6 +1154,8 @@ object AnswerBook {
         // An opening balance (schema 45) is owed from before the book: nothing he paid or took in these days (17 Nov 2026).
         val moves = LedgerLines.of(dao, listOf(p.id))
             .filter { it.timestamp >= from && it.timestamp < to && it.isGiven == !got && !it.isOpening }
+            // What he PAID, or was paid as a supplier, is money: goods brought back are none (R8b-05). What he took stays goods and money alike.
+            .let { l -> if (got == p.isCustomer && l.isNotEmpty()) dao.moneyEntryIds(p.id).toSet().let { ids -> l.filter { it.id in ids } } else l }
         val way = if (got) W.i_got else W.i_gave
         // Nothing of his in these days (Marhala 6, BC-376): no record, said in words — not "Rs 0".
         if (moves.isEmpty()) {

@@ -193,6 +193,8 @@ internal object HudhudNameBridge {
         add("कखगघङचछजझञ", "k", "kh", "g", "gh", "n", "ch", "chh", "j", "jh", "n")
         add("टठडढणतथदधन", "t", "th", "d", "dh", "n", "t", "th", "d", "dh", "n")
         add("पफबभमयरलवशषसह", "p", "f", "b", "bh", "m", "y", "r", "l", "v", "sh", "sh", "s", "h")
+        // The open vowels of English words ("लॉन" lawn, "बैट"), BC-2984.
+        add("\u0911\u090D\u0949\u0945", "o", "e", "o", "e")
         // Bengali.
         add("অআইঈউঊএঐওঔ", "a", "a", "i", "i", "u", "u", "e", "ai", "o", "au")
         add("ািীুূেৈোৌংঁ", "a", "i", "i", "u", "u", "e", "ai", "o", "au", "n", "n")

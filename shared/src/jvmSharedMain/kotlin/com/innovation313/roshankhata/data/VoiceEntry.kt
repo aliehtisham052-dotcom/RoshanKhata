@@ -228,7 +228,21 @@ object VoiceEntry {
      */
     private val HINDI_UNITS = mapOf(
         "एक" to 1.0, "दो" to 2.0, "तीन" to 3.0, "चार" to 4.0, "पांच" to 5.0, "पाँच" to 5.0, "छह" to 6.0, "छः" to 6.0,
-        "सात" to 7.0, "आठ" to 8.0, "नौ" to 9.0, "दस" to 10.0, "बीस" to 20.0, "पचास" to 50.0, "डेढ़" to 1.5, "ढाई" to 2.5
+        "सात" to 7.0, "आठ" to 8.0, "नौ" to 9.0, "दस" to 10.0, "बीस" to 20.0, "पचास" to 50.0, "डेढ़" to 1.5, "ढाई" to 2.5,
+        // Eleven to ninety-nine, each a word of its own (R8c-26): "दो सौ साठ" was 200.
+        "ग्यारह" to 11.0, "बारह" to 12.0, "तेरह" to 13.0, "चौदह" to 14.0, "पंद्रह" to 15.0, "पन्द्रह" to 15.0, "सोलह" to 16.0, "सत्रह" to 17.0, 
+        "अठारह" to 18.0, "उन्नीस" to 19.0, "इक्कीस" to 21.0, "बाईस" to 22.0, "बाइस" to 22.0, "तेईस" to 23.0, "तेइस" to 23.0, "चौबीस" to 24.0, 
+        "पच्चीस" to 25.0, "छब्बीस" to 26.0, "सत्ताईस" to 27.0, "अट्ठाईस" to 28.0, "अठाईस" to 28.0, "उनतीस" to 29.0, "तीस" to 30.0, "इकतीस" to 31.0, 
+        "बत्तीस" to 32.0, "तैंतीस" to 33.0, "चौंतीस" to 34.0, "पैंतीस" to 35.0, "छत्तीस" to 36.0, "सैंतीस" to 37.0, "अड़तीस" to 38.0, 
+        "उनतालीस" to 39.0, "चालीस" to 40.0, "इकतालीस" to 41.0, "बयालीस" to 42.0, "तैंतालीस" to 43.0, "चौवालीस" to 44.0, "चवालीस" to 44.0, 
+        "पैंतालीस" to 45.0, "छियालीस" to 46.0, "सैंतालीस" to 47.0, "अड़तालीस" to 48.0, "उनचास" to 49.0, "इक्यावन" to 51.0, "बावन" to 52.0, 
+        "तिरपन" to 53.0, "चौवन" to 54.0, "पचपन" to 55.0, "छप्पन" to 56.0, "सत्तावन" to 57.0, "अट्ठावन" to 58.0, "अठावन" to 58.0, "उनसठ" to 59.0, 
+        "साठ" to 60.0, "इकसठ" to 61.0, "बासठ" to 62.0, "तिरसठ" to 63.0, "चौंसठ" to 64.0, "पैंसठ" to 65.0, "छियासठ" to 66.0, "सड़सठ" to 67.0, 
+        "अड़सठ" to 68.0, "उनहत्तर" to 69.0, "सत्तर" to 70.0, "इकहत्तर" to 71.0, "बहत्तर" to 72.0, "तिहत्तर" to 73.0, "चौहत्तर" to 74.0, 
+        "पचहत्तर" to 75.0, "छिहत्तर" to 76.0, "सतहत्तर" to 77.0, "अठहत्तर" to 78.0, "उन्यासी" to 79.0, "अस्सी" to 80.0, "इक्यासी" to 81.0, 
+        "बयासी" to 82.0, "तिरासी" to 83.0, "चौरासी" to 84.0, "पचासी" to 85.0, "छियासी" to 86.0, "सत्तासी" to 87.0, "अट्ठासी" to 88.0, "अठासी" to 88.0, 
+        "नवासी" to 89.0, "नब्बे" to 90.0, "इक्यानवे" to 91.0, "बानवे" to 92.0, "तिरानवे" to 93.0, "चौरानवे" to 94.0, "पचानवे" to 95.0, 
+        "पंचानवे" to 95.0, "छियानवे" to 96.0, "सत्तानवे" to 97.0, "अट्ठानवे" to 98.0, "अठानवे" to 98.0, "निन्यानवे" to 99.0
     ).mapKeys { nfc(it.key) }
     private val HINDI_SCALES = mapOf(
         "सौ" to 100.0, "हज़ार" to 1000.0, "हजार" to 1000.0, "लाख" to 100_000.0, "करोड़" to 10_000_000.0, "करोड" to 10_000_000.0
@@ -307,7 +321,8 @@ object VoiceEntry {
         // screen's microphone as on Hudhud's. A word of a name the book holds is never a month ("June Traders").
         val nameWords = knownNames.flatMap { n -> n.split(' ').map { VoiceQuestion.normalise(it) } }.toSet()
         val isName: (String) -> Boolean = { it in nameWords }
-        val text = normalise(VoiceQuestion.withoutDate(withoutApology(withoutInvisible(spoken)), isName))
+        val range = SumWords.range(spoken) != null
+        val text = normalise(VoiceQuestion.withoutDate(SumWords.withoutPercent(SumWords.spelt(withoutApology(withoutInvisible(spoken)))), isName))
         val lang = language?.lowercase().orEmpty()
         val persian = lang.startsWith("fa")
         // Indonesian writes thousands with a dot: "5.000" is five thousand (21 Oct).
@@ -318,17 +333,27 @@ object VoiceEntry {
         // figure corrected by another ("500 diye, nahi nahi 700 diye") or a second doer's money said after it ("…aur usne Bilal ko 300
         // diye") gives no amount; "X ko 500 mile" (he GOT 500: the shop gave) gives no side.
         val tw = tokenise(text)
-        val unsure = correctedOrSecondDoer(tw) || saysWaived(spoken) || spaceSplitFigure(spoken)
+        val unsure = correctedOrSecondDoer(tw) || saysWaived(spoken) || spaceSplitFigure(spoken) || range
         return Parsed(
             partyName = findParty(text, knownNames),
             amount = if (question || unsure) null else if (knownNames.isNotEmpty() && unplacedAfterSum(text, nameWords)) null
                 else findAmount(withoutOtherNumbers(text, isGoods), persian, dotGroups),
-            isGiven = if (heGot(tw)) null else findDirection(text),
+            isGiven = doneBy(tw) { isName(it) || nameWords.isEmpty() && it !in NO_PAYER } ?: if (heGot(tw)) null else findDirection(text),
             day = VoiceQuestion.entryDay(spoken, isName),
             question = question,
             cheque = cheque
         )
     }
+
+    /** "500 paid by Kamran" is his payment, "500 received by Kamran" the shop's (R8c-05); null where nobody of the book is said to have done it. */
+    private fun doneBy(w: List<String>, isName: (String) -> Boolean): Boolean? {
+        val at = w.indices.firstOrNull { w[it] == "by" && w.getOrNull(it + 1)?.let(isName) == true } ?: return null
+        val before = w.subList(0, at)
+        return if (before.any { it in BY_HIM_GIVEN }) false else if (before.any { it in BY_HIM_TAKEN }) true else null
+    }
+    private val NO_PAYER = setOf("me", "us", "cash", "cheque", "check", "bank", "card", "transfer", "phone", "hand", "mistake", "easypaisa", "jazzcash", "online", "the", "a", "my", "now", "tomorrow", "today", "mail", "whatsapp")
+    private val BY_HIM_GIVEN = setOf("paid", "given", "sent", "deposited", "returned")
+    private val BY_HIM_TAKEN = setOf("received", "taken", "collected", "borrowed")
 
     /**
      * Whether [spoken] ASKS about money instead of saying it moved (4 Dec 2026, F17 class, BC-647): a question word anywhere — "kab"
@@ -667,6 +692,9 @@ object VoiceEntry {
         "pack", "drum", "ton", "maund", "bundle", "piece", "pieces", "pcs", "pc", "nag", "adad", "darjan", "darjen", "dozen", "box",
         "boxes", "thaila", "thaile", "thailay", "thailey", "thaili", "gallon", "gallons", "ser", "acre", "acres", "ekar", "killa", "kille",
         "killay", "kanal",
+        // Cloth, gold and paper goods (R8c-03): "10 meter kapra diya" was Rs 10.
+        "meter", "meters", "metre", "metres", "gaz", "gazz", "foot", "feet", "inch", "inches", "tola", "tolay", "suit", "suits", "jora", "joray", "roll", "rolls", "sheet", "sheets",
+        "میٹر", "گز", "فٹ", "انچ", "تولہ", "تولے", "سوٹ", "جوڑا", "جوڑے", "رول", "मीटर", "गज", "फुट", "इंच", "तोला", "तोले", "सूट", "जोड़ा", "जोड़े", "रोल",
         "بوری", "بوریاں", "بورے", "بورا", "بیگ", "کٹا", "کارٹن", "پیٹی", "ڈبہ", "ڈبے", "ڈبا", "ڈبی", "بوتل", "بوتلیں", "لیٹر", "کلو",
         "گرام", "پیکٹ", "ڈرم", "پیس", "عدد", "درجن", "باکس", "تھیلا", "تھیلے", "تھیلی", "گیلن", "سیر", "ایکڑ",
         "बोरी", "बोरियां", "बोरियाँ", "बोरे", "बोरा", "बैग", "कट्टा", "कार्टन", "पेटी", "डब्बा", "डब्बे", "डिब्बा", "डिब्बे", "बोतल", "बोतलें",
@@ -744,6 +772,8 @@ object VoiceEntry {
 
     /** "4500 ki bori", "4500 per bag", "4500 fi bori", "۴۵۰۰ فی بوری": the word between a rate and its unit. */
     internal val RATE_WORDS = setOf("ki", "ka", "ke", "per", "fi", "fee", "har", "a", "کی", "کا", "کے", "فی", "في", "ہر", "की", "का", "के", "प्रति", "हर")
+
+    private val PRICE_NOUNS: Set<String> by lazy { listOf("hisaab", "hisab", "rate", "rait", "ret", "bhao", "bhaav", "bhav", "price", "nirkh", "حساب", "ریٹ", "بھاؤ", "نرخ", "हिसाब", "रेट", "भाव").map { VoiceQuestion.normalise(it) }.toSet() }
 
     /** "4500 ki bori": the rate words that are only "of" — with no count said, the price of the one unit, which is the total (BC-825). */
     private val OF_WORDS_RATE = setOf("ki", "ka", "ke", "کی", "کا", "کے", "की", "का", "के")
@@ -841,6 +871,11 @@ object VoiceEntry {
             val w1 = key(j)
             val w2 = key(j + 1)
             when {
+                // "5 bori di 4500 ke hisaab se", "rate 4500", "at (the rate of) 4500": the price of each one, never the sum (R8e-17).
+                counted && (w1 in OF_WORDS_RATE && w2 in PRICE_NOUNS || w1 in PRICE_NOUNS || key(i - 1) in PRICE_NOUNS || key(i - 1) == "at" ||
+                    key(i - 1) in OF_WORDS_RATE + "of" && key(i - 2) in PRICE_NOUNS) -> {
+                    blank += i; keep += i; rate = true
+                }
                 // "4500 ki bori", "4500 per bag", "4500 fi bori": with a count said it is each one's price (no total); with none, "ki/ka"
                 // is the price of the one unit, which is the amount (BC-825: "9000 ki bori di" is Rs 9,000); "per/fi" stays a rate.
                 w1 in RATE_WORDS && unitAt.getOrElse(j + 1) { false } -> {
@@ -1038,7 +1073,7 @@ object VoiceEntry {
         // are left out.
         "i", "you", "he", "she", "we", "they", "him", "her", "them",
         "a", "an", "of", "for", "from", "and", "is", "are", "was", "were",
-        "has", "have", "had", "it", "this", "that", "on", "in", "at",
+        "has", "have", "had", "it", "this", "that", "on", "in", "at", "by",
         "total", "amount", "money", "cash"
     )
 
@@ -1073,7 +1108,8 @@ object VoiceEntry {
      * Sahib Test (without the book "jan" was set aside and all five were offered); "yaar ahmad ko 500 diye" in a book with no
      * "Yar Ahmad" is still Ahmad's. Every caller that has the book should pass it.
      */
-    fun nameWords(spoken: String, knownNames: List<String>?): List<String> {
+    fun nameWords(spoken0: String, knownNames: List<String>?): List<String> {
+        val spoken = SumWords.spelt(spoken0)
         // A day said with the entry ("kal", "parson", "pichle hafte") is no part of a name: "Ali ko kal 500 diye" looked for
         // "ali" and "kal", and "kal" could be somebody's (Kaleem). Only the words of a span the sentence says are set aside.
         val spanWords = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(spoken))
@@ -1516,7 +1552,8 @@ object VoiceEntry {
     internal fun figuresSaid(spoken: String, isName: (String) -> Boolean, language: String?, isGoods: (String) -> Boolean): Figures {
         val lang = language?.lowercase().orEmpty()
         val dotGroups = lang.startsWith("id") || lang.startsWith("in")
-        val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(spoken, isName)), isGoods)
+        val ranged = SumWords.range(spoken)?.let { spoken.removeRange(it) } ?: spoken
+        val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(SumWords.spelt(ranged), isName)), isGoods)
         val rx = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
         // The figures of one sum ("2 lakh 50 hazaar", "5 hazaar 300") are one figure (BC-2970): the later ones stand inside the first.
         val found = ArrayList<MatchResult>()
