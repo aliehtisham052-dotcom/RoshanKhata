@@ -5682,18 +5682,7 @@ interface KhataDao {
     suspend fun saveJob(given: Sale, lineItems: List<SaleItem>, advance: Double = 0.0, method: String = PaymentMethod.CASH, now: Long = System.currentTimeMillis(),
                         opened: SaleWithLines? = null): Long {
         val was = if (given.id == 0L) null else openJob(given.id)
-        fun text(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
-        val job = if (was == null || opened == null) given else opened.sale.let { o ->
-            val moved = o.partyId != given.partyId || text(o.customerName) != text(given.customerName)
-            given.copy(
-                partyId = if (moved) given.partyId else was.partyId, customerName = if (moved) given.customerName else was.customerName,
-                note = changed(text(o.note), text(given.note), was.note), discountAmount = changed(o.discountAmount, given.discountAmount, was.discountAmount),
-                taxPercent = changed(o.taxPercent, given.taxPercent, was.taxPercent), soldBy = changed(o.soldBy, given.soldBy, was.soldBy),
-                jobState = changed(o.jobState, given.jobState, was.jobState), jobItem = changed(text(o.jobItem), text(given.jobItem), was.jobItem),
-                jobFault = changed(text(o.jobFault), text(given.jobFault), was.jobFault), jobPhone = changed(text(o.jobPhone), text(given.jobPhone), was.jobPhone),
-                jobDue = changed(o.jobDue, given.jobDue, was.jobDue)
-            )
-        }
+        val job = if (was == null || opened == null) given else JobCard.over(opened.sale, given, was)
         val items = if (was == null || opened == null) lineItems else JobCard.over(opened.items, lineItems, saleItems(was.id))
         val item = job.jobItem?.trim()?.takeIf { it.isNotEmpty() } ?: throw JobCard.Refused(JobCard.Problem.NO_ITEM)
         val lines = items.filter { !it.isDeleted && it.itemName.isNotBlank() }.map { it.copy(itemName = it.itemName.trim(), serials = Serials.kept(it.serials)) }

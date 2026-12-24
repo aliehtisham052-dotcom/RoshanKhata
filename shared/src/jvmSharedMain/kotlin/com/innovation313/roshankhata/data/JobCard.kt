@@ -47,6 +47,22 @@ object JobCard {
         return Triple(changed, added, free)
     }
 
+    private fun text(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
+    private fun <T> pick(opened: T, form: T, now: T): T = if (opened == form) now else form
+
+    /** What a form says of the card's own fields over the card as it stands [now]: only what differs from the card it [opened] with (BC-3845). */
+    fun over(opened: Sale, form: Sale, now: Sale): Sale {
+        val moved = opened.partyId != form.partyId || text(opened.customerName) != text(form.customerName)
+        return form.copy(
+            partyId = if (moved) form.partyId else now.partyId, customerName = if (moved) form.customerName else now.customerName,
+            note = pick(text(opened.note), text(form.note), now.note), discountAmount = pick(opened.discountAmount, form.discountAmount, now.discountAmount),
+            taxPercent = pick(opened.taxPercent, form.taxPercent, now.taxPercent), soldBy = pick(opened.soldBy, form.soldBy, now.soldBy),
+            jobState = pick(opened.jobState, form.jobState, now.jobState), jobItem = pick(text(opened.jobItem), text(form.jobItem), now.jobItem),
+            jobFault = pick(text(opened.jobFault), text(form.jobFault), now.jobFault), jobPhone = pick(text(opened.jobPhone), text(form.jobPhone), now.jobPhone),
+            jobDue = pick(opened.jobDue, form.jobDue, now.jobDue)
+        )
+    }
+
     private fun sameText(a: SaleItem, b: SaleItem) = a.quantity == b.quantity && a.rate == b.rate && a.discount == b.discount && a.unit == b.unit &&
         a.serials == b.serials && a.warrantyTill == b.warrantyTill && a.taxRate == b.taxRate
 

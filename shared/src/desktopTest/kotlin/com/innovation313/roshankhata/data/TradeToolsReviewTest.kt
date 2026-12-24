@@ -133,7 +133,7 @@ class TradeToolsReviewTest {
         assertNull("${form.problem}", form.problem)
         d.postReturn(form.toReturn(), form.toItems())
         assertFalse("the customer still has it", Serials.find(d, "AA11").single().isBack)
-        suspend fun left() = ReturnDraft(full, d.returnedOfSale(id).associate { it.saleItemId to it.qty }, 0.0, Serials.backOf(d, full.items), Serials.piecesOf(d, full.items)).apply { reason = "fault" }
+        suspend fun left() = ReturnDraft(full, d.returnedOfSale(id).associate { it.saleItemId to it.qty }, d.returnedTotalOfSale(id), Serials.backOf(d, full.items), Serials.piecesOf(d, full.items)).apply { reason = "fault" }
         val rest = left().apply { lines[0].qty = "2" }
         assertNull(rest.problem)
         d.postReturn(rest.toReturn(), rest.toItems())
@@ -254,6 +254,10 @@ class TradeToolsReviewTest {
     @Test
     fun `two shops' cards of one number are two numbers in the joined book, with their advances`() = runBlocking {
         val e = b.khataDao()
+        // One book copied to a second computer in the morning, and a card written on each.
+        d.insertParty(Party(name = "Waqas"))
+        val morning = StringWriter(); BackupCodec.exportTo(d, "Al-Noor", org.json.JSONObject(), morning)
+        BackupCodec.restoreLedger(e, BackupCodec.parseText(morning.toString()).second!!)
         JobDraft().apply { item = "Fan"; name = "Bilal"; advance = "500" }.save(d)
         JobDraft().apply { item = "Lamp"; name = "Hamid"; advance = "300"; note = "blue" }.save(e)
         val out = StringWriter(); BackupCodec.exportTo(e, "Al-Noor", org.json.JSONObject(), out)

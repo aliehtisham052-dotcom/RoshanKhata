@@ -148,7 +148,8 @@ object ProductCsv {
                 salePrice = figure(r, "sale"), creditPrice = figure(r, "credit"), costPrice = figure(r, "cost"),
                 barcode = cell(r, "barcode")?.let(::barcodeOf), lowStock = figure(r, "low"), type = cell(r, "type"),
                 wholesalePrice = figure(r, "wholesale"), dealerPrice = figure(r, "dealer"),
-                warrantyMonths = figure(r, "warranty")?.let { m -> m.toInt().takeIf { it.toDouble() == m && it <= 600 } ?: null.also { unread++ } },
+                warrantyMonths = // Bare months only: "1 year" read as a figure was one month.
+                    cell(r, "warranty")?.let { w -> Digits.toLatin(w).removeSuffix(".0").toIntOrNull()?.takeIf { it in 0..600 } ?: null.also { unread++ } },
                 service = cell(r, "service")?.lowercase()?.let { if (it in YES) true else if (it in NO) false else null.also { unread++ } }
             )
         }
