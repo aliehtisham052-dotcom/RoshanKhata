@@ -5815,6 +5815,10 @@ interface KhataDao {
     )
     suspend fun toolsUsed(): ToolsUsed
 
+    /** Again whenever what [toolsUsed] and the owner's switches are read from may have changed; the figure itself says nothing. */
+    @Query("SELECT (SELECT COUNT(*) FROM book_settings) + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM staff) + (SELECT COUNT(*) FROM parties)")
+    fun observeToolSources(): Flow<Long>
+
     /**
      * An item's sizes and colours written at once ([VariantMaker]); one whose name the book has already is passed over and named.
      * EDIT_BOOK's right or a PIN. Returns how many were made, and the names left out.

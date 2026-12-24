@@ -1,1 +1,3 @@
+*.CounterFitTest
 *.PaySlipSheetTest
+*.ProductPriceAuditTest

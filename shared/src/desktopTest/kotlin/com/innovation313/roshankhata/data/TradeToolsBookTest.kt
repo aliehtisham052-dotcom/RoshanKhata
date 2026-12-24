@@ -344,11 +344,11 @@ class TradeToolsBookTest {
     // ---- everything travels
 
     private suspend fun fill(d: KhataDao) {
-        val phone = d.make("Phone X", 30_000.0, more = { it.copy(warrantyMonths = 12, wholesalePrice = 29_000.0, dealerPrice = 28_000.0) })
+        val piece = d.make("Phone X", 30_000.0, more = { it.copy(warrantyMonths = 12, wholesalePrice = 29_000.0, dealerPrice = 28_000.0) })
         d.make("Software", 500.0, more = { it.copy(isService = true) })
         val worker = d.saveStaffIfNameFree(Staff(name = "Imran", monthlySalary = 30_000.0, commissionPercent = 2.5))!!
         d.insertParty(Party(name = "Hamid", priceTier = PriceTier.WHOLESALE))
-        val sale = sell(d) { add(phone).serials = "351111000001"; soldBy = worker; payRestInCash() }
+        val sale = sell(d) { add(piece).serials = "351111000001"; soldBy = worker; payRestInCash() }
         val line = d.saleItems(sale).single()
         d.postReturn(SaleReturn(saleId = sale, total = 0.0, refundMethod = PaymentMethod.CASH, refundAmount = 30_000.0, reason = "fault"),
             listOf(SaleReturnItem(returnId = 0, saleItemId = line.id, itemName = "", quantity = 1.0, rate = 0.0)))

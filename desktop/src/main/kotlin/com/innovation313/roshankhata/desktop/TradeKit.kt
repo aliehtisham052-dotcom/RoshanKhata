@@ -57,7 +57,9 @@ object Trades {
  * the features that speak one trade (seasons, spray advice, the inspector's details, the register's style) need it chosen, as the phone's
  * TradeFeatures (10 Nov 2026: a friend's phone showed Rabi and Kharif on a shop that is not agri).
  */
-data class TradeKit(val key: String = "AGRI", val ownItems: List<String> = emptyList(), val chosen: String? = key) {
+data class TradeKit(val key: String = "AGRI", val ownItems: List<String> = emptyList(), val chosen: String? = key,
+    /** The trades' tools this shop's screens show ([com.innovation313.roshankhata.data.ShopTools], schema 47): its trade's own until the book has been asked. */
+    val tools: Set<com.innovation313.roshankhata.data.ShopTool> = com.innovation313.roshankhata.data.ShopTool.entries.filterTo(LinkedHashSet()) { it.suits(chosen) }) {
     private val low get() = key.lowercase()
 
     /** Crop seasons, the season row on a sale, the season choices for a promised day (TradeFeatures.seasons). */
@@ -75,6 +77,7 @@ data class TradeKit(val key: String = "AGRI", val ownItems: List<String> = empty
     /** Whether a section belongs in this trade's rail and Home. */
     fun shows(s: Section): Boolean = when (s) {
         Section.SEASONS -> seasons
+        Section.JOBS -> com.innovation313.roshankhata.data.ShopTool.JOBS in tools
         else -> true
     }
 

@@ -19,6 +19,9 @@ object PriceTier {
         else -> null
     }?.takeIf { it > 0.0 }
 
+    /** [product] as a customer of [tier]'s list is priced: his own price in place of the cash and the credit one, where the list has it. For a form that offers the product's prices; never written back. */
+    fun forCustomer(product: Product, tier: String?): Product = own(product, tier)?.let { product.copy(salePrice = it, creditPrice = it) } ?: product
+
     /**
      * What one [unit] of [product] costs on [tier]'s list, [unitRate] being the unit's price there. A pack: the unit's price times its
      * size, and never more than the pack's own ordinary price — a carton marked down for everybody is not dearer for a dealer.
