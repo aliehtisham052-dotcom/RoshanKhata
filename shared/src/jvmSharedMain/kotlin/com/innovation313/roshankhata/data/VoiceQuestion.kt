@@ -2589,19 +2589,19 @@ object VoiceQuestion {
         val late = w.indices.any { w[it] in LATE_SAID && !(w[it] == LET && w.getOrNull(it + 1) in LET_ME) } || saysAny(t, PENDING)
         // A count, a paper, a salary and who is latest of all are their own questions; "kis ko reminder bhejun" is something to do.
         if (!late || on(LATE_NOT) || saysAny(t, MOST) || saysAny(t, LEAST) || saysAny(t, OWN_ACTION)) return null
-        val asksWho = saysAny(t, WHOSE_LATE) || saysAny(t, TO_WHOM)
+        val asksWho = saysAny(t, WHOSE_LATE) || saysAny(t, LATE_TO_WHOM)
         val outward = saysAny(t, FROM_OUR_SIDE) || saysAny(t, OWN_OWING)
         val supplier = saysAny(t, SUPPLIER_SIDE) && !saysAny(t, COMING_IN)
         if (!asksWho && !outward) return null
         if (saysAny(t, THEY_GIVE)) return LateSide.OWED_TO_SHOP
         if (outward || supplier) return LateSide.SHOP_OWES
         val mine = saysAny(t, OWN_MINE)
-        if (saysAny(t, TO_WHOM) && (mine || saysAny(t, OWN_GIVING))) return LateSide.SHOP_OWES
+        if (saysAny(t, LATE_TO_WHOM) && (mine || saysAny(t, OWN_GIVING))) return LateSide.SHOP_OWES
         if (saysAny(t, OWN_DOER) && saysAny(t, OWN_GIVING)) return LateSide.SHOP_OWES
         return if (mine && on(LATE_MONEY)) LateSide.UNCLEAR else null
     }
 
-    private val TO_WHOM = listOf("kis ko", "kisko", "kis kis ko", "kinko", "kin ko", "kin logon ko", "to whom", "whom", "کس کو", "کس کس کو", "کسے", "کن کو", "किस को", "किसको", "किस किस को", "किसे", "किन को", "किनको")
+    private val LATE_TO_WHOM = listOf("kis ko", "kisko", "kis kis ko", "kinko", "kin ko", "kin logon ko", "to whom", "whom", "کس کو", "کس کس کو", "کسے", "کن کو", "किस को", "किसको", "किस किस को", "किसे", "किन को", "किनको")
     private val FROM_OUR_SIDE = listOf("hamari taraf se", "humari taraf se", "meri taraf se", "apni taraf se", "hamari side se", "meri side se", "hamari janib se", "meri janib se",
         "from our side", "on our side", "from my side", "on my side", "from our end", "from my end",
         "ہماری طرف سے", "میری طرف سے", "اپنی طرف سے", "ہماری جانب سے", "میری جانب سے", "हमारी तरफ से", "मेरी तरफ से", "अपनी तरफ से", "हमारी ओर से", "मेरी ओर से")
