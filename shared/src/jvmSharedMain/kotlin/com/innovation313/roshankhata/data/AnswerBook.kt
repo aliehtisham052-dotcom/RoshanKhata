@@ -267,7 +267,7 @@ object AnswerBook {
             Hudhud.Ask.Unknown -> unknown(context)
             is Hudhud.Ask.OffTopic -> offTopic(context, ask)
             // Brain v2 (13 Nov 2026): the wider knowledge, each by its screen's own rule (AnswerFacts).
-            is Hudhud.Ask.Person -> AnswerFacts.person(context, dao, ask.ids, ask.facet, parties)
+            is Hudhud.Ask.Person -> AnswerFacts.person(context, dao, ask.ids, ask.facet, parties, ask.window)
             is Hudhud.Ask.Goods -> if (ask.margin) AnswerSmallSums.margin(context, dao, ask.ids) else AnswerFacts.goods(context, dao, ask.ids, ask.facet, ask.window)
             is Hudhud.Ask.Shop -> AnswerFacts.shop(context, ask.facet)
             is Hudhud.Ask.About -> AnswerFacts.about(context, ask.topic, parties)

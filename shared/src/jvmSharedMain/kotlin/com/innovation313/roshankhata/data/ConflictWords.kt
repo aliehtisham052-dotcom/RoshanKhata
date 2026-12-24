@@ -11,12 +11,12 @@ import com.innovation313.roshankhata.words.Words
  * money as money (a minus kept), which way an entry ran as I gave / I got; anything else stays as it was saved.
  */
 object ConflictWords {
-    private val TIMES = setOf(
+    internal val TIMES = setOf(
         "timestamp", "billDate", "invoiceDate", "dueDate", "expiryDate", "createdAt", "updatedAt", "nextDueDate", "harvestPromise", "date"
     )
-    private val MONEY = setOf(
+    internal val MONEY = setOf(
         "amount", "totalAmount", "grandTotal", "subtotal", "paidTotal", "receivedAmount", "discountAmount", "rate", "salePrice",
-        "creditPrice", "costPrice", "monthlySalary", "creditLimit", "installmentAmount", "paidSoFar", "openingBalance"
+        "creditPrice", "costPrice", "packPrice", "monthlySalary", "creditLimit", "installmentAmount", "paidSoFar", "openingBalance"
     )
 
     /** Where a field stands in the list the owner reads: what is wrong, then the money, then the rest (22 Dec 2026, P5-27). */
@@ -30,7 +30,7 @@ object ConflictWords {
      */
     fun table(words: Words, name: String): String = words.text(
         when (name) {
-            "parties" -> W.customer
+            "parties" -> W.change_party_type
             "transactions", "entry_items" -> W.nav_khata
             "cashbook", "day_close" -> W.cashbook
             "cheques" -> W.cheques
@@ -61,6 +61,25 @@ object ConflictWords {
         "quantity" -> words.text(W.qty_hint)
         "rate" -> words.text(W.rate_hint)
         "isGiven" -> words.text(W.i_gave) + " / " + words.text(W.i_got)
+        // R9a-01 (24 Dec 2026): every money and time this file formats has its name too (BC-3700).
+        "salePrice" -> words.text(W.csv_col_sale)
+        "creditPrice" -> words.text(W.csv_col_credit)
+        "costPrice" -> words.text(W.csv_col_cost)
+        "packPrice" -> words.text(W.product_pack_price)
+        "monthlySalary" -> words.text(W.staff_salary)
+        "creditLimit" -> words.text(W.credit_limit)
+        "installmentAmount" -> words.text(W.plan_installment_hint)
+        "subtotal" -> words.text(W.pos_subtotal)
+        "discountAmount" -> words.text(W.pos_discount)
+        "paidTotal", "paidSoFar" -> words.text(W.bill_state_paid)
+        "receivedAmount" -> words.text(W.pdf_label_received)
+        "openingBalance" -> words.text(W.pdf_stmt_opening)
+        "dueDate", "nextDueDate" -> words.text(W.pdf_label_due_date)
+        "expiryDate" -> words.text(W.expiry_date)
+        "harvestPromise" -> words.text(W.harvest_promise_menu)
+        "createdAt", "updatedAt" -> words.text(W.date_label)
+        "category" -> words.text(W.csv_col_category)
+        "unit", "defaultUnit" -> words.text(W.csv_col_unit)
         else -> field
     }
 

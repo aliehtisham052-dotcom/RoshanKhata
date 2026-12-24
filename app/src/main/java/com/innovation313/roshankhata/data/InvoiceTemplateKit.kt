@@ -600,6 +600,8 @@ object InvoiceTemplateKit {
     private const val NAME_LINE = 15f
     /** The width a line's quantity and unit may take; the item's name ends before it. */
     private const val QTY_W = 70f
+    /** What a line's batch number adds to its row. */
+    private const val BATCH_LINE = 11f
 
     /**
      * Table header + rows, an optional [extraColumn] inserted between the
@@ -664,22 +666,27 @@ object InvoiceTemplateKit {
         val widestAmount = PdfRtl.widestOf(bodyR, items.map { numberOnlyMoney(it.lineTotal) })
 
         items.forEachIndexed { index, item ->
-            if (y + rowH > pageBreakAt) {
+            // The batch stands under the name, small, in a row that much taller: the figures keep their line and their columns.
+            val batch = item.batchNumber?.trim()?.takeIf { it.isNotEmpty() }
+            val thisH = if (batch != null) rowH + BATCH_LINE else rowH
+            if (y + thisH > pageBreakAt) {
                 val fresh = onNewPage()
                 canvas = fresh.first
                 y = tableHeader(fresh.second)
             }
-            if (index % 2 == 1) canvas.drawRect(left, y, right, y + rowH, solid(palette.zebra))
+            if (index % 2 == 1) canvas.drawRect(left, y, right, y + thisH, solid(palette.zebra))
             val baseline = y + 16f
             PdfRtl.drawText(canvas, (index + 1).toString(), xNo, baseline, body)
-            drawFit(canvas, item.itemName, xItem, baseline, body, (if (extraColumn != null) xExtra - 64f else xQty - QTY_W - 8f) - xItem)
+            val nameW = (if (extraColumn != null) xExtra - 64f else xQty - QTY_W - 8f) - xItem
+            drawFit(canvas, item.itemName, xItem, baseline, body, nameW)
+            batch?.let { drawFit(canvas, context.getString(R.string.batch_label, it), xItem, baseline + BATCH_LINE, paint(fonts, 8.5f, palette.muted), nameW) }
             extraColumn?.let { PdfRtl.drawText(canvas, it.valueOf(item), xExtra, baseline, bodyR) }
             drawFit(canvas, Format.qty(item.quantity, item.unit), xQty, baseline, bodyR, QTY_W)
             if (showPrices) {
                 PdfRtl.drawFigure(canvas, numberOnlyMoney(item.rate), xRate, baseline, bodyR, widestRate)
                 PdfRtl.drawFigure(canvas, numberOnlyMoney(item.lineTotal), xAmt, baseline, bodyR, widestAmount)
             }
-            y += rowH
+            y += thisH
             canvas.drawLine(left, y, right, y, rulePaint)
         }
 

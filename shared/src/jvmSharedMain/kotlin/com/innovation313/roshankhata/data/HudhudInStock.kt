@@ -17,7 +17,8 @@ internal object HudhudInStock {
         if (said.size < 2) return null
         val t = said.joinToString(" ")
         for (p in BEFORE) if (t.startsWith("$p ")) return rest(t.removePrefix("$p "))
-        for (p in AFTER) if (t.endsWith(" $p")) return rest(dropAsk(t.removeSuffix(" $p")))
+        // Urdu's "و" begins words of its own ("ڈیری وائٹنر"): only Arabic joins "and" to the next (R8a-24).
+        for (p in AFTER) if (t.endsWith(" $p")) return rest(dropAsk(t.removeSuffix(" $p")), joinedAnd = "ہے" !in p && "ہیں" !in p)
         // "كم سكر عندنا", "how much sugar do we have" in Arabic: the thing between "how much" and "we have".
         for (h in HOW_MUCH) for (p in HAVE_AR) if (t.startsWith("$h ") && t.endsWith(" $p")) return rest(t.removePrefix("$h ").removeSuffix(" $p"))
         return null
@@ -28,9 +29,9 @@ internal object HudhudInStock {
      * ("سكر وملح وأرز", sugar and salt and rice: 26 Nov 2026, the three were the privacy page). Up to four words: a list of a few
      * things, or one thing of two words; more is another sentence.
      */
-    private fun rest(s: String): List<String>? {
+    private fun rest(s: String, joinedAnd: Boolean = true): List<String>? {
         val w = s.split(' ').filter { it.isNotEmpty() && it !in ANY }
-            .mapIndexed { i, x -> if (i > 0 && x.startsWith("و") && x.length >= 3) x.substring(1) else x }
+            .mapIndexed { i, x -> if (joinedAnd && i > 0 && x.startsWith("و") && x.length >= 3) x.substring(1) else x }
             .filter { it !in AND }
         return w.takeIf { it.size in 1..MAX_THINGS }
     }

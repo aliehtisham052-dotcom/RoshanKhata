@@ -73,9 +73,21 @@ interface KhataDao {
      * pocket, and a scan of it should say "not found" rather than open a
      * ledger the owner chose to remove. Restore the customer from the bin and
      * the same card works again — the token survives deletion.
+     *
+     * A record merged into another is not deleted: its card opens the record he was merged into ([CardFollow], BC-2934).
      */
+    suspend fun partyByQrToken(token: String): Party? = partyByOwnQrToken(token) ?: CardFollow.find(this, token)
+
     @Query("SELECT * FROM parties WHERE qrToken = :token AND isDeleted = 0 LIMIT 1")
-    suspend fun partyByQrToken(token: String): Party?
+    suspend fun partyByOwnQrToken(token: String): Party?
+
+    /** The record a card was printed for, the bin's too ([CardFollow]). */
+    @Query("SELECT * FROM parties WHERE qrToken = :token LIMIT 1")
+    suspend fun partyByQrTokenAny(token: String): Party?
+
+    /** The record of this uid, the bin's too ([CardFollow]). */
+    @Query("SELECT * FROM parties WHERE uid = :uid LIMIT 1")
+    suspend fun partyByUidAny(uid: String): Party?
 
     /**
      * An existing customer of this name, if there is one.
@@ -372,6 +384,7 @@ interface KhataDao {
     @Transaction
     suspend fun restorePartyWithEntries(partyId: Long, deletedAt: Long?) {
         restoreParty(partyId)
+        CardFollow.restored(this, getParty(partyId))
         if (deletedAt != null) restoreEntriesOfParty(partyId, deletedAt)
     }
 
@@ -4273,6 +4286,10 @@ interface KhataDao {
     @Query("SELECT * FROM entry_items WHERE entryId = :entryId ORDER BY lineNo ASC, id ASC")
     suspend fun itemsOfEntry(entryId: Long): List<EntryItem>
 
+    /** The "I got" entries in [from, to) that carry goods (a return, never money), in one read (R8b-20, 24 Dec 2026). */
+    @Query("SELECT DISTINCT i.entryId FROM entry_items i JOIN transactions t ON t.id = i.entryId WHERE t.isGiven = 0 AND t.timestamp >= :from AND t.timestamp < :to")
+    suspend fun gotEntriesWithGoodsBetween(from: Long, to: Long): List<Long>
+
     /**
      * What goods on an entry say of the rest of it, whichever page saves it (22 Dec 2026, RK-008; the forms' own rules, held
      * by the write): goods are never a Qarz-e-Hasna, a loan of money, and goods that came back, or went back to a supplier,
@@ -4433,7 +4450,7 @@ interface KhataDao {
         "JOIN transactions t ON t.id = ei.entryId " +
         "WHERE t.partyId = :partyId AND ei.productId = :productId AND t.isGiven = 1 " +
         "AND t.isDeleted = 0 AND ei.isBonus = 0 AND ei.rate IS NOT NULL " +
-        "AND (:rateType IS NULL OR t.rateType = :rateType) " +
+        "AND (:rateType IS NULL OR t.rateType = :rateType) AND t.timestamp < :before " +
         "ORDER BY t.timestamp DESC, t.id DESC, ei.lineNo DESC LIMIT 1"
     )
     suspend fun lastSaleRate(
@@ -4444,7 +4461,9 @@ interface KhataDao {
          * compare like with like. Null: any type (a return goes back at
          * whatever it went out at).
          */
-        rateType: String? = null
+        rateType: String? = null,
+        /** Only sales before this moment: the rate of the days asked, never of a later sale (R8c-18). */
+        before: Long = Long.MAX_VALUE
     ): LastRate?
 
     /**
@@ -4892,6 +4911,8 @@ interface KhataDao {
         reassignSchemesToParty(loserId, survivorId)
         // The page the customer was sent goes on showing his account (24 Dec 2026, BC-3488).
         CustomerLink.followMerge(this, loser.uid, survivor.uid)
+        // The card printed for him opens it too (BC-2934).
+        CardFollow.merged(this, loser, survivor)
         softDeleteParty(loserId, now)
         return true
     }

@@ -111,11 +111,12 @@ object AnswerFacts {
      * and is not in his details, which stay what they were.
      */
     suspend fun person(
-        c: AnswerEnv, dao: KhataDao, ids: List<Long>, facet: Hudhud.Facet, parties: List<PartyWithBalance>
+        c: AnswerEnv, dao: KhataDao, ids: List<Long>, facet: Hudhud.Facet, parties: List<PartyWithBalance>,
+        window: VoiceQuestion.Window? = null
     ): AnswerCard {
         val found = ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
         if (found.isEmpty()) return AnswerBook.unknown(c)
-        if (found.size > 1) return AnswerBook.pick(c, found, facet)
+        if (found.size > 1) return if (window == null) AnswerBook.pick(c, found, facet) else AnswerBook.pick(c, found) { Hudhud.Ask.Person(listOf(it), facet, window) }
         val p = found.first()
         val party = dao.getParty(p.id)
         val name = p.name
@@ -245,10 +246,11 @@ object AnswerFacts {
                 }
             }
             Hudhud.Facet.ENTRIES -> {
-                val points = LedgerLines.of(dao, listOf(p.id))
+                val days = window?.let { MonthWindow.done(it, c.now()) }
+                val points = LedgerLines.of(dao, listOf(p.id)).filter { days == null || it.timestamp >= days.first && it.timestamp < days.second }
                 val gave = points.filter { it.isGiven }
                 val got = points.filter { !it.isGiven }
-                AnswerCard(Mood.CALM, label = name, figure = n(points.size),
+                AnswerCard(Mood.CALM, label = name dot window?.let { c.getString(AnswerBook.windowWord(it)) }, figure = n(points.size),
                     lines = listOf(
                         c.getString(W.hudhud_l_entries),
                         line(c.getString(W.i_gave), n(gave.size) dot if (amounts) AnswerBook.money(gave.sumOf { it.amount }) else null),
@@ -1146,6 +1148,8 @@ object AnswerFacts {
         if (window != null) {
             val (from, to) = MonthWindow.done(window, c.now())
             val last = minOf(to, c.now()) - 1
+            // The whole book has no first day of its own: the card said "1 Jan 1970" (R8b-22).
+            if (window == VoiceQuestion.Window.ALL_TIME) return (from to to) to c.getString(AnswerBook.windowWord(window))
             return (from to to) to (c.getString(AnswerBook.windowWord(window)) + ": " +
                 Format.isolate(Format.dateOnly(from)) + " – " + Format.isolate(Format.dateOnly(maxOf(from, last))))
         }
@@ -1241,7 +1245,7 @@ object AnswerFacts {
             // pace is said beside his goods.
             val points = LedgerLines.of(dao, buyers.map { it.id })
             val repaid = repaidOf(points)
-            // D65: also anyone paying slower than twice the shop's pace (the Radar's red line); with the Radar off no pace is known.
+            // D65: also anyone paying slower than twice the shop's pace (D65; the Radar's own red is two and a half times); with the Radar off no pace is known.
             val slow = if (c.radarOn()) HudhudRanks.slow(repaid, c.radarShopDays(dao)) else emptySet()
             val best = HudhudRanks.best(buyers, HudhudRanks.unpaidLong(movesOf(points), now), slow)
             val top = best.rows.take(HudhudRanks.TOP)
@@ -1903,7 +1907,9 @@ object AnswerFacts {
         val oneDay = over?.oneDay ?: (w == VoiceQuestion.Window.TODAY || w == VoiceQuestion.Window.YESTERDAY)
         val total = dao.customerReceivedBetween(from, to)
         val all = DayBook.rows(dao, from, to)
-        val khataRows = all.filter { it.kind == DayBook.Kind.GOT && isCustomerRow(it) && !it.opening && dao.itemsOfEntry(it.ref).isEmpty() }
+        // One read for the days, never one for each payment (R8b-20: a year's money in asked the database ten thousand times).
+        val goodsRows = dao.gotEntriesWithGoodsBetween(from, to).toHashSet()
+        val khataRows = all.filter { it.kind == DayBook.Kind.GOT && isCustomerRow(it) && !it.opening && it.ref !in goodsRows }
         val counterRows = all.filter { it.kind == DayBook.Kind.CASH_IN && it.who == COUNTER_SALE }
         val rows = khataRows + counterRows
         val khata = khataRows.sumOf { it.amount }
@@ -2327,7 +2333,8 @@ object AnswerFacts {
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_none_yet)), open = ScreenId.INVOICES)
         val lines = dao.invoiceItems(inv.id).filter { !it.isDeleted }
         val itemLines = lines.take(ITEM_LINES).map { i ->
-            Format.isolate(Format.goods(i.itemName, i.quantity, i.unit).orEmpty() + " \u00D7 " + AnswerBook.money(i.rate))
+            Format.isolate(Format.goods(i.itemName, i.quantity, i.unit).orEmpty() + " \u00D7 " + AnswerBook.money(i.rate) +
+                i.batchNumber?.takeIf { it.isNotBlank() }?.let { " \u00B7 " + c.getString(W.batch_label, it) }.orEmpty())
         }
         // The invoice's own record beside its summary (15 Nov 2026, the catalog's invoice columns): the day it was written, the phone
         // printed for the customer, the extra charge with its own label, and the note. The charge and the note can hold sums, so
@@ -2350,7 +2357,9 @@ object AnswerFacts {
                 phoneText?.let { line(c.getString(W.hudhud_l_phone), Format.ltr(it)) },
                 chargeLine,
                 noteText?.let { line(c, W.hudhud_l_entry_note, it) }
-            ) + (if (itemLines.isEmpty()) emptyList<String>() else listOf(c.getString(W.invoice_items_label)) + itemLines),
+            ) + (if (itemLines.isEmpty()) emptyList<String>() else listOf(c.getString(W.invoice_items_label)) + itemLines) +
+                // What it comes to: the older ones under it had their total, the one asked for had none (R8b-23).
+                line(c, W.hudhud_l_total, AnswerBook.money(inv.grandTotal)),
             rows = invoices.drop(1).take(TOP - 1).map { i ->
                 Row(0, i.customerName, AnswerBook.money(i.grandTotal), listOf(i.invoiceNumber, Format.dateOnly(i.invoiceDate)).dotted(), open = ScreenId.INVOICES)
             },
