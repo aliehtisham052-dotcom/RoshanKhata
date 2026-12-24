@@ -6378,7 +6378,7 @@
     <string name="routine_low">مخزون منخفض: %1$s</string>
     <string name="routine_order_ready">الطلب جاهز للمراجعة</string>
     <string name="routine_see_order">عرض الطلب الجاهز</string>
-    <string name="routine_batch">%1$s، الدفعة %2$s: المتبقي %3$s. لا تبعها.</string>
+    <string name="routine_batch">\u200F%1$s، الدفعة %2$s: المتبقي %3$s. لا تبعها.</string>
     <string name="routine_see_batch">عرض الدفعة</string>
     <string name="routine_from">من الساعة %1$s</string>
     <string name="routine_also">يستحق النظر أيضًا</string>

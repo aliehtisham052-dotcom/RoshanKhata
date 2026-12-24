@@ -6035,7 +6035,7 @@
     <string name="printer_none_installed">ونڈوز میں کوئی پرنٹر انسٹال نہیں۔ پہلے رسید والا پرنٹر اس کے ڈرائیور کے ساتھ انسٹال کریں، پھر دوبارہ پرنٹ کریں۔</string>
     <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
     <string name="routine_title">آج کا کام</string>
-    <string name="routine_progress">%2$s میں سے %1$s ہو گئے</string>
+    <string name="routine_progress">\u200F%2$s میں سے %1$s ہو گئے</string>
     <string name="routine_promise">آپ کے ٹیپ کیے بغیر کچھ نہیں بھیجا یا لکھا جاتا</string>
     <string name="routine_messages_ready">پیغامات تیار ہیں</string>
     <string name="routine_start">یاد دہانی شروع کریں</string>
@@ -6043,7 +6043,7 @@
     <string name="routine_low">کم اسٹاک: %1$s</string>
     <string name="routine_order_ready">آرڈر تیار ہے، دیکھ لیں</string>
     <string name="routine_see_order">تیار آرڈر دیکھیں</string>
-    <string name="routine_batch">%1$s، بیچ %2$s: %3$s باقی۔ اسے نہ بیچیں۔</string>
+    <string name="routine_batch">\u200F%1$s، بیچ %2$s: %3$s باقی۔ اسے نہ بیچیں۔</string>
     <string name="routine_see_batch">بیچ دیکھیں</string>
     <string name="routine_from">\u200F%1$s سے</string>
     <string name="routine_also">یہ بھی دیکھ لیں</string>

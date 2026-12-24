@@ -6061,7 +6061,7 @@
     <string name="printer_none_installed">هیچ چاپگری در ویندوز نصب نیست. نخست چاپگر رسید را با درایورش نصب کنید، سپس دوباره چاپ کنید.</string>
     <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
     <string name="routine_title">کار امروز</string>
-    <string name="routine_progress">%1$s از %2$s انجام شد</string>
+    <string name="routine_progress">\u200F%1$s از %2$s انجام شد</string>
     <string name="routine_promise">تا نزنید چیزی فرستاده یا نوشته نمی‌شود</string>
     <string name="routine_messages_ready">پیام‌ها آماده‌اند</string>
     <string name="routine_start">شروع یادآوری</string>
@@ -6069,7 +6069,7 @@
     <string name="routine_low">موجودی کم: %1$s</string>
     <string name="routine_order_ready">سفارش آمادهٔ بررسی است</string>
     <string name="routine_see_order">دیدن سفارش آماده</string>
-    <string name="routine_batch">%1$s، بچ %2$s: %3$s مانده. آن را نفروشید.</string>
+    <string name="routine_batch">\u200F%1$s، بچ %2$s: %3$s مانده. آن را نفروشید.</string>
     <string name="routine_see_batch">دیدن بچ</string>
     <string name="routine_from">از ساعت %1$s</string>
     <string name="routine_also">این‌ها را هم ببینید</string>

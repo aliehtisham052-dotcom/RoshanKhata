@@ -1393,7 +1393,7 @@ private fun Book(
     var orderLowAsked by remember { mutableStateOf(false) }
     var closeDayAsked by remember { mutableStateOf(false) }
     // A step of the day's work opens its prepared place, as its notice does; one already done its page alone.
-    val onStep = { step: com.innovation313.roshankhata.data.Routine.Step ->
+    val onStep: (com.innovation313.roshankhata.data.Routine.Step) -> Unit = { step ->
         if (step.state == com.innovation313.roshankhata.data.Routine.State.FAILED) slowTick++
         else {
             val fresh = step.state != com.innovation313.roshankhata.data.Routine.State.DONE
