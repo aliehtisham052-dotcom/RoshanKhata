@@ -1,0 +1,10 @@
+*.AuditDetailWordsTest
+*.DailyCopyWordsTest
+*.DeskWordsTest
+*.FailedStepWordsTest
+*.HudhudAvatarDesktopTest
+*.HudhudOwnSalesTest
+*.HudhudPaneWordsKeptTest
+*.HudhudPanelTest
+*.HudhudRolesDeskTest
+*.NewStockWordsDesktopTest

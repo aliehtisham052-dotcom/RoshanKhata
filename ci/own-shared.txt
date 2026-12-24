@@ -1,0 +1,2 @@
+*.AnswerToldRightTest
+*.HudhudMeantAsSaidTest
