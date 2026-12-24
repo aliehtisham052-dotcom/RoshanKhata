@@ -106,8 +106,11 @@ class HudhudWing(private val rest: Float) {
 
         /** The wish takes hold. Its speed is measured from where it is now, not from where it was when it was wished: feathers that went on spreading meanwhile took eight seconds to fold. */
         private fun takeUp() {
-            val far = abs(next - x).coerceAtLeast(there)
             val ramp = nextSeconds * RAMP
+            val off = next - x
+            // called back while it goes the other way, it has the way it still runs on to come back as well
+            val runOn = if (off * speed <= 0f) abs(speed) * ramp / 2f else 0f
+            val far = (abs(off) + runOn).coerceAtLeast(there)
             to = next
             most = min(far / (nextSeconds - ramp), nextFastest)
             // it never brakes harder than a wing at full speed gathers: a wish close by, taken up at speed, is passed a little and come back to

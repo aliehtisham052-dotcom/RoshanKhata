@@ -271,7 +271,7 @@ class HudhudActingTest {
             val w = HudhudWing(HudhudActing.LEFT_REST)
             w.want(true, 20f); repeat(after) { w.step(1f / 60) }
             w.want(false, 20f); repeat(90) { w.step(1f / 60) }
-            assertTrue("called back after $after frames: ${w.fan.x} still spread", w.folded)
+            assertTrue("called back after $after frames: ${w.fan.x} spread, ${w.high.x} high", w.fan.still && w.high.still)
         }
     }
 

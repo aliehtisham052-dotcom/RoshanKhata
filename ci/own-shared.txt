@@ -1,5 +1,8 @@
 *.HudhudActChoiceTest
+*.HudhudActTest
 *.HudhudActingTest
 *.HudhudChirpTest
+*.HudhudMotionTest
+*.HudhudPoseTest
 *.HudhudVoiceSheetSourceTest
 *.HudhudWingsDrawnTest
