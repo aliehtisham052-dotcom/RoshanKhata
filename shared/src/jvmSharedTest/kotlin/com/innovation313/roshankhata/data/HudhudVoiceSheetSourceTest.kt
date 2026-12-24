@@ -280,7 +280,7 @@ class HudhudVoiceSheetSourceTest {
     }
 
     @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {
-        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("cut(res)"))
+        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("read(assets, p, low)"))
         assertTrue(puppet.contains("catch (e: OutOfMemoryError)"))
         val moves = puppet.substringAfter("private fun moves(): Boolean =").substringBefore("\n")
         for (w in listOf("isAttachedToWindow", "isShown", "windowVisibility == VISIBLE", "Motion.enabled(context)")) assertTrue(w, moves.contains(w))

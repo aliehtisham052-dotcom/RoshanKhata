@@ -41,6 +41,9 @@ import org.jetbrains.skia.Shader
 object HudhudDesk {
     const val SIZE_DP = 84
 
+    /** The corners of the mesh, made up to whole threes: the canvas takes no other number. */
+    private const val POINTS = (HudhudRig.CORNERS + 2) / 3 * 3
+
     private class Look(val shader: Shader, val texture: Array<Point>)
 
     private val looks = java.util.concurrent.ConcurrentHashMap<HudhudPicture, Look>()
@@ -50,7 +53,8 @@ object HudhudDesk {
 
     private fun look(p: HudhudPicture): Look? = looks[p] ?: bytes(p)?.let { b ->
         val image = Image.makeFromEncoded(b)
-        val texture = Array(HudhudRig.CORNERS) { i ->
+        val texture = Array(POINTS) { n ->
+            val i = n.coerceAtMost(HudhudRig.CORNERS - 1)
             Point(image.width * (i % (HudhudRig.COLS + 1)).toFloat() / HudhudRig.COLS, image.height * (i / (HudhudRig.COLS + 1)).toFloat() / HudhudRig.ROWS)
         }
         Look(image.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMipmap(FilterMode.LINEAR, MipmapMode.LINEAR), null), texture).also { looks[p] = it }
@@ -79,7 +83,7 @@ object HudhudDesk {
             val look = look(what) ?: return
             val layer = HudhudActing.Layer(what).also { it.bend = like.bend; it.dx = like.dx; it.dy = like.dy; it.mirrored = like.mirrored }
             rig.corners(layer, pose, corners, on)
-            val at = Array(HudhudRig.CORNERS) { Point(corners[2 * it], corners[2 * it + 1]) }
+            val at = Array(POINTS) { n -> val i = n.coerceAtMost(HudhudRig.CORNERS - 1); Point(corners[2 * i], corners[2 * i + 1]) }
             Paint().use { paint ->
                 paint.shader = look.shader
                 paint.alpha = (alpha * 255f + 0.5f).toInt().coerceIn(0, 255)

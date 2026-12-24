@@ -46,6 +46,7 @@ import com.innovation313.roshankhata.data.totals
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.ui.NameSearch
 import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
@@ -602,8 +603,9 @@ class InvoicePrint(
         // The name in the room its quantity leaves: a long one ran into the figures.
         val room = xQty - PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(qty)) - 12 - margin
         // Its batch, when one was written, after the name; the name is what gives way.
-        val batch = it.batchNumber?.takeIf { b -> b.isNotBlank() }?.let { b -> " · " + words.text(W.batch_label, Format.isolate(b)) }.orEmpty()
-        g.text(fitted(g, it.itemName, room - PrintFonts.width(g, batch)) + batch, margin, y)
+        val batch = it.batchNumber?.takeIf { b -> b.isNotBlank() }?.let { b -> words.text(W.batch_label, Format.isolate(b)) }
+        val taken = if (batch == null) 0 else PrintFonts.width(g, "x" dot batch)
+        g.text(fitted(g, it.itemName, room - taken) dot batch, margin, y)
         g.text(qty, xQty, y, end = true)
         if (prices) {
             g.text(Format.money(it.rate), xRate, y, end = true)

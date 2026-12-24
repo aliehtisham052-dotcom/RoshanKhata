@@ -40,7 +40,7 @@ class HudhudActingTest {
                 if (p.changing) assertTrue("$d $m: $now to ${p.over.picture}", now to p.over.picture in next)
                 last = now
             }
-            a.run(cut, see = ::see); a.doing(Doing.LISTEN); a.run(1_200, see = ::see)
+            a.run(cut, see = ::see); a.doing(Doing.REST); a.doing(Doing.LISTEN); a.run(1_200, see = ::see)
             assertEquals("$d $m at $cut", HudhudPicture.LISTEN, a.pose.now)
         }
     }

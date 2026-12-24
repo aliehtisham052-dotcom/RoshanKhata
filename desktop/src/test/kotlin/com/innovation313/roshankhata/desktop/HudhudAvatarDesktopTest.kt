@@ -30,10 +30,10 @@ class HudhudAvatarDesktopTest {
         for (p in HudhudPicture.entries) assertNotNull("${p.file} is not in the program", HudhudDesk.bytes(p))
     }
 
-    /** Also leaves a sheet of every moment of every act, for the eye: build/bird. */
+    /** Also leaves a sheet of every moment of every act, for the eye: build/screen-proof, which the desktop-test release shows. */
     @Test
     fun heIsWholeAtEveryMomentOfEveryAct() {
-        val dir = File("build/bird").apply { mkdirs() }
+        val dir = File("build/screen-proof").apply { mkdirs() }
         for (act in HudhudActing.Act.entries) {
             val a = HudhudActing(3)
             a.doing(if (act == HudhudActing.Act.TAP) HudhudActing.Doing.REST else HudhudActing.Doing.SPEAK)
@@ -50,7 +50,7 @@ class HudhudAvatarDesktopTest {
                 assertTrue("$act at ${i * 34} ms: a hole in him ($body)", body > 0.97f)
                 sheet.canvas.drawImageRect(Image.makeFromBitmap(b), org.jetbrains.skia.Rect.makeXYWH(i % 12 * 128f, i / 12 * 128f, 128f, 128f))
             }
-            sheet.makeImageSnapshot().encodeToData(EncodedImageFormat.JPEG, 88)?.let { File(dir, "${act.name.lowercase()}.jpg").writeBytes(it.bytes) }
+            sheet.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG, 100)?.let { File(dir, "bird-${act.name.lowercase()}.png").writeBytes(it.bytes) }
         }
     }
 }

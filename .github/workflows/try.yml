@@ -55,10 +55,5 @@ jobs:
           P
       - name: Changed answers
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: seen
-          path: |
-            app/build/hudhud-golden
-            desktop/build/bird
-          if-no-files-found: ignore
+        run: |
+          [ -d app/build/hudhud-golden ] && diff -r -U0 app/src/test/resources/hudhud-golden app/build/hudhud-golden | grep -vE "^(diff|---)" | sed 's/^/GD /' || true
