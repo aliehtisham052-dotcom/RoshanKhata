@@ -1,13 +1,13 @@
 === Counter(facet=BIGGEST, window=null, ids=[])
 mood: CALM
 label: Biggest bills · Today
-figure: Rs 200
+figure: Rs 200
 line: S-000001 · Walk-in customer · Today <time>
 line: By: Hamid Khan
-line: Paracetamol · 4 packets × Rs 50
-line: Subtotal: Rs 200
-line: Paid now: Rs 200
-line: Cash: Rs 200
+line: Paracetamol · 4 packets × Rs 50
+line: Subtotal: Rs 200
+line: Paid now: Rs 200
+line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
 speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packets times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
@@ -17,13 +17,13 @@ ask: Counter(facet=BIGGEST, window=null, ids=[])
 === Counter(facet=BIGGEST, window=TODAY, ids=[])
 mood: CALM
 label: Biggest bills · Today
-figure: Rs 200
+figure: Rs 200
 line: S-000001 · Walk-in customer · Today <time>
 line: By: Hamid Khan
-line: Paracetamol · 4 packets × Rs 50
-line: Subtotal: Rs 200
-line: Paid now: Rs 200
-line: Cash: Rs 200
+line: Paracetamol · 4 packets × Rs 50
+line: Subtotal: Rs 200
+line: Paid now: Rs 200
+line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
 speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packets times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
@@ -33,13 +33,13 @@ ask: Counter(facet=BIGGEST, window=TODAY, ids=[])
 === Counter(facet=BIGGEST, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Biggest bills · This month
-figure: Rs 200
+figure: Rs 200
 line: S-000001 · Walk-in customer · Today <time>
 line: By: Hamid Khan
-line: Paracetamol · 4 packets × Rs 50
-line: Subtotal: Rs 200
-line: Paid now: Rs 200
-line: Cash: Rs 200
+line: Paracetamol · 4 packets × Rs 50
+line: Subtotal: Rs 200
+line: Paid now: Rs 200
+line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
 speech: Biggest bills, This month: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packets times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
@@ -49,13 +49,13 @@ ask: Counter(facet=BIGGEST, window=THIS_MONTH, ids=[])
 === Counter(facet=LAST_TICKET, window=null, ids=[])
 mood: CALM
 label: Latest bill
-figure: Rs 200
+figure: Rs 200
 line: S-000001 · Walk-in customer · Today <time>
 line: By: Hamid Khan
-line: Paracetamol · 4 packets × Rs 50
-line: Subtotal: Rs 200
-line: Paid now: Rs 200
-line: Cash: Rs 200
+line: Paracetamol · 4 packets × Rs 50
+line: Subtotal: Rs 200
+line: Paid now: Rs 200
+line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
 speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packets times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
@@ -65,13 +65,13 @@ ask: Counter(facet=LAST_TICKET, window=null, ids=[])
 === Counter(facet=LAST_TICKET, window=TODAY, ids=[])
 mood: CALM
 label: Latest bill
-figure: Rs 200
+figure: Rs 200
 line: S-000001 · Walk-in customer · Today <time>
 line: By: Hamid Khan
-line: Paracetamol · 4 packets × Rs 50
-line: Subtotal: Rs 200
-line: Paid now: Rs 200
-line: Cash: Rs 200
+line: Paracetamol · 4 packets × Rs 50
+line: Subtotal: Rs 200
+line: Paid now: Rs 200
+line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
 speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packets times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
@@ -81,13 +81,13 @@ ask: Counter(facet=LAST_TICKET, window=TODAY, ids=[])
 === Counter(facet=LAST_TICKET, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Latest bill
-figure: Rs 200
+figure: Rs 200
 line: S-000001 · Walk-in customer · Today <time>
 line: By: Hamid Khan
-line: Paracetamol · 4 packets × Rs 50
-line: Subtotal: Rs 200
-line: Paid now: Rs 200
-line: Cash: Rs 200
+line: Paracetamol · 4 packets × Rs 50
+line: Subtotal: Rs 200
+line: Paid now: Rs 200
+line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
 speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packets times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
@@ -97,10 +97,10 @@ ask: Counter(facet=LAST_TICKET, window=THIS_MONTH, ids=[])
 === Counter(facet=BY_CASHIER, window=null, ids=[])
 mood: CALM
 label: Sales by cashier · Today
-figure: Rs 13,200
+figure: Rs 13,200
 line: Bills: 3
-row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
-row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
+row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
+row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Sales by cashier, Today: Rs 13,200. Bills: 3. Owner, Rs 13,000, Bills: 2. Hamid Khan, Rs 200, Bills: 1.
@@ -110,10 +110,10 @@ ask: Counter(facet=BY_CASHIER, window=null, ids=[])
 === Counter(facet=BY_CASHIER, window=TODAY, ids=[])
 mood: CALM
 label: Sales by cashier · Today
-figure: Rs 13,200
+figure: Rs 13,200
 line: Bills: 3
-row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
-row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
+row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
+row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Sales by cashier, Today: Rs 13,200. Bills: 3. Owner, Rs 13,000, Bills: 2. Hamid Khan, Rs 200, Bills: 1.
@@ -123,10 +123,10 @@ ask: Counter(facet=BY_CASHIER, window=TODAY, ids=[])
 === Counter(facet=BY_CASHIER, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Sales by cashier · This month
-figure: Rs 13,200
+figure: Rs 13,200
 line: Bills: 3
-row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
-row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
+row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
+row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Sales by cashier, This month: Rs 13,200. Bills: 3. Owner, Rs 13,000, Bills: 2. Hamid Khan, Rs 200, Bills: 1.
@@ -136,7 +136,7 @@ ask: Counter(facet=BY_CASHIER, window=THIS_MONTH, ids=[])
 === Counter(facet=DISCOUNTS, window=null, ids=[])
 mood: CALM
 label: Discounts given · Today
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
 open: DayBookActivity
 money: true
@@ -147,7 +147,7 @@ ask: Counter(facet=DISCOUNTS, window=null, ids=[])
 === Counter(facet=DISCOUNTS, window=TODAY, ids=[])
 mood: CALM
 label: Discounts given · Today
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
 open: DayBookActivity
 money: true
@@ -158,7 +158,7 @@ ask: Counter(facet=DISCOUNTS, window=TODAY, ids=[])
 === Counter(facet=DISCOUNTS, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Discounts given · This month
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
 open: DayBookActivity
 money: true
@@ -169,9 +169,9 @@ ask: Counter(facet=DISCOUNTS, window=THIS_MONTH, ids=[])
 === Counter(facet=TAX, window=null, ids=[])
 mood: CALM
 label: Tax and round-off · Today
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
-line: Round off: Rs 0
+line: Round off: Rs 0
 open: DayBookActivity
 money: true
 speech: Tax and round-off, Today: Rs 0. Bills: 1. Round off: Rs 0.
@@ -181,9 +181,9 @@ ask: Counter(facet=TAX, window=null, ids=[])
 === Counter(facet=TAX, window=TODAY, ids=[])
 mood: CALM
 label: Tax and round-off · Today
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
-line: Round off: Rs 0
+line: Round off: Rs 0
 open: DayBookActivity
 money: true
 speech: Tax and round-off, Today: Rs 0. Bills: 1. Round off: Rs 0.
@@ -193,9 +193,9 @@ ask: Counter(facet=TAX, window=TODAY, ids=[])
 === Counter(facet=TAX, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Tax and round-off · This month
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
-line: Round off: Rs 0
+line: Round off: Rs 0
 open: DayBookActivity
 money: true
 speech: Tax and round-off, This month: Rs 0. Bills: 1. Round off: Rs 0.
@@ -205,9 +205,9 @@ ask: Counter(facet=TAX, window=THIS_MONTH, ids=[])
 === Counter(facet=ON_ACCOUNT, window=null, ids=[])
 mood: CALM
 label: Sold on account · Today
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
-line: Total: Rs 200
+line: Total: Rs 200
 open: DayBookActivity
 money: true
 speech: Sold on account, Today: Rs 0. Bills: 1. Total: Rs 200.
@@ -217,9 +217,9 @@ ask: Counter(facet=ON_ACCOUNT, window=null, ids=[])
 === Counter(facet=ON_ACCOUNT, window=TODAY, ids=[])
 mood: CALM
 label: Sold on account · Today
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
-line: Total: Rs 200
+line: Total: Rs 200
 open: DayBookActivity
 money: true
 speech: Sold on account, Today: Rs 0. Bills: 1. Total: Rs 200.
@@ -229,9 +229,9 @@ ask: Counter(facet=ON_ACCOUNT, window=TODAY, ids=[])
 === Counter(facet=ON_ACCOUNT, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Sold on account · This month
-figure: Rs 0
+figure: Rs 0
 line: Bills: 1
-line: Total: Rs 200
+line: Total: Rs 200
 open: DayBookActivity
 money: true
 speech: Sold on account, This month: Rs 0. Bills: 1. Total: Rs 200.
@@ -241,9 +241,9 @@ ask: Counter(facet=ON_ACCOUNT, window=THIS_MONTH, ids=[])
 === Counter(facet=PAY_WAYS, window=null, ids=[])
 mood: CALM
 label: Takings by way of payment · Today
-figure: Rs 200
+figure: Rs 200
 line: Bills: 1
-line: Cash: Rs 200
+line: Cash: Rs 200
 open: DayBookActivity
 money: true
 speech: Takings by way of payment, Today: Rs 200. Bills: 1. Cash: Rs 200.
@@ -253,9 +253,9 @@ ask: Counter(facet=PAY_WAYS, window=null, ids=[])
 === Counter(facet=PAY_WAYS, window=TODAY, ids=[])
 mood: CALM
 label: Takings by way of payment · Today
-figure: Rs 200
+figure: Rs 200
 line: Bills: 1
-line: Cash: Rs 200
+line: Cash: Rs 200
 open: DayBookActivity
 money: true
 speech: Takings by way of payment, Today: Rs 200. Bills: 1. Cash: Rs 200.
@@ -265,9 +265,9 @@ ask: Counter(facet=PAY_WAYS, window=TODAY, ids=[])
 === Counter(facet=PAY_WAYS, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Takings by way of payment · This month
-figure: Rs 200
+figure: Rs 200
 line: Bills: 1
-line: Cash: Rs 200
+line: Cash: Rs 200
 open: DayBookActivity
 money: true
 speech: Takings by way of payment, This month: Rs 200. Bills: 1. Cash: Rs 200.
@@ -305,8 +305,8 @@ ask: Counter(facet=VOIDED, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Why goods came back · Today
 figure: 1
-line: Wrong strength: 1 · Rs 50
-row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
+line: Wrong strength: 1 · Rs 50
+row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Why goods came back, Today: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Walk-in customer, Hamid Khan, Today <time>
@@ -317,8 +317,8 @@ ask: Counter(facet=RETURN_REASONS, window=null, ids=[])
 mood: CALM
 label: Why goods came back · Today
 figure: 1
-line: Wrong strength: 1 · Rs 50
-row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
+line: Wrong strength: 1 · Rs 50
+row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Why goods came back, Today: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Walk-in customer, Hamid Khan, Today <time>
@@ -329,8 +329,8 @@ ask: Counter(facet=RETURN_REASONS, window=TODAY, ids=[])
 mood: CALM
 label: Why goods came back · This month
 figure: 1
-line: Wrong strength: 1 · Rs 50
-row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
+line: Wrong strength: 1 · Rs 50
+row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Why goods came back, This month: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Walk-in customer, Hamid Khan, Today <time>
@@ -340,9 +340,9 @@ ask: Counter(facet=RETURN_REASONS, window=THIS_MONTH, ids=[])
 === Counter(facet=RETURN_WAYS, window=null, ids=[])
 mood: CALM
 label: How returns were paid back · Today
-figure: Rs 50
-line: Returns: 1 · Rs 50
-line: Cash: 1 · Rs 50
+figure: Rs 50
+line: Returns: 1 · Rs 50
+line: Cash: 1 · Rs 50
 open: CounterSaleActivity
 money: true
 speech: How returns were paid back, Today: Rs 50. Returns: 1, Rs 50. Cash: 1, Rs 50.
@@ -351,9 +351,9 @@ ask: Counter(facet=RETURN_WAYS, window=null, ids=[])
 === Counter(facet=RETURN_WAYS, window=TODAY, ids=[])
 mood: CALM
 label: How returns were paid back · Today
-figure: Rs 50
-line: Returns: 1 · Rs 50
-line: Cash: 1 · Rs 50
+figure: Rs 50
+line: Returns: 1 · Rs 50
+line: Cash: 1 · Rs 50
 open: CounterSaleActivity
 money: true
 speech: How returns were paid back, Today: Rs 50. Returns: 1, Rs 50. Cash: 1, Rs 50.
@@ -362,9 +362,9 @@ ask: Counter(facet=RETURN_WAYS, window=TODAY, ids=[])
 === Counter(facet=RETURN_WAYS, window=THIS_MONTH, ids=[])
 mood: CALM
 label: How returns were paid back · This month
-figure: Rs 50
-line: Returns: 1 · Rs 50
-line: Cash: 1 · Rs 50
+figure: Rs 50
+line: Returns: 1 · Rs 50
+line: Cash: 1 · Rs 50
 open: CounterSaleActivity
 money: true
 speech: How returns were paid back, This month: Rs 50. Returns: 1, Rs 50. Cash: 1, Rs 50.
@@ -374,7 +374,7 @@ ask: Counter(facet=RETURN_WAYS, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Goods that came back · Today
 figure: 1
-row: party=0 | Paracetamol | 1 packet | Rs 50 | open=CounterSaleActivity
+row: party=0 | Paracetamol | 1 packet | Rs 50 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Goods that came back, Today: 1. Paracetamol, 1 packet, Rs 50.
@@ -385,7 +385,7 @@ ask: Counter(facet=RETURN_GOODS, window=null, ids=[])
 mood: CALM
 label: Goods that came back · Today
 figure: 1
-row: party=0 | Paracetamol | 1 packet | Rs 50 | open=CounterSaleActivity
+row: party=0 | Paracetamol | 1 packet | Rs 50 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Goods that came back, Today: 1. Paracetamol, 1 packet, Rs 50.
@@ -396,7 +396,7 @@ ask: Counter(facet=RETURN_GOODS, window=TODAY, ids=[])
 mood: CALM
 label: Goods that came back · This month
 figure: 1
-row: party=0 | Paracetamol | 1 packet | Rs 50 | open=CounterSaleActivity
+row: party=0 | Paracetamol | 1 packet | Rs 50 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
 speech: Goods that came back, This month: 1. Paracetamol, 1 packet, Rs 50.
@@ -407,7 +407,7 @@ ask: Counter(facet=RETURN_GOODS, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Shifts · This week
 figure: 1
-row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
+row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
 open: ShiftActivity
 money: true
 speech: Shifts, This week: 1. Hamid Khan, Rs 50 short, Today <time>, 0.38 h, Starting cash: Rs 1,000, Counted: Rs 1,150, Books said: Rs 1,200.
@@ -418,7 +418,7 @@ ask: Counter(facet=SHIFTS, window=null, ids=[])
 mood: CALM
 label: Shifts · Today
 figure: 1
-row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
+row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
 open: ShiftActivity
 money: true
 speech: Shifts, Today: 1. Hamid Khan, Rs 50 short, Today <time>, 0.38 h, Starting cash: Rs 1,000, Counted: Rs 1,150, Books said: Rs 1,200.
@@ -429,7 +429,7 @@ ask: Counter(facet=SHIFTS, window=TODAY, ids=[])
 mood: CALM
 label: Shifts · This month
 figure: 1
-row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
+row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
 open: ShiftActivity
 money: true
 speech: Shifts, This month: 1. Hamid Khan, Rs 50 short, Today <time>, 0.38 h, Starting cash: Rs 1,000, Counted: Rs 1,150, Books said: Rs 1,200.
@@ -440,7 +440,7 @@ ask: Counter(facet=SHIFTS, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Shifts · This week
 figure: 1
-row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
+row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
 open: ShiftActivity
 money: true
 speech: Shifts, This week: 1. Hamid Khan, Rs 50 short, Today <time>, 0.38 h, Starting cash: Rs 1,000, Counted: Rs 1,150, Books said: Rs 1,200.
@@ -451,7 +451,7 @@ ask: Counter(facet=SHIFT_SHORT, window=null, ids=[])
 mood: CALM
 label: Shifts · Today
 figure: 1
-row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
+row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
 open: ShiftActivity
 money: true
 speech: Shifts, Today: 1. Hamid Khan, Rs 50 short, Today <time>, 0.38 h, Starting cash: Rs 1,000, Counted: Rs 1,150, Books said: Rs 1,200.
@@ -462,7 +462,7 @@ ask: Counter(facet=SHIFT_SHORT, window=TODAY, ids=[])
 mood: CALM
 label: Shifts · This month
 figure: 1
-row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
+row: party=0 | Hamid Khan | Rs 50 short | Today <time> · 0.38 h · Starting cash: Rs 1,000 · Counted: Rs 1,150 · Books said: Rs 1,200 | open=ShiftActivity
 open: ShiftActivity
 money: true
 speech: Shifts, This month: 1. Hamid Khan, Rs 50 short, Today <time>, 0.38 h, Starting cash: Rs 1,000, Counted: Rs 1,150, Books said: Rs 1,200.
@@ -472,12 +472,12 @@ ask: Counter(facet=SHIFT_SHORT, window=THIS_MONTH, ids=[])
 === Counter(facet=DAY_COUNT, window=null, ids=[])
 mood: CARE
 label: Drawer count
-figure: Rs 500
-line: Rs 500 more than the books
-line: Books said: Rs 0
-line: Cash in drawer at the last count: Rs 0
-line: Cash in (khata + cashbook): Rs 0
-line: Cash out (khata + cashbook): Rs 0
+figure: Rs 500
+line: Rs 500 more than the books
+line: Books said: Rs 0
+line: Cash in drawer at the last count: Rs 0
+line: Cash in (khata + cashbook): Rs 0
+line: Cash out (khata + cashbook): Rs 0
 line: <date> <time>
 open: CashbookActivity
 money: true

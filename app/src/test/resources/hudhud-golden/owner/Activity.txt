@@ -2,8 +2,8 @@
 mood: CALM
 label: What happened · Today
 line: Entries: 4
-line: Money in: Rs 5,200
-line: Money out: Rs 2,550
+line: Money in: Rs 5,200
+line: Money out: Rs 2,550
 line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
@@ -20,8 +20,8 @@ ask: Activity(window=null)
 mood: CALM
 label: What happened · Today
 line: Entries: 4
-line: Money in: Rs 5,200
-line: Money out: Rs 2,550
+line: Money in: Rs 5,200
+line: Money out: Rs 2,550
 line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
@@ -48,8 +48,8 @@ ask: Activity(window=YESTERDAY)
 mood: CALM
 label: What happened · This week
 line: Entries: 4
-line: Money in: Rs 5,200
-line: Money out: Rs 2,550
+line: Money in: Rs 5,200
+line: Money out: Rs 2,550
 line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
@@ -74,8 +74,8 @@ ask: Activity(window=LAST_WEEK)
 mood: CALM
 label: What happened · This month
 line: Entries: 4
-line: Money in: Rs 5,200
-line: Money out: Rs 2,550
+line: Money in: Rs 5,200
+line: Money out: Rs 2,550
 line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0

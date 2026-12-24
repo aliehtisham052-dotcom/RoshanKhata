@@ -2,7 +2,7 @@
 mood: CALM
 label: Cheques
 figure: 1
-line: Cheques you got: 1 · Rs 2,500
+line: Cheques you got: 1 · Rs 2,500
 line: Cheques you gave: 0
 open: ChequesActivity
 speech: Cheques: 1. Cheques you got: 1, Rs 2,500. Cheques you gave: 0.
@@ -13,8 +13,8 @@ ask: Status(of=CHEQUES, cheques=null)
 mood: CALM
 label: Plans
 figure: 1
-line: Still to come: Rs 10,000
-row: party=1 | Ali Raza | Rs 10,000 | <date>
+line: Still to come: Rs 10,000
+row: party=1 | Ali Raza | Rs 10,000 | <date>
 open: PlansActivity
 speech: Plans: 1. Still to come: Rs 10,000. Ali Raza, Rs 10,000, <date>.
 speechHidden: Plans: 1. Ali Raza, <date>. [an amount left out]
@@ -24,9 +24,9 @@ ask: Status(of=PLANS, cheques=null)
 mood: CARE
 label: Supplier Bills
 figure: 1
-line: You owe suppliers: Rs 164,000
+line: You owe suppliers: Rs 164,000
 line: Due today or passed: 1
-row: party=3 | Tariq Butt | Rs 164,000 | <date>
+row: party=3 | Tariq Butt | Rs 164,000 | <date>
 open: BillsActivity
 speech: Supplier Bills: 1. You owe suppliers: Rs 164,000. Due today or passed: 1. Tariq Butt, Rs 164,000, <date>.
 speechHidden: Supplier Bills: 1. Due today or passed: 1. Tariq Butt, <date>. [an amount left out]
@@ -52,8 +52,8 @@ line: Products: 3
 line: Invoices: 1
 line: Last entry: Today <time>
 line: Last backup: No backup yet
-line: You will get: Rs 20,000
-line: You will give: Rs 164,000
+line: You will get: Rs 20,000
+line: You will give: Rs 164,000
 open: KhataActivity
 speech: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time> Last backup: No backup yet. You will get: Rs 20,000. You will give: Rs 164,000.
 speechHidden: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time> Last backup: No backup yet. [an amount left out]
@@ -62,8 +62,8 @@ ask: Status(of=BOOK, cheques=null)
 === Status(of=STAFF, cheques=null)
 mood: CALM
 label: Salary still to pay
-figure: Rs #
-row: party=# | Hamid Khan | Rs # | Salary: Rs # a month | open=StaffActivity
+figure: Rs #
+row: party=# | Hamid Khan | Rs # | Salary: Rs # a month | open=StaffActivity
 open: StaffActivity
 money: true
 speech: Salary still to pay: Rs #. Hamid Khan, Rs #, Salary: Rs # a month.
@@ -74,11 +74,11 @@ ask: Status(of=STAFF, cheques=null)
 mood: CALM
 label: Invoices with money still due
 figure: 1
-line: Still to come: Rs 8,000
-row: party=0 | Ali Raza | Rs 8,000 | INV-000001 · <weekday> | open=InvoicesActivity
+line: Still to come: Rs 8,000
+row: party=0 | Ali Raza | Rs 8,000 | INV-000001 · <date> | open=InvoicesActivity
 open: InvoicesActivity
-speech: Invoices with money still due: 1. Still to come: Rs 8,000. Ali Raza, Rs 8,000, INV-000001, <weekday>.
-speechHidden: Invoices with money still due: 1. Ali Raza, INV-000001, <weekday>. [an amount left out]
+speech: Invoices with money still due: 1. Still to come: Rs 8,000. Ali Raza, Rs 8,000, INV-000001, <date>
+speechHidden: Invoices with money still due: 1. Ali Raza, INV-000001, <date> [an amount left out]
 ask: Status(of=INVOICES, cheques=null)
 
 === Status(of=CHEQUES, cheques=PENDING)
@@ -94,9 +94,9 @@ ask: Status(of=CHEQUES, cheques=PENDING)
 mood: CARE
 label: Cheques · Bounced
 figure: 1
-line: Cheques you got: 1 · Rs 1,000
+line: Cheques you got: 1 · Rs 1,000
 line: Cheques you gave: 0
-row: party=2 | Bashir Ahmad | Rs 1,000 | 000222 · Test Bank · Due <date> · Written <date> · Bounced · Settled <date>
+row: party=2 | Bashir Ahmad | Rs 1,000 | 000222 · Test Bank · Due <date> · Written <date> · Bounced · Settled <date>
 open: ChequesActivity
 speech: Cheques, Bounced: 1. Cheques you got: 1, Rs 1,000. Cheques you gave: 0. Bashir Ahmad, Rs 1,000, 000222, Test Bank, Due <date>, Written <date>, Bounced, Settled <date>
 speechHidden: Cheques, Bounced: 1. Cheques you gave: 0. Bashir Ahmad, 000222, Test Bank, Due <date>, Written <date>, Bounced, Settled <date> [an amount left out]

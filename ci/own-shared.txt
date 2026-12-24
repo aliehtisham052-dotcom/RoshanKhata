@@ -1,6 +1,2 @@
 *.DottedLineTest
 *.HudhudCountedNotPaidTest
-*.HudhudDialogueTest
-*.HudhudListenTest
-*.HudhudMoneyFirstTest
-*.HudhudTalkFrameTest

@@ -5,11 +5,11 @@ figure: B-101
 line: Bill number: B-101
 line: Bill date: <date>
 line: Added on: <date>
-line: Bill total: Rs 264,000
+line: Bill total: Rs 264,000
 line: Goods
-line: 50 bags — Urea · Batch: U-01 · × Rs 3,500
-line: 10 bags — DAP · Batch: D-01 · × Rs 8,500
-line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
+line: 50 bags — Urea · Batch: U-01 · × Rs 3,500
+line: 10 bags — DAP · Batch: D-01 · × Rs 8,500
+line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
 open: BillsActivity
 speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Bill total: Rs 264,000. Goods. 50 bags — Urea, Batch: It's on the screen, times Rs 3,500. 10 bags — DAP, Batch: It's on the screen, times Rs 8,500. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>, times Rs 40.
 speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. [an amount left out]
@@ -28,7 +28,7 @@ line: Supplier: Tariq Butt
 line: Status: Sent
 line: Date: <date>
 line: Goods
-line: 20 bags — Urea × Rs 3,500
+line: 20 bags — Urea × Rs 3,500
 open: OrdersActivity
 speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea times Rs 3,500.
 speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. [an amount left out]
@@ -44,8 +44,8 @@ line: Date: <date>
 line: Added on: <date>
 line: Phone number: 0300 1234567
 line: Items
-line: 1 bag — DAP × Rs 9,000
-line: Total: Rs 9,000
+line: 1 bag — DAP × Rs 9,000
+line: Total: Rs 9,000
 open: InvoicesActivity
 speech: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. 1 bag — DAP times Rs 9,000. Total: Rs 9,000.
 speechHidden: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. [an amount left out]
@@ -61,7 +61,7 @@ line: Urea season scheme
 line: Company: Green Field Co.
 line: <date> – <date>
 line: Targets and rewards
-line: 50 bags → Rs 5,000
+line: 50 bags → Rs 5,000
 line: Bought so far: 0 bags
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
@@ -76,11 +76,11 @@ figure: B-101
 line: Bill number: B-101
 line: Bill date: <date>
 line: Added on: <date>
-line: Bill total: Rs 264,000
+line: Bill total: Rs 264,000
 line: Goods
-line: 50 bags — Urea · Batch: U-01 · × Rs 3,500
-line: 10 bags — DAP · Batch: D-01 · × Rs 8,500
-line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
+line: 50 bags — Urea · Batch: U-01 · × Rs 3,500
+line: 10 bags — DAP · Batch: D-01 · × Rs 8,500
+line: 100 packets — Paracetamol · Batch: P-01 · Expiry date: <date> · × Rs 40
 open: BillsActivity
 speech: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Bill total: Rs 264,000. Goods. 50 bags — Urea, Batch: It's on the screen, times Rs 3,500. 10 bags — DAP, Batch: It's on the screen, times Rs 8,500. 100 packets — Paracetamol, Batch: It's on the screen, Expiry date: <date>, times Rs 40.
 speechHidden: Last supplier bill, Tariq Butt: It's on the screen. Bill number: It's on the screen. Bill date: <date>. Added on: <date>. Goods. [an amount left out]
@@ -99,7 +99,7 @@ line: Supplier: Tariq Butt
 line: Status: Sent
 line: Date: <date>
 line: Goods
-line: 20 bags — Urea × Rs 3,500
+line: 20 bags — Urea × Rs 3,500
 open: OrdersActivity
 speech: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. 20 bags — Urea times Rs 3,500.
 speechHidden: Last purchase order, Tariq Butt: Sent. Order number: It's on the screen. Supplier: Tariq Butt. Status: Sent. Date: <date>. Goods. [an amount left out]
@@ -115,8 +115,8 @@ line: Date: <date>
 line: Added on: <date>
 line: Phone number: 0300 1234567
 line: Items
-line: 1 bag — DAP × Rs 9,000
-line: Total: Rs 9,000
+line: 1 bag — DAP × Rs 9,000
+line: Total: Rs 9,000
 open: InvoicesActivity
 speech: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. 1 bag — DAP times Rs 9,000. Total: Rs 9,000.
 speechHidden: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. [an amount left out]
@@ -132,7 +132,7 @@ line: Urea season scheme
 line: Company: Green Field Co.
 line: <date> – <date>
 line: Targets and rewards
-line: 50 bags → Rs 5,000
+line: 50 bags → Rs 5,000
 line: Bought so far: 0 bags
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
