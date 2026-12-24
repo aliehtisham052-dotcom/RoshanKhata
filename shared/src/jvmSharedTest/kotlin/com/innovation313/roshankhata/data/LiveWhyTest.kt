@@ -32,10 +32,10 @@ class LiveWhyTest {
 
     @Test
     fun `a code not known is shown as it is`() {
-        assertNull(LiveWhy.wordFor("round 503"))
-        assertEquals("round 503", LiveWhy.text(names, "round 503"))
-        assertNull(LiveWhy.skew("round 503"))
-        assertNull(LiveWhy.skewText(names, "round 503"))
+        assertNull(LiveWhy.wordFor("a-new-word"))
+        assertEquals("a-new-word", LiveWhy.text(names, "a-new-word"))
+        assertNull(LiveWhy.skew("a-new-word"))
+        assertNull(LiveWhy.skewText(names, "a-new-word"))
         assertNull(LiveWhy.skewText(names, "unreachable"))
     }
 

@@ -44,6 +44,12 @@ class RelayPartingTest {
         }
     }
 
+    /** Letters in no order: a message is packed before it is sealed, and one letter two million times packs to nothing. */
+    private fun unpressed(n: Int): String {
+        val r = java.util.Random(7)
+        return String(CharArray(n) { (33 + r.nextInt(90)).toChar() })
+    }
+
     private lateinit var dir: File
     private lateinit var phone: KhataDatabase
     private lateinit var pc: KhataDatabase
@@ -119,7 +125,7 @@ class RelayPartingTest {
 
     @Test fun `a record no relay can take is said, and what others sent is still read`() = runBlocking {
         repeat(2) { round(phone); round(pc) }
-        phone.khataDao().insertParty(Party(name = "Sajid", note = "x".repeat(1_100_000)))
+        phone.khataDao().insertParty(Party(name = "Sajid", note = unpressed(2_000_000)))
         pc.khataDao().insertParty(Party(name = "Naveed"))
         round(pc)
         val parcels = relay.parcels.size

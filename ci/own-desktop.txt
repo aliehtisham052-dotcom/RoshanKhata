@@ -1,5 +1,5 @@
-*.DeleteShopStopsLinksDeskTest
 *.DeskFilesUnreadTest
-*.KhataLinkDeskSwitchTest
-*.KhataLinkDeskTest
-*.PhoneSyncIncomingTest
+*.LiveSkewLineTest
+*.LiveStopWarnsTest
+*.MergeKeepsCustomerDeskTest
+*.StatusTextLiveTest

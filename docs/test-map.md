@@ -3,28 +3,28 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1680 kinds of mistake, 1027 tests and checks.
+1699 kinds of mistake, 1034 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
-105 kinds, 0 open. Run first:
+118 kinds, 0 open. Run first:
 
 - `GoldenStoriesTest` (6)
+- `ThreeDevicesHearAllTest` (6)
 - `LiveSyncReviewTest` (4)
 - `WarisTest` (4)
 - `test_relay.py` (4)
 - `LivePeersAndRoadTest` (3)
 - `PartyTypeAnswerTest` (3)
+- `SyncSkewWireTest` (3)
 - `AnrImagesOffMainTest` (2)
 - `AnrLows2OffMainTest` (2)
 - `AnrLowsOffMainTest` (2)
 - `BookMergeTwiceTest` (2)
-- `ChequeClearedTwiceSyncTest` (2)
-- `HudhudKnowledgeLifecycleTest` (2)
 
 ## Backup and restore
 
-121 kinds, 0 open. Run first:
+125 kinds, 0 open. Run first:
 
 - `BackupSealTest` (9)
 - `BackupLockDesktopTest` (4)
@@ -75,7 +75,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong days: today, month, time zone
 
-154 kinds, 4 open. Run first:
+155 kinds, 4 open. Run first:
 
 - `HudhudGoldenAnswersTest` (7)
 - `AnswerFiguresInsightsTest` (6)
@@ -143,7 +143,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Somebody sees what he may not
 
-83 kinds, 0 open. Run first:
+84 kinds, 0 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (4)
 - `OwnerDecisionsSourceTest` (4)
