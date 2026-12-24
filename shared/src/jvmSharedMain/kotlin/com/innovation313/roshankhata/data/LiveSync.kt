@@ -935,10 +935,13 @@ object LiveSync {
         return result
     }
 
-    private suspend fun SyncTx.applyIn(p: Parcel, recv: Long, sentToThem: Long, now: Long, readOf: Map<String, Long>?): Applied {
+    private suspend fun SyncTx.applyIn(sent: Parcel, recv: Long, sentToThem: Long, now: Long, readOf: Map<String, Long>?): Applied {
+        // A due day written in another time zone is taken as this device keeps it, its own rows first ([DueDays]).
+        val p = sent.copy(changes = sent.changes.map { c -> DueDays.inRow(c.table, c.row).let { if (it === c.row) c else c.copy(row = it) } })
         if (meta("book") != p.book) return Applied.Refused("another book")
         val mine = meta("device").orEmpty()
         exec("INSERT INTO sync_mute (one) VALUES (1)")
+        with(DueDays) { followIn(p.changes.mapTo(HashSet()) { it.table }) }
         val cache = HashMap<String, List<Col>>()
         var written = 0
         var conflicts = 0
@@ -1652,7 +1655,7 @@ object LiveSync {
             var moved = 0
             for (h in held) {
                 val row = (h[3] as String?)?.let { runCatching { JSONObject(it) }.getOrNull() }
-                val c = Change(h[0] as String, h[1] as String, h[2] as String, row)
+                val c = Change(h[0] as String, h[1] as String, h[2] as String, DueDays.inRow(h[0] as String, row))
                 when (tryOne(c, h[4] as String? ?: "", mine, h[5] as Long, now, cache)) {
                     is One.Wrote -> { unhold(c); moved++; wrote++ }
                     One.Skipped -> { unhold(c); moved++ }
@@ -2209,7 +2212,7 @@ object LiveSync {
                     // purpose: hashed, the two books could never match (23 Oct 2026, the review's R14).
                     if (t.keyed && u in BookSettings.ACCESS_KEYS) continue
                     d.update(u.toByteArray(Charsets.UTF_8))
-                    d.update(canonical(cols, r).toByteArray(Charsets.UTF_8))
+                    d.update(canonical(t.name, cols, r).toByteArray(Charsets.UTF_8))
                 }
                 if (page.size < FINGER_PAGE) break
                 last = page.last()[at] as String
@@ -2226,13 +2229,14 @@ object LiveSync {
      * holds it (BigDecimal): the phone's and the computer's Java may print the
      * same double differently.
      */
-    private fun canonical(cols: List<Col>, r: Array<Any?>): String = buildString {
+    private fun canonical(table: String, cols: List<Col>, r: Array<Any?>): String = buildString {
         for (i in cols.indices.sortedBy { cols[it].name }) {
             append(cols[i].name).append('=')
             append(
                 when (val v = r[i]) {
                     null -> "~"
-                    is Long -> v.toString()
+                    // A due day is each device's own midnight: the day is what must agree.
+                    is Long -> DueDays.sign(table, cols[i].name, v) ?: v.toString()
                     is Double -> if (v == Math.rint(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString()
                         else if (v.isNaN() || v.isInfinite()) v.toString() else BigDecimal(v).toPlainString()
                     is Number -> v.toString()

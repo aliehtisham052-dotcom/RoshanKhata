@@ -21,7 +21,7 @@ ask: WhenPays(ids=[])
 === WhenPays(ids=[3])
 mood: CALM
 label: Tariq Butt
-figure: Rs 164,000
+figure: Rs 164,000
 line: You will give
 line: Payment Radar is for customers only.
 openParty: 3
@@ -33,8 +33,8 @@ ask: WhenPays(ids=[3])
 === WhenPays(ids=[1, 2])
 mood: CALM
 label: Which one do you mean?
-row: party=1 | Ali Raza | Rs 17,000 | You will get
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=1 | Ali Raza | Rs 17,000 | You will get
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
 ask: WhenPays(ids=[1, 2])
 quiet: true
 

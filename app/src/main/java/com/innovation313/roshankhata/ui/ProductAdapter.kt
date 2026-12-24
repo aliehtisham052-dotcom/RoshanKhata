@@ -54,6 +54,12 @@ class ProductAdapter(
 
         val onHand = s.onHand
         when {
+            s.isService -> {
+                // Work is on no shelf: said as what it is, not as goods nobody has traded.
+                holder.tvStock.text = ctx.getString(R.string.tool_services)
+                holder.tvStock.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
+            }
+
             s.isUntouched -> {
                 // Never bought, never sold. "0" would be a claim about stock;
                 // this is a product nobody has traded yet.
@@ -93,6 +99,8 @@ class ProductAdapter(
             Format.qty(s.boughtQty + s.returnedQty, s.boughtUnit),
             Format.qty(s.soldQty, s.soldUnit)
         )
+
+        holder.tvMoved.visibility = if (s.isService) View.GONE else View.VISIBLE
 
         // Where it is kept ("Rack 3, store room"), under the figures; nothing when no note was written.
         holder.tvPlace.text = row.place

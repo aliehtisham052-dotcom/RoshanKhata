@@ -10,7 +10,7 @@ ask: Both(first=Figure(kind=TO_GET), second=Count(thing=CUSTOMERS, window=null))
 
 === Both(first=Figure(kind=SALES_TODAY), second=Drawer)
 mood: CALM
-line: Your sales today: Rs 200
+line: Your sales today: Rs 200
 line: Bills you made today: 1
 line: The shop's whole sale is for the owner or a manager.
 line: Should be in drawer

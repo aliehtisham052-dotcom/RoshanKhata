@@ -169,7 +169,7 @@ P066	Sab se zyada kis ko dena hai?	Figure:TO_GIVE|Status:BILLS
 P067	Company ka kitna dena hai?	Figure:TO_GIVE|Status:BILLS
 P068	Maal wale ko kitna dena hai?	Figure:TO_GIVE|Status:BILLS
 P069	Mera qarz kitna hai?	Figure:TO_GIVE|Status:BILLS
-P070	Kis ki payment late ho gayi?	Figure:TO_GIVE|Status:BILLS
+P070	Kis ki payment late ho gayi?	Figure:NOT_PAID
 P071	Is mahine kitna faida hua?	Figure:PROFIT_MONTH|Period:PROFIT|Cashbook|Status:BOOK
 P072	Munafa kitna hai?	Figure:PROFIT_MONTH|Period:PROFIT|Cashbook|Status:BOOK
 P073	Nuqsan to nahi hua?	Figure:PROFIT_MONTH|Period:PROFIT|Cashbook|Status:BOOK

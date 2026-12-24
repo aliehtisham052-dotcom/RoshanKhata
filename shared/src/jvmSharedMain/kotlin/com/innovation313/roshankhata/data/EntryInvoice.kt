@@ -24,10 +24,15 @@ import java.math.RoundingMode
  */
 object EntryInvoice {
 
-    fun rows(entry: LedgerEntry, items: List<EntryItem>): List<InvoiceItem> {
+    /** The batches this sale was tagged to, by bill line: what [rows] writes on the invoice's lines. */
+    suspend fun batches(dao: KhataDao, entry: LedgerEntry, items: List<EntryItem>): Map<Long, String> =
+        (items.map { it.billItemId } + entry.billItemId).filterNotNull().distinct()
+            .mapNotNull { id -> dao.getBillItem(id)?.batchNumber?.trim()?.takeIf { it.isNotEmpty() }?.let { id to it } }.toMap()
+
+    fun rows(entry: LedgerEntry, items: List<EntryItem>, batches: Map<Long, String> = emptyMap()): List<InvoiceItem> {
         val lines = items.sortedWith(compareBy({ it.lineNo }, { it.id }))
             .filter { !it.itemName.isNullOrBlank() || it.rate != null }
-        if (lines.isEmpty()) return listOf(single(entry))
+        if (lines.isEmpty()) return listOf(single(entry).copy(batchNumber = batches[entry.billItemId]))
 
         val unpriced = lines.filter { !it.isBonus && it.rate == null }
         val pricedTotal = lines.filter { !it.isBonus && it.rate != null }
@@ -44,7 +49,7 @@ object EntryInvoice {
                 unpriced.size == 1 && leftover.signum() > 0 -> divide(leftover, q)
                 else -> 0.0
             }
-            InvoiceItem(invoiceId = 0, itemName = l.itemName.orEmpty().trim(), quantity = q, unit = l.unit, rate = rate)
+            InvoiceItem(invoiceId = 0, itemName = l.itemName.orEmpty().trim(), quantity = q, unit = l.unit, rate = rate, batchNumber = batches[l.billItemId])
         }
     }
 

@@ -59,6 +59,7 @@ import com.innovation313.roshankhata.data.PaymentMethod
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.data.SaleMath
 import com.innovation313.roshankhata.data.ScaleCode
+import com.innovation313.roshankhata.data.ShopTool
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
@@ -116,7 +117,12 @@ fun CounterSaleScreen(
      * Whether the payment step is open, held by the host so its Back can close the step before it asks to leave the ticket
      * (RK-218); null: the screen keeps it itself, through a rotation too.
      */
-    payStep: MutableState<Boolean>? = null
+    payStep: MutableState<Boolean>? = null,
+    /** The trades' tools this shop shows ([com.innovation313.roshankhata.data.ShopTools], schema 47): serial boxes on a line, who sold it. */
+    tools: Set<ShopTool> = emptySet(),
+    sellers: List<com.innovation313.roshankhata.data.KhataDao.StaffName> = emptyList(),
+    /** The camera, for a piece's number: what it reads joins the line's numbers. */
+    onScanSerial: ((CounterDraft.Line) -> Unit)? = null
 ) {
     val c = LocalRoshanColors.current
     val ownStep = rememberSaveable { mutableStateOf(false) }
@@ -181,7 +187,7 @@ fun CounterSaleScreen(
                                 if (under.isNotEmpty()) Text(under.dotted(), color = c.textMuted, fontSize = 12.sp)
                             }
                             // The price it will ring up at (RK-218): one with only a credit price showed none here.
-                            CounterDraft.priceOf(p, draft.hasParty)?.let {
+                            CounterDraft.priceOf(p, draft.hasParty, draft.tier)?.let {
                                 Text(Format.money(it), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -199,7 +205,7 @@ fun CounterSaleScreen(
             if (grid) {
                 ItemGrid(
                     products, onHand, onTicket = { id -> draft.lines.filter { it.productId == id }.sumOf { it.baseQty } },
-                    hasParty = draft.hasParty, onPick = { ring(it) }, modifier = Modifier.fillMaxWidth().weight(1f)
+                    hasParty = draft.hasParty, tier = draft.tier, onPick = { ring(it) }, modifier = Modifier.fillMaxWidth().weight(1f)
                 )
             } else if (draft.lines.isEmpty()) {
                 // An empty till says how the counter is used (24 Oct 2026, the owner could not tell).
@@ -221,7 +227,7 @@ fun CounterSaleScreen(
                                         line.taxRate?.takeIf { it > 0.0 }?.let { Text(word(W.pos_tax) + ": " + Calc.trim(it), color = c.textMuted, fontSize = 12.sp) }
                                         // A product also sold by the pack (schema 36): the line switches between the two.
                                         if (line.canSwitchUnit) {
-                                            TextButton(onClick = { line.product?.let { line.switchUnit(draft.unitRate(it)) } }) {
+                                            TextButton(onClick = { line.product?.let { line.switchUnit(draft.unitRate(it), draft.tier) } }) {
                                                 Text(word(W.pos_sell_by, line.otherUnit.orEmpty()), color = c.brandGreenText, fontSize = 13.sp)
                                             }
                                         }
@@ -237,6 +243,8 @@ fun CounterSaleScreen(
                                 CalcField(line.rate, { line.rate = it }, Modifier.weight(1f), label = word(W.pos_col_rate))
                             }
                             CalcField(line.discount, { line.discount = it }, Modifier.fillMaxWidth(), label = word(W.pos_discount))
+                            // The piece's own number and its warranty; a line that has one shows it whatever the switch says.
+                            if (line.serials.isNotBlank() || (ShopTool.SERIALS in tools && line.product?.isService != true)) SerialBoxes(line, onScanSerial?.let { scan -> { scan(line) } })
                         }
                     }
                 }
@@ -293,7 +301,7 @@ fun CounterSaleScreen(
                     Column(Modifier.fillMaxWidth().heightIn(max = 300.dp).background(c.surface, RoundedCornerShape(12.dp)).verticalScroll(rememberScrollState())) {
                         if (shown.isEmpty() && needle.isNotEmpty()) Text(word(W.no_matching_parties), Modifier.padding(14.dp), color = c.textMuted, fontSize = 14.sp)
                         shown.forEachIndexed { i, p ->
-                            Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.setParty(p.id, p.name); choosingParty = false }.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.setParty(p.id, p.name, p.priceTier); choosingParty = false }.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                 Text(Format.name(p.name), Modifier.fillMaxWidth(), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 // A settled account says nothing; one that owes says how much and which way it runs, in the
                                 // khata's words and colour (RK-009: "- Rs 5,000" read as the shop owing him).
@@ -304,6 +312,9 @@ fun CounterSaleScreen(
                         }
                     }
                 }
+                draft.tier?.let { t -> Text(word(W.party_price_list) + ": " + word(tierWord(t)), color = c.inkSoft, fontSize = 13.sp) }
+                JobOnTicket(draft)
+                if (ShopTool.COMMISSION in tools) SellerPick(draft, sellers)
                 // Loyalty (21 Oct 2026): the customer's points, and spending them on this ticket.
                 val rule = draft.loyalty
                 if (draft.hasParty && rule != null) {
@@ -367,12 +378,12 @@ fun CounterSaleScreen(
                 Row(Modifier.fillMaxWidth().evenLine(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Half the row each, the words allowed two lines: in Urdu or Sindhi on a small phone the
                     // second button was pushed off the edge (21 Oct 2026).
-                    OutlinedButton(onClick = { draft.payRestInCash() }, enabled = draft.remaining > com.innovation313.roshankhata.data.Money.halfCoin, modifier = Modifier.weight(1f).evenButton().testTag("posAllCash")) { Text(word(W.pos_pay_full_cash), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    OutlinedButton(onClick = { draft.payRestInCash() }, enabled = draft.toCollect > com.innovation313.roshankhata.data.Money.halfCoin, modifier = Modifier.weight(1f).evenButton().testTag("posAllCash")) { Text(word(W.pos_pay_full_cash), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                     OutlinedButton(onClick = { draft.addPayment(PaymentMethod.CASH) }, modifier = Modifier.weight(1f).evenButton()) { Text(word(W.pos_add_payment), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 }
                 val rest = draft.remaining
                 // When the rest will be paid, as a khata entry asks (24 Oct 2026): it becomes the customer's promised day.
-                if (rest > com.innovation313.roshankhata.data.Money.halfCoin && draft.hasParty && onChooseDue != null) {
+                if (draft.toCollect > com.innovation313.roshankhata.data.Money.halfCoin && draft.hasParty && onChooseDue != null) {
                     TextButton(onClick = onChooseDue, modifier = Modifier.testTag("posDue")) {
                         Text(draft.due?.let { word(W.entry_due_set, Format.dateOnly(it)) } ?: word(W.entry_due_none), color = c.brandGreenText, fontSize = 14.sp)
                     }
@@ -443,4 +454,6 @@ fun problemWord(p: SaleMath.Problem): String = when (p) {
     SaleMath.Problem.UNREADABLE_DISCOUNT -> W.pos_err_discount_unread
     SaleMath.Problem.BAD_TAX -> W.pos_err_tax
     SaleMath.Problem.UNREADABLE_PAYMENT -> W.pos_err_payment_unread
+    SaleMath.Problem.SERIALS_OVER -> W.pos_err_serials_over
+    SaleMath.Problem.SERIAL_TWICE -> W.pos_err_serial_twice
 }

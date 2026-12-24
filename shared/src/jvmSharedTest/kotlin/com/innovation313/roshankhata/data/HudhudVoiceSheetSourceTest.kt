@@ -280,7 +280,7 @@ class HudhudVoiceSheetSourceTest {
     }
 
     @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {
-        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("cut(res)"))
+        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("read(assets, p, low)"))
         assertTrue(puppet.contains("catch (e: OutOfMemoryError)"))
         val moves = puppet.substringAfter("private fun moves(): Boolean =").substringBefore("\n")
         for (w in listOf("isAttachedToWindow", "isShown", "windowVisibility == VISIBLE", "Motion.enabled(context)")) assertTrue(w, moves.contains(w))
@@ -292,13 +292,12 @@ class HudhudVoiceSheetSourceTest {
         for (id in listOf("hudPuppet", "tvHudName", "hudGround", "hudShadow")) assertTrue(id, element(layout, id).contains("android:importantForAccessibility=\"no\""))
     }
 
-    @Test fun `the six old drawings are the computer's alone, and the phone has his parts`() {
+    @Test fun `the phone and the computer show the same pictures, and no other drawing of him is left`() {
         val res = File(app, "res")
-        val six = listOf("idle", "listening", "thinking", "talking", "happy", "alert")
-        for (d in res.listFiles().orEmpty()) for (p in six) assertFalse("${d.name}/hudhud_$p", File(d, "hudhud_$p.webp").exists())
-        val desk = listOf("../desktop/src/main/resources/bird", "desktop/src/main/resources/bird").map(::File).first { it.isDirectory }
-        for (p in six) assertTrue(p, File(desk, "hudhud_$p.webp").isFile)
-        assertTrue(File(res, "drawable-nodpi/hudhud_parts.webp").length() in 1..60_000)
+        for (d in res.listFiles().orEmpty()) for (f in d.list().orEmpty()) assertFalse("${d.name}/$f", f.startsWith("hudhud_") && f.endsWith(".webp") && f != "hudhud_face.webp")
+        assertFalse(listOf("../desktop/src/main/resources/bird", "desktop/src/main/resources/bird").map(::File).any { it.isDirectory })
+        val desk = listOf("../desktop/build.gradle.kts", "desktop/build.gradle.kts").map(::File).first { it.isFile }.readText()
+        assertTrue(desk.contains("bird/*.webp"))
     }
 
     @Test fun `nothing waits for a call that does not sound`() {

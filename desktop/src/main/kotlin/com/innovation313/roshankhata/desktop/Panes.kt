@@ -90,6 +90,8 @@ enum class Section(val word: String, val icon: String, val tile: String, val gro
     EXPIRY(W.tile_expiry, "ic_tile_expiring", "tile_stock_bg", Group.SALES),
     STOCK(W.inspector_title, "ic_register_stock", "tile_backup_bg", Group.SALES, ink = "fi_teal_b"),
     ORDERS(W.po_title, "ic_truck", "tile_bills_bg", Group.SALES, ink = "fi_gold_b"),
+    // Work taken in, for the trades that mend and stitch (schema 47): TradeKit.shows hides it from the others.
+    JOBS(W.tool_jobs, "ic_tile_jobs", "tile_stock_bg", Group.SALES),
     // Documents since 29 Oct 2026 (schema 40): the invoice and the four documents before it, under the invoice tile.
     INVOICES(W.documents_title, "ic_tile_invoice", "tile_invoice_bg", Group.SALES),
     REPORT(W.ledger_report_title, "ic_list_all", "tile_khata_bg", Group.REPORTS, ink = "fi_green_b"),

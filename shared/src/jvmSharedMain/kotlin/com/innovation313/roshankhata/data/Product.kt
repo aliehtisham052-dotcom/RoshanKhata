@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -219,6 +220,13 @@ data class Product(
      * them. Not a secret: a helper's copy carries them. Null on every product written before the column.
      */
     val otherNames: String? = null,
+    /** Work, not goods (schema 47): stitching, a repair, a haircut. It is sold as any product is and never counted as stock ([Stock.of]). */
+    @ColumnInfo(defaultValue = "0") val isService: Boolean = false,
+    /** What a wholesale and a dealer customer pay per [defaultUnit] ([PriceTier], schema 47). Null: the ordinary price. */
+    val wholesalePrice: Double? = null,
+    val dealerPrice: Double? = null,
+    /** How many months the shop stands behind a piece it sells (schema 47); null or 0 = no warranty. */
+    val warrantyMonths: Int? = null,
     /** This row's identity across devices and backups (schema 38, live sync). */
     val uid: String? = Uid.next()
 )

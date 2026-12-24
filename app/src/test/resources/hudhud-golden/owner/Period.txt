@@ -1,7 +1,7 @@
 === Period(measure=SALES, window=TODAY)
 mood: GOOD
 label: Today's sale
-figure: Rs 13,200
+figure: Rs 13,200
 open: SalesReportActivity
 openExtras: sales_report_period=TODAY
 money: true
@@ -21,7 +21,7 @@ ask: Period(measure=SALES, window=YESTERDAY)
 === Period(measure=SALES, window=THIS_WEEK)
 mood: GOOD
 label: This week's sale
-figure: Rs 13,200
+figure: Rs 13,200
 open: SalesReportActivity
 openExtras: sales_report_period=WEEK
 money: true
@@ -41,7 +41,7 @@ ask: Period(measure=SALES, window=LAST_WEEK)
 === Period(measure=SALES, window=THIS_MONTH)
 mood: GOOD
 label: This month's sale
-figure: Rs 13,200
+figure: Rs 13,200
 open: SalesReportActivity
 openExtras: sales_report_period=MONTH
 money: true
@@ -61,7 +61,7 @@ ask: Period(measure=SALES, window=LAST_MONTH)
 === Period(measure=SALES, window=LAST_6_MONTHS)
 mood: GOOD
 label: Last 6 months' sale
-figure: Rs 21,200
+figure: Rs 21,200
 open: SalesReportActivity
 openExtras: sales_report_first_day=<millis>, sales_report_last_day=<millis>
 money: true
@@ -71,7 +71,7 @@ ask: Period(measure=SALES, window=LAST_6_MONTHS)
 === Period(measure=SALES, window=ALL_TIME)
 mood: GOOD
 label: All-time sale
-figure: Rs 21,200
+figure: Rs 21,200
 open: SalesReportActivity
 openExtras: sales_report_first_day=<millis>, sales_report_last_day=<millis>
 money: true
@@ -81,7 +81,7 @@ ask: Period(measure=SALES, window=ALL_TIME)
 === Period(measure=PROFIT, window=TODAY)
 mood: GOOD
 label: Today's profit
-figure: Rs 1,030
+figure: Rs 1,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 money: true
 speech: Today's profit: Rs 1,030. Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
@@ -99,7 +99,7 @@ ask: Period(measure=PROFIT, window=YESTERDAY)
 === Period(measure=PROFIT, window=THIS_WEEK)
 mood: GOOD
 label: This week's profit
-figure: Rs 1,030
+figure: Rs 1,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 money: true
 speech: This week's profit: Rs 1,030. Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
@@ -117,7 +117,7 @@ ask: Period(measure=PROFIT, window=LAST_WEEK)
 === Period(measure=PROFIT, window=THIS_MONTH)
 mood: GOOD
 label: This month's profit
-figure: Rs 1,030
+figure: Rs 1,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 open: InsightsActivity
 money: true
@@ -137,7 +137,7 @@ ask: Period(measure=PROFIT, window=LAST_MONTH)
 === Period(measure=PROFIT, window=LAST_6_MONTHS)
 mood: GOOD
 label: Last 6 months' profit
-figure: Rs 2,030
+figure: Rs 2,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 money: true
 speech: Last 6 months' profit: Rs 2,030. Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
@@ -147,7 +147,7 @@ ask: Period(measure=PROFIT, window=LAST_6_MONTHS)
 === Period(measure=PROFIT, window=ALL_TIME)
 mood: GOOD
 label: All-time profit
-figure: Rs 2,030
+figure: Rs 2,030
 line: Worked out from 99% of the sales this month. The rest has no product name or no purchase price.
 money: true
 speech: All-time profit: Rs 2,030. Worked out from 99% of the sales this month. The rest has no product name or no purchase price.

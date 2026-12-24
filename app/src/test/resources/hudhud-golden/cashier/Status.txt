@@ -66,10 +66,10 @@ ask: Status(of=STAFF, cheques=null)
 mood: CALM
 label: Invoices with money still due
 figure: 1
-row: party=0 | Ali Raza | - | INV-000001 · <weekday> | open=InvoicesActivity
+row: party=0 | Ali Raza | - | INV-000001 · <date> | open=InvoicesActivity
 open: InvoicesActivity
-speech: Invoices with money still due: 1. Ali Raza, INV-000001, <weekday>.
-speechHidden: Invoices with money still due: 1. Ali Raza, INV-000001, <weekday>.
+speech: Invoices with money still due: 1. Ali Raza, INV-000001, <date>
+speechHidden: Invoices with money still due: 1. Ali Raza, INV-000001, <date>
 ask: Status(of=INVOICES, cheques=null)
 
 === Status(of=CHEQUES, cheques=PENDING)

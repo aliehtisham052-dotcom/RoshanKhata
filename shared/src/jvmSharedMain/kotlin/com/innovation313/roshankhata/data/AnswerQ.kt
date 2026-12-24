@@ -60,7 +60,8 @@ object AnswerQ {
         val bought = dao.customersWhoBought(g.id, from, to).firstOrNull { it.id == p.id }
         if (bought == null || bought.lastActivity <= 0L) return none()
         // The rate the entry form hints for him (any rate type): only a real, priced sale counts.
-        val rate = dao.lastSaleRate(p.id, g.id)
+        // The rate of the sale told, not of a newer one outside the days asked (R8c-18).
+        val rate = dao.lastSaleRate(p.id, g.id, before = to)
         return AnswerCard(Mood.CALM, label = label, figure = Format.dateOnly(bought.lastActivity),
             lines = listOfNotNull(c.getString(W.hudhud_l_took_last),
                 rate?.let { AnswerFacts.line(c, W.hudhud_l_price, perUnit(it.rate, it.unit)) }),

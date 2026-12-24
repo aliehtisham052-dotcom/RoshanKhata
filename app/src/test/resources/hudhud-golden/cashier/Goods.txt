@@ -1,8 +1,8 @@
 === Goods(ids=[1], facet=OVERVIEW, window=null)
 mood: CALM
 label: Urea
-line: Cash price: Rs 4,000 / bag
-line: Credit price: Rs 4,200 / bag
+line: Cash price: Rs 4,000 / bag
+line: Credit price: Rs 4,200 / bag
 line: In stock: 47 bags
 open: ProductsActivity
 money: true
@@ -13,9 +13,9 @@ ask: Goods(ids=[1], facet=OVERVIEW, window=null)
 === Goods(ids=[1], facet=PRICE, window=null)
 mood: CALM
 label: Urea
-figure: Rs 4,000 / bag
-line: Cash price: Rs 4,000 / bag
-line: Credit price: Rs 4,200 / bag
+figure: Rs 4,000 / bag
+line: Cash price: Rs 4,000 / bag
+line: Credit price: Rs 4,200 / bag
 open: ProductsActivity
 money: true
 speech: Urea: Rs 4,000 / bag. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag.
@@ -258,7 +258,7 @@ ask: Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 === Goods(ids=[3], facet=OVERVIEW, window=null)
 mood: CALM
 label: Paracetamol
-line: Cash price: Rs 50 / packet
+line: Cash price: Rs 50 / packet
 line: In stock: 96 packets
 open: ProductsActivity
 money: true
@@ -269,8 +269,8 @@ ask: Goods(ids=[3], facet=OVERVIEW, window=null)
 === Goods(ids=[3], facet=PRICE, window=null)
 mood: CALM
 label: Paracetamol
-figure: Rs 50 / packet
-line: Cash price: Rs 50 / packet
+figure: Rs 50 / packet
+line: Cash price: Rs 50 / packet
 open: ProductsActivity
 money: true
 speech: Paracetamol: Rs 50 / packet. Cash price: Rs 50 / packet.
@@ -418,7 +418,7 @@ ask: Goods(ids=[3], facet=SCHEME, window=null)
 === Goods(ids=[2], facet=OVERVIEW, window=null)
 mood: CALM
 label: DAP
-line: Cash price: Rs 9,000 / bag
+line: Cash price: Rs 9,000 / bag
 line: In stock: 9 bags
 open: ProductsActivity
 money: true
@@ -429,8 +429,8 @@ ask: Goods(ids=[2], facet=OVERVIEW, window=null)
 === Goods(ids=[2], facet=PRICE, window=null)
 mood: CALM
 label: DAP
-figure: Rs 9,000 / bag
-line: Cash price: Rs 9,000 / bag
+figure: Rs 9,000 / bag
+line: Cash price: Rs 9,000 / bag
 open: ProductsActivity
 money: true
 speech: DAP: Rs 9,000 / bag. Cash price: Rs 9,000 / bag.
@@ -455,8 +455,8 @@ ask: Goods(ids=[2], facet=SUPPLIERS, window=null)
 === Goods(ids=[1, 2], facet=PRICE, window=null)
 mood: CALM
 label: Cash price
-row: party=0 | Urea | Rs 4,000 / bag | Green Field Co. | open=ProductsActivity | ask=Goods(ids=[1], facet=PRICE, window=null)
-row: party=0 | DAP | Rs 9,000 / bag | Kisan Co. | open=ProductsActivity | ask=Goods(ids=[2], facet=PRICE, window=null)
+row: party=0 | Urea | Rs 4,000 / bag | Green Field Co. | open=ProductsActivity | ask=Goods(ids=[1], facet=PRICE, window=null)
+row: party=0 | DAP | Rs 9,000 / bag | Kisan Co. | open=ProductsActivity | ask=Goods(ids=[2], facet=PRICE, window=null)
 open: ProductsActivity
 speech: Cash price. Urea, Rs 4,000 / bag, Green Field Co. DAP, Rs 9,000 / bag, Kisan Co.
 speechHidden: Cash price. Urea, Green Field Co. DAP, Kisan Co. [an amount left out]

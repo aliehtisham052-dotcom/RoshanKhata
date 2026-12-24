@@ -55,6 +55,8 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
     var limit by rememberSaveable { mutableStateOf(existing?.creditLimit?.let { Calc.trim(it) }.orEmpty()) }
     // The owner's private note (schema 43), on an existing party, as the phone's Edit details has it.
     var note by rememberSaveable { mutableStateOf(existing?.note.orEmpty()) }
+    // The price list he buys at (schema 47): a price's own right.
+    var tier by rememberSaveable { mutableStateOf(existing?.priceTier) }
     var photo by rememberSaveable { mutableStateOf(existing?.photoPath) }
     // A face chosen here is only held; it is copied in on Save (RK-230: it was written over the old one at once, so
     // Cancel left the wrong face, and Remove photo left the picture on the disk).
@@ -75,7 +77,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
     val phoneRefused = phone.trim() != existing?.phone?.trim().orEmpty() && !looksLikePhone(phone)
     val similar = index?.match(name.trim(), phone.trim().ifEmpty { null })
     // In a dialog, Esc and the ✕ ask first once anything differs from how the form opened (17 Nov 2026, audit L005).
-    fun formNow(): List<Any?> = listOf(name, phone, father, village, customer, limit, note, photo, photoSource)
+    fun formNow(): List<Any?> = listOf(name, phone, father, village, customer, limit, note, photo, photoSource, tier)
     val opened = rememberOpened(formNow())
     FormTyped { typedSince(opened, formNow()) }
 
@@ -128,6 +130,15 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
             }
             Text(word(W.photo_privacy_note_pc), color = c.textMuted, fontSize = 11.sp)
         }
+        if (customer && (tier != null || com.innovation313.roshankhata.data.ShopTool.TIERS in LocalTrade.current.tools)) {
+            val may = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)
+            Text(word(W.party_price_list), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            WrapRow(Modifier.fillMaxWidth()) {
+                (listOf<String?>(null) + com.innovation313.roshankhata.data.PriceTier.ALL).forEach { t ->
+                    FluentPill(word(com.innovation313.roshankhata.screens.tierWord(t)), com.innovation313.roshankhata.data.PriceTier.of(tier) == t) { if (may) tier = t }
+                }
+            }
+        }
         if (existing != null) {
             FluentField(limit, { limit = it }, Modifier.fillMaxWidth(), label = word(W.credit_limit), placeholder = word(W.credit_limit_hint),
                 // Below nought the box says itself (its sum line, in red); words that are no figure are an error, not a grey hint (RK-237).
@@ -151,7 +162,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                 val base = existing ?: Party(name = name.trim(), isCustomer = customer)
                 val party = base.copy(
                     name = name.trim(), phone = typed(phone), fatherName = typed(father), village = typed(village),
-                    isCustomer = customer,
+                    isCustomer = customer, priceTier = tier,
                     photoPath = if (existing == null) null else photo,
                     // A cleared limit is "no limit", never zero.
                     creditLimit = if (existing == null) null else (limitRead as? Calc.Limit.Set)?.value,

@@ -60,7 +60,7 @@ object SyncSchema {
         // sourceDocId (schema 40) points at an older row of the same table, as a product variant's parentId does.
         Table("invoices", fks = mapOf("sourceEntryId" to "transactions", "sourceDocId" to "invoices")),
         Table("invoice_items", fks = mapOf("invoiceId" to "invoices")),
-        Table("sales", fks = mapOf("partyId" to "parties", "ledgerEntryId" to "transactions", "invoiceId" to "invoices")),
+        Table("sales", fks = mapOf("partyId" to "parties", "ledgerEntryId" to "transactions", "invoiceId" to "invoices", "soldBy" to "staff", "jobAdvanceId" to "transactions")),
         Table("sale_items", fks = mapOf("saleId" to "sales", "productId" to "products", "billItemId" to "bill_items")),
         Table("sale_payments", fks = mapOf("saleId" to "sales", "ledgerEntryId" to "transactions", "cashEntryId" to "cashbook")),
         Table(

@@ -13,7 +13,7 @@ mood: CALM
 label: Urea · Cheapest supplier
 figure: Tariq Butt
 line: Each supplier's last rate in the last 180 days, same unit only.
-row: party=0 | Tariq Butt | Rs 3,500 | bag · <date>
+row: party=0 | Tariq Butt | Rs 3,500 | bag · <date>
 open: SupplierRatesActivity
 money: true
 speech: Urea, Cheapest supplier: Tariq Butt. Each supplier's last rate in the last 180 days, same unit only. Tariq Butt, Rs 3,500, bag, <date>

@@ -55,6 +55,8 @@ class BinnedPartyFiguresRuleTest {
 
     /** Queries over transactions that rightly do not ask it, by reason. A new query over transactions goes in one or the other. */
     private val exempt = mapOf(
+        // A job card's own advance, as its customer's entry has it (schema 47): one row by its id, no figure of the shop.
+        "observeJobs" to "own", "jobAdvance" to "own",
         // one party's or one entry's own rows: a binned party's page is not open, the bin reads his worth on purpose (F06)
         "ledgerPointsOf" to "own", "seasonLinesOf" to "own", "observeEntries" to "own", "sameDayTwin" to "own",
         "newestGaveNumber" to "own", "entryOwner" to "own", "getEntry" to "own", "lastSaleRate" to "own", "lastSaleWithItems" to "own",
@@ -67,6 +69,8 @@ class BinnedPartyFiguresRuleTest {
         "customerMoneyRows" to "own",
         // BC-2904: the question at a type change, of the one man whose page is open
         "givenBeforeTypeChange" to "own", "moneyBackBefore" to "own",
+        // R8b-05, R8b-20 (24 Dec 2026): one man's own rows; and only which rows carry goods, never a sum (the rows come from the day book, which asks it)
+        "moneyEntryIds" to "own", "gotEntriesWithGoodsBetween" to "own",
         // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
         "totalEntryCount" to "book", "binnedEntryUids" to "book", "emptiedPartyUids" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
         "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",
@@ -131,6 +135,10 @@ class BinnedPartyFiguresRuleTest {
 
     /** Queries over sales / sale_returns that rightly count a binned customer's tickets, by reason. */
     private val ticketExempt = mapOf(
+        // Schema 47: the job cards are held tickets; a card's own advance; which piece went to whom is told even of a customer in the bin
+        // (the phone still comes back under warranty); the rest count rows or numbers, no money.
+        "observeJobs" to "held", "highestJobNumber" to "book", "jobAdvance" to "own", "soldSerialLines" to "own", "returnedSerialLines" to "own",
+        "serialsBackOf" to "own", "observeCommissionSources" to "book", "toolsUsed" to "book",
         // one ticket's, one return's or one customer's own rows (postedTicketsOf is the guard that keeps him out of the bin)
         "postedTicketsOf" to "own", "dealingsSinceImport" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
         "returnedOfSale" to "own", "returnedTotalOfSale" to "own", "returnsOfSale" to "own", "doneSaleFromHeld" to "own",
@@ -267,7 +275,7 @@ class BinnedPartyFiguresRuleTest {
     /** Queries over supplier_bills that rightly count a binned supplier's bills, by reason. A new one goes in one list or the other. */
     private val billExempt = mapOf(
         // one bill's own row, or the bill just written
-        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own", "ledgerPointsOf" to "own", "billEntryIdsOf" to "own",
+        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own", "ledgerPointsOf" to "own", "billEntryIdsOf" to "own", "moneyEntryIds" to "own",
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
         "batchRowsOnce" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",

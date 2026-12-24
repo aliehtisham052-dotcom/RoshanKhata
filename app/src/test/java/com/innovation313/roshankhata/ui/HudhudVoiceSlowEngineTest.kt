@@ -174,6 +174,24 @@ class HudhudVoiceSlowEngineTest {
     }
 
     @Test
+    fun `an engine let go while it was starting does not answer for the next one`() {
+        val voice = HudhudVoice(context)
+        voice.plan { }
+        val first = made.last()
+        voice.shutdown()
+        var answered = false
+        voice.plan { answered = true }
+        assertEquals("a second engine was not made", 2, made.size)
+        // The first one's answer comes late: the second is not up yet, so nobody is answered.
+        first.init.onInit(TextToSpeech.SUCCESS)
+        until(2_000) { false }
+        assertFalse("the engine still starting was taken for ready", answered)
+        engineUp()
+        assertTrue("the engine that is up gave no plan", until { answered })
+        voice.shutdown()
+    }
+
+    @Test
     fun `the payment voice speaks without holding the main thread`() {
         val speaker = PaymentSpeaker(context)
         speaker.announce(PaymentVoice.Voice.APP) { "Rs 500 received" }

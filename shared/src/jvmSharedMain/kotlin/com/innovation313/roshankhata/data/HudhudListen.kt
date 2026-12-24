@@ -353,6 +353,16 @@ object HudhudListen {
         else -> Reopen.YES
     }
 
+    /**
+     * MIC-8 (b), the owner's yes of 24 Dec 2026 (BC-3800): whether he says "Kaunsa?" aloud over a choice of names and then
+     * listens once. A choice card is otherwise written only, so a question asked by voice stopped there with the microphone
+     * closed. Only when the card waits for a name ([choice]), the question came by voice ([byVoice]) inside a conversation that
+     * speaks ([conversing]: voice answers on, his own ears), never over a guess ([guessed]), never a second time in a row
+     * ([askedBefore]), and not under a screen reader ([reader]: it reads the names into the open microphone).
+     */
+    fun asksWhichAloud(choice: Boolean, byVoice: Boolean, conversing: Boolean, guessed: Boolean, askedBefore: Boolean, reader: Boolean): Boolean =
+        choice && byVoice && conversing && !guessed && !askedBefore && !reader
+
     /** How long after his voice went quiet the conversation listens again: a breath, and never inside [MIN_GAP_MS]. */
     fun reopenDelay(now: Long, lastClosedAt: Long): Long = maxOf(LISTEN_AGAIN_MS, gapWait(now, lastClosedAt))
 

@@ -540,7 +540,12 @@ fun HudhudPanel(
         scope.launch {
             if (!bookRead) bookRead = readBook()
             if (!bookRead) {
+                // The old answer's lines and choices do not stay under the failure (R8c-28).
                 card = AnswerBook.failed(env)
+                waiting = false
+                shownAsk = null
+                lead = null
+                tail = null
                 busy = false
                 return@launch
             }
@@ -586,7 +591,7 @@ fun HudhudPanel(
                     runCatching { HudhudAliasRead.cardAfter(tap, read.heard, names, products, staff, aliases, now) }.getOrNull()
                 }
                 // What the talk is about now, so "uska number?" carries on (the phone's own rule).
-                talk = HudhudReply.after(state, q, answer.reverent, System.currentTimeMillis(), sig, frame)
+                talk = HudhudReply.after(state, q, answer.reverent, System.currentTimeMillis(), sig, frame, answer.figure)
                 // The guide is no answer to show again: "dobara" after it is still the guide.
                 if (answer.voice == null && !frame.replaces) lastReal.keep(answer, bookNow(), whoNow())
                 PanelAnswer(HudhudDeskEnv.forDesk(answer, env.words), next, q, read.taken, question, shown.lead, shown.tail)
@@ -677,7 +682,7 @@ fun HudhudPanel(
         },
         footer = { FluentButton(word(W.hudhud_send), { send() }, kind = ButtonKind.ACCENT, enabled = !busy && input.isNotBlank()) }
     ) {
-        HudhudAvatar(busy, card)
+        HudhudAvatar(busy, card, shownAsk)
         asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
         takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
         // The reply plan's lines (HudhudReply): over and under the card, never inside it.
