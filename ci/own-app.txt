@@ -1,0 +1,6 @@
+*.AutomationNoticeRulesTest
+*.EveryScreenHasAGateDecisionTest
+*.PhoneEntryAndHomeSourceTest
+*.PremiumLookTest
+*.ReviewR4SourceTest
+*.SwitchKeepsPaymentAndHeirNoticesTest

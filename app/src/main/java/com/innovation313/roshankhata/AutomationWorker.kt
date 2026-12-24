@@ -110,7 +110,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
             val now = System.currentTimeMillis()
             val dayStart = com.innovation313.roshankhata.data.DayMath.startOfDay(now)
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            val dailyIds = Automations.Kind.values().filter { !it.monthly }.map { ID_BASE + it.ordinal }
+            val dailyIds = Automations.Kind.values().filter { !it.monthly }.map { ID_BASE + it.ordinal } + ID_ROUTINE
             nm.activeNotifications.filter { it.id in dailyIds && it.postTime < dayStart }.forEach { nm.cancel(it.id) }
         }
     }
@@ -124,6 +124,12 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val shade = NotificationManagerCompat.from(ctx)
         if (due.cheques == 0) runCatching { shade.cancel(ID_BASE + Automations.Kind.CHEQUES.ordinal) }
         if (due.expiring == 0) runCatching { shade.cancel(ID_BASE + Automations.Kind.EXPIRY.ordinal) }
+        // The morning's one notice goes when nothing on the day's list waits any more; read only while it hangs there.
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (runCatching { nm.activeNotifications.any { it.id == ID_ROUTINE } }.getOrDefault(false)) {
+            val day = runCatching { com.innovation313.roshankhata.data.HomeRoutine.day(ctx, dao) }.getOrNull()
+            if (day != null && com.innovation313.roshankhata.data.RoutineWords.attention(day) == 0) runCatching { shade.cancel(ID_ROUTINE) }
+        }
     }
 
     /**
@@ -138,21 +144,8 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
 
     private fun post(ctx: Context, n: Automations.Notice, shop: Long) {
         val body = bodyOf(ctx, n)
-        val args = Bundle()
-        val target = when (n.kind) {
-            Automations.Kind.COLLECT -> { args.putBoolean(FollowUpActivity.EXTRA_START_QUEUE, true); FollowUpActivity::class.java }
-            // The cheque list itself; the flag only keeps its first-open sheet out of the way of what the owner came for.
-            Automations.Kind.CHEQUES -> { args.putBoolean(ChequesActivity.EXTRA_FROM_NOTICE, true); ChequesActivity::class.java }
-            Automations.Kind.DAY_END -> { args.putBoolean(CashbookActivity.EXTRA_CLOSE_DAY, true); CashbookActivity::class.java }
-            Automations.Kind.REORDER -> { args.putBoolean(OrdersActivity.EXTRA_START_LOW, true); OrdersActivity::class.java }
-            Automations.Kind.MONTH -> {
-                // The month the notice is about, fixed now: a tap next week still opens that month.
-                val (from, to) = Automations.lastMonth(System.currentTimeMillis())
-                args.putLong(LedgerReportActivity.EXTRA_FROM, from); args.putLong(LedgerReportActivity.EXTRA_TO, to)
-                LedgerReportActivity::class.java
-            }
-            Automations.Kind.EXPIRY -> ExpiringActivity::class.java
-        }
+        // The morning's one notice opens the day's list; one of its own opens its prepared place.
+        val (target, args) = if (n.parts.isNotEmpty()) AlertsActivity::class.java to Bundle() else doorOf(n.kind)
         // Through the gate, as every reminder goes: the lock first, Home under it, the place on top. Not
         // CLEAR_TASK (3 Nov 2026 audit, M16): it wiped a half-rung ticket or a half-typed entry under it. The
         // shop the notice is about rides along (M19): a tap after a switch asks which shop first.
@@ -161,7 +154,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
             .putExtra(MainActivity.EXTRA_OPEN_ARGS, args)
             .putExtra(MainActivity.EXTRA_OPEN_BUSINESS, shop)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val id = ID_BASE + n.kind.ordinal
+        val id = if (n.parts.isNotEmpty()) ID_ROUTINE else ID_BASE + n.kind.ordinal
         val pending = PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notify)
@@ -196,10 +189,32 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         private const val WORK_NAME = "automations_hourly"
         /** Clear of ReminderWorker's bands (1001-4999). */
         private const val ID_BASE = 6001
+        /** The morning's one notice; clear of the kinds' own ids. */
+        private const val ID_ROUTINE = 6050
         private const val MONTH_STAYS_MS = 3L * 24 * 60 * 60 * 1000 // 24 h on purpose
 
         /** The ids these notices are given under, for a shop switch that takes them down. */
-        internal val IDS: List<Int> get() = Automations.Kind.values().map { ID_BASE + it.ordinal }
+        internal val IDS: List<Int> get() = Automations.Kind.values().map { ID_BASE + it.ordinal } + ID_ROUTINE
+
+        /** The place an automation prepares: its notice's tap and its step on the day's list (AlertsActivity) open the same. */
+        internal fun doorOf(kind: Automations.Kind): Pair<Class<out android.app.Activity>, Bundle> {
+            val args = Bundle()
+            val target = when (kind) {
+                Automations.Kind.COLLECT -> { args.putBoolean(FollowUpActivity.EXTRA_START_QUEUE, true); FollowUpActivity::class.java }
+                // The cheque list itself; the flag only keeps its first-open sheet out of the way of what the owner came for.
+                Automations.Kind.CHEQUES -> { args.putBoolean(ChequesActivity.EXTRA_FROM_NOTICE, true); ChequesActivity::class.java }
+                Automations.Kind.DAY_END -> { args.putBoolean(CashbookActivity.EXTRA_CLOSE_DAY, true); CashbookActivity::class.java }
+                Automations.Kind.REORDER -> { args.putBoolean(OrdersActivity.EXTRA_START_LOW, true); OrdersActivity::class.java }
+                Automations.Kind.MONTH -> {
+                    // The month the notice is about, fixed now: a tap next week still opens that month.
+                    val (from, to) = Automations.lastMonth(System.currentTimeMillis())
+                    args.putLong(LedgerReportActivity.EXTRA_FROM, from); args.putLong(LedgerReportActivity.EXTRA_TO, to)
+                    LedgerReportActivity::class.java
+                }
+                Automations.Kind.EXPIRY -> ExpiringActivity::class.java
+            }
+            return target to args
+        }
 
         /** False when the owner blocked this channel in the phone's settings; one not made yet is not blocked. */
         internal fun canSpeak(ctx: Context): Boolean =

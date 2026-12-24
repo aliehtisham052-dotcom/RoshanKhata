@@ -997,7 +997,7 @@
     <string name="report_kind_other">Kuch aur</string>
 
     <string name="report_describe">Kya hua?</string>
-    <string name="report_describe_help">Jis zaban mein aasan ho likhein. Jab kharabi hui aap kya kar rahe the?</string>
+    <string name="report_describe_help">Jis zuban mein aasan ho likhein. Jab kharabi hui aap kya kar rahe the?</string>
     <string name="report_hint">Kya masla hua?</string>
     <string name="report_send">Report Bhejein</string>
     <string name="report_email_note">Ye aap ki email app kholega. Agar email set nahi, to kisi bhi phone se innovation313.support@gmail.com par likhein.</string>
@@ -6026,9 +6026,34 @@
     <string name="viewer_photos_unread">Tasveerein parhi nahi ja sakin, is liye ye copy un ke baghair jayegi.</string>
     <string name="zone_settings_failed">Phone ki tareekh ki settings nahi khulin. Khud Settings khol kar Date and time dekhein.</string>
     <string name="poster_heading_cut">Heading is design ke liye lambi hai: is ka aakhri hissa poster par nahi aaya. Ise chhota karein.</string>
-    <string name="poster_address_cut">Dukaan ka pata poster ke liye lamba hai: is ka aakhri hissa nahi chhapega. Ise Business Profile mein chhota karein.</string>
+    <string name="poster_address_cut">Dukan ka pata poster ke liye lamba hai: is ka aakhri hissa nahi chhapega. Ise Business Profile mein chhota karein.</string>
     <string name="biz_card_lines_left_out">Is design mein aap ki sab lineon ki jagah nahi: kuch card par nahi aayin. Doosra design chunein ya koi line chhoti karein.</string>
     <string name="pdf_gone_make_again">Ye kaghaz ab phone mein nahi raha. Ise dobara banayein.</string>
-    <string name="pdf_page_not_shown">Ye safha yahan nahi dikhaya ja saka. Upar ke menu se kaghaz kisi doosri app mein kholein.</string>
+    <string name="pdf_page_not_shown">Ye safha yahan nahi dikhaya ja saka. Oopar ke menu se kaghaz kisi doosri app mein kholein.</string>
     <string name="printer_none_installed">Windows mein koi printer installed nahi. Pehle raseed wala printer us ke driver ke sath install karein, phir dobara print karein.</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">Aaj ka kaam</string>
+    <string name="routine_progress">%2$s mein se %1$s ho gaye</string>
+    <string name="routine_promise">Aap ke tap kiye baghair kuch nahi bheja ya likha jata</string>
+    <string name="routine_messages_ready">Paighamat tayyar hain</string>
+    <string name="routine_start">Yaad dehani shuru karein</string>
+    <string name="routine_see_cheques">Cheque dekhein</string>
+    <string name="routine_low">Kam stock: %1$s</string>
+    <string name="routine_order_ready">Order tayyar hai, dekh lein</string>
+    <string name="routine_see_order">Tayyar order dekhein</string>
+    <string name="routine_batch">%1$s, batch %2$s: %3$s baqi. Isay na bechein.</string>
+    <string name="routine_see_batch">Batch dekhein</string>
+    <string name="routine_from">%1$s se</string>
+    <string name="routine_also">Ye bhi dekh lein</string>
+    <string name="routine_all_done">Aaj ka kaam mukammal</string>
+    <string name="routine_all_done_sub">Aap ke khate mein har kaam ho chuka hai.</string>
+    <string name="routine_clear">Aaj koi kaam baqi nahi.</string>
+    <string name="routine_clear_sub">Khate mein koi kaam nikla to yahan khud aa jaye ga.</string>
+    <string name="routine_reminded">Aaj yaad dehani wale gahak: %1$s</string>
+    <string name="routine_settled">Aaj nimtaye gaye cheque: %1$s</string>
+    <string name="routine_on_order">Kam stock wali cheezein order par: %1$s</string>
+    <string name="routine_written_off">Khate se nikale gaye expire batch: %1$s</string>
+    <string name="routine_counted">Galla gin liya gaya</string>
+    <string name="routine_next">Agla: %1$s</string>
+    <string name="staff_slip_open">Tankhwah slip</string>
 </resources>

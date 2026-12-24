@@ -103,6 +103,7 @@ class ScreenProofPhoneTest(
         shoot("26-staff", open(StaffActivity::class.java))
         shoot("27-zakat", open(ZakatActivity::class.java))
         shoot("28-calculator", open(CalculatorActivity::class.java))
+        shoot("01b-todays-work", open(AlertsActivity::class.java))
         // The day book (3 Nov 2026): the day report's figures over the day's every entry.
         shoot("37-day-book", open(DayBookActivity::class.java), settleMs = 2000)
         shoot("38-lapsed", open(LapsedActivity::class.java), settleMs = 2000)

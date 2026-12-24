@@ -513,20 +513,9 @@ class StaffActivity : BaseActivity() {
 
     /** The month's slip as text, to WhatsApp or anywhere: every figure on its own line. */
     private fun sendSlip(person: Staff, m: Payroll.Month, from: Long) {
-        val due = when {
-            m.due > com.innovation313.roshankhata.data.Money.halfCoin -> getString(R.string.staff_due, Format.moneyLtr(m.due))
-            m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> getString(R.string.staff_overpaid, Format.moneyLtr(-m.due))
-            else -> getString(R.string.staff_settled)
-        }
-        val shop = BusinessProfile.businessName(this)?.trim().orEmpty()
-        val text = listOf(
-            shop,
-            getString(R.string.staff_slip_title, Format.isolate(person.name), DateWords.format("MMMM yyyy", from)),
-            getString(R.string.staff_salary_line, Format.moneyLtr(person.monthlySalary)),
-            getString(R.string.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString()),
-            getString(R.string.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid)),
-            due
-        ).filter { it.isNotBlank() }.joinToString("\n")
+        val text = com.innovation313.roshankhata.data.PaySlip.message(
+            com.innovation313.roshankhata.data.AndroidWords(this), BusinessProfile.businessName(this).orEmpty(), person, m, from
+        )
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
         }, getString(R.string.staff_slip)))

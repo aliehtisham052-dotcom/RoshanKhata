@@ -75,7 +75,10 @@ fun CashbookPane(
      */
     startDay: Long? = null,
     /** Told once [startDay] is taken, so a later visit opens as usual. */
-    onStartedDay: () -> Unit = {}
+    onStartedDay: () -> Unit = {},
+    /** Open Close the day at once: the day's list or its notice asked for it. [onStartedClose] is told once it is taken. */
+    startClose: Boolean = false,
+    onStartedClose: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
@@ -133,6 +136,7 @@ fun CashbookPane(
     // The line was binned meanwhile: its correction is not written, and the owner is told.
     var editGone by remember { mutableStateOf(false) }
     var closing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(startClose) { if (startClose) { closing = true; onStartedClose() } }
     // The cashbook's sums, the last count and what the drawer should hold: dots for a cashier (H4-13), a PIN for one look.
     val totalsGate = rememberShopFigures()
     if (closing) DayCloseDialog(dao, figuresOpen = totalsGate.open) { closing = false }

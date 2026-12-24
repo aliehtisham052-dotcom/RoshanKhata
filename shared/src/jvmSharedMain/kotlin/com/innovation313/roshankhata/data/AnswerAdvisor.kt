@@ -316,8 +316,8 @@ object AnswerAdvisor {
     /**
      * At most [HudhudAdviceRules.TODAY_MAX] facts, the first two of: a customer who promised to pay today and still owes (the biggest first), a
      * product whose shelf lasts under [HudhudAdviceRules.COVER_WARN_DAYS] days (the soonest first), then the next promise, the next shelf. Nothing for
-     * somebody who may not see figures, nothing when nothing needs him. A customer on an open instalment plan is left to the bell,
-     * which already says his plan is due (lesson 119: no notice twice). Read, never written.
+     * somebody who may not see figures, nothing when nothing needs him. Today's instalment of a plan is left to the bell,
+     * which already says that it is due (lesson 119: no notice twice). Read, never written.
      */
     suspend fun needsToday(c: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>, now: Long): List<String> {
         if (!AnswerGate.reports()) return emptyList()
@@ -327,14 +327,12 @@ object AnswerAdvisor {
     }
 
     private suspend fun promisesToday(c: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>, now: Long): List<String> {
-        val today = DayMath.startOfDay(now)
-        val onPlan = dao.openPlansOnce().map { it.partyId }.toSet()
-        val owing = parties.filter { it.isCustomer && Money.isPositive(it.balance) }.associateBy { it.id }
-        return dao.observePromises().first()
-            .filter { it.partyId in owing && it.partyId !in onPlan && DayMath.startOfDay(it.due) == today }
-            .mapNotNull { owing[it.partyId] }
-            .sortedWith(compareByDescending<PartyWithBalance> { it.balance }.thenBy { it.name })
-            .map { c.getString(W.hudhud_today_promise, Format.isolate(it.name), AnswerBook.money(it.balance)) }
+        val owing = parties.filter { it.isCustomer }.associateBy { it.id }
+        // Home's own figure ([PromisedToday], R6a-55); who only has an instalment today is the bell's row in the same card.
+        return PromisedToday.of(dao, parties, now).filter { it.byDate }
+            .mapNotNull { r -> owing[r.partyId]?.let { it to r.amount } }
+            .sortedWith(compareByDescending<Pair<PartyWithBalance, Double>> { it.second }.thenBy { it.first.name })
+            .map { (p, amount) -> c.getString(W.hudhud_today_promise, Format.isolate(p.name), AnswerBook.money(amount)) }
     }
 
     private suspend fun shelvesRunningOut(c: AnswerEnv, dao: KhataDao, now: Long): List<String> {

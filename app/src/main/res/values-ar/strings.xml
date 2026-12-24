@@ -6368,4 +6368,29 @@
     <string name="pdf_gone_make_again">لم تعد هذه الورقة على الهاتف. أنشئها مرة أخرى.</string>
     <string name="pdf_page_not_shown">تعذّر عرض هذه الصفحة هنا. افتح الورقة في تطبيق آخر من القائمة أعلاه.</string>
     <string name="printer_none_installed">لا توجد طابعة مثبتة في ويندوز. ثبّت طابعة الإيصالات مع برنامج تشغيلها أولاً، ثم اطبع مرة أخرى.</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">عمل اليوم</string>
+    <string name="routine_progress">أُنجز %1$s من %2$s</string>
+    <string name="routine_promise">لا يُرسل ولا يُكتب شيء حتى تضغط</string>
+    <string name="routine_messages_ready">الرسائل جاهزة</string>
+    <string name="routine_start">ابدأ التذكير</string>
+    <string name="routine_see_cheques">عرض الشيكات</string>
+    <string name="routine_low">مخزون منخفض: %1$s</string>
+    <string name="routine_order_ready">الطلب جاهز للمراجعة</string>
+    <string name="routine_see_order">عرض الطلب الجاهز</string>
+    <string name="routine_batch">%1$s، الدفعة %2$s: المتبقي %3$s. لا تبعها.</string>
+    <string name="routine_see_batch">عرض الدفعة</string>
+    <string name="routine_from">من الساعة %1$s</string>
+    <string name="routine_also">يستحق النظر أيضًا</string>
+    <string name="routine_all_done">اكتمل عمل اليوم</string>
+    <string name="routine_all_done_sub">يُظهر دفترك أن كل الخطوات أُنجزت.</string>
+    <string name="routine_clear">لا شيء ينتظرك اليوم.</string>
+    <string name="routine_clear_sub">عندما يظهر شيء في دفترك يُدرج هنا تلقائيًا.</string>
+    <string name="routine_reminded">زبائن تم تذكيرهم اليوم: %1$s</string>
+    <string name="routine_settled">شيكات سُوّيت اليوم: %1$s</string>
+    <string name="routine_on_order">أصناف منخفضة في طلب: %1$s</string>
+    <string name="routine_written_off">دفعات منتهية شُطبت: %1$s</string>
+    <string name="routine_counted">تم عدّ الدرج</string>
+    <string name="routine_next">التالي: %1$s</string>
+    <string name="staff_slip_open">قسيمة الراتب</string>
 </resources>

@@ -6059,4 +6059,29 @@
     <string name="pdf_gone_make_again">این برگه دیگر در گوشی نیست. آن را دوباره بسازید.</string>
     <string name="pdf_page_not_shown">این صفحه اینجا نشان داده نشد. از منوی بالا برگه را در برنامهٔ دیگری باز کنید.</string>
     <string name="printer_none_installed">هیچ چاپگری در ویندوز نصب نیست. نخست چاپگر رسید را با درایورش نصب کنید، سپس دوباره چاپ کنید.</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">کار امروز</string>
+    <string name="routine_progress">%1$s از %2$s انجام شد</string>
+    <string name="routine_promise">تا نزنید چیزی فرستاده یا نوشته نمی‌شود</string>
+    <string name="routine_messages_ready">پیام‌ها آماده‌اند</string>
+    <string name="routine_start">شروع یادآوری</string>
+    <string name="routine_see_cheques">دیدن چک‌ها</string>
+    <string name="routine_low">موجودی کم: %1$s</string>
+    <string name="routine_order_ready">سفارش آمادهٔ بررسی است</string>
+    <string name="routine_see_order">دیدن سفارش آماده</string>
+    <string name="routine_batch">%1$s، بچ %2$s: %3$s مانده. آن را نفروشید.</string>
+    <string name="routine_see_batch">دیدن بچ</string>
+    <string name="routine_from">از ساعت %1$s</string>
+    <string name="routine_also">این‌ها را هم ببینید</string>
+    <string name="routine_all_done">کار امروز تمام شد</string>
+    <string name="routine_all_done_sub">در دفتر شما همهٔ کارها انجام شده است.</string>
+    <string name="routine_clear">امروز کاری در انتظار شما نیست.</string>
+    <string name="routine_clear_sub">هر کاری در دفترتان پیش بیاید، خودش اینجا می‌آید.</string>
+    <string name="routine_reminded">مشتریان یادآوری‌شدهٔ امروز: %1$s</string>
+    <string name="routine_settled">چک‌های تسویه‌شدهٔ امروز: %1$s</string>
+    <string name="routine_on_order">کالاهای کم‌موجودی در سفارش: %1$s</string>
+    <string name="routine_written_off">بچ‌های منقضی حذف‌شده از موجودی: %1$s</string>
+    <string name="routine_counted">صندوق شمرده شد</string>
+    <string name="routine_next">بعدی: %1$s</string>
+    <string name="staff_slip_open">فیش حقوق</string>
 </resources>

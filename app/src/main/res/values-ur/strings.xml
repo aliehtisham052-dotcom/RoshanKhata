@@ -6033,4 +6033,29 @@
     <string name="pdf_gone_make_again">یہ کاغذ اب فون میں نہیں رہا۔ اسے دوبارہ بنائیں۔</string>
     <string name="pdf_page_not_shown">یہ صفحہ یہاں نہیں دکھایا جا سکا۔ اوپر کے مینو سے کاغذ کسی دوسری ایپ میں کھولیں۔</string>
     <string name="printer_none_installed">ونڈوز میں کوئی پرنٹر انسٹال نہیں۔ پہلے رسید والا پرنٹر اس کے ڈرائیور کے ساتھ انسٹال کریں، پھر دوبارہ پرنٹ کریں۔</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">آج کا کام</string>
+    <string name="routine_progress">%2$s میں سے %1$s ہو گئے</string>
+    <string name="routine_promise">آپ کے ٹیپ کیے بغیر کچھ نہیں بھیجا یا لکھا جاتا</string>
+    <string name="routine_messages_ready">پیغامات تیار ہیں</string>
+    <string name="routine_start">یاد دہانی شروع کریں</string>
+    <string name="routine_see_cheques">چیک دیکھیں</string>
+    <string name="routine_low">کم اسٹاک: %1$s</string>
+    <string name="routine_order_ready">آرڈر تیار ہے، دیکھ لیں</string>
+    <string name="routine_see_order">تیار آرڈر دیکھیں</string>
+    <string name="routine_batch">%1$s، بیچ %2$s: %3$s باقی۔ اسے نہ بیچیں۔</string>
+    <string name="routine_see_batch">بیچ دیکھیں</string>
+    <string name="routine_from">\u200F%1$s سے</string>
+    <string name="routine_also">یہ بھی دیکھ لیں</string>
+    <string name="routine_all_done">آج کا کام مکمل</string>
+    <string name="routine_all_done_sub">آپ کے کھاتے میں ہر کام ہو چکا ہے۔</string>
+    <string name="routine_clear">آج کوئی کام باقی نہیں۔</string>
+    <string name="routine_clear_sub">کھاتے میں کوئی کام نکلا تو یہاں خود آ جائے گا۔</string>
+    <string name="routine_reminded">آج یاد دہانی والے گاہک: %1$s</string>
+    <string name="routine_settled">آج نمٹائے گئے چیک: %1$s</string>
+    <string name="routine_on_order">کم اسٹاک والی چیزیں آرڈر پر: %1$s</string>
+    <string name="routine_written_off">کھاتے سے نکالے گئے ایکسپائر بیچ: %1$s</string>
+    <string name="routine_counted">گلہ گن لیا گیا</string>
+    <string name="routine_next">اگلا: %1$s</string>
+    <string name="staff_slip_open">تنخواہ سلپ</string>
 </resources>

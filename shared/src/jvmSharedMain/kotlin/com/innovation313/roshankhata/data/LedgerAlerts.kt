@@ -43,6 +43,18 @@ object LedgerAlerts {
         return day to DaySpans.workingDay(day, tz)
     }
 
+    /** Money moved in yesterday's working day ([yesterdaysDrawer]) and no count was made for it: the bell's row and the day's list ([Routine]). */
+    internal suspend fun yesterdayOpen(dao: KhataDao, now: Long, tz: TimeZone = TimeZone.getDefault()): Boolean {
+        val (yesterday, span) = yesterdaysDrawer(now, tz)
+        val (yFrom, yTo) = span
+        val last = dao.lastDayClose()
+        if (last != null && last.day >= yesterday) return false
+        // L81 (8 Nov 2026 review): a khata-only shop has no counter tickets; cash that moved counts as well.
+        return dao.doneSaleCount(yFrom, yTo) > 0 ||
+            dao.cashbookCashOver(true, yFrom, yTo) + dao.cashbookCashOver(false, yFrom, yTo) +
+            dao.khataCashOver(true, yFrom, yTo) + dao.khataCashOver(false, yFrom, yTo) > 0.0
+    }
+
     /**
      * A read that may fail without taking the whole bell with it: its answer, or null when it threw — except cancellation, which
      * always goes on up (a cancelled read is no empty read). The caller says the null ([unreadRow]); it never reads it as "none".
@@ -146,16 +158,7 @@ object LedgerAlerts {
 
         // Yesterday's drawer (POS Phase 4): money moved yesterday and no count was made for it — yesterday's working day, as
         // Close the day files a count, and its moments as [from, to) (the four cash sums through DaySpans' wrappers).
-        val (yesterday, span) = yesterdaysDrawer(now)
-        val (yFrom, yTo) = span
-        val last = dao.lastDayClose()
-        // L81 (8 Nov 2026 review): a khata-only shop has no counter tickets; cash that moved counts as well.
-        val yesterdayMoved = dao.doneSaleCount(yFrom, yTo) > 0 ||
-            dao.cashbookCashOver(true, yFrom, yTo) + dao.cashbookCashOver(false, yFrom, yTo) +
-            dao.khataCashOver(true, yFrom, yTo) + dao.khataCashOver(false, yFrom, yTo) > 0.0
-        if ((last == null || last.day < yesterday) && yesterdayMoved) {
-            out += Alert(Kind.DRAWER, words.text(W.z_yesterday_open), "")
-        }
+        if (yesterdayOpen(dao, now)) out += Alert(Kind.DRAWER, words.text(W.z_yesterday_open), "")
 
         // The Cash flow page's own loader (BC-285): promised payments count, as on the page the row opens (3 Nov 2026 audit, L13).
         val (all, undated) = CashFlow.load(dao, parties)

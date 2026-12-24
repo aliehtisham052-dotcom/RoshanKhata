@@ -674,12 +674,14 @@ class MainActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.AppRating.maybeAsk(this)
         // The bell's count, from the ledger on this phone (HomeAlerts).
         lifecycleScope.launch {
+            var day = com.innovation313.roshankhata.data.Routine.Day(emptyList())
             val alerts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 try {
-                    com.innovation313.roshankhata.data.HomeAlerts.compute(
-                        this@MainActivity,
-                        com.innovation313.roshankhata.data.KhataDatabase.get(this@MainActivity).khataDao()
-                    ) { Format.moneyLtr(it) }
+                    val dao = com.innovation313.roshankhata.data.KhataDatabase.get(this@MainActivity).khataDao()
+                    val all = com.innovation313.roshankhata.data.HomeAlerts.compute(this@MainActivity, dao) { Format.moneyLtr(it) }
+                    // The day's work, and the bell's rows it does not already say (24 Dec 2026): the page's own two lists.
+                    day = com.innovation313.roshankhata.data.HomeRoutine.day(this@MainActivity, dao)
+                    com.innovation313.roshankhata.data.HomeRoutine.also(day, all)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -688,7 +690,7 @@ class MainActivity : BaseActivity() {
             }
             // A book that could not be read is not "nothing due" (22 Dec 2026): the bell carries a "!" and its screen
             // says so with Try again; Hudhud's greeting, which counts these rows, waits for a read that worked.
-            val n = alerts?.size ?: 0
+            val n = if (alerts == null) 0 else alerts.size + com.innovation313.roshankhata.data.RoutineWords.attention(day)
             findViewById<TextView>(R.id.tvAlertBadge)?.apply {
                 visibility = if (n > 0 || alerts == null) View.VISIBLE else View.GONE
                 text = if (alerts == null) "!" else if (n > 9) "9+" else n.toString()
@@ -698,8 +700,9 @@ class MainActivity : BaseActivity() {
                 n > 0 -> Digits.string(resources, R.string.bell_count, n)
                 else -> getString(R.string.na_title)
             }
+            paintWork(day)
             paintToday(alerts.orEmpty())
-            if (alerts != null) greetOnce(alerts.size)
+            if (alerts != null) greetOnce(n)
             maybeOfferBackup()
         }
         showSealOffer()
@@ -757,6 +760,25 @@ class MainActivity : BaseActivity() {
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         window.statusBarColor = androidx.core.content.ContextCompat.getColor(this, R.color.header_light_top)
         androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !night
+    }
+
+    /** The day's work on Home (24 Dec 2026): how much is done, what is next, a tap for the list; gone when the day has none. */
+    private fun paintWork(day: com.innovation313.roshankhata.data.Routine.Day) {
+        val card = findViewById<View>(R.id.todayWork) ?: return
+        val words = com.innovation313.roshankhata.data.AndroidWords(this)
+        val rows = com.innovation313.roshankhata.data.RoutineWords.rows(day, words) { "" }
+        card.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        if (rows.isEmpty()) return
+        val next = rows.firstOrNull { it.step === day.next }
+            ?: rows.firstOrNull { it.step.state != com.innovation313.roshankhata.data.Routine.State.DONE }
+        findViewById<TextView>(R.id.tvTodayNext).text =
+            if (next == null) getString(R.string.routine_all_done) else getString(R.string.routine_next, next.title)
+        findViewById<TextView>(R.id.tvTodayDone).apply {
+            text = com.innovation313.roshankhata.data.RoutineWords.progress(day, words)
+            visibility = if (day.total > 0) View.VISIBLE else View.GONE
+        }
+        com.innovation313.roshankhata.ui.RoutineUi.bars(findViewById(R.id.todayBars), day)
+        card.setOnClickListener { startActivity(Intent(this, AlertsActivity::class.java)) }
     }
 
     /**

@@ -6252,4 +6252,29 @@
     <string name="pdf_gone_make_again">This paper is no longer on the phone. Make it again.</string>
     <string name="pdf_page_not_shown">This page could not be shown here. Open the paper in another app from the menu above.</string>
     <string name="printer_none_installed">No printer is installed in Windows. Install the receipt printer with its own driver first, then print again.</string>
+    <!-- The day's list on the bell's page, on Home and on Windows (24 Dec 2026, Routine). -->
+    <string name="routine_title">Today\'s work</string>
+    <string name="routine_progress">%1$s of %2$s done</string>
+    <string name="routine_promise">Nothing is sent or written until you tap</string>
+    <string name="routine_messages_ready">The messages are ready</string>
+    <string name="routine_start">Start reminding</string>
+    <string name="routine_see_cheques">See the cheques</string>
+    <string name="routine_low">Low on stock: %1$s</string>
+    <string name="routine_order_ready">The order is ready to check</string>
+    <string name="routine_see_order">See the ready order</string>
+    <string name="routine_batch">%1$s, batch %2$s: %3$s left. Do not sell it.</string>
+    <string name="routine_see_batch">See the batch</string>
+    <string name="routine_from">From %1$s</string>
+    <string name="routine_also">Also worth a look</string>
+    <string name="routine_all_done">Today\'s work is done</string>
+    <string name="routine_all_done_sub">Your book shows every step finished.</string>
+    <string name="routine_clear">Nothing is waiting for you today.</string>
+    <string name="routine_clear_sub">When something comes up in your book, it is listed here by itself.</string>
+    <string name="routine_reminded">Customers reminded today: %1$s</string>
+    <string name="routine_settled">Cheques settled today: %1$s</string>
+    <string name="routine_on_order">Low products on an order: %1$s</string>
+    <string name="routine_written_off">Expired batches written off: %1$s</string>
+    <string name="routine_counted">Drawer counted</string>
+    <string name="routine_next">Next: %1$s</string>
+    <string name="staff_slip_open">Salary slip</string>
 </resources>

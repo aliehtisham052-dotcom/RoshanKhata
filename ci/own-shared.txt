@@ -1,0 +1,5 @@
+*.AutomationsBookTest
+*.AutomationsClockTest
+*.HudhudAdviceTest
+*.PromisedTodayTest
+*.RoutineBookTest

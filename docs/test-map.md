@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1805 kinds of mistake, 1065 tests and checks.
+1809 kinds of mistake, 1068 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -75,7 +75,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong days: today, month, time zone
 
-158 kinds, 4 open. Run first:
+159 kinds, 4 open. Run first:
 
 - `HudhudGoldenAnswersTest` (7)
 - `AnswerFiguresInsightsTest` (6)
@@ -126,7 +126,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Cheque, plan, bill, promise
 
-96 kinds, 2 open. Run first:
+97 kinds, 2 open. Run first:
 
 - `AnrImagesOffMainTest` (2)
 - `AuditGapsTest` (2)
@@ -245,7 +245,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Print, PDF, cards, posters
 
-73 kinds, 0 open. Run first:
+74 kinds, 0 open. Run first:
 
 - `PaperS5Test` (8)
 - `HudhudVoiceSheetSourceTest` (3)
@@ -262,7 +262,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## The app says something untrue
 
-63 kinds, 1 open. Run first:
+64 kinds, 1 open. Run first:
 
 - `HudhudMicFlowTest` (3)
 - `BusinessSuiteTest` (2)

@@ -73,9 +73,11 @@ internal fun paidMoment(day: Long, now: Long): Long =
  * own window; the dialogs are the app's.
  */
 @Composable
-fun StaffPane(dao: KhataDao) {
+fun StaffPane(dao: KhataDao, shopName: String? = null) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
+    val words = com.innovation313.roshankhata.words.LocalWords.current
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     // Whose PIN opened this page for a cashier; the writes below carry it (BC-3203).
     val by = LocalAllowedBy.current
     var again by remember { mutableStateOf(0) }
@@ -169,6 +171,11 @@ fun StaffPane(dao: KhataDao) {
                                 FluentButton(word(W.staff_advance), { handing = person to Payroll.ADVANCE }, kind = ButtonKind.STANDARD)
                                 FluentButton(word(W.staff_pay), { handing = person to Payroll.SALARY }, kind = ButtonKind.STANDARD)
                                 FluentButton(word(W.staff_payments_month), { payments = person }, kind = ButtonKind.SUBTLE)
+                                // The phone's slip on a sheet: the preview prints it or keeps it as a PDF (R4-14). The page's own
+                                // gate stands before it, and like the phone's message it writes no row.
+                                FluentButton(word(W.staff_slip_open), {
+                                    StatementPrint.show(paySlipSheet(words, rtl, shopName, person, m, from), words.text(W.staff_slip_open))
+                                }, kind = ButtonKind.SUBTLE, icon = "ic_pdf_doc")
                                 FluentButton(word(W.staff_edit), { editing = person }, kind = ButtonKind.SUBTLE, icon = "ic_edit")
                                 FluentButton(word(W.staff_remove), { removing = person }, kind = ButtonKind.DANGER)
                             }
@@ -372,6 +379,14 @@ fun StaffPane(dao: KhataDao) {
             }, onDismiss = { removing = null }, danger = true)
     }
 }
+
+/** A worker's salary slip as a sheet: the very lines the phone sends ([com.innovation313.roshankhata.data.PaySlip]). */
+internal fun paySlipSheet(
+    words: com.innovation313.roshankhata.words.Words, rtl: Boolean, shopName: String?, person: Staff, m: Payroll.Month, from: Long
+): TablePrint = TablePrint(
+    rtl, shopName?.takeIf { it.isNotBlank() } ?: words.text(W.app_name), com.innovation313.roshankhata.data.PaySlip.title(words, person, from), emptyList(),
+    com.innovation313.roshankhata.data.PaySlip.lines(words, person, m).map { listOf(it) }, made = madeLine(words)
+) { p, of -> words.text(W.pdf_stmt_page, p, of) }
 
 /**
  * One worker's advances and pay of the open month, each with Delete (22 Dec 2026, the audit): Rs 50,000 typed for Rs 5,000

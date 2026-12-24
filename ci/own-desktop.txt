@@ -1,0 +1,8 @@
+*.BellRoleTest
+*.DeskFormTruthTest
+*.DrawerFigureTest
+*.LargeTextProofTest
+*.PageKeepTest
+*.PaySlipSheetTest
+*.ScreenProofTest
+*.TablePrintTest
