@@ -39,12 +39,13 @@
     <FrameLayout
         android:id="@+id/hudSky"
         android:layout_width="match_parent"
-        android:layout_height="132dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:background="@drawable/bg_hudhud_sky"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:layoutDirection="ltr">
+        android:layoutDirection="ltr"
+        android:minHeight="132dp">
 
         <!-- The light he stands in, and the shadow at his feet: both take their place from his stage (HudhudGround). -->
         <com.innovation313.roshankhata.ui.HudhudGround

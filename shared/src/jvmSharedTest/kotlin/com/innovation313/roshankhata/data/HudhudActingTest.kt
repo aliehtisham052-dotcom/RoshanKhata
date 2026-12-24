@@ -257,7 +257,7 @@ class HudhudActingTest {
                 val up = (from until to).first { turned(w[it].angle, rest) > top * 0.97f }; val down = (from until to).last { turned(w[it].angle, rest) > top * 0.97f }
                 val opening = (up - from) * 1000 / 30; val closing = (to - down) * 1000 / 30
                 // one the end of the answer cut short in its opening is not a whole gesture
-                if (to < w.size && down - up > 6) { assertTrue("$side opens in $opening ms", opening in 380..700); assertTrue("$side closes in $closing ms", closing < 900); assertTrue("softer than it opens: $opening $closing", closing > opening) }
+                if (to < w.size && down - up > 6) { assertTrue("$side opens in $opening ms", opening in 380..700); assertTrue("$side closes in $closing ms, from $from up $up down $down to $to of ${w.size}: ${(from until to step 8).map { "${w[it].angle.toInt()}/${(w[it].fan * 100).toInt()}" }}", closing < 900); assertTrue("softer than it opens: $opening $closing", closing > opening) }
                 assertTrue("$side: ${(from - ended) * 1000 / 30} ms after the last", (from - ended) * 1000 / 30 >= 1_190)
                 ended = to; n++
             }

@@ -303,7 +303,7 @@ class HudhudVoiceSheetSourceTest {
 
     @Test fun `nothing waits for a call that does not sound`() {
         // R8a-01: a static track is ready only once its sound is written.
-        val hold = body(read(ui + "HudhudChirpPlayer.kt"), "hold")
+        val hold = read(ui + "HudhudChirpPlayer.kt").substringAfter("internal fun hold(")
         assertTrue(hold.indexOf("track.write(") in 0 until hold.indexOf("STATE_INITIALIZED) return"))
         assertTrue(body(sheet, "called").contains("else ears.hurry("))
         val called = body(read(ui + "HudhudVoice.kt"), "called")
