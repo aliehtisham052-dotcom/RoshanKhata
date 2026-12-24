@@ -248,7 +248,7 @@ class TradeToolsReviewTest {
         repeat(2) { round() }
         assertTrue("${problems()}", LiveSync.PROBLEM_SERIAL in problems())
         for (l in listOf("en", "ur", "hi", "ar")) for (p in listOf(LiveSync.PROBLEM_SERIAL, LiveSync.PROBLEM_HELD_TWICE, LiveSync.PROBLEM_VOID_RETURN, LiveSync.PROBLEM_OVER_RETURN))
-            assertNotEquals("$l", p, ConflictWords.value(desktopWords(Locale.forLanguageTag(l)), ConflictWords.PROBLEM, p))
+            assertNotEquals("$l", p, ConflictWords.value(desktopWords(Locale.forLanguageTag(l)), "problem", p))
     }
 
     @Test
@@ -310,5 +310,29 @@ class TradeToolsReviewTest {
         assertEquals("the hundred not billed yet are all there", 100, jobs.count { !it.isBilled })
         println("big book: ticket of 60 numbers $posted ms, cards $listed ms")
         assertTrue("$posted ms", posted < 8_000); assertTrue("$listed ms", listed < 3_000)
+    }
+
+    @Test
+    fun `a big book reaches the other device in pages, whole and alike`() = runBlocking {
+        pair()
+        a.syncSql().write {
+            exec("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 6000) INSERT INTO sales (id, saleNumber, timestamp, subtotal, discountAmount, taxAmount, roundOff, grandTotal, paidTotal, status, isDeleted, uid) " +
+                "SELECT i, 'S-' || i, 1000 + i, 100, 0, 0, 0, 100, 100, 'done', 0, 's' || i FROM n")
+            exec("INSERT INTO sale_items (saleId, lineNo, itemName, quantity, rate, discount, isDeleted, uid, serials) SELECT id, 0, 'Phone X', 1, 100, 0, 0, 'l' || id, 'IM' || (100000 + id) FROM sales")
+        }
+        val from = System.nanoTime()
+        var sent = 0L; var pages = 0
+        while (true) {
+            val p = LiveSync.export(a.syncSql(), sent)
+            val x = LiveSync.applyFrom(b.syncSql(), p, theirAck = 0)
+            assertTrue("$x", x is LiveSync.Applied.Done)
+            sent = p.to; pages++
+            if (!p.more) break
+        }
+        val ms = (System.nanoTime() - from) / 1_000_000
+        println("big book: 12,000 rows in $pages pages, $ms ms")
+        assertTrue("$pages", pages > 1); assertTrue("$ms ms", ms < 60_000)
+        assertEquals(LiveSync.fingerprint(a.syncSql()), LiveSync.fingerprint(b.syncSql()))
+        assertEquals(emptyList<String>(), problems())
     }
 }
