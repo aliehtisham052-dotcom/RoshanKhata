@@ -49,6 +49,8 @@
 *.TakenBackAndToldTest
 *.TraceNoExpiryTest
 *.TransferPowerCutTest
+*.VoiceEntryTalkWordsTest
+*.VoiceKhataMicFutureTest
 *.WarisBackupTest
 *.WireNewerVersionTest
 *.WriteSaidOnlyWhenWrittenTest

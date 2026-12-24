@@ -3,11 +3,11 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1680 kinds of mistake, 1027 tests and checks.
+1711 kinds of mistake, 1035 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
-105 kinds, 0 open. Run first:
+108 kinds, 0 open. Run first:
 
 - `GoldenStoriesTest` (6)
 - `LiveSyncReviewTest` (4)
@@ -20,11 +20,11 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `AnrLowsOffMainTest` (2)
 - `BookMergeTwiceTest` (2)
 - `ChequeClearedTwiceSyncTest` (2)
-- `HudhudKnowledgeLifecycleTest` (2)
+- `EditOverOtherDeviceTest` (2)
 
 ## Backup and restore
 
-121 kinds, 0 open. Run first:
+124 kinds, 0 open. Run first:
 
 - `BackupSealTest` (9)
 - `BackupLockDesktopTest` (4)
@@ -75,7 +75,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong days: today, month, time zone
 
-154 kinds, 4 open. Run first:
+156 kinds, 4 open. Run first:
 
 - `HudhudGoldenAnswersTest` (7)
 - `AnswerFiguresInsightsTest` (6)
@@ -92,7 +92,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Amount read or written wrongly
 
-188 kinds, 1 open. Run first:
+192 kinds, 1 open. Run first:
 
 - `HudhudBatchETest` (8)
 - `HudhudRoundFourTest` (6)
@@ -109,7 +109,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Profit, cost, stock value
 
-51 kinds, 1 open. Run first:
+54 kinds, 1 open. Run first:
 
 - `PremiumLookTest` (4)
 - `PosterInkTest` (3)
@@ -126,24 +126,24 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Cheque, plan, bill, promise
 
-88 kinds, 2 open. Run first:
+94 kinds, 2 open. Run first:
 
 - `AnrImagesOffMainTest` (2)
 - `AuditGapsTest` (2)
 - `AuditedAddsTest` (2)
 - `BillTypedNameTest` (2)
 - `CounterJournalTest` (2)
+- `CounterWriteTest` (2)
+- `DeskFormTruthTest` (2)
 - `HudhudLeftClassesTest` (2)
 - `HudhudWaveThreeTest` (2)
+- `PageKeepTest` (2)
 - `PlanCentsTest` (2)
 - `PlanOwedOnlyTest` (2)
-- `RefusedIsSaidTest` (2)
-- `test_check_main_thread.py` (2)
-- `AnrLows2OffMainTest` (1)
 
 ## Somebody sees what he may not
 
-83 kinds, 0 open. Run first:
+84 kinds, 0 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (4)
 - `OwnerDecisionsSourceTest` (4)
@@ -177,7 +177,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## App hangs or is slow
 
-65 kinds, 3 open. Run first:
+68 kinds, 3 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `HudhudHeldOutClassesTest` (3)
@@ -187,10 +187,10 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudCrossScriptNamesTest` (2)
 - `HudhudGoldenAnswersTest` (2)
 - `InvoicePagesLookTest` (2)
+- `PicturesFollowTheirRowsTest` (2)
 - `PrefsFirstReadOffMainTest` (2)
 - `ShopVoiceWordsTest` (2)
 - `AnrImagesOffMainTest` (1)
-- `BellSourcesTest` (1)
 
 ## Crash
 
@@ -245,7 +245,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Print, PDF, cards, posters
 
-59 kinds, 0 open. Run first:
+61 kinds, 0 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (3)
 - `CardInkTest` (2)
@@ -256,9 +256,9 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `AnswerChipsTest` (1)
 - `AnswerFiguresLoyaltyTest` (1)
 - `BusinessSuiteTest` (1)
+- `CounterWriteTest` (1)
 - `Custody` (1)
-- `DialogCloseGuardTest` (1)
-- `EvaluatorTests` (1)
+- `DeskFormTruthTest` (1)
 
 ## The app says something untrue
 
@@ -313,7 +313,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Other
 
-158 kinds, 4 open. Run first:
+162 kinds, 4 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `hudhud_k2_generate.py` (4)
@@ -326,4 +326,4 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `HudhudWaveTwoTest` (3)
 - `VoiceEntryTalkWordsTest` (3)
 - `CsvImportTest` (2)
-- `EntryFormAsksFirstTest` (2)
+- `DeskPanesTruthTest` (2)

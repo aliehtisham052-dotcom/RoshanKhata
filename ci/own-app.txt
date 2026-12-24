@@ -1,4 +1,6 @@
 *.AnrImagesOffMainTest
+*.AnrLows2OffMainTest
+*.AppLockAwayTest
 *.BillFormKeepTest
 *.BillItemValidationTest
 *.BillLineGateParityTest
@@ -8,8 +10,12 @@
 *.EveryScreenHasAGateDecisionTest
 *.FefoDaoTest
 *.InventoryDaoTest
+*.KhataVoiceOffMainTest
 *.LoyaltyTransferDaoTest
+*.OwnerDecisionsDataSourceTest
 *.PartyPickTest
+*.PhoneEntryAndHomeSourceTest
+*.PictureReviewLayoutTest
 *.ReadsSaidTest
 *.RecycleBinKeepAccountsSourceTest
 *.RestoredFormAsksTest
@@ -17,5 +23,6 @@
 *.SalesDaoTest
 *.Schema36Test
 *.ScreenScopeWritesGuardTest
+*.SideAndZoomTest
 *.ViewerDaoTest
 *.ViewerFormsHiddenTest
