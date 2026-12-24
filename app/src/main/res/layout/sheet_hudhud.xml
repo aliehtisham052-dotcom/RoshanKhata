@@ -282,6 +282,20 @@
                         android:textSize="16sp"
                         android:visibility="gone" />
 
+                    <TextView
+                        android:id="@+id/tvHudDetails"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:minWidth="48dp"
+                        android:text="@string/hudhud_details"
+                        android:textColor="@color/brand_green_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
                     <LinearLayout
                         android:id="@+id/hudRows"
                         android:layout_width="match_parent"

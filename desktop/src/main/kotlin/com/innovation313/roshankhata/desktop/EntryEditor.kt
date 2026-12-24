@@ -180,6 +180,8 @@ fun EntryEditor(
     onPrint: (() -> Unit)? = null,
     /** A customer (not a supplier): sales get a rate type, prices, "paid now" and batches. */
     isCustomer: Boolean = true,
+    /** The price list this customer buys at ([com.innovation313.roshankhata.data.PriceTier], schema 47). */
+    tier: String? = null,
     /** The open book: products, batches and this customer's last prices and sale, as the goods are typed. */
     dao: com.innovation313.roshankhata.data.KhataDao? = null,
     /** The customer's promised payment day (Party.harvestPromise), shown on the due button. */
@@ -290,7 +292,7 @@ fun EntryEditor(
                 )
             }.getOrDefault(Triple(null, null, null))
         }
-        product = p
+        product = p?.let { com.innovation313.roshankhata.data.PriceTier.forCustomer(it, tier) }
         lastCredit = cr; lastCash = ca; lastAny = any
         // The product's own unit when none is typed, so the same goods are not "bori" one day and "bag" the next.
         val pUnit = p?.defaultUnit?.trim()
@@ -354,6 +356,7 @@ fun EntryEditor(
             val drafts = withContext(Dispatchers.IO) {
                 source.orderedItems().map { item ->
                     val p = item.productId?.let { runCatching { book.productById(it) }.getOrNull() }
+                        ?.let { com.innovation313.roshankhata.data.PriceTier.forCustomer(it, tier) }
                     when {
                         item.isBonus -> LineDraft(itemName = item.itemName, quantity = item.quantity, unit = item.unit, rate = null, productId = p?.id)
                         p != null -> LineDraft(

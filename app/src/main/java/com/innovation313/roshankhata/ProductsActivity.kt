@@ -532,7 +532,7 @@ class ProductsActivity : BaseActivity() {
         reading = lifecycleScope.launch {
             // Read and put in order off the main thread (23 Dec 2026, BC-3157).
             val (stock, products) = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { refresh() }) {
-                withContext(Dispatchers.Default) { com.innovation313.roshankhata.data.NameOrder.sortedBy(Stock.of(dao)) { it.name } to dao.productsOnce() }
+                withContext(Dispatchers.Default) { com.innovation313.roshankhata.data.NameOrder.sortedBy(Stock.listed(dao)) { it.name } to dao.productsOnce() }
             } ?: return@launch
             technicalById = products.mapNotNull { p -> p.technicalName?.takeIf { it.isNotBlank() }?.let { p.id to it } }.toMap()
             barcodeById = products.mapNotNull { p -> p.barcode?.trim()?.takeIf { it.isNotEmpty() }?.let { p.id to it } }.toMap()

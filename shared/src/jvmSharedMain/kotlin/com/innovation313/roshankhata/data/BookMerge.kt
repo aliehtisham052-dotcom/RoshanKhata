@@ -197,7 +197,7 @@ object BookMerge {
         // copy's bin arrived with none, was counted as a walk-in's — its goods out of stock — and its credit nowhere).
         private val liveEntries = there.entries.filter { !it.isDeleted }.map { it.id }.toHashSet()
         val sales = fresh(there.sales, { it.uid }, { s ->
-            !s.isDeleted && s.status != SaleStatus.HELD &&
+            !s.isDeleted && (s.status != SaleStatus.HELD || s.jobState != null) &&
                 (s.status != SaleStatus.DONE || s.partyId == null || s.ledgerEntryId == null || s.ledgerEntryId in liveEntries)
         }, here.sales)
         val returns = fresh(there.returns, { it.uid }, { !it.isDeleted }, here.returns)
@@ -441,7 +441,7 @@ object BookMerge {
                 dao.productById(id)?.let { dao.updateProduct(it.copy(parentId = parent)) }
             }
             val staffHere = dao.allStaffForBackup()
-            val wantedStaff = n.staffPayments.map { it.staffId }.toSet()
+            val wantedStaff = n.staffPayments.map { it.staffId }.toSet() + n.sales.mapNotNull { it.soldBy }
             val staffUidsHere = staffHere.mapNotNull { it.uid }.toMutableSet()
             for (s in there.staff) {
                 // The same person by his own identity first, still working here or not; by the name alone only one who still works
@@ -503,11 +503,13 @@ object BookMerge {
             for (s in n.sales.sortedBy { it.id }) {
                 var number = s.saleNumber
                 var note = s.note
-                if (number.isBlank() || dao.saleNumberUsed(number) > 0) {
+                // A job card has no number until its bill is made (schema 47).
+                if (s.status != SaleStatus.HELD && (number.isBlank() || dao.saleNumberUsed(number) > 0)) {
                     note = listOfNotNull(note?.takeIf { it.isNotBlank() }, "↺ ${s.saleNumber}").joinToString(" · ")
                     number = SaleNumber.next(dao.highestSaleNumber()); renumbered++
                 }
-                val id = dao.insertSale(s.copy(id = 0, saleNumber = number, note = note, partyId = s.partyId?.let { partyMap[it] }, ledgerEntryId = null, invoiceId = null))
+                val id = dao.insertSale(s.copy(id = 0, saleNumber = number, note = note, partyId = s.partyId?.let { partyMap[it] }, ledgerEntryId = null, invoiceId = null,
+                    soldBy = s.soldBy?.let { staffMap[it] }, jobAdvanceId = null))
                 saleMap[s.id] = id
                 saleNumberHere[s.id] = number
                 newSales += s to id
@@ -598,7 +600,8 @@ object BookMerge {
             val paymentsBySale = there.salePayments.groupBy { it.saleId }
             for ((s, id) in newSales) {
                 val entry = s.ledgerEntryId?.let { entryMap[it] }
-                if (entry != null) dao.getSale(id)?.let { dao.updateSale(it.copy(ledgerEntryId = entry)) }
+                val advance = s.jobAdvanceId?.let { entryMap[it] }
+                if (entry != null || advance != null) dao.getSale(id)?.let { dao.updateSale(it.copy(ledgerEntryId = entry, jobAdvanceId = advance)) }
                 for (p in paymentsBySale[s.id].orEmpty().sortedBy { it.id }) {
                     dao.insertSalePayment(p.copy(id = 0, saleId = id, ledgerEntryId = p.ledgerEntryId?.let { entryMap[it] }, cashEntryId = p.cashEntryId?.let { cashMap[it] }))
                 }

@@ -192,12 +192,16 @@ object HudhudBook {
     /** The day's own questions, first among his chips when the sheet opens. */
     suspend fun suggested(c: Context, dao: KhataDao): List<Hudhud.Ask> = AnswerBook.suggested(env(c), dao)
 
+    /** What of [a] is shown and said at first ([HudhudShort], BC-1560). */
+    fun shortOf(a: Answer, ask: Hudhud.Ask?): HudhudShort.Part =
+        HudhudShort.of(a.label, a.lines, ask, a.mood == Mood.CARE, a.choice, a.openParty != null)
+
     /**
      * What he says for [a], with [w] a context in the voice's language: the shared rule ([AnswerBook.speechOf]) over the
      * card's parts, so a card the sheet made itself is said by it too.
      */
     fun speech(w: Context, a: Answer, hideMoney: Boolean): Speech? = AnswerBook.speechOf(
-        env(w), a.quiet, a.spoken?.let { own -> { own(w) } }, a.label, a.figure, a.money, a.lines,
+        env(w), a.quiet, a.spoken?.let { own -> { own(w) } }, a.label, a.figure, a.money, shortOf(a, a.ask).lines,
         a.rows.map { AnswerBook.SpokenRow(it.name, it.figure, it.sub) }, a.secrets, hideMoney
     )?.let { Speech(it.text, it.leftOutMoney) }
 

@@ -24,7 +24,7 @@ class CounterPickKeysTest {
         assertTrue(s.contains("ring(matches[litRow(lit, matches.size)])"))
         assertFalse(s.contains("else -> ring(matches[0])"))
         assertTrue(s.contains("var lit by remember(query)"))
-        assertTrue("the price it will charge", s.contains("CounterDraft.priceOf(p, draft.hasParty)?.let {"))
+        assertTrue("the price it will charge", s.contains("CounterDraft.priceOf(p, draft.hasParty, draft.tier)?.let {"))
     }
 
     @Test

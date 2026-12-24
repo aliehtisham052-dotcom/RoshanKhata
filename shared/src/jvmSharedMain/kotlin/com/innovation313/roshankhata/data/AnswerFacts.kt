@@ -756,14 +756,14 @@ object AnswerFacts {
         Hudhud.AboutTopic.SETTING_PIN ->
             if (AnswerGate.staff()) said(c, W.hudhud_about_set_pin, ScreenId.STAFF) else ownerExact(c, c.getString(W.hudhud_t_staff))
         Hudhud.AboutTopic.SETTING_VOICE -> said(c, W.hudhud_about_set_voice, null)
-        Hudhud.AboutTopic.SETTING_ANY -> said(c, W.hudhud_about_set_any, null)
+        Hudhud.AboutTopic.SETTING_ANY -> said(c, W.hudhud_about_set_any, null).copy(options = listOf(Hudhud.Ask.Abilities))
         // A complaint or a cut sentence, and "meri baat suno" (D69, BC-730): he is asked to say it again; nothing is guessed.
         // Turned to the owner by the name he gave, else said plainly (4 Dec 2026, BC-750): "Bhaijaan" was written into all four for
         // every shopkeeper.
-        Hudhud.AboutTopic.HEAR_AGAIN -> saidTo(c, W.hudhud_about_hear_again, W.hudhud_about_hear_again_named)
+        Hudhud.AboutTopic.HEAR_AGAIN -> saidTo(c, W.hudhud_about_hear_again, W.hudhud_about_hear_again_named).copy(options = listOf(Hudhud.Ask.Abilities))
         Hudhud.AboutTopic.EXPLAIN_WHAT -> said(c, W.hudhud_about_explain_what, null)
         Hudhud.AboutTopic.LISTENING -> saidTo(c, W.hudhud_about_listening, W.hudhud_about_listening_named)
-        Hudhud.AboutTopic.TEACHING -> saidTo(c, W.hudhud_about_teaching, W.hudhud_about_teaching_named)
+        Hudhud.AboutTopic.TEACHING -> saidTo(c, W.hudhud_about_teaching, W.hudhud_about_teaching_named).copy(options = listOf(Hudhud.Ask.Abilities))
         Hudhud.AboutTopic.ENTRY_CHANGE -> saidTo(c, W.hudhud_about_entry_change, W.hudhud_about_entry_change_named)
         // A write Hudhud never makes (7 Dec 2026, BC-800, BC-801, BC-803): what it is and where it is done, the screen on a tap.
         // Nothing is written; the salary's screen is the owner's (Staff, D62), so a cashier is told it is the owner's.
@@ -1412,8 +1412,9 @@ object AnswerFacts {
         val goneIds = everyone.filter { !it.isActive }.map { it.id }.toSet()
         val gone = (marks.filter { it.staffId in goneIds }.map { it.staffId } + pays.filter { it.staffId in goneIds }.map { it.staffId }).toSet().size
         val goneLine = if (gone > 0) listOf(c.getString(W.hudhud_staff_removed_month, gone)) else emptyList()
+        val sold = Commission.between(dao, from, to)
         val due = people.map { p ->
-            p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id }).due
+            p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id }, sold[p.id] ?: 0.0).due
         }
         return AnswerCard(Mood.CALM, label = title, figure = AnswerBook.money(due.sumOf { maxOf(it.second, 0.0) }), lines = goneLine,
             rows = due.take(TOP * 2).map { (p, d) ->
@@ -1797,9 +1798,10 @@ object AnswerFacts {
         val staff = dao.staffCardsOnce().filter { it.isActive }.sortedBy { it.name }
         val marks = dao.observeAttendanceBetween(from, to).first()
         val pays = dao.observeStaffPaymentsBetween(from, to).first()
+        val sold = Commission.between(dao, from, to)
         val due = staff.map { person ->
             person to Payroll.month(person.monthlySalary, days, marks.filter { it.staffId == person.id }.map { it.status },
-                pays.filter { it.staffId == person.id }).due
+                pays.filter { it.staffId == person.id }, sold[person.id] ?: 0.0).due
         }.filter { it.second > Money.halfCoin }
         if (due.isEmpty()) {
             return AnswerCard(Mood.GOOD, label = label, lines = listOf(c.getString(W.hudhud_salary_none)), open = ScreenId.STAFF)

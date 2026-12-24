@@ -33,14 +33,16 @@ class Schema47Test {
 
     /** The book as version 46 left it, live sync's triggers too: they name each column that travels. */
     private fun back(f: File) = raw(f) { c ->
-        val said = " OR OLD.`batchNumber` IS NOT NEW.`batchNumber`"
-        val trig = c.texts("SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'invoice_items'")
-        for (n in c.texts("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'invoice_items'")) c.execSQL("DROP TRIGGER $n")
-        assertTrue("the batch is told to the other device", trig.isEmpty() || trig.any { said in it })
-        for ((t, cols) in Schema47.newColumns) for (col in cols) c.execSQL("ALTER TABLE $t DROP COLUMN $col")
-        for (t in trig) c.execSQL(t.replace(said, ""))
+        for ((t, cols) in Schema47.newColumns) {
+            fun said(col: String) = " OR OLD.`$col` IS NOT NEW.`$col`"
+            val trig = c.texts("SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = '$t'")
+            for (n in c.texts("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = '$t'")) c.execSQL("DROP TRIGGER $n")
+            for (col in cols) assertTrue("$t.$col is told to the other device", trig.isEmpty() || trig.any { said(col) in it })
+            for (col in cols) c.execSQL("ALTER TABLE $t DROP COLUMN $col")
+            for (sql in trig) c.execSQL(cols.fold(sql) { q, col -> q.replace(said(col), "") })
+        }
         c.execSQL("PRAGMA user_version = 46")
-        assertTrue("batchNumber" !in c.columns("invoice_items"))
+        for ((t, cols) in Schema47.newColumns) assertTrue(t, cols.none { it in c.columns(t) })
     }
 
     private suspend fun fill(d: KhataDao): Long {

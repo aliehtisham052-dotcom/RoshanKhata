@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 47,
-    "identityHash": "6f89985e73baa564c166a06233e75e5a",
+    "identityHash": "32c6bccb1a839165ce4f87078a7cde79",
     "entities": [
       {
         "tableName": "parties",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `phone` TEXT, `fatherName` TEXT, `village` TEXT, `isCustomer` INTEGER NOT NULL, `photoPath` TEXT, `creditLimit` REAL, `qrToken` TEXT, `createdAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `deletedAt` INTEGER, `noEntryShare` INTEGER NOT NULL, `harvestPromise` INTEGER, `uid` TEXT, `note` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `phone` TEXT, `fatherName` TEXT, `village` TEXT, `isCustomer` INTEGER NOT NULL, `photoPath` TEXT, `creditLimit` REAL, `qrToken` TEXT, `createdAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `deletedAt` INTEGER, `noEntryShare` INTEGER NOT NULL, `harvestPromise` INTEGER, `uid` TEXT, `note` TEXT, `priceTier` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -92,6 +92,11 @@
           {
             "fieldPath": "note",
             "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "priceTier",
+            "columnName": "priceTier",
             "affinity": "TEXT"
           }
         ],
@@ -1057,7 +1062,7 @@
       },
       {
         "tableName": "products",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `nameKey` TEXT NOT NULL, `normalisedName` TEXT NOT NULL, `category` TEXT, `defaultUnit` TEXT, `company` TEXT, `productType` TEXT, `formulation` TEXT, `registrationNumber` TEXT, `technicalName` TEXT, `salePrice` REAL, `creditPrice` REAL, `note` TEXT, `createdAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `deletedAt` INTEGER, `barcode` TEXT, `costPrice` REAL, `lowStockLevel` REAL, `packUnit` TEXT, `packSize` REAL, `packPrice` REAL, `taxRate` REAL, `parentId` INTEGER, `variant` TEXT, `otherNames` TEXT, `uid` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `nameKey` TEXT NOT NULL, `normalisedName` TEXT NOT NULL, `category` TEXT, `defaultUnit` TEXT, `company` TEXT, `productType` TEXT, `formulation` TEXT, `registrationNumber` TEXT, `technicalName` TEXT, `salePrice` REAL, `creditPrice` REAL, `note` TEXT, `createdAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `deletedAt` INTEGER, `barcode` TEXT, `costPrice` REAL, `lowStockLevel` REAL, `packUnit` TEXT, `packSize` REAL, `packPrice` REAL, `taxRate` REAL, `parentId` INTEGER, `variant` TEXT, `otherNames` TEXT, `isService` INTEGER NOT NULL DEFAULT 0, `wholesalePrice` REAL, `dealerPrice` REAL, `warrantyMonths` INTEGER, `uid` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1199,6 +1204,28 @@
             "fieldPath": "otherNames",
             "columnName": "otherNames",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isService",
+            "columnName": "isService",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "wholesalePrice",
+            "columnName": "wholesalePrice",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "dealerPrice",
+            "columnName": "dealerPrice",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "warrantyMonths",
+            "columnName": "warrantyMonths",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "uid",
@@ -1905,7 +1932,7 @@
       },
       {
         "tableName": "staff",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `phone` TEXT, `monthlySalary` REAL NOT NULL, `isActive` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `role` TEXT, `pinHash` TEXT, `pinSalt` TEXT, `uid` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `phone` TEXT, `monthlySalary` REAL NOT NULL, `isActive` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `role` TEXT, `pinHash` TEXT, `pinSalt` TEXT, `commissionPercent` REAL, `uid` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1956,6 +1983,11 @@
             "fieldPath": "pinSalt",
             "columnName": "pinSalt",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "commissionPercent",
+            "columnName": "commissionPercent",
+            "affinity": "REAL"
           },
           {
             "fieldPath": "uid",
@@ -2123,7 +2155,7 @@
       },
       {
         "tableName": "sales",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `saleNumber` TEXT NOT NULL, `partyId` INTEGER, `customerName` TEXT, `timestamp` INTEGER NOT NULL, `subtotal` REAL NOT NULL, `discountAmount` REAL NOT NULL, `taxPercent` REAL, `taxAmount` REAL NOT NULL, `roundOff` REAL NOT NULL, `grandTotal` REAL NOT NULL, `paidTotal` REAL NOT NULL, `status` TEXT NOT NULL, `note` TEXT, `ledgerEntryId` INTEGER, `invoiceId` INTEGER, `createdBy` TEXT, `voidReason` TEXT, `voidedAt` INTEGER, `isDeleted` INTEGER NOT NULL, `deletedAt` INTEGER, `uid` TEXT, `heldUid` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `saleNumber` TEXT NOT NULL, `partyId` INTEGER, `customerName` TEXT, `timestamp` INTEGER NOT NULL, `subtotal` REAL NOT NULL, `discountAmount` REAL NOT NULL, `taxPercent` REAL, `taxAmount` REAL NOT NULL, `roundOff` REAL NOT NULL, `grandTotal` REAL NOT NULL, `paidTotal` REAL NOT NULL, `status` TEXT NOT NULL, `note` TEXT, `ledgerEntryId` INTEGER, `invoiceId` INTEGER, `createdBy` TEXT, `voidReason` TEXT, `voidedAt` INTEGER, `isDeleted` INTEGER NOT NULL, `deletedAt` INTEGER, `uid` TEXT, `heldUid` TEXT, `soldBy` INTEGER, `commissionPercent` REAL, `jobState` TEXT, `jobItem` TEXT, `jobFault` TEXT, `jobPhone` TEXT, `jobDue` INTEGER, `jobAdvanceId` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -2250,6 +2282,46 @@
             "fieldPath": "heldUid",
             "columnName": "heldUid",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "soldBy",
+            "columnName": "soldBy",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "commissionPercent",
+            "columnName": "commissionPercent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "jobState",
+            "columnName": "jobState",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "jobItem",
+            "columnName": "jobItem",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "jobFault",
+            "columnName": "jobFault",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "jobPhone",
+            "columnName": "jobPhone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "jobDue",
+            "columnName": "jobDue",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "jobAdvanceId",
+            "columnName": "jobAdvanceId",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -2308,7 +2380,7 @@
       },
       {
         "tableName": "sale_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `saleId` INTEGER NOT NULL, `lineNo` INTEGER NOT NULL, `productId` INTEGER, `itemName` TEXT NOT NULL, `quantity` REAL NOT NULL, `unit` TEXT, `rate` REAL NOT NULL, `discount` REAL NOT NULL, `billItemId` INTEGER, `costRate` REAL, `isDeleted` INTEGER NOT NULL, `taxRate` REAL, `taxAmount` REAL, `taxIncluded` INTEGER, `uid` TEXT, FOREIGN KEY(`saleId`) REFERENCES `sales`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `saleId` INTEGER NOT NULL, `lineNo` INTEGER NOT NULL, `productId` INTEGER, `itemName` TEXT NOT NULL, `quantity` REAL NOT NULL, `unit` TEXT, `rate` REAL NOT NULL, `discount` REAL NOT NULL, `billItemId` INTEGER, `costRate` REAL, `isDeleted` INTEGER NOT NULL, `taxRate` REAL, `taxAmount` REAL, `taxIncluded` INTEGER, `serials` TEXT, `warrantyTill` INTEGER, `uid` TEXT, FOREIGN KEY(`saleId`) REFERENCES `sales`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -2391,6 +2463,16 @@
           {
             "fieldPath": "taxIncluded",
             "columnName": "taxIncluded",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "serials",
+            "columnName": "serials",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "warrantyTill",
+            "columnName": "warrantyTill",
             "affinity": "INTEGER"
           },
           {
@@ -2788,7 +2870,7 @@
       },
       {
         "tableName": "sale_return_items",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `returnId` INTEGER NOT NULL, `lineNo` INTEGER NOT NULL, `saleItemId` INTEGER, `productId` INTEGER, `itemName` TEXT NOT NULL, `quantity` REAL NOT NULL, `unit` TEXT, `rate` REAL NOT NULL, `billItemId` INTEGER, `isDeleted` INTEGER NOT NULL, `uid` TEXT, FOREIGN KEY(`returnId`) REFERENCES `sale_returns`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `returnId` INTEGER NOT NULL, `lineNo` INTEGER NOT NULL, `saleItemId` INTEGER, `productId` INTEGER, `itemName` TEXT NOT NULL, `quantity` REAL NOT NULL, `unit` TEXT, `rate` REAL NOT NULL, `billItemId` INTEGER, `isDeleted` INTEGER NOT NULL, `serials` TEXT, `uid` TEXT, FOREIGN KEY(`returnId`) REFERENCES `sale_returns`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -2851,6 +2933,11 @@
             "columnName": "isDeleted",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "serials",
+            "columnName": "serials",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "uid",
@@ -3520,7 +3607,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6f89985e73baa564c166a06233e75e5a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '32c6bccb1a839165ce4f87078a7cde79')"
     ]
   }
 }

@@ -178,6 +178,23 @@ object ProductDetailsDialog {
         val etPackSize = field(R.id.etPackSize).apply { setText(product.packSize?.let { Format.plain(it) } ?: "") }
         val etPackPrice = field(R.id.etPackPrice).apply { setText(product.packPrice?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
         val etTaxRate = field(R.id.etTaxRate).apply { setText(product.taxRate?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
+        // The trades' tools (schema 47): a part shows where the shop uses it, or the product has it already. Prices stay the owner's.
+        val tools = com.innovation313.roshankhata.data.BusinessProfile.tools(activity)
+        fun group(id: Int, on: Boolean) { view.findViewById<View>(id).visibility = if (on) View.VISIBLE else View.GONE }
+        val etWholesale = field(R.id.etWholesalePrice).apply { setText(product.wholesalePrice?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
+        val etDealer = field(R.id.etDealerPrice).apply { setText(product.dealerPrice?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
+        group(R.id.tiersGroup, com.innovation313.roshankhata.data.ShopTool.TIERS in tools || product.wholesalePrice != null || product.dealerPrice != null)
+        val etWarranty = field(R.id.etWarranty).apply { setText(product.warrantyMonths?.toString() ?: "") }
+        group(R.id.warrantyGroup, com.innovation313.roshankhata.data.ShopTool.SERIALS in tools || product.warrantyMonths != null)
+        val etService = field(R.id.etServiceKept).apply { setText(if (product.isService) "1" else "") }
+        val cbService = view.findViewById<android.widget.CheckBox>(R.id.cbService)
+        cbService.isChecked = product.isService
+        cbService.setOnCheckedChangeListener { _, on -> etService.setText(if (on) "1" else "") }
+        group(R.id.cbService, com.innovation313.roshankhata.data.ShopTool.SERVICES in tools || product.isService)
+        // Its sizes and colours at once, once it is in the book.
+        val btnVariants = view.findViewById<View>(R.id.btnVariants)
+        group(R.id.btnVariants, product.id != 0L && step == null && product.parentId == null && com.innovation313.roshankhata.data.ShopTool.VARIANTS in tools)
+        btnVariants.setOnClickListener { makeVariants(activity, dao, product, allowedBy, onSaved) }
         // Variants (21 Oct 2026): the main product chosen by name from the book's own products —
         // never this one, nor one of its own variants (a loop has no main product).
         var mains: List<com.innovation313.roshankhata.data.Product> = emptyList()
@@ -246,7 +263,7 @@ object ProductDetailsDialog {
             if (packName && !packSize) return on(etPackSize, R.string.fill_both_or_clear)
             if (!packName && (typed(etPackSize) != null || typed(etPackPrice) != null)) return on(etPackUnit, R.string.fill_both_or_clear)
             // A figure that cannot be read is not "no price" (BC-3167): said on its box, as the computer's form does.
-            for (box in listOf(etSalePrice, etCreditPrice, etCostPrice, etLowStock, etPackSize, etPackPrice))
+            for (box in listOf(etSalePrice, etCreditPrice, etCostPrice, etLowStock, etPackSize, etPackPrice, etWholesale, etDealer, etWarranty))
                 if (typed(box) != null && Digits.parse(typed(box)) == null) return on(box, R.string.enter_valid_amount)
             if (mainProduct().unmatched) return on(etVariantOf, R.string.products_no_match)
             return false
@@ -285,7 +302,11 @@ object ProductDetailsDialog {
             taxRate = typed(etTaxRate)?.let { com.innovation313.roshankhata.ui.Calc.evalPercent(it) }?.takeIf { it > 0.0 },
             // The main product by its exact name; kept as it was until the list is in, or while the box is untouched.
             parentId = mainProduct().parentId,
-            variant = typed(etVariant)?.takeIf { mainProduct().parentId != null }
+            variant = typed(etVariant)?.takeIf { mainProduct().parentId != null },
+            isService = etService.text.toString() == "1",
+            wholesalePrice = Digits.parse(typed(etWholesale))?.takeIf { it > 0.0 },
+            dealerPrice = Digits.parse(typed(etDealer))?.takeIf { it > 0.0 },
+            warrantyMonths = Digits.parse(typed(etWarranty))?.toInt()?.takeIf { it in 1..600 }
         )
 
         /** The price line who-did-what keeps when a price was set or changed; [id] is the product's row. */
@@ -408,6 +429,7 @@ object ProductDetailsDialog {
         // What was typed before the screen was rebuilt, over the product as it stands. A cashier's cost box is never kept.
         typedBefore?.let { FormDraft.fill(boxes, it.texts) }
         if (!maySeeCost) etCostPrice.setText("")
+        cbService.isChecked = etService.text.toString() == "1"
         keep?.open(0, arg = { product.id }) { boxes }
         keep?.allowedBy = allowedBy
         dialog.setOnDismissListener { keep?.closed(activity) }
@@ -432,8 +454,28 @@ object ProductDetailsDialog {
         R.id.etProductName, R.id.etProductCompany, R.id.etProductUnit, R.id.etSalePrice, R.id.etCreditPrice,
         R.id.etBarcode, R.id.etProductNote, R.id.etProductOtherNames, R.id.etCostPrice, R.id.etLowStock, R.id.etPackUnit,
         R.id.etPackSize, R.id.etPackPrice, R.id.etTaxRate, R.id.etVariantOf, R.id.etVariant,
-        R.id.etProductType, R.id.etTechnicalName, R.id.etFormulation, R.id.etRegistrationNumber
+        R.id.etProductType, R.id.etTechnicalName, R.id.etFormulation, R.id.etRegistrationNumber,
+        R.id.etWholesalePrice, R.id.etDealerPrice, R.id.etWarranty, R.id.etServiceKept
     )
+
+    /** The shared form of an item's sizes and colours (schema 47); [onSaved] once some are made. */
+    private fun makeVariants(activity: Activity, dao: KhataDao, product: Product, allowedBy: String?, onSaved: () -> Unit) {
+        val dark = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val words = com.innovation313.roshankhata.data.AndroidWords(activity)
+        val view = androidx.compose.ui.platform.ComposeView(activity)
+        val dialog = MaterialAlertDialogBuilder(activity).setTitle(R.string.tool_variants).setView(view).setPositiveButton(R.string.close, null).show()
+        FormFocus.allowKeyboard(dialog)
+        KeyboardFollow.dialog(dialog)
+        view.setContent {
+            com.innovation313.roshankhata.screens.RoshanTheme(dark = dark, phone = true) {
+                com.innovation313.roshankhata.words.ProvideWords(words) {
+                    com.innovation313.roshankhata.screens.VariantForm(product, onMake = { labels ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.NonCancellable) { dao.addVariants(product.id, labels, allowedBy) }
+                    }, onMade = onSaved)
+                }
+            }
+        }
+    }
 
     /**
      * Every price, cost, pack price and tax that changed, each by its name, old to new, as the computer writes them
@@ -449,6 +491,8 @@ object ProductDetailsDialog {
             line(R.string.credit_price_hint, before.creditPrice, after.creditPrice),
             line(R.string.product_cost_hint, before.costPrice, after.costPrice),
             line(R.string.product_pack_price, before.packPrice, after.packPrice),
+            line(R.string.price_wholesale, before.wholesalePrice, after.wholesalePrice),
+            line(R.string.price_dealer, before.dealerPrice, after.dealerPrice),
             line(R.string.product_tax_rate, before.taxRate, after.taxRate)
         )
     }

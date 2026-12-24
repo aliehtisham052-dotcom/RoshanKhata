@@ -63,7 +63,7 @@ SETTING_KEYS = re.compile(r"^hudhud_(look|voice|owner_named|call|mic|style|pron)
 QUOTED_KEYS = re.compile(r"^hudhud_(story|faith|verse)_")
 QUOTE_SPAN = re.compile("\u201c[^\u201d]*\u201d")
 # Asks whose answer is a draft form or a clock, not a reading of a name/figure/period (they echo their own values).
-S1_EXEMPT = {"Entry", "Clock", "Qarz"}
+S1_EXEMPT = {"Entry", "Entries", "Clock", "Qarz"}
 
 # ---------------------------------------------------------------------------------------------------------------- word lists
 APOLOGY = re.compile(r"\b(sorry|apologi[sz]e|apologies|my mistake|forgive me|pardon|maaf|maazrat|maafi|afsos|shama|khed)\b", re.I)
@@ -115,11 +115,12 @@ class Reply:
     which only repeat them). chips: tap choices that answer back (options + choice rows). open: a screen is offered."""
 
     def __init__(self, src, file, line, kind, lang, texts=(), chips=0, open_=False, figure=None, money=False, took=False,
-                 names=(), key=None, head="", refusal=None, choice=False, role="", speech=()):
+                 names=(), key=None, head="", refusal=None, choice=False, role="", speech=(), first=()):
         self.src, self.file, self.line, self.kind, self.lang = src, file, line, kind, lang
         self.texts, self.chips, self.open, self.figure, self.money = list(texts), chips, open_, figure, money
         self.took, self.names, self.key, self.head, self.choice, self.role = took, list(names), key, head, choice, role
         self.refusal = refusal
+        self.first = list(first)  # what the card shows before "Details" (empty: all of texts)
         self.speech = list(speech)  # the words the voice says (golden speech: lines), where they differ from what is shown
 
     @property
@@ -163,6 +164,8 @@ def golden_reply(rel, role, b):
     kind0 = kind_of(b["head"])
     # a Help card's label is the question the user would ask ("I deleted a customer by mistake."), not Hudhud's words
     texts = [(n, v) for kk, v, n in kv if kk == "line" or (kk == "label" and kind0 != "Help")]
+    # "shown:" is written by the golden test from HudhudShort, the app's own rule: the budgets (S3) are of what is shown first.
+    first = [(n, v) for kk, v, n in kv if kk == "shown" or (kk == "label" and kind0 != "Help")] if get("shown") else texts
     rows = get("row")
     choice_rows = [r for r, _ in rows if "ask=" in r]
     names = [r.split(" | ")[1] for r, _ in rows if r.startswith("party=") and len(r.split(" | ")) > 1]
@@ -179,7 +182,7 @@ def golden_reply(rel, role, b):
         refusal = True
     r = Reply("golden", rel, b["ln"], kind, "en", texts, chips=len(get("option")) + len(choice_rows),
               open_=bool(get("open") or get("openParty")), figure=figure, money=bool(get("money")), took=bool(get("tookAs")),
-              names=names, head=b["head"], refusal=refusal, speech=[(n, v) for v, n in get("speech")], choice=len(choice_rows) >= 2 and not figure, role=role)
+              names=names, head=b["head"], first=first, refusal=refusal, speech=[(n, v) for v, n in get("speech")], choice=len(choice_rows) >= 2 and not figure, role=role)
     return r
 
 
@@ -274,10 +277,11 @@ def _budget(r):
 def c_s3_1(r, ctx):
     if not _golden(r) or r.kind in SOCIAL_KINDS or not r.texts:
         return "skip"
-    lines = [(n, t) for n, t in r.texts]
+    lines = [(n, t) for n, t in (r.first or r.texts)]
     # a label is the card's headline; the budget counts the label plus the lines it carries
     nl, nc, nline = _budget(r)
-    if len(lines) > nl:
+    # One line over is left in place: a "Details" button that hides a single line costs what the line costs.
+    if len(lines) > nl + 1:
         return [(lines[nl][0], "%d text lines, budget %d (plain answer: headline + 2 support lines; the rest behind one 'Tafseel' chip)" % (len(lines), nl))]
     return None
 
@@ -286,8 +290,8 @@ def c_s3_2(r, ctx):
     if not _golden(r) or r.kind in SOCIAL_KINDS or not r.texts:
         return "skip"
     nl, nc, nline = _budget(r)
-    total = sum(len(t) for _, t in r.texts)
-    longest = max(r.texts, key=lambda x: len(x[1]))
+    total = sum(len(t) for _, t in (r.first or r.texts))
+    longest = max((r.first or r.texts), key=lambda x: len(x[1]))
     if total > nc:
         return [(r.line, "%d characters in all, budget %d" % (total, nc))]
     if len(longest[1]) > nline:

@@ -382,6 +382,9 @@ class PartyDetailActivity : BaseActivity() {
     private var entryDueTouched = false
     private var currentBalance: Double = 0.0
     private var creditLimit: Double? = null
+
+    /** The price list this customer buys at (PriceTier, schema 47); null = the ordinary one. */
+    private var priceTier: String? = null
     private var currentRows: List<EntryRow> = emptyList()
 
     /** The entries' filter and sort, off the main thread, the newest asking only (renderEntries). */
@@ -742,6 +745,7 @@ class PartyDetailActivity : BaseActivity() {
         partyIsCustomerAccount = p.isCustomer
         harvestPromise = p.harvestPromise
         creditLimit = p.creditLimit
+        priceTier = p.priceTier
         currentBalance = dao.liveBalance(partyId)
         return true
     }
@@ -755,6 +759,7 @@ class PartyDetailActivity : BaseActivity() {
                 partyIsCustomerAccount = p.isCustomer
                 harvestPromise = p.harvestPromise
                 creditLimit = p.creditLimit
+                priceTier = p.priceTier
                 tvPartyName.text = Format.name(p.name)
                 tvPartyPhone.text = p.phone.orEmpty()
                 tvPartyPhone.visibility = if (p.phone.isNullOrBlank()) View.GONE else View.VISIBLE
@@ -1453,7 +1458,8 @@ class PartyDetailActivity : BaseActivity() {
                 result !is RateOffer.Result.UnitMismatch
             // Making a typed rate the product's price is a price change (21 Oct 2026): offered only
             // to whoever may change prices, as at the counter.
-            if (showUpdate && product != null && typedRate != null &&
+            // A wholesale or dealer customer's typed rate is not the ordinary price's new figure (schema 47).
+            if (showUpdate && product != null && typedRate != null && priceTier == null &&
                 com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)) {
                 cbUpdateRate.text = getString(
                     R.string.update_product_rate,
@@ -1673,7 +1679,7 @@ class PartyDetailActivity : BaseActivity() {
                 if (etItemName.text.toString().trim() != typed) return@launch
 
                 matchedProductId = product?.id
-                matchedProduct = product
+                matchedProduct = product?.let { com.innovation313.roshankhata.data.PriceTier.forCustomer(it, priceTier) }
                 matchedFor = ProductName.key(typed)
                 lastSale = last
                 lastCredit = lastCr
@@ -1773,6 +1779,7 @@ class PartyDetailActivity : BaseActivity() {
                 val products = runCatching { dao.productsOnce() }.getOrDefault(emptyList())
                 val drafts = kept.map { item ->
                     val product = products.firstOrNull { it.name.trim().equals(item.name.trim(), ignoreCase = true) }
+                        ?.let { com.innovation313.roshankhata.data.PriceTier.forCustomer(it, priceTier) }
                     LineDraft(
                         itemName = item.name, quantity = item.quantity, unit = item.unit,
                         rate = item.rate, rateEdited = true,
@@ -1797,7 +1804,7 @@ class PartyDetailActivity : BaseActivity() {
             lifecycleScope.launch {
                 val type = chosenRateType()
                 val drafts = source.orderedItems().map { item ->
-                    val product = item.productId?.let { dao.productById(it) }
+                    val product = item.productId?.let { dao.productById(it) }?.let { com.innovation313.roshankhata.data.PriceTier.forCustomer(it, priceTier) }
                     when {
                         // Went free last time. Free is no longer offered, so it
                         // comes as a plain line with NO rate: never priced
@@ -2276,7 +2283,7 @@ class PartyDetailActivity : BaseActivity() {
                         val p = dao.liveProductByName(name)
                         if (p == null) { noProduct += key; continue }
                         for (i in lines.indices) if (unasked(lines[i]) && ProductName.key(lines[i].itemName.orEmpty()) == key) lines[i] = lines[i].copy(productId = p.id)
-                        if (matchedProductId == null && ProductName.key(etItemName.text.toString()) == key) { matchedProduct = p; matchedProductId = p.id; matchedFor = key }
+                        if (matchedProductId == null && ProductName.key(etItemName.text.toString()) == key) { matchedProduct = com.innovation313.roshankhata.data.PriceTier.forCustomer(p, priceTier); matchedProductId = p.id; matchedFor = key }
                     }
                     stay()
                     requestSave()
@@ -4234,6 +4241,30 @@ class PartyDetailActivity : BaseActivity() {
         b.show()
     }
 
+    /** Which price list he buys at: a price's own right (PRICE_EDIT), or a PIN. */
+    private fun showPriceListDialog() {
+        com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT, getString(R.string.party_price_list)) {
+            val lists = listOf<String?>(null) + com.innovation313.roshankhata.data.PriceTier.ALL
+            val names = lists.map { getString(com.innovation313.roshankhata.data.WordIds.string(com.innovation313.roshankhata.screens.tierWord(it))) }.toTypedArray()
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.party_price_list)
+                .setSingleChoiceItems(names, lists.indexOf(com.innovation313.roshankhata.data.PriceTier.of(priceTier))) { d, i ->
+                    d.dismiss()
+                    val chosen = lists[i]
+                    val book = dao
+                    val work = com.innovation313.roshankhata.data.AppScope.async { runCatching { book.getParty(partyId)?.let { p -> book.editParty(p, p.copy(priceTier = chosen)) } == true } }
+                    lifecycleScope.launch {
+                        val saved = work.await().getOrDefault(false)
+                        if (isFinishing || isDestroyed) return@launch
+                        if (saved) { priceTier = chosen; Toast.makeText(this@PartyDetailActivity, names[i], Toast.LENGTH_SHORT).show() }
+                        else Toast.makeText(this@PartyDetailActivity, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
+                    }
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+    }
+
     private fun showCreditLimitDialog() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { showCreditLimitDialog() }) return
         val view = layoutInflater.inflate(R.layout.dialog_credit_limit, null)
@@ -4599,6 +4630,9 @@ class PartyDetailActivity : BaseActivity() {
         menuInflater.inflate(R.menu.menu_party_detail, menu)
         // "After the harvest" is an agri customer's promise (4 Oct).
         menu.findItem(R.id.action_harvest_promise)?.isVisible = TradeFeatures.seasons(this)
+        // Wholesale and dealer customers, for the shops that sell so (schema 47).
+        menu.findItem(R.id.action_price_list)?.isVisible = partyIsCustomerAccount &&
+            (priceTier != null || com.innovation313.roshankhata.data.ShopTool.TIERS in com.innovation313.roshankhata.data.BusinessProfile.tools(this))
         // A helper's read-only phone sends no link: the book is the owner's (7 Nov 2026).
         menu.findItem(R.id.action_khata_link)?.isVisible = !com.innovation313.roshankhata.data.ViewerMode.isOn(this)
         return true
@@ -4638,6 +4672,10 @@ class PartyDetailActivity : BaseActivity() {
             }
             R.id.action_credit_limit -> {
                 showCreditLimitDialog()
+                true
+            }
+            R.id.action_price_list -> {
+                showPriceListDialog()
                 true
             }
             R.id.action_select_entries -> {

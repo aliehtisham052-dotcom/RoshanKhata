@@ -212,6 +212,7 @@ object HudhudSheet {
         val tvLabel: TextView = view.findViewById(R.id.tvHudLabel)
         val tvFigure: TextView = view.findViewById(R.id.tvHudFigure)
         val tvLines: TextView = view.findViewById(R.id.tvHudLines)
+        private val tvDetails: TextView = view.findViewById(R.id.tvHudDetails)
         val rows: LinearLayout = view.findViewById(R.id.hudRows)
         val tvNote: TextView = view.findViewById(R.id.tvHudNote)
         val buttons: View = view.findViewById(R.id.hudButtons)
@@ -1438,7 +1439,15 @@ object HudhudSheet {
             tvTook.textOrGone(a.tookAs)
             tvLabel.textOrGone(a.label.takeUnless { a.greets })
             tvFigure.textOrGone(a.figure)
-            tvLines.textOrGone(a.lines.joinToString("\n").takeIf { it.isNotBlank() })
+            // The short part first; "Details" opens the rest in place (BC-1560).
+            val short = HudhudBook.shortOf(a, asked ?: a.ask)
+            tvLines.textOrGone(short.lines.joinToString("\n").takeIf { it.isNotBlank() })
+            tvDetails.visibility = if (short.folded > 0) View.VISIBLE else View.GONE
+            tvDetails.contentDescription = ctx.resources.getQuantityString(R.plurals.hudhud_details_more, short.folded, short.folded)
+            tvDetails.setOnClickListener {
+                tvDetails.visibility = View.GONE
+                tvLines.textOrGone(a.lines.joinToString("\n"))
+            }
             choices.removeAllViews()
             choices.visibility = View.GONE
             more.visibility = View.VISIBLE

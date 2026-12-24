@@ -16,8 +16,11 @@ object ConflictWords {
     )
     internal val MONEY = setOf(
         "amount", "totalAmount", "grandTotal", "subtotal", "paidTotal", "receivedAmount", "discountAmount", "rate", "salePrice",
-        "creditPrice", "costPrice", "packPrice", "monthlySalary", "creditLimit", "installmentAmount", "paidSoFar", "openingBalance"
+        "creditPrice", "costPrice", "packPrice", "monthlySalary", "creditLimit", "installmentAmount", "paidSoFar", "openingBalance",
+        "wholesalePrice", "dealerPrice"
     )
+    /** Fields that keep a plain date ([DayNumber], schema 47). */
+    private val DAYS = setOf("jobDue", "warrantyTill")
 
     /** Where a field stands in the list the owner reads: what is wrong, then the money, then the rest (22 Dec 2026, P5-27). */
     internal fun first(field: String): Int = when (field) { PROBLEM -> 0; in MONEY -> 1; else -> 2 }
@@ -78,6 +81,19 @@ object ConflictWords {
         "expiryDate" -> words.text(W.expiry_date)
         "harvestPromise" -> words.text(W.harvest_promise_menu)
         "createdAt", "updatedAt" -> words.text(W.date_label)
+        // The trades' tools (schema 47).
+        "wholesalePrice" -> words.text(W.price_wholesale)
+        "dealerPrice" -> words.text(W.price_dealer)
+        "priceTier" -> words.text(W.party_price_list)
+        "isService" -> words.text(W.tool_services)
+        "warrantyMonths", "warrantyTill" -> words.text(W.warranty_months)
+        "commissionPercent" -> words.text(W.staff_commission)
+        "serials" -> words.text(W.serial_label)
+        "jobItem" -> words.text(W.job_item)
+        "jobFault" -> words.text(W.job_fault)
+        "jobDue" -> words.text(W.job_due)
+        "jobState" -> words.text(W.tool_jobs)
+        "jobPhone" -> words.text(W.bp_phone)
         "category" -> words.text(W.csv_col_category)
         "unit", "defaultUnit" -> words.text(W.csv_col_unit)
         else -> field
@@ -88,6 +104,9 @@ object ConflictWords {
         if (raw == null) return null
         return when (field) {
             in TIMES -> raw.toLongOrNull()?.takeIf { it > 0 }?.let { Format.dateTime(it) } ?: raw
+            in DAYS -> raw.toIntOrNull()?.let { DayNumber.millis(it) }?.let { Format.dateOnly(it) } ?: raw
+            "priceTier" -> words.text(com.innovation313.roshankhata.screens.tierWord(raw))
+            "jobState" -> words.text(com.innovation313.roshankhata.screens.jobStateWord(raw))
             in MONEY -> raw.toDoubleOrNull()?.let { Format.signedIfNegative(it) } ?: raw
             // Written by LiveSync beside a row that needs the owner's eye; its other notes stay as they are.
             PROBLEM -> when (raw) {

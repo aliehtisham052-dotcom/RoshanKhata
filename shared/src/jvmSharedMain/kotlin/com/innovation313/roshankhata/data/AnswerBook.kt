@@ -1000,6 +1000,7 @@ object AnswerBook {
                 else sum(labelRes, label, PartyTotals.of(parties.map { it.balance }).get, ScreenId.KHATA, calm = true)
             VoiceQuestion.Kind.TO_GIVE -> if (parties.isEmpty()) noRecord(label, context.getString(W.voice_no_party), ScreenId.KHATA)
                 else sum(labelRes, label, PartyTotals.of(parties.map { it.balance }).give, ScreenId.KHATA, calm = true)
+                    .copy(rows = owedRows(context, dao, parties))
             VoiceQuestion.Kind.PROFIT_MONTH -> profit(context, labelRes, label, monthProfit(context, dao, VoiceQuestion.Window.THIS_MONTH), ScreenId.INSIGHTS)
             VoiceQuestion.Kind.WHO_OWES_MOST -> {
                 val top = HudhudAdviceRules.owedMost(parties, TOP) { it.balance }
@@ -1033,6 +1034,17 @@ object AnswerBook {
             VoiceQuestion.Kind.EXPIRING -> AnswerCard(Mood.CALM, label = label,
                 lines = listOf(context.getString(W.vq_expiring_body)), open = ScreenId.EXPIRING)
         }
+    }
+
+    /** Whom the shop has to give (BC-3802): the longest waiting first, each with the amount and the days of its oldest unpaid piece. */
+    private suspend fun owedRows(context: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>): List<Row> {
+        val now = context.now()
+        return Aging.compute(parties, LedgerLines.agingMoves(dao, parties), now).payable
+            .sortedBy { it.oldest ?: Long.MAX_VALUE }.take(TOP)
+            .map { r ->
+                val days = r.oldest?.let { DayMath.daysBetween(it, now) }?.coerceAtLeast(0)
+                Row(r.partyId, r.name, money(r.balance), days?.let { context.quantity(WP.radar_days, it, it) })
+            }
     }
 
     /** A profit with its heading, as Insights says it: its share of the sales it stands on, or that none is known. */

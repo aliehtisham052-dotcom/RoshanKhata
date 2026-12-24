@@ -77,6 +77,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
+import com.innovation313.roshankhata.data.HudhudShort
 
 /**
  * Hudhud on the computer (16 Nov 2026, audit T23): the shop's assistant, typed. What a question means is read by the same
@@ -788,7 +794,17 @@ private fun AnswerCardView(
             else Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         card.figure?.let { Text(it, color = figureColour, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-        card.lines.forEach { Text(it, color = c.ink, fontSize = 14.sp) }
+        // The short part first; "Details" opens the rest in place (BC-1560).
+        val short = HudhudShort.of(card.label, card.lines, card.ask, card.mood == AnswerCard.Mood.CARE, card.choice, card.openParty != null)
+        var all by remember(card) { mutableStateOf(false) }
+        (if (all) card.lines else short.lines).forEach { Text(it, color = c.ink, fontSize = 14.sp) }
+        if (!all && short.folded > 0) {
+            val more = plural(WP.hudhud_details_more, short.folded, short.folded)
+            Text(
+                word(W.hudhud_details), Modifier.clip(Look.ctl).clickable { all = true }.padding(vertical = 6.dp).semantics { contentDescription = more },
+                color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+            )
+        }
         if (card.verses.isNotEmpty()) {
             Column(
                 Modifier.fillMaxWidth().clip(Look.ctl).background(Look.subtle).padding(12.dp),

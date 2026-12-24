@@ -44,6 +44,7 @@ column	parties	READ	cols=note	reader=AnswerFacts.person	gate=NONE	screen=PartyDe
 column	parties	WITHHELD	cols=qrToken,photoPath	why=the card's secret token and a picture's file path
 column	parties	READ	cols=createdAt	reader=AnswerFacts.person	gate=NONE	screen=PartyDetailActivity	why=the since card says the day the customer was added beside the day of his first entry
 column	parties	STRUCT	cols=noEntryShare	why=the customer's own switch for the WhatsApp offer after an entry, a setting of the entry flow and not a fact about the account
+column	parties	WITHHELD	cols=priceTier	why=the price list a customer buys at, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	payment_plans	READ	cols=nextDueDate	reader=AnswerFacts.plans	gate=NONE	screen=PlansActivity
 column	payment_plans	READ	cols=totalAmount,installmentAmount	reader=AnswerRecordFacts.plan	gate=REPORTS	screen=PlansActivity	also=AnswerRecordFacts.plansClosed	stricter=the screen lists the plans to anyone who opens it, but Hudhud's card adds paid and left into figures and that stays with REPORTS
 column	payment_plans	READ	cols=note,createdAt,isClosed,closedAt	reader=AnswerRecordFacts.plan	gate=NONE	screen=PlansActivity	also=AnswerRecordFacts.plansClosed
@@ -52,6 +53,7 @@ column	products	READ	cols=costPrice	reader=AnswerFacts.goods	gate=REPORTS	screen
 column	products	STRUCT	cols=otherNames	why=the shop's other names for a product (schema 45) are handed to Hudhud as more names of the same product with its id (HudhudSheet's goods list), so a product asked in another script is found, a way to find it and not a fact to tell
 column	products	READ	cols=lowStockLevel	reader=AnswerFacts.lowStock	gate=NONE	screen=ProductsActivity	via=Valuation.compute
 column	products	READ	cols=category,productType,formulation,registrationNumber,technicalName,note,createdAt,barcode,packUnit,packSize,packPrice,taxRate,variant	reader=AnswerFacts.goods	gate=NONE	screen=ProductsActivity	also=AnswerFacts.needGoods
+column	products	WITHHELD	cols=isService,wholesalePrice,dealerPrice,warrantyMonths	why=a service mark, two more price lists and a warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	purchase_order_items	READ	cols=itemName,quantity,unit	reader=AnswerFacts.lastOrder	gate=NONE	screen=OrdersActivity
 column	purchase_order_items	READ	cols=rate	reader=AnswerFacts.lastOrder	gate=REPORTS	screen=OrdersActivity	stricter=an order line's rate is what a supplier charges, which Hudhud keeps with REPORTS as the supplier rates are
 column	purchase_orders	READ	cols=orderNumber,timestamp,status,note	reader=AnswerFacts.lastOrder	gate=NONE	screen=OrdersActivity
@@ -61,8 +63,10 @@ column	sale_items	READ	cols=rate,discount	reader=AnswerCounterFacts.ticket	gate=
 column	sale_items	READ	cols=taxAmount,taxIncluded	reader=AnswerCounterFacts.dayFigures	gate=REPORTS	screen=CounterSaleActivity	via=ZReport.compute	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_items	WITHHELD	cols=costRate	why=what the shop paid for a counter line is the owner's cost: never told line by line, only inside the profit figures (Profit, ZReport) behind REPORTS, and a helper's copy carries none
 column	sale_items	READ	cols=taxRate	reader=AnswerCounterFacts.ticket	gate=REPORTS	screen=CounterSaleActivity	stricter=told inside the ticket card, which stays with REPORTS (owner and manager) as its rate and discount do
+column	sale_items	WITHHELD	cols=serials,warrantyTill	why=the pieces' numbers and their warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	sale_payments	READ	cols=method,amount,reference	reader=AnswerCounterFacts.ticket	gate=REPORTS	screen=CounterSaleActivity	also=AnswerCounterFacts.dayFigures	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_return_items	READ	cols=itemName,quantity,unit,rate	reader=AnswerCounterFacts.returnGoods	gate=REPORTS	screen=CounterSaleActivity	via=KhataDao.returnedGoodsBetween	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	sale_return_items	WITHHELD	cols=serials	why=which pieces came back, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	sale_returns	READ	cols=returnNumber,customerName,timestamp	reader=AnswerFacts.returns	gate=NONE	screen=CounterSaleActivity
 column	sale_returns	READ	cols=total,refundAmount	reader=AnswerFacts.returns	gate=REPORTS	screen=CounterSaleActivity	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_returns	READ	cols=refundMethod	reader=AnswerCounterFacts.returnWays	gate=REPORTS	screen=CounterSaleActivity	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
@@ -78,6 +82,7 @@ column	schemes	STRUCT	cols=createdAt	why=the day the row was written, not the sc
 column	sales	READ	cols=subtotal,discountAmount,taxPercent,taxAmount,roundOff,paidTotal,note,createdBy	reader=AnswerCounterFacts.ticket	gate=REPORTS	screen=CounterSaleActivity	also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales	READ	cols=voidReason,voidedAt,status	reader=AnswerCounterFacts.voided	gate=REPORTS	screen=CounterSaleActivity	via=KhataDao.voidedSalesBetween	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales	STRUCT	cols=heldUid	why=the held ticket a sale came from (schema 46), the counter's own guard against one parked ticket rung up twice (KhataDao.heldStillOpen, the sync's counter checks), not a fact to tell
+column	sales	WITHHELD	cols=soldBy,commissionPercent,jobState,jobItem,jobFault,jobPhone,jobDue,jobAdvanceId	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
 column	shifts	READ	cols=user,openedAt,openingFloat,closedAt,counted,expected,note	reader=AnswerCounterFacts.shifts	gate=REPORTS	screen=ShiftActivity	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	shifts	STRUCT	cols=device	why=which phone or computer opened the shift: plumbing the shift's own drawer count uses (ShiftMath.markOf), not something a shopkeeper asks
 column	stock_adjustments	READ	cols=timestamp,quantity,unit,reason,note,createdBy	reader=AnswerCounterFacts.stockChanges	gate=REPORTS	screen=ProductsActivity	also=AnswerCounterFacts.writtenOff	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
@@ -85,6 +90,7 @@ column	stock_adjustments	READ	cols=bookQty,countedQty	reader=AnswerCounterFacts.
 column	staff	READ	cols=name	reader=AnswerFacts.salaries	gate=STAFF	screen=StaffActivity
 column	staff	READ	cols=phone,monthlySalary,isActive,createdAt,role	reader=AnswerRecordFacts.staffPerson	gate=STAFF	screen=StaffActivity	why=a person's page: the counter role, the phone (shown, never said), the salary, the day added and whether still on the list, the PIN's hash and salt are never read
 column	staff	WITHHELD	cols=pinHash,pinSalt	why=a PIN's hash and salt: a secret
+column	staff	WITHHELD	cols=commissionPercent	why=the percent is the owner's own setting, what it comes to in a month is told with the pay (AnswerRecordFacts.staffPay)
 column	staff_attendance	READ	cols=day,status	reader=AnswerRecordFacts.attendance	gate=STAFF	screen=StaffActivity	also=AnswerRecordFacts.staffPay
 column	staff_payments	READ	cols=amount,kind,timestamp,note	reader=AnswerRecordFacts.staffPaid	gate=STAFF	screen=StaffActivity	also=AnswerRecordFacts.staffPay
 column	supplier_bills	READ	cols=isPaidInFull,dueDate	reader=AnswerFacts.bills	gate=NONE	screen=BillsActivity	via=BillOwed.onList
@@ -114,6 +120,7 @@ profile	BusinessProfile	READ	cols=termsAndConditions	reader=AnswerFacts.shop	gat
 profile	BusinessProfile	WITHHELD	cols=receiptHeader	why=not a stored field but the name, address, phone and tax number joined for a receipt's head: each is told by its own reader and gate (the tax number only with SETTINGS), so a whole-header answer would be a second way past that gate
 profile	BusinessProfile	READ	cols=otherTradeName,otherTradeItems,photoOnStatement,sealChoice,paymentOnReminder,askShareAfterEntry	reader=AnswerFacts.shop	gate=SETTINGS	screen=BusinessSettingsActivity	why=how the papers and the entry flow behave, said on the whole-profile card in the settings screen's own words (25 Nov 2026, H6), the settings screen is the owner's, so are they
 profile	BusinessProfile	WITHHELD	cols=logoDesign	why=the logo maker's design id (a key, not words): the logo picture itself is what the screens show, and nobody asks the id
+profile	BusinessProfile	WITHHELD	cols=tools	why=which of the trades' tools the screens show, a cached switch and no fact of the shop
 
 # ---- screen
 screen	AgingActivity	OPEN
@@ -135,6 +142,7 @@ screen	KhataActivity	OPEN
 screen	LanguageActivity	OPEN
 screen	LapsedActivity	OPEN
 screen	OrdersActivity	OPEN
+screen	JobsActivity	NOT-ASKED	why=job cards, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 screen	PlansActivity	OPEN
 screen	PosterActivity	OPEN
 screen	ProductsActivity	OPEN
@@ -200,4 +208,7 @@ more	help_support	OPEN	tier=OPEN
 more	share_app	NOT-ASKED	tier=NEVER	why=sharing sends a message, and his files may never send (check_hudhud_readonly.py)
 more	about_us	ANSWERED	ask=About	tier=OPEN	why=he tells what the app is, who made it, privacy and the version
 screen	NotebookActivity	NOT-ASKED	why=tier NEVER, the owner's own notebook of short notes: Hudhud never opens it and never writes in it, a note is saved only by the owner's tap there
+
+# ---- tile
+tile	JobsActivity	EXEMPT	why=job cards, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 more	notebook_title	NOT-ASKED	tier=NEVER	why=a door to the owner's notebook screen (owner only), he never opens it and never writes a note himself
