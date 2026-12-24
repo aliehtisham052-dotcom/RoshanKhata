@@ -268,7 +268,6 @@ class ViewerDao(private val real: KhataDao) : KhataDao by real {
     override suspend fun holdSale(sale: Sale, items: List<SaleItem>, dropId: Long?): Long = refused()
     override suspend fun updateSaleItems(items: List<SaleItem>): Unit = refused()
     override suspend fun saveJob(job: Sale, items: List<SaleItem>, advance: Double, method: String, now: Long): Long = refused()
-    override suspend fun setJobState(id: Long, state: String): Unit = refused()
     override suspend fun deleteJob(id: Long, allowedBy: String?, now: Long): Unit = refused()
     override suspend fun addVariants(parentId: Long, labels: List<String>, allowedBy: String?): Pair<Int, List<String>> = refused()
     override suspend fun dropHeldSale(id: Long, now: Long): Unit = refused()

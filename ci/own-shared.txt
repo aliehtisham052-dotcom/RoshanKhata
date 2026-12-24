@@ -1,7 +1,7 @@
 *.BackupCodecDesktopTest
 *.BackupEveryColumnTest
-*.BinnedPartyLiveSyncTest
 *.CounterReviewTest
+*.CounterSimpleTest
 *.HeldTicketSyncTest
 *.LiveSyncTest
 *.Schema45Test

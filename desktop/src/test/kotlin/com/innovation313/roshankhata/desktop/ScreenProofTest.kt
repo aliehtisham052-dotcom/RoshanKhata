@@ -636,7 +636,7 @@ class ScreenProofTest {
             // Job cards (schema 47): the list with one card in each state beside the page's own head.
             for ((item, state) in listOf("Samsung A15" to "received", "Ceiling fan" to "ready")) com.innovation313.roshankhata.data.JobDraft().apply {
                 this.item = item; fault = "Broken glass"; name = "Bilal"; phone = "0300 0000001"; due = 20270115; this.state = state; ticket.addFree("Labour").rate = "900"
-            }.save(dao)
+            }.let { job -> kotlinx.coroutines.runBlocking { job.save(dao) } }
             for (ur in listOf(false, true)) matrixPages += shoot("screen-laptop-jobs-" + (if (ur) "ur" else "en"), ur = ur, dark = false, dir = dir, width = 1366, height = 768, scale = 1.25f, section = Section.JOBS, waits = 2) {
                 JobsPane(dao, partiesNow, if (ur) desktopWords(Locale.forLanguageTag("ur")) else words, "Al-Noor Agri Store", 0, onBill = {}) {}
             }

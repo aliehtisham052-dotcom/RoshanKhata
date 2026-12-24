@@ -60,6 +60,8 @@ fun JobsPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, shopN
     var draft by rememberSaveable { mutableStateOf<JobDraft?>(null) }
     var opened by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var message by remember { mutableStateOf<String?>(null) }
+    // The products' prices hold their tax (the book's setting): a part on a card is taxed as on its bill.
+    var taxInside by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     // What waits for "leave it?": another card, or an empty side.
     var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -67,10 +69,12 @@ fun JobsPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, shopN
     var askingPin by remember { mutableStateOf(false) }
     val removeWord = word(W.audit_job_deleted)
     LaunchedEffect(reload, rows) {
-        loadOrFail("Jobs") { withContext(Dispatchers.IO) { products = dao.productsOnce(); onHand = Counter.onHand(dao); workers = dao.sellersOnce() } }
+        loadOrFail("Jobs") { withContext(Dispatchers.IO) { products = dao.productsOnce(); onHand = Counter.onHand(dao); workers = dao.sellersOnce()
+            taxInside = com.innovation313.roshankhata.data.BookSettings.isOn(dao.settingValue(com.innovation313.roshankhata.data.BookSettings.PRICES_INCLUDE_TAX)) } }
+        draft?.pricesIncludeTax = taxInside
         draft?.ticket?.relink(products, onHand)
     }
-    fun show(d: JobDraft?) { message = null; opened = d?.snapshot().orEmpty(); draft = d }
+    fun show(d: JobDraft?) { message = null; d?.pricesIncludeTax = taxInside; opened = d?.snapshot().orEmpty(); draft = d }
     fun leave(then: () -> Unit) { val d = draft; if (d != null && !d.saving && d.snapshot() != opened) leaving = then else if (d?.saving != true) then() }
     fun openCard(id: Long) = saving.run(scope) {
         val d = withContext(Dispatchers.IO) { JobDraft.of(dao, id, products, onHand) }

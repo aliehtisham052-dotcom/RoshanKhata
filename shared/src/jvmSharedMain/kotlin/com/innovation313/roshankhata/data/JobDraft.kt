@@ -14,6 +14,9 @@ import com.innovation313.roshankhata.words.Words
  */
 class JobDraft(val id: Long = 0, val number: String? = null) {
     val ticket = CounterDraft()
+
+    /** The book's word on whether a product's price holds its tax: a part put on the card is taxed as the counter would. Set before one is added. */
+    var pricesIncludeTax: Boolean by ticket::pricesIncludeTax
     var item by mutableStateOf("")
     var fault by mutableStateOf("")
     var name by mutableStateOf("")

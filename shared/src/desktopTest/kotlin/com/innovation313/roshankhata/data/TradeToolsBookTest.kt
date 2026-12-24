@@ -55,6 +55,8 @@ class TradeToolsBookTest {
         assertEquals(1_300.0, d.getSale(id)!!.grandTotal, 0.0)
         assertEquals(8.0, onHand(d, oil)!!, 0.0)
         assertFalse("not in any stock list", cut.id in Counter.onHand(d))
+        // The list of products still shows it, or nobody could open it again.
+        assertEquals(listOf(true, false), Stock.listed(d).sortedBy { it.name }.map { it.isService })
         assertTrue(Valuation.compute(d).rows.none { it.productId == cut.id })
         assertEquals(960.0, Valuation.compute(d).rows.sumOf { it.value ?: 0.0 }, 0.0)
         // It costs the shop nothing unless the owner says so, so its whole price is profit and the report is complete.
@@ -268,6 +270,22 @@ class TradeToolsBookTest {
         t.setParty(dealer, "Hamid", PriceTier.DEALER)
         val back = CounterDraft().apply { assertTrue(restore(t.snapshot())); relink(listOf(soap, rope), emptyMap()) }
         assertEquals(PriceTier.DEALER, back.tier); assertTrue(back.repriced.isEmpty())
+    }
+
+    @Test
+    fun `a ticket kept by the released version still comes back, and a part on a card is taxed as on its bill`() = book { db ->
+        val t = CounterDraft()
+        val old = listOf("counter1", "7", "Bilal", "", "10", "", "note", "false", "", "0.0", "1", "3", "Soap", "2", "piece", "100", "", "", "", "false", "false", "", "cash", "50", "")
+        assertTrue(t.restore(old))
+        assertEquals(listOf("Soap", "2", "100"), t.lines.single().let { listOf(it.name, it.qty, it.rate) })
+        assertEquals(50.0, t.paid, 0.0); assertEquals("10", t.discount); assertNull(t.tier); assertNull(t.jobNumber)
+        // A price that holds its tax: 118 stays 118 on the card and on the bill.
+        val d = db.khataDao()
+        val glass = d.make("Glass", 118.0, more = { it.copy(taxRate = 18.0) })
+        val id = JobDraft().apply { pricesIncludeTax = true; item = "Phone"; name = "Bilal"; ticket.add(glass) }.save(d)
+        assertEquals(118.0, d.observeJobs().first().single().total, 0.0)
+        val bill = Counter.post(d, CounterDraft().apply { load(d.saleWithLines(id)!!, productOf = { glass }); payRestInCash() })
+        assertEquals(118.0, d.getSale(bill)!!.grandTotal, 0.0)
     }
 
     // ---- 5 sizes and colours

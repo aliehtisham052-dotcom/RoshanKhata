@@ -447,6 +447,7 @@ class CounterDraft {
      * The products are found by [relink], here or once the screen has read them.
      */
     fun restore(saved: List<String>): Boolean {
+        if (saved.firstOrNull() == KEPT_BEFORE) return keptBefore(saved)?.let { restore(it) } ?: false
         if (saved.size < KEPT_HEAD || saved[0] != KEPT) return false
         val n = saved[KEPT_HEAD - 1].toIntOrNull()?.takeIf { it in 0..(saved.size - KEPT_HEAD) / KEPT_LINE } ?: return false
         val rest = saved.drop(KEPT_HEAD)
@@ -602,6 +603,15 @@ class CounterDraft {
 
         /** The first field of a kept ticket ([snapshot]), and the sizes of its parts. */
         private const val KEPT = "counter2"
+
+        /** A ticket kept by the version before schema 47: eleven fields a line and none of the customer's list, the seller or a job. */
+        private const val KEPT_BEFORE = "counter1"
+        private fun keptBefore(saved: List<String>): List<String>? {
+            if (saved.size < 11) return null
+            val n = saved[10].toIntOrNull()?.takeIf { it in 0..(saved.size - 11) / 11 } ?: return null
+            val lines = saved.drop(11).take(n * 11).chunked(11).flatMap { it + listOf("", "") }
+            return listOf(KEPT) + saved.subList(1, 10) + listOf("", "", "", "0.0", saved[10]) + lines + saved.drop(11 + n * 11)
+        }
         private const val KEPT_HEAD = 15
         private const val KEPT_LINE = 13
         private const val KEPT_PAYMENT = 3

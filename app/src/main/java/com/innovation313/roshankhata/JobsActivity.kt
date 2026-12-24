@@ -63,6 +63,8 @@ class JobsActivity : BaseActivity() {
     private var onHand by mutableStateOf<Map<Long, Double?>>(emptyMap())
     private var workers by mutableStateOf<List<KhataDao.StaffName>>(emptyList())
     private var tools by mutableStateOf<Set<ShopTool>>(emptySet())
+    /** The products' prices hold their tax (the book's setting): a part on a card is taxed as on its bill. */
+    private var taxInside = false
     /** The card on the form; null = the list. */
     private var draft by mutableStateOf<JobDraft?>(null)
     /** The form as it opened: Back asks only once something was typed. */
@@ -116,7 +118,8 @@ class JobsActivity : BaseActivity() {
                 runCatching {
                     val goods = dao.productsOnce(); val people = dao.partiesWithBalanceOnce(); val shelf = Counter.onHand(dao)
                     val staff = dao.sellersOnce(); val on = com.innovation313.roshankhata.data.ShopTools.of(dao, BusinessProfile.trade(this@JobsActivity))
-                    withContext(Dispatchers.Main) { products = goods; parties = people; onHand = shelf; workers = staff; tools = on; draft?.ticket?.relink(goods, shelf) }
+                    val inside = com.innovation313.roshankhata.data.BookSettings.isOn(dao.settingValue(com.innovation313.roshankhata.data.BookSettings.PRICES_INCLUDE_TAX))
+                    withContext(Dispatchers.Main) { products = goods; parties = people; onHand = shelf; workers = staff; tools = on; taxInside = inside; draft?.pricesIncludeTax = inside; draft?.ticket?.relink(goods, shelf) }
                 }
             }
         }
@@ -124,6 +127,7 @@ class JobsActivity : BaseActivity() {
 
     private fun open(d: JobDraft) {
         message = null
+        d.pricesIncludeTax = taxInside
         opened = d.snapshot()
         draft = d
     }
