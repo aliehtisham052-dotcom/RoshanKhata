@@ -29,6 +29,7 @@ PER_SHOP_CLEARED = {
 
 # 4. the phone's own choices and state, never a shop's.
 DEVICE_WIDE = {
+    "crashlogs": "the last exit of this app's process already noted on this phone: never a shop's",
     "businesses": "the registry of shops itself (ids, active shop, the highest id ever given)",
     "printer": "which Bluetooth receipt printer this phone used last",
     "home_offers": "which one-time Home offers this phone has answered",

@@ -25,7 +25,7 @@ class PartyPhotoCancelTest {
             assertTrue(keepFace(text, null, face) is FaceKept.Failed)
             assertTrue("the old face stays", face.isFile)
             assertEquals(null, (keepFace(null, null, face) as FaceKept.At).path)
-            assertFalse("taken off leaves no picture on the disk", face.exists())
+            assertTrue("the old face stays until the row is written: Photos.withFace lets it go (BC-3424)", face.exists())
         } finally { home.deleteRecursively() }
     }
 

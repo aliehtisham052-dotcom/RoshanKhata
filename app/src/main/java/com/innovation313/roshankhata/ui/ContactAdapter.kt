@@ -64,7 +64,8 @@ class ContactAdapter(
 
     private fun sectionOf(c: PhoneContact): String {
         if (c.hasNoName()) return "#"
-        val first = c.name.trim().firstOrNull { it.isLetter() } ?: return "#"
+        // The letter or digit the list is in order by ([NameOrder]): "7up Dealer" stands among the digits, under "#", not "U" (BC-3165).
+        val first = c.name.trim().firstOrNull { it.isLetterOrDigit() }?.takeIf { it.isLetter() } ?: return "#"
         return first.uppercaseChar().toString()
     }
 

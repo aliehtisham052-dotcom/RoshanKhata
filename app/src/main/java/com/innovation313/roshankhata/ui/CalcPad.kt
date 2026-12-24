@@ -48,9 +48,9 @@ object CalcPad {
      * The one table of keys. Every key under [pad] types into whatever
      * [target] names at the moment it is pressed (nothing, when it names
      * nothing); a backspace inside the amount box (calcBack) is looked for
-     * under [backRoot].
+     * under [backRoot]. A box in [signed] may hold a minus.
      */
-    private fun bindKeys(pad: View, backRoot: View, target: () -> EditText?): () -> Unit {
+    private fun bindKeys(pad: View, backRoot: View, signed: Set<EditText> = emptySet(), target: () -> EditText?): () -> Unit {
         val equals = pad.findViewById<Button>(R.id.calcEquals)
         // The form's own direction (the pad itself is always laid out left to right).
         val rtl = backRoot.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -60,7 +60,7 @@ object CalcPad {
          */
         fun refreshEquals() {
             val field = target()
-            val moves = field != null && plainOrEmpty(field.text.toString()) && FormFocus.nextBox(field) != null
+            val moves = field != null && plainOrEmpty(field.text.toString(), field in signed) && FormFocus.nextBox(field) != null
             equals.text = if (moves) (if (rtl) "\u2190" else "\u2192") else pad.context.getString(R.string.calc_equals)
             equals.contentDescription = if (moves) pad.context.getString(R.string.coach_next) else null
         }
@@ -96,20 +96,19 @@ object CalcPad {
             val field = target() ?: return@setOnClickListener
             // evalPad, not eval: it translates the pad's × ÷ − and resolves a
             // percentage before the arithmetic runs, so "1200−15%" comes out
-            // as 1020 rather than as nothing at all. Written back as a
-            // magnitude (abs), as everywhere else an amount box is read —
-            // "7926−35554" lands back in the box as 27628, not −27628; a minus
-            // sign has no meaning in an amount.
+            // as 1020 rather than as nothing at all. What is written back is
+            // Calc.equalsText's: a magnitude, but never a refused minus made a
+            // plus, and a minus kept in a box that may hold one (BC-3051).
             val typed = field.text.toString()
             // Nothing left to work out (a plain figure, or nothing yet): "=" is the pad's Next, as the keyboard's is.
-            if (plainOrEmpty(typed)) {
+            if (plainOrEmpty(typed, field in signed)) {
                 FormFocus.next(field)
                 refreshEquals()
                 return@setOnClickListener
             }
-            val result = Calc.evalPad(typed)
+            val result = Calc.equalsText(typed, field in signed)
             if (result != null) {
-                field.setText(Calc.trim(kotlin.math.abs(result)))
+                field.setText(result)
                 field.setSelection(field.text.length)
             }
         }
@@ -118,11 +117,8 @@ object CalcPad {
     }
 
     /** A box with nothing to work out: empty, or a figure the pad would write back unchanged. */
-    private fun plainOrEmpty(typed: String): Boolean {
-        if (typed.isBlank()) return true
-        val result = Calc.evalPad(typed) ?: return false
-        return Calc.trim(kotlin.math.abs(result)) == typed.trim()
-    }
+    private fun plainOrEmpty(typed: String, signed: Boolean = false): Boolean =
+        typed.isBlank() || Calc.equalsText(typed, signed) == typed.trim()
 
     /** "=" follows [field]'s typing: an arrow while it holds a plain figure, "=" once it holds a sum. */
     private fun followTyping(field: EditText, refresh: () -> Unit) {
@@ -155,7 +151,7 @@ object CalcPad {
         if (value == null) {
             result.visibility = View.GONE
         } else {
-            result.text = Format.money(value)
+            result.text = if (signed) Format.signedIfNegative(value) else Format.money(value)
             result.visibility = View.VISIBLE
         }
     }
@@ -339,7 +335,7 @@ object CalcPad {
             fields.firstOrNull { it.isFocused && usesPad(it) } ?: last?.takeIf { usesPad(it) }
         }
 
-        val refreshEquals = bindKeys(pad, root, target)
+        val refreshEquals = bindKeys(pad, root, signed, target)
         fields.forEach { followTyping(it, refreshEquals) }
 
         val keyboard = root.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager

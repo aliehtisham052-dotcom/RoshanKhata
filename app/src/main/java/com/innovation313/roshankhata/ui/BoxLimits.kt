@@ -19,7 +19,8 @@ object BoxLimits {
 
     /** Lifts [box]'s limit when something [longest] letters long may be put in it (the longest name its list offers). */
     fun roomFor(box: EditText, longest: Int) {
+        // The one rule of all four helpers (23 Dec 2026, R5a-41): the limit grows to what is put in, and typing on is still limited.
         if (box.filters.any { it is InputFilter.LengthFilter && it.max < longest })
-            box.filters = box.filters.filterNot { it is InputFilter.LengthFilter }.toTypedArray()
+            box.filters = box.filters.map { if (it is InputFilter.LengthFilter && it.max < longest) InputFilter.LengthFilter(longest) else it }.toTypedArray()
     }
 }

@@ -98,4 +98,14 @@ class PaymentScanTest {
     @Test fun successfulIsNotAReference() {
         assertNull(PaymentScan.referenceIn(listOf("Transaction Successful")))
     }
+
+    /** BC-3209 (23 Dec 2026): without dashes, or with 92 in front, a person's CNIC or number was kept as the reference. */
+    @Test
+    fun `a CNIC or a mobile number is never the reference, however it is written`() {
+        for (person in listOf("3520112345671", "35201-1234567-1", "923001234567", "92-300-1234567", "00923001234567", "03001234567", "0300-1234567", "+923001234567"))
+            org.junit.Assert.assertNull(person, PaymentScan.referenceIn(listOf("Transaction ID $person")))
+        for (ref in listOf("012345678901", "98765432109", "TX3520112345671", "9001234567890", "FT26357ABC12"))
+            org.junit.Assert.assertEquals(ref, PaymentScan.referenceIn(listOf("Transaction ID $ref")))
+    }
+
 }

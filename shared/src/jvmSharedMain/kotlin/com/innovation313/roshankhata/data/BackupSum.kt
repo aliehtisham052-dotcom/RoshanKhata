@@ -106,6 +106,52 @@ object BackupSum {
         }
     }
 
+    /**
+     * What a backup says of the book, hashed: the same for the same book whenever it was written (23 Dec 2026, BC-3017).
+     * The time of writing near the top is left out, and with it the sum at the end, which is taken over that time too: since
+     * the sum came (22 Dec) no two backups of an unchanged book hashed alike, and the whole book went up again every day,
+     * to Drive and to the heirs' store, for nothing.
+     */
+    class Content {
+        private val digest = MessageDigest.getInstance("SHA-256")
+        private var head: java.io.ByteArrayOutputStream? = java.io.ByteArrayOutputStream()
+        private var tail = ByteArray(0)
+
+        fun write(b: ByteArray, off: Int = 0, len: Int = b.size) {
+            val h = head ?: return pass(b, off, len)
+            h.write(b, off, len)
+            if (h.size() >= HEAD) openHead()
+        }
+
+        private fun openHead() {
+            val h = head ?: return
+            head = null
+            val text = String(h.toByteArray(), Charsets.ISO_8859_1).replace(WRITTEN_AT, "").toByteArray(Charsets.ISO_8859_1)
+            pass(text, 0, text.size)
+        }
+
+        /** The last bytes are held back: they may be the sum. */
+        private fun pass(b: ByteArray, off: Int, len: Int) {
+            val all = tail + b.copyOfRange(off, off + len)
+            val out = (all.size - LAST).coerceAtLeast(0)
+            digest.update(all, 0, out)
+            tail = all.copyOfRange(out, all.size)
+        }
+
+        fun done(): String {
+            openHead()
+            val at = tail.size - LAST
+            val text = String(tail, Charsets.ISO_8859_1)
+            val summed = at >= 0 && text.startsWith(OPEN) && text.endsWith(CLOSE)
+            digest.update(tail, 0, if (summed) 0 else tail.size)
+            return "sha256:" + hex(digest.digest())
+        }
+    }
+
+    private const val HEAD = 8_192
+    private val WRITTEN_AT = Regex("\"exportedAt\"\\s*:\\s*[0-9]+")
+    private const val LAST = OPEN.length + LENGTH + CLOSE.length
+
     private const val CR = 0x0D
     /** The sum's line with room for the blank space after it. */
     private const val HELD = 1_024

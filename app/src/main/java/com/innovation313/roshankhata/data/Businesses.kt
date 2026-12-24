@@ -3,8 +3,6 @@ package com.innovation313.roshankhata.data
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 
 /**
@@ -35,6 +33,8 @@ object Businesses {
     private const val KEY_ACTIVE = "active"
     /** The highest id ever given out, kept past deletes so an id is never handed out twice. */
     private const val KEY_HIGHEST = "highest_id"
+    /** A list that could not be read whole, kept as it was before it was written over. */
+    private const val KEY_ASIDE = "list_unreadable"
 
     data class Business(
         val id: Long,
@@ -61,34 +61,12 @@ object Businesses {
      *
      * An install that has never touched multi-business has no registry at
      * all; it is answered as the single legacy business without writing
-     * anything. The registry is only ever written by [create] — a phone that
-     * never adds a second shop never gains the file.
+     * anything. The registry is written by [create], [ensure], [rename] and
+     * [delete]; a phone with one shop that is never renamed here has no file.
      */
-    fun list(context: Context): List<Business> {
-        val raw = prefs(context).getString(KEY_LIST, null)
-            ?: return listOf(Business(1L, null, LEGACY_FILE))
-        return try {
-            val arr = JSONArray(raw)
-            val out = ArrayList<Business>(arr.length())
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                out.add(
-                    Business(
-                        id = o.getLong("id"),
-                        name = o.optString("name").takeIf { it.isNotBlank() },
-                        file = o.getString("file")
-                    )
-                )
-            }
-            // A registry that lost the legacy business would strand every
-            // pre-existing ledger; refuse to believe it rather than act on it.
-            if (out.none { it.file == LEGACY_FILE }) listOf(Business(1L, null, LEGACY_FILE))
-            else out
-        } catch (e: Exception) {
-            // A corrupt registry must never lock the owner out of their book.
-            listOf(Business(1L, null, LEGACY_FILE))
-        }
-    }
+    fun list(context: Context): List<Business> =
+        // A corrupt registry never locks the owner out: what cannot be read is left out, Business 1 is always there.
+        ShopRegister.read(prefs(context).getString(KEY_LIST, null), LEGACY_FILE).rows.map { Business(it.id, it.name, it.file) }
 
     /** The open business. Falls back to Business 1 if the stored id is gone. */
     fun active(context: Context): Business {
@@ -141,8 +119,9 @@ object Businesses {
         // Past every id this phone ever gave out, not only the ones still listed (21 Oct 2026, the
         // critical review): a deleted shop's number went to the next new shop, and with it the old
         // shop's daily copies, signatures and Drive backup name.
-        val id = maxOf(all.maxOf { it.id }, prefs(context).getLong(KEY_HIGHEST, 0L)) + 1
-        prefs(context).edit().putLong(KEY_HIGHEST, id).commit()
+        // Past every book on the disk too: a shop whose row could not be read is off the list, its book is not.
+        val id = maxOf(all.maxOf { it.id }, prefs(context).getLong(KEY_HIGHEST, 0L), ShopRegister.highestIn(context.databaseList().toList())) + 1
+        keep(context, "highest id") { putLong(KEY_HIGHEST, id) }
         val fresh = Business(id, name.trim(), "roshan_khata_b$id.db")
         save(context, all + fresh)
         BusinessProfile.setNameOf(context, id, name)
@@ -152,8 +131,8 @@ object Businesses {
     /** Rename everywhere a name lives: the business's own profile and the registry. */
     @Synchronized
     fun rename(context: Context, id: Long, name: String) {
-        BusinessProfile.setNameOf(context, id, name)
         save(context, list(context).map { if (it.id == id) it.copy(name = name.trim()) else it })
+        BusinessProfile.setNameOf(context, id, name)
     }
 
     /** What the switcher shows: the shop's own profile name first, registry as fallback. */
@@ -189,7 +168,7 @@ object Businesses {
     fun switchTo(context: Context, id: Long) {
         require(list(context).any { it.id == id }) { "unknown business $id" }
         val left = active(context).id
-        prefs(context).edit().putLong(KEY_ACTIVE, id).commit()
+        keep(context, "open shop") { putLong(KEY_ACTIVE, id) }
         // The shop being left gets its Drive backup by its own id, as the open shop does when the app
         // leaves the screen (23 Oct 2026, the review, R21). Only enqueued here; never a reason to stop a switch.
         if (left != id && !ViewerMode.isOn(context)) {
@@ -292,13 +271,20 @@ object Businesses {
      * left exactly where it was — "delete" is a promise about this phone,
      * and the owner may still want that copy, or may want to remove it
      * themselves. See [DriveBackup.clearLocalState].
+     *
+     * [sharingAsked]: the caller has already taken the heirs' copy and the customers' pages back, or the owner chose to
+     * delete all the same (23 Dec 2026, R5a-01): asked here again it was a second wait of up to 20 s with the shop on the screen.
      */
     @Synchronized
-    fun delete(context: Context, id: Long) {
-        // Its notices go with it (3 Nov 2026 audit, M21): a deleted shop's names stayed in the shade.
-        runCatching { androidx.core.app.NotificationManagerCompat.from(context).cancelAll() }
+    fun delete(context: Context, id: Long, sharingAsked: Boolean = false) {
         require(canDelete(context, id)) {
             "business $id cannot be deleted (either Business 1, or the business currently open)"
+        }
+        // Its notices go with it (3 Nov 2026 audit, M21): a deleted shop's names stayed in the shade. Only its own (23 Dec 2026,
+        // R5a-17): a payment heard a minute ago in the open shop is not this shop's to take down.
+        runCatching {
+            val shade = androidx.core.app.NotificationManagerCompat.from(context)
+            com.innovation313.roshankhata.ReminderWorker.otherShopIds(id).forEach { shade.cancel(it) }
         }
         val target = list(context).firstOrNull { it.id == id } ?: return
 
@@ -308,7 +294,7 @@ object Businesses {
         // in this file).
         KhataDatabase.openOther(context, target)?.let { db ->
             try {
-                endSharing(context, db)
+                if (!sharingAsked) endSharing(context, db)
                 leaveRelays(db)
                 runCatching { kotlinx.coroutines.runBlocking { BillPhoto.forgetShop(context, db.khataDao(), id) } }
             } finally {
@@ -361,7 +347,7 @@ object Businesses {
         // What it left in preference files that other shops share, and its poster photo (24 Nov 2026, stage 4).
         runCatching { forgetLeftovers(context, id, target.file) }
         // The highest id stays remembered, so this one is never given out again.
-        prefs(context).edit().putLong(KEY_HIGHEST, maxOf(prefs(context).getLong(KEY_HIGHEST, 0L), id)).commit()
+        keep(context, "highest id") { putLong(KEY_HIGHEST, maxOf(prefs(context).getLong(KEY_HIGHEST, 0L), id)) }
 
         // A restore of this shop cut short would have left its pictures' map; and what was written to be shared
         // (statements, invoices, receipts) may name its customers (22 Dec 2026, audit C-08).
@@ -464,17 +450,33 @@ object Businesses {
     }
 
     private fun save(context: Context, all: List<Business>) {
-        val arr = JSONArray()
-        all.forEach { b ->
-            arr.put(
-                JSONObject()
-                    .put("id", b.id)
-                    .put("name", b.name ?: "")
-                    .put("file", b.file)
-            )
+        val raw = prefs(context).getString(KEY_LIST, null)
+        val damaged = ShopRegister.read(raw, LEGACY_FILE).damaged
+        keep(context, "list") {
+            // What could not be read is not written over without a copy of it (R5a-18).
+            if (damaged) putString(KEY_ASIDE, raw)
+            putString(KEY_LIST, ShopRegister.write(all.map { ShopRegister.Row(it.id, it.name, it.file) }))
         }
-        // commit(), not apply(): the registry is the map to every ledger on
-        // the phone, and a map is worth waiting one disk write for.
-        prefs(context).edit().putString(KEY_LIST, arr.toString()).commit()
+    }
+
+    /**
+     * commit(), not apply(): the registry is the map to every ledger on the phone, worth waiting one disk write for. And its answer
+     * is heard (23 Dec 2026, R5a-03): on a full phone the memory held the new shop until the app was closed, then its book lay on
+     * the disk with no way to it. Not written: the memory is put back as the disk has it, and this THROWS, so the caller says "not saved".
+     */
+    private fun keep(context: Context, what: String, change: android.content.SharedPreferences.Editor.() -> Unit) {
+        val p = prefs(context)
+        val before = p.all
+        val edit = p.edit()
+        edit.change()
+        if (edit.commit()) return
+        p.edit().apply {
+            for (key in listOf(KEY_LIST, KEY_ACTIVE, KEY_HIGHEST, KEY_ASIDE)) when (val old = before[key]) {
+                is String -> putString(key, old)
+                is Long -> putLong(key, old)
+                else -> remove(key)
+            }
+        }.apply()
+        throw java.io.IOException("the register of shops was not written: $what")
     }
 }

@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.ListView
 import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ApplicationProvider
 import com.innovation313.roshankhata.data.Access
@@ -59,11 +60,13 @@ internal object PinDesk {
     /** The sheet that lists who may allow it, opened after [before] dialogs: the owner's row, then [pin]. */
     fun ownerTypes(before: Int, pin: String = PIN) {
         settle({ dialogs() > before })
-        val list = latest().listView
-        list.performItemClick(null, 0, list.adapter.getItemId(0))
+        // The list as it is drawn (23 Dec 2026, BC-3200): asked for by listView, it was there to a test and on no screen.
+        val list = find<ListView>(latest().window!!.decorView)!!
+        val first = list.headerViewsCount
+        list.performItemClick(null, first, list.adapter.getItemId(first))
         settle({ dialogs() > before + 1 })
         val ask = latest()
-        box(ask.window!!.decorView)!!.setText(pin)
+        find<EditText>(ask.window!!.decorView)!!.setText(pin)
         ask.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
     }
 
@@ -74,9 +77,13 @@ internal object PinDesk {
         settle(millis = 200)
     }
 
-    private fun box(v: View): EditText? = when (v) {
-        is EditText -> v
-        is ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { box(v.getChildAt(it)) }
-        else -> null
+    private inline fun <reified V : View> find(root: View): V? {
+        val left = ArrayDeque(listOf(root))
+        while (left.isNotEmpty()) {
+            val v = left.removeFirst()
+            if (v is V) return v
+            if (v is ViewGroup) for (i in 0 until v.childCount) left.add(v.getChildAt(i))
+        }
+        return null
     }
 }

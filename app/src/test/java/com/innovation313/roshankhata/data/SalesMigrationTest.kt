@@ -85,7 +85,7 @@ class SalesMigrationTest {
                 listOf(SalePayment(saleId = 0, method = PaymentMethod.CASH, amount = 5000.0))
             )
             assertEquals("S-000001", dao.getSale(saleId)!!.saleNumber)
-            assertEquals(1.0, dao.walkInSoldPerProduct().single().qty, 0.0)
+            assertEquals(1.0, dao.walkInSoldPerProductUnit().single().qty, 0.0)
         } finally {
             db.close()
         }

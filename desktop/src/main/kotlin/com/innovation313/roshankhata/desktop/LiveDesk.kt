@@ -369,7 +369,7 @@ object LiveDesk {
                 // The phone on this WiFi talks to the computer directly — unless the book has other devices too (another
                 // phone away from the shop): each device sends only its own changes, so this one keeps the relay going.
                 val alone = d == null || logged("live state", 0) { runBlocking { LiveSync.state(d.syncSql()).peers.size } } <= 1
-                wait = if (d == null || LiveCloud.base == null || (now - lastWifi < WIFI_QUIET_MS && alone)) CLOUD_MS
+                wait = if (d == null || LiveCloud.base == null || (wifiRecently(now) && alone)) CLOUD_MS
                 // Cloudflare first, then the owner's hosting (22 Oct 2026).
                 // The later relays are read by time (LiveCloud.othersDue, every two minutes at most), not every eighth
                 // round: with the line open a round comes only every five minutes (23 Oct 2026, the review's R83).
@@ -438,7 +438,7 @@ object LiveDesk {
         extraBufferCapacity = 4, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
     )
     /** Whether a phone did a WiFi round here lately: the window draws the shop's WiFi as the road in use. */
-    fun wifiRecently(now: Long = System.currentTimeMillis()): Boolean = now - lastWifi < WIFI_QUIET_MS
+    fun wifiRecently(now: Long = System.currentTimeMillis()): Boolean = com.innovation313.roshankhata.data.DeviceClock.since(lastWifi, now) < WIFI_QUIET_MS
 
     /** [RelayState.Down]'s word for the kill switch: the window says live sync is paused, not that a relay is down. */
     const val HALTED = "halted"
@@ -918,18 +918,7 @@ fun LiveSyncDialog(book: KhataDatabase, onClose: () -> Unit, export: (suspend (F
 internal fun skewLine(words: com.innovation313.roshankhata.words.Words, device: String?, why: String): String? =
     com.innovation313.roshankhata.data.LiveWhy.skewText(words, why, device, computer = true)
 
-/** How a joined device stands in the Live sync window, by when it was last heard. */
-internal enum class PeerState { LIVE, QUIET, STALE, NEVER }
+/** How a joined device stands in the Live sync window, by when it was last heard (one rule with the phone's card: LivePeers). */
+internal typealias PeerState = com.innovation313.roshankhata.data.PeerState
 
-/**
- * Live within a day and two hours (a device says something at least daily,
- * [com.innovation313.roshankhata.data.LiveCloud.HEARTBEAT_MS]); quiet up to a
- * week; stale past [com.innovation313.roshankhata.data.LiveCloud.STALE_MS],
- * when the others stop holding their changes for it.
- */
-internal fun peerState(seen: Long?, now: Long): PeerState = when {
-    seen == null -> PeerState.NEVER
-    now - seen <= com.innovation313.roshankhata.data.LiveCloud.HEARTBEAT_MS + 2 * 3_600_000L -> PeerState.LIVE
-    now - seen <= com.innovation313.roshankhata.data.LiveCloud.STALE_MS -> PeerState.QUIET
-    else -> PeerState.STALE
-}
+internal fun peerState(seen: Long?, now: Long): PeerState = com.innovation313.roshankhata.data.LivePeers.standing(seen, now)

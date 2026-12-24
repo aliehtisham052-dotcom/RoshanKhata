@@ -14,6 +14,7 @@ import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.DayBook
 import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.KhataDatabase
+import kotlinx.coroutines.launch
 import com.innovation313.roshankhata.data.ZReport
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.data.quantity
@@ -93,7 +94,23 @@ class DayBookActivity : BaseActivity() {
         )
     }
 
+    /** The day's text names every customer and what he owes: sharing it asks EXPORT, as every other way out (BC-3060). */
     private fun share() {
+        if (shown == null) return
+        val dao = KhataDatabase.get(this).khataDao()
+        val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
+        val go = {
+            shareText()
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "day book text") }
+            }
+            Unit
+        }
+        if (com.innovation313.roshankhata.data.Access.can(p)) go()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
+    }
+
+    private fun shareText() {
         val t = text(bold = true) ?: return
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), getString(R.string.z_title)))
     }

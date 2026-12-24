@@ -1,0 +1,11 @@
+*.AccessTest
+*.AnswerFiguresLoyaltyTest
+*.BookSealsTest
+*.CounterExtrasTest
+*.EntrySearchTest
+*.ListRulesReviewTest
+*.LoyaltyWorthKeptTest
+*.OrderPasteTest
+*.PartyNoteTest
+*.PaymentRefAndPromiseTest
+*.StaffWritesAskWhoTest

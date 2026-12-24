@@ -132,14 +132,13 @@ class RegisterReportActivity : BaseActivity() {
      */
     private fun needExport(then: () -> Unit) {
         val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
-        val go = {
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "sales and purchase register") } }
-            }
-            then()
-        }
-        if (com.innovation313.roshankhata.data.Access.can(p)) go()
-        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
+        if (com.innovation313.roshankhata.data.Access.can(p)) then()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> then() }
+    }
+
+    /** Told once the file is made, as the ledger report is (BC-3061): a build that failed was written as an export. */
+    private suspend fun logExport() = withContext(Dispatchers.IO) {
+        runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "sales and purchase register") }
     }
 
     private fun load() {
@@ -159,7 +158,7 @@ class RegisterReportActivity : BaseActivity() {
             append(Digits.string(resources, R.string.register_summary_sales, d.sales.size, Format.moneyLtr(d.salesTotal)))
             RegisterReport.leftOutLine(this@RegisterReportActivity, d)?.let { append("\n").append(it) }
             append("\n")
-            append(Digits.string(resources, R.string.register_summary_purchases, d.purchases.size, Format.ltr(RegisterReport.signed(d.purchaseTotal))))
+            append(Digits.string(resources, R.string.register_summary_purchases, d.purchases.size, Format.inText(RegisterReport.signed(d.purchaseTotal))))
             if (d.purchasesMissingRate > 0) {
                 append("\n")
                 append(Digits.quantity(resources, 
@@ -209,6 +208,7 @@ class RegisterReportActivity : BaseActivity() {
                 Toast.makeText(this@RegisterReportActivity, R.string.register_failed, Toast.LENGTH_LONG).show()
                 return@launch
             }
+            logExport()
             then(file)
         }
     }

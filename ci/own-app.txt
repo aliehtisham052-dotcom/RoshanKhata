@@ -1,0 +1,10 @@
+*.DuplicateDetectorTest
+*.EntrySearchSameOnBothTest
+*.GateOnReturnTest
+*.MessageOrListTest
+*.PosterNumberShapeTest
+*.ReviewR2bSourceTest
+*.ReviewR4SourceTest
+*.StockTest
+*.SupplierRatesTest
+*.TypingIsNotIdleTest

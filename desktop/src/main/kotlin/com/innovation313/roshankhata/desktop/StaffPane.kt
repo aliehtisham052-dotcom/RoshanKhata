@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,7 +47,7 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 /** What this flow reads as a [LoadState]: a failed read is said, and never looks like "no staff" or a month with no marks. */
-private fun <T> Flow<T>.loads(where: String): Flow<LoadState<T>> =
+internal fun <T> Flow<T>.loads(where: String): Flow<LoadState<T>> =
     map<T, LoadState<T>> { LoadState.Ready(it) }.catch { DeskKit.note(where, it); emit(LoadState.Failed) }
 
 /** Next goes on only to a month that has begun: a day that has not come is not marked (22 Dec 2026, the audit). */
@@ -75,6 +76,8 @@ internal fun paidMoment(day: Long, now: Long): Long =
 fun StaffPane(dao: KhataDao) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
+    // Whose PIN opened this page for a cashier; the writes below carry it (BC-3203).
+    val by = LocalAllowedBy.current
     var again by remember { mutableStateOf(0) }
     var monthAt by remember { mutableStateOf(System.currentTimeMillis()) }
     val (from, to, days) = Payroll.monthRange(monthAt)
@@ -84,10 +87,10 @@ fun StaffPane(dao: KhataDao) {
     val paysLoad by key(from, again) { remember { dao.observeStaffPaymentsBetween(from, to).loads("Staff payments") }.collectAsState(LoadState.Reading) }
     val marks = (marksLoad as? LoadState.Ready)?.value
     val pays = (paysLoad as? LoadState.Ready)?.value
-    var editing by remember { mutableStateOf<Staff?>(null) }
-    var adding by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf<Staff?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     var marking by remember { mutableStateOf<Staff?>(null) }
-    var handing by remember { mutableStateOf<Pair<Staff, Int>?>(null) }
+    var handing by rememberSaveable { mutableStateOf<Pair<Staff, Int>?>(null) }
     var removing by remember { mutableStateOf<Staff?>(null) }
     var payments by remember { mutableStateOf<Staff?>(null) }
     // The owner's own controls (21 Oct 2026): the book's owner PIN and this computer's counter mode.
@@ -148,13 +151,13 @@ fun StaffPane(dao: KhataDao) {
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 if (person.role != null) Tag(roleWord(person.role), Look.accent, Look.accentTint)
                             }
-                            Text(word(W.staff_salary_line, Format.money(person.monthlySalary)), color = c.inkSoft, fontSize = 13.sp)
+                            Text(word(W.staff_salary_line, Format.moneyLtr(person.monthlySalary)), color = c.inkSoft, fontSize = 13.sp)
                             Text(word(W.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString()), color = c.inkSoft, fontSize = 13.sp)
-                            Text(word(W.staff_money, Format.money(m.earned), Format.money(m.advances), Format.money(m.paid)), color = c.inkSoft, fontSize = 13.sp)
+                            Text(word(W.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid)), color = c.inkSoft, fontSize = 13.sp)
                             Text(
                                 when {
-                                    m.due > com.innovation313.roshankhata.data.Money.halfCoin -> word(W.staff_due, Format.money(m.due))
-                                    m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> word(W.staff_overpaid, Format.money(-m.due))
+                                    m.due > com.innovation313.roshankhata.data.Money.halfCoin -> word(W.staff_due, Format.moneyLtr(m.due))
+                                    m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> word(W.staff_overpaid, Format.moneyLtr(-m.due))
                                     else -> word(W.staff_settled)
                                 },
                                 // The khata's own rule (RK-182, the owner's yes 22 Dec 2026): money the shop owes is green, money to get back is red.
@@ -178,15 +181,15 @@ fun StaffPane(dao: KhataDao) {
 
     if (adding || editing != null) {
         val person = editing
-        var name by remember(person) { mutableStateOf(person?.name.orEmpty()) }
-        var phone by remember(person) { mutableStateOf(person?.phone.orEmpty()) }
-        var salary by remember(person) { mutableStateOf(person?.monthlySalary?.let { Calc.trim(it) }.orEmpty()) }
+        var name by rememberSaveable(person) { mutableStateOf(person?.name.orEmpty()) }
+        var phone by rememberSaveable(person) { mutableStateOf(person?.phone.orEmpty()) }
+        var salary by rememberSaveable(person) { mutableStateOf(person?.monthlySalary?.let { Calc.trim(it) }.orEmpty()) }
         // One error under each box, gone once that box is typed in (it said "a name and an amount" for either, and stayed).
         var noName by remember(person) { mutableStateOf(false) }
         var badSalary by remember(person) { mutableStateOf(false) }
         val saving = rememberSaving()
         // Counter login (POS Phase 5): a role and a PIN; only the owner sets them.
-        var role by remember(person) { mutableStateOf(person?.role) }
+        var role by rememberSaveable(person) { mutableStateOf(person?.role) }
         var pin by remember(person) { mutableStateOf("") }
         var badPin by remember(person) { mutableStateOf(false) }
         // Two staff of one name would share a shift and a drawer (23 Oct 2026, the review).
@@ -198,7 +201,7 @@ fun StaffPane(dao: KhataDao) {
         val title = word(if (person == null) W.staff_add else W.staff_edit)
         fun save() {
             val n = name.trim()
-            val s = Calc.evalAmount(salary)
+            val s = Calc.evalMoney(salary)
             noName = n.isEmpty()
             badSalary = s == null
             if (noName || s == null) return
@@ -218,9 +221,9 @@ fun StaffPane(dao: KhataDao) {
             // and written in one transaction, an edit writes only what this form changed.
             saving.run(scope) {
                 val taken = try { withContext(Dispatchers.IO) {
-                    if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s))) == null
+                    if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s)), by) == null
                     else dao.staffNameTaken(n, person.id) || run {
-                        check(dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)))) { "This worker is no longer in the book" }
+                        check(dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)), allowedBy = by)) { "This worker is no longer in the book" }
                         false
                     }
                 } } catch (e: com.innovation313.roshankhata.data.StaffRenameRefused) {
@@ -267,8 +270,8 @@ fun StaffPane(dao: KhataDao) {
     }
 
     handing?.let { (person, kind) ->
-        var amount by remember(person, kind) { mutableStateOf("") }
-        var note by remember(person, kind) { mutableStateOf("") }
+        var amount by rememberSaveable(person, kind) { mutableStateOf("") }
+        var note by rememberSaveable(person, kind) { mutableStateOf("") }
         var bad by remember(person, kind) { mutableStateOf(false) }
         val saving = rememberSaving()
         // The day it was handed over, today unless he picks another, and the month that counts it said under it: with another
@@ -283,13 +286,13 @@ fun StaffPane(dao: KhataDao) {
             DialogFrame(title, subtitle = Format.name(person.name), onClose = close, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD)
                 FluentButton(word(W.save), {
-                    val v = Calc.evalAmount(amount)
+                    val v = Calc.evalMoney(amount)
                     if (v == null) bad = true
                     // Closed once the payment is in the book; a write that fails keeps the form, saying so (17 Nov 2026, L003).
                     else saving.run(scope) {
                         val at = paidMoment(paidOn, System.currentTimeMillis())
                         withContext(Dispatchers.IO) {
-                            dao.insertStaffPaymentAudited(StaffPayment(staffId = person.id, amount = v, kind = kind, timestamp = at, note = note.trim().ifEmpty { null }))
+                            dao.insertStaffPaymentAudited(StaffPayment(staffId = person.id, amount = v, kind = kind, timestamp = at, note = note.trim().ifEmpty { null }), by)
                         }
                         close()
                     }
@@ -337,8 +340,8 @@ fun StaffPane(dao: KhataDao) {
                                     // Closed once the day is marked; one that could not be written stays open under "not saved".
                                     saving.run(scope) {
                                         withContext(Dispatchers.IO) {
-                                            if (status == Payroll.PRESENT) dao.clearAttendance(person.id, day)
-                                            else dao.markAttendance(StaffAttendance(staffId = person.id, day = day, status = status))
+                                            if (status == Payroll.PRESENT) dao.clearAttendance(person.id, day, by)
+                                            else dao.markAttendance(StaffAttendance(staffId = person.id, day = day, status = status), by)
                                         }
                                         close()
                                     }
@@ -363,7 +366,7 @@ fun StaffPane(dao: KhataDao) {
             onConfirm = {
                 // Only the "on the list" mark is written: the row read when the page opened no longer undoes a newer salary.
                 saving.run(scope) {
-                    withContext(Dispatchers.IO) { dao.editStaff(person, person.copy(isActive = false)) }
+                    withContext(Dispatchers.IO) { dao.editStaff(person, person.copy(isActive = false), allowedBy = by) }
                     removing = null
                 }
             }, onDismiss = { removing = null }, danger = true)
@@ -379,6 +382,7 @@ private fun StaffPaymentsDialog(dao: KhataDao, person: Staff, month: String, min
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val saving = rememberSaving()
+    val by = LocalAllowedBy.current
     var deleting by remember { mutableStateOf<StaffPayment?>(null) }
     val title = word(W.staff_payments_month)
     AppDialog(onCloseRequest = onClose, title = title, state = androidx.compose.ui.window.rememberDialogState(width = fitW(560.dp), height = fitH(520.dp))) {
@@ -404,10 +408,10 @@ private fun StaffPaymentsDialog(dao: KhataDao, person: Staff, month: String, min
         }
     }
     deleting?.let { pay ->
-        AskDialog(title, word(W.staff_payment_delete_ask, Format.money(pay.amount)), word(W.delete), subtitle = Format.name(person.name),
+        AskDialog(title, word(W.staff_payment_delete_ask, Format.moneyLtr(pay.amount)), word(W.delete), subtitle = Format.name(person.name),
             onConfirm = {
                 saving.run(scope) {
-                    withContext(Dispatchers.IO) { dao.deleteStaffPaymentAudited(pay.id) }
+                    withContext(Dispatchers.IO) { dao.deleteStaffPaymentAudited(pay.id, by) }
                     deleting = null
                 }
             }, onDismiss = { deleting = null }, danger = true)

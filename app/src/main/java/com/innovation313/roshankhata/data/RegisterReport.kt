@@ -251,7 +251,7 @@ object RegisterReport {
                 y += 18f
             }
             salesHeader()
-            val widest = maxOf(PdfRtl.widestOf(body, d.sales.map { Format.money(it.amount) }), PdfRtl.widestOf(bodyBold, listOf(Format.money(d.salesTotal))))
+            val widest = maxOf(PdfRtl.widestOf(body, d.sales.map { signed(it.amount) }), PdfRtl.widestOf(bodyBold, listOf(signed(d.salesTotal))))
 
             d.sales.forEachIndexed { index, s ->
                 if (y + 30f > PAGE_H - 60f) {
@@ -266,7 +266,8 @@ object RegisterReport {
                 PdfRtl.drawText(canvas, rowDayFmt.format(Date(s.date)), xDate, baseline, muted)
                 PdfRtl.drawText(canvas, clip(s.partyName, body, nameMaxW), xName, baseline, body)
 
-                val amt = Format.money(s.amount)
+                // A discount on the whole sale is a row of its own, taken off: with its minus, as the purchases print theirs (BC-3050).
+                val amt = signed(s.amount)
                 PdfRtl.drawText(canvas, amt, PdfRtl.figureStart(canvas, xAmtRight, body.measureText(amt), widest), baseline, body)
 
                 val sub = buildList {
@@ -286,7 +287,7 @@ object RegisterReport {
             canvas.drawLine(MARGIN, y, PAGE_W - MARGIN, y, rule)
             y += 16f
             PdfRtl.drawText(canvas, context.getString(R.string.pdf_reg_total_sales), MARGIN + 4f, y, bodyBold)
-            val st = Format.money(d.salesTotal)
+            val st = signed(d.salesTotal)
             PdfRtl.drawText(canvas, st, PdfRtl.figureStart(canvas, PAGE_W - MARGIN - 4f, bodyBold.measureText(st), widest), y, bodyBold)
             y += 8f
         }
@@ -408,7 +409,7 @@ object RegisterReport {
         // ---- Download banner, just above the footer ----
         PdfBranding.drawDownloadBanner(context, doc, canvas, MARGIN, PAGE_H - 96f, PAGE_W - 2 * MARGIN)
 
-        // ---- Footer: the page number only (10 Nov 2026, the owner: the app's mark is on the strip above) ----
+        // ---- The last page's footer: the page number only (10 Nov 2026, the owner: the app's mark is on the strip above) ----
         y = PAGE_H - 34f
         PdfRtl.drawText(canvas,
             Digits.string(context.resources, R.string.pdf_page_only, pageNo),

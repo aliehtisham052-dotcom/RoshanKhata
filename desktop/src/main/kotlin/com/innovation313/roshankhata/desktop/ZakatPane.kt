@@ -137,10 +137,10 @@ fun ZakatPane(dao: KhataDao) {
                 if (stockBox == ZakatBox.UNREADABLE) StatusText(word(W.zakat_box_unreadable), bad = true)
 
                 ZakatHeading(word(W.from_your_ledger))
-                Text(word(W.certain_receivables, Format.money(inputs.certainReceivables)), color = c.ink, fontSize = 14.sp)
-                Text(word(W.qarze_hasna_given, Format.money(inputs.qarzeHasnaGiven)), color = c.ink, fontSize = 14.sp)
-                Text(word(doubtfulWord(doubtful), Format.money(inputs.doubtfulReceivables)), color = c.ink, fontSize = 14.sp)
-                Text(word(W.you_owe_others, Format.money(inputs.payables)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.certain_receivables, Format.moneyLtr(inputs.certainReceivables)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.qarze_hasna_given, Format.moneyLtr(inputs.qarzeHasnaGiven)), color = c.ink, fontSize = 14.sp)
+                Text(word(doubtfulWord(doubtful), Format.moneyLtr(inputs.doubtfulReceivables)), color = c.ink, fontSize = 14.sp)
+                Text(word(W.you_owe_others, Format.moneyLtr(inputs.payables)), color = c.ink, fontSize = 14.sp)
                 // BC-1390 (mitigated 16 Dec 2026): which debts come off is for a qualified Hanafi scholar; the figure takes all.
                 Text(word(W.zakat_debts_scholar_note), color = c.textMuted, fontSize = 12.sp)
                 TickRow(doubtful, word(W.include_doubtful)) { doubtful = it }

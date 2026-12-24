@@ -13,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -53,10 +54,10 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     val schemes by remember { dao.observeSchemes() }.collectAsState(emptyList())
     var rows by remember { mutableStateOf<List<SchemeRow>>(emptyList()) }
     var suppliers by remember { mutableStateOf<List<Party>>(emptyList()) }
-    var form by remember { mutableStateOf<Scheme?>(null) }
-    var adding by remember { mutableStateOf(false) }
+    var form by rememberSaveable { mutableStateOf<Scheme?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     var acting by remember { mutableStateOf<Scheme?>(null) }
-    var claiming by remember { mutableStateOf<Scheme?>(null) }
+    var claiming by rememberSaveable { mutableStateOf<Scheme?>(null) }
     var deleting by remember { mutableStateOf<Scheme?>(null) }
 
     var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
@@ -64,7 +65,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     // "Claim not received yet" clears the amount written: asked first (RK-216).
     var unclaiming by remember { mutableStateOf<Scheme?>(null) }
     /** Who gave the PIN for the claim being marked, for its row in Who did what (null: the signed-in user's own right). */
-    var claimBy by remember { mutableStateOf<String?>(null) }
+    var claimBy by rememberSaveable { mutableStateOf<String?>(null) }
     val words = LocalWords.current
     // A write that fails is said (Marhala 4: a claim, an unclaim, a delete or a save failed in silence).
     var told by remember { mutableStateOf<String?>(null) }
@@ -122,13 +123,13 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     }
     unclaiming?.let { s ->
         AskDialog(
-            title = word(W.scheme_unmark_claimed), subtitle = Format.name(s.name), text = word(W.scheme_unclaim_ask, Format.money(s.claimedAmount ?: 0.0)),
+            title = word(W.scheme_unmark_claimed), subtitle = Format.name(s.name), text = word(W.scheme_unclaim_ask, Format.moneyLtr(s.claimedAmount ?: 0.0)),
             confirm = word(W.scheme_unmark_claimed), danger = true,
             onConfirm = { unclaiming = null; write { dao.setSchemeClaimAudited(s.id, s.name, null, allowedBy = claimBy) } }, onDismiss = { unclaiming = null }
         )
     }
     claiming?.let { s ->
-        var amount by remember(s) { mutableStateOf("") }
+        var amount by rememberSaveable(s) { mutableStateOf("") }
         // A claim of nothing is a claim too (the phone allows 0): the scheme stops reading "Claim due". Read as the
         // phone's CalcPad.figure reads it: the pad's sum as a size, never a sign.
         val value = Calc.evalPad(amount)?.let { kotlin.math.abs(it) }?.takeIf { !it.isNaN() && !it.isInfinite() }
@@ -203,7 +204,7 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
             when {
                 achieved == null -> word(W.scheme_nothing_yet)
                 s.rewardKind == SchemeMath.UNITS -> word(W.scheme_earned, rewardText(s, achieved))
-                else -> word(W.scheme_earned, p.earned?.let { Format.money(it) } ?: rewardText(s, achieved))
+                else -> word(W.scheme_earned, p.earned?.let { Format.moneyLtr(it) } ?: rewardText(s, achieved))
             },
             color = c.iOwe, fontSize = 14.sp, fontWeight = FontWeight.Bold
         )
@@ -212,7 +213,7 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
             when (status) {
                 SchemeMath.Status.RUNNING -> word(W.scheme_status_running)
                 SchemeMath.Status.CLAIM_DUE -> word(W.scheme_status_claim_due)
-                SchemeMath.Status.CLAIMED -> word(W.scheme_status_claimed, Format.money(s.claimedAmount ?: 0.0))
+                SchemeMath.Status.CLAIMED -> word(W.scheme_status_claimed, Format.moneyLtr(s.claimedAmount ?: 0.0))
                 SchemeMath.Status.MISSED -> word(W.scheme_status_missed)
             },
             color = if (status == SchemeMath.Status.CLAIM_DUE) c.owedToMe else c.textMuted, fontSize = 13.sp,
@@ -225,18 +226,18 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
 private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>, saving: Boolean, onSave: (Scheme) -> Unit, onCancel: () -> Unit) {
     val c = LocalRoshanColors.current
     val day = 24L * 60 * 60 * 1000
-    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
-    var partyId by remember { mutableStateOf(existing?.partyId) }
-    var company by remember { mutableStateOf(existing?.company.orEmpty()) }
-    var start by remember { mutableStateOf(existing?.startDate ?: com.innovation313.roshankhata.data.Payroll.dayOf(System.currentTimeMillis())) }
+    var name by rememberSaveable { mutableStateOf(existing?.name.orEmpty()) }
+    var partyId by rememberSaveable { mutableStateOf(existing?.partyId) }
+    var company by rememberSaveable { mutableStateOf(existing?.company.orEmpty()) }
+    var start by rememberSaveable { mutableStateOf(existing?.startDate ?: com.innovation313.roshankhata.data.Payroll.dayOf(System.currentTimeMillis())) }
     // The last day's whole day, by the calendar (dayAfter: never 24 h).
-    var end by remember { mutableStateOf(existing?.endDate ?: (dayAfter(com.innovation313.roshankhata.data.Payroll.dayOf(System.currentTimeMillis() + 90 * day)) - 1)) }
-    var byQty by remember { mutableStateOf(existing?.measure == SchemeMath.BY_QTY) }
-    var unit by remember { mutableStateOf(UnitWords.label(existing?.unit)) }
-    var kind by remember { mutableStateOf(existing?.rewardKind ?: SchemeMath.PERCENT) }
-    val targets = remember { mutableStateOf(listOf(existing?.target1, existing?.target2, existing?.target3).map { it?.let(Calc::trim).orEmpty() }) }
-    val rewards = remember { mutableStateOf(listOf(existing?.reward1, existing?.reward2, existing?.reward3).map { it?.let(Calc::trim).orEmpty() }) }
-    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
+    var end by rememberSaveable { mutableStateOf(existing?.endDate ?: (dayAfter(com.innovation313.roshankhata.data.Payroll.dayOf(System.currentTimeMillis() + 90 * day)) - 1)) }
+    var byQty by rememberSaveable { mutableStateOf(existing?.measure == SchemeMath.BY_QTY) }
+    var unit by rememberSaveable { mutableStateOf(UnitWords.label(existing?.unit)) }
+    var kind by rememberSaveable { mutableStateOf(existing?.rewardKind ?: SchemeMath.PERCENT) }
+    val targets = rememberSaveable { mutableStateOf(listOf(existing?.target1, existing?.target2, existing?.target3).map { it?.let(Calc::trim).orEmpty() }) }
+    val rewards = rememberSaveable { mutableStateOf(listOf(existing?.reward1, existing?.reward2, existing?.reward3).map { it?.let(Calc::trim).orEmpty() }) }
+    var note by rememberSaveable { mutableStateOf(existing?.note.orEmpty()) }
     var picking by remember { mutableStateOf<Boolean?>(null) }
     var pickingSupplier by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -245,6 +246,7 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
     val badDates = word(W.scheme_bad_dates)
     val fillBoth = word(W.fill_both_or_clear)
     val overHundred = word(W.percent_over_100)
+    val sameTarget = word(W.scheme_same_target)
 
     fun save() {
         val slabs = (0..2).mapNotNull { i ->
@@ -256,6 +258,7 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
             // A target with no reward, or the reverse, was dropped in silence (RK-152).
             (0..2).any { halfSlab(targets.value[it], rewards.value[it]) } -> problem = fillBoth
             kind == SchemeMath.PERCENT && slabs.any { it.second > 100.0 } -> problem = overHundred
+            SchemeMath.sameTarget(slabs.map { it.first }) != null -> problem = sameTarget
             slabs.isEmpty() -> problem = needSlab
             end < start -> problem = badDates
             else -> onSave(

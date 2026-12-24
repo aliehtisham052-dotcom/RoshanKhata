@@ -55,7 +55,7 @@ class AppPrefs(private val file: File) {
     @Synchronized
     fun setTextSize(level: Int) {
         props.setProperty(KEY_TEXT_SIZE, level.coerceIn(0, TEXT_FACTORS.lastIndex).toString())
-        save()
+        saveChoice()
     }
 
     /**
@@ -78,7 +78,7 @@ class AppPrefs(private val file: File) {
         listOf(KEY_INV_DISCOUNT to f.discount, KEY_INV_TAX to f.tax, KEY_INV_CHARGE to f.charge,
             KEY_INV_RECEIVED to f.received, KEY_INV_NOTE to f.note, KEY_INV_DUE to f.dueDate)
             .forEach { (k, on) -> props.setProperty(k + s, on.toString()) }
-        save()
+        saveChoice()
     }
 
     /** Keys a restore brought back ([com.innovation313.roshankhata.data.DeskChoices]), into this live copy and the file. */
@@ -133,7 +133,7 @@ class AppPrefs(private val file: File) {
     @Synchronized
     fun setBalancesHidden(hidden: Boolean) {
         props.setProperty(KEY_TOTALS_HIDDEN, hidden.toString())
-        save()
+        saveChoice()
     }
 
     /** The day (yyyy-MM-dd) the daily reminder was last shown (Reminders). */
@@ -166,6 +166,22 @@ class AppPrefs(private val file: File) {
         }
     }
 
+    object AccessGuard {
+        /**
+         * The wrong-PIN counts a second time, in this Windows user's registry ([Access.guard], 23 Dec 2026): only counts and
+         * the end of a wait, no PIN. A registry that will not answer leaves the file alone in charge, as before.
+         */
+        fun pinGuard(node: () -> java.util.prefs.Preferences = { java.util.prefs.Preferences.userRoot().node("innovation313/roshankhata/access") }) =
+            object : com.innovation313.roshankhata.data.Access.DeviceStore {
+                private val at by lazy { runCatching(node).getOrNull() }
+                // A key there holds at most 80 characters; an account is named by a uid of 32.
+                override fun get(key: String): String? = runCatching { at?.get(key, null) }.getOrNull()
+                override fun put(key: String, value: String?) {
+                    runCatching { at?.let { if (value == null) it.remove(key) else it.put(key, value); it.flush() } }
+                }
+            }
+    }
+
     /** This computer's receipt printer: 80 mm, the logo, the cash drawer (21 Oct 2026). */
     fun receipt(): ThermalReceipt.Settings = ThermalReceipt.Settings(
         wide = props.getProperty(KEY_RECEIPT_WIDE) == "true",
@@ -184,7 +200,7 @@ class AppPrefs(private val file: File) {
         props.setProperty(KEY_RECEIPT_PIN, r.otherPin.toString())
         props.setProperty(KEY_RECEIPT_PULSE, r.longPulse.toString())
         props.setProperty(KEY_COUNTER_BEEP, r.beep.toString())
-        save()
+        saveChoice()
     }
 
     /** True when the owner has set an App Lock PIN on this computer. */
@@ -218,20 +234,20 @@ class AppPrefs(private val file: File) {
     @Synchronized
     fun setNativeDigits(on: Boolean) {
         props.setProperty(KEY_NATIVE_DIGITS, on.toString())
-        save()
+        saveChoice()
         com.innovation313.roshankhata.data.Digits.nativeOnPrint = on
     }
 
     @Synchronized
     fun setTheme(choice: ThemeChoice) {
         props.setProperty(KEY_THEME, choice.name)
-        save()
+        saveChoice()
     }
 
     @Synchronized
     fun setLanguage(tag: String) {
         props.setProperty(KEY_LANGUAGE, tag)
-        save()
+        saveChoice()
     }
 
     /** A setting of its own name (the automations' switches, hours and marks — DesktopAutomationSettings). */
@@ -243,6 +259,14 @@ class AppPrefs(private val file: File) {
         if (props.getProperty(key) == value) return
         props.setProperty(key, value)
         save()
+    }
+
+    /**
+     * A small choice of the window (the eye, the theme, the text size) made in a click: a disk that will not take it is said
+     * once ("not saved") and the choice holds until the app is closed (23 Dec 2026, R6b-33); it threw out of the click.
+     */
+    private fun saveChoice() {
+        try { save() } catch (e: Exception) { DeskKit.writeFailed("Settings", e) }
     }
 
     private fun save() {

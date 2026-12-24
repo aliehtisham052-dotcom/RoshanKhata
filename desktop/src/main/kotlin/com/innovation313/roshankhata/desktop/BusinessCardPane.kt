@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.CardLanguage
+import com.innovation313.roshankhata.data.CardOwn
 import com.innovation313.roshankhata.data.ShopSettings
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -64,12 +65,28 @@ import javax.imageio.ImageIO
  * (3.5 x 2 inches) to cut. Drawn on this computer; nothing is uploaded.
  */
 object CardDraw {
-    /** The still card at [w] x [h] pixels, every moving part at rest. */
-    fun image(template: CardTemplates.Template, data: CardTemplates.CardData, w: Int = CardTemplates.W, h: Int = CardTemplates.H): BufferedImage {
+    /** The layout width of a 3.5 x 2 inch card: its height is the designs' own 700, and nothing is stretched on paper. */
+    const val PAPER_W = 1225
+
+    /**
+     * The still card, every moving part at rest. The designs are drawn in fixed pixels for a card [CardTemplates.H] high,
+     * so a sharper picture is the same drawing [scale] times larger, never a larger card given to the design (BC-3250:
+     * the print and the preview asked for 2100 and 1800 px across, and got a card with its words at 57% and its middle empty).
+     */
+    fun image(template: CardTemplates.Template, data: CardTemplates.CardData, scale: Double = 1.0, across: Int = CardTemplates.W): BufferedImage {
+        val w = Math.round(across * scale).toInt()
+        val h = Math.round(CardTemplates.H * scale).toInt()
         val canvas = Canvas(w, h)
-        template.draw(canvas, data, w, h, -1f)
+        canvas.scale(w / across.toFloat(), h / CardTemplates.H.toFloat())
+        template.draw(canvas, data, across, CardTemplates.H, -1f)
         return canvas.picture(w, h)
     }
+
+    /** The card as the preview shows it: the saved picture's own drawing, sharper. */
+    fun preview(template: CardTemplates.Template, data: CardTemplates.CardData): BufferedImage = image(template, data, 1.5)
+
+    /** The card as it is printed at 3.5 x 2 inches: 600 dots an inch. */
+    fun paper(template: CardTemplates.Template, data: CardTemplates.CardData): BufferedImage = image(template, data, 12 / 7.0, PAPER_W)
 }
 
 /** Ten cards at true size on one sheet, with thin cut marks, for the shop's own printer. */
@@ -101,11 +118,18 @@ class CardSheet(private val card: BufferedImage) : Printable {
 }
 
 /** What the card form keeps, per business, beside the shop's own settings. */
-private class CardPrefs(private val file: File) {
-    private val p = Properties().apply { if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) } }
+internal class CardPrefs(private val file: File) {
+    private var p = read()
+    private fun read() = Properties().apply { if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) } }
     fun get(key: String, def: String = "") = p.getProperty(key) ?: def
-    fun set(values: Map<String, String>) {
-        values.forEach { (k, v) -> p.setProperty(k, v) }
+    fun kept(key: String): String? = p.getProperty(key)
+
+    /** Writes [values] into the file as it is now (a restore may have changed it under an open page); a null takes its key out. */
+    fun set(values: Map<String, String?>) {
+        val now = read()
+        values.forEach { (k, v) -> if (v == null) now.remove(k) else now.setProperty(k, v) }
+        if (now == p && file.isFile) return
+        p = now
         file.parentFile?.mkdirs()
         val tmp = File(file.path + ".tmp")
         tmp.writer(Charsets.UTF_8).use { p.store(it, "Roshan Khata card") }
@@ -133,20 +157,25 @@ fun BusinessCardPane(
     fun storedName(): String = when (lang) {
         CardLanguage.ENGLISH -> settings.businessName().orEmpty()
         CardLanguage.URDU -> settings.businessNameUrdu().orEmpty()
-        else -> prefs.get(k("name"), if (lang.latin) settings.businessName().orEmpty() else "")
+        else -> CardOwn.shown(prefs.kept(k("name")), if (lang.latin) settings.businessName() else "")
     }
     remember(businessId) { CardTemplates.init(Context(words, settings, images, false)); 0 }
 
-    var name by remember(lang) { mutableStateOf(storedName()) }
+    // The English card starts from the shop's own address; the others are typed in their own script.
+    fun profileAddress(l: CardLanguage) = if (l == CardLanguage.ENGLISH) settings.businessAddress() else ""
+
+    // What the name box was filled with: a box nobody touched never writes the shop's name (CardOwn.rename).
+    var filledName by remember(lang) { mutableStateOf(storedName()) }
+    var name by remember(lang) { mutableStateOf(filledName) }
     var type by remember(lang) { mutableStateOf(prefs.get(k("type"))) }
     var owner by remember(lang) { mutableStateOf(prefs.get(k("owner"))) }
-    var address by remember(lang) { mutableStateOf(prefs.get(k("address"), if (lang == CardLanguage.ENGLISH) settings.businessAddress().orEmpty() else "")) }
+    var address by remember(lang) { mutableStateOf(CardOwn.shown(prefs.kept(k("address")), profileAddress(lang))) }
     var tagline by remember(lang) { mutableStateOf(prefs.get(k("tagline"))) }
     var qrMessage by remember(lang) { mutableStateOf(com.innovation313.roshankhata.data.CardQrMessage.shown(prefs.get(k("qr"), "\u0000").takeIf { it != "\u0000" }, cardWords.text(if (DeskFaith.customerWords) W.biz_card_qr_message_default else W.biz_card_qr_message_plain))) }
-    var phone by remember { mutableStateOf(prefs.get("phone", settings.businessPhone().orEmpty())) }
+    var phone by remember { mutableStateOf(CardOwn.shown(prefs.kept("phone"), settings.businessPhone())) }
     var whatsapp by remember { mutableStateOf(prefs.get("whatsapp")) }
     var waSame by remember { mutableStateOf(prefs.get("wa_same", "true") == "true") }
-    var email by remember { mutableStateOf(prefs.get("email", settings.businessEmail().orEmpty())) }
+    var email by remember { mutableStateOf(CardOwn.shown(prefs.kept("email"), settings.businessEmail())) }
     var web by remember { mutableStateOf(prefs.get("web")) }
     var showMark by remember { mutableStateOf(prefs.get("mark", "true") == "true") }
     var showLogo by remember { mutableStateOf(prefs.get("logo", "true") == "true") }
@@ -165,33 +194,52 @@ fun BusinessCardPane(
         logo = logo, rtl = lang.rtl, nastaliq = lang.nastaliq
     )
 
+    /** The page's own lines and choices, as the card's file keeps them. */
+    fun boxes(): Map<String, String?> = mapOf(
+        k("type") to type.trim(), k("owner") to owner.trim(), k("tagline") to tagline.trim(), k("qr") to qrMessage.trim(), "whatsapp" to whatsapp.trim(),
+        "wa_same" to waSame.toString(), "web" to web.trim(), "mark" to showMark.toString(), "logo" to showLogo.toString(), "template" to template.toString()
+    )
+    /** The boxes that follow the Profile until the owner writes his own (BC-3251). */
+    fun shared(): Map<String, String> = mapOf("phone" to phone, "email" to email, k("address") to address)
+    fun profileOf(key: String): String? = when (key) { "phone" -> settings.businessPhone(); "email" -> settings.businessEmail(); else -> profileAddress(lang) }
+
+    // What the page (or its language) was filled with, and what the file held then: only what the owner changed is written,
+    // so a page left because a restore put back other choices does not write its old boxes over them (R7a-04).
+    var filled by remember(lang) { mutableStateOf(boxes() + shared()) }
+    var held by remember(lang) { mutableStateOf(shared().mapValues { prefs.kept(it.key) }) }
+
     fun save() {
         // The shop's own two names live in Business Profile (owner-only SETTINGS): the card writes them only
         // for someone allowed to change them, and never a blank one (25 Oct 2026, the audit: a box left
         // empty was saved on a language or design click, and the shop's name was erased).
         val typed = name.trim()
-        val mayRename = typed.isNotEmpty() && com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)
-        val own = when (lang) {
+        val mayRename = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)
+        fun renamed(now: String?) = if (mayRename) CardOwn.rename(typed, filledName, now) else null
+        val own: Map<String, String?> = when (lang) {
             CardLanguage.ENGLISH -> {
-                if (mayRename && typed != settings.businessName()) { settings.setBusinessName(typed); onShopName() }
+                renamed(settings.businessName())?.let { settings.setBusinessName(it); filledName = it; onShopName() }
                 emptyMap()
             }
             CardLanguage.URDU -> {
-                if (mayRename && typed != settings.businessNameUrdu()) settings.setBusinessNameUrdu(typed)
+                renamed(settings.businessNameUrdu())?.let { settings.setBusinessNameUrdu(it); filledName = it }
                 emptyMap()
             }
             // A box left empty never erases the name the card had in this language either.
-            else -> if (typed.isEmpty()) emptyMap() else mapOf(k("name") to typed)
+            else -> if (typed.isEmpty()) emptyMap() else mapOf(k("name") to CardOwn.toKeep(typed, if (lang.latin) settings.businessName() else ""))
         }
-        prefs.set(
-            own + mapOf(
-                "lang" to lang.code, k("type") to type.trim(), k("owner") to owner.trim(), k("address") to address.trim(),
-                k("tagline") to tagline.trim(), k("qr") to qrMessage.trim(), "phone" to phone.trim(), "whatsapp" to whatsapp.trim(),
-                "wa_same" to waSame.toString(), "email" to email.trim(), "web" to web.trim(), "mark" to showMark.toString(),
-                "logo" to showLogo.toString(), "template" to template.toString()
-            )
-        )
+        // The number, email and address only where they differ from the Profile's, so a changed one reaches the card (BC-3251).
+        val keep = shared().mapValues { (key, text) -> CardOwn.toKeep(text, filled[key].orEmpty(), held[key], profileOf(key)) }
+        val changed = boxes().filter { (key, v) -> filled[key] != v } + keep.filter { (key, v) -> held[key] != v } +
+            (if (typed != filledName.trim()) own else emptyMap())
+        if (changed.isEmpty()) return
+        prefs.set(changed + ("lang" to lang.code))
+        filled = boxes() + shared()
+        held = keep
+        if (own.isNotEmpty()) filledName = typed
     }
+
+    /** [save] from a click: a full disk or a locked file is said, never thrown out of the window (R7a-03). */
+    fun keep(): Boolean = runCatching { save() }.onFailure { told = failText(words, it) }.isSuccess
 
     // What was typed is kept when the owner leaves the page (Marhala 4, part 8 — the audit: it was saved only on a
     // language or design click, a picture or a print, so leaving lost it). The newest save, with the newest boxes.
@@ -203,7 +251,7 @@ fun BusinessCardPane(
         delay(250)
         val d = data()
         val t = CardTemplates.byId(template)
-        picture = withContext(Dispatchers.Default) { runCatching { CardDraw.image(t, d, 1800, 1050).toComposeImageBitmap() }.getOrNull() }
+        picture = withContext(Dispatchers.Default) { runCatching { CardDraw.preview(t, d).toComposeImageBitmap() }.getOrNull() }
     }
 
     Row(Modifier.fillMaxSize()) {
@@ -213,7 +261,7 @@ fun BusinessCardPane(
             // One pill per language, each in its own script, in a row that scrolls.
             PillRow(Modifier.fillMaxWidth()) {
                 CardLanguage.entries.forEach { l ->
-                    FluentPill(l.native, l == lang) { if (l != lang) { save(); lang = l } }
+                    FluentPill(l.native, l == lang) { if (l != lang && keep()) { lang = l; runCatching { prefs.set(mapOf("lang" to l.code)) } } }
                 }
             }
             Text(word(W.biz_card_language_note), color = c.textMuted, fontSize = 12.sp)
@@ -221,7 +269,11 @@ fun BusinessCardPane(
             // This language's own lines are typed in its direction, as on the phone.
             CompositionLocalProvider(LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(name, { name = it }, cardWords.text(W.biz_card_l_name), cardWords.text(W.biz_card_ex_name))
+                    // The shop's own two names belong to its Profile: read here, not typed, without that permission (R7b-02).
+                    val locked = lang in setOf(CardLanguage.ENGLISH, CardLanguage.URDU) && filledName.isNotBlank() &&
+                        !com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)
+                    FluentField(name, { name = it }, Modifier.fillMaxWidth(), label = cardWords.text(W.biz_card_l_name), placeholder = cardWords.text(W.biz_card_ex_name),
+                        help = if (locked) word(W.access_page_owner_only) else null, enabled = !locked)
                     Field(type, { type = it }, cardWords.text(W.biz_card_l_type), cardWords.text(W.biz_card_ex_type))
                     Field(owner, { owner = it }, cardWords.text(W.biz_card_l_owner), cardWords.text(W.biz_card_ex_owner))
                     Field(address, { address = it }, cardWords.text(W.biz_card_l_address), cardWords.text(W.biz_card_ex_address))
@@ -252,7 +304,7 @@ fun BusinessCardPane(
                 val enterName = word(W.biz_card_enter_name)
                 FluentButton(saveTitle, kind = ButtonKind.ACCENT, icon = "ic_download", onClick = save@{
                     if (name.isBlank()) { told = enterName; return@save }
-                    save()
+                    if (!keep()) return@save
                     val file = saveAs(saveTitle, "RoshanKhata_Card", "png", "Pictures") ?: return@save
                     val d = data()
                     val t = CardTemplates.byId(template)
@@ -265,12 +317,11 @@ fun BusinessCardPane(
                 })
                 FluentButton(word(W.print_short), kind = ButtonKind.STANDARD, icon = "ic_print", onClick = print@{
                     if (name.isBlank()) { told = enterName; return@print }
-                    save()
+                    keep()
                     val d = data()
                     val t = CardTemplates.byId(template)
                     scope.launch {
-                        // Drawn at print sharpness (1225 x 700 is 350 dots an inch at 3.5 x 2 inches).
-                        val card = withContext(Dispatchers.Default) { CardDraw.image(t, d, 2100, 1200) }
+                        val card = withContext(Dispatchers.Default) { CardDraw.paper(t, d) }
                         StatementPrint.show(CardSheet(card), words.text(W.biz_card))
                     }
                 })
@@ -281,7 +332,7 @@ fun BusinessCardPane(
                 CardTemplates.all.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEach { t ->
-                            FluentPill(word(t.labelRes), t.id == template) { template = t.id; save() }
+                            FluentPill(word(t.labelRes), t.id == template) { template = t.id; keep() }
                         }
                     }
                 }

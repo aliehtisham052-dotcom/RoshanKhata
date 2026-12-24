@@ -171,7 +171,8 @@ class PosterFootDesktopTest {
     @Test
     fun `the mark stays inside the frame wherever it has room`() {
         val cases = listOf(
-            Triple("English", english, Foot(call, english.longAddress, email)),
+            // A long address takes two rows since BC-3256: with the email too there is no room inside, so it is asked without.
+            Triple("English", english, Foot(call, english.longAddress, null)),
             Triple("English", english, Foot(call, english.shortAddress, null)),
             Triple("Urdu", urdu, Foot(call, urdu.shortAddress, null)),
             Triple("Urdu", urdu, Foot(call, urdu.shortAddress, email)),

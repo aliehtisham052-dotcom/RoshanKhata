@@ -37,9 +37,9 @@
     <string name="waris_caution">Jis ke paas card ho wo darkhwast kar sakta hai. Use sirf us ko dein jis par aap ko bharosa ho.</string>
     <string name="waris_heir_to_note">Agar kisi ne aap ko apna waris banaya hai to us ka diya hua card scan karein.</string>
     <string name="waris_my_heirs">Mere waris</string>
-    <string name="waris_off_note">Waris ki Chaabi band hai. Aap ka khata sirf is phone aur aap ke apne backup mein hai.</string>
+    <string name="waris_off_note">Waris ki Chaabi band hai. Waris ke liye aap ke khate ki koi copy nahi rakhi gayi.</string>
     <string name="waris_turn_on">Chalu karein</string>
-    <string name="waris_turn_on_body">Aap ke khate ki ek band (locked) copy Innovation 313 ke internet relays par rakhi jayegi. Wahan koi use khol nahi sakta: sirf aap ke chune hue waris ka phone, aur wo bhi intezar ke baad. Aap ke PIN is mein kabhi nahi hote.</string>
+    <string name="waris_turn_on_body">Aap ke khate ki ek band (locked) copy internet par Innovation 313 ke paas rakhi jayegi. Wahan koi use khol nahi sakta: sirf aap ke chune hue waris ka phone, aur wo bhi intezar ke baad. Aap ke PIN is mein kabhi nahi hote.</string>
     <string name="waris_add_heir">Waris shamil karein</string>
     <string name="waris_heir_name">Waris ka naam (beta, beti, biwi…)</string>
     <string name="waris_wait_title">Unhein kitna intezar karna ho?</string>
@@ -58,7 +58,7 @@
     <string name="waris_remove_heir">Waris hatayein</string>
     <string name="waris_remove_heir_body">%1$s ab aap ke khate ki darkhwast nahi kar sakenge. Baqi warison ke liye naya tala banaya jata hai.</string>
     <string name="waris_turn_off">Waris ki Chaabi band karein</string>
-    <string name="waris_turn_off_body">Band copy aur har waris ki chaabi relays se hata di jayegi. Aap ke waris phir darkhwast nahi kar sakenge.</string>
+    <string name="waris_turn_off_body">Band copy aur har waris ki chaabi server se hata di jayegi. Aap ke waris phir darkhwast nahi kar sakenge.</string>
     <string name="waris_state_waiting_scan">Un ka code scan hone ka intezar</string>
     <string name="waris_state_linked">Jur gaye</string>
     <string name="waris_state_asked">Darkhwast ki. Agar aap mana na karein to %1$s ko khulega.</string>
@@ -102,10 +102,10 @@
     <string name="waris_forget_body">Aap is phone se %1$s ke khate ki darkhwast nahi kar sakenge. Zaroorat ho sakti hai to apna Waris card rakh lein.</string>
     <string name="waris_heir_copy_banner">%1$s ki waris copy · sirf parhne ke liye · band karne ke liye dabayein</string>
     <string name="waris_viewer_note">Ye phone sirf parhne wali copy dikha raha hai. Waris ki Chaabi ke liye pehle ye copy band karein.</string>
-    <string name="waris_offline">Relays tak nahi pahunch sake. Internet check karke dobara koshish karein; app khud bhi dobara koshish karegi.</string>
-    <string name="waris_partly">Ho gaya, lekin ek relay tak nahi pahunch sake. App khud dobara koshish karegi.</string>
-    <string name="waris_halted">Relays abhi ruke hue hain. Thori der baad koshish karein.</string>
-    <string name="waris_full">Relays abhi bhare hue hain. Thori der baad koshish karein.</string>
+    <string name="waris_offline">Server tak nahi pahunch sake. Internet check karke dobara koshish karein; app khud bhi dobara koshish karegi.</string>
+    <string name="waris_partly">Ho gaya, lekin ek server tak nahi pahunch sake. App khud dobara koshish karegi.</string>
+    <string name="waris_halted">Server abhi ruke hue hain. Thori der baad koshish karein.</string>
+    <string name="waris_full">Server abhi bhare hue hain. Thori der baad koshish karein.</string>
     <string name="waris_max_heirs">Aap zyada se zyada %1$d waris bana sakte hain.</string>
     <string name="waris_working">Thora intezar karein…</string>
     <string name="waris_no_copy">Malik ne abhi copy nahi bheji.</string>
@@ -124,9 +124,9 @@
     </plurals>
     <string name="waris_state_open_now">Darkhwast ki, aur intezar khatam ho gaya: wo ab khata khol sakte hain. Dobara band karne ke liye “Mana karein” dabayein.</string>
     <string name="waris_asked_open_body">%1$s ne aap ka khata kholne ki darkhwast ki thi aur intezar khatam ho gaya hai: wo ab use khol sakte hain. Dobara band karne ke liye “Mana karein” dabayein.</string>
-    <string name="waris_relay_refuses">Ek relay ab aap ki band copy ke liye is phone ki chaabi nahi maanta: ho sakta hai wahan ye kisi aur ke paas ho. Agar ye theek na ho to Waris ki Chaabi band karke dobara chalu karein aur apne waris dobara shamil karein.</string>
-    <string name="waris_busy_today">Ek relay aaj mazeed kuch nahi le raha. Kal dobara koshish karein; app khud bhi dobara koshish karegi.</string>
-    <string name="waris_refusal_partial">Aap ne jo mana kiya, wo abhi har relay tak nahi pahuncha. App khud koshish karti rahegi; internet chalu rakhein.</string>
+    <string name="waris_relay_refuses">Ek server ab aap ki band copy ke liye is phone ki chaabi nahi maanta: ho sakta hai wahan ye kisi aur ke paas ho. Agar ye theek na ho to Waris ki Chaabi band karke dobara chalu karein aur apne waris dobara shamil karein.</string>
+    <string name="waris_busy_today">Ek server aaj mazeed kuch nahi le raha. Kal dobara koshish karein; app khud bhi dobara koshish karegi.</string>
+    <string name="waris_refusal_partial">Aap ne jo mana kiya, wo abhi har server tak nahi pahuncha. App khud koshish karti rahegi; internet chalu rakhein.</string>
     <string name="waris_ask_restored">Ye khata backup se aaya hai. Ho sakta hai purana phone ab bhi aap ke warison ko dekh raha ho, is liye ye phone sirf dekhta hai: darkhwast nazar aati hai aur aap inkaar kar sakte hain, baqi kuch nahi badalta jab tak aap faisla na karein.</string>
     <string name="waris_ask_moved">Ab koi aur phone aap ke warison ko dekhta hai. Ye phone sirf dekhta hai, badalta kuch nahi.</string>
     <string name="waris_take_over">Warison ke liye ye phone chalayein</string>
@@ -273,6 +273,7 @@
     <string name="empty_bin_confirm">Bin ki har cheez hamesha ke liye delete ho jayegi. Ye wapas nahi ho sakta.</string>
     <string name="bin_kind_scheme">Company scheme</string>
     <string name="bin_restore_gone">Ye wapas nahi aa saka: ye pehle hi wapas aa chuka hai ya hat chuka hai.</string>
+    <string name="bin_purge_gone">Ye ab Recycle Bin mein nahi: ye pehle hi wapas aa chuka hai ya hat chuka hai.</string>
     <string name="bin_restore_cash_confirm">Ye cashbook entry wapas layein? Ye dobara cashbook aur drawer mein gini jayegi.</string>
     <string name="bin_restore_cheque_confirm">Ye cheque wapas layein? Ye apni pehli haalat ke saath wapas aayega.</string>
     <string name="bin_restore_cheque_blocked">Ye cheque clear ho chuka tha aur is ki payment ab khate mein nahi, is liye wapas nahi aa sakta. Pehle wo payment wapas layein.</string>
@@ -284,6 +285,7 @@
     <string name="delete_entry_forever_confirm">%1$s ko hamesha ke liye delete karein? Ye wapas nahi ho sakta.</string>
     <string name="deleted_forever_done">Mustaqil taur par delete ho gaya.</string>
     <string name="delete_forever">Hamesha ke liye delete</string>
+    <string name="deleting_now">Delete ho raha hai…</string>
     <string name="bin_emptied">Bin khali kar diya gaya</string>
 
     <string name="delete">Delete Karein</string>
@@ -559,6 +561,7 @@
 
     <string name="limit_warning_title">Ye un ki udhaar ki hadd se barh jayega</string>
     <string name="limit_warning_message">%1$s ke zimme is waqt %2$s hain.\n\n%3$s ki ye entry unhein %4$s par le jayegi, jo aap ki muqarrar karda %5$s hadd se zyada hai.\n\nAap phir bhi aage barh sakte hain — ye sirf intibah hai.</string>
+    <string name="limit_warning_message_credit">Is waqt dukaan ke zimme %1$s ke %2$s hain.\n\n%3$s ki is entry ke baad un ke zimme %4$s honge, jo aap ki muqarrar karda %5$s hadd se zyada hai.\n\nAap phir bhi aage barh sakte hain — ye sirf intibah hai.</string>
     <string name="proceed_anyway">Aage Barhein</string>
 
     <string name="report">Report</string>
@@ -671,6 +674,7 @@
     <string name="record_payment_help">Is se %1$s ke khate mein ek entry hogi, is se un ke zimme raqam kam ho jayegi. Do baar shumar nahi hota.</string>
     <string name="payment_recorded">Adaigi darj ho kar khate mein chali gayi</string>
     <string name="plan_closed_msg">Plan mukammal nishan zad hua</string>
+    <string name="plan_changed_meanwhile">Mehfooz nahi hua: ye plan is dauran badal chuka hai ya delete ho chuka hai.</string>
     <string name="plan_overpay_warning">Ye adaigi qiston ke plan ki baqi raqam (%1$s) se zyada hai. Phir bhi poori raqam khate mein darj hogi — mehfooz karne se pehle raqam dekh lein.</string>
     <string name="plan_note_prefix">Qist ki adaigi</string>
     <string name="plan_deleted">Plan delete ho gaya. Jo adaigiyan khate mein darj ho chukein wo wahein rahengi — raqam waqai wasool hui thi.</string>
@@ -685,11 +689,12 @@
     <string name="more_title">Mazeed</string>
     <string name="businesses_title">Aap ke business</string>
     <string name="businesses_subtitle">Har business ka apna alag khata rehta hai</string>
+    <string name="switch_saving_copies">Is dukaan ki aakhri copies mehfooz ho rahi hain, phir doosri dukaan khulegi. Sust USB ke saath ek minute lag sakta hai.</string>
     <string name="business_add">Naya business shamil karein</string>
     <string name="business_rename">Business ka naam badlein</string>
     <string name="business_delete">Business delete karein</string>
     <string name="business_delete_confirm_title">%1$s delete karein?</string>
-    <string name="business_delete_confirm_body">%1$d gahak aur supplier, balance %2$s. Is business ki har entry, photo aur invoice is phone se hamesha ke liye hata di jayegi. Agar Drive backup maujood hai to use chheda nahi jayega. Ye wapas nahi ho sakta.</string>
+    <string name="business_delete_confirm_body">%1$d gahak aur supplier, balance %2$s. Is business ki har entry, photo aur invoice, is ki rozana copies aur app ke andar rakhe backup, sab is phone se hamesha ke liye hata diye jayenge. Agar Drive backup maujood hai to use chheda nahi jayega. Ye wapas nahi ho sakta.</string>
     <string name="business_delete_confirm_body_pc">%1$d gahak aur supplier, balance %2$s. Is business ki har entry, photo aur invoice, aur is ki rozana copies, is computer se hamesha ke liye hata di jayengi. Chune hue folder (USB ya Google Drive) ki copies, agar hon, chheri nahi jayengi. Ye wapas nahi ho sakta.</string>
     <string name="business_delete_type_hint">Confirm karne ke liye \"%1$s\" likhein</string>
     <string name="business_delete_done">%1$s delete ho gaya</string>
@@ -771,7 +776,6 @@
     <string name="bill_date">Bill ki tareekh</string>
     <string name="bill_due_date">Adaigi ki tareekh (ikhtiyari)</string>
     <string name="bill_paid_cash">Delivery par naqd ada kiya</string>
-    <string name="bill_paid_cash_help">Ye sirf us waqt lagayein jab fori ada kiya ho. Warna raqam aap ke khate mein un ke hisaab par jayegi, yaani aap ne unhein deni hai.</string>
     <string name="bill_credit_note">Ye aap ke khate mein ek entry ke taur par us raqam mein %1$s jor dega jo aap ne %2$s ko deni hai.</string>
 
     <string name="bill_items_title">Delivery mein kya tha</string>
@@ -993,7 +997,7 @@
     <string name="report_kind_other">Kuch aur</string>
 
     <string name="report_describe">Kya hua?</string>
-    <string name="report_describe_help">Urdu ya English mein likhein \u2014 jo aasan ho. Jab kharabi hui aap kya kar rahe the?</string>
+    <string name="report_describe_help">Jis zuban mein aasan ho likhein. Jab kharabi hui aap kya kar rahe the?</string>
     <string name="report_hint">Kya masla hua?</string>
     <string name="report_send">Report Bhejein</string>
     <string name="report_email_note">Ye aap ki email app kholega. Agar email set nahi, to kisi bhi phone se innovation313.support@gmail.com par likhein.</string>
@@ -1309,6 +1313,7 @@
     <string name="alias_deleted">Lafz delete ho gaya.</string>
     <string name="alias_delete_failed">Lafz delete nahi ho saka. Dobara koshish karein.</string>
     <string name="alias_clear_title">Saare lafz delete karein?</string>
+    <string name="alias_clear_all">Sab alfaz bhula dein</string>
     <string name="alias_clear_body">Is list ka har lafz bhula diya jayega. Aap ke gahak aur entries waise hi rahenge.</string>
     <string name="alias_cleared">Saare lafz delete ho gaye.</string>
     <string name="hudhud_you_asked">Aap ne poocha: “%1$s”</string>
@@ -1604,7 +1609,7 @@
     <string name="faq_q_restore">Phone badal liya hai. Khata wapas kaise laun?</string>
     <string name="faq_a_restore">Naye phone par Roshan Khata install karein, Backup aur Bahali kholein, “Drive Se Bahal Karein” dabayein, aur wahi Google account se sign in karein. App Drive se poochhti hai ke us par kaun si dukaanein hain aur unhe naam ke sath dikhati hai — aap ek ya sab bahal kar sakte hain. Aakhri backup ke baad ka darj kiya hua us mein nahi hota.</string>
     <string name="faq_q_business">Meri do dukaanein hain. Kya dono app mein rakh sakta hoon?</string>
-    <string name="faq_a_business">Ji haan. Home screen par upar apni dukaan ke naam par tap karein, phir Naya business shamil karein. Har dukaan ka bilkul alag khata rehta hai — alag gahak, entries aur photos — aur har ek ka backup bhi alag. Naam par tap karke dukaan badlein. Zyada options ke liye der tak dabayein — naam badlein ya delete karein.</string>
+    <string name="faq_a_business">Ji haan. Home screen par upar apni dukaan ke naam par tap karein, phir Nayi dukaan, phir Naya business shamil karein. Har dukaan ka bilkul alag khata rehta hai — alag gahak, entries aur photos — aur har ek ka backup bhi alag. Naam par tap karke dukaan badlein. Zyada options ke liye der tak dabayein — naam badlein ya delete karein.</string>
     <string name="faq_q_snapshot">Aaj kuch kharab ho gaya. Kya kal wali halat par wapas ja sakta hoon?</string>
     <string name="faq_a_snapshot">Ji haan. App har dukaan ke khate ki copy rozana rakhti hai, pichhle saat din ki. Backup aur Bahali → Rozana copies kholein aur din chunein. Aaj ka khata pehle mehfooz kar liya jata hai, is liye ye bhi wapas ho sakta hai.</string>
     <string name="faq_q_lock">Khata doosron se kaise chupaun?</string>
@@ -1700,7 +1705,7 @@
     <string name="inventory_subtitle">Shelf par kitna maal hai, aur us ki maliyat</string>
     <string name="po_subtitle">Suppliers se kya mangwaya, aur kya aa gaya</string>
     <string name="products_note">Ye hisaab sirf un entries ka hai jo kisi product se juri hain. Jo pehle likhi ja chuki hain, unhein neeche wale button se jorein.</string>
-    <string name="no_products">Abhi koi product nahi. “Product shamil karein” dabayein, neeche se purani entries jorein, ya jab kisi bill par naam likhenge to product khud ban jayega.</string>
+    <string name="no_products">Abhi koi product nahi. “Product shamil karein” dabayein, “Purani entries ko products se jorein” dabayein, ya jab kisi bill par naam likhenge to product khud ban jayega.</string>
     <string name="link_goods">Purani entries ko products se jorein</string>
     <string name="link_goods_explain">Ye aap ke bills aur khaton par pehle se likhe hue product ke naam parhta hai, aur har naam ka ek product bana deta hai.\n\nJo ye NAHI karega: aap ka likha hua naam kabhi nahi badlega, aur jo product aap ne khud chuna ho use kabhi tabdeel nahi karega. Ye ek hi qadam mein hota hai — ya poora hoga ya bilkul nahi — aur dobara chalane se kuch nahi hota.</string>
     <string name="link_goods_go">Jor dein</string>
@@ -1727,6 +1732,7 @@
     <string name="duplicate_merge_go">Merge Karein</string>
     <string name="duplicate_merge_done">%1$s mein merge ho gaya.</string>
     <string name="duplicate_merge_failed">Merge nahi ho saka. Aap ka khata jaisa tha waisa hi hai.</string>
+    <string name="duplicate_merge_some">%2$d mein se %1$d ko %3$s mein mila diya gaya. Baqi jun ke tun hain.</string>
     <string name="duplicate_not_duplicate">Duplicate nahi hai</string>
     <string name="duplicate_dismissed">Jab tak kuch na badle, dobara nahi dikhega.</string>
     <string name="stock_no_movement">abhi len den nahi</string>
@@ -2470,7 +2476,7 @@
     <string name="backup_saved_flash">Backup ho gaya ✓</string>
     <!-- Helper's read-only phone (3 Oct 2026) -->
     <string name="viewer_title">Madadgar ka phone</string>
-    <string name="viewer_subtitle">Ek phone khata likhta hai. Baqi phone sirf dekhte hain.</string>
+    <string name="viewer_subtitle">Helper ka phone khata sirf dekhta hai. Is mein likh nahi sakta.</string>
     <string name="viewer_on_note">Ye phone sirf malik ka khata dikhata hai. Yahan na kuch jora ja sakta hai, na badla, na mitaya, aur ye kabhi backup nahi karta. Har subah taaza copy lein.</string>
     <string name="viewer_refresh">Drive se taaza copy lein</string>
     <string name="viewer_refresh_file">Malik ki nayi file kholein</string>
@@ -3499,6 +3505,7 @@
     <string name="import_csv_go">Inhein le aayein</string>
     <string name="import_csv_done">Gahak shamil huay: %1$d</string>
     <string name="import_csv_empty">Is file se koi gahak nahi parha ja saka. Is mein kam az kam naamon ka ek column hona chahiye.</string>
+    <string name="import_csv_not_read">File parhi nahi ja saki, is liye kuch shamil nahi hua. Dobara koshish karein.</string>
     <string name="import_csv_too_big">Ye file phone par parhne ke liye bohat bari hai (16 MB se zyada). Ise chhoti files mein baant lein, ya computer par import karein.</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
@@ -3826,6 +3833,7 @@
     <string name="restore_loss_intro">Ye is khate mein hain aur copy mein nahi. Restore ke baad ye khatam ho jayenge:</string>
     <string name="restore_loss_entries">Indiraajaat: %1$d</string>
     <string name="restore_loss_changed">Copy ke baad yahan badle ya mitaye gaye indiraajaat: %1$d</string>
+    <string name="restore_loss_edited">Copy ke baad yahan durust, delete ya mansookh kiye gaye doosre record (cashbook, farokht, cheque, bill, qeematein, gahak): %1$d</string>
     <string name="restore_loss_sales">Counter sales: %1$d</string>
     <string name="restore_loss_returns">Wapsiyan: %1$d</string>
     <string name="restore_loss_cash">Cashbook ke indiraaj: %1$d</string>
@@ -3833,7 +3841,8 @@
     <string name="restore_loss_bills">Supplier bill: %1$d</string>
     <string name="restore_loss_invoices">Invoice: %1$d</string>
     <string name="restore_loss_parties">Gahak aur supplier: %1$d</string>
-    <string name="restore_loss_other">Copy ke baad yahan ki gayi stock ginti, din bandi, shifts, points, order aur mansookhiyan: %1$d</string>
+    <string name="restore_loss_wages">Tankhwah ki adaigiyan aur haziriyan: %1$d</string>
+    <string name="restore_loss_other">Copy ke baad yahan bane doosre record (stock ki ginti, din ka band, shift, points, order, product, staff, settings): %1$d</string>
     <string name="restore_loss_newest">Yahan sab se naya: %1$s · copy mein sab se naya: %2$s</string>
     <string name="restore_loss_kept">Kuch badalne se pehle ye khata rozana copies mein mehfooz ho jata hai, is liye aap wahan se purani halat par laut sakte hain.</string>
     <string name="restore_loss_agree">Main samajhta hoon ke ye khatam ho jayenge</string>
@@ -4107,9 +4116,9 @@
     <string name="live_status_waiting">Khata computer tak pahunch gaya. Jorr mukammal karne ke liye wahan haan dabayein.</string>
     <string name="live_status_live">%1$s ke saath live. Aakhri update: %2$s</string>
     <string name="live_status_unreachable">Computer jawab nahi de raha. Kya dono ek hi WiFi par hain, aur kya us par Roshan Khata khula hai?</string>
-    <string name="live_status_relay_down">Dukaan ke WiFi se door hain, aur internet wale relay ne jawab nahi diya (%1$s). Phone koshish karta rahega; dukaan par WiFi is ke baghair chalta hai.</string>
-    <string name="live_pc_relay_ok">Internet wala relay: chal raha hai (aakhri round %1$s).</string>
-    <string name="live_pc_relay_down">Internet wala relay: jawab nahi de raha (%1$s). Dukaan par WiFi is ke baghair chalta hai.</string>
+    <string name="live_status_relay_down">Dukaan ke WiFi se door hain, aur internet wale server ne jawab nahi diya (%1$s). Phone koshish karta rahega; dukaan par WiFi is ke baghair chalta hai.</string>
+    <string name="live_pc_relay_ok">Internet wala server: chal raha hai (aakhri round %1$s).</string>
+    <string name="live_pc_relay_down">Internet wala server: jawab nahi de raha (%1$s). Dukaan par WiFi is ke baghair chalta hai.</string>
     <string name="live_pair_other_phone">Ye khata pehle hi phone “%1$s” ke saath chal raha hai. Sab badalne se wo phone ruk jayega. Ek khata = ek phone aur ek computer: dono phone rakhne hon to is phone ko naye karobar ke taur par jorein.</string>
     <string name="na_sync_conflict">%1$s indiraaj dono devices par ek saath badle gaye</string>
     <string name="na_sync_conflict_sub">Rakhi gayi raqam shayad wo na ho jo aap chahte the. Live sync → Kya badla dekhein.</string>
@@ -4132,10 +4141,10 @@
     <string name="live_sent">Bhej diya. Computer par haan dabayein taake us ka khata is phone ke khate se badal jaye.</string>
     <string name="live_receive">Dukaan ka khata is phone par lein</string>
     <string name="live_receive_steps">Jis phone par dukaan ka khata hai us par Backup → Computer ke saath live sync → Computer se jorein kholein aur ye code scan karein. Dono phone ek hi WiFi par hon. Ye khirki 15 minute intezar karti hai.</string>
-    <string name="live_receive_offer">“%1$s” is phone ko dukaan ka khata dena chahta hai.\n\nCode: %2$s — yahi chaar hindse us phone par bhi nazar aane chahiyein.\n\nIs phone ka apna khata dukaan ke khate se badal jaye ga. Is ke baad phone internet relay ke zariye ek hi khata mil kar rakhenge.</string>
+    <string name="live_receive_offer">“%1$s” is phone ko dukaan ka khata dena chahta hai.\n\nCode: %2$s — yahi chaar hindse us phone par bhi nazar aane chahiyein.\n\nIs phone ka apna khata dukaan ke khate se badal jaye ga. Is ke baad phone internet server ke zariye ek hi khata mil kar rakhenge.</string>
     <string name="live_receive_done">Ho gaya. Ye phone ab dukaan ka khata us ke doosre devices ke saath rakhta hai.</string>
     <string name="live_receive_no_wifi">Ye phone kisi WiFi par nahi hai. Dukaan ke WiFi se jurein aur dobara koshish karein.</string>
-    <string name="live_sent_phone">Bhej diya. Doosre phone par haan dabayein taake wo ye khata le le. Phir dono phone internet relay ke zariye milenge.</string>
+    <string name="live_sent_phone">Bhej diya. Doosre phone par haan dabayein taake wo ye khata le le. Phir dono phone internet server ke zariye milenge.</string>
     <string name="live_not_live_code">Ye live sync ka code nahi. Computer par Live sync kholein aur wahan dikhne wala code scan karein.</string>
     <string name="live_pc_steps">Phone par Backup → Computer ke saath live sync → Computer se jorein kholein aur ye code scan karein. Aap ki haan ke baad phone ka khata yahan naye business ke taur par khulega (is computer ka apna khata waisa hi rahega), aur phir dono ek jaise rahenge.</string>
     <string name="live_pc_none">Abhi koi phone nahi jura.</string>
@@ -4146,7 +4155,7 @@
     <string name="live_join_new_business">Naye business ke taur par jorein</string>
     <string name="live_devices">Jure hue devices</string>
     <string name="live_remove">Hatayein</string>
-    <string name="live_remove_confirm">%1$s ko hatayein? Ye is computer ke saath sync karna band kar dega. Us ka apna khata waisa hi rahega. Khoya hua device khate ki chabi rakhta hai aur relay tak pahunch sakta hai; use hamesha ke liye kaatne ko live sync band karein aur baaqi devices ko dobara jorein.</string>
+    <string name="live_remove_confirm">%1$s ko hatayein? Ye is computer ke saath sync karna band kar dega. Us ka apna khata waisa hi rahega. Khoya hua device khate ki chabi rakhta hai aur server tak pahunch sakta hai; use hamesha ke liye kaatne ko live sync band karein aur baaqi devices ko dobara jorein.</string>
     <string name="live_needs_owner">Kisi device ko live sync se jorne ke liye owner ka PIN chahiye.</string>
     <string name="live_badge">Live · %1$s</string>
     <string name="live_conflicts_show">Dekhein kya badla</string>
@@ -4160,22 +4169,22 @@
     <string name="live_status_not_accepted">Computer ne waqt par haan nahi ki. Jorne ke liye us ka live sync code dobara scan karein.</string>
     <string name="live_status_not_here">Computer ne jawab diya, magar is waqt ye khata us par nahi rakha hua. Computer par is khate ka business kholein.</string>
     <string name="live_status_relay">%1$s ke saath internet se live. Aakhri update: %2$s</string>
-    <string name="live_relay_help">Jab phone dukaan ke WiFi se door ho to us ki tabdeeliyan Innovation 313 ke relay se guzarti hain, is khate ki apni chaabi se band: relay unhein parh nahi sakta, aur zyada se zyada 7 din rakhta hai. Dono devices ke liye ek hi switch. App band ho to Google ka Firebase phone ko batata hai ke kuch intezar mein hai, aur chhoti tabdeeli usi paigham mein khate ki chaabi se band hokar ja sakti hai: Google use parh nahi sakta.</string>
+    <string name="live_relay_help">Jab phone dukaan ke WiFi se door ho to us ki tabdeeliyan Innovation 313 ke server se guzarti hain, is khate ki apni chaabi se band: server unhein parh nahi sakta, aur zyada se zyada 7 din rakhta hai. Dono devices ke liye ek hi switch. App band ho to Google ka Firebase phone ko batata hai ke kuch intezar mein hai, aur chhoti tabdeeli usi paigham mein khate ki chaabi se band hokar ja sakti hai: Google use parh nahi sakta.</string>
     <string name="live_relay">Internet se bhi</string>
     <string name="wifi_take_too_big">Computer ka khata is phone ki memory ya khaali jagah ke liye bohat bara hai. Doosri apps band kar ke dobara koshish karein, ya khata backup file se muntaqil karein.</string>
     <string name="live_devices_open">Devices aur ek saath tabdeeliyan</string>
     <string name="live_devices_none">Abhi is khate mein koi doosra device nahi jura.</string>
     <string name="live_device_seen">Aakhri baar dekha gaya: %1$s</string>
     <string name="live_device_never">Abhi koi rabta nahi hua</string>
-    <string name="live_remove_confirm_phone">%1$s ko is khate se hatayein? Ye phone us ke saath sync karna band kar dega. Us ka apna khata waisa hi rahega; dobara sync ke liye use phir se jorein. Khoya hua device khate ki chabi rakhta hai aur relay tak pahunch sakta hai; use hamesha ke liye kaatne ko live sync band karein aur baaqi devices ko dobara jorein.</string>
+    <string name="live_remove_confirm_phone">%1$s ko is khate se hatayein? Ye phone us ke saath sync karna band kar dega. Us ka apna khata waisa hi rahega; dobara sync ke liye use phir se jorein. Khoya hua device khate ki chabi rakhta hai aur server tak pahunch sakta hai; use hamesha ke liye kaatne ko live sync band karein aur baaqi devices ko dobara jorein.</string>
     <string name="live_conflicts_none">Kisi cheez mein do devices par ek saath tabdeeli nahi hui.</string>
     <string name="live_why_other_computer">kisi doosre computer ne jawab diya, wo nahi jis se ye phone jura hai. Computer ko dobara jorein</string>
     <string name="live_why_other_book">doosre device par koi aur khata hai. Use dobara jorein</string>
     <string name="live_why_unknown_device">aise device se tabdeeliyan aayin jise ye khata nahi janta. Use dobara jorein</string>
     <string name="live_why_unreachable">koi jawab nahi mila</string>
     <string name="live_why_error">is phone par koi kharabi hui. Thori dair mein dobara koshish hogi</string>
-    <string name="live_why_day_limit">relay par aaj ki had poori ho gayi</string>
-    <string name="live_why_relay_full">relay is waqt bhara hua hai</string>
+    <string name="live_why_day_limit">server par aaj ki had poori ho gayi</string>
+    <string name="live_why_relay_full">server is waqt bhara hua hai</string>
     <string name="drive_plan_replace">%1$s: is phone par %2$s ka khata is se badal jayega.</string>
     <string name="drive_plan_new">%1$s: nayi dukaan ke taur par aayegi. Is phone ki %2$s alag dukaan hai aur waisi hi rahegi.</string>
     <string name="drive_plan_fresh">%1$s: is phone par ek dukaan ke taur par wapas aayegi.</string>
@@ -4239,6 +4248,8 @@
     <string name="qty_not_zero">Miqdaar likhein, 0 nahi.</string>
     <string name="fill_both_or_clear">Dono khane bharein, ya dono khali chhorein.</string>
     <string name="percent_over_100">Feesad 100 se zyada nahi ho sakta.</string>
+    <string name="pos_returns_none">Pichhle 60 dinon mein koi wapsi nahi hui.</string>
+    <string name="scheme_same_target">Do darjon ka target ek hi hai. Har darje ka apna target likhein.</string>
     <string name="due_before_bill">Adaigi ki tareekh bill ki tareekh se pehle hai.</string>
     <string name="no_due_date">Adaigi ki tareekh nahi</string>
     <string name="no_number_short">Number nahi</string>
@@ -4310,6 +4321,8 @@
         <item quantity="other">%1$d cheezon ka ye bill khali kar dein?</item>
     </plurals>
     <string name="entry_removed">Ye indiraaj ab khate mein nahi hai.</string>
+    <string name="edit_refused_gone">Mehfooz nahi hua: ye ab khate mein nahi. Is dauran ise delete kar diya gaya, shayad kisi aur device par.</string>
+    <string name="edit_refused_changed">Mehfooz nahi hua: is dauran is mein tabdeeli hui, shayad kisi aur device par. Ise band kar ke dobara kholein aur dekhein ke ab kya likha hai.</string>
     <string name="home_no_entries">Abhi koi indiraaj nahi.</string>
     <string name="loading_quiet">Ek lamha…</string>
     <string name="copy_failed_clip">Copy nahi hua. Likhai chun kar Ctrl+C dabayein.</string>
@@ -4413,7 +4426,7 @@
     </plurals>
     <string name="voice_language_missing_phone">Aap ke phone mein ye zaban maujood nahi. Phone ki apni zaban mein sun raha hai.</string>
     <string name="live_give">Ye khata kisi phone ko dein</string>
-    <string name="live_give_steps">Naye phone par Backup → Dukaan ka khata is phone par lein → Computer ka code scan karein kholein aur ye code scan karein. Dono ek hi WiFi par hon. Ye code sirf ek phone ke liye hai. Khate ka internet relay chalu kar diya jata hai, taake phone khate ke baqi devices se bhi milta rahe.</string>
+    <string name="live_give_steps">Naye phone par Backup → Dukaan ka khata is phone par lein → Computer ka code scan karein kholein aur ye code scan karein. Dono ek hi WiFi par hon. Ye code sirf ek phone ke liye hai. Khate ka internet server chalu kar diya jata hai, taake phone khate ke baqi devices se bhi milta rahe.</string>
     <string name="live_give_sending">Khata “%1$s” ko diya ja raha hai…</string>
     <string name="live_give_sent">Khata “%1$s” ko pahunch gaya.\n\nCode: %2$s — phone par bhi yahi chaar hindse nazar aayenge. Wahan malik ki haan ke baad, 15 minute ke andar, phone is khate mein shamil ho jaye ga.</string>
     <string name="live_give_failed">Khata phone tak nahi pahuncha. Naya code banayein aur dobara scan karein.</string>
@@ -4424,13 +4437,13 @@
     <string name="live_give_code_wrong_place">Ye code computer ka khata kisi phone ko deta hai. Ise lene ke liye Backup → Dukaan ka khata is phone par lein → Computer ka code scan karein kholein.</string>
     <string name="live_receive_scan_pc">Computer ka code scan karein</string>
     <string name="live_receive_not_give">Ye computer ka khata dene wala code nahi. Computer par Mazeed → Live sync → Ye khata kisi phone ko dein kholein aur wahan dikhne wala code scan karein.</string>
-    <string name="live_receive_offer_pc">“%1$s” (computer) is phone ko dukaan ka khata dena chahta hai.\n\nCode: %2$s — yahi chaar hindse computer par bhi nazar aane chahiyein.\n\nIs phone ka apna khata dukaan ke khate se badal jaye ga. Is ke baad ye phone aur computer dukaan ke WiFi aur internet relay ke zariye ek hi khata mil kar rakhenge.</string>
+    <string name="live_receive_offer_pc">“%1$s” (computer) is phone ko dukaan ka khata dena chahta hai.\n\nCode: %2$s — yahi chaar hindse computer par bhi nazar aane chahiyein.\n\nIs phone ka apna khata dukaan ke khate se badal jaye ga. Is ke baad ye phone aur computer dukaan ke WiFi aur internet server ke zariye ek hi khata mil kar rakhenge.</string>
     <string name="live_receive_pc_refused">Computer ne apna khata nahi diya. Us ka code ek hi baar chalta hai, aur sirf tab jab us ki Live sync wali khirki khuli ho: wahan naya code banayein aur use scan karein.</string>
     <string name="live_receive_pc_unreachable">Computer tak nahi pahunch sake. Dekhein ke dono ek hi WiFi par hain, computer par Live sync wali khirki khuli hai, aur Windows ne Roshan Khata ko network ki ijazat di hai.</string>
     <string name="report_sync_notes_included">— Live sync notes (crash nahi: wo masle jin ke baad live sync ne dobara koshish ki; koi naam, raqam ya key nahi):</string>
-    <string name="live_phone_relay_ask">Do phone sirf internet relay ke zariye milte hain. Ye khata doosre phone ko bhejne se iske liye “Internet se bhi” on ho jayega. Agar doosra phone khata na le to ye switch pehle jaisa ho jayega.</string>
+    <string name="live_phone_relay_ask">Do phone sirf internet server ke zariye milte hain. Ye khata doosre phone ko bhejne se iske liye “Internet se bhi” on ho jayega. Agar doosra phone khata na le to ye switch pehle jaisa ho jayega.</string>
     <string name="live_pair_left_business">Phone ka jor us waqt aaya jab karobar “%1$s” khula tha, aur ab doosra karobar khula hai: ise chhor diya gaya taake ye is khate ki jagah na le. Jorne ke liye “%1$s” kholein aur phone par code dobara scan karein.</string>
-    <string name="live_wake_off">App band ho to relay is phone ko jaga nahi sakta: doosre device ki tabdeeliyan app khulne par aayengi.</string>
+    <string name="live_wake_off">App band ho to server is phone ko jaga nahi sakta: doosre device ki tabdeeliyan app khulne par aayengi.</string>
     <string name="staff_name_taken">Is naam ka staff pehle se list mein hai. Farq ke liye kuch saath likhein, jaise walid ka naam.</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -4481,6 +4494,7 @@
     <string name="order_paste">WhatsApp order paste karein</string>
     <string name="order_paste_empty">Pehle gahak ka order wala paigham copy karein, phir yahan paste karein.</string>
     <string name="order_paste_check">Paigham se parha gaya: mehfooz karne se pehle har cheez, miqdaar aur rate dekh lein.</string>
+    <string name="order_paste_left_out">In lafzon ki line nahi bani:</string>
     <string name="order_paste_none">Paigham se koi cheez nahi parhi ja saki. Sirf order ki lines copy kar ke dobara koshish karein.</string>
     <string name="doc_accept">Manzoor karein</string>
     <string name="doc_cancel_confirm">%1$s mansookh karein? Ye apne number ke saath record mein rahegi aur baad mein badli nahi ja sakegi.</string>
@@ -4818,7 +4832,7 @@
     <string name="contact_in_khata">Khata mein pehle se hai</string>
     <string name="contacts_select_all">Sab chunein</string>
     <string name="contacts_point_shown_here">Aap ke contacts sirf yahan, isi phone par dikhte hain</string>
-    <string name="contacts_point_not_uploaded">Kuch bhi upload nahi hota, na kahin bheja jata hai</string>
+    <string name="contacts_point_not_uploaded">Aap ki contact list upload nahi hoti. Jinhein aap shamil karein wo aap ke khate aur us ke backup mein rehte hain</string>
     <string name="contacts_point_only_chosen">Sirf wahi log mehfooz hote hain jinhein aap chunein — sirf naam aur number</string>
     <string name="contacts_allow_access">Ijazat dein</string>
     <string name="contacts_permission_settings">Roshan Khata ke liye contacts ki ijazat band hai. Phone ki settings mein ise on karein, ya gahak haath se shamil karein.</string>
@@ -5314,7 +5328,7 @@
     <string name="hudhud_page_greeting">Mazeed → Subah ka salaam. Din mein ek baar Hudhud Home par salaam karta hai aur batata hai ke aaj kya kaam hai; wahin band ya chalu karein. Sirf is phone par.</string>
     <string name="hudhud_page_duplicates">Mazeed → Duplicate Gahak. Ye milte-julte records ko group karta hai — naam milta julta hai ya number wahi hai. “Dekh kar merge karein” dabayein aur chunein ke kaun sa record rahega. Jab tak aap confirm na karein, kuch merge nahi hota. Baaqi sab is par move ho jayenge — un ka poora khata, bills, cheques aur qiston ke plan bhi is ke saath chale jayenge. Koi raqam na jama hoti hai na nikalti. Naam aur number dono check kar lein; do alag logon ka in mein se ek cheez itfaqiya milta ho sakta hai — tab “Duplicate nahi hai” dabayein. Jo record merge ho gaya wo Recycle Bin mein khali chala jata hai: us ka khata pehle hi move ho chuka hota hai, isliye baad mein wapas laane se sirf naam wapas aata hai, balance ki doosri copy nahi.</string>
     <string name="hudhud_page_viewer">Mazeed → Madadgar ka phone (sirf dekhna). Ek phone khata likhta hai. Baqi phone sirf dekhte hain. Apne phone par “Copy bhejein” dabayein. File WhatsApp par bhejein. Madadgar ke phone par yehi screen khol kar “Malik ki file kholein” dabayein. Wo balance dekh kar wusooli kar sakega, lekin kuch badal nahi sakega. Har subah taaza copy lein.</string>
-    <string name="hudhud_page_waris">Mazeed → Waris ki Chaabi. “Chalu karein” dabayein. Aap ke khate ki ek band (locked) copy Innovation 313 ke internet relays par rakhi jayegi. Wahan koi use khol nahi sakta: sirf aap ke chune hue waris ka phone, aur wo bhi intezar ke baad. Aap ke PIN is mein kabhi nahi hote. Phir “Waris shamil karein” dabayein aur use us ka card dein. Wo sirf darkhwast kar sakta hai. Aap ko foran bataya jata hai aur aap mana kar sakte hain. Agar aap intezar ke waqt mein mana na karein, tab hi use sirf parhne wali copy milti hai. Jis ke paas card ho wo darkhwast kar sakta hai. Use sirf us ko dein jis par aap ko bharosa ho.</string>
+    <string name="hudhud_page_waris">Mazeed → Waris ki Chaabi. “Chalu karein” dabayein. Aap ke khate ki ek band (locked) copy internet par Innovation 313 ke paas rakhi jayegi. Wahan koi use khol nahi sakta: sirf aap ke chune hue waris ka phone, aur wo bhi intezar ke baad. Aap ke PIN is mein kabhi nahi hote. Phir “Waris shamil karein” dabayein aur use us ka card dein. Wo sirf darkhwast kar sakta hai. Aap ko foran bataya jata hai aur aap mana kar sakte hain. Agar aap intezar ke waqt mein mana na karein, tab hi use sirf parhne wali copy milti hai. Jis ke paas card ho wo darkhwast kar sakta hai. Use sirf us ko dein jis par aap ko bharosa ho.</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="one">%1$d shakhs ko abhi wapas karna hai</item>
         <item quantity="other">%1$d afraad ko abhi wapas karna hai</item>
@@ -5773,6 +5787,7 @@
     <string name="receipt_reprint">Aakhri raseed dobara print karein</string>
     <string name="receipt_copy_mark">NAQAL</string>
     <string name="receipt_none_yet">Abhi koi bill nahi bana.</string>
+    <string name="pos_saved_no_receipt">Sale mehfooz ho gayi. Is ki raseed abhi parhi nahi ja saki: thori der baad aakhri raseed dobara print karein.</string>
     <string name="pdf_copied_hint">PDF copy bhi ho gayi hai: chat mein click kar ke Ctrl+V dabayein. Wahan na aaye to file khench kar daal dein.</string>
     <string name="pdf_copy_file">File copy karein</string>
     <string name="pdf_file_copied">PDF copy ho gayi. Jahan bhejni ho wahan Ctrl+V dabayein.</string>
@@ -5787,6 +5802,8 @@
     <string name="labels_copies">Har ek ke kitne</string>
     <string name="labels_total">Kul %1$d labels</string>
     <string name="labels_roll_help">Agli window mein label printer chunein. Wahan us ka kaghaz ka size label jitna hona chahiye.</string>
+    <string name="labels_too_many">Ek saath bahut zyada. Zyada se zyada %1$d label.</string>
+    <string name="labels_no_code">Barcode ke baghair maal: %1$d. In ke label lakeeron ke baghair chhapenge.</string>
     <string name="drop_unknown">Roshan Khata ye file nahi parh sakti. Khate ka backup, ya gahakon ya products ki CSV list yahan daalein.</string>
     <string name="drop_one">Ek waqt mein ek hi file daalein.</string>
     <string name="drop_title">Daali gayi file</string>
@@ -5996,4 +6013,12 @@
     <string name="hudhud_sign_answer">Aap ke liye jawab</string>
     <string name="hudhud_sign_channel">Assistant bol raha hai</string>
     <string name="hudhud_sign_channel_desc">Jab tak assistant bolta hai ye nazar aata hai, awaaz rokne ke button ke saath</string>
+    <string name="audit_seal_not_checked">Abhi ye jaanch nahi ho saki ke record mein tabdeeli hui ya nahi. Ye safha dobara kholein.</string>
+    <string name="audit_pin_changed">PIN badla gaya</string>
+    <string name="audit_phone_changed">Phone number badla gaya</string>
+    <string name="access_owner_pin_exists">Is khate mein malik ka PIN pehle se hai. Kuch nahi badla. Dobara kholein aur pehle wohi PIN likhein.</string>
+    <string name="viewer_photos_unread">Tasveerein parhi nahi ja sakin, is liye ye copy un ke baghair jayegi.</string>
+    <string name="zone_settings_failed">Phone ki tareekh ki settings nahi khulin. Khud Settings khol kar Date and time dekhein.</string>
+    <string name="poster_heading_cut">Heading is design ke liye lambi hai: is ka aakhri hissa poster par nahi aaya. Ise chhota karein.</string>
+    <string name="poster_address_cut">Dukan ka pata poster ke liye lamba hai: is ka aakhri hissa nahi chhapega. Ise Business Profile mein chhota karein.</string>
 </resources>

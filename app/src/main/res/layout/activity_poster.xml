@@ -930,6 +930,20 @@
                     android:textColor="@color/ink_soft"
                     android:textSize="12sp" />
 
+                <!-- The shop's address is longer than two rows of the poster hold: said here, beside the picture. -->
+                <TextView
+                    android:id="@+id/tvPosterAddressCut"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="16dp"
+                    android:text="@string/poster_address_cut"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/ink"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
                 <!-- No phone in the profile yet: every poster would lose its call button. -->
                 <LinearLayout
                     android:id="@+id/noPhoneNote"

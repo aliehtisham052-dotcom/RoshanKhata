@@ -97,7 +97,7 @@ class SeasonsActivity : BaseActivity() {
         v.findViewById<TextView>(R.id.tvSeasonName).text = SeasonText.name(this, s.season)
         v.findViewById<TextView>(R.id.tvSeasonHarvest).text = SeasonText.harvest(this, s.season)
         v.findViewById<TextView>(R.id.tvSeasonGiven).text = Digits.quantity(resources, 
-            R.plurals.season_given, s.customers, s.customers, Format.money(s.given)
+            R.plurals.season_given, s.customers, s.customers, Format.moneyLtr(s.given)
         )
         val back = if (s.given > 0) ((s.cleared / s.given) * 100).toInt().coerceIn(0, 100) else 0
         v.findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.pbSeasonBack).apply {

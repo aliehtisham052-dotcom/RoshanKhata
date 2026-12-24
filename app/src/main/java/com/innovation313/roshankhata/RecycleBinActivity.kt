@@ -282,10 +282,10 @@ class RecycleBinActivity : BaseActivity() {
         val what = when (item) {
             is BinItem.DeletedParty -> item.name
             is BinItem.DeletedEntry -> item.entryNumber dot item.partyName
-            is BinItem.DeletedCash -> listOf(item.category, Format.money(item.amount)).filter { it.isNotBlank() }.dotted()
-            is BinItem.DeletedCheque -> listOfNotNull(item.chequeNumber?.takeIf { it.isNotBlank() }, item.partyName.takeIf { it.isNotBlank() }, Format.money(item.amount))
+            is BinItem.DeletedCash -> listOf(item.category, Format.moneyLtr(item.amount)).filter { it.isNotBlank() }.dotted()
+            is BinItem.DeletedCheque -> listOfNotNull(item.chequeNumber?.takeIf { it.isNotBlank() }, item.partyName.takeIf { it.isNotBlank() }, Format.moneyLtr(item.amount))
                 .dotted()
-            is BinItem.DeletedBill -> listOfNotNull(item.billNumber?.takeIf { it.isNotBlank() }, item.partyName.takeIf { it.isNotBlank() }, Format.money(item.amount))
+            is BinItem.DeletedBill -> listOfNotNull(item.billNumber?.takeIf { it.isNotBlank() }, item.partyName.takeIf { it.isNotBlank() }, Format.moneyLtr(item.amount))
                 .dotted()
             is BinItem.DeletedDoc -> item.number dot item.customerName
             is BinItem.DeletedScheme -> item.name
@@ -302,7 +302,7 @@ class RecycleBinActivity : BaseActivity() {
                         getString(
                             if (Money.isPositive(item.balance)) R.string.bin_party_owed_to_me
                             else R.string.bin_party_i_owe,
-                            Format.money(item.balance)
+                            Format.moneyLtr(item.balance)
                         )
                     )
                 }
@@ -346,8 +346,8 @@ class RecycleBinActivity : BaseActivity() {
     private fun accountFigures(balance: Double, entries: Int): String {
         val side = when {
             !Money.isNotZero(balance) -> getString(R.string.bin_account_settled)
-            Money.isPositive(balance) -> getString(R.string.bin_party_owed_to_me, Format.money(balance))
-            else -> getString(R.string.bin_party_i_owe, Format.money(balance))
+            Money.isPositive(balance) -> getString(R.string.bin_party_owed_to_me, Format.moneyLtr(balance))
+            else -> getString(R.string.bin_party_i_owe, Format.moneyLtr(balance))
         }
         return side dot Digits.quantity(resources, R.plurals.bin_party_entries, entries, entries)
     }
@@ -362,7 +362,7 @@ class RecycleBinActivity : BaseActivity() {
             // Written down by the DAO in the same transaction, and only when it went (BC-222: a customer the bin
             // keeps was logged "deleted forever" too). L67: a customer's entries' RK numbers are not given out again.
             val gone = BillPhoto.purgingOrphans(applicationContext, dao) {
-                dao.purgeFromBin(tableOf(item), item.id) || item !is BinItem.DeletedParty
+                dao.purgeFromBin(tableOf(item), item.id)
             }
             runCatching { DriveBackup.ownerShrank(applicationContext, dao) }
             withContext(Dispatchers.Main) {
@@ -376,7 +376,8 @@ class RecycleBinActivity : BaseActivity() {
                     } else {
                         MaterialAlertDialogBuilder(this@RecycleBinActivity)
                             .setTitle(R.string.delete_forever)
-                            .setMessage(R.string.bin_party_kept)
+                            // An account is kept for what stands on it; anything else had left the bin already (R2a-33, BC-3112).
+                            .setMessage(if (item is BinItem.DeletedParty) R.string.bin_party_kept else R.string.bin_purge_gone)
                             .setPositiveButton(R.string.ok, null)
                             .show()
                     }

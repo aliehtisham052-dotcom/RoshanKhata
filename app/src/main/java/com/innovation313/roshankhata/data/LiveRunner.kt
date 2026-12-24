@@ -259,7 +259,7 @@ object LiveRunner {
         }
         val now = System.currentTimeMillis()
         val pending = LiveRound.pending(sql)
-        if (pending != null && now - (pending.since ?: now) > PENDING_MS) {
+        if (pending != null && DeviceClock.since(pending.since ?: now, now) > PENDING_MS) {
             // Not said yes to in time (cancelled there, or never seen): given up; off again if it was off before.
             LiveCrew.dropCopyHold(sql)
             if (LiveRound.dropPending(sql, givenUp = true)) {
@@ -354,7 +354,7 @@ object LiveRunner {
                 if (wifiPending != null) { state.value = Status.Unreachable; return ROUND_MS * 2 }
                 // The computer may have a new address on the same WiFi (a day off, a router restart): it is
                 // called for, at most twice a minute, and kept once it proves it holds this book's key.
-                if (now - lastSeek > SEEK_EVERY_MS) {
+                if (DeviceClock.since(lastSeek, now) > SEEK_EVERY_MS) {
                     lastSeek = now
                     val found = LiveWire.seek(key)
                     if (found != null && (found.host !in hosts || found.port != target.port)) {
@@ -365,7 +365,8 @@ object LiveRunner {
                 }
                 // Not on the shop's WiFi: the relay, when the owner turned it on for this book (Marhala 2). A relay
                 // backing off is not asked before its time, but the WiFi is tried again within a minute (R17).
-                if (now < relayRetryAt) return minOf(relayRetryAt - now, WIFI_RETRY_MS)
+                // A clock put back meanwhile must not hold the relay for ever: the longest wait it was ever given is minutes.
+                if (now < relayRetryAt && relayRetryAt - now <= WAKE_TELL_MAX_MS) return minOf(relayRetryAt - now, WIFI_RETRY_MS)
                 val wait = relayRound(app, db, sql, peer?.name, target.computer, side = false)
                 if (relayMisses > 0 && wait > WIFI_RETRY_MS) {
                     relayRetryAt = now + wait

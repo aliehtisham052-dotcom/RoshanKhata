@@ -318,7 +318,7 @@ class RateListActivity : BaseActivity() {
     private fun priceLine(p: Product): String {
         val cash = p.salePrice?.takeIf { it > 0 }
         val credit = p.creditPrice?.takeIf { it > 0 }
-        fun money(v: Double) = Format.ltr(Format.money(v))
+        fun money(v: Double) = Format.moneyLtr(v)
         return when {
             cash != null && credit != null && kotlin.math.abs(cash - credit) < com.innovation313.roshankhata.data.Money.halfCoin -> money(cash)
             else -> listOfNotNull(

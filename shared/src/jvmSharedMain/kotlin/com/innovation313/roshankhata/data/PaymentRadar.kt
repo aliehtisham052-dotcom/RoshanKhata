@@ -351,10 +351,16 @@ object PromiseLog {
  * ([PromiseLog]). Clearing a promise, or putting back the same day, writes nothing.
  */
 suspend fun KhataDao.promiseDay(partyId: Long, at: Long?) {
-    val before = getParty(partyId)?.harvestPromise
-    setHarvestPromise(partyId, at)
-    if (at != null && at != before) audit(AuditAction.PROMISE_SET, "parties", partyId, at.toString())
     // A promise taken back is written too, as day 0 (3 Nov 2026 audit, M29): unwritten, the one before it was later
     // counted as broken.
-    else if (at == null && before != null) audit(AuditAction.PROMISE_SET, "parties", partyId, "0")
+    this.writePromiseDay(partyId, at)
+}
+
+/**
+ * The account is paid up, so the promise has been kept and goes, on the phone and the computer alike. No row in the
+ * promise history: a day written there as taken back reads as a promise withdrawn, not one kept. Called only as part
+ * of a permitted entry save.
+ */
+suspend fun KhataDao.promiseKept(partyId: Long) {
+    this.setHarvestPromise(partyId, null)
 }

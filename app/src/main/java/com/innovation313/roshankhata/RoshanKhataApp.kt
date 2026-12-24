@@ -151,6 +151,14 @@ class RoshanKhataApp : Application() {
 
     /** What [com.innovation313.roshankhata.data.AppFailures] does on the phone: the record, the log line, the toast. */
     private fun saveFailed(e: Throwable) {
+        // No fault of the app's: the row was deleted or changed on the other device while its form was open (BC-3302).
+        if (e is com.innovation313.roshankhata.data.EditRefused) {
+            val said = if (e.why == com.innovation313.roshankhata.data.EditRefused.Why.GONE) R.string.edit_refused_gone else R.string.edit_refused_changed
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                runCatching { android.widget.Toast.makeText(inAppLanguage(), said, android.widget.Toast.LENGTH_LONG).show() }
+            }
+            return
+        }
         CrashLog.record(this, e)
         // The cleaned trace, never the exception itself: its message can carry what was typed, and a bug report file
         // keeps logcat (22 Dec 2026, RK-043).

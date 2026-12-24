@@ -225,8 +225,8 @@ class CashbookActivity : BaseActivity() {
             val who = if (by == null || by == com.innovation313.roshankhata.data.Access.OWNER) getString(R.string.access_owner) else Format.name(by)
             val body = getString(
                 R.string.dayclose_count_body, Format.dateTime(c.closedAt),
-                Format.ltr(Format.signedIfNegative(c.counted)), Format.ltr(Format.signedIfNegative(c.expected)),
-                Format.ltr(Format.signedTotal(c.difference)), who
+                Format.inText(Format.signedIfNegative(c.counted)), Format.inText(Format.signedIfNegative(c.expected)),
+                Format.inText(Format.signedTotal(c.difference)), who
             ) + (c.note?.takeIf { it.isNotBlank() }?.let { "\n" + it } ?: "")
             MaterialAlertDialogBuilder(this@CashbookActivity)
                 .setTitle(R.string.dayclose_count_title)
@@ -639,7 +639,7 @@ class CashbookActivity : BaseActivity() {
         line.isClickable = c != null
         line.text = if (c == null) getString(R.string.dayclose_never) else getString(
             R.string.dayclose_last, Format.dateOnly(c.closedAt),
-            if (com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()) Format.ltr(Format.signedIfNegative(c.counted))
+            if (com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()) Format.inText(Format.signedIfNegative(c.counted))
             else com.innovation313.roshankhata.data.BalancePrivacy.MASK_SHORT
         )
     }
@@ -820,7 +820,7 @@ class CashbookActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormFocus.focusFirstEmpty(listOf(etAmount, etCategory, etNote), true, form.window)
                 // The form closes once the row is in the book (17 Nov 2026, L003): a write that fails keeps it open.
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, busy = { cashFormWriting = it }) { commit ->
-                    val amount = Calc.evalAmount(etAmount.text.toString())
+                    val amount = Calc.evalMoney(etAmount.text.toString())
                     if (amount == null) {
                         Toast.makeText(this@CashbookActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etAmount.requestFocus()
@@ -951,7 +951,7 @@ class CashbookActivity : BaseActivity() {
             actions += ChoiceSheet.delete(getString(R.string.delete)) to { confirmDelete(entry) }
         }
         if (actions.isEmpty()) return
-        val title = listOf(cashCategoryWord(entry.category), Format.money(entry.amount)).dotted()
+        val title = listOf(cashCategoryWord(entry.category), Format.moneyLtr(entry.amount)).dotted()
         ChoiceSheet.show(this, title, actions.map { it.first }) { which -> actions.getOrNull(which)?.second?.invoke() }
     }
 
@@ -1020,10 +1020,11 @@ class CashbookActivity : BaseActivity() {
                 .setPositiveButton(R.string.delete) { _, _ ->
                     lifecycleScope.launch {
                         // Checked again inside the delete's own transaction, with its audit row.
-                        val done = AppScope.async { runCatching { dao.softDeleteOwnCashEntry(entry.id, auditAmount(entry.amount)) }.getOrDefault(false) }.await()
+                        val done = AppScope.async { runCatching { dao.softDeleteOwnCashEntry(entry.id, auditAmount(entry.amount)) }.getOrNull() }.await()
                         Toast.makeText(
                             this@CashbookActivity,
-                            if (done) R.string.moved_to_bin else R.string.entry_linked_sale,
+                            // A failure is not a refusal (BC-3059): a full phone said "a counter sale wrote this entry".
+                            when (done) { true -> R.string.moved_to_bin; false -> R.string.entry_linked_sale; null -> R.string.cash_delete_failed },
                             Toast.LENGTH_SHORT
                         ).show()
                     }

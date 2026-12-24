@@ -44,7 +44,7 @@ class PlanOwedOnlyTest {
         assertTrue(close.indexOf("R.string.plan_close_confirm") in 0 until close.indexOf("dao.closePlanAudited(plan.id)"))
         assertTrue(plans.contains("if (plan.leftToPay) add(ChoiceSheet.Option(getString(R.string.plan_reopen)"))
         val cheque = PhoneSource.body(PhoneSource.kotlin("ChequesActivity.kt"), "confirmDelete")
-        assertTrue(cheque.indexOf("R.string.cheque_delete_confirm") in 0 until cheque.indexOf("dao.softDeleteCheque"))
-        assertFalse(PhoneSource.body(PhoneSource.kotlin("ChequesActivity.kt"), "showChequeActions").contains("softDeleteCheque"))
+        assertTrue(cheque.indexOf("R.string.cheque_delete_confirm") in 0 until cheque.indexOf("dao.deleteChequeAudited"))
+        assertFalse(PhoneSource.body(PhoneSource.kotlin("ChequesActivity.kt"), "showChequeActions").contains("ChequeAudited"))
     }
 }

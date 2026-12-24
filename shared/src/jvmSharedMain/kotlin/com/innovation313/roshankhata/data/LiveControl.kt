@@ -46,7 +46,7 @@ object LiveControl {
      */
     @Synchronized
     private fun refresh(now: Long) {
-        if (now - checkedAt > EVERY_MS) {
+        if (DeviceClock.since(checkedAt, now) > EVERY_MS) {
             // A missed read counts as a read for ten minutes only, not six hours (8 Nov 2026 review L1).
             val got = fetch()
             if (got == null) { checkedAt = now - EVERY_MS + RETRY_MS; return }

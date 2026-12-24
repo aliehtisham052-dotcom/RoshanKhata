@@ -65,7 +65,9 @@ class InvoiceAdapter(
         val ctx = holder.itemView.context
 
         holder.tvCustomer.text = inv.customerName
-        holder.tvTotal.text = Format.money(inv.grandTotal)
+        // A challan says what went out, never what it costs (BC-3058): no total, as its paper has none.
+        val prices = com.innovation313.roshankhata.data.DocKind.showsPrices(inv.kind)
+        holder.tvTotal.text = if (prices) Format.money(inv.grandTotal) else ""
         holder.tvNumber.text = inv.invoiceNumber
 
         // The status tag: its words from the same keys the computer uses (DocStatus.wordKey), its colours

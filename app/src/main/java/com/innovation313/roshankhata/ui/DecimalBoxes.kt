@@ -20,8 +20,9 @@ import com.innovation313.roshankhata.data.Digits
  * reads them), "." and the Arabic "٫", and where the comma marks the fraction ([Digits.decimalComma]) the comma
  * too, read by [Digits.parse] with the language's rule. The keyboard asked for is unchanged.
  *
- * A box with its own characters (`android:digits`, the amount pad's boxes) is left alone: its key listener
- * does not answer for the box's input type, and only Android's stock decimal listener is replaced.
+ * The amount pad's boxes (`android:digits`, inputType phone) keep the pad's own signs and take the same marks and digits
+ * (23 Dec 2026, R5a-06): the pad is not the only way in. An invoice's discount in per cent, and every money box on a phone
+ * lying on its side, is typed on the phone's keyboard; "2,5" became 25 there, and a pasted "1.250,50" 1.25050.
  */
 object DecimalBoxes {
 
@@ -35,6 +36,12 @@ object DecimalBoxes {
     /** One box, once; a box that is not a stock decimal box is left as it is. */
     fun widen(box: EditText) {
         val type = box.inputType
+        val now = box.keyListener
+        // The one kind of box with characters of its own: a sum may be written in it (CalcPad.DIGITS).
+        if (now is DigitsKeyListener && type and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_PHONE) {
+            box.keyListener = PadKeys(type, Digits.decimalComma())
+            return
+        }
         if (type and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_NUMBER) return
         if (type and InputType.TYPE_NUMBER_FLAG_DECIMAL == 0) return
         if (type and InputType.TYPE_MASK_VARIATION != InputType.TYPE_NUMBER_VARIATION_NORMAL) return
@@ -74,6 +81,16 @@ object DecimalBoxes {
         "۰۱۲۳۴۵۶۷۸۹" +
         "०१२३४५६७८९" +
         "০১২৩৪৫৬৭৮৯"
+
+    /** What a pad box takes: the pad's signs, every script's digits, and the comma only where it marks the fraction. Public for the test. */
+    fun padCharacters(comma: Boolean): String = CalcPad.DIGITS + DIGITS.drop(10) + "٫٬٪" + (if (comma) "," else "")
+
+    /** A pad box's keys: no shape is checked, a sum may be half written ([Calc] reads it, and shows what it read). */
+    private class PadKeys(private val type: Int, comma: Boolean) : NumberKeyListener() {
+        private val accepted = padCharacters(comma).toCharArray()
+        override fun getAcceptedChars(): CharArray = accepted
+        override fun getInputType(): Int = type
+    }
 
     /**
      * The keys: the characters above, the box's own input type kept (so the keyboard is the one it asked for),

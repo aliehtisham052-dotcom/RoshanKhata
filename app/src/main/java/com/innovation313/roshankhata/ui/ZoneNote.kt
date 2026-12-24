@@ -58,7 +58,7 @@ object ZoneNote {
             .setMessage(activity.getString(R.string.zone_body, Format.ltr(change.expected), Format.ltr(change.now)))
             .setPositiveButton(R.string.zone_settings) { _, _ ->
                 runCatching { activity.startActivity(Intent(android.provider.Settings.ACTION_DATE_SETTINGS)) }
-                    .onFailure { Toast.makeText(activity, R.string.zone_title, Toast.LENGTH_SHORT).show() }
+                    .onFailure { Toast.makeText(activity, R.string.zone_settings_failed, Toast.LENGTH_SHORT).show() }
             }
             .setNegativeButton(R.string.zone_ok) { _, _ ->
                 keep(activity, java.util.TimeZone.getDefault().id)

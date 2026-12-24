@@ -111,7 +111,7 @@ class PrefsFirstReadOffMainTest {
         val resume = body(base, "override fun onResume()")
         assertTrue("onResume goes through the gate", resume.contains("counterGate()"))
         assertFalse("onResume no longer reaches the book itself", resume.contains("AccessUi.lockGate("))
-        val gate = body(base, "private fun counterGate()")
+        val gate = body(base, "internal fun counterGate()")
         val locked = gate.indexOf("if (!com.innovation313.roshankhata.data.Access.locked) return")
         val openNow = gate.indexOf("KhataDatabase.openNow(this) != null")
         val hide = gate.indexOf("content?.visibility = android.view.View.INVISIBLE")
@@ -202,9 +202,10 @@ class PrefsFirstReadOffMainTest {
 
     @Test fun `durable writes stay durable - the shop switch and the registry still wait for the disk, off the main thread`() {
         val b = code(source("data/Businesses.kt"))
-        assertTrue(body(b, "fun switchTo(").contains("prefs(context).edit().putLong(KEY_ACTIVE, id).commit()"))
-        assertTrue(body(b, "private fun save(").contains("prefs(context).edit().putString(KEY_LIST, arr.toString()).commit()"))
-        assertTrue(body(b, "fun create(").contains("prefs(context).edit().putLong(KEY_HIGHEST, id).commit()"))
+        assertTrue(body(b, "fun switchTo(").contains("keep(context, \"open shop\") { putLong(KEY_ACTIVE, id) }"))
+        assertTrue(body(b, "private fun save(").contains("putString(KEY_LIST, ShopRegister.write("))
+        assertTrue(body(b, "fun create(").contains("keep(context, \"highest id\") { putLong(KEY_HIGHEST, id) }"))
+        assertTrue("every one of them is waited for and its answer read (BC-3361)", body(b, "private fun keep(").contains("if (edit.commit()) return"))
         assertEquals("no registry write became apply()", 0,
             Regex("""putLong\(KEY_(ACTIVE|HIGHEST)[^\n]*\.apply\(\)|putString\(KEY_LIST[^\n]*\.apply\(\)""").findAll(b).count())
         val off = body(b, "suspend fun switchOffMain(")

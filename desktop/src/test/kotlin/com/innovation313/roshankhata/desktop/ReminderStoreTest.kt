@@ -72,4 +72,22 @@ class ReminderStoreTest {
             home.deleteRecursively()
         }
     }
+
+    /** BC-3215: a file that will not open (a folder in its place here) is not an empty one, and nothing is written over it. */
+    @Test
+    fun aFileThatCannotBeReadIsNotWrittenOver() {
+        val at = java.nio.file.Files.createTempDirectory("rk-reminders").toFile().resolve("reminders.properties")
+        at.mkdirs()
+        ReminderStore(at).record(7L, 500.0)
+        org.junit.Assert.assertTrue("still what it was", at.isDirectory && at.list()!!.isEmpty())
+        org.junit.Assert.assertFalse("no half-made file beside it", java.io.File(at.path + ".tmp").exists())
+    }
+
+    /** BC-3214: a notice nobody could see is not marked as said. */
+    @Test
+    fun aNoticeNobodySawIsStillToBeSaid() {
+        val s = DeskSource.kotlin("Reminders.kt")
+        org.junit.Assert.assertTrue(s.contains("val t = icon(appName) ?: return false"))
+        org.junit.Assert.assertTrue(s.contains("if (show(appName, title, text, open)) prefs.setRemindedDay(day, businessId)"))
+    }
 }
