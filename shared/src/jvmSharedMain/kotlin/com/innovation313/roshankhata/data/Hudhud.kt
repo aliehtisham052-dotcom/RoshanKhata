@@ -127,7 +127,13 @@ object Hudhud {
         // of these is read from the book by the rule of the screen it names, and only read.
 
         /** A named customer's or supplier's fact other than his balance: his number, last payment, limit… */
-        data class Person(val ids: List<Long>, val facet: Facet) : Ask()
+        data class Person(
+            val ids: List<Long>, val facet: Facet,
+            /** The days his entries are counted over ([Facet.ENTRIES] only, BC-3734); null: the whole book. */
+            val window: VoiceQuestion.Window? = null
+        ) : Ask() {
+            override fun toString(): String = "Person(ids=$ids, facet=$facet" + (window?.let { ", window=$it" } ?: "") + ")"
+        }
 
         /** A product the question names: its price, stock, purchase rate, suppliers, last delivery, buyers, sale. */
         data class Goods(
@@ -1104,6 +1110,8 @@ object Hudhud {
         heard: String, names: List<Name>, topics: List<Topic>, language: String?, goods: List<Name>, before: Ask?, staff: List<Name>
     ): Pair<Ask, HudhudKind.KindDecision> {
         if (tooLong(heard)) return Ask.Unknown to HudhudKind.tooLong()
+        // Indonesian writes 5,000 as "5.000" (BC-3732): the readers that take a sentence word by word cut it at the dot, and no entry was offered.
+        dotsOfThousands(heard, language)?.let { return gatedAsSaid(it, names, topics, language, goods, before, staff) }
         // Talk and nothing else (23 Dec 2026, BC-2650, [HudhudCourtesy]): decided before any reader looks a name up, whoever is in the book.
         val all = words(heard)
         if (!namedFriend(all, names)) HudhudCourtesy.read(all)?.let { return it to HudhudKind.courtesy(it) }
@@ -1131,6 +1139,14 @@ object Hudhud {
         withoutLead(heard, all, names)?.let { return gatedPlain(it, names, topics, language, goods, before, staff) }
         return gatedRead(heard, names, topics, language, goods, before, staff)
     }
+
+    /** [heard] with the thousands' dots of an Indonesian sum taken out, or null when it has none (or is another language's). */
+    private fun dotsOfThousands(heard: String, language: String?): String? {
+        val l = language?.lowercase().orEmpty()
+        if (!l.startsWith("id") && !l.startsWith("in")) return null
+        return DOT_THOUSANDS.replace(heard) { it.value.replace(".", "") }.takeIf { it != heard }
+    }
+    private val DOT_THOUSANDS = Regex("(?<![\\d.,])\\d{1,3}(?:\\.\\d{3})+(?![\\d.])")
 
     /** Whether a reading asks the shop's book, or whose or which of it. */
     private fun opensShop(a: Ask): Boolean = HudhudKind.needs(a).any { it in TALK_NEVER } || a is Ask.Shop
@@ -1166,6 +1182,7 @@ object Hudhud {
             return shut to whole.second
         }
         restToWrite(heard, whole.first)?.let { return it to whole.second }
+        otherNotFound(heard, whole.first, names, goods)?.let { return it to whole.second }
         // The shop's whole sum is no answer to "Falan ka kitna dena hai" of a man the book does not hold (BC-2978): he is asked whose.
         return strangersPlace(heard, whole.first)?.let { it to whole.second } ?: whole
     }
@@ -1231,6 +1248,24 @@ object Hudhud {
         if (f.size != 2 || f[1] != e.amount || f[0] <= f[1]) return null
         return Ask.DidYouMean(listOf(e, e.copy(amount = f[0] - f[1], isGiven = true)), Unsure.SIDE)
     }
+    /**
+     * "Kamran aur Tahir ka balance" with no Tahir in the book (BC-3733, R8d-25): Kamran's was told and not a word of Tahir. The one found is told and
+     * the other is said not to be in the book.
+     */
+    private fun otherNotFound(heard: String, read: Ask, names: List<Name>, goods: List<Name>): Ask? {
+        val a = (read as? Ask.Guessed)?.ask ?: read
+        if (a !is Ask.Parties || a.ids.size != 1) return null
+        val raw = heard.trim().split(SPACE_RUN)
+        val at = raw.indices.singleOrNull { norm(raw[it]) in AND_WORDS } ?: return null
+        fun nobody(part: List<String>): String? = part.takeIf { it.size in 1..2 && it.all { x -> words(x).singleOrNull()?.let { w ->
+            w.length > 2 && w.all { c -> !c.isDigit() } && !knownName(w, names) && !knownName(w, goods) && !plainlySaid(w) && !ordinaryWord(Form(w)) && w !in SHOP_TALK } == true } }?.joinToString(" ")
+        val after = raw.drop(at + 1)
+        val mark = after.indexOfFirst { norm(it) in CASE_OF }
+        val who = nobody(raw.take(at)) ?: (if (mark > 0) nobody(after.take(mark)) else null) ?: return null
+        return Ask.Both(a, Ask.Exists(emptyList(), who))
+    }
+    private val CASE_OF: Set<String> by lazy { wordsOf("ka", "ki", "ke", "کا", "کی", "کے", "का", "की", "के") }
+
     private val OUT_OF: Set<String> by lazy { wordsOf("mein", "me", "mai", "men", "میں", "में", "मे") }
     private val REST_SAID: Set<String> by lazy { wordsOf("baqi", "baki", "baaki", "baqaya", "باقی", "بقایا", "बाकी", "बाक़ी") }
 
@@ -1268,14 +1303,20 @@ object Hudhud {
         val raw = heard.split(' ')
         val w = raw.map { norm(it) }
         // "DAP nahi Urea ka rate" (R8e-18): the product he said no to is taken out; the one after the "no" is asked.
+        fun of(x: String) = goods.filter { g -> nameWords(g.name).any { it == x } }.map { it.id }.toSet()
+        // "Urea ki jagah DAP kitni hai" (R8a-09): instead of Urea, DAP; its shelf ("jagah") is not asked.
+        val instead = w.indexOfFirst { it in INSTEAD }
+        if (instead in 2 until w.lastIndex && w[instead - 1] in CASE_OF && of(w[instead - 2]).isNotEmpty() && of(w[instead + 1]).isNotEmpty() && of(w[instead + 1]) != of(w[instead - 2]))
+            return (raw.take(instead - 2) + raw.drop(instead + 1)).joinToString(" ")
         val no = w.indexOfFirst { it in CORRECTION_NO }
         if (no < 1 || no > 3 || no >= w.lastIndex) return heard
-        fun of(x: String) = goods.filter { g -> nameWords(g.name).any { it == x } }.map { it.id }.toSet()
         val wrong = w.subList(0, no).map { of(it) }
         val right = of(w[no + 1])
         if (wrong.isEmpty() || wrong.any { it.isEmpty() } || right.isEmpty() || wrong.flatten().toSet() == right) return heard
         return raw.drop(no + 1).joinToString(" ")
     }
+
+    private val INSTEAD: Set<String> by lazy { wordsOf("jagah", "jaga", "bajaye", "جگہ", "بجائے", "जगह", "बजाय") }
 
     private fun wholeGoodsSaid(heard: String, goods: List<Name>): String {
         val raw = heard.split(' ')
@@ -5178,7 +5219,7 @@ object Hudhud {
         if (named.isEmpty()) return null
         return when {
             has(joined, LIMIT_ROOM_WORDS) && has(joined, ROOM_CONTEXT) && shopGivesRoom(said, joined) -> Ask.Limit(LimitAsk.ROOM, named)
-            has(joined, LIMIT_NOUNS) && has(joined, RAISE_WORDS) -> Ask.Limit(LimitAsk.ADVICE, named)
+            has(joined, LIMIT_NOUNS) && has(joined, RAISE_WORDS) && !NotWords.said(said) -> Ask.Limit(LimitAsk.ADVICE, named)
             has(joined, HABIT_WORDS) -> Ask.Limit(LimitAsk.HABIT, named)
             else -> null
         }
@@ -5237,6 +5278,8 @@ object Hudhud {
      */
     private fun cheapestAsked(said: List<String>, joined: String, g: List<Name>, before: Ask?, named: List<Long> = emptyList()): Ask? {
         if (!has(joined, CHEAP_WORDS)) return null
+        // "Sab se sasta gahak" (R8d-11) is a customer, no supplier's rate.
+        if (said.any { it in CUSTOMER_SAID }) return null
         // "Ali Raza ko sasta rate kis se diya": a rate the shop GAVE a man of the book, not the cheapest supplier (wave 3, L3, BC-717).
         if (named.isNotEmpty() && said.any { it in TO_HIM } && said.any { it in GAVE_TO_HIM }) return null
         // "Bashir Ahmad ne sasta maal kis se liya": what HE bought, not the shop's cheapest supplier.
@@ -5269,6 +5312,7 @@ object Hudhud {
     }
     private val THIS_ITEM_WORDS by lazy { listOf("is cheez", "iss cheez", "is chiz", "is item", "is product", "is maal", "this item",
         "this product", "اس چیز", "اس مال", "इस चीज", "इस माल") }
+    private val CUSTOMER_SAID: Set<String> by lazy { wordsOf("gahak", "grahak", "customer", "customers", "گاہک", "کسٹمر", "ग्राहक", "कस्टमर") }
     private val CHEAP_WORDS by lazy { listOf("sasta", "sasti", "saste", "sastay", "susta", "cheapest", "cheaper", "cheap", "sab se kam rate",
         "sabse kam rate", "kam rate", "lowest rate", "lowest price", "سستا", "سستی", "سستے", "کم ریٹ", "सस्ता", "सस्ती", "सस्ते", "कम रेट") }
     private val SUPPLIER_CHEAP_WORDS by lazy { listOf("supplier", "suppliers", "company", "companies", "dealer", "distributor", "kis se", "kisse",
@@ -6751,7 +6795,8 @@ object Hudhud {
 
     /** The asks that tell how the book stands today: its balances, counts, a person's or a product's facts, the drawer. */
     private fun standsNow(a: Ask): Boolean = when (a) {
-        is Ask.Figure, is Ask.Parties, is Ask.Person, is Ask.Status, is Ask.Count, Ask.Drawer, Ask.Qarz -> true
+        is Ask.Figure, is Ask.Parties, is Ask.Status, is Ask.Count, Ask.Drawer, Ask.Qarz -> true
+        is Ask.Person -> a.window == null
         // The cover's "in a week" is part of its own question, not a span the book cannot give.
         is Ask.Goods -> a.facet != GoodsFacet.COVER
         else -> false

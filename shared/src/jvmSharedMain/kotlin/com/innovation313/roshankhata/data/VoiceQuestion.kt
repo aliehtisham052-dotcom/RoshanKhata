@@ -168,7 +168,7 @@ object VoiceQuestion {
     private val EVENTS = listOf("ramzan", "ramadan", "ramazan", "رمضان", "रमज़ान", "रमजान", "রমজান", "eid", "عید", "عيد", "ईद", "ঈদ", "muharram",
         "محرم", "diwali", "دیوالی", "दिवाली", "holi", "christmas", "کرسمس", "baisakhi", "شب برات", "shab e barat", "ramadhan", "lebaran", "idul fitri")
     private val EVENT_FRAME = listOf("mein", "me", "ke dauran", "ke baad", "se pehle", "se pahle", "se baad", "ke din", "during", "before", "after",
-        "since", "میں", "کے دوران", "کے بعد", "سے پہلے", "सेپहले", "में", "के दौरान", "के बाद", "से पहले", "আগে", "পরে", "خلال", "قبل", "بعد", "في",
+        "since", "میں", "کے دوران", "کے بعد", "سے پہلے", "में", "के दौरान", "के बाद", "से पहले", "আগে", "পরে", "خلال", "قبل", "بعد", "في",
         "قبل از", "بعد از", "در", "sebelum", "setelah", "sesudah", "saat", "selama", "ڪري", "کان اڳ", "کان پوءِ")
     private val WEEKDAYS = listOf("jumma", "jumme", "jume", "jummah", "juma", "friday", "somwar", "itwar", "monday", "sunday", "جمعہ", "جمعے", "इतवार",
         "جمعه", "الجمعة")
@@ -1452,9 +1452,15 @@ object VoiceQuestion {
         val latin = Digits.toLatin(heard)
         val out = ArrayList<String>()
         val cur = StringBuilder()
-        for (raw in latin.trim().split(Regex("\\s+"))) {
-            if (raw.isEmpty()) continue
+        val said = latin.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        for ((i, raw) in said.withIndex()) {
             val w = normalise(raw)
+            if (cur.isNotEmpty() && cur.any { it.isDigit() } && w in LATER_START && normalise(said[i - 1]) in MOVE_VERBS && cur.none { it == '?' }) {
+                // "500 udhaar diya kal wapas karega" (BC-3735, R8d-26): what was given is done; what he will do with it is another clause, though no
+                // comma was said. Only a start of time or return, with a verb still to come and no "not" after it.
+                val rest = said.drop(i).joinToString(" ")
+                if (saysFuture(rest) && !NotWords.said(rest)) { out += cur.toString(); cur.clear() }
+            }
             if (cur.isNotEmpty() && (w in CLAUSE_JOINS || w in IF_SET || w in IF_START || w in BALANCE_START)) {
                 out += cur.toString(); cur.clear()
             }
@@ -1464,6 +1470,11 @@ object VoiceQuestion {
         }
         if (cur.isNotEmpty()) out += cur.toString()
         return out
+    }
+
+    /** The words a promise after a finished giving starts with ([moneyClauses]). */
+    private val LATER_START: Set<String> by lazy {
+        listOf("kal", "parson", "wapas", "wapis", "agle", "agli", "jald", "jaldi", "baad", "wo", "woh", "کل", "پرسوں", "واپس", "اگلے", "جلد", "جلدی", "وہ", "कल", "परसों", "वापस", "अगले", "जल्दी", "वह", "वो").map { normalise(it) }.toSet()
     }
 
     private val CLAUSE_END_MARKS = setOf(',', '\u060C', ';', '\u061B', '\u06D4', '\u0964', '\u0965', '.', '!', '?', '\u061F')

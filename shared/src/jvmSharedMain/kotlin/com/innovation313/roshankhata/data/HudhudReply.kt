@@ -551,8 +551,8 @@ object HudhudReply {
     }
 
     /** The talk after the turn: [HudhudDialogue.after] (a correction counted as a miss) and LIGHT given, once per talk. */
-    fun after(s: HudhudDialogue.State, asked: Hudhud.Ask, reverent: Boolean, now: Long, sig: Signals, frame: Frame): HudhudDialogue.State =
-        HudhudDialogue.after(s, asked, reverent, now, corrected = sig.correction)
+    fun after(s: HudhudDialogue.State, asked: Hudhud.Ask, reverent: Boolean, now: Long, sig: Signals, frame: Frame, figure: String? = null): HudhudDialogue.State =
+        HudhudDialogue.after(s, asked, reverent, now, corrected = sig.correction).copy(figure = figure)
             .let { if (frame.plan == Plan.LIGHT) it.copy(laughed = true) else it }
             .let { if (frame.lead?.key == W.hudhud_act_read_only) it.copy(toldReadOnly = true) else it }
             .let { offered(it, frame.offer) }

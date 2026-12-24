@@ -67,6 +67,8 @@ class BinnedPartyFiguresRuleTest {
         "customerMoneyRows" to "own",
         // BC-2904: the question at a type change, of the one man whose page is open
         "givenBeforeTypeChange" to "own", "moneyBackBefore" to "own",
+        // R8b-05, R8b-20 (24 Dec 2026): one man's own rows; and only which rows carry goods, never a sum (the rows come from the day book, which asks it)
+        "moneyEntryIds" to "own", "gotEntriesWithGoodsBetween" to "own",
         // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
         "totalEntryCount" to "book", "binnedEntryUids" to "book", "emptiedPartyUids" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
         "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",

@@ -4273,6 +4273,10 @@ interface KhataDao {
     @Query("SELECT * FROM entry_items WHERE entryId = :entryId ORDER BY lineNo ASC, id ASC")
     suspend fun itemsOfEntry(entryId: Long): List<EntryItem>
 
+    /** The "I got" entries in [from, to) that carry goods (a return, never money), in one read (R8b-20, 24 Dec 2026). */
+    @Query("SELECT DISTINCT i.entryId FROM entry_items i JOIN transactions t ON t.id = i.entryId WHERE t.isGiven = 0 AND t.timestamp >= :from AND t.timestamp < :to")
+    suspend fun gotEntriesWithGoodsBetween(from: Long, to: Long): List<Long>
+
     /**
      * What goods on an entry say of the rest of it, whichever page saves it (22 Dec 2026, RK-008; the forms' own rules, held
      * by the write): goods are never a Qarz-e-Hasna, a loan of money, and goods that came back, or went back to a supplier,
@@ -4433,7 +4437,7 @@ interface KhataDao {
         "JOIN transactions t ON t.id = ei.entryId " +
         "WHERE t.partyId = :partyId AND ei.productId = :productId AND t.isGiven = 1 " +
         "AND t.isDeleted = 0 AND ei.isBonus = 0 AND ei.rate IS NOT NULL " +
-        "AND (:rateType IS NULL OR t.rateType = :rateType) " +
+        "AND (:rateType IS NULL OR t.rateType = :rateType) AND t.timestamp < :before " +
         "ORDER BY t.timestamp DESC, t.id DESC, ei.lineNo DESC LIMIT 1"
     )
     suspend fun lastSaleRate(
@@ -4444,7 +4448,9 @@ interface KhataDao {
          * compare like with like. Null: any type (a return goes back at
          * whatever it went out at).
          */
-        rateType: String? = null
+        rateType: String? = null,
+        /** Only sales before this moment: the rate of the days asked, never of a later sale (R8c-18). */
+        before: Long = Long.MAX_VALUE
     ): LastRate?
 
     /**
