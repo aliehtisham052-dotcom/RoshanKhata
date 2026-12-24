@@ -1,55 +1,136 @@
 package com.innovation313.roshankhata.desktop
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.InfiniteAnimationPolicy
 import androidx.compose.ui.unit.dp
 import com.innovation313.roshankhata.data.AnswerCard
-import com.innovation313.roshankhata.data.HudhudPose
-import com.innovation313.roshankhata.data.HudhudVoiceMode
+import com.innovation313.roshankhata.data.Hudhud
+import com.innovation313.roshankhata.data.HudhudActChoice
+import com.innovation313.roshankhata.data.HudhudActing
+import com.innovation313.roshankhata.data.HudhudFace
+import com.innovation313.roshankhata.data.HudhudPicture
+import com.innovation313.roshankhata.data.HudhudRig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.jetbrains.skia.BlendMode
+import org.jetbrains.skia.FilterMipmap
+import org.jetbrains.skia.FilterMode
+import org.jetbrains.skia.FilterTileMode
+import org.jetbrains.skia.Image
+import org.jetbrains.skia.MipmapMode
+import org.jetbrains.skia.Paint
+import org.jetbrains.skia.Point
+import org.jetbrains.skia.Shader
 
 /**
- * Hudhud himself on the computer's panel (22 Dec 2026): small, in one place, in the pose of what he is doing — thinking while the book is
- * read, glad a moment after good news, concerned while there is something to see to. The rule is [HudhudPose]; the six
- * drawings are the program's own (resources/bird), since wp33 the phone draws him from his parts, cut from them (scripts/bird/build_parts.py). No perch, no flight and no voice here: those are the phone's.
+ * Hudhud on the computer's panel (24 Dec 2026): the phone's own pictures and the phone's own acting ([HudhudActing], [HudhudActChoice], [HudhudRig]), smaller and
+ * without a voice. He thinks while the book is read, then does what belongs to the answer; the answer never waits for him. No perch and no flight about the panel: those are the phone's.
  */
-object HudhudDeskPose {
-    const val GLAD_MS = 1_400L
-    const val FADE_MS = 160
-    const val SIZE_DP = 56
+object HudhudDesk {
+    const val SIZE_DP = 84
 
-    /** The pose: [busy] a question being worked out, [mood] the card on show, [glad] the moment after good news. */
-    fun of(busy: Boolean, mood: AnswerCard.Mood?, glad: Boolean): HudhudPose = HudhudPose.of(
-        if (busy) HudhudVoiceMode.Phase.THINKING else HudhudVoiceMode.Phase.IDLE, mood, goodMoment = glad
-    )
+    private class Look(val shader: Shader, val texture: Array<Point>)
 
-    /** Its picture among the program's own resources. */
-    fun picture(pose: HudhudPose): String = "bird/hudhud_" + pose.name.lowercase() + ".webp"
-}
+    private val looks = java.util.concurrent.ConcurrentHashMap<HudhudPicture, Look>()
 
-/** [card]: the answer on show (a new one with good news is glad again). He says nothing to a screen reader: the answer does. */
-@Composable
-fun HudhudAvatar(busy: Boolean, card: AnswerCard, modifier: Modifier = Modifier) {
-    var glad by remember { mutableStateOf(false) }
-    LaunchedEffect(card) {
-        glad = card.mood == AnswerCard.Mood.GOOD
-        if (glad) {
-            delay(HudhudDeskPose.GLAD_MS)
-            glad = false
+    /** A picture among the program's own files, read once. */
+    fun bytes(p: HudhudPicture): ByteArray? = HudhudDesk::class.java.classLoader.getResourceAsStream(p.file)?.use { it.readBytes() }
+
+    private fun look(p: HudhudPicture): Look? = looks[p] ?: bytes(p)?.let { b ->
+        val image = Image.makeFromEncoded(b)
+        val texture = Array(HudhudRig.CORNERS) { i ->
+            Point(image.width * (i % (HudhudRig.COLS + 1)).toFloat() / HudhudRig.COLS, image.height * (i / (HudhudRig.COLS + 1)).toFloat() / HudhudRig.ROWS)
+        }
+        Look(image.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMipmap(FilterMode.LINEAR, MipmapMode.LINEAR), null), texture).also { looks[p] = it }
+    }
+
+    /** Read before he needs them, off the screen's thread. */
+    fun prepare() { for (p in HudhudFace.FIRST) look(p) }
+
+    /** What he does with [card], the answer to [ask]; the phone's rule. */
+    fun act(ask: Hudhud.Ask?, card: AnswerCard): HudhudActing.Act =
+        HudhudActChoice.of(ask, HudhudActChoice.Card(card.mood, card.figure, card.rows.size, card.choice, card.reverent, card.greets))
+
+    /** Two triangles for each cell of the mesh. */
+    private val CELLS = ShortArray(HudhudRig.COLS * HudhudRig.ROWS * 6).also { out ->
+        var n = 0
+        val wide = HudhudRig.COLS + 1
+        for (r in 0 until HudhudRig.ROWS) for (c in 0 until HudhudRig.COLS) {
+            val a = r * wide + c
+            for (v in intArrayOf(a, a + 1, a + wide, a + 1, a + wide + 1, a + wide)) out[n++] = v.toShort()
         }
     }
-    Crossfade(HudhudDeskPose.of(busy, card.mood, glad), modifier.size(HudhudDeskPose.SIZE_DP.dp), tween(HudhudDeskPose.FADE_MS), label = "hudhud") { pose ->
-        Image(painterResource(HudhudDeskPose.picture(pose)), contentDescription = null, modifier = Modifier.fillMaxSize())
+
+    /** Draws him as [pose] says on [canvas], 512 of its units to a side. */
+    fun draw(canvas: org.jetbrains.skia.Canvas, pose: HudhudActing.Pose, rig: HudhudRig, corners: FloatArray) {
+        fun mesh(like: HudhudActing.Layer, what: HudhudPicture, on: HudhudPicture, alpha: Float) {
+            val look = look(what) ?: return
+            val layer = HudhudActing.Layer(what).also { it.bend = like.bend; it.dx = like.dx; it.dy = like.dy; it.mirrored = like.mirrored }
+            rig.corners(layer, pose, corners, on)
+            val at = Array(HudhudRig.CORNERS) { Point(corners[2 * it], corners[2 * it + 1]) }
+            Paint().use { paint ->
+                paint.shader = look.shader
+                paint.alpha = (alpha * 255f + 0.5f).toInt().coerceIn(0, 255)
+                canvas.drawTriangles(at, null, look.texture, CELLS, BlendMode.MODULATE, paint)
+            }
+        }
+        for (layer in if (pose.changing) listOf(pose.under, pose.over) else listOf(pose.under)) {
+            if (layer.alpha <= 0f) continue
+            val p = layer.picture
+            mesh(layer, HudhudFace.speaking(p, pose.beak), p, layer.alpha)
+            HudhudFace.beak(p, pose.beak)?.let { mesh(layer, it, p, layer.alpha) }
+            if (HudhudFace.lids(p, pose.lid)) mesh(layer, HudhudPicture.EYE, p, layer.alpha * pose.lid)
+        }
+    }
+}
+
+/** [busy]: a question is being worked out. [card] is the answer on show and [ask] what it answers. He says nothing to a screen reader: the answer does. */
+@Composable
+fun HudhudAvatar(busy: Boolean, card: AnswerCard, ask: Hudhud.Ask?, modifier: Modifier = Modifier) {
+    val acting = remember { HudhudActing(System.nanoTime().toInt() or 1) }
+    val rig = remember { HudhudRig() }
+    val corners = remember { FloatArray(HudhudRig.CORNERS * 2) }
+    var drawn by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { HudhudDesk.prepare() } }
+    LaunchedEffect(busy, card) {
+        if (busy) acting.doing(HudhudActing.Doing.THINK) else { acting.doing(HudhudActing.Doing.REST); acting.play(HudhudDesk.act(ask, card)) }
+        // a test holds the clock: he stands as he would end up
+        if (currentCoroutineContext()[InfiniteAnimationPolicy] != null) { acting.settle(); drawn++; return@LaunchedEffect }
+        var before = 0L
+        while (true) {
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            var wait = acting.step(if (before == 0L) 16f else (now - before) / 1_000_000f)
+            before = now
+            drawn++
+            if (wait == HudhudActing.STILL) return@LaunchedEffect
+            if (wait > 0f) {
+                // between two breaths nothing is drawn
+                delay(wait.toLong())
+                while (wait > 0f) { acting.step(minOf(wait, HudhudActing.MAX_STEP_MS)); wait -= HudhudActing.MAX_STEP_MS }
+                before = 0L
+            }
+        }
+    }
+    Canvas(modifier.size(HudhudDesk.SIZE_DP.dp)) {
+        if (drawn < 0) return@Canvas
+        drawIntoCanvas { c ->
+            val canvas = c.nativeCanvas
+            canvas.save()
+            canvas.scale(size.width / HudhudRig.SIDE, size.height / HudhudRig.SIDE)
+            HudhudDesk.draw(canvas, acting.pose, rig, corners)
+            canvas.restore()
+        }
     }
 }

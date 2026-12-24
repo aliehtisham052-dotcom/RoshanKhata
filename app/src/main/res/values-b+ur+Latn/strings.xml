@@ -325,7 +325,7 @@
     <string name="doubtful_receivables">Mashkook wasooliyan: %1$s (shamil nahi)</string>
     <string name="you_owe_others">Jo mujhe doosron ko dena hai: %1$s (minha)</string>
     <string name="include_doubtful">Mashkook wasooliyan bhi shumar karein</string>
-    <string name="include_doubtful_help">Bohat se ulama ke nazdeek mashkook qarz ki Zakat wasool hone par wajib hoti hai. Ye sirf us waqt lagayen jab aap zyada ehtiyat chahein.</string>
+    <string name="include_doubtful_help">Agar wo qarz maanta hai aur sirf der karta hai to us ki Zakat har saal banti hai aur raqam milne par, guzre saalon samet, di jati hai (Darul Ifta Ahlesunnat, fatwa IEC-0274). Abhi dena chahein to ye lagayen.</string>
 
     <string name="zakatable_wealth">Qabil-e-Zakat maal</string>
     <string name="zakat_due_label">Wajib Zakat (2.5%)</string>
@@ -5752,7 +5752,7 @@
     <string name="hudhud_kn_k809_ex">Ek hi tel ki 1 litre aur 5 litre ki botal ke do alag number hain; 5 litre ki botal scan karne par us ki apni qeemat 2,400 lagti hai, litre wali ki nahi.</string>
     <string name="hudhud_kn_k809_exc">Khula maal aur dukaan ke apne pack par GS1 number nahi hota: unhein apna code dein.</string>
     <string name="amount_no_minus">Raqam minus ke baghair likhein: 500, −500 nahi.</string>
-    <string name="zakat_debts_scholar_note">Kaun se qarz minha ho sakte hain (maslan sirf woh jo ab wajib-ul-ada hain), ye kisi mustanad Hanafi alim se poochein; yahan ki raqam aap ka saara dena minha karti hai.</string>
+    <string name="zakat_debts_scholar_note">Yahan aap ka saara dena minha hota hai, aane wali qistein bhi; sood minha nahi hota (Darul Ifta Ahlesunnat, fatwa Kan-14461). Apni soorat ke liye kisi mustanad Hanafi alim se poochein.</string>
     <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. -->
     <string name="hudhud_sync_stale">Aakhri sync %1$s pehle hua; us ke baad doosri device ki entries is mein shamil nahi.</string>
     <plurals name="hudhud_sync_minutes">

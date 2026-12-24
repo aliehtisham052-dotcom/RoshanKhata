@@ -682,7 +682,7 @@ fun HudhudPanel(
         },
         footer = { FluentButton(word(W.hudhud_send), { send() }, kind = ButtonKind.ACCENT, enabled = !busy && input.isNotBlank()) }
     ) {
-        HudhudAvatar(busy, card)
+        HudhudAvatar(busy, card, shownAsk)
         asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
         takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
         // The reply plan's lines (HudhudReply): over and under the card, never inside it.
