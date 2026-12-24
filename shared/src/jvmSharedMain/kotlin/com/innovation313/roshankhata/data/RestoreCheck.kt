@@ -161,7 +161,9 @@ object RestoreCheck {
         Other("parties", { it.allPartiesForBackup() }, { it.parties }, { it.uid }, { !it.isDeleted }, { nameKey(it.name) },
             { "${it.name}|${it.phone.orEmpty()}|${it.fatherName.orEmpty()}|${it.village.orEmpty()}|${it.isCustomer}|${it.creditLimit}|${it.note.orEmpty()}" }, { it.id }),
         Other("products", { it.allProductsForBackup() }, { it.products }, { it.uid }, { !it.isDeleted }, { it.nameKey },
-            { it.copy(id = 0, parentId = null, uid = null, deletedAt = null).toString() }, { it.id }),
+            // The keys a restore works out again from the name are not the owner's words: a row whose stored key differs was
+            // read as corrected though nothing was.
+            { it.copy(id = 0, parentId = null, uid = null, deletedAt = null, nameKey = "", normalisedName = "", otherNames = ProductFind.cleanOtherNames(it.otherNames)).toString() }, { it.id }),
         Other("cheques", { it.allChequesForBackup() }, { it.cheques }, { it.uid }, { !it.isDeleted }, { "${money(it.amount)}|${it.dueDate}|${it.chequeNumber.orEmpty()}" },
             { it.copy(id = 0, partyId = 0, ledgerEntryId = null, uid = null, photoPath = null, deletedAt = null).toString() }, { it.id }),
         Other("supplier_bills", { it.allBillsForBackup() }, { it.bills }, { it.uid }, { !it.isDeleted }, { "${money(it.totalAmount)}|${it.billDate}|${it.billNumber.orEmpty()}" },

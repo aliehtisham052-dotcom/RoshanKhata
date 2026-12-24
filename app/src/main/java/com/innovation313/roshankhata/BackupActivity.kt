@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.data.witnessHere
 
@@ -1013,7 +1014,7 @@ class BackupActivity : BaseActivity() {
             val byRelay = s is LiveRunner.Status.Live && s.relay
             val silent = if (byRelay) com.innovation313.roshankhata.data.LivePeers.silent(peers, clock) else emptyList()
             val silentText = silent.takeIf { it.isNotEmpty() }?.joinToString("\n") { p ->
-                bidi.unicodeWrap(p.name?.takeIf { it.isNotBlank() } ?: "—") + " · " + (p.seen?.takeIf { it <= clock }
+                bidi.unicodeWrap(p.name?.takeIf { it.isNotBlank() } ?: "—") dot (p.seen?.takeIf { it <= clock }
                     ?.let { getString(R.string.live_device_seen, bidi.unicodeWrap(Digits.toLatin(com.innovation313.roshankhata.ui.Format.dateTime(it)))) }
                     ?: getString(R.string.live_device_never))
             }
