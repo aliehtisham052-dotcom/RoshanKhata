@@ -1,14 +1,14 @@
 === Cashbook(window=null)
 mood: CALM
 label: Cashbook · Today
-figure: Rs 1,650
+figure: Rs 1,650
 line: Net
-line: Money in: Rs 2,200
-line: Money out: Rs 550
-row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
-row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
-row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
-row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
+line: Money in: Rs 2,200
+line: Money out: Rs 550
+row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
+row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
+row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
+row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
 open: CashbookActivity
 money: true
 speech: Cashbook, Today: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550. Rent, −Rs 500, Today <time> Other, +Rs 2,000, Today <time>, Owner's own money. Return, −Rs 50, Today <time>, R-000001. Sale, +Rs 200, Today <time>, S-000001.
@@ -18,14 +18,14 @@ ask: Cashbook(window=null)
 === Cashbook(window=TODAY)
 mood: CALM
 label: Cashbook · Today
-figure: Rs 1,650
+figure: Rs 1,650
 line: Net
-line: Money in: Rs 2,200
-line: Money out: Rs 550
-row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
-row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
-row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
-row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
+line: Money in: Rs 2,200
+line: Money out: Rs 550
+row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
+row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
+row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
+row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
 open: CashbookActivity
 money: true
 speech: Cashbook, Today: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550. Rent, −Rs 500, Today <time> Other, +Rs 2,000, Today <time>, Owner's own money. Return, −Rs 50, Today <time>, R-000001. Sale, +Rs 200, Today <time>, S-000001.
@@ -44,14 +44,14 @@ ask: Cashbook(window=YESTERDAY)
 === Cashbook(window=THIS_WEEK)
 mood: CALM
 label: Cashbook · This week
-figure: Rs 1,650
+figure: Rs 1,650
 line: Net
-line: Money in: Rs 2,200
-line: Money out: Rs 550
-row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
-row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
-row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
-row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
+line: Money in: Rs 2,200
+line: Money out: Rs 550
+row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
+row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
+row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
+row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
 open: CashbookActivity
 money: true
 speech: Cashbook, This week: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550. Rent, −Rs 500, Today <time> Other, +Rs 2,000, Today <time>, Owner's own money. Return, −Rs 50, Today <time>, R-000001. Sale, +Rs 200, Today <time>, S-000001.
@@ -70,14 +70,14 @@ ask: Cashbook(window=LAST_WEEK)
 === Cashbook(window=THIS_MONTH)
 mood: CALM
 label: Cashbook · This month
-figure: Rs 1,650
+figure: Rs 1,650
 line: Net
-line: Money in: Rs 2,200
-line: Money out: Rs 550
-row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
-row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
-row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
-row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
+line: Money in: Rs 2,200
+line: Money out: Rs 550
+row: party=0 | Rent | −Rs 500 | Today <time> | open=CashbookActivity
+row: party=0 | Other | +Rs 2,000 | Today <time> · Owner's own money | open=CashbookActivity
+row: party=0 | Return | −Rs 50 | Today <time> · R-000001 | open=CashbookActivity
+row: party=0 | Sale | +Rs 200 | Today <time> · S-000001 | open=CashbookActivity
 open: CashbookActivity
 money: true
 speech: Cashbook, This month: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550. Rent, −Rs 500, Today <time> Other, +Rs 2,000, Today <time>, Owner's own money. Return, −Rs 50, Today <time>, R-000001. Sale, +Rs 200, Today <time>, S-000001.
@@ -96,10 +96,10 @@ ask: Cashbook(window=LAST_MONTH)
 === Cashbook(window=LAST_6_MONTHS)
 mood: CALM
 label: Cashbook · Last 6 months
-figure: Rs 1,650
+figure: Rs 1,650
 line: Net
-line: Money in: Rs 2,200
-line: Money out: Rs 550
+line: Money in: Rs 2,200
+line: Money out: Rs 550
 open: CashbookActivity
 money: true
 speech: Cashbook, Last 6 months: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550.
@@ -109,10 +109,10 @@ ask: Cashbook(window=LAST_6_MONTHS)
 === Cashbook(window=ALL_TIME)
 mood: CALM
 label: Cashbook · All time
-figure: Rs 1,650
+figure: Rs 1,650
 line: Net
-line: Money in: Rs 2,200
-line: Money out: Rs 550
+line: Money in: Rs 2,200
+line: Money out: Rs 550
 open: CashbookActivity
 money: true
 speech: Cashbook, All time: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550.

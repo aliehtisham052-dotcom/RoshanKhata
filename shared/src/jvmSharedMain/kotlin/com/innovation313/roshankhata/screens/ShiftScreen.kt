@@ -238,7 +238,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
         if (hours.isNotEmpty()) {
             Section(word(W.shift_week_hours))
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(10.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                hours.entries.sortedByDescending { it.value }.forEach { (user, h) -> Figure(who(user), words.text(W.shift_hours, Calc.trim(h))) }
+                hours.entries.sortedByDescending { it.value }.forEach { (user, h) -> Figure(who(user), words.text(W.shift_hours, Format.qty(Format.rough(h), null))) }
             }
         }
 

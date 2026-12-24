@@ -72,12 +72,14 @@ object HudhudTurn {
         val certainty = runCatching { HudhudCertainty.of(said, ask, names, products, language = language) }.getOrNull()
         val verdict = HudhudCoordinator.outcomeOf(ask, c, env::text, certainty)
         val outcome = verdict.outcome
-        val sig = HudhudReply.signals(said, ask, here, typed, language)
+        // Asked again and the figure moved meanwhile (a bill rung up): not "the same answer" (R8a-18).
+        val sig = HudhudReply.signals(said, ask, here, typed, language).let { if (it.repeat > 0 && here.figure != null && c.figure != null && here.figure != c.figure) it.copy(repeat = 0) else it }
         // Track A: what was understood, said first, and the one next step — only on a card the book made for this question.
         val understood = if (book == null) null else HudhudReply.understood(ask, c, outcome,
             { id -> names.firstOrNull { it.id == id }?.name }, { id -> products.firstOrNull { it.id == id }?.name })
         val offer = if (book == null) null else env.offer(ask, c)
         val frame = HudhudReply.frame(sig, ask, c, outcome, env.callMe(), env.reports, before, understood, offer, manual)
+            .let { if (book == null) it else it.copy(listed = HudhudTalk.listed(ask, c)) }
         val extras = env.extras(ask, frame)
         return Plan(sig, frame, HudhudReply.shown(frame, c, extras, say), verdict, sureOf(ask, verdict))
     }

@@ -1,7 +1,7 @@
 === Parties(ids=[1])
 mood: CALM
 label: Ali Raza
-figure: Rs 17,000
+figure: Rs 17,000
 line: You will get
 openParty: 1
 money: true

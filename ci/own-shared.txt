@@ -1,0 +1,16 @@
+*.BackupEveryColumnTest
+*.BookMergeTwiceTest
+*.ConflictFieldsAllShownTest
+*.ConflictTableWordsTest
+*.ConflictWordsTest
+*.CountUnreadableTest
+*.CounterReviewTest
+*.CsvImportTest
+*.HeldTicketSyncTest
+*.ImportBinTest
+*.ImportFuzzTest
+*.LiveSyncReviewTest
+*.ProductCsvTest
+*.Schema47Test
+*.TradeToolsBookTest
+*.TradeToolsReviewTest

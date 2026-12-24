@@ -65,7 +65,7 @@ ask: OnDays(of=ACTIVITY, days=Dated(day=null, month=null, year=null, daysBack=2,
 === OnDays(of=PAID, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[1])
 mood: CALM
 label: Ali Raza
-figure: Rs 1,000
+figure: Rs 1,000
 line: I Got · <date>
 openParty: 1
 money: true
@@ -86,7 +86,7 @@ ask: OnDays(of=PAID, days=Dated(day=null, month=null, year=null, daysBack=2, mon
 === OnDays(of=TOOK, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[1])
 mood: CALM
 label: Ali Raza
-figure: Rs 9,000
+figure: Rs 9,000
 line: I Gave · <date>
 openParty: 1
 money: true

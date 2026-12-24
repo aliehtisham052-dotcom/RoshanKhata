@@ -89,6 +89,11 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
     val paysLoad by key(from, again) { remember { dao.observeStaffPaymentsBetween(from, to).loads("Staff payments") }.collectAsState(LoadState.Reading) }
     val marks = (marksLoad as? LoadState.Ready)?.value
     val pays = (paysLoad as? LoadState.Ready)?.value
+    // What each earned on his counter tickets this month (schema 47); read again whenever a ticket or a return is written.
+    var sold by remember(from) { mutableStateOf<Map<Long, Double>>(emptyMap()) }
+    LaunchedEffect(from) {
+        loadOrFail("Commission") { dao.observeCommissionSources().collect { sold = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Commission.between(dao, from, to) } } }
+    }
     var editing by rememberSaveable { mutableStateOf<Staff?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
     var marking by remember { mutableStateOf<Staff?>(null) }
@@ -144,7 +149,7 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
             ListBox(modifier = Modifier.fillMaxWidth().weight(1f), spacing = 10) {
                 items(staff, key = { it.id }) { person ->
                     val mine = marks.filter { it.staffId == person.id }
-                    val m = Payroll.month(person.monthlySalary, days, mine.map { it.status }, pays.filter { it.staffId == person.id })
+                    val m = Payroll.month(person.monthlySalary, days, mine.map { it.status }, pays.filter { it.staffId == person.id }, sold[person.id] ?: 0.0)
                     Row(Modifier.fillMaxWidth().card().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Avatar(person.name, 40, id = person.id)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -155,6 +160,7 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
                             }
                             Text(word(W.staff_salary_line, Format.moneyLtr(person.monthlySalary)), color = c.inkSoft, fontSize = 13.sp)
                             Text(word(W.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString()), color = c.inkSoft, fontSize = 13.sp)
+                            if (m.commission != 0.0) Text(word(W.staff_commission_line, Format.moneyLtr(m.commission)), color = c.inkSoft, fontSize = 13.sp)
                             Text(word(W.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid)), color = c.inkSoft, fontSize = 13.sp)
                             Text(
                                 when {
@@ -191,6 +197,10 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
         var name by rememberSaveable(person) { mutableStateOf(person?.name.orEmpty()) }
         var phone by rememberSaveable(person) { mutableStateOf(person?.phone.orEmpty()) }
         var salary by rememberSaveable(person) { mutableStateOf(person?.monthlySalary?.let { Calc.trim(it) }.orEmpty()) }
+        // A percent of what he sells at the counter (schema 47): where the owner switched it on, or he already has one.
+        var percent by rememberSaveable(person) { mutableStateOf(person?.commissionPercent?.let { Calc.trim(it) }.orEmpty()) }
+        var badPercent by remember(person) { mutableStateOf(false) }
+        val paysCommission = person?.commissionPercent != null || com.innovation313.roshankhata.data.ShopTool.COMMISSION in LocalTrade.current.tools
         // One error under each box, gone once that box is typed in (it said "a name and an amount" for either, and stayed).
         var noName by remember(person) { mutableStateOf(false) }
         var badSalary by remember(person) { mutableStateOf(false) }
@@ -211,7 +221,10 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
             val s = Calc.evalMoney(salary)
             noName = n.isEmpty()
             badSalary = s == null
-            if (noName || s == null) return
+            val typedPercent = percent.trim().takeIf { it.isNotEmpty() }?.let { Calc.evalPercent(it) ?: -1.0 }
+            badPercent = typedPercent != null && (typedPercent < 0.0 || typedPercent > com.innovation313.roshankhata.data.Commission.MAX_PERCENT)
+            if (noName || s == null || badPercent) return
+            val share = com.innovation313.roshankhata.data.Commission.kept(typedPercent)
             val p = phone.trim().ifEmpty { null }
             // A role needs a PIN the first time; a blank PIN later keeps the old one.
             // A staff login without an owner PIN would let anyone sign in as the owner: set it first.
@@ -228,9 +241,9 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
             // and written in one transaction, an edit writes only what this form changed.
             saving.run(scope) {
                 val taken = try { withContext(Dispatchers.IO) {
-                    if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s)), by) == null
+                    if (person == null) dao.saveStaffIfNameFree(login(Staff(name = n, phone = p, monthlySalary = s, commissionPercent = share)), by) == null
                     else dao.staffNameTaken(n, person.id) || run {
-                        check(dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)), allowedBy = by)) { "This worker is no longer in the book" }
+                        check(dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s, commissionPercent = share)), allowedBy = by)) { "This worker is no longer in the book" }
                         false
                     }
                 } } catch (e: com.innovation313.roshankhata.data.StaffRenameRefused) {
@@ -242,9 +255,9 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
         }
         AppDialog(onCloseRequest = close, dirty = {
             name != person?.name.orEmpty() || phone != person?.phone.orEmpty() || salary != person?.monthlySalary?.let { Calc.trim(it) }.orEmpty() ||
-                pin.isNotEmpty() || role != person?.role
+                pin.isNotEmpty() || role != person?.role || percent != person?.commissionPercent?.let { Calc.trim(it) }.orEmpty()
         }, title = title,
-            state = androidx.compose.ui.window.rememberDialogState(width = fitW(520.dp), height = fitH(if (mayEditLogin) 620.dp else 420.dp))) {
+            state = androidx.compose.ui.window.rememberDialogState(width = fitW(520.dp), height = fitH((if (mayEditLogin) 620.dp else 420.dp) + (if (paysCommission) 110.dp else 0.dp)))) {
             DialogFrame(title, onClose = close, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD)
                 FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving.busy)
@@ -258,6 +271,11 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
                     FluentField(phone, { phone = it }, Modifier.fillMaxWidth(), label = word(W.staff_phone), ltr = true, focusRequester = focus[1])
                     Outlined(salary, { salary = it; badSalary = false }, label = { Text(word(W.staff_salary)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                     if (badSalary) StatusText(word(if (Calc.typedBelowZero(salary)) W.amount_no_minus else W.invalid_amount), bad = true)
+                    if (paysCommission) {
+                        Outlined(percent, { percent = it; badPercent = false }, label = { Text(word(W.staff_commission)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), calc = com.innovation313.roshankhata.screens.CalcKind.PERCENT)
+                        if (badPercent) StatusText(word(W.enter_valid_amount), bad = true)
+                        Text(word(W.staff_commission_help), color = c.textMuted, fontSize = 12.sp)
+                    }
                     if (mayEditLogin) {
                         Text(word(W.staff_role), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         PillRow(Modifier.fillMaxWidth()) {

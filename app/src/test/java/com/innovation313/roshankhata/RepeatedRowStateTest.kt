@@ -14,9 +14,9 @@ class RepeatedRowStateTest {
     @Test fun `every box of an invoice line keeps nothing of its own`() {
         val row = PhoneDSource.layouts().single { it.name == "item_invoice_editor_row.xml" }.readText()
         val boxes = Regex("""<(EditText|AutoCompleteTextView|CheckBox|Switch)\b[^>]*?@\+id/(\w+)""").findAll(row).map { it.groupValues[2] }.toList()
-        assertEquals("a new box in the row must be added to the list in addRow", listOf("etRowName", "etRowQty", "etRowUnit", "etRowRate"), boxes)
+        assertEquals("a new box in the row must be added to the list in addRow", listOf("etRowName", "etRowQty", "etRowUnit", "etRowRate", "etRowBatch"), boxes)
         assertTrue(PhoneDSource.body(PhoneDSource.kt("InvoiceEditorActivity.kt"), "addRow")
-            .contains("listOf(row.name, row.qty, row.unit, row.rate).forEach { it.isSaveEnabled = false }"))
+            .contains("listOf(row.name, row.qty, row.unit, row.rate, row.batch).forEach { it.isSaveEnabled = false }"))
     }
 
     @Test fun `the invoice switches keep nothing of their own`() {

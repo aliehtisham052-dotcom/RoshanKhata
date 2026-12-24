@@ -388,6 +388,9 @@ class MainActivity : BaseActivity() {
             // 24 Oct 2026 — the owner keeps his sales in Khata and did not use it daily.
             Feature(R.drawable.ic_tile_counter, R.string.pos_title, CounterSaleActivity::class.java,
                 R.color.tile_cashbook_bg),
+            // Work taken in, for the shops that mend and stitch (schema 47, ShopTools).
+            Feature(R.drawable.ic_tile_jobs, R.string.tool_jobs, JobsActivity::class.java,
+                R.color.tile_stock_bg),
             // Documents since 29 Oct 2026 (schema 40): the invoice and the four documents before it, one tile.
             // Named "Invoice" since 4 Nov 2026: the owner could not find where to make one under "Documents".
             Feature(R.drawable.ic_tile_invoice, R.string.coach_title_invoice, InvoicesActivity::class.java,
@@ -411,7 +414,7 @@ class MainActivity : BaseActivity() {
         ).filter {
             it.destination != SeasonsActivity::class.java ||
                 com.innovation313.roshankhata.data.TradeFeatures.seasons(this)
-        }
+        }.filter { it.destination != JobsActivity::class.java || com.innovation313.roshankhata.data.ShopTool.JOBS in com.innovation313.roshankhata.data.BusinessProfile.tools(this) }
         // Tools (9 Oct): helpers, three to a row so six make two full rows -
         // at four the last row was two tiles and a gap. Zakat is a
         // calculator, the card and the poster are both what the shop shows
@@ -669,6 +672,11 @@ class MainActivity : BaseActivity() {
         super.onResume()
         // The eye may have been opened or closed on the Khata screen meanwhile (one setting, 10 Nov 2026).
         renderBalance()
+        // A tool switched on here or on the other device, or first used, brings its tile; asked off the main thread.
+        lifecycleScope.launch {
+            val changed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.BusinessProfile.refreshTools(this@MainActivity, KhataDatabase.get(this@MainActivity).khataDao()) }.getOrDefault(false) }
+            if (changed && !isFinishing && !isDestroyed) recreate()
+        }
         tellIfBookWasRebuilt()
         // Play's own rating card, after real use and at most once in 120 days (M96); no question of ours before it.
         com.innovation313.roshankhata.ui.AppRating.maybeAsk(this)

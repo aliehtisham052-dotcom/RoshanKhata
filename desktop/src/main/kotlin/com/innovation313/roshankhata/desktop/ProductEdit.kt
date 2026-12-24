@@ -69,6 +69,13 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
     var packSize by rememberSaveable { mutableStateOf(product.packSize?.let { Calc.trim(it) }.orEmpty()) }
     var packPrice by rememberSaveable { mutableStateOf(product.packPrice?.let { Calc.trim(it) }.orEmpty()) }
     var taxRate by rememberSaveable { mutableStateOf(product.taxRate?.let { Calc.trim(it) }.orEmpty()) }
+    // The trades' tools (schema 47): a part shows where the shop uses it, or the product has it already.
+    val tools = LocalTrade.current.tools
+    var wholesale by rememberSaveable { mutableStateOf(product.wholesalePrice?.let { Calc.trim(it) }.orEmpty()) }
+    var dealer by rememberSaveable { mutableStateOf(product.dealerPrice?.let { Calc.trim(it) }.orEmpty()) }
+    var warranty by rememberSaveable { mutableStateOf(product.warrantyMonths?.toString().orEmpty()) }
+    var service by rememberSaveable { mutableStateOf(product.isService) }
+    var makingVariants by remember { mutableStateOf(false) }
     // Variants (21 Oct 2026): this product as one size, colour or flavour of a main product.
     var parentId by rememberSaveable { mutableStateOf(product.parentId) }
     var variant by rememberSaveable { mutableStateOf(product.variant.orEmpty()) }
@@ -92,7 +99,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
     // "no price" in silence); a cleared box is still "no rate".
     val unreadableWords = mapOf(
         W.sale_price_hint to cash, W.credit_price_hint to credit, W.product_cost_hint to cost,
-        W.product_low_stock_hint to lowStock, W.product_pack_size to packSize, W.product_pack_price to packPrice
+        W.product_low_stock_hint to lowStock, W.product_pack_size to packSize, W.product_pack_price to packPrice,
+        W.price_wholesale to wholesale, W.price_dealer to dealer, W.warranty_months to warranty
     )
     fun save() {
         // A price, a cost, a level or a pack typed below nought is refused with its reason, never saved as a minus (BC-1412).
@@ -132,7 +140,11 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
             packPrice = typed(packPrice)?.let { Calc.evalPad(it) }?.takeIf { typed(packUnit) != null },
             taxRate = typed(taxRate)?.let { Calc.evalPercent(it) }?.takeIf { it > 0.0 },
             parentId = parentId,
-            variant = if (parentId != null) typed(variant) else null
+            variant = if (parentId != null) typed(variant) else null,
+            isService = service,
+            wholesalePrice = typed(wholesale)?.let { Calc.evalPad(it) }?.takeIf { it > 0.0 },
+            dealerPrice = typed(dealer)?.let { Calc.evalPad(it) }?.takeIf { it > 0.0 },
+            warrantyMonths = typed(warranty)?.let { Calc.evalPad(it) }?.toInt()?.takeIf { it in 1..600 }
         )
         saving.run(scope) {
             val clash = withContext(Dispatchers.IO) { dao.productByKey(updated.nameKey) }
@@ -179,8 +191,16 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
             product.otherNames.orEmpty())
     }
     val close = { if (!saving.busy) onClose() }
+    if (makingVariants) AppDialog(onCloseRequest = { makingVariants = false }, onPreviewKeyEvent = escCloses { makingVariants = false }, title = word(W.tool_variants),
+        state = rememberDialogState(width = fitW(520.dp), height = fitH(560.dp))) {
+        DialogFrame(word(W.tool_variants), onClose = { makingVariants = false }, scroll = false, footer = { FluentButton(word(W.close), { makingVariants = false }, kind = ButtonKind.STANDARD) }) {
+            com.innovation313.roshankhata.screens.VariantForm(product, onMake = { labels -> withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { dao.addVariants(product.id, labels, allowedBy) } }, onMade = {},
+                modifier = Modifier.fillMaxWidth())
+        }
+    }
     AppDialog(onCloseRequest = close, dirty = {
-        !saving.busy && (parentId != product.parentId || listOf(name, company, unit, cash, credit, type, technical, formulation, registration, barcode, note, cost, lowStock, packUnit, packSize, packPrice, taxRate, variant, otherNames) != opened)
+        !saving.busy && (parentId != product.parentId || service != product.isService || wholesale != product.wholesalePrice?.let { Calc.trim(it) }.orEmpty() ||
+            dealer != product.dealerPrice?.let { Calc.trim(it) }.orEmpty() || warranty != product.warrantyMonths?.toString().orEmpty() || listOf(name, company, unit, cash, credit, type, technical, formulation, registration, barcode, note, cost, lowStock, packUnit, packSize, packPrice, taxRate, variant, otherNames) != opened)
     }, title = product.name.ifBlank { word(W.product_add) }, state = rememberDialogState(width = fitW(560.dp), height = fitH(920.dp))) {
         // The app's own frame (Marhala 4): one title and ✕, the fields, Cancel and Save always in sight at its foot.
         DialogFrame(
@@ -224,6 +244,19 @@ fun ProductEditDialog(dao: KhataDao, product: Product, allowedBy: String? = null
                 Outlined(packPrice, { packPrice = it }, label = { Text(word(W.product_pack_price)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = mayPrice, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 Outlined(taxRate, { taxRate = it }, label = { Text(word(W.product_tax_rate)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = mayPrice, calc = com.innovation313.roshankhata.screens.CalcKind.PERCENT)
             }
+            if (com.innovation313.roshankhata.data.ShopTool.TIERS in tools || product.wholesalePrice != null || product.dealerPrice != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Outlined(wholesale, { wholesale = it }, label = { Text(word(W.price_wholesale)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = mayPrice, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                    Outlined(dealer, { dealer = it }, label = { Text(word(W.price_dealer)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = mayPrice, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                }
+                Text(word(W.price_tiers_help), color = c.textMuted, fontSize = 12.sp)
+            }
+            if (com.innovation313.roshankhata.data.ShopTool.SERIALS in tools || product.warrantyMonths != null) Field(word(W.warranty_months), warranty) { warranty = it }
+            if (com.innovation313.roshankhata.data.ShopTool.SERVICES in tools || product.isService) Row(verticalAlignment = Alignment.CenterVertically) {
+                FluentPill(word(W.product_is_service), service) { service = !service }
+            }
+            if (com.innovation313.roshankhata.data.ShopTool.VARIANTS in tools && product.id != 0L && product.parentId == null)
+                FluentButton(word(W.variants_make), { makingVariants = true }, kind = ButtonKind.STANDARD, enabled = !saving.busy)
             Text(word(W.product_variant_help), Modifier.padding(top = 4.dp), color = c.textMuted, fontSize = 12.sp)
             val main = others.firstOrNull { it.id == parentId }
             if (main != null) {
@@ -282,6 +315,8 @@ internal fun priceChanges(before: Product, after: Product, words: Words): List<S
         line(W.credit_price_hint, before.creditPrice, after.creditPrice, money),
         line(W.product_cost_hint, before.costPrice, after.costPrice, money),
         line(W.product_pack_price, before.packPrice, after.packPrice, money),
+        line(W.price_wholesale, before.wholesalePrice, after.wholesalePrice, money),
+        line(W.price_dealer, before.dealerPrice, after.dealerPrice, money),
         line(W.product_tax_rate, before.taxRate, after.taxRate) { Format.percent(it) }
     )
 }

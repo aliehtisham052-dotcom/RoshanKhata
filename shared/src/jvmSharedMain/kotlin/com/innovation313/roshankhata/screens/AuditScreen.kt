@@ -149,6 +149,9 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
                 com.innovation313.roshankhata.data.TypeAnswer.KEEP -> null
             }).dotted()
         }
+        // "J-000012 · Ready": the state in the reader's words (stored "J-000012 ready").
+        AuditAction.JOB_STATE -> detail.substringAfterLast(' ').takeIf { it in com.innovation313.roshankhata.data.JobCard.STATES }
+            ?.let { listOf(detail.substringBeforeLast(' '), word(jobStateWord(it))).dotted() } ?: detail
         AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED ->
             AuditNames.amount(detail)?.let { Format.moneyLtr(it) } ?: detail
         // "Hamid · Rs 5,000 · <who allowed it>": an advance or pay, and one taken back (23 Dec 2026: "5,000.00", with no sign and nobody).
@@ -240,6 +243,7 @@ private fun staffChange(c: com.innovation313.roshankhata.data.StaffTrail.Change,
         (c.name?.replaceFirst(">", " > ") ?: name)?.let { Format.name(it) },
         c.salary?.let { (was, now) -> listOfNotNull(was?.let { Format.moneyLtr(it) }, Format.moneyLtr(now)).joinToString(" > ") },
         c.role?.let { (was, now) -> if (was == null) role(now) else role(was) + " > " + role(now) },
+        c.commission?.let { (was, now) -> word(W.staff_commission) + ": " + Format.ltr(was.ifEmpty { "0" } + " > " + now.ifEmpty { "0" }) },
         if (c.pin) word(W.audit_pin_changed) else null,
         if (c.phone) word(W.audit_phone_changed) else null,
         c.by?.let { whoWord(it) }
@@ -378,6 +382,9 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.ORDER_SENT -> words.text(W.audit_order_sent)
     AuditAction.ORDER_CLOSED -> words.text(W.audit_order_closed)
     AuditAction.HELD_DROPPED -> words.text(W.audit_held_dropped)
+    AuditAction.JOB_SAVED -> words.text(W.audit_job_saved)
+    AuditAction.JOB_STATE -> words.text(W.audit_job_state)
+    AuditAction.JOB_DELETED -> words.text(W.audit_job_deleted)
     AuditAction.BARCODES_GIVEN -> words.text(W.audit_barcodes_given)
     AuditAction.DOC_DESIGN -> words.text(W.audit_doc_design)
     AuditAction.SCHEME_CLAIMED -> words.text(W.audit_scheme_claimed)

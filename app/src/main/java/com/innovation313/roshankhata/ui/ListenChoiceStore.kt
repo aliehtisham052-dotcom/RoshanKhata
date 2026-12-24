@@ -5,15 +5,14 @@ import android.content.Context
 /**
  * What this phone remembers about where speech is understood (25 Nov 2026, D10): a [ListenChoice.Mode] in the sheet's
  * own preferences ("hudhud"), on this phone only — never in the book, a backup or a sync. The 16 Nov switch's key
- * ("listen_local_only") is kept in step (true for the phone, false for a yes) so [HudhudPrefs.listenOnPhoneOnly] still
- * says the truth for what was chosen; an undecided phone has no such key and is read as undecided here
+ * ("listen_local_only") is kept in step (true for the phone, false for a yes), so an older version put back reads what was chosen; an undecided phone has no such key and is read as undecided here
  * ([ListenChoice.fromStored]).
  */
 object ListenChoiceStore {
 
     private const val PREFS = "hudhud"
     private const val KEY_MODE = "listen_mode"
-    // The same key HudhudPrefs writes for its switch.
+    // The key the 16 Nov switch was kept under.
     private const val KEY_LEGACY = "listen_local_only"
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

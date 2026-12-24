@@ -16,7 +16,7 @@ object HudhudFeet {
     }
 
     /** His two feet, left to right. */
-    val BOTH = listOf(Foot(193f, 238f, 499f), Foot(250f, 321f, 492f))
+    val BOTH = listOf(Foot(201f, 242f, 499f), Foot(253f, 320f, 492f))
 
     /** A drawing standing in the middle of a box [width] by [height] (fitCenter): one of its px, and its left and top edges, there. */
     class Fit(width: Float, height: Float) {

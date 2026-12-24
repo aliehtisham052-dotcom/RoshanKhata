@@ -30,6 +30,10 @@
         android:title="@string/set_credit_limit"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_price_list"
+        android:title="@string/party_price_list"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_select_entries"
         android:title="@string/select_entries_to_delete"
         app:showAsAction="never" />

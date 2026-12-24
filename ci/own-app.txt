@@ -1,0 +1,2 @@
+*.JobsOnPhoneTest
+*.ViewerDaoTest

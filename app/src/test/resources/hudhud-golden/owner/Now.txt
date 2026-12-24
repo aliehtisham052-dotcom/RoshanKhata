@@ -14,7 +14,7 @@ ask: Now(ask=Count(thing=CUSTOMERS, window=null))
 === Now(ask=Figure(kind=TO_GET))
 mood: CALM
 label: Total I have to get
-figure: Rs 20,000
+figure: Rs 20,000
 line: I can't give this for that span. Here is how it stands today.
 open: KhataActivity
 money: true

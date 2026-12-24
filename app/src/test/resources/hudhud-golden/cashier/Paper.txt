@@ -43,9 +43,10 @@ line: Date: <date>
 line: Added on: <date>
 line: Phone number: 0300 1234567
 line: Items
-line: 1 bag — DAP × Rs 9,000
+line: 1 bag — DAP × Rs 9,000
+line: Total: Rs 9,000
 open: InvoicesActivity
-speech: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. 1 bag — DAP times Rs 9,000.
+speech: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. 1 bag — DAP times Rs 9,000. Total: Rs 9,000.
 speechHidden: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. [an amount left out]
 ask: Paper(of=INVOICE, ids=[])
 secret: INV-000001
@@ -109,9 +110,10 @@ line: Date: <date>
 line: Added on: <date>
 line: Phone number: 0300 1234567
 line: Items
-line: 1 bag — DAP × Rs 9,000
+line: 1 bag — DAP × Rs 9,000
+line: Total: Rs 9,000
 open: InvoicesActivity
-speech: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. 1 bag — DAP times Rs 9,000.
+speech: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. 1 bag — DAP times Rs 9,000. Total: Rs 9,000.
 speechHidden: Last invoice, Ali Raza: It's on the screen. Invoice number: It's on the screen. Date: <date>. Added on: <date>. Phone number: It's on the screen. Items. [an amount left out]
 ask: Paper(of=INVOICE, ids=[1])
 secret: INV-000001

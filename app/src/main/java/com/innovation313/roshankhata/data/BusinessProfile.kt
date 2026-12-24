@@ -36,6 +36,7 @@ object BusinessProfile {
     private const val KEY_STRN = "strn_ntn"
     private const val KEY_CURRENCY = "currency"
     private const val KEY_TRADE = "trade"
+    private const val KEY_TOOLS = "shop_tools_known"
     private const val KEY_TRADE_OTHER_NAME = "trade_other_name"
     private const val KEY_TRADE_OTHER_ITEMS = "trade_other_items"
     private const val KEY_QR_SAVED = "payment_qr_saved"
@@ -387,6 +388,23 @@ object BusinessProfile {
     /** The stored trade name, or null when never chosen (= [Trade.DEFAULT]). */
     fun trade(context: Context): String? =
         prefs(context).getString(KEY_TRADE, null)?.takeIf { it.isNotBlank() }
+
+    /**
+     * The trades' tools as the book last said them ([ShopTools], schema 47), so Home draws its tiles without waiting for the book;
+     * a shop that was never asked goes by its trade. [refreshTools] asks the book again and says whether they changed.
+     */
+    fun tools(context: Context): Set<ShopTool> {
+        val said = prefs(context).getString(KEY_TOOLS, null) ?: return ShopTool.entries.filterTo(HashSet()) { it.suits(trade(context)) }
+        return said.split(',').mapNotNullTo(HashSet()) { k -> ShopTool.entries.firstOrNull { it.key == k } }
+    }
+
+    suspend fun refreshTools(context: Context, dao: KhataDao): Boolean {
+        val id = Businesses.active(context).id
+        val before = tools(context)
+        val now = ShopTools.of(dao, trade(context))
+        prefsOf(context, id).edit().putString(KEY_TOOLS, now.joinToString(",") { it.key }).apply()
+        return now != before
+    }
 
     fun setTrade(context: Context, trade: Trade) {
         setTradeOf(context, Businesses.active(context).id, trade)

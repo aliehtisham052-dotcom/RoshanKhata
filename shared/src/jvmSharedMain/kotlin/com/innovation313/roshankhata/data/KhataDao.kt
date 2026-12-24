@@ -54,7 +54,8 @@ interface KhataDao {
             qrToken = changed(before.qrToken, after.qrToken, now.qrToken),
             noEntryShare = changed(before.noEntryShare, after.noEntryShare, now.noEntryShare),
             harvestPromise = changed(before.harvestPromise, after.harvestPromise, now.harvestPromise),
-            note = changed(before.note, after.note, now.note)
+            note = changed(before.note, after.note, now.note),
+            priceTier = changed(before.priceTier, after.priceTier, now.priceTier)
         )
         val row = details.copy(creditLimit = changed(before.creditLimit, after.creditLimit, now.creditLimit)?.let { Money.round(it) })
         if (row != now) updateParty(row)
@@ -73,9 +74,21 @@ interface KhataDao {
      * pocket, and a scan of it should say "not found" rather than open a
      * ledger the owner chose to remove. Restore the customer from the bin and
      * the same card works again — the token survives deletion.
+     *
+     * A record merged into another is not deleted: its card opens the record he was merged into ([CardFollow], BC-2934).
      */
+    suspend fun partyByQrToken(token: String): Party? = partyByOwnQrToken(token) ?: CardFollow.find(this, token)
+
     @Query("SELECT * FROM parties WHERE qrToken = :token AND isDeleted = 0 LIMIT 1")
-    suspend fun partyByQrToken(token: String): Party?
+    suspend fun partyByOwnQrToken(token: String): Party?
+
+    /** The record a card was printed for, the bin's too ([CardFollow]). */
+    @Query("SELECT * FROM parties WHERE qrToken = :token LIMIT 1")
+    suspend fun partyByQrTokenAny(token: String): Party?
+
+    /** The record of this uid, the bin's too ([CardFollow]). */
+    @Query("SELECT * FROM parties WHERE uid = :uid LIMIT 1")
+    suspend fun partyByUidAny(uid: String): Party?
 
     /**
      * An existing customer of this name, if there is one.
@@ -128,7 +141,7 @@ interface KhataDao {
         SELECT p.id, p.name, p.phone, p.isCustomer, p.photoPath,
                COALESCE(SUM(CASE WHEN t.isGiven = 1 THEN t.amount ELSE -t.amount END), 0) AS balance,
                COALESCE(MAX(t.timestamp), 0) AS lastActivity,
-               p.creditLimit AS creditLimit
+               p.creditLimit AS creditLimit, p.priceTier AS priceTier
         FROM parties p
         LEFT JOIN transactions t
                ON t.partyId = p.id AND t.isDeleted = 0
@@ -372,6 +385,7 @@ interface KhataDao {
     @Transaction
     suspend fun restorePartyWithEntries(partyId: Long, deletedAt: Long?) {
         restoreParty(partyId)
+        CardFollow.restored(this, getParty(partyId))
         if (deletedAt != null) restoreEntriesOfParty(partyId, deletedAt)
     }
 
@@ -2664,7 +2678,8 @@ interface KhataDao {
             isActive = changed(before.isActive, after.isActive, now.isActive),
             role = changed(before.role, after.role, now.role),
             pinHash = changed(before.pinHash, after.pinHash, now.pinHash),
-            pinSalt = changed(before.pinSalt, after.pinSalt, now.pinSalt)
+            pinSalt = changed(before.pinSalt, after.pinSalt, now.pinSalt),
+            commissionPercent = changed(before.commissionPercent, after.commissionPercent, now.commissionPercent)
         )
         if (row == now) return now
         if (row.name != now.name && openShiftOf(now.name) != null) throw StaffRenameRefused()
@@ -3372,7 +3387,11 @@ interface KhataDao {
             taxRate = changed(before.taxRate, after.taxRate, now.taxRate),
             parentId = changed(before.parentId, after.parentId, now.parentId),
             variant = changed(before.variant, after.variant, now.variant),
-            otherNames = changed(before.otherNames, after.otherNames, now.otherNames)
+            otherNames = changed(before.otherNames, after.otherNames, now.otherNames),
+            isService = changed(before.isService, after.isService, now.isService),
+            wholesalePrice = changed(before.wholesalePrice, after.wholesalePrice, now.wholesalePrice),
+            dealerPrice = changed(before.dealerPrice, after.dealerPrice, now.dealerPrice),
+            warrantyMonths = changed(before.warrantyMonths, after.warrantyMonths, now.warrantyMonths)
         )
         if (row != now) {
             updateProduct(row)
@@ -3503,7 +3522,7 @@ interface KhataDao {
      */
     @Query(
         "SELECT p.id, p.name, p.phone, p.isCustomer, p.photoPath, " +
-        "0.0 AS balance, MAX(t.timestamp) AS lastActivity, p.creditLimit " +
+        "0.0 AS balance, MAX(t.timestamp) AS lastActivity, p.creditLimit, p.priceTier " +
         "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
         "JOIN parties p ON p.id = t.partyId " +
         "WHERE ei.productId = :productId AND t.isGiven = 1 AND t.entryKind != 'SUPPLIER' " +
@@ -3598,7 +3617,7 @@ interface KhataDao {
         SELECT p.id, p.name, p.phone, p.isCustomer, p.photoPath,
                COALESCE(SUM(CASE WHEN t.isGiven = 1 THEN t.amount ELSE -t.amount END), 0) AS balance,
                COALESCE(MAX(t.timestamp), 0) AS lastActivity,
-               p.creditLimit AS creditLimit
+               p.creditLimit AS creditLimit, p.priceTier AS priceTier
         FROM parties p
         LEFT JOIN transactions t
                ON t.partyId = p.id AND t.isDeleted = 0
@@ -4273,6 +4292,10 @@ interface KhataDao {
     @Query("SELECT * FROM entry_items WHERE entryId = :entryId ORDER BY lineNo ASC, id ASC")
     suspend fun itemsOfEntry(entryId: Long): List<EntryItem>
 
+    /** The "I got" entries in [from, to) that carry goods (a return, never money), in one read (R8b-20, 24 Dec 2026). */
+    @Query("SELECT DISTINCT i.entryId FROM entry_items i JOIN transactions t ON t.id = i.entryId WHERE t.isGiven = 0 AND t.timestamp >= :from AND t.timestamp < :to")
+    suspend fun gotEntriesWithGoodsBetween(from: Long, to: Long): List<Long>
+
     /**
      * What goods on an entry say of the rest of it, whichever page saves it (22 Dec 2026, RK-008; the forms' own rules, held
      * by the write): goods are never a Qarz-e-Hasna, a loan of money, and goods that came back, or went back to a supplier,
@@ -4433,7 +4456,7 @@ interface KhataDao {
         "JOIN transactions t ON t.id = ei.entryId " +
         "WHERE t.partyId = :partyId AND ei.productId = :productId AND t.isGiven = 1 " +
         "AND t.isDeleted = 0 AND ei.isBonus = 0 AND ei.rate IS NOT NULL " +
-        "AND (:rateType IS NULL OR t.rateType = :rateType) " +
+        "AND (:rateType IS NULL OR t.rateType = :rateType) AND t.timestamp < :before " +
         "ORDER BY t.timestamp DESC, t.id DESC, ei.lineNo DESC LIMIT 1"
     )
     suspend fun lastSaleRate(
@@ -4444,7 +4467,9 @@ interface KhataDao {
          * compare like with like. Null: any type (a return goes back at
          * whatever it went out at).
          */
-        rateType: String? = null
+        rateType: String? = null,
+        /** Only sales before this moment: the rate of the days asked, never of a later sale (R8c-18). */
+        before: Long = Long.MAX_VALUE
     ): LastRate?
 
     /**
@@ -4892,6 +4917,8 @@ interface KhataDao {
         reassignSchemesToParty(loserId, survivorId)
         // The page the customer was sent goes on showing his account (24 Dec 2026, BC-3488).
         CustomerLink.followMerge(this, loser.uid, survivor.uid)
+        // The card printed for him opens it too (BC-2934).
+        CardFollow.merged(this, loser, survivor)
         softDeleteParty(loserId, now)
         return true
     }
@@ -5258,19 +5285,19 @@ interface KhataDao {
         """
         SELECT s.id, s.saleNumber, s.customerName, s.timestamp, s.grandTotal, s.paidTotal, s.status,
                (SELECT COUNT(*) FROM sale_items i WHERE i.saleId = s.id AND i.isDeleted = 0) AS itemCount
-        FROM sales s WHERE s.isDeleted = 0 AND s.status = 'held' ORDER BY s.timestamp ASC
+        FROM sales s WHERE s.isDeleted = 0 AND s.status = 'held' AND s.jobState IS NULL ORDER BY s.timestamp ASC
         """
     )
     fun observeHeldSales(): Flow<List<SaleSummary>>
 
-    @Query("SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'held'")
+    @Query("SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'held' AND jobState IS NULL")
     fun observeHeldCount(): Flow<Int>
 
     @Query(
         """
         SELECT s.id, s.saleNumber, s.customerName, s.timestamp, s.grandTotal, s.paidTotal, s.status,
                (SELECT COUNT(*) FROM sale_items i WHERE i.saleId = s.id AND i.isDeleted = 0) AS itemCount
-        FROM sales s WHERE s.isDeleted = 0 AND s.status = 'held' ORDER BY s.timestamp ASC
+        FROM sales s WHERE s.isDeleted = 0 AND s.status = 'held' AND s.jobState IS NULL ORDER BY s.timestamp ASC
         """
     )
     suspend fun heldSalesOnce(): List<SaleSummary>
@@ -5343,9 +5370,16 @@ interface KhataDao {
          * (22 Oct 2026, the review: written before, they named no sale and
          * stayed when the ticket was then refused).
          */
-        notes: List<AuditLog> = emptyList()
+        notes: List<AuditLog> = emptyList(),
+        /** The numbers the book says were sold before that the owner said yes to ([Serials.AlreadySold]): the shop bought them back. */
+        soldAgain: Set<String> = emptySet()
     ): Long {
-        val lines = items.filter { !it.isDeleted }
+        // The pieces' numbers in their one spelling, as many as the pieces at most, and none twice on the ticket (schema 47).
+        val lines = items.filter { !it.isDeleted }.map { if (it.serials == null) it else it.copy(serials = Serials.kept(it.serials)) }
+        if (Serials.twice(items.filter { !it.isDeleted }.map { it.serials }) != null) throw SaleMath.Refused(SaleMath.Problem.SERIAL_TWICE)
+        for (l in lines) if (Serials.of(l.serials).size > l.quantity * Units.factor(l.productId?.let { productById(it) }.takeIf { l.serials != null }, l.unit) + 1e-9)
+            throw SaleMath.Refused(SaleMath.Problem.SERIALS_OVER)
+        Serials.standing(this, lines.flatMapTo(HashSet()) { Serials.of(it.serials) } - soldAgain)?.let { throw Serials.AlreadySold(it) }
         val totals = SaleMath.totals(lines, sale.discountAmount, sale.taxPercent, roundToWhole)
         val hasParty = sale.partyId != null
         // Not to a customer in the recycle bin (22 Oct 2026, the review): his rows would count nowhere.
@@ -5374,7 +5408,10 @@ interface KhataDao {
                 taxAmount = totals.tax, roundOff = totals.roundOff,
                 grandTotal = totals.grandTotal, paidTotal = paid,
                 ledgerEntryId = null, voidReason = null, voidedAt = null,
-                isDeleted = false, deletedAt = null, heldUid = heldFrom
+                isDeleted = false, deletedAt = null, heldUid = heldFrom,
+                // His percent as it stands today, whatever the screen held; the card's own fields stay on the card (schema 47).
+                commissionPercent = sale.soldBy?.let { Commission.kept(staffById(it)?.commissionPercent) },
+                jobState = null, jobItem = null, jobFault = null, jobPhone = null, jobDue = null, jobAdvanceId = null
             )
         )
         // Each line keeps its own tax (schema 36), worked out once, as the totals were;
@@ -5383,7 +5420,7 @@ interface KhataDao {
         val written = lines.flatMapIndexed { i, l ->
             val tax = lineTax[i].takeIf { it > 0.0 }
             val takes = batches?.getOrNull(i)
-            if (takes == null) listOf(l.copy(taxAmount = tax)) else Fefo.split(l, takes, tax)
+            if (takes == null) listOf(l.copy(taxAmount = tax)) else Serials.spread(l, Fefo.split(l, takes, tax), l.productId?.let { productById(it) }.takeIf { l.serials != null })
         }
         insertSaleItems(written.mapIndexed { i, l -> l.copy(id = 0, saleId = saleId, lineNo = i, isDeleted = false) })
 
@@ -5553,6 +5590,15 @@ interface KhataDao {
      */
     @Transaction
     suspend fun holdSale(sale: Sale, items: List<SaleItem>, dropId: Long? = null): Long {
+        // A job card opened at the counter and parked again is the card itself with its lines as they now stand (schema 47):
+        // as a new held ticket it left the job list, and the card kept lines the counter had changed.
+        dropId?.let { getSale(it) }?.takeIf { it.jobState != null && !it.isDeleted }?.let { card ->
+            // The card keeps the day it was taken in, so its warranties are counted from there, as many months as were given (BC-3840).
+            val day = DayNumber.of(sale.timestamp); val taken = DayNumber.of(card.timestamp)
+            return saveJob(card.copy(discountAmount = sale.discountAmount, taxPercent = sale.taxPercent, soldBy = sale.soldBy ?: card.soldBy,
+                partyId = sale.partyId ?: card.partyId, customerName = sale.customerName ?: card.customerName),
+                items.map { i -> i.copy(warrantyTill = i.warrantyTill?.let { DayNumber.monthsTo(day, it) }?.let { DayNumber.plusMonths(taken, it) }) })
+        }
         // Parked again from a held ticket (17 Nov 2026, L002): it keeps that ticket's name, so a sale of either is a sale
         // of both; refused when that ticket was rung up, here or on another device (a dropped one may be parked again).
         val heldFrom: String? = dropId?.let { d ->
@@ -5598,8 +5644,229 @@ interface KhataDao {
     @Query("SELECT id FROM sales WHERE heldUid = :heldUid AND status = 'done' AND isDeleted = 0 LIMIT 1")
     suspend fun doneSaleFromHeld(heldUid: String): Long?
 
-    /** A held ticket taken off the hook (rung up, or dropped): it leaves the list for good. */
-    @Query("UPDATE sales SET isDeleted = 1, deletedAt = :now WHERE id = :id AND status = 'held'")
+    // ---------- Every trade's needs (schema 47) ----------
+
+    /** The job cards, every open one before the finished ones, so none waiting is past the [limit] (BC-3846); what each came to is read beside it, never kept on it ([JobCard]). */
+    @Query(
+        """
+        SELECT s.id AS id, s.saleNumber AS number, s.partyId AS partyId, s.customerName AS customer, s.jobPhone AS phone, s.jobItem AS item,
+               s.jobFault AS fault, s.jobState AS state, s.jobDue AS due, s.timestamp AS takenAt, s.grandTotal AS total,
+               COALESCE((SELECT t.amount FROM transactions t WHERE t.id = s.jobAdvanceId AND t.isDeleted = 0), 0) AS advance,
+               b.id AS saleId, b.saleNumber AS saleNumber
+        FROM sales s LEFT JOIN sales b ON b.id = (SELECT MIN(d.id) FROM sales d WHERE d.heldUid = s.uid AND d.status = 'done' AND d.isDeleted = 0)
+        WHERE s.status = 'held' AND s.isDeleted = 0 AND s.jobState IS NOT NULL
+        ORDER BY (b.id IS NOT NULL OR s.jobState = 'closed'), s.timestamp DESC, s.id DESC LIMIT :limit
+        """
+    )
+    fun observeJobs(limit: Int = 500): Flow<List<JobRow>>
+
+    @Query("SELECT COALESCE(MAX(CAST(SUBSTR(saleNumber, 3) AS INTEGER)), 0) FROM sales WHERE saleNumber LIKE 'J-%'")
+    suspend fun highestJobNumber(): Int
+
+    /** The advance taken for a job as the khata has it now: 0 once its entry is in the bin. */
+    @Query("SELECT COALESCE((SELECT t.amount FROM transactions t JOIN sales s ON s.jobAdvanceId = t.id WHERE s.id = :jobId AND t.isDeleted = 0), 0)")
+    suspend fun jobAdvance(jobId: Long): Double
+
+    @Update
+    suspend fun updateSaleItems(items: List<SaleItem>)
+
+    /**
+     * A job card written, new ([Sale.id] 0) or corrected, with its lines set beside the ones saved ([JobCard.match]). [advance] is money taken
+     * now, by [method]: a khata "I got" of the customer, once on a card; a card whose advance stands keeps its customer. A name typed with
+     * an advance becomes a customer (the one on that phone number, if there is one). Returns the card's id.
+     *
+     * [opened]: the card as the form opened with it. Only what the form changed is written, onto the card as it stands ([editParty]'s rule):
+     * a part, a step or a day the other device wrote while the form was open stays (BC-3845). Null: the card becomes what is given.
+     */
+    @Transaction
+    suspend fun saveJob(given: Sale, lineItems: List<SaleItem>, advance: Double = 0.0, method: String = PaymentMethod.CASH, now: Long = System.currentTimeMillis(),
+                        opened: SaleWithLines? = null): Long {
+        val was = if (given.id == 0L) null else openJob(given.id)
+        fun text(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
+        val job = if (was == null || opened == null) given else opened.sale.let { o ->
+            val moved = o.partyId != given.partyId || text(o.customerName) != text(given.customerName)
+            given.copy(
+                partyId = if (moved) given.partyId else was.partyId, customerName = if (moved) given.customerName else was.customerName,
+                note = changed(text(o.note), text(given.note), was.note), discountAmount = changed(o.discountAmount, given.discountAmount, was.discountAmount),
+                taxPercent = changed(o.taxPercent, given.taxPercent, was.taxPercent), soldBy = changed(o.soldBy, given.soldBy, was.soldBy),
+                jobState = changed(o.jobState, given.jobState, was.jobState), jobItem = changed(text(o.jobItem), text(given.jobItem), was.jobItem),
+                jobFault = changed(text(o.jobFault), text(given.jobFault), was.jobFault), jobPhone = changed(text(o.jobPhone), text(given.jobPhone), was.jobPhone),
+                jobDue = changed(o.jobDue, given.jobDue, was.jobDue)
+            )
+        }
+        val items = if (was == null || opened == null) lineItems else JobCard.over(opened.items, lineItems, saleItems(was.id))
+        val item = job.jobItem?.trim()?.takeIf { it.isNotEmpty() } ?: throw JobCard.Refused(JobCard.Problem.NO_ITEM)
+        val lines = items.filter { !it.isDeleted && it.itemName.isNotBlank() }.map { it.copy(itemName = it.itemName.trim(), serials = Serials.kept(it.serials)) }
+        if (lines.any { !it.quantity.isFinite() || it.quantity <= 0.0 || !it.rate.isFinite() || it.rate < 0.0 }) throw JobCard.Refused(JobCard.Problem.BAD_LINE)
+        if (!advance.isFinite() || advance < 0.0 || method !in PaymentMethod.ALL) throw JobCard.Refused(JobCard.Problem.BAD_ADVANCE)
+        val phone = job.jobPhone?.trim()?.takeIf { it.isNotEmpty() }
+        val paidBefore = was?.let { jobAdvance(it.id) } ?: 0.0
+        // One advance on a card: more money for the same work is an ordinary payment on the customer's account.
+        if (Money.isPositive(advance) && Money.isPositive(paidBefore)) throw JobCard.Refused(JobCard.Problem.BAD_ADVANCE)
+        var partyId = if (was != null && Money.isPositive(paidBefore)) was.partyId else job.partyId
+        var name = job.customerName?.trim()?.takeIf { it.isNotEmpty() }
+        if (partyId == null && name == null) throw JobCard.Refused(JobCard.Problem.NO_CUSTOMER)
+        if (partyId == null && Money.isPositive(advance)) {
+            val known = if (phone != null) findPartyByPhone(phone) else findPartyByName(name!!)
+            partyId = known?.takeIf { it.isCustomer }?.id ?: insertPartyAudited(Party(name = name!!, phone = phone))
+        }
+        partyId?.let { id ->
+            // Said in words: "not saved" alone left the shop pressing Save on a card whose customer is in the bin (BC-3847).
+            val him = getParty(id)?.takeIf { !it.isDeleted } ?: throw CounterRefused(CounterRefused.Why.CUSTOMER_BINNED, "job refused: the customer is in the recycle bin")
+            name = him.name
+        }
+        val totals = SaleMath.totals(lines, job.discountAmount, job.taxPercent)
+        val advanceId = if (!Money.isPositive(advance)) was?.jobAdvanceId else insertEntryNumbered(
+            LedgerEntry(partyId = partyId!!, amount = LineMath.round(advance), isGiven = false, entryNumber = "", note = item,
+                timestamp = now, paymentMethod = method, createdBy = Access.userName)
+        )
+        val row = (was ?: job).copy(
+            partyId = partyId, customerName = name, note = job.note?.trim()?.takeIf { it.isNotEmpty() },
+            subtotal = totals.subtotal, discountAmount = totals.discount, taxPercent = job.taxPercent, taxAmount = totals.tax, roundOff = 0.0,
+            grandTotal = totals.grandTotal, paidTotal = 0.0, soldBy = job.soldBy, commissionPercent = null,
+            jobState = job.jobState?.takeIf { it in JobCard.STATES } ?: JobCard.RECEIVED, jobItem = item,
+            jobFault = job.jobFault?.trim()?.takeIf { it.isNotEmpty() }, jobPhone = phone, jobDue = job.jobDue, jobAdvanceId = advanceId
+        )
+        val id = if (was != null) { updateSale(row); was.id } else insertSale(
+            row.copy(id = 0, saleNumber = JobCard.number(highestJobNumber()), status = SaleStatus.HELD, timestamp = now, createdBy = Access.userName,
+                ledgerEntryId = null, invoiceId = null, voidReason = null, voidedAt = null, isDeleted = false, deletedAt = null, heldUid = null)
+        )
+        val (changed, added, gone) = JobCard.match(saleItems(id), lines)
+        updateSaleItems(changed + gone.map { it.copy(isDeleted = true) })
+        insertSaleItems(added.map { it.copy(saleId = id, uid = Uid.next()) })
+        log(AuditAction.JOB_SAVED, Access.userName, "sales", id, getSale(id)!!.saleNumber + " " + item + (if (Money.isPositive(advance)) " " + auditAmount(advance) else ""))
+        if (was != null && was.jobState != row.jobState) log(AuditAction.JOB_STATE, Access.userName, "sales", id, was.saleNumber + " " + row.jobState)
+        return id
+    }
+
+    /** The card [id] while it may still be changed; refused when it is gone, no card, or its bill stands. */
+    suspend fun openJob(id: Long): Sale {
+        val s = getSale(id)?.takeIf { !it.isDeleted && it.status == SaleStatus.HELD && it.jobState != null } ?: throw JobCard.Refused(JobCard.Problem.GONE)
+        if (s.uid != null && doneSaleFromHeld(s.uid) != null) throw JobCard.Refused(JobCard.Problem.BILLED)
+        return s
+    }
+
+    /** A card taken off the list: VOID's right or a PIN. Its advance stays on the customer's account, as money taken. */
+    @Transaction
+    suspend fun deleteJob(id: Long, allowedBy: String? = null, now: Long = System.currentTimeMillis()) {
+        Access.requireAllowed(Access.Permission.VOID, allowedBy)
+        val s = openJob(id)
+        updateSale(s.copy(isDeleted = true, deletedAt = now))
+        log(AuditAction.JOB_DELETED, Access.userName, "sales", id, s.saleNumber + " " + s.jobItem.orEmpty() + Access.allowedNote(allowedBy))
+    }
+
+    /** The lines of done tickets that hold [part] of a piece's number, newest first ([Serials.find] reads them exactly). */
+    @Query(
+        """
+        SELECT i.id AS saleItemId, s.id AS saleId, s.saleNumber AS saleNumber, s.timestamp AS timestamp, s.partyId AS partyId, s.customerName AS customer,
+               (SELECT p.phone FROM parties p WHERE p.id = s.partyId) AS phone, i.itemName AS itemName, i.rate AS rate, i.serials AS serials, i.warrantyTill AS warrantyTill
+        FROM sale_items i JOIN sales s ON s.id = i.saleId
+        WHERE i.serials IS NOT NULL AND i.serials LIKE '%' || :part || '%' AND i.isDeleted = 0 AND s.isDeleted = 0 AND s.status = 'done'
+        ORDER BY s.timestamp DESC, i.id DESC LIMIT :limit
+        """
+    )
+    suspend fun soldSerialLines(part: String, limit: Int = 200): List<SerialLine>
+
+    @Query(
+        """
+        SELECT i.saleItemId AS saleItemId, r.returnNumber AS returnNumber, r.timestamp AS timestamp, i.serials AS serials
+        FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId
+        WHERE i.serials IS NOT NULL AND i.serials LIKE '%' || :part || '%' AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'
+        ORDER BY r.timestamp DESC
+        """
+    )
+    suspend fun returnedSerialLines(part: String): List<SerialBack>
+
+    /** The numbers of one sold line already back on posted returns. */
+    @Query(
+        "SELECT i.serials FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId " +
+            "WHERE i.saleItemId = :saleItemId AND i.serials IS NOT NULL AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'"
+    )
+    suspend fun serialsBackOf(saleItemId: Long): List<String>
+
+    /** How much of one sold line is back on posted returns. */
+    @Query(
+        "SELECT COALESCE(SUM(i.quantity), 0) FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId " +
+            "WHERE i.saleItemId = :saleItemId AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'"
+    )
+    suspend fun returnedOfLine(saleItemId: Long): Double
+
+    /** The done tickets of [from, to) a worker earns on ([Commission]); a customer in the bin counts nowhere, as in [countedSalesBetween]. */
+    @Query(
+        """
+        SELECT s.soldBy AS staffId, s.commissionPercent AS percent, s.subtotal AS subtotal, s.discountAmount AS discount, s.grandTotal AS grandTotal
+        FROM sales s WHERE s.soldBy IS NOT NULL AND s.commissionPercent > 0 AND s.status = 'done' AND s.isDeleted = 0
+          AND s.timestamp >= :from AND s.timestamp < :to
+          AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        """
+    )
+    suspend fun commissionTickets(from: Long, to: Long): List<Commission.Ticket>
+
+    /** What came back in [from, to) off tickets a worker earned on, whenever they were sold, each with what had come back before it. */
+    @Query(
+        """
+        SELECT s.soldBy AS staffId, s.commissionPercent AS percent, s.subtotal AS subtotal, s.discountAmount AS discount, s.grandTotal AS grandTotal, r.total AS back,
+               COALESCE((SELECT SUM(e.total) FROM sale_returns e WHERE e.saleId = s.id AND e.status = 'done' AND e.isDeleted = 0
+                         AND (e.timestamp < r.timestamp OR (e.timestamp = r.timestamp AND e.id < r.id))), 0) AS earlier
+        FROM sale_returns r JOIN sales s ON s.id = r.saleId
+        WHERE s.soldBy IS NOT NULL AND s.commissionPercent > 0 AND s.status = 'done' AND s.isDeleted = 0 AND r.status = 'done' AND r.isDeleted = 0
+          AND r.timestamp >= :from AND r.timestamp < :to
+          AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        """
+    )
+    suspend fun commissionBacks(from: Long, to: Long): List<Commission.Back>
+
+    /** Again whenever a ticket or a return is written: the pay page's commission follows the counter. */
+    @Query("SELECT (SELECT COUNT(*) FROM sales) + (SELECT COUNT(*) FROM sale_returns)")
+    fun observeCommissionSources(): Flow<Long>
+
+    /** Who may be chosen as the seller of a ticket: the names of those who work here, nothing of their pay. */
+    @Query("SELECT id, uid, name FROM staff WHERE isActive = 1 ORDER BY name COLLATE NOCASE")
+    suspend fun sellersOnce(): List<StaffName>
+
+    /** Which of the trades' tools this book already uses ([ShopTools]). */
+    @Query(
+        """
+        SELECT EXISTS(SELECT 1 FROM products WHERE isDeleted = 0 AND isService = 1) AS services,
+               EXISTS(SELECT 1 FROM sales WHERE isDeleted = 0 AND jobState IS NOT NULL) AS jobs,
+               EXISTS(SELECT 1 FROM sale_items WHERE serials IS NOT NULL) AS serials,
+               EXISTS(SELECT 1 FROM parties WHERE isDeleted = 0 AND priceTier IS NOT NULL) OR
+                 EXISTS(SELECT 1 FROM products WHERE isDeleted = 0 AND (wholesalePrice IS NOT NULL OR dealerPrice IS NOT NULL)) AS tiers,
+               EXISTS(SELECT 1 FROM products WHERE isDeleted = 0 AND parentId IS NOT NULL) AS variants,
+               EXISTS(SELECT 1 FROM staff WHERE isActive = 1 AND commissionPercent > 0) AS commission
+        """
+    )
+    suspend fun toolsUsed(): ToolsUsed
+
+    /** Again whenever what [toolsUsed] and the owner's switches are read from may have changed; the figure itself says nothing. */
+    @Query("SELECT (SELECT COUNT(*) FROM book_settings) + (SELECT COUNT(*) FROM products) + (SELECT COUNT(*) FROM staff) + (SELECT COUNT(*) FROM parties)")
+    fun observeToolSources(): Flow<Long>
+
+    /**
+     * An item's sizes and colours written at once ([VariantMaker]); one whose name the book has already is passed over and named.
+     * EDIT_BOOK's right or a PIN. Returns how many were made, and the names left out.
+     */
+    @Transaction
+    suspend fun addVariants(parentId: Long, labels: List<String>, allowedBy: String? = null): Pair<Int, List<String>> {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
+        val parent = productById(parentId)?.takeIf { !it.isDeleted } ?: return 0 to emptyList()
+        // A size of a size hangs under the main item, as the lists group them.
+        val main = parent.parentId?.let { productById(it) }?.takeIf { !it.isDeleted } ?: parent
+        var made = 0
+        val left = ArrayList<String>()
+        for (p in VariantMaker.of(main, labels.take(VariantMaker.MAX))) when (val r = addProduct(p, allowedBy)) {
+            is ProductAdd.Added -> made++
+            is ProductAdd.NameTaken -> left += r.name
+            is ProductAdd.BarcodeTaken -> left += p.name
+        }
+        return made to left
+    }
+
+    /**
+     * A held ticket taken off the hook (rung up, or dropped): it leaves the list for good. A job card stays where it is: the
+     * ticket made from it is what says it is billed, and a void opens it again ([JobCard], schema 47).
+     */
+    @Query("UPDATE sales SET isDeleted = 1, deletedAt = :now WHERE id = :id AND status = 'held' AND jobState IS NULL")
     suspend fun dropHeldSale(id: Long, now: Long = System.currentTimeMillis())
 
     /**
@@ -5609,7 +5876,7 @@ interface KhataDao {
     @Transaction
     suspend fun dropHeldSaleAudited(id: Long, allowedBy: String? = null): Boolean {
         Access.requireAllowed(Access.Permission.VOID, allowedBy)
-        val s = getSale(id)?.takeIf { !it.isDeleted && it.status == SaleStatus.HELD } ?: return false
+        val s = getSale(id)?.takeIf { !it.isDeleted && it.status == SaleStatus.HELD && it.jobState == null } ?: return false
         dropHeldSale(id)
         log(AuditAction.HELD_DROPPED, Access.userName, "sales", id, listOfNotNull(s.customerName?.takeIf { it.isNotBlank() }, auditAmount(s.grandTotal)).joinToString(" \u00b7 ") + Access.allowedNote(allowedBy))
         return true
@@ -5904,7 +6171,7 @@ interface KhataDao {
                 val sold = l.saleItemId?.let { byId[it] }
                     ?: throw CounterRefused(CounterRefused.Why.NOT_THIS_TICKET, "return refused: a line that is not the ticket's")
                 l.copy(rate = ReturnMath.paidRate(ticket, sold), unit = sold.unit, productId = sold.productId,
-                    billItemId = sold.billItemId, itemName = sold.itemName)
+                    billItemId = sold.billItemId, itemName = sold.itemName, serials = Serials.back(this, sold, l))
             }
         }
         val hasParty = ret.partyId != null
