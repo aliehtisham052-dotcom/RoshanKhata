@@ -394,7 +394,7 @@ object HudhudReply {
         return plan.copy(tails = plan.tails + Line(W.hudhud_chat_thanks))
     }
 
-    /** S7: misses in a row before this one that turn a fourth "not understood" into the manual route (the third miss). */
+    /** S7: misses in a row before this one that turn the next "not understood", the third in a row, into the manual route. */
     const val MISSES_TO_MANUAL = 2
 
     /**

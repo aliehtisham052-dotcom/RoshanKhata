@@ -1328,6 +1328,10 @@ object VoiceEntry {
         "محمد", "دین", "بخش", "داد", "मुहम्मद", "मोहम्मद", "मुहमद", "दीन", "बख्श"
     ).map { nfc(it) }.toSet()
 
+    /** [bestCandidate] with no language told. */
+    fun bestCandidate(candidates: List<String>, knownNames: List<String>, nameScore: (List<String>) -> Double): Int =
+        bestCandidate(candidates, knownNames, null, nameScore)
+
     /**
      * Which of the recogniser's answers to act on, by index.
      *
@@ -1361,7 +1365,7 @@ object VoiceEntry {
         candidates: List<String>,
         knownNames: List<String>,
         /** The microphone's language: a Persian or Indonesian sum in words is read only in its own (R8c-07). */
-        language: String? = null,
+        language: String?,
         nameScore: (List<String>) -> Double
     ): Int {
         if (candidates.size < 2) return 0

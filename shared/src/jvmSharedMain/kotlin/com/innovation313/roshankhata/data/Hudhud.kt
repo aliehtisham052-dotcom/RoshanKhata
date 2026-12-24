@@ -11017,10 +11017,6 @@ object Hudhud {
         "de", "dekar", "deke", "دے", "دیکر", "دےکر", "दे", "देकर").map { norm(it) }.toSet() }
     private val SHAPE_TAKE_V by lazy { listOf("le", "lekar", "leke", "لے", "لیکر", "لےکر", "ले", "लेकर").map { norm(it) }.toSet() }
     private val SHAPE_CAME by lazy { listOf("aaya", "aya", "aai", "aayi", "aaye", "آیا", "آئی", "آئے", "आया", "आई", "आए").map { norm(it) }.toSet() }
-    private val SHAPE_GAVE_CAME by lazy { listOf("de aaya", "de aya", "de ke aaya", "de kar aaya", "dekar aaya", "deke aaya", "de aai", "de aayi",
-        "دے آیا", "دے کے آیا", "دے کر آیا", "دیکر آیا", "दे आया", "दे के आया", "दे कर आया", "देकर आया") }
-    private val SHAPE_TOOK_CAME by lazy { listOf("le aaya", "le aya", "le ke aaya", "le kar aaya", "lekar aaya", "le aayi", "لے آیا", "لے کے آیا",
-        "لے کر آیا", "لیکر آیا", "ले आया", "ले के आया", "ले कर आया", "लेकर आया") }
     private val SHAPE_HOUSE by lazy { listOf("ke ghar", "کے گھر", "के घर") }
     private val SHAPE_SENT by lazy { listOf("bheje", "bheja", "bhejay", "bhijwaye", "bhijwaya", "بھیجے", "بھیجا", "بھجوائے", "भेजे", "भेजा", "भिजवाए").map { norm(it) }.toSet() }
     private val SHAPE_INTO_KHATA by lazy { listOf("ke khate mein", "ke khate me", "ke khaate mein", "ke khata mein", "کے کھاتے میں", "के खाते में") }

@@ -52,7 +52,7 @@ object HudhudAct {
 
     private fun social(a: Hudhud.Ask): Boolean = a is Hudhud.Ask.Chat || a == Hudhud.Ask.Hello || a == Hudhud.Ask.Salaam
 
-    /** A request to do something: one of his acts, a change of the look or his voice, an entry or entries said as a fact. */
+    /** A request to do something: one of his acts, a change of the look, an entry or entries said as a fact. */
     private fun request(a: Hudhud.Ask): Boolean =
         a is Hudhud.Ask.Act || a is Hudhud.Ask.Look || a is Hudhud.Ask.Entry || a is Hudhud.Ask.Entries || a is Hudhud.Ask.Remove
 
