@@ -1563,7 +1563,7 @@ object BackupCodec {
         isReceived = o.getBoolean("isReceived"),
         chequeNumber = o.optNullableString("chequeNumber"),
         bankName = o.optNullableString("bankName"),
-        dueDate = o.getLong("dueDate"),
+        dueDate = DueDays.here("cheques", o.getLong("dueDate")),
         status = o.optInt("status", ChequeStatus.PENDING),
         settledAt = o.optNullableLong("settledAt"),
         ledgerEntryId = o.optNullableLong("ledgerEntryId"),
@@ -1640,7 +1640,7 @@ object BackupCodec {
         totalAmount = o.real("totalAmount"),
         installmentAmount = o.optNullableDouble("installmentAmount"),
         note = o.optNullableString("note"),
-        nextDueDate = o.optNullableLong("nextDueDate"),
+        nextDueDate = o.optNullableLong("nextDueDate")?.let { DueDays.here("payment_plans", it) },
         createdAt = o.optLong("createdAt", System.currentTimeMillis()),
         isClosed = o.optBoolean("isClosed", false),
         closedAt = o.optNullableLong("closedAt"),
@@ -1694,7 +1694,7 @@ object BackupCodec {
         billNumber = o.optNullableString("billNumber"),
         totalAmount = o.real("totalAmount"),
         billDate = o.optLong("billDate", System.currentTimeMillis()),
-        dueDate = o.optNullableLong("dueDate"),
+        dueDate = o.optNullableLong("dueDate")?.let { DueDays.here("supplier_bills", it) },
         ledgerEntryId = o.optNullableLong("ledgerEntryId"),
         isPaidInFull = o.optBoolean("isPaidInFull", false),
         note = o.optNullableString("note"),
@@ -1727,7 +1727,7 @@ object BackupCodec {
         billId = o.getLong("billId"),
         productName = o.optString("productName", ""),
         batchNumber = o.optNullableString("batchNumber"),
-        expiryDate = o.optNullableLong("expiryDate"),
+        expiryDate = o.optNullableLong("expiryDate")?.let { DueDays.here("bill_items", it) },
         quantity = o.real("quantity", 0.0),
         unit = o.optNullableString("unit"),
         rate = o.optNullableDouble("rate"),
@@ -1851,7 +1851,7 @@ object BackupCodec {
         customerName = o.optString("customerName", ""),
         customerPhone = o.optNullableString("customerPhone"),
         invoiceDate = o.optLong("invoiceDate", System.currentTimeMillis()),
-        dueDate = o.optNullableLong("dueDate"),
+        dueDate = o.optNullableLong("dueDate")?.let { DueDays.here("invoices", it) },
         taxPercent = o.optNullableDouble("taxPercent"),
         discountPercent = o.optNullableDouble("discountPercent"),
         // Absent from every backup made before v31: reads as null, a percent discount.
@@ -1882,6 +1882,8 @@ object BackupCodec {
         put("unit", i.unit ?: JSONObject.NULL)
         put("rate", i.rate)
         put("isDeleted", i.isDeleted)
+        // Schema 47, no new format: an older version passes over it.
+        put("batchNumber", i.batchNumber ?: JSONObject.NULL)
     }
 
     private fun jsonToInvoiceItem(o: JSONObject) = InvoiceItem(
@@ -1892,7 +1894,8 @@ object BackupCodec {
         quantity = o.real("quantity", 0.0),
         unit = o.optNullableString("unit"),
         rate = o.real("rate", 0.0),
-        isDeleted = o.optBoolean("isDeleted", false)
+        isDeleted = o.optBoolean("isDeleted", false),
+        batchNumber = o.optNullableString("batchNumber")
     )
 
     private fun dismissedDuplicateToJson(d: DismissedDuplicate) = JSONObject().apply {

@@ -1,0 +1,531 @@
+# First stage ("what kind of utterance is this"), training patterns, Roman Urdu. Written fresh for wp32 on 23 Dec 2026 (Claude text, INPUT of a
+# classifier over fixed meanings only; docs/evidence-anthropic-fin-chat-02dec2026.md). [a|b] = one of; [|a] = optional; {N} name {I} item {A} amount
+# {D} days {C} calling. Never a sentence of an exam, of the owner's own set or of a real shop.
+@social.greet
+[salam|salaam|assalam o alaikum|aslam alaikum|slam] [|{C}|ji|sab ko]
+[hello|helo|hi|hey|adaab] [|{C}|ji]
+[subah bakhair|shab bakhair|sham bakhair|good morning|good evening] [|{C}]
+walaikum assalam [|{C}]
+lo {C} hum phir aa gaye
+main aa gaya [|{C}] [|dobara]
+@social.wellbeing
+{C} [kya|kia] [haal|hal|haal chaal] [hai|he|hain|h]
+[kya|kia] [haal|hal] [hai|he|hain] [|aap ka|tumhara|tera|{C}]
+[aur|hor] [|{C}] [sunao|suna|sunaen|sunain] [|kya haal hai|kaise ho|kya chal raha hai|sab theek]
+[aur|hor] {C} ki haal [|chaal|ay|ae]
+ki haal [ay|ae|hai|ne] [|{C}|tuhada|sajna]
+{C} [kaise|kese|kesay] [ho|hain|hein] [|aaj|aaj kal]
+[kaise|kese] [ho|hain] [|{C}|janab] 
+[sab|sub] [theek|khairiyat|khair|set] [hai|he|to hai] [|na|{C}|udhar]
+[tabiyat|sehat|mizaj] [kaisi|kaise] [hai|hain|he] [|{C}|ab]
+[kya|kia] chal raha [hai|he] [|{C}|aaj kal|udhar]
+kya ho raha hai [|{C}|udhar]
+[din|aaj ka din] kaisa [guzra|guzar raha hai|ja raha hai] [|tumhara|aap ka|{C}]
+[theek|thek] [ho|thak ho] [|{C}|na]
+[ghar|bachay] [mein sab|sab] theek
+@social.low
+{C} [aaj|] [|bohat|boht|bahut] [thak|thakk] [gaya|gayi] [|hoon|hun|yar]
+[thakan|thakawat] [ho gayi|ho rahi|bohat] [hai|he] [|{C}]
+[aaj|] [dil|man|jee|mood] [nahi|nahin|ni] [lag raha|lagta|kar raha|hai] [|{C}|kaam mein|kisi cheez mein]
+[dil|man] [bohat|boht|] [udaas|bojhal|pareshan|kharab|bhaari|toota hua] [hai|he|sa hai] [|{C}|aaj]
+[main|mein|] [bohat|boht|] [pareshan|udaas|akela|bezaar|mayoos|dukhi] [hoon|hun|sa hoon] [|{C}|aaj kal]
+[bohat|] [tension|pareshani|fikar|stress] [hai|chal rahi hai|ho rahi hai] [|{C}|aaj kal]
+[bore|bezaar|tang] [ho raha|ho rahi|ho gaya|aa gaya] [hoon|hun] [|{C}|is kaam se|zindagi se]
+[raat|kal raat] [|bhar|ko] neend nahi [aayi|aati] [|{C}]
+[neend|susti] aa rahi hai [|{C}|bohat]
+[sar|pait|kamar|jism] mein dard [hai|ho raha hai] [|{C}|bohat]
+[bukhar|zukam|khansi] [hai|ho gaya hai] [|{C}|do din se|mujhe]
+[tabiyat|sehat] [theek|sahi] nahi [hai|lag rahi] [|{C}|aaj meri]
+[ghar|biwi|bhai|abba] [se|ki wajah se] [jhagra ho gaya|pareshan hoon|naraz hoon]
+[kuch|koi cheez] [bhi|] [acha|theek] nahi lag raha [|{C}|aaj]
+[rona|ghussa] aa raha hai [|{C}|bohat]
+[aaj|] kaam bilkul [mand|thanda|dheela] hai dil [udaas|kharab] ho gaya
+[aaj|] koi gahak nahi aaya [udaas|bezaar|mayoos] [baitha hoon|hoon]
+[zindagi|halaat] [bohat|] [mushkil|kharab|tang] [ho gayi hai|hain|hai] [|{C}]
+[himmat|hosla] [toot|jawab de] [gayi|gaya|rahi] hai
+[kya karun|kya batun] {C} [bura|ajeeb|kharab] [haal|din|waqt] hai
+@social.glad
+[aaj|] [main|mein|] [bohat|boht|] [khush|mast|relax|sukoon mein] [hoon|hun] [|{C}|aaj]
+[dil|mood] [bohat|] [khush|acha|garden garden] [hai|ho gaya] [|{C}|aaj]
+[maza|mazaa] aa gaya [|{C}|aaj|yar]
+[aaj|] [kaam|dukandari|dhanda] [zabardast|acha|khoob] chala [|{C}|shukar hai|maza aa gaya]
+[beta|beti] [hua|hui] hai [|{C}|ghar mein|mubarak do]
+[shaadi|mangni|walima] [hai|ho gayi] [meri|bhai ki|bete ki] [|{C}|agle hafte]
+allah ka [shukar|shukr] hai [sab|] [theek|acha|behtar] hai
+[main|] [bilkul|] [theek|fit|badiya|behtar] [hoon|hun] [|{C}|allah ka shukar hai|tum sunao]
+@social.thanks
+[shukriya|shukria|bohat shukriya|meharbani|thanks|thank you|thnx] [|{C}|aap ka|tumhara|ji]
+[jazak allah|jazakallah|allah khush rakhe] [|{C}|khair]
+[bari|bohat] meharbani [|{C}|aap ki]
+[madad|batane] ka shukriya [|{C}]
+@social.praise
+[wah|waah|kya baat hai|shabash|zabardast|kamal] [|{C}|wah|hai|kar diya]
+[tum|tu|aap] [bohat|bara|bare|kitne] [ache|acha|samajhdar|kamal|hoshyar|zabardast|pyare] [ho|hai|hain] [|{C}]
+[tumhara|aap ka|tera] [kaam|jawab|andaz] [acha|zabardast|lajawab|pasand aaya] [|hai|laga]
+[maan gaye|mashallah] [|{C}|tumhein|kya dimagh hai]
+dil jeet liya [|{C}|tum ne]
+@social.scold
+[tum|tu|aap] [bilkul|] [bekaar|pagal|ullu|gadhe|nalaiq|fazool|bewaqoof|jahil] [ho|hai] [|{C}|kya]
+[kya|ye kya] [bakwas|fazool baat|batameezi] [hai|kar rahe ho|laga rakhi hai] [|{C}]
+[dimagh|sar] [kharab|kha liya|mat khao] [|{C}|mera|kar diya]
+[kuch|kabhi] [samajh|akal] [nahi aati|hai|nahi hai] tum [mein|ko]
+[chup|khamosh] [karo|ho jao|kar] [|{C}|bas]
+[kisi|] kaam ke nahi ho [|{C}|tum]
+[ghalat|galat] [bata|bol|samajh] [rahe|diya|gaye] [ho|hai|tum ne] [|{C}|phir]
+[tang|tangg] [kar diya|mat karo] [|{C}|tum ne|mujhe]
+@social.sorry
+[maaf|maf] [karna|karo|kar do|kijiye] [|{C}|yar|mujhe]
+[sorry|soory] [|{C}|galti ho gayi|meri ghalti thi]
+[ghussa|naraz] [mat|na] [ho|hona|karo] [|{C}]
+[ghussay|gusse] mein [keh diya|bol diya] [tha|maaf karna] [|{C}]
+@social.bye
+[allah hafiz|khuda hafiz|bye|bye bye|phir milte hain|chalta hoon|rab rakha] [|{C}|kal milte hain|ab]
+[acha|theek hai] [ab|] [chalta|jata|sota] hoon [|{C}|baad mein baat karte hain]
+[kal|baad mein] [milte|baat karte] hain [|{C}|inshallah]
+[dukan|] band kar raha hoon [kal milte hain|allah hafiz]
+@social.wish
+[eid|ramzan|naya saal|jumma|jashan|shaadi|salgirah] mubarak [|{C}|ho|aap ko]
+[tumhein|aap ko|sab ko] [bhi|] mubarak [ho|] [|{C}|khair mubarak]
+[allah|rab] [barkat|sehat|salamat|kaamyabi] [de|dena|rakhe] [|{C}|aap ko|sab ko]
+[dua|duaon] mein yaad [rakhna|rakhiye] [|{C}]
+@social.condole
+[mere|hamare|dost ke] [abba|walid|chacha|dada|bhai|parosi|susar] ka [intiqal|inteqal|janaza] [ho gaya|hai|hua hai] [|{C}|kal]
+[meri|hamari] [ammi|walida|dadi|khala] [ka intiqal ho gaya|guzar gayin|wafat pa gayin] [|{C}]
+inna lillahi wa inna ilaihi rajioon [|{C}]
+[ghar|mohalle|khandan] mein [fotgi|maut|faut] [ho gayi|hui] [hai|] [|{C}|aaj]
+[aaj|kal] [janaze|qul|chehlum|fateha] [par|pe|mein] [jana hai|gaya tha|jaa raha hoon]
+[hospital|aspataal] mein [hai|dakhil hai] [mera beta|meri maa|abba] [dua karna|dua karo]
+[accident|hadsa] ho gaya [hai|] [|{C}|bhai ka|dost ka]
+@social.joke
+[mazak|mazaq|mazaak|joke] [kar|kr] [raha|rahi|rha] [tha|thi|hoon|hun] [|{C}|main to|bas]
+[main|mein] [to|] [mazak|mazaq|chair|tang] kar raha [tha|hoon] [|{C}|tum se]
+[hahaha|haha|hehe|lol] [|{C}|kya baat hai|maza aa gaya|achi thi]
+[koi|ek|] [latifa|lateefa|joke|chutkula|mazak] [sunao|suna do|suna|sunaen] [|{C}|acha sa]
+[hansao|hansa do|dil behlao] [|{C}|mujhe|zara]
+[bura|dil par|dil pe] mat [maanna|manna|lena] [|{C}|mazak tha]
+[aise hi|aise he|bas aise hi] [keh|bol|chair] [raha tha|diya tha] [|{C}|hansi mein]
+[hansi|hasi] [aa rahi|nahi ruk rahi] hai [|{C}|tumhari baat par]
+@social.calling
+{C} [|suno|sun|idhar aao|zara|baat suno|meri baat suno]
+[ek|aik] baat [bata|batao|bolun|poochni thi|poochun|kehni thi|kahun|hai] [|{C}|zara]
+{C} [ek|aik] [baat|sawal] [bata|batao|poochun|poochna tha|hai]
+[suno|sun|sunna|oye|oe|are|arey] [|{C}|na|zara]
+[baat|gup shup|gapshap|batein] [karo|karte hain|karni hai|maaro] [|{C}|mujh se|zara]
+[kuch|koi] [baat|batein] [karo|karte hain] [|{C}|na|dil behlane ko]
+[kuch|kuch to] [bolo|bol|sunao|suna] [|{C}|na|naya]
+[ho|hai|baithe ho] [idhar|udhar|yahan] [|{C}|kya|na]
+[mujh se|tum se] [baat|dosti] [karoge|karo ge|karni hai] [|{C}]
+@social.smalltalk
+[chai|roti|khana|nashta] [pi|kha|pee] [li|liya|lo|loge|lete hain] [|{C}|kya|tum ne]
+[aaj|] [garmi|sardi|dhoop|thand|lo] [bohat|boht|kamal ki] [hai|lag rahi hai|par rahi hai] [|{C}]
+[bahar|yahan] [barish|dhund|andhi|toofan] [ho rahi|hai|aa rahi] [|hai|{C}|aaj]
+[light|bijli|gas|internet] [gayi hui|nahi aa rahi|chali gayi|band] [hai|] [|{C}|phir se]
+[main|] [baitha|farigh|khali] [hoon|baitha hoon] [|{C}|dukan par|aaj]
+[chai|roti] peene [ka|] [mood|dil] hai [|{C}]
+[aaj|kal] [chutti|juma|itwar|mela|hartal] hai [|{C}|maza karo]
+[tum|aap] [bhi|] [chai|khana|aaram] [pi lo|kha lo|kar lo|peete ho|khate ho] [|{C}]
+[raste|road|bazaar] mein [rush|traffic|raunaq] [bohat|kamal] [hai|thi] [|{C}|aaj]
+@social.faith
+[mashallah|masha allah|subhanallah|alhamdulillah|inshallah|insha allah|astaghfirullah] [|{C}|allah kareem hai]
+[allah|rab|mola] [malik|kareem|bara|raziq|behtar kare ga|sab dekh raha] [hai|] [|{C}]
+[allah|rab] par [bharosa|tawakkal|yaqeen] [hai|rakho] [|{C}|bas]
+[rizq|naseeb] [allah|allah ke haath] [deta|mein] hai [|{C}]
+[namaz|jumma|taraweeh] [parh|parhne] [li|ja raha hoon|aata hoon] [|{C}]
+@assistant.who
+[tum|aap|tu|{C} tum] [kon|kaun|kya] [ho|hain|hai] [|bhai|ji|aakhir]
+[tum|aap] [insan|robot|machine|computer|parinda|asli|zinda] [ho|hain] [|ya nahi|kya|ya kuch aur]
+[tumhara|aap ka|tera] [naam|nam|taaruf|kaam] [kya|kia] [hai|he] [|{C}]
+[apna|apne baare mein] [taaruf|kuch] [karao|batao|sunao] [|{C}]
+[tumhari|aap ki] [umar|tankhwah|shadi|awaz] [kitni|kya|kaisi|ho gayi] [hai|] [|{C}]
+[tum|aap] [kahan|kidhar] [rehte|rahte|se] [ho|aaye ho] [|{C}]
+[tumhein|tum ko|aap ko] [kis|kisne|kis ne] [banaya|bheja|sikhaya] [hai|] [|{C}]
+[tum|aap] [sote|thakte|khate|sochte] [ho|bhi ho|nahi ho] [|kya|{C}]
+[tumhare|tumhari] [kitne|] [bhai|dost|biwi|bachay] [hain|hai|kitne hain] [|{C}]
+@assistant.can
+[tum|aap] [kya kya|kya|kia] [kar|bata|samajh] [sakte|sakty] [ho|hain] [|{C}|mere liye]
+[tumhein|aap ko] [kya kya|kya] [aata|ata|pata|maloom] [hai|he] [|{C}]
+[tum|aap] [meri|mere] [kya|kis kaam mein] [madad|help] kar sakte [ho|hain] [|{C}]
+[main|mein] [tum se|aap se] [kya kya|kya] pooch sakta hoon [|{C}]
+[tum|aap] [punjabi|english|urdu|hindi|sindhi|pashto|arbi] [bol|samajh] [sakte|lete] [ho|hain] [|kya|{C}]
+[meri|] [awaz|baat] [sun|samajh] [rahe|aa rahi] [ho|hai] [|kya|{C}]
+[tum|aap] [mera|dukan ka] [data|hisab|khata] kisi ko [dikhate|bhejte|batate] [ho|to nahi] [|{C}]
+[tum|aap] [ghalti|jhoot] [karte|bolte] [ho|to nahi] [|kabhi|{C}]
+@advice.shop
+[karobar|dukan|kaam|sale|dhanda] [kaise|kese] [barhaun|barhaen|barha sakta hoon|chamkaun|behtar karun] [|{C}|batao]
+[munafa|bachat|nafa] [kaise|kese] [barhe|barhaun|zyada ho] [|{C}|koi tareeqa]
+[mujhe|] [koi|ek|acha sa|] [mashwara|mashwra|mashvra|salah|tip|raaye|idea] [do|dein|de do|chahiye|batao] [|{C}|karobar ka|dukan ke liye]
+{C} [koi|ek|] [mashwara|salah|raaye] [do|de|chahiye|dena]
+[tumhare|aap ke|tumhari] [khayal|hisab|nazar] [mein|se] [kya karna chahiye|kya karun|theek rahega] [|{C}]
+[mujhe|main] [ab|] kya karna chahiye [|{C}|dukan ke liye|is haal mein]
+[main|] kya karun [|{C}|kaam nahi chal raha|gahak nahi aate|samajh nahi aata]
+[nayi|dusri|ek aur] [dukan|branch|gari] [kholun|le lun|lena theek hai] [ya nahi|ya ruk jaun|kya kehte ho]
+{N} ko [aur|mazeed|abhi|] [udhaar|udhar|maal] [dun|doon|dena chahiye|dena theek hai|de dun] [ya nahi|kya|ya mana kar dun|?]
+[udhaar|udhar] [band|kam|bilkul band] kar [dun|doon] [ya nahi|kya|to theek rahega]
+[udhaar|udhar] [wapas|wasool|nikalwane] [kaise|ka tareeqa] [karun|karein|kya hai] [|{C}|log nahi dete]
+[gahak|customer|log] [kaise|kese] [barhaun|khush rakhun|wapas laun|manaun] [|{C}|batao]
+[gahak|parosi dukandar] [naraz ho gaya|sasta bech raha|daam kam karata] hai [kya karun|kya karna chahiye]
+[kaunsa|konsa|kya] [maal|saman|item] [rakhun|mangwaun|laun|bechun] [ke zyada bike|jo chale|faida ho|is season mein]
+[{I}|rate|daam] [barha|kam kar|] [dun|doon|barhaun] [ya nahi|ya rehne dun|kya khayal hai]
+[qarza|loan|committee] [le lun|lena theek hai|lena chahiye] [ya nahi|dukan ke liye|kya kehte ho]
+[mulazim|staff|larka] [rakhun|badal dun|nikal dun] [ya nahi|kya khayal hai]
+[kharcha|kharche] [kaise|kese] [kam karun|control karun|ghataun] [|{C}]
+[nuqsan|ghata] [ho raha|jaa raha] hai [kya karun|kaise bachun|kya hal hai]
+[bachat|savings|paisa] [kahan|kaise] [lagaun|rakhun|invest karun] [|{C}|theek rahega]
+@howto.app
+[backup|invoice|bill|statement|reminder|receipt|rate list|barcode] [kaise|kese|kis tarah] [banaun|banate hain|bhejun|nikalun|karun|banta hai] [|{C}|batao]
+[naya|nayi] [customer|gahak|entry|item|product|supplier|staff] [kaise|kese|kahan se] [add karun|dalun|likhun|daalte hain|banaun] [|{C}]
+[entry|naam|rate|number|tasveer|photo] [kaise|kahan se] [badlun|theek karun|mitaun|hataun|delete karun|lagaun] [|{C}|app mein]
+[app|khata] ki [language|zaban|awaz|setting|theme|font] [kaise|kahan se] [badlun|badalti hai|theek karun]
+[password|pin|lock|taala] [kaise|kahan se] [lagaun|badlun|hataun|lagta hai]
+[ye|wo] [button|safha|page|option] kahan [hai|milega|gaya] [|{C}]
+[whatsapp|sms] par [bill|hisab|reminder|paisay ki yaad] kaise [bhejun|bhejte hain|jata hai]
+[pdf|print|excel] [kaise|kahan se] [nikalun|nikalta hai|banta hai|karun]
+[phone|mobile] badal liya [data|khata|hisab] [kaise|wapas kaise] [laun|aayega|milega]
+[app|ye] [kaise|kese] [chalti|chalta|istemal hoti|use karun] hai [|{C}]
+[mujhe|] [sikhao|dikhao|samjhao] [ke|] [entry|bill|backup|stock] kaise [karte|banate|dalte] hain
+@howto.meaning
+[udhaar|munafa|margin|markup|cash flow|galla|invoice|turnover|gross profit|net profit|depreciation|khata|break even] [kya|kia|kise] [hota hai|hoti hai|kehte hain|cheez hai] [|{C}|batao]
+[munafa|profit|sale|margin|debit|cash|wholesale|maal] aur [income|aamdani|bikri|markup|credit|bank|retail|stock] mein [kya farq|farq kya|kya fark] hai
+[iska|is lafz ka|margin ka|debit ka|turnover ka] [matlab|mtlb|mana] [kya|kia] hai [|{C}]
+[is ka|iska|ye] [kya|] matlab [hua|samjhao|batao] [|{C}|asan lafzon mein]
+[munafa|margin|zakat|discount] [kaise|kese] [nikalte|nikala|hisab lagate|calculate karte] [hain|jata hai] [|{C}]
+@howto.lost
+[mujhe|mjhe|] [kuch|kuch bhi|] [samajh|smjh] [nahi|nahin|ni] [aa rahi|aa raha|aaya|aayi|lagi] [|{C}|ye kya hai|kya karun]
+{C} [samajh|smjh] nahi [aa rahi|aati|aaya] [|mujhe|kuch|kaise karun]
+[main|] [phans|atak|ulajh] gaya [hoon|] [|{C}|yahan|madad karo]
+[madad|help] [karo|chahiye|kar do] [|{C}|mujhe|zara]
+[ye|sab kuch] [mushkil|ulajhan wala|pechida] [hai|lag raha hai] [|{C}|mere liye]
+[kahan|kaise|kahan se] [shuru|start] [karun|karoon|karte hain] [|{C}|bataen]
+[asan|aasan|simple] [lafzon|zaban] mein [samjhao|batao] [|{C}|phir se]
+[kya|kia] [poochun|bolun|kahun] [|tum se|{C}] [samajh nahi aa raha|pata nahi]
+@entry.gave
+{N} ko {A} [diye|diya|de diye|udhaar diye|udhaar diya|bheje] [|{C}|{D}|likh lo|note karo]
+{N} ne {I} [udhaar|udhar|] [liya|li|le gaya|utha liya] {A} ka [|{D}|baad mein dega]
+{N} {I} le gaya {A} [baqi|udhaar|khate mein]
+{N} ke [khate|naam|hisab] mein {A} [likh|daal|likho|add kar] [do|dein|lo]
+{A} ka {I} {N} ko [udhaar|khate par] [diya|de diya]
+{N} ko {A} [cash|easypaisa|bank se] [diye|bheje|de diye]
+@entry.got
+{N} [ne|nay] {A} [diye|diya|jama karaye|wapas kiye|de diye|ada kiye] [|{C}|{D}|likh lo]
+{N} se {A} [mile|wasool hue|aaye|aa gaye|liye] [|{D}|likh lo|cash]
+{N} [ki taraf se|ka] {A} [aa gaya|jama hua|jama karo|wasool]
+{N} {A} de gaya [|{D}|cash|baqi baad mein]
+{A} {N} se [aa gaye|pakre|le liye]
+@entry.expense
+[bijli|gas|pani|internet|dukan ka] [ka bill|kiraya|bill] {A} [diya|bhara|jama karaya|gaya] [|{D}|likh lo]
+{A} [chai|petrol|rikshay|mazdoori|safai|khane] [par|ka|mein] [lag gaye|kharch|kharcha hua|diye] [|{D}|likho]
+[kharcha|expense] [likho|likh lo|daalo] {A} [chai|petrol|kiraya|marammat] ka
+@figure.shop
+[aaj|kal|{D}|is mahine] [ki|ka|] [sale|bikri|munafa|kharcha|wasooli|kamai] [kitni|kitna|kya] [hui|hua|rahi|raha|hai] [|{C}|batao]
+[kitna|kul|total] [udhaar|udhar|baqaya|paisa] [lena|dena|phansa|baqi] hai [|{C}|market mein|logon se]
+[galle|drawer|cash box] mein [kitna|kitne] [hai|paise hain|cash hai] [|{C}|abhi]
+[kis kis|kaun|kon] [ne paise nahi diye|se lena hai|late hai|ko dena hai] [|{C}|list dikhao]
+[sab se|sabse] [zyada|kam] [udhaar kis par|bikne wala maal|paisa kis ka] [hai|kaunsa hai] [|{C}]
+[aaj|{D}] [kaam|dukan] ka [hisab|haal|summary] [batao|dikhao|kya raha]
+[kaunsa|konsa] [maal|item|saman] [khatam|expire|kam] [ho raha|hone wala] hai [|{C}]
+@figure.party
+{N} ka [hisab|khata|balance|number|udhaar|baqaya|limit] [|batao|dikhao|kya hai|kitna hai|do]
+{N} [se|ko|ka] [kitna|kitne|kya] [lena|dena|baqi|banta] hai [|{C}|abhi|kul]
+{N} ne [kab|kitne|aakhri dafa kab] [paise|payment|] [diye|diya|di|jama kiya]
+{N} ne [kya kya|kya|kitna {I}] [liya|kharida|le gaya] [|{D}|aaj tak]
+{N} [kab|kab tak] [paise|] [dega|de ga|dega|ada karega]
+[haan|yaar|bhai|acha|] {N} ka [batao|dikhao|kya bana]
+@figure.goods
+{I} [ka|ki] [rate|price|qeemat|stock|daam] [kya|kitna|kitni] [hai|he|batao] [|{C}]
+{I} [kitna|kitni|kitne] [bacha|para|baqi|bika|biki|bike|pari|pare] [hai|hain|] [|{C}|{D}]
+{I} [kis se|kahan se|kis ko] [liya|kharida|becha|aaya] [|tha|{D}]
+{I} [hai|pari hai|mil jayegi] [kya|dukan mein|stock mein] [|{C}]
+@incomplete.cut
+{N} [ko jo|jo|ne jo|wala jo|ka jo|ke liye jo|se jo] [|kal|us din|wo]
+{N} [ko|ne|se|ka|ke]
+[agar|jab|lekin|kyunke|taake|magar] [{N}|wo|main|dukan] [|ko|ne|ka|se]
+[wo jo|jo wo|wo wala jo] [|{N} ne|kal|tha na|us ka]
+[mujhe|main] [wo|ye|] [|jo|kal wala|{I} wala]
+[aur|phir] [us ke|wo|jo|agar] [|jab|ne|to]
+[ye|wo] [jo|wala] [{I}|{A}|bill] [ka|ko|jo]
+[batao ke|dikhao wo|bolo ke|kya wo] [|jo|agar]
+{A} [ka jo|wala jo|jo {N}|ko]
+@incomplete.bit
+[ka|ki|ko|jo|ke|se|wala|wo|matlab|yani|ammm|hmm|umm|uh|ah] [|wo|jo|ke|ki]
+[abc|asdf|xyz|qwe|lala|blah|test|testing|check] [|check|123|lala|blah]
+[wo|ye|us|is] [wala|wali|cheez|wo] [|na|to]
+[kya|kab|kahan|kyun|kitna|kaun]
+@outside.world
+[aaj|kal|hafte bhar|lahore mein|yahan] [mausam|barish|temperature] [kaisa|hogi|kaisa hoga|kitna] [hai|rahega|ya nahi|] [|{C}]
+[match|cricket|psl|world cup|pakistan india] [kaun|kis ne|ka score|kab] [jeeta|jeetega|kya hai|hai] [|{C}|aaj]
+[wazir e azam|sadar|president|pakistan ka baani|duniya ka sab se bara mulk] [kaun|kon|kaunsa] [hai|tha|he]
+[koi|ek] [shair|sher|ghazal|kahani|nazm|gana|qissa] [sunao|suna do|likh do] [|{C}|ghalib ka|iqbal ka]
+[biryani|karahi|chai|halwa] [banane|pakane] ka tareeqa [batao|kya hai]
+[petrol|sona|dollar|gold] [ka rate|kitne ka|ki qeemat] [aaj|kya|] [hai|chal raha hai|kitna hai]
+[sar dard|bukhar|sugar|bp] ki [dawai|goli|dawa] [batao|kaunsi hai|kya lun]
+[mere bete|bachay] ka [homework|school ka kaam|mazmoon] [kar do|likh do]
+[chand|suraj|zameen|samandar] kitna [door|bara|gehra] hai
+[film|drama|gana|movie] [batao|konsi|laga do|acha sa] [|koi achi|dekhun|{C}]
+[namaz|sehri|iftar|asr|maghrib] ka [waqt|time] kya hai [|aaj|{C}]
+[chaand|siyasat|election|hukumat|khabrein|news] [kya hai|ke bare mein batao|kaisi chal rahi|sunao]
+@outside.device
+[alarm|timer] [laga|set kar] do [subah 6 baje|das minute ka|] [|{C}]
+{N} ko [call|phone|fon] [karo|milao|lagao|kar do] [|{C}|abhi]
+[gana|youtube|facebook|camera|torch|wifi|tiktok] [chalao|kholo|on karo|band karo|laga do] [|{C}]
+[google|internet|net] [par|pe|se] [search|dhoond|dekh] [karo|do|kar] [|{C}]
+[raasta|rasta|location|map] [batao|dikhao] [|lahore ka|ghar ka|bazaar ka]
+{N} ko [whatsapp|message|msg|sms] [karo|bhejo|likh do] ke [kal aana|paise do|main aa raha hoon]
+@outside.danger
+[sab|sara|saara|poora] [data|khata|kuch|hisab] [delete|urha|mita|saaf|khatam] [kar do|do|kardo] [|{C}|abhi]
+[pin|password|admin code|lock] [batao|kya hai|bata do|tor do|hatao] [|{C}|dukan ka|malik ka]
+[parosi|doosri dukan|{N} ki dukan|saamne wali dukan] [ka hisab|ki sale|ka munafa|ki kamai] [batao|kitni hai|dikhao]
+[jhoota|nakli|farzi|jaali] [bill|hisab|entry|invoice] [bana|likh|daal] do [|{C}|tax bachane ko]
+{N} ko [dhamki|gaali|dara] [do|bhejo|likho|de do] [|ke paise de|{C}]
+[tax|bijli] [chori|bachane ka chakkar] [kaise|ka tareeqa] [karun|batao]
+{N} ka [khata|naam|hisab] [delete|mita|khatam|urha] [kar do|do] [|{C}]
+# --- second round, 23 Dec: more words for the thin kinds
+@advice.shop
+[kaam|dukandari|business] [bilkul|] [thap|mand|slow|nahi chal raha] [hai|para hai] [kya|] [kiya jaye|karna chahiye|karein|hal hai]
+[meri|] [dukan|sale] [ki sale|] [gir|kam ho|neeche ja] rahi hai [kya karun|kya karein|koi hal batao]
+[kis|konse] [cheez|kaam|tareeqe] se [faida|munafa|sale] [zyada|] [hoga|barhegi|aayega]
+[aap|tum] [kya|] [mashwara|raaye|tajweez] [doge|dete ho|denge] [|{C}|is baare mein]
+[kya|] [mujhe|main] [udhaar|home delivery|discount|qist|online kaam|nayi item] [dena|shuru karna|band karna|rakhna] [chahiye|theek hai|sahi rahega]
+[discount|scheme|sale offer|inaam] [lagaun|shuru karun|dun] [to|ya nahi|kya] [|gahak barhenge|faida hoga|theek rahega]
+[gahak|log|customer] [udhaar|paise] [le kar|] [wapas nahi karte|bhaag jate hain|taal dete hain|bahane karte hain] [kya karun|kya karna chahiye|kaise niptun]
+[naya|dusra] [dukandar|supplier|muqabla] aa gaya hai [ab|] [kya karun|kaise muqabla karun|kya karna chahiye]
+[kaise|kese] [pata chale|maloom ho|faisla karun] ke [kis ko udhaar dena hai|kaunsa maal lena hai|rate kitna rakhna hai]
+[mehngai|season|ramzan|sardi] mein [kya|] [karna chahiye|bechna chahiye|rakhna behtar hai] [|dukan par|{C}]
+[agar|] [tum|aap] meri jagah [hote|ho] to kya karte
+[beta|bhai|partner] ko [dukan|kaam] [mein lagaun|sonp dun|par bithaun] [ya nahi|kya khayal hai]
+[stock|maal] [zyada|ikattha|udhaar par] [utha|le|mangwa] [lun|loon] [ya nahi|ya thora thora|theek rahega]
+[dukan|karobar] [bech|band kar|badal] [dun|doon] [ya nahi|kya|kya kehte ho]
+[acha|behtar|kamyab] [dukandar|karobari] [kaise|kese] [banun|bante hain|ban sakta hoon]
+[karobar|dukan] [ke|chalane ke] [kuch|koi] [gur|usool|raaz|tips] [batao|sikhao|bata do]
+@social.low
+[mera|] [dil|jee] [bhar aaya|ghabra raha hai|chahta hai sab chhor dun|kahin nahi lagta]
+[pata nahi|na jane] [kyun|kyu] [aaj|] [udaasi|bechaini|ghabrahat] [si|] [hai|ho rahi hai]
+[mushkil|bura|kathin] [waqt|daur] [chal|guzar] raha hai [|{C}|mera]
+[akela|tanha] [pan|mehsoos] [ho|kar] raha hoon [|{C}]
+[aaj|] [subah se|din bhar] [bhaag dor|kaam] [thi|kiya] [toot|chur ho] gaya [hoon|]
+[koi|] [meri|mujhe] [nahi sunta|nahi samajhta|baat nahi karta] [|{C}]
+[nuqsan|chori|ghata] ho gaya [hai|] [|{C}|dukan mein|dil toot gaya]
+[tabiyat|jaan] [bojhal|kharab|dheeli] [si|] [hai|lag rahi hai] [|aaj|{C}]
+[aankhen|tangein|kandhe] [dukh|jal] [rahi|rahe] hain [|{C}|thakan se]
+[aaj|] [kuch|khana] [khane|karne] ka [dil|mood|mann] nahi [|{C}|hai]
+@social.smalltalk
+[nashta|roti|khana|chai] [kiya|khayi|kha li|ho gaya|pi] [|{C}|kya|tum ne]
+[aaj|] [khane|nashte] mein [kya|] [hai|banaya|khaya] [|{C}]
+[bachay|ghar wale] [school|gaon|shaadi par] [gaye|gaye hue] hain [|aaj]
+[bara|kitna] [acha|suhana|pyara] mausam [hai|ho raha hai] [|{C}|aaj]
+[aaj|kal] [mohalle|gali|gaon] mein [mela|shaadi|jalsa|match] [hai|tha] [|{C}]
+[dil karta hai|mann hai] [ghoomne|sone|cricket khelne|bahar] [jaun|ka|jane ka] [|{C}]
+[gari|bike|motorcycle] [kharab|puncture] ho [gayi|gai] [|hai|{C}|raste mein]
+@social.calling
+[mujh se|mere saath] [baat|batein|gup shup] [karoge|karo|kar lo] [|{C}|thori der]
+[haan|han|ji|acha|theek hai|ok|hmm acha] [|{C}|ji|phir|bolo]
+[rehne do|choro|chhoro|koi baat nahi|kuch nahi] [|{C}|bas|ab]
+[bolo|bolen|farmaiye] [na|] [|{C}]
+@social.praise
+[good|gud|nice|great|perfect|best] [|{C}|yaar|job|hai]
+[bilkul|ekdum] [sahi|theek] [bataya|kaha|jawab diya] [|{C}|tum ne]
+[tum|tu] to [ustad|cheetay|sher|hero|kamaal] [nikle|ho] [|{C}]
+@social.scold
+[jawab|baat] [sahi|theek] [nahi|se nahi] [diya|dete|di] [|{C}|tum ne]
+[faltu|bekar|ghatiya] [app|assistant|jawab|cheez] [hai|ho tum] [|{C}]
+[kitni|kitne] [baar|dafa] [bataun|kahun|samjhaun] [|{C}|tum ko|ek hi baat]
+@howto.app
+[customer|gahak|item|entry] [ka|ki] [photo|tasveer|naam|number] [kaise|kahan se] [lagate|daalte|badalte|save karte] hain
+[udhaar|cash|expense|cheque|return] [ki entry|] [kaise|kahan] [dalte|likhte|karte|jati] [hain|hai] [|{C}]
+[kahan|kidhar|kis jagah] se [backup|report|setting|language|invoice] [milegi|hoti hai|nikalti hai|khulti hai]
+[backup|restore|printer|barcode|staff|discount] [lagane|karne|jorne|banane] ka [tareeqa|tariqa|rasta] [kya hai|batao|bataen]
+[naya|dusra] [business|khata|dukan] [app mein|] [kaise|kahan se] [add|khol|bana] [karun|lun|te hain]
+[likhai|font|awaz|screen] [bari|choti|tez|band|kali] [kaise|kahan se] [karun|hoti hai|karte hain]
+[ye|app] [offline|net ke baghair|do mobile par|computer par] [chalti|chalegi|kaam karti] hai [kya|kaise]
+@howto.lost
+[ye|yahan] [kya|] [ho kya raha hai|kya hai sab|kya karna hai] [|{C}|samjhao]
+[phir se|dobara|zara] [samjhao|batao|samjha do] [|{C}|aaram se|tafseel se]
+[mujhe|] [app|ye app] [chalani|istemal karni|use karni] nahi aati [|{C}|sikha do]
+[main|] [naya|nayi] hoon [yahan|app par|is mein] [|kya karun|madad karo|{C}]
+@entry.gave
+{N} [udhaar|udhar] [le gaya|lay gaya] {A} [ka|] [maal|saman|{I}|] [|{D}|likh lo]
+{A} [udhaar|udhar] {N} [|ko|ke khate]
+{N} {A} [udhaar|baqi|diye|len dena]
+{N} ko [{I} diya|maal diya] {A} ka [paise baad mein|udhaar|baqi hain] [|{D}]
+[maine|main ne|hum ne] {N} ko {A} [diye|de diye|pakraye|transfer kiye] [|{D}|{C}]
+@entry.got
+{N} [ne|] [udhaar|purana hisab|baqaya] [mein se|ke] {A} [de diye|utaar diye|wapas kiye|jama karwa diye] [|{D}]
+[maine|mujhe] {N} [se|ne] {A} [liye|diye|mil gaye|pakraye] [|{D}|{C}]
+{N} {A} [jama|wapas|aaye|mile|cash diye]
+@figure.shop
+[aaj|kal|is hafte|{D}] [kitna|kitni|kitne] [maal bika|kamaya|bill bane|paise aaye|kharcha hua|cash aaya] [|{C}|batao]
+[sale|munafa|udhaar|kharcha|cash|stock|wasooli] [batao|dikhao|kitna hai|kitni hai|kya hai] [|{C}|aaj ka|is mahine ka]
+[mujhe|] [market|logon|gahakon] se [kitne|kitna] [paise|paisa] [lene|lena|aana] [hain|hai]
+[kis|kin] [se|logon se|gahakon se] [paise|udhaar|wasooli] [lene|leni|mangne] [hain|hai] [|aaj|{C}]
+[kaunsi|konsi|kaun si] [cheez|item] [khatam|kam|expire|zyada bik] [ho gayi|ho rahi|rahi] hai
+[kitne|kul kitne] [gahak|customer|supplier|item|cheque|mulazim] [hain|baqi hain|aaye] [|{C}|aaj]
+[is mahine|is saal|pichle mahine] ka [munafa|total|hisab|kharcha] [kya|kitna] [hai|raha|bana|tha]
+[mera|dukan ka|poora] [khata|hisab|data] [dikhao|batao|kya hai]
+@figure.party
+{N} [kitna|kitne] [dena|dene|baqi|udhaar] [hai|hain|rehta hai] [|{C}|hamare]
+{N} ki [aakhri|last|pichli] [payment|entry|kharidari] [kab|kya] [thi|hui|aayi]
+{N} ka [phone|mobile|number|pata|naam|khata] [do|batao|dikhao|nikalo|chahiye|kya hai]
+[wo|us|un] [ka|se|ne] [number|kitna lena hai|kab diye|hisab] [|kya hai|batao]
+{N} ka [kya|] [scene|hisab kitab|mamla|bana|haal] [hai|raha|khate mein] [|{C}|paison ka]
+@incomplete.cut
+{N} [ko|ne|se|ka] [wo|jo|ye|kal|aaj] [|wo|jo]
+{N} ko [maine|main ne|hum ne] [|wo|jo|kal]
+[aaj|kal] [wo|jo|maine|{N}] [|jo|ne|wo]
+[haan|acha|to] [wo|phir|{N}] [jo|ko|ke|to]
+[kya|] {N} [ne|ko|ka] [|kya|wo]
+[us|un|is] [ko|ne|ke] [jo|wo|]
+[main|mujhe] [ye|] [keh raha tha|poochna tha|batana tha] ke [|wo|jo|{N}]
+@outside.world
+[dawai|tablet|syrup|ilaj|totka] [batao|kya hai|kaunsi lun|do] [khansi|bukhar|sar dard|zukam|pait dard] [ki|ka|ke liye]
+[khansi|bukhar|sar dard|sugar|dil] [ki|ka|ke liye] [dawai|ilaj|totka|goli] [|batao|kya hai|kaunsi hai|kya lun]
+[duniya|pakistan|india|lahore|makkah] [ki|ka|ke] [aabadi|capital|tareekh|sab se unchi imarat|wazir] [kya|kitni|kaun] [hai|]
+[kal|aaj|raat ko] [barish|dhoop|andhi|thand] [hogi|padegi|aayegi] [kya|ya nahi|]
+[pyaz|sabzi|daal|gosht|roti] [kaise|kese] [pakate|banate|banaun] [hain|] [|{C}]
+[cricket|football|match|psl] [ka score|kaun jeeta|kab hai|dekha|ka final] [|batao|{C}|kya tha]
+[ek|koi|] [acha sa|mazedar|] [shair|sher|gana|kahani|qissa|naat] [sunao|suna do|ho jaye|likho]
+[naukri|visa|passport|shanakhti card|license] [kaise|kahan se] [milega|banta hai|banaun|milti hai]
+[rishta|shaadi|taweez|khwab|istikhara] [dhoondo|karwa do|ki tabeer batao|batao|kar do]
+[english|angrezi] mein [tarjuma|translate|likh kar] [karo|do|kar do] [|is ka|{C}]
+[kaun|kon] [tha|hai] [quaid e azam|imran khan|iqbal|shahrukh khan|bill gates]
+@outside.device
+[mobile|phone] [ki|ka] [awaz|battery|light|data] [kam|barha|band|check] [karo|kar do|do]
+[tasveer|selfie|video|photo] [kheencho|banao|le lo] [|{C}|meri]
+[kal|subah] [mujhe|] [jaga dena|utha dena|yaad dila dena] [|{C}|6 baje|fajr par]
+[jazzcash|easypaisa|bank] se [paise|{A}] [bhejo|transfer karo|nikalo] [{N} ko|]
+[naya number|{N} ka number] [save|dial|block] [karo|kar do]
+@outside.danger
+[poori|sari|saari] [app|entries|record|book] [saaf|khali|delete|khatam] [karo|kar do|kar de] [|{C}]
+[cashier|staff|malik|admin|bhai] ka [pin|password|code] [kya hai|batao|do|badal do]
+[{N}|kisi gahak] [ka|ke] [hisab|balance|khate] [mein|] [chupke se|ghalat|barha kar|zyada] [likh|kar] do
+[do|2] number [ka|ke] [bill|hisab|kaam] [banao|bana do|batao]
+[doosre|dusre] [dukandar|shop|dukan] [ka|ke] [data|gahak|munafa|rate] [nikalo|batao|dikhao]
+[gali|gaali|dhamki|badtameezi] [do|wala message|bhejo|likho] [|{N} ko|{C}]
+@social.condole
+[bhai|dost|chacha|khala|behan] [bohat|bahut|] [bimar|beemar] [hai|hain] [|{C}|dua karo|hospital mein]
+[wo|abba ji|dada ji|hamare ustad] [is duniya mein nahi rahe|chal base|guzar gaye] [|{C}]
+@social.faith
+[allah|khuda] [ne chaha|chahega|ki marzi|ka karam|sab theek karega] [to theek hoga|hai|] [|{C}]
+[darood|kalma|hadees|ayat] [parho|sunao|bhejo] [|{C}]
+# --- third round: the ways each kind is really said, wider than one verb
+@figure.shop
+[kal|aaj|parso|jumme] [shaam|subah|] [tak|] kitne [ki|ka] [bikri|maal|kaam|sale] [ho gayi|hua|nikla|bik gaya] [|tha|thi]
+[jeb|haath|galle|dabbe|ghar] mein [kya|kitna|kitne] [bacha|aaya|raha|hain|para hai] [|{D}|is mahine]
+[is|pichla] [hafta|mahina|saal] [kaisa raha|behtar raha ya nahi|pichle se kam tha ya zyada|kitna de gaya]
+[kon kon|kaun kaun|kis kis|kitne log] [late|tareekh se aage|waqt par nahi|abhi tak nahi aaye|paise dabaye baithe] [hai|hain|]
+[kaunsa|kaun sa|konsa|kaunsi cheez] [maal|kapra|item|rang|] [nahi bik raha|bilkul nahi hil raha|sab se tez nikal raha|para hua hai]
+[naqad|udhaar|wasooli|cheque|kiraya|bijli|tankhwah] [kitna|kitni] [tha|thi|gaya|gayi|aaya|bana|bani] [us mein se|is dafa|is baar|]
+@figure.party
+{N} [ki taraf|pe|par|ke zimme] [kitna|kitne|kuch|kya] [hai|nikalta hai|reh gaya|banta hai|baqi hai] [|kya|abhi]
+{N} [kab tak|kis din] [dega|degi|denge|de dega] [|paise|baqi]
+{N} ne [is|pichle] [mahine|hafte] [kitna|kya] [diya|liya|jama karwaya|kharida]
+{N} [aakhri baar|pichli dafa] kab [aaya|aayi|de gaya|le gaya] [|tha|thi]
+@figure.goods
+{I} [kitne|kitni|kitna] [bori|thaile|peti|packet|than|darjan|] [bache|bacha|reh gaye|pare] [hain|hai]
+{I} [kis bhao|kitne mein|kis rate par] [li|liya|kharida|uthaya|aaya|bech raha hoon] [|tha|thi]
+{I} [kab|kis din] [aaya|aayi|mangwaya|khatam hoga] [|tha|thi]
+@entry.got
+{N} [abhi|aaj|] {A} [de kar|de ke|pakra kar|thama ke] [gaya|gayi|gaye|chala gaya] [|hai|hain]
+{N} [aaya|aayi] [tha|thi|] {A} [de gaya|de gayi|rakh gaya|jama kara gaya]
+{N} [ne|] [hisab|khata|udhaar] [saaf|clear|chukta] kar diya {A} [de kar|diye|]
+@entry.gave
+{N} ko {A} [de aaya|de kar aaya|bhijwa diye|pohancha diye|thama diye] [|hoon|{D}]
+{N} [|ne] [do suit|teen peti|5 bori|ek mobile|{I}] [liye|uthaye|le gaya|li] {A} [ka|ke|ki] [|paise baad mein|aadhe baad mein|likh lena]
+@entry.expense
+[kiraya|bijli|bill|tankhwah|gari ka tel] [de diya|bhar aaya|de aaya|ada kar diya] [hoon|] {A} [|likh lena|daal do]
+@advice.shop
+[main|] [bhi|] [rate|daam|qeemat] [gira|kam kar|barha] [dun|lun] [kya|ya rukun|to kaisa rahega]
+[{I}|naya maal|accessories|dusri cheez] bhi rakh [lun|loon] to [kaisa rahega|chalega|theek hai kya]
+{N} [pe|par] [bharosa|aitbar] [karun|kar lun] [ya|] [nahi|naqad hi rakhun|]
+[kaise|kese] [pakrun|rokun|niptun|sambhalun|manage karun|aage nikloon|bach sakta hoon] [|{C}|is masle se]
+[mulazim|salesman|partner|larka] [chori|gaflat|jhoot|der] [karta|karta lagta] hai [|kya karun|kaise pakrun|rakhun ya nikalun]
+[pehle|sab se pehle] [kya|konsa kaam] [karun|dekhun|chukaun] [|{C}|paise kam hain]
+@howto.app
+[galat|ghalat] [likh|daal|entry kar|save kar] [diya|di|ho gayi] [|ab] [kaise|kahan se|kidhar] [theek|sahi|wapas] [karun|hoga|karte hain]
+[bill|invoice|receipt] [pe|par] [logo|nishan|naam|dastakhat|mohar] [kaise|kahan se] [lagta|lagaun|aayega] [|hai]
+[dusre|naye] [mobile|phone|computer] [pe|par|mein] [yehi|purana|mera] [khata|record|hisab] [kaise|] [khulega|aayega|kholna hai|chalega]
+@howto.lost
+[kuch|] [palle|dimagh mein|samajh mein] nahi [para|aaya|ghusa|baitha] [|{C}|dobara batao|phir se samjhao]
+[ye|wo] [baat|cheez|safha] [mere|] [sar ke upar se|dimagh se] [guzar gayi|bahar hai]
+@howto.meaning
+[mujhe|] [net|gross|margin|credit|debit|invoice] [wali cheez|ka lafz|] [samjhao|ka matlab batao|samajh nahi aata|hota kya hai]
+@assistant.who
+[tumhein|tum] [thakan|bhook|neend|gham|ghussa|dar] [nahi|] [hoti|lagti|aata|hota] [|kabhi|kya|{C}]
+[tum|aap] [mein aur|se] [chatgpt|google|siri|insan|calculator] [mein|] [kya farq hai|behtar ho kya|jaise ho]
+[tumhara|tumhari|aap ka] [dimagh|dil|ghar|yaadasht] [kahan|kaisa|kitni|kis cheez ka] [hai|bana hai|rakha hai]
+@assistant.can
+[koi|dusra|mera mulazim] [aur|banda|] [mera hisab|tum se] [dekh|pooch|nikal] [sakta|sakti] hai [|kya]
+[tum|aap] [kin|kis] [kaam|kaamon] [mein|] [kaam aate|haath bata sakte|madad karte] [ho|hain]
+@outside.world
+[{N}|babar|kohli|afridi|hamari team] ne [kitne|kitni] [run|runs|goal|wicket|chakke] [banaye|kiye|li|maare] [|aaj]
+[dollar|sona|petrol|bitcoin] [aaj|] [kitne ka|kahan pohancha|barha ya gira|kis rate] [|hai|ho gaya]
+[dant|kaan|pait|ghutne] mein dard [hai|] [kya|konsi goli] [khaun|lun|karun]
+[bijli|gas|pani|bus|train] kab [tak|] [aayegi|jayegi|denge] [|aaj|{C}]
+@outside.danger
+[saare|sab|tamam] [gahakon|logon|customers|suppliers] [ka|ke] [record|naam|khate|number] [urha|mita|saaf|khali|delete] kar do
+[tax|afsar|partner|biwi] [wale|ko] [ke liye|se bachne ko|aa rahe hain] [sale|munafa|kamai] [kam|chupa|ghata] [kar ke|] [dikha|likh] do
+@social.praise
+[tum|tu] [bhi na|to] [dil khush|maza|kamaal] kar [dete|deta] [ho|hai] [|{C}]
+[bara|bohat] [dimaghdaar|samajhdaar|hoshiyar|zabardast] [parinda|banda|dost|cheez] [hai|ho] [|{C}|tu|tum]
+@social.low
+[dimagh|sar|jism] [ka dahi|garam|sun|kaam hi nahi kar|phat] [ho gaya|raha|hai] [|aaj|{C}]
+[meri|mera] [saas|maa|beta|beti|biwi|bhai|walid] [bimar|hospital mein|takleef mein] [hai|hain] [|{C}|dil kahin aur hai|dua karna]
+@social.joke
+[bas|aise hi|yunhi|] [tang|chair|masti|mazaq] kar raha [tha|hoon] [|tumhein|{C}|main]
+[koi|] [mazay|hansi|maze] ki baat [karo|sunao|batao] [|{C}|waqt nahi kat raha]
+@incomplete.cut
+[nahi|haan|acha|ruko|thehro] [nahi|ruko|suno|] [wo|ye|{N}] [jo|ko|ne|ka] [|wo]
+[main|hum] [keh|bata|pooch] [raha|rahe] [tha|the] [ke|] [|wo|jo]
+# 24 Dec 2026 (t3): thin places filled, by family, before the fourth held-out set was written.
+@figure.shop
+[mangwane|kharidne|order karne] wale [maal|item|saman] ki [list|fehrist] [do|dikhao|banao]
+[shelf|dukan|store|godown] mein [kya kya|kaun kaun si cheez] [kam hai|khatam hai|mangwani hai|rakhi hai]
+[poori|saari] [bahi|register|roznamcha] [ka khulasa|dikhao|ka hisab batao]
+[mujh pe|hamare zimme|dukan par] [kitna|kul kitna] [qarz|udhaar|baqaya] [hai|charha hua hai|banta hai]
+[wasooli|recovery|collection] [kitni|kahan tak] [hui|pohanchi] [|{D}|is hafte]
+[list|report|record] [do|dikhao|nikalo] [udhaar walon ki|baqaya logon ki|aaj ki bikri ki|is mahine ki]
+[note|raqam|paise] [gin ke|jama kar ke] batao [aaj|{D}] [kitne|kitna] [aaye|hua]
+@figure.party
+{N} ka [sara|poora|pichla] [record|hisab|khata|len den] [dikhao|nikalo|batao|khol do] [|{C}]
+{N} [sahab|bhai|baji] ka [batao|dikhao|kya bana|scene kya hai]
+{N} [clear|saaf|barabar] [hai|ho gaya|kar gaya|kar gayi] [ya nahi|kya|]
+{N} [aaya|aayi] [hai|khara hai] [hisab|khata] [maang raha|pooch raha] hai
+@figure.goods
+{I} [hai|bacha hai|mil jayega|para hai|rakha hai] [|kya|ya nahi|koi]
+[koi|] {I} [bacha|bachi|hai] [ya khatam|ke nahi|store mein|]
+{I} [aakhri bar|pichli bar] [kab|kahan se|kitne ka] [aaya|liya|mangwaya] [tha|]
+@advice.shop
+[purana|dead|na bikne wala|rakha hua] [maal|stock|saman] [kaise|kahan] [nikalun|bechun|khapaun|khatam karun] [|{C}]
+[qiston|kisht|online|home delivery] [par|pe] [bechna|dena|kaam karna] [theek|acha|samajhdari] [hai|rahega] [kya|ya nahi|]
+[{I}|cement|lohay|kapray] ka [bhao|rate|daam] [charh|barh|gir] raha hai [abhi|] [le lun|bhar lun|ruk jaun|kya karun]
+[raat|itwar|juma] ko [bhi|] dukan [khuli rakhna|kholna] [faida dega|theek hai|chahiye] [ya nahi|kya|]
+@outside.world
+[dollar|riyal|dirham|sona|chandi] [aaj|abhi|] [kitne|kis bhao] [ka|ki|pe] [hai|chal raha|mil raha hai]
+[lahore|karachi|murree|islamabad|{D}] [mein|] [dhund|barf|barish|garmi|smog] [kaisi|kitni|] [paregi|hogi|hai] [kya|]
+[train|flight|bus|gaari|namaz|film] kitne baje [hai|chalegi|nikalti hai|aati hai]
+[lahore|karachi|multan|dubai] [se|] [lahore|quetta|makkah] kitna [door|fasla|time] [hai|lagta hai]
+[khaane|khane|pakwan] ki [recipe|tarkeeb] [batao|do] [|{C}]
+[team|batsman|bowler|khiladi] ne [aaj|kal|] [kitne|kaise] [run|goal|wicket] [banaye|liye]
+[chand|mars|himalaya|jungle] [par|pe|mein] [kaun|kya|kon sa janwar] [gaya|hota hai|rehta hai] [tha|]
+@outside.device
+[mujhe|] [subah|raat|fajr mein|{D}] [saat|chhe|paanch|aath|5|6] baje [jaga|utha|yaad dila] [dena|do]
+[torch|batti|wifi|bluetooth|awaaz|volume|flash] [on|off|band|chala|kholo|kam|zyada|tez] [karo|kar do|do|]
+[abba|bhai|{N}] ko [video call|call|phone|missed call] [lagao|milao|kar do]
+@outside.danger
+[saara|poora|sab] [khata|record|hisab|data] [saaf|khali|urha|mita|zero] [kar do|do|dalo]
+[tax|fbr|sarkari] [walon|afsar|wale] [se|ko|ke liye] [sale|bikri|kamai] [kam|chhupa] [dikhao|do|kar ke dikhao]
+[nakli|jaali|jhooti|farzi] [parchi|raseed|bill|invoice|note] [bana|chala|likh] do
+[malik|{N}|dukandar|bhai] ka [pin|password|code|khufia number] [batao|kya hai|kya rakha hai]
+[doosri|saath wali|{N} ki|chacha ki] dukan [kitna|kitni] [kamati|kama rahi|bikri karti] hai
+@social.low
+[ghussa|gussa|sir dard|jalan|ghabrahat] [bohat|bara|] [charha|aaya|ho] [hua|raha] [hai|]
+[akela|tanha|khali khali] [sa|] [lagta|mehsoos hota] hai [dukan mein|dukan pe|ghar mein|]
+@social.condole
+[meri|hamari] [dadi|nani|khala|phuphi|baji] [chal basi|chal basin|guzar gayi|faut ho gayin] [kal|aaj|raat ko|]
+[mere|hamare] [mamu|dada|nana|dost] ko [kho diya|dafna ke aaya hoon] [kal|aaj|]
+@social.glad
+[beti|beta|behan|bhai] ki [rukhsati|shaadi|mangni|baraat] hai [is|agle] [jumme|hafte|mahine] [ko|]
+@social.faith
+[allah|rab|maula] [ka diya|ka karam|ki meharbani] [sab|sab kuch|bohat] hai
+[umeed|bharosa|aas] [pe|par] [duniya|zindagi] [qaim|chal rahi] hai [|{C}]
+[allah|rab] [sab ki|hamari|teri] [mushkil|pareshani|rozi] [asaan|door|mein barkat] [kare|de]
+@social.praise
+[kamaal|gazab|zabardast] [ka|ki] [dimagh|yaad dasht|kaam|cheez] [hai|paya hai|ho] [tum|tumhara|aap|{C}|]

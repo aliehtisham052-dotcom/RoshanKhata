@@ -14,6 +14,7 @@ object OpenSourceParts {
 
     const val APACHE = "Apache License 2.0"
     const val OFL = "SIL Open Font License 1.1"
+    const val CC_BY_3 = "Creative Commons Attribution 3.0"
     const val BSD = "BSD 3-Clause License"
     const val GPL = "GNU GPL version 2 with the Classpath Exception"
 
@@ -22,6 +23,9 @@ object OpenSourceParts {
         Part("kotlinx.coroutines", APACHE, "github.com/Kotlin/kotlinx.coroutines"),
         Part("AndroidX and Jetpack Compose", APACHE, "github.com/androidx/androidx"),
         Part("ZXing", APACHE, "github.com/zxing/zxing"),
+        // The two open sets the assistant's first stage was taught with (shared/hudhud/mind/CREDITS.md); only learnt weights are in the app.
+        Part("CLINC150 (oos-eval), Larson et al. 2019. Regrouped and used to teach", CC_BY_3, "github.com/clinc/oos-eval"),
+        Part("Hinglish-TOP Dataset, Google Research. Regrouped and used to teach", APACHE, "github.com/google-research-datasets/Hinglish-TOP-Dataset"),
         Part("Material Components for Android", APACHE, "github.com/material-components/material-components-android", On.PHONE),
         Part("Filament", APACHE, "github.com/google/filament", On.PHONE),
         Part("OkHttp and Okio", APACHE, "github.com/square/okhttp", On.PHONE),
@@ -52,10 +56,16 @@ object OpenSourceParts {
 
     /** The licences the listed parts are under, each a heading and its paragraphs. */
     fun texts(computer: Boolean): List<Pair<String, List<String>>> = listOfNotNull(
-        APACHE to apache, OFL to ofl,
+        APACHE to apache, OFL to ofl, CC_BY_3 to ccBy3,
         if (computer) BSD to bsd else null,
         if (computer) GPL to GplText.paragraphs else null,
         if (computer) "Apache PDFBox: NOTICE" to pdfBoxNotice else null
+    )
+
+    /** The licence asks for its address or a copy (section 4a), the makers' names, and that a change is told. */
+    private val ccBy3 = listOf(
+        "The licence in full: creativecommons.org/licenses/by/3.0/legalcode",
+        "CLINC150 (oos-eval) was made by Stefan Larson and others, 2019. Its English sentences were regrouped and used to teach the assistant what kind of thing is said. No sentence of it is in this app."
     )
 
     private val apache: List<String> = """

@@ -26,6 +26,7 @@
 #    before them and never changed), but hold the clamps that keep a draft, a refusal, a faith or a quiet card untouched and BC-1170's
 #    guide; listed as guards, so a change to what a plan may add moves the guards' id.
 part_group	path
+model	app/src/main/assets/hudhud/kind.bin
 model	app/src/main/assets/hudhud/sense.bin
 model	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSense.kt
 model	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSenseState.kt
@@ -143,3 +144,9 @@ unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/H
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudLips.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudRig.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudWing.kt
+# 23 Dec 2026 (wp34, BC-3000 to BC-3009): HudhudTalk.kt keeps the talk part by part (man, product, the shop's question with its days, the list shown) and decides what a turn takes from it; it shapes answers beside HudhudDialogue.kt, so it is listed with it.
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTalk.kt
+# 24 Dec 2026 (t3, BC-3880): HudhudUtterance.kt reads what kind of thing was said (kind.bin); HudhudFirstStage.kt decides what of the book it takes away.
+model	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudUtterance.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFirstStage.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMeantWord.kt

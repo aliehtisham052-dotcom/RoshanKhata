@@ -32,4 +32,16 @@ class ConflictWordsTest {
         assertEquals("not a figure", ConflictWords.value(words, "amount", "not a figure"))
         assertNull(ConflictWords.value(words, "amount", null))
     }
+
+    @Test
+    fun `no money or time is headed by its column's name, in any language`() {
+        for (tag in listOf("en", "ur", "ur-Latn", "sd", "hi", "ar", "fa", "bn", "in")) {
+            val own = desktopWords(Locale.forLanguageTag(tag))
+            for (f in ConflictWords.MONEY + ConflictWords.TIMES) {
+                val said = ConflictWords.field(own, f)
+                org.junit.Assert.assertTrue("$tag $f: $said", said.isNotBlank() && !Regex("[a-z][A-Z]").containsMatchIn(said) && (said != f))
+            }
+        }
+        assertEquals("Customer or supplier", ConflictWords.table(words, "parties"))
+    }
 }

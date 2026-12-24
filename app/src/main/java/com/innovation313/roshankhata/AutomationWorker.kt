@@ -55,6 +55,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val shop = com.innovation313.roshankhata.data.Businesses.active(ctx).id
         val dao = KhataDatabase.get(ctx).khataDao()
         if (com.innovation313.roshankhata.data.Businesses.active(ctx).id != shop) return Result.success()
+        com.innovation313.roshankhata.ui.ZoneNote.followDueDays(ctx)
         dropSettled(ctx, dao)
         // L96 (8 Nov 2026 review): the words come from ctx, but DateWords reads the default locale — a phone in English
         // with the app in Urdu said last month's name in English. The default follows the app's language for this run.
