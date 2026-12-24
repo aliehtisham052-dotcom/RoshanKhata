@@ -432,7 +432,8 @@ fun CounterSalePane(
                             else -> counterFail(e)
                         }
                         // A held ticket another counter rang up meanwhile: this one is no longer held (23 Oct 2026).
-                        if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE) draft.heldId = null
+                        // A job card keeps its name: let go, a second press would bill the same work again.
+                        if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE && draft.jobNumber == null) draft.heldId = null
                         if (e is com.innovation313.roshankhata.data.Serials.AlreadySold && here.get()) {
                             told = null
                             soldBefore = e.piece to { draft.soldAgain = true; complete(print, priceBy, discountBy, creditBy) }
