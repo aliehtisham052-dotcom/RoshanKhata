@@ -5784,7 +5784,7 @@ interface KhataDao {
         """
         SELECT s.soldBy AS staffId, s.commissionPercent AS percent, s.subtotal AS subtotal, s.discountAmount AS discount, s.grandTotal AS grandTotal, r.total AS back,
                COALESCE((SELECT SUM(e.total) FROM sale_returns e WHERE e.saleId = s.id AND e.status = 'done' AND e.isDeleted = 0
-                         AND (e.timestamp < r.timestamp OR (e.timestamp = r.timestamp AND e.id < r.id))), 0) AS before
+                         AND (e.timestamp < r.timestamp OR (e.timestamp = r.timestamp AND e.id < r.id))), 0) AS earlier
         FROM sale_returns r JOIN sales s ON s.id = r.saleId
         WHERE s.soldBy IS NOT NULL AND s.commissionPercent > 0 AND s.status = 'done' AND s.isDeleted = 0 AND r.status = 'done' AND r.isDeleted = 0
           AND r.timestamp >= :from AND r.timestamp < :to

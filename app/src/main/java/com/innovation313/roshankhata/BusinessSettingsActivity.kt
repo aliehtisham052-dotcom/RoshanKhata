@@ -294,6 +294,7 @@ class BusinessSettingsActivity : BaseActivity() {
         findViewById<View>(R.id.btnCalendar).setOnClickListener { chooseCalendar() }
         renderTrade()
         btnTrade.setOnClickListener { chooseTrade() }
+        findViewById<View>(R.id.btnShopTools).setOnClickListener { chooseTools() }
 
         btnPickQr.setOnClickListener {
             pickImage.launch(
@@ -1053,6 +1054,23 @@ class BusinessSettingsActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.TradePicker.show(this, Trade.current(this), required = false) {
             BusinessProfile.setTrade(this, it)
             renderTrade()
+        }
+    }
+
+    /** The switches of the trades' tools (schema 47), each written as it is pressed: the owner's to change. */
+    private fun chooseTools() {
+        val dao = com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao()
+        com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, com.innovation313.roshankhata.data.Access.Permission.SETTINGS, getString(R.string.tools_title)) {
+            val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val words = com.innovation313.roshankhata.data.AndroidWords(this)
+            val trade = BusinessProfile.trade(this)
+            val view = androidx.compose.ui.platform.ComposeView(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.tools_title).setView(view).setPositiveButton(R.string.close, null).show()
+            view.setContent {
+                com.innovation313.roshankhata.screens.RoshanTheme(dark = dark, phone = true) {
+                    com.innovation313.roshankhata.words.ProvideWords(words) { com.innovation313.roshankhata.screens.ShopToolSwitches(dao, trade) }
+                }
+            }
         }
     }
 

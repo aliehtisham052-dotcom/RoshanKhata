@@ -15,8 +15,8 @@ object Commission {
     /** A done ticket somebody earns on. */
     data class Ticket(val staffId: Long, val percent: Double, val subtotal: Double, val discount: Double, val grandTotal: Double)
 
-    /** Goods back off such a ticket: [back] of its [Ticket.grandTotal], [before] of it having come back earlier. */
-    data class Back(val staffId: Long, val percent: Double, val subtotal: Double, val discount: Double, val grandTotal: Double, val back: Double, val before: Double = 0.0)
+    /** Goods back off such a ticket: [back] of its [Ticket.grandTotal], [earlier] of it having come back earlier. */
+    data class Back(val staffId: Long, val percent: Double, val subtotal: Double, val discount: Double, val grandTotal: Double, val back: Double, val earlier: Double = 0.0)
 
     fun base(subtotal: Double, discount: Double): Double = LineMath.round((subtotal - discount).coerceAtLeast(0.0))
 
@@ -30,7 +30,7 @@ object Commission {
         if (b.grandTotal <= 0.0) return 0.0
         val whole = of(Ticket(b.staffId, b.percent, b.subtotal, b.discount, b.grandTotal))
         fun upTo(back: Double) = if (back >= b.grandTotal || Money.same(back, b.grandTotal)) whole else LineMath.round(whole * (back / b.grandTotal).coerceAtLeast(0.0))
-        return LineMath.round(upTo(b.before + b.back) - upTo(b.before))
+        return LineMath.round(upTo(b.earlier + b.back) - upTo(b.earlier))
     }
 
     /** Each worker's commission: his tickets less what came back off them. */
