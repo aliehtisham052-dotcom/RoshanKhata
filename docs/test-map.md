@@ -58,7 +58,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong side: to give read as to get
 
-177 kinds, 2 open. Run first:
+177 kinds, 1 open. Run first:
 
 - `HudhudDialogueScenarioTest` (6)
 - `HudhudMoneyFirstTest` (6)

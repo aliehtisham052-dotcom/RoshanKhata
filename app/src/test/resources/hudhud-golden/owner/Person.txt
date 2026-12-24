@@ -152,8 +152,8 @@ ask: Person(ids=[3], facet=LAST_PAYMENT)
 === Person(ids=[1, 2], facet=DETAILS)
 mood: CALM
 label: Which one do you mean?
-row: party=1 | Ali Raza | Rs 17,000 | You will get
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=1 | Ali Raza | Rs 17,000 | You will get | ask=Person(ids=[1], facet=DETAILS)
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get | ask=Person(ids=[2], facet=DETAILS)
 ask: Person(ids=[1, 2], facet=DETAILS)
 quiet: true
 

@@ -4441,7 +4441,7 @@ object Hudhud {
         // named ("pembayaran siapa yang terlambat") is asked too; a firm reading of anything else is not.
         if (inner != Ask.Unknown && read !is Ask.Guessed && kind !in SIDE_ASKED && inner != Ask.WhenPays(emptyList())) return read
         if (!VoiceQuestion.sideUnsure(heard)) return read
-        // BC-1128 waits for the owner: late with no side said is asked like the rest (D15).
+        // Whose payment is late is not asked any more (BC-1128, [HudhudAskedGate.right]); what is late with the shop's own side in it still is.
         // Late or not paid is the receivable side's list of who has not paid; owed alone is the total to get.
         val get = if (kind == VoiceQuestion.Kind.NOT_PAID || VoiceQuestion.saysLate(heard)) VoiceQuestion.Kind.NOT_PAID else VoiceQuestion.Kind.TO_GET
         return Ask.DidYouMean(listOf(Ask.Figure(get), Ask.Figure(VoiceQuestion.Kind.TO_GIVE)), Unsure.SIDE)

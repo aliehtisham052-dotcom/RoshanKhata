@@ -269,7 +269,7 @@ class BinnedPartyFiguresRuleTest {
     /** Queries over supplier_bills that rightly count a binned supplier's bills, by reason. A new one goes in one list or the other. */
     private val billExempt = mapOf(
         // one bill's own row, or the bill just written
-        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own", "ledgerPointsOf" to "own", "billEntryIdsOf" to "own",
+        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own", "ledgerPointsOf" to "own", "billEntryIdsOf" to "own", "moneyEntryIds" to "own",
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
         "batchRowsOnce" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",

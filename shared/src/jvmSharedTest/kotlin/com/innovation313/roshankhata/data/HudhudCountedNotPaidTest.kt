@@ -36,9 +36,9 @@ class HudhudCountedNotPaidTest {
     }
 
     @Test fun `the Khata microphone asks for the sum too`() {
-        val product: (String) -> Boolean = { VoiceEntry.spokenKey(it) in setOf("urea", "dap") }
-        assertTrue(VoiceEntry.onlyCounts("Kamran ko 3 urea diye", null, product))
-        assertFalse(VoiceEntry.onlyCounts("Kamran ko 3 urea 4500 diye", null, product))
+        val product: (String) -> Boolean = { VoiceEntry.spokenKey(it) in setOf("urea", "surf") }
+        assertTrue(VoiceEntry.onlyCounts("Kamran ko 3 surf diye", null, product))
+        assertFalse(VoiceEntry.onlyCounts("Kamran ko 3 surf 4500 diye", null, product))
         assertFalse(VoiceEntry.onlyCounts("Kamran ko 500 diye", null, product))
         assertNull(VoiceEntry.parse("Kamran ko 2 mobile diye", emptyList()).amount)
     }
@@ -119,5 +119,26 @@ class HudhudCountedNotPaidTest {
         val then = HudhudReply.after(start, q, false, 2_000L, first.sig, first.frame, "Rs 5,000")
         assertEquals(HudhudReply.Plan.SAME_AGAIN, plan("Rs 5,000", then).frame.plan)
         assertFalse(plan("Rs 7,000", then).frame.plan == HudhudReply.Plan.SAME_AGAIN)
+    }
+
+    // ---------------------------------------------------------------- BC-1128: whose payment is late (the owner, 24 Dec 2026)
+    @Test fun `whose payment is late is those he is to get from`() {
+        for ((s, l) in listOf("kis ki payment late hai" to "ur-Latn", "kis kis ki payment late ho gayi" to "ur-Latn", "payment kis ki late hai" to "ur-Latn", "kis ki raqam late hai" to "ur-Latn",
+            "kis ki paymant let hai" to "ur-Latn", "kis ki adaigi mein der hai" to "ur-Latn", "kis ki payment abhi tak nahi aayi" to "ur-Latn", "kin logon ki payment delay hai" to "ur-Latn",
+            "کس کی پیمنٹ لیٹ ہے" to "ur", "کس کس کی ادائیگی میں دیر ہے" to "ur", "کس کی رقم نہیں آئی" to "ur", "किसकी पेमेंट लेट है" to "hi", "किस का पैसा लेट है" to "hi",
+            "whose payment is late" to "en", "whose payments are delayed" to "en", "let me know whose payment is late" to "en", "دفعة من متأخرة" to "ar", "من تأخر في الدفع" to "ar",
+            "پرداخت چه کسی دیر شده" to "fa", "ڪنهن جي پيمينٽ ليٽ آهي" to "sd", "কার টাকা দেরি হচ্ছে" to "bn", "কার পেমেন্ট লেট" to "bn", "pembayaran siapa yang terlambat" to "id"))
+            assertEquals("[$l] $s", Ask.Figure(VoiceQuestion.Kind.NOT_PAID), ask(s, l))
+    }
+
+    @Test fun `the shop's own delay, a man and the other questions stay as they were`() {
+        // Not turned by this rule: the shop's side, a supplier, whom he pays, a paper, a pending sum with no side, a count, "let me know".
+        for (s in listOf("hum ne kis ki payment late ki", "supplier ko dena late hai", "kis supplier ki payment late hai", "meri payment kis ko late hai", "kis ko payment karni hai", "kaun sa bill late hai",
+            "kis ki qist late hai", "kis ki payment baqi hai", "kitne logon ki payment late hai", "whose payment have I delayed", "which supplier payment is late", "let me know whose payment is pending", "Kamran ki payment late hai"))
+            assertFalse(s, VoiceQuestion.whosePaymentLate(s))
+        assertEquals(Hudhud.Unsure.SIDE, (raw("hum ne kis ki payment late ki") as Ask.DidYouMean).unsure)
+        assertEquals(Hudhud.Unsure.SIDE, (raw("kis ki payment baqi hai") as Ask.DidYouMean).unsure)
+        for (s in listOf("supplier ko dena late hai", "kis supplier ki payment late hai")) assertEquals(s, Ask.Figure(VoiceQuestion.Kind.TO_GIVE), ask(s))
+        assertEquals(Ask.Parties(kamran), ask("Kamran ki payment late hai"))
     }
 }

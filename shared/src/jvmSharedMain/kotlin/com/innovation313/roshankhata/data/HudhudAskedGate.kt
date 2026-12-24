@@ -214,6 +214,8 @@ internal object HudhudAskedGate {
         // "Kis kis ne dena bhula diya": those who have not paid, never what the shop owes.
         if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && on(FORGOT) && on(WHICH_ONE)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
         val days = VoiceQuestion.windowOf(said)
+        // "Kis ki payment late hai" (BC-1128, the owner's word of 24 Dec 2026): those he is to get from, no side asked; a named man keeps his page.
+        if (lateFrom(a) && VoiceQuestion.whosePaymentLate(said)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
         // "Kamran ki pichle mahine kitni entries" (BC-3734, R8e-05): counted over the days said, never the whole book's.
         if (a is Hudhud.Ask.Person && a.facet == Hudhud.Facet.ENTRIES && a.window == null && days != null && days != VoiceQuestion.Window.ALL_TIME) return a.copy(window = days)
         // "Parson kitna udhaar diya" (BC-3734, R8d-19): the dealings of that day, never all that is to get today.
@@ -251,6 +253,16 @@ internal object HudhudAskedGate {
             }
         }
         return null
+    }
+
+    /** The readings a question of whose payment is late may have come to by a wrong or an unsure way; never a named one, an entry or a page. */
+    private fun lateFrom(a: Hudhud.Ask): Boolean = when (a) {
+        is Hudhud.Ask.DidYouMean -> a.unsure == Hudhud.Unsure.SIDE && a.options.all { it is Hudhud.Ask.Figure }
+        is Hudhud.Ask.Figure -> a.kind == VoiceQuestion.Kind.NOT_PAID || a.kind == VoiceQuestion.Kind.TO_GET || a.kind == VoiceQuestion.Kind.TO_GIVE || a.kind == VoiceQuestion.Kind.WHO_OWES_MOST
+        is Hudhud.Ask.WhenPays -> a.ids.isEmpty()
+        is Hudhud.Ask.NeedName -> true
+        is Hudhud.Ask.Collected, is Hudhud.Ask.Activity, Hudhud.Ask.Unknown -> true
+        else -> false
     }
 
     private enum class Of { SALES, PROFIT, CASHBOOK, COLLECTED }

@@ -104,10 +104,10 @@ class BusinessSuiteTest {
         assertEquals("جی کے", HudhudExplain.spelledLetters("جی کے") { it == "dap" })
     }
 
-    /** B-05 (BC-1128, open: late with no side said is asked back, the owner's D15), B-06 (BC-1521). */
-    @Test fun `late with no side said is asked, and whom to ask in Farsi`() {
-        assertEquals("ASK:SIDE", code("kis ki payment late hai"))
-        assertEquals("ASK:SIDE", BusinessSuite.code(read("কার টাকা আসতে দেরি হচ্ছে", lang = "bn")))
+    /** B-05 (BC-1128: whose payment is late is who has not paid, the owner's word of 24 Dec 2026), B-06 (BC-1521). */
+    @Test fun `whose payment is late is who has not paid, and whom to ask in Farsi`() {
+        assertEquals(Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID), read("kis ki payment late hai"))
+        assertEquals(Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID), read("কার টাকা আসতে দেরি হচ্ছে", lang = "bn"))
         assertEquals("ASK:SIDE", code("kitna qarz baqi hai"))
         assertEquals("ASK:SIDE", code("kis ki payment baqi hai"))
         assertEquals(Hudhud.Ask.Remind, read("امروز از چه کسی پول بخواهم", lang = "fa"))

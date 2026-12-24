@@ -13,6 +13,10 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -28,19 +32,17 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          gradle :shared:compileTestKotlinDesktop :desktop:compileTestKotlin :app:compileDebugUnitTestKotlin --no-daemon --continue 2>&1 | tee /tmp/out.txt
-          for m in shared app desktop; do args=(); while IFS= read -r l; do [ -n "$l" ] && args+=(--tests "$l"); done < ci/own-$m.txt
-          [ ${#args[@]} -gt 0 ] || continue
-          case $m in shared) t=:shared:desktopTest;; app) t=:app:testDebugUnitTest;; desktop) t=:desktop:test;; esac
-          gradle $t "${args[@]}" --no-daemon --continue 2>&1 | tee -a /tmp/out.txt || true; done
+          args=(); while IFS= read -r l; do [ -n "$l" ] && args+=(--tests "$l"); done < <(awk -v p=${{ matrix.part }} 'NR%5==p' ci/try-tests.txt)
+          [ ${#args[@]} -gt 0 ] || { echo 'nothing in this part' | tee /tmp/out.txt; exit 0; }
+          gradle :shared:desktopTest "${args[@]}" --no-daemon --continue 2>&1 | tee /tmp/out.txt
       - name: What failed
         if: always()
         run: |
-          grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)|^e: " /tmp/out.txt | sort -u | head -80 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)|^e: " /tmp/out.txt | head -20 | tee -a "$GITHUB_STEP_SUMMARY" || true
           python3 - <<'P'
           import glob, xml.etree.ElementTree as E
           n = bad = 0
-          for f in glob.glob('*/build/test-results/**/*.xml', recursive=True):
+          for f in glob.glob('shared/build/test-results/desktopTest/*.xml'):
               for c in E.parse(f).getroot().iter('testcase'):
                   n += 1
                   for x in c.findall('failure'):

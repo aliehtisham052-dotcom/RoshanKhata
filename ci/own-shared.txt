@@ -1,3 +1,0 @@
-*.AnswerDaysToldTest
-*.BinnedPartyFiguresRuleTest
-*.HudhudCountedNotPaidTest
