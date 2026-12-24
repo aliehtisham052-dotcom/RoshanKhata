@@ -128,8 +128,9 @@ object SavedCard {
 
             override fun onDismissed(sb: Snackbar?, event: Int) {
                 val rv = list ?: return
-                // Only the last card gives the room back: one replaced by a newer card leaves it to that one.
-                if (event == Snackbar.Callback.DISMISS_EVENT_CONSECUTIVE) return
+                // Only the last card gives the room back: one replaced by a newer CARD leaves it to that one. An ordinary bar (an
+                // Undo) in its place takes no room, and the list kept a blank strip at its foot (23 Dec 2026, R5a-34).
+                if (event == Snackbar.Callback.DISMISS_EVENT_CONSECUTIVE && newest?.get() !== bar) return
                 val foot = listFoot ?: return
                 rv.setPadding(rv.paddingLeft, rv.paddingTop, rv.paddingRight, foot)
                 rv.setTag(R.id.saved_card_list_pad, null)
@@ -139,7 +140,11 @@ object SavedCard {
         if (list != null) shell.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bar.isShown && bottom - top != oldBottom - oldTop) makeRoom()
         }
+        newest = java.lang.ref.WeakReference(bar)
         bar.show()
         return bar
     }
+
+    /** The card shown last. */
+    private var newest: java.lang.ref.WeakReference<Snackbar>? = null
 }

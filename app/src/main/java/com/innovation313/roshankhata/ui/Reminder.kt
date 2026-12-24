@@ -192,7 +192,7 @@ object Reminder {
             return
         }
 
-        val uri = Uri.parse("smsto:${phone.filter { it.isDigit() || it == '+' }}")
+        val uri = Uri.parse("smsto:${com.innovation313.roshankhata.data.Digits.toLatin(phone).filter { it in '0'..'9' || it == '+' }}")
         val intent = Intent(Intent.ACTION_SENDTO, uri).apply {
             putExtra("sms_body", message)
         }

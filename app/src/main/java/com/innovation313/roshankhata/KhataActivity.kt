@@ -29,6 +29,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -493,7 +494,7 @@ class KhataActivity : BaseActivity() {
                         Money.isPositive(p.balance) -> get += p.balance
                         Money.isNegative(p.balance) -> give -= p.balance
                         // Someone with no entry yet has settled nothing; his row says "no entry yet" (BC-2767).
-                        Money.isZero(p.balance) && p.lastActivity > 0L -> settled++
+                        p.isSettled -> settled++
                     }
                     Triple(get, give, settled)
                 }
@@ -667,6 +668,8 @@ class KhataActivity : BaseActivity() {
         class Refused(val read: com.innovation313.roshankhata.data.CsvImport.Read) : CsvRead()
         object Empty : CsvRead()
         object TooBig : CsvRead()
+        /** The file, or the book beside it, could not be read. */
+        object Failed : CsvRead()
     }
 
     private fun readCustomersCsv(uri: android.net.Uri) {
@@ -692,7 +695,7 @@ class KhataActivity : BaseActivity() {
                     if (list.why != null) CsvRead.Refused(list)
                     else if (list.rows.isEmpty()) CsvRead.Empty
                     else CsvRead.Rows(list, dao.observePartiesWithBalance().first(), dao.partiesHoldingImport())
-                }.getOrDefault(CsvRead.Empty)
+                }.getOrElse { android.util.Log.w("KhataImport", "the file was not read", it); CsvRead.Failed }
             }
             if (isFinishing || isDestroyed) return@launch
             when (read) {
@@ -702,6 +705,8 @@ class KhataActivity : BaseActivity() {
                     .setMessage(when (read) {
                         is CsvRead.Refused -> refusedWords(read.read)
                         is CsvRead.TooBig -> getString(R.string.import_csv_too_big)
+                        // Permission gone, a cloud file offline, the book not read: not "no column of names" (R2a-26, BC-3112).
+                        is CsvRead.Failed -> getString(R.string.import_csv_not_read)
                         else -> getString(R.string.import_csv_empty)
                     })
                     .setPositiveButton(R.string.ok, null)
@@ -1211,7 +1216,8 @@ class KhataActivity : BaseActivity() {
                     // and a restore brings back exactly what one delete took.
                     // A customer with posted counter tickets stays (22 Oct 2026, the review): said by name.
                     var kept: List<Long> = emptyList()
-                    AppScope.launch { kept = dao.softDeleteParties(picked.map { it.id }) }.join()
+                    // Not written (told already): the choice stays, to try again (BC-3100).
+                    if (!AppScope.written { kept = dao.softDeleteParties(picked.map { it.id }) }) return@launch
                     clearSelection()
                     if (kept.isNotEmpty()) {
                         val names = picked.filter { it.id in kept }.joinToString(", ") { androidx.core.text.BidiFormatter.getInstance().unicodeWrap(it.name) }
@@ -1294,7 +1300,8 @@ class KhataActivity : BaseActivity() {
             // The one the owner would notice first: a customer who has
             // squared up belongs here, and a residue too small to pay was
             // keeping them out.
-            SideFilter.SETTLED -> filtered.filter { Money.isZero(it.balance) }
+            // By the count's own rule (R2a-25, BC-3112): "3 settled" stood over 8 rows, five with no entry yet.
+            SideFilter.SETTLED -> filtered.filter { it.isSettled }
         }
 
         // Then customer vs supplier, if one is chosen. Independent of the side
@@ -1698,6 +1705,14 @@ class KhataActivity : BaseActivity() {
         }
     }
 
+    /** "I gave" or "I got", asked where neither was said: the entry form has no way to change it (R2a-24, BC-3112). */
+    private fun askSide(name: String, go: (Boolean) -> Unit) {
+        ChoiceSheet.show(this, Format.isolate(name), listOf(
+            ChoiceSheet.Option(getString(R.string.i_gave), icon = R.drawable.ic_arrow_gave, iconTint = R.color.bal_owed_to_me, tile = R.color.summary_get_bg),
+            ChoiceSheet.Option(getString(R.string.i_got), icon = R.drawable.ic_arrow_got, iconTint = R.color.bal_i_owe, tile = R.color.summary_give_bg)
+        )) { which -> go(which == 0) }
+    }
+
     /**
      * One way into a party's ledger.
      *
@@ -1710,11 +1725,19 @@ class KhataActivity : BaseActivity() {
         val intent = Intent(this, PartyDetailActivity::class.java)
             .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, party.id)
         if (carryAmount > 0.0) {
-            // From the calculator: the form opens filled in on "you gave",
-            // which the owner can switch there; back from it returns to the
-            // calculator rather than to this picking list.
+            // From the calculator: which way it went is asked here (R2a-24, BC-3112), since the form cannot be switched
+            // and 500 received opened as "I gave"; back from the form returns to the calculator rather than to this list.
+            if (!carryGot) {
+                askSide(party.name) { given ->
+                    intent.putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, carryAmount).putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, given)
+                    carryBar?.dismiss()
+                    startActivity(intent)
+                    finish()
+                }
+                return
+            }
             intent.putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, carryAmount)
-                .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, !carryGot)
+                .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, false)
             if (carryGot) {
                 // A payment that came in: its note, way and reference go on the form with it.
                 for ((from, to) in listOf(
@@ -2010,7 +2033,7 @@ class KhataActivity : BaseActivity() {
         class Pick(
             override val heard: String,
             val amount: Double,
-            val isGiven: Boolean,
+            val isGiven: Boolean?,
             val time: Long?,
             val choices: List<PartyWithBalance>,
             val cards: List<ChoiceSheet.Option>,
@@ -2121,7 +2144,7 @@ class KhataActivity : BaseActivity() {
             val cards = choices.map { p ->
                 ChoiceSheet.person(Format.isolate(p.name), p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
             }
-            return SpokenRead.Pick(heard, safeAmount, safeSide ?: true, spokenTime, choices, cards, goods)
+            return SpokenRead.Pick(heard, safeAmount, safeSide, spokenTime, choices, cards, goods)
         }
         return SpokenRead.One(heard, party, safeAmount, safeSide, spokenTime, goods)
     }
@@ -2146,12 +2169,11 @@ class KhataActivity : BaseActivity() {
                 val direction = when (read.isGiven) {
                     true -> getString(R.string.i_gave)
                     false -> getString(R.string.i_got)
-                    // Unsaid. The entry opens on "I Gave" but the owner picks before
-                    // saving; guessing here would put the money on the wrong side.
+                    // Unsaid: asked as he opens it ([askSide]); guessing would put the money on the wrong side.
                     null -> "—"
                 }
                 // No price said (BC-827): the goods in place of an amount, never "Rs 0"; no amount kept (BC-927): a dash, typed on the form.
-                val what = if (read.amount > 0.0) Format.money(read.amount) else Format.isolate(read.goods ?: "—")
+                val what = if (read.amount > 0.0) Format.moneyLtr(read.amount) else Format.isolate(read.goods ?: "—")
                 showVoiceStrip(
                     heard = read.heard,
                     summary = party.name wideDot what wideDot direction wideDot
@@ -2161,16 +2183,16 @@ class KhataActivity : BaseActivity() {
                     // change the party once the entry has opened on their page, so an
                     // owner who was handed a stranger has nothing else to do here.
                     onOpen = {
-                        startActivity(
-                            Intent(this, PartyDetailActivity::class.java)
-                                .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, party.id)
-                                .putExtra(
-                                    PartyDetailActivity.EXTRA_VOICE_IS_GIVEN,
-                                    read.isGiven ?: true
-                                )
-                                .apply { voiceAmountExtras(this, read.amount, read.goods) }
-                                .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
-                        )
+                        val open = { given: Boolean ->
+                            startActivity(
+                                Intent(this, PartyDetailActivity::class.java)
+                                    .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, party.id)
+                                    .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, given)
+                                    .apply { voiceAmountExtras(this, read.amount, read.goods) }
+                                    .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
+                            )
+                        }
+                        read.isGiven?.let(open) ?: askSide(party.name, open)
                     }
                 )
             }
@@ -2270,13 +2292,16 @@ class KhataActivity : BaseActivity() {
         val what = if (read.amount > 0.0) Format.moneyLtr(read.amount) else Format.isolate(read.goods.orEmpty())
         ChoiceSheet.show(this, getString(R.string.voice_which_party, what), read.cards) { which ->
             val chosen = choices[which]
-            startActivity(
-                Intent(this, PartyDetailActivity::class.java)
-                    .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, chosen.id)
-                    .apply { voiceAmountExtras(this, read.amount, read.goods) }
-                    .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, read.isGiven)
-                    .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
-            )
+            val open = { given: Boolean ->
+                startActivity(
+                    Intent(this, PartyDetailActivity::class.java)
+                        .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, chosen.id)
+                        .apply { voiceAmountExtras(this, read.amount, read.goods) }
+                        .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, given)
+                        .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
+                )
+            }
+            read.isGiven?.let(open) ?: askSide(chosen.name, open)
         }
     }
 

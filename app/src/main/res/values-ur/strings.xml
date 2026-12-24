@@ -37,9 +37,9 @@
     <string name="waris_caution">جس کے پاس کارڈ ہو وہ درخواست کر سکتا ہے۔ اسے صرف اس کو دیں جس پر آپ کو بھروسا ہو۔</string>
     <string name="waris_heir_to_note">اگر کسی نے آپ کو اپنا وارث بنایا ہے تو اس کا دیا ہوا کارڈ اسکین کریں۔</string>
     <string name="waris_my_heirs">میرے وارث</string>
-    <string name="waris_off_note">وارث کی چابی بند ہے۔ آپ کا کھاتہ صرف اس فون اور آپ کے اپنے بیک اپ میں ہے۔</string>
+    <string name="waris_off_note">وارث کی چابی بند ہے۔ وارث کے لیے آپ کے کھاتے کی کوئی کاپی نہیں رکھی گئی۔</string>
     <string name="waris_turn_on">چالو کریں</string>
-    <string name="waris_turn_on_body">آپ کے کھاتے کی ایک بند (لاکڈ) کاپی Innovation 313 کے انٹرنیٹ ریلے پر رکھی جائے گی۔ وہاں کوئی اسے کھول نہیں سکتا: صرف آپ کے چنے ہوئے وارث کا فون، اور وہ بھی انتظار کے بعد۔ آپ کے PIN اس میں کبھی نہیں ہوتے۔</string>
+    <string name="waris_turn_on_body">آپ کے کھاتے کی ایک بند (لاکڈ) کاپی Innovation 313 کے انٹرنیٹ سرور پر رکھی جائے گی۔ وہاں کوئی اسے کھول نہیں سکتا: صرف آپ کے چنے ہوئے وارث کا فون، اور وہ بھی انتظار کے بعد۔ آپ کے PIN اس میں کبھی نہیں ہوتے۔</string>
     <string name="waris_add_heir">وارث شامل کریں</string>
     <string name="waris_heir_name">وارث کا نام (بیٹا، بیٹی، بیوی…)</string>
     <string name="waris_wait_title">انہیں کتنا انتظار کرنا ہو؟</string>
@@ -58,7 +58,7 @@
     <string name="waris_remove_heir">وارث ہٹائیں</string>
     <string name="waris_remove_heir_body">\u200F%1$s اب آپ کے کھاتے کی درخواست نہیں کر سکیں گے۔ باقی وارثوں کے لیے نیا تالا بنایا جاتا ہے۔</string>
     <string name="waris_turn_off">وارث کی چابی بند کریں</string>
-    <string name="waris_turn_off_body">بند کاپی اور ہر وارث کی چابی ریلے سے ہٹا دی جائے گی۔ آپ کے وارث پھر درخواست نہیں کر سکیں گے۔</string>
+    <string name="waris_turn_off_body">بند کاپی اور ہر وارث کی چابی سرور سے ہٹا دی جائے گی۔ آپ کے وارث پھر درخواست نہیں کر سکیں گے۔</string>
     <string name="waris_state_waiting_scan">ان کا کوڈ اسکین ہونے کا انتظار</string>
     <string name="waris_state_linked">جڑ گئے</string>
     <string name="waris_state_asked">درخواست کی۔ اگر آپ منع نہ کریں تو %1$s کو کھلے گا۔</string>
@@ -102,10 +102,10 @@
     <string name="waris_forget_body">آپ اس فون سے %1$s کے کھاتے کی درخواست نہیں کر سکیں گے۔ ضرورت ہو سکتی ہے تو اپنا وارث کارڈ رکھ لیں۔</string>
     <string name="waris_heir_copy_banner">\u200F%1$s کی وارث کاپی · صرف پڑھنے کے لیے · بند کرنے کے لیے دبائیں</string>
     <string name="waris_viewer_note">یہ فون صرف پڑھنے والی کاپی دکھا رہا ہے۔ وارث کی چابی کے لیے پہلے یہ کاپی بند کریں۔</string>
-    <string name="waris_offline">ریلے تک نہیں پہنچ سکے۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
-    <string name="waris_partly">ہو گیا، لیکن ایک ریلے تک نہیں پہنچ سکے۔ ایپ خود دوبارہ کوشش کرے گی۔</string>
-    <string name="waris_halted">ریلے ابھی رکے ہوئے ہیں۔ تھوڑی دیر بعد کوشش کریں۔</string>
-    <string name="waris_full">ریلے ابھی بھرے ہوئے ہیں۔ تھوڑی دیر بعد کوشش کریں۔</string>
+    <string name="waris_offline">سرور تک نہیں پہنچ سکے۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
+    <string name="waris_partly">ہو گیا، لیکن ایک سرور تک نہیں پہنچ سکے۔ ایپ خود دوبارہ کوشش کرے گی۔</string>
+    <string name="waris_halted">سرور ابھی رکے ہوئے ہیں۔ تھوڑی دیر بعد کوشش کریں۔</string>
+    <string name="waris_full">سرور ابھی بھرے ہوئے ہیں۔ تھوڑی دیر بعد کوشش کریں۔</string>
     <string name="waris_max_heirs">آپ زیادہ سے زیادہ %1$d وارث بنا سکتے ہیں۔</string>
     <string name="waris_working">تھوڑا انتظار کریں…</string>
     <string name="waris_no_copy">مالک نے ابھی کاپی نہیں بھیجی۔</string>
@@ -124,9 +124,9 @@
     </plurals>
     <string name="waris_state_open_now">درخواست کی، اور انتظار ختم ہو گیا: وہ اب کھاتہ کھول سکتے ہیں۔ دوبارہ بند کرنے کے لیے ”منع کریں“ دبائیں۔</string>
     <string name="waris_asked_open_body">\u200F%1$s نے آپ کا کھاتہ کھولنے کی درخواست کی تھی اور انتظار ختم ہو گیا ہے: وہ اب اسے کھول سکتے ہیں۔ دوبارہ بند کرنے کے لیے ”منع کریں“ دبائیں۔</string>
-    <string name="waris_relay_refuses">ایک ریلے اب آپ کی بند کاپی کے لیے اس فون کی چابی نہیں مانتا: ہو سکتا ہے وہاں یہ کسی اور کے پاس ہو۔ اگر یہ ٹھیک نہ ہو تو وارث کی چابی بند کر کے دوبارہ چالو کریں اور اپنے وارث دوبارہ شامل کریں۔</string>
-    <string name="waris_busy_today">ایک ریلے آج مزید کچھ نہیں لے رہا۔ کل دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
-    <string name="waris_refusal_partial">آپ نے جو منع کیا، وہ ابھی ہر ریلے تک نہیں پہنچا۔ ایپ خود کوشش کرتی رہے گی؛ انٹرنیٹ چالو رکھیں۔</string>
+    <string name="waris_relay_refuses">ایک سرور اب آپ کی بند کاپی کے لیے اس فون کی چابی نہیں مانتا: ہو سکتا ہے وہاں یہ کسی اور کے پاس ہو۔ اگر یہ ٹھیک نہ ہو تو وارث کی چابی بند کر کے دوبارہ چالو کریں اور اپنے وارث دوبارہ شامل کریں۔</string>
+    <string name="waris_busy_today">ایک سرور آج مزید کچھ نہیں لے رہا۔ کل دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
+    <string name="waris_refusal_partial">آپ نے جو منع کیا، وہ ابھی ہر سرور تک نہیں پہنچا۔ ایپ خود کوشش کرتی رہے گی؛ انٹرنیٹ چالو رکھیں۔</string>
     <string name="waris_ask_restored">یہ کھاتہ بیک اپ سے آیا ہے۔ ہو سکتا ہے پرانا فون اب بھی آپ کے وارثوں کو دیکھ رہا ہو، اس لیے یہ فون صرف دیکھتا ہے: درخواست نظر آتی ہے اور آپ انکار کر سکتے ہیں، باقی کچھ نہیں بدلتا جب تک آپ فیصلہ نہ کریں۔</string>
     <string name="waris_ask_moved">اب کوئی اور فون آپ کے وارثوں کو دیکھتا ہے۔ یہ فون صرف دیکھتا ہے، بدلتا کچھ نہیں۔</string>
     <string name="waris_take_over">وارثوں کے لیے یہ فون چلائیں</string>
@@ -273,6 +273,8 @@
     <string name="empty_bin_confirm">بن کی ہر چیز ہمیشہ کے لیے حذف ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="bin_kind_scheme">کمپنی اسکیم</string>
     <string name="bin_restore_gone">یہ واپس نہیں آ سکا: یہ پہلے ہی واپس آ چکا ہے یا ہٹ چکا ہے۔</string>
+    <string name="entry_edit_in_bin">محفوظ نہیں ہوا: یہ اندراج ری سائیکل بن میں ہے۔ پہلے اسے واپس لائیں۔</string>
+    <string name="bin_purge_gone">یہ اب ری سائیکل بن میں نہیں: یہ پہلے ہی واپس آ چکا ہے یا ہٹ چکا ہے۔</string>
     <string name="bin_restore_cash_confirm">یہ کیش بک اندراج واپس لائیں؟ یہ دوبارہ کیش بک اور گلے میں گنا جائے گا۔</string>
     <string name="bin_restore_cheque_confirm">یہ چیک واپس لائیں؟ یہ اپنی پہلی حالت کے ساتھ واپس آئے گا۔</string>
     <string name="bin_restore_cheque_blocked">یہ چیک کلیئر ہو چکا تھا اور اس کی ادائیگی اب کھاتے میں نہیں، اس لیے واپس نہیں آ سکتا۔ پہلے وہ ادائیگی واپس لائیں۔</string>
@@ -284,6 +286,7 @@
     <string name="delete_entry_forever_confirm">\u200F%1$s کو ہمیشہ کے لیے حذف کریں؟ یہ واپس نہیں ہو سکتا۔</string>
     <string name="deleted_forever_done">مستقل طور پر حذف ہو گیا۔</string>
     <string name="delete_forever">ہمیشہ کے لیے حذف کریں</string>
+    <string name="deleting_now">حذف ہو رہا ہے…</string>
     <string name="bin_emptied">بن خالی کر دیا گیا</string>
 
     <string name="delete">حذف کریں</string>
@@ -559,6 +562,7 @@
 
     <string name="limit_warning_title">یہ ان کی ادھار کی حد سے بڑھ جائے گا</string>
     <string name="limit_warning_message">\u200F%1$s کے ذمے اس وقت %2$s ہیں۔\n\n%3$s کا یہ اندراج انہیں %4$s پر لے جائے گا، جو آپ کی مقرر کردہ %5$s حد سے زیادہ ہے۔\n\nآپ پھر بھی آگے بڑھ سکتے ہیں — یہ صرف انتباہ ہے۔</string>
+    <string name="limit_warning_message_credit">\u200Fاس وقت دکان کے ذمے %1$s کے %2$s ہیں۔\n\n%3$s کے اس اندراج کے بعد ان کے ذمے %4$s ہوں گے، جو آپ کی مقرر کردہ %5$s حد سے زیادہ ہے۔\n\nآپ پھر بھی آگے بڑھ سکتے ہیں — یہ صرف انتباہ ہے۔</string>
     <string name="proceed_anyway">آگے بڑھیں</string>
 
     <string name="report">رپورٹ</string>
@@ -671,6 +675,7 @@
     <string name="record_payment_help">اس سے %1$s کے کھاتے میں ایک اندراج ہو گا، اس سے ان کے ذمے رقم کم ہو جائے گی۔ دو بار شمار نہیں ہوتا۔</string>
     <string name="payment_recorded">ادائیگی درج ہو کر کھاتے میں چلی گئی</string>
     <string name="plan_closed_msg">پلان مکمل نشان زد ہوا</string>
+    <string name="plan_changed_meanwhile">محفوظ نہیں ہوا: یہ پلان اس دوران بدل چکا ہے یا حذف ہو چکا ہے۔</string>
     <string name="plan_overpay_warning">یہ ادائیگی قسطوں کے پلان کی باقی رقم (%1$s) سے زیادہ ہے۔ پھر بھی پوری رقم کھاتے میں درج ہو گی — محفوظ کرنے سے پہلے رقم دیکھ لیں۔</string>
     <string name="plan_note_prefix">قسط کی ادائیگی</string>
     <string name="plan_deleted">پلان حذف ہو گیا۔ جو ادائیگیاں کھاتے میں درج ہو چکیں وہ وہیں رہیں گی — رقم واقعی وصول ہوئی تھی۔</string>
@@ -685,10 +690,11 @@
     <string name="more_title">مزید</string>
     <string name="businesses_title">آپ کے کاروبار</string>
     <string name="businesses_subtitle">ہر کاروبار کا اپنا الگ کھاتہ رہتا ہے</string>
+    <string name="switch_saving_copies">اس دکان کی آخری کاپیاں محفوظ ہو رہی ہیں، پھر دوسری دکان کھلے گی۔ سست USB کے ساتھ ایک منٹ لگ سکتا ہے۔</string>
     <string name="business_add">نیا کاروبار شامل کریں</string>
     <string name="business_rename">کاروبار کا نام بدلیں</string>
     <string name="business_delete">کاروبار حذف کریں</string>
-    <string name="business_delete_confirm_body">%1$d گاہک اور سپلائر، بیلنس %2$s۔ اس کاروبار کا ہر اندراج، تصویر اور انوائس اس فون سے ہمیشہ کے لیے حذف ہو جائے گا۔ اگر ڈرائیو بیک اپ موجود ہے تو اسے چھیڑا نہیں جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="business_delete_confirm_body">%1$d گاہک اور سپلائر، بیلنس %2$s۔ اس کاروبار کا ہر اندراج، تصویر اور انوائس، اس کی روزانہ کاپیاں اور ایپ کے اندر رکھے بیک اپ، سب اس فون سے ہمیشہ کے لیے حذف ہو جائیں گے۔ اگر ڈرائیو بیک اپ موجود ہے تو اسے چھیڑا نہیں جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="business_delete_confirm_body_pc">%1$d گاہک اور سپلائر، بیلنس %2$s۔ اس کاروبار کی ہر اندراج، تصویر اور رسید، اور اس کی روزانہ کاپیاں، اس کمپیوٹر سے ہمیشہ کے لیے حذف کر دی جائیں گی۔ چنے ہوئے فولڈر (USB یا گوگل ڈرائیو) کی کاپیاں، اگر ہوں، چھیڑی نہیں جائیں گی۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="business_delete_confirm_title">\u200F%1$s حذف کریں؟</string>
     <string name="business_delete_type_hint">تصدیق کے لیے ”%1$s“ لکھیں</string>
@@ -771,7 +777,6 @@
     <string name="bill_date">بل کی تاریخ</string>
     <string name="bill_due_date">ادائیگی کی تاریخ (اختیاری)</string>
     <string name="bill_paid_cash">ڈلیوری پر نقد ادا کیا</string>
-    <string name="bill_paid_cash_help">یہ صرف اس وقت لگائیں جب فوری ادا کیا ہو۔ ورنہ رقم آپ کے کھاتے میں ان کے حساب پر جائے گی، یعنی آپ نے انہیں دینی ہے۔</string>
     <string name="bill_credit_note">یہ آپ کے کھاتے میں ایک اندراج کے طور پر اس رقم میں %1$s جوڑ دے گا جو آپ نے %2$s کو دینی ہے۔</string>
 
     <string name="bill_items_title">ڈلیوری میں کیا تھا</string>
@@ -993,7 +998,7 @@
     <string name="report_kind_other">کچھ اور</string>
 
     <string name="report_describe">کیا ہوا؟</string>
-    <string name="report_describe_help">اردو یا انگریزی میں لکھیں \u2014 جو آسان ہو۔ جب خرابی ہوئی آپ کیا کر رہے تھے؟</string>
+    <string name="report_describe_help">جس زبان میں آسان ہو لکھیں۔ جب خرابی ہوئی آپ کیا کر رہے تھے؟</string>
     <string name="report_hint">کیا مسئلہ ہوا؟</string>
     <string name="report_send">رپورٹ بھیجیں</string>
     <string name="report_email_note">یہ آپ کی ای میل ایپ کھولے گا۔ اگر ای میل سیٹ نہیں، تو کسی بھی فون سے innovation313.support@gmail.com پر لکھیں۔</string>
@@ -1309,6 +1314,7 @@
     <string name="alias_deleted">لفظ حذف ہو گیا۔</string>
     <string name="alias_delete_failed">لفظ حذف نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="alias_clear_title">سارے الفاظ حذف کریں؟</string>
+    <string name="alias_clear_all">سب الفاظ بھلا دیں</string>
     <string name="alias_clear_body">اس فہرست کا ہر لفظ بھلا دیا جائے گا۔ آپ کے گاہک اور اندراجات ویسے ہی رہیں گے۔</string>
     <string name="alias_cleared">سارے الفاظ حذف ہو گئے۔</string>
     <string name="hudhud_you_asked">آپ نے پوچھا: “%1$s”</string>
@@ -1604,7 +1610,7 @@
     <string name="faq_q_restore">فون بدل لیا ہے۔ کھاتہ واپس کیسے لاؤں؟</string>
     <string name="faq_a_restore">نئے فون پر روشن کھاتہ انسٹال کریں، بیک اپ اور بحالی کھولیں، ”ڈرائیو سے بحال کریں“ دبائیں، اور وہی گوگل اکاؤنٹ سے سائن اِن کریں۔ ایپ ڈرائیو سے پوچھتی ہے کہ اُس پر کون سی دکانیں ہیں اور اُنہیں نام کے ساتھ دکھاتی ہے — آپ ایک یا سب بحال کر سکتے ہیں۔ آخری بیک اپ کے بعد کا درج کیا ہوا اُس میں نہیں ہوتا۔</string>
     <string name="faq_q_business">میری دو دکانیں ہیں۔ کیا دونوں ایپ میں رکھ سکتا ہوں؟</string>
-    <string name="faq_a_business">جی ہاں۔ ہوم اسکرین پر اوپر اپنی دکان کے نام پر دبائیں، پھر نیا کاروبار شامل کریں۔ ہر دکان کا بالکل الگ کھاتہ رہتا ہے — الگ گاہک، اندراجات اور تصاویر — اور ہر ایک کا بیک اپ بھی الگ۔ نام پر دبا کر دکان بدلیں۔ مزید اختیارات کے لیے دیر تک دبائیں — نام بدلیں یا حذف کریں۔</string>
+    <string name="faq_a_business">جی ہاں۔ ہوم اسکرین پر اوپر اپنی دکان کے نام پر دبائیں، پھر نئی دکان، پھر نیا کاروبار شامل کریں۔ ہر دکان کا بالکل الگ کھاتہ رہتا ہے — الگ گاہک، اندراجات اور تصاویر — اور ہر ایک کا بیک اپ بھی الگ۔ نام پر دبا کر دکان بدلیں۔ مزید اختیارات کے لیے دیر تک دبائیں — نام بدلیں یا حذف کریں۔</string>
     <string name="faq_q_snapshot">آج کچھ خراب ہو گیا۔ کیا کل والی حالت پر واپس جا سکتا ہوں؟</string>
     <string name="faq_a_snapshot">جی ہاں۔ ایپ ہر دکان کے کھاتے کی کاپی روزانہ رکھتی ہے، پچھلے سات دن کی۔ بیک اپ اور بحالی ← روزانہ کاپیاں کھولیں اور دن چنیں۔ آج کا کھاتہ پہلے محفوظ کر لیا جاتا ہے، اس لیے یہ بھی واپس ہو سکتا ہے۔</string>
     <string name="faq_q_lock">کھاتہ دوسروں سے کیسے چھپاؤں؟</string>
@@ -1700,7 +1706,7 @@
     <string name="inventory_subtitle">شیلف پر کتنا مال ہے، اور اس کی مالیت</string>
     <string name="po_subtitle">سپلائرز سے کیا منگوایا، اور کیا آ گیا</string>
     <string name="products_note">یہ حساب صرف ان اندراجات کا ہے جو کسی پروڈکٹ سے جڑے ہیں۔ جو پہلے لکھے جا چکے ہیں، انہیں نیچے والے بٹن سے جوڑیں۔</string>
-    <string name="no_products">ابھی کوئی پروڈکٹ نہیں۔ “پروڈکٹ شامل کریں” دبائیں، نیچے سے پرانے اندراجات جوڑیں، یا جب کسی بل پر نام لکھیں گے تو پروڈکٹ خود بن جائے گا۔</string>
+    <string name="no_products">ابھی کوئی پروڈکٹ نہیں۔ “پروڈکٹ شامل کریں” دبائیں، “پرانے اندراجات کو پروڈکٹس سے جوڑیں” دبائیں، یا جب کسی بل پر نام لکھیں گے تو پروڈکٹ خود بن جائے گا۔</string>
     <string name="link_goods">پرانے اندراجات کو پروڈکٹس سے جوڑیں</string>
     <string name="link_goods_explain">یہ آپ کے بلوں اور کھاتوں پر پہلے سے لکھے ہوئے پروڈکٹ کے نام پڑھتا ہے، اور ہر نام کا ایک پروڈکٹ بنا دیتا ہے۔\n\nجو یہ نہیں کرے گا: آپ کا لکھا ہوا نام کبھی نہیں بدلے گا، اور جو پروڈکٹ آپ نے خود چنا ہو اسے کبھی تبدیل نہیں کرے گا۔ یہ ایک ہی قدم میں ہوتا ہے — یا پورا ہوگا یا بالکل نہیں — اور دوبارہ چلانے سے کچھ نہیں ہوتا۔</string>
     <string name="link_goods_go">جوڑ دیں</string>
@@ -1727,6 +1733,7 @@
     <string name="duplicate_merge_go">ضم کریں</string>
     <string name="duplicate_merge_done">\u200F%1$s میں ضم ہو گیا۔</string>
     <string name="duplicate_merge_failed">ضم نہیں ہو سکا۔ آپ کا کھاتہ جیسا تھا ویسا ہی ہے۔</string>
+    <string name="duplicate_merge_some">%2$d میں سے %1$d کو %3$s میں ملا دیا گیا۔ باقی جوں کے توں ہیں۔</string>
     <string name="duplicate_not_duplicate">دوہرا نہیں ہے</string>
     <string name="duplicate_dismissed">جب تک کچھ نہ بدلے، دوبارہ نہیں دکھایا جائے گا۔</string>
     <string name="stock_no_movement">ابھی لین دین نہیں</string>
@@ -2472,7 +2479,7 @@
     <string name="backup_saved_flash">بیک اپ ہو گیا ✓</string>
     <!-- Helper's read-only phone (3 Oct 2026) -->
     <string name="viewer_title">مددگار کا فون</string>
-    <string name="viewer_subtitle">ایک فون کھاتہ لکھتا ہے۔ باقی فون صرف دیکھتے ہیں۔</string>
+    <string name="viewer_subtitle">مددگار کا فون کھاتہ صرف دیکھتا ہے۔ اس میں لکھ نہیں سکتا۔</string>
     <string name="viewer_on_note">یہ فون صرف مالک کا کھاتہ دکھاتا ہے۔ یہاں نہ کچھ جوڑا جا سکتا ہے، نہ بدلا، نہ مٹایا، اور یہ کبھی بیک اپ نہیں کرتا۔ ہر صبح تازہ کاپی لیں۔</string>
     <string name="viewer_refresh">ڈرائیو سے تازہ کاپی لیں</string>
     <string name="viewer_refresh_file">مالک کی نئی فائل کھولیں</string>
@@ -3501,6 +3508,7 @@
     <string name="import_csv_go">انہیں لے آئیں</string>
     <string name="import_csv_done">گاہک شامل ہوئے: %1$d</string>
     <string name="import_csv_empty">اس فائل سے کوئی گاہک نہیں پڑھا جا سکا۔ اس میں کم از کم ناموں کا ایک کالم ہونا چاہیے۔</string>
+    <string name="import_csv_not_read">فائل پڑھی نہیں جا سکی، اس لیے کچھ شامل نہیں ہوا۔ دوبارہ کوشش کریں۔</string>
     <string name="import_csv_too_big">یہ فائل فون پر پڑھنے کے لیے بہت بڑی ہے (16 MB سے زیادہ)۔ اسے چھوٹی فائلوں میں بانٹ لیں، یا کمپیوٹر پر امپورٹ کریں۔</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
@@ -3828,6 +3836,7 @@
     <string name="restore_loss_intro">یہ اس کھاتے میں ہیں اور کاپی میں نہیں۔ ریسٹور کے بعد یہ ختم ہو جائیں گے:</string>
     <string name="restore_loss_entries">اندراجات: %1$d</string>
     <string name="restore_loss_changed">کاپی کے بعد یہاں بدلے یا مٹائے گئے اندراجات: %1$d</string>
+    <string name="restore_loss_edited">کاپی کے بعد یہاں درست، حذف یا منسوخ کیے گئے دوسرے ریکارڈ (کیش بک، فروخت، چیک، بل، قیمتیں، گاہک): %1$d</string>
     <string name="restore_loss_sales">کاؤنٹر سیلز: %1$d</string>
     <string name="restore_loss_returns">واپسیاں: %1$d</string>
     <string name="restore_loss_cash">کیش بک کے اندراج: %1$d</string>
@@ -3835,7 +3844,8 @@
     <string name="restore_loss_bills">سپلائر بل: %1$d</string>
     <string name="restore_loss_invoices">انوائس: %1$d</string>
     <string name="restore_loss_parties">گاہک اور سپلائر: %1$d</string>
-    <string name="restore_loss_other">کاپی کے بعد یہاں کی گئی اسٹاک گنتی، دن بندی، شفٹیں، پوائنٹس، آرڈر اور منسوخیاں: %1$d</string>
+    <string name="restore_loss_wages">تنخواہ کی ادائیگیاں اور حاضریاں: %1$d</string>
+    <string name="restore_loss_other">کاپی کے بعد یہاں بنے دوسرے ریکارڈ (اسٹاک کی گنتی، دن کا بند، شفٹ، پوائنٹس، آرڈر، پروڈکٹ، اسٹاف، سیٹنگز): %1$d</string>
     <string name="restore_loss_newest">یہاں سب سے نیا: %1$s · کاپی میں سب سے نیا: %2$s</string>
     <string name="restore_loss_kept">کچھ بدلنے سے پہلے یہ کھاتہ روزانہ کاپیوں میں محفوظ ہو جاتا ہے، اس لیے آپ وہاں سے پرانی حالت پر لوٹ سکتے ہیں۔</string>
     <string name="restore_loss_agree">میں سمجھتا ہوں کہ یہ ختم ہو جائیں گے</string>
@@ -4109,9 +4119,9 @@
     <string name="live_status_waiting">کھاتہ کمپیوٹر تک پہنچ گیا۔ جوڑ مکمل کرنے کے لیے وہاں ہاں دبائیں۔</string>
     <string name="live_status_live">\u200F%1$s کے ساتھ لائیو۔ آخری اپڈیٹ: %2$s</string>
     <string name="live_status_unreachable">کمپیوٹر جواب نہیں دے رہا۔ کیا دونوں ایک ہی وائی فائی پر ہیں، اور کیا اس پر روشن کھاتہ کھلا ہے؟</string>
-    <string name="live_status_relay_down">دکان کے وائی فائی سے دور ہیں، اور انٹرنیٹ والے ریلے نے جواب نہیں دیا (%1$s)۔ فون کوشش کرتا رہے گا؛ دکان پر وائی فائی اس کے بغیر چلتا ہے۔</string>
-    <string name="live_pc_relay_ok">انٹرنیٹ والا ریلے: چل رہا ہے (آخری دور %1$s)۔</string>
-    <string name="live_pc_relay_down">انٹرنیٹ والا ریلے: جواب نہیں دے رہا (%1$s)۔ دکان پر وائی فائی اس کے بغیر چلتا ہے۔</string>
+    <string name="live_status_relay_down">دکان کے وائی فائی سے دور ہیں، اور انٹرنیٹ والے سرور نے جواب نہیں دیا (%1$s)۔ فون کوشش کرتا رہے گا؛ دکان پر وائی فائی اس کے بغیر چلتا ہے۔</string>
+    <string name="live_pc_relay_ok">انٹرنیٹ والا سرور: چل رہا ہے (آخری دور %1$s)۔</string>
+    <string name="live_pc_relay_down">انٹرنیٹ والا سرور: جواب نہیں دے رہا (%1$s)۔ دکان پر وائی فائی اس کے بغیر چلتا ہے۔</string>
     <string name="live_pair_other_phone">یہ کھاتہ پہلے ہی فون «%1$s» کے ساتھ چل رہا ہے۔ سب بدلنے سے وہ فون رک جائے گا۔ ایک کھاتہ = ایک فون اور ایک کمپیوٹر: دونوں فون رکھنے ہوں تو اس فون کو نئے کاروبار کے طور پر جوڑیں۔</string>
     <string name="na_sync_conflict">\u200F%1$s اندراج دونوں ڈیوائسز پر ایک ساتھ بدلے گئے</string>
     <string name="na_sync_conflict_sub">رکھی گئی رقم شاید وہ نہ ہو جو آپ چاہتے تھے۔ لائیو سنک ← کیا بدلا دیکھیں۔</string>
@@ -4134,10 +4144,10 @@
     <string name="live_sent">بھیج دیا۔ کمپیوٹر پر ہاں دبائیں تاکہ اس کا کھاتہ اس فون کے کھاتے سے بدل جائے۔</string>
     <string name="live_receive">دکان کا کھاتہ اس فون پر لیں</string>
     <string name="live_receive_steps">جس فون پر دکان کا کھاتہ ہے اس پر بیک اپ ← کمپیوٹر کے ساتھ لائیو سنک ← کمپیوٹر سے جوڑیں کھولیں اور یہ کوڈ اسکین کریں۔ دونوں فون ایک ہی وائی فائی پر ہوں۔ یہ کھڑکی 15 منٹ انتظار کرتی ہے۔</string>
-    <string name="live_receive_offer">\u200F“%1$s” اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے اس فون پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد فون انٹرنیٹ ریلے کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
+    <string name="live_receive_offer">\u200F“%1$s” اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے اس فون پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد فون انٹرنیٹ سرور کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
     <string name="live_receive_done">ہو گیا۔ یہ فون اب دکان کا کھاتہ اس کی دوسری ڈیوائسز کے ساتھ رکھتا ہے۔</string>
     <string name="live_receive_no_wifi">یہ فون کسی وائی فائی پر نہیں ہے۔ دکان کے وائی فائی سے جڑیں اور دوبارہ کوشش کریں۔</string>
-    <string name="live_sent_phone">بھیج دیا۔ دوسرے فون پر ہاں دبائیں تاکہ وہ یہ کھاتہ لے لے۔ پھر دونوں فون انٹرنیٹ ریلے کے ذریعے ملیں گے۔</string>
+    <string name="live_sent_phone">بھیج دیا۔ دوسرے فون پر ہاں دبائیں تاکہ وہ یہ کھاتہ لے لے۔ پھر دونوں فون انٹرنیٹ سرور کے ذریعے ملیں گے۔</string>
     <string name="live_not_live_code">یہ لائیو سنک کا کوڈ نہیں۔ کمپیوٹر پر لائیو سنک کھولیں اور وہاں دکھنے والا کوڈ اسکین کریں۔</string>
     <string name="live_pc_steps">فون پر بیک اپ ← کمپیوٹر کے ساتھ لائیو سنک ← کمپیوٹر سے جوڑیں کھولیں اور یہ کوڈ اسکین کریں۔ آپ کی ہاں کے بعد فون کا کھاتہ یہاں نئے کاروبار کے طور پر کھلے گا (اس کمپیوٹر کا اپنا کھاتہ ویسا ہی رہے گا)، اور پھر دونوں ایک جیسے رہیں گے۔</string>
     <string name="live_pc_none">ابھی کوئی فون نہیں جڑا۔</string>
@@ -4148,7 +4158,7 @@
     <string name="live_join_new_business">نئے کاروبار کے طور پر جوڑیں</string>
     <string name="live_devices">جڑی ہوئی ڈیوائسز</string>
     <string name="live_remove">ہٹائیں</string>
-    <string name="live_remove_confirm">\u200F%1$s کو ہٹائیں؟ یہ اس کمپیوٹر کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور ریلے تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
+    <string name="live_remove_confirm">\u200F%1$s کو ہٹائیں؟ یہ اس کمپیوٹر کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور سرور تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
     <string name="live_needs_owner">کسی ڈیوائس کو لائیو سنک سے جوڑنے کے لیے مالک کا PIN چاہیے۔</string>
     <string name="live_badge">لائیو · %1$s</string>
     <string name="live_conflicts_show">دیکھیں کیا بدلا</string>
@@ -4162,22 +4172,22 @@
     <string name="live_status_not_accepted">کمپیوٹر نے وقت پر ہاں نہیں کی۔ جوڑنے کے لیے اس کا لائیو سنک کوڈ دوبارہ اسکین کریں۔</string>
     <string name="live_status_not_here">کمپیوٹر نے جواب دیا، مگر اس وقت یہ کھاتہ اس پر نہیں رکھا ہوا۔ کمپیوٹر پر اس کھاتے کا کاروبار کھولیں۔</string>
     <string name="live_status_relay">\u200F%1$s کے ساتھ انٹرنیٹ سے لائیو۔ آخری اپڈیٹ: %2$s</string>
-    <string name="live_relay_help">جب فون دکان کے وائی فائی سے دور ہو تو اس کی تبدیلیاں Innovation 313 کے ریلے سے گزرتی ہیں، اس کھاتے کی اپنی چابی سے بند: ریلے انہیں پڑھ نہیں سکتا، اور زیادہ سے زیادہ 7 دن رکھتا ہے۔ دونوں ڈیوائسز کے لیے ایک ہی سوئچ۔ ایپ بند ہو تو Google کا Firebase فون کو بتاتا ہے کہ کچھ انتظار میں ہے، اور چھوٹی تبدیلی اسی پیغام میں کھاتے کی چابی سے بند ہو کر جا سکتی ہے: Google اسے پڑھ نہیں سکتا۔</string>
+    <string name="live_relay_help">جب فون دکان کے وائی فائی سے دور ہو تو اس کی تبدیلیاں Innovation 313 کے سرور سے گزرتی ہیں، اس کھاتے کی اپنی چابی سے بند: سرور انہیں پڑھ نہیں سکتا، اور زیادہ سے زیادہ 7 دن رکھتا ہے۔ دونوں ڈیوائسز کے لیے ایک ہی سوئچ۔ ایپ بند ہو تو Google کا Firebase فون کو بتاتا ہے کہ کچھ انتظار میں ہے، اور چھوٹی تبدیلی اسی پیغام میں کھاتے کی چابی سے بند ہو کر جا سکتی ہے: Google اسے پڑھ نہیں سکتا۔</string>
     <string name="live_relay">انٹرنیٹ سے بھی</string>
     <string name="wifi_take_too_big">کمپیوٹر کا کھاتہ اس فون کی میموری یا خالی جگہ کے لیے بہت بڑا ہے۔ دوسری ایپس بند کر کے دوبارہ کوشش کریں، یا کھاتہ بیک اپ فائل سے منتقل کریں۔</string>
     <string name="live_devices_open">ڈیوائسز اور ایک ساتھ تبدیلیاں</string>
     <string name="live_devices_none">ابھی اس کھاتے میں کوئی دوسری ڈیوائس نہیں جڑی۔</string>
     <string name="live_device_seen">آخری بار دیکھا گیا: %1$s</string>
     <string name="live_device_never">ابھی کوئی رابطہ نہیں ہوا</string>
-    <string name="live_remove_confirm_phone">\u200F%1$s کو اس کھاتے سے ہٹائیں؟ یہ فون اس کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا؛ دوبارہ سنک کے لیے اسے پھر سے جوڑیں۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور ریلے تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
+    <string name="live_remove_confirm_phone">\u200F%1$s کو اس کھاتے سے ہٹائیں؟ یہ فون اس کے ساتھ سنک کرنا بند کر دے گا۔ اس کا اپنا کھاتہ ویسا ہی رہے گا؛ دوبارہ سنک کے لیے اسے پھر سے جوڑیں۔ کھویا ہوا ڈیوائس کھاتے کی چابی رکھتا ہے اور سرور تک پہنچ سکتا ہے؛ اسے ہمیشہ کے لیے کاٹنے کو لائیو سنک بند کریں اور باقی ڈیوائسز کو دوبارہ جوڑیں۔</string>
     <string name="live_conflicts_none">کسی چیز میں دو ڈیوائسز پر ایک ساتھ تبدیلی نہیں ہوئی۔</string>
     <string name="live_why_other_computer">کسی دوسرے کمپیوٹر نے جواب دیا، وہ نہیں جس سے یہ فون جڑا ہے۔ کمپیوٹر کو دوبارہ جوڑیں</string>
     <string name="live_why_other_book">دوسری ڈیوائس پر کوئی اور کھاتہ ہے۔ اسے دوبارہ جوڑیں</string>
     <string name="live_why_unknown_device">ایسی ڈیوائس سے تبدیلیاں آئیں جسے یہ کھاتہ نہیں جانتا۔ اسے دوبارہ جوڑیں</string>
     <string name="live_why_unreachable">کوئی جواب نہیں ملا</string>
     <string name="live_why_error">اس فون پر کوئی خرابی ہوئی۔ تھوڑی دیر میں دوبارہ کوشش ہوگی</string>
-    <string name="live_why_day_limit">ریلے پر آج کی حد پوری ہو گئی</string>
-    <string name="live_why_relay_full">ریلے اس وقت بھرا ہوا ہے</string>
+    <string name="live_why_day_limit">سرور پر آج کی حد پوری ہو گئی</string>
+    <string name="live_why_relay_full">سرور اس وقت بھرا ہوا ہے</string>
     <string name="drive_plan_replace">\u200F%1$s: اس فون پر %2$s کا کھاتہ اس سے بدل جائے گا۔</string>
     <string name="drive_plan_new">\u200F%1$s: نئی دکان کے طور پر آئے گی۔ اس فون کی %2$s ایک الگ دکان ہے اور ویسی ہی رہے گی۔</string>
     <string name="drive_plan_fresh">\u200F%1$s: اس فون پر ایک دکان کے طور پر واپس آئے گی۔</string>
@@ -4241,6 +4251,8 @@
     <string name="qty_not_zero">مقدار لکھیں، 0 نہیں۔</string>
     <string name="fill_both_or_clear">دونوں خانے بھریں، یا دونوں خالی چھوڑیں۔</string>
     <string name="percent_over_100">فیصد 100 سے زیادہ نہیں ہو سکتا۔</string>
+    <string name="pos_returns_none">پچھلے 60 دنوں میں کوئی واپسی نہیں ہوئی۔</string>
+    <string name="scheme_same_target">دو درجوں کا ٹارگٹ ایک ہی ہے۔ ہر درجے کا اپنا ٹارگٹ لکھیں۔</string>
     <string name="due_before_bill">ادائیگی کی تاریخ بل کی تاریخ سے پہلے ہے۔</string>
     <string name="no_due_date">ادائیگی کی تاریخ نہیں</string>
     <string name="no_number_short">نمبر نہیں</string>
@@ -4312,6 +4324,8 @@
         <item quantity="other">%1$d چیزوں کا یہ بل خالی کر دیں؟</item>
     </plurals>
     <string name="entry_removed">یہ اندراج اب کھاتے میں نہیں ہے۔</string>
+    <string name="edit_refused_gone">محفوظ نہیں ہوا: یہ اب کھاتے میں نہیں۔ اس دوران اسے حذف کر دیا گیا، شاید کسی اور ڈیوائس پر۔</string>
+    <string name="edit_refused_changed">محفوظ نہیں ہوا: اس دوران اس میں تبدیلی ہوئی، شاید کسی اور ڈیوائس پر۔ اسے بند کر کے دوبارہ کھولیں اور دیکھیں کہ اب کیا لکھا ہے۔</string>
     <string name="home_no_entries">ابھی کوئی اندراج نہیں۔</string>
     <string name="loading_quiet">ایک لمحہ…</string>
     <string name="copy_failed_clip">کاپی نہیں ہوا۔ لکھائی چن کر Ctrl+C دبائیں۔</string>
@@ -4415,7 +4429,7 @@
     </plurals>
     <string name="voice_language_missing_phone">آپ کے فون میں یہ زبان موجود نہیں۔ فون کی اپنی زبان میں سن رہا ہے۔</string>
     <string name="live_give">یہ کھاتہ کسی فون کو دیں</string>
-    <string name="live_give_steps">نئے فون پر بیک اپ ← دکان کا کھاتہ اس فون پر لیں ← کمپیوٹر کا کوڈ اسکین کریں کھولیں اور یہ کوڈ اسکین کریں۔ دونوں ایک ہی وائی فائی پر ہوں۔ یہ کوڈ صرف ایک فون کے لیے ہے۔ کھاتے کا انٹرنیٹ ریلے چالو کر دیا جاتا ہے، تاکہ فون کھاتے کی باقی ڈیوائسز سے بھی ملتا رہے۔</string>
+    <string name="live_give_steps">نئے فون پر بیک اپ ← دکان کا کھاتہ اس فون پر لیں ← کمپیوٹر کا کوڈ اسکین کریں کھولیں اور یہ کوڈ اسکین کریں۔ دونوں ایک ہی وائی فائی پر ہوں۔ یہ کوڈ صرف ایک فون کے لیے ہے۔ کھاتے کا انٹرنیٹ سرور چالو کر دیا جاتا ہے، تاکہ فون کھاتے کی باقی ڈیوائسز سے بھی ملتا رہے۔</string>
     <string name="live_give_sending">کھاتہ “%1$s” کو دیا جا رہا ہے…</string>
     <string name="live_give_sent">کھاتہ “%1$s” کو پہنچ گیا۔\n\nکوڈ: %2$s — فون پر بھی یہی چار ہندسے نظر آئیں گے۔ وہاں مالک کی ہاں کے بعد، 15 منٹ کے اندر، فون اس کھاتے میں شامل ہو جائے گا۔</string>
     <string name="live_give_failed">کھاتہ فون تک نہیں پہنچا۔ نیا کوڈ بنائیں اور دوبارہ اسکین کریں۔</string>
@@ -4426,13 +4440,13 @@
     <string name="live_give_code_wrong_place">یہ کوڈ کمپیوٹر کا کھاتہ کسی فون کو دیتا ہے۔ اسے لینے کے لیے بیک اپ ← دکان کا کھاتہ اس فون پر لیں ← کمپیوٹر کا کوڈ اسکین کریں کھولیں۔</string>
     <string name="live_receive_scan_pc">کمپیوٹر کا کوڈ اسکین کریں</string>
     <string name="live_receive_not_give">یہ کمپیوٹر کا کھاتہ دینے والا کوڈ نہیں۔ کمپیوٹر پر مزید ← لائیو سنک ← یہ کھاتہ کسی فون کو دیں کھولیں اور وہاں دکھنے والا کوڈ اسکین کریں۔</string>
-    <string name="live_receive_offer_pc">\u200F“%1$s” (کمپیوٹر) اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے کمپیوٹر پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد یہ فون اور کمپیوٹر دکان کے وائی فائی اور انٹرنیٹ ریلے کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
+    <string name="live_receive_offer_pc">\u200F“%1$s” (کمپیوٹر) اس فون کو دکان کا کھاتہ دینا چاہتا ہے۔\n\nکوڈ: %2$s — یہی چار ہندسے کمپیوٹر پر بھی نظر آنے چاہئیں۔\n\nاس فون کا اپنا کھاتہ دکان کے کھاتے سے بدل جائے گا۔ اس کے بعد یہ فون اور کمپیوٹر دکان کے وائی فائی اور انٹرنیٹ سرور کے ذریعے ایک ہی کھاتہ مل کر رکھیں گے۔</string>
     <string name="live_receive_pc_refused">کمپیوٹر نے اپنا کھاتہ نہیں دیا۔ اس کا کوڈ ایک ہی بار چلتا ہے، اور صرف تب جب اس کی لائیو سنک والی کھڑکی کھلی ہو: وہاں نیا کوڈ بنائیں اور اسے اسکین کریں۔</string>
     <string name="live_receive_pc_unreachable">کمپیوٹر تک نہیں پہنچ سکے۔ دیکھیں کہ دونوں ایک ہی وائی فائی پر ہیں، کمپیوٹر پر لائیو سنک والی کھڑکی کھلی ہے، اور ونڈوز نے روشن کھاتہ کو نیٹ ورک کی اجازت دی ہے۔</string>
     <string name="report_sync_notes_included">— لائیو سنک نوٹس (کریش نہیں: وہ مسائل جن کے بعد لائیو سنک نے دوبارہ کوشش کی؛ کوئی نام، رقم یا چابی نہیں):</string>
-    <string name="live_phone_relay_ask">دو فون صرف انٹرنیٹ ریلے کے ذریعے ملتے ہیں۔ یہ کھاتہ دوسرے فون کو بھیجنے سے اس کے لیے “انٹرنیٹ سے بھی” آن ہو جائے گا۔ اگر دوسرا فون کھاتہ نہ لے تو یہ سوئچ پہلے جیسا ہو جائے گا۔</string>
+    <string name="live_phone_relay_ask">دو فون صرف انٹرنیٹ سرور کے ذریعے ملتے ہیں۔ یہ کھاتہ دوسرے فون کو بھیجنے سے اس کے لیے “انٹرنیٹ سے بھی” آن ہو جائے گا۔ اگر دوسرا فون کھاتہ نہ لے تو یہ سوئچ پہلے جیسا ہو جائے گا۔</string>
     <string name="live_pair_left_business">فون کا جوڑ اس وقت آیا جب کاروبار “%1$s” کھلا تھا، اور اب دوسرا کاروبار کھلا ہے: اسے چھوڑ دیا گیا تاکہ یہ اس کھاتے کی جگہ نہ لے۔ جوڑنے کے لیے “%1$s” کھولیں اور فون پر کوڈ دوبارہ اسکین کریں۔</string>
-    <string name="live_wake_off">ایپ بند ہو تو ریلے اس فون کو جگا نہیں سکتا: دوسری ڈیوائس کی تبدیلیاں ایپ کھلنے پر آئیں گی۔</string>
+    <string name="live_wake_off">ایپ بند ہو تو سرور اس فون کو جگا نہیں سکتا: دوسری ڈیوائس کی تبدیلیاں ایپ کھلنے پر آئیں گی۔</string>
     <string name="staff_name_taken">اس نام کا عملہ پہلے سے فہرست میں ہے۔ فرق کے لیے کچھ ساتھ لکھیں، جیسے والد کا نام۔</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -4820,7 +4834,7 @@
     <string name="contact_in_khata">کھاتے میں پہلے سے موجود</string>
     <string name="contacts_select_all">سب چنیں</string>
     <string name="contacts_point_shown_here">آپ کے رابطے صرف یہاں، اسی فون پر دکھائے جاتے ہیں</string>
-    <string name="contacts_point_not_uploaded">کچھ بھی اپ لوڈ نہیں ہوتا، نہ کہیں بھیجا جاتا ہے</string>
+    <string name="contacts_point_not_uploaded">آپ کی رابطہ فہرست اپ لوڈ نہیں ہوتی۔ جنہیں آپ شامل کریں وہ آپ کے کھاتے اور اس کے بیک اپ میں رہتے ہیں</string>
     <string name="contacts_point_only_chosen">صرف وہی لوگ محفوظ ہوتے ہیں جنہیں آپ چنیں — صرف نام اور نمبر</string>
     <string name="contacts_allow_access">اجازت دیں</string>
     <string name="contacts_permission_settings">روشن کھاتہ کے لیے رابطوں کی اجازت بند ہے۔ فون کی سیٹنگز میں اسے آن کریں، یا گاہک ہاتھ سے شامل کریں۔</string>
@@ -5316,7 +5330,7 @@
     <string name="hudhud_page_greeting">مزید ← صبح کا سلام۔ دن میں ایک بار ہُدہُد ہوم پر سلام کرتا ہے اور بتاتا ہے کہ آج کیا کام ہے؛ وہیں بند یا چالو کریں۔ صرف اس فون پر۔</string>
     <string name="hudhud_page_duplicates">مزید ← دوہرے گاہک۔ یہ ملتے جلتے ریکارڈز کو گروپ کرتا ہے — نام ملتا جلتا ہے یا نمبر وہی ہے۔ “دیکھ کر ضم کریں” دبائیں اور چنیں کہ کون سا ریکارڈ رہے گا۔ جب تک آپ تصدیق نہ کریں، کچھ ضم نہیں ہوتا۔ باقی سب اس پر منتقل ہو جائیں گے — ان کا پورا کھاتہ، بل، چیک اور قسطوں کے پلان بھی اس کے ساتھ چلے جائیں گے۔ کوئی رقم نہ جمع ہوتی ہے نہ نکلتی۔ نام اور نمبر دونوں چیک کر لیں؛ دو مختلف لوگوں کا ان میں سے ایک چیز اتفاقاً ملتا ہو سکتا ہے — تب “دوہرا نہیں ہے” دبائیں۔ جو ریکارڈ ضم ہو گیا وہ ری سائیکل بن میں خالی چلا جاتا ہے: اس کا کھاتہ پہلے ہی منتقل ہو چکا ہوتا ہے، اس لیے بعد میں واپس لانے سے صرف نام واپس آتا ہے، بیلنس کی دوسری کاپی نہیں۔</string>
     <string name="hudhud_page_viewer">مزید ← مددگار کا فون (صرف دیکھنا)۔ ایک فون کھاتہ لکھتا ہے۔ باقی فون صرف دیکھتے ہیں۔ اپنے فون پر «کاپی بھیجیں» دبائیں۔ فائل واٹس ایپ پر بھیجیں۔ مددگار کے فون پر یہی اسکرین کھول کر «مالک کی فائل کھولیں» دبائیں۔ وہ بیلنس دیکھ کر وصولی کر سکے گا، لیکن کچھ بدل نہیں سکے گا۔ ہر صبح تازہ کاپی لیں۔</string>
-    <string name="hudhud_page_waris">مزید ← وارث کی چابی۔ “چالو کریں” دبائیں۔ آپ کے کھاتے کی ایک بند (لاکڈ) کاپی Innovation 313 کے انٹرنیٹ ریلے پر رکھی جائے گی۔ وہاں کوئی اسے کھول نہیں سکتا: صرف آپ کے چنے ہوئے وارث کا فون، اور وہ بھی انتظار کے بعد۔ آپ کے PIN اس میں کبھی نہیں ہوتے۔ پھر “وارث شامل کریں” دبائیں اور اسے اس کا کارڈ دیں۔ وہ صرف درخواست کر سکتا ہے۔ آپ کو فوراً بتایا جاتا ہے اور آپ منع کر سکتے ہیں۔ اگر آپ انتظار کے وقت میں منع نہ کریں، تب ہی اسے صرف پڑھنے والی کاپی ملتی ہے۔ جس کے پاس کارڈ ہو وہ درخواست کر سکتا ہے۔ اسے صرف اس کو دیں جس پر آپ کو بھروسا ہو۔</string>
+    <string name="hudhud_page_waris">مزید ← وارث کی چابی۔ “چالو کریں” دبائیں۔ آپ کے کھاتے کی ایک بند (لاکڈ) کاپی Innovation 313 کے انٹرنیٹ سرور پر رکھی جائے گی۔ وہاں کوئی اسے کھول نہیں سکتا: صرف آپ کے چنے ہوئے وارث کا فون، اور وہ بھی انتظار کے بعد۔ آپ کے PIN اس میں کبھی نہیں ہوتے۔ پھر “وارث شامل کریں” دبائیں اور اسے اس کا کارڈ دیں۔ وہ صرف درخواست کر سکتا ہے۔ آپ کو فوراً بتایا جاتا ہے اور آپ منع کر سکتے ہیں۔ اگر آپ انتظار کے وقت میں منع نہ کریں، تب ہی اسے صرف پڑھنے والی کاپی ملتی ہے۔ جس کے پاس کارڈ ہو وہ درخواست کر سکتا ہے۔ اسے صرف اس کو دیں جس پر آپ کو بھروسا ہو۔</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="one">%1$d شخص کو ابھی واپس کرنا ہے</item>
         <item quantity="other">%1$d افراد کو ابھی واپس کرنا ہے</item>
@@ -5775,6 +5789,7 @@
     <string name="receipt_reprint">آخری رسید دوبارہ پرنٹ کریں</string>
     <string name="receipt_copy_mark">نقل</string>
     <string name="receipt_none_yet">ابھی کوئی بل نہیں بنا۔</string>
+    <string name="pos_saved_no_receipt">فروخت محفوظ ہو گئی۔ اس کی رسید ابھی پڑھی نہیں جا سکی: تھوڑی دیر بعد آخری رسید دوبارہ پرنٹ کریں۔</string>
     <string name="pdf_copied_hint">پی ڈی ایف کاپی بھی ہو گئی ہے: چیٹ میں کلک کر کے Ctrl+V دبائیں۔ وہاں نہ آئے تو فائل کھینچ کر ڈال دیں۔</string>
     <string name="pdf_copy_file">فائل کاپی کریں</string>
     <string name="pdf_file_copied">پی ڈی ایف کاپی ہو گئی۔ جہاں بھیجنی ہو وہاں Ctrl+V دبائیں۔</string>
@@ -5998,4 +6013,12 @@
     <string name="hudhud_sign_answer">آپ کے لیے جواب</string>
     <string name="hudhud_sign_channel">اسسٹنٹ بول رہا ہے</string>
     <string name="hudhud_sign_channel_desc">جب تک اسسٹنٹ بولتا ہے یہ نظر آتا ہے، آواز روکنے کے بٹن کے ساتھ</string>
+    <string name="audit_seal_not_checked">ابھی یہ جانچ نہیں ہو سکی کہ ریکارڈ میں تبدیلی ہوئی یا نہیں۔ یہ صفحہ دوبارہ کھولیں۔</string>
+    <string name="audit_pin_changed">PIN بدلا گیا</string>
+    <string name="audit_phone_changed">فون نمبر بدلا گیا</string>
+    <string name="access_owner_pin_exists">اس کھاتے میں مالک کا PIN پہلے سے ہے۔ کچھ نہیں بدلا۔ دوبارہ کھولیں اور پہلے وہی PIN لکھیں۔</string>
+    <string name="viewer_photos_unread">تصویریں پڑھی نہیں جا سکیں، اس لیے یہ کاپی ان کے بغیر جائے گی۔</string>
+    <string name="zone_settings_failed">فون کی تاریخ کی سیٹنگز نہیں کھلیں۔ خود سیٹنگز کھول کر تاریخ اور وقت دیکھیں۔</string>
+    <string name="poster_heading_cut">سرخی اس ڈیزائن کے لیے لمبی ہے: اس کا آخری حصہ پوسٹر پر نہیں آیا۔ اسے چھوٹا کریں۔</string>
+    <string name="poster_address_cut">دکان کا پتہ پوسٹر کے لیے لمبا ہے: اس کا آخری حصہ نہیں چھپے گا۔ اسے کاروباری پروفائل میں چھوٹا کریں۔</string>
 </resources>

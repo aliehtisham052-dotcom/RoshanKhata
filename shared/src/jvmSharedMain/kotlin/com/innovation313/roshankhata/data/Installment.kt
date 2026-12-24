@@ -92,9 +92,10 @@ data class Installment(
 /**
  * A plan, or an instalment on one, that would go the wrong way (22 Dec 2026, RK-002): a plan is money owed to the shop.
  * [Why.YOU_OWE]: the shop owes this party. [Why.OWES_NOTHING] is kept for the forms' own use; the book never refuses for it.
+ * [Why.GONE]: the plan was closed or deleted meanwhile, on the other device (23 Dec 2026, BC-3105).
  */
 class PlanRefused(val why: Why) : IllegalArgumentException("plan refused: $why") {
-    enum class Why { OWES_NOTHING, YOU_OWE }
+    enum class Why { OWES_NOTHING, YOU_OWE, GONE }
 }
 
 /** A plan with its progress, for display. */

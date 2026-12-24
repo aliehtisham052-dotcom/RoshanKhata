@@ -11,7 +11,8 @@ import com.innovation313.roshankhata.ui.Format
 object EntrySearch {
     /** Whether [e], whose goods read [goods], answers [query]; an empty search is answered by every entry. */
     fun matches(e: LedgerEntry, goods: String?, query: String): Boolean {
-        val q = Digits.toLatin(query.trim()).lowercase()
+        // A figure pasted from a sentence on screen carries a no-break space ([Format.unbroken]).
+        val q = Digits.toLatin(query.replace('\u00A0', ' ').trim()).lowercase()
         if (q.isEmpty()) return true
         val money = Format.money(e.amount)
         val plain = q.replace(",", "")

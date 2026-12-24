@@ -25,6 +25,9 @@ object Cost {
 
     data class Purchase(val qty: Double, val unit: String?, val rate: Double)
 
+    /** A [Purchase] with whose it is: all products' lines read in one question (Valuation). */
+    data class OfProduct(val productId: Long, val qty: Double, val unit: String?, val rate: Double)
+
     /** A [Purchase] with the day it was bought (the supplier bill's date): what a sale's cost is read from ([forSale]). */
     data class Dated(val qty: Double, val unit: String?, val rate: Double, val boughtAt: Long) {
         fun asPurchase(): Purchase = Purchase(qty, unit, rate)

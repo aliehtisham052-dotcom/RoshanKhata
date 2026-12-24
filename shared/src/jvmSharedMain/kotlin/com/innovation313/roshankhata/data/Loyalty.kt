@@ -25,13 +25,19 @@ data class LoyaltyEntry(
 
 /** The book's loyalty rule, read from its settings; null rates mean loyalty is off. */
 data class LoyaltyRule(val pointsPer100: Double, val pointValue: Double) {
-    /** Points a ticket of [amount] earns, to two places. */
+    /** Points a ticket of [amount] earns, to the currency's own places (two for rupees, none for rupiah). */
     fun earned(amount: Double): Double = if (amount <= 0.0) 0.0 else LineMath.round(amount * pointsPer100 / 100.0)
     /** Money [points] are worth. */
     fun value(points: Double): Double = LineMath.round(points * pointValue)
-    /** The most points a ticket of [amount] may spend: never more than the ticket is worth. */
-    fun maxSpend(balance: Double, amount: Double): Double =
-        if (pointValue <= 0.0) 0.0 else LineMath.round(minOf(balance, amount / pointValue).coerceAtLeast(0.0))
+    /**
+     * The most points a ticket of [amount] may spend: never more than the ticket is worth, so cut DOWN (BC-3052). Rounded half up,
+     * a point worth 3 on a ticket of 200 gave 66.67 points = 200.01, and the sale was refused with no reason to act on.
+     */
+    fun maxSpend(balance: Double, amount: Double): Double {
+        if (pointValue <= 0.0 || amount <= 0.0 || balance <= 0.0) return 0.0
+        val buys = java.math.BigDecimal.valueOf(amount).divide(java.math.BigDecimal.valueOf(pointValue), LineMath.scale(), java.math.RoundingMode.DOWN).toDouble()
+        return minOf(LineMath.round(balance), buys)
+    }
 }
 
 /** The book's loyalty rule, from its two settings: both set and above nothing, or loyalty is off. */
@@ -62,7 +68,8 @@ object Loyalty {
         val rows = dao.ownLoyaltyOfSale(sale.id)
         if (rows.isEmpty()) return null
         val (used, earned) = ofSale(rows)
-        val value = rule(dao)?.value(used) ?: 0.0
+        // At today's rule: the worth of the day is not kept (BC-3069, open). Never more than the ticket's own discount, which held it.
+        val value = minOf(rule(dao)?.value(used) ?: 0.0, sale.discountAmount)
         return OnReceipt(used, value, earned, LineMath.round(dao.loyaltyBalance(partyId)))
     }
 }

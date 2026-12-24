@@ -53,6 +53,11 @@ class EntryLineEditTest {
         val was = goods.pullBack(0)!!
         val renamed = boxesLine("Lambda", 2.0, "litre", 900.0, rateTyped = true, product = null, batchId = null, was = was)!!
         assertNull(renamed.productId)
+        // The name before's product and batch, not looked up again yet (BC-3109): never this one's.
+        val stale = Product(id = 9L, name = "Emamectin", nameKey = "emamectin", normalisedName = "emamectin")
+        val early = boxesLine("Lambda", 2.0, "litre", 900.0, rateTyped = true, product = stale, batchId = 4L, was = null)!!
+        assertNull(early.productId); assertNull(early.billItemId)
+        assertEquals(9L, boxesLine("emamectin", 2.0, "litre", 900.0, rateTyped = true, product = stale, batchId = 4L, was = null)!!.productId)
         assertEquals("Cotton", renamed.crop)
     }
 

@@ -41,8 +41,13 @@ data class ShopHabits(val files: Map<String, Map<String, String>> = emptyMap()) 
         /**
          * [copy]'s history laid over [here]'s: for each customer the later reminder stays, so a book pulled again from the
          * other device never takes back what was sent since. (A restore of ANOTHER book empties [here] first on the phone.)
+         * The send list is one key holding many marks ([SENT]): the marks of both are kept (23 Dec 2026, R5a-16; the copy's were dropped).
          */
-        fun laid(here: Map<String, String>, copy: Map<String, String>): Map<String, String> = here + copy.filter { (k, v) ->
+        fun laid(here: Map<String, String>, copy: Map<String, String>): Map<String, String> = here + copy.mapNotNull { (k, v) ->
+            val ours = marks(here[k]); val theirs = marks(v)
+            if (ours.isEmpty() || theirs.isEmpty()) null
+            else k to "s:" + HudhudSendLog.encode((ours + theirs).distinct().sortedBy { it.at }.takeLast(HudhudSendLog.MAX_MARKS))
+        } + copy.filter { (k, v) ->
             fun at(text: String?): Long = when (val x = text?.let(::decode)) {
                 is String -> ReminderLadder.decode(x)?.lastAt ?: 0L
                 is Long -> x
@@ -50,6 +55,8 @@ data class ShopHabits(val files: Map<String, Map<String, String>> = emptyMap()) 
             }
             here[k] == null || at(v) > at(here[k])
         }
+
+        private fun marks(text: String?): List<SentMark> = (text?.let(::decode) as? String)?.let(HudhudSendLog::decode).orEmpty()
 
         private const val MAX_TEXT = 200_000
 

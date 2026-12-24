@@ -47,15 +47,4 @@ object ProfileChecks {
         }
         return !Regex("^03[0-9]{9}$").matches(local)
     }
-
-    /**
-     * Up to two initials for the logo square: the first letter of the first
-     * two words. Works for any script — Urdu names give Urdu letters.
-     */
-    fun initials(name: String): String =
-        name.trim()
-            .split(Regex("\\s+"))
-            .filter { it.isNotEmpty() }
-            .take(2)
-            .joinToString("") { String(Character.toChars(it.codePointAt(0))).uppercase(Locale.getDefault()) }
 }

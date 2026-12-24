@@ -21,6 +21,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.Installment
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.LedgerEntry
@@ -229,7 +230,7 @@ class PlansActivity : BaseActivity() {
                         return@onSaveWrite
                     }
 
-                    val total = Calc.evalAmount(etTotal.text.toString())
+                    val total = Calc.evalMoney(etTotal.text.toString())
                     if (total == null || total <= 0.0) {
                         Toast.makeText(this@PlansActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etTotal.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etTotal.requestFocus()
@@ -250,7 +251,7 @@ class PlansActivity : BaseActivity() {
                     val plan = PaymentPlan(
                         partyId = party.id,
                         totalAmount = total,
-                        installmentAmount = Calc.evalAmount(etInstallment.text.toString()),
+                        installmentAmount = Calc.evalMoney(etInstallment.text.toString()),
                         nextDueDate = nextDue,
                         note = etNote.text.toString().trim().ifEmpty { null }
                     )
@@ -294,7 +295,8 @@ class PlansActivity : BaseActivity() {
      * sync). [balance] is what the screen knows now. Any other failure is the app's "not saved".
      */
     private fun sayFailed(e: Throwable, balance: () -> Double) {
-        if (e is PlanRefused) Toast.makeText(this, noDebtWords(if (e.why == PlanRefused.Why.OWES_NOTHING) 0.0 else balance()), Toast.LENGTH_LONG).show()
+        if (e is PlanRefused && e.why == PlanRefused.Why.GONE) Toast.makeText(this, R.string.plan_changed_meanwhile, Toast.LENGTH_LONG).show()
+        else if (e is PlanRefused) Toast.makeText(this, noDebtWords(if (e.why == PlanRefused.Why.OWES_NOTHING) 0.0 else balance()), Toast.LENGTH_LONG).show()
         else com.innovation313.roshankhata.data.AppFailures.report(e)
     }
 
@@ -450,7 +452,7 @@ class PlansActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.KeyboardFollow.dialog(form)
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, planDraft,
                     onFailed = { sayFailed(it) { parties.firstOrNull { p -> p.id == plan.partyId }?.balance ?: 0.0 } }) { commit ->
-                    val amount = Calc.evalAmount(etAmount.text.toString())
+                    val amount = Calc.evalMoney(etAmount.text.toString())
                     if (amount == null) {
                         Toast.makeText(this@PlansActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etAmount.requestFocus()
@@ -555,12 +557,16 @@ class PlansActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) { writeThen(null) { dao.reopenPlanAudited(plan.id) } }
     }
 
-    /** [write] on AppScope (a quick Back cannot cancel it), then [done] in words; a failed write was said already. */
-    private fun writeThen(done: Int?, write: suspend () -> Unit) {
+    /**
+     * [write] on AppScope (a quick Back cannot cancel it), then [done] in words; a failed write was said already. False from the
+     * book: the plan was closed, opened or deleted meanwhile, on the other device, and nothing was written (R2a-46, BC-3100).
+     */
+    private fun writeThen(done: Int?, write: suspend () -> Boolean) {
         lifecycleScope.launch {
-            val job = AppScope.launch { write() }
-            job.join()
-            if (!job.isCancelled && done != null) Toast.makeText(this@PlansActivity, done, Toast.LENGTH_LONG).show()
+            var changed = false
+            if (!AppScope.written { changed = write() }) return@launch
+            val said = if (changed) done else R.string.plan_changed_meanwhile
+            if (said != null) Toast.makeText(this@PlansActivity, said, Toast.LENGTH_LONG).show()
         }
     }
 

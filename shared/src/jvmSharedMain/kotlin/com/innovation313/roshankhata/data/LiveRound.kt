@@ -159,11 +159,13 @@ object LiveRound {
      * the copy's line and nothing of its own yet.
      */
     private suspend fun confirm(sql: SyncSql, device: String, name: String?) {
-        val from = confirmIn(sql, device, name)
+        val (from, before) = confirmIn(sql, device, name)
+        // What was held or announced for the computer it had goes with it (BC-3481: it stood in every message for good).
+        if (before != null) LiveCrew.forget(sql, before, removed = false)
         LiveCrew.joined(sql, device, name, from)
     }
 
-    private suspend fun confirmIn(sql: SyncSql, device: String, name: String?): Long = sql.write {
+    private suspend fun confirmIn(sql: SyncSql, device: String, name: String?): Pair<Long, String?> = sql.write {
         val m = readKeys(PENDING)
         val before = readKeys(listOf(DEVICE))[DEVICE]
         val from = m[P_FROM]?.toLongOrNull() ?: 0L
@@ -180,7 +182,7 @@ object LiveRound {
         // The computer this phone had before, if this is another one: replaced. Every other device stays.
         if (before != null && before != device) exec("DELETE FROM sync_peers WHERE device = ?", listOf(before))
         for (k in PENDING) put(k, null)
-        from
+        from to before?.takeIf { it != device }
     }
 
     /** Step 1, on the phone: what to send. Null when this phone does not sync a book. */

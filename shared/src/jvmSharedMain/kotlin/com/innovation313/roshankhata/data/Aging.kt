@@ -21,7 +21,6 @@ object Aging {
     /** The buckets' last days: 0–30, 31–60, 61–90; past the last, over 90. */
     val LIMITS = intArrayOf(30, 60, 90)
     const val BUCKETS = 4
-    private const val DAY = 24L * 60 * 60 * 1000
 
     data class Row(
         val partyId: Long,
@@ -44,9 +43,9 @@ object Aging {
         private fun totals(rows: List<Row>) = (0 until BUCKETS).map { b -> LineMath.round(rows.sumOf { it.buckets[b] }) }
     }
 
-    /** Which bucket a day falls in, counted back from [now]. */
+    /** Which bucket a day falls in, counted back from [now] in calendar days, as every other page counts (BC-3065): given 5 Nov at 20:00, 6 Dec 10:00 is 31 days on. */
     fun bucketOf(timestamp: Long, now: Long): Int {
-        val days = ((now - timestamp).coerceAtLeast(0L) / DAY).toInt()
+        val days = DayMath.daysBetween(timestamp, now)
         val i = LIMITS.indexOfFirst { days <= it }
         return if (i < 0) BUCKETS - 1 else i
     }

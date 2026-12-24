@@ -256,7 +256,7 @@ class HudhudDeskEnv(
 
     /** The bell's rows by the shared rule (LedgerAlerts), as the computer's bell lists them. */
     override suspend fun alerts(dao: KhataDao): List<AnswerAlert> =
-        (bell() ?: LedgerAlerts.compute(words, dao, { Format.money(it) })).map { AnswerAlert(kindOf(it.kind), it.title) }
+        (bell() ?: LedgerAlerts.compute(words, dao, { Format.moneyLtr(it) })).map { AnswerAlert(kindOf(it.kind), it.title) }
 
     override fun remindedToday(now: Long): Set<Long> = reminders.openedToday(now)
     override suspend fun radarShopDays(dao: KhataDao): Int? = RadarDesk.shopDays(dao)

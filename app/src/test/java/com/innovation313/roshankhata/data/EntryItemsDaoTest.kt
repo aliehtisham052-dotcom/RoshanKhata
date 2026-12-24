@@ -94,14 +94,14 @@ class EntryItemsDaoTest {
             visit(ahmad, 9600.0),
             listOf(EntryItem(entryId = 0, itemName = "Urea", quantity = 2.0, unit = "bori", rate = 4800.0, productId = urea.id))
         )
-        assertEquals(2.0, dao.soldPerProduct().single().qty, 0.0)
+        assertEquals(2.0, dao.soldPerProductUnit().single().qty, 0.0)
 
         dao.softDeleteEntry(id)
-        assertTrue("a binned sale must not count as stock sold", dao.soldPerProduct().isEmpty())
+        assertTrue("a binned sale must not count as stock sold", dao.soldPerProductUnit().isEmpty())
         assertEquals("binning keeps the lines for a restore", 1, dao.itemsOfEntry(id).size)
 
         dao.restoreEntry(id)
-        assertEquals(2.0, dao.soldPerProduct().single().qty, 0.0)
+        assertEquals(2.0, dao.soldPerProductUnit().single().qty, 0.0)
     }
 
     @Test
@@ -163,7 +163,7 @@ class EntryItemsDaoTest {
         val id = dao.insertEntryWithItems(visit(ahmad), threeLines)
         dao.linkGoodsToProducts()
         assertTrue(dao.itemsOfEntry(id).all { it.productId != null })
-        assertEquals(3, dao.soldPerProduct().size)
+        assertEquals(3, dao.soldPerProductUnit().size)
     }
 
     @Test

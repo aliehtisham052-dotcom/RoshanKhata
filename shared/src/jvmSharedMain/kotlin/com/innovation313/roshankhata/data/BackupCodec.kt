@@ -668,11 +668,11 @@ object BackupCodec {
                         marks.entry(e)
                         EntryItem.fromLegacy(e)?.let { keepLegacy(it) }
                     }
-                    is Page.EntryItems -> for (i in page.rows) keys.entryItem(i.entryId, i.productId, i.billItemId)
+                    is Page.EntryItems -> for (i in page.rows) { keys.entryItem(i.entryId, i.productId, i.billItemId); marks.line(i) }
                     is Page.Cash -> for (c in page.rows) marks.cash(c)
                     is Page.Sales -> for (s in page.rows) { keys.sale(s.id); marks.sale(s) }
-                    is Page.SaleItems -> for (l in page.rows) keys.saleLine(l.saleId, l.productId, l.billItemId)
-                    is Page.SalePayments -> for (p in page.rows) keys.saleLine(p.saleId)
+                    is Page.SaleItems -> for (l in page.rows) { keys.saleLine(l.saleId, l.productId, l.billItemId); marks.line(l) }
+                    is Page.SalePayments -> for (p in page.rows) { keys.saleLine(p.saleId); marks.paid(p) }
                     is Page.Audit -> Unit
                     is Page.Seals -> repeat(page.size) { marks.seal() }
                 }
@@ -1790,7 +1790,7 @@ object BackupCodec {
             uid = o.uid(),
             id = o.getLong("id"),
             name = name,
-            nameKey = ProductName.key(name),
+            nameKey = ProductName.restoredKey(name, o.optNullableString("nameKey")),
             normalisedName = ProductName.normalised(name),
             category = o.optNullableString("category"),
             defaultUnit = o.optNullableString("defaultUnit"),

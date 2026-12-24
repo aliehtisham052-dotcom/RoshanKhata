@@ -47,7 +47,7 @@ class ProductPriceAuditTest {
                 p.contains("Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> editingBy = by; editing = p }"))
             assertTrue(page, p.contains("ProductEditDialog(dao, it, editingBy)"))
         }
-        assertTrue(s.contains("dao.editProduct(product, updated, allowedBy = allowedBy)"))
+        assertTrue(s.contains("dao.editProduct(product, updated, allowedBy = allowedBy, prices = "))
     }
 
     /** BC-2580: the rule the phone's form keeps too. */

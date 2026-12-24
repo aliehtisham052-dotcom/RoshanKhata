@@ -90,8 +90,8 @@ object TradeVocab {
         val items = items(context)
         val units = unitLabels(context)
         val example = buildString {
-            if (items.isNotEmpty()) append("5 ").append(units.getOrNull(0) ?: "").append(' ').append(items[0])
-            if (items.size > 1) append(", 2 ").append(units.getOrNull(1) ?: units.getOrNull(0) ?: "").append(' ').append(items[1])
+            if (items.isNotEmpty()) append("5 ").append(UnitWords.counted(units.getOrNull(0), 5.0)).append(' ').append(items[0])
+            if (items.size > 1) append(", 2 ").append(UnitWords.counted(units.getOrNull(1) ?: units.getOrNull(0), 2.0)).append(' ').append(items[1])
         }.replace("  ", " ").trim()
         return context.getString(R.string.vocab_goods_help, example)
     }

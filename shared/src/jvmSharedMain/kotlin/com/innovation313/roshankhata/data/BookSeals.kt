@@ -440,7 +440,9 @@ object BookSeals {
         var count = 0
         while (true) {
             val page = dao.sealsBefore(before, WITH_LEAVES_PAGE)
-            if (page.isEmpty()) return Chain(count, true)
+            // The seal named before this one is not in the book: its row was taken out (23 Dec 2026, BC-3208). Nothing the app
+            // does removes a seal and every backup carries them all, so a gap is a break; it was called whole.
+            if (page.isEmpty()) return Chain(count, false)
             for (s in page) {
                 count++
                 if (s.digest != expect || versionOf(s) == null) return Chain(count, false)

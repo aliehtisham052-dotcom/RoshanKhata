@@ -92,6 +92,12 @@ object DeskKit {
     /** A write failed and the owner has not been told yet: [SaveFailedHost] says it, whichever page he is on by then. */
     internal var saveFailed by mutableStateOf(false)
 
+    /** Its own words where the reason is known (a bill refused after its page was left); null says "not saved". */
+    internal var failedWords by mutableStateOf<String?>(null)
+
+    /** [what] said by the window, for a page that is no longer there to say it. */
+    fun tellFailed(what: String) { failedWords = what; saveFailed = true }
+
     /** Written to errors.log and said once ([SaveFailedHost]); a cancelled job is no failure. */
     fun writeFailed(where: String, e: Throwable) {
         if (e is CancellationException) return
@@ -128,7 +134,7 @@ fun rememberSaveScope(): CoroutineScope {
 /** Says a failed save once; the window draws it above every page (Main). */
 @Composable
 fun SaveFailedHost() {
-    if (DeskKit.saveFailed) TellDialog(word(W.app_name), word(W.save_failed_not_saved), { DeskKit.saveFailed = false }, height = 280)
+    if (DeskKit.saveFailed) TellDialog(word(W.app_name), DeskKit.failedWords ?: word(W.save_failed_not_saved), { DeskKit.saveFailed = false; DeskKit.failedWords = null }, height = 280)
 }
 
 /** The one "being saved" latch of a form (contract C1): its Save is `enabled = !saving.busy`. */
@@ -177,6 +183,14 @@ fun writeWhole(target: File, write: (File) -> Unit) {
     } finally {
         tmp.delete()
     }
+}
+
+/** [write] with the picture just copied in at [path]: a write that fails takes the copy with it, or each new try left another (R6a-31). */
+suspend fun <T> withPicture(path: String?, write: suspend () -> T): T = try {
+    write()
+} catch (e: Throwable) {
+    path?.let { runCatching { File(it).delete() } }
+    throw e
 }
 
 // ---- Reading ----

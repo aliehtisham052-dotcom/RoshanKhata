@@ -93,6 +93,9 @@ object FormGuard {
      */
     class Pending(val write: suspend () -> Unit, val onWritten: () -> Unit = {})
 
+    /** What failed after the write stood: for the phone's own log, never told as a failed save. */
+    private fun quiet(e: Throwable) { android.util.Log.w("FormGuard", "after the write: " + e.javaClass.simpleName) }
+
     /** Dialogs whose Save is being written now (main thread only; weak, so a closed form is forgotten). */
     private val writing: MutableSet<AlertDialog> = Collections.newSetFromMap(WeakHashMap())
 
@@ -133,6 +136,13 @@ object FormGuard {
                 val failure = try {
                     pending.write(); null
                 } catch (e: CancellationException) {
+                    // A read-only phone's refusal comes this way (ViewerDao): the form is free again before it goes on
+                    // (23 Dec 2026, BC-3218), or Back, Cancel and Save would have been dead for good.
+                    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) {
+                        writing.remove(dialog)
+                        draft?.writing = false
+                        busy(false)
+                    }
                     throw e
                 } catch (e: Throwable) {
                     e
@@ -142,8 +152,10 @@ object FormGuard {
                     draft?.writing = false
                     busy(false)
                     if (failure == null) {
-                        pending.onWritten()
-                        if (dialog.isShowing) dialog.dismiss()
+                        // In the book is in the book (23 Dec 2026, R5a-05): a phone turned during the write has already taken this
+                        // window away, dismiss() then throws, and the throw was told as "not saved" of a saved cheque: he wrote it twice.
+                        runCatching { pending.onWritten() }.onFailure(::quiet)
+                        runCatching { if (dialog.isShowing) dialog.dismiss() }.onFailure(::quiet)
                     } else {
                         onFailed(failure)
                     }

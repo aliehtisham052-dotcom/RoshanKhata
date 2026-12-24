@@ -41,9 +41,9 @@
     <string name="waris_caution">কার্ড যার হাতে থাকবে সে অনুরোধ করতে পারবে। কার্ড শুধু বিশ্বস্ত কাউকে দিন।</string>
     <string name="waris_heir_to_note">কেউ আপনাকে ওয়ারিশ করে থাকলে তার দেওয়া কার্ড স্ক্যান করুন।</string>
     <string name="waris_my_heirs">আমার ওয়ারিশ</string>
-    <string name="waris_off_note">ওয়ারিশের চাবি বন্ধ আছে। আপনার খাতা শুধু এই ফোনে আর আপনার নিজের ব্যাকআপে আছে।</string>
+    <string name="waris_off_note">ওয়ারিশের চাবি বন্ধ আছে। ওয়ারিশের জন্য আপনার খাতার কোনো কপি রাখা হয়নি।</string>
     <string name="waris_turn_on">চালু করুন</string>
-    <string name="waris_turn_on_body">আপনার খাতার একটি তালাবন্ধ কপি Innovation 313-এর ইন্টারনেট রিলেতে রাখা হবে। সেখানে কেউ তা খুলতে পারে না: শুধু আপনার বেছে নেওয়া ওয়ারিশের ফোন, তাও অপেক্ষার পরে। আপনার PIN কখনো এতে থাকে না।</string>
+    <string name="waris_turn_on_body">আপনার খাতার একটি তালাবন্ধ কপি Innovation 313-এর ইন্টারনেট সার্ভারে রাখা হবে। সেখানে কেউ তা খুলতে পারে না: শুধু আপনার বেছে নেওয়া ওয়ারিশের ফোন, তাও অপেক্ষার পরে। আপনার PIN কখনো এতে থাকে না।</string>
     <string name="waris_add_heir">ওয়ারিশ যোগ করুন</string>
     <string name="waris_heir_name">ওয়ারিশের নাম (ছেলে, মেয়ে, স্ত্রী…)</string>
     <string name="waris_wait_title">তারা কত দিন অপেক্ষা করবেন?</string>
@@ -62,7 +62,7 @@
     <string name="waris_remove_heir">ওয়ারিশ সরান</string>
     <string name="waris_remove_heir_body">%1$s আর আপনার খাতার অনুরোধ করতে পারবেন না। বাকি ওয়ারিশদের জন্য নতুন তালা বানানো হয়।</string>
     <string name="waris_turn_off">ওয়ারিশের চাবি বন্ধ করুন</string>
-    <string name="waris_turn_off_body">তালাবন্ধ কপি আর প্রত্যেক ওয়ারিশের চাবি রিলে থেকে সরিয়ে ফেলা হবে। আপনার ওয়ারিশরা আর অনুরোধ করতে পারবেন না।</string>
+    <string name="waris_turn_off_body">তালাবন্ধ কপি আর প্রত্যেক ওয়ারিশের চাবি সার্ভার থেকে সরিয়ে ফেলা হবে। আপনার ওয়ারিশরা আর অনুরোধ করতে পারবেন না।</string>
     <string name="waris_state_waiting_scan">তাদের কোড স্ক্যানের অপেক্ষায়</string>
     <string name="waris_state_linked">যুক্ত হয়েছে</string>
     <string name="waris_state_asked">অনুরোধ করেছেন। আপনি নিষেধ না করলে %1$s তারিখে খুলবে।</string>
@@ -106,10 +106,10 @@
     <string name="waris_forget_body">এই ফোন থেকে আপনি আর %1$s-এর খাতার অনুরোধ করতে পারবেন না। প্রয়োজন হতে পারলে আপনার ওয়ারিশ কার্ড রেখে দিন।</string>
     <string name="waris_heir_copy_banner">%1$s-এর ওয়ারিশ কপি · শুধু পড়ার জন্য · বন্ধ করতে চাপুন</string>
     <string name="waris_viewer_note">এই ফোন একটি শুধু-পড়ার কপি দেখাচ্ছে। ওয়ারিশের চাবির জন্য আগে সেই কপি বন্ধ করুন।</string>
-    <string name="waris_offline">রিলেতে পৌঁছানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন; অ্যাপ নিজেও আবার চেষ্টা করবে।</string>
-    <string name="waris_partly">হয়েছে, কিন্তু একটি রিলেতে পৌঁছানো যায়নি। অ্যাপ নিজেই আবার চেষ্টা করবে।</string>
-    <string name="waris_halted">রিলেগুলো এখন থেমে আছে। কিছুক্ষণ পরে চেষ্টা করুন।</string>
-    <string name="waris_full">রিলেগুলো এখন ভরা। কিছুক্ষণ পরে চেষ্টা করুন।</string>
+    <string name="waris_offline">সার্ভারে পৌঁছানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন; অ্যাপ নিজেও আবার চেষ্টা করবে।</string>
+    <string name="waris_partly">হয়েছে, কিন্তু একটি সার্ভারে পৌঁছানো যায়নি। অ্যাপ নিজেই আবার চেষ্টা করবে।</string>
+    <string name="waris_halted">সার্ভারগুলো এখন থেমে আছে। কিছুক্ষণ পরে চেষ্টা করুন।</string>
+    <string name="waris_full">সার্ভারগুলো এখন ভরা। কিছুক্ষণ পরে চেষ্টা করুন।</string>
     <string name="waris_max_heirs">আপনি সর্বোচ্চ %1$d জন ওয়ারিশ রাখতে পারেন।</string>
     <string name="waris_working">একটু অপেক্ষা করুন…</string>
     <string name="waris_no_copy">মালিক এখনো কপি পাঠাননি।</string>
@@ -128,9 +128,9 @@
     </plurals>
     <string name="waris_state_open_now">অনুরোধ করেছেন, আর অপেক্ষা শেষ: তারা এখন খাতা খুলতে পারেন। আবার বন্ধ করতে “নিষেধ করুন” চাপুন।</string>
     <string name="waris_asked_open_body">%1$s আপনার খাতা খোলার অনুরোধ করেছিলেন এবং অপেক্ষা শেষ হয়েছে: তারা এখন এটি খুলতে পারেন। আবার বন্ধ করতে “নিষেধ করুন” চাপুন।</string>
-    <string name="waris_relay_refuses">একটি রিলে আর আপনার তালাবন্ধ কপির জন্য এই ফোনের চাবি মানছে না: হয়তো সেখানে অন্য কেউ এটি ধরে রেখেছে। এটি ঠিক না হলে ওয়ারিশের চাবি বন্ধ করে আবার চালু করুন এবং আপনার ওয়ারিশদের আবার যোগ করুন।</string>
-    <string name="waris_busy_today">একটি রিলে আজ আর কিছু নিচ্ছে না। কাল আবার চেষ্টা করুন; অ্যাপ নিজেও আবার চেষ্টা করবে।</string>
-    <string name="waris_refusal_partial">আপনার নিষেধ এখনো সব রিলেতে পৌঁছায়নি। অ্যাপ নিজে চেষ্টা চালিয়ে যাবে; ইন্টারনেট চালু রাখুন।</string>
+    <string name="waris_relay_refuses">একটি সার্ভার আর আপনার তালাবন্ধ কপির জন্য এই ফোনের চাবি মানছে না: হয়তো সেখানে অন্য কেউ এটি ধরে রেখেছে। এটি ঠিক না হলে ওয়ারিশের চাবি বন্ধ করে আবার চালু করুন এবং আপনার ওয়ারিশদের আবার যোগ করুন।</string>
+    <string name="waris_busy_today">একটি সার্ভার আজ আর কিছু নিচ্ছে না। কাল আবার চেষ্টা করুন; অ্যাপ নিজেও আবার চেষ্টা করবে।</string>
+    <string name="waris_refusal_partial">আপনার নিষেধ এখনো সব সার্ভারে পৌঁছায়নি। অ্যাপ নিজে চেষ্টা চালিয়ে যাবে; ইন্টারনেট চালু রাখুন।</string>
     <string name="waris_ask_restored">এই খাতা ব্যাকআপ থেকে এসেছে। পুরনো ফোনটি হয়তো এখনও আপনার ওয়ারিশদের দেখছে, তাই এই ফোন শুধু নজর রাখে: অনুরোধ দেখা যায় এবং আপনি না বলতে পারেন, আপনি বেছে না নেওয়া পর্যন্ত আর কিছু বদলায় না।</string>
     <string name="waris_ask_moved">এখন অন্য একটি ফোন আপনার ওয়ারিশদের দেখে। এই ফোন শুধু নজর রাখে।</string>
     <string name="waris_take_over">ওয়ারিশদের জন্য এই ফোন ব্যবহার করুন</string>
@@ -278,6 +278,8 @@
     <string name="empty_bin_confirm">বিনের সবকিছু স্থায়ীভাবে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
     <string name="bin_kind_scheme">কোম্পানির স্কিম</string>
     <string name="bin_restore_gone">ফেরানো যায়নি: এটি আগেই ফিরে এসেছে বা সরে গেছে।</string>
+    <string name="entry_edit_in_bin">সংরক্ষিত হয়নি: এই এন্ট্রি রিসাইকেল বিনে আছে। আগে এটি ফেরান।</string>
+    <string name="bin_purge_gone">এটি আর রিসাইকেল বিনে নেই: এটি আগেই ফিরে এসেছে বা সরে গেছে।</string>
     <string name="bin_restore_cash_confirm">এই ক্যাশবুক এন্ট্রি ফিরিয়ে আনবেন? এটি আবার ক্যাশবুক ও ড্রয়ারে গণ্য হবে।</string>
     <string name="bin_restore_cheque_confirm">এই চেক ফিরিয়ে আনবেন? আগের অবস্থা নিয়েই ফিরবে।</string>
     <string name="bin_restore_cheque_blocked">এই চেক ক্লিয়ার হয়েছিল আর তার পেমেন্ট এখন খাতায় নেই, তাই ফেরানো যাবে না। আগে সেই পেমেন্ট ফিরিয়ে আনুন।</string>
@@ -289,6 +291,7 @@
     <string name="delete_entry_forever_confirm">%1$s চিরতরে মুছবেন? এটি আর ফেরানো যাবে না।</string>
     <string name="deleted_forever_done">স্থায়ীভাবে মুছে ফেলা হয়েছে।</string>
     <string name="delete_forever">চিরতরে মুছুন</string>
+    <string name="deleting_now">মুছে ফেলা হচ্ছে…</string>
     <string name="bin_emptied">বিন খালি করা হয়েছে</string>
 
     <!-- Delete actions -->
@@ -580,6 +583,7 @@
 
     <string name="limit_warning_title">এতে তাদের বাকির সীমা ছাড়িয়ে যাবে</string>
     <string name="limit_warning_message">%1$s-এর কাছে এখন পাওনা %2$s।\n\n%3$s-এর এই এন্ট্রিতে তা হবে %4$s, যা আপনার ঠিক করা %5$s সীমার বেশি।\n\nআপনি তবুও এগোতে পারেন — এটি শুধু সতর্কতা।</string>
+    <string name="limit_warning_message_credit">এখন দোকানের কাছে %1$s-এর পাওনা %2$s।\n\n%3$s-এর এই এন্ট্রির পর তাঁর কাছে দোকানের পাওনা হবে %4$s, যা আপনার ঠিক করা %5$s সীমার বেশি।\n\nআপনি তবুও এগোতে পারেন — এটি শুধু সতর্কতা।</string>
     <string name="proceed_anyway">এগিয়ে যান</string>
 
     <!-- Report -->
@@ -696,6 +700,7 @@
     <string name="record_payment_help">এতে %1$s-এর খাতায় একটি এন্ট্রি ওঠে এবং তাদের দেনা কমে। এটি দুবার গোনা হয় না।</string>
     <string name="payment_recorded">পেমেন্ট লেখা হয়েছে এবং খাতায় উঠেছে</string>
     <string name="plan_closed_msg">প্ল্যান সম্পূর্ণ চিহ্নিত</string>
+    <string name="plan_changed_meanwhile">সংরক্ষিত হয়নি: এর মধ্যে এই প্ল্যান বদলে গেছে বা মুছে গেছে।</string>
     <string name="plan_overpay_warning">এই পেমেন্ট প্ল্যানে বাকি অঙ্কের (%1$s) চেয়ে বেশি। তবুও পুরোটা খাতায় উঠবে — সেভ করার আগে অঙ্ক দেখে নিন।</string>
     <string name="plan_note_prefix">কিস্তির পেমেন্ট</string>
     <string name="plan_deleted">প্ল্যান মুছে ফেলা হয়েছে। খাতায় ওঠা পেমেন্ট সেখানেই থাকবে — টাকাটা সত্যিই পাওয়া গিয়েছিল।</string>
@@ -712,11 +717,12 @@
     <string name="more_title">আরও</string>
     <string name="businesses_title">ব্যবসা</string>
     <string name="businesses_subtitle">প্রতিটি ব্যবসার নিজস্ব আলাদা খাতা থাকে</string>
+    <string name="switch_saving_copies">এই দোকানের শেষ কপিগুলো রাখা হচ্ছে, তারপর অন্যটি খুলবে। ধীর USB হলে এক মিনিট লাগতে পারে।</string>
     <string name="business_add">ব্যবসা যোগ করুন</string>
     <string name="business_rename">ব্যবসার নাম বদলান</string>
     <string name="business_delete">ব্যবসা মুছুন</string>
     <string name="business_delete_confirm_title">%1$s মুছবেন?</string>
-    <string name="business_delete_confirm_body">%1$d গ্রাহক ও সরবরাহকারী, ব্যালেন্স %2$s। এই ব্যবসার প্রতিটি এন্ট্রি, ছবি ও ইনভয়েস এই ফোন থেকে স্থায়ীভাবে মুছে যাবে। Drive ব্যাকআপ থাকলে তা অক্ষত থাকবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="business_delete_confirm_body">%1$d গ্রাহক ও সরবরাহকারী, ব্যালেন্স %2$s। এই ব্যবসার প্রতিটি এন্ট্রি, ছবি ও ইনভয়েস, এর দৈনিক কপি আর অ্যাপের ভেতরে রাখা ব্যাকআপ এই ফোন থেকে স্থায়ীভাবে মুছে যাবে। Drive ব্যাকআপ থাকলে তা অক্ষত থাকবে। এটি আর ফেরানো যাবে না।</string>
     <string name="business_delete_confirm_body_pc">%1$d গ্রাহক ও সরবরাহকারী, ব্যালেন্স %2$s। এই ব্যবসার প্রতিটি এন্ট্রি, ছবি ও ইনভয়েস, আর এর দৈনিক কপি, এই কম্পিউটার থেকে স্থায়ীভাবে মুছে যাবে। বেছে নেওয়া ফোল্ডারের (USB বা Google Drive) কপি থাকলে তা অক্ষত থাকবে। এটি আর ফেরানো যাবে না।</string>
     <string name="business_delete_type_hint">নিশ্চিত করতে “%1$s” লিখুন</string>
     <string name="business_delete_done">%1$s মুছে ফেলা হয়েছে</string>
@@ -800,7 +806,6 @@
     <string name="bill_date">বিলের তারিখ</string>
     <string name="bill_due_date">পেমেন্টের শেষ তারিখ (ঐচ্ছিক)</string>
     <string name="bill_paid_cash">ডেলিভারিতে নগদ পরিশোধ</string>
-    <string name="bill_paid_cash_help">পুরো টাকা দিয়ে দিলে তবেই এটি বেছে নিন। না হলে অঙ্কটি খাতায় তাদের হিসাবে যায়, অর্থাৎ তাদের কাছে আপনার দেনা।</string>
     <string name="bill_credit_note">এতে %2$s-এর কাছে আপনার দেনায় %1$s যোগ হবে, খাতায় একটি এন্ট্রি হিসেবে।</string>
 
     <string name="bill_items_title">ডেলিভারিতে কী ছিল</string>
@@ -1027,7 +1032,7 @@
     <string name="report_kind_other">অন্য কিছু</string>
 
     <string name="report_describe">কী হয়েছিল?</string>
-    <string name="report_describe_help">বাংলা বা ইংরেজিতে লিখুন \u2014 যেটি সহজ। ভুলের সময় আপনি কী করছিলেন?</string>
+    <string name="report_describe_help">যে ভাষায় সহজ লাগে লিখুন। ভুলের সময় আপনি কী করছিলেন?</string>
     <string name="report_hint">কী ভুল হয়েছে?</string>
     <string name="report_send">রিপোর্ট পাঠান</string>
     <string name="report_email_note">এতে আপনার ইমেইল অ্যাপ খোলে। ইমেইল সেট করা না থাকলে যেকোনো ফোন থেকে innovation313.support@gmail.com-এ লিখুন।</string>
@@ -1349,6 +1354,7 @@
     <string name="alias_deleted">শব্দ মুছে ফেলা হয়েছে।</string>
     <string name="alias_delete_failed">শব্দটি মোছা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="alias_clear_title">সব শব্দ মুছবেন?</string>
+    <string name="alias_clear_all">সব শব্দ ভুলিয়ে দিন</string>
     <string name="alias_clear_body">এই তালিকার প্রতিটি শব্দ ভুলে যাওয়া হবে। আপনার গ্রাহক ও এন্ট্রি যেমন আছে তেমনই থাকবে।</string>
     <string name="alias_cleared">সব শব্দ মুছে ফেলা হয়েছে।</string>
     <string name="hudhud_you_asked">আপনি জিজ্ঞেস করেছেন: “%1$s”</string>
@@ -1644,7 +1650,7 @@
     <string name="faq_q_restore">আমি ফোন বদলেছি। খাতা কীভাবে ফিরে পাব?</string>
     <string name="faq_a_restore">নতুন ফোনে রোশন খাতা ইনস্টল করুন, ব্যাকআপ ও রিস্টোর খুলুন, রিস্টোর চাপুন এবং একই Google অ্যাকাউন্টে সাইন ইন করুন। অ্যাপ Drive-কে জিজ্ঞেস করে কোন কোন দোকান আছে এবং নামসহ দেখায়, যাতে একটি বা সবগুলো ফিরিয়ে আনতে পারেন। শেষ ব্যাকআপের পরে লেখা কিছু এতে থাকে না।</string>
     <string name="faq_q_business">আমার দুটি দোকান। দুটিই কি অ্যাপে রাখতে পারি?</string>
-    <string name="faq_a_business">হ্যাঁ। হোম স্ক্রিনের ওপরে দোকানের নামে ট্যাপ করুন, তারপর ব্যবসা যোগ করুন। প্রতিটি দোকানের খাতা সম্পূর্ণ আলাদা — আলাদা গ্রাহক, এন্ট্রি ও ছবি — এবং প্রতিটির ব্যাকআপ আলাদা হয়। বদলাতে নামে ট্যাপ করুন। আরও অপশনের জন্য চেপে ধরুন — নাম বদলান বা মুছুন।</string>
+    <string name="faq_a_business">হ্যাঁ। হোম স্ক্রিনের ওপরে দোকানের নামে ট্যাপ করুন, তারপর নতুন দোকান, তারপর ব্যবসা যোগ করুন। প্রতিটি দোকানের খাতা সম্পূর্ণ আলাদা — আলাদা গ্রাহক, এন্ট্রি ও ছবি — এবং প্রতিটির ব্যাকআপ আলাদা হয়। বদলাতে নামে ট্যাপ করুন। আরও অপশনের জন্য চেপে ধরুন — নাম বদলান বা মুছুন।</string>
     <string name="faq_q_snapshot">আজ কিছু ভুল হয়ে গেছে। গতকালে ফিরতে পারি?</string>
     <string name="faq_a_snapshot">হ্যাঁ। অ্যাপ চুপচাপ প্রতিটি দোকানের খাতার প্রতিদিন একটি কপি রাখে, গত সাত দিনের। ব্যাকআপ ও রিস্টোর → দৈনিক কপি খুলে একটি দিন বেছে নিন। আজকের খাতা আগে রেখে দেওয়া হয়, তাই এটিও ফেরানো যায়।</string>
     <string name="faq_q_lock">অন্যরা যেন আমার খাতা না দেখে, কীভাবে করব?</string>
@@ -1740,7 +1746,7 @@
     <string name="inventory_subtitle">তাকে কত মাল আছে, আর তার দাম কত</string>
     <string name="po_subtitle">সরবরাহকারীদের কাছে কী চেয়েছেন, আর কী এসেছে</string>
     <string name="products_note">এই অঙ্কগুলো শুধু পণ্যের সঙ্গে যুক্ত এন্ট্রি গোনে। আগে লেখা এন্ট্রি যুক্ত করতে নিচের বোতাম ব্যবহার করুন।</string>
-    <string name="no_products">এখনো কোনো পণ্য নেই। “পণ্য যোগ করুন” চাপুন, নিচে থেকে আগের এন্ট্রি যুক্ত করুন, অথবা বিলে প্রথমবার নাম লিখলেই পণ্য তৈরি হয়।</string>
+    <string name="no_products">এখনো কোনো পণ্য নেই। “পণ্য যোগ করুন” চাপুন, “আগের এন্ট্রি পণ্যের সঙ্গে যুক্ত করুন” চাপুন, অথবা বিলে প্রথমবার নাম লিখলেই পণ্য তৈরি হয়।</string>
     <string name="link_goods">আগের এন্ট্রি পণ্যের সঙ্গে যুক্ত করুন</string>
     <string name="link_goods_explain">এটি আপনার বিল ও খাতার এন্ট্রিতে আগে লেখা পণ্যের নাম পড়ে এবং প্রতিটির জন্য একটি পণ্য তৈরি করে।\n\nএটি যা করবে না: আপনার লেখা নাম কখনো বদলায় না, এবং আপনার নিজে বেছে নেওয়া পণ্য কখনো সরায় না। এটি এক ধাপে চলে — হয় পুরোটা হয়, নয় কিছুই হয় না — আর আবার চালালে কিছু হয় না।</string>
     <string name="link_goods_go">যুক্ত করুন</string>
@@ -1767,6 +1773,7 @@
     <string name="duplicate_merge_go">মেলান</string>
     <string name="duplicate_merge_done">%1$s-এর সঙ্গে মেলানো হয়েছে।</string>
     <string name="duplicate_merge_failed">মেলানো যায়নি। আপনার খাতা অপরিবর্তিত আছে।</string>
+    <string name="duplicate_merge_some">%2$d টির মধ্যে %1$d টি %3$s-এ একত্র করা হয়েছে। বাকিগুলো আগের মতোই আছে।</string>
     <string name="duplicate_not_duplicate">একই নয়</string>
     <string name="duplicate_dismissed">এতে পরিবর্তন না হলে আর প্রস্তাব করা হবে না।</string>
     <string name="stock_no_movement">এখনো লেনদেন হয়নি</string>
@@ -2518,7 +2525,7 @@
     <string name="backup_saved_flash">ব্যাকআপ হয়েছে ✓</string>
     <!-- Helper's read-only phone (3 Oct 2026) -->
     <string name="viewer_title">সহকারীর ফোন</string>
-    <string name="viewer_subtitle">একটি ফোন খাতা লেখে। অন্য ফোনগুলো শুধু দেখে।</string>
+    <string name="viewer_subtitle">সাহায্যকারীর ফোন খাতা শুধু দেখে। তাতে লিখতে পারে না।</string>
     <string name="viewer_on_note">এই ফোন শুধু মালিকের খাতা দেখায়। এখানে কিছু যোগ, বদল বা মোছা যায় না, আর এটি কখনো ব্যাকআপ নেয় না। প্রতিদিন সকালে নতুন কপি নিন।</string>
     <string name="viewer_refresh">Drive থেকে সর্বশেষ কপি নিন</string>
     <string name="viewer_refresh_file">মালিকের সবচেয়ে নতুন ফাইল খুলুন</string>
@@ -3547,6 +3554,7 @@
     <string name="import_csv_go">তাদের নিয়ে আসুন</string>
     <string name="import_csv_done">গ্রাহক যোগ হলো: %1$d</string>
     <string name="import_csv_empty">এই ফাইল থেকে কোনো গ্রাহক পড়া যায়নি। এতে অন্তত নামের একটি কলাম থাকতে হবে।</string>
+    <string name="import_csv_not_read">ফাইলটি পড়া যায়নি, তাই কিছু যোগ হয়নি। আবার চেষ্টা করুন।</string>
     <string name="import_csv_too_big">এই ফাইলটি ফোনে পড়ার জন্য অনেক বড় (16 MB-এর বেশি)। এটিকে ছোট ছোট ফাইলে ভাগ করুন, অথবা কম্পিউটারে ইমপোর্ট করুন।</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
@@ -3874,6 +3882,7 @@
     <string name="restore_loss_intro">এগুলো এই খাতায় আছে, কপিতে নেই। রিস্টোরের পর এগুলো মুছে যাবে:</string>
     <string name="restore_loss_entries">এন্ট্রি: %1$d</string>
     <string name="restore_loss_changed">কপির পর এখানে বদলানো বা মোছা এন্ট্রি: %1$d</string>
+    <string name="restore_loss_edited">কপির পরে এখানে ঠিক করা, মোছা বা বাতিল করা অন্য রেকর্ড (ক্যাশবুক, বিক্রি, চেক, বিল, দাম, গ্রাহক): %1$d</string>
     <string name="restore_loss_sales">কাউন্টার বিক্রি: %1$d</string>
     <string name="restore_loss_returns">ফেরত: %1$d</string>
     <string name="restore_loss_cash">ক্যাশবুকের সারি: %1$d</string>
@@ -3881,7 +3890,8 @@
     <string name="restore_loss_bills">সরবরাহকারী বিল: %1$d</string>
     <string name="restore_loss_invoices">ইনভয়েস: %1$d</string>
     <string name="restore_loss_parties">ক্রেতা ও সরবরাহকারী: %1$d</string>
-    <string name="restore_loss_other">কপির পর এখানে করা স্টক গণনা, দিন বন্ধ, শিফট, পয়েন্ট, অর্ডার ও বাতিল: %1$d</string>
+    <string name="restore_loss_wages">বেতন দেওয়া ও হাজিরা: %1$d</string>
+    <string name="restore_loss_other">কপির পরে এখানে তৈরি অন্য রেকর্ড (স্টক গণনা, দিন শেষের হিসাব, শিফট, পয়েন্ট, অর্ডার, পণ্য, কর্মী, সেটিংস): %1$d</string>
     <string name="restore_loss_newest">এখানে সবচেয়ে নতুন: %1$s · কপিতে সবচেয়ে নতুন: %2$s</string>
     <string name="restore_loss_kept">কিছু বদলানোর আগে এই খাতাটি দৈনিক কপিতে রাখা হয়, তাই রিস্টোর ফেরানো যায়।</string>
     <string name="restore_loss_agree">আমি বুঝেছি যে এগুলো মুছে যাবে</string>
@@ -4155,9 +4165,9 @@
     <string name="live_status_waiting">খাতা কম্পিউটারে পৌঁছেছে। যুক্ত করা শেষ করতে সেখানে হ্যাঁ চাপুন।</string>
     <string name="live_status_live">%1$s এর সাথে লাইভ। শেষ হালনাগাদ: %2$s</string>
     <string name="live_status_unreachable">কম্পিউটার সাড়া দিচ্ছে না। দুটো কি একই ওয়াই-ফাইতে আছে, আর সেখানে কি রোশন খাতা খোলা?</string>
-    <string name="live_status_relay_down">দোকানের ওয়াই-ফাই থেকে দূরে আছেন, আর ইন্টারনেটের রিলে উত্তর দেয়নি (%1$s)। ফোন চেষ্টা চালিয়ে যাবে; দোকানে ওয়াই-ফাই এটি ছাড়াই চলে।</string>
-    <string name="live_pc_relay_ok">ইন্টারনেটের রিলে: চলছে (শেষ রাউন্ড %1$s)।</string>
-    <string name="live_pc_relay_down">ইন্টারনেটের রিলে: উত্তর দিচ্ছে না (%1$s)। দোকানে ওয়াই-ফাই এটি ছাড়াই চলে।</string>
+    <string name="live_status_relay_down">দোকানের ওয়াই-ফাই থেকে দূরে আছেন, আর ইন্টারনেটের সার্ভার উত্তর দেয়নি (%1$s)। ফোন চেষ্টা চালিয়ে যাবে; দোকানে ওয়াই-ফাই এটি ছাড়াই চলে।</string>
+    <string name="live_pc_relay_ok">ইন্টারনেটের সার্ভার: চলছে (শেষ রাউন্ড %1$s)।</string>
+    <string name="live_pc_relay_down">ইন্টারনেটের সার্ভার: উত্তর দিচ্ছে না (%1$s)। দোকানে ওয়াই-ফাই এটি ছাড়াই চলে।</string>
     <string name="live_pair_other_phone">এই খাতা ইতিমধ্যে ফোন “%1$s”-এর সাথে চলছে। সব বদলালে সেই ফোন থেমে যাবে। এক খাতা = এক ফোন ও এক কম্পিউটার: দুটো ফোনই রাখতে চাইলে এই ফোনটিকে নতুন ব্যবসা হিসেবে যোগ করুন।</string>
     <string name="na_sync_conflict">%1$sটি এন্ট্রি দুটো ডিভাইসে একই সাথে বদলানো হয়েছে</string>
     <string name="na_sync_conflict_sub">রাখা অঙ্কটি হয়তো আপনার চাওয়াটি নয়। লাইভ সিঙ্ক → কী বদলেছে দেখুন।</string>
@@ -4180,10 +4190,10 @@
     <string name="live_sent">পাঠানো হয়েছে। কম্পিউটারে হ্যাঁ চাপুন, যাতে তার খাতা এই ফোনের খাতা দিয়ে বদলে যায়।</string>
     <string name="live_receive">দোকানের খাতা এই ফোনে নিন</string>
     <string name="live_receive_steps">যে ফোনে দোকানের খাতা আছে, সেখানে ব্যাকআপ → কম্পিউটারের সাথে লাইভ সিঙ্ক → কম্পিউটারের সাথে যুক্ত করুন খুলে এই কোডটি স্ক্যান করুন। দুটি ফোন একই ওয়াই-ফাইতে থাকতে হবে। এই উইন্ডো 15 মিনিট অপেক্ষা করে।</string>
-    <string name="live_receive_offer">“%1$s” এই ফোনকে দোকানের খাতা দিতে চায়।\n\nকোড: %2$s — ওই ফোনেও একই চারটি অঙ্ক দেখাতে হবে।\n\nএই ফোনের নিজের খাতা দোকানের খাতা দিয়ে বদলে যাবে। এরপর ফোনগুলো ইন্টারনেট রিলের মাধ্যমে একসাথে একটি খাতা রাখবে।</string>
+    <string name="live_receive_offer">“%1$s” এই ফোনকে দোকানের খাতা দিতে চায়।\n\nকোড: %2$s — ওই ফোনেও একই চারটি অঙ্ক দেখাতে হবে।\n\nএই ফোনের নিজের খাতা দোকানের খাতা দিয়ে বদলে যাবে। এরপর ফোনগুলো ইন্টারনেট সার্ভারের মাধ্যমে একসাথে একটি খাতা রাখবে।</string>
     <string name="live_receive_done">হয়ে গেছে। এই ফোন এখন দোকানের খাতা তার অন্য ডিভাইসগুলোর সাথে রাখে।</string>
     <string name="live_receive_no_wifi">এই ফোন কোনো ওয়াই-ফাইতে নেই। দোকানের ওয়াই-ফাইতে যুক্ত হয়ে আবার চেষ্টা করুন।</string>
-    <string name="live_sent_phone">পাঠানো হয়েছে। অন্য ফোনে হ্যাঁ চাপুন যাতে সে এই খাতা নেয়। তারপর দুটি ফোন ইন্টারনেট রিলের মাধ্যমে মিলবে।</string>
+    <string name="live_sent_phone">পাঠানো হয়েছে। অন্য ফোনে হ্যাঁ চাপুন যাতে সে এই খাতা নেয়। তারপর দুটি ফোন ইন্টারনেট সার্ভারের মাধ্যমে মিলবে।</string>
     <string name="live_not_live_code">এটি লাইভ সিঙ্কের কোড নয়। কম্পিউটারে লাইভ সিঙ্ক খুলে সেখানে দেখানো কোডটি স্ক্যান করুন।</string>
     <string name="live_pc_steps">ফোনে ব্যাকআপ → কম্পিউটারের সাথে লাইভ সিঙ্ক → কম্পিউটারের সাথে যুক্ত করুন খুলে এই কোডটি স্ক্যান করুন। আপনার হ্যাঁ-র পর ফোনের খাতা এখানে নতুন ব্যবসা হিসেবে খুলবে (এই কম্পিউটারের নিজের খাতা যেমন আছে তেমনই থাকবে), আর তারপর দুটো একই থাকবে।</string>
     <string name="live_pc_none">এখনও কোনো ফোন যুক্ত হয়নি।</string>
@@ -4194,7 +4204,7 @@
     <string name="live_join_new_business">নতুন ব্যবসা হিসেবে যুক্ত করুন</string>
     <string name="live_devices">যুক্ত ডিভাইস</string>
     <string name="live_remove">সরান</string>
-    <string name="live_remove_confirm">%1$s সরাবেন? এটি এই কম্পিউটারের সাথে সিঙ্ক বন্ধ করবে। এর নিজের খাতা যেমন আছে তেমনই থাকবে। হারানো ডিভাইস খাতার চাবি রাখে এবং রিলেতে পৌঁছাতে পারে; চিরতরে কাটতে লাইভ সিঙ্ক বন্ধ করুন এবং বাকি ডিভাইসগুলো আবার যুক্ত করুন।</string>
+    <string name="live_remove_confirm">%1$s সরাবেন? এটি এই কম্পিউটারের সাথে সিঙ্ক বন্ধ করবে। এর নিজের খাতা যেমন আছে তেমনই থাকবে। হারানো ডিভাইস খাতার চাবি রাখে এবং সার্ভারে পৌঁছাতে পারে; চিরতরে কাটতে লাইভ সিঙ্ক বন্ধ করুন এবং বাকি ডিভাইসগুলো আবার যুক্ত করুন।</string>
     <string name="live_needs_owner">কোনো ডিভাইসকে লাইভ সিঙ্কে যুক্ত করতে মালিকের PIN লাগবে।</string>
     <string name="live_badge">লাইভ · %1$s</string>
     <string name="live_conflicts_show">কী বদলেছে দেখুন</string>
@@ -4208,22 +4218,22 @@
     <string name="live_status_not_accepted">কম্পিউটার সময়মতো হ্যাঁ বলেনি। যুক্ত করতে এর লাইভ সিঙ্ক কোড আবার স্ক্যান করুন।</string>
     <string name="live_status_not_here">কম্পিউটার সাড়া দিয়েছে, কিন্তু এখন এই খাতা এতে রাখা নেই। কম্পিউটারে এই খাতার ব্যবসা খুলুন।</string>
     <string name="live_status_relay">%1$s এর সাথে ইন্টারনেট দিয়ে লাইভ। শেষ হালনাগাদ: %2$s</string>
-    <string name="live_relay_help">ফোন দোকানের ওয়াই-ফাই থেকে দূরে থাকলে এর বদলগুলো Innovation 313-এর রিলে দিয়ে যায়, এই খাতার নিজের চাবিতে বন্ধ: রিলে সেগুলো পড়তে পারে না, আর সর্বোচ্চ 7 দিন রাখে। দুটো ডিভাইসের জন্য একটাই সুইচ। অ্যাপ বন্ধ থাকলে Google-এর Firebase ফোনকে জানায় যে কিছু অপেক্ষায় আছে, আর ছোট বদল একই বার্তায় খাতার চাবিতে বন্ধ অবস্থায় যেতে পারে: Google তা পড়তে পারে না।</string>
+    <string name="live_relay_help">ফোন দোকানের ওয়াই-ফাই থেকে দূরে থাকলে এর বদলগুলো Innovation 313-এর সার্ভার দিয়ে যায়, এই খাতার নিজের চাবিতে বন্ধ: সার্ভার সেগুলো পড়তে পারে না, আর সর্বোচ্চ 7 দিন রাখে। দুটো ডিভাইসের জন্য একটাই সুইচ। অ্যাপ বন্ধ থাকলে Google-এর Firebase ফোনকে জানায় যে কিছু অপেক্ষায় আছে, আর ছোট বদল একই বার্তায় খাতার চাবিতে বন্ধ অবস্থায় যেতে পারে: Google তা পড়তে পারে না।</string>
     <string name="live_relay">ইন্টারনেট দিয়েও</string>
     <string name="wifi_take_too_big">কম্পিউটারের খাতাটি এই ফোনের মেমরি বা খালি জায়গার তুলনায় খুব বড়। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন, অথবা ব্যাকআপ ফাইল দিয়ে খাতাটি সরান।</string>
     <string name="live_devices_open">ডিভাইস ও একসাথে বদল</string>
     <string name="live_devices_none">এখনও এই খাতায় অন্য কোনো ডিভাইস যুক্ত হয়নি।</string>
     <string name="live_device_seen">শেষ দেখা: %1$s</string>
     <string name="live_device_never">এখনও কোনো যোগাযোগ হয়নি</string>
-    <string name="live_remove_confirm_phone">%1$s এই খাতা থেকে সরাবেন? এই ফোন এর সাথে সিঙ্ক বন্ধ করবে। এর নিজের খাতা যেমন আছে তেমনই থাকবে; আবার সিঙ্ক করতে এটিকে আবার যুক্ত করুন। হারানো ডিভাইস খাতার চাবি রাখে এবং রিলেতে পৌঁছাতে পারে; চিরতরে কাটতে লাইভ সিঙ্ক বন্ধ করুন এবং বাকি ডিভাইসগুলো আবার যুক্ত করুন।</string>
+    <string name="live_remove_confirm_phone">%1$s এই খাতা থেকে সরাবেন? এই ফোন এর সাথে সিঙ্ক বন্ধ করবে। এর নিজের খাতা যেমন আছে তেমনই থাকবে; আবার সিঙ্ক করতে এটিকে আবার যুক্ত করুন। হারানো ডিভাইস খাতার চাবি রাখে এবং সার্ভারে পৌঁছাতে পারে; চিরতরে কাটতে লাইভ সিঙ্ক বন্ধ করুন এবং বাকি ডিভাইসগুলো আবার যুক্ত করুন।</string>
     <string name="live_conflicts_none">কোনো কিছুই দুটি ডিভাইসে একসাথে বদলায়নি।</string>
     <string name="live_why_other_computer">অন্য একটি কম্পিউটার উত্তর দিয়েছে, যেটির সাথে এই ফোন যুক্ত সেটি নয়। কম্পিউটারটি আবার যুক্ত করুন</string>
     <string name="live_why_other_book">অন্য ডিভাইসে আলাদা খাতা আছে। এটিকে আবার যুক্ত করুন</string>
     <string name="live_why_unknown_device">এমন ডিভাইস থেকে বদল এসেছে যাকে এই খাতা চেনে না। এটিকে আবার যুক্ত করুন</string>
     <string name="live_why_unreachable">কোনো উত্তর নেই</string>
     <string name="live_why_error">এই ফোনে একটি সমস্যা হয়েছে। একটু পরে আবার চেষ্টা হবে</string>
-    <string name="live_why_day_limit">রিলেতে আজকের সীমা পূর্ণ হয়েছে</string>
-    <string name="live_why_relay_full">রিলে এখন পূর্ণ</string>
+    <string name="live_why_day_limit">সার্ভারে আজকের সীমা পূর্ণ হয়েছে</string>
+    <string name="live_why_relay_full">সার্ভার এখন পূর্ণ</string>
     <string name="drive_plan_replace">%1$s: এই ফোনে %2$s-এর খাতার জায়গা নেবে।</string>
     <string name="drive_plan_new">%1$s: নতুন দোকান হিসেবে আসবে। এই ফোনের %2$s আলাদা দোকান, সেটি যেমন আছে তেমনই থাকবে।</string>
     <string name="drive_plan_fresh">%1$s: এই ফোনে একটি দোকান হিসেবে ফিরে আসবে।</string>
@@ -4287,6 +4297,8 @@
     <string name="qty_not_zero">পরিমাণ লিখুন, 0 নয়।</string>
     <string name="fill_both_or_clear">দুটি ঘরই পূরণ করুন, অথবা দুটিই খালি রাখুন।</string>
     <string name="percent_over_100">শতাংশ 100-এর বেশি হতে পারে না।</string>
+    <string name="pos_returns_none">গত 60 দিনে কোনো ফেরত হয়নি।</string>
+    <string name="scheme_same_target">দুটি স্তরের টার্গেট একই। প্রতিটি স্তরের আলাদা টার্গেট লিখুন।</string>
     <string name="due_before_bill">পরিশোধের তারিখ বিলের তারিখের আগে।</string>
     <string name="no_due_date">পরিশোধের তারিখ নেই</string>
     <string name="no_number_short">নম্বর নেই</string>
@@ -4358,6 +4370,8 @@
         <item quantity="other">%1$dটি পণ্যের এই বিল খালি করবেন?</item>
     </plurals>
     <string name="entry_removed">এই এন্ট্রি আর খাতায় নেই।</string>
+    <string name="edit_refused_gone">সংরক্ষিত হয়নি: এটি আর খাতায় নেই। এর মধ্যে এটি মুছে ফেলা হয়েছে, হয়তো অন্য ডিভাইসে।</string>
+    <string name="edit_refused_changed">সংরক্ষিত হয়নি: এর মধ্যে এটি বদলানো হয়েছে, হয়তো অন্য ডিভাইসে। এটি বন্ধ করে আবার খুলুন এবং এখন কী লেখা আছে দেখুন।</string>
     <string name="home_no_entries">এখনো কোনো এন্ট্রি নেই।</string>
     <string name="loading_quiet">একটু অপেক্ষা…</string>
     <string name="copy_failed_clip">কপি করা যায়নি। লেখাটি বেছে Ctrl+C চাপুন।</string>
@@ -4461,7 +4475,7 @@
     </plurals>
     <string name="voice_language_missing_phone">আপনার ফোনে ওই ভাষা নেই। ফোনের নিজের ভাষায় শোনা হচ্ছে।</string>
     <string name="live_give">এই খাতা কোনো ফোনকে দিন</string>
-    <string name="live_give_steps">নতুন ফোনে ব্যাকআপ → দোকানের খাতা এই ফোনে নিন → কম্পিউটারের কোড স্ক্যান করুন খুলে এই কোডটি স্ক্যান করুন। দুটোই একই ওয়াই-ফাইতে থাকতে হবে। এই কোড শুধু একটি ফোনের জন্য। খাতার ইন্টারনেট রিলে চালু করা হয়, যাতে ফোনটি খাতার অন্য ডিভাইসগুলোর সাথেও মিলতে পারে।</string>
+    <string name="live_give_steps">নতুন ফোনে ব্যাকআপ → দোকানের খাতা এই ফোনে নিন → কম্পিউটারের কোড স্ক্যান করুন খুলে এই কোডটি স্ক্যান করুন। দুটোই একই ওয়াই-ফাইতে থাকতে হবে। এই কোড শুধু একটি ফোনের জন্য। খাতার ইন্টারনেট সার্ভার চালু করা হয়, যাতে ফোনটি খাতার অন্য ডিভাইসগুলোর সাথেও মিলতে পারে।</string>
     <string name="live_give_sending">খাতা “%1$s”-কে দেওয়া হচ্ছে…</string>
     <string name="live_give_sent">খাতা “%1$s”-এর কাছে পৌঁছেছে।\n\nকোড: %2$s — ফোনেও একই চারটি অঙ্ক দেখাবে। সেখানে মালিক হ্যাঁ বললে, 15 মিনিটের মধ্যে, ফোনটি এই খাতায় যুক্ত হবে।</string>
     <string name="live_give_failed">খাতা ফোনে পৌঁছায়নি। নতুন কোড বানিয়ে আবার স্ক্যান করুন।</string>
@@ -4472,13 +4486,13 @@
     <string name="live_give_code_wrong_place">এই কোড কম্পিউটারের খাতা কোনো ফোনকে দেয়। এটি নিতে ব্যাকআপ → দোকানের খাতা এই ফোনে নিন → কম্পিউটারের কোড স্ক্যান করুন খুলুন।</string>
     <string name="live_receive_scan_pc">কম্পিউটারের কোড স্ক্যান করুন</string>
     <string name="live_receive_not_give">এটি কম্পিউটারের খাতা দেওয়ার কোড নয়। কম্পিউটারে আরও → লাইভ সিঙ্ক → এই খাতা কোনো ফোনকে দিন খুলে সেখানে দেখানো কোডটি স্ক্যান করুন।</string>
-    <string name="live_receive_offer_pc">“%1$s” (কম্পিউটার) এই ফোনকে দোকানের খাতা দিতে চায়।\n\nকোড: %2$s — কম্পিউটারেও একই চারটি অঙ্ক দেখাতে হবে।\n\nএই ফোনের নিজের খাতা দোকানের খাতা দিয়ে বদলে যাবে। এরপর এই ফোন আর কম্পিউটার দোকানের ওয়াই-ফাই ও ইন্টারনেট রিলের মাধ্যমে একসাথে একটি খাতা রাখবে।</string>
+    <string name="live_receive_offer_pc">“%1$s” (কম্পিউটার) এই ফোনকে দোকানের খাতা দিতে চায়।\n\nকোড: %2$s — কম্পিউটারেও একই চারটি অঙ্ক দেখাতে হবে।\n\nএই ফোনের নিজের খাতা দোকানের খাতা দিয়ে বদলে যাবে। এরপর এই ফোন আর কম্পিউটার দোকানের ওয়াই-ফাই ও ইন্টারনেট সার্ভারের মাধ্যমে একসাথে একটি খাতা রাখবে।</string>
     <string name="live_receive_pc_refused">কম্পিউটার তার খাতা দেয়নি। এর কোড একবারই কাজ করে, আর শুধু তখনই যখন এর লাইভ সিঙ্ক জানালাটি খোলা থাকে: সেখানে নতুন কোড বানিয়ে সেটি স্ক্যান করুন।</string>
     <string name="live_receive_pc_unreachable">কম্পিউটারে পৌঁছানো গেল না। দেখুন দুটোই একই ওয়াই-ফাইতে আছে, কম্পিউটারে লাইভ সিঙ্ক জানালাটি খোলা আছে, এবং Windows রোশন খাতাকে নেটওয়ার্কের অনুমতি দিয়েছে।</string>
     <string name="report_sync_notes_included">— লাইভ সিঙ্ক নোট (ক্র্যাশ নয়: যেসব সমস্যার পর লাইভ সিঙ্ক আবার চেষ্টা করেছে; কোনো নাম, টাকার অঙ্ক বা চাবি নেই):</string>
-    <string name="live_phone_relay_ask">দুটি ফোন শুধু ইন্টারনেট রিলের মাধ্যমে মেলে। এই খাতা অন্য ফোনে পাঠালে এর জন্য “ইন্টারনেট দিয়েও” চালু হবে। অন্য ফোন খাতা না নিলে এই সুইচ আগের মতো হয়ে যাবে।</string>
+    <string name="live_phone_relay_ask">দুটি ফোন শুধু ইন্টারনেট সার্ভারের মাধ্যমে মেলে। এই খাতা অন্য ফোনে পাঠালে এর জন্য “ইন্টারনেট দিয়েও” চালু হবে। অন্য ফোন খাতা না নিলে এই সুইচ আগের মতো হয়ে যাবে।</string>
     <string name="live_pair_left_business">ফোনের জোড় এসেছিল যখন ব্যবসা “%1$s” খোলা ছিল, আর এখন অন্য ব্যবসা খোলা: তাই সেটি ছেড়ে দেওয়া হয়েছে, যাতে এটি এই খাতার জায়গা না নেয়। জোড়ার জন্য “%1$s” খুলুন এবং ফোনে কোডটি আবার স্ক্যান করুন।</string>
-    <string name="live_wake_off">অ্যাপ বন্ধ থাকলে রিলে এই ফোনকে জাগাতে পারে না: অন্য ডিভাইসের পরিবর্তন অ্যাপ খুললে আসবে।</string>
+    <string name="live_wake_off">অ্যাপ বন্ধ থাকলে সার্ভার এই ফোনকে জাগাতে পারে না: অন্য ডিভাইসের পরিবর্তন অ্যাপ খুললে আসবে।</string>
     <string name="staff_name_taken">এই নামে কর্মী আগে থেকেই তালিকায় আছেন। আলাদা করে চেনার জন্য কিছু যোগ করুন, যেমন বাবার নাম।</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -4866,7 +4880,7 @@
     <string name="contact_in_khata">খাতায় আগে থেকেই আছে</string>
     <string name="contacts_select_all">সব বেছে নিন</string>
     <string name="contacts_point_shown_here">আপনার কন্টাক্ট শুধু এখানে, এই ফোনেই দেখানো হয়</string>
-    <string name="contacts_point_not_uploaded">কিছুই আপলোড হয় না, কোথাও পাঠানোও হয় না</string>
+    <string name="contacts_point_not_uploaded">আপনার কনট্যাক্ট তালিকা আপলোড হয় না। যাঁদের যোগ করেন তাঁরা আপনার খাতায় ও তার ব্যাকআপে থাকেন</string>
     <string name="contacts_point_only_chosen">শুধু আপনার বেছে নেওয়া লোকেরাই সেভ হয় — শুধু নাম ও নম্বর</string>
     <string name="contacts_allow_access">অনুমতি দিন</string>
     <string name="contacts_permission_settings">রোশন খাতার জন্য কন্টাক্টের অনুমতি বন্ধ আছে। ফোনের সেটিংসে এটি চালু করুন, অথবা গ্রাহক হাতে লিখে যোগ করুন।</string>
@@ -5362,7 +5376,7 @@
     <string name="hudhud_page_greeting">আরও → সকালের শুভেচ্ছা। দিনে একবার হুদহুদ হোমে আপনাকে সালাম দেয় আর জানায় আজ কী কাজ আছে; সেখানেই বন্ধ বা চালু করুন। শুধু এই ফোনে।</string>
     <string name="hudhud_page_duplicates">আরও → একই গ্রাহক দুবার। এটি একই রকম দেখতে রেকর্ডগুলো একসঙ্গে দেখায় — একই রকম নাম বা একই ফোন নম্বর। “দেখুন ও মেলান” চাপুন এবং বেছে নিন কোন রেকর্ডটি থাকবে। আপনি নিশ্চিত না করা পর্যন্ত কিছুই মেলানো হয় না। বাকিগুলো এটির মধ্যে চলে আসে — তাদের পুরো খাতা, বিল, চেক ও পেমেন্ট প্ল্যানসহ। কোনো টাকা যোগ বা বাদ হয় না। নাম ও নম্বর দুটিই দেখুন; দুজন আলাদা মানুষের একটি মিলে যেতেই পারে — তখন “একই নয়” চাপুন। মিলিয়ে দেওয়া রেকর্ডটি রিসাইকেল বিনে যায়, তবে খালি: এর খাতা আগেই সরে গেছে, তাই পরে ফিরিয়ে আনলে শুধু নাম ফেরে, ব্যালেন্সের দ্বিতীয় কপি নয়।</string>
     <string name="hudhud_page_viewer">আরও → সহকারীর ফোন (শুধু দেখা)। একটি ফোন খাতা লেখে। অন্য ফোনগুলো শুধু দেখে। আপনার ফোনে “কপি পাঠান” চাপুন। ফাইলটি WhatsApp-এ পাঠান। সহকারীর ফোনে এই স্ক্রিন খুলে “মালিকের ফাইল খুলুন” বেছে নিন। তারা ব্যালেন্স দেখতে ও আদায় করতে পারবে, কিন্তু কিছু বদলাতে পারবে না। প্রতিদিন সকালে নতুন কপি নিন।</string>
-    <string name="hudhud_page_waris">আরও → ওয়ারিশের চাবি। “চালু করুন” চাপুন। আপনার খাতার একটি তালাবন্ধ কপি Innovation 313-এর ইন্টারনেট রিলেতে রাখা হবে। সেখানে কেউ তা খুলতে পারে না: শুধু আপনার বেছে নেওয়া ওয়ারিশের ফোন, তাও অপেক্ষার পরে। আপনার PIN কখনো এতে থাকে না। তারপর “ওয়ারিশ যোগ করুন” চাপুন এবং তাকে তার কার্ড দিন। তিনি শুধু অনুরোধ করতে পারেন। আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি নিষেধ করতে পারেন। অপেক্ষার সময়ের মধ্যে আপনি না না করলে তবেই তিনি শুধু-পড়ার কপি পান। কার্ড যার হাতে থাকবে সে অনুরোধ করতে পারবে। কার্ড শুধু বিশ্বস্ত কাউকে দিন।</string>
+    <string name="hudhud_page_waris">আরও → ওয়ারিশের চাবি। “চালু করুন” চাপুন। আপনার খাতার একটি তালাবন্ধ কপি Innovation 313-এর ইন্টারনেট সার্ভারে রাখা হবে। সেখানে কেউ তা খুলতে পারে না: শুধু আপনার বেছে নেওয়া ওয়ারিশের ফোন, তাও অপেক্ষার পরে। আপনার PIN কখনো এতে থাকে না। তারপর “ওয়ারিশ যোগ করুন” চাপুন এবং তাকে তার কার্ড দিন। তিনি শুধু অনুরোধ করতে পারেন। আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি নিষেধ করতে পারেন। অপেক্ষার সময়ের মধ্যে আপনি না না করলে তবেই তিনি শুধু-পড়ার কপি পান। কার্ড যার হাতে থাকবে সে অনুরোধ করতে পারবে। কার্ড শুধু বিশ্বস্ত কাউকে দিন।</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="one">%1$d জনের এখনো ফেরত দেওয়া বাকি</item>
         <item quantity="other">%1$d জনের এখনো ফেরত দেওয়া বাকি</item>
@@ -5821,6 +5835,7 @@
     <string name="receipt_reprint">শেষ রসিদ আবার প্রিন্ট করুন</string>
     <string name="receipt_copy_mark">কপি</string>
     <string name="receipt_none_yet">এখনো কোনো বিল হয়নি।</string>
+    <string name="pos_saved_no_receipt">বিক্রি সংরক্ষিত হয়েছে। এর রসিদ এখন পড়া যায়নি: একটু পরে শেষ রসিদ আবার প্রিন্ট করুন।</string>
     <string name="pdf_copied_hint">PDF কপিও হয়েছে: চ্যাটে ক্লিক করে Ctrl+V চাপুন। সেখানে না এলে ফাইলটি টেনে দিন।</string>
     <string name="pdf_copy_file">ফাইল কপি করুন</string>
     <string name="pdf_file_copied">PDF কপি হয়েছে। যেখানে পাঠাবেন সেখানে Ctrl+V চাপুন।</string>
@@ -6044,4 +6059,12 @@
     <string name="hudhud_sign_answer">আপনার জন্য উত্তর</string>
     <string name="hudhud_sign_channel">সহকারী কথা বলছে</string>
     <string name="hudhud_sign_channel_desc">সহকারী কথা বলার সময় দেখা যায়, কণ্ঠ থামানোর বোতামসহ</string>
+    <string name="audit_seal_not_checked">রেকর্ড বদলানো হয়েছে কি না তা এখন যাচাই করা যায়নি। এই পাতাটি আবার খুলুন।</string>
+    <string name="audit_pin_changed">PIN বদলানো হয়েছে</string>
+    <string name="audit_phone_changed">ফোন নম্বর বদলানো হয়েছে</string>
+    <string name="access_owner_pin_exists">এই খাতায় মালিকের PIN আগে থেকেই আছে। কিছু বদলায়নি। আবার খুলে আগে সেই PIN লিখুন।</string>
+    <string name="viewer_photos_unread">ছবিগুলো পড়া যায়নি, তাই এই কপি ছবি ছাড়াই যাবে।</string>
+    <string name="zone_settings_failed">ফোনের তারিখের সেটিংস খোলেনি। নিজে সেটিংস খুলে তারিখ ও সময় দেখুন।</string>
+    <string name="poster_heading_cut">শিরোনামটি এই ডিজাইনের জন্য বড়: এর শেষ অংশ পোস্টারে আসেনি। ছোট করুন।</string>
+    <string name="poster_address_cut">দোকানের ঠিকানা পোস্টারের জন্য বড়: এর শেষ অংশ ছাপা হবে না। ব্যবসার প্রোফাইলে ছোট করুন।</string>
 </resources>

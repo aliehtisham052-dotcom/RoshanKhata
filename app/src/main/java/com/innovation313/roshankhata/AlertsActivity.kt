@@ -66,7 +66,7 @@ class AlertsActivity : BaseActivity() {
             )
             val alerts = try {
                 // The book is reached inside the read too: opening it can fail as well.
-                withContext(Dispatchers.IO) { HomeAlerts.compute(this@AlertsActivity, dao) { Format.ltr(Format.money(it)) } }
+                withContext(Dispatchers.IO) { HomeAlerts.compute(this@AlertsActivity, dao) { Format.moneyLtr(it) } }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

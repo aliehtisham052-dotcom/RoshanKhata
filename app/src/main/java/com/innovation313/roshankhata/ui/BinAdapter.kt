@@ -167,7 +167,8 @@ class BinAdapter(
             }
             is BinItem.DeletedDoc -> {
                 kind(ctx.getString(docKindLabel(item.kind)))
-                holder.tvTitle.text = "${Format.ltr(item.number)} — ${Format.moneyLtr(item.amount)}"
+                // A challan's paper has no prices, nor does its row (BC-3058).
+                holder.tvTitle.text = Format.ltr(item.number) + if (com.innovation313.roshankhata.data.DocKind.showsPrices(item.kind)) " — " + Format.moneyLtr(item.amount) else ""
                 holder.tvSubtitle.text = Format.isolate(item.customerName)
             }
             is BinItem.DeletedScheme -> {

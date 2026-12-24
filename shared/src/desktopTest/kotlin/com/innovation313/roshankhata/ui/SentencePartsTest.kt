@@ -88,7 +88,7 @@ class SentencePartsTest {
             assertEquals("10×Rs950=Rs9500", read(sum(Format.isolate("10"), Format.moneyLtr(950.0, "Rs"), Format.moneyLtr(9500.0, "Rs"))))
             assertTrue(read(sum("10", "Rs 950", "Rs 9,500")) != "10×Rs950=Rs9500")
             Locale.setDefault(Locale.ENGLISH)
-            assertEquals("Rs 950", Format.moneyLtr(950.0, "Rs"))
+            assertEquals("Rs\u00A0950", Format.moneyLtr(950.0, "Rs"))
         } finally { Locale.setDefault(was) }
     }
 }

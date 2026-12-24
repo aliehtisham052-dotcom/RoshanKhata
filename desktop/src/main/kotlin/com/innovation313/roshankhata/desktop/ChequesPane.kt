@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,8 +92,9 @@ fun ChequesPane(
             if (path == null) photoProblem = words.text(W.photo_save_failed) else setPhoto(id, path)
         }
     }
-    val cheques by remember { dao.observeCheques() }.collectAsState(emptyList())
-    var form by remember { mutableStateOf<ChequeForm?>(null) }
+    val chequesRead by remember { dao.observeCheques() }.collectAsState(null)
+    val cheques = chequesRead.orEmpty()
+    var form by rememberSaveable { mutableStateOf<ChequeForm?>(null) }
     // A correction of a cheque another device settled meanwhile is not written; said (17 Nov 2026, L023).
     var editRefused by remember { mutableStateOf(false) }
     var acting by remember { mutableStateOf<ChequeWithParty?>(null) }
@@ -178,7 +180,8 @@ fun ChequesPane(
             FluentPill(word(W.cheque_cleared), shownStatus == ChequeStatus.CLEARED) { shownStatus = ChequeStatus.CLEARED }
             FluentPill(word(W.cheque_bounced), shownStatus == ChequeStatus.BOUNCED) { shownStatus = ChequeStatus.BOUNCED }
         }
-        if (cheques.isEmpty()) {
+        if (chequesRead == null) LoadBox(LoadState.Reading, onRetry = {}) { }
+        else if (cheques.isEmpty()) {
             EmptyState("ic_tile_cheques", word(W.no_cheques), word(W.cheque_not_money_yet), Modifier.weight(1f)) {
                 FluentButton(word(W.add_cheque), { form = ChequeForm(null) }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
             }
@@ -242,10 +245,7 @@ fun ChequesPane(
             onConfirm = {
                 deleting = null
                 scope.launch {
-                    withContext(Dispatchers.IO) {
-                        dao.softDeleteCheque(ch.id)
-                        runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.CHEQUE_DELETED, com.innovation313.roshankhata.data.Access.userName, "cheques", ch.id) }
-                    }
+                    withContext(Dispatchers.IO) { dao.deleteChequeAudited(ch.id) }
                 }
             },
             onDismiss = { deleting = null }
@@ -315,7 +315,7 @@ fun ChequesPane(
                                     // The cheque's picture is copied in only now, with the cheque (a form left leaves nothing).
                                     // With its row in Who did what (RK-036).
                                     val path = photo?.let { Photos.keep(home, it) }
-                                    dao.insertChequeAudited(cheque.copy(photoPath = path))
+                                    withPicture(path) { dao.insertChequeAudited(cheque.copy(photoPath = path)) }
                                     photo == null || path != null
                                 } else {
                                     // Only while it is still pending, decided in the DAO with the gate and its row in
@@ -501,19 +501,19 @@ private fun ChequeEditor(
     onCancel: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    var partyId by remember { mutableStateOf(existing?.partyId) }
-    var search by remember { mutableStateOf("") }
-    var received by remember { mutableStateOf(existing?.isReceived ?: true) }
-    var amountText by remember { mutableStateOf(existing?.amount?.let { Calc.trim(it) } ?: "") }
-    var number by remember { mutableStateOf(existing?.chequeNumber.orEmpty()) }
-    var bank by remember { mutableStateOf(existing?.bankName.orEmpty()) }
+    var partyId by rememberSaveable { mutableStateOf(existing?.partyId) }
+    var search by rememberSaveable { mutableStateOf("") }
+    var received by rememberSaveable { mutableStateOf(existing?.isReceived ?: true) }
+    var amountText by rememberSaveable { mutableStateOf(existing?.amount?.let { Calc.trim(it) } ?: "") }
+    var number by rememberSaveable { mutableStateOf(existing?.chequeNumber.orEmpty()) }
+    var bank by rememberSaveable { mutableStateOf(existing?.bankName.orEmpty()) }
     val focus = rememberFocusFirstEmpty(amountText.isNotBlank(), bank.isNotBlank(), number.isNotBlank())
-    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
-    var due by remember { mutableStateOf(existing?.dueDate) }
-    var photo by remember { mutableStateOf<java.io.File?>(null) }
+    var note by rememberSaveable { mutableStateOf(existing?.note.orEmpty()) }
+    var due by rememberSaveable { mutableStateOf(existing?.dueDate) }
+    var photo by rememberSaveable { mutableStateOf<java.io.File?>(null) }
     var picking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
-    val amount = Calc.evalAmount(amountText)
+    val amount = Calc.evalMoney(amountText)
     val needParty = word(W.select_party_first)
     val needAmount = word(Calc.amountWord(amountText))     // a figure typed below nought says so (BC-1392)
     val needDate = word(W.pick_date_first)

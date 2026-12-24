@@ -33,11 +33,6 @@ class ProfileChecksTest {
         assertTrue(ProfileChecks.mobileLooksWrong("0521234567"))
     }
 
-    @Test fun initials() {
-        assertEquals("NT", ProfileChecks.initials("Noor Traders"))
-        assertEquals("R", ProfileChecks.initials("roshan"))
-        assertEquals("AB", ProfileChecks.initials("  al   bhatti  and sons "))
-    }
     @Test
     fun otherCountriesGetTheGeneralShapeChecks() {
         // A UK or Gulf IBAN is fine outside the Pakistani rule, a 7-15 digit mobile too.

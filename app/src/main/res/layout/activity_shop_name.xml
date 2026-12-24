@@ -352,7 +352,7 @@
                     android:imeOptions="actionNext"
                     android:importantForAutofill="no"
                     android:inputType="phone"
-                    android:maxLength="20"
+                    android:maxLength="40"
                     android:minHeight="52dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="16dp"

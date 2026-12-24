@@ -76,7 +76,7 @@ class BinnedPartyFiguresRuleTest {
         // Whether an imported person has anything of his own at all: a binned row counts, or undoing the import would bin him over it.
         "dealingsSinceImport" to "own",
         // goods that left the shelf: a binned party's goods still left it (M45, the owner's rule; formula book D11)
-        "soldPerProduct" to "stock", "soldPerProductUnit" to "stock", "returnedPerProductUnit" to "stock",
+        "soldPerProductUnit" to "stock", "returnedPerProductUnit" to "stock",
         "batchMovesOfProduct" to "stock", "allBatchMoves" to "stock", "buyersOfBatch" to "stock",
         "untaggedSalesOfProduct" to "stock"
     )
@@ -151,7 +151,7 @@ class BinnedPartyFiguresRuleTest {
         "cashOwner" to "book", "cashbookCashBy" to "book",
         // walk-in tickets only (no customer, so never a binned one)
         "walkInSalesRegister" to "walkin", "walkInSalesAdjustments" to "walkin", "walkInSoldLinesBetween" to "walkin",
-        "walkInReturnedLinesBetween" to "walkin", "walkInSoldPerProduct" to "walkin", "walkInReturnedPerProduct" to "walkin",
+        "walkInReturnedLinesBetween" to "walkin", 
         "walkInSoldPerProductUnit" to "walkin", "walkInReturnedPerProductUnit" to "walkin"
     )
 
@@ -270,7 +270,7 @@ class BinnedPartyFiguresRuleTest {
         "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own", "ledgerPointsOf" to "own", "billEntryIdsOf" to "own",
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
-        "batchRowsOnce" to "stock", "findByBatch" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",
+        "batchRowsOnce" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",
         "batchesOfProduct" to "stock", "purchasesOfProduct" to "stock", "datedPurchasesOfProduct" to "stock",
         "purchaseRatesNewestFirst" to "stock", "lastPurchaseRate" to "stock", "profitPurchaseLinesBefore" to "stock",
         "schemePurchased" to "stock", "schemeUnpricedLines" to "stock",

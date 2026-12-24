@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,28 +110,29 @@ fun InvoiceForm(
     if (existing == null && nextNumber != null) {
         androidx.compose.runtime.LaunchedEffect(docKind) { comingNumber = runCatching { nextNumber() }.getOrNull() }
     }
-    var customer by remember { mutableStateOf(from?.customerName.orEmpty()) }
-    var phone by remember { mutableStateOf(from?.customerPhone.orEmpty()) }
-    var date by remember { mutableStateOf(from?.invoiceDate ?: System.currentTimeMillis()) }
-    var lines by remember { mutableStateOf(if (existing != null) existingLines else startLines) }
+    var customer by rememberSaveable { mutableStateOf(from?.customerName.orEmpty()) }
+    var phone by rememberSaveable { mutableStateOf(from?.customerPhone.orEmpty()) }
+    var date by rememberSaveable { mutableStateOf(from?.invoiceDate ?: System.currentTimeMillis()) }
+    var lines by rememberSaveable { mutableStateOf(if (existing != null) existingLines else startLines) }
     // The discount as a % or in money, as on the phone (25 Oct 2026, the audit): a phone invoice's
     // Rs discount was left out of this form's total while the list and the print took it off.
-    var discountInMoney by remember { mutableStateOf(existing?.discountAmount != null) }
-    var discount by remember { mutableStateOf(pad(existing?.discountAmount ?: existing?.discountPercent)) }
-    var tax by remember { mutableStateOf(pad(existing?.taxPercent)) }
-    var chargeLabel by remember { mutableStateOf(existing?.additionalChargeLabel.orEmpty()) }
-    var charge by remember { mutableStateOf(pad(existing?.additionalChargeAmount)) }
-    var received by remember { mutableStateOf(pad(existing?.receivedAmount)) }
-    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
-    var due by remember { mutableStateOf(existing?.dueDate) }
+    var discountInMoney by rememberSaveable { mutableStateOf(from?.discountAmount != null) }
+    var discount by rememberSaveable { mutableStateOf(pad(from?.discountAmount ?: from?.discountPercent)) }
+    var tax by rememberSaveable { mutableStateOf(pad(existing?.taxPercent)) }
+    var chargeLabel by rememberSaveable { mutableStateOf(from?.additionalChargeLabel.orEmpty()) }
+    var charge by rememberSaveable { mutableStateOf(pad(from?.additionalChargeAmount)) }
+    var received by rememberSaveable { mutableStateOf(pad(existing?.receivedAmount)) }
+    var note by rememberSaveable { mutableStateOf(existing?.note.orEmpty()) }
+    var due by rememberSaveable { mutableStateOf(existing?.dueDate) }
     var pickingDue by remember { mutableStateOf(false) }
-    val showDiscount = prices && (fields.discount || existing?.discountPercent != null || existing?.discountAmount != null)
+    val showDiscount = prices && (fields.discount || from?.discountPercent != null || from?.discountAmount != null)
     val showTax = prices && (fields.tax || existing?.taxPercent != null)
-    val showCharge = prices && (fields.charge || existing?.additionalChargeAmount != null)
+    val showCharge = prices && (fields.charge || from?.additionalChargeAmount != null)
     val showReceived = prices && (fields.received || existing?.receivedAmount != null)
     val showNote = fields.note || !existing?.note.isNullOrBlank()
     val showDue = fields.dueDate || existing?.dueDate != null
-    var templateId by remember { mutableStateOf(existing?.templateId ?: 1) }
+    var templateId by rememberSaveable { mutableStateOf(existing?.templateId ?: 1) }
+    var pictureFailed by remember { mutableStateOf(false) }
     var picture by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var picking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -140,7 +142,7 @@ fun InvoiceForm(
     val needLine = word(W.line_editor_busy)
     var lineBusy by remember { mutableStateOf(false) }
     // A written line brought back into the boxes to correct (W2-44): its place in the list.
-    var correcting by remember { mutableStateOf<Int?>(null) }
+    var correcting by rememberSaveable { mutableStateOf<Int?>(null) }
     val words = com.innovation313.roshankhata.words.LocalWords.current
     val (discPercent, discMoney) = invoiceDiscount(discount, discountInMoney, lines.sumOf { it.lineTotal })
     val t = InvoiceMath.totals(lines, discPercent, Calc.evalPercent(tax), Calc.evalPad(charge), Calc.evalPad(received), discMoney)
@@ -186,9 +188,10 @@ fun InvoiceForm(
         androidx.compose.runtime.LaunchedEffect(templateId, customer, phone, date, due, lines, discount, discountInMoney, tax, chargeLabel, charge, received, note, comingNumber) {
             kotlinx.coroutines.delay(400)
             val draft = built(forPicture = true)
-            picture = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val drawn = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 runCatching { preview(draft, lines) }.getOrNull()?.toComposeImageBitmap()
             }
+            picture = drawn; pictureFailed = drawn == null
         }
     }
 
@@ -292,7 +295,8 @@ fun InvoiceForm(
         if (preview != null) {
             val pic = picture
             Box((if (fill) Modifier.weight(1f).fillMaxWidth() else Modifier.fillMaxWidth().heightIn(max = 520.dp)).clip(Look.ctl).background(Look.subtle).border(1.dp, Look.strokeCard, Look.ctl)) {
-                if (pic == null) {
+                if (pic == null && pictureFailed) StatusText(word(W.sheet_failed), bad = true, modifier = Modifier.align(Alignment.Center).padding(24.dp))
+                else if (pic == null) {
                     androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
                 } else {
                     Column(if (fill) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
@@ -417,10 +421,10 @@ private fun InvoiceLineForm(
     existing: InvoiceItem? = null, onBusy: (Boolean) -> Unit = {}, onCancel: (() -> Unit)? = null, onAdd: (InvoiceItem) -> Unit
 ) {
     val c = LocalRoshanColors.current
-    var name by remember { mutableStateOf(existing?.itemName.orEmpty()) }
-    var qty by remember { mutableStateOf(existing?.quantity?.let { Calc.trim(it) } ?: "1") }
-    var unit by remember { mutableStateOf(com.innovation313.roshankhata.data.UnitWords.label(existing?.unit)) }
-    var rate by remember { mutableStateOf(existing?.rate?.let { Calc.trim(it) }.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(existing?.itemName.orEmpty()) }
+    var qty by rememberSaveable { mutableStateOf(existing?.quantity?.let { Calc.trim(it) } ?: "1") }
+    var unit by rememberSaveable { mutableStateOf(com.innovation313.roshankhata.data.UnitWords.label(existing?.unit)) }
+    var rate by rememberSaveable { mutableStateOf(existing?.rate?.let { Calc.trim(it) }.orEmpty()) }
     // Why a line is not added (W2-21: the button was grey with no reason).
     var problem by remember { mutableStateOf<String?>(null) }
     // A line typed but not added yet: the invoice's Save waits for it (25 Oct 2026, the audit).
@@ -479,6 +483,8 @@ class InvoicePrint(
 ) : Printable {
     private val pageW = 595.0
     private val margin = 36.0
+    private val NOTE_LAST = 806.0
+    private val NOTE_ROW = 14.0
 
     private fun Graphics2D.text(raw: String, x: Double, y: Double, end: Boolean = false) {
         // The language's own digits when the owner chose them for printed sheets (21 Oct 2026).
@@ -506,10 +512,10 @@ class InvoicePrint(
     internal fun showsMoney(): Boolean = prices
 
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
-        if (pageIndex >= chunks.size) return Printable.NO_SUCH_PAGE
+        if (pageIndex >= pageCount) return Printable.NO_SUCH_PAGE
         val g = graphics as Graphics2D
-        g.translate(format.imageableX, format.imageableY)
-        g.scale(format.imageableWidth / pageW, format.imageableWidth / pageW)
+        // The whole A4 sheet inside what the printer reaches, as every other sheet: on Letter its last rows were lost (R6a-54).
+        PaperScale.apply(g, format)
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         var y = if (pageIndex == 0) drawHead(g) else {
@@ -518,13 +524,15 @@ class InvoicePrint(
             g.text(heading() wideDot Format.ltr(invoice.invoiceNumber), margin, 30.0)
             56.0
         }
-        y = drawColumns(g, y)
-        for (it in chunks[pageIndex]) y = drawLine(g, it, y)
-        if (pageIndex == chunks.lastIndex) drawFoot(g, y)
-        if (chunks.size > 1) {
+        if (pageIndex < chunks.size) {
+            y = drawColumns(g, y)
+            for (it in chunks[pageIndex]) y = drawLine(g, it, y)
+            if (pageIndex == chunks.lastIndex) drawFoot(g, y)
+        } else drawNote(g, noteOver[pageIndex - chunks.size], y)
+        if (pageCount > 1) {
             g.color = Color.DARK_GRAY
             g.font = Font(PrintFonts.family, Font.PLAIN, 9)
-            g.text(words.text(W.pdf_stmt_page, pageIndex + 1, chunks.size), pageW - margin, 822.0, end = true)
+            g.text(words.text(W.pdf_stmt_page, pageIndex + 1, pageCount), pageW - margin, 822.0, end = true)
         }
         return Printable.PAGE_EXISTS
     }
@@ -608,20 +616,44 @@ class InvoicePrint(
                 sum(words.text(W.invoice_sum_balance), Format.signedIfNegative(t.balanceDue), bold = true)
             }
         }
-        val note = invoice.note?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        drawNote(g, noteHere, y + 12)
+    }
+
+    private fun drawNote(g: Graphics2D, rows: List<String>, top: Double) {
         g.color = Color.DARK_GRAY
         g.font = Font(PrintFonts.family, Font.PLAIN, 10)
-        y += 12
-        for (row in wrapped(g, note, pageW - 2 * margin)) {
-            // Down to the paper's edge and no further: the foot holds the page's number.
-            if (y > 806) break
-            g.text(row, margin, y)
-            y += 14
-        }
+        rows.forEachIndexed { i, row -> g.text(row, margin, top + i * NOTE_ROW) }
     }
+
+    /** Where [drawFoot] leaves the note's first row: the head or a later page's title, the columns, the lines, the sums. */
+    private val noteTop: Double by lazy {
+        val sums = if (!prices) 0.0 else invoice.totals(items).let { t ->
+            16.0 * listOf(true, t.discountAmount > 0, t.taxAmount > 0, t.additionalCharge != 0.0, t.received > 0).count { it } + 20.0 * (if (t.received > 0) 2 else 1)
+        }
+        (if (chunks.size == 1) 150.0 else 56.0) + 22 + 18 * chunks.last().size + 10 + sums + 12
+    }
+
+    private val noteRows: List<String> by lazy {
+        val note = invoice.note?.trim()?.takeIf { it.isNotEmpty() } ?: return@lazy emptyList()
+        val g = java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_RGB).createGraphics()
+        try { g.font = Font(PrintFonts.family, Font.PLAIN, 10); wrapped(g, note, pageW - 2 * margin) } finally { g.dispose() }
+    }
+
+    /** The note's rows that fit under the sums, and the rest on pages of their own: the end of it was dropped, unsaid (R6a-53, BC-3313). */
+    private val noteHere: List<String> get() = noteRows.take(noteRoom(noteTop))
+    private val noteOver: List<List<String>> get() = noteRows.drop(noteRoom(noteTop)).chunked(noteRoom(56.0))
+
+    /** How many sheets this document takes. */
+    internal val pageCount: Int get() = chunks.size + noteOver.size
+
+    /** The note as it is printed, page by page from the sums' own: what a test reads without a printer. */
+    internal fun notePages(): List<List<String>> = listOf(noteHere) + noteOver
 
     /** [s] cut to [room] points with "…", whole characters at a time (the labels' own rule). */
     private fun fitted(g: Graphics2D, s: String, room: Double): String = LabelSheet(emptyList()).fitted(g, s, room)
+
+    /** Rows of the note from [top] down to the paper's edge: the foot holds the page's number. */
+    private fun noteRoom(top: Double): Int = if (top > NOTE_LAST) 0 else ((NOTE_LAST - top) / NOTE_ROW).toInt() + 1
 
     private fun wrapped(g: Graphics2D, s: String, room: Double): List<String> = s.lines().flatMap { line ->
         val rows = ArrayList<String>()

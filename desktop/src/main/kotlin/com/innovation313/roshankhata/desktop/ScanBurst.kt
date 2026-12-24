@@ -47,12 +47,7 @@ internal class ScanBurst(private val gapMs: Long = GAP_MS, private val least: In
          * The product whose own barcode was scanned: digits read the same from any keyboard, and a 12-digit code (UPC) is the
          * 13-digit one without its leading nought, as some scanners send it. Never a name that happens to hold the digits.
          */
-        fun product(products: List<Product>, code: String): Product? {
-            val want = canonical(code)
-            return products.firstOrNull { p -> p.barcode?.let { canonical(it) } == want }
-        }
-
-        private fun canonical(code: String): String = Digits.toLatin(code.trim()).let { if (it.length == 12 && it.all { c -> c in '0'..'9' }) "0$it" else it }
+        fun product(products: List<Product>, code: String): Product? = com.innovation313.roshankhata.data.CounterDraft.byCode(products, code)
     }
 }
 

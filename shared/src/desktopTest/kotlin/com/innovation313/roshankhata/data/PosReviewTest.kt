@@ -240,8 +240,9 @@ class PosReviewTest {
         dao.adjustStock(p, -1.0, AdjustReason.DAMAGE, "torn")
         dao.saveDayClose(DayClose(day = DayCloseMath.dayOf(now), opening = 0.0, cashIn = 0.0, cashOut = 0.0, counted = 0.0, closedAt = now))
         val loss = RestoreCheck.of(dao, copy)
-        // The ticket the copy holds posted, the correction and the close: each would be undone, and is said.
-        assertEquals(3, loss.others)
+        // The ticket the copy holds posted (with its cashbook row), the correction and the close: each would be undone, and is said.
+        assertEquals(2, loss.others)
+        assertTrue("$loss", loss.edited >= 1)
         assertTrue(!loss.none)
     }
 

@@ -12,7 +12,7 @@ import java.util.TimeZone
  * The part of the bell that comes from the ledger alone (20 Oct, moved out of
  * the phone's HomeAlerts so the computer's bell says the same): cheques due
  * today, instalments due or overdue, supplier bills due within three days,
- * stock expiring within a month, and a short week in the cash-flow outlook.
+ * stock expiring within [ExpiryWindow]'s 60 days, and a short week in the cash-flow outlook.
  * The phone adds what only it knows (its backups, an update) around these.
  * Read-only.
  */
@@ -60,7 +60,7 @@ object LedgerAlerts {
      * read failed, not because nothing is low or expiring. It is a [Kind.STOCK] row (a kind with a screen, so the platforms'
      * exhaustive maps need nothing new) tagged "Failed", in the words the assistant uses for a book it could not read.
      */
-    internal fun unreadRow(words: Words): Alert = Alert(Kind.STOCK, words.text(W.hudhud_read_failed), "", words.text(W.na_tag_failed))
+    fun unreadRow(words: Words): Alert = Alert(Kind.STOCK, words.text(W.hudhud_read_failed), "", words.text(W.na_tag_failed))
 
     /** The three counts the phone's daily notice says, by this bell's own rules (3 Nov 2026 audit, M14). */
     data class Due(val cheques: Int, val plans: Int, val expiring: Int)
@@ -91,11 +91,13 @@ object LedgerAlerts {
      * here, not only in the Live sync window, because the amount kept may not be the one the owner meant
      * (22 Oct 2026, the review).
      */
-    suspend fun compute(words: Words, dao: KhataDao, money: (Double) -> String, syncConflicts: Int = 0, syncOff: Boolean = false): List<Alert> {
+    suspend fun compute(words: Words, dao: KhataDao, money: (Double) -> String, syncConflicts: Int = 0, syncOff: Boolean = false, syncUnread: Boolean = false): List<Alert> {
         val out = ArrayList<Alert>()
         // Live sync ended by a restore or an older copy (LiveSync.OFF_RESTORED): said in the bell on both devices,
         // not only inside the Live sync screen (23 Oct 2026, the second review).
         if (syncOff) out += Alert(Kind.SYNC, words.text(W.na_sync_off), words.text(W.na_sync_off_sub))
+        // Could not be asked: said, never taken for "nothing to tell" (23 Dec 2026, BC-3205).
+        if (syncUnread) out += Alert(Kind.SYNC, words.text(W.hudhud_read_failed), "", words.text(W.na_tag_failed))
         if (syncConflicts > 0) out += Alert(Kind.SYNC, words.text(W.na_sync_conflict, syncConflicts.toString()), words.text(W.na_sync_conflict_sub))
         val t0 = today()
         val t1 = tomorrowStart(t0)

@@ -115,7 +115,7 @@ object DateRangeFilter {
                         val range = if (to >= from) {
                             Range(from, to, R.string.range_custom)
                         } else {
-                            Range(to, dayEnd(y, m, d), R.string.range_custom)
+                            Range(dayStart(y2, m2, d2), dayEnd(y, m, d), R.string.range_custom)
                         }
                         onPicked(range)
                     },

@@ -149,8 +149,8 @@ private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
         Text(
             when {
                 pct == null -> word(W.insights_no_compare)
-                pct >= 0 -> word(W.insights_up, pct, Format.money(d.lastMonthSoFar))
-                else -> word(W.insights_down, -pct, Format.money(d.lastMonthSoFar))
+                pct >= 0 -> word(W.insights_up, pct, Format.moneyLtr(d.lastMonthSoFar))
+                else -> word(W.insights_down, -pct, Format.moneyLtr(d.lastMonthSoFar))
             },
             color = when { pct == null -> c.textMuted; pct >= 0 -> Look.accent; else -> c.owedToMe }, fontSize = 13.sp
         )
@@ -166,7 +166,7 @@ private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
 @Composable
 private fun ProfitCard(load: LoadState<Pair<Profit.ProfitReport, Profit.ProfitReport>>, onRetry: () -> Unit, modifier: Modifier) {
     val c = LocalRoshanColors.current
-    fun signed(v: Double) = Format.ltr(if (v < 0) "−" + Format.money(v) else Format.money(v))
+    fun signed(v: Double) = Format.inText(if (v < 0) "−" + Format.money(v) else Format.money(v))
     InsightCard(word(W.insights_profit_title), modifier) {
         val (now, last) = (load as? LoadState.Ready)?.value ?: run {
             LoadBox(load, onRetry) { }
@@ -177,7 +177,7 @@ private fun ProfitCard(load: LoadState<Pair<Profit.ProfitReport, Profit.ProfitRe
             Text(word(W.insights_profit_none), color = c.textMuted, fontSize = 13.sp)
         } else {
             MoneyText(signed(now.grossProfit), if (now.grossProfit < 0) c.owedToMe else Look.accent, sizes = CARD_SIZES, weight = FontWeight.Bold)
-            Text(word(W.insights_profit_after_expenses, signed(now.netAfterExpenses), Format.money(now.expenses)), color = c.ink, fontSize = 13.sp)
+            Text(word(W.insights_profit_after_expenses, now.netOrNull?.let { signed(it) } ?: "–", Format.moneyLtr(now.expenses)), color = c.ink, fontSize = 13.sp)
             val pct = now.coveragePercent
             Text(if (pct == null) word(W.insights_profit_none) else word(W.insights_profit_coverage, pct), color = c.textMuted, fontSize = 12.sp)
             // Goods given free earn nothing and cost what they cost: said, so a lower profit is not a riddle (BC-2901).

@@ -12,10 +12,16 @@ object LogText {
 
     const val MESSAGE_CHARS = 160
 
+    // Figures of any script (\\p{Nd}): the app writes Urdu and Arabic ones too.
+    private val MONEY = Regex("(?i)(?:\\b(?:rs|pkr|inr|bdt|aed|sar|usd)\\b\\.?|[\u20a8\u20b9\u09f3\ufdfc$])[\\s\\p{Cf}]*-?\\p{Nd}[\\p{Nd},.\u066b\u066c]*")
+    private val LONG_FIGURE = Regex("\\+?\\p{Nd}(?:[ ,()\u00a0\u202f\u066c-]{0,2}\\p{Nd}){5,}(?:[.\u066b]\\p{Nd}{1,3})?")
+    private val AMOUNT = Regex("\\p{Nd}{1,3}(?:[,\u066c]\\p{Nd}{2,3})+(?:[.\u066b]\\p{Nd}+)?|(?<![\\p{Nd}.])\\p{Nd}{3,}[.\u066b]\\p{Nd}{1,2}(?![\\p{Nd}.])")
+
     /**
-     * A message with anything that could be the book's taken out: quoted text, runs of six or more digits (phone
-     * numbers, amounts, sequence ids), long codes mixing letters and digits (keys, uids, tokens); on one line, at
-     * most [max] characters. Kinds of failure and short figures (an HTTP status, a port) stay, as they are what
+     * A message with anything that could be the book's taken out: quoted text, six or more digits in a row, commas, spaces,
+     * dashes and brackets between them or not (a phone number, an amount, a sequence id: 23 Dec 2026, BC-3212,
+     * "1,250,000" and "0300 1234567" stayed), a figure with commas or paisa, whatever follows a money sign, long codes mixing letters and digits (keys, uids, tokens); on one line, at
+     * most [max] characters. A name that is not in quotes cannot be told from any other word and stays. Kinds of failure and short figures (an HTTP status, a port) stay, as they are what
      * makes the note useful.
      */
     fun clean(message: String?, max: Int = MESSAGE_CHARS): String? {
@@ -28,7 +34,9 @@ object LogText {
             .replace(Regex("\"[^\"]*\""), "\"…\"")
             .replace(Regex("'[^']*'"), "'…'")
             .replace(Regex("(?=[A-Za-z0-9+/=_-]*\\d)(?=[A-Za-z0-9+/=_-]*[A-Za-z])[A-Za-z0-9+/=_-]{16,}"), "…")
-            .replace(Regex("\\d{6,}"), "#")
+            .replace(MONEY, "#")
+            .replace(LONG_FIGURE, "#")
+            .replace(AMOUNT, "#")
             .trim()
             .let { if (it.length <= max) it else it.take(max) + "…" }
     }

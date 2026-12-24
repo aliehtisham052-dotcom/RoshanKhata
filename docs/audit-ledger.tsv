@@ -86,7 +86,7 @@ app/src/main/java/com/innovation313/roshankhata/data/BalancePrivacy.kt	35357ac51
 app/src/main/java/com/innovation313/roshankhata/data/BigBook.kt	8adc4c53813609fe6137fbeb2fef4df31e969729	2026-12-22	named	audit of 22 Dec, reports H1			
 app/src/main/java/com/innovation313/roshankhata/data/BillOcr.kt	a1ef733d63889b945aabb00d0a5e095e63dd30c8	2026-12-22	named	audit of 22 Dec, reports H1			
 app/src/main/java/com/innovation313/roshankhata/data/BillPhoto.kt	41b9001fb63ca44bf5e88e9abc2be81a5a1eb510	2026-12-22	named	audit of 22 Dec, reports H1,H7,P1			
-app/src/main/java/com/innovation313/roshankhata/data/BookRecovery.kt	ac75893d96adf95dbe1bda76d75c283929bb056e	2026-12-22	named	audit of 22 Dec, reports B,H1,H7			
+app/src/main/java/com/innovation313/roshankhata/data/BookRecovery.kt	26d69c45815e05f4379eb20f4aee4fdadbdaf7a1	2026-12-23	full	wp35	a damaged book is kept, its copy put back, and he is told; never an empty book without a word	read whole; MovedBookTest here, planted files in BookRecoveryStrayFileTest	that test and a truly damaged file on a phone not run yet
 app/src/main/java/com/innovation313/roshankhata/data/BookSealsAndroid.kt	99756c4e2d9b01e61adcd894c2b1f5f8d31b9319	2026-12-22	named	audit of 22 Dec, reports H1			
 app/src/main/java/com/innovation313/roshankhata/data/BusinessProfile.kt	910d390650d5154128f3042758f97bf927843948	2026-12-22	named	audit of 22 Dec, reports H1,H8_OWNER_RULES,P4			
 app/src/main/java/com/innovation313/roshankhata/data/Businesses.kt	48f422ec181550f82b42788f151690ee5dfb62df	2026-12-22	named	audit of 22 Dec, reports A,B,C,CHECKPOINT,D,H1,H3,H4,H7,H8,H8_OWNER_RULES,P1,W4,X2b,X			
@@ -97,7 +97,7 @@ app/src/main/java/com/innovation313/roshankhata/data/CsvExport.kt	463a917ad58e3a
 app/src/main/java/com/innovation313/roshankhata/data/CustomerLinkSync.kt	34bd9f8ca0d88d1071e26a8433c8fd8d1e7d1393	2026-12-22	named	audit of 22 Dec, reports E,H1,W1			
 app/src/main/java/com/innovation313/roshankhata/data/Downloads.kt	3b105047e2cb5a0189615391b3185256cbeac767	2026-12-22	named	audit of 22 Dec, reports H1,H2,H3,H5,P3,P5			
 app/src/main/java/com/innovation313/roshankhata/data/DriveAuth.kt	4537c38a8e45573dca3a6e63a044fac03d26ec6a	2026-12-22	named	audit of 22 Dec, reports E,H1,H4,P5			
-app/src/main/java/com/innovation313/roshankhata/data/DriveBackup.kt	29fe83c42ecd1907254980338b70f9f1b5a2e1ec	2026-12-22	named	audit of 22 Dec, reports B,D,H1,H3,H4,H5,H6,H7,P5			
+app/src/main/java/com/innovation313/roshankhata/data/DriveBackup.kt	45f654972bfd0868f0f6c53464916bd01a94bbb1	2026-12-23	full	wp35	one file a shop, never over another phone's without his word, never called backed up unless Drive holds it	read whole; hash rule by UnchangedBookHashTest	not compiled here; Drive itself never asked: a phone must
 app/src/main/java/com/innovation313/roshankhata/data/EntrySignature.kt	d1b91dacda664ba3b7fd2a0a883b28f9a675e842	2026-12-22	named	audit of 22 Dec, reports D,H1,H4,W1,X3			
 app/src/main/java/com/innovation313/roshankhata/data/EraseAll.kt	e62885bc85db8faa2376e2e201f45f0df5e4fc25	2026-12-22	named	audit of 22 Dec, reports B,H1,H7			
 app/src/main/java/com/innovation313/roshankhata/data/HomeAlerts.kt	fd8d1f227ac8365c028fc33f0b12b2ec8aa832c1	2026-12-22	named	audit of 22 Dec, reports E,H1,H3,H4,P1			
@@ -681,13 +681,14 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BackupProtect
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BackupSeal.kt	d076632f51f0e3a9be62b1ee759dfb1e611899d7	2026-12-22	named	audit of 22 Dec, reports C,H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BackupSealDevice.kt	25ad2ed32055c460d4c40eea4095b2c57496bae5	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BackupShrink.kt	0da1fb65977eac32cca7dc754825954330aba955	2026-12-22	named	audit of 22 Dec, reports H1			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BackupSum.kt	be2748495a2f3dd99167b82df0489979faf38fc8	2026-12-23	full	wp35	a changed file is refused, an unchanged book hashes the same	UnchangedBookHashTest, BackupSumTest	
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BigBookProbe.kt	b43eff7a21c314e5624245a0e11bfa2f20c71db5	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BigBookSeed.kt	33c2d945f7450fe50899c1cb4fc212c6d71d83ae	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BigKeys.kt	9cfbb92519c12ba41a467e16e6a8a8015305dd31	2026-12-22	named	audit of 22 Dec, reports B,H1,H6			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BigRows.kt	59ffdb2bcb385e3c3b40434a4be2b4238738a19c	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BillOwed.kt	96604745cdb1d4ff0ce40d0d309d99aa56b3e2bb	2026-12-22	named	audit of 22 Dec, reports A,H1,H6,P3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BillScan.kt	54678ef409e6e9f3a53607bfd3a1408e7cff6f7f	2026-12-22	named	audit of 22 Dec, reports H1,H3,P3			
-shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BookMerge.kt	3bff289083b1585cef6332c400c6c7124656eed9	2026-12-22	named	audit of 22 Dec, reports A,B,CHECKPOINT,H1,H4,H7,H8,H8_OWNER_RULES			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BookMerge.kt	8742f71d377daf761d847c55925d11506f2cfc20	2026-12-23	full	wp35	joins two copies: each row once, found by its identity, nothing here changed or removed, all or nothing	BookMergeTwiceTest, MergeRenamedAndBinnedTest run here; read whole	N+1 queries on a big book not timed
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BookSeals.kt	97e8f24de4263975bf1cde436a965ca7b2676b3a	2026-12-22	named	audit of 22 Dec, reports B,H1,H8,LATER_REPORT			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/BookSettings.kt	11a5bafef709f8b4e5fa9b8ffe4b8832b4ce64de	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Branding.kt	b2f1cb342a134f75cfd40a47f321128e47f8066c	2026-12-22	named	audit of 22 Dec, reports H1			
@@ -715,6 +716,7 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DayBook.kt	03
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DayClose.kt	22345caeaec731a5366724a84e6474b64e35c740	2026-12-22	named	audit of 22 Dec, reports H1,H3,H8_OWNER_RULES			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DayMath.kt	1bca36f5b1a753d7edcbcc47f8784a93ea497f95	2026-12-22	named	audit of 22 Dec, reports H1,H3,H8_OWNER_RULES,P3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DaySpans.kt	d65edc63ad9ad46c10e9977dcc3f7b23469a4693	2026-12-22	named	audit of 22 Dec, reports H1,H3			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DeviceClock.kt	98d36c9e4958b72c7c4a20ae768f8635a0acc3c5	2026-12-23	full	wp35	a wrong clock ends no wait and deletes nothing	LivePeersAndRoadTest	
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Digits.kt	3437520d79cbbb9607a32ddb87a05f147e306fb4	2026-12-22	named	audit of 22 Dec, reports H1,H2,H5,X2b			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DismissedDuplicate.kt	92bc7d22aef6efe5714cf8edea9dd8214f0ef1e4	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Documents.kt	0f47103590686317b8cbc678ea04bb7a4e1a28fa	2026-12-22	named	audit of 22 Dec, reports H5,W1,W2,W4,X3			
@@ -748,6 +750,7 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KeyVault.kt	1
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDao.kt	59c00daa7648cf4e0ddf69de26832bcac1201835	2026-12-22	named	audit of 22 Dec, reports A,B,C,D,E,G,H1,H2,H3,H4,H5,H6,H7,H8,H8_OWNER_RULES,P2,P3,P4,			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDatabase.kt	5bbe5469cfab3cc90464d199b1ee201f1b24254d	2026-12-22	named	audit of 22 Dec, reports B,E,H1,H4,H7,H8_OWNER_RULES			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataMoney.kt	76bffc41f866d0d9814b70c3b156e71b950fecb6	2026-12-22	named	audit of 22 Dec, reports A,B,H1,P2			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LanRoad.kt	63ad5aaac6c0ede22f9fe466ff74da681bf01cd5	2026-12-23	full	wp35	a neighbour is reached by the WiFi	LivePeersAndRoadTest	phone must prove
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LanguageStatus.kt	965aacae7b824dd151f64d848616605bc6f0d044	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Lapsed.kt	8b6b0c0c23027a6532959d71fd5c96f74fb899b4	2026-12-22	named	audit of 22 Dec, reports C,G,H1,H3,P1,S1,X3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LedgerAlerts.kt	a26cbee92c6798d32efe7d0c496ae284f5153614	2026-12-22	named	audit of 22 Dec, reports H1,H3,W1			
@@ -756,12 +759,13 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LedgerLines.k
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/ListWindow.kt	962542beae17e925d76d59e36a8f669a6db65e13	2026-12-22	named	audit of 22 Dec, reports H1,H5			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveCloud.kt	d17f0ea28089ed80f5f2ebf3dfc5fee02d61f3a5	2026-12-22	named	audit of 22 Dec, reports D,H1,H4,H7,H8_OWNER_RULES			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveControl.kt	6e27c69aadd7ee3e9524b2c5ed76b7c7a6551edf	2026-12-22	named	audit of 22 Dec, reports E,H1			
-shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveCrew.kt	9fbe36581da10cf157718d24bee626b455f694ab	2026-12-22	named	audit of 22 Dec, reports CHECKPOINT,H1,H7,H8			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveCrew.kt	c751cd01f687c2d68ad2537696a6fd1f06d3b00c	2026-12-23	full	wp35	every device of a book hears of a new one, and none lets go of a line it needs	read whole; LiveCrew and three-device tests green on GitHub 23 Dec	
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveForget.kt	d00159e38425ed3fa0c59b30ba0e746fe7bae376	2026-12-22	named	audit of 22 Dec, reports H1,H7			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveGive.kt	a6eb45c4b892adced7f6657affcd0f0ca28c5726	2026-12-22	named	audit of 22 Dec, reports CHECKPOINT,H1,H7,H8			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveLines.kt	885e64d08031371a65302bf5a1423f4d0fa593fe	2026-12-22	named	audit of 22 Dec, reports CHECKPOINT,H1,H7,H8			
-shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveRound.kt	e4b01a5a5c91f0438be16b10c7a0aeca08b8b761	2026-12-22	named	audit of 22 Dec, reports H1,H7			
-shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveSync.kt	4652408cda870dafc80b9f7dde2d506de8fcd074	2026-12-22	named	audit of 22 Dec, reports B,C,CHECKPOINT,D,F,G,H1,H3,H4,H6,H7,H8,H8_OWNER_RULES,P5,W4			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LivePeers.kt	a2e414f89d0fe09494bcf797999c438081a84175	2026-12-23	full	wp35	live only when the other device was heard	LivePeersAndRoadTest	
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveRound.kt	2cea761bd35f51163074f9540e1a91828a531ff8	2026-12-23	full	wp35	one round moves pointers only with a write	read whole; LiveSync tests	
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveSync.kt	518e7326bd9893342bf38939438ebda554dab7e5	2026-12-23	full	wp35	two or three books end the same, no row twice or lost, every loser kept for the owner	read whole; SameNameTwoWaysSyncTest, LiveSync* run here	three devices with a rename clash not tried
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveTrouble.kt	f2fda6122dc1dd1fa2cd291f7120c40f13a154f6	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveWhy.kt	93d5d59dff04aa7bfea81cbe919b4b93470cba38	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LiveWire.kt	f20bbb40d32d171df0bf3ff4262293ffb0be9acc	2026-12-22	named	audit of 22 Dec, reports C,H1			
@@ -771,6 +775,7 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/LoyaltyTally.
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Median.kt	9ef2d7522ad8d31df6d39175545ec8f041e5f572	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Money.kt	257274ca5aee98e30c5ef8ce1db92275468e542d	2026-12-22	named	audit of 22 Dec, reports A,B,E,F,H1,H2,H6,H8_OWNER_RULES,P1,P2,P5,W2,W3,W4,X2a,X3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/MonthWindow.kt	1c77ace0e92bcc8ee184c0f3d947cd7d2bf8ff9b	2026-12-22	named	audit of 22 Dec, reports H1,H3,H5			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/MovedBook.kt	04acf988ed5afd0a9403565fed24544efb3a299d	2026-12-23	full	wp35	only his own book passes for his book	MovedBookTest	
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/NameOrder.kt	29a1c80ce1325ae6a6de6651b3c7962d51066b55	2026-12-22	named	audit of 22 Dec, reports H1,H2			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/NoteDocument.kt	aa84675883c52cadd7379fd26f22f042cc6f2abf	2026-12-22	named	audit of 22 Dec, reports A,H1,H6			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/NumberMark.kt	a807ee8c06113b8b325a73111d2dc6c57262b342	2026-12-22	named	audit of 22 Dec, reports H1			
@@ -846,7 +851,7 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/StockTransfer
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/StrictWords.kt	7c175405512003145fcf2c699d8b67bed71b4b36	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SupplierBill.kt	361d97b7e2ae5eac3c7b249b46d7b14b334a9dbc	2026-12-22	named	audit of 22 Dec, reports A,B,C,H1,H3,H6,H7,H8_OWNER_RULES,P3,X3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SupplierRates.kt	041e52711f77f378d76907c238c047471300291e	2026-12-22	named	audit of 22 Dec, reports H1,P2,P3			
-shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SyncSchema.kt	b8d8be64e58157eacd20662d402b4f68e7f8974f	2026-12-22	named	audit of 22 Dec, reports B,H1,H6,H7,W4			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SyncSchema.kt	b8d8be64e58157eacd20662d402b4f68e7f8974f	2026-12-23	full	wp35	every table and pointer that travels	read whole; LiveSync tests	
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SyncSql.kt	98ebd744009e31e0290e65727c3fc89c3d8c2e0f	2026-12-22	named	audit of 22 Dec, reports E,H1,X3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/TicketSpread.kt	81f2515192bd972074e68cb876a2c6e41dee51c2	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/UnitWords.kt	e3b2ad6f736e7d7bbba08682a956eecef8977129	2026-12-22	named	audit of 22 Dec, reports H1,H2,W2			
@@ -859,7 +864,7 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Waris.kt	e657
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/WarisCrypto.kt	791add2eeb22c674a6b1140930be985d43066329	2026-12-22	named	audit of 22 Dec, reports CHECKPOINT,H1,H7,H8,H8_OWNER_RULES			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/WhatsAppNumber.kt	baeda15c97aa40e4d5a728caace076fc3aa4848a	2026-12-22	named	audit of 22 Dec, reports H1			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/WhenWords.kt	9da08c0c8c3c6b16498f5adce08dc6ae2935eb78	2026-12-22	named	audit of 22 Dec, reports H1,H3			
-shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/WifiSync.kt	4b6e353e7603142dad2278383a0a97228a3ffc21	2026-12-22	named	audit of 22 Dec, reports C,H1			
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/WifiSync.kt	2836667c6b07ecd5201d50f954967086ab361c39	2026-12-23	full	wp35	a book by WiFi whole or not at all, to a neighbour only	read whole; WifiSyncTest run here	
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/ZReport.kt	5870bbee131edd3f58fafdc777cba58492bd4c3d	2026-12-22	named	audit of 22 Dec, reports H1,S1,W2			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Zakat.kt	0328078306a61a4e61d44ce1910be3c25fb098c0	2026-12-22	named	audit of 22 Dec, reports A,D,H1,H5,P5,W3,X2a,X3			
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/screens/AboutScreen.kt	82d326d6c635b50cea6d3c04c23947eb6663fac9	2026-12-22	named	audit of 22 Dec, reports P5,S1,X3			

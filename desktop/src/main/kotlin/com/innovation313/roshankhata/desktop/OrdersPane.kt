@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,26 +76,32 @@ fun OrdersPane(
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val orders by remember { dao.observeOrders() }.collectAsState(emptyList())
-    var editing by remember { mutableStateOf<OrderDraft?>(null) }
-    var receiving by remember { mutableStateOf<PurchaseOrderWithLines?>(null) }
+    var editing by rememberSaveable { mutableStateOf<OrderDraft?>(null) }
+    var receiving by rememberSaveable { mutableStateOf<PurchaseOrderWithLines?>(null) }
     var told by remember { mutableStateOf<String?>(null) }
     var toldBad by remember { mutableStateOf(false) }
     fun say(what: String, bad: Boolean = false) { told = what; toldBad = bad }
     val suppliers = parties.filter { !it.isCustomer }
+    /** [read], or null once "could not be read" is on the page (23 Dec 2026, BC-3150, as the phone's OrdersScreen). */
+    suspend fun <T> readOrSay(read: suspend () -> T): T? = when (val r = loadOrFail("Purchase orders") { withContext(Dispatchers.IO) { read() } }) {
+        is LoadState.Ready -> r.value
+        else -> { say(words.text(W.read_failed), bad = true); null }
+    }
 
     // A cashier's order waits for a manager's PIN, as the counter's other stock work does (23 Oct 2026,
     // the review: it was refused flatly). The buttons show for everyone; each asks when it is pressed.
     /** Who gave the PIN when the open form was opened (null: the signed-in user's own right): Save writes the name down. */
-    var formBy by remember { mutableStateOf<String?>(null) }
+    var formBy by rememberSaveable { mutableStateOf<String?>(null) }
     fun newOrder(lowOnly: Boolean) = Gates.needBy(Access.Permission.STOCK_ADJUST) { by ->
         formBy = by
         scope.launch {
-            val products = withContext(Dispatchers.IO) { dao.productsOnce() }
+            val products = readOrSay { dao.productsOnce() } ?: return@launch
             val draft = OrderDraft(null, products)
             if (lowOnly) {
                 // The phone's rule (Automations.reorder, 31 Oct 2026): 30 days' sales or twice the low level, less the
                 // shelf; nothing already on an open order; one supplier at a time, the one these came from last.
-                val lines = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Automations.reorder(dao, System.currentTimeMillis()) }.getOrDefault(emptyList()) }
+                // Not worked out is not "nothing is low": no empty order is opened.
+                val lines = readOrSay { com.innovation313.roshankhata.data.Automations.reorder(dao, System.currentTimeMillis()) } ?: return@launch
                 val (supplier, picked) = com.innovation313.roshankhata.data.Automations.firstOrder(lines)
                 picked.forEach { r -> products.firstOrNull { it.id == r.productId }?.let { p -> draft.add(p, r.qty) } }
                 if (supplier != null && suppliers.any { it.id == supplier }) draft.partyId = supplier
@@ -130,8 +137,8 @@ fun OrdersPane(
                         }
                         Tag(statusWord(o.status), if (o.status == OrderStatus.RECEIVED) Look.accent else c.inkSoft, if (o.status == OrderStatus.RECEIVED) Look.accentTint else Look.subtle)
                         OrderActions(dao, o, suppliers, words, rtl, shopName,
-                            onEdit = { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> formBy = by; scope.launch { val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch; editing = OrderDraft(full, withContext(Dispatchers.IO) { dao.productsOnce() }) } } },
-                            onReceive = { Gates.need(Access.Permission.STOCK_ADJUST) { scope.launch { receiving = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } } } },
+                            onEdit = { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> formBy = by; scope.launch { val full = readOrSay { dao.orderWithLines(o.id) } ?: return@launch; val products = readOrSay { dao.productsOnce() } ?: return@launch; editing = OrderDraft(full, products) } } },
+                            onReceive = { Gates.need(Access.Permission.STOCK_ADJUST) { scope.launch { receiving = readOrSay { dao.orderWithLines(o.id) } } } },
                             onChanged = { onChanged() }, onTell = { what, bad -> say(what, bad) })
                     }
                     Rule()
@@ -170,10 +177,12 @@ private fun OrderActions(
     fun gated(then: (String?) -> Unit) = Gates.needBy(Access.Permission.STOCK_ADJUST, then)
     var closeBy by remember(o.id) { mutableStateOf<String?>(null) }
     // Read off the window's thread (8 Nov 2026 review, m91: a runBlocking froze the window on a busy book).
-    suspend fun text(): String? = withContext(Dispatchers.IO) { dao.orderWithLines(o.id)?.let { orderText(words, shopName, it, o.partyName) } }
+    // The order's lines; null with "could not be read" said (23 Dec 2026, BC-3150).
+    suspend fun lines() = withContext(Dispatchers.IO) { runCatching { dao.orderWithLines(o.id) } }.onFailure { onTell(words.text(W.read_failed), true) }.getOrNull()
+    suspend fun text(): String? = lines()?.let { orderText(words, shopName, it, o.partyName) }
     fun print() {
         scope.launch {
-            val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
+            val full = lines() ?: return@launch
             StatementPrint.show(
                 TablePrint(rtl, shopName ?: words.text(W.app_name), o.orderNumber wideDot o.partyName wideDot Format.dateOnly(o.timestamp),
                     listOf(words.text(W.pos_col_item), words.text(W.pos_col_qty), words.text(W.pos_col_rate)),
@@ -227,7 +236,7 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
     val title = word(if (draft.existing == null) W.po_new else W.edit)
     // Esc and the ✕ ask first once the order differs from how it opened (17 Nov 2026, audit L005): a low-stock draft
     // opens with its lines, which are the app's, not typing. OrderDraft.snapshot is the phone's own record of a draft.
-    val opened = remember(draft) { draft.snapshot() }
+    val opened = rememberSaveable(draft) { draft.snapshot() }
     val words = com.innovation313.roshankhata.words.LocalWords.current
     var problem by remember { mutableStateOf<String?>(null) }
     val close = { if (!draft.saving) onClose() }
@@ -284,7 +293,7 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
 private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words, onClose: () -> Unit, done: (String) -> Unit) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
-    val draft = remember(o) { ReceiveDraft(o) }
+    val draft = rememberSaveable(o) { ReceiveDraft(o) }
     val got = draft.got
     var pickingFor by remember { mutableStateOf<ReceiveDraft.Got?>(null) }
     // A quantity or rate typed below nought stops Save with its reason (BC-1443): never a line dropped or saved with no rate.
@@ -294,7 +303,7 @@ private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words
     val noMinus = word(W.amount_no_minus)
     val title = word(W.po_receive)
     // What arrived is typed here: Esc and the ✕ ask first once any of it differs from how the form opened (L005).
-    val opened = remember(draft) { draft.snapshot() }
+    val opened = rememberSaveable(draft) { draft.snapshot() }
     val close = { if (!draft.saving) onClose() }
     fun write() {
         if (draft.saving) return

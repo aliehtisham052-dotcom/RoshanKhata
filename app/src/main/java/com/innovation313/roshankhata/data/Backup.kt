@@ -199,13 +199,19 @@ object Backup {
         progress: ((Int) -> Unit)? = null
     ): File {
         val dir = File(context.cacheDir, "backups").apply { mkdirs() }
-        val file = exportToFile(context, dao, File(dir, suggestedFileName(context)), secrets, progress)
+        // A folder of its own for each (23 Dec 2026, BC-3025): the name says only the minute, so "Back up now" and "Back up to
+        // Drive now" pressed one after the other wrote and deleted each other's file, and the helper's copy without PINs too.
+        val own = File(dir, OWN + java.util.UUID.randomUUID()).apply { mkdirs() }
+        val file = exportToFile(context, dao, File(own, suggestedFileName(context)), secrets, progress)
         sweepCache(dir, file)
         return file
     }
 
     /** How long a backup in the cache may wait for whoever it was made for (a share, an upload, a send). */
     private const val CACHE_KEEP_MS = 60 * 60 * 1000L
+
+    /** The folder one export has for itself ([exportToCache]). */
+    private const val OWN = "one-"
 
     /** This file's own names in the cache: "RoshanKhata_Backup…txt", and "left-" before it for a shop left. */
     private val CACHED_BACKUP = Regex("^(left-)?RoshanKhata_Backup.*\\.txt$")
@@ -222,6 +228,8 @@ object Backup {
             val before = System.currentTimeMillis() - CACHE_KEEP_MS
             dir.listFiles { f -> f.isFile && f != keep && CACHED_BACKUP.matches(f.name) && f.lastModified() < before }
                 ?.forEach { it.delete() }
+            dir.listFiles { f -> f.isDirectory && f.name.startsWith(OWN) && f != keep.parentFile && f.lastModified() < before }
+                ?.forEach { it.deleteRecursively() }
         }
     }
 
@@ -292,11 +300,10 @@ object Backup {
         return try {
             val dir = internalDir(context).apply { mkdirs() }
             val file = File(dir, suggestedFileName(context).let { if (BackupSeal.isSealed(source)) lockedName(it) else it })
-            source.copyTo(file, overwrite = true)
-            dir.listFiles()
-                ?.sortedByDescending { it.lastModified() }
-                ?.drop(5)
-                ?.forEach { it.delete() }
+            // Under its name only when whole: a copy cut by a full phone stood among the good ones (BC-3019).
+            val part = File(dir, file.name + ".part")
+            try { source.copyTo(part, overwrite = true); if (!part.renameTo(file)) return null } finally { part.delete() }
+            DeviceClock.beyond(dir.listFiles().orEmpty().toList(), file, 5) { it.lastModified() }.forEach { it.delete() }
             file
         } catch (e: Exception) {
             null
@@ -311,10 +318,7 @@ object Backup {
 
             // Keep the last few, then stop. An unbounded pile of backups would
             // quietly eat the phone's storage.
-            dir.listFiles()
-                ?.sortedByDescending { it.lastModified() }
-                ?.drop(5)
-                ?.forEach { it.delete() }
+            DeviceClock.beyond(dir.listFiles().orEmpty().toList(), file, 5) { it.lastModified() }.forEach { it.delete() }
 
             file
         } catch (e: Exception) {
@@ -599,6 +603,9 @@ object Backup {
         for (name in listOf("reminder_ladder", "reminder_log", "send_log")) {
             app.deleteSharedPreferences(name + Businesses.suffix(context))
         }
+        // The price list's unticked products are kept by number too (23 Dec 2026, R5a-15): the new book's products of those numbers
+        // were left out of the list sent to customers. The copy's own unticked ones are written after this.
+        app.getSharedPreferences("rate_list", Context.MODE_PRIVATE).edit().remove("excluded_" + Businesses.active(app).id).apply()
         if (ViewerMode.isOn(context)) ViewerMode.forgetTraces(app)
     }
 

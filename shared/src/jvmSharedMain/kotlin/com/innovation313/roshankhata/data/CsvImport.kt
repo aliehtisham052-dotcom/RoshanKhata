@@ -483,7 +483,7 @@ object CsvImport {
 
     private val SPACES = Regex("\\s+")
     private fun nameKey(name: String) = name.trim().lowercase().replace(SPACES, " ")
-    private fun lastTen(phone: String) = phone.filter(Char::isDigit).takeLast(10)
+    private fun lastTen(phone: String) = Digits.phoneTail(phone)
 
     /**
      * The rows that are new (17 Nov 2026, one rule for the phone's import and the computer's): one already in the book

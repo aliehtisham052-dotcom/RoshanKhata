@@ -45,11 +45,11 @@ class EntryAuditInTransactionSourceTest {
     @Test fun thePhoneAndTheComputerUseThem() {
         val party = File(root ?: return, "app/src/main/java/com/innovation313/roshankhata/PartyDetailActivity.kt").readText().replace("\r\n", "\n")
         assertTrue(party.contains("dao.insertEntryWithItemsAudited(entry, items, paidNow)"))
-        assertTrue(party.contains("dao.updateEntryWithItemsAudited(updated, items)"))
+        assertTrue(party.contains("dao.editEntryAudited(editing.entry, editing.orderedItems(), updated, items)"))
         assertTrue(party.contains("dao.undoCashForSaleAudited(saleId, gotId, amount)"))
         assertTrue(party.contains("dao.deleteEntryAudited(id, amount)"))
         val desk = File(root, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/Main.kt").readText().replace("\r\n", "\n")
         assertTrue(desk.contains("dao.insertEntryWithItemsAudited(entry, lines, d.paidNow)"))
-        assertTrue(desk.contains("dao.updateEntryWithItemsAudited("))
+        assertTrue(desk.contains("dao.editEntryAudited("))
     }
 }

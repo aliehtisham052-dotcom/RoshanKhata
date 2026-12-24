@@ -13,6 +13,13 @@ class SymbolsSpokenTest {
             assertEquals(id, "@string/$word", BatchSource.view("activity_calculator", id).getAttribute("android:contentDescription"))
     }
 
+    /** BC-3370 (R5b-03): the pad of every money form has the same signs as the Calculator's page. */
+    @Test fun `the amount pad's signs are named too`() {
+        for ((id, word) in listOf("calcBackKey" to "calc_settled_key_delete", "calcDivide" to "cd_divide", "calcTimes" to "cd_multiply",
+            "calcMinus" to "cd_minus", "calcPlus" to "cd_plus"))
+            assertEquals(id, "@string/$word", BatchSource.view("view_calculator", id).getAttribute("android:contentDescription"))
+    }
+
     @Test fun `each witness is said in words`() {
         val src = BatchSource.code("SealsActivity.kt")
         val words = BatchSource.body(src, "witnessWords")

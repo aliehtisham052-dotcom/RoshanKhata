@@ -23,7 +23,7 @@ class ThemeCleanupTest {
         assertFalse(File(ThemeRes.res, "layout/view_delta_chip.xml").exists())
         for (c in listOf("gold_bright", "brand_gold_soft", "home_header_start", "home_header_mid", "home_header_end", "home_header_sweep"))
             assertFalse("colour $c is back", ThemeRes.day.containsKey(c))
-        for (s in listOf("CalcCellTall", "LangKey", "ProfileTile", "ProfileTileTitle")) assertFalse("style $s is back", ThemeRes.styles.containsKey(s))
+        for (s in listOf("CalcCell", "CalcCellTall", "LangKey", "ProfileTile", "ProfileTileTitle")) assertFalse("style $s is back", ThemeRes.styles.containsKey(s))
         assertFalse(File(ThemeRes.java, "com/innovation313/roshankhata/ui/Motion.kt").readText(Charsets.UTF_8).contains("fun delta("))
     }
 

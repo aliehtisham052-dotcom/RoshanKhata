@@ -85,6 +85,7 @@ object LiveWhy {
         ERROR -> W.live_why_error
         "another computer" -> W.live_why_other_computer
         "another book" -> W.live_why_other_book
+        LiveSync.OFF -> W.live_status_off
         "unknown device" -> W.live_why_unknown_device
         "unreachable" -> W.live_why_unreachable
         // The relay's day: rounds ("day-limit") or bytes ("day-bytes", 23 Oct 2026) — both wait for tomorrow.

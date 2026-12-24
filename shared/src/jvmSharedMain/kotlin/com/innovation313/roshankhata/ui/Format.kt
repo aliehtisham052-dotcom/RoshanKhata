@@ -206,8 +206,20 @@ object Format {
      * Arabic and Farsi "Rs 1,250" inside an RTL line otherwise lands as
      * "1,250 Rs" or splits around the words beside it. The sign is dropped
      * as [money] drops it; a caller that wants a minus adds its own.
+     * The sign and its number never part at a line's end ([unbroken]). A message sent to another person is written with
+     * `ltr(money(v))`, which keeps the ordinary space.
      */
-    fun moneyLtr(value: Double, sign: String = Currency.symbol): String = ltr(money(value, sign))
+    fun moneyLtr(value: Double, sign: String = Currency.symbol): String = inText(money(value, sign))
+
+    /** A figure with its sign, sealed and unbreakable, for a place inside a line of words: [unbroken] under [ltr]. */
+    fun inText(figure: String): String = ltr(unbroken(figure))
+
+    /**
+     * [figure] with no place a line can end inside it (BC-2981, 23 Dec 2026): [money] writes an ordinary space, so in a
+     * sentence at large letters "Rs" stayed at one line's end and its number began the next. The space becomes a
+     * no-break one, between a plus or minus and the sign too.
+     */
+    fun unbroken(figure: String): String = figure.replace(' ', '\u00A0')
 
     /**
      * Indonesian groups thousands with a dot and marks the decimal with a
@@ -255,8 +267,9 @@ object Format {
      * rather than a hyphen that reads as a dash at a glance.
      */
     fun signedTotal(value: Double): String = when {
-        value > 0 -> "+ ${money(value)}"
-        value < 0 -> "− ${money(value)}"
+        // Money's half coin (BC-3057): 0.10 + 0.20 in and 0.30 out showed "+ Rs 0" as the cashbook's net.
+        com.innovation313.roshankhata.data.Money.isPositive(value) -> "+ ${money(value)}"
+        com.innovation313.roshankhata.data.Money.isNegative(value) -> "− ${money(value)}"
         else -> money(value)
     }
 
@@ -352,7 +365,7 @@ object Format {
         val qtyPart = quantity?.let { q ->
             // Grouped as the reader groups, as [money] is (23 Oct: Indonesian "1,500 karung" beside
             // "Rp 1.500" read as one and a half).
-            val n = groupedForReader(if (q % 1.0 == 0.0) "%,.0f".format(Digits.FIGURES, q) else "%,.2f".format(Digits.FIGURES, q))
+            val n = qtyFigure(q)
             // The unit in the app's language; what is saved is its key.
             val u = UnitWords.counted(unit, q)
             if (u.isEmpty()) n else "$n $u"
@@ -363,6 +376,19 @@ object Format {
             qtyPart != null -> qtyPart
             else -> item
         }
+    }
+
+    /**
+     * A quantity's figure: whole, or two decimals as it always read, and a third where it has one (a gram, a millilitre). Cut to two,
+     * 0.125 kg at 800 = 100 printed as "0.13 kg" on the invoice while the counter's receipt said 0.125 (BC-3055). Less than half a gram
+     * shows its six places ([com.innovation313.roshankhata.data.Units.QTY_DECIMALS]), never "0.00".
+     */
+    private fun qtyFigure(q: Double): String {
+        if (q % 1.0 == 0.0 || !q.isFinite()) return groupedForReader("%,.0f".format(Digits.FIGURES, q))
+        val exact = java.math.BigDecimal.valueOf(q)
+        val cut = exact.setScale(3, java.math.RoundingMode.HALF_UP).let { if (it.signum() == 0) exact.setScale(6, java.math.RoundingMode.HALF_UP) else it }
+        val places = if (cut.signum() == 0) 2 else cut.stripTrailingZeros().scale().coerceAtLeast(2)
+        return groupedForReader("%,.${places}f".format(Digits.FIGURES, cut))
     }
 
     /** A percent as printed: the reader's decimal mark ("11,5" in Indonesian), no grouping (8 Nov 2026 review, m78). */
@@ -385,10 +411,7 @@ object Format {
      */
     fun qty(quantity: Double, unit: String?): String {
         // Grouped as the reader groups, as [money] is (23 Oct, Indonesian).
-        val n = groupedForReader(
-            if (quantity % 1.0 == 0.0) "%,.0f".format(Digits.FIGURES, quantity)
-            else "%,.2f".format(Digits.FIGURES, quantity)
-        )
+        val n = qtyFigure(quantity)
         val u = UnitWords.counted(unit, quantity)
         return if (u.isEmpty()) n else "$n $u"
     }

@@ -1,7 +1,9 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.get
 
+import com.innovation313.roshankhata.ui.ReadFailed
 import com.innovation313.roshankhata.ui.ChoiceSheet
 import android.os.Bundle
 import android.view.View
@@ -12,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.DismissedDuplicate
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PartyPhoto
@@ -81,8 +84,10 @@ class DuplicateCustomersActivity : BaseActivity() {
     private fun refresh() {
         looking?.cancel()
         looking = lifecycleScope.launch {
-            val parties = dao.observePartiesWithBalance().first()
-            val dismissedKeys = dao.getDismissedDuplicateKeys().toSet()
+            // A read that fails is said, with Try again (23 Dec 2026, BC-3150).
+            val (parties, dismissedKeys) = ReadFailed.read(this@DuplicateCustomersActivity, retry = { refresh() }) {
+                dao.observePartiesWithBalance().first() to dao.getDismissedDuplicateKeys().toSet()
+            } ?: return@launch
             val groups = withContext(Dispatchers.Default) {
                 val candidates = parties.map {
                     DuplicateDetector.Candidate(
@@ -135,10 +140,8 @@ class DuplicateCustomersActivity : BaseActivity() {
     private fun dismissGroup(group: DuplicateDetector.Group) {
         val key = DuplicateDetector.groupKey(group.members)
         lifecycleScope.launch {
-            AppScope.launch {
-                dao.dismissDuplicate(DismissedDuplicate(key, System.currentTimeMillis()))
-            }.join()
-            if (!isFinishing && !isDestroyed) {
+            val kept = AppScope.written { dao.dismissDuplicate(DismissedDuplicate(key, System.currentTimeMillis())) }
+            if (kept && !isFinishing && !isDestroyed) {
                 Toast.makeText(this@DuplicateCustomersActivity, R.string.duplicate_dismissed, Toast.LENGTH_SHORT).show()
                 refresh()
             }
@@ -167,14 +170,16 @@ class DuplicateCustomersActivity : BaseActivity() {
      */
     private fun runMerge(loserIds: List<Long>, survivorId: Long, survivorName: String) {
         AppScope.launch {
+            var merged = 0
             try {
-                // One left out (a customer made a supplier meanwhile, or gone) keeps his own photo: said as failed.
-                check(dao.mergeParties(loserIds, survivorId) == loserIds.size) { "not all merged" }
+                merged = dao.mergeParties(loserIds, survivorId)
+                check(merged > 0) { "none merged" }
                 // File IO, not part of the DB transaction — deliberately
                 // after it succeeds, and harmless to repeat if this activity
                 // were ever re-entered mid-way, since it is a no-op once the
                 // survivor already has a photo or the loser's file is gone.
-                for (loserId in loserIds) {
+                // One left out (a customer made a supplier meanwhile) keeps his account and so his own photo.
+                for (loserId in loserIds.filter { merged == loserIds.size || dao.getParty(it)?.isDeleted == true }) {
                     PartyPhoto.transferOnMerge(this@DuplicateCustomersActivity, loserId, survivorId)
                 }
             } catch (e: Exception) {
@@ -194,7 +199,9 @@ class DuplicateCustomersActivity : BaseActivity() {
                 if (!isFinishing && !isDestroyed) {
                     Toast.makeText(
                         this@DuplicateCustomersActivity,
-                        getString(R.string.duplicate_merge_done, survivorName),
+                        // Some folded in is not "failed" (23 Dec 2026, BC-3153): how many is said, and the list is read again.
+                        if (merged == loserIds.size) getString(R.string.duplicate_merge_done, survivorName)
+                        else Digits.string(resources, R.string.duplicate_merge_some, merged, loserIds.size, Format.isolate(survivorName)),
                         Toast.LENGTH_LONG
                     ).show()
                     refresh()

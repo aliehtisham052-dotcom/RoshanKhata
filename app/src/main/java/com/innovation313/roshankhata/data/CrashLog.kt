@@ -24,6 +24,7 @@ object CrashLog {
 
     private const val KEEP = 5
     private const val DIR = "crashlogs"
+    private const val KEY_NOTED = "last_exit_noted"
 
     /** Install once, from the Application. Chains to the system handler. */
     fun install(context: Context) {
@@ -109,7 +110,15 @@ object CrashLog {
             val last = dir.listFiles()
                 ?.mapNotNull { Regex("""exit-(\d+)\.txt""").matchEntire(it.name)?.groupValues?.get(1)?.toLongOrNull() }
                 ?.maxOrNull() ?: 0L
-            for (r in toNote(rows, last).sortedBy { it.time }) File(dir, "exit-${r.time}.txt").writeText(exitText(r))
+            // The last one noted is remembered apart (23 Dec 2026, BC-3217): its note may have been pushed out by newer
+            // records, and the same old freeze was then written again with today's date, as the week's newest. Each note is
+            // dated by its exit.
+            val prefs = context.getSharedPreferences(DIR, Context.MODE_PRIVATE)
+            val seen = maxOf(last, prefs.getLong(KEY_NOTED, 0L))
+            for (r in toNote(rows, seen).sortedBy { it.time }) {
+                File(dir, "exit-${r.time}.txt").apply { writeText(exitText(r)); setLastModified(r.time) }
+                prefs.edit().putLong(KEY_NOTED, r.time).apply()
+            }
             prune(dir)
         } catch (_: Exception) {
             // The recorder must never make anything worse.
