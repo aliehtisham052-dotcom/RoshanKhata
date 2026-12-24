@@ -4990,9 +4990,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">اندازو: %1$s – %2$s جي وچ (پڪي تاريخ نه)</string>
     <string name="hudhud_andaza_none">تاريخ جو اندازو نه: ادائيگي جو رڪارڊ گهٽ يا اڻ برابر آهي.</string>
-    <string name="hudhud_t_remind">اڄ ڪنهن کي ياد ڏيارجي</string>
-    <string name="hudhud_remind_none">اڄ ڪنهن کي ياد ڏيارڻ جي ضرورت ناهي.</string>
-    <string name="hudhud_remind_note">وصولي جي ترتيب سان: پهريان جن جي واعدي جو ڏينهن اچي ويو، پوءِ جيڪي پنهنجي عادت کان دير ۾ آهن. هتان ڪجهه به نه موڪليو ويندو.</string>
     <string name="hudhud_chip_remind">اڄ ڪنهن کي ياد ڏيارڻو آهي؟</string>
     <string name="hudhud_t_reorder">ڇا گهرائڻو آهي (اندازو)</string>
     <string name="hudhud_chip_reorder">ڇا گهرائڻو آهي؟</string>

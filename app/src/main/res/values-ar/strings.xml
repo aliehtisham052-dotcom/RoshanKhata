@@ -5287,9 +5287,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">تقدير: بين %1$s و%2$s (ليس موعدًا مؤكدًا)</string>
     <string name="hudhud_andaza_none">لا تقدير لموعد: سجل الدفع قليل أو غير منتظم.</string>
-    <string name="hudhud_t_remind">من نذكّر اليوم</string>
-    <string name="hudhud_remind_none">لا أحد يحتاج إلى تذكير اليوم.</string>
-    <string name="hudhud_remind_note">بترتيب المتابعة: أولًا من حلّ يوم وعده، ثم المتأخرون عن عادتهم. لا يُرسل شيء من هنا.</string>
     <string name="hudhud_chip_remind">من نذكّر اليوم؟</string>
     <string name="hudhud_t_reorder">ما يجب طلبه (تقدير)</string>
     <string name="hudhud_chip_reorder">ماذا أطلب؟</string>

@@ -4962,9 +4962,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
     <string name="hudhud_andaza_pay">اندازہ: %1$s – %2$s کے درمیان (پکی تاریخ نہیں)</string>
     <string name="hudhud_andaza_none">تاریخ کا اندازہ نہیں: ادائیگی کی ہسٹری کم یا بے ترتیب ہے۔</string>
-    <string name="hudhud_t_remind">آج کس کو یاد دلائیں</string>
-    <string name="hudhud_remind_none">آج کسی کو یاد دلانے کی ضرورت نہیں۔</string>
-    <string name="hudhud_remind_note">وصولی کی ترتیب سے: پہلے جن کے وعدے کا دن آ گیا، پھر جو اپنی عادت سے لیٹ ہیں۔ یہاں سے کچھ نہیں بھیجا جاتا۔</string>
     <string name="hudhud_chip_remind">آج کس کو یاد دلانا ہے؟</string>
     <string name="hudhud_t_reorder">کیا منگوانا ہے (اندازہ)</string>
     <string name="hudhud_chip_reorder">کیا منگوانا ہے؟</string>

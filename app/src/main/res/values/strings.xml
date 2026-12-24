@@ -5177,9 +5177,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
     <string name="hudhud_andaza_pay">Estimate: %1$s – %2$s (not a fixed date)</string>
     <string name="hudhud_andaza_none">No date estimate: too little or uneven payment history.</string>
-    <string name="hudhud_t_remind">Whom to remind today</string>
-    <string name="hudhud_remind_none">Nobody needs a reminder today.</string>
-    <string name="hudhud_remind_note">In Follow-up\'s order: first those whose promised day has come, then those late by their own habit. Nothing is sent from here.</string>
     <string name="hudhud_chip_remind">Whom to remind today?</string>
     <string name="hudhud_t_reorder">What to order (estimate)</string>
     <string name="hudhud_chip_reorder">What to order?</string>

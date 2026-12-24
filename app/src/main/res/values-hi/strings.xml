@@ -5010,9 +5010,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
     <string name="hudhud_andaza_pay">अंदाज़ा: %1$s – %2$s के बीच (पक्की तारीख़ नहीं)</string>
     <string name="hudhud_andaza_none">तारीख़ का अंदाज़ा नहीं: भुगतान की हिस्ट्री कम या बेतरतीब है।</string>
-    <string name="hudhud_t_remind">आज किसे याद दिलाएं</string>
-    <string name="hudhud_remind_none">आज किसी को याद दिलाने की ज़रूरत नहीं।</string>
-    <string name="hudhud_remind_note">वसूली की तरतीब से: पहले जिनके वादे का दिन आ गया, फिर जो अपनी आदत से लेट हैं। यहाँ से कुछ नहीं भेजा जाता।</string>
     <string name="hudhud_chip_remind">आज किसे याद दिलाना है?</string>
     <string name="hudhud_t_reorder">क्या मंगवाना है (अंदाज़ा)</string>
     <string name="hudhud_chip_reorder">क्या मंगवाना है?</string>

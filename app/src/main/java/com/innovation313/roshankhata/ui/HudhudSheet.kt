@@ -46,6 +46,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.innovation313.roshankhata.BaseActivity
 import com.innovation313.roshankhata.PartyDetailActivity
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.staffNames
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.AnswerCard
 import com.innovation313.roshankhata.data.AnswerGate
@@ -460,7 +461,7 @@ object HudhudSheet {
 
         private fun readStaffNames(): Deferred<List<Hudhud.Name>> = host.lifecycleScope.async(Dispatchers.IO) {
             // Not allowed to see staff is an empty list by the gate's rule; a read that FAILED is no such thing and goes up.
-            if (HudhudGate.staff()) dao.staffCardsOnce().filter { it.isActive }.map { Hudhud.Name(it.id, it.name) } else emptyList()
+            if (HudhudGate.staff()) Hudhud.staffNames(dao.staffCardsOnce()) else emptyList()
         }
 
         /**

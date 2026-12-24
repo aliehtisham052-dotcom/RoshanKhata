@@ -4962,9 +4962,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
     <string name="hudhud_andaza_pay">Andaza: %1$s – %2$s ke darmiyan (pakki tareekh nahi)</string>
     <string name="hudhud_andaza_none">Tareekh ka andaza nahi: adaigi ki history kam ya be-tarteeb hai.</string>
-    <string name="hudhud_t_remind">Aaj kis ko yaad dilayein</string>
-    <string name="hudhud_remind_none">Aaj kisi ko yaad dilane ki zaroorat nahi.</string>
-    <string name="hudhud_remind_note">Wusooli ki tarteeb se: pehle jin ke wade ka din aa gaya, phir jo apni aadat se late hain. Yahan se kuch nahi bheja jata.</string>
     <string name="hudhud_chip_remind">Aaj kis ko yaad dilana hai?</string>
     <string name="hudhud_t_reorder">Kya mangwana hai (andaza)</string>
     <string name="hudhud_chip_reorder">Kya mangwana hai?</string>

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.innovation313.roshankhata.data.staffNames
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.AliasStore
 import com.innovation313.roshankhata.data.AnswerAlert
@@ -509,7 +510,7 @@ fun HudhudPanel(
             dao.productsOnce().flatMap { p -> listOf(Hudhud.Name(p.id, p.name)) + ProductFind.otherNamesOf(p.otherNames).map { Hudhud.Name(p.id, it) } }
         }
         staff = withContext(Dispatchers.IO) {
-            if (AnswerGate.staff()) dao.staffCardsOnce().filter { it.isActive }.map { Hudhud.Name(it.id, it.name) } else emptyList()
+            if (AnswerGate.staff()) Hudhud.staffNames(dao.staffCardsOnce()) else emptyList()
         }
         true
     } catch (e: kotlinx.coroutines.CancellationException) {

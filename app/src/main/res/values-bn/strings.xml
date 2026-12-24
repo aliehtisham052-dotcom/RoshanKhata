@@ -5010,9 +5010,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">আনুমানিক: %1$s – %2$s (নিশ্চিত তারিখ নয়)</string>
     <string name="hudhud_andaza_none">তারিখের আনুমানিক হিসাব নেই: পরিশোধের ইতিহাস কম বা অনিয়মিত।</string>
-    <string name="hudhud_t_remind">আজ কাকে মনে করাবেন</string>
-    <string name="hudhud_remind_none">আজ কাউকে মনে করানোর দরকার নেই।</string>
-    <string name="hudhud_remind_note">আদায়ের ক্রমে: আগে যাদের প্রতিশ্রুতির দিন এসে গেছে, তারপর যারা নিজের অভ্যাসের চেয়ে দেরিতে। এখান থেকে কিছু পাঠানো হয় না।</string>
     <string name="hudhud_chip_remind">আজ কাকে মনে করাব?</string>
     <string name="hudhud_t_reorder">কী অর্ডার করতে হবে (আনুমানিক)</string>
     <string name="hudhud_chip_reorder">কী অর্ডার করব?</string>

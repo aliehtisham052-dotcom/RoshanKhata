@@ -62,6 +62,10 @@ internal object AnswerRecordFacts {
         if (!staff() || c.viewer()) return AnswerFacts.ownerExact(c, label)
         val (from, to, days) = monthOf(c, window)
         val people = activeStaff(dao).filter { it.id in ids }
+        // Asked by the name of one who left (R8c-13): said so, never "No staff yet".
+        val left = if (people.isEmpty()) dao.staffCardsOnce().filter { it.id in ids && !it.isActive } else emptyList()
+        if (left.isNotEmpty()) return AnswerCard(Mood.CALM, label = label,
+            lines = left.map { listOf(it.name, c.getString(W.hudhud_l_staff_left)).dotted() }, open = ScreenId.STAFF)
         if (people.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
         val marks = dao.observeAttendanceBetween(from, to).first()
         val pays = dao.observeStaffPaymentsBetween(from, to).first()

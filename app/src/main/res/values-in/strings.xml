@@ -4929,9 +4929,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">Perkiraan: %1$s – %2$s (bukan tanggal pasti)</string>
     <string name="hudhud_andaza_none">Tidak ada perkiraan tanggal: riwayat pembayaran sedikit atau tidak teratur.</string>
-    <string name="hudhud_t_remind">Siapa yang diingatkan hari ini</string>
-    <string name="hudhud_remind_none">Tidak ada yang perlu diingatkan hari ini.</string>
-    <string name="hudhud_remind_note">Menurut urutan Penagihan: dulu yang hari janjinya sudah tiba, lalu yang terlambat dari kebiasaannya sendiri. Tidak ada yang dikirim dari sini.</string>
     <string name="hudhud_chip_remind">Siapa yang diingatkan hari ini?</string>
     <string name="hudhud_t_reorder">Yang perlu dipesan (perkiraan)</string>
     <string name="hudhud_chip_reorder">Apa yang perlu dipesan?</string>

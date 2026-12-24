@@ -638,9 +638,12 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         }
         // Neither ready nor a fault may ever come (BC-791): the microphone is not held for ever with a Stop button on the sheet.
         stopReadyWait()
+        // A recogniser made after he was asked starts while the state is still "listening" from the first one (R8a-21).
+        val again = madeAfterAsk
+        madeAfterAsk = false
         val wait = Runnable {
             readyWait = null
-            if (recognizer === r && HudhudListen.readyWaitOver(state)) {
+            if (recognizer === r && (again || HudhudListen.readyWaitOver(state))) {
                 log.note(now(), HudhudListen.MicNote.NO_READY)
                 drop(r)
                 failed(Trouble.OTHER)
@@ -893,6 +896,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
      * "type instead" is kept as "only on this phone" and says [Trouble.NOT_OFFLINE_HERE]; a question closed unanswered
      * keeps nothing and says the same. Never a way to hear online without that yes.
      */
+    private var madeAfterAsk = false
+
     private fun askedInstead(): Boolean {
         val activity = context as? Activity ?: return false
         if (ListenChoice.lacking(ListenChoiceStore.mode(context), networkUp(context), canHear(context)) != ListenChoice.Lacking.ASK) return false
@@ -904,6 +909,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 if (mine == askId) {
                     asking = null
                     ListenChoiceStore.set(context, ListenChoice.answered(yesOnline = true))
+                    madeAfterAsk = true
                     begin(appTag)
                 }
             },

@@ -1190,11 +1190,16 @@ object AnswerBook {
                 lines = listOf(context.getString(way) dot words, AnswerFacts.line(context, W.hudhud_l_entries, moves.size.toString())),
                 openParty = p.id)
         }
+        // A supplier "given" may be money or goods sent back: the two are said apart (R8b-05).
+        val cash = if (got || p.isCustomer) total else dao.moneyEntryIds(p.id).toSet().let { ids -> moves.filter { it.id in ids }.sumOf { it.amount } }
+        val apart = if (!Money.isPositive(total - cash)) emptyList() else listOf(
+            AnswerFacts.line(context, W.payment_method_cash, money(cash)), AnswerFacts.line(context, W.hudhud_l_returned_worth, money(total - cash))
+        )
         return AnswerCard(
             Mood.CALM,
             label = p.name,
             figure = money(total),
-            lines = listOf(context.getString(way) dot words),
+            lines = listOf(context.getString(way) dot words) + apart,
             openParty = p.id,
             money = true
         )

@@ -4990,9 +4990,6 @@
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">تخمین: بین %1$s و %2$s (تاریخ قطعی نیست)</string>
     <string name="hudhud_andaza_none">تخمینی برای تاریخ نیست: سابقهٔ پرداخت کم یا نامنظم است.</string>
-    <string name="hudhud_t_remind">امروز به چه کسی یادآوری کنیم</string>
-    <string name="hudhud_remind_none">امروز کسی به یادآوری نیاز ندارد.</string>
-    <string name="hudhud_remind_note">به ترتیب پیگیری وصول: اول کسانی که روز وعده‌شان رسیده، بعد کسانی که از عادت خود عقب‌اند. از اینجا چیزی فرستاده نمی‌شود.</string>
     <string name="hudhud_chip_remind">امروز به چه کسی یادآوری کنم؟</string>
     <string name="hudhud_t_reorder">چه باید سفارش داد (تخمین)</string>
     <string name="hudhud_chip_reorder">چه سفارش بدهم؟</string>

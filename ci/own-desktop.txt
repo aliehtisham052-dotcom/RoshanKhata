@@ -1,1 +1,2 @@
-*.HudhudAvatarDesktopTest
+*.HudhudPaneWordsKeptTest
+*.IdleLockClockBackTest
