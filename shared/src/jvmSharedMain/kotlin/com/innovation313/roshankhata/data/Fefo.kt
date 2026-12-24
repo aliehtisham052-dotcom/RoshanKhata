@@ -155,14 +155,14 @@ object Fefo {
      * every write to ten tables, a plain khata entry included, and each one re-ran the whole stock rule).
      */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
-    fun observeExpiringCount(dao: KhataDao, cutoff: Long): Flow<Int> =
+    fun observeExpiringCount(dao: KhataDao, cutoff: Long): Flow<Int?> =
         dao.observeBatchMoves().debounce(1_000).conflate().map {
             try {
                 expiring(dao, cutoff).size
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                0
+                null // not read is not "nothing expiring" (23 Dec 2026, BC-3151): the badges show no figure
             }
         }.distinctUntilChanged()
 

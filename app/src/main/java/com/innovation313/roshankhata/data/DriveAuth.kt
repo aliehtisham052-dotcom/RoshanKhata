@@ -49,6 +49,8 @@ object DriveAuth {
 
     private const val PREFS = "roshan_khata_prefs"
     private const val KEY_ACCOUNT = "drive_account_name"
+    /** The account Drive was last used with, kept when he signs out ([rememberAccount]). */
+    private const val KEY_LAST_ACCOUNT = "drive_last_account"
 
     private val driveScope = Scope(DriveScopes.DRIVE_APPDATA)
 
@@ -132,7 +134,11 @@ object DriveAuth {
      */
     fun rememberAccount(context: Context, email: String) {
         if (email.isNotBlank()) {
-            prefs(context).edit().putString(KEY_ACCOUNT, email).apply()
+            val p = prefs(context)
+            // Kept over a sign-out: the same account coming back changes nothing.
+            val before = p.getString(KEY_LAST_ACCOUNT, null) ?: p.getString(KEY_ACCOUNT, null)
+            if (before != null && !before.equals(email, ignoreCase = true)) DriveBackup.accountChanged(context)
+            p.edit().putString(KEY_ACCOUNT, email).putString(KEY_LAST_ACCOUNT, email).apply()
         }
     }
 
@@ -158,7 +164,8 @@ object DriveAuth {
      * owner's Google account and can be removed from their Google settings.
      */
     fun disconnect(context: Context, onDone: () -> Unit) {
-        prefs(context).edit().remove(KEY_ACCOUNT).apply()
+        val p = prefs(context)
+        p.edit().putString(KEY_LAST_ACCOUNT, p.getString(KEY_LAST_ACCOUNT, null) ?: p.getString(KEY_ACCOUNT, null)).remove(KEY_ACCOUNT).apply()
         onDone()
     }
 }

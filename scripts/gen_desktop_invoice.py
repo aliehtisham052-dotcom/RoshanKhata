@@ -31,6 +31,7 @@ import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.DocKind
+import com.innovation313.roshankhata.data.DocStatus
 import com.innovation313.roshankhata.data.Invoice
 import com.innovation313.roshankhata.data.InvoiceItem
 import com.innovation313.roshankhata.data.InvoiceTotals

@@ -30,21 +30,49 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.Stock
+import com.innovation313.roshankhata.data.StockCount
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.NameSearch
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.withContext
 
 /**
  * A stock count (POS Phase 6): every product with what the book says, and a
  * box for what was found. Only boxes filled in are counted; a blank box is
  * "not counted today", never zero. The same form on the phone and inside
  * the computer's dialog; the host writes it ([KhataDao.recordCount]).
+ *
+ * A count is true of the moment the shelf was counted, and the till goes on selling while the rest is counted (23 Dec
+ * 2026, R6b-06, BC-3422: what was sold before Save came back as stock). So each line keeps what the book had moved when its
+ * figure was typed ([StockCount.moved]), and the host keeps the book's side up to date while the form is open ([follow]).
  */
-class CountDraft(stock: List<Stock.ProductStock>) {
-    class Line(val stock: Stock.ProductStock) {
-        var counted by mutableStateOf("")
+class CountDraft(stock: List<Stock.ProductStock>, moved: Map<Long, Double> = emptyMap()) {
+    class Line(stock: Stock.ProductStock, moved: Double?) {
+        /** What the book says now. */
+        var stock by mutableStateOf(stock)
+            internal set
+        /** What the book has moved now, and had when this shelf's figure was typed. */
+        internal var moved: Double? = moved
+        internal var movedThen: Double? = null
+        /** What the book said when this shelf was counted; shown beside the count in place of what it says now. */
+        internal var bookThen by mutableStateOf<Double?>(null)
+        val book: Double? get() = if (stock.onHand == null) null else bookThen ?: stock.onHand
+        private var typed by mutableStateOf("")
+        var counted: String
+            get() = typed
+            set(v) {
+                if (v == typed) return
+                typed = v
+                movedThen = if (v.isBlank()) null else moved
+                bookThen = if (v.isBlank()) null else stock.onHand
+            }
         // A shelf found empty is counted as 0 (21 Oct 2026: evalAmount turns 0 into "nothing typed",
         // so an empty shelf was skipped and the book kept its old figure). Never below zero.
         // Not where the book cannot say what it holds (units that do not convert, 22 Oct 2026, the review):
@@ -56,15 +84,34 @@ class CountDraft(stock: List<Stock.ProductStock>) {
     }
     /** Being written: Save waits, so two taps never write the count twice (RK-213). The host sets it before it launches and clears it after. */
     var saving by mutableStateOf(false)
-    val lines = com.innovation313.roshankhata.data.NameOrder.sortedBy(stock) { it.name }.map { Line(it) }
+    val lines = com.innovation313.roshankhata.data.NameOrder.sortedBy(stock) { it.name }.map { Line(it, moved[it.productId]) }
     var note by mutableStateOf("")
     fun counts(): Map<Long, Double> = lines.mapNotNull { l -> l.value?.let { l.stock.productId to it } }.toMap()
+
+    /** What the book had moved when each of [counts] was typed ([KhataDao.recordCount]'s movedThen). */
+    fun movedThen(): Map<Long, Double> = lines.mapNotNull { l -> l.movedThen?.takeIf { l.value != null }?.let { l.stock.productId to it } }.toMap()
+
+    /** The book as it stands now, for the shelves still to be counted. */
+    fun update(stock: List<Stock.ProductStock>, moved: Map<Long, Double>) {
+        val now = stock.associateBy { it.productId }
+        for (l in lines) now[l.stock.productId]?.let { l.stock = it; l.moved = moved[it.productId] }
+    }
+
+    /** Runs while the form is open: every sale, bill or return written meanwhile, here or on another device, is read. */
+    suspend fun follow(dao: KhataDao) {
+        dao.observeBatchMoves().conflate().catch { }.collect {
+            val stock = try { withContext(Dispatchers.IO) { Stock.of(dao).let { it to StockCount.moved(dao, it) } } }
+                catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            stock?.let { update(it.first, it.second) }
+        }
+    }
 
     /** The products whose count cannot be read; Save waits while there is one. */
     fun unread(): List<String> = lines.filter { it.unread }.map { it.stock.name }
 
-    /** What is typed, flat: the note, then "productId=counted" for each shelf counted so far (M88). */
-    fun snapshot(): List<String> = listOf(note) + lines.filter { it.counted.isNotBlank() }.map { it.stock.productId.toString() + "=" + it.counted }
+    /** What is typed, flat: the note, then "productId=counted|moved|book" for each shelf counted so far (M88; its moment, BC-3422). */
+    fun snapshot(): List<String> = listOf(note) + lines.filter { it.counted.isNotBlank() }
+        .map { it.stock.productId.toString() + "=" + it.counted + "|" + (it.movedThen ?: "") + "|" + (it.bookThen ?: "") }
 
     /** Puts a snapshot back; products that are gone are skipped. Returns how many shelves came back. */
     fun restore(saved: List<String>): Int {
@@ -72,9 +119,21 @@ class CountDraft(stock: List<Stock.ProductStock>) {
         var n = 0
         saved.drop(1).forEach { e ->
             val i = e.indexOf('=')
-            if (i > 0) lines.firstOrNull { it.stock.productId.toString() == e.substring(0, i) }?.let { it.counted = e.substring(i + 1); n++ }
+            if (i > 0) lines.firstOrNull { it.stock.productId.toString() == e.substring(0, i) }?.let { l ->
+                // The last two parts are the moment it was counted; a form kept before them has none, and is counted as of now.
+                val parts = e.substring(i + 1).split("|")
+                val moment = parts.size >= 3
+                l.counted = if (moment) parts.dropLast(2).joinToString("|") else e.substring(i + 1)
+                if (moment) { l.movedThen = parts[parts.size - 2].toDoubleOrNull(); l.bookThen = parts.last().toDoubleOrNull() }
+                n++
+            }
         }
         return n
+    }
+
+    companion object {
+        /** A count of the book as it stands. */
+        suspend fun open(dao: KhataDao): CountDraft = Stock.of(dao).let { CountDraft(it, StockCount.moved(dao, it)) }
     }
 }
 
@@ -98,7 +157,7 @@ fun StockCountForm(draft: CountDraft, onSave: () -> Unit, onCancel: () -> Unit, 
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(Modifier.weight(0.4f)) {
                         Text(l.stock.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(word(W.po_book) + ": " + (l.stock.onHand?.let { Calc.trim(it) } ?: "?") + (com.innovation313.roshankhata.data.UnitWords.label(l.stock.unit).let { u -> if (u.isEmpty()) "" else " $u" }), color = c.textMuted, fontSize = 12.sp)
+                        Text(word(W.po_book) + ": " + (l.book?.let { Calc.trim(it) } ?: "?") + (com.innovation313.roshankhata.data.UnitWords.label(l.stock.unit).let { u -> if (u.isEmpty()) "" else " $u" }), color = c.textMuted, fontSize = 12.sp)
                     }
                     // A share of the row, not 124 dp (30 Oct 2026, the phone audit: "Dihitung" and the Farsi label were clipped).
                     if (l.stock.onHand == null) Text(word(W.stock_units_differ), Modifier.weight(0.6f), color = c.textMuted, fontSize = 12.sp)

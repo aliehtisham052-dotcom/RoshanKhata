@@ -19,7 +19,7 @@ import java.awt.print.Printable
 import java.util.Date
 
 /**
- * "Roshan Khata · Generated 25 Oct 2026, 13:51": the line every printed sheet carries at its foot (Marhala 4,
+ * "Generated 25 Oct 2026, 13:51": the line every printed sheet carries at its foot (Marhala 4,
  * part 7 — the audit: the computer's printouts never said when they were made).
  */
 fun madeLine(words: Words, at: Long = System.currentTimeMillis()): String =

@@ -9,7 +9,7 @@ import java.net.URI
  * desktop.yml puts beside the MSI on the desktop-test release, and compares
  * it with the version jpackage stamped into this install. Nothing about the
  * owner or the book is sent: a plain GET of a public file, five seconds at
- * most, and a failure is silence until tomorrow. A newer version is a row
+ * most, and a failure is silence until the next start or day. A newer version is a row
  * in the bell that opens the download page in the browser; the app never
  * downloads or installs anything itself.
  */
@@ -63,9 +63,12 @@ object UpdateCheck {
         // A clock set back makes the gap negative: that counts as due, not as "asked just now" for ever (m88).
         val sinceAsked = now - prefs.updateCheckedAt()
         val latest = if (sinceAsked in 0 until DAY_MS) prefs.updateLatest()
-            else fetchLatest()?.also { prefs.setUpdateLatest(it, now) }
+            else newestKnown(fetchLatest()?.also { prefs.setUpdateLatest(it, now) }, prefs.updateLatest())
         return latest?.takeIf { isNewer(it, current) }
     }
+
+    /** With no internet the version already known stands: its row in the bell went away (R6b-58). */
+    internal fun newestKnown(fetched: String?, remembered: String?): String? = fetched ?: remembered
 
     fun openPage() { runCatching { java.awt.Desktop.getDesktop().browse(URI(PAGE_URL)) } }
 }

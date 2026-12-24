@@ -8,6 +8,12 @@ internal fun paneSource(name: String): String {
     return listOf(File(rel), File("desktop/$rel")).first { it.isFile }.readText().replace("\r\n", "\n")
 }
 
+/** A phone screen's own source (package folders before the name), for a rule both must keep. */
+internal fun phoneSource(name: String): String {
+    val rel = "app/src/main/java/com/innovation313/roshankhata/$name"
+    return listOf(File("../$rel"), File(rel)).first { it.isFile }.readText().replace("\r\n", "\n")
+}
+
 /** The money pages (22 Dec 2026, the audit's Windows money batch). */
 internal val MONEY_PANES = listOf(
     "BillEdit.kt", "BillForm.kt", "CashEditDialog.kt", "CashFlowPane.kt", "CashbookPane.kt", "ChequesPane.kt", "CounterExtras.kt",

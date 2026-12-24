@@ -41,7 +41,8 @@ abstract class BaseActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (event.action == android.view.KeyEvent.ACTION_DOWN && idleNow()) return true
+        // Back, the volume and the other system keys still work on a locked screen: nothing of the book is behind them.
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && idleNow() && !event.isSystem) return true
         return super.dispatchKeyEvent(event)
     }
 
@@ -57,9 +58,10 @@ abstract class BaseActivity : AppCompatActivity() {
      */
     fun idleNow(): Boolean {
         val access = com.innovation313.roshankhata.data.Access
-        val wasIn = access.ownerIn || access.current != null
         access.touch()
-        if (!wasIn || !access.locked || javaClass.simpleName in BEFORE_THE_BOOK) return false
+        // Locked however it came to be (23 Dec 2026, BC-3202): it asked "was somebody signed in just now?", so on a counter
+        // locked by anything but the idle minutes every touch went through to the screen.
+        if (!access.locked || javaClass.simpleName in BEFORE_THE_BOOK) return false
         com.innovation313.roshankhata.ui.AccessUi.lockGate(this)
         return true
     }
@@ -158,7 +160,11 @@ abstract class BaseActivity : AppCompatActivity() {
         // A manager's or the owner's session idle too long has ended first (22 Oct 2026, the review).
         com.innovation313.roshankhata.data.Access.expireIfIdle()
         if (javaClass.simpleName !in BEFORE_THE_BOOK) {
+            com.innovation313.roshankhata.ui.AccessUi.inFront(this)
             counterGate()
+            // Back on a screen that was left underneath: it may be somebody else's hand now (BC-3201).
+            com.innovation313.roshankhata.ui.AccessUi.gateScreen(this)
+            com.innovation313.roshankhata.ui.AccessUi.showWaitingCode(this)
             // A look Hudhud changed rebuilt this screen and took his sheet with it: the sheet comes back on this one with
             // the card and its Undo — unless a sign-in is waiting first (14 Nov 2026, HudhudLookDoor).
             if (!com.innovation313.roshankhata.data.Access.locked) com.innovation313.roshankhata.ui.HudhudLookDoor.resume(this)
@@ -174,7 +180,7 @@ abstract class BaseActivity : AppCompatActivity() {
      * the book is shown to whoever holds the counter — the book is opened on IO (KhataDatabase.opened, the same file
      * get() gives), and then the sheet comes; a screen that went meanwhile shows nothing.
      */
-    private fun counterGate() {
+    internal fun counterGate() {
         if (!com.innovation313.roshankhata.data.Access.locked) return
         if (KhataDatabase.openNow(this) != null) {
             com.innovation313.roshankhata.ui.AccessUi.lockGate(this)
@@ -188,7 +194,10 @@ abstract class BaseActivity : AppCompatActivity() {
             runCatching { KhataDatabase.opened(app) }
             if (isFinishing || isDestroyed) return@launch
             if (com.innovation313.roshankhata.data.Access.locked) com.innovation313.roshankhata.ui.AccessUi.lockGate(this@BaseActivity)
-            else content?.visibility = android.view.View.VISIBLE
+            else {
+                content?.visibility = android.view.View.VISIBLE
+                com.innovation313.roshankhata.ui.AccessUi.gateScreen(this@BaseActivity)
+            }
         }
     }
 
@@ -196,11 +205,17 @@ abstract class BaseActivity : AppCompatActivity() {
      * A screen a cashier may not open alone (backups, settings, staff, the
      * bin, the reports) stays hidden until a manager or the owner allows it,
      * and closes if nobody does — checked here so there is no way in that
-     * forgot to ask.
+     * forgot to ask. Asked again each time the screen comes forward (onResume),
+     * for whoever holds the phone then.
      */
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         if (!isFinishing) com.innovation313.roshankhata.ui.AccessUi.gateScreen(this)
+    }
+
+    override fun onPause() {
+        com.innovation313.roshankhata.ui.AccessUi.notInFront(this)
+        super.onPause()
     }
 
     override fun onDestroy() {

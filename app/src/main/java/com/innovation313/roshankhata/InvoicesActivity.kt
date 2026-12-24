@@ -22,6 +22,7 @@ import com.innovation313.roshankhata.data.WordIds
 import com.innovation313.roshankhata.data.InvoicePdfExport
 import com.innovation313.roshankhata.data.InvoiceSummary
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.lineTotal
 import com.innovation313.roshankhata.ui.Format
@@ -426,7 +427,7 @@ class InvoicesActivity : BaseActivity() {
         return buildString {
             append(head)
             if (com.innovation313.roshankhata.data.DocKind.showsPrices(full.kind)) {
-                append("\n").append(getString(R.string.invoice_caption_total, Format.moneyLtr(full.totals(items).grandTotal)))
+                append("\n").append(getString(R.string.invoice_caption_total, Format.ltr(Format.money(full.totals(items).grandTotal))))
             }
             full.dueDate?.let { append("\n").append(getString(R.string.due_date_set, Format.dateOnly(it))) }
             append("\n\n").append(getString(R.string.pdf_label_thank_you))
@@ -439,7 +440,10 @@ class InvoicesActivity : BaseActivity() {
         val items = dao.invoiceItems(invoiceId)
 
         val file = withContext(Dispatchers.IO) {
-            InvoicePdfExport.build(this@InvoicesActivity, full, items)
+            // A page that cannot be drawn is "could not be made", as the credit and debit notes' doors say, never a closed app (R7a-23).
+            try { InvoicePdfExport.build(this@InvoicesActivity, full, items) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { android.util.Log.w("InvoicePdf", "A document's PDF could not be drawn", e); null }
         }
         if (file == null) {
             Toast.makeText(this@InvoicesActivity, R.string.invoice_pdf_failed, Toast.LENGTH_LONG).show()
@@ -558,6 +562,8 @@ class InvoicesActivity : BaseActivity() {
             val totals = full.totals(items)
 
             val source = full.sourceDocId?.let { dao.getInvoice(it) }
+            // A challan's paper has no prices, so its View says none either: the goods and how many (BC-3058).
+            val prices = com.innovation313.roshankhata.data.DocKind.showsPrices(full.kind)
             val body = buildString {
                 // The kind and where it stands, then the number and the day.
                 append(kindWord(full.kind) dot if (full.status != DocStatus.OPEN) getString(WordIds.string(DocStatus.wordKey(full.status))) else null)
@@ -576,24 +582,27 @@ class InvoicesActivity : BaseActivity() {
                     append(item.itemName)
                     append("  —  ")
                     append(Format.qty(item.quantity, item.unit))
-                    append(" × ")
-                    append(Format.moneyLtr(item.rate))
-                    append("  =  ")
-                    append(Format.moneyLtr(item.lineTotal))
+                    if (prices) {
+                        append(" × ")
+                        append(Format.moneyLtr(item.rate))
+                        append("  =  ")
+                        append(Format.moneyLtr(item.lineTotal))
+                    }
                     append("\n")
                 }
+                if (!prices) return@buildString
                 append("\n")
-                append(getString(R.string.invoice_subtotal, Format.moneyLtr(totals.subtotal)))
+                append(getString(R.string.invoice_subtotal, Format.ltr(Format.money(totals.subtotal))))
                 if (totals.discountAmount > 0) {
                     append("\n")
                     append(
-                        if (full.discountAmount != null) getString(R.string.invoice_discount_amount_line, Format.moneyLtr(totals.discountAmount))
-                        else getString(R.string.invoice_discount_line, Format.plain(full.discountPercent ?: 0.0), Format.moneyLtr(totals.discountAmount))
+                        if (full.discountAmount != null) getString(R.string.invoice_discount_amount_line, Format.ltr(Format.money(totals.discountAmount)))
+                        else getString(R.string.invoice_discount_line, Format.plain(full.discountPercent ?: 0.0), Format.ltr(Format.money(totals.discountAmount)))
                     )
                 }
                 if (totals.taxAmount > 0) {
                     append("\n")
-                    append(getString(R.string.invoice_tax_line, Format.plain(full.taxPercent ?: 0.0), Format.moneyLtr(totals.taxAmount)))
+                    append(getString(R.string.invoice_tax_line, Format.plain(full.taxPercent ?: 0.0), Format.ltr(Format.money(totals.taxAmount))))
                 }
                 // A minus round-off is a charge too; it was left out of this box and of nothing else (22 Dec 2026).
                 if (totals.additionalCharge != 0.0) {
@@ -603,10 +612,10 @@ class InvoicesActivity : BaseActivity() {
                     append(Format.ltr(Format.signedIfNegative(totals.additionalCharge)))
                 }
                 append("\n")
-                append(getString(R.string.invoice_total, Format.moneyLtr(totals.grandTotal)))
+                append(getString(R.string.invoice_total, Format.ltr(Format.money(totals.grandTotal))))
                 if (full.receivedAmount != null) {
                     append("\n")
-                    append(getString(R.string.invoice_received_line, Format.moneyLtr(totals.received)))
+                    append(getString(R.string.invoice_received_line, Format.ltr(Format.money(totals.received))))
                     append("\n")
                     append(getString(R.string.invoice_balance_due_line, Format.ltr(Format.signedIfNegative(totals.balanceDue))))
                 }
@@ -635,10 +644,8 @@ class InvoicesActivity : BaseActivity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 lifecycleScope.launch {
                     var done = false
-                    val job = AppScope.launch { done = dao.deleteDocument(invoice.id) }
-                    job.join()
                     // A failed write was said already ("not saved"); no "deleted" after it (23 Oct 2026).
-                    if (job.isCancelled) return@launch
+                    if (!AppScope.written { done = dao.deleteDocument(invoice.id) }) return@launch
                     // Refused in the DAO: converted or cancelled meanwhile (another device, a stale menu).
                     val said = if (done) getString(R.string.invoice_deleted) else notLiveText(invoice.id)
                     Toast.makeText(this@InvoicesActivity, said, Toast.LENGTH_LONG).show()

@@ -92,19 +92,19 @@ actual object KeyVault {
         }
     }
 
-    /**
-     * DPAPI's answers that mean "this blob is not for this Windows user", for good: not ours or damaged
+    /*
+     * For the reader only; the code asks [NOT_NOW] and takes every other refusal as final. DPAPI's answers that mean
+     * "this blob is not for this Windows user", for good: 13, 0x80090005, 0x80090003, 0x8009000B. Not ours or damaged
      * (ERROR_INVALID_DATA, NTE_BAD_DATA, NTE_BAD_KEY), and NTE_BAD_KEY_STATE — sealed by another user or
      * another computer, or a master key gone for good after an administrator reset the password (Microsoft's
      * KB 904800: "Key not valid for use in specified state" for another user's data). Waiting cannot open those.
      */
-    private val NOT_THIS_DEVICE = setOf(13, 0x80090005.toInt(), 0x80090003.toInt(), 0x8009000B.toInt())
 
     /**
      * The refusals that only mean "not now": the protection service (RPC) not answering, memory or resources
      * short, the profile's disk not ready. Only these wait ([KeyLockUnavailable]); every other refusal is read
      * as not this device's key, as before. Listing the transient ones (not the final ones) is the safe way round:
-     * the Windows runner showed that a damaged blob comes back with a code outside [NOT_THIS_DEVICE] (CI, 23 Oct
+     * the Windows runner showed that a damaged blob comes back with a code outside those four (CI, 23 Oct
      * 2026), and such a book must turn sync off, not wait for ever.
      */
     private val NOT_NOW = setOf(

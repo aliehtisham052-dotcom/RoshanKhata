@@ -67,13 +67,18 @@ val MIRRORED_ICONS = setOf("ic_chevron_right", "ic_arrow_forward", "ic_arrow_bac
 fun iconFlipped(icon: String): Boolean =
     icon in MIRRORED_ICONS && androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
+private val drawn = java.util.concurrent.ConcurrentHashMap<Triple<String, Boolean, androidx.compose.ui.unit.Density>, java.util.Optional<androidx.compose.ui.graphics.vector.ImageVector>>()
+
 /** The icon [icon] (ic_tile_khata ...) as a painter in the system's light or dark, or null when missing. */
 @Composable
 fun tileIcon(icon: String): Painter? {
     val dark = isDark()
     val density = LocalDensity.current
+    // Read and parsed once for the app, not for every row that comes into sight (R6b-57).
     val vector = remember(icon, dark, density) {
-        TileIcons.xml(icon, dark)?.let { runCatching { loadXmlImageVector(InputSource(StringReader(it)), density) }.getOrNull() }
+        drawn.getOrPut(Triple(icon, dark, density)) {
+            java.util.Optional.ofNullable(TileIcons.xml(icon, dark)?.let { runCatching { loadXmlImageVector(InputSource(StringReader(it)), density) }.getOrNull() })
+        }.orElse(null)
     } ?: return null
     return rememberVectorPainter(vector)
 }

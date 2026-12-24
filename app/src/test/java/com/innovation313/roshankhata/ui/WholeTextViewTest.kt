@@ -54,9 +54,9 @@ class WholeTextViewTest {
 
     @Test
     fun `where it fits it is the size it was given, and a shorter text grows back`() {
-        val v = WholeTextView(themed(1f)).apply { textSize = 15f; text = "Rs 99,99,99,999.99" }
+        val v = WholeTextView(themed(1f)).apply { textSize = 15f; text = "Rs 99,99,99,999.99"; layoutParams = android.view.ViewGroup.LayoutParams(-2, -2) }
         val designed = v.textSize
-        laidOut(v, 60)
+        laidOut(v, 10) // the test paint measures about a pixel a letter
         assertTrue(v.textSize < designed || v.maxLines > 1)
         v.text = "Rs 0"
         laidOut(v, 600)

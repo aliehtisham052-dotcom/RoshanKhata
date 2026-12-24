@@ -103,15 +103,23 @@ class GoodsList(initial: List<LineDraft> = emptyList()) {
  */
 fun boxesLine(
     name: String, quantity: Double?, unit: String?, rate: Double?, rateTyped: Boolean,
-    product: Product?, batchId: Long?, was: LineDraft?
+    product: Product?, batchId: Long?, was: LineDraft?,
+    /** "No batch" was chosen for this item: the batch it was pulled back with is not put on it again (R6b-65, BC-3427). */
+    batchCleared: Boolean = false
 ): LineDraft? {
     val n = name.trim().ifEmpty { null }
-    if (n == null && quantity == null && product == null && batchId == null) return null
+    if (n == null && quantity == null) return null
     val same = was != null && was.itemName?.trim() == n
+    // What was looked up for the name before is not this one's (BC-3109): the lookup waits for the typing to settle, and "Urea"
+    // corrected to "DAP" and saved within that moment was sold from Urea's stock. Save itself looks an untied name up.
+    @Suppress("NAME_SHADOWING")
+    val product = product?.takeIf { n != null && it.nameKey == com.innovation313.roshankhata.data.ProductName.key(n) }
+    @Suppress("NAME_SHADOWING")
+    val batchId = batchId?.takeIf { product != null || same }
     return LineDraft(
         itemName = n, quantity = quantity, unit = unit, rate = rate,
-        productId = product?.id ?: was?.productId?.takeIf { same },
-        billItemId = batchId ?: was?.billItemId?.takeIf { same },
+        productId = was?.productId?.takeIf { same } ?: product?.id,
+        billItemId = batchId ?: was?.billItemId?.takeIf { same && !batchCleared },
         creditPrice = product?.creditPrice, cashPrice = product?.salePrice, productUnit = product?.defaultUnit,
         rateEdited = rateTyped,
         crop = was?.crop, pest = was?.pest, dose = was?.dose

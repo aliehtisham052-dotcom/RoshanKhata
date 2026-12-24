@@ -150,7 +150,7 @@ fun CounterSaleScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = {
                         val q = query.trim()
-                        val exact = products.firstOrNull { it.barcode == q }
+                        val exact = CounterDraft.byCode(products, q)
                         // A weighing scale's label (21 Oct 2026): the item and its weight in one code.
                         val weighed = if (exact == null) ScaleCode.line(q, scaleRule, products) { draft.unitRate(it) } else null
                         when {
@@ -198,7 +198,7 @@ fun CounterSaleScreen(
             }
             if (grid) {
                 ItemGrid(
-                    products, onHand, onTicket = { id -> draft.lines.filter { it.productId == id }.sumOf { it.qtyValue } },
+                    products, onHand, onTicket = { id -> draft.lines.filter { it.productId == id }.sumOf { it.baseQty } },
                     hasParty = draft.hasParty, onPick = { ring(it) }, modifier = Modifier.fillMaxWidth().weight(1f)
                 )
             } else if (draft.lines.isEmpty()) {
@@ -308,7 +308,7 @@ fun CounterSaleScreen(
                 val rule = draft.loyalty
                 if (draft.hasParty && rule != null) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(word(W.loyalty_points, Calc.trim(draft.pointsBalance), Format.money(rule.value(draft.pointsBalance))), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
+                        Text(word(W.loyalty_points, Calc.trim(draft.pointsBalance), Format.moneyLtr(rule.value(draft.pointsBalance))), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
                         FilterChip(selected = draft.pointsUsed > 0.0, onClick = { draft.usePoints(draft.pointsUsed <= 0.0) }, enabled = draft.pointsUsed > 0.0 || draft.pointsMax > 0.0,
                             label = { Text(word(W.loyalty_use), fontSize = 12.sp) })
                     }
@@ -321,7 +321,7 @@ fun CounterSaleScreen(
                 FigureColumns { Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Figure(word(W.pos_subtotal), Format.money(draft.totals.subtotal))
                     if (draft.handDiscount > 0.0) Figure(word(W.pos_discount), "−" + Format.money(draft.handDiscount))
-                    if (draft.pointsValue > 0.0) Figure(word(W.loyalty_used, Calc.trim(draft.pointsUsed), Format.moneyLtr(draft.pointsValue)), "−" + Format.money(draft.pointsValue))
+                    if (draft.pointsValue > 0.0) Figure(word(W.loyalty_used, Calc.trim(draft.pointsSpent), Format.moneyLtr(draft.pointsValue)), "−" + Format.money(draft.pointsValue))
                     if (draft.totals.tax > 0.0) Figure(word(W.pos_tax_total), Format.money(draft.totals.tax))
                     if (draft.totals.taxIncluded > 0.0) Figure(word(W.pos_tax_included), Format.money(draft.totals.taxIncluded))
                     // Settled to whole rupees, as on the computer (23 Oct 2026, the review): the paisa no drawer holds.

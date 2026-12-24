@@ -95,6 +95,20 @@ object EntrySignatures {
         java.nio.file.Files.move(f.toPath(), to.toPath())
     }
 
+    /**
+     * [block], a permanent delete, then the signatures of the entries it took out of the book (23 Dec 2026, R6b-43, BC-3425):
+     * his entries, bill photos and face went and his signature stayed on the disk. One that had no entry before is left.
+     */
+    suspend fun <T> purging(dao: com.innovation313.roshankhata.data.KhataDao, home: File, businessId: Long, block: suspend () -> T): T {
+        val signed = kept(home, businessId)
+        if (signed.isEmpty()) return block()
+        val had = dao.entryUids().mapTo(HashSet()) { it.id }
+        val result = block()
+        val left = runCatching { dao.entryUids().mapTo(HashSet()) { it.id } }.getOrNull() ?: return result
+        for ((id, f) in signed) if (id in had && id !in left) f.delete()
+        return result
+    }
+
     fun delete(home: File, businessId: Long, entryId: Long) { file(home, businessId, entryId).delete() }
 
     /**

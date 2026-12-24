@@ -104,6 +104,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         p.window()?.let { (s, e) -> from = s; till = e }
         period = p
     }
+    OnNewDay { if (period != ReportWindow.CUSTOM) choose(period) }
     val shown = (load as? LoadState.Ready)?.value
     // Only the asked window's own rows go on paper.
     val current = load.answers(asked)?.takeIf { !it.rows.isEmpty }
@@ -120,7 +121,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     ).dotted()
     fun buySub(p: PurchaseRegisterRow) = listOfNotNull(
         // A row for a whole bill, a difference or goods sent back counts no goods of its own: no "1 @ …".
-        p.itemName, Format.qty(p.quantity, p.unit).takeIf { !p.isSum(sumWords) }, p.rate?.takeIf { !p.isSum(sumWords) }?.let { "@ " + Format.money(it) },
+        p.itemName, Format.qty(p.quantity, p.unit).takeIf { !p.isSum(sumWords) }, p.rate?.takeIf { !p.isSum(sumWords) }?.let { "@ " + Format.moneyLtr(it) },
         p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
         p.expiryDate?.let { words.text(W.pdf_reg_expiry, DateWords.formatter("d MMM yyyy").format(Date(it))) },
         p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, Format.ltr(it)) }
@@ -172,8 +173,8 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
             ListBox(modifier = Modifier.fillMaxSize()) {
                 item(key = "sales") { RegHeading(word(W.pdf_reg_section_sales), word(W.pdf_reg_col_customer)) }
                 if (sales.isEmpty()) item(key = "no-sales") { RegNote(word(W.pdf_reg_no_sales)) }
-                items(sales) { s -> RegLine(rowDay.format(Date(s.date)), s.partyName, saleSub(s), Format.money(s.amount)) }
-                if (sales.isNotEmpty()) item(key = "sales-total") { RegTotal(word(W.pdf_reg_total_sales), Format.money(salesTotal)) }
+                items(sales) { s -> RegLine(rowDay.format(Date(s.date)), s.partyName, saleSub(s), Format.ltr(Format.signedIfNegative(s.amount))) }
+                if (sales.isNotEmpty()) item(key = "sales-total") { RegTotal(word(W.pdf_reg_total_sales), Format.ltr(Format.signedIfNegative(salesTotal))) }
                 item(key = "purchases") { RegHeading(word(W.pdf_reg_section_purchases), word(W.pdf_reg_col_supplier)) }
                 if (purchases.isEmpty()) item(key = "no-purchases") { RegNote(word(W.pdf_reg_no_purchases)) }
                 items(purchases) { p -> RegLine(rowDay.format(Date(p.date)), p.supplierName, buySub(p), p.lineAmount?.let { Format.ltr(Format.signedIfNegative(it)) }) }

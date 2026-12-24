@@ -65,7 +65,15 @@ object ThermalReceipt {
      * busiest button asked which printer every time, while the drawer opened on
      * the remembered one without asking); the counter's settings change it.
      */
-    class Job(val lines: List<Line>, val cash: Boolean = false, val direct: Boolean = false)
+    class Job(val lines: List<Line>, val cash: Boolean = false, val direct: Boolean = false) {
+        private val drawer = java.util.concurrent.atomic.AtomicBoolean(cash)
+
+        /**
+         * Whether the drawer is still to be opened for this receipt: once, by whichever way takes it first, and never without
+         * cash. A box dismissed twice before it was off the screen (Esc and a click) opened it twice (24 Dec 2026, BC-3314).
+         */
+        fun takeDrawer(): Boolean = drawer.getAndSet(false)
+    }
 
     /**
      * This computer's receipt printer (21 Oct 2026, kept in app.properties —

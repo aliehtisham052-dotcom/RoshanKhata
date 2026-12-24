@@ -59,7 +59,7 @@ object TypeToConfirm {
     /**
      * [instructionRes] is a sentence with one %1$s for [word] ("Type %1$s to erase everything").
      * [confirm] runs when the owner presses the destructive button, which is disabled at once; the dialog stays
-     * open until [confirm] dismisses it.
+     * open until [confirm] dismisses it. Work that takes a while is shown with [working] (23 Dec 2026, R5a-01).
      */
     fun show(
         activity: Activity,
@@ -114,7 +114,7 @@ object TypeToConfirm {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                 override fun afterTextChanged(s: Editable?) {
-                    positive.isEnabled = matches(s?.toString())
+                    positive.isEnabled = et.isEnabled && matches(s?.toString())
                 }
             })
         }
@@ -128,5 +128,17 @@ object TypeToConfirm {
         // Opened to be filled in: the cursor is in the box and the keyboard is up.
         FormFocus.focusFirstEmpty(listOf(et), true, dialog.window)
         return dialog
+    }
+
+    /**
+     * The work has begun and cannot be called back: the box, both buttons, Back and a tap beside it are locked, and the red button says
+     * [saying]. Cancel stayed live while a shop's sharing was taken back (up to 20 s); the owner pressed it, and the shop went all the same.
+     */
+    fun working(dialog: AlertDialog, saying: Int) {
+        val et: EditText = dialog.findViewById(R.id.etConfirmWord) ?: return
+        et.isEnabled = false
+        dialog.setCancelable(false)
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE)?.isEnabled = false
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.apply { setText(saying); isEnabled = false }
     }
 }

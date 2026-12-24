@@ -7,8 +7,8 @@ import com.innovation313.roshankhata.data.Money
 
 /** The colour for [Format.signedTotal] on a dark header. Green up, red down, plain at zero. */
 fun Format.signedTotalColourOnDark(value: Double): Int = when {
-    value > 0 -> R.color.bal_i_owe_on_dark
-    value < 0 -> R.color.bal_owed_to_me_on_dark
+    Money.isPositive(value) -> R.color.bal_i_owe_on_dark
+    Money.isPositive(-value) -> R.color.bal_owed_to_me_on_dark
     else -> R.color.white
 }
 

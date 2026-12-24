@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import com.innovation313.roshankhata.ui.dotted
+import com.innovation313.roshankhata.ui.SchemeSlabs
 
 /**
  * C1 (2 Oct): company schemes. Each card reads its purchases from the
@@ -139,11 +140,11 @@ class SchemesActivity : BaseActivity() {
     }
 
     private fun amountText(s: Scheme, value: Double): String =
-        if (s.measure == SchemeMath.BY_VALUE) Format.money(value) else Format.qty(value, s.unit)
+        if (s.measure == SchemeMath.BY_VALUE) Format.moneyLtr(value) else Format.qty(value, s.unit)
 
     private fun rewardText(s: Scheme, slab: SchemeMath.Slab): String = when (s.rewardKind) {
         SchemeMath.PERCENT -> getString(R.string.scheme_reward_pct_value, Format.plain(slab.reward))
-        SchemeMath.AMOUNT -> Format.money(slab.reward)
+        SchemeMath.AMOUNT -> Format.moneyLtr(slab.reward)
         else -> getString(R.string.scheme_reward_units_value, Format.plain(slab.reward))
     }
 
@@ -441,9 +442,9 @@ class SchemesActivity : BaseActivity() {
                             }
                             // Half a level, or a percentage above 100: said on its own box (BC-1873).
                             fault != null -> {
-                                val box = if (fault.why == com.innovation313.roshankhata.ui.SchemeSlabs.Why.TARGET_MISSING) targets[fault.level] else rewards[fault.level]
+                                val box = if (fault.why == SchemeSlabs.Why.TARGET_MISSING || fault.why == SchemeSlabs.Why.SAME_TARGET) targets[fault.level] else rewards[fault.level]
                                 box.error = getString(
-                                    if (fault.why == com.innovation313.roshankhata.ui.SchemeSlabs.Why.PERCENT_OVER_100) R.string.percent_over_100 else R.string.fill_both_or_clear
+                                    when (fault.why) { SchemeSlabs.Why.PERCENT_OVER_100 -> R.string.percent_over_100; SchemeSlabs.Why.SAME_TARGET -> R.string.scheme_same_target; else -> R.string.fill_both_or_clear }
                                 )
                                 box.requestFocus()
                             }

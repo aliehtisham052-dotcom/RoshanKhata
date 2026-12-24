@@ -69,13 +69,13 @@ fun CashFlowPane(dao: KhataDao, reload: Int) {
         // The first week that runs short, on red; none, on green.
         val short = o.gapWeek != null
         Text(
-            o.gapWeek?.let { word(W.cf_gap, DateWords.format("d MMM", it.from), Format.money(o.gap)) } ?: word(W.cf_no_gap),
+            o.gapWeek?.let { word(W.cf_gap, DateWords.format("d MMM", it.from), Format.moneyLtr(o.gap)) } ?: word(W.cf_no_gap),
             Modifier.fillMaxWidth().background(if (short) Look.getTint else Look.accentTint, Look.card).padding(horizontal = 16.dp, vertical = 12.dp),
             color = if (short) c.owedToMe else Look.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
         )
         ListCard(Modifier.fillMaxWidth()) {
             o.weeks.forEach { w ->
-                val spanDays = ((w.to - w.from) / (24L * 60 * 60 * 1000)).toInt()
+                val spanDays = (com.innovation313.roshankhata.data.DayMath.dayNumber(w.to) - com.innovation313.roshankhata.data.DayMath.dayNumber(w.from)).toInt() // by the calendar: a week the clocks change in is 7 days (R6b-49)
                 WeekRow(
                     word(W.cf_week, DateWords.format("d MMM", w.from), DateWords.format("d MMM", w.to - 1)),
                     // The last week is short when the period is not a whole number of weeks (30 days: 2 days left over).

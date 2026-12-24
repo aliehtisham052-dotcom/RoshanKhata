@@ -230,7 +230,7 @@ leaves an **audit row** with the signed-in name.
   khata "I gave" with the goods as entry_items (stock and statements see it
   as any sale) and an "I got" per payment (cash/bank/cheque/online — a
   split is several); a walk-in's payments are cashbook income with their
-  method, and its lines are counted in stock by `walkInSoldPerProduct`
+  method, and its lines are counted in stock by `walkInSoldPerProductUnit`
   (`Stock.of` is the one call every stock figure makes). `postSale`
   recomputes totals, runs `SaleMath.check` again and writes it all in one
   transaction; `voidSale` bins exactly the rows the sale remembers.

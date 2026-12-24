@@ -104,7 +104,7 @@ fun reportRows(r: SalesReport, view: ReportView): Pair<List<String>, List<List<S
         ReportView.PROFIT -> listOf("", "") to listOfNotNull(
             listOf(word(W.srep_revenue), Format.money(r.revenue)),
             listOf(word(W.srep_returns), "−" + Format.money(r.returnsTotal)),
-            listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.money(r.costKnownRevenue)) + ")", "−" + Format.money(r.cost)),
+            listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.moneyLtr(r.costKnownRevenue)) + ")", r.costOrNull?.let { "−" + Format.money(it) } ?: "–"),
             // What rounding the tickets took or gave: without this line the three above do not make the gross (BC-2902).
             if (Money.isZero(r.rounding)) null else listOf(word(W.pos_round_off), Format.signedIfNegative(r.rounding)),
             listOf(word(W.srep_gross), r.grossOrNull?.let { Format.signedIfNegative(it) } ?: "–"),
@@ -142,7 +142,8 @@ fun reportCells(r: SalesReport, view: ReportView): Pair<List<String>, List<List<
         ReportView.PROFIT -> listOf(word(W.srep_profit), word(W.amount)) to listOfNotNull(
             listOf(word(W.srep_revenue), plain(r.revenue)),
             listOf(word(W.srep_returns), plain(-r.returnsTotal)),
-            listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.money(r.costKnownRevenue)) + ")", plain(-r.cost)),
+            // The file holds the figure without the screen's direction marks.
+            listOf(word(W.srep_cost) + " (" + Format.money(r.costKnownRevenue).let { word(W.srep_cost_known, it) } + ")", r.costOrNull?.let { plain(-it) }.orEmpty()),
             if (Money.isZero(r.rounding)) null else listOf(word(W.pos_round_off), plain(r.rounding)),
             listOf(word(W.srep_gross), r.grossOrNull?.let { plain(it) }.orEmpty()),
             listOf(word(W.srep_expenses), plain(-r.expenses)),
@@ -301,13 +302,13 @@ fun SalesChart(bars: List<SalesReport.Bar>, modifier: Modifier = Modifier, heigh
     val best = bars.maxByOrNull { it.revenue }
     val spoken = listOfNotNull(
         word(W.srep_chart),
-        if (best != null && top > 0.0) word(W.srep_chart_top, Format.money(top)) + " (" + best.label + ")" else null,
+        if (best != null && top > 0.0) word(W.srep_chart_top, Format.moneyLtr(top)) + " (" + best.label + ")" else null,
         if (bars.size > 1) bars.first().label + " – " + bars.last().label else null
     ).joinToString(". ")
     Column(modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(word(W.srep_chart), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            if (top > 0.0) Text(word(W.srep_chart_top, Format.money(top)), color = c.textMuted, fontSize = 12.sp)
+            if (top > 0.0) Text(word(W.srep_chart_top, Format.moneyLtr(top)), color = c.textMuted, fontSize = 12.sp)
         }
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(height)) {
             val n = bars.size

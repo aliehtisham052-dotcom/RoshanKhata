@@ -290,6 +290,7 @@
 
                 <AutoCompleteTextView
                     android:id="@+id/etEditItemName"
+                    android:maxLength="200"
                     style="@style/ProfileFieldInput"
                     android:completionThreshold="1"
                     android:dropDownVerticalOffset="4dp"
@@ -337,6 +338,7 @@
 
                     <AutoCompleteTextView
                         android:id="@+id/etEditUnit"
+                        android:maxLength="60"
                         style="@style/ProfileFieldInput"
                         android:completionThreshold="1"
                         android:dropDownVerticalOffset="4dp"

@@ -367,7 +367,7 @@ object BookSeals {
      * How the seals before one stand: [seals] read back along its prevDigest links, and whether each recomputed to its
      * own digest and was the one the next pointed at ([intact]). It goes back as far as the seals go.
      */
-    class Chain(val seals: Int, val intact: Boolean)
+    data class Chain(val seals: Int, val intact: Boolean)
 
     /** Where one entry stands. */
     sealed class Proof {
@@ -440,7 +440,9 @@ object BookSeals {
         var count = 0
         while (true) {
             val page = dao.sealsBefore(before, WITH_LEAVES_PAGE)
-            if (page.isEmpty()) return Chain(count, true)
+            // The seal named before this one is not in the book: its row was taken out (23 Dec 2026, BC-3208). Nothing the app
+            // does removes a seal and every backup carries them all, so a gap is a break; it was called whole.
+            if (page.isEmpty()) return Chain(count, false)
             for (s in page) {
                 count++
                 if (s.digest != expect || versionOf(s) == null) return Chain(count, false)

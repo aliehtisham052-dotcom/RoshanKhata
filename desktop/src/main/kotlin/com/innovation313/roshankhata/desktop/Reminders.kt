@@ -48,13 +48,17 @@ object Reminders {
     /** What a click on the tray does now: the last automation's page (null: nothing). */
     @Volatile private var onClick: (() -> Unit)? = null
 
-    /** A Windows notification [title] / [text]; a click on it runs [open] (the automations' page), if given. */
-    fun show(appName: String, title: String, text: String, open: (() -> Unit)? = null) {
-        val t = icon(appName) ?: return
+    /**
+     * A Windows notification [title] / [text]; a click on it runs [open] (the automations' page), if given. False when
+     * there is no icon to show it from: nobody saw it, and it is not to be marked as said (23 Dec 2026, BC-3214).
+     */
+    fun show(appName: String, title: String, text: String, open: (() -> Unit)? = null): Boolean {
+        val t = icon(appName) ?: return false
         // Each notice's own click, none for one that names no page (3 Nov 2026 audit, M19): the daily notice took
         // whichever automation's page came last.
         onClick = open
         java.awt.EventQueue.invokeLater { runCatching { t.displayMessage(title, text, TrayIcon.MessageType.INFO) } }
+        return true
     }
 
     /** A shop switch: the notices said were the other shop's, and a click no longer opens its page (M19). */
@@ -75,8 +79,7 @@ object Reminders {
         if (prefs.remindedDay(businessId) == day || !SystemTray.isSupported()) return
         val appName = words.text(W.app_name)
         val (title, text) = dailyNotice(words, trayRows(alerts, prefs.hasPin()), lastBackupAt) ?: return
-        show(appName, title, text, open)
-        prefs.setRemindedDay(day, businessId)
+        if (show(appName, title, text, open)) prefs.setRemindedDay(day, businessId)
     }
 
     /** The bell's rows as the tray says them: their titles (no name is in one); with App Lock on, not the cash gap, whose title is an amount (H3-07). */

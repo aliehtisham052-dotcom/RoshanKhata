@@ -272,15 +272,31 @@ object Snapshots {
         }
     }
 
+    /** The copy [rebuildMissingBook] would try first, with the rows it holds; null when none can be opened. */
+    @androidx.annotation.WorkerThread
+    internal fun bestCopy(context: Context): Pair<Snapshot, Long>? =
+        DeviceClock.rebuildOrder(list(context), dayName(java.util.Date()), { dayName(java.util.Date(it.takenOn)) }) { newestEntryOf(it.file) }
+            .firstNotNullOfOrNull { s -> if (canOpen(userVersionOf(s.file))) ledgerRows(s.file)?.let { s to it } else null }
+
+    /** The owner's own rows in the book file [file] ([MovedBook.LEDGER]), read-only; null: unreadable, or no ledger in it. */
+    internal fun ledgerRows(file: File): Long? = try {
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR).use { db ->
+            fun one(sql: String, args: Array<String>? = null) = db.rawQuery(sql, args).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+            val there = MovedBook.LEDGER.filter { one(MovedBook.HAS_TABLE, arrayOf(it)) > 0L }
+            if (there.isEmpty()) null else there.sumOf { one("SELECT COUNT(*) FROM `$it`") }
+        }
+    } catch (_: Exception) { null }
+
     /**
      * A damaged book was moved aside and [live] is not there (8 Nov 2026 review, C3, [BookRecovery]): the
      * newest copy that folds whole and passes its check is put in its place. Null when no copy is usable.
      * Disk work (whole copies folded and renamed): meant for a worker thread — it runs inside KhataDatabase.get's
      * rebuild, which a screen on the main thread waits for through KhataDatabase.opened (the C2 follow-up). Marked
      * 3 Dec 2026 (BC-630) because it reads [list]; nothing in it changed.
+     * [onReady]: told the copy just before it takes the book's name, so a phone that dies there still knows (BC-1574).
      */
     @androidx.annotation.WorkerThread
-    fun rebuildMissingBook(context: Context, live: File): Snapshot? {
+    fun rebuildMissingBook(context: Context, live: File, onReady: (Snapshot) -> Unit = {}): Snapshot? {
         // A copy dated after today was made while the clock ran ahead, or the clock is behind now (22 Dec 2026, H3-01): the
         // day in its name says nothing, so those come after the others, by the newest entry each one holds.
         val ordered = DeviceClock.rebuildOrder(list(context), dayName(java.util.Date()), { dayName(java.util.Date(it.takenOn)) }) { newestEntryOf(it.file) }
@@ -292,6 +308,7 @@ object Snapshots {
             if (!foldedCopy(snap.file, tmp)) continue
             // No log or hot journal of the book that was moved aside may meet the new one (L2: a "-journal" too).
             for (side in SnapshotSwap.LOGS + "-shm") File(live.parentFile, live.name + side).delete()
+            onReady(snap)
             if (tmp.renameTo(live)) { syncDir(live.parentFile); return snap }
             tmp.delete()
         }

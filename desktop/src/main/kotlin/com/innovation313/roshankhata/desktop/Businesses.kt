@@ -237,6 +237,8 @@ class Businesses(private val home: File) {
         // Everything else that is this business's by its number.
         val sameName = { f: File -> f.name.startsWith(db.name + ".corrupt-") || f.name.startsWith(db.name + ".recovering") }
         home.listFiles()?.filter(sameName)?.forEach { it.delete() }
+        // A bill set aside at an opening and never answered: the customer's name and prices stood on the disk (R6a-49).
+        CounterJournal.of(home, id).forgetAsides()
         // Each with the copy a save keeps beside it ([FileReplace]) and one a power cut left half written.
         listOf(settingsFile(id), File(home, "card_b$id.properties"), File(home, "poster_b$id.properties"),
             File(home, "reminders_b$id.properties"), aliasFile(id), CounterJournal.fileOf(home, id))
@@ -502,7 +504,7 @@ fun BusinessesDialog(
                             // Which way that shop's net runs, in that shop's own sign (25 Oct 2026, the audit;
                             // the phone's rule of 23 Oct): it printed unsigned, in the open shop's currency.
                             word(com.innovation313.roshankhata.screens.balanceSideWord(summary.netBalance)) + " " +
-                                Format.money(summary.netBalance, ownSign)),
+                                Format.moneyLtr(summary.netBalance, ownSign)),
                         color = c.ink, fontSize = 14.sp
                     )
                     else unreadable?.let { Text(it, color = c.owedToMe, fontSize = 14.sp) }

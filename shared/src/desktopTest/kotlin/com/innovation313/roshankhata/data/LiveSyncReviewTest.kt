@@ -107,14 +107,12 @@ class LiveSyncReviewTest {
 
     @Test
     fun `one change the book cannot take is kept aside and the rest goes on`() = runBlocking {
-        val dap = phone.khataDao().insertProduct(Product(name = "DAP", nameKey = ProductName.key("DAP"), normalisedName = ProductName.normalised("DAP")))
         round()
-        // The computer makes "DAP 50kg" while the phone renames its DAP to the same name.
-        pc.khataDao().insertProduct(Product(name = "DAP 50kg", nameKey = ProductName.key("DAP 50kg"), normalisedName = ProductName.normalised("DAP 50kg")))
-        val mine = phone.khataDao().allProductsForBackup().single { it.id == dap }
-        phone.khataDao().updateProduct(mine.copy(name = "DAP 50kg", nameKey = ProductName.key("DAP 50kg"), normalisedName = ProductName.normalised("DAP 50kg")))
+        // A table this version does not know. (A product renamed to a name made here meanwhile was the example until
+        // 23 Dec 2026; that one is written now, [SameNameTwoWaysSyncTest].)
         phone.khataDao().insertParty(Party(name = "Ali"))
-        val p = LiveSync.export(phoneSql, peerOf(phoneSql, pcId.device).sent)
+        val sent = LiveSync.export(phoneSql, peerOf(phoneSql, pcId.device).sent)
+        val p = sent.copy(changes = listOf(LiveSync.Change("tomorrows_table", "u1", "U", org.json.JSONObject().put("uid", "u1"), sent.to)) + sent.changes)
         val r = LiveSync.applyFrom(pcSql, p, theirAck = peerOf(phoneSql, pcId.device).recv)
         // Not the end of the conversation: Ali came, the clash waits aside, and the pointer moved on.
         assertTrue("$r", r is LiveSync.Applied.Done)
@@ -133,7 +131,7 @@ class LiveSyncReviewTest {
         val dayOn = System.currentTimeMillis() + LiveSync.HELD_GIVE_UP_MS + 60_000L
         assertTrue(LiveSync.applyFrom(pcSql, later, theirAck = 0, now = dayOn) is LiveSync.Applied.Done)
         assertEquals(0, LiveSync.state(pcSql).held)
-        assertEquals(listOf("products"), LiveSync.conflicts(pcSql).map { it.table })
+        assertEquals(listOf("tomorrows_table"), LiveSync.conflicts(pcSql).map { it.table })
     }
 
     @Test

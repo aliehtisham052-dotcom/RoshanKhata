@@ -119,7 +119,7 @@ class AnrImagesOffMainTest {
         val screen = read("BusinessSettingsActivity.kt")
         for ((fn, call, said) in listOf(
             Triple("saveLogo", "saveLogo", "Toast.makeText"), Triple("saveSignature", "saveSignature", "Toast.makeText"),
-            Triple("saveStamp", "saveStamp", "Toast.makeText"), Triple("saveQr", "saveQr", "if (!ok)")
+            Triple("saveStamp", "saveStamp", "Toast.makeText")
         )) {
             val b = body(screen, fn)
             val async = b.indexOf("AppScope.async { BusinessProfile.$call(app, uri).also { forgetCrop(app, uri) } }.await()")
@@ -127,6 +127,9 @@ class AnrImagesOffMainTest {
             assertTrue("$fn speaks only after the write", b.indexOf(said) > async)
             assertFalse("$fn no longer on the screen's IO", b.contains("withContext(Dispatchers.IO)"))
         }
+        // The payment code is kept only after "Yes, it is mine" (BC-3365), on AppScope like the others.
+        val qr = body(screen, "keepQr")
+        assertTrue(qr.indexOf("AppScope.async {") in 0 until qr.indexOf("BusinessProfile.saveQr(app, uri)") && qr.indexOf("}.await()") < qr.indexOf("Toast.makeText"))
         // Every remove and the rename of a made logo: inside AppScope work, never on the click's thread.
         val calls = Regex("""BusinessProfile\.(remove(Qr|Signature|Stamp|Logo)|save(Qr|Signature|Stamp|Logo)|load(Qr|Signature|Stamp|Logo))\(|LogoRename\.apply\(""")
         val found = calls.findAll(screen).toList()
@@ -134,7 +137,7 @@ class AnrImagesOffMainTest {
         for (m in found) {
             assertTrue("${m.value} at ${m.range.first} runs off the main thread", isOffMain(screen, m.range.first))
         }
-        assertEquals("removes on AppScope", 5, Regex("""AppScope\.async \{ BusinessProfile\.remove(Qr|Signature|Stamp|Logo)\(app\) \}\.await\(\)""").findAll(screen).count())
+        assertEquals("removes on AppScope", 4, Regex("""AppScope\.async \{\s*BusinessProfile\.remove(Qr|Signature|Stamp|Logo)\(app\)""").findAll(screen).count())
         assertTrue(screen.contains("AppScope.async { LogoRename.apply(screen, newName) }.await()"))
         // The crop's cache copy is removed only when it is the crop's own (cache folder, crop_ name).
         val forget = body(screen, "forgetCrop")
