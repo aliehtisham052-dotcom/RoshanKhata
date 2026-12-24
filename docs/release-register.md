@@ -132,7 +132,7 @@ When a version in a build file changes, its line here changes in the same commit
 
 ## 6. Open bug classes
 
-`python3 scripts/check_bug_classes.py` counts them on every push. On 23 Dec 2026: 1412 classes in the register, **26 open**
+`python3 scripts/check_bug_classes.py` counts them on every push. On 23 Dec 2026: 1412 classes in the register, **25 open** (BC-1128 decided 24 Dec)
 (hudhud 20, money 1, release 2, backup 1, build 1, sync 1). Before a final APK the owner is told this count and these names.
 
 | Id | Area | What | Waits for |
@@ -146,7 +146,6 @@ When a version in a build file changes, its line here changes in the same commit
 | BC-1124 | hudhud | 'Which entry changed' read as the how-to page (Roman Urdu) | model bakeoff |
 | BC-1126 | hudhud | Credit room left read as a list of names (Sindhi) | model bakeoff |
 | BC-1127 | hudhud | Purchase invoices read as sales invoices (Arabic) | model bakeoff |
-| BC-1128 | hudhud | 'Late payment': which side is asked back (Bangla) | owner |
 | BC-1129 | hudhud | The owner's name read as the assistant's (Farsi) | model bakeoff |
 | BC-1130 | hudhud | 'When does he pay' read as the last payment (Arabic) | model bakeoff |
 | BC-1131 | hudhud | A privacy question read as the shop's details (Indonesian) | model bakeoff |

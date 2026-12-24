@@ -20,7 +20,8 @@ import org.junit.Test
  * - BC-324  a phone or identity number is never an amount.
  * - BC-325  a document's own number (invoice, bill, receipt, "no", "#", RK-000013) is never an amount.
  * - BC-318  a bare loan ("Kitna qarz baqi hai") asks the side first (D15), never answers one.
- * - BC-319  whose payment or money is pending or late, nobody's side said ("Kis ki payment late ho gayi"), asks the side first (D15).
+ * - BC-319  whose payment or money is pending, nobody's side said ("Kis ki raqam baqi hai"), asks the side first (D15); late is who has not
+ *           paid since 24 Dec 2026 (BC-1128).
  * - BC-336  Arabic's "we / I pay, settle, owe" (ندفع, نسدد, أدفع, ندين) is the shop's to give by rule, not by "علينا" or the sense alone.
  *
  * Names and numbers are invented (lesson 80): the phone numbers are the annotation guide's own. Sindhi, Bengali, Farsi and Arabic
@@ -293,17 +294,22 @@ class HudhudMoneyFirstTest {
     )
 
     private val whosePending = listOf(
-        "ur-Latn" to "Kis ki payment late ho gayi",
         "ur-Latn" to "Kis ka maal ka paisa baqi hai",
         "ur-Latn" to "Kis ki raqam baqi hai",
+        "en" to "whose payment is pending",
+        // native read
+        "bn" to "কার পেমেন্ট বাকি আছে"
+    )
+
+    /** Whose payment is LATE: those he is to get from, never asked (BC-1128, the owner's word of 24 Dec 2026; asked by D15 until then). */
+    private val whoseLate = listOf(
+        "ur-Latn" to "Kis ki payment late ho gayi",
         "ur" to "کس کی پیمنٹ لیٹ ہو گئی",
         "hi" to "किसकी पेमेंट लेट हो गई",
         "en" to "whose payment is late",
-        "en" to "whose payment is pending",
         "in" to "pembayaran siapa yang terlambat",
         // native read
         "sd" to "ڪنهن جي پيمينٽ دير سان آهي",
-        "bn" to "কার পেমেন্ট বাকি আছে",
         "ar" to "دفعة من متأخرة",
         "fa" to "پرداخت چه کسی دیر شده"
     )
@@ -318,8 +324,8 @@ class HudhudMoneyFirstTest {
             assertTrue("[$lang] $said offers the shop's to get",
                 Ask.Figure(Kind.TO_GET) in sides || Ask.Figure(Kind.NOT_PAID) in sides)
         }
-        // Late is asked as who has not paid against what the shop owes.
-        assertEquals(listOf(Ask.Figure(Kind.NOT_PAID), Ask.Figure(Kind.TO_GIVE)), (read("ur-Latn", "Kis ki payment late ho gayi") as Ask.DidYouMean).options)
+        // Whose payment is late is not asked (BC-1128): who has not paid.
+        for ((lang, s) in whoseLate) assertEquals("[$lang] $s", Ask.Figure(Kind.NOT_PAID), read(lang, s))
         assertEquals(listOf(Ask.Figure(Kind.TO_GET), Ask.Figure(Kind.TO_GIVE)), (read("ur-Latn", "Kitna qarz baqi hai") as Ask.DidYouMean).options)
     }
 
@@ -353,7 +359,7 @@ class HudhudMoneyFirstTest {
     }
 
     @Test fun `the side-unsure guard alone`() {
-        for ((_, s) in bareLoan + whosePending) assertTrue(s, VoiceQuestion.sideUnsure(s))
+        for ((_, s) in bareLoan + whosePending + whoseLate) assertTrue(s, VoiceQuestion.sideUnsure(s))
         for (s in listOf("Mera qarz kitna hai", "Kaun si payment late ho gayi hai", "kis ka paisa phansa hua hai", "kitna udhaar baqi hai",
             "Kis supplier ko payment late ho gayi", "qarz e hasna kitna hai", "Kis ki raqam deni hai", "sab se zyada kis ka baqi hai",
             "logon par mera kitna qarz hai", "Kis ka udhaar bohat dair se baqi hai", "kitne customers ka qarz baqi hai"))

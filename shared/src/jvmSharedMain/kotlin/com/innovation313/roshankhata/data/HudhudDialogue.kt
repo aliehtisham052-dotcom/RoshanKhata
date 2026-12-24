@@ -52,7 +52,9 @@ object HudhudDialogue {
          */
         val toldReadOnly: Boolean = false,
         /** The last thing he told, a detour too (a meaning, a help page): what "explain it more" is about (BC-2680, [HudhudExplain.of]). */
-        val told: Hudhud.Ask? = null
+        val told: Hudhud.Ask? = null,
+        /** The figure of the last answer as its card wrote it (R8a-18): "same answer" is said only when it is the same. In memory only. */
+        val figure: String? = null
     ) {
         /** The customers or suppliers the talk is about. */
         val person: List<Long>? get() = about?.let { peopleOf(it) }
