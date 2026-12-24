@@ -1,0 +1,9 @@
+*.CountDigitsTest
+*.HudhudGoldenAnswersTest
+*.HudhudParityTest
+*.HudhudSettingsSheetTest
+*.MoneyShownWholeTest
+*.RecycleBinKeepAccountsSourceTest
+*.ReviewR5aSourceTest
+*.SnapshotRestoreLockTest
+*.XmlWordsVsAndroidTest

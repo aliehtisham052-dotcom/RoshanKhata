@@ -174,11 +174,11 @@ ask: Help(key=intro_plans)
 === Help(key=intro_followup)
 mood: CALM
 label: Follow-up
-line: Every day it lists whom to ask for money, oldest first. One tap sends a polite WhatsApp reminder.
+line: Every day it lists whom to ask for money, promises that have come due first, then late payers. One tap sends a polite WhatsApp reminder.
 open: FollowUpActivity
-spoken: Every day it lists whom to ask for money, oldest first. One tap sends a polite WhatsApp reminder.
-speech: Every day it lists whom to ask for money, oldest first. One tap sends a polite WhatsApp reminder.
-speechHidden: Every day it lists whom to ask for money, oldest first. One tap sends a polite WhatsApp reminder.
+spoken: Every day it lists whom to ask for money, promises that have come due first, then late payers. One tap sends a polite WhatsApp reminder.
+speech: Every day it lists whom to ask for money, promises that have come due first, then late payers. One tap sends a polite WhatsApp reminder.
+speechHidden: Every day it lists whom to ask for money, promises that have come due first, then late payers. One tap sends a polite WhatsApp reminder.
 ask: Help(key=intro_followup)
 
 === Help(key=intro_backup)
@@ -266,11 +266,11 @@ ask: Help(key=screen_insights)
 === Help(key=screen_card)
 mood: CALM
 label: Business Card
-line: Make a shareable card for your shop in seconds, in three styles.
+line: Make a shareable card for your shop in seconds.
 open: BusinessCardActivity
-spoken: Make a shareable card for your shop in seconds, in three styles.
-speech: Make a shareable card for your shop in seconds, in three styles.
-speechHidden: Make a shareable card for your shop in seconds, in three styles.
+spoken: Make a shareable card for your shop in seconds.
+speech: Make a shareable card for your shop in seconds.
+speechHidden: Make a shareable card for your shop in seconds.
 ask: Help(key=screen_card)
 
 === Help(key=screen_calc)
@@ -455,11 +455,11 @@ ask: Help(key=screen_payment_voice)
 === Help(key=screen_viewer)
 mood: CALM
 label: Helper's phone (view only)
-line: More → Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. Take a fresh copy every morning.
+line: More → Helper's phone (view only). The helper's phone only looks at the book; it cannot write in it. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. Take a fresh copy every morning.
 line: On a counter phone, this opens only for the owner, with the PIN.
-spoken: More → Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speech: More, then Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speechHidden: More, then Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+spoken: More → Helper's phone (view only). The helper's phone only looks at the book; it cannot write in it. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speech: More, then Helper's phone (view only). The helper's phone only looks at the book; it cannot write in it. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: More, then Helper's phone (view only). The helper's phone only looks at the book; it cannot write in it. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
 ask: Help(key=screen_viewer)
 
 === Help(key=screen_waris)

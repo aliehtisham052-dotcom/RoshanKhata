@@ -29,7 +29,7 @@
     <string name="coach_title_insights">Sale Insights</string>
     <string name="coach_desc_insights">See what sells, what sits, and where your money is tied up.</string>
     <string name="coach_title_bizcard">Business Card</string>
-    <string name="coach_desc_bizcard">Make a shareable card for your shop in seconds, in three styles.</string>
+    <string name="coach_desc_bizcard">Make a shareable card for your shop in seconds.</string>
     <string name="coach_title_invoice">Invoice</string>
     <string name="coach_desc_invoice">Make professional invoices for your customers — pick from ready designs with your name, stamp and QR.</string>
     <!-- Waris (Heir Access, 4 Nov 2026; the English name since 9 Nov 2026) -->
@@ -163,7 +163,7 @@
     <string name="followup_today">Transacted today</string>
     <string name="followup_empty">No one owes anything right now — all settled.</string>
     <string name="coach_title_followup">Follow-up</string>
-    <string name="coach_desc_followup">Everyone who owes you, oldest debts first — with a one-tap WhatsApp reminder on each.</string>
+    <string name="coach_desc_followup">Everyone who owes you: promises that have come due first, then late payers — with a one-tap WhatsApp reminder on each.</string>
     <string name="coach_title_backup">Backup</string>
     <string name="coach_desc_backup">Save your ledger safely to your own Google Drive.</string>
     <string name="coach_desc_backup_pc">Every day a copy of your ledger is kept on this computer. In Daily copies, choose a second place for it: a USB stick or your Google Drive folder.</string>
@@ -424,7 +424,7 @@
     <string name="app_lock_disabled">App Lock is off.</string>
     <string name="app_lock_turn_on">Turn on App Lock</string>
     <string name="app_lock_turn_off">Turn off App Lock</string>
-    <string name="app_lock_explain">Uses your fingerprint, face, or the screen lock you already have on this phone. Roshan Khata does not store a PIN of its own — Android keeps that safer than we could.</string>
+    <string name="app_lock_explain">Uses your fingerprint, face, or the screen lock you already have on this phone. App Lock has no PIN of its own — Android keeps that safer than we could.</string>
     <string name="screen_privacy">Screen privacy</string>
     <string name="screen_privacy_on">On — screenshots are blocked</string>
     <string name="screen_privacy_off">Off — screenshots work normally</string>
@@ -1583,7 +1583,7 @@
     <string name="sig_take">Take customer\'s signature</string>
     <string name="sig_retake">Change signature</string>
     <string name="sig_title">Sign here</string>
-    <string name="sig_hint">The customer signs with a finger. Kept on this phone and in your backup only.</string>
+    <string name="sig_hint">The customer signs with a finger. Kept on this phone; only a Drive backup with “Include images” on carries it, a backup file never does.</string>
     <string name="sig_hint_pc">The customer signs with the mouse or on a touch screen. Kept on this computer only: the backup file carries no pictures.</string>
     <string name="sig_clear">Clear</string>
     <string name="sig_empty">Please sign first</string>
@@ -2117,7 +2117,7 @@
     <string name="pdf_insp_footer">%1$s \u00B7 Page %2$d</string>
     <string name="pdf_insp_not_backup">This is a register to read and print \u2014 it is NOT a backup.</string>
     <string name="pdf_insp_how_to_read">How to read this: each batch shows what is left of it, by the books.</string>
-    <string name="pdf_insp_how_1">That is what came on its bill, less what was sold from it, came back or was written off.</string>
+    <string name="pdf_insp_how_1">That is what came on its bill, less what was sold from it, sent back to the supplier or written off, plus what customers brought back.</string>
     <string name="pdf_insp_how_2">A sale not tagged to a batch is taken from the batch that expires first, so the batches never add up to more than the shelf. A dash means never recorded.</string>
     <string name="pdf_insp_sum_products">Products on the books</string>
     <string name="pdf_insp_sum_batches">Batches in stock</string>
@@ -2544,7 +2544,7 @@
     <string name="viewer_setup_body">For a helper\'s phone. It shows the owner\'s book but cannot add, change or delete anything. This phone\'s own book, if it has one, is kept safe and comes back when you turn this off.</string>
     <string name="viewer_from_file">Open a file from the owner</string>
     <string name="viewer_from_drive">Use the owner\'s Google Drive</string>
-    <string name="viewer_refused">This is a read-only phone. Only the owner\'s phone can change the book.</string>
+    <string name="viewer_refused">This is a read-only phone. The book is changed on the owner\'s own devices, not here.</string>
     <string name="viewer_shop">Shop: %1$s</string>
     <string name="viewer_data_at">Owner\'s book as of %1$s</string>
     <string name="viewer_data_at_unknown">Owner\'s book (time not known)</string>
@@ -2571,8 +2571,8 @@
     <string name="viewer_send_without_photos">Balances only (small file)</string>
     <string name="viewer_loaded_no_photos">Owner\'s book loaded, but its photos could not be opened. This phone is now read-only.</string>
     <string name="drive_other_phone_title">Another phone backed up this shop</string>
-    <string name="drive_other_phone_body">The backup on Drive was made on %1$s, and not from this phone. If you continue, this phone\'s book replaces it, and anything entered only on the other phone will no longer be in the backup.\n\nOne shop should be written on one phone. If the other phone has the newer entries, cancel and back up from that phone.</string>
-    <string name="drive_other_phone_body_named">The backup on Drive was made from another phone (%1$s) on %2$s. If you continue, this phone\'s book replaces it, and anything entered only on the other phone will no longer be in the backup.\n\nOne shop should be written on one phone. If the other phone has the newer entries, cancel and back up from that phone.</string>
+    <string name="drive_other_phone_body">The backup on Drive was made on %1$s, and not from this phone. If you continue, this phone\'s book replaces it, and anything entered only on the other phone will no longer be in the backup.\n\nUnless live sync joins the two phones, one shop should be written on one phone. If the other phone has the newer entries, cancel and back up from that phone.</string>
+    <string name="drive_other_phone_body_named">The backup on Drive was made from another phone (%1$s) on %2$s. If you continue, this phone\'s book replaces it, and anything entered only on the other phone will no longer be in the backup.\n\nUnless live sync joins the two phones, one shop should be written on one phone. If the other phone has the newer entries, cancel and back up from that phone.</string>
     <string name="drive_other_phone_replace">Keep this phone\'s book</string>
     <string name="notif_backup_other_phone_title">Backup stopped</string>
     <string name="notif_backup_other_phone_body">Another phone backed up this shop last. Open Backup and choose which phone\'s book to keep.</string>
@@ -4334,7 +4334,7 @@
     <string name="live_status_relay_down">Away from the shop’s WiFi, and our internet server did not answer (%1$s). The phone keeps trying; at the shop, WiFi works without it.</string>
     <string name="live_pc_relay_ok">Our internet server: working (last round %1$s).</string>
     <string name="live_pc_relay_down">Our internet server: not answering (%1$s). At the shop, WiFi works without it.</string>
-    <string name="live_pair_other_phone">This book already keeps its ledger with the phone “%1$s”. Replace stops that phone. One book is one phone and one computer: to keep both phones, join this one as a new business.</string>
+    <string name="live_pair_other_phone">This book already keeps its ledger with the phone “%1$s”. Replace stops that phone. To use both phones for one shop, do not replace: here open More → Live sync → Give this book to a phone, and scan that code with the new phone. If it is another shop, join it as a new business.</string>
     <string name="na_sync_conflict">%1$s entries were changed on both devices at once</string>
     <string name="na_sync_conflict_sub">The amount kept may not be the one you meant. See Live sync → What changed.</string>
     <string name="live_status_update_both">The other device runs a newer version of the app (%1$s). Update this one; its changes wait until then.</string>
@@ -4816,8 +4816,8 @@
     <string name="intro_plans_s1">Pick the customer</string>
     <string name="intro_plans_s2">Set the instalments</string>
     <string name="intro_plans_s3">A reminder on the day</string>
-    <string name="intro_followup_body">Every day it lists whom to ask for money, oldest first. One tap sends a polite WhatsApp reminder.</string>
-    <string name="intro_followup_s1">Who owes, oldest first</string>
+    <string name="intro_followup_body">Every day it lists whom to ask for money, promises that have come due first, then late payers. One tap sends a polite WhatsApp reminder.</string>
+    <string name="intro_followup_s1">Who to ask, promises due first</string>
     <string name="intro_followup_s2">Remind on WhatsApp</string>
     <string name="intro_followup_s3">Then the next one</string>
     <string name="intro_backup_body">Your khata lives only on this phone. A backup outside the phone keeps it safe if the phone is lost.</string>
@@ -5297,7 +5297,7 @@
     <string name="hudhud_chat_who_pc">I\'m Hudhud, your shop\'s assistant. I read your khata on this computer and answer in writing.</string>
     <string name="hudhud_chat_bye_pc">Goodbye. Your book stays safe on this computer.</string>
     <string name="hudhud_about_app_pc">Roshan Khata is your shop\'s khata on this computer: credit and payments, cashbook, stock, bills, invoices and reports. No account is needed, and your book leaves the computer only for what you turn on yourself, like a copy in the folder you chose, or sync.</string>
-    <string name="hudhud_about_privacy_pc">Your book stays on this computer, and I work out every answer here. Nothing of your book leaves the computer unless you turn it on yourself — a copy in the folder you chose, or sync.</string>
+    <string name="hudhud_about_privacy_pc">Your book stays on this computer, and I work out every answer here. Nothing of your book leaves the computer unless you turn it on yourself — a copy in the folder you chose, sync or a customer\'s khata link.</string>
     <string name="hudhud_about_languages_pc">I understand all nine languages of the app: English, Urdu, Roman Urdu, Sindhi, Arabic, Farsi, Hindi, Bengali and Indonesian. Write to me in any of them. I answer in the app\'s language.</string>
     <string name="hudhud_page_profile_pc">Click your shop’s name, then Business Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there.</string>
     <string name="hudhud_page_on_phone">This is in the phone app, not on this computer. On the phone:</string>
@@ -5551,7 +5551,7 @@
     <string name="hudhud_page_profile">Tap your shop’s name at the top of Home, then Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there.</string>
     <string name="hudhud_page_greeting">More → Morning greeting. Once a day Hudhud greets you on Home and tells you what needs you today; turn it off or on there. Only on this phone.</string>
     <string name="hudhud_page_duplicates">More → Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review &amp; merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. Check the name and number both; two different people can share one of the two by chance — then tap “Not a duplicate”. The merged-away record goes to the recycle bin, but empty: its ledger has already moved, so restoring it later brings back the name only, not a second copy of the balance.</string>
-    <string name="hudhud_page_viewer">More → Helper\'s phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. Take a fresh copy every morning.</string>
+    <string name="hudhud_page_viewer">More → Helper\'s phone (view only). The helper\'s phone only looks at the book; it cannot write in it. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. Take a fresh copy every morning.</string>
     <string name="hudhud_page_waris">More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313\'s internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. You are told at once and can refuse. Only if you do not refuse within the wait do they get a read-only copy. Whoever holds the card can ask. Give it only to someone you trust.</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="one">%1$d person still has it to return</item>
