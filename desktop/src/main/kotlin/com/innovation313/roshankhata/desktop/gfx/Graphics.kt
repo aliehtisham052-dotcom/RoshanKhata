@@ -348,7 +348,7 @@ object TextDirectionHeuristics {
  * shader or shadow set on it after the layout is built is what is drawn.
  */
 class StaticLayout private constructor(
-    private val text: String,
+    val text: String,
     val paint: TextPaint,
     val width: Int,
     private val alignment: Layout.Alignment,

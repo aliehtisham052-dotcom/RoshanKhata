@@ -126,7 +126,10 @@ class OpenEntryForm(
     val photoPath: String? = null,
     val photoSource: java.io.File? = null,
     val signature: java.awt.image.BufferedImage? = null,
-    val signatureChanged: Boolean = false
+    val signatureChanged: Boolean = false,
+    /** The saved entry and its goods as the form opened with them: what an edit is measured against (EditMerge, BC-3302). */
+    val row: LedgerEntry? = null,
+    val rowItems: List<EntryItem> = emptyList()
 )
 
 /**
@@ -274,7 +277,7 @@ fun EntryEditor(
             return@LaunchedEffect
         }
         delay(300)
-        val p = withContext(Dispatchers.IO) { runCatching { book.productByKey(com.innovation313.roshankhata.data.ProductName.key(typed)) }.getOrNull() }
+        val p = withContext(Dispatchers.IO) { runCatching { book.liveProductByName(typed) }.getOrNull() }
         val options = if (isSale && p != null) withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Fefo.options(book, p) }.getOrDefault(emptyList()) } else emptyList()
         val (cr, ca, any) = if (p == null) Triple(null, null, null) else withContext(Dispatchers.IO) {
             runCatching {
@@ -377,9 +380,12 @@ fun EntryEditor(
     var overReturn by remember { mutableStateOf<Pair<EntryDraft, String>?>(null) }
 
     // Kept to the shop's coin (3 Nov 2026 audit, M08), as the phone keeps it.
-    val amount = Calc.evalAmount(amountText)?.let { com.innovation313.roshankhata.data.LineMath.round(it) }
+    val amount = Calc.evalMoney(amountText)
     fun draft(): EntryDraft? {
         val a = amount ?: return null
+        // Typed and not readable ("5o") is refused by its name; one item alone was saved without it, unsaid (R6a-11, RK-257).
+        val unread = when { qty.isNotBlank() && Calc.evalAmount(qty) == null -> W.quantity_hint; rate.isNotBlank() && Calc.evalAmount(rate) == null -> W.entry_rate_hint; else -> null }
+        if (unread != null) { lineProblem = words.text(W.enter_valid_amount) + " — " + words.text(unread); return null }
         // With a list, the boxes hold a whole item or nothing: half an item is not saved in silence.
         val inBoxes = boxes()
         if (goods.lines.isNotEmpty() && inBoxes != null && !inBoxes.isComplete()) {
@@ -459,7 +465,8 @@ fun EntryEditor(
             method = method, paymentRef = paymentRef, supplierMoney = supplierMoney, cashRate = cashRate, paidNow = paidNow,
             due = due, dueTouched = dueTouched, lines = goods.lines.toList(), pulled = goods.pulled, pulledFrom = goods.editingIndex,
             name = name, qty = qty, unit = unit, rate = rate, autoRate = autoRate, batchId = batchId,
-            photoPath = photoPath, photoSource = photoSource, signature = sig, signatureChanged = sigChanged
+            photoPath = photoPath, photoSource = photoSource, signature = sig, signatureChanged = sigChanged,
+            row = existing, rowItems = existingItems
         )
         androidx.compose.runtime.SideEffect { keep.hold(now) }
     }
@@ -525,9 +532,9 @@ fun EntryEditor(
                             is EntryLines.AmountCheck.More -> Text(word(W.lines_amount_more, Format.moneyLtr(t), Format.moneyLtr(amount), Format.moneyLtr(check.by)), color = c.owedToMe, fontSize = 12.sp)
                             else -> {}
                         }
-                        FluentButton(word(W.lines_total_fill, Format.money(t)), { amountOwn = false; amountText = Calc.trim(t); amountByItems = true }, kind = ButtonKind.SUBTLE)
+                        FluentButton(word(W.lines_total_fill, Format.moneyLtr(t)), { amountOwn = false; amountText = Calc.trim(t); amountByItems = true }, kind = ButtonKind.SUBTLE)
                     }
-                    t > 0.0 && amount == null -> FluentButton(word(W.lines_total_fill, Format.money(t)), { amountOwn = false; amountText = Calc.trim(t); amountByItems = true }, kind = ButtonKind.SUBTLE)
+                    t > 0.0 && amount == null -> FluentButton(word(W.lines_total_fill, Format.moneyLtr(t)), { amountOwn = false; amountText = Calc.trim(t); amountByItems = true }, kind = ButtonKind.SUBTLE)
                 }
             }
 
@@ -548,8 +555,8 @@ fun EntryEditor(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        val rateText = if (d.isBonus) "  (" + word(W.bonus_tag) + ")" else d.rate?.let { " × " + Format.money(it) }.orEmpty()
-                        val totalText = if (d.isBonus) "" else d.total()?.let { " = " + Format.money(it) }.orEmpty()
+                        val rateText = if (d.isBonus) "  (" + word(W.bonus_tag) + ")" else d.rate?.let { " × " + Format.moneyLtr(it) }.orEmpty()
+                        val totalText = if (d.isBonus) "" else d.total()?.let { " = " + Format.moneyLtr(it) }.orEmpty()
                         Text("${i + 1}. " + Format.goods(d.itemName, d.quantity, d.unit).orEmpty() + rateText + totalText, color = c.ink, fontSize = 14.sp)
                         // The dealer's spray advice rides with the item (shown, never lost by an edit).
                         val advice = listOfNotNull(d.crop, d.pest, d.dose).filter { it.isNotBlank() }
@@ -577,7 +584,7 @@ fun EntryEditor(
                 }
                 val typedUnit = com.innovation313.roshankhata.data.UnitWords.canonical(unit).orEmpty()
                 (if (cashRate) lastCash else lastCredit)?.takeIf { r -> typedUnit.isEmpty() || r.unit == null || r.unit.equals(typedUnit, ignoreCase = true) }?.let { r ->
-                    Text(word(W.last_rate_hint, Format.money(r.rate)), color = c.brandGreenText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(word(W.last_rate_hint, Format.moneyLtr(r.rate)), color = c.brandGreenText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (isSale && batches.isNotEmpty()) {
@@ -716,7 +723,7 @@ fun EntryEditor(
     }
     if (signing) SignatureDialog(
         title = word(W.sig_title),
-        subtitle = Format.name(partyName) wideDot amount?.let { word(if (isGiven) W.you_gave else W.you_got) + " " + Format.money(it) },
+        subtitle = Format.name(partyName) wideDot amount?.let { word(if (isGiven) W.you_gave else W.you_got) + " " + Format.moneyLtr(it) },
         onDone = { picture -> sig = picture; sigChanged = true; signing = false },
         onCancel = { signing = false }
     )

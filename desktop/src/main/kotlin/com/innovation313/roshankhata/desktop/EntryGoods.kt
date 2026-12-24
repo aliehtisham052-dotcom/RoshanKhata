@@ -106,11 +106,17 @@ fun boxesLine(
     product: Product?, batchId: Long?, was: LineDraft?
 ): LineDraft? {
     val n = name.trim().ifEmpty { null }
-    if (n == null && quantity == null && product == null && batchId == null) return null
+    if (n == null && quantity == null) return null
     val same = was != null && was.itemName?.trim() == n
+    // What was looked up for the name before is not this one's (BC-3109): the lookup waits for the typing to settle, and "Urea"
+    // corrected to "DAP" and saved within that moment was sold from Urea's stock. Save itself looks an untied name up.
+    @Suppress("NAME_SHADOWING")
+    val product = product?.takeIf { n != null && it.nameKey == com.innovation313.roshankhata.data.ProductName.key(n) }
+    @Suppress("NAME_SHADOWING")
+    val batchId = batchId?.takeIf { product != null || same }
     return LineDraft(
         itemName = n, quantity = quantity, unit = unit, rate = rate,
-        productId = product?.id ?: was?.productId?.takeIf { same },
+        productId = was?.productId?.takeIf { same } ?: product?.id,
         billItemId = batchId ?: was?.billItemId?.takeIf { same },
         creditPrice = product?.creditPrice, cashPrice = product?.salePrice, productUnit = product?.defaultUnit,
         rateEdited = rateTyped,

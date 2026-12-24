@@ -64,7 +64,9 @@ class PictureReviewLayoutTest {
     @Test
     fun `someone with no entry yet is not counted as settled`() {
         val source = java.io.File("src/main/java/com/innovation313/roshankhata/KhataActivity.kt").readText()
-        assertTrue(source.contains("Money.isZero(p.balance) && p.lastActivity > 0L -> settled++"))
+        assertTrue(source.contains("p.isSettled -> settled++"))
+        val new = com.innovation313.roshankhata.data.PartyWithBalance(1L, "Hina Test", null, true, null, 0.0)
+        assertTrue(!new.isSettled && new.copy(lastActivity = 5L).isSettled && !new.copy(balance = 5.0, lastActivity = 5L).isSettled)
     }
 
     @Test

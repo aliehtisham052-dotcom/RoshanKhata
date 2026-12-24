@@ -34,7 +34,7 @@ object Contacts {
 
     /** Digits only, so 0300-123 4567 and +923001234567 match as the same person. */
     private fun normalise(raw: String): String {
-        val digits = raw.filter { it.isDigit() }
+        val digits = Digits.toLatin(raw).filter { it in '0'..'9' }
         // Compare on the last 10 digits: that survives +92 / 0092 / leading-0
         // differences between how the same number is written in two places.
         return if (digits.length > 10) digits.takeLast(10) else digits

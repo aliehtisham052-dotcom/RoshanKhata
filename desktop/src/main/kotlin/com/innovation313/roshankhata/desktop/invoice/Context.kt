@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.desktop.invoice
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.ShopSettings
@@ -105,12 +107,23 @@ class ProfileImages(val dir: File) {
         return runCatching {
             if (!ImageIO.write(out, "png", tmp)) return false
             com.innovation313.roshankhata.desktop.replaceAtomically(tmp, file(kind))
-        }.onFailure { tmp.delete() }.isSuccess
+            // That move keeps the version before, for the app's settings; a signature or a stamp changed is not kept in a second file.
+            File(file(kind).path + ".bak").delete()
+        }.onFailure { tmp.delete() }.isSuccess.also { changes++ }
     }
 
-    fun remove(kind: Kind) { file(kind).delete() }
+    /** Takes [kind] off the disk, the version before it too (one an older version of the app left). False: it is still there. */
+    fun remove(kind: Kind): Boolean {
+        File(file(kind).path + ".bak").delete()
+        val gone = !file(kind).exists() || file(kind).delete()
+        changes++
+        return gone
+    }
 
     companion object {
+        /** Moves whenever a picture is put in or taken out: a window that shows one reads it again (its path never changes). */
+        var changes by androidx.compose.runtime.mutableStateOf(0)
+            private set
         const val MAX = 1024
         fun forBusiness(home: File, businessId: Long) = ProfileImages(File(home, "profile/b$businessId"))
     }

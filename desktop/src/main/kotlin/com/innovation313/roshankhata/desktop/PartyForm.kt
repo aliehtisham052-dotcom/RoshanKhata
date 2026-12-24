@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,18 +47,18 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
     busy: Boolean = false
 ) {
     val c = LocalRoshanColors.current
-    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
-    var phone by remember { mutableStateOf(existing?.phone.orEmpty()) }
-    var father by remember { mutableStateOf(existing?.fatherName.orEmpty()) }
-    var village by remember { mutableStateOf(existing?.village.orEmpty()) }
-    var customer by remember { mutableStateOf(existing?.isCustomer ?: true) }
-    var limit by remember { mutableStateOf(existing?.creditLimit?.let { Calc.trim(it) }.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(existing?.name.orEmpty()) }
+    var phone by rememberSaveable { mutableStateOf(existing?.phone.orEmpty()) }
+    var father by rememberSaveable { mutableStateOf(existing?.fatherName.orEmpty()) }
+    var village by rememberSaveable { mutableStateOf(existing?.village.orEmpty()) }
+    var customer by rememberSaveable { mutableStateOf(existing?.isCustomer ?: true) }
+    var limit by rememberSaveable { mutableStateOf(existing?.creditLimit?.let { Calc.trim(it) }.orEmpty()) }
     // The owner's private note (schema 43), on an existing party, as the phone's Edit details has it.
-    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
-    var photo by remember { mutableStateOf(existing?.photoPath) }
+    var note by rememberSaveable { mutableStateOf(existing?.note.orEmpty()) }
+    var photo by rememberSaveable { mutableStateOf(existing?.photoPath) }
     // A face chosen here is only held; it is copied in on Save (RK-230: it was written over the old one at once, so
     // Cancel left the wrong face, and Remove photo left the picture on the disk).
-    var photoSource by remember { mutableStateOf<java.io.File?>(null) }
+    var photoSource by rememberSaveable { mutableStateOf<java.io.File?>(null) }
     val scope = rememberSaveScope()
     val saving = rememberSaving()
     val focus = rememberFocusFirstEmpty(name.isNotBlank(), phone.isNotBlank())
@@ -157,7 +158,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                     note = if (existing == null) null else com.innovation313.roshankhata.data.PartyNote.clean(note)
                 )
                 val source = photoSource
-                val face = if (existing != null && home != null) Photos.partyFile(home, businessId, existing.id) else null
+                val face = if (existing != null && home != null) Photos.newPartyFile(home, businessId, existing.id) else null
                 if (face == null || (source == null && photo == existing?.photoPath)) onSave(party)
                 else saving.run(scope) {
                     when (val kept = withContext(Dispatchers.IO) { keepFace(source, party.photoPath, face) }) {
@@ -178,12 +179,13 @@ internal sealed interface FaceKept {
 }
 
 /**
- * The face as the form leaves it, on Save only: [source] copied over this party's own file [face]; or, taken off ([path]
- * null), that file deleted so no picture stays behind; or nothing to do. A copy that fails keeps the old face.
+ * The face as the form leaves it, on Save only: [source] copied into [face], a file of its own; or taken off ([path] null);
+ * or nothing to do. The face before is not touched here (23 Dec 2026, R6b-42, BC-3424: it was gone before the row was
+ * written, so "not saved" was said over a customer whose face had changed): [Photos.withFace] lets go of it after the row.
  */
 internal fun keepFace(source: java.io.File?, path: String?, face: java.io.File): FaceKept = when {
     source != null -> if (Photos.save(source, face, max = 600)) FaceKept.At(face.absolutePath) else FaceKept.Failed
-    path == null -> { face.delete(); FaceKept.At(null) }
+    path == null -> FaceKept.At(null)
     else -> FaceKept.At(path)
 }
 

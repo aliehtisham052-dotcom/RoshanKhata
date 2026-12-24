@@ -17,9 +17,10 @@ package com.innovation313.roshankhata.data
  *
  * Two different failures, told apart (23 Oct 2026, the second review): a key
  * that is **not this device's** opens as null; a lock that **did not answer**
- * (the Keystore busy after an OS update, JNA's library quarantined, DPAPI's
- * master key gone after an administrator's password reset) throws
- * [KeyLockUnavailable]. The first turns live sync off, the second leaves
+ * (the Keystore busy after an OS update, JNA's library quarantined, Windows'
+ * protection service not answering) throws [KeyLockUnavailable]. DPAPI's master
+ * key gone after an administrator's password reset is the first kind: no
+ * waiting opens it. The first turns live sync off, the second leaves
  * the book exactly as it is and is tried again next time — one hiccup of the
  * lock must never un-pair a shop, nor make a Windows build write the key in
  * plain.

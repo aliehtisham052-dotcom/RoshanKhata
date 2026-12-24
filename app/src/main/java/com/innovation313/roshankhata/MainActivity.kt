@@ -676,7 +676,7 @@ class MainActivity : BaseActivity() {
                     com.innovation313.roshankhata.data.HomeAlerts.compute(
                         this@MainActivity,
                         com.innovation313.roshankhata.data.KhataDatabase.get(this@MainActivity).khataDao()
-                    ) { Format.money(it) }
+                    ) { Format.moneyLtr(it) }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {

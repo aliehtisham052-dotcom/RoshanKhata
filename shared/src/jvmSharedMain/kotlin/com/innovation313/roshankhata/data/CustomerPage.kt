@@ -112,8 +112,14 @@ object CustomerPage {
         OLDER
     }
 
-    fun fresh(kept: Page?, got: Page): Fresh = when {
-        kept == null || got.seq >= kept.seq -> Fresh.NEWER
+    private const val DAY_MS = 24L * 60 * 60 * 1000 // 24 h on purpose
+
+    /**
+     * The counter is the shop's clock at the moment of sending. One more than a day ahead of [now] was sealed by a clock that
+     * ran wrong (23 Dec 2026, BC-3011): no page after it could ever reach it, so it holds back none that says a real time.
+     */
+    fun fresh(kept: Page?, got: Page, now: Long = System.currentTimeMillis()): Fresh = when {
+        kept == null || got.seq >= kept.seq || (kept.seq > now + DAY_MS && got.seq <= now + DAY_MS) -> Fresh.NEWER
         got.copy(seq = kept.seq) == kept -> Fresh.SAME
         else -> Fresh.OLDER
     }

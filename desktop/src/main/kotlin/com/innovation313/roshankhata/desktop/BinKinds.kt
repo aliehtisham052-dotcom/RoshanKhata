@@ -54,7 +54,7 @@ private class BinRow(
     val restoreAsk: String,
     /** Brings it back; null when it did, else why it could not. */
     val restore: suspend () -> String?,
-    val purge: suspend () -> Unit
+    val purge: suspend () -> Boolean
 )
 
 @Composable
@@ -87,7 +87,7 @@ fun OtherBinKinds(
                 cash.forEach { e ->
                     out += BinRow(
                         "c" + e.id, words.text(if (e.isIncome) W.cash_income else W.cash_expense),
-                        listOf(e.category, Format.money(e.amount)).filter { it.isNotBlank() }.dotted(),
+                        listOf(e.category, Format.moneyLtr(e.amount)).filter { it.isNotBlank() }.dotted(),
                         e.note.orEmpty(), e.deletedAt ?: 0L, "cashbook", e.id, words.text(W.bin_restore_cash_confirm),
                         { if (dao.restoreFromBin(com.innovation313.roshankhata.data.BinTable.CASH, e.id)) null else words.text(W.bin_restore_gone) },
                         { dao.purgeFromBin(com.innovation313.roshankhata.data.BinTable.CASH, e.id) }
@@ -97,7 +97,7 @@ fun OtherBinKinds(
                     val party = dao.getPartyName(q.partyId).orEmpty()
                     out += BinRow(
                         "q" + q.id, words.text(W.cheques),
-                        listOf(q.chequeNumber?.takeIf { it.isNotBlank() }, party.takeIf { it.isNotBlank() }?.let { Format.name(it) }, Format.money(q.amount))
+                        listOf(q.chequeNumber?.takeIf { it.isNotBlank() }, party.takeIf { it.isNotBlank() }?.let { Format.name(it) }, Format.moneyLtr(q.amount))
                             .filterNotNull().dotted(),
                         words.text(if (q.isReceived) W.cheque_received else W.cheque_issued), q.deletedAt ?: 0L, "cheques", q.id,
                         words.text(W.bin_restore_cheque_confirm),
@@ -109,7 +109,7 @@ fun OtherBinKinds(
                     val party = dao.getPartyName(b.partyId).orEmpty()
                     out += BinRow(
                         "b" + b.id, words.text(W.supplier_bills),
-                        listOf(b.billNumber?.takeIf { it.isNotBlank() }, party.takeIf { it.isNotBlank() }?.let { Format.name(it) }, Format.money(b.totalAmount))
+                        listOf(b.billNumber?.takeIf { it.isNotBlank() }, party.takeIf { it.isNotBlank() }?.let { Format.name(it) }, Format.moneyLtr(b.totalAmount))
                             .filterNotNull().dotted(),
                         "", b.deletedAt ?: 0L, "supplier_bills", b.id, words.text(W.bin_restore_bill_confirm),
                         { if (dao.restoreFromBin(com.innovation313.roshankhata.data.BinTable.BILLS, b.id)) null else words.text(W.bin_restore_bill_blocked) },
@@ -120,7 +120,7 @@ fun OtherBinKinds(
                     val total = d.totals(dao.invoiceItems(d.id)).grandTotal
                     out += BinRow(
                         "d" + d.id, words.text(com.innovation313.roshankhata.data.DocKind.wordKey(d.kind)),
-                        listOf(d.invoiceNumber.takeIf { it.isNotBlank() }, d.customerName.takeIf { it.isNotBlank() }?.let { Format.name(it) }, Format.money(total))
+                        listOf(d.invoiceNumber.takeIf { it.isNotBlank() }, d.customerName.takeIf { it.isNotBlank() }?.let { Format.name(it) }, Format.moneyLtr(total).takeIf { com.innovation313.roshankhata.data.DocKind.showsPrices(d.kind) })
                             .filterNotNull().dotted(),
                         "", d.deletedAt ?: 0L, "invoices", d.id, words.text(W.bin_restore_doc_confirm),
                         { if (dao.restoreFromBin(com.innovation313.roshankhata.data.BinTable.DOCUMENTS, d.id)) null else words.text(W.bin_restore_gone) },
@@ -160,8 +160,8 @@ fun OtherBinKinds(
                         FluentButton(word(W.delete_forever), {
                             Gates.edit {
                                 askPurge(words.text(W.delete_entry_forever_confirm, r.title)) {
-                                    r.purge()
-                                    null
+                                    // Taken out or refused meanwhile: said, as for an account (R6a-57).
+                                    if (r.purge()) null else words.text(W.bin_purge_gone)
                                 }
                             }
                         }, kind = ButtonKind.DANGER)

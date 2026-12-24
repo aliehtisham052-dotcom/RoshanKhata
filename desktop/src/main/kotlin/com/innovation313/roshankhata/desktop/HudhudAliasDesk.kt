@@ -152,7 +152,7 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
                 FluentButton(word(W.delete), { asking = a }, kind = ButtonKind.SUBTLE, enabled = !busy)
             }
         }
-        if (rows.isNotEmpty()) FluentButton(word(W.clear_all), { clearing = true }, kind = ButtonKind.SUBTLE, enabled = !busy)
+        if (rows.isNotEmpty()) FluentButton(word(W.alias_clear_all), { clearing = true }, kind = ButtonKind.SUBTLE, enabled = !busy)
     }
 
     asking?.let { a ->

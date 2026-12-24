@@ -1,6 +1,5 @@
 package com.innovation313.roshankhata.ui
 
-import android.text.InputFilter
 import android.widget.EditText
 
 /**
@@ -9,8 +8,5 @@ import android.widget.EditText
  * the value is put in; a shorter value leaves the limit as it is.
  */
 fun EditText.letIn(value: CharSequence?) {
-    val length = value?.length ?: return
-    if (filters.any { it is InputFilter.LengthFilter && it.max < length }) {
-        filters = filters.map { if (it is InputFilter.LengthFilter && it.max < length) InputFilter.LengthFilter(length) else it }.toTypedArray()
-    }
+    BoxLimits.roomFor(this, value?.length ?: return)
 }

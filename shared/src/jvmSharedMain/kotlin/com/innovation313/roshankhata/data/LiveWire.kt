@@ -340,7 +340,7 @@ object LiveWire {
     fun sendOfferFile(invite: Invite, offer: Offer, backup: java.io.File, connectMs: Int = 3000, readMs: Int = 120_000): Sent {
         val head = offerHead(offer)
         for (host in invite.hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try { socket.connect(InetSocketAddress(host, invite.port), connectMs) } catch (e: IOException) { runCatching { socket.close() }; continue }
             socket.use { s ->
                 s.soTimeout = readMs
@@ -387,7 +387,7 @@ object LiveWire {
         val key = WifiSync.chunkKey(invite.secret)
         val ask = JSONObject().put("want", "book").put("name", name.take(60)).toString().toByteArray(Charsets.UTF_8)
         for (host in invite.hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try { socket.connect(InetSocketAddress(host, invite.port), connectMs) } catch (e: IOException) { runCatching { socket.close() }; continue }
             var kept = false
             try {
@@ -434,7 +434,7 @@ object LiveWire {
     fun round(hosts: List<String>, port: Int, keyHex: String, request: JSONObject, connectMs: Int = 1500, readMs: Int = 60_000): Answer {
         val sealed = seal(keyHex, request.toString().toByteArray(Charsets.UTF_8), Road.REQUEST)
         for (host in hosts) {
-            val socket = Socket()
+            val socket = LanRoad.socket(host)
             try { socket.connect(InetSocketAddress(host, port), connectMs) } catch (e: IOException) { runCatching { socket.close() }; continue }
             socket.use { s ->
                 s.soTimeout = readMs
@@ -674,7 +674,7 @@ object LiveWire {
         val nonce = ByteArray(NONCE_SEEK).also { SecureRandom().nextBytes(it) }
         val call = SEEK + nonce
         return runCatching {
-            java.net.DatagramSocket().use { s ->
+            LanRoad.datagram().use { s ->
                 s.broadcast = true
                 for (t in targets) runCatching { s.send(java.net.DatagramPacket(call, call.size, t, port)) }
                 val until = System.currentTimeMillis() + waitMs

@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.data
 
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -289,12 +290,6 @@ object BusinessProfile {
         prefs(context).edit().putString(KEY_STRN, value?.trim().orEmpty()).apply()
     }
 
-    /**
-     * The label printed before the tax number (9 Oct). "STRN" is Pakistan's
-     * sales-tax registration, and every rupee shop keeps exactly the label it
-     * always printed; a shop in any other currency reads its own language's
-     * "Tax No." (Indonesian: NPWP) rather than a Pakistani acronym.
-     */
     /** The shop's name, then its address, phone and tax number when filled: what a receipt heads itself with (L126). */
     fun receiptHeader(context: Context): String = listOfNotNull(
         businessName(context)?.takeIf { it.isNotBlank() } ?: context.getString(com.innovation313.roshankhata.R.string.app_name),
@@ -303,6 +298,7 @@ object BusinessProfile {
         strn(context)?.takeIf { it.isNotBlank() }?.let { "${taxLabel(context)}: $it" }
     ).joinToString("\n")
 
+    /** The label printed before the tax number, by the shop's country ([taxName]). */
     fun taxLabel(context: Context): String = taxName(country(context), context.getString(com.innovation313.roshankhata.R.string.tax_number_label))
 
     /**
@@ -443,7 +439,7 @@ object BusinessProfile {
         if (!hasQr(context)) return null
         return try {
             BitmapFactory.decodeFile(qrFile(context).absolutePath)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {   // here and below an OutOfMemoryError too: said as "not saved", the app stays open (R5a-24)
             null
         }
     }
@@ -455,6 +451,11 @@ object BusinessProfile {
      *         silently marked as present — the owner would then send
      *         statements believing a payment code was attached when none was.
      */
+    /** [source] as [saveQr] would keep it, for the owner to look at before it replaces the code that is there; null when it cannot be read. */
+    @WorkerThread
+    fun readQr(context: Context, source: Uri): Bitmap? =
+        runCatching { PhotoDecode.read(context, source, MAX_EDGE, keepShortEdge = false)?.let { downscale(it) } }.getOrNull()
+
     @WorkerThread
     fun saveQr(context: Context, source: Uri): Boolean {
         return try {
@@ -490,7 +491,7 @@ object BusinessProfile {
 
             prefs(context).edit().putBoolean(KEY_QR_SAVED, true).apply()
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             false
         }
     }
@@ -522,7 +523,7 @@ object BusinessProfile {
         if (!hasSignature(context)) return null
         return try {
             BitmapFactory.decodeFile(signatureFile(context).absolutePath)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             null
         }
     }
@@ -554,7 +555,7 @@ object BusinessProfile {
 
             prefs(context).edit().putBoolean(KEY_SIGNATURE_SAVED, true).apply()
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             false
         }
     }
@@ -588,7 +589,7 @@ object BusinessProfile {
         if (!hasStamp(context)) return null
         return try {
             BitmapFactory.decodeFile(stampFile(context).absolutePath)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             null
         }
     }
@@ -617,7 +618,7 @@ object BusinessProfile {
 
             prefs(context).edit().putBoolean(KEY_STAMP_SAVED, true).apply()
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             false
         }
     }
@@ -676,7 +677,7 @@ object BusinessProfile {
         if (!hasLogo(context)) return null
         return try {
             BitmapFactory.decodeFile(logoFile(context).absolutePath)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             null
         }
     }
@@ -697,7 +698,7 @@ object BusinessProfile {
             prefs(context).edit().putBoolean(KEY_LOGO_SAVED, true).remove(KEY_LOGO_DESIGN).apply()
             headerLogo = null
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             false
         }
     }
@@ -789,6 +790,17 @@ object BusinessProfile {
             .putBoolean(KEY_STAMP_SAVED, stampFile(context).exists())
             .putBoolean(KEY_LOGO_SAVED, logoFile(context).exists())
             .apply()
+    }
+
+    /**
+     * The names of the details just changed ([ShopDetailsLog]), for Who did what: from the profile as from the statement's form
+     * (23 Dec 2026, R5a-08). Off the main thread; the details themselves are saved whether or not the line could be written.
+     */
+    fun logChanged(context: Context, what: String) {
+        if (what.isBlank()) return
+        val app = context.applicationContext ?: context
+        val who = Access.userName
+        AppScope.launch { runCatching { KhataDatabase.get(app).khataDao().log(AuditAction.SHOP_DETAILS, who, detail = what) } }
     }
 
     private fun downscale(src: Bitmap): Bitmap {

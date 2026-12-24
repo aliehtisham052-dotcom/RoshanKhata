@@ -79,10 +79,10 @@ fun SeasonsPane(dao: KhataDao, parties: List<PartyWithBalance>, reload: Int,
                     ) {
                         Text(seasonName(s.season), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text(harvestLine(s.season), color = c.textMuted, fontSize = 12.sp)
-                        Text(plural(WP.season_given, s.customers, s.customers, Format.money(s.given)), color = c.ink, fontSize = 14.sp)
+                        Text(plural(WP.season_given, s.customers, s.customers, Format.moneyLtr(s.given)), color = c.ink, fontSize = 14.sp)
                         val back = if (s.given > 0) ((s.cleared / s.given) * 100).toInt().coerceIn(0, 100) else 0
                         LinearProgressIndicator(progress = { back / 100f }, modifier = Modifier.fillMaxWidth(), color = Look.accent, trackColor = Look.subtle)
-                        Text(word(W.season_back_out, Format.money(s.cleared), Format.money(s.outstanding)), color = c.inkSoft, fontSize = 13.sp)
+                        Text(word(W.season_back_out, Format.moneyLtr(s.cleared), Format.moneyLtr(s.outstanding)), color = c.inkSoft, fontSize = 13.sp)
                         val d = s.medianDaysAfterHarvest
                         Text(
                             when {

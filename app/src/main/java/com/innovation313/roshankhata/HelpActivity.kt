@@ -107,7 +107,7 @@ class HelpActivity : BaseActivity() {
             val answer = row.findViewById<TextView>(R.id.tvAnswer)
             answer.setText(faq.answerRes)
 
-            // Answers start folded away: eight of them open at once is a wall
+            // Answers start folded away: all of them open at once is a wall
             // of text to scroll past, and the point of a list is to let
             // someone find their own question quickly.
             val chevron = row.findViewById<View>(R.id.ivFaqChevron)

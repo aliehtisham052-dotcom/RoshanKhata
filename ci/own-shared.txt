@@ -1,0 +1,6 @@
+*.BackupCodecDesktopTest
+*.BackupShrinkTest
+*.CopyRulesTest
+*.ImageReattachByUidTest
+*.ReattachAfterKillAtCommitTest
+*.ShopHabitsBackupTest

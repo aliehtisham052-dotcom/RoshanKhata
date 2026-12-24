@@ -915,18 +915,22 @@ object InspectorReport {
             stock.forEach { (company, list) ->
                 // A band stranded above a break reads as a company with no stock.
                 if (y + 20f + rowH > contentBottom) lefts = breakTable(s3, n3, cols)
-                canvas.drawRect(MARGIN, y, right, y + 20f, groupFill)
-                val tag = context.getString(R.string.pdf_insp_company_tag)
-                PdfRtl.drawText(canvas, tag, MARGIN + cellPad, y + 13.5f, groupTag)
-                val nameX = MARGIN + cellPad + groupTag.measureText(tag) + 10f
-                val namePaint = if (company == noCompany) Paint(groupName).apply { color = AMBER_FG } else groupName
-                PdfRtl.drawText(canvas, clip(company, namePaint, 420f), nameX, y + 13.5f, namePaint)
-                val count = Digits.quantity(context.resources, R.plurals.pdf_insp_products, list.size, list.size)
-                PdfRtl.drawText(canvas, count, right - cellPad - note.measureText(count), y + 13.5f, note)
-                y += 20f
+                fun band() {
+                    canvas.drawRect(MARGIN, y, right, y + 20f, groupFill)
+                    val tag = context.getString(R.string.pdf_insp_company_tag)
+                    PdfRtl.drawText(canvas, tag, MARGIN + cellPad, y + 13.5f, groupTag)
+                    val nameX = MARGIN + cellPad + groupTag.measureText(tag) + 10f
+                    val namePaint = if (company == noCompany) Paint(groupName).apply { color = AMBER_FG } else groupName
+                    PdfRtl.drawText(canvas, clip(company, namePaint, 420f), nameX, y + 13.5f, namePaint)
+                    val count = Digits.quantity(context.resources, R.plurals.pdf_insp_products, list.size, list.size)
+                    PdfRtl.drawText(canvas, count, right - cellPad - note.measureText(count), y + 13.5f, note)
+                    y += 20f
+                }
+                band()
 
                 list.forEach { cells ->
-                    if (y + rowH > contentBottom) lefts = breakTable(s3, n3, cols)
+                    // The products that go on to the next page stand under their company's band again (BC-3261).
+                    if (y + rowH > contentBottom) { lefts = breakTable(s3, n3, cols); band() }
                     tableRow(cols, lefts, rowH, cells, shaded = false)
                 }
             }

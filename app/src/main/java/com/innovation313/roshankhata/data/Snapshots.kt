@@ -39,7 +39,7 @@ import java.io.File
 object Snapshots {
 
     private const val KEEP = 7
-    private const val KEEP_SHRUNK = 30
+    private const val KEEP_SHRUNK = CopyRules.KEEP_SHRUNK
     private const val PREFS = "snapshots"
     private const val KEY_DAY = "last_day"
 
@@ -50,7 +50,9 @@ object Snapshots {
         val takenOn: Long,
         val bytes: Long,
         /** A copy kept just before a restore ([keepNow]): its name carries the time. */
-        val beforeRestore: Boolean = false
+        val beforeRestore: Boolean = false,
+        /** When it was really made ([CopyRules.madeAt]): a day's copy is written again until evening. */
+        val madeAt: Long = takenOn
     )
 
     /**
@@ -88,8 +90,12 @@ object Snapshots {
                 )
                 set(java.util.Calendar.MILLISECOND, 0)
             }
-            Snapshot(f, cal.timeInMillis, f.length(), beforeRestore = time.isNotEmpty())
-        }.sortedByDescending { it.takenOn }
+            val at = cal.timeInMillis
+            Snapshot(f, at, f.length(), beforeRestore = time.isNotEmpty(),
+                madeAt = CopyRules.madeAt(at.takeIf { time.isNotEmpty() }, at, f.lastModified()))
+        // By when each was made (24 Dec 2026, R3a-19): a damaged book is rebuilt from the first of these, and the evening's
+        // copy must stand before the one kept at noon, just before the owner replaced that very book.
+        }.sortedByDescending { it.madeAt }
     }
 
     sealed class RestoreResult {
@@ -162,6 +168,8 @@ object Snapshots {
             synchronized(runState) { runState.value?.let { runState.value = it.copy(result = result) } }
             // After the owner has been told: the check of the kept copy reads a whole book.
             if (result is RestoreResult.Ok) runCatching { trimAfterRestore() }
+            // Today's copy is of the book as it is now, not of the one just left (R3a-19).
+            if (result is RestoreResult.Ok) refreshToday(app)
         }
         return true
     }
@@ -189,7 +197,7 @@ object Snapshots {
         kept.parentFile?.listFiles { f -> mine.matches(f.name) && f.name != kept.name && f.name != alsoKeep?.name }
             ?.sortedByDescending { it.name }
             ?.drop(KEEP_BEFORE_RESTORE - 1)
-            ?.forEach { it.delete(); File(it.path + "-wal").delete(); File(it.path + "-journal").delete(); File(it.path + "-shm").delete() }
+            ?.forEach { it.delete(); File(it.path + "-wal").delete(); File(it.path + "-journal").delete(); File(it.path + "-shm").delete(); CopyShop.fileOf(it).delete() }
     }
 
     /** The owner has read how the restore in [run] ended: the next one may start. */
@@ -260,12 +268,18 @@ object Snapshots {
             // reopened the old file in between, and the screens then wrote to a file that was gone).
             // Live sync needs nothing more here: a copy whose log is behind what this phone already told
             // the computer is caught when it opens (LiveSync.check with LiveRunner.marks), and stops.
-            val result = KhataDatabase.whileClosed { swapIn(live, dir, prefix, stamp, snapshot, onStep) }
+            var rows: ReattachMap.Rows? = null
+            val result = KhataDatabase.whileClosed {
+                // Whose each signature and photo is, by the book about to go (R3a-20): read with it closed.
+                rows = ImageReattach.beforeSwap(context, live)
+                swapIn(context, live, dir, prefix, stamp, snapshot, onStep)
+            }
             if (result is RestoreResult.Ok) {
                 // The last rename made durable, outside the lock (a power cut must not bring the old name back).
                 syncDir(live.parentFile)
                 onStep(Step.REPLACED)
-            }
+                besideTheBook(context, live, snapshot, rows)
+            } else ImageReattach.endSwap(context, live)
             result
         } catch (e: Exception) {
             RestoreResult.Failed
@@ -273,14 +287,44 @@ object Snapshots {
     }
 
     /**
+     * What the phone keeps beside the book follows it, as after Backup.restore (24 Dec 2026, R3a-20): going back put the
+     * database alone back, so after a wrong restore was undone Hina's photo stood on another man's account and invoices
+     * printed the other shop's IBAN. The book is replaced by now: a slip here is written down and never makes it look failed.
+     */
+    private fun besideTheBook(context: Context, live: File, snapshot: Snapshot, before: ReattachMap.Rows?) {
+        runCatching {
+            // Another book altogether: the reminder steps kept by its rows' numbers were about other people.
+            if (before != null && !ImageReattach.afterSwap(context, live, before)) Backup.forgetReminderSteps(context)
+            com.innovation313.roshankhata.ui.PrefsDraftKeep.bookReplaced(context)
+            CopyShop.putBack(context, snapshot.file, undo = snapshot.beforeRestore)
+        }.onFailure { CrashLog.record(context, it) }
+    }
+
+    /** The copy [rebuildMissingBook] would try first, with the rows it holds; null when none can be opened. */
+    @androidx.annotation.WorkerThread
+    internal fun bestCopy(context: Context): Pair<Snapshot, Long>? =
+        DeviceClock.rebuildOrder(list(context), dayName(java.util.Date()), { dayName(java.util.Date(it.takenOn)) }) { newestEntryOf(it.file) }
+            .firstNotNullOfOrNull { s -> if (canOpen(userVersionOf(s.file))) ledgerRows(s.file)?.let { s to it } else null }
+
+    /** The owner's own rows in the book file [file] ([MovedBook.LEDGER]), read-only; null: unreadable, or no ledger in it. */
+    internal fun ledgerRows(file: File): Long? = try {
+        android.database.sqlite.SQLiteDatabase.openDatabase(file.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR).use { db ->
+            fun one(sql: String, args: Array<String>? = null) = db.rawQuery(sql, args).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+            val there = MovedBook.LEDGER.filter { one(MovedBook.HAS_TABLE, arrayOf(it)) > 0L }
+            if (there.isEmpty()) null else there.sumOf { one("SELECT COUNT(*) FROM `$it`") }
+        }
+    } catch (_: Exception) { null }
+
+    /**
      * A damaged book was moved aside and [live] is not there (8 Nov 2026 review, C3, [BookRecovery]): the
      * newest copy that folds whole and passes its check is put in its place. Null when no copy is usable.
      * Disk work (whole copies folded and renamed): meant for a worker thread — it runs inside KhataDatabase.get's
      * rebuild, which a screen on the main thread waits for through KhataDatabase.opened (the C2 follow-up). Marked
      * 3 Dec 2026 (BC-630) because it reads [list]; nothing in it changed.
+     * [onReady]: told the copy just before it takes the book's name, so a phone that dies there still knows (BC-1574).
      */
     @androidx.annotation.WorkerThread
-    fun rebuildMissingBook(context: Context, live: File): Snapshot? {
+    fun rebuildMissingBook(context: Context, live: File, onReady: (Snapshot) -> Unit = {}): Snapshot? {
         // A copy dated after today was made while the clock ran ahead, or the clock is behind now (22 Dec 2026, H3-01): the
         // day in its name says nothing, so those come after the others, by the newest entry each one holds.
         val ordered = DeviceClock.rebuildOrder(list(context), dayName(java.util.Date()), { dayName(java.util.Date(it.takenOn)) }) { newestEntryOf(it.file) }
@@ -292,6 +336,7 @@ object Snapshots {
             if (!foldedCopy(snap.file, tmp)) continue
             // No log or hot journal of the book that was moved aside may meet the new one (L2: a "-journal" too).
             for (side in SnapshotSwap.LOGS + "-shm") File(live.parentFile, live.name + side).delete()
+            onReady(snap)
             if (tmp.renameTo(live)) { syncDir(live.parentFile); return snap }
             tmp.delete()
         }
@@ -325,7 +370,7 @@ object Snapshots {
     }
 
     /** The file swap itself, with the book closed ([restore]'s steps 2 to 4). */
-    private fun swapIn(live: File, dir: File, prefix: String, stamp: String, snapshot: Snapshot, onStep: (Step) -> Unit): RestoreResult {
+    private fun swapIn(context: Context, live: File, dir: File, prefix: String, stamp: String, snapshot: Snapshot, onStep: (Step) -> Unit): RestoreResult {
         // The ledger as it stands, kept before it is replaced. No copy, no restore.
         if (live.exists()) {
             var keep = File(dir, "$prefix$stamp.db")
@@ -346,6 +391,7 @@ object Snapshots {
             if (!keepTmp.renameTo(keep)) { keepTmp.delete(); logs.forEach { it.second.delete() }; return RestoreResult.Failed }
             // The kept name is on the disk before the book is replaced: a power cut after the swap still finds it.
             syncDir(dir)
+            CopyShop.keep(context, keep)
             lastKept = keep
         }
         onStep(Step.KEPT)
@@ -513,6 +559,7 @@ object Snapshots {
                 val wal = File(source.path + "-wal")
                 if (wal.isFile && wal.length() > 0) wal.inputStream().use { i -> File(target.path + "-wal").outputStream().use { o -> i.copyTo(o) } }
             }
+            CopyShop.keep(context, target)
             // The sick copy does not push a good one out of the three kept.
             if (healthy) trimBeforeRestore(target, prefix)
             true
@@ -638,6 +685,16 @@ object Snapshots {
         refreshToday(context.applicationContext)
     }
 
+    private fun bestKey(businessId: Long) = "best_entries" + (if (businessId == 1L) "" else "_b$businessId")
+
+    /**
+     * The owner made the book smaller himself ([DriveBackup.ownerShrank]): "the most entries this shop ever had" is counted
+     * from the next copy on. It never came down (24 Dec 2026, R3a-21), and the phone kept thirty copies in place of seven for good.
+     */
+    fun ownerShrank(context: Context, businessId: Long) {
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(bestKey(businessId)).apply()
+    }
+
     /** Today's copy, written again whatever the day marker says. */
     fun refreshToday(context: Context) {
         val business = Businesses.active(context)
@@ -696,6 +753,8 @@ object Snapshots {
             }
             made = true
             BackupMarks.copyMade(context, business.id)
+            // Only for the shop that is still open: its details are read as the open shop's.
+            if (Businesses.active(context).id == business.id) CopyShop.keep(context, target)
 
             // Seven stay, the rest go — per business. Each business's
             // snapshots rotate among themselves only: Business 1's filter
@@ -707,13 +766,15 @@ object Snapshots {
             )
             // A copy cut short leaves its log and index too (23 Oct 2026, review R104): "x.db.tmp-wal"
             // does not end in ".tmp". Nothing else in this folder has ".tmp" in its name.
-            dir.listFiles { f -> f.name.endsWith(".tmp") || f.name.endsWith(".tmp-wal") || f.name.endsWith(".tmp-shm") }
+            // Only one an hour old (24 Dec 2026, R3a-22): the copy a restore is keeping at this moment is a ".tmp" too.
+            val now = System.currentTimeMillis()
+            dir.listFiles { f -> (f.name.endsWith(".tmp") || f.name.endsWith(".tmp-wal") || f.name.endsWith(".tmp-shm")) && DeviceClock.elapsed(f.lastModified(), now) > 60 * 60_000L }
                 ?.forEach { it.delete() }
             // Never rotate out the last good copies of a book that shrank to almost nothing (8 Nov 2026 review,
             // C3): when today's entry count is under half of the most this shop ever had in a copy, the old
             // copies stay (up to KEEP_SHRUNK of them) until the book is back above half.
             val entries = db.query("SELECT COUNT(*) FROM transactions WHERE isDeleted = 0").use { if (it.moveToFirst()) it.getInt(0) else 0 }
-            val bestKey = "best_entries" + (if (business.id == 1L) "" else "_b${business.id}")
+            val bestKey = bestKey(business.id)
             val best = prefs.getInt(bestKey, 0)
             val shrunk = best >= 10 && entries * 2 < best
             if (!shrunk) prefs.edit().putInt(bestKey, maxOf(best, entries)).apply()
@@ -724,6 +785,7 @@ object Snapshots {
             DeviceClock.copiesToDrop(
                 byDay.keys.toList(), today, if (shrunk) KEEP_SHRUNK else KEEP, DeviceClock.isBehind(System.currentTimeMillis(), newest)
             ).forEach { byDay[it]?.delete() }
+            CopyShop.sweep(dir)
 
             prefs.edit().putString(dayKey, today).apply()
         } catch (_: Exception) {

@@ -145,7 +145,7 @@ class DottedLineTest {
             "CashbookPane.kt" to 1, "ChequesActivity.kt" to 1, "ChequesPane.kt" to 1, "AgingPane.kt" to 1, "RegisterPane.kt" to 1,
             "ReportPane.kt" to 1, "SalesReportPane.kt" to 1, "HudhudCheck.kt" to 1, "SaleInvoice.kt" to 1,
             // Read back from what is stored, compared, or spoken.
-            "AuditScreen.kt" to 3, "EntryKind.kt" to 1, "BalanceWords.kt" to 1, "HudhudVoice.kt" to 1,
+            "AuditScreen.kt" to 5, "EntryKind.kt" to 1, "BalanceWords.kt" to 1, "HudhudVoice.kt" to 1,
             // One left-to-right whole: a dialling code, a computer's addresses. A phone after a title cut before it.
             "CountryPicker.kt" to 1, "LiveDesk.kt" to 1, "PhoneSync.kt" to 1, "StatementPrint.kt" to 1,
             // The rule itself.

@@ -26,6 +26,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.Cheque
 import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.ChequeWithParty
@@ -38,6 +39,7 @@ import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.setKept
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -73,6 +75,8 @@ class ChequesActivity : BaseActivity() {
     private var pendingPhoto: String? = null
     private var photoButton: MaterialButton? = null
     private var photoForCheque: Long? = null
+    /** New-cheque forms closed so far: a picture still being saved when its form closed is not the next cheque's (BC-3155). */
+    private var formsClosed = 0
 
     private val photoFlow = com.innovation313.roshankhata.ui.BillScanFlow(
         activity = this,
@@ -130,9 +134,16 @@ class ChequesActivity : BaseActivity() {
         observe()
     }
 
+    /** The three readings of this page; Try again takes their place, so no list is followed twice. */
+    private var watching: kotlinx.coroutines.Job? = null
+
     private fun observe() {
-        lifecycleScope.launch {
-            dao.observeCheques().collectLatest { list ->
+        watching?.cancel()
+        // A read that fails is said, with Try again (23 Dec 2026, BC-3150): uncaught, it closed the app.
+        val failed: (Throwable) -> Unit = { com.innovation313.roshankhata.ui.ReadFailed.say(this@ChequesActivity, it) { observe() } }
+        watching = lifecycleScope.launch {
+        launch {
+            dao.observeCheques().catch { failed(it) }.collectLatest { list ->
                 adapter.submit(list)
                 tvNoCheques.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             }
@@ -144,11 +155,12 @@ class ChequesActivity : BaseActivity() {
         // otherwise — which read as nonsense once a cheque had been cleared.
         // There was nothing "yet" about it: the cheque was settled, and the
         // header was still talking as though something were pending.
-        lifecycleScope.launch {
+        launch {
             combine(
                 dao.observeCheques(),
                 dao.observeDueCheques(System.currentTimeMillis())
             ) { all, due -> all to due }
+                .catch { failed(it) }
                 .collectLatest { (all, due) ->
                     val pending = all.count { it.status == ChequeStatus.PENDING }
 
@@ -166,12 +178,13 @@ class ChequesActivity : BaseActivity() {
                 }
         }
 
-        lifecycleScope.launch {
-            dao.observePartiesWithBalance().collectLatest {
+        launch {
+            dao.observePartiesWithBalance().catch { failed(it) }.collectLatest {
                 parties = it
                 // The form that a rotation or a killed process closed comes back once the customers are known.
                 chequeReopen?.takeIf { parties.isNotEmpty() && !isFinishing && !isDestroyed }?.let { r -> chequeReopen = null; showChequeDialog(null, r) }
             }
+        }
         }
     }
 
@@ -304,6 +317,7 @@ class ChequesActivity : BaseActivity() {
                     chequeDraft.closed(this)
                     if (!isChangingConfigurations) formParty = { null }
                     photoButton = null
+                    if (!isChangingConfigurations) formsClosed++
                     // A closed form's picture goes; one written went with its cheque.
                     if (!written && !isChangingConfigurations) { com.innovation313.roshankhata.data.BillPhoto.delete(pendingPhoto); pendingPhoto = null }
                 }
@@ -331,7 +345,7 @@ class ChequesActivity : BaseActivity() {
                     }
                     val party = found.party
 
-                    val amount = Calc.evalAmount(etAmount.text.toString())
+                    val amount = Calc.evalMoney(etAmount.text.toString())
                     if (amount == null) {
                         Toast.makeText(this@ChequesActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etAmount.requestFocus()
@@ -479,6 +493,7 @@ class ChequesActivity : BaseActivity() {
     private fun keepPhoto(uri: android.net.Uri, temp: java.io.File?) {
         val chequeId = photoForCheque
         photoForCheque = null
+        val closedBefore = formsClosed
         lifecycleScope.launch {
             val path = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.BillPhoto.save(this@ChequesActivity, uri) }
             temp?.delete()
@@ -487,6 +502,11 @@ class ChequesActivity : BaseActivity() {
                 return@launch
             }
             if (chequeId == null) {
+                // Its form is gone (none open, none about to be rebuilt): the picture goes with it.
+                if (formsClosed != closedBefore || (photoButton == null && chequeReopen == null)) {
+                    com.innovation313.roshankhata.data.BillPhoto.delete(path)
+                    return@launch
+                }
                 com.innovation313.roshankhata.data.BillPhoto.delete(pendingPhoto)
                 pendingPhoto = path
                 photoButton?.setText(R.string.photo_attached)
@@ -508,7 +528,7 @@ class ChequesActivity : BaseActivity() {
             val done = AppScope.async {
                 runCatching { com.innovation313.roshankhata.data.BillPhoto.purgingOrphans(app, dao) { dao.setChequePhotoPath(id, null) } }.isSuccess
             }.await()
-            if (done && !isFinishing && !isDestroyed) Toast.makeText(this@ChequesActivity, R.string.photo_removed, Toast.LENGTH_SHORT).show()
+            if (!isFinishing && !isDestroyed) Toast.makeText(this@ChequesActivity, if (done) R.string.photo_removed else R.string.save_failed_not_saved, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -520,13 +540,11 @@ class ChequesActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 lifecycleScope.launch {
-                    val job = AppScope.launch {
-                        dao.softDeleteCheque(cheque.id)
-                        dao.log(com.innovation313.roshankhata.data.AuditAction.CHEQUE_DELETED, com.innovation313.roshankhata.data.Access.userName, "cheques", cheque.id)
+                    val binned = AppScope.written {
+                        dao.deleteChequeAudited(cheque.id)
                     }
-                    job.join()
                     // A failed write was said already ("not saved").
-                    if (!job.isCancelled) Toast.makeText(this@ChequesActivity, R.string.moved_to_bin, Toast.LENGTH_SHORT).show()
+                    if (binned) Toast.makeText(this@ChequesActivity, R.string.moved_to_bin, Toast.LENGTH_SHORT).show()
                 }
             }
             .show()
@@ -539,7 +557,7 @@ class ChequesActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { by ->
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.cheque_take_back)
-                .setMessage(getString(R.string.cheque_take_back_message, Format.isolate(cheque.partyName), Format.money(cheque.amount)))
+                .setMessage(getString(R.string.cheque_take_back_message, Format.isolate(cheque.partyName), Format.moneyLtr(cheque.amount)))
                 .setNeutralButton(R.string.cancel, null)
                 .setNegativeButton(R.string.cheque_reopen) { _, _ -> takeBack(cheque, false, by) }
                 .setPositiveButton(R.string.mark_bounced) { _, _ -> takeBack(cheque, true, by) }
@@ -562,8 +580,11 @@ class ChequesActivity : BaseActivity() {
         lifecycleScope.launch {
             // Only a bounced or cancelled cheque that never posted money goes back (25 Oct 2026, the audit).
             var done = false
-            AppScope.launch { done = dao.settleCheque(cheque.id, null) }.join()
-            if (done) Toast.makeText(this@ChequesActivity, R.string.cheque_reopened, Toast.LENGTH_SHORT).show()
+            val written = AppScope.written { done = dao.settleCheque(cheque.id, null) }
+            // Refused (it moved on meanwhile) is said (23 Dec 2026, BC-3153); a failed write was said already.
+            if (written && !isFinishing && !isDestroyed) {
+                Toast.makeText(this@ChequesActivity, if (done) R.string.cheque_reopened else R.string.save_failed_not_saved, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -656,7 +677,7 @@ class ChequesActivity : BaseActivity() {
             // meanwhile is never marked bounced here, so its payment cannot be posted twice.
             var done = false
             try {
-                AppScope.launch { done = dao.settleCheque(cheque.id, status) }.join()
+                AppScope.written { done = dao.settleCheque(cheque.id, status) }
             } finally {
                 if (!isDestroyed) {
                     if (done) {

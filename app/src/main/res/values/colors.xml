@@ -115,6 +115,7 @@
     <!-- 8% white over the green header: lifts a tile off the header while
          gold_on_dark still measures 4.68:1 on it (10% would drop to 4.46) -->
     <color name="header_tile_fill">#14FFFFFF</color>
+    <color name="chip_on_band">#2A6A4C</color>  <!-- a quiet chip on a green band; solid, white words on it 6.5:1 -->
 
 
     <!--
@@ -278,10 +279,6 @@
     <color name="backup_ink">#8E6508</color>
     <!-- The dots under the Home banner (7 Oct): brand green by day, soft white by night. -->
     <color name="slide_dot">#1B5E3A</color>
-    <!-- The faint lift behind the net balance (7 Oct): 10% white, frosted. -->
-    <color name="home_balance_fill">#1AFFFFFF</color>
-    <!-- Outline of the two summary cards on the header (55% gold). -->
-    <color name="home_summary_stroke">#8CFFDA6B</color>
     <!-- The eye button's round backing (12% white). -->
     <color name="home_eye_fill">#1FFFFFFF</color>
     <!-- Body text of the header walkthrough card; 7.3:1 on white. -->

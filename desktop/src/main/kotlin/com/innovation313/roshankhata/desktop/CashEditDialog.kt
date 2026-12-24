@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -59,12 +60,12 @@ fun CashEditDialog(
     val scope = rememberSaveScope()
     // The counter's own category words are kept as stored, never as this language's word for them (the phone's rule).
     val storedWord = cashCategoryWord(existing.category)
-    var amountText by remember { mutableStateOf(Calc.trim(existing.amount)) }
-    var category by remember { mutableStateOf(storedWord) }
-    var note by remember { mutableStateOf(existing.note.orEmpty()) }
-    var method by remember { mutableStateOf(existing.paymentMethod) }
-    var paymentRef by remember { mutableStateOf(existing.paymentRef.orEmpty()) }
-    var at by remember { mutableStateOf(existing.timestamp) }
+    var amountText by rememberSaveable { mutableStateOf(Calc.trim(existing.amount)) }
+    var category by rememberSaveable { mutableStateOf(storedWord) }
+    var note by rememberSaveable { mutableStateOf(existing.note.orEmpty()) }
+    var method by rememberSaveable { mutableStateOf(existing.paymentMethod) }
+    var paymentRef by rememberSaveable { mutableStateOf(existing.paymentRef.orEmpty()) }
+    var at by rememberSaveable { mutableStateOf(existing.timestamp) }
     var pickingDay by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }
     var used by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -72,7 +73,7 @@ fun CashEditDialog(
     val saving = rememberSaving()
     val focus = rememberFocusFirstEmpty(amountText.isNotBlank(), category.isNotBlank())
     LaunchedEffect(Unit) { used = withContext(Dispatchers.IO) { runCatching { dao.cashCategories() }.getOrDefault(emptyList()) } }
-    val amount = Calc.evalAmount(amountText)
+    val amount = Calc.evalMoney(amountText)
     val needAmount = word(Calc.amountWord(amountText))     // a figure typed below nought says so (BC-1392)
     val needCategory = word(W.enter_category)
     val notSaved = word(W.save_failed_not_saved)

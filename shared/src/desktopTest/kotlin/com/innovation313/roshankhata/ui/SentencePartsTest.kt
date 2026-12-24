@@ -46,7 +46,7 @@ class SentencePartsTest {
         val keys = bareJoins()
         assertTrue("${keys.size}", keys.size > 40)
         val calls = Regex("\\b(?:R\\.(?:string|plurals)|WP?)\\.(\\w+)")
-        val sealed = Regex("(?:ltr|isolate|figure|name|shown)\\((?:[^()]|\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))*\\)")
+        val sealed = Regex("(?:ltr|inText|isolate|figure|name|shown)\\((?:[^()]|\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))*\\)")
         val bare = Regex("Format\\.(?:money|plain|qty|signedIfNegative)\\(")
         val out = ArrayList<String>()
         for (dir in listOf("app/src/main/java", "shared/src/jvmSharedMain/kotlin", "desktop/src/main/kotlin")) for (f in File(root, dir).walk().filter { it.extension == "kt" }) {
@@ -88,7 +88,7 @@ class SentencePartsTest {
             assertEquals("10×Rs950=Rs9500", read(sum(Format.isolate("10"), Format.moneyLtr(950.0, "Rs"), Format.moneyLtr(9500.0, "Rs"))))
             assertTrue(read(sum("10", "Rs 950", "Rs 9,500")) != "10×Rs950=Rs9500")
             Locale.setDefault(Locale.ENGLISH)
-            assertEquals("Rs 950", Format.moneyLtr(950.0, "Rs"))
+            assertEquals("Rs\u00A0950", Format.moneyLtr(950.0, "Rs"))
         } finally { Locale.setDefault(was) }
     }
 }

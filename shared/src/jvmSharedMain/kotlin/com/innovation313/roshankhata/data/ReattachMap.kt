@@ -15,7 +15,7 @@ object ReattachMap {
     class Rows(val entryUid: Map<Long, String>, val parties: Map<Long, Who>)
 
     fun partyKey(name: String?, phone: String?): String =
-        name.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ") + "|" + phone.orEmpty().filter(Char::isDigit).takeLast(10)
+        name.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ") + "|" + Digits.phoneTail(phone)
 
     private const val END = "end"
 
@@ -69,12 +69,21 @@ object ReattachMap {
 
     /**
      * The same for a customer: by his uid (22 Dec 2026, H4-23: one renamed since the backup lost his photo), else, in a book
-     * without them, by name and phone; a key two customers share is a match for neither.
+     * without them, by name and phone; a key two customers share is a match for neither. That holds on both sides (24 Dec
+     * 2026, R3a-37): of two namesakes here with one of them in the copy, both got his number, and one photo wrote over the other.
      */
     fun partyIds(before: Rows, now: Rows): (Long) -> Long? {
         val byUid = now.parties.entries.filter { it.value.uid.isNotEmpty() }.associate { it.value.uid to it.key }
         val byKey = now.parties.entries.groupBy { it.value.key }.filterValues { it.size == 1 }.mapValues { it.value.single().key }
-        return { old -> before.parties[old]?.let { byUid[it.uid] ?: byKey[it.key] } }
+        val taken = before.parties.values.mapNotNull { byUid[it.uid] }.toSet()
+        val left = before.parties.values.filter { it.uid !in byUid }.groupingBy { it.key }.eachCount()
+        return { old -> before.parties[old]?.let { byUid[it.uid] ?: byKey[it.key]?.takeIf { to -> to !in taken && left[it.key] == 1 } } }
+    }
+
+    /** Of [rows], only what tells the pictures [names] apart (kept beside those set aside, so a later restore can bring them back). */
+    fun only(rows: Rows, names: List<String>, pattern: Regex): Rows {
+        val ids = names.mapNotNull { pattern.find(it)?.groupValues?.get(1)?.toLongOrNull() }.toSet()
+        return Rows(rows.entryUid.filterKeys { it in ids }, rows.parties.filterKeys { it in ids })
     }
 
     /**

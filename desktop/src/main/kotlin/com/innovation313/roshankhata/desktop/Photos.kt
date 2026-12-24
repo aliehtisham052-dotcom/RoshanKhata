@@ -50,6 +50,8 @@ object Photos {
      */
     fun partyDir(home: File, businessId: Long) = File(home, if (businessId == 1L) "party_photos" else "party_photos_b$businessId")
     fun partyFile(home: File, businessId: Long, partyId: Long) = File(partyDir(home, businessId), "party_$partyId.jpg")
+    /** A new face's own file, so the one before stays until the row names this one ([withFace]). */
+    fun newPartyFile(home: File, businessId: Long, partyId: Long, now: Long = System.currentTimeMillis()) = File(partyDir(home, businessId), "party_${partyId}_$now.jpg")
     fun billFile(home: File) = File(home, "bills/bill_${System.currentTimeMillis()}.jpg")
 
     /**
@@ -117,6 +119,28 @@ object Photos {
             }
         }
         return result
+    }
+
+    /**
+     * [write] puts a party's row in the book with the face [after] in place of [before]. Written, the old picture goes (as
+     * [purgingOrphans] lets one go: only ours, and only when nothing points at it); not written, the new one goes and the
+     * old face stands as the row says.
+     */
+    suspend fun withFace(
+        dao: com.innovation313.roshankhata.data.KhataDao, home: File, others: suspend () -> Set<String>?, before: String?, after: String?, write: suspend () -> Boolean
+    ): Boolean {
+        if (before == after) return write()
+        var written = false
+        try {
+            return purgingOrphans(dao, home, others) { write().also { written = it } }
+        } finally {
+            if (!written && after != null) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                // Asked of the book: a write cut off after its commit is written all the same.
+                val named = runCatching { after in referenced(dao) }.getOrDefault(true)
+                val f = File(after)
+                if (!named && ours(home, f)) f.delete()
+            }
+        }
     }
 
     /** A UNC or other network path (\\host\share, //host/share, \\?\UNC\…) — never read. */
@@ -272,7 +296,9 @@ object Photos {
                 small.toComposeImageBitmap()
             }
         }.getOrNull()
-        synchronized(cache) { cache[key] = bmp }
+        // A picture that is there and could not be read (an antivirus holds it for a moment) is tried again the next time
+        // (23 Dec 2026, R6b-44): remembered, it was "not on this computer" until the app was started again.
+        if (bmp != null || !f.isFile) synchronized(cache) { cache[key] = bmp }
         return bmp
     }
 }

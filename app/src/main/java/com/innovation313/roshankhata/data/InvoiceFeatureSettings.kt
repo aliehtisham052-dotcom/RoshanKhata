@@ -65,7 +65,7 @@ object InvoiceFeatureSettings {
         prefs(context).edit().putBoolean(KEY_DUE_DATE, value).apply()
     }
 
-    /** True if every feature is off — the "More options" button has nothing left to open. */
+    /** True if any feature is on: with none, the "More options" button has nothing to open. */
     fun anyOptionalFieldEnabled(context: Context): Boolean =
         discountEnabled(context) || taxEnabled(context) || extraChargeEnabled(context) ||
             receivedEnabled(context) || noteEnabled(context)

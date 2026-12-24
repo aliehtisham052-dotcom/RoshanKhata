@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * A coroutine scope that lives as long as the app does, not as long as
@@ -56,6 +57,17 @@ import kotlinx.coroutines.SupervisorJob
 object AppScope : CoroutineScope by CoroutineScope(
     SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> AppFailures.report(e) }
 )
+
+/**
+ * [write] on [AppScope], waited for: true only when it is written (23 Dec 2026, BC-3100). `launch { }.join()` comes back the
+ * same way after a failure, which [AppFailures] has told by then, so "Moved to bin" stood on top of "not saved". What the
+ * screen says or does after a write it waits for goes behind this answer; when it is false nothing more need be said.
+ */
+suspend fun AppScope.written(write: suspend () -> Unit): Boolean {
+    val job = launch { write() }
+    job.join()
+    return !job.isCancelled
+}
 
 /**
  * Where a failed [AppScope] job is told (23 Oct 2026). The phone sets [report]

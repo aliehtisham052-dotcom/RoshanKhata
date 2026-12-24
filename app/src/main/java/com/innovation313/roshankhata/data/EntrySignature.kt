@@ -38,6 +38,22 @@ object EntrySignature {
     fun signedAt(context: Context, entryId: Long): Long? =
         file(context, entryId).takeIf { it.exists() }?.lastModified()?.takeIf { it > 0 }
 
+    /**
+     * [block], a permanent delete, then the signatures of the entries it took out of the open shop's book (23 Dec 2026,
+     * BC-3425; the computer's EntrySignatures.purging): the bill photos went and the customer's signature stayed.
+     */
+    suspend fun <T> purging(context: Context, dao: KhataDao, block: suspend () -> T): T {
+        val signed = folder(context).listFiles().orEmpty().mapNotNull { f -> NAMED.matchEntire(f.name)?.groupValues?.get(1)?.toLongOrNull()?.let { it to f } }
+        if (signed.isEmpty()) return block()
+        val had = dao.entryUids().mapTo(HashSet()) { it.id }
+        val result = block()
+        val left = runCatching { dao.entryUids().mapTo(HashSet()) { it.id } }.getOrNull() ?: return result
+        for ((id, f) in signed) if (id in had && id !in left) f.delete()
+        return result
+    }
+
+    private val NAMED = Regex("sig_(\\d+)\\.png")
+
     /** Take the signature off an entry (Edit → Remove, 18 Oct). */
     @WorkerThread
     fun delete(context: Context, entryId: Long) {

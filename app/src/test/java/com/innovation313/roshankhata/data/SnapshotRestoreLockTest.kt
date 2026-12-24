@@ -103,7 +103,7 @@ class SnapshotRestoreLockTest {
         val work = body(snapshots, "private fun restoreAlone(")
         val checked = at(work, "onStep(Step.CHECKED)")
         assertTrue("the chosen copy is checked before the book is touched", at(work, "isHealthy(snapshot.file)") < checked)
-        assertTrue(at(work, "KhataDatabase.whileClosed { swapIn(") > checked)
+        assertTrue(at(work, "swapIn(context, live,") > at(work, "KhataDatabase.whileClosed {") && at(work, "KhataDatabase.whileClosed {") > checked)
         val under = body(snapshots, "private fun swapIn(")
         val keep = at(under, "live.inputStream().use { i -> keepTmp.outputStream()")
         val kept = at(under, "onStep(Step.KEPT)")

@@ -181,6 +181,16 @@ object LiveCloud {
         exec("INSERT OR REPLACE INTO sync_meta (k, v) VALUES (?, ?)", listOf(key, value))
     }
 
+    /**
+     * A relay met anew: read there from its first parcel, and nothing of it acknowledged yet. "Taken up to 500", still due
+     * to a box the relay has let go since, made the relay drop the parcels of the new one before they were given (23 Dec
+     * 2026, BC-3482): it goes with every hello.
+     */
+    private suspend fun greeted(sql: SyncSql, id: LiveSync.Identity, tag: String) = sql.write {
+        for ((key, v) in listOf("after" to "0", "ack_due" to "", "hello" to id.device))
+            exec("INSERT OR REPLACE INTO sync_meta (k, v) VALUES (?, ?)", listOf(k(key, id.book, tag), v))
+    }
+
     /** The relay said it cannot ring this phone (its Firebase key is not set, R70): wake-ups with the app closed are off. */
     suspend fun wakeOff(sql: SyncSql): Boolean {
         val id = LiveSync.identity(sql) ?: return false
@@ -241,7 +251,10 @@ object LiveCloud {
         if (dev.isBlank() || dev == id.device) return false
         if (LiveSync.state(sql).peers.none { it.device == dev }) {
             // A phone this device sent the book to, saying yes through the relay (it serves no WiFi round to say it).
-            if (!LiveCrew.confirmFromRelay(sql, dev, msg.optString("name").takeIf { it.isNotBlank() }, msg.optString("pair"))) return false
+            if (!LiveCrew.confirmFromRelay(sql, dev, msg.optString("name").takeIf { it.isNotBlank() }, msg.optString("pair"))) {
+                LiveCrew.knocked(sql, dev, msg.optString("name").takeIf { it.isNotBlank() }, now)
+                return false
+            }
         }
         val parcel = LiveSync.Parcel.of(msg.getJSONObject("parcel"))
         // Another version of the app (24 Nov 2026): nothing of its message is taken — its changes, the devices it
@@ -371,8 +384,7 @@ object LiveCloud {
                 }
                 // A device new at the relay reads all that is there: a message read twice changes nothing,
                 // a message skipped would be a change lost.
-                setMeta(sql, k("after", id.book, tag), "0")
-                setMeta(sql, k("hello", id.book, tag), id.device)
+                greeted(sql, id, tag)
                 // A device the relay meets anew has no wake-up address there: it is told again.
                 setMeta(sql, k("wake", id.book, tag), "")
                 return null
@@ -407,7 +419,7 @@ object LiveCloud {
             val backlogTo = backlog.substringAfter('|', "").toLongOrNull()
             val progressed = backlogFrom != null && backlogTo != null && acked > backlogFrom && acked < backlogTo
             if (backlogTo != null && acked >= backlogTo) setMeta(sql, k("resend_from", id.book, tag), "")
-            if (posted > acked && (now - postedAt > resendWait || progressed)) {
+            if (posted > acked && (DeviceClock.since(postedAt, now) > resendWait || progressed)) {
                 if (progressed) resends = 0
                 highWater = posted; posted = acked; resending = true
             }
@@ -424,7 +436,7 @@ object LiveCloud {
             }
             val needTold = getMeta(sql, k("need_told", id.book, tag))
             // Quiet for a day: the acknowledgements go anyway, so the peers keep this device counted as present.
-            val heartbeat = now - postedAt > HEARTBEAT_MS
+            val heartbeat = DeviceClock.since(postedAt, now) > HEARTBEAT_MS
             var sealed: ByteArray? = null
             var parcelTo = 0L
             var parcelMore = false
@@ -455,7 +467,7 @@ object LiveCloud {
             // The round itself: one request (ack + parcel + page) where the relay knows "round" (22 Oct 2026);
             // the three requests of before where it does not yet (a hand-uploaded relay).
             var after = getMeta(sql, k("after", id.book, tag))?.toLongOrNull() ?: 0L
-            val ackDue = getMeta(sql, k("ack_due", id.book, tag))?.toLongOrNull()
+            var ackDue = getMeta(sql, k("ack_due", id.book, tag))?.toLongOrNull()
             fun roundJson(a: Long): JSONObject = JSONObject().apply {
                 put("after", a)
                 put("upTo", ackDue ?: JSONObject.NULL)
@@ -481,6 +493,7 @@ object LiveCloud {
                 // hello again instead of asking for ever (22 Oct 2026, the review).
                 hello()?.let { return it }
                 after = 0L
+                ackDue = null
                 val again = ask(0L)
                 code = again.first
                 o = again.second
@@ -779,8 +792,7 @@ object LiveCloud {
                 if ((getMeta(sql, k("refused_until", id.book)).orEmpty().substringBefore('|').toLongOrNull() ?: 0L) > now) return false
                 val (code, hb) = http.call("POST", url + "hello", headers, null)
                 if (code != 200) { helloRefused(code, hb); return false }
-                setMeta(sql, k("after", id.book), "0")
-                setMeta(sql, k("hello", id.book), id.device)
+                greeted(sql, id, "")
             }
             val body = JSONObject().put("token", address ?: JSONObject.NULL).toString().toByteArray(Charsets.UTF_8)
             var (code, bytes) = http.call("POST", url + "wake", headers + ("content-type" to "application/json"), body)
@@ -790,8 +802,7 @@ object LiveCloud {
                 if ((getMeta(sql, k("refused_until", id.book)).orEmpty().substringBefore('|').toLongOrNull() ?: 0L) > now) return false
                 val (hc, hb) = http.call("POST", url + "hello", headers, null)
                 if (hc != 200) { helloRefused(hc, hb); return false }
-                setMeta(sql, k("after", id.book), "0")
-                setMeta(sql, k("hello", id.book), id.device)
+                greeted(sql, id, "")
                 val again = http.call("POST", url + "wake", headers + ("content-type" to "application/json"), body)
                 code = again.first
                 bytes = again.second

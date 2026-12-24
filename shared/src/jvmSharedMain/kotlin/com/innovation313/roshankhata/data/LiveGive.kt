@@ -110,7 +110,7 @@ object LiveGive {
      */
     suspend fun expire(sql: SyncSql, now: Long = System.currentTimeMillis(), leave: suspend () -> Unit = {}): Boolean {
         val pending = LiveRound.pending(sql) ?: return false
-        if (!pending.phone || now - (pending.since ?: now) <= PENDING_MS) return false
+        if (!pending.phone || DeviceClock.since(pending.since ?: now, now) <= PENDING_MS) return false
         LiveCrew.dropCopyHold(sql)
         if (!LiveRound.dropPending(sql, givenUp = true)) return false
         // The book synced with nobody before: off again. The relay may have been greeted while it waited.

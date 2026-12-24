@@ -90,6 +90,10 @@ class BusinessSettingsActivity : BaseActivity() {
     /** The IBAN and wallet number already pointed at on Save, so the second Save goes through. */
     private var doubtSaid: String? = null
     private var hasQr = false
+    /** The code just cropped, not yet said to be his: the one on the papers stays until he says so ([askQr]). */
+    private var qrWaiting: Uri? = null
+    /** The preview's seal, worked out off the main thread once the typing rests (23 Dec 2026, R5a-12). */
+    private val sealDraw = com.innovation313.roshankhata.ui.LatestRender(lifecycleScope, Dispatchers.IO)
     private var hasStamp = false
     private var hasSignature = false
 
@@ -115,6 +119,8 @@ class BusinessSettingsActivity : BaseActivity() {
         etBusinessName, etBusinessNameUrdu, etBusinessAddress, etBusinessPhone, etBusinessEmail, etStrn,
         etBankName, etBankTitle, etBankIban, etBankJazzCash, etInvoiceTerms
     )
+    /** [fields]' names for Who did what, in the same order. */
+    private val logNames = with(com.innovation313.roshankhata.data.ShopDetailsLog) { listOf(NAME, NAME_URDU, ADDRESS, PHONE, EMAIL, TAX, BANK, TITLE, IBAN, WALLET, TERMS) }
     private fun current(): List<String> = fields.map { it.text.toString().trim() }
     private val isDirty: Boolean get() = current() != saved
 
@@ -174,7 +180,7 @@ class BusinessSettingsActivity : BaseActivity() {
     // the wrong field is not a risk worth a shared callback.
     private val cropQrResult = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
-    ) { result -> handleCropResult(result) { uri -> saveQr(uri) } }
+    ) { result -> handleCropResult(result) { uri -> askQr(uri) } }
 
     private val cropSignatureResult = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -212,6 +218,7 @@ class BusinessSettingsActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         sections.save(outState)
+        qrWaiting?.let { outState.putString("qr_waiting", it.toString()) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -380,6 +387,7 @@ class BusinessSettingsActivity : BaseActivity() {
                 Toast.makeText(this, doubtful.second, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
+            BusinessProfile.logChanged(this, com.innovation313.roshankhata.data.ShopDetailsLog.changed(logNames.zip(saved).toMap(), logNames.zip(current()).toMap()))
             BusinessProfile.setBusinessName(
                 this,
                 etBusinessName.text.toString().trim().ifEmpty { null }
@@ -461,6 +469,7 @@ class BusinessSettingsActivity : BaseActivity() {
         // cleared as soon as it is corrected. A warning, never a block.
         val tilIban = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilBankIban)
         val tilWallet = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilBankJazzCash)
+        // Asked again when another country is chosen (R5a-09): its rules, and its word for the tax number, are others.
         fun checkIban() {
             tilIban.error = if (ProfileChecks.ibanLooksWrong(etBankIban.text.toString(), pakistaniRules)) getString(R.string.bp_iban_bad) else null
         }
@@ -473,8 +482,10 @@ class BusinessSettingsActivity : BaseActivity() {
         etBankJazzCash.addTextChangedListener(afterChange { if (tilWallet.error != null) checkWallet() })
         checkIban()
         checkWallet()
+        countryChanged = { refreshPreviewText(); checkIban(); checkWallet() }
 
-        refreshQr()
+        // A turned phone, or a call that closed the app, asks again; nothing has gone out meanwhile.
+        savedInstanceState?.getString("qr_waiting")?.let { askQr(Uri.parse(it)) } ?: refreshQr()
         refreshSignature()
         refreshStamp()
         refreshLogo()
@@ -678,12 +689,14 @@ class BusinessSettingsActivity : BaseActivity() {
         tvPreviewBusinessName.setTextColor(
             androidx.core.content.ContextCompat.getColor(this, if (name.isEmpty()) R.color.text_muted else R.color.brand_green_text)
         )
-        tvPreviewInitials.text = ProfileChecks.initials(name.ifEmpty { getString(R.string.app_name) })
+        // The header's own rule (InvoiceTemplateKit): "Al-Noor Traders" is AN on the paper, and was AT here.
+        tvPreviewInitials.text = if (name.any { it.isLetter() }) com.innovation313.roshankhata.ui.Format.initials(name) else "R"
         // The seal in the preview carries the name as it is being typed, not only once saved (11 Nov 2026, the
         // owner's photo: "Noor Traders" in the box, ROSHAN KHATA on the seal until Save).
         if (::ivPreviewStampThumb.isInitialized && sealPreviewName != name) {
             sealPreviewName = name
-            showSealInPreview()
+            // Only the app's seal carries the name; the shop's own stamp was read from the disk again at each letter.
+            if (BusinessProfile.sealChoice(this).printed(hasStamp) == com.innovation313.roshankhata.data.SealChoice.APP) showSealInPreview(pause = 250L)
         }
         val details = listOfNotNull(
             etBusinessAddress.text.toString().trim().ifEmpty { null },
@@ -812,15 +825,6 @@ class BusinessSettingsActivity : BaseActivity() {
     }
 
     /**
-     * Decoding happens on IO, not here.
-     *
-     * These three images are full-resolution — they have to be, since the
-     * same files get drawn into invoices and statements at print quality.
-     * Decoding all three on the main thread is what made this screen take a
-     * visible moment to open; the work moves off, and the views are set when
-     * it lands.
-     */
-    /**
      * The papers' one seal (10 Nov 2026, the owner): Roshan Khata's by default, the shop's own stamp when chosen and
      * kept, or none. Saved the moment it is chosen; "my own stamp" waits for a stamp picture.
      */
@@ -851,13 +855,15 @@ class BusinessSettingsActivity : BaseActivity() {
         group.isEnabled = !com.innovation313.roshankhata.data.ViewerMode.isOn(this)
     }
 
+    /** The name the preview's seal was last drawn with. */
+    private var sealPreviewName: String? = null
+
     /**
      * The header preview shows the seal the papers will carry (10 Nov 2026): the Roshan Khata seal with today's date,
      * the shop's own stamp when that is chosen, or the empty slot when none.
      */
-    private var sealPreviewName: String? = null
-
-    private fun showSealInPreview() {
+    private fun showSealInPreview(pause: Long = 0L) {
+        sealDraw.cancel()
         when (BusinessProfile.sealChoice(this).printed(hasStamp)) {
             com.innovation313.roshankhata.data.SealChoice.NONE -> {
                 ivPreviewStampThumb.visibility = View.GONE
@@ -873,18 +879,22 @@ class BusinessSettingsActivity : BaseActivity() {
             }
             com.innovation313.roshankhata.data.SealChoice.APP -> {
                 val side = (96 * resources.displayMetrics.density).toInt()
-                val bmp = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
-                val c = android.graphics.Canvas(bmp)
-                com.innovation313.roshankhata.data.InvoiceTemplateKit.drawRecordSeal(
-                    c, side / 2f, side / 2f, side * 0.92f,
-                    com.innovation313.roshankhata.ui.Format.dateOnly(System.currentTimeMillis()).uppercase(), "INVOICE",
-                    top = com.innovation313.roshankhata.data.InvoiceTemplateKit.sealNameOf(if (::etBusinessName.isInitialized) etBusinessName.text?.toString() else null)
-                )
-                // A picture on this screen, not a paper: nothing to play when a PDF opens next.
-                com.innovation313.roshankhata.data.SealMark.clear()
-                ivPreviewStampThumb.setImageBitmap(bmp)
-                ivPreviewStampThumb.visibility = View.VISIBLE
-                tvPreviewStampPlaceholder.visibility = View.GONE
+                val typed = if (::etBusinessName.isInitialized) etBusinessName.text?.toString() else null
+                sealDraw.show(pause, compute = {
+                    val bmp = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
+                    com.innovation313.roshankhata.data.InvoiceTemplateKit.drawRecordSeal(
+                        android.graphics.Canvas(bmp), side / 2f, side / 2f, side * 0.92f,
+                        com.innovation313.roshankhata.ui.Format.dateOnly(System.currentTimeMillis()).uppercase(), "INVOICE",
+                        top = com.innovation313.roshankhata.data.InvoiceTemplateKit.sealNameOf(typed)
+                    )
+                    // A picture on this screen, not a paper: nothing to play when a PDF opens next.
+                    com.innovation313.roshankhata.data.SealMark.clear()
+                    bmp
+                }) { bmp ->
+                    ivPreviewStampThumb.setImageBitmap(bmp)
+                    ivPreviewStampThumb.visibility = View.VISIBLE
+                    tvPreviewStampPlaceholder.visibility = View.GONE
+                }
             }
         }
     }
@@ -928,50 +938,54 @@ class BusinessSettingsActivity : BaseActivity() {
         }
     }
 
-    private fun saveQr(uri: Uri) {
+    /**
+     * "Is this the right code?" is asked on the picture just cropped, before it replaces anything (23 Dec 2026, R5a-07). It was asked after:
+     * a phone turned at the question never asked again, and every statement carried the wrong code; "Remove" left the shop with none,
+     * though the old one had been right. A wrong code here sends real money to the wrong account.
+     */
+    private fun askQr(uri: Uri) {
         val app = applicationContext
+        qrWaiting = uri
+        lifecycleScope.launch {
+            val picture = withContext(Dispatchers.IO) { BusinessProfile.readQr(app, uri) }
+            if (picture == null) {
+                qrWaiting = null
+                refreshQr()
+                Toast.makeText(this@BusinessSettingsActivity, R.string.qr_save_failed, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            showQr(picture)
+            val dialog = MaterialAlertDialogBuilder(this@BusinessSettingsActivity)
+                .setTitle(R.string.qr_confirm_title)
+                .setMessage(R.string.qr_confirm_message)
+                // Not his: the code that was there stays.
+                .setNegativeButton(R.string.cancel) { _, _ ->
+                    qrWaiting = null
+                    AppScope.launch { forgetCrop(app, uri) }
+                    refreshQr()
+                }
+                .setPositiveButton(R.string.qr_confirm_yes) { _, _ -> keepQr(uri) }
+                .setCancelable(false)
+                .create()
+            com.innovation313.roshankhata.ui.DialogLife.bind(this@BusinessSettingsActivity, dialog)
+            dialog.show()
+        }
+    }
+
+    private fun keepQr(uri: Uri) {
+        val app = applicationContext
+        qrWaiting = null
         lifecycleScope.launch {
             // On AppScope (2 Dec 2026, the ANR images round): the decode, the PNG and the file's replace finish even if
             // the owner leaves this screen meanwhile; only the words below wait for the screen.
-            val ok = AppScope.async { BusinessProfile.saveQr(app, uri).also { forgetCrop(app, uri) } }.await()
-
-            if (!ok) {
-                Toast.makeText(
-                    this@BusinessSettingsActivity,
-                    R.string.qr_save_failed,
-                    Toast.LENGTH_LONG
-                ).show()
-                return@launch
-            }
-
+            val ok = AppScope.async {
+                BusinessProfile.saveQr(app, uri).also {
+                    forgetCrop(app, uri)
+                    if (it) BusinessProfile.logChanged(app, com.innovation313.roshankhata.data.ShopDetailsLog.QR)
+                }
+            }.await()
             refreshQr()
-
-            // Make the owner look at what was actually saved before it starts
-            // going out to customers. A wrong code here sends real money to
-            // the wrong account, and no amount of care later undoes that.
-            MaterialAlertDialogBuilder(this@BusinessSettingsActivity)
-                .setTitle(R.string.qr_confirm_title)
-                .setMessage(R.string.qr_confirm_message)
-                .setNegativeButton(R.string.remove_qr) { _, _ ->
-                    lifecycleScope.launch {
-                        AppScope.async { BusinessProfile.removeQr(app) }.await()
-                        refreshQr()
-                        Toast.makeText(
-                            this@BusinessSettingsActivity,
-                            R.string.qr_removed,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-                .setPositiveButton(R.string.qr_confirm_yes) { _, _ ->
-                    Toast.makeText(
-                        this@BusinessSettingsActivity,
-                        R.string.qr_saved,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-                .setCancelable(false)
-                .show()
+            Toast.makeText(this@BusinessSettingsActivity, if (ok) R.string.qr_saved else R.string.qr_save_failed, if (ok) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
         }
     }
 
@@ -983,7 +997,10 @@ class BusinessSettingsActivity : BaseActivity() {
             .setPositiveButton(R.string.remove_qr) { _, _ ->
                 val app = applicationContext
                 lifecycleScope.launch {
-                    AppScope.async { BusinessProfile.removeQr(app) }.await()
+                    AppScope.async {
+                        BusinessProfile.removeQr(app)
+                        BusinessProfile.logChanged(app, com.innovation313.roshankhata.data.ShopDetailsLog.QR)
+                    }.await()
                     refreshQr()
                     Toast.makeText(this@BusinessSettingsActivity, R.string.qr_removed, Toast.LENGTH_SHORT).show()
                 }
@@ -996,28 +1013,32 @@ class BusinessSettingsActivity : BaseActivity() {
             val bitmap = withContext(Dispatchers.IO) {
                 BusinessProfile.loadQr(this@BusinessSettingsActivity)
             }
-
-            if (bitmap != null) {
-                ivQrPreview.setImageBitmap(bitmap)
-                ivQrPreview.visibility = View.VISIBLE
-                tvNoQr.visibility = View.GONE
-                btnRemoveQr.visibility = View.VISIBLE
-                pictureState(btnPickQr, ivQrPreview, true)
-                hasQr = true
-                ivPreviewQrThumb.setImageBitmap(bitmap)
-                ivPreviewQrThumb.visibility = View.VISIBLE
-                tvPreviewQrPlaceholder.visibility = View.GONE
-            } else {
-                ivQrPreview.visibility = View.GONE
-                tvNoQr.visibility = View.VISIBLE
-                btnRemoveQr.visibility = View.GONE
-                pictureState(btnPickQr, ivQrPreview, false)
-                hasQr = false
-                ivPreviewQrThumb.visibility = View.GONE
-                tvPreviewQrPlaceholder.visibility = View.VISIBLE
-            }
-            sections.refreshAll()
+            // A code waiting for his word is on the screen: the kept one is not drawn over it.
+            if (qrWaiting == null) showQr(bitmap)
         }
+    }
+
+    private fun showQr(bitmap: android.graphics.Bitmap?) {
+        if (bitmap != null) {
+            ivQrPreview.setImageBitmap(bitmap)
+            ivQrPreview.visibility = View.VISIBLE
+            tvNoQr.visibility = View.GONE
+            btnRemoveQr.visibility = View.VISIBLE
+            pictureState(btnPickQr, ivQrPreview, true)
+            hasQr = true
+            ivPreviewQrThumb.setImageBitmap(bitmap)
+            ivPreviewQrThumb.visibility = View.VISIBLE
+            tvPreviewQrPlaceholder.visibility = View.GONE
+        } else {
+            ivQrPreview.visibility = View.GONE
+            tvNoQr.visibility = View.VISIBLE
+            btnRemoveQr.visibility = View.GONE
+            pictureState(btnPickQr, ivQrPreview, false)
+            hasQr = false
+            ivPreviewQrThumb.visibility = View.GONE
+            tvPreviewQrPlaceholder.visibility = View.VISIBLE
+        }
+        sections.refreshAll()
     }
 
     // ---------- Trade / shoba (4 Oct 2026) ----------
@@ -1057,9 +1078,12 @@ class BusinessSettingsActivity : BaseActivity() {
         }
         ChoiceSheet.show(this, getString(R.string.bp_calendar), choices, kinds.indexOf(current)) { which ->
             com.innovation313.roshankhata.data.ShopCalendar.set(this, kinds[which])
+            if (kinds[which] != current) BusinessProfile.logChanged(this, com.innovation313.roshankhata.data.ShopDetailsLog.CALENDAR)
             renderCalendar()
         }
     }
+
+    private var countryChanged: () -> Unit = {}
 
     private fun renderCountry() {
         val c = BusinessProfile.country(this)
@@ -1080,8 +1104,10 @@ class BusinessSettingsActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.CountryPicker.show(this, current, title = getString(R.string.bp_country)) { chosen ->
             if (isFinishing || isDestroyed) return@show
             BusinessProfile.setCountry(this, chosen)
+            if (chosen != current) BusinessProfile.logChanged(this, com.innovation313.roshankhata.data.ShopDetailsLog.COUNTRY)
             renderCountry()
             renderWalletHelp()
+            countryChanged()
             offerCountrySettings(chosen)
         }
     }
@@ -1111,6 +1137,7 @@ class BusinessSettingsActivity : BaseActivity() {
             if (which != 0 || isFinishing || isDestroyed) return@show
             Currency.set(this, chosen.currencySign)
             cal.set(this, chosen.calendar)
+            BusinessProfile.logChanged(this, com.innovation313.roshankhata.data.ShopDetailsLog.run { changed(mapOf(CURRENCY to nowSign, CALENDAR to nowCal.name), mapOf(CURRENCY to chosen.currencySign, CALENDAR to chosen.calendar.name)) })
             renderCurrency()
             renderCalendar()
         }
@@ -1143,12 +1170,17 @@ class BusinessSettingsActivity : BaseActivity() {
         val checked = Currency.CHOICES.indexOfFirst { it.first == current }
         ChoiceSheet.show(this, getString(R.string.bp_currency), choices, checked) { which ->
             if (which < Currency.CHOICES.size) {
-                Currency.set(this, Currency.CHOICES[which].first)
-                renderCurrency()
+                setCurrency(current, Currency.CHOICES[which].first)
             } else {
                 typeCurrency(current)
             }
         }
+    }
+
+    private fun setCurrency(before: String, sign: String) {
+        Currency.set(this, sign)
+        if (BusinessProfile.currency(this) != before) BusinessProfile.logChanged(this, com.innovation313.roshankhata.data.ShopDetailsLog.CURRENCY)
+        renderCurrency()
     }
 
     private fun typeCurrency(current: String) {
@@ -1164,15 +1196,19 @@ class BusinessSettingsActivity : BaseActivity() {
             setPadding(pad, pad / 2, pad, 0)
             addView(input)
         }
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.currency_custom)
             .setView(box)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                Currency.set(this, input.text.toString())
-                renderCurrency()
-            }
+            .setPositiveButton(R.string.ok, null)
             .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+        com.innovation313.roshankhata.ui.FormGuard.onSave(dialog) {
+            val sign = input.text.toString()
+            // An empty box is no sign (23 Dec 2026, R5a-11): it made a Dubai shop's AED "Rs" on every paper, without a word.
+            if (sign.isBlank()) { input.error = getString(R.string.currency_custom_hint); return@onSave false }
+            setCurrency(current, sign)
+            true
+        }
     }
 
     companion object {

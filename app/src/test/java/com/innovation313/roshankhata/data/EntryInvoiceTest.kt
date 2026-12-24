@@ -55,7 +55,8 @@ class EntryInvoiceTest {
         assertEquals(1, rows.size)
         assertEquals("Urea", rows[0].itemName)
         assertEquals(3.0, rows[0].quantity, 0.0)
-        assertEquals(1666.67, rows[0].rate, 0.0)
+        // Six places (BC-3054): at two, 3 bags came to 5,000.01 for a khata sale of 5,000.
+        assertEquals(1666.666667, rows[0].rate, 0.0)
     }
 
     @Test

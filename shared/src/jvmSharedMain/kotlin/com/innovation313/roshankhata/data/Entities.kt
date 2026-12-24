@@ -395,7 +395,10 @@ data class PartyWithBalance(
     /** Timestamp of the most recent entry, or 0 if the ledger is empty. */
     val lastActivity: Long = 0,
     val creditLimit: Double? = null
-)
+) {
+    /** Dealt with and square: someone with no entry yet has settled nothing (BC-2767); the count and the filter alike. */
+    val isSettled: Boolean get() = Money.isZero(balance) && lastActivity > 0L
+}
 
 /**
  * A business's headline numbers — for the delete-confirmation dialog, which

@@ -27,7 +27,7 @@ import java.math.RoundingMode
  *
  * STOCK. For a customer's sale the goods lines are copied onto the khata
  * entry (entry_items), which the stock sums already read. For a walk-in sale
- * there is no khata entry, so [KhataDao.soldPerProduct] also counts
+ * there is no khata entry, so [KhataDao.walkInSoldPerProductUnit] counts
  * sale_items of walk-in sales. Never both — SaleStockTest holds it.
  *
  * [grandTotal] is what the customer owes for this ticket; [paidTotal] what was

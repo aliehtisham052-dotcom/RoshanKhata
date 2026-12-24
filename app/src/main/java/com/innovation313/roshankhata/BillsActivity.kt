@@ -30,6 +30,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.written
 import com.innovation313.roshankhata.data.BillItem
 import com.innovation313.roshankhata.data.ScannedBill
 import com.innovation313.roshankhata.data.BillSummary
@@ -361,8 +362,8 @@ class BillsActivity : BaseActivity() {
         lifecycleScope.launch {
             // Batches that still hold something, by the one rule (Marhala 3): a sold-out or written-off lot no longer counts.
             com.innovation313.roshankhata.data.Fefo.observeExpiringCount(dao, cutoff).collectLatest { count ->
-                findViewById<TextView>(R.id.tvStatExpiring).text = "%,d".format(Digits.FIGURES, count)
-                if (count > 0) {
+                findViewById<TextView>(R.id.tvStatExpiring).text = if (count == null) "—" else "%,d".format(Digits.FIGURES, count)
+                if (count != null && count > 0) {
                     btnExpiring.visibility = View.VISIBLE
                     btnExpiring.text = Digits.quantity(resources, R.plurals.n_expiring, count, count)
                 } else {
@@ -567,7 +568,7 @@ class BillsActivity : BaseActivity() {
                 collectItems(BillDraft(
                     supplierName = etSupplier.text.toString().trim(),
                     billNumber = etNumber.text.toString().trim().ifEmpty { null },
-                    total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
+                    total = com.innovation313.roshankhata.ui.Calc.evalMoney(etTotal.text.toString()),
                     billDate = billDate,
                     dueDate = dueToSave(),
                     paidWith = paidWith(),
@@ -580,7 +581,7 @@ class BillsActivity : BaseActivity() {
                 saveBill(BillDraft(
                     supplierName = etSupplier.text.toString().trim(),
                     billNumber = etNumber.text.toString().trim().ifEmpty { null },
-                    total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
+                    total = com.innovation313.roshankhata.ui.Calc.evalMoney(etTotal.text.toString()),
                     billDate = billDate,
                     dueDate = dueToSave(),
                     paidWith = paidWith(),
@@ -623,7 +624,7 @@ class BillsActivity : BaseActivity() {
             BillDraft(
                 supplierName = etSupplier.text.toString().trim(),
                 billNumber = etNumber.text.toString().trim().ifEmpty { null },
-                total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
+                total = com.innovation313.roshankhata.ui.Calc.evalMoney(etTotal.text.toString()),
                 billDate = billDate,
                 dueDate = dueDate,
                 paidWith = paidWith(),
@@ -639,7 +640,7 @@ class BillsActivity : BaseActivity() {
             val draft = BillDraft(
                 supplierName = etSupplier.text.toString().trim(),
                 billNumber = etNumber.text.toString().trim().ifEmpty { null },
-                total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
+                total = com.innovation313.roshankhata.ui.Calc.evalMoney(etTotal.text.toString()),
                 billDate = billDate,
                 dueDate = dueToSave(),
                 paidWith = paidWith(),
@@ -785,7 +786,8 @@ class BillsActivity : BaseActivity() {
                     billNumber = draft.billNumber ?: bill.billNumber,
                     total = draft.total ?: bill.total ?: kept.sumOf { it.amount }.takeIf { it > 0 },
                     totalText = draft.totalText?.takeIf { draft.total != null },
-                    billDate = bill.billDate ?: draft.billDate
+                    // A day he picked stays his (R2a-31, BC-3112); today is how the form opened.
+                    billDate = bill.billDate?.takeIf { android.text.format.DateUtils.isToday(draft.billDate) } ?: draft.billDate
                 )
                 reopenFromScan(merged)
             },
@@ -1016,7 +1018,7 @@ class BillsActivity : BaseActivity() {
             // closest existing supplier is OFFERED, never chosen for him.
             val similar = com.innovation313.roshankhata.data.BillScan.similarKnown(
                 supplierName, parties.filter { !it.isCustomer }.map { it.name }
-            )?.let { name -> parties.firstOrNull { it.name == name } }
+            )?.let { name -> parties.firstOrNull { !it.isCustomer && it.name == name } } // the supplier's own row, never a customer of his name (R2a-30, BC-3112)
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.bill_new_supplier_title)
                 .setMessage(
@@ -1357,6 +1359,7 @@ class BillsActivity : BaseActivity() {
                 setImageBitmap(bitmap)
                 adjustViewBounds = true
                 contentDescription = getString(R.string.bill_photo_label)
+                setOnClickListener { com.innovation313.roshankhata.ui.KeptPhoto.zoom(this@BillsActivity, bitmap, getString(R.string.bill_photo_label)) }
             }
             MaterialAlertDialogBuilder(this@BillsActivity)
                 .setTitle(R.string.bill_photo_label)
@@ -1378,7 +1381,7 @@ class BillsActivity : BaseActivity() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { startEditBill(billSummary) }) return
         lifecycleScope.launch {
             val existing = dao.getBill(billSummary.id) ?: return@launch
-            showEditBillDialog(existing, billSummary.partyName)
+            showEditBillDialog(com.innovation313.roshankhata.ui.EditOpened.bill(existing, again = false), billSummary.partyName)
         }
     }
 
@@ -1396,7 +1399,7 @@ class BillsActivity : BaseActivity() {
                     val existing = dao.getBill(kept.billId)
                     val name = existing?.let { dao.getParty(it.partyId)?.name }
                     if (existing == null || name == null) { openEdit = null; return@launch }
-                    showEditBillDialog(existing, name, kept)
+                    showEditBillDialog(com.innovation313.roshankhata.ui.EditOpened.bill(existing, again = true), name, kept)
                 }
             }
         }
@@ -1557,22 +1560,22 @@ class BillsActivity : BaseActivity() {
         dueDate: Long?,
         note: String?
     ): com.innovation313.roshankhata.ui.FormGuard.Pending {
-        val entryNote = billNumber?.let { getString(R.string.bill_entry_note, it) } ?: note
         return com.innovation313.roshankhata.ui.FormGuard.Pending({
             // The bill and its khata entry in ONE transaction (21 Oct 2026, the critical review), the
             // computer's own call: THE LEDGER IS THE MONEY, and a failure between the two writes left
             // the bill and the khata saying different amounts. The entry's note is rebuilt as it was
             // when the bill was first saved, so a corrected bill number shows in the ledger too.
-            dao.editSupplierBill(
+            // Onto the bill as it is now, only what this form changed (BC-3303); refused, the form stays and it is said.
+            dao.editBill(
+                existing,
                 existing.copy(
                     billNumber = billNumber,
                     totalAmount = total,
                     billDate = billDate,
                     dueDate = dueDate,
                     note = note
-                ),
-                entryNote
-            )
+                )
+            ) { number, said -> number?.let { getString(R.string.bill_entry_note, it) } ?: said }
         }) {
             if (!isFinishing && !isDestroyed) {
                 Toast.makeText(this@BillsActivity, R.string.bill_updated, Toast.LENGTH_SHORT).show()
@@ -1703,17 +1706,16 @@ class BillsActivity : BaseActivity() {
                     // phantom amount owed. So the linked entry goes with it.
                     // A cash bill has no entry (ledgerEntryId is null) and this
                     // simply does nothing.
-                    // AppScope + join: the delete must finish even if this
-                    // screen closes mid-flight; join keeps the toast honest
-                    // by showing it only after the write is truly done.
-                    AppScope.launch {
+                    // On AppScope: the delete must finish even if this screen
+                    // closes mid-flight; the toast only when it is written (BC-3100).
+                    val binned = AppScope.written {
                         // The entry and the bill in ONE transaction, with its BILL_DELETED row (3 Nov 2026 audit,
                         // M12): two writes left the supplier's debt binned while the bill and its stock stayed.
                         dao.deleteSupplierBill(bill.id)
                         // Its picture stays with it (22 Dec 2026, BC-1864): the bin gives a bill back since 8 Nov, and
                         // a cash bill came back without its photo. The bin's real purge takes the file.
-                    }.join()
-                    Toast.makeText(
+                    }
+                    if (binned) Toast.makeText(
                         this@BillsActivity,
                         R.string.bill_deleted,
                         Toast.LENGTH_LONG

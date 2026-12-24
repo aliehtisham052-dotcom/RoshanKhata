@@ -37,7 +37,14 @@ object PhotoDecode {
      *        the short side that survives that; false when it fits the long
      *        side into [edge].
      */
-    fun read(context: Context, source: Uri, edge: Int, keepShortEdge: Boolean): Bitmap? {
+    fun read(context: Context, source: Uri, edge: Int, keepShortEdge: Boolean): Bitmap? = try {
+        readWhole(context, source, edge, keepShortEdge)
+    } catch (e: OutOfMemoryError) {
+        // A phone with no memory left for the picture says "not saved"; the app does not close (23 Dec 2026, R5a-24).
+        null
+    }
+
+    private fun readWhole(context: Context, source: Uri, edge: Int, keepShortEdge: Boolean): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
 
         try {

@@ -56,9 +56,8 @@ object DuplicateDetector {
      * one — the same reasoning as leaning on [ProductName.normalised] above.
      */
     internal fun normalisedPhone(phone: String?): String? {
-        val digits = phone?.filter { it.isDigit() } ?: return null
-        if (digits.length < 7) return null
-        return digits.takeLast(10)
+        val digits = com.innovation313.roshankhata.data.Digits.phoneTail(phone)
+        return digits.takeIf { it.length >= 7 }
     }
 
     /**

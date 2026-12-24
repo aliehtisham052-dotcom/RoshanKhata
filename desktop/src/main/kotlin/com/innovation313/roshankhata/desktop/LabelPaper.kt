@@ -24,7 +24,22 @@ internal enum class LabelPaper(val wide: Double, val high: Double, val cols: Int
     /** A roll's label in what its driver says it can print on ([room] points): its own size, made smaller only when it must be, never larger. */
     fun fit(roomW: Double, roomH: Double): Double = minOf(1.0, roomW / w, roomH / h).coerceAtLeast(0.05)
 
+    /**
+     * The page a roll prints on (BC-3259): the printer's own label, all of it. Java's default page carries an inch of margin on
+     * every side whatever the paper, so a 50 x 25 mm label had no room left and was drawn at a twentieth of its size. The
+     * margins are the app's: none, or those the printer itself keeps ([checked], the same page as the driver allows it) when
+     * they leave the label nearly whole.
+     */
+    fun page(own: java.awt.print.PageFormat, checked: java.awt.print.PageFormat? = null): java.awt.print.PageFormat {
+        val sheet = (own.clone() as java.awt.print.PageFormat).apply {
+            paper = own.paper.apply { setImageableArea(0.0, 0.0, width, height) }
+        }
+        val real = checked?.takeIf { kotlin.math.abs(it.width - sheet.width) < 2 && kotlin.math.abs(it.height - sheet.height) < 2 }
+        return if (real != null && fit(real.imageableWidth, real.imageableHeight) >= NEARLY_WHOLE) real else sheet
+    }
+
     companion object {
+        private const val NEARLY_WHOLE = 0.85
         private const val PT = 72.0 / 25.4
         /** At most this many labels at once: a slip of the finger is not a whole roll. */
         const val MOST = 2_000
@@ -32,6 +47,9 @@ internal enum class LabelPaper(val wide: Double, val high: Double, val cols: Int
         /** The copies typed: 1 to 99 of each and never more than [MOST] in all; null for anything else. */
         fun copies(typed: String, products: Int): Int? =
             com.innovation313.roshankhata.data.Digits.toLatin(typed.trim()).takeIf { t -> t.length in 1..2 && t.all { it in '0'..'9' } }?.toInt()?.takeIf { it > 0 && it.toLong() * products <= MOST }
+
+        /** The number typed is a good one, and only the products are too many for it. */
+        fun tooMany(typed: String, products: Int): Boolean = copies(typed, products) == null && copies(typed, 0) != null
 
         private fun file(home: java.io.File) = java.io.File(home, "label_paper.txt")
 

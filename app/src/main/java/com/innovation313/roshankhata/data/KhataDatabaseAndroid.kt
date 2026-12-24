@@ -56,7 +56,7 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
             val live = context.applicationContext.getDatabasePath(file)
             // A book that is not on the disk may be rebuilt just below from a whole daily copy: seconds on a big
             // book, counted as slow work while it runs (mayWait), so the screens await it off the main thread.
-            val missing = !live.isFile
+            val missing = !live.isFile || BookRecovery.mayRebuild(context, file)
             if (missing) KhataDatabaseHolder.slow.incrementAndGet()
             try {
                 // A book SQLite called corrupt was kept aside (BookRecovery): rebuilt from the newest whole daily
@@ -155,7 +155,8 @@ fun KhataDatabase.Companion.openNow(context: Context): KhataDatabase? {
 fun KhataDatabase.Companion.mayWait(context: Context): Boolean {
     if (openNow(context) != null) return false
     if (KhataDatabaseHolder.slow.get() > 0) return true
-    return !context.applicationContext.getDatabasePath(Businesses.activeDbFile(context)).isFile
+    val file = Businesses.activeDbFile(context)
+    return !context.applicationContext.getDatabasePath(file).isFile || BookRecovery.mayRebuild(context, file)
 }
 
 /**
