@@ -86,7 +86,7 @@ class ReminderStoreTest {
     /** BC-3214: a notice nobody could see is not marked as said. */
     @Test
     fun aNoticeNobodySawIsStillToBeSaid() {
-        val s = DeskSource.kotlin("Reminders.kt")
+        val s = DeskSource.of("Reminders.kt")
         org.junit.Assert.assertTrue(s.contains("val t = icon(appName) ?: return false"))
         org.junit.Assert.assertTrue(s.contains("if (show(appName, title, text, open)) prefs.setRemindedDay(day, businessId)"))
     }
