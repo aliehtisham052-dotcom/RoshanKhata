@@ -81,12 +81,14 @@ object HudhudNotebook {
                 val end = at + word.length
                 if (!isBoundary(lower, at - 1) || !isBoundary(lower, end)) continue
                 if (runs.any { it.start >= end && it.start - end <= SECRET_GAP && it.digits >= SECRET_DIGITS }) return true
+                // "4821 mera ATM PIN hai", "1234 is my password": the figure said first is as much a secret (R8c-20).
+                if (runs.any { it.end <= at && at - it.end <= SECRET_GAP && it.digits in SECRET_DIGITS..8 }) return true
             }
         }
         return false
     }
 
-    private class Run(val start: Int, val digits: Int)
+    private class Run(val start: Int, val end: Int, val digits: Int)
 
     /** The digit runs of [text]: digits, with one space or dash allowed between two digits. */
     private fun digitRuns(text: String): List<Run> {
@@ -103,7 +105,7 @@ object HudhudNotebook {
                     i++
                 } else break
             }
-            out.add(Run(start, digits))
+            out.add(Run(start, i, digits))
         }
         return out
     }

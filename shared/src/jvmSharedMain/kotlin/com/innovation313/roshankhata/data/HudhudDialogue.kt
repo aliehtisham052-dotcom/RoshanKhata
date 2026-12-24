@@ -350,7 +350,7 @@ object HudhudDialogue {
         about ?: return null
         if (about !is Hudhud.Ask.Person && about !is Hudhud.Ask.WhenPays && about !is Hudhud.Ask.Moved) return null
         val before = peopleOf(about)?.takeIf { it.size == 1 } ?: return null
-        var ws = said.flatMap { w -> if (w.length > 3 && w.startsWith(JOINED_AND)) listOf(JOINED_AND, w.drop(1)) else listOf(w) }
+        var ws = said.flatMap { w -> if (w.length > 3 && w.startsWith(JOINED_AND) && peopleIn(w, names, language).isEmpty()) listOf(JOINED_AND, w.drop(1)) else listOf(w) }
         if (ws.firstOrNull() in AND) ws = ws.drop(1)
         // English's "what about Tahir?", "how about Tahir?" (BC-954): the same "and Tahir?", as Indonesian's "bagaimana" already was.
         if (ws.size > 2 && ws[0] in WHAT_HOW && ws[1] == "about") ws = ws.drop(2)
@@ -525,6 +525,8 @@ object HudhudDialogue {
         val things = goodsOf(last)
         if (other) {
             val nameWords = rest.filter { it !in OTHER && it !in ONE_WORDS }
+            // "Doosri dukaan kaise add karun", "show other customers" (R8a-02): a question of its own, and no other man or product.
+            if (nameWords.size > 1 && (if (things != null) goodsIn(nameWords.joinToString(" "), goods, language) else peopleIn(nameWords.joinToString(" "), names, language)).isEmpty()) return null
             // "The other one" after a choice he showed: the second of it.
             if ((people?.size ?: 0) > 1 || (things?.size ?: 0) > 1) return nth(last, 2)
             if (people != null) {

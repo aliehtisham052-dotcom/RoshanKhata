@@ -28,6 +28,7 @@
 *.AnswerKnowledgeBesideTest
 *.AnswerRanksBookTest
 *.AnswerSmallSumsTest
+*.AnswerToldRightTest
 *.BookAmountGuardTest
 *.BusinessAnswersBookTest
 *.DigitsDecimalCommaTest
@@ -151,6 +152,7 @@
 *.HudhudLoyaltyManyNamedTest
 *.HudhudManyFiguresTest
 *.HudhudManySameNameTest
+*.HudhudMeantAsSaidTest
 *.HudhudMentionedNameTest
 *.HudhudMicFlowTest
 *.HudhudMicSheetSourceTest
@@ -297,11 +299,18 @@
 *.HudhudWordsTest
 *.HudhudWriteAsksTest
 *.HudhudYouInNameTest
+*.KhataGoodsWithNoMoneyTest
+*.KhataLinkModePolicyTest
+*.KhataMoneyBookTest
+*.KhataMoneyTest
+*.KhataReturnInSalesReportTest
 *.PairAmountToTheCoinTest
 *.PartyTypeAnswerTest
 *.PhoneInAnyDigitsTest
+*.PolicyKhataLinkWordsTest
 *.PrintDigitsTest
 *.ShopVoiceWordsTest
+*.SweepSpeaksWhenAutomationMissedTest
 *.VoiceAmountShorthandTest
 *.VoiceAmountWordsTest
 *.VoiceEntryTalkWordsTest
@@ -313,3 +322,5 @@
 *.VoiceQuestionTest
 *.VoiceQuestionWhoseDebtTest
 *.VoiceUrduTensTest
+*.WhenWordsTest
+*.WriteSaidOnlyWhenWrittenTest

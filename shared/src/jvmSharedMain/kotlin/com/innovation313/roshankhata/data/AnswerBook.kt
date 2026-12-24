@@ -498,11 +498,16 @@ object AnswerBook {
         }
         val diff = a - b
         val signed = (if (Money.isPositive(diff)) "+" else "") + money(diff)
+        // A month still running beside a whole one (R8b-24): said, and no warning for a month that has days to come.
+        val running = listOf(ask.first, ask.second).mapNotNull { (it as? Hudhud.Ask.Period)?.window }.firstOrNull { it in STILL_RUNNING }
         return AnswerCard(
-            if (diff < 0 && !Money.isZero(diff)) Mood.CARE else Mood.CALM, label = title, figure = signed,
-            lines = lines + (context.getString(W.z_variance) + ": " + signed), money = true
+            if (running == null && diff < 0 && !Money.isZero(diff)) Mood.CARE else Mood.CALM, label = title, figure = signed,
+            lines = lines + listOfNotNull(context.getString(W.z_variance) + ": " + signed,
+                running?.let { context.getString(W.hudhud_compare_running, context.getString(windowWord(it))) }), money = true
         )
     }
+
+    private val STILL_RUNNING = setOf(VoiceQuestion.Window.TODAY, VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.THIS_YEAR)
 
     /** One side of a comparison: its card's heading and its figure, or null figure when it is not known (a profit with no cost). */
     private suspend fun spanFigure(context: AnswerEnv, dao: KhataDao, a: Hudhud.Ask): Pair<String, Double?>? = when (a) {
@@ -1154,8 +1159,8 @@ object AnswerBook {
         // An opening balance (schema 45) is owed from before the book: nothing he paid or took in these days (17 Nov 2026).
         val moves = LedgerLines.of(dao, listOf(p.id))
             .filter { it.timestamp >= from && it.timestamp < to && it.isGiven == !got && !it.isOpening }
-            // What he PAID, or was paid as a supplier, is money: goods brought back are none (R8b-05). What he took stays goods and money alike.
-            .let { l -> if (got == p.isCustomer && l.isNotEmpty()) dao.moneyEntryIds(p.id).toSet().let { ids -> l.filter { it.id in ids } } else l }
+            // What a customer PAID is money: goods he brought back are none (R8b-05). What he took, and a supplier's own rows, stay goods and money alike.
+            .let { l -> if (got && p.isCustomer && l.isNotEmpty()) dao.moneyEntryIds(p.id).toSet().let { ids -> l.filter { it.id in ids } } else l }
         val way = if (got) W.i_got else W.i_gave
         // Nothing of his in these days (Marhala 6, BC-376): no record, said in words — not "Rs 0".
         if (moves.isEmpty()) {
@@ -2422,7 +2427,8 @@ object AnswerBook {
             var t = HudhudSpeech.clean(text)
             for (secret in secrets) {
                 val v = HudhudSpeech.clean(secret)
-                if (v.isNotEmpty()) t = t.replace(v, onScreen)
+                // A secret only where it stands whole: batch "12" is no part of "120 bags" (R8b-25).
+                if (v.isNotEmpty()) t = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(v) + "(?![\\p{L}\\p{N}])").replace(t) { onScreen }
             }
             return t
         }

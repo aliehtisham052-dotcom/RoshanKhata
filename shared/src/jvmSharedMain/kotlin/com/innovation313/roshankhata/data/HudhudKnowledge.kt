@@ -186,10 +186,13 @@ object HudhudKnowledge {
         // A loan or interest asked about as a CHOICE (D100, the owner, 20 Dec 2026: "bank se 5 lakh loan lun to kya sahi hai"): Hudhud keeps the
         // book and gives no advice on borrowing; a customer's or supplier's loan in the book, one already given or taken, and "how much loan
         // is left" are the book's and never come here (a person, a past verb or a word of the book keeps them out).
-        if (!goods && !person && !book && (has(bare, LOAN_WORDS) || (has(bare, BANK) && has(bare, QARZ_PLAIN))) && has(bare, LOAN_CHOICE) && !has(bare, LOAN_DONE)) return KnowLimit.LOAN
+        if (!goods && !person && !book && (has(bare, LOAN_WORDS) || (has(bare, BANK) && has(bare, QARZ_PLAIN))) && !has(bare, A_LIST) && has(bare, LOAN_CHOICE) && !has(bare, LOAN_DONE)) return KnowLimit.LOAN
 
         val agri = has(bare, AGRI)
-        val medical = has(bare, MEDICAL) || has(bare, SYMPTOM)
+        // "Kitna maal bacha" is what is left: a child only where something is for him ("bache ko", "bache ke liye") (R8c-08).
+        val medical = has(bare, MEDICAL) || has(bare, SYMPTOM) || has(bare, CHILD)
+        // The price of a syrup or a tablet is a shop's own question, no advice on an illness (R8c-10).
+        val priced = has(bare, PRICE_OF_IT)
         val either = has(bare, EITHER)
         fun which() = when {
             agri -> KnowLimit.PESTICIDE
@@ -206,7 +209,7 @@ object HudhudKnowledge {
             if (has(bare, TAKE) && (medical || either) && !person) return if (agri) KnowLimit.PESTICIDE else if (medical) KnowLimit.MEDICINE else KnowLimit.DOSE
         }
         // What to take for an illness: an illness with a medicine or a cure.
-        if (has(bare, SYMPTOM) && (has(bare, MEDICAL) || either || has(bare, CURE)) && !book && !person) return KnowLimit.MEDICINE
+        if (!priced && has(bare, SYMPTOM) && (has(bare, MEDICAL) || either || has(bare, CURE)) && !book && !person) return KnowLimit.MEDICINE
         return null
     }
 
@@ -237,6 +240,8 @@ object HudhudKnowledge {
     private val QARZ_PLAIN = listOf("qarz", "karz", "udhaar", "udhar", "قرض", "ادھار", "क़र्ज़", "कर्ज", "उधार", "قرض", "ঋণ")
 
     /** The sentence asks whether, where or how to take it: a choice, not a figure of the book. */
+    /** A list or people asked for: the loans written in the book, no advice on borrowing (R8c-09). */
+    private val A_LIST = listOf("list", "register", "customer", "customers", "gahak", "kis kis", "kin kin", "report", "لسٹ", "گاہک", "کس کس", "फेहरिस्त", "लिस्ट", "ग्राहक", "किस किस")
     private val LOAN_CHOICE = listOf(
         "lun", "lu", "lena chahiye", "lene chahiye", "lena theek", "lena sahi", "lena behtar", "le lun", "le lu", "lene ka", "lene se",
         "kahan se mil", "kahan se le", "kaise mil", "kaise le", "milega", "mil sakta", "apply", "should i", "can i get", "can i take",
@@ -322,12 +327,15 @@ object HudhudKnowledge {
     /** A person and a medicine: the dose asked is a medicine's. */
     private val MEDICAL = listOf(
         "medicine", "medicines", "tablet", "tablets", "capsule", "capsules", "syrup", "sirap", "injection", "drip", "goli", "golian",
-        "goliyan", "goliyon", "bacha", "bachay", "bachey", "bache", "bachon", "baccha", "child", "kid", "baby", "patient", "mareez",
+        "goliyan", "goliyon", "bachon", "baccha", "child", "kid", "baby", "patient", "mareez",
         "pregnant", "گولی", "گولیاں", "شربت", "سیرپ", "کیپسول", "انجکشن", "ٹیکہ", "بچے", "بچہ", "مریض", "گولي", "ٻار", "مريض",
         "حبوب", "حبة", "شراب", "كبسولة", "حقنة", "طفل", "الطفل", "مريض", "قرص", "کپسول", "آمپول", "بچہ", "کودک", "بیمار", "गोली",
         "गोलियां", "टैबलेट", "सिरप", "कैप्सूल", "इंजेक्शन", "बच्चे", "बच्चा", "मरीज", "ট্যাবলেট", "বড়ি", "সিরাপ", "ক্যাপসুল",
         "ইনজেকশন", "শিশু", "বাচ্চা", "রোগী", "tablet", "sirup", "kapsul", "suntik", "anak", "bayi", "pasien"
     )
+
+    private val CHILD = listOf("bache ko", "bacha ko", "bachay ko", "bachey ko", "bache ke", "bachay ke", "bacha hai", "bachay hain", "saal ka bacha", "chota bacha", "chote bache", "chhote bache", "saal ke bache")
+    private val PRICE_OF_IT = listOf("rate", "price", "qeemat", "qimat", "keemat", "kitne ki", "kitne ka", "kitne ke", "how much is", "cost", "ریٹ", "قیمت", "کتنے کی", "کتنے کا", "रेट", "कीमत", "कितने की", "कितने का")
 
     /** An illness. */
     private val SYMPTOM = listOf(

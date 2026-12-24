@@ -94,7 +94,7 @@ internal object HudhudShopFrames {
         val spans = VoiceQuestion.spanWordsIn(said)
         val dated = VoiceQuestion.datedOf(said)
         val weekday = w.firstNotNullOfOrNull { WEEKDAY[it] }
-        if (w.any { x -> x !in MEASURE.getValue(m) && x !in LITTLE && x !in spans && x !in KAL && WEEKDAY[x] == null && !(money && (x in MONEY || x in CAME || x in WENT)) && !(dated != null && (x.any { it.isDigit() } || x.length > 2)) }) return null
+        if (w.any { x -> x !in MEASURE.getValue(m) && x !in LITTLE && x !in spans && x !in KAL && WEEKDAY[x] == null && !(money && (x in MONEY || x in CAME || x in WENT)) && !(dated != null && (x.any { it.isDigit() } || x in DATE_SAID || VoiceQuestion.datedOf("1 $x")?.month != null)) }) return null
         val days = when {
             dated != null -> Days.On(dated)
             weekday != null -> if (VoiceQuestion.windowOf(said) != null) return null else Days.On(VoiceQuestion.Dated(weekday = weekday))
@@ -316,7 +316,7 @@ internal object HudhudShopFrames {
             on(INVOICE) && read == Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID) -> Hudhud.Ask.Status(Hudhud.StatusOf.INVOICES)
             on(INVOICE) && read is Hudhud.Ask.Person && read.facet == Hudhud.Facet.LAST_ENTRY -> Hudhud.Ask.Paper(Hudhud.PaperOf.INVOICE, read.ids)
             // "Aakhri dafa kya liya tha": what he last took, never his last payment.
-            read is Hudhud.Ask.Person && read.facet == Hudhud.Facet.LAST_PAYMENT && on(TOOK) && !on(MONEY) && !on(GAVE) -> Hudhud.Ask.Person(read.ids, Hudhud.Facet.LAST_ENTRY)
+            read is Hudhud.Ask.Person && read.facet == Hudhud.Facet.LAST_PAYMENT && on(TOOK) && !on(MONEY) && !on(GAVE) && !on(FROM_HIM) -> Hudhud.Ask.Person(read.ids, Hudhud.Facet.LAST_ENTRY)
             // The bills made at the shop are the counter's, not the suppliers'.
             read is Hudhud.Ask.Count && read.thing == Hudhud.Thing.BILLS && on(MADE) && !on(SUPPLIER) -> Hudhud.Ask.Count(Hudhud.Thing.TICKETS, read.window)
             on(ZERO) && on(PEOPLE) && w.all { it in ZERO || it in PEOPLE || it in LITTLE || it in WHOM || it in ZERO_LITTLE } -> Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_ZERO))
@@ -339,6 +339,10 @@ internal object HudhudShopFrames {
     private val DENA: Set<String> by lazy { set("dena dene دینا دینے देना देने") }
     private val INVOICE: Set<String> by lazy { set("invoice invoices انوائس इनवॉइस इन्वॉइस") }
     private val TOOK: Set<String> by lazy { set("liya li liye khareeda kharida khareedi kharidi le لیا لی خریدا लिया ली खरीदा") }
+    /** "From him": the direction turns round (R8a-11). */
+    private val FROM_HIM by lazy { listOf("se", "from", "سے", "से").map { VoiceQuestion.normalise(it) }.toSet() }
+    /** The words of a date itself. */
+    private val DATE_SAID by lazy { listOf("tareekh", "tarikh", "date", "month", "mahina", "mahine", "saal", "year", "تاریخ", "مہینے", "سال", "तारीख", "महीने", "साल").map { VoiceQuestion.normalise(it) }.toSet() }
     private val GAVE: Set<String> by lazy { set("di diya diye dia de deposit jama paid دی دیا دیے جمع दी दिया दिए जमा") }
     private val MONEY: Set<String> by lazy { set("paise paisay paisa payment adaigi raqam rupay money cash پیسے پیسہ ادائیگی رقم पैसे पैसा भुगतान रकम") }
     private val MADE: Set<String> by lazy { set("bane banay bana banaye banae kaate kate made بنے بنائے कटे बने बनाए") }

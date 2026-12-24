@@ -338,7 +338,9 @@ object AnswerFacts {
                     val v = p.salePrice ?: p.creditPrice
                     val unit = p.defaultUnit?.takeIf { it.isNotBlank() }
                     Row(0, p.name, v?.let { AnswerBook.money(it) + (unit?.let { u -> " / " + UnitWords.label(u) } ?: "") }
-                        ?: c.getString(W.hudhud_price_none), p.company?.takeIf { it.isNotBlank() },
+                        ?: c.getString(W.hudhud_price_none),
+                        // Under the heading "Cash price" a product that has only a credit price says so (R8b-18).
+                        listOfNotNull(if (p.salePrice == null && p.creditPrice != null) c.getString(W.credit_price_hint) else null, p.company?.takeIf { it.isNotBlank() }).dotted().ifEmpty { null },
                         open = ScreenId.PRODUCTS, ask = askOne(p))
                 }
                 AnswerCard(Mood.CALM, label = c.getString(W.hudhud_l_cash_price), rows = rows, open = ScreenId.PRODUCTS)
@@ -362,6 +364,8 @@ object AnswerFacts {
         val name = p.name
         val unit = p.defaultUnit?.takeIf { it.isNotBlank() }
         fun perUnit(v: Double) = AnswerBook.money(v) + (unit?.let { " / " + UnitWords.label(it) } ?: "")
+        // A bill line's rate is told in the line's own unit (R8b-06, R8b-19): sugar bought as "a bag at 5,000" was "Rs 5,000 / kg".
+        fun rateIn(v: Double, u: String?) = AnswerBook.money(v) + (u?.takeIf { it.isNotBlank() }?.let { " / " + UnitWords.label(it) } ?: "")
         // Not caught (stage 7, F2): a valuation that failed is no product with "no stock line" or one that is not low.
         val stock = Valuation.compute(dao).rows.firstOrNull { it.productId == p.id }
         val lines = dao.supplierRateLinesOnce().filter { l ->
@@ -405,17 +409,17 @@ object AnswerFacts {
                 if (cost == null && last == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_cost_none)), open = ScreenId.SUPPLIER_RATES)
                 } else {
-                    val shown = cost ?: last!!.rate
-                    AnswerCard(Mood.CALM, label = name, figure = perUnit(shown),
+                    AnswerCard(Mood.CALM, label = name, figure = cost?.let { perUnit(it) } ?: rateIn(last!!.rate, last.unit),
                         lines = listOfNotNull(c.getString(W.hudhud_l_cost),
-                            last?.let { line(c, W.hudhud_l_last_in, it.supplierName dot Format.dateOnly(it.billDate) dot AnswerBook.money(it.rate)) }),
+                            last?.let { line(c, W.hudhud_l_last_in, it.supplierName dot Format.dateOnly(it.billDate) dot rateIn(it.rate, it.unit)) }),
                         open = ScreenId.SUPPLIER_RATES, money = true)
                 }
             }
             Hudhud.GoodsFacet.SUPPLIERS -> {
                 if (!reports()) return ownerOnly(c, name)
                 // Each supplier's own last rate, cheapest first.
-                val each = lines.groupBy { it.supplierId }.values.map { it.first() }.sortedBy { it.rate }
+                // Cheapest inside one unit: a kilo at 95 is not cheaper than a bag at 4,500 (R8b-19).
+                val each = lines.groupBy { it.supplierId }.values.map { it.first() }.sortedWith(compareBy({ it.unit?.trim()?.lowercase(Locale.ROOT).orEmpty() }, { it.rate }))
                 if (each.isEmpty()) {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_rates_none)), open = ScreenId.SUPPLIER_RATES)
                 } else {
@@ -427,12 +431,13 @@ object AnswerFacts {
                     }, c.now(), SupplierRates.FRESH_DAYS)
                     val cheap = fresh.firstOrNull()
                     val dear = fresh.lastOrNull()
+                    val inUnit = cheap?.let { q -> lines.firstOrNull { it.supplierName == q.supplierName && it.rate == q.rate }?.unit }
                     AnswerCard(Mood.CALM, label = name,
                         lines = listOfNotNull(
-                            cheap?.let { line(c, W.hudhud_l_cheapest, it.supplierName dot AnswerBook.money(it.rate)) },
-                            if (fresh.size > 1 && dear != null) line(c, W.hudhud_l_dearest, dear.supplierName dot AnswerBook.money(dear.rate)) else null
+                            cheap?.let { line(c, W.hudhud_l_cheapest, it.supplierName dot rateIn(it.rate, inUnit)) },
+                            if (fresh.size > 1 && dear != null) line(c, W.hudhud_l_dearest, dear.supplierName dot rateIn(dear.rate, inUnit)) else null
                         ),
-                        rows = each.take(TOP).map { Row(it.supplierId, it.supplierName, AnswerBook.money(it.rate), Format.dateOnly(it.billDate)) },
+                        rows = each.take(TOP).map { Row(it.supplierId, it.supplierName, rateIn(it.rate, it.unit), Format.dateOnly(it.billDate)) },
                         open = ScreenId.SUPPLIER_RATES, money = true)
                 }
             }
@@ -441,10 +446,10 @@ object AnswerFacts {
                 if (last == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_rates_none)), open = ScreenId.BILLS)
                 } else {
-                    val rate = if (reports()) AnswerBook.money(last.rate) else null
+                    val rate = if (reports()) rateIn(last.rate, last.unit) else null
                     AnswerCard(Mood.CALM, label = name, figure = Format.dateOnly(last.billDate),
                         lines = listOf(c.getString(W.hudhud_l_last_in), last.supplierName dot rate),
-                        rows = listOf(Row(last.supplierId, last.supplierName, if (reports()) AnswerBook.money(last.rate) else "", Format.dateOnly(last.billDate))),
+                        rows = listOf(Row(last.supplierId, last.supplierName, if (reports()) rateIn(last.rate, last.unit) else "", Format.dateOnly(last.billDate))),
                         open = ScreenId.BILLS)
                 }
             }
@@ -620,7 +625,7 @@ object AnswerFacts {
             Hudhud.GoodsFacet.OVERVIEW -> {
                 val all = priceLines() + listOfNotNull(stockLine()) +
                     if (reports()) listOfNotNull(lines.firstOrNull()?.let {
-                        line(c, W.hudhud_l_last_in, it.supplierName dot Format.dateOnly(it.billDate) dot AnswerBook.money(it.rate))
+                        line(c, W.hudhud_l_last_in, it.supplierName dot Format.dateOnly(it.billDate) dot rateIn(it.rate, it.unit))
                     }) else emptyList()
                 val price = p.salePrice ?: p.creditPrice
                 AnswerCard(Mood.CALM, label = name, lines = all.ifEmpty { listOf(c.getString(W.hudhud_price_none)) }, open = open, money = true)
@@ -1165,6 +1170,10 @@ object AnswerFacts {
         return c.getString(W.hudhud_rank_quick_row, HudhudRanks.days(p.avgDays), p.counted)
     }
 
+    /** Every product a figure is of, by name (R8b-17): two Ureas' bags together were headed "Urea Engro". */
+    private fun namesOf(products: List<Product>): String =
+        products.take(TOP).joinToString(", ") { Format.isolate(it.name) } + (if (products.size > TOP) " +" + n(products.size - TOP) else "")
+
     /**
      * Who ranks first among the customers (4 Dec 2026, the owner's D57 and D59, Owner Set cards 33 and 35; [VoiceQuestion.rankOf]).
      * Shop figures behind REPORTS (D46: a cashier sees only the asked customer's balance). The top [HudhudRanks.TOP], each with his
@@ -1180,7 +1189,7 @@ object AnswerFacts {
             VoiceQuestion.RankBy.BIGGEST_BUYER, VoiceQuestion.RankBy.MOST_ITEMS -> c.getString(W.hudhud_rank_biggest)
             VoiceQuestion.RankBy.MOST_ACTIVE -> c.getString(W.hudhud_rank_active)
             VoiceQuestion.RankBy.MOST_CREDIT -> c.getString(W.hudhud_rank_credit)
-            VoiceQuestion.RankBy.ONE_ITEM -> c.getString(W.hudhud_rank_item, Format.isolate(products.firstOrNull()?.name ?: ""))
+            VoiceQuestion.RankBy.ONE_ITEM -> c.getString(W.hudhud_rank_item, namesOf(products))
             VoiceQuestion.RankBy.TOP_SUPPLIER -> c.getString(W.hudhud_rank_supplier)
         }
         if (!reports()) return ownerOnly(c, label)
@@ -1306,7 +1315,7 @@ object AnswerFacts {
                 val inStock = asked.filter { it.id in held }
                 val k = HudhudRanks.companies(inStock.map { it.id to it.company })
                 val title = if (goods.isEmpty()) c.getString(W.hudhud_tally_companies)
-                    else c.getString(W.hudhud_tally_companies) dot Format.isolate(asked.firstOrNull()?.name ?: "")
+                    else c.getString(W.hudhud_tally_companies) dot namesOf(asked)
                 AnswerCard(Mood.CALM, label = title, figure = n(k.names.size),
                     lines = listOfNotNull(k.names.takeIf { it.isNotEmpty() }?.joinToString(", ") { Format.isolate(it) },
                         k.noCompany.takeIf { it > 0 }?.let { line(c, W.hudhud_tally_no_company, n(it)) },
@@ -1384,7 +1393,8 @@ object AnswerFacts {
      * (Staff's own month rule, [Payroll.month]) and his monthly salary beside it — never only those still owed. The owner's alone.
      */
     suspend fun staffMonth(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
-        val title = heading(c, W.hudhud_t_salary, window ?: VoiceQuestion.Window.THIS_MONTH)
+        // A salary is told by the month: any other span is headed with the month that is told (R8c-12).
+        val title = heading(c, W.hudhud_t_salary, if (window == VoiceQuestion.Window.LAST_MONTH) window else VoiceQuestion.Window.THIS_MONTH)
         if (!staff() || c.viewer()) return ownerExact(c, title)
         val thisMonth = Payroll.monthRange(c.now())
         val (from, to, days) = if (window == VoiceQuestion.Window.LAST_MONTH) Payroll.monthRange(thisMonth.first - 1) else thisMonth
@@ -1560,6 +1570,18 @@ object AnswerFacts {
         val mine = all.filter { l -> productIdOf(l)?.let { it in ask.goods } ?: (l.itemName.lowercase(Locale.ROOT) in names) }
         // By unit alone (wave 3, L4, BC-722): the id-keyed and the name-only lines of the item are one item; a cheapest is named
         // only when one unit has fresh quotes (two units are never compared).
+        // Several products under one word ("Urea"): each its own cheapest, never one name over another product's price (R8b-07).
+        val items = mine.groupBy { l -> productIdOf(l)?.toString() ?: l.itemName.lowercase(Locale.ROOT) }
+        val byName = items.values.groupBy { it.first().itemName.lowercase(Locale.ROOT) }.values.map { it.flatten() }
+        if (byName.size > 1) {
+            val rows = byName.flatMap { of ->
+                HudhudRanks.quotesByUnit(of, now, fresh).mapNotNull { (key, q) ->
+                    val unit = of.firstOrNull { it.unit?.trim()?.lowercase(Locale.ROOT).orEmpty() == key }?.unit
+                    q.firstOrNull()?.let { Row(0, of.first().itemName, AnswerBook.money(it.rate) + (unit?.let { u -> " / " + UnitWords.label(u) } ?: ""), listOfNotNull(it.supplierName, dayOf(c, it.date)).dotted()) }
+                }
+            }
+            return AnswerCard(Mood.CALM, label = title, rows = rows.take(TOP * 2), lines = listOfNotNull(if (rows.isEmpty()) c.getString(W.hudhud_rates_none) else null, rule), open = ScreenId.SUPPLIER_RATES, money = true)
+        }
         val quotes = HudhudRanks.quotesByUnit(mine, now, fresh)
         val itemName = mine.firstOrNull()?.itemName
         val label = itemName?.let { Format.isolate(it) dot title } ?: title

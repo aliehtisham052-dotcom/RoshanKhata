@@ -521,11 +521,14 @@ object HudhudCounter {
      */
     data class LostTally(val productId: Long, val unit: String?, val reason: String, val lost: Double, val rows: Int)
 
+    /** Under this nothing is lost: what adding tenths leaves behind (R8a-22). */
+    private const val LOST_ZERO = 0.0005
+
     fun tallyLost(lines: List<AdjustLine>): List<LostTally> {
         val g = lines.filter { it.reason in LOST_REASONS }.groupBy { Triple(it.productId, it.unit?.trim()?.lowercase(java.util.Locale.ROOT) ?: "", it.reason) }
         return g.map { (k, rows) ->
             LostTally(k.first, rows.first().unit?.trim()?.takeIf { it.isNotEmpty() }, k.third, -rows.sumOf { it.qty }, rows.size)
-        }.filter { it.lost > 0.0 }.sortedWith(compareByDescending<LostTally> { it.lost }.thenBy { it.productId })
+        }.filter { it.lost > LOST_ZERO }.sortedWith(compareByDescending<LostTally> { it.lost }.thenBy { it.productId })
     }
 }
 

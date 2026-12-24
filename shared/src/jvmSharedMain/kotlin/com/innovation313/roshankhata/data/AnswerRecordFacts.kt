@@ -40,7 +40,8 @@ internal object AnswerRecordFacts {
         Hudhud.RecordFacet.STAFF_PERSON -> staffPerson(c, dao, ask.ids)
         Hudhud.RecordFacet.PLAN -> plan(c, dao, ask.ids, parties)
         Hudhud.RecordFacet.PLAN_CLOSED -> plansClosed(c, dao, ask.ids, ask.window)
-        Hudhud.RecordFacet.CHEQUE -> cheques(c, dao, ask.ids, parties)
+        // Nobody named: the cheques as they stand, never "none for" nobody.
+        Hudhud.RecordFacet.CHEQUE -> if (ask.ids.isEmpty()) AnswerFacts.status(c, dao, Hudhud.StatusOf.CHEQUES, parties) else cheques(c, dao, ask.ids, parties)
     }
 
     // ------------------------------------------------------------------------------------------------ the staff
@@ -67,7 +68,7 @@ internal object AnswerRecordFacts {
         val months = people.map { p ->
             p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id })
         }
-        val title = AnswerFacts.heading(c, W.hudhud_t_salary, window ?: VoiceQuestion.Window.THIS_MONTH)
+        val title = AnswerFacts.heading(c, W.hudhud_t_salary, if (window == VoiceQuestion.Window.LAST_MONTH) window else VoiceQuestion.Window.THIS_MONTH)   // the month told (R8c-12)
         if (months.size > 1) {
             return AnswerCard(Mood.CALM, label = title,
                 rows = months.map { (p, m) -> Row(0, p.name, AnswerBook.money(m.due), c.getString(W.staff_salary_line, AnswerBook.money(p.monthlySalary)), open = ScreenId.STAFF) },
@@ -229,6 +230,10 @@ internal object AnswerRecordFacts {
             return AnswerCard(Mood.CALM, label = name ?: label, lines = listOf(c.getString(W.hudhud_plan_none_for, name ?: "")), open = ScreenId.PLANS)
         }
         val money = reports()
+        // Two men of that name have plans (R8c-11): each with what is left, never one man's plan under the other's name.
+        if (progress.map { it.partyId }.distinct().size > 1) return AnswerCard(Mood.CALM, label = label,
+            rows = progress.filter { !it.isClosed }.ifEmpty { progress }.take(AnswerFacts.TOP).map { Row(it.partyId, it.partyName, if (money) AnswerBook.money(it.remaining) else "", it.nextDueDate?.let { d -> c.getString(W.plan_next_due, AnswerFacts.dayOf(c, d)) }) },
+            open = ScreenId.PLANS, money = true)
         val made = dao.allPlansForBackup().associateBy { it.id }
         val paid = dao.allInstallmentsForBackup().filter { !it.isDeleted }.groupBy { it.planId }
         val p = progress.first()
@@ -246,7 +251,7 @@ internal object AnswerRecordFacts {
             mine.firstOrNull()?.let { AnswerFacts.line(c, W.hudhud_l_last_instalment, AnswerFacts.dayOf(c, it.paidAt)) },
             p.note?.takeIf { it.isNotBlank() }
         )
-        return AnswerCard(if (p.isClosed) Mood.GOOD else Mood.CALM, label = (name ?: p.partyName) dot label,
+        return AnswerCard(if (p.isClosed) Mood.GOOD else Mood.CALM, label = p.partyName dot label,
             figure = if (money && !p.isClosed) AnswerBook.money(p.remaining) else null, lines = lines,
             rows = mine.take(AnswerFacts.TOP).map { Row(0, AnswerFacts.dayOf(c, it.paidAt), if (money) AnswerBook.money(it.amount) else "", it.note?.takeIf { n -> n.isNotBlank() }, open = ScreenId.PLANS) },
             open = ScreenId.PLANS, money = true)
@@ -277,12 +282,14 @@ internal object AnswerRecordFacts {
         val name = parties.firstOrNull { it.id in ids }?.name
         val label = c.getString(W.cheques)
         val list = dao.observeCheques().first().filter { it.partyId in ids }.sortedByDescending { it.dueDate }
+        // Two men of that name: the count is both men's, so it stands under both names (R8c-14). The rows name each.
+        val whose = list.map { it.partyName }.distinct().joinToString(", ") { com.innovation313.roshankhata.ui.Format.isolate(it) }
         if (list.isEmpty()) {
             return AnswerCard(Mood.CALM, label = name ?: label, lines = listOf(c.getString(W.hudhud_cheques_none_for, name ?: "")), open = ScreenId.CHEQUES)
         }
         val money = reports()
         fun count(status: Int, word: String) = list.count { it.status == status }.takeIf { it > 0 }?.let { AnswerFacts.line(c, word, it.toString()) }
-        return AnswerCard(if (list.any { it.status == ChequeStatus.BOUNCED }) Mood.CARE else Mood.CALM, label = (name ?: list.first().partyName) dot label,
+        return AnswerCard(if (list.any { it.status == ChequeStatus.BOUNCED }) Mood.CARE else Mood.CALM, label = whose dot label,
             figure = list.size.toString(),
             lines = listOfNotNull(count(ChequeStatus.PENDING, W.cheque_pending), count(ChequeStatus.CLEARED, W.cheque_cleared),
                 count(ChequeStatus.BOUNCED, W.cheque_bounced), count(ChequeStatus.CANCELLED, W.cheque_cancelled)),

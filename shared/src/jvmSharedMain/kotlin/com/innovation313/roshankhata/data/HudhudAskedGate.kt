@@ -25,9 +25,9 @@ internal object HudhudAskedGate {
     fun of(said: String, read: Hudhud.Ask, before: Hudhud.Ask? = null): Hudhud.Ask? {
         val a = unwrap(read)
         // "Aaj koi nahi aaya", "aaj gaari nahi aayi" (R8d-17): the day complained of, or a thing that did not come; no worker's absence.
-        if (a is Hudhud.Ask.Record && a.facet == Hudhud.RecordFacet.ATTENDANCE && a.ids.isEmpty() && words(said).let { w -> w.none { it in WORKER } })
+        if (a is Hudhud.Ask.Record && a.facet == Hudhud.RecordFacet.ATTENDANCE && a.ids.isEmpty() && words(said).let { w -> NotWords.verbDenied(w) && w.none { it in WORKER } })
             // "Kis ka cheque nahi aaya": the cheques, never who of the staff is away.
-            return if (words(said).any { HudhudMind.meaningOf(it).contains(HudhudMind.C.CHEQUE) }) Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES) else if (words(said).any { it in NOBODY }) Hudhud.Ask.Chat(Hudhud.Talk.LOW) else Hudhud.Ask.Unknown
+            return if (words(said).any { HudhudMind.meaningOf(it).contains(HudhudMind.C.CHEQUE) }) Hudhud.Ask.Record(Hudhud.RecordFacet.CHEQUE, emptyList()) else if (words(said).any { it in NOBODY }) Hudhud.Ask.Chat(Hudhud.Talk.LOW) else Hudhud.Ask.Unknown
         val w = words(said)
         // "Urea kis ne nahi li", "kis supplier se maal nahi aaya", "kya nahi bika" (R8e-03): the list of those that did is the opposite of what is asked.
         if (NotWords.verbDenied(w) && listOfDone(a, w)) return Hudhud.Ask.Unknown
@@ -74,7 +74,7 @@ internal object HudhudAskedGate {
     private fun todo(w: List<String>): Boolean = w.indices.any { i -> (w[i] in WHAT || w[i] in HOW) && i + 1 < w.size }
     private fun page(a: Hudhud.Ask): Boolean = a is Hudhud.Ask.Status || a is Hudhud.Ask.Drawer || a is Hudhud.Ask.Cashbook || a is Hudhud.Ask.Counter ||
         a == Hudhud.Ask.Figure(VoiceQuestion.Kind.EXPIRING)
-    private val WORKER by lazy { set("staff worker workers mulazim mulazmeen mazdoor attendance hazri hazir haazri haziri ghair ghairhazir chutti absent present kaun kon who employee employees karigar larka larke munshi " +
+    private val WORKER by lazy { set("staff worker workers mulazim mulazmeen mazdoor attendance hazri hazir haazir haazri haziri chhutti chhuttiyan leave log logon ghair ghairhazir chutti absent present kaun kon who employee employees karigar larka larke munshi " +
         "عملہ ملازم ملازمین مزدور حاضری حاضر غیر غیرحاضر چھٹی کون اسٹاف سٹاف کاریگر لڑکا منشی स्टाफ कर्मचारी मज़दूर मजदूर हाज़िरी हाजिरी हाज़िर हाजिर छुट्टी कौन ग़ैरहाज़िर الموظف الموظفين حضور غياب غائب من کارمند کارمندان حاضر غایب عملو ملازم حاضري ڪير গরহাজির হাজিরা কর্মচারী কে অনুপস্থিত উপস্থিত karyawan absen hadir siapa pegawai") }
     private val LOOK by lazy { set("dekhna dekhun dekhoon دیکھنا دیکھوں देखना देखूं देखूँ") }
     private val WHAT by lazy { set("kya what کیا क्या") }
@@ -186,9 +186,17 @@ internal object HudhudAskedGate {
             val facet = (a as? Hudhud.Ask.Goods)?.facet
             val fromWhom = w.indices.any { w[it] in WHOM && w.getOrNull(it + 1) in FROM } && on(TAKES) || on(WHICH_ONE) && (on(SELLER) || on(US)) && on(GIVES)
             if (fromWhom && facet != Hudhud.GoodsFacet.SUPPLIERS && facet != Hudhud.GoodsFacet.LAST_IN) return Hudhud.Ask.Goods(goods, Hudhud.GoodsFacet.SUPPLIERS)
+            // "Urea kitni khareedi is mahine" (R8e-12): how many came in, not at what price; his last purchase is what he has.
+            if (facet == Hudhud.GoodsFacet.COST && on(MANY) && on(BOUGHT_IT) && !on(AT_WHAT)) return Hudhud.Ask.Goods(goods, Hudhud.GoodsFacet.LAST_IN)
             if ((facet == Hudhud.GoodsFacet.OVERVIEW || facet == Hudhud.GoodsFacet.STOCK) && on(MANY) && wentOut(w) && !on(LEFT) && !on(WHOM_ALL))
                 return Hudhud.Ask.Goods(goods, Hudhud.GoodsFacet.SOLD, VoiceQuestion.windowOf(said) ?: VoiceQuestion.Window.YESTERDAY.takeIf { on(KAL) })
         }
+        // "Kitne mazdoor hain": the staff, never the customers (R8d-08).
+        if (a is Hudhud.Ask.Count && a.thing == Hudhud.Thing.CUSTOMERS && on(LABOUR)) return Hudhud.Ask.Count(Hudhud.Thing.STAFF, null)
+        // "Kiraya kitna diya", "bijli ka bill kitna aaya" (R8e-11): that kind's own expense, never the whole cashbook.
+        if (a is Hudhud.Ask.Cashbook && !a.spent && on(UTILITY) && on(MANY)) HudhudSmallSums.read("$said kharcha") { false }?.let { return it }
+        // "Sab se kam bikne wali cheez" (R8e-22): least sold is not low on the shelf, and he has no such list.
+        if (a == Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK) && on(SUPER) && on(LITTLE_ONE) && on(SELLING)) return Hudhud.Ask.Unknown
         if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST) && smallest(w)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_LEAST)
         // "Kis kis ne dena bhula diya": those who have not paid, never what the shop owes.
         if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && on(FORGOT) && on(WHICH_ONE)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
@@ -236,6 +244,11 @@ internal object HudhudAskedGate {
     private fun wentOut(w: List<String>): Boolean = w.any { it in SOLD_VERB } || w.zipWithNext().any { (x, y) -> x in SELL_STEM && y in DONE } || w.last() in GONE || w.getOrNull(w.size - 2) in GONE && w.last() in IS
     private fun smallest(w: List<String>): Boolean = w.any { it in LEAST_ONE } || w.any { it in LITTLE_ONE } && w.any { it in SUPER } && w.none { it in MORE }
 
+    private val LABOUR by lazy { set("mazdoor mazdooron labour labor مزدور مزدوروں मज़दूर मजदूर") }
+    private val UTILITY by lazy { set("kiraya kiraye rent bijli electricity petrol diesel gas pani internet mazdoori کرایہ بجلی پٹرول ڈیزل گیس مزدوری किराया बिजली पेट्रोल डीज़ल गैस मज़दूरी") }
+    private val SELLING by lazy { set("bikne bikta bikti bikte biki bika sold selling بکنے بکتا بکتی बिकने बिकता बिकती") }
+    private val BOUGHT_IT by lazy { set("khareeda khareedi khareede kharida kharidi kharide bought buy خریدا خریدی خریدے खरीदा खरीदी खरीदे") }
+    private val AT_WHAT by lazy { set("rate price qeemat ka ki ke mein ریٹ قیمت کا کی کے میں रेट कीमत का की के में") }
     private val WHOM by lazy { set("kis kin کس کن किस किन") }
     private val WHOM_ALL by lazy { set("kis kin kisne kaun kon who کس کن کسنے کون किस किन किसने कौन") }
     private val FROM by lazy { set("se say sy سے से") }
@@ -249,7 +262,7 @@ internal object HudhudAskedGate {
     private val SELL_STEM by lazy { set("bech bik nikal بیچ بک نکل बेच बिक निकल") }
     private val DONE by lazy { set("diye diya di chuke chuka chuki gaye gaya gayi دیے دیا دی چکے چکا چکی گئے گیا گئی दिए दिया दी चुके चुका चुकी गए गया गई") }
     private val GONE by lazy { set("gaye gayi gaya گئے گئی گیا गए गई गया") }
-    private val LEFT by lazy { set("bache bachi bacha baqi pari para pare reh left khatam aaye aaya aayi le بچے بچی بچا باقی پڑی پڑے رہ ختم آئے آیا آئی لے बचे बची बचा बाकी पड़ी पड़े रह खत्म आए आया आई ले") }
+    private val LEFT by lazy { set("bach bache bachi bacha baqi pari para pare reh left khatam aaye aaya aayi le بچ بچے بچی بچا باقی پڑی پڑے رہ ختم آئے آیا آئی لے बचे बची बचा बाकी पड़ी पड़े रह खत्म आए आया आई ले बच") }
     private val KAL by lazy { set("kal کل कल") }
     private val LEAST_ONE by lazy { set("least lowest smallest minimum sabsekam") }
     private val LITTLE_ONE by lazy { set("kam thora thore thori thoda thode thodi chota chhota کم تھوڑا تھوڑے تھوڑی چھوٹا कम थोड़ा थोड़े थोड़ी छोटा") }

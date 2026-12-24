@@ -747,8 +747,14 @@ object VoiceQuestion {
      */
     fun saysFuture(heard: String): Boolean {
         val t = normalise(Digits.toLatin(heard))
-        return saysAny(t, FUTURE_WORDS) || t.split(' ').any { w -> w.length >= 3 && FUTURE_ENDS.any { e -> w.endsWith(e) && w != e } }
+        val said = t.split(' ')
+        return saysAny(t, FUTURE_WORDS) || said.indices.any { i -> said[i].length >= 3 && FUTURE_ENDS.any { e -> said[i].endsWith(e) && said[i] != e } && !namesSomebody(said, i) }
     }
+
+    /** "Omega Traders ko", "दुर्गा को", "योगी ने" (R8b-10): a word with a case word after it, or after the word it stands with, is a name, no verb. */
+    private fun namesSomebody(w: List<String>, i: Int): Boolean = w.getOrNull(i + 1).let { it in NAME_MARKS || it != null && it !in PRONOUNS && w.getOrNull(i + 2) in NAME_MARKS && i == 0 }
+    private val NAME_MARKS by lazy { listOf("ko", "ne", "se", "ka", "ki", "ke", "کو", "نے", "سے", "کا", "کی", "کے", "को", "ने", "से", "का", "की", "के").map { normalise(it) }.toSet() }
+    private val PRONOUNS by lazy { listOf("us", "is", "un", "in", "mujh", "hum", "jo", "to", "phir", "aur", "اس", "ان", "مجھ", "ہم", "उस", "इस", "उन", "मुझ", "हम").map { normalise(it) }.toSet() }
 
     /**
      * The Khata microphone's "money still to come" (16 Dec 2026, BC-934), read per clause as Hudhud reads it (BC-898): [saysFuture], unless
@@ -2697,6 +2703,8 @@ object VoiceQuestion {
      * Never for the shop's own payment ([ownPaymentSaid]), and never for who owes most by his balance ("sab se zyada udhaar kis ka
      * hai", "kis par sab se zyada udhaar hai", "kis ne sab se zyada dena hai"): those have no verb of taking.
      */
+    private val NOT_GOODS_TAKEN by lazy { listOf("discount", "riayat", "riyayat", "chhoot", "chhut", "rebate", "point", "points", "time", "chutti", "رعایت", "ڈسکاؤنٹ", "چھوٹ", "छूट", "रियायत", "डिस्काउंट").map { normalise(it) }.toSet() }
+
     fun rankOf(heard: String, itemNamed: Boolean = false): Rank? {
         val t = normalise(heard)
         if (t.isEmpty() || ownLatePay(t)) return null
@@ -2731,6 +2739,8 @@ object VoiceQuestion {
                 itemNamed -> Rank(RankBy.ONE_ITEM, credit, window)
                 saysAny(t, ITEMS_WORDS) -> Rank(RankBy.MOST_ITEMS, credit, window)
                 saysAny(t, GOODS_WORDS) -> Rank(RankBy.BIGGEST_BUYER, credit, window)
+                // "Sab se zyada discount kis ne liya" (R8b-12): taken, but no goods; there is no such ranking.
+                w.any { it in NOT_GOODS_TAKEN } -> null
                 credit -> Rank(RankBy.MOST_CREDIT, true, window)
                 else -> Rank(RankBy.BIGGEST_BUYER, credit, window)
             }
@@ -3044,7 +3054,8 @@ object VoiceQuestion {
         val amount = base * scale
         if (amount <= 0.0) return null
         val before = normalise(raw.substring(0, m.range.first))
-        val after = normalise(raw.substring(m.range.last + 1))
+        // "10000 rupay se zyada" (R8b-11): the currency word between the figure and its bound is stepped over.
+        val after = normalise(raw.substring(m.range.last + 1)).let { a -> a.substringBefore(' ').let { if (it in CURRENCY_WORD) a.removePrefix(it).trim() else a } }
         fun ends(s: String, list: List<String>) = list.any { s == it || s.endsWith(" $it") }
         fun starts(s: String, list: List<String>) = list.any { s == it || s.startsWith("$it ") }
         return when {
@@ -3056,6 +3067,7 @@ object VoiceQuestion {
         }
     }
 
+    private val CURRENCY_WORD by lazy { listOf("rs", "rupay", "rupaye", "rupee", "rupees", "rupya", "روپے", "روپیہ", "रुपये", "रुपए", "रुपया", "টাকা", "ريال", "تومان").map { normalise(it) }.toSet() }
     private val THRESHOLD_FIGURE = Regex("(\\d[\\d,]*(?:\\.\\d+)?)\\s*(k|hazaar|hazar|hajar|thousand|lakhs|lakh|lac|ہزار|لاکھ|हज़ार|हजार|लाख)?(?![\\d])")
     private val OVER_AFTER = listOf("se zyada", "se ziada", "se zayada", "se zaida", "se zyda", "se ziyada", "se jyada", "se upar",
         "se oopar", "se uper", "se ooper", "se adhik", "se bara", "se barh", "سے زیادہ", "سے اوپر",

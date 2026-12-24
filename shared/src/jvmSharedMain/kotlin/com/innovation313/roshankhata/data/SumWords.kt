@@ -7,6 +7,8 @@ package com.innovation313.roshankhata.data
  */
 internal object SumWords {
     private fun key(w: String): String = VoiceQuestion.normalise(w)
+    /** Each digit in 0-9 and nothing else moved: a figure's own marks ("۱٬۲۰٬۰۰") are weighed by the amount reader, never dropped here. */
+    private fun latin(s: String): String = if (s.none { it > '9' && it.isDigit() }) s else buildString(s.length) { for (c in s) append(if (c.isDigit()) ('0' + Character.digit(c, 10)) else c) }
     private fun set(s: String): Set<String> = s.split(' ').filter { it.isNotBlank() }.map { key(it) }.toSet()
 
     /** Everyday spellings of the scales, by the one the reader has. */
@@ -36,12 +38,12 @@ internal object SumWords {
     private val AND_HALF = Regex("(\\d+) and a half (?=thousand|hundred|lakh|lac|million|crore)", RegexOption.IGNORE_CASE)
 
     /** "4-5 hazaar", "5/6 sau", "1/2 lakh": somewhere between two sums, and no date. Where it stands, or null. */
-    fun range(text: String): IntRange? = RANGE.findAll(Digits.toLatin(text)).firstOrNull { m ->
+    fun range(text: String): IntRange? = RANGE.findAll(latin(text)).firstOrNull { m ->
         key(text.substring(m.range.last + 1).trimStart().substringBefore(' ')).let { it in BIG }
     }?.range
 
     /** [text] without its percents: a rate is no sum ("10% diye"). */
-    fun withoutPercent(text: String): String = PERCENT.replace(Digits.toLatin(text), " ")
+    fun withoutPercent(text: String): String = PERCENT.replace(latin(text), " ")
 
     /**
      * [text] with each sum written as one plain figure: "12,500 de do" is "12500 de do", "5 hazaar" "5000", "teen sau" "300", "5k" "5000" (R8d-01, 21, 22).
@@ -66,7 +68,7 @@ internal object SumWords {
     private val GIVE_DO by lazy { set("do دو दो") }
 
     fun spelt(text: String): String {
-        val raw = AND_HALF.replace(Digits.toLatin(text)) { (it.groupValues[1] + ".5 ") }.split(' ')
+        val raw = AND_HALF.replace(latin(text)) { (it.groupValues[1] + ".5 ") }.split(' ')
         val k = raw.map { key(it) }
         fun figure(i: Int): Double? = raw.getOrNull(i)?.let { r -> FIGURE.matchEntire(r)?.let { r.replace(",", "").toDoubleOrNull() } }
         fun number(i: Int): Boolean = figure(i)?.let { it < 100.0 } == true || i >= 0 && k.getOrElse(i) { "" }.let { it.isNotEmpty() && VoiceEntry.isNumberWord(raw[i]) && it !in BIG }

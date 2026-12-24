@@ -1110,16 +1110,18 @@ object Hudhud {
         // "2 aur 2 kitne hote hain" (BC-2655): figures and nothing else but how much they come to; two contacts were opened for it.
         HudhudCourtesy.plainSum(all)?.let { return Ask.OffTopic(OffTopicWhy.SUM, it, com.innovation313.roshankhata.ui.Calc.eval(it)) to HudhudKind.courtesy() }
         // Ordinary words of talk only (BC-2651): read with an empty book, so no saved name takes a word of it for its own.
-        if (!HudhudCourtesy.offTopic(all) && generalTalk(all, names, goods, staff, before)) generalRead(heard, topics, language)?.let { return it to HudhudKind.courtesy() }
+        // A shop that sells doors, footballs or biryani (R8a-04): its own product or customer said by that word is no talk of the topic.
+        val bookWord = (names + goods).any { x -> nameWords(x.name).singleOrNull()?.let { it in all && HudhudCourtesy.offTopic(all) } == true }
+        if (!HudhudCourtesy.offTopic(all) && HudhudFaith.read(heard) == HudhudFaith.read(heard) { w -> wholeNameWord(w, names) } && generalTalk(all, names, goods, staff, before)) generalRead(heard, topics, language)?.let { return it to HudhudKind.courtesy() }
         // A topic no book holds, among ordinary words (BC-2655): a "Mausam Khan" or a "Cricket Club" of the book takes no word of it.
-        if (offBookNamed(all, names, goods, staff)) {
+        if (!bookWord && offBookNamed(all, names, goods, staff)) {
             val read = understandInternal(heard, emptyList(), topics, language, emptyList(), null, emptyList())
             return (if (read is Ask.OffTopic || read is Ask.Chat || read is Ask.About) read else Ask.OffTopic(OffTopicWhy.GENERAL)) to HudhudKind.courtesy()
         }
         // "Haan ji, kitne paise lene hain", "yes how much ..." (BC-2653): the yes or the calling in front is set aside, so a customer saved as
         // "Haan Ji" or "Yes" does not take the shop's question. Never when a saved name runs on past it ("Jee Mart ka balance").
         // The same topic with no name of the book in it: read as always, but never as a figure or a list of the shop the learnt sense guessed.
-        if (HudhudCourtesy.offTopic(all) && names.none { saidWhole(it, all) }) {
+        if (!bookWord && HudhudCourtesy.offTopic(all) && names.none { saidWhole(it, all) }) {
             val (read, kd) = gatedRead(heard, names, topics, language, goods, before, staff)
             return (if (opensShop(read) || read == Ask.Unknown) Ask.OffTopic(OffTopicWhy.GENERAL) else read) to kd
         }
@@ -1141,13 +1143,21 @@ object Hudhud {
         // a friend's calling, an "in detail" behind — set aside before the kind is decided and before any reader, so "haha gave Kamran 500"
         // is "gave Kamran 500" and "shukriya, aaj ka kharcha" today's expenses. The reply plan still reads them in the sentence as said.
         val heard = wholeGoodsSaid(HudhudExplain.spelledLetters(heard) { x -> goods.any { x in nameWords(it.name) } }, goods)
+        .let { withoutCorrectedGoods(it, goods) }
         // BC-2683: the contacts of whom the sentence says only its own asking words are set aside first ([saidBook]).
         val sn = saidBook(names, heard, goods)
         val sg = saidBook(goods, heard, people = names)
         val ss = saidBook(staff, heard)
+        // "Sana", "Hamad kaun hai" (R8a-05): the faith's own word, and a customer's name: with nothing else said it is he.
+        if (HudhudFaith.read(heard) == HudhudFaith.Topic.HAMD && HudhudFaith.read(heard) { w -> wholeNameWord(w, names) } == null) {
+            val said = words(heard)
+            val men = names.filter { nm -> nameWords(nm.name).any { it in said } || said.any { w -> wholeNameWord(w, listOf(nm)) } }.map { it.id }.distinct()
+            if (men.isNotEmpty()) return (if (said.size == 1) Ask.Parties(men) else Ask.Person(men, Facet.DETAILS)) to HudhudKind.decide(heard, names, goods, staff)
+        }
         fun read(p: List<Name>, g: List<Name>) = readWhole(heard, p, topics, language, g, before, ss)
             .let { (a, kd) -> (if (kd.data) HudhudAskedGate.right(heard, a, before) else null)?.let { it to kd } ?: (a to kd) }
         val whole = proved(heard, read(sn, sg), sn, sg, ::read)
+        if (whole.first == Ask.Unknown || ((whole.first as? Ask.Guessed)?.ask ?: whole.first) == Ask.About(AboutTopic.PRIVACY)) HudhudAskedGate.page(heard)?.let { key -> if (topics.any { it.key == key }) return Ask.Help(key) to whole.second }
         if (!whole.second.data) return whole
         (if (bareSpan(heard, whole.first)) null else HudhudAskedGate.of(heard, whole.first, before))?.let { shut ->
             if (shut != Ask.Unknown) return shut to whole.second
@@ -1155,7 +1165,6 @@ object Hudhud {
             HudhudAskedGate.term(heard)?.let { t -> understandInternal("$t ka matlab kya hai", emptyList(), topics, language).takeIf { it is Ask.Knowledge }?.let { return it to whole.second } }
             return shut to whole.second
         }
-        if (whole.first == Ask.Unknown || whole.first == Ask.About(AboutTopic.PRIVACY)) HudhudAskedGate.page(heard)?.let { key -> if (topics.any { it.key == key }) return Ask.Help(key) to whole.second }
         restToWrite(heard, whole.first)?.let { return it to whole.second }
         // The shop's whole sum is no answer to "Falan ka kitna dena hai" of a man the book does not hold (BC-2978): he is asked whose.
         return strangersPlace(heard, whole.first)?.let { it to whole.second } ?: whole
@@ -1255,6 +1264,19 @@ object Hudhud {
      * "लॉन सूट कितने हैं" of a Lawn suit (BC-2984): both words are the language's own, so neither names a product by itself, but the whole name said
      * in another script, word for word, is that product: it is put in as the book spells it.
      */
+    private fun withoutCorrectedGoods(heard: String, goods: List<Name>): String {
+        val raw = heard.split(' ')
+        val w = raw.map { norm(it) }
+        // "DAP nahi Urea ka rate" (R8e-18): the product he said no to is taken out; the one after the "no" is asked.
+        val no = w.indexOfFirst { it in CORRECTION_NO }
+        if (no < 1 || no > 3 || no >= w.lastIndex) return heard
+        fun of(x: String) = goods.filter { g -> nameWords(g.name).any { it == x } }.map { it.id }.toSet()
+        val wrong = w.subList(0, no).map { of(it) }
+        val right = of(w[no + 1])
+        if (wrong.isEmpty() || wrong.any { it.isEmpty() } || right.isEmpty() || wrong.flatten().toSet() == right) return heard
+        return raw.drop(no + 1).joinToString(" ")
+    }
+
     private fun wholeGoodsSaid(heard: String, goods: List<Name>): String {
         val raw = heard.split(' ')
         if (raw.size < 2 || heard.none { scriptOf(it.toString()) != Script.LATIN && it.isLetter() }) return heard
@@ -2496,7 +2518,7 @@ object Hudhud {
 
     private fun changeAsked(w: List<String>, j: String): Boolean {
         val entryWord = w.any { it in SWAPPED_ENTRY }
-        if (entryWord && (w.any { x -> CHANGE_STEMS.any { x.startsWith(it) } } || has(j, CHANGE_PHRASES))) return true
+        if (entryWord && (w.indices.any { i -> CHANGE_STEMS.any { w[i].startsWith(it) } && !(w[i] in CHANGE_NAMES && markAfter(w.getOrNull(i + 1))) } || has(j, CHANGE_PHRASES))) return true
         return has(j, CHANGE_ALWAYS)
     }
 
@@ -3143,6 +3165,7 @@ object Hudhud {
                 twoPeopleTwoFigures(clean, n)?.let { return it }
                 twoPeopleOneEntry(clean, n)?.let { return it }
                 if (one is Ask.Entry && one.ids.isNotEmpty() && secondStranger(clean, one.ids, n, g)) return Ask.Parties(one.ids)
+                if (one is Ask.Entry && one.ids.size == 1 && soundOnly(clean, one.ids[0], n)) return Ask.DidYouMean(listOf(read), Unsure.PERSON)
                 if (one is Ask.Entry && one.ids.isNotEmpty() && one.amount > 0.0 && paidOnBill(clean, one, n)) return Ask.DidYouMean(listOf(one.copy(isGiven = false), one.copy(isGiven = true)), Unsure.SIDE)
                 // A man only mentioned ("Usman ke haath", "Bilal ko bata dena", BC-901) is not one the entry may be for.
                 if (one is Ask.Entry && one.ids.size > 1) {
@@ -3198,6 +3221,19 @@ object Hudhud {
         rememberOrder(clean, read, n)?.let { return it }
         return read
     }
+
+    /**
+     * "نصیر نے 500 دیے" in a book that has a Nasir and no Naseer (R8e-21): another script writes the long vowel the book's name has not, and only the
+     * sound met. He is asked for, never drafted.
+     */
+    private fun soundOnly(clean: String, id: Long, n: List<Name>): Boolean {
+        val man = n.firstOrNull { it.id == id } ?: return false
+        val parts = partsOf(man.name)
+        val hits = words(clean).map { Form(it) }.filter { f -> f.script != Script.LATIN && parts.any { p -> touches(f, p) } }
+        if (hits.isEmpty() || hits.any { f -> parts.any { p -> f.norm == p.norm || f.script == p.script } }) return false
+        return hits.all { f -> LONG_I.any { it in f.norm.drop(1).dropLast(1) } && parts.none { p -> bridges(f, p, taughtToo = true) } }
+    }
+    private val LONG_I = listOf('\u06CC', '\u0940')
 
     /**
      * A second man said beside the one the book knows (R8d-23): "Kamran gave Tahir 300", "Kamran aur Tahir ko 500 diye", "Kamran ne apne bhai ko 300
@@ -4427,7 +4463,8 @@ object Hudhud {
         if (!entrySaid(said)) settingAsked(said, joined, clean)?.let { return it }
         if (!entrySaid(said) && named.isEmpty()) hearAsked(said, joined)?.let { return it }
         if (!entrySaid(said)) teachAsked(said, joined)?.let { return it }
-        changeAsked(joined)?.let { return it }
+        // "Kamran ne bank transfer se 5000 diye entry kar do", "Badal ko 500 diye entry kar do" (R8d-09): an entry said, with a way of paying or a man's name.
+        if (!entrySaid(said) && said.none { it in CHANGE_NAMES && knownName(it, n) }) changeAsked(joined)?.let { return it }
         stockTotalAsked(said, joined, named, g)?.let { return it }
         // "Mera personal number galat likha hai" (BC-735): the shop's own phone, never a customer's and never the owner's name.
         if (named.isEmpty() && has(joined, MY_NUMBER) && has(joined, NUMBER_WRONG)) return Ask.Shop(ShopFacet.PHONE)
@@ -4596,8 +4633,12 @@ object Hudhud {
     private fun supplierOwedAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
         if (named.isNotEmpty() || digitSaid(said) || !has(joined, W_SUPPLIER) || !has(joined, W_OWED)) return null
         if (has(joined, W_BILL) || has(joined, W_HE_OWES)) return null
+        // "Company se kitna udhaar lena hai", "supplier ko kitna udhaar diya hai" (R8d-07): the shop's to get, or what it gave.
+        if (said.any { it in TAKE_BACK } && said.any { it in FROM_MARKS } || said.any { it in KO_MARKS } && said.any { it in GAVE_TOOK } || said.any { HudhudMind.meaningOf(it).contains(HudhudMind.C.CUSTOMER) && !has(it, W_SUPPLIER) }) return null
         return Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
     }
+
+    private val TAKE_BACK: Set<String> by lazy { wordsOf("lena", "lene", "leni", "لینا", "لینے", "लेना", "लेने") }
 
     /** A price changed by an order (BC-803): a strong change word, or a figure or percent with "kar do". A man named: his entry's. */
     private fun rateAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
@@ -4665,10 +4706,14 @@ object Hudhud {
         if (has(joined, W_PROFIT) || has(joined, W_SALE) || has(joined, W_NET) || has(joined, W_STAFF_WORDS)) return null
         if (!has(joined, W_EXPENSE) && !(has(joined, W_UTILITY) && has(joined, W_BILL))) return null
         if (!has(joined, W_HOW_MUCH)) return null
+        // "Kitne mazdoor hain", "petrol kitna hai" (R8d-08): the men or the stock, unless the money on them is asked.
+        if (said.any { it in COSTS_AND_THINGS } && said.none { it in SPENT_SAID }) return null
         // The word for expense with what it was on ("bijli ka kharch"): told by kind, not as the cashbook's net (22 Dec 2026).
         return HudhudSmallSums.read(clean) { false } ?: Ask.Cashbook(VoiceQuestion.windowOf(clean) ?: VoiceQuestion.Window.THIS_MONTH)
     }
 
+    private val COSTS_AND_THINGS: Set<String> by lazy { wordsOf("mazdoor", "mazdooron", "labour", "labor", "petrol", "diesel", "chai", "مزدور", "مزدوروں", "پٹرول", "ڈیزل", "چائے", "मज़दूर", "मजदूर", "पेट्रोल", "डीज़ल", "चाय") }
+    private val SPENT_SAID: Set<String> by lazy { wordsOf("diya", "diye", "di", "laga", "lage", "lagi", "hua", "hui", "gaya", "gaye", "kharcha", "kharch", "kharche", "paise", "bill", "paid", "spent", "cost", "دیا", "دیے", "لگا", "لگے", "ہوا", "گیا", "خرچہ", "خرچ", "پیسے", "दिया", "दिए", "लगा", "लगे", "हुआ", "गया", "खर्चा", "खर्च", "पैसे") }
     private val W_NET by lazy { listOf("bacha", "bachi", "bache", "bachat", "nikal kar", "nikal ke", "nikaal kar", "nikaal ke", "net", "saving", "left",
         "بچا", "بچی", "بچت", "نکال کر", "نکال کے", "बचा", "बची", "बचत", "निकाल कर", "निकाल के") }
     private val W_STAFF_WORDS by lazy { listOf("staff", "mulazim", "mulazimeen", "naukar", "worker", "workers", "karigar", "employee", "employees",
@@ -4727,7 +4772,8 @@ object Hudhud {
                 lone != null && lone in W_YESTERDAY_WORDS -> Ask.Period(measure, VoiceQuestion.Window.YESTERDAY)
                 else -> spanAsk(measure, p.joinToString(" "))
             }
-            if (a == null) { if (i < split.size - 1) return null else continue }
+            // A last piece of its own words ("mele ki", "shaadi wale din ki") is a span he cannot give, never one to pass over (R8d-06).
+            if (a == null) { if (i < split.size - 1 || p.any { x -> norm(x).let { k -> k !in STOP_SET && k !in LINK_AFTER && !askingWord(k) } }) return if (i == split.size - 1 && spans.isNotEmpty()) Ask.SpanLimit(spans, false) else null else continue }
             if (a !in spans) spans += a
         }
         if (spans.size < 2) return null
@@ -4849,6 +4895,7 @@ object Hudhud {
         "بجلی", "گیس", "پانی", "فون", "انٹرنیٹ", "واپڈا", "बिजली", "गैस", "पानी", "फोन", "इंटरनेट") }
 
     /** A request to delete, cancel, move or change an entry: told where, never opened as a new entry (D66, BC-735). */
+    private val CHANGE_NAMES: Set<String> by lazy { wordsOf("badal", "بادل", "बादल") }
     private fun changeAsked(joined: String): Ask? {
         if (!has(joined, CHANGE_VERBS)) return null
         // An entry word says it by itself (a polite frame is already off); "from one khata to another" needs an order beside it.
@@ -6425,11 +6472,13 @@ object Hudhud {
         window: VoiceQuestion.Window?
     ): Ask? {
         if (goods.isEmpty() || m.any(HudhudMind.C.PAYMENT, HudhudMind.C.MONEY) || said.any { it in AND_WORDS }) return null
+        // "Kamran ne kitni Urea wapas ki" is what came back, "Kamran se kitni Urea li" what the shop took of him (R8d-18): not what he took.
+        val turned = has(said.joinToString(" "), W_BACK) || said.indices.any { said[it] in FROM_MARKS && nameTouches(said.getOrNull(it - 1) ?: "", named, names) } && said.any { it in TOOK_SAID }
         val his = names.filter { it.id in named }.flatMap { nameWords(it.name) }.map { NameSearch.fold(it) }.toSet()
         val rest = said.filter { NameSearch.fold(it) !in his }
         if (rest.isEmpty()) return null
         val product = whoIsNamed(rest, goods, topics, m, window)
-        return if (product.isEmpty()) null else Ask.Took(named, product, window)
+        return if (product.isEmpty()) null else if (turned && !NotWords.said(said) && !digitSaid(said)) Ask.Person(named, Facet.ENTRIES) else Ask.Took(named, product, window)
     }
 
     // -- The staff: away, here, paid, who they are (words in the nine languages; Sindhi, Bengali and Farsi wanting a native read).
@@ -8774,6 +8823,8 @@ object Hudhud {
         // whole to-get, "Which invoices are unpaid" a count of invoices made). A quotation, a proforma, a sales order or a challan
         // is not an invoice and has no balance: the documents page lists each kind with its count ("How many quotations are open"
         // was the app's opens).
+        // "Which invoices are fully paid" (R8e-04): never the list of those that are not.
+        if (unpaidInvoices(joined) && paidSaid(said)) return Ask.Unknown
         if (unpaidInvoices(joined)) return Ask.Status(StatusOf.INVOICES)
         // The papers by what they hold (15 Nov 2026, the catalog's records group): a supplier bill's number, note and lines, a purchase
         // order's state, an invoice's lines, the schemes that run. Only the rules read them ([HudhudRecords], [decide]).
@@ -8814,7 +8865,7 @@ object Hudhud {
                 // the days asked, with the supplier bills of the same days offered beside them.
                 has(joined, SHOW_WORDS) && !has(joined, BILL_DUE) ->
                     return Ask.DidYouMean(listOf(Ask.Count(Thing.INVOICES, window), Ask.Count(Thing.BILLS, window)))
-                has(joined, BILL_DUE) -> {
+                has(joined, BILL_DUE) && !paidSaid(said) -> {
                     val cashbook = page("intro_cashbook")
                     if (cashbook != null) return Ask.DidYouMean(listOf(cashbook, Ask.Status(StatusOf.BILLS)))
                 }
@@ -8959,6 +9010,13 @@ object Hudhud {
         "बाकी", "हिसाब", "دين", "ديون", "حساب", "بدهی", "ادھار", "বাকি", "হিসাব", "টাকা", "piutang", "utang", "hutang", "pembayaran") }
 
     /** An invoice word with a word for not paid, no supplier, purchase or bill word: the invoices with a balance still due. */
+    /** "Fully paid", "ada ho gaye", "baqi nahi": nothing is due of it. */
+    private fun paidSaid(w: List<String>): Boolean {
+        val j = " " + w.joinToString(" ") + " "
+        return ALL_PAID.any { j.contains(" $it ") } || w.indices.any { i -> w[i] in LEFT_DUE && NotWords.at(w, (i + 1).coerceAtMost(w.lastIndex)) && i < w.lastIndex }
+    }
+    private val ALL_PAID by lazy { listOf("fully paid", "already paid", "ada ho gaya", "ada ho gaye", "ada ho gayi", "ada ho chuke", "ada ho chuka", "paid ho gaye", "clear ho gaye", "no balance", "nothing due", "ادا ہو گیا", "ادا ہو گئے", "ادا ہو چکے", "अदा हो गए", "अदा हो गया").map { norm(it) } }
+    private val LEFT_DUE: Set<String> by lazy { wordsOf("baqi", "baaqi", "baki", "due", "balance", "باقی", "बाकी") }
     internal fun unpaidInvoices(joined: String): Boolean =
         has(joined, INVOICE_WORDS) && has(joined, UNPAID_WORDS) && !has(joined, BILL_WORDS) && !has(joined, SUPPLIER_SIDE_WORDS) &&
             !has(joined, PURCHASE_SIDE)
