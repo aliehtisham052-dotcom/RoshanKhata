@@ -2635,6 +2635,9 @@ class PartyDetailActivity : BaseActivity() {
             }
         }
 
+        // At larger text a long name took three lines and the amount's box was squeezed (24 Dec 2026): the name is shortened, never the amount.
+        val titleName = if (resources.configuration.fontScale >= com.innovation313.roshankhata.ui.TextFit.STACK_SCALE && partyName.length > 16)
+            partyName.take(15).trimEnd() + "…" else partyName
         onAmountChanged = {
             fitAmount(etAmount)
             val value = Calc.evalMoney(etAmount.text.toString())
@@ -2642,7 +2645,7 @@ class PartyDetailActivity : BaseActivity() {
             val shown = value ?: 0.0
             tvTitle.text = getString(
                 if (isGiven) R.string.entry_header_gave else R.string.entry_header_got,
-                Format.isolate(partyName), Format.moneyLtr(shown)
+                Format.isolate(titleName), Format.moneyLtr(shown)
             )
             btnSave.isEnabled = valid
             btnSave.alpha = if (valid) 1f else 0.45f

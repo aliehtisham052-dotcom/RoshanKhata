@@ -774,7 +774,7 @@ class BillsActivity : BaseActivity() {
                             billId = 0,
                             productName = item.name,
                             batchNumber = item.batch,
-                            expiryDate = item.expiry,
+                            expiryDate = item.expiry?.let { com.innovation313.roshankhata.data.DayMath.startOfDay(it) }, // a day, as a picked one ([DueDays])
                             quantity = item.quantity,
                             unit = item.unit,
                             rate = item.rate

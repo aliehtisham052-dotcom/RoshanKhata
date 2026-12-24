@@ -10,7 +10,7 @@ table	day_close	class=DayClose;file=shared/src/jvmSharedMain/kotlin/com/innovati
 table	dismissed_duplicates	class=DismissedDuplicate;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DismissedDuplicate.kt;columns=2	-	
 table	entry_items	class=EntryItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/EntryItem.kt;columns=14	-	
 table	installments	class=Installment;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Installment.kt;columns=8	-	
-table	invoice_items	class=InvoiceItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Invoice.kt;columns=8	-	
+table	invoice_items	class=InvoiceItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Invoice.kt;columns=9	-	
 table	invoices	class=Invoice;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Invoice.kt;columns=22	-	
 table	loyalty	class=LoyaltyEntry;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Loyalty.kt;columns=8	-	
 table	parties	class=Party;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Entities.kt;columns=16	-	
@@ -126,6 +126,7 @@ column	installments.note	String?	READ	reader=AnswerRecordFacts.plan;gate=NONE;sc
 column	installments.paidAt	Long	READ	reader=AnswerRecordFacts.plan;gate=NONE;screen=PlansActivity
 column	installments.planId	Long	STRUCT	pattern
 column	installments.uid	String?	STRUCT	pattern
+column	invoice_items.batchNumber	String?	READ	reader=AnswerFacts.lastInvoice;gate=NONE;screen=InvoicesActivity
 column	invoice_items.id	Long	STRUCT	pattern
 column	invoice_items.invoiceId	Long	STRUCT	pattern
 column	invoice_items.isDeleted	Boolean	STRUCT	pattern

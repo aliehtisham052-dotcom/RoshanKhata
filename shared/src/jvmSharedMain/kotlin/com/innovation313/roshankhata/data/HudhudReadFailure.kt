@@ -21,9 +21,8 @@ object HudhudReadFailure {
 
     /**
      * The word key of what he says when the book could not be read ("I could not read your book right now. Nothing is lost —
-     * please try again in a moment."). It is named as text, not as `W.hudhud_read_failed`, until the key is in strings.xml in all
-     * nine languages (stage 7 report): [words] falls back to the old words when the name is not there yet. Then write
-     * `W.hudhud_read_failed` in [AnswerBook.failed] and delete this fallback (and its test).
+     * please try again in a moment."). Its words stand in all nine languages; [words] still falls back to the
+     * older line where a set of words does not hold it (a test's own).
      */
     const val KEY = W.hudhud_read_failed
 

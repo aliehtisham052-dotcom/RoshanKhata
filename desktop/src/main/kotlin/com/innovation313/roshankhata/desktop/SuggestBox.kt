@@ -44,7 +44,11 @@ import kotlinx.coroutines.withContext
  * ([SmartSuggest.Shelf], the phone's own rule, now in :shared), with the trade's starter goods while the
  * shop has fewer than five products of its own (the phone's withStarters).
  */
-class ProductShelf(val products: List<Product>, starters: List<String>, starterLabel: String) {
+class ProductShelf(
+    val products: List<Product>, starters: List<String>, starterLabel: String,
+    /** The batch numbers in stock of a product, the first to sell first; none until asked. */
+    val batchesOf: suspend (Product) -> List<String> = { emptyList() }
+) {
     val shelf = SmartSuggest.Shelf(products.withStarters(starters, starterLabel))
 
     /** The product a picked row names, by the name rule products use; null for a starter. */
@@ -64,7 +68,12 @@ fun rememberProductShelf(dao: KhataDao): ProductShelf? {
     var shelf by remember(dao) { mutableStateOf<ProductShelf?>(null) }
     LaunchedEffect(dao, starters, label) {
         // Not readable just now: a plain box, as before it is read (R6b-64).
-        shelf = (loadOrFail("Product names") { withContext(Dispatchers.IO) { ProductShelf(dao.productsOnce(), starters, label) } } as? LoadState.Ready)?.value
+        shelf = (loadOrFail("Product names") { withContext(Dispatchers.IO) { 
+            ProductShelf(dao.productsOnce(), starters, label) { p ->
+                com.innovation313.roshankhata.data.Fefo.options(dao, p).filter { it.remaining > 0 }
+                    .mapNotNull { it.batchNumber?.trim()?.takeIf { b -> b.isNotEmpty() } }.distinct()
+            }
+        } } as? LoadState.Ready)?.value
     }
     return shelf
 }
