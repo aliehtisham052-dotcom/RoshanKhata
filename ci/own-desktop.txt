@@ -1,2 +1,0 @@
-*.HudhudPaneWordsKeptTest
-*.IdleLockClockBackTest

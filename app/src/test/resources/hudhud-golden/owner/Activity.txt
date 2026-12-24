@@ -8,12 +8,15 @@ line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
 line: By: Hamid Khan
+shown: Entries: 4
+shown: Money in: Rs 5,200
+folded: 5
 row: party=0 | Promised day set | Today <time> | Customers · by Owner | open=AuditActivity
 row: party=0 | Entry changed | Today <time> | Entries · by Hamid Khan | open=AuditActivity
 open: DayBookActivity
 openExtras: day=<millis>
-speech: What happened, Today. Entries: 4. Money in: Rs 5,200. Money out: Rs 2,550. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
-speechHidden: What happened, Today. Entries: 4. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
+speech: What happened, Today. Entries: 4. Money in: Rs 5,200. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
+speechHidden: What happened, Today. Entries: 4. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
 ask: Activity(window=null)
 
 === Activity(window=TODAY)
@@ -26,12 +29,15 @@ line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
 line: By: Hamid Khan
+shown: Entries: 4
+shown: Money in: Rs 5,200
+folded: 5
 row: party=0 | Promised day set | Today <time> | Customers · by Owner | open=AuditActivity
 row: party=0 | Entry changed | Today <time> | Entries · by Hamid Khan | open=AuditActivity
 open: DayBookActivity
 openExtras: day=<millis>
-speech: What happened, Today. Entries: 4. Money in: Rs 5,200. Money out: Rs 2,550. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
-speechHidden: What happened, Today. Entries: 4. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
+speech: What happened, Today. Entries: 4. Money in: Rs 5,200. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
+speechHidden: What happened, Today. Entries: 4. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
 ask: Activity(window=TODAY)
 
 === Activity(window=YESTERDAY)
@@ -54,11 +60,14 @@ line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
 line: By: Hamid Khan
+shown: Entries: 4
+shown: Money in: Rs 5,200
+folded: 5
 row: party=0 | Promised day set | Today <time> | Customers · by Owner | open=AuditActivity
 row: party=0 | Entry changed | Today <time> | Entries · by Hamid Khan | open=AuditActivity
 open: AuditActivity
-speech: What happened, This week. Entries: 4. Money in: Rs 5,200. Money out: Rs 2,550. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
-speechHidden: What happened, This week. Entries: 4. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
+speech: What happened, This week. Entries: 4. Money in: Rs 5,200. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
+speechHidden: What happened, This week. Entries: 4. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
 ask: Activity(window=THIS_WEEK)
 
 === Activity(window=LAST_WEEK)
@@ -80,11 +89,14 @@ line: Invoices: 1
 line: Counter sales: 1
 line: Edited: 1 · Deleted: 0
 line: By: Hamid Khan
+shown: Entries: 4
+shown: Money in: Rs 5,200
+folded: 5
 row: party=0 | Promised day set | Today <time> | Customers · by Owner | open=AuditActivity
 row: party=0 | Entry changed | Today <time> | Entries · by Hamid Khan | open=AuditActivity
 open: AuditActivity
-speech: What happened, This month. Entries: 4. Money in: Rs 5,200. Money out: Rs 2,550. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
-speechHidden: What happened, This month. Entries: 4. Invoices: 1. Counter sales: 1. Edited: 1, Deleted: 0. By: Hamid Khan. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
+speech: What happened, This month. Entries: 4. Money in: Rs 5,200. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan.
+speechHidden: What happened, This month. Entries: 4. Promised day set, Today <time>, Customers, by Owner. Entry changed, Today <time>, Entries, by Hamid Khan. [an amount left out]
 ask: Activity(window=THIS_MONTH)
 
 === Activity(window=LAST_MONTH)

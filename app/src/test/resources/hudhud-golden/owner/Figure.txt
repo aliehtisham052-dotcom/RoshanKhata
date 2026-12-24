@@ -71,9 +71,11 @@ ask: Figure(kind=SALES_MONTH)
 mood: CALM
 label: Total I have to give
 figure: Rs 164,000
+row: party=3 | Tariq Butt | Rs 164,000 | 75 days
 open: KhataActivity
 money: true
-speech: Total I have to give: Rs 164,000.
+speech: Total I have to give: Rs 164,000. Tariq Butt, Rs 164,000, 75 days.
+speechHidden: Total I have to give. Tariq Butt, 75 days. [an amount left out]
 ask: Figure(kind=TO_GIVE)
 
 === Figure(kind=TO_GET)

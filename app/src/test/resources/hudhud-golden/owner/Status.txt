@@ -54,9 +54,12 @@ line: Last entry: Today <time>
 line: Last backup: No backup yet
 line: You will get: Rs 20,000
 line: You will give: Rs 164,000
+shown: Customers: 2
+shown: Suppliers: 1
+folded: 7
 open: KhataActivity
-speech: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time> Last backup: No backup yet. You will get: Rs 20,000. You will give: Rs 164,000.
-speechHidden: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time> Last backup: No backup yet. [an amount left out]
+speech: Your book. Customers: 2. Suppliers: 1.
+speechHidden: Your book. Customers: 2. Suppliers: 1.
 ask: Status(of=BOOK, cheques=null)
 
 === Status(of=STAFF, cheques=null)

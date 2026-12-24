@@ -115,10 +115,13 @@ line: Counter login: Cashier
 line: Phone number: 0300 0000002
 line: Monthly salary: Rs 30,000
 line: Added on: <date>
+shown: Counter login: Cashier
+shown: Phone number: 0300 0000002
+folded: 2
 open: StaffActivity
 money: true
-speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Monthly salary: Rs 30,000. Added on: <date>
-speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Added on: <date> [an amount left out]
+speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
+speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
 ask: Record(facet=STAFF_PERSON, ids=[], window=null)
 secret: 0300 0000002
 
@@ -129,10 +132,13 @@ line: Counter login: Cashier
 line: Phone number: 0300 0000002
 line: Monthly salary: Rs 30,000
 line: Added on: <date>
+shown: Counter login: Cashier
+shown: Phone number: 0300 0000002
+folded: 2
 open: StaffActivity
 money: true
-speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Monthly salary: Rs 30,000. Added on: <date>
-speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Added on: <date> [an amount left out]
+speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
+speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
 ask: Record(facet=STAFF_PERSON, ids=[1], window=null)
 secret: 0300 0000002
 
@@ -143,10 +149,13 @@ line: Counter login: Cashier
 line: Phone number: 0300 0000002
 line: Monthly salary: Rs 30,000
 line: Added on: <date>
+shown: Counter login: Cashier
+shown: Phone number: 0300 0000002
+folded: 2
 open: StaffActivity
 money: true
-speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Monthly salary: Rs 30,000. Added on: <date>
-speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Added on: <date> [an amount left out]
+speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
+speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
 ask: Record(facet=STAFF_PERSON, ids=[1], window=THIS_MONTH)
 secret: 0300 0000002
 
@@ -170,10 +179,12 @@ line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Paid Rs 0 of Rs 10,000
+shown: Rs 10,000 left
+folded: 5
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left. Each instalment: Rs 2,000. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts. [an amount left out]
+speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left.
 ask: Record(facet=PLAN, ids=[1], window=null)
 
 === Record(facet=PLAN, ids=[1], window=THIS_MONTH)
@@ -187,10 +198,12 @@ line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Paid Rs 0 of Rs 10,000
+shown: Rs 10,000 left
+folded: 5
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left. Each instalment: Rs 2,000. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts. [an amount left out]
+speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left.
 ask: Record(facet=PLAN, ids=[1], window=THIS_MONTH)
 
 === Record(facet=PLAN_CLOSED, ids=[], window=null)

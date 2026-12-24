@@ -5,10 +5,12 @@ line: Cash price: Rs 4,000 / bag
 line: Credit price: Rs 4,200 / bag
 line: In stock: 47 bags
 line: Last came in: Tariq Butt · <date> · Rs 3,500 / bag
+shown: Cash price: Rs 4,000 / bag
+shown: Credit price: Rs 4,200 / bag
+folded: 2
 open: ProductsActivity
 money: true
-speech: Urea. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag. In stock: 47 bags. Last came in: Tariq Butt, <date>, Rs 3,500 / bag.
-speechHidden: Urea. In stock: 47 bags. [an amount left out]
+speech: Urea. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag.
 ask: Goods(ids=[1], facet=OVERVIEW, window=null)
 
 === Goods(ids=[1], facet=PRICE, window=null)
@@ -180,10 +182,13 @@ line: <date> – <date>
 line: Targets and rewards
 line: 50 bags → Rs 5,000
 line: Bought so far: 0 bags
+shown: Urea season scheme
+shown: Company: Green Field Co.
+folded: 4
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
-speech: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bags, then Rs 5,000. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>.
-speechHidden: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>. [an amount left out]
+speech: Urea: 1. Urea season scheme. Company: Green Field Co. Urea season scheme, Running, <date> – <date>.
+speechHidden: Urea: 1. Urea season scheme. Company: Green Field Co. Urea season scheme, Running, <date> – <date>.
 ask: Goods(ids=[1], facet=SCHEME, window=null)
 
 === Goods(ids=[1], facet=SOLD, window=TODAY)

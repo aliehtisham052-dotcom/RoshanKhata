@@ -49,9 +49,12 @@ line: Entries: 10
 line: Products: 3
 line: Invoices: 1
 line: Last entry: Today <time>
+shown: Customers: 2
+shown: Suppliers: 1
+folded: 4
 open: KhataActivity
-speech: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time>
-speechHidden: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time>
+speech: Your book. Customers: 2. Suppliers: 1.
+speechHidden: Your book. Customers: 2. Suppliers: 1.
 ask: Status(of=BOOK, cheques=null)
 
 === Status(of=STAFF, cheques=null)

@@ -502,8 +502,9 @@ object AnswerBook {
         val running = listOf(ask.first, ask.second).mapNotNull { (it as? Hudhud.Ask.Period)?.window }.firstOrNull { it in STILL_RUNNING }
         return AnswerCard(
             if (running == null && diff < 0 && !Money.isZero(diff)) Mood.CARE else Mood.CALM, label = title, figure = signed,
-            lines = lines + listOfNotNull(context.getString(W.z_variance) + ": " + signed,
-                running?.let { context.getString(W.hudhud_compare_running, context.getString(windowWord(it))) }), money = true
+            // The warning that a span is still running stands first: it is never behind "Details" (BC-1560).
+            lines = listOfNotNull(running?.let { context.getString(W.hudhud_compare_running, context.getString(windowWord(it))) }) +
+                lines + (context.getString(W.z_variance) + ": " + signed), money = true
         )
     }
 

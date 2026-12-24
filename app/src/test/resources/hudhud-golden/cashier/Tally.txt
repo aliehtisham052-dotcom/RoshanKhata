@@ -32,9 +32,12 @@ line: None yet.
 line: Items in stock: 0
 line: Out of stock: 0
 line: No category written: 3
+shown: None yet.
+shown: Items in stock: 0
+folded: 2
 open: ProductsActivity
-speech: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
-speechHidden: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
+speech: Pesticides. None yet. Items in stock: 0.
+speechHidden: Pesticides. None yet. Items in stock: 0.
 ask: Tally(q=Tally(of=PESTICIDES, amount=null, above=true, inclusive=false), goods=[])
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=false), goods=[])

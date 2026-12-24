@@ -110,10 +110,13 @@ line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Next: <date>
+shown: Started: <date>
+folded: 2
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts.
+speech: Ali Raza, Plans. Next: <date>. Started: <date>
+speechHidden: Ali Raza, Plans. Next: <date>. Started: <date>
 ask: Record(facet=PLAN, ids=[1], window=null)
 
 === Record(facet=PLAN, ids=[1], window=THIS_MONTH)
@@ -123,10 +126,13 @@ line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Next: <date>
+shown: Started: <date>
+folded: 2
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <date>. Started: <date> Instalments paid: 0. Tractor parts.
+speech: Ali Raza, Plans. Next: <date>. Started: <date>
+speechHidden: Ali Raza, Plans. Next: <date>. Started: <date>
 ask: Record(facet=PLAN, ids=[1], window=THIS_MONTH)
 
 === Record(facet=PLAN_CLOSED, ids=[], window=null)
