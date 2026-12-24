@@ -55,7 +55,7 @@ class RestoreAfterCommitTest {
         val afterCommit = body.substring(body.indexOf("BackupCodec.restoreLedger"))
         assertTrue(afterCommit.contains("RestoreAfterCommit.run("))
         // No bare profile write or live disable left outside the guarded steps' lambdas.
-        assertEquals(1, Regex("restoreBusinessProfile\\(").findAll(afterCommit).count())
+        assertEquals(1, Regex("BackupCodec\\.restoreProfile\\(").findAll(afterCommit).count())
         assertEquals(1, Regex("LiveSync\\.disable\\(").findAll(afterCommit).count())
     }
 }
