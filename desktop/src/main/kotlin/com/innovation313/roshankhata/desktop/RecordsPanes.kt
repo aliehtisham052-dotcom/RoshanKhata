@@ -35,7 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -122,23 +124,25 @@ fun BillsPane(
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     val today = rememberToday()
-    val bills by remember { dao.observeBills() }.collectAsState(emptyList())
+    // Null until read: "no bills yet" is said of a list that was read (R6a-38, BC-256).
+    val billsRead by remember { dao.observeBills() }.collectAsState(null)
+    val bills = billsRead.orEmpty()
     // The phone's figures above the list (Marhala 4): how many bills, what is owed to the suppliers — each
     // supplier's live balance counted once, as the phone counts it — and the batches expiring in the window.
     val expiring by remember(today) { com.innovation313.roshankhata.data.Fefo.observeExpiringCount(dao, com.innovation313.roshankhata.data.ExpiryWindow.cutoff(System.currentTimeMillis())) }.collectAsState(0)
-    var open by remember { mutableStateOf<Long?>(null) }
-    var adding by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf<Long?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(startAdding) { if (startAdding) { adding = true; onStarted() } }
     var deletingBill by remember { mutableStateOf<BillSummary?>(null) }
-    var editingBill by remember { mutableStateOf<BillSummary?>(null) }
+    var editingBill by rememberSaveable { mutableStateOf<BillSummary?>(null) }
     // "This bill was not paid in cash" (the phone's correction, RK-088): asked first.
     var toCredit by remember { mutableStateOf<BillSummary?>(null) }
     // A bill line being added (id 0 on a bill) or corrected, and a line whose buyers are asked for.
-    var lineFor by remember { mutableStateOf<Pair<Long, com.innovation313.roshankhata.data.BillItem?>?>(null) }
+    var lineFor by rememberSaveable { mutableStateOf<Pair<Long, com.innovation313.roshankhata.data.BillItem?>?>(null) }
     var deletingLine by remember { mutableStateOf<com.innovation313.roshankhata.data.BillItem?>(null) }
     var buyersOf by remember { mutableStateOf<Long?>(null) }
     // A line going back to its supplier (the phone's BatchReturnDialog), and what was said after.
-    var returningLine by remember { mutableStateOf<Long?>(null) }
+    var returningLine by rememberSaveable { mutableStateOf<Long?>(null) }
     var said by remember { mutableStateOf<String?>(null) }
     returningLine?.let { id -> BatchReturnDialog(dao, id, onClose = { returningLine = null }) { msg -> returningLine = null; said = msg; onLedgerChanged() } }
     said?.let { TellDialog(word(W.return_title), it, onClose = { said = null }) }
@@ -200,7 +204,7 @@ fun BillsPane(
     }
     toCredit?.let { b ->
         AskDialog(
-            title = word(W.bill_to_credit), text = word(W.bill_to_credit_msg, Format.money(b.totalAmount), Format.isolate(b.partyName)),
+            title = word(W.bill_to_credit), text = word(W.bill_to_credit_msg, Format.moneyLtr(b.totalAmount), Format.isolate(b.partyName)),
             confirm = word(W.bill_paid_credit), height = 320,
             onConfirm = {
                 toCredit = null
@@ -241,7 +245,7 @@ fun BillsPane(
     // Which bill the supplier's debt sits on, newest first: the one rule of the phone's list, the assistant's card and the bell
     // (BillOwed, D15-03). Arithmetic over the list in hand, no database read.
     val onBill = remember(bills) { com.innovation313.roshankhata.data.BillOwed.onList(bills) }
-    RecordList(word(W.supplier_bills), word(W.bill_ledger_note), bills.isEmpty(), word(W.no_bills), action = word(W.add_bill) to { adding = true }, emptyIcon = "ic_tile_bills",
+    RecordList(word(W.supplier_bills), word(W.bill_ledger_note), bills.isEmpty(), word(W.no_bills), action = word(W.add_bill) to { adding = true }, emptyIcon = "ic_tile_bills", state = readOnce(billsRead),
         head = {
             val owed = bills.distinctBy { it.partyId }.sumOf { (-it.supplierBalance).coerceAtLeast(0.0) }
             if (bills.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -249,7 +253,7 @@ fun BillsPane(
                 FigureCard(word(W.stat_you_owe), Format.money(owed), if (owed > com.innovation313.roshankhata.data.Money.halfCoin) c.iOwe else c.ink, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.chosen,
                     // Said, because Home and the khata count every supplier (H5-19).
                     under = word(W.bills_with_bill_only))
-                FigureCard(word(W.stat_expiring), "%,d".format(com.innovation313.roshankhata.data.Digits.FIGURES, expiring), if (expiring > 0) Look.warn else c.ink,
+                FigureCard(word(W.stat_expiring), expiring?.let { "%,d".format(com.innovation313.roshankhata.data.Digits.FIGURES, it) } ?: "—", if ((expiring ?: 0) > 0) Look.warn else c.ink,
                     Modifier.weight(1f).clip(Look.card).press(Look.card, onClick = onExpiry), icon = "ic_calendar", tint = Look.warnTint)
             }
         }) {
@@ -338,7 +342,7 @@ private fun BillState(b: BillSummary, onBill: Double?, today: Long) {
         val overdue = com.innovation313.roshankhata.data.BillOwed.isOverdue(b.dueDate)
         val dueToday = b.dueDate?.let { DayMath.startOfDay(it) == today } == true
         Text(
-            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(onBill)) wideDot if (dueToday) word(W.due_today) else null,
+            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.moneyLtr(onBill)) wideDot if (dueToday) word(W.due_today) else null,
             // Red once it is overdue, else plain, as the phone's list (RK-182's class: what the shop owes is never the red of a debt to it).
             color = if (overdue) c.owedToMe else c.ink, fontSize = 13.sp
         )
@@ -362,11 +366,18 @@ fun ProductsPane(
     onStartedFile: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
-    val products by remember { dao.observeProducts() }.collectAsState(emptyList())
+    val productsRead by remember { dao.observeProducts() }.collectAsState(null)
+    val products = productsRead.orEmpty()
     var query by remember { mutableStateOf("") }
     LaunchedEffect(startQuery) { if (startQuery != null) { query = startQuery; onStartedQuery() } }
     // By name, company, barcode (a USB scanner types it here), note or other names (schema 45): one rule with the phone's page.
-    val shown = products.filter { com.innovation313.roshankhata.data.ProductFind.matches(it.name, it.company, it.barcode, it.note, query, it.otherNames) }
+    // Off the window's thread, as the phone's page (23 Dec 2026, BC-3157); the whole list while nothing is typed.
+    val found by produceState<List<com.innovation313.roshankhata.data.Product>?>(null, products, query) {
+        value = if (query.isBlank()) null else withContext(Dispatchers.Default) {
+            products.filter { com.innovation313.roshankhata.data.ProductFind.matches(it.name, it.company, it.barcode, it.note, query, it.otherNames) }
+        }
+    }
+    val shown = if (query.isBlank()) products else found ?: products
     var buyersOf by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
     buyersOf?.let { ProductBuyers(dao, words, it) { buyersOf = null } }
     LaunchedEffect(startBuyers) {
@@ -375,8 +386,8 @@ fun ProductsPane(
         buyersOf = withContext(Dispatchers.IO) { runCatching { dao.productById(id) }.getOrNull() }?.takeIf { !it.isDeleted }
         onStartedBuyers()
     }
-    var editing by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
-    var editingBy by remember { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
+    var editingBy by rememberSaveable { mutableStateOf<String?>(null) }
     editing?.let { ProductEditDialog(dao, it, editingBy) { editing = null } }
     // The list as a spreadsheet and back, and the labels (POS Phase 2).
     val scope = rememberSaveScope()
@@ -465,7 +476,7 @@ fun ProductsPane(
                     importSample(plan).forEach { (name, old, new) ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(Format.name(name), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            val to = new?.let { Format.money(it) } ?: "–"
+                            val to = new?.let { Format.moneyLtr(it) } ?: "–"
                             Text(if (old == null || new == null || Money.same(old, new)) to else word(W.adjust_preview, Format.moneyLtr(old), to), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, softWrap = false)
                         }
                     }
@@ -494,12 +505,15 @@ fun ProductsPane(
     Column(Modifier.fillMaxSize()) {
         // An empty book says how products come; a search with nothing found says so (25 Oct 2026, the audit: the
         // two were the other way round, and the phone's words pointed "below" at nothing on the computer).
-        RecordList(word(W.tile_products), word(W.products_subtitle), products.isEmpty(), word(W.no_products_pc), emptyIcon = "ic_tile_products",
+        RecordList(word(W.tile_products), word(W.products_subtitle), products.isEmpty(), word(W.no_products_pc), emptyIcon = "ic_tile_products", state = readOnce(productsRead),
             head = {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     FluentField(query, { query = it }, Modifier.weight(1f), placeholder = word(W.tile_products), leadingIcon = "ic_search")
                     FluentButton(word(W.product_add), {
-                        Gates.edit { editing = com.innovation313.roshankhata.data.Product(name = query.trim(), nameKey = "", normalisedName = ""); editingBy = null }
+                        // Whose PIN it was goes with it, as on the phone: he may then price it, and the row names him (R6a-40).
+                        Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
+                            editing = com.innovation313.roshankhata.data.Product(name = query.trim(), nameKey = "", normalisedName = ""); editingBy = by
+                        }
                     }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
                     // Labels and the spreadsheet behind the more button (RK-258: on a laptop they left the search box 60 dp).
                     MoreMenu(listOfNotNull(
@@ -577,7 +591,8 @@ fun InvoicesPane(
     // read, three subqueries each, after any change); the count and this month's figure have their own reads.
     var invoiceLimit by remember { mutableStateOf(com.innovation313.roshankhata.data.ListWindow.PAGE) }
     var invoices by remember { mutableStateOf(emptyList<com.innovation313.roshankhata.data.InvoiceSummary>()) }
-    LaunchedEffect(invoiceLimit, kind) { dao.observeDocPage(kind, invoiceLimit).collect { invoices = it } }
+    var docsRead by remember { mutableStateOf(false) }
+    LaunchedEffect(invoiceLimit, kind) { dao.observeDocPage(kind, invoiceLimit).collect { invoices = it; docsRead = true } }
     val invoiceCount by remember { dao.observeDocCount(null) }.collectAsState(0)
     var settingFields by remember { mutableStateOf(false) }
     if (settingFields) {
@@ -587,9 +602,9 @@ fun InvoicesPane(
     }
     // Add: the kind is asked first (Invoice by default), then the form opens with it.
     var pickingKind by remember { mutableStateOf(false) }
-    var adding by remember { mutableStateOf<String?>(null) }
+    var adding by rememberSaveable { mutableStateOf<String?>(null) }
     // A customer's WhatsApp order, copied and pasted (3 Nov 2026): the new sales order's lines, read from it.
-    var pasted by remember { mutableStateOf<List<com.innovation313.roshankhata.data.InvoiceItem>>(emptyList()) }
+    var pasted by rememberSaveable { mutableStateOf<List<com.innovation313.roshankhata.data.InvoiceItem>>(emptyList()) }
     if (pickingKind) {
         PickDialog(
             word(W.doc_pick_kind),
@@ -600,12 +615,12 @@ fun InvoicesPane(
         )
     }
     // A saved document opened to correct it: the row and its live lines.
-    var editingInvoice by remember { mutableStateOf<Pair<com.innovation313.roshankhata.data.Invoice, List<com.innovation313.roshankhata.data.InvoiceItem>>?>(null) }
+    var editingInvoice by rememberSaveable { mutableStateOf<Pair<com.innovation313.roshankhata.data.Invoice, List<com.innovation313.roshankhata.data.InvoiceItem>>?>(null) }
     var deletingInvoice by remember { mutableStateOf<com.innovation313.roshankhata.data.InvoiceSummary?>(null) }
     var cancelling by remember { mutableStateOf<com.innovation313.roshankhata.data.InvoiceSummary?>(null) }
     // What a refused or failed write said, in the owner's words (doc_locked for a document no longer live).
     var refused by remember { mutableStateOf<String?>(null) }
-    var chosen by remember(openId) { mutableStateOf(openId) }
+    var chosen by rememberSaveable(openId) { mutableStateOf(openId) }
     // The document a convert just made: its chain plays the step once when it opens.
     var justMade by remember { mutableStateOf<Long?>(null) }
     deletingInvoice?.let { inv ->
@@ -642,6 +657,8 @@ fun InvoicesPane(
                 scope.launch {
                     withContext(Dispatchers.IO) { runCatching { dao.cancelDocument(inv.id) } }
                         .onFailure { refused = docFailText(words, it) }
+                    // One older than the page in sight is read by itself, and only when this moves (R6a-35).
+                    version++
                 }
             },
             onDismiss = { cancelling = null }
@@ -710,6 +727,7 @@ fun InvoicesPane(
         scope.launch {
             withContext(Dispatchers.IO) { runCatching { dao.acceptDocument(id) } }
                 .onFailure { refused = docFailText(words, it) }
+            version++
         }
     }
     /** Edit: a live document opens in the form; one converted or cancelled is told so (the DAO refuses it too). */
@@ -775,7 +793,8 @@ fun InvoicesPane(
     }
     // List and page side by side (20 Oct redesign): a click opens the document in
     // its own design beside the list, with its actions; it no longer prints at once.
-    val monthStart = remember { com.innovation313.roshankhata.data.MonthWindow.thisMonth().first }
+    // The day is watched: left open over the month's end, "this month" went on from the old month's first (R6a-39).
+    val monthStart = remember(rememberToday()) { com.innovation313.roshankhata.data.MonthWindow.thisMonth().first }
     // This month's money is the invoices' alone — a quotation, an order or a challan is not a sale, and a
     // cancelled invoice was never one: the one rule (InvoiceSummary.isInvoiceMade, BC-1311) the assistant's cards read too.
     // Each total is the paper's (InvoiceMath through observeInvoicesFrom, BC-1310). The month is the one month rule, the month start
@@ -810,7 +829,7 @@ fun InvoicesPane(
         actions = {
             // Invoice settings as an icon with its words as the hover tip (30 Oct 2026, the proof picture): as a
             // worded button it took the title's room and "Documents" read "Docume…" on the laptop.
-            IconAction("ic_tile_settings", word(W.invoice_settings_title), { settingFields = true })
+            IconAction("ic_tile_settings", word(W.invoice_settings_title), { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { settingFields = true } })
             // The order the owner copied from WhatsApp opens as a new sales order, read against the shop's products
             // (OrderPaste); nothing is saved until he checks it. The clipboard is read only now, when he asks.
             FluentButton(word(W.order_paste), {
@@ -829,7 +848,8 @@ fun InvoicesPane(
             FluentButton(word(W.doc_add), { pickingKind = true }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
         }
     ) {
-        if (invoices.isEmpty() && kind == null && open == null) {
+        if (!docsRead) LoadBox(LoadState.Reading, onRetry = {}) { }
+        else if (invoices.isEmpty() && kind == null && open == null) {
             // The head's Add is the one way in (it was offered twice).
             EmptyState("ic_tile_invoice", word(W.no_invoices), null, Modifier.weight(1f))
             return@FluentPage
@@ -873,7 +893,8 @@ fun InvoicesPane(
                                 // The amount, and under it the tag that says where the document stands (30 Oct 2026, the
                                 // proof picture: beside the number the tag ran under the amount and read "Con").
                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(
+                                    // A challan's paper has no prices: no total here either (BC-3058).
+                                    if (com.innovation313.roshankhata.data.DocKind.showsPrices(i.kind)) Text(
                                         Format.money(i.grandTotal), color = if (cancelled) c.inkSoft else c.ink, fontSize = 14.sp, fontWeight = if (cancelled) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, softWrap = false,
                                         textDecoration = if (cancelled) androidx.compose.ui.text.style.TextDecoration.LineThrough else null
                                     )
@@ -893,11 +914,13 @@ fun InvoicesPane(
                         // Its chain: what it came through, itself, what may follow (DocChain, 3 Nov 2026).
                         var chain by remember(open.id) { mutableStateOf<List<com.innovation313.roshankhata.data.DocChain.Node>>(emptyList()) }
                         var sheets by remember(open.id) { mutableStateOf<Sheets?>(null) }
+                        // Could not be read or drawn: said, with Try again; the bar moved for ever (R6a-37).
+                        var sheetsFailed by remember(open.id) { mutableStateOf(false) }
                         // The design on show: the saved one until the owner steps through the
                         // phone's ten (only one could be seen before, 20 Oct); Apply keeps it.
                         var look by remember(open.id) { mutableStateOf<Int?>(null) }
                         LaunchedEffect(open, look, version) {
-                            sheets = null
+                            sheets = null; sheetsFailed = false
                             val row = withContext(Dispatchers.IO) { runCatching { dao.getInvoice(open.id)?.let { it to dao.invoiceItems(open.id) } }.getOrNull() }
                             full = row?.first
                             source = row?.first?.sourceDocId?.let { withContext(Dispatchers.IO) { runCatching { dao.getInvoice(it) }.getOrNull() } }
@@ -906,6 +929,7 @@ fun InvoicesPane(
                             sheets = row?.let { (inv, lines) ->
                                 withContext(Preview.drawing) { runCatching { Sheets.of(sheetOf(inv.copy(templateId = look ?: inv.templateId), lines)) }.getOrNull() }
                             }
+                            sheetsFailed = sheets == null
                         }
                         val status = full?.status ?: open.status
                         val kindNow = full?.kind ?: open.kind
@@ -932,14 +956,15 @@ fun InvoicesPane(
                                 }
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(Format.money(open.grandTotal), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                val priced = com.innovation313.roshankhata.data.DocKind.showsPrices(kindNow)
+                                if (priced) Text(Format.money(open.grandTotal), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                                 // Received is shown only when the owner recorded it on the invoice: nothing
                                 // recorded is not the same as nothing paid (Invoice.receivedAmount).
-                                full?.receivedAmount?.let { got ->
-                                    Text(word(W.invoice_received_line, Format.money(got)), color = c.iOwe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                full?.receivedAmount?.takeIf { priced }?.let { got ->
+                                    Text(word(W.invoice_received_line, Format.moneyLtr(got)), color = c.iOwe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     // The paper's balance (InvoiceMath: total less received, rounded once; BC-1310).
                                     val due = com.innovation313.roshankhata.data.LineMath.round(open.grandTotal - got)
-                                    if (Money.isPositive(due)) Text(word(W.invoice_balance_due_line, Format.money(due)), color = c.owedToMe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                    if (Money.isPositive(due)) Text(word(W.invoice_balance_due_line, Format.moneyLtr(due)), color = c.owedToMe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -960,7 +985,10 @@ fun InvoicesPane(
                                         // A manager's PIN and a row in Who did what (22 Dec 2026, the owner's decision).
                                         Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
                                             scope.launch {
-                                                val done = withContext(Dispatchers.IO) { runCatching { dao.setInvoiceTemplateAudited(saved.id, t, by) }.getOrDefault(false) }
+                                                val answer = withContext(Dispatchers.IO) { runCatching { dao.setInvoiceTemplateAudited(saved.id, t, by) } }
+                                                val done = answer.getOrDefault(false)
+                                                // The picture jumped back and nothing said why (R6a-36).
+                                                if (!done) refused = answer.exceptionOrNull()?.let { failText(words, it) } ?: words.text(W.edit_refused_changed)
                                                 // Not written (settled meanwhile): what the book holds is shown, not what was asked for.
                                                 if (done && full?.id == saved.id) full = saved.copy(templateId = t) else if (!done) look = null
                                             }
@@ -994,6 +1022,10 @@ fun InvoicesPane(
                         Box(Modifier.weight(1f).fillMaxWidth().clip(Look.ctl).background(Look.subtle).border(1.dp, Look.strokeCard, Look.ctl)) {
                             val pages = sheets
                             if (pages != null) InvoicePages(pages, open.invoiceNumber)
+                            else if (sheetsFailed) Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                StatusText(word(W.sheet_failed), bad = true)
+                                FluentButton(word(W.try_again), { version++ })
+                            }
                             else LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
                         }
                     }
@@ -1068,6 +1100,9 @@ fun DesignStepper(shown: Int, saved: Int?, onShow: (Int) -> Unit, onApply: ((Int
 }
 
 /** A titled list on a Fluent card (the Figma rhythm), or the empty state with its one action when there is nothing yet. */
+/** A list the book hands over by itself, as [RecordList]'s state: [read] is null only before its first answer. */
+internal fun readOnce(read: List<*>?): LoadState<*> = if (read == null) LoadState.Reading else LoadState.Ready(Unit)
+
 @Composable
 private fun RecordList(
     title: String,
@@ -1104,7 +1139,7 @@ private fun RecordList(
  * batch with nothing left is not on it.
  */
 @Composable
-fun ExpiryPane(dao: KhataDao) {
+fun ExpiryPane(dao: KhataDao, onLedgerChanged: () -> Unit = {}) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
     val today = rememberToday()
@@ -1129,9 +1164,9 @@ fun ExpiryPane(dao: KhataDao) {
     var writingOffBy by remember { mutableStateOf<String?>(null) }
     // A lot going back to its supplier (the phone's chooser: who bought it, send it back, write it off), and what
     // was said after.
-    var returning by remember { mutableStateOf<Long?>(null) }
+    var returning by rememberSaveable { mutableStateOf<Long?>(null) }
     var told by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    returning?.let { id -> BatchReturnDialog(dao, id, onClose = { returning = null }) { said -> returning = null; told = said to false; tick++ } }
+    returning?.let { id -> BatchReturnDialog(dao, id, onClose = { returning = null }) { said -> returning = null; told = said to false; tick++; onLedgerChanged() } }
     fun leftWords(b: com.innovation313.roshankhata.data.ExpiringBatch): String =
         com.innovation313.roshankhata.ui.Calc.trim(b.quantity) + com.innovation313.roshankhata.data.UnitWords.label(b.unit).let { u -> if (u.isEmpty()) "" else " $u" }
     writingOff?.let { b ->
@@ -1203,8 +1238,9 @@ internal fun mayHavePlan(p: PartyWithBalance): Boolean = if (p.isCustomer) !Mone
 /** A refused plan or instalment in the shop's words (RK-002); any other failure is "not saved". */
 internal fun planFailText(words: Words, e: Throwable, balance: Double): String =
     if (e is PlanRefused) when (e.why) {
-        PlanRefused.Why.YOU_OWE -> words.text(W.plan_you_owe_them, Format.money(balance))
+        PlanRefused.Why.YOU_OWE -> words.text(W.plan_you_owe_them, Format.moneyLtr(balance))
         PlanRefused.Why.OWES_NOTHING -> words.text(W.plan_owes_nothing)
+        PlanRefused.Why.GONE -> words.text(W.plan_changed_meanwhile)
     } else words.text(W.save_failed_not_saved)
 
 /** Payment plans: paid of total, what is left, the next date (overdue in red); a complete one quiet. */
@@ -1215,10 +1251,11 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
     val savingPlan = rememberSaving()
     val startOfToday = rememberToday()
     fun balanceOf(partyId: Long): Double = parties.firstOrNull { it.id == partyId }?.balance ?: 0.0
-    val plans by remember { dao.observePlans() }.collectAsState(emptyList())
-    var adding by remember { mutableStateOf(false) }
+    val plansRead by remember { dao.observePlans() }.collectAsState(null)
+    val plans = plansRead.orEmpty()
+    var adding by rememberSaveable { mutableStateOf(false) }
     var acting by remember { mutableStateOf<com.innovation313.roshankhata.data.PlanProgress?>(null) }
-    var paying by remember { mutableStateOf<com.innovation313.roshankhata.data.PlanProgress?>(null) }
+    var paying by rememberSaveable { mutableStateOf<com.innovation313.roshankhata.data.PlanProgress?>(null) }
     var deleting by remember { mutableStateOf<com.innovation313.roshankhata.data.PlanProgress?>(null) }
     // The next payment day being picked (21 Oct 2026): from the plan's actions, or after a payment
     // with the suggested day already chosen. The plan and the day the picker opens on.
@@ -1279,7 +1316,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
             title = word(W.close_plan),
             subtitle = Format.name(p.partyName),
             // What is being closed, said in figures: a plan with money left can still be marked complete.
-            text = word(W.plan_close_confirm, Format.money(p.paidSoFar), Format.money(p.remaining)),
+            text = word(W.plan_close_confirm, Format.moneyLtr(p.paidSoFar), Format.moneyLtr(p.remaining)),
             confirm = word(W.close_plan),
             onConfirm = {
                 closing = null
@@ -1289,13 +1326,13 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
         )
     }
     paying?.let { p ->
-        var amountText by remember(p.id) { mutableStateOf(p.installmentAmount?.let { com.innovation313.roshankhata.ui.Calc.trim(it) }.orEmpty()) }
-        var note by remember(p.id) { mutableStateOf("") }
+        var amountText by rememberSaveable(p.id) { mutableStateOf(p.installmentAmount?.let { com.innovation313.roshankhata.ui.Calc.trim(it) }.orEmpty()) }
+        var note by rememberSaveable(p.id) { mutableStateOf("") }
         // How it came (RK-015): every instalment was booked as drawer cash, so a bank transfer left the drawer "short".
-        var method by remember(p.id) { mutableStateOf<String?>(PaymentMethod.CASH) }
-        var reference by remember(p.id) { mutableStateOf("") }
+        var method by rememberSaveable(p.id) { mutableStateOf<String?>(PaymentMethod.CASH) }
+        var reference by rememberSaveable(p.id) { mutableStateOf("") }
         var problem by remember(p.id) { mutableStateOf<String?>(null) }
-        val amount = com.innovation313.roshankhata.ui.Calc.evalAmount(amountText)
+        val amount = com.innovation313.roshankhata.ui.Calc.evalMoney(amountText)
         val over = amount != null && Money.isPositive(amount - p.remaining)
         val close = { if (!savingPlan.busy) paying = null }
         fun pay() {
@@ -1320,7 +1357,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
         }
         // Esc and the ✕ ask first once the amount or the note differs from how the form opened (L005): it opens on the
         // plan's instalment, which is the app's, not typing.
-        val openedAmount = remember(p.id) { amountText }
+        val openedAmount = rememberSaveable(p.id) { amountText }
         AppDialog(onCloseRequest = close, dirty = { amountText != openedAmount || note.isNotEmpty() || reference.isNotEmpty() || method != PaymentMethod.CASH }, title = word(W.record_payment_title), state = rememberDialogState(width = fitW(480.dp), height = fitH(560.dp))) {
             DialogFrame(word(W.record_payment_title), subtitle = Format.name(p.partyName), onClose = close, footerStart = { problem?.let { StatusText(it, bad = true) } }, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD, enabled = !savingPlan.busy)
@@ -1336,7 +1373,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                 if (PaymentRef.applies(method)) FluentField(reference, { reference = it }, Modifier.fillMaxWidth(), label = word(W.pos_reference_hint), ltr = true)
                 FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.note_optional))
                 // More than is left: said before Save, still posted in full if the owner goes ahead.
-                if (over) Text(word(W.plan_overpay_warning, Format.money(p.remaining)), color = c.owedToMe, fontSize = 13.sp)
+                if (over) Text(word(W.plan_overpay_warning, Format.moneyLtr(p.remaining)), color = c.owedToMe, fontSize = 13.sp)
             }
         }
     }
@@ -1351,7 +1388,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
         )
     }
     // "After the harvest" is an agri shop's instalment; others read the help without it, as on the phone (PlansActivity).
-    RecordList(word(W.payment_plans), word(W.plans_subtitle), plans.isEmpty(), word(if (LocalTrade.current.seasons) W.no_plans else W.no_plans_general), action = word(W.add_plan) to { adding = true }, emptyIcon = "ic_tile_plans") {
+    RecordList(word(W.payment_plans), word(W.plans_subtitle), plans.isEmpty(), state = readOnce(plansRead), emptyText = word(if (LocalTrade.current.seasons) W.no_plans else W.no_plans_general), action = word(W.add_plan) to { adding = true }, emptyIcon = "ic_tile_plans") {
         items(plans, key = { it.id }) { p ->
             Column(
                 Modifier.fillMaxWidth().press { acting = p }.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1369,8 +1406,8 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                     trackColor = c.pageBg
                 )
                 Text(
-                    word(W.plan_paid, Format.money(p.paidSoFar), Format.money(p.totalAmount)) wideDot
-                        word(W.plan_remaining, Format.money(p.remaining)),
+                    word(W.plan_paid, Format.moneyLtr(p.paidSoFar), Format.moneyLtr(p.totalAmount)) wideDot
+                        word(W.plan_remaining, Format.moneyLtr(p.remaining)),
                     color = c.inkSoft, fontSize = 13.sp
                 )
                 if (!p.isClosed) {
@@ -1491,8 +1528,8 @@ fun SupplierRatesPane(dao: KhataDao, reload: Int) {
                     Text(word(W.sr_last, Format.moneyLtr(r.last.rate), Format.isolate(r.last.supplierName), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", r.last.date)),
                         color = c.inkSoft, fontSize = 13.sp)
                     val pct = Format.percent(kotlin.math.round(kotlin.math.abs(r.percent) * 10.0) / 10.0) + "%" // in the reader's own marks (W2-54)
-                    if (r.previous != null && r.change > com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_up, Format.money(r.change), pct), color = c.owedToMe, fontSize = 13.sp)
-                    if (r.previous != null && r.change < -com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_down, Format.money(-r.change), pct), color = c.iOwe, fontSize = 13.sp)
+                    if (r.previous != null && r.change > com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_up, Format.moneyLtr(r.change), pct), color = c.owedToMe, fontSize = 13.sp)
+                    if (r.previous != null && r.change < -com.innovation313.roshankhata.data.Money.halfCoin) Text(word(W.sr_down, Format.moneyLtr(-r.change), pct), color = c.iOwe, fontSize = 13.sp)
                     r.cheaperElsewhere?.let { q ->
                         Text(word(W.sr_cheaper, Format.isolate(q.supplierName), Format.moneyLtr(q.rate), com.innovation313.roshankhata.data.DateWords.format("d MMM yyyy", q.date)),
                             color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -1514,6 +1551,7 @@ fun SupplierRatesPane(dao: KhataDao, reload: Int) {
 private fun ProductBuyers(dao: KhataDao, words: Words, product: com.innovation313.roshankhata.data.Product, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     var choice by remember(product.id) { mutableStateOf(0) }
+    var noBrowser by remember(product.id) { mutableStateOf<String?>(null) }
     var state by remember(product.id) { mutableStateOf<LoadState<List<PartyWithBalance>>>(LoadState.Reading) }
     var again by remember(product.id) { mutableStateOf(0) }
     LaunchedEffect(product.id, choice, again) {
@@ -1538,6 +1576,7 @@ private fun ProductBuyers(dao: KhataDao, words: Words, product: com.innovation31
             }
             val read = state
             val buyers = (read as? LoadState.Ready)?.value.orEmpty()
+            noBrowser?.let { StatusText(it, bad = true) }
             if (read !is LoadState.Ready) LoadBox(read, onRetry = { again++ }) { }
             else if (buyers.isEmpty()) Text(word(W.no_promo_customers), color = c.textMuted)
             else ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -1551,10 +1590,10 @@ private fun ProductBuyers(dao: KhataDao, words: Words, product: com.innovation31
                         }
                         FluentButton(word(W.promo_send), {
                             val text = words.text(if (DeskFaith.customerWords) W.promo_message else W.promo_message_plain, Format.isolate(b.name), Format.isolate(product.name))
-                            runCatching {
+                            noBrowser = runCatching {
                                 java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number?text=" +
                                     java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")))
-                            }
+                            }.exceptionOrNull()?.let { failText(words, it) }
                         }, kind = ButtonKind.SUBTLE, icon = "ic_action_whatsapp", enabled = number != null)
                     }
                     Rule()
@@ -1571,11 +1610,11 @@ private fun PlanAddDialog(
     onSave: (com.innovation313.roshankhata.data.PaymentPlan, failed: (String) -> Unit) -> Unit, onCancel: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    var partyId by remember { mutableStateOf<Long?>(null) }
-    var total by remember { mutableStateOf("") }
-    var each by remember { mutableStateOf("") }
-    var due by remember { mutableStateOf<Long?>(null) }
-    var note by remember { mutableStateOf("") }
+    var partyId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var total by rememberSaveable { mutableStateOf("") }
+    var each by rememberSaveable { mutableStateOf("") }
+    var due by rememberSaveable { mutableStateOf<Long?>(null) }
+    var note by rememberSaveable { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     val needParty = word(W.select_party_first)
@@ -1586,7 +1625,7 @@ private fun PlanAddDialog(
     fun save() {
         if (saving) return
         val pid = partyId
-        val t = com.innovation313.roshankhata.ui.Calc.evalAmount(total)
+        val t = com.innovation313.roshankhata.ui.Calc.evalMoney(total)
         when {
             pid == null -> problem = needParty
             t == null -> problem = needAmount
@@ -1596,7 +1635,7 @@ private fun PlanAddDialog(
                 onSave(
                     com.innovation313.roshankhata.data.PaymentPlan(
                         partyId = pid, totalAmount = t,
-                        installmentAmount = com.innovation313.roshankhata.ui.Calc.evalAmount(each),
+                        installmentAmount = com.innovation313.roshankhata.ui.Calc.evalMoney(each),
                         nextDueDate = due, note = note.trim().ifEmpty { null }
                     )
                 ) { why -> problem = why }

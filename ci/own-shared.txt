@@ -1,0 +1,16 @@
+*.CustomerLinkTest
+*.DriveFailureWordsTest
+*.LiveCloudTest
+*.LiveDevicesTest
+*.LiveGiveTest
+*.LivePairingTest
+*.LiveSyncReviewTest
+*.LiveWhyTest
+*.LiveWireTest
+*.RelayPartingTest
+*.RestoreTellsEveryTableTest
+*.SyncSkewCloudTest
+*.SyncSkewThreeDevicesTest
+*.SyncSkewWireTest
+*.ThreeDevicesHearAllTest
+*.WifiSyncTest

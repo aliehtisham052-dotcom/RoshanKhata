@@ -29,6 +29,7 @@ object SyncLog {
     fun install(context: Context) {
         val app = context.applicationContext
         LiveTrouble.sink = { where, e -> write(app, where, e) }
+        LanRoad.tie = LanRoadAndroid(app)
     }
 
     private fun file(context: Context) = File(File(context.filesDir, DIR).apply { mkdirs() }, FILE)

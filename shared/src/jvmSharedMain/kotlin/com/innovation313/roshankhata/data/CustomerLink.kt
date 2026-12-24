@@ -115,6 +115,8 @@ object CustomerLink {
     const val GONE = "clinkgone:"
     /** + party uid → how many of this customer's links were taken back: the next is never an old one. */
     const val GEN = "clinkgen:"
+    /** + a merged-away customer's uid → the uid of the one he was merged into, when both had a link: his shows that account ([followMerge]). */
+    const val INTO = "clinkinto:"
     /** How pages look ([Look]): the shop's name, the currency sign, the page's language. */
     const val TITLE = "clink_title"
     const val MONEY = "clink_money"
@@ -127,6 +129,8 @@ object CustomerLink {
     interface Place {
         fun get(key: String): String?
         fun put(key: String, value: String?)
+        /** Several notes at once: a place that writes a whole file for each writes it once (a thousand links, a thousand files). */
+        fun putAll(values: Map<String, String?>) { for ((k, v) in values) put(k, v) }
     }
 
     data class Link(val id: String, val key: String)
@@ -178,11 +182,50 @@ object CustomerLink {
         if (dao.settingValue(TITLE) == null) dao.setSetting(TITLE, clip(look.title?.trim().orEmpty(), 60))
     }
 
-    /** The owner changes how pages look (name, currency, language): every page goes again with it. */
-    suspend fun setLook(dao: KhataDao, look: Look) = lock.withLock {
-        dao.setSetting(MONEY, look.currency.take(5))
-        dao.setSetting(LANG, pageLanguage(look.language))
-        dao.setSetting(TITLE, clip(look.title?.trim().orEmpty(), 60))
+    /** This device's shop name, currency and language as it last gave them to the pages ([followLook]). */
+    private fun lookKey(scope: String) = "clinklook|$scope"
+
+    /**
+     * What the owner changed on this device since the last send (the shop's name, its currency, the app's language) goes
+     * into the book, and so onto every page. Until 24 Dec 2026 the three were written once, with the first link, and
+     * nothing ever changed them: a shop that moved from Rs to AED had thirty customers reading "Rs 540" for good (BC-3487).
+     *
+     * Only a change made HERE counts: the shop's name and sign are each device's own, so a phone and a computer that
+     * differ would else write over each other at every send. A device's first look at this tells no change; a book no other
+     * device keeps ([bookKey] null) then takes this one's name and sign, which mends the pages already wrong. An empty name
+     * or a language not known here ("", the phone's background send) changes nothing.
+     */
+    private suspend fun followLook(dao: KhataDao, place: Place, scope: String, look: Look, bookKey: String?) {
+        val here = listOf(look.currency.take(5), look.language.trim().takeIf { it.isNotEmpty() }?.let { pageLanguage(it) }.orEmpty(), clip(look.title?.trim().orEmpty(), 60))
+        val was = place.get(lookKey(scope))?.split('\u0001')?.takeIf { it.size == 3 }
+        val keys = listOf(MONEY, LANG, TITLE)
+        for (i in keys.indices) {
+            if (here[i].isEmpty()) continue
+            val changed = if (was == null) bookKey == null && keys[i] != LANG else was[i].isNotEmpty() && was[i] != here[i]
+            if (changed && dao.settingValue(keys[i]).let { it != null && it != here[i] }) dao.setSetting(keys[i], here[i])
+        }
+        val now = here.indices.joinToString("\u0001") { i -> here[i].ifEmpty { was?.get(i).orEmpty() } }
+        if (place.get(lookKey(scope)) != now) place.put(lookKey(scope), now)
+    }
+
+    /**
+     * Two records of one customer became one ([KhataDao.mergeParty], in its transaction): the link the customer holds in
+     * WhatsApp goes on showing his account. The merged-away record's link becomes the kept one's when that has none; when
+     * both were sent one, the first shows the kept account too ([INTO]). Before, his page said "Your shop has paused this
+     * page for now" for good and the owner was told nothing (BC-3488). An older app on another device reads the moved link as
+     * any other; an [INTO] it does not know, and shows "paused" there as before.
+     */
+    suspend fun followMerge(dao: KhataDao, loserUid: String?, survivorUid: String?) {
+        if (loserUid == null || survivorUid == null || loserUid == survivorUid) return
+        val link = dao.settingValue(PREFIX + loserUid) ?: return
+        if (parse(link) == null) return
+        if (dao.settingValue(PREFIX + survivorUid) == null) {
+            dao.setSetting(PREFIX + survivorUid, link)
+            dao.setSetting(PREFIX + loserUid, null)
+            // Brought back from the bin one day, he gets a link of his own, never this one.
+            nextGen(dao, loserUid)
+            for (s in dao.allSettingsForBackup()) if (s.key.startsWith(INTO) && s.value == loserUid) dao.setSetting(s.key, survivorUid)
+        } else dao.setSetting(INTO + loserUid, survivorUid)
     }
 
     /**
@@ -250,6 +293,11 @@ object CustomerLink {
 
     private suspend fun removeLocked(dao: KhataDao, partyUid: String, place: Place?): Link? {
         val link = linkOf(dao, partyUid)
+        // A record merged into him that kept its own link shows his account: taken back with his.
+        for (s in dao.allSettingsForBackup()) if (s.key.startsWith(INTO) && s.value == partyUid) {
+            dao.setSetting(s.key, null)
+            removeLocked(dao, s.key.removePrefix(INTO), place)
+        }
         // The removal is written before the link goes, so a crash between them still takes the page down.
         link?.let { dao.setSetting(GONE + it.id, "1"); place?.put(stopKey(it.id), "1") }
         nextGen(dao, partyUid)
@@ -488,6 +536,7 @@ object CustomerLink {
             place.put(claimKey(scope), "1")
             place.put(otherKey(scope), null)
         }
+        if (dao.settingValue(MONEY) != null) followLook(dao, place, scope, fallback, bookKey)
         val settings = dao.allSettingsForBackup().associate { it.key to it.value }
         val links = settings.filterKeys { it.startsWith(PREFIX) }
             .mapNotNull { (k, v) -> parse(v)?.let { k.removePrefix(PREFIX) to it } }
@@ -501,6 +550,7 @@ object CustomerLink {
         val balances = dao.partiesWithBalanceOnce().associateBy { it.id }
         val puts = ArrayList<Put>()
         val drops = LinkedHashSet<String>(gone)
+        val counters = LinkedHashMap<String, String?>()
         for ((uid, link) in links) {
             val p = parties[uid]
             // Stopped on this device before: a book put back from an older copy names the link again (7 Nov 2026).
@@ -514,10 +564,15 @@ object CustomerLink {
                 drops += link.id
                 continue
             }
-            val text = if (p.isDeleted) pausedPage(look, now) else {
-                val lines = if (mode == Mode.LAST3) latest(dao, p.id) else emptyList()
-                val b = balances[p.id]
-                page(look, p.name, !p.isCustomer, b?.balance ?: 0.0, b?.lastActivity ?: 0L, lines, mode, now)
+            // Merged away: the one he was merged into, however many times over; back out of the bin, his own again.
+            if (!p.isDeleted && settings[INTO + uid] != null) dao.setSetting(INTO + uid, null)
+            var who: Party = p
+            var step = 0
+            while (who.isDeleted && step++ < 20) who = settings[INTO + who.uid]?.let { parties[it] } ?: break
+            val text = if (who.isDeleted) pausedPage(look, now) else {
+                val lines = if (mode == Mode.LAST3) latest(dao, who.id) else emptyList()
+                val b = balances[who.id]
+                page(look, who.name, !who.isCustomer, b?.balance ?: 0.0, b?.lastActivity ?: 0L, lines, mode, now)
             }
             val h = hash(link.id, text)
             if (place.get(sentKey(link.id)) == h) continue
@@ -525,10 +580,12 @@ object CustomerLink {
             val seq = maxOf(now, (place.get(seqKey(link.id))?.toLongOrNull() ?: 0L) + 1)
             // One link whose key cannot seal (a damaged setting) is left out; the others still go.
             val blob = runCatching { seal(link, stamped(text, seq)) }.getOrNull() ?: continue
-            place.put(seqKey(link.id), seq.toString())
+            counters[seqKey(link.id)] = seq.toString()
             puts += Put(uid, link, blob, h)
         }
         if (puts.isEmpty() && drops.isEmpty()) return Result.Idle
+        // Kept before any page goes out, all at once.
+        place.putAll(counters)
 
         val creds = shop(dao, bookKey)
         val me = writer(place, scope, bookKey)
@@ -570,9 +627,10 @@ object CustomerLink {
                 o.optJSONArray("refused")?.let { arr ->
                     for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { r -> r.optString("id").takeIf { it.isNotEmpty() }?.let { refused[it] = r.optString("why") } }
                 }
+                val taken = LinkedHashMap<String, String?>()
                 for (p in chunkPuts) {
                     when (val no = refused[p.link.id]) {
-                        null -> { place.put(sentKey(p.link.id), p.hash); sent++ }
+                        null -> { taken[sentKey(p.link.id)] = p.hash; sent++ }
                         "gone", "taken" -> {
                             // This id is no longer the customer's at the server: his link goes, and the next one is new.
                             if (dao.settingValue(PREFIX + p.partyUid) == p.link.id + "." + p.link.key) {
@@ -590,9 +648,10 @@ object CustomerLink {
                 }
                 for (id in chunkDrops) {
                     if (refused[id] == null) {
-                        dao.setSetting(GONE + id, null); place.put(sentKey(id), null); place.put(seqKey(id), null); removed++
+                        dao.setSetting(GONE + id, null); taken[sentKey(id)] = null; taken[seqKey(id)] = null; removed++
                     } else waiting++
                 }
+                place.putAll(taken)
             }
         } catch (e: java.io.IOException) {
             return if (sent + removed + lost > 0) Result.Done(sent, removed, lost, items.size - sent - removed - lost) else Result.Unreachable

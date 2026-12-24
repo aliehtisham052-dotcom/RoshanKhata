@@ -175,7 +175,10 @@ private fun SignInFrame(
         footerStart = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!gate && (Access.current != null || Access.ownerIn)) FluentButton(word(W.access_sign_out), {
-                    scope.launch { withContext(Dispatchers.IO) { dao.log(AuditAction.SIGN_OUT, Access.userName ?: Access.OWNER) } }
+                    // Who, read before he is signed out; and written on the app's own scope, for this window closes with it
+                    // (23 Dec 2026, BC-3204: a cashier's sign-out was logged as the owner's, or not at all).
+                    val who = Access.userName ?: Access.OWNER
+                    com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { dao.log(AuditAction.SIGN_OUT, who) }
                     Access.signOut(); onDone()
                 }, kind = ButtonKind.SUBTLE)
                 if (chosen == null && owner != null) FluentButton(word(W.access_forgot_pin), { recovering = true }, kind = ButtonKind.SUBTLE)
@@ -330,6 +333,8 @@ private fun OwnerPinFrame(
     var step by remember { mutableStateOf(if (start == OwnerPinStart.NEW) 1 else 0) }
     var recover by remember { mutableStateOf(start == OwnerPinStart.RECOVER) }
     var proof by remember { mutableStateOf("") }
+    // The current PIN (or the recovery code) was given here.
+    var proved by remember { mutableStateOf(false) }
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -355,7 +360,7 @@ private fun OwnerPinFrame(
                 false -> words.text(if (recover) W.access_recovery_wrong else W.access_wrong_pin)
                 true -> null
             }
-            if (r == true) { step = 1; proof = "" } else proof = ""
+            if (r == true) { proved = true; step = 1; proof = "" } else proof = ""
         }
     }
     fun save() {
@@ -365,7 +370,10 @@ private fun OwnerPinFrame(
             first != second -> { problem = words.text(W.lock_pin_mismatch); second = ""; return }
         }
         saving.run(scope) {
-            code = withContext(Dispatchers.IO) { Access.setOwnerPin(dao, first) }
+            // A PIN that came meanwhile (live sync, another window) is not written over: it is asked for (BC-3206).
+            val made = withContext(Dispatchers.IO) { if (start == OwnerPinStart.NEW && !proved) Access.setFirstOwnerPin(dao, first) else Access.setOwnerPin(dao, first) }
+            if (made == null) { step = 0; first = ""; second = ""; problem = null; return@run }
+            code = made
             problem = null; onCode(true); step = 2
         }
     }
@@ -517,11 +525,19 @@ fun AuditPane(dao: KhataDao) {
     val c = LocalRoshanColors.current
     // The newest 500, and 500 more each time the owner asks (H5-05b): the older ones could not be reached at all.
     var limit by remember { mutableStateOf(AUDIT_PAGE) }
-    val rows by remember(limit) { dao.observeAudit(limit) }.collectAsState(emptyList())
+    // Reading and "could not be read" apart from "nothing yet" (23 Dec 2026, BC-3205), as the phone's page: an empty log is an alarm.
+    var again by remember { mutableStateOf(0) }
+    val load by remember(again, limit) { dao.observeAudit(limit).loads("Who did what") }.collectAsState(LoadState.Reading)
+    val rows = (load as? LoadState.Ready)?.value.orEmpty()
     val staff by remember { dao.observeStaff() }.collectAsState(emptyList())
     var seal by remember { mutableStateOf<AuditChain.Result?>(null) }
     // L35: re-checked when the newest row changes (the window holds 500, so its size never moves once full), not per count.
-    LaunchedEffect(rows.firstOrNull()?.id) { seal = withContext(Dispatchers.IO) { AuditChain.verifyAll { after, n -> dao.auditSliceAfter(after, n) } } }
+    var sealUnread by remember { mutableStateOf(false) }
+    LaunchedEffect(rows.firstOrNull()?.id) {
+        val r = withContext(Dispatchers.IO) { runCatching { AuditChain.verifyAll { after, n -> dao.auditSliceAfter(after, n) } } }
+        sealUnread = r.isFailure
+        seal = r.getOrNull()
+    }
     // The customer and the direction a row stands for, read now (8 Nov 2026), as the phone's list does.
     val names by androidx.compose.runtime.produceState(com.innovation313.roshankhata.screens.AuditNames.None, rows) {
         value = withContext(Dispatchers.IO) { com.innovation313.roshankhata.screens.AuditNames.load(dao, rows) }
@@ -534,7 +550,9 @@ fun AuditPane(dao: KhataDao) {
                 color = if (s.intact) Look.accent else c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
             )
         }
-        if (rows.isEmpty()) EmptyState("ic_tile_insights", word(W.audit_empty), null, Modifier.weight(1f))
+        if (sealUnread) StatusText(word(W.audit_seal_not_checked), bad = true)
+        if (load !is LoadState.Ready) LoadBox(load, { again++ }) { }
+        else if (rows.isEmpty()) EmptyState("ic_tile_insights", word(W.audit_empty), null, Modifier.weight(1f))
         else ListCard(Modifier.weight(1f)) {
             ListBox(modifier = Modifier.fillMaxWidth()) {
                 items(rows, key = { it.id }) { a ->

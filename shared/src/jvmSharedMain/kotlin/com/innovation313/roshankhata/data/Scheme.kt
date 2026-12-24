@@ -74,6 +74,10 @@ object SchemeMath {
             if (s.target3 != null && s.reward3 != null) Slab(s.target3, s.reward3) else null
         ).filter { it.target > 0 }.sortedBy { it.target }
 
+    /** The place of the first of [targets] another before it already has, or null: of two levels with one target the later silently won (BC-3066). */
+    fun sameTarget(targets: List<Double>): Int? =
+        targets.indices.firstOrNull { i -> (0 until i).any { kotlin.math.abs(targets[it] - targets[i]) < 1e-6 } }
+
     fun progress(s: Scheme, purchased: Double): Progress {
         val all = slabs(s)
         val achieved = all.lastOrNull { purchased + 1e-9 >= it.target }
@@ -90,7 +94,8 @@ object SchemeMath {
             purchased = purchased,
             achieved = achieved,
             next = next,
-            toNext = next?.let { LineMath.round(it.target - purchased) },
+            // Money to the coin, a quantity to its own places: in rupiah 2.5 kg left read 3 (BC-3057).
+            toNext = next?.let { if (s.measure == BY_VALUE) LineMath.round(it.target - purchased) else Units.roundQty(it.target - purchased) },
             earned = earned
         )
     }

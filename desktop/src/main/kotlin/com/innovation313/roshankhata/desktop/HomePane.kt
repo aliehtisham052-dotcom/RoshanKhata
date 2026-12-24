@@ -290,7 +290,7 @@ private fun HeroCard(
                     when {
                         f == null -> ""
                         last == null -> word(W.dayclose_never)
-                        else -> word(W.dayclose_last, Format.dateOnly(last.closedAt), if (hidden) TOTALS_MASK else Format.ltr(Format.signedIfNegative(last.counted)))
+                        else -> word(W.dayclose_last, Format.dateOnly(last.closedAt), if (hidden) TOTALS_MASK else Format.inText(Format.signedIfNegative(last.counted)))
                     },
                     tm
                 ) { onOpen(Section.CASHBOOK) }
@@ -512,17 +512,19 @@ class ExtraAlert(val section: Section, val title: String, val sub: String, val o
 
 /** The bell's list (the phone's AlertsActivity): each alert on its page's tile, a click opens the page. */
 @Composable
-fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = emptyList(), late: Int = 0, onOpen: (Section) -> Unit) {
+fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = emptyList(), late: Int = 0, hidden: Boolean = false, onOpen: (Section) -> Unit) {
     @Suppress("NAME_SHADOWING") val alerts = alertsFor(alerts)
     val c = LocalRoshanColors.current
     ScrollBox(Modifier.fillMaxSize().background(Look.layer), padding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
         if (alerts.isEmpty() && extra.isEmpty() && late <= 0) Text(word(W.na_none), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
         // The late payers first, as Home and the phone's list have them (3 Nov 2026 audit, L50).
         if (late > 0) LookRow(plural(WP.home_paying_late, late, late), null, Section.FOLLOWUP) { onOpen(Section.FOLLOWUP) }
-        extra.forEach { x -> LookRow(x.title, x.sub, x.section, x.onClick) }
+        // The eye shut on Home shuts here too: the bell showed what Home had just hidden (R6a-56).
+        fun said(text: String) = if (hidden) hideMoney(text) else text
+        extra.forEach { x -> LookRow(said(x.title), said(x.sub), x.section, x.onClick) }
         alerts.forEach { a ->
             val s = alertSection(a.kind)
-            LookRow(a.title, listOfNotNull(a.sub.takeIf { it.isNotEmpty() }, a.tag).dotted(), s) { onOpen(s) }
+            LookRow(said(a.title), said(listOfNotNull(a.sub.takeIf { it.isNotEmpty() }, a.tag).dotted()), s) { onOpen(s) }
         }
     }
 }

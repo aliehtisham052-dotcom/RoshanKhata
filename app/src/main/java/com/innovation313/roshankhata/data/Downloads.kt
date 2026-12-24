@@ -79,8 +79,13 @@ object Downloads {
                 resolver.update(uri, values, null, null)
                 pending = null
 
-                notifyDone(context, file.name, uri, mime)
-                "Downloads/$FOLDER/${file.name}"
+                // The name Android gave it: a second download in one minute is kept as "... (1).pdf" (23 Dec 2026, R5a-28).
+                val kept = runCatching {
+                    resolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+                }.getOrNull() ?: file.name
+                // The file is whole: a notice that fails does not make it "could not be saved" (R5a-29).
+                runCatching { notifyDone(context, kept, uri, mime) }
+                "Downloads/$FOLDER/$kept"
             } else {
                 @Suppress("DEPRECATION")
                 val dir = File(
@@ -91,13 +96,14 @@ object Downloads {
                 )
                 dir.mkdirs()
                 val out = File(dir, file.name)
-                file.copyTo(out, overwrite = true)
+                // A copy that stops half way leaves nothing behind (R5a-29).
+                try { file.copyTo(out, overwrite = true) } catch (e: java.io.IOException) { out.delete(); throw e }
 
                 // The system's own download notification, complete with its
                 // own open-on-tap handling. Deprecated from Android 10, which
                 // is exactly why it is only used before Android 10.
                 @Suppress("DEPRECATION")
-                (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager)
+                runCatching { (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager)
                     .addCompletedDownload(
                         out.name,
                         context.getString(R.string.report_download_tap_open),
@@ -106,7 +112,7 @@ object Downloads {
                         out.absolutePath,
                         out.length(),
                         true
-                    )
+                    ) }
                 out.absolutePath
             }
         } catch (e: Exception) {

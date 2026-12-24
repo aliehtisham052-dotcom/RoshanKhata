@@ -15,7 +15,7 @@ object ReattachMap {
     class Rows(val entryUid: Map<Long, String>, val parties: Map<Long, Who>)
 
     fun partyKey(name: String?, phone: String?): String =
-        name.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ") + "|" + phone.orEmpty().filter(Char::isDigit).takeLast(10)
+        name.orEmpty().trim().lowercase().replace(Regex("\\s+"), " ") + "|" + Digits.phoneTail(phone)
 
     private const val END = "end"
 

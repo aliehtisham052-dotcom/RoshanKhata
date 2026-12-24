@@ -274,7 +274,7 @@ private fun LookButton(onLook: () -> Unit) =
     OutlinedButton(onClick = onLook) { Text(word(W.shift_figures_show), color = LocalRoshanColors.current.ink) }
 
 /** A difference with its sign: short is "−", over is "+". */
-private fun signed(d: Double): String = (if (d < 0) "−" else if (d > 0) "+" else "") + Format.money(kotlin.math.abs(d))
+private fun signed(d: Double): String = Format.unbroken((if (d < 0) "−" else if (d > 0) "+" else "") + Format.money(kotlin.math.abs(d)))
 
 @Composable
 private fun Section(title: String) {

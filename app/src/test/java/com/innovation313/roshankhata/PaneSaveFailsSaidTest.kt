@@ -22,7 +22,7 @@ class PaneSaveFailsSaidTest {
 
     @Test fun `pay and removal go through the audited calls`() {
         assertTrue(src.contains("dao.insertStaffPaymentAudited(") && !src.contains("dao.insertStaffPayment("))
-        assertTrue(BatchSource.body(src, "askRemove").contains("dao.editStaff(person, person.copy(isActive = false))"))
+        assertTrue(BatchSource.body(src, "askRemove").contains("dao.editStaff(person, person.copy(isActive = false), allowedBy = by)"))
     }
 
     @Test fun `a new name during an open shift is refused in words and the form stays`() {

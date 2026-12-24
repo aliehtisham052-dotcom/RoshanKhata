@@ -382,6 +382,7 @@ interface KhataDao {
         AND NOT EXISTS (SELECT 1 FROM sale_payments sp JOIN sales s2 ON s2.id = sp.saleId WHERE s2.status = 'void' AND sp.ledgerEntryId = transactions.id)
         AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.status = 'void' AND (r.ledgerEntryId = transactions.id OR r.refundEntryId = transactions.id))
         AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.isDeleted = 1 AND (b.ledgerEntryId = transactions.id OR b.ledgerEntryId = transactions.pairedEntryId))
+        AND NOT (transactions.paymentMethod = 'cheque' AND EXISTS (SELECT 1 FROM audit_log a WHERE a.timestamp = transactions.deletedAt AND a.action = 'cheque_uncleared'))
         """
     )
     suspend fun restoreEntry(id: Long)
@@ -400,6 +401,23 @@ interface KhataDao {
         if (!pair.isDeleted || pair.partyId != entry.partyId || pair.pairedEntryId != entry.id) return null
         restoreEntry(pair.id)
         return pair.id.takeIf { getEntry(it)?.isDeleted == false }
+    }
+
+    /**
+     * A delete taken back within its few seconds: exactly the rows it binned ([ids]), each with a BIN_RESTORED row, in one
+     * transaction (R2a-17, BC-3112). A half of a pair binned earlier, on its own, stays where it was. Returns how many came back.
+     */
+    @Transaction
+    suspend fun undoEntryDelete(ids: List<Long>, user: String? = Access.userName): Int {
+        var back = 0
+        for (id in ids) {
+            if (getEntry(id)?.isDeleted != true) continue
+            restoreEntry(id)
+            if (getEntry(id)?.isDeleted != false) continue
+            log(AuditAction.BIN_RESTORED, user, BinTable.ENTRIES, id)
+            back++
+        }
+        return back
     }
 
     /** The other half [restoreEntryWithPair] would bring back with [id], for the bin's question: binned, same party. */
@@ -421,6 +439,9 @@ interface KhataDao {
      * they reappear automatically when the party is restored. A deleted bill's
      * own "I owe them" stays out too (3 Nov 2026 audit, L07): restored alone it
      * brought the debt back with no bill behind it, and a bill has no restore.
+     * So does the payment of a cheque whose clearing was taken back (R2a-04, BC-3103): brought back, and the cheque then
+     * cleared for real, the same money stood twice. [takeBackClearing] writes its row in Who did what at the very moment it
+     * bins the payment, and that moment is how both queries know it.
      */
     @Query(
         """
@@ -431,6 +452,7 @@ interface KhataDao {
         AND NOT EXISTS (SELECT 1 FROM sale_payments sp JOIN sales s2 ON s2.id = sp.saleId WHERE s2.status = 'void' AND sp.ledgerEntryId = t.id)
         AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.status = 'void' AND (r.ledgerEntryId = t.id OR r.refundEntryId = t.id))
         AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.isDeleted = 1 AND (b.ledgerEntryId = t.id OR b.ledgerEntryId = t.pairedEntryId))
+        AND NOT (t.paymentMethod = 'cheque' AND EXISTS (SELECT 1 FROM audit_log a WHERE a.timestamp = t.deletedAt AND a.action = 'cheque_uncleared'))
         ORDER BY t.deletedAt DESC
         """
     )
@@ -1103,12 +1125,12 @@ interface KhataDao {
     )
     suspend fun entryWithPaymentRef(ref: String, since: Long): PaymentRefUse?
 
-    /** The same in the cashbook: when the newest live row there carrying this payment reference was written, or null. */
+    /** The same in the cashbook, which names nobody: with its amount (23 Dec 2026, BC-3210), for another amount is another payment. */
     @Query(
-        "SELECT timestamp FROM cashbook WHERE isDeleted = 0 AND timestamp >= :since AND paymentRef IS NOT NULL " +
+        "SELECT timestamp AS timestamp, NULL AS partyName, amount AS amount FROM cashbook WHERE isDeleted = 0 AND timestamp >= :since AND paymentRef IS NOT NULL " +
             "AND LOWER(TRIM(paymentRef)) = LOWER(TRIM(:ref)) ORDER BY timestamp DESC LIMIT 1"
     )
-    suspend fun cashWithPaymentRef(ref: String, since: Long): Long?
+    suspend fun cashWithPaymentRef(ref: String, since: Long): PaymentRefUse?
 
     /** Phone numbers already on the books, so a contact is never added twice. */
     @Query("SELECT phone FROM parties WHERE isDeleted = 0 AND phone IS NOT NULL")
@@ -1352,6 +1374,13 @@ interface KhataDao {
     @Query("UPDATE cheques SET isDeleted = 1, deletedAt = :now WHERE id = :id")
     suspend fun softDeleteCheque(id: Long, now: Long = System.currentTimeMillis())
 
+    /** The delete and its Who did what row in one (23 Dec 2026, BC-3156): the cheque never goes without a name. */
+    @Transaction
+    suspend fun deleteChequeAudited(id: Long, user: String? = Access.userName) {
+        softDeleteCheque(id)
+        log(AuditAction.CHEQUE_DELETED, user, "cheques", id)
+    }
+
     /**
      * A pending cheque becomes money: the payment posted to the party's
      * ledger (numbered RK-, as every entry) and the cheque marked cleared
@@ -1437,7 +1466,9 @@ interface KhataDao {
         if (cheque.isDeleted || cheque.status != ChequeStatus.CLEARED) return false
         cheque.ledgerEntryId?.let { getEntry(it) }?.takeIf { !it.isDeleted }?.let { softDeleteEntry(it.id, now) }
         updateCheque(cheque.copy(status = if (bounced) ChequeStatus.BOUNCED else ChequeStatus.PENDING, settledAt = if (bounced) now else null, ledgerEntryId = null))
-        log(AuditAction.CHEQUE_UNCLEARED, user, "cheques", chequeId, auditAmount(cheque.amount) + Access.allowedNote(allowedBy))
+        // At the payment's own moment in the bin: [restoreEntry] and [observeDeletedEntries] know it by that (BC-3103).
+        insertAudit(AuditLog(timestamp = now, user = user, action = AuditAction.CHEQUE_UNCLEARED, refTable = "cheques", refId = chequeId,
+            detail = auditAmount(cheque.amount) + Access.allowedNote(allowedBy)))
         return true
     }
 
@@ -1692,13 +1723,6 @@ interface KhataDao {
     suspend fun insertInstallment(item: Installment): Long
 
     /**
-     * A plan instalment received, as ONE transaction: the payment posted to
-     * the party's ledger once ("I got", numbered RK-), the instalment row
-     * pointing at that entry, and the plan closed when [paidBefore] plus this
-     * payment reaches its total — the phone's PlansActivity.recordPayment,
-     * which wrote these one after another. Returns the entry's id.
-     */
-    /**
      * [block] as ONE transaction (21 Oct 2026, the critical review): a backup
      * reads some thirty tables one after another, and a sale posted between
      * two of those reads left a copy whose lines named an entry it did not
@@ -1718,11 +1742,15 @@ interface KhataDao {
      * saying something else. A plan holds its instalments only while it is
      * live (3 Nov 2026 audit, M09): a wrong instalment could never be
      * corrected, since no screen edits one and a deleted plan kept them locked.
+     * A bill paid as it came has two rows, what it owes and its payment, and both are the bill's (R2a-28, BC-3102): the
+     * payment could be deleted alone, and the shop then "owed" a bill marked paid.
      */
     @Query(
         """
         SELECT CASE
-          WHEN EXISTS (SELECT 1 FROM supplier_bills WHERE ledgerEntryId = :entryId AND isDeleted = 0) THEN 'bill'
+          WHEN EXISTS (SELECT 1 FROM supplier_bills WHERE ledgerEntryId = :entryId AND isDeleted = 0)
+            OR EXISTS (SELECT 1 FROM supplier_bills sb JOIN transactions b ON b.id = sb.ledgerEntryId
+                       WHERE b.pairedEntryId = :entryId AND sb.isDeleted = 0) THEN 'bill'
           WHEN EXISTS (SELECT 1 FROM installments i JOIN payment_plans pp ON pp.id = i.planId
                        WHERE i.ledgerEntryId = :entryId AND i.isDeleted = 0 AND pp.isDeleted = 0) THEN 'plan'
           WHEN EXISTS (SELECT 1 FROM cheques WHERE ledgerEntryId = :entryId AND isDeleted = 0) THEN 'cheque'
@@ -1855,6 +1883,8 @@ interface KhataDao {
         reference: String? = null
     ): Long {
         requireBookAmount(amount)
+        // Closed or deleted on the other device while the form was open: the money would hang on a plan no screen shows (R2a-47, BC-3105).
+        if (getPlan(planId)?.let { it.isDeleted || it.isClosed } != false) throw PlanRefused(PlanRefused.Why.GONE)
         // A supplier the shop owes: see [insertPlanAudited]. An older plan like that is not touched, only not added to.
         if (getParty(partyId)?.isCustomer == false && Money.isNegative(liveBalance(partyId))) throw PlanRefused(PlanRefused.Why.YOU_OWE)
         val paid = Money.round(amount)
@@ -1983,6 +2013,19 @@ interface KhataDao {
         }
         // Who changed a bill, and to what (22 Oct 2026, the review: bills changed with nothing written down).
         log(AuditAction.BILL_EDITED, Access.userName, "supplier_bills", bill.id, "%.2f".format(Digits.FIGURES, bill.totalAmount))
+    }
+
+    /**
+     * [editSupplierBill] from a form: [before] is the bill it opened with, [after] what it says at Save. Only what the form
+     * changed is written, onto the bill as it stands now ([EditMerge], 23 Dec 2026, R6a-45, BC-3303): a copy written whole
+     * brought a bill deleted on the other device back to life and cut its khata entry. [noteFor] makes the khata entry's note
+     * from the bill's number and note as they then stand. Throws [EditRefused], with nothing written.
+     */
+    @Transaction
+    suspend fun editBill(before: SupplierBill, after: SupplierBill, noteFor: (String?, String?) -> String?) {
+        val now = getBill(before.id)?.takeIf { !it.isDeleted } ?: throw EditRefused(EditRefused.Why.GONE)
+        val bill = EditMerge.bill(before, after, now)
+        editSupplierBill(bill, noteFor(bill.billNumber, bill.note))
     }
 
     /**
@@ -2578,12 +2621,17 @@ interface KhataDao {
     /**
      * A new staff member, unless the name is taken (null then, nothing written): the name asked and the row written in one
      * transaction (22 Dec 2026, RK-004: two clicks on Save both found the name free). With its STAFF_ADDED row.
+     *
+     * The staff and their pay are the owner's (Access.Permission.STAFF), and every write of them asks here too (23 Dec 2026,
+     * BC-3203), as voids, returns and edits have since 23 Oct: [allowedBy] names who gave their PIN for the screen.
+     * [insertStaff], [insertStaffPayment] and [updateStaff] are for a book being joined or restored, never a screen's.
      */
     @Transaction
-    suspend fun saveStaffIfNameFree(staff: Staff): Long? {
+    suspend fun saveStaffIfNameFree(staff: Staff, allowedBy: String? = null): Long? {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
         if (staffNameTaken(staff.name)) return null
         val id = insertStaff(staff.copy(monthlySalary = Money.round(staff.monthlySalary)))
-        log(AuditAction.STAFF_ADDED, Access.userName, "staff", id, null)
+        log(AuditAction.STAFF_ADDED, Access.userName, "staff", id, StaffTrail.added(staff, allowedBy))
         return id
     }
 
@@ -2593,15 +2641,17 @@ interface KhataDao {
      * [Staff.isActive] false. False: the row is gone. [StaffRenameRefused]: he has a shift open under the old name (H4-16),
      * which nobody could close afterwards. A person signed in now is told of the change ([Access.staffChanged], H4-19).
      */
-    suspend fun editStaff(before: Staff, after: Staff, user: String? = Access.userName): Boolean {
-        val row = writeStaffEdit(before, after, user) ?: return false
+    suspend fun editStaff(before: Staff, after: Staff, user: String? = Access.userName, allowedBy: String? = null): Boolean {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
+        val row = writeStaffEdit(before, after, user, allowedBy) ?: return false
         Access.staffChanged(row.id, row)
         return true
     }
 
     /** [editStaff]'s write, in one transaction with its row in Who did what; the row as it now stands, null when it is gone. */
     @Transaction
-    suspend fun writeStaffEdit(before: Staff, after: Staff, user: String?): Staff? {
+    suspend fun writeStaffEdit(before: Staff, after: Staff, user: String?, allowedBy: String? = null): Staff? {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
         val now = staffById(before.id) ?: return null
         val row = now.copy(
             name = changed(before.name, after.name, now.name),
@@ -2615,7 +2665,7 @@ interface KhataDao {
         if (row == now) return now
         if (row.name != now.name && openShiftOf(now.name) != null) throw StaffRenameRefused()
         updateStaff(row)
-        log(if (now.isActive && !row.isActive) AuditAction.STAFF_REMOVED else AuditAction.STAFF_EDITED, user, "staff", row.id, null)
+        log(if (now.isActive && !row.isActive) AuditAction.STAFF_REMOVED else AuditAction.STAFF_EDITED, user, "staff", row.id, StaffTrail.edited(now, row, allowedBy))
         return row
     }
 
@@ -2635,7 +2685,8 @@ interface KhataDao {
 
     /** A day marked; marking the same day again changes that row, keeping its id and uid (as [saveScheme]). */
     @Transaction
-    suspend fun markAttendance(mark: StaffAttendance) {
+    suspend fun markAttendance(mark: StaffAttendance, allowedBy: String? = null) {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
         val here = attendanceOn(mark.staffId, mark.day)
         // The same day marked in another zone too: one row is left (H3-11).
         if (here != null) clearOtherMarks(mark.staffId, mark.day, here.id)
@@ -2646,7 +2697,14 @@ interface KhataDao {
     suspend fun clearOtherMarks(staffId: Long, day: Long, keep: Long)
 
     @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000") // 24 h on purpose
-    suspend fun clearAttendance(staffId: Long, day: Long)
+    suspend fun clearAttendanceRows(staffId: Long, day: Long)
+
+    /** A day back to "present": its mark taken off. */
+    @Transaction
+    suspend fun clearAttendance(staffId: Long, day: Long, allowedBy: String? = null) {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
+        clearAttendanceRows(staffId, day)
+    }
 
     @Query("SELECT * FROM staff_payments WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp")
     fun observeStaffPaymentsBetween(from: Long, to: Long): Flow<List<StaffPayment>>
@@ -2656,11 +2714,12 @@ interface KhataDao {
 
     /** An advance or salary paid from a screen, with its STAFF_PAID row (22 Dec 2026, H4-20). */
     @Transaction
-    suspend fun insertStaffPaymentAudited(payment: StaffPayment): Long {
+    suspend fun insertStaffPaymentAudited(payment: StaffPayment, allowedBy: String? = null): Long {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
         requireBookAmount(payment.amount)
         val amount = Money.round(payment.amount)
         val id = insertStaffPayment(payment.copy(amount = amount))
-        log(AuditAction.STAFF_PAID, Access.userName, "staff_payments", id, auditAmount(amount))
+        log(AuditAction.STAFF_PAID, Access.userName, "staff_payments", id, auditAmount(amount) + Access.allowedNote(allowedBy))
         return id
     }
 
@@ -2676,10 +2735,11 @@ interface KhataDao {
 
     /** A payment written by mistake taken off (22 Dec 2026, RK-183), with who did it and how much. False: it is gone already. */
     @Transaction
-    suspend fun deleteStaffPaymentAudited(id: Long): Boolean {
+    suspend fun deleteStaffPaymentAudited(id: Long, allowedBy: String? = null): Boolean {
+        Access.requireAllowed(Access.Permission.STAFF, allowedBy)
         val payment = staffPaymentById(id) ?: return false
         if (softDeleteStaffPayment(id) != 1) return false
-        log(AuditAction.STAFF_PAY_DELETED, Access.userName, "staff_payments", id, auditAmount(payment.amount))
+        log(AuditAction.STAFF_PAY_DELETED, Access.userName, "staff_payments", id, auditAmount(payment.amount) + Access.allowedNote(allowedBy))
         return true
     }
 
@@ -2693,6 +2753,13 @@ interface KhataDao {
      */
     @Query("SELECT id, name, phone, monthlySalary, isActive, createdAt, role FROM staff ORDER BY id")
     suspend fun staffCardsOnce(): List<StaffCard>
+
+    /** Everyone who is or was on the list, by name only: whose row or PIN an audit row speaks of (23 Dec 2026, BC-3204). */
+    @Query("SELECT id, uid, name FROM staff")
+    suspend fun staffNamesOnce(): List<StaffName>
+
+    /** One staff member's name with the two ids a row may know him by. */
+    data class StaffName(val id: Long, val uid: String?, val name: String)
 
     /** One staff row without its PIN keys, for [staffCardsOnce]. */
     data class StaffCard(
@@ -2859,11 +2926,12 @@ interface KhataDao {
     /**
      * What was sold to a customer, and the goods he brought back, marked [EntryKind.SOLD] as he is made a supplier (BC-2624):
      * every row of his the sale figures count now, in the bin too. Not a loan, an opening balance or a return's refund, and
-     * not goods bought from him on a bill. [LiveSync] and [BookMerge] ask the same of a row that lands on his account later.
+     * not goods bought from him on a bill, nor such a bill's payment (BC-3101). [LiveSync] and [BookMerge] ask the same of a row that lands on his account later.
      */
     @Query("UPDATE transactions SET entryKind = 'SOLD' WHERE partyId = :partyId AND entryKind = 'NORMAL' AND isQarzeHasna = 0 " +
         "AND id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
-        "AND (isGiven = 1 OR (EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = transactions.id) " +
+        "AND ((isGiven = 1 AND (pairedEntryId IS NULL OR pairedEntryId NOT IN (SELECT ledgerEntryId FROM supplier_bills WHERE ledgerEntryId IS NOT NULL))) " +
+        "OR (isGiven = 0 AND EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = transactions.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = transactions.id)))")
     suspend fun keepSoldRows(partyId: Long): Int
 
@@ -3183,29 +3251,6 @@ interface KhataDao {
         return (bought + sentBackTotals(from, to).map { money(it, sentBack, -1.0, it.total, -it.billId) }).sortedBy { it.date }
     }
 
-    /**
-     * Trace a batch back to where it came from — for an inspector, or a bad
-     * sample.
-     *
-     * DELIBERATELY shows the ORIGINAL bought quantity, not what remains —
-     * the one screen in the app that does. An inspector's question is "which
-     * supplier, which bill, how much came in", and a trace that silently
-     * shrank as stock sold would misstate the very record it exists to prove.
-     */
-    @Query(
-        """
-        SELECT i.id AS itemId, i.productName, i.batchNumber, i.expiryDate,
-               i.quantity, i.unit, p.name AS partyName, b.billNumber
-        FROM bill_items i
-        JOIN supplier_bills b ON b.id = i.billId
-        JOIN parties p ON p.id = b.partyId
-        WHERE i.isDeleted = 0 AND b.isDeleted = 0
-          AND i.batchNumber LIKE '%' || :query || '%'
-        ORDER BY b.billDate DESC
-        """
-    )
-    suspend fun findByBatch(query: String): List<ExpiringBatch>
-
     @Query(
         """
         SELECT i.id AS itemId, i.productName AS productName, i.batchNumber AS batchNumber, i.expiryDate AS expiryDate,
@@ -3221,7 +3266,7 @@ interface KhataDao {
     suspend fun traceBatchRows(pattern: String): List<TraceRow>
 
     /**
-     * [findByBatch] with what the trace promises (22 Dec 2026, RK-151): the day it was bought, and no expiry said as none.
+     * A batch number back to its bill (the quantity is the one BOUGHT, never what is left), with what the trace promises (22 Dec 2026, RK-151): the day it was bought, and no expiry said as none.
      * The search is what was typed, in any digits (H5-15): "_" and "%" are letters of a batch number here, not signs.
      */
     suspend fun traceBatch(query: String): List<TraceRow> =
@@ -3275,6 +3320,12 @@ interface KhataDao {
     @Query("SELECT * FROM products WHERE nameKey = :key LIMIT 1")
     suspend fun productByKey(key: String): Product?
 
+    /**
+     * The product a name typed on a form IS: on the list now (R2a-12, BC-3109). A removed one is none, so "Add to products" is
+     * offered, which brings it back ([findOrCreateProduct]); tied to a removed row, goods sold never showed in Stock.
+     */
+    suspend fun liveProductByName(name: String): Product? = productByKey(ProductName.key(name))?.takeIf { !it.isDeleted }
+
     @Insert
     suspend fun insertProduct(product: Product): Long
 
@@ -3288,7 +3339,9 @@ interface KhataDao {
      * EDIT_BOOK's right or a PIN ([allowedBy], the owner's yes 22 Dec 2026), and one row naming the product and who allowed it.
      */
     @Transaction
-    suspend fun editProduct(before: Product, after: Product, user: String? = Access.userName, allowedBy: String? = null): Boolean {
+    suspend fun editProduct(before: Product, after: Product, user: String? = Access.userName, allowedBy: String? = null,
+                            /** Its changed prices in words, "" for none: PRICE_CHANGED's row, in this transaction (R6a-51). */
+                            prices: String = ""): Boolean {
         Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
         val now = productById(before.id)?.takeIf { !it.isDeleted } ?: return false
         val name = changed(before.name, after.name, now.name)
@@ -3321,6 +3374,7 @@ interface KhataDao {
             updateProduct(row)
             log(AuditAction.PRODUCT_EDITED, user, "products", now.id, row.name + Access.allowedNote(allowedBy))
         }
+        if (prices.isNotEmpty()) log(AuditAction.PRICE_CHANGED, user, "products", now.id, row.name + ": " + prices + Access.allowedNote(allowedBy))
         return true
     }
 
@@ -3347,7 +3401,7 @@ interface KhataDao {
         defaultUnit: String? = null
     ): Product {
         val key = ProductName.key(name)
-        val existing = productByKey(key)
+        val existing = productByKey(key) ?: ProductName.oldKey(name)?.let { productByKey(it) }
         if (existing != null) {
             if (existing.isDeleted) {
                 restoreProduct(existing.id)
@@ -3383,7 +3437,7 @@ interface KhataDao {
     @Transaction
     suspend fun addProduct(product: Product, allowedBy: String? = null): ProductAdd {
         val key = ProductName.key(product.name)
-        val existing = productByKey(key)
+        val existing = productByKey(key) ?: ProductName.oldKey(product.name)?.let { productByKey(it) }
         if (existing != null && !existing.isDeleted) return ProductAdd.NameTaken(existing.name)
         val code = product.barcode?.trim()?.takeIf { it.isNotEmpty() }
         if (code != null) productByBarcode(code)?.let { if (it.id != existing?.id) return ProductAdd.BarcodeTaken(it.name) }
@@ -3426,22 +3480,6 @@ interface KhataDao {
     // the rows — three bills and four sales give twelve rows, and every total
     // counted several times over. That mistake produces a believable number,
     // which is the worst kind.
-
-    /**
-     * Stock that left, per product.
-     *
-     * isGiven = 1 is the shop handing goods over. A quantity is required: a
-     * bare cash entry against a product name moved money, not stock.
-     */
-    @Query(
-        "SELECT ei.productId AS productId, SUM(ei.quantity) AS qty, MIN(ei.unit) AS unit " +
-        "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
-        "JOIN parties p ON p.id = t.partyId " +
-        "WHERE ei.productId IS NOT NULL AND ei.quantity IS NOT NULL AND t.isGiven = 1 " +
-        "AND t.isDeleted = 0 " +
-        "GROUP BY ei.productId"
-    )
-    suspend fun soldPerProduct(): List<Stock.ProductQty>
 
     /**
      * Everyone who bought a product inside a window of time.
@@ -3665,6 +3703,17 @@ interface KhataDao {
 
     @Query("UPDATE parties SET harvestPromise = :at WHERE id = :partyId")
     suspend fun setHarvestPromise(partyId: Long, at: Long?)
+
+    /**
+     * The promised day on the party's row and, for a changed one, its row in the promise history ([PromiseLog]), both or
+     * neither (23 Dec 2026, BC-3211: the second failing in silence left the Payment Radar counting the promise before it).
+     */
+    @Transaction
+    suspend fun writePromiseDay(partyId: Long, at: Long?) {
+        val before = getParty(partyId)?.harvestPromise
+        setHarvestPromise(partyId, at)
+        if (at != before) log(AuditAction.PROMISE_SET, Access.userName, "parties", partyId, (at ?: 0L).toString())
+    }
 
     /** Every party's earliest open promised date — the Follow-up list's "promise due". */
     @Query(
@@ -4450,12 +4499,6 @@ interface KhataDao {
     }
 
     /**
-     * A sale written with its money taken on the spot: the sale, its goods lines and the paired cash "I got" in ONE
-     * transaction (3 Nov 2026 audit, M10). Written as two, an app killed between them left a credit sale with no
-     * payment, and a second step that failed showed "not saved" over a sale already written — saved again, it
-     * doubled. Returns the sale's id and the "I got"'s (null only if the pairing was refused).
-     */
-    /**
      * One khata entry to the bin with its ENTRY_DELETED row and, when [pairId] is given, the other half of its cash
      * sale with its own — in ONE transaction (3 Nov 2026 audit, M13). Two to four separate writes left half a pair
      * binned when cut, and the receipt screen ran them on a scope a rotation cancelled. [amount] goes in the log.
@@ -4490,6 +4533,10 @@ interface KhataDao {
      */
     @Transaction
     suspend fun setPairAmount(pairId: Long, withId: Long, amount: Double): Boolean {
+        requireBookAmount(amount)
+        // To the coin, as every khata write (R2a-07, BC-3104): 1000/3 left the sale at 333.33 and its cash at 333.3333333.
+        @Suppress("NAME_SHADOWING")
+        val amount = Money.round(amount)
         val pair = getEntry(pairId) ?: return false
         if (pair.isDeleted || pair.pairedEntryId != withId) return false
         updateEntry(pair.copy(amount = amount))
@@ -4497,6 +4544,12 @@ interface KhataDao {
         return true
     }
 
+    /**
+     * A sale written with its money taken on the spot: the sale, its goods lines and the paired cash "I got" in ONE
+     * transaction (3 Nov 2026 audit, M10). Written as two, an app killed between them left a credit sale with no
+     * payment, and a second step that failed showed "not saved" over a sale already written — saved again, it
+     * doubled. Returns the sale's id and the "I got"'s (null only if the pairing was refused).
+     */
     @Transaction
     suspend fun insertEntryWithItemsPaidNow(entry: LedgerEntry, items: List<EntryItem>): Pair<Long, Long?> {
         val saleId = insertEntryWithItems(entry, items)
@@ -4529,6 +4582,21 @@ interface KhataDao {
         updateEntryWithItems(entry, items)
         log(AuditAction.ENTRY_EDITED, user, "transactions", entry.id, auditAmount(entry.amount))
         return true
+    }
+
+    /**
+     * [updateEntryWithItemsAudited] from a form: [before] and [beforeItems] are what it opened with, [after] and [afterItems]
+     * what it says at Save. Only what the form changed is written, onto the entry as it stands now ([EditMerge], 23 Dec 2026,
+     * R6a-12 and R6a-13, BC-3302): a note added here put back the amount the other device had corrected, and a correction of
+     * an entry in the bin was thrown away as if saved. Returns the entry as written; throws [EditRefused], with nothing written.
+     */
+    @Transaction
+    suspend fun editEntryAudited(before: LedgerEntry, beforeItems: List<EntryItem>, after: LedgerEntry, afterItems: List<EntryItem>,
+                                 user: String? = Access.userName): LedgerEntry {
+        val now = getEntry(before.id)?.takeIf { !it.isDeleted } ?: throw EditRefused(EditRefused.Why.GONE)
+        val goods = EditMerge.items(beforeItems, afterItems, itemsOfEntry(before.id))
+        updateEntryWithItemsAudited(EditMerge.entry(before, after, now), goods, user)
+        return getEntry(before.id) ?: now
     }
 
     /** [undoCashForSale] with its ENTRY_DELETED row for the "I got" in the same transaction (21 Dec 2026 review, L3, BC-1576). */
@@ -4635,7 +4703,10 @@ interface KhataDao {
             val payId = insertEntryNumbered(
                 LedgerEntry(
                     partyId = owed.partyId, amount = owed.amount, isGiven = true, note = owed.note, entryNumber = "",
-                    timestamp = owed.timestamp + 1, paymentMethod = paidBy, pairedEntryId = ledgerId
+                    timestamp = owed.timestamp + 1, paymentMethod = paidBy, pairedEntryId = ledgerId,
+                    // Bought from a man who is a customer: his "I gave" with no mark is a sale, and the shop's own payment
+                    // stood in the day's sales (R2a-27, BC-3101), as a cheque's did (BC-2931, [clearCheque]).
+                    entryKind = if (getParty(owed.partyId)?.isCustomer == true) EntryKind.SUPPLIER else EntryKind.NORMAL
                 )
             )
             setPairedEntry(ledgerId, payId)
@@ -4789,6 +4860,8 @@ interface KhataDao {
         reassignLoyaltyToParty(loserId, survivorId)
         reassignOrdersToParty(loserId, survivorId)
         reassignSchemesToParty(loserId, survivorId)
+        // The page the customer was sent goes on showing his account (24 Dec 2026, BC-3488).
+        CustomerLink.followMerge(this, loser.uid, survivor.uid)
         softDeleteParty(loserId, now)
         return true
     }
@@ -5194,20 +5267,6 @@ interface KhataDao {
     suspend fun lastPurchaseRate(productId: Long): Double?
 
     /**
-     * Goods that left on WALK-IN counter sales, per product. A customer's
-     * sale is not here: its lines were copied onto its khata entry, which
-     * [soldPerProduct] already counts, and counting both would sell every
-     * bag twice. Held and voided tickets moved nothing.
-     */
-    @Query(
-        "SELECT i.productId AS productId, SUM(i.quantity) AS qty, MIN(i.unit) AS unit " +
-        "FROM sale_items i JOIN sales s ON s.id = i.saleId " +
-        "WHERE i.productId IS NOT NULL AND i.isDeleted = 0 AND s.isDeleted = 0 AND s.status = 'done' " +
-        "AND s.ledgerEntryId IS NULL GROUP BY i.productId"
-    )
-    suspend fun walkInSoldPerProduct(): List<Stock.ProductQty>
-
-    /**
      * Ring a ticket up. [sale]'s figures are RECOMPUTED here from the lines
      * (the screen's totals are shown, never trusted), the checks in
      * [SaleMath.check] run again, and then, in this one transaction:
@@ -5550,7 +5609,9 @@ interface KhataDao {
             }
             insertProduct(p.copy(barcode = code)); added++
         }
-        for ((have, r) in plan.toUpdate) {
+        for ((seen, r) in plan.toUpdate) {
+            // As it is now, not as the preview read it: a price the other device put right meanwhile went back (R6a-41, BC-3302).
+            val have = productById(seen.id)?.takeIf { !it.isDeleted } ?: continue
             val p = ProductCsv.apply(have, r)
             val owner = p.barcode?.let { productByBarcode(it) }
             val code = if (owner != null && owner.id != have.id) have.barcode else p.barcode
@@ -5770,15 +5831,6 @@ interface KhataDao {
     @Query("SELECT id FROM sale_returns WHERE uid = :uid LIMIT 1")
     suspend fun returnIdByUid(uid: String): Long?
 
-    /** Goods that came back from WALK-INS on counter returns, per product (a customer's are on the khata "I got"). */
-    @Query(
-        "SELECT i.productId AS productId, SUM(i.quantity) AS qty, MIN(i.unit) AS unit " +
-        "FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId " +
-        "WHERE i.productId IS NOT NULL AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done' " +
-        "AND r.ledgerEntryId IS NULL GROUP BY i.productId"
-    )
-    suspend fun walkInReturnedPerProduct(): List<Stock.ProductQty>
-
     /**
      * Goods back over the counter. [ret]'s total is recomputed from the
      * lines; the checks in [ReturnMath.check] run again (a line may not come
@@ -5955,9 +6007,6 @@ interface KhataDao {
     @Insert
     suspend fun insertAdjustment(a: StockAdjustment): Long
 
-    @Query("SELECT productId AS productId, SUM(quantity) AS qty, MIN(unit) AS unit FROM stock_adjustments WHERE isDeleted = 0 GROUP BY productId")
-    suspend fun adjustedPerProduct(): List<Stock.ProductQty>
-
     @Query("SELECT * FROM stock_adjustments WHERE isDeleted = 0 ORDER BY timestamp DESC, id DESC LIMIT :limit")
     fun observeAdjustments(limit: Int): Flow<List<StockAdjustment>>
 
@@ -5969,16 +6018,21 @@ interface KhataDao {
      * One transaction, one audit row. Returns how many rows were written.
      */
     @Transaction
-    suspend fun recordCount(counts: Map<Long, Double>, note: String?, user: String? = Access.userName, allowedBy: String? = null): Int {
+    suspend fun recordCount(counts: Map<Long, Double>, note: String?, user: String? = Access.userName, allowedBy: String? = null,
+                            /** What the book had moved when each shelf was counted ([StockCount.moved]); one not in it is counted as of now. */
+                            movedThen: Map<Long, Double> = emptyMap()): Int {
         Access.requireAllowed(Access.Permission.STOCK_ADJUST, allowedBy)
         val stock = Stock.of(this).associateBy { it.productId }
+        val countedBefore = if (movedThen.isEmpty()) emptyMap() else StockCount.counts(this)
         var n = 0
         val now = System.currentTimeMillis()
         for ((productId, counted) in counts) {
             val s = stock[productId] ?: continue
             // Where the book cannot say what it holds (units that do not convert) nothing is written: a count
             // there was taken against 0, and the shelf went that far wrong once a pack was set (22 Oct 2026).
-            val book = s.onHand ?: continue
+            val bookNow = s.onHand ?: continue
+            // The book at the moment the shelf was counted, not at Save (BC-3422): two bags sold in between came back as stock.
+            val book = movedThen[productId]?.takeIf { it.isFinite() }?.let { Units.roundQty(it + (countedBefore[productId] ?: 0.0)) } ?: bookNow
             if (!counted.isFinite() || counted < 0.0) continue
             // A quantity, rounded as a quantity (Units.roundQty, B11): money's decimals took 10.4 against 10 as no
             // difference in a shop whose coin has no decimals.
@@ -6481,15 +6535,19 @@ interface KhataDao {
 
     /**
      * The owner's PIN and recovery code, as hashes with their salts, in one
-     * transaction with its audit row ([Access.setOwnerPin] makes them).
+     * transaction with its audit row ([Access.setOwnerPin] makes them). [first]: only while the book has none (23 Dec
+     * 2026, BC-3206: a PIN that live sync brought while "set the owner's PIN" stood open was written over with nobody asked
+     * for it); false = there is one now, and nothing was written.
      */
     @Transaction
-    suspend fun saveOwnerPin(pinHash: String, pinSalt: String, codeHash: String, codeSalt: String, user: String?) {
+    suspend fun saveOwnerPin(pinHash: String, pinSalt: String, codeHash: String, codeSalt: String, user: String?, first: Boolean = false): Boolean {
+        if (first && settingValue(BookSettings.OWNER_PIN_HASH) != null) return false
         putSetting(BookSetting(BookSettings.OWNER_PIN_HASH, pinHash))
         putSetting(BookSetting(BookSettings.OWNER_PIN_SALT, pinSalt))
         putSetting(BookSetting(BookSettings.OWNER_RECOVERY_HASH, codeHash))
         putSetting(BookSetting(BookSettings.OWNER_RECOVERY_SALT, codeSalt))
         insertAudit(AuditLog(user = user ?: Access.OWNER, action = AuditAction.OWNER_PIN_SET))
+        return true
     }
 
     /**
@@ -6512,7 +6570,7 @@ interface KhataDao {
     //
     // A binned party's goods still left (or came back to) the shelf: these sums do not ask whether the party is
     // in the bin, as the batch moves never did (8 Nov 2026, M45, the owner's decision).
-    // The same sums as soldPerProduct & co., one row per product AND unit as
+    // One row per product AND unit as
     // written, so Stock.combine can turn a product's pack into its own unit and
     // see a unit it cannot convert, instead of SQL adding bags to kilos.
 
@@ -6567,6 +6625,10 @@ interface KhataDao {
 
     @Query("SELECT productId AS productId, SUM(quantity) AS qty, unit AS unit FROM stock_adjustments WHERE isDeleted = 0 GROUP BY productId, unit")
     suspend fun adjustedPerProductUnit(): List<Stock.ProductQty>
+
+    /** The part of [adjustedPerProductUnit] that stock counts wrote ([AdjustReason.COUNT]). */
+    @Query("SELECT productId AS productId, SUM(quantity) AS qty, unit AS unit FROM stock_adjustments WHERE isDeleted = 0 AND reason = 'count' GROUP BY productId, unit")
+    suspend fun countedPerProductUnit(): List<Stock.ProductQty>
 
     /** A product's live batches (supplier bill lines), for [Fefo]: what came, in what unit, expiring when. */
     @Query(
@@ -6690,6 +6752,13 @@ interface KhataDao {
         "WHERE i.productId = :productId AND i.isDeleted = 0 AND b.isDeleted = 0 AND i.rate IS NOT NULL ORDER BY b.billDate DESC, i.id DESC"
     )
     suspend fun datedPurchasesOfProduct(productId: Long): List<Cost.Dated>
+
+    /** Every product's priced bill lines at once, newest first: the stock's value asked two questions a product (BC-3158). */
+    @Query(
+        "SELECT i.productId AS productId, i.quantity AS qty, i.unit AS unit, i.rate AS rate FROM bill_items i JOIN supplier_bills b ON b.id = i.billId " +
+        "WHERE i.productId IS NOT NULL AND i.isDeleted = 0 AND b.isDeleted = 0 AND i.rate IS NOT NULL ORDER BY b.billDate DESC, i.id DESC"
+    )
+    suspend fun allPurchaseRates(): List<Cost.OfProduct>
 
     // ---------- A copy merged in (BookMerge, 21 Oct 2026) ----------
 

@@ -1,0 +1,5 @@
+*.DeleteShopStopsLinksDeskTest
+*.DeskFilesUnreadTest
+*.KhataLinkDeskSwitchTest
+*.KhataLinkDeskTest
+*.PhoneSyncIncomingTest

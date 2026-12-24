@@ -41,7 +41,9 @@ class LabelSheet internal constructor(private val products: List<Product>, priva
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         val from = pageIndex * perPage
         // A roll is drawn on the label its driver prints on, whatever margin that has.
-        if (paper.roll) {
+        // The A4 grid as every other A4 sheet of the app (R7a-28: on Letter its last row fell below the paper).
+        if (!paper.roll) PaperScale.apply(g2, pf)
+        else {
             g2.translate(pf.imageableX, pf.imageableY)
             paper.fit(pf.imageableWidth, pf.imageableHeight).let { g2.scale(it, it) }
         }
@@ -124,15 +126,18 @@ class LabelSheet internal constructor(private val products: List<Product>, priva
         return out
     }
 
-    private fun encode(code: String, width: Int, height: Int): BitMatrix? = runCatching {
-        when {
-            code.length == 13 && Barcodes.isValidEan(code) -> EAN13Writer().encode(code, BarcodeFormat.EAN_13, width, height)
-            code.length == 8 && Barcodes.isValidEan(code) -> EAN8Writer().encode(code, BarcodeFormat.EAN_8, width, height)
-            else -> Code128Writer().encode(code, BarcodeFormat.CODE_128, width, height)
-        }
-    }.getOrNull()
-
     companion object {
+        /** Whether a label for [code] has bars: there is a code, and a barcode can carry it. */
+        fun hasBars(code: String?): Boolean = !code.isNullOrBlank() && encode(code, 0, 1) != null
+
+        private fun encode(code: String, width: Int, height: Int): BitMatrix? = runCatching {
+            when {
+                code.length == 13 && Barcodes.isValidEan(code) -> EAN13Writer().encode(code, BarcodeFormat.EAN_13, width, height)
+                code.length == 8 && Barcodes.isValidEan(code) -> EAN8Writer().encode(code, BarcodeFormat.EAN_8, width, height)
+                else -> Code128Writer().encode(code, BarcodeFormat.CODE_128, width, height)
+            }
+        }.getOrNull()
+
         const val PT_PER_MM = 72.0 / 25.4
     }
 }

@@ -23,11 +23,14 @@ object NotebookStore {
 
     private fun read(context: Context): List<Note> = HudhudNotebook.decode(prefs(context).getString(KEY, "").orEmpty())
 
-    /** Every note of the open shop, in the order saved; empty when nothing can be read. */
-    fun all(context: Context): List<Note> = try {
+    /** Every note of the open shop, in the order saved; empty when nothing can be read (the assistant's reading). */
+    fun all(context: Context): List<Note> = allOrNull(context) ?: emptyList()
+
+    /** [all], but null when the notes cannot be read: the screen says that, never "no notes yet" (23 Dec 2026, BC-3151). */
+    fun allOrNull(context: Context): List<Note>? = try {
         read(context)
     } catch (e: Exception) {
-        emptyList()
+        null
     }
 
     /** Saves a new note of the open shop (the owner tapped save); [HudhudNotebook.Result.Failed] when the phone could not write it. */
@@ -43,8 +46,8 @@ object NotebookStore {
         try {
             val notes = read(context)
             if (notes.none { it.id == id }) return@synchronized false
-            prefs(context).edit().putString(KEY, HudhudNotebook.encode(HudhudNotebook.delete(notes, id))).apply()
-            true
+            // commit, not apply: "deleted" is said only once the disk has it (BC-3152). Callers are on Dispatchers.IO.
+            prefs(context).edit().putString(KEY, HudhudNotebook.encode(HudhudNotebook.delete(notes, id))).commit()
         } catch (e: Exception) {
             false
         }
@@ -55,8 +58,8 @@ object NotebookStore {
             try {
                 val (notes, result) = step(read(context))
                 if (result !is HudhudNotebook.Result.Added && result !is HudhudNotebook.Result.Edited) return@synchronized result
-                prefs(context).edit().putString(KEY, HudhudNotebook.encode(notes)).apply()
-                result
+                val kept = prefs(context).edit().putString(KEY, HudhudNotebook.encode(notes)).commit()
+                if (kept) result else HudhudNotebook.Result.Failed
             } catch (e: Exception) {
                 HudhudNotebook.Result.Failed
             }
@@ -82,8 +85,7 @@ object NotebookStore {
      */
     fun restoreFrom(context: Context, text: String): Boolean = synchronized(this) {
         try {
-            prefs(context).edit().putString(KEY, HudhudNotebook.encode(HudhudNotebook.decode(text))).apply()
-            true
+            prefs(context).edit().putString(KEY, HudhudNotebook.encode(HudhudNotebook.decode(text))).commit()
         } catch (e: Exception) {
             false
         }

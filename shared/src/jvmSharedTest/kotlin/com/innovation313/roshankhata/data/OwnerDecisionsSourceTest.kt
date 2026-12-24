@@ -82,7 +82,7 @@ class OwnerDecisionsSourceTest {
     @Test fun `adding a product asks on both`() {
         val add = phone("ProductsActivity.kt").substringAfter("private fun addProduct(").substringBefore("val named =")
         assertTrue(add.contains("ProductDetailsDialog.edit(this, dao, typed) { by ->"))
-        assertTrue(pc("RecordsPanes.kt").contains("Gates.edit { editing = com.innovation313.roshankhata.data.Product(name = query.trim()"))
+        assertTrue(pc("RecordsPanes.kt").contains("Permission.EDIT_BOOK) { by ->\n                            editing = com.innovation313.roshankhata.data.Product(name = query.trim()"))
     }
 
     /**

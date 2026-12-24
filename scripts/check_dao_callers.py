@@ -19,16 +19,15 @@ DAO = "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataD
 PRODUCT = ("app/src/main", "app/src/devtools", "shared/src/jvmSharedMain", "shared/src/androidMain",
            "shared/src/desktopMain", "desktop/src/main")
 UNUSED = {
-    "adjustedPerProduct", "allAuditForBackup", "allEntriesForBackup", "allEntryItemsForBackup", "auditInOrder",
-    "cashExpenseOnce", "cashIncomeOnce", "cashbookTotalBetween", "findByBatch", "givenBetween", "highestInvoiceNumber",
+    "allAuditForBackup", "allEntriesForBackup", "allEntryItemsForBackup", "auditInOrder",
+    "cashExpenseOnce", "cashIncomeOnce", "cashbookTotalBetween", "givenBetween", "highestInvoiceNumber",
     "lastPurchaseRate", "latestAudit", "latestSeal", "observeCashEntries", "observeHeldCount",
     "observeInvoiceCount", "observeInvoicePage", "observeInvoicePageWithLines", "observeReturns", "observeSales",
     "purgeOldEntries", "purgeOldEntryRows", "purgeOldParties", "purgeOldPartyRows", "receivedBetween", "sealById",
-    "soldPerProduct", "totalInvoiceCount", "walkInReturnedLinesBetween", "walkInReturnedPerProduct", "walkInSoldLinesBetween",
-    "walkInSoldPerProduct",
+    "totalInvoiceCount", "walkInReturnedLinesBetween", "walkInSoldLinesBetween",
 }
-# findByBatch, purgeOldPartyRows and the two walkIn...LinesBetween joined the list as the 22 Dec batches were merged: the money
-# batch replaced them (traceBatch, purgeParty, the one profit rule). Take them out with their tests in the next round.
+# purgeOldPartyRows and the two walkIn...LinesBetween joined the list as the 22 Dec batches were merged: the money
+# batch replaced them (purgeParty, the one profit rule). Take them out with their tests in the next round.
 FUN = re.compile(r"(?m)^    (?:(?:abstract|protected|internal|private|override|open|suspend)\s+)*fun\s+(?:<[^>]+>\s*)?(\w+)\s*\(")
 
 

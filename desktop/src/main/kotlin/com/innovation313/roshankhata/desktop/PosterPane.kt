@@ -54,9 +54,12 @@ import javax.imageio.ImageIO
 
 /** What the poster form keeps, per business: the language, the design, each design's words and choices. */
 private class PosterPrefs(private val file: File) {
-    private val p = Properties().apply { if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) } }
+    private var p = read()
+    private fun read() = Properties().apply { if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) } }
     fun get(key: String): String? = p.getProperty(key)
+    /** Writes [values] into the file as it is now: a restore may have changed it under an open page. */
     fun set(values: Map<String, String?>) {
+        p = read()
         values.forEach { (k, v) -> if (v == null) p.remove(k) else p.setProperty(k, v) }
         file.parentFile?.mkdirs()
         val tmp = File(file.path + ".tmp")
@@ -137,8 +140,10 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
     fun k(key: String) = "${occasion.key}.$lang.$key"
     // The design's own words in the poster's language; New stock's follow the shop's trade (NewStockWords, 13 Nov 2026).
     val trade = TradeVocab.key(settings)
-    fun originalTitle(o: PosterOccasion) = if (o.hasWords) o.titleIn(context(), trade) else posterWords.text(W.poster_custom_title_hint)
-    fun originalMessage(o: PosterOccasion) = if (o.hasWords) o.messageIn(context(), trade) else posterWords.text(W.poster_custom_msg_hint)
+    // An Announcement has no words of its own: its boxes start empty with the hint in them (BC-3254: they were filled with
+    // the hints, and "Write your heading here" was saved and sent as the poster).
+    fun originalTitle(o: PosterOccasion) = if (o.hasWords) o.titleIn(context(), trade) else ""
+    fun originalMessage(o: PosterOccasion) = if (o.hasWords) o.messageIn(context(), trade) else ""
     var title by remember(businessId, lang, occasion) { mutableStateOf(prefs.get(k("title")) ?: originalTitle(occasion)) }
     var message by remember(businessId, lang, occasion) { mutableStateOf(prefs.get(k("message")) ?: originalMessage(occasion)) }
 
@@ -178,6 +183,8 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
 
     var picture by remember { mutableStateOf<ImageBitmap?>(null) }
     var messageCut by remember { mutableStateOf(false) }
+    var titleCut by remember { mutableStateOf(false) }
+    var addressCut by remember { mutableStateOf(false) }
     var told by remember { mutableStateOf<String?>(null) }
     val hasLogo = images.has(ProfileImages.Kind.LOGO)
     val logo = remember(images, showLogo, hasLogo) { if (showLogo && hasLogo) images.load(ProfileImages.Kind.LOGO) else null }
@@ -209,10 +216,12 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
         else -> true
     }
 
-    fun input(): PosterInput {
+    /** [hints]: an empty Announcement shows where its words go, in the preview only (the phone's rule). */
+    fun input(hints: Boolean = false): PosterInput {
         val f = fields()
+        fun said(text: String, hint: String) = text.trim().ifEmpty { if (hints && occasion == PosterOccasion.CUSTOM) posterWords.text(hint) else "" }
         return PosterInput(
-            occasion = occasion, title = title.trim(), message = message.trim(), shopName = shop.trim(),
+            occasion = occasion, title = said(title, W.poster_custom_title_hint), message = said(message, W.poster_custom_msg_hint), shopName = shop.trim(),
             phone = if (f.showPhone) settings.businessPhone()?.trim()?.takeIf { it.isNotEmpty() } else null,
             address = if (f.showAddress) settings.businessAddress()?.trim()?.takeIf { it.isNotEmpty() } else null,
             logo = logo, mark = if (f.showMark && com.innovation313.roshankhata.data.Branding.ON_POSTERS_AND_CARDS) posterWords.text(W.made_with_app) else null, fields = f,
@@ -221,11 +230,11 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
         )
     }
 
-    fun save() {
+    /** The form as its file keeps it. */
+    fun boxes(): Map<String, String?> {
         val o = originalTitle(occasion)
         val m = originalMessage(occasion)
-        prefs.set(
-            mapOf(
+        return mapOf(
                 "lang" to lang, "occasion" to occasion.key,
                 // Only words the owner changed are kept: an untouched line follows the language.
                 k("title") to title.takeIf { it != o }, k("message") to message.takeIf { it != m },
@@ -238,9 +247,24 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
                 "reason" to reason, "reasonText" to reasonText, "reopen" to reopen, "reopenAt" to reopenAt,
                 "breakFrom" to breakFrom, "breakTo" to breakTo, "holidays" to holidays.sorted().joinToString(","),
                 "dayFrom" to dayFrom, "dayTo" to dayTo, "afterTaraweeh" to afterTaraweeh.toString(), "nightFrom" to nightFrom, "nightTo" to nightTo
-            )
         )
     }
+
+    // What the form was filled with: only what the owner changed since is written, so a page left because a restore put back
+    // other choices does not write its old ones over them (R7a-04, the card's rule too).
+    var filled by remember(businessId, lang, occasion) { mutableStateOf(boxes()) }
+
+    fun save() {
+        val now = boxes()
+        val changed = now.filter { (key, v) -> filled[key] != v }
+        if (changed.isEmpty()) return
+        prefs.set(changed + mapOf("lang" to lang, "occasion" to occasion.key))
+        filled = now
+    }
+
+    /** [save] and the choice itself, from a click: a full disk or a locked file is said, never thrown out of the window (R7a-03). */
+    fun keep(choice: Map<String, String> = emptyMap()): Boolean =
+        runCatching { save(); if (choice.isNotEmpty()) prefs.set(choice) }.onFailure { told = failText(words, it) }.isSuccess
 
     // What was set is kept when the owner leaves the page (Marhala 4, part 8 — the audit: it was saved only on a
     // language or occasion click or a saved picture, so leaving lost it). The newest save, with the newest boxes.
@@ -252,9 +276,14 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
         reason, reasonText, reopen, reopenAt, breakFrom, breakTo, holidays, dayFrom, dayTo, afterTaraweeh, nightFrom, nightTo) {
         delay(300)
         val ctx = context()
-        val inp = input()
+        val inp = input(hints = true)
         picture = withContext(Dispatchers.Default) {
-            runCatching { PosterDraw.drawn(ctx, inp).let { (img, cut) -> messageCut = cut; scaled(img, 540, 960).toComposeImageBitmap() } }.getOrNull()
+            runCatching {
+                PosterDraw.drawn(ctx, inp).let { d ->
+                    messageCut = d.messageCut; titleCut = d.titleCut; addressCut = d.addressCut
+                    scaled(d.image, 540, 960).toComposeImageBitmap()
+                }
+            }.getOrNull()
         }
     }
 
@@ -265,7 +294,7 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
             // One pill per language, each in its own script, in a row that scrolls.
             PillRow(Modifier.fillMaxWidth()) {
                 CardLanguage.entries.forEach { l ->
-                    FluentPill(l.native, l == posterLang) { if (l != posterLang) { save(); posterLang = l } }
+                    FluentPill(l.native, l == posterLang) { if (l != posterLang && keep(mapOf("lang" to l.code))) posterLang = l }
                 }
             }
             Text(word(W.poster_lang_note), color = c.textMuted, fontSize = 12.sp)
@@ -277,14 +306,16 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
                             // The pill names the design in the app's language, New stock's by the shop's trade.
                             val name = (if (o.hasWords) o.titleIn(Context(words, settings, images, false), trade) else word(W.poster_custom))
                                 .trimEnd('!', '！', '۔')
-                            FluentPill(name, o == occasion) { save(); occasion = o }
+                            FluentPill(name, o == occasion) { if (keep(mapOf("occasion" to o.key))) occasion = o }
                         }
                     }
                 }
             }
             if (shop.isBlank()) Text(word(W.poster_shop_needed), color = c.owedToMe, fontSize = 13.sp)
-            PosterField(title, { title = it }, posterWords.text(W.poster_heading_hint))
-            PosterField(message, { message = it }, posterWords.text(W.poster_message_hint), single = false)
+            PosterField(title, { title = it }, posterWords.text(W.poster_heading_hint),
+                if (occasion.hasWords) "" else posterWords.text(W.poster_custom_title_hint))
+            PosterField(message, { message = it }, posterWords.text(W.poster_message_hint),
+                if (occasion.hasWords) "" else posterWords.text(W.poster_custom_msg_hint), single = false)
             if (occasion.hasWords) TextButton({
                 title = originalTitle(occasion)
                 message = originalMessage(occasion)
@@ -380,9 +411,12 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
             verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val saveTitle = word(W.poster_save_picture)
             val needShop = word(W.poster_shop_needed)
+            val needHeading = word(W.poster_heading_needed)
             FluentButton(saveTitle, kind = ButtonKind.ACCENT, icon = "ic_download", enabled = printable(), onClick = save@{
                 if (shop.isBlank()) { told = needShop; return@save }
-                save()
+                // On every design (R7a-11): a poster with its headline's place empty is not one to send.
+                if (title.isBlank()) { told = needHeading; return@save }
+                if (!keep()) return@save
                 val file = saveAs(saveTitle, "RoshanKhata_Poster_${occasion.key}", "png", "Pictures") ?: return@save
                 val ctx = context()
                 val inp = input()
@@ -395,6 +429,8 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
             })
             // Said beside the picture it is about, before it is saved: the poster only ends in dots.
             if (messageCut) StatusText(word(W.poster_message_cut), bad = true)
+            if (titleCut) StatusText(word(W.poster_heading_cut), bad = true)
+            if (addressCut) StatusText(word(W.poster_address_cut), bad = true)
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
                 val ratio = PosterDraw.WIDTH.toFloat() / PosterDraw.HEIGHT
                 // As tall as the room allows, never wider than the column or 400 dp.

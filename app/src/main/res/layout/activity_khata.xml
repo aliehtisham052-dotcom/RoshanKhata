@@ -182,22 +182,11 @@
         <!--
           One thin line: the backup's age on the right.
 
-          No eye here any more. Hiding the balance belongs to the Home screen
-          alone (the owner's call); this screen still honours it, since both
-          read the same BalancePrivacy setting, and re-reads it on resume.
-
           The big "Net balance Rs 178" that used to lead this band is gone,
           deliberately. It added what the shop is owed to what the shop owes
           and printed the difference — Rs 200 to collect from one man, Rs 22
           to pay another, "Rs 178" that nobody will ever hand over. The two
           boxes below are the real answer and now lead the header.
-
-          The eye is its own 40dp target. The whole row used to be the toggle,
-          which worked while the balance filled its left half; with the balance
-          gone, the backup line would have taken almost the entire width, and
-          it has a click of its own that opens Backup — so most taps meant to
-          hide the amounts would have opened another screen instead. Negative
-          start margin so the glyph still lines up with the text above it.
         -->
 
         <!--

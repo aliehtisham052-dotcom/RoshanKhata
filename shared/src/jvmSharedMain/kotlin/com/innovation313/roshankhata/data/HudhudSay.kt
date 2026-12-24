@@ -52,12 +52,12 @@ object HudhudSay {
     }
 
     /** "Rs 140,868", "Rs.500", "₹ 1,250.50" — the shop's rupee signs before a figure. */
-    private val RUPEES = Regex("(?<![\\p{L}])(?:Rs\\.?|₹)\\s?([0-9](?:[0-9,.]*[0-9])?)")
+    private val RUPEES = Regex("(?<![\\p{L}])(?:Rs\\.?|₹)[\\s\u00A0]?([0-9](?:[0-9,.]*[0-9])?)")
 
     /** Any one shop's own currency signs followed by a figure: "AED 1,250", "€ 40", "$ 12.50". */
     internal fun signPattern(signs: List<String>): Regex {
         val alternatives = signs.filter { it.isNotBlank() }.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
-        return Regex("(?<![\\p{L}\\p{N}])(?:$alternatives)\\s?([0-9](?:[0-9,.]*[0-9])?)")
+        return Regex("(?<![\\p{L}\\p{N}])(?:$alternatives)[\\s\u00A0]?([0-9](?:[0-9,.]*[0-9])?)")
     }
 
     /** "1,218", "SAR 12,400", "1,59,426": digits grouped by commas, the last group three digits. */

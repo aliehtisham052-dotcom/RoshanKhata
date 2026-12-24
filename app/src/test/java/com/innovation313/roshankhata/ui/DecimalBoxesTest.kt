@@ -71,6 +71,28 @@ class DecimalBoxesTest {
         assertEquals("12+3", amount.text.toString())
     }
 
+    /** BC-3364 (R5a-06): the pad's boxes are typed on the phone's keyboard too (a per cent discount, a phone on its side) and pasted into. */
+    @Test
+    fun aPadBoxKeepsTheCommaAndItsOwnSigns() {
+        Locale.setDefault(Locale("in", "ID"))
+        val amount = form().findViewById<EditText>(R.id.etAmount)
+        amount.type("2,5")
+        assertEquals("2,5", amount.text.toString())
+        assertEquals(2.5, CalcPad.figure(amount.text)!!, 1e-9)
+        amount.type("1.250,50")
+        assertEquals(1250.5, CalcPad.figure(amount.text)!!, 1e-9)
+        amount.type("1200−15%")
+        assertEquals(1020.0, CalcPad.figure(amount.text)!!, 1e-9)
+        Locale.setDefault(Locale.ENGLISH)
+        val here = form().findViewById<EditText>(R.id.etAmount)
+        here.type("1,250")
+        assertEquals("a pasted thousand is a thousand", 1250.0, CalcPad.figure(here.text)!!, 1e-9)
+        here.type("٢٫٥")
+        assertEquals(2.5, CalcPad.figure(here.text)!!, 1e-9)
+        here.type("५००")
+        assertEquals(500.0, CalcPad.figure(here.text)!!, 1e-9)
+    }
+
     @Test
     fun aSecondMarkOrAStraySignIsRefusedAsAndroidRefusedIt() {
         assertTrue(DecimalBoxes.shapeOk("12.5", signed = false, comma = false))

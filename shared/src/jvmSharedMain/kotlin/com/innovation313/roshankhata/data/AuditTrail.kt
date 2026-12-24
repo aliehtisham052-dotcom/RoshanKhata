@@ -48,3 +48,45 @@ object ProductImportNote {
         return added to updated
     }
 }
+
+/**
+ * What a staff row's audit says was changed (23 Dec 2026, BC-3204): "worker edited" was all it said of a salary raised
+ * from 25,000 to 45,000 and of a cashier made a manager. Kept as codes, so the log is worded in the reader's language:
+ * "salary=25,000.00>45,000.00|role=CASHIER>MANAGER|pin|phone", a new name last ("name=Old>New"), and who gave the PIN as
+ * the first ("by=owner"). The PIN itself and the phone number are never written.
+ */
+object StaffTrail {
+    class Change(val by: String?, val salary: Pair<Double?, Double>?, val role: Pair<String?, String?>?, val pin: Boolean, val phone: Boolean, val name: String?)
+
+    fun edited(before: Staff, after: Staff, allowedBy: String? = null): String? = listOfNotNull(
+        by(allowedBy),
+        if (before.monthlySalary != after.monthlySalary) "salary=${auditAmount(before.monthlySalary)}>${auditAmount(after.monthlySalary)}" else null,
+        if (before.role != after.role) "role=${before.role.orEmpty()}>${after.role.orEmpty()}" else null,
+        if (before.pinHash != after.pinHash) "pin" else null,
+        if (before.phone != after.phone) "phone" else null,
+        if (before.name != after.name) "name=${before.name}>${after.name}" else null
+    ).joinToString("|").ifEmpty { null }
+
+    /** A new worker: the salary he starts on, and his counter login when he has one. */
+    fun added(staff: Staff, allowedBy: String? = null): String = listOfNotNull(
+        by(allowedBy), "salary=>${auditAmount(staff.monthlySalary)}", staff.role?.let { "role=>$it" }
+    ).joinToString("|")
+
+    private fun by(who: String?) = who?.takeIf { it.isNotBlank() }?.let { "by=" + it.replace('|', ' ') }
+
+    /** [edited]'s and [added]'s text read back; null for any other. */
+    fun read(detail: String): Change? {
+        val nameAt = if (detail.startsWith("name=")) 0 else detail.indexOf("|name=").let { if (it < 0) -1 else it + 1 }
+        val codes = (if (nameAt < 0) detail else detail.substring(0, nameAt)).split('|').filter { it.isNotEmpty() }
+        if (codes.any { it != "pin" && it != "phone" && it.substringBefore('=', "") !in setOf("by", "salary", "role") }) return null
+        fun pair(key: String) = codes.firstOrNull { it.startsWith("$key=") }?.substringAfter('=')
+        fun figure(t: String) = t.replace(",", "").toDoubleOrNull()
+        return Change(
+            by = pair("by"),
+            salary = pair("salary")?.let { t -> figure(t.substringAfter('>'))?.let { figure(t.substringBefore('>')) to it } },
+            role = pair("role")?.let { t -> t.substringBefore('>').ifEmpty { null } to t.substringAfter('>').ifEmpty { null } },
+            pin = "pin" in codes, phone = "phone" in codes,
+            name = if (nameAt < 0) null else detail.substring(nameAt + 5)
+        )
+    }
+}

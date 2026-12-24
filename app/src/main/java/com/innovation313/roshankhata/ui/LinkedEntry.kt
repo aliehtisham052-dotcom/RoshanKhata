@@ -20,9 +20,12 @@ import kotlinx.coroutines.withContext
 object LinkedEntry {
     fun check(activity: Activity, dao: KhataDao, entryId: Long, go: () -> Unit) {
         AppScope.launch {
-            val owner = withContext(Dispatchers.IO) { runCatching { dao.entryOwner(entryId) }.getOrNull() }
+            val read = withContext(Dispatchers.IO) { runCatching { dao.entryOwner(entryId) } }
             withContext(Dispatchers.Main) {
                 if (activity.isFinishing || activity.isDestroyed) return@withContext
+                // Not known is not "its own" (23 Dec 2026, BC-3151): said, with Try again, and nothing is opened.
+                read.exceptionOrNull()?.let { ReadFailed.say(activity, it) { check(activity, dao, entryId, go) }; return@withContext }
+                val owner = read.getOrNull()
                 if (owner == null) { go(); return@withContext }
                 MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.entry_linked_title)

@@ -139,4 +139,10 @@ class LiveWhyTest {
         // LiveCloud.CAPACITY are the refusals that fall over to the next relay; each reaches a screen as a reason.
         for (why in LiveCloud.CAPACITY) assertTrue(why, LiveWhy.wordFor(why) != null)
     }
+
+    @Test
+    fun `the server's own words and numbers never reach the screen as code`() {
+        for (why in listOf("bad answer", "round no seq", "server", "wrong-pass", "too-big", "echo", LiveRound.LOST, "round 500", "hello 502", "take 404"))
+            assertTrue(why, LiveWhy.wordFor(why) != null)
+    }
 }

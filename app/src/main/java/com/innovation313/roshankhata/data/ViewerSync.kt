@@ -108,8 +108,11 @@ object ViewerSync {
             }
             PartyPhoto.dropCaches()
             return if (photosOk) Outcome.Loaded else Outcome.LoadedWithoutPhotos
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Out of memory is no Exception (24 Dec 2026, BC-3496): the app closed with the phone left in helper mode over an
+            // empty copy, and the man opened it to find his own shop gone.
             if (!wasViewer) ViewerMode.leave(ctx)
+            if (e !is Exception && e !is OutOfMemoryError) throw e
             return Outcome.Failed(e)
         }
     }

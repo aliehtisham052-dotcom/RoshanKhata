@@ -132,8 +132,14 @@ object PaymentScan {
         // Nor is a day ("Transaction 22-12-2026", H1-07): every payment of that day would share the reference.
         if (DAY_SHAPE.matches(token)) return null
         val digits = token.filter { it.isDigit() }
-        if (token.all { it.isDigit() } && digits.length == 11 && digits.startsWith("03")) return null
-        if (digits.length == 13 && token.count { it == '-' } == 2) return null
+        // Dashes or none, and with the country's code in front (23 Dec 2026, BC-3209: 3520112345671 and 923001234567 passed,
+        // and the payer's CNIC or number was kept as the payment's reference). A CNIC's first figure is its province, 1 to 8.
+        if (token.none { it.isLetter() }) {
+            if (digits.length == 11 && digits.startsWith("03")) return null
+            if (digits.length == 12 && digits.startsWith("923")) return null
+            if (digits.length == 14 && digits.startsWith("00923")) return null
+            if (digits.length == 13 && digits[0] in '1'..'8') return null
+        }
         return token
     }
 

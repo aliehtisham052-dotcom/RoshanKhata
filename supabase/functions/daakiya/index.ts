@@ -365,8 +365,10 @@ async function handle(request: Request): Promise<Response> {
       case "ack": {
         const upTo = Number(o?.upTo ?? NaN);
         if (!Number.isFinite(upTo) || upTo < 0) throw new Answer(refuse(400, "bad-ack"));
-        await growOnAck(tx, book, device, Math.floor(upTo));
-        await tx`UPDATE rk_relay.devices SET acked = GREATEST(acked, ${Math.floor(upTo)}) WHERE book = ${book} AND device = ${device}`;
+        // No further than the parcels held (24 Dec 2026, BC-3482, as the Worker and web/relay).
+        const cap = Math.min(Math.floor(upTo), Number((await tx`SELECT COALESCE(MAX(seq), 0) AS s FROM rk_relay.parcels WHERE book = ${book}`)[0].s));
+        await growOnAck(tx, book, device, cap);
+        await tx`UPDATE rk_relay.devices SET acked = GREATEST(acked, ${cap}) WHERE book = ${book} AND device = ${device}`;
         await pruneTaken(tx, book);
         return json({ ok: true });
       }
@@ -376,8 +378,9 @@ async function handle(request: Request): Promise<Response> {
         if (o?.upTo != null) {
           const upTo = Number(o.upTo);
           if (!Number.isFinite(upTo) || upTo < 0) throw new Answer(refuse(400, "bad-ack"));
-          await growOnAck(tx, book, device, Math.floor(upTo));
-          await tx`UPDATE rk_relay.devices SET acked = GREATEST(acked, ${Math.floor(upTo)}) WHERE book = ${book} AND device = ${device}`;
+          const cap = Math.min(Math.floor(upTo), Number((await tx`SELECT COALESCE(MAX(seq), 0) AS s FROM rk_relay.parcels WHERE book = ${book}`)[0].s));
+          await growOnAck(tx, book, device, cap);
+          await tx`UPDATE rk_relay.devices SET acked = GREATEST(acked, ${cap}) WHERE book = ${book} AND device = ${device}`;
           await pruneTaken(tx, book);
         }
         const r = body ? await put(tx, book, device, now, body, b) : null;

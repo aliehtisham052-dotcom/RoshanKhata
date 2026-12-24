@@ -1,0 +1,4 @@
+*.CustomerLinkLeftShopTest
+*.PhotoRestoreStopsAloudTest
+*.SyncAndHeirSaidTest
+*.WarisRefuseFailedWordsTest

@@ -28,5 +28,5 @@ object BalanceWords {
 
     /** The figure and its side on one line. [sign]: another shop's own currency, for a figure of a shop that is not open. */
     fun line(context: Context, balance: Double, sign: String = Currency.symbol): String =
-        Format.ltr(Format.money(if (Money.isZero(balance)) 0.0 else balance, sign)) wideDot side(context, balance)
+        Format.moneyLtr(if (Money.isZero(balance)) 0.0 else balance, sign) wideDot side(context, balance)
 }

@@ -37,7 +37,7 @@ import androidx.room.Relation
 data class Invoice(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
 
-    /** Set by [KhataDao.saveInvoiceWithItems] itself; the value passed in is ignored. */
+    /** The number: as the owner typed it, else given by [KhataDao.saveInvoiceWithItems] when it is blank. */
     val invoiceNumber: String = "",
 
     /** A snapshot of a name — see the class doc. Never a link back to a party. */
@@ -180,7 +180,8 @@ data class InvoiceItem(
  * [BillItem.lineTotal]: Room would otherwise try to map it as one.
  */
 val InvoiceItem.lineTotal: Double
-    get() = quantity * rate
+    // To the shop's coin, in decimals: the figure the paper prints for the line, a ticket's and a bill's own rule (BC-3057).
+    get() = if (quantity.isFinite() && rate.isFinite()) LineMath.lineTotal(quantity, rate) ?: 0.0 else quantity * rate
 
 /**
  * Subtotal, discount, tax, additional charge, and the final figure — one
@@ -218,16 +219,16 @@ object InvoiceMath {
         // balance due never reads -0.01 (84.25 + 18% = 15.17 tax, 99.42 total).
         val subtotal = subtotalOf(items)
         val discountAmount = if (discountAmount != null) {
-            discountAmount.coerceIn(0.0, subtotal.coerceAtLeast(0.0))
+            LineMath.round(discountAmount).coerceIn(0.0, subtotal.coerceAtLeast(0.0))
         } else {
             // A percentage past 100 or below 0 cannot make a negative total (M131 / L131).
             discountPercent?.takeIf { it != 0.0 }?.let { Money.percentOf(subtotal, it).coerceIn(0.0, subtotal.coerceAtLeast(0.0)) } ?: 0.0
         }
         val afterDiscount = LineMath.round(subtotal - discountAmount)
         val taxAmount = taxPercent?.takeIf { it != 0.0 }?.let { Money.percentOf(afterDiscount, it) } ?: 0.0
-        val charge = additionalChargeAmount ?: 0.0
+        val charge = LineMath.round(additionalChargeAmount ?: 0.0)
         val grandTotal = LineMath.round(afterDiscount + taxAmount + charge)
-        val received = receivedAmount ?: 0.0
+        val received = LineMath.round(receivedAmount ?: 0.0)
         return InvoiceTotals(
             subtotal, discountAmount, taxAmount, charge, grandTotal,
             received, LineMath.round(grandTotal - received)
@@ -235,10 +236,10 @@ object InvoiceMath {
     }
 
     /**
-     * The lines' sum, rounded once to the shop's coin (BC-1310, 15 Dec 2026, batch F2). Each line's quantity x rate is added as the decimal it
-     * prints as, so the sum does not hang on the order the lines are read in: the editor holds them as typed, the paper reads them by id and
+     * The lines' sum (BC-1310, 15 Dec 2026, batch F2). Each line is added as the figure it prints as, to the coin (BC-3057: two lines of
+     * 1.5 x 33.33 print 50.00 each and came to 99.99), so the printed lines make the printed sum, and the sum does not hang on the order the lines are read in: the editor holds them as typed, the paper reads them by id and
      * the list reads them through a relation in no promised order, and a binary sum of the same lines in two orders can fall either side of a
-     * half paisa. Invented: 2.5 kg at 10.01 (25.025) and 1 at 0.10 are 25.13 in any order.
+     * half coin. Invented: 2.5 kg at 10.01 (25.025) and 1 at 0.10 are 25.13 in any order.
      */
     fun subtotalOf(items: List<InvoiceItem>): Double {
         val totals = items.map { it.lineTotal }

@@ -8,42 +8,17 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 
 /**
- * Cropping an uploaded photo down to just the part that matters, so a
- * "payment QR" saved here is the code itself rather than a screenshot of a
- * whole payment app around it, and a signature or stamp photographed on a
- * sheet of paper is the ink rather than the sheet.
- *
- * Cropping IS the compression the owner asked for, without any quality
- * loss: the saved file is still written lossless (PNG, unchanged), but a
- * tight crop of just the ink or the code is a small fraction of the pixels
- * a whole photographed page was, so the file shrinks for free.
- *
- * Both crops are best-effort. If nothing is confidently detected, the
- * original image comes back unchanged rather than risking a bad crop that
- * cuts off part of what the owner meant to save — a photo the owner
- * already framed reasonably well is a safe fallback; a wrong guess is not.
+ * Where, on an uploaded photo, the part that matters is: the code itself rather than a screenshot of a whole payment
+ * app around it, the ink of a signature or stamp rather than the sheet. ImageCropActivity shows the box and the person
+ * confirms it; nothing is cropped here. Best effort: null when nothing is found with confidence.
  */
 object ImageAutoCrop {
 
     /**
-     * Finds the QR code using the same ZXing decoder this app already uses
-     * to generate its own codes, and returns just that region with a
-     * safety margin. The margin matters as much as the crop itself: a QR
-     * needs a plain "quiet zone" border around it to scan reliably, and the
-     * finder-pattern centres ZXing reports sit inside the code's true
-     * corners, not on them — a tight crop right to those points would cut
-     * into the code itself.
-     */
-    fun cropToQr(bitmap: Bitmap): Bitmap {
-        val bounds = detectQrBounds(bitmap) ?: return bitmap
-        return cropWithPadding(bitmap, bounds, paddingFraction = 0.35f)
-    }
-
-    /**
-     * The same detection [cropToQr] uses, but returned as a suggested
-     * rectangle rather than already cropped — for the interactive cropper,
-     * which shows this as a starting point the person can confirm or drag
-     * to fix, rather than a guess that gets trusted outright.
+     * Where the QR code is, with a safety margin, for the interactive cropper: a starting point the person
+     * confirms or drags, never a guess trusted outright. The margin matters as much as the box: a QR needs a
+     * plain "quiet zone" around it to scan, and the finder-pattern centres ZXing reports sit inside the
+     * code's true corners, not on them.
      */
     fun suggestQrRect(bitmap: Bitmap): Rect? =
         detectQrBounds(bitmap)?.let { padded(it, bitmap.width, bitmap.height, 0.35f) }
@@ -83,18 +58,10 @@ object ImageAutoCrop {
     }
 
     /**
-     * Finds the ink on a photographed sheet of signature or stamp paper and
-     * returns just that region. Works on any paper shade or lighting
-     * because the dark/light split is chosen from THIS photo's own
-     * brightness histogram (Otsu's method) rather than one fixed number
-     * that would suit some paper and not others.
+     * Where the ink is on a photographed sheet of signature or stamp paper, on any paper shade or lighting: the
+     * dark/light split is chosen from THIS photo's own brightness histogram (Otsu's method). As [suggestQrRect],
+     * a starting rectangle for the person to confirm, not a final answer.
      */
-    fun cropToInk(bitmap: Bitmap): Bitmap {
-        val bounds = detectInkBounds(bitmap) ?: return bitmap
-        return cropWithPadding(bitmap, bounds, paddingFraction = 0.08f)
-    }
-
-    /** Same reasoning as [suggestQrRect] — a starting rectangle for the person to confirm, not a final answer. */
     fun suggestInkRect(bitmap: Bitmap): Rect? =
         detectInkBounds(bitmap)?.let { padded(it, bitmap.width, bitmap.height, 0.08f) }
 
@@ -229,13 +196,5 @@ object ImageAutoCrop {
             (box.right + padX).coerceAtMost(bitmapWidth),
             (box.bottom + padY).coerceAtMost(bitmapHeight)
         )
-    }
-
-    private fun cropWithPadding(bitmap: Bitmap, box: Rect, paddingFraction: Float): Bitmap {
-        val p = padded(box, bitmap.width, bitmap.height, paddingFraction)
-        val w = p.width()
-        val h = p.height()
-        if (w <= 0 || h <= 0) return bitmap
-        return Bitmap.createBitmap(bitmap, p.left, p.top, w, h)
     }
 }

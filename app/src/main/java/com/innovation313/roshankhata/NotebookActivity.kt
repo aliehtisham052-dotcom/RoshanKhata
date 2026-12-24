@@ -77,6 +77,7 @@ class NotebookActivity : BaseActivity() {
     private var words: AliasView = AliasView.NONE
     /** The words could not be read: said so with Try again, never "none yet". */
     private var wordsFailed = false
+    private var notesFailed = false
     /** The question open about one word, or Clear all's. */
     private var aliasDialog: AlertDialog? = null
     private var aliasBusy = false
@@ -166,16 +167,18 @@ class NotebookActivity : BaseActivity() {
     private fun reload() {
         val app = applicationContext
         lifecycleScope.launch {
-            val read = withContext(Dispatchers.IO) { NotebookStore.all(app) }
+            val read = withContext(Dispatchers.IO) { NotebookStore.allOrNull(app) }
             val kept = readWords(app)
             if (isFinishing || isDestroyed) return@launch
-            notes = read
+            notesFailed = read == null
+            notes = read.orEmpty()
             words = kept ?: AliasView.NONE
             wordsFailed = kept == null
             loaded = true
             render()
             renderWords()
-            restoreDialogs()
+            // A dialog a rebuilt screen is to bring back waits for notes that could be read.
+            if (!notesFailed) restoreDialogs()
         }
     }
 
@@ -195,7 +198,9 @@ class NotebookActivity : BaseActivity() {
     private fun render() {
         val list = findViewById<LinearLayout>(R.id.notebookList)
         list.removeAllViews()
-        findViewById<TextView>(R.id.tvNotebookEmpty).visibility = if (notes.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tvNotebookEmpty).visibility = if (notes.isEmpty() && !notesFailed) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.tvNotebookCount).visibility = if (notesFailed) View.GONE else View.VISIBLE
+        if (notesFailed) ReadFailedRow.add(list) { reload() }
         // Digits 0-9 in every language (the app's rule): Int.toString, never a localised format.
         findViewById<TextView>(R.id.tvNotebookCount).text =
             getString(R.string.notebook_count, notes.size.toString(), HudhudNotebook.MAX_NOTES.toString())
