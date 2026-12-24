@@ -26,6 +26,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
 import java.time.Duration
 
 /**
@@ -58,7 +59,8 @@ class HudhudPuppetViewTest {
         assertTrue(him.isAttachedToWindow && him.width == SIDE && him.isShown)
     }
 
-    @Before fun moving() { speed(1f) }
+    // Frames come by the clock: unpaused, each one is given at once and moves the time itself, and a clock that listens on never lets a test end.
+    @Before fun moving() { speed(1f); ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     @After fun still() { speed(0f) }
 
     private fun picture(): Bitmap = Bitmap.createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888).also { him.draw(Canvas(it)) }
