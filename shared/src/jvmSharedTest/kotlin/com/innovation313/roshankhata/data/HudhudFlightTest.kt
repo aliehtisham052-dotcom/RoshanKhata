@@ -45,3 +45,14 @@ class HudhudFlightTest {
         for (other in listOf("ادھار کی حدود کیا ہے", "حدود احمد کا حساب", "سلام حدودی")) assertEquals(other, HudhudSay.heardName(other))
     }
 }
+
+/** Two things only the source can show on this machine: the voice is really loaded ahead, and a greeting is not marked. */
+class HudhudReadinessSourceTest {
+    private fun source(name: String) = listOf("app/src/main/java/com/innovation313/roshankhata/ui", "../app/src/main/java/com/innovation313/roshankhata/ui")
+        .map { java.io.File(it, name) }.first { it.isFile }.readText()
+
+    @Test fun `the voice is loaded ahead without a sound, and a greeting is not asked about`() {
+        assertTrue(source("HudhudVoice.kt").substringAfter("fun warmUp()").substringBefore("private fun").contains("synthesizeToFile("))
+        assertTrue(source("HudhudSheet.kt").substringAfter("private fun offerCheck(").substringBefore("private fun markCheck(").contains("if (answer.greets || answer.act != null) return@launch"))
+    }
+}

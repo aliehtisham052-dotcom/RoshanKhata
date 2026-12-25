@@ -210,8 +210,8 @@ class HudhudActing(private var seed: Int = 7) {
     private fun aimed(): HudhudPicture {
         script?.let { return beat(it, scriptT).look }
         return when (doing) {
-            // face to face (25 Dec 2026, BC-3904, the owner: "meri taraf kaan lagaye"): the old look turned his head away
-            Doing.LISTEN -> FRONT
+            // a wing behind his head, looking at the owner (25 Dec 2026, BC-3904, the owner: "meri taraf kaan lagaye")
+            Doing.LISTEN -> LISTEN
             Doing.THINK -> beat(ways, thinkT % ways.last().until).look
             Doing.SPEAK -> mooded() ?: if (openT >= 0f) (if (near) HALF_NEAR else SHOW) else STAND
             Doing.REST -> mooded() ?: STAND
@@ -236,7 +236,7 @@ class HudhudActing(private var seed: Int = 7) {
         val b = script?.let { beat(it, scriptT) } ?: if (doing == Doing.THINK) beat(ways, thinkT % ways.last().until) else null
         if (b != null) { want[TILT] = b.tilt; want[LEAN] = b.lean; want[RISE] = b.rise; want[SQUASH] = b.squash; want[ASIDE] = b.aside; return }
         when (doing) {
-            Doing.LISTEN -> { want[TILT] = tiltTo * 2.5f + 2f * level; want[LEAN] = 1f + 2.5f * level; want[SQUASH] = 0.015f + 0.02f * level }
+            Doing.LISTEN -> { want[LEAN] = 2f + 3f * level; want[SQUASH] = 0.015f + 0.02f * level }
             Doing.SPEAK -> want[TILT] = nod
             else -> if (glanceT >= 0f) want[TILT] = glanceTo
         }
@@ -371,14 +371,14 @@ class HudhudActing(private var seed: Int = 7) {
         )
         /** Pictures with an open wing, each with how far, and the ones with both at his sides. */
         private val WINGS = mapOf(STAND to 0, LIFT to 1, LIFTED to 2, TURNED to 3, HALF to 4, SHOW to 4, LEVEL to 5, GLAD to 6, HALF_NEAR to 1, LEVEL_NEAR to 2, BYE to 3)
-        private val CLOSED = setOf(STAND, SALAAM, READ, COUNT, PUZZLED, PONDER, LISTEN, WARN, SOFT, FRONT)
+        private val CLOSED = setOf(STAND, SALAAM, READ, COUNT, PUZZLED, PONDER, LISTEN, WARN, SOFT)
         private fun steps(p: HudhudPicture) = WINGS[p] ?: 0
 
         /** The pictures that lie next to each other: he goes from one to the other only so. */
         internal val NEXT: List<Pair<HudhudPicture, HudhudPicture>> = listOf(
             STAND to LIFT, LIFT to LIFTED, LIFTED to TURNED, TURNED to HALF, HALF to LEVEL, LEVEL to GLAD, TURNED to SHOW,
             STAND to HALF_NEAR, HALF_NEAR to LEVEL_NEAR, LEVEL_NEAR to BYE,
-            STAND to SALAAM, STAND to READ, STAND to COUNT, STAND to PUZZLED, STAND to PONDER, STAND to LISTEN, STAND to WARN, STAND to SOFT, STAND to FRONT, READ to COUNT, WARN to SOFT
+            STAND to SALAAM, STAND to READ, STAND to COUNT, STAND to PUZZLED, STAND to PONDER, STAND to LISTEN, STAND to WARN, STAND to SOFT, READ to COUNT, WARN to SOFT
         )
 
         /** For each picture and where he wants to go, the next one on the shortest way. */

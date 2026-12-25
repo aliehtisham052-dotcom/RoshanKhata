@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.ui
 
+import java.io.File
+import android.os.Bundle
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -245,15 +247,16 @@ class HudhudVoice(context: Context) {
     }
 
     /**
-     * Wakes the engine before the first answer and lets it load the voice he speaks with (22 Dec 2026, BC-1598: only the engine was woken, and
-     * the first answer of the owner's recording came three and a half seconds after its card): the voice is set and twenty
-     * milliseconds of silence are given to it, on the speech line. Nothing of it is heard, and nothing is done over an answer in hand.
+     * Wakes the engine before the first answer and lets it load the voice he speaks with (22 Dec 2026, BC-1598: only the engine was woken).
+     * His name is made into a sound file, never played (25 Dec 2026, BC-3907, the owner's recording: ten seconds before the first
+     * greeting was heard): twenty milliseconds of silence asked nothing of the voice itself. Nothing is done over an answer in hand.
      */
     fun warmUp() = plan { p ->
         val t = tts
         if (p == null || t == null || current != null || listener != null) return@plan
+        val word = p.words.getString(R.string.hudhud_name)
         LINE.run {
-            if (t.setVoice(p.voice) == TextToSpeech.SUCCESS) t.playSilentUtterance(20L, TextToSpeech.QUEUE_ADD, "hudhud$WARM")
+            if (t.setVoice(p.voice) == TextToSpeech.SUCCESS) t.synthesizeToFile(word, Bundle(), File(app.cacheDir, "hudhud_warm.wav"), "hudhud$WARM")
         }
     }
 

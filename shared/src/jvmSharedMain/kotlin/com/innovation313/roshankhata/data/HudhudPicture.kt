@@ -19,7 +19,7 @@ enum class HudhudPicture(
     GLAD(16.46f, 51.20f, 481.83f, 450.74f),
     PONDER(80.46f, 128.91f, 282.51f, 373.03f, -16.0f, 16.3f, -17.3f, free = true),
     SHOW(80.46f, 51.20f, 395.89f, 450.74f, straight = true),
-    LISTEN(79.54f, 62.17f, 319.09f, 439.77f, 22.5f, 17.5f, 0.0f, free = true),
+    LISTEN(79.54f, 56.69f, 285.26f, 444.34f, dx = 28f, dy = 1f),
     WARN(80.46f, 114.29f, 277.03f, 387.66f, free = true, straight = true),
     SOFT(80.46f, 126.17f, 275.20f, 375.77f, 5.9f, -1.3f, 4.5f, free = true),
     LIFT(80.46f, 51.20f, 276.11f, 450.74f, free = true, straight = true),
@@ -27,13 +27,15 @@ enum class HudhudPicture(
     TURNED(80.46f, 51.20f, 276.11f, 450.74f, free = true, straight = true),
     HALF(60.34f, 51.20f, 397.71f, 450.74f, free = true, straight = true),
     LEVEL(0.91f, 51.20f, 511.09f, 450.74f, straight = true),
-    FRONT(168.23f, 52.11f, 181.03f, 448.91f, free = true),
+    FRONT(168.23f, 52.11f, 181.03f, 448.91f),
     SIDE(25.60f, 48.46f, 373.03f, 452.57f),
     BACK(193.83f, 42.97f, 153.60f, 468.11f),
     BEHIND(66.74f, 44.80f, 297.14f, 456.23f),
     HALF_NEAR(60.34f, 51.20f, 296.23f, 450.74f, free = true, straight = true),
     LEVEL_NEAR(0.91f, 51.20f, 355.66f, 450.74f, straight = true),
     EYE(236.80f, 152.69f, 86.86f, 60.34f),
+    /** The two shut eyes of [LISTEN] (scripts/bird/listen_from_white.py): he blinks while he listens too. */
+    LISTEN_SHUT(273.37f, 182.86f, 66.74f, 33.83f),
     BEAK_HALF(250.51f, 199.31f, 106.06f, 51.20f),
     BEAK_OPEN(250.51f, 199.31f, 106.97f, 51.20f),
     SOFT_HALF(80.46f, 126.17f, 277.94f, 375.77f, 5.9f, -1.3f, 4.5f, free = true),
@@ -63,14 +65,17 @@ object HudhudFace {
     fun beak(p: HudhudPicture, beak: Int): HudhudPicture? = if (beak == 0 || !p.straight) null else if (beak == 1) HudhudPicture.BEAK_HALF else HudhudPicture.BEAK_OPEN
 
     /** The eyes shut by [lid] on [p]: only the open face of the straight head has them, not the grave one. */
-    fun lids(p: HudhudPicture, lid: Float): Boolean = lid > 0f && p.straight && p != HudhudPicture.WARN
+    fun lids(p: HudhudPicture, lid: Float): Boolean = lid > 0f && (p == HudhudPicture.LISTEN || p.straight && p != HudhudPicture.WARN)
+
+    /** The shut eyes that are drawn over [p]. */
+    fun shut(p: HudhudPicture): HudhudPicture = if (p == HudhudPicture.LISTEN) HudhudPicture.LISTEN_SHUT else HudhudPicture.EYE
 
     /** The turn's own pictures: read only when it is asked for. */
-    val TURN: List<HudhudPicture> = listOf(HudhudPicture.SIDE, HudhudPicture.BACK, HudhudPicture.BEHIND)
+    val TURN: List<HudhudPicture> = listOf(HudhudPicture.FRONT, HudhudPicture.SIDE, HudhudPicture.BACK, HudhudPicture.BEHIND)
 
     /** The rest, in the order he needs them: how he stands, blinks and speaks, what he does with a question, then the wings. */
     val FIRST: List<HudhudPicture> = run {
-        val soon = listOf(HudhudPicture.STAND, HudhudPicture.EYE, HudhudPicture.BEAK_HALF, HudhudPicture.BEAK_OPEN, HudhudPicture.FRONT, HudhudPicture.PONDER, HudhudPicture.READ, HudhudPicture.COUNT, HudhudPicture.PUZZLED)
+        val soon = listOf(HudhudPicture.STAND, HudhudPicture.EYE, HudhudPicture.BEAK_HALF, HudhudPicture.BEAK_OPEN, HudhudPicture.LISTEN, HudhudPicture.PONDER, HudhudPicture.READ, HudhudPicture.COUNT, HudhudPicture.PUZZLED)
         soon + HudhudPicture.entries.filter { it !in soon && it !in TURN }
     }
 }

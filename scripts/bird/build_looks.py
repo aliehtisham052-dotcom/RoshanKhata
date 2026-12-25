@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The bird's looks for the app: whole pictures, never parts. Usage: build_looks.py <dir of cut-out 1024 px pictures> <out dir>
 Each picture is cut to what is drawn, made 560 px to the side of the frame, and saved as hudhud/bird/<name>.webp; its place in the 512 x 512
-drawing goes to looks.tsv (name, x, y, w, h), which HudhudPicture's rows are copied from (HudhudPictureTest holds them to the files)."""
+drawing goes to looks.tsv (name, x, y, w, h), which HudhudPicture's rows are copied from (HudhudPictureTest holds them to the files).
+The listening look is made by listen_from_white.py, not here."""
 import os, sys
 import cv2
 import numpy as np
@@ -10,7 +11,7 @@ from PIL import Image
 SRC, OUT = sys.argv[1], sys.argv[2]
 X0, Y0, SIDE, PX = 35, 9, 942, 560          # the frame: the level wings from tip to tip, and his feet
 NAMES = dict(stand='0_khara', salaam='1_salaam', read='2_parhna', count='3_ginna', puzzled='4_puzzled', bye='6_khudahafiz', glad='7_khush',
-             ponder='8_sochna', show='13_dikhana_band', listen='10_sunna', warn='15_khabardar', soft='16_hamdardi', lift='18a_uthe', lifted='18b_uthe',
+             ponder='8_sochna', show='13_dikhana_band', warn='15_khabardar', soft='16_hamdardi', lift='18a_uthe', lifted='18b_uthe',
              turned='19_murte', half='14_par_aadhe', level='17_par_seedhe', front='20_saamne', side='21_side', back='22_peeche', behind='23_peeche_tirchha')
 
 

@@ -23,7 +23,7 @@ class HudhudActingTest {
         assertEquals(HudhudPicture.entries.size, File(dir, "hudhud/bird").list()!!.size)
         assertEquals("each is read once", HudhudPicture.entries.toSet(), (HudhudFace.FIRST + HudhudFace.TURN).toSet())
         assertEquals(HudhudPicture.entries.size, HudhudFace.FIRST.size + HudhudFace.TURN.size)
-        val used = (HudhudActing.SCRIPTS.values.flatten() + HudhudActing.THOUGHTS.values.flatten().flatten()).map { it.look } + HudhudActing.MEANT.values + HudhudPicture.FRONT
+        val used = (HudhudActing.SCRIPTS.values.flatten() + HudhudActing.THOUGHTS.values.flatten().flatten()).map { it.look } + HudhudActing.MEANT.values + HudhudPicture.LISTEN
         for (from in used.toSet()) for (to in used.toSet()) {
             var at = from; var n = 0
             while (at != to) { at = HudhudActing.PATHS[at.ordinal][to.ordinal]!!; assertTrue("$from to $to", ++n < 14) }
@@ -41,7 +41,7 @@ class HudhudActingTest {
                 last = now
             }
             a.run(cut, see = ::see); a.doing(Doing.REST); a.doing(Doing.LISTEN); a.run(1_200, see = ::see)
-            assertEquals("$d $m at $cut", HudhudPicture.FRONT, a.pose.now)
+            assertEquals("$d $m at $cut", HudhudPicture.LISTEN, a.pose.now)
         }
     }
 
@@ -141,13 +141,13 @@ class HudhudActingTest {
     @Test fun `animations off, he looks what he means and does not move`() {
         for ((m, look) in HudhudActing.MEANT) { val a = HudhudActing(); a.doing(Doing.REST); a.play(m); a.settle()
             assertEquals("$m", look, a.pose.under.picture); assertFalse(a.pose.changing); assertEquals(0f, a.pose.breath, 0f); assertEquals(0f, a.pose.lid, 0f) }
-        val a = HudhudActing(); a.doing(Doing.LISTEN); a.settle(); assertEquals(HudhudPicture.FRONT, a.pose.under.picture)
+        val a = HudhudActing(); a.doing(Doing.LISTEN); a.settle(); assertEquals(HudhudPicture.LISTEN, a.pose.under.picture)
     }
 
     @Test fun `he waits for a picture that is not read yet, and a turn that never comes is let be`() {
         val a = HudhudActing(); var there = false; a.ready = { there || it == HudhudPicture.STAND }
         a.doing(Doing.LISTEN); a.run(400) { assertEquals(HudhudPicture.STAND, it.now) }
-        there = true; a.run(400); assertEquals(HudhudPicture.FRONT, a.pose.now)
+        there = true; a.run(400); assertEquals(HudhudPicture.LISTEN, a.pose.now)
         val b = HudhudActing(); b.ready = { it !in HudhudFace.TURN }; b.play(Act.TAP); b.run(1_500); b.play(Act.TAP); b.run(3_000)
         assertEquals(HudhudPicture.STAND, b.pose.now); b.play(Act.WARN); b.run(900); assertEquals(HudhudPicture.WARN, b.pose.now)
     }

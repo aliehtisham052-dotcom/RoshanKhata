@@ -232,7 +232,7 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
         val p = layer.picture
         mesh(canvas, layer, HudhudFace.speaking(p, pose.beak), p, layer.alpha, pose)
         HudhudFace.beak(p, pose.beak)?.let { mesh(canvas, layer, it, p, layer.alpha, pose) }
-        if (HudhudFace.lids(p, pose.lid)) mesh(canvas, layer, HudhudPicture.EYE, p, layer.alpha * pose.lid, pose)
+        if (HudhudFace.lids(p, pose.lid)) mesh(canvas, layer, HudhudFace.shut(p), p, layer.alpha * pose.lid, pose)
     }
 
     private fun mesh(canvas: Canvas, like: HudhudActing.Layer, what: HudhudPicture, on: HudhudPicture, alpha: Float, pose: HudhudActing.Pose) {

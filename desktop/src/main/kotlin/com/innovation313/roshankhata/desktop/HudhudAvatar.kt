@@ -1,11 +1,14 @@
 package com.innovation313.roshankhata.desktop
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -37,6 +40,7 @@ import org.jetbrains.skia.Shader
 /**
  * Hudhud on the computer's panel (24 Dec 2026): the phone's own pictures and the phone's own acting ([HudhudActing], [HudhudActChoice], [HudhudRig]), smaller and
  * without a voice. He thinks while the book is read, then does what belongs to the answer; the answer never waits for him. No perch and no flight about the panel: those are the phone's.
+ * A click, two, three or a held button get the phone's acts (25 Dec 2026).
  */
 object HudhudDesk {
     const val SIZE_DP = 84
@@ -95,10 +99,12 @@ object HudhudDesk {
             val p = layer.picture
             mesh(layer, HudhudFace.speaking(p, pose.beak), p, layer.alpha)
             HudhudFace.beak(p, pose.beak)?.let { mesh(layer, it, p, layer.alpha) }
-            if (HudhudFace.lids(p, pose.lid)) mesh(layer, HudhudPicture.EYE, p, layer.alpha * pose.lid)
+            if (HudhudFace.lids(p, pose.lid)) mesh(layer, HudhudFace.shut(p), p, layer.alpha * pose.lid)
         }
     }
 }
+
+private const val CLICKS_MS = 320L
 
 /** [busy]: a question is being worked out. [card] is the answer on show and [ask] what it answers. He says nothing to a screen reader: the answer does. */
 @Composable
@@ -108,8 +114,24 @@ fun HudhudAvatar(busy: Boolean, card: AnswerCard, ask: Hudhud.Ask?, modifier: Mo
     val corners = remember { FloatArray(HudhudRig.CORNERS * 2) }
     var drawn by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { HudhudDesk.prepare() } }
-    LaunchedEffect(busy, card) {
-        if (busy) acting.doing(HudhudActing.Doing.THINK) else { acting.doing(HudhudActing.Doing.REST); acting.play(HudhudDesk.act(ask, card)) }
+    // Clicks on him, counted until the mouse rests; [touch] is what the last count asked for, [answered] the last one he did.
+    var clicks by remember { mutableIntStateOf(0) }
+    var touch by remember { mutableStateOf<Pair<Int, HudhudActing.Act>?>(null) }
+    var answered by remember { mutableIntStateOf(0) }
+    var serial by remember { mutableIntStateOf(0) }
+    LaunchedEffect(clicks) {
+        if (clicks == 0) return@LaunchedEffect
+        delay(CLICKS_MS)
+        touch = ++serial to when (clicks) { 1 -> HudhudActing.Act.FLY; 2 -> HudhudActing.Act.HOP; else -> HudhudActing.Act.DANCE }
+        clicks = 0
+    }
+    LaunchedEffect(busy, card, touch) {
+        val asked = touch
+        if (busy) acting.doing(HudhudActing.Doing.THINK)
+        else {
+            acting.doing(HudhudActing.Doing.REST)
+            if (asked != null && asked.first != answered) { answered = asked.first; acting.play(asked.second) } else acting.play(HudhudDesk.act(ask, card))
+        }
         // a test holds the clock: he stands as he would end up
         if (currentCoroutineContext()[InfiniteAnimationPolicy] != null) { acting.settle(); drawn++; return@LaunchedEffect }
         var before = 0L
@@ -127,7 +149,10 @@ fun HudhudAvatar(busy: Boolean, card: AnswerCard, ask: Hudhud.Ask?, modifier: Mo
             }
         }
     }
-    Canvas(modifier.size(HudhudDesk.SIZE_DP.dp)) {
+    Canvas(modifier.size(HudhudDesk.SIZE_DP.dp).pointerInput(busy) {
+        // the phone's finger rules, without the flight about the screen
+        detectTapGestures(onTap = { if (!busy) clicks++ }, onLongPress = { if (!busy) { clicks = 0; touch = ++serial to HudhudActing.Act.GREET } })
+    }) {
         if (drawn < 0) return@Canvas
         drawIntoCanvas { c ->
             val canvas = c.nativeCanvas

@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1909 kinds of mistake, 1090 tests and checks.
+1911 kinds of mistake, 1091 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -58,7 +58,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Wrong side: to give read as to get
 
-183 kinds, 1 open. Run first:
+184 kinds, 1 open. Run first:
 
 - `HudhudDialogueScenarioTest` (6)
 - `HudhudMoneyFirstTest` (6)
@@ -279,7 +279,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## A page answers instead of the figure, or the reverse
 
-39 kinds, 0 open. Run first:
+40 kinds, 0 open. Run first:
 
 - `HudhudSettingsSheetTest` (2)
 - `Ids` (2)

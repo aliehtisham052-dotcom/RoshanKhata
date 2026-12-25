@@ -1220,6 +1220,8 @@ object HudhudSheet {
                         .getOrNull()
                 } ?: return@launch
                 if (closed) return@launch
+                // A greeting or an act he was asked for is written down, but not asked about (25 Dec 2026, BC-3908).
+                if (answer.greets || answer.act != null) return@launch
                 tvCheck.setText(R.string.hudhud_check_ask)
                 btnRight.isEnabled = true
                 btnWrong.isEnabled = true
