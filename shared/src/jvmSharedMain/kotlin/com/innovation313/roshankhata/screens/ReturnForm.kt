@@ -217,7 +217,7 @@ fun ReturnForm(draft: ReturnDraft, onPost: () -> Unit, onCancel: () -> Unit, mod
             Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(0.55f)) {
                     Text(l.item.itemName, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(word(W.pos_return_qty_help, Calc.trim(l.item.quantity), Calc.trim(l.item.quantity - l.left)) dot Format.money(l.rate), color = c.textMuted, fontSize = 12.sp)
+                    Text(word(W.pos_return_qty_help, Calc.trim(l.item.quantity), Calc.trim(l.item.quantity - l.left)) dot Format.moneyLtr(l.rate), color = c.textMuted, fontSize = 12.sp)
                 }
                 // A share of the row, not 112 dp (30 Oct 2026, the phone audit: in the phone's dialog the fixed box kept
                 // ~44 dp for the figure and "Miqdar" was clipped).
@@ -233,7 +233,7 @@ fun ReturnForm(draft: ReturnDraft, onPost: () -> Unit, onCancel: () -> Unit, mod
             }
         }
         OutlinedTextField(draft.reason, { draft.reason = it }, Modifier.fillMaxWidth(), label = { Text(word(W.pos_return_reason)) }, singleLine = true)
-        Text(word(W.pos_return_refund) dot Format.money(draft.total), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(word(W.pos_return_refund) dot Format.moneyLtr(draft.total), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         // The ways to refund scroll sideways (30 Oct 2026, the phone audit: six chips need ~576 dp; the phone's dialog has ~280).
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (draft.hasParty) FilterChip(selected = draft.refundMethod == SaleReturn.ACCOUNT, onClick = { draft.refundMethod = SaleReturn.ACCOUNT }, label = { Text(word(W.pos_refund_account), fontSize = 12.sp, maxLines = 1, softWrap = false) })

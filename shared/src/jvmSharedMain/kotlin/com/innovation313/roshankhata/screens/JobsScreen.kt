@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,11 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.CounterDraft
@@ -172,7 +176,10 @@ fun JobForm(
                 }
             }
             OutlinedTextField(draft.phone, { draft.phone = it }, Modifier.fillMaxWidth(), enabled = open, singleLine = true, label = { Text(word(W.phone_optional), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                // Left to right in any language: in Urdu "0300 0000001" was drawn "0000001 0300" (BC-3901).
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr,
+                    textAlign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(word(W.job_due), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 TextButton(onClick = onChooseDue, enabled = open, modifier = Modifier.testTag("jobDue")) {
@@ -182,7 +189,8 @@ fun JobForm(
             Text(word(W.job_lines), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             draft.ticket.lines.forEach { line ->
                 Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    // Room between the name and its amount: "Rs 400" sat against the box (BC-3902).
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (line.productId == null) OutlinedTextField(line.name, { line.name = it }, Modifier.weight(1f), enabled = open, singleLine = true, label = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) })
                         else Column(Modifier.weight(1f)) {
                             Text(Format.name(line.name), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)

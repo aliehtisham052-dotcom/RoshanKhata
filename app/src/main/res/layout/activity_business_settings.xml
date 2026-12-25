@@ -350,7 +350,9 @@
                         android:imeOptions="actionNext"
                         android:maxLength="40"
                         style="@style/ProfileFieldInput"
-                        android:inputType="phone" />
+                        android:inputType="phone"
+                        android:textDirection="ltr"
+                        android:textAlignment="viewStart" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout

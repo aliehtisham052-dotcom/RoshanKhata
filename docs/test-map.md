@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1903 kinds of mistake, 1088 tests and checks.
+1905 kinds of mistake, 1089 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -92,7 +92,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Amount read or written wrongly
 
-210 kinds, 1 open. Run first:
+211 kinds, 1 open. Run first:
 
 - `HudhudBatchETest` (8)
 - `HudhudRoundFourTest` (6)
@@ -160,7 +160,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Private data leaves or is written down
 
-47 kinds, 0 open. Run first:
+48 kinds, 0 open. Run first:
 
 - `KeyActionsDialogTest` (2)
 - `check_repo_guards.py` (2)

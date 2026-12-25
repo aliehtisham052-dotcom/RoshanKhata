@@ -832,7 +832,7 @@ fun InvoicesPane(
     FluentPage(
         word(W.documents_title),
         // This month's invoice money; the count is on the All pill (Marhala 4, the audit: they were said twice).
-        word(W.range_this_month) + " " + Format.money(monthMoney),
+        word(W.range_this_month) + " " + Format.moneyLtr(monthMoney),
         scroll = false,
         actions = {
             // Invoice settings as an icon with its words as the hover tip (30 Oct 2026, the proof picture): as a

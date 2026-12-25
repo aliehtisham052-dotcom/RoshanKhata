@@ -333,7 +333,10 @@ class StaffActivity : BaseActivity() {
 
     private fun editStaff(person: Staff?, restore: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
         val name = field(R.string.staff_name, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS, person?.name)
-        val phone = field(R.string.staff_phone, InputType.TYPE_CLASS_PHONE, person?.phone)
+        val phone = field(R.string.staff_phone, InputType.TYPE_CLASS_PHONE, person?.phone).apply {
+            textDirection = View.TEXT_DIRECTION_LTR
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
         val salary = field(R.string.staff_salary, InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL,
             person?.monthlySalary?.let { Format.plain(it) })
         // Counter login (POS Phase 5): a role and a PIN, set by the owner only.

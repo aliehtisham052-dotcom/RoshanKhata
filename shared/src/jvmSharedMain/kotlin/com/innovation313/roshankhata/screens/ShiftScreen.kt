@@ -223,7 +223,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
                 Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(who(s.user), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(words.text(W.shift_opened_at, Format.dateTime(s.openedAt)) dot Format.money(s.openingFloat), color = c.textMuted, fontSize = 12.sp)
+                        Text(words.text(W.shift_opened_at, Format.dateTime(s.openedAt)) dot Format.moneyLtr(s.openingFloat), color = c.textMuted, fontSize = 12.sp)
                         if (largeText()) OutlinedButton(onClick = { chosen = s.id }) { Text(word(W.shift_close), color = c.ink) }
                     }
                     if (!largeText()) OutlinedButton(onClick = { chosen = s.id }) { Text(word(W.shift_close), color = c.ink) }
