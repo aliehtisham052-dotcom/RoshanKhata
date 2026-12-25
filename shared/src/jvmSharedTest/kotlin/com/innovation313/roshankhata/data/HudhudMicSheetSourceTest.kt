@@ -73,10 +73,11 @@ class HudhudMicSheetSourceTest {
         val job = say.substring(say.indexOf("voiceJob = "))
         val outs = Regex("return@launch").findAll(job).toList()
         // 22 Dec 2026: a fifth, the phone's voice that never came back with a plan (HudhudListen.VOICE_WAIT_MS).
-        assertEquals(5, outs.size)
+        // 24 Dec 2026: a sixth, the choice of names: it goes on to speak its question (BC-3800).
+        assertEquals(6, outs.size)
         for (o in outs) {
             val before = job.substring(maxOf(0, o.range.first - 160), o.range.first)
-            assertTrue("a way out of say() leaves him talking: …$before", before.contains("notSaying()"))
+            assertTrue("a way out of say() leaves him talking: …$before", before.contains("notSaying()") || before.contains("speakNow(a, plan.words.getString(R.string.hudhud_which_one), plan)"))
         }
         assertTrue(job.contains("speakNow(a, speech.text, plan)"))
     }

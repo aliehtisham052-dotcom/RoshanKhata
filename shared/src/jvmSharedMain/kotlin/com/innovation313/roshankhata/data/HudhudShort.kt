@@ -5,7 +5,7 @@ package com.innovation313.roshankhata.data
  * figure always; then lines up to the budgets of S3 (three texts, 240 letters; an explanation eight and 700); the rest opens in
  * place under "Details". Rows are never cut: they are the answer itself.
  *
- * Never folded: a warning (a CARE card), a choice to be made, a greeting or small talk, a money line on one person's card, and a
+ * Never folded: a warning (a CARE card), a choice to be made, a greeting or small talk, a money line on one person's card, the owner's own note, and a
  * single short line (a button to hide one line costs what the line costs).
  */
 object HudhudShort {
@@ -25,7 +25,9 @@ object HudhudShort {
     fun of(label: String?, lines: List<String>, ask: Hudhud.Ask?, care: Boolean, choice: Boolean, person: Boolean): Part {
         val whole = Part(lines, 0)
         val asked = (ask as? Hudhud.Ask.Guessed)?.ask ?: ask
-        if (lines.isEmpty() || care || choice || asked is Hudhud.Ask.DidYouMean || asked is Hudhud.Ask.Chat) return whole
+        if (lines.isEmpty() || care || choice || asked is Hudhud.Ask.DidYouMean || asked is Hudhud.Ask.Chat ||
+            // What the owner wrote himself is told as he wrote it; a number kept in it is only shown, and he says so.
+            asked is Hudhud.Ask.Person && asked.facet == Hudhud.Facet.NOTE) return whole
         val long = asked is Hudhud.Ask.Help || asked is Hudhud.Ask.Knowledge || asked is Hudhud.Ask.About || asked == Hudhud.Ask.Abilities ||
             asked is Hudhud.Ask.Why || asked is Hudhud.Ask.Shop || asked is Hudhud.Ask.Paper || asked is Hudhud.Ask.Automations
         val texts = (if (long) TEXTS_LONG else TEXTS) - (if (label == null) 0 else 1)

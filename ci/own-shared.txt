@@ -1,0 +1,6 @@
+*.HudhudFirstStageTest
+*.HudhudMicSheetSourceTest
+*.HudhudSenseTest
+*.HudhudShortTest
+*.HudhudUtteranceTest
+*.HudhudWriteAsksTest

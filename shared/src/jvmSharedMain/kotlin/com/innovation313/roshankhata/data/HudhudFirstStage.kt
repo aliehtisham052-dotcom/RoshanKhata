@@ -46,8 +46,8 @@ object HudhudFirstStage {
     /** "Jaga dena", "bana do": the giving in them is grammar, no money given. */
     private val HELPS: Set<String> by lazy { "dena dene deni do de dijiye دینا دینے دینی دو دے देना देने देनी दो दे".split(' ').map { VoiceQuestion.normalise(it) }.toSet() }
     /** Matters of the shop and of this app the concept lists do not hold. */
-    private val OURS: Set<String> by lazy { ("nuqsan ghata ghaata loss losing order godown store till charge zakat pin lock backup scheme season poster card template letterhead restore delete setting screenshot " +
-        "نقصان گھاٹا آرڈر گودام زکوٰۃ زکات پن لاک بیک اپ اسکیم سیزن پوسٹر سیٹنگ नुकसान घाटा ऑर्डर गोदाम ज़कात पिन लॉक बैकअप स्कीम सीज़न पोस्टर सेटिंग").split(' ').map { VoiceQuestion.normalise(it) }.filter { it.isNotEmpty() }.toSet() }
+    private val OURS: Set<String> by lazy { ("note notes noton loyalty point points shift shifts nuqsan ghata ghaata loss losing order godown store till charge zakat pin lock backup scheme season poster card template letterhead restore delete setting screenshot " +
+        "نوٹ نوٹس پوائنٹ پوائنٹس شفٹ لائلٹی नोट नोट्स पॉइंट शिफ्ट نقصان گھاٹا آرڈر گودام زکوٰۃ زکات پن لاک بیک اپ اسکیم سیزن پوسٹر سیٹنگ नुकसान घाटा ऑर्डर गोदाम ज़कात पिन लॉक बैकअप स्कीम सीज़न पोस्टर सेटिंग").split(' ').map { VoiceQuestion.normalise(it) }.filter { it.isNotEmpty() }.toSet() }
     private val AND: Set<String> by lazy { "aur or and اور और".split(' ').map { VoiceQuestion.normalise(it) }.toSet() - "or" }
     /** Cards that open no account and tell no sum: a page, an order to be written, a question before a thing is done. */
     private fun harmless(a: Hudhud.Ask): Boolean = a is Hudhud.Ask.Remove || a is Hudhud.Ask.Reorder || a == Hudhud.Ask.Remind || a is Hudhud.Ask.Shop || a == Hudhud.Ask.BackupStatus
@@ -65,7 +65,7 @@ object HudhudFirstStage {
         // "Aur kal?", "aur Bashir ka?": the second half of a question, whether or not the first is known here.
         if (harmless(read) || w.size <= SHORT && (inTalk || w.first() in AND && HudhudUtterance.marks(w.last()) && w.last() !in GIVES || w.first() in AND && w.size <= FEW)) return null
         val shop = w.any { ofShop(it) }
-        if (!opens) return if (r.offBook >= LINE_SHADE && !shop && r.kind == r.offKind && w.size > 1) shade(r) else null
+        if (!opens) return if (r.offBook >= LINE_SHADE && !shop && r.kind == r.offKind && w.size > 1) shade(r, w) else null
         // "Imran ko maine wo": cut short, a name in it or not. A name with ka/ki/ke behind it and no more is his account asked for.
         if (CUT && !inTalk && r.label == "incomplete.cut" && r.p >= LINE_CUT && w.size > 2 && !shop && !(named && HudhudUtterance.marks(w.last()) && w.last() !in GIVES))
             return Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)
@@ -81,7 +81,7 @@ object HudhudFirstStage {
         val asks = read is Hudhud.Ask.Entry || read is Hudhud.Ask.DidYouMean || read is Hudhud.Ask.SpanLimit
         if (r.offBook < (if (shop || asks) LINE_SHOP else if (guessed) LINE_GUESS else LINE_RULE)) return null
         return when (r.offKind) {
-            Kind.SOCIAL, Kind.ASSISTANT -> shade(r) ?: Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)
+            Kind.SOCIAL, Kind.ASSISTANT -> shade(r, w) ?: Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)
             Kind.OUTSIDE -> Hudhud.Ask.OffTopic(Hudhud.OffTopicWhy.GENERAL)
             // How a thing is done: only its own page is better than the page of the matter he has already.
             Kind.HOWTO -> emptyBook().takeIf { it is Hudhud.Ask.Help || it is Hudhud.Ask.Knowledge }
@@ -92,8 +92,12 @@ object HudhudFirstStage {
     /** Who gave or who was given: a sentence that ends on it has not said what. */
     private val GIVES: Set<String> by lazy { "ko ne nay se کو نے سے को ने से".split(' ').map { VoiceQuestion.normalise(it) }.toSet() }
 
+    /** "Who has a logo" is not "who are you": he is spoken of only where he is spoken to, or named (25 Dec 2026). */
+    private val YOU: Set<String> by lazy { ("you your yourself u name hudhud aap ap tum tu tujhe tumhe tumhein tumhara tumhari tera teri aapka aapki apka apki naam intro taaruf taruf introduce robot insaan machine " +
+        "آپ تم تو تمہارا تمہاری تیرا تیری نام ہدہد تعارف روبوٹ انسان मशीन आप तुम तू तुम्हारा तुम्हारी तेरा तेरी नाम हुदहुद परिचय रोबोट इंसान").split(' ').map { VoiceQuestion.normalise(it) }.toSet() }
+
     /** The line he has for a shade; null when there is none. A shade that is not clear gets the plain "go on, please". */
-    private fun shade(r: HudhudUtterance.Read): Hudhud.Ask? {
+    private fun shade(r: HudhudUtterance.Read, w: List<String>): Hudhud.Ask? {
         val clear = r.offLabel == r.label && r.labelP >= r.p / 2
         fun chat(t: Hudhud.Talk) = Hudhud.Ask.Chat(if (clear) t else Hudhud.Talk.ADDRESS)
         return when (r.offLabel) {
@@ -109,7 +113,7 @@ object HudhudFirstStage {
             "social.greet" -> if (clear) Hudhud.Ask.Hello else chat(Hudhud.Talk.ADDRESS)
             "social.calling" -> chat(Hudhud.Talk.ADDRESS)
             "social.joke", "social.smalltalk", "social.faith" -> chat(Hudhud.Talk.CHAT)
-            "assistant.who" -> if (clear) Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU) else null
+            "assistant.who" -> if (clear && w.any { it in YOU }) Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU) else null
             "assistant.can" -> if (clear) Hudhud.Ask.Abilities else null
             // "Lock hata do", "notification band karo" are the app's own as often as the phone's: only the world outside is told to be outside.
             "outside.world" -> if (r.offBook >= LINE_SHOP) Hudhud.Ask.OffTopic(Hudhud.OffTopicWhy.GENERAL) else null

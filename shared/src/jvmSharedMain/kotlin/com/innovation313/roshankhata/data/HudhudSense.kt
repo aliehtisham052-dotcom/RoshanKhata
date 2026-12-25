@@ -126,9 +126,17 @@ object HudhudSense {
         }
     }
 
-    /** Reads the model now, off the screen's thread (the app warms it up when Home opens). */
+    @Volatile private var warm = false
+
+    /**
+     * Reads the models and the word lists now, off the screen's thread, once: his sheet asks for it as it opens, so the first question is not
+     * the one that waits for them (25 Dec 2026: on the test phone it took more than five seconds, the next ones a moment).
+     */
     fun warmUp() {
+        if (warm) return
+        warm = true
         current()
+        runCatching { Hudhud.understand("kis ka kitna baqaya hai", emptyList(), emptyList()) }
     }
 
     private fun current(): Model? = model ?: synchronized(this) {

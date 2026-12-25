@@ -11,6 +11,7 @@ import com.innovation313.roshankhata.data.MIGRATION_28_29
 import com.innovation313.roshankhata.data.MIGRATION_33_34
 import com.innovation313.roshankhata.data.Schema36
 import com.innovation313.roshankhata.data.Schema38
+import com.innovation313.roshankhata.data.Schema47
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -55,6 +56,8 @@ class StaffMigrationOnDeviceTest {
         // Schema 45 (16 Nov 2026) adds a column to transactions (entryKind) and one to products (otherNames): nothing to
         // these three, so no line of it belongs here (lesson 32 is about columns ON these tables).
         // Schema 46 (17 Nov 2026) adds cashbook.createdBy and sales.heldUid with its index: nothing to these three either.
+        // Schema 47 (24 Dec 2026) gives a worker his commission.
+        for (sql in Schema47.statements.filter { it.startsWith("ALTER TABLE staff") }) migrated.execSQL(sql)
 
         val room = Room.inMemoryDatabaseBuilder(context, KhataDatabase::class.java).build()
         val fresh = room.openHelper.writableDatabase
