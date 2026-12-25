@@ -595,6 +595,8 @@ object HudhudSheet {
             }
             // His voice wakes with the sheet when it is on, so the first answer is not kept waiting for it.
             if (speakAllowed && voiceOn) voice.warmUp()
+            // And his understanding: the first question must not wait while it is read.
+            if (ask == null) host.lifecycleScope.launch(Dispatchers.Default) { com.innovation313.roshankhata.data.HudhudSense.warmUp() }
             // He greets aloud once a day, the first time he is opened just to talk (not for a question already asked).
             val greet = speakAllowed && voiceOn && ask == null && !listenNow && !today && reopen == null && HudhudPrefs.helloDue(ctx)
             if (greet) HudhudPrefs.helloSaid(ctx)

@@ -45,6 +45,20 @@ class HudhudFirstStageTest {
         assertTrue(opens(ask("Rukhsana Baji ka")))
     }
 
+    /** A page of the app asked about is no talk about the assistant himself, and loyalty, shifts and notes keep their answers (25 Dec 2026, the phone's own test). */
+    @Test fun aFeatureAskedAboutIsNotTheAssistant() {
+        for (s in listOf("who has a note", "who has a private note", "who has a logo", "who has a statement", "who has a warranty", "who has a photo"))
+            assertFalse(s, ask(s) == Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU))
+        for (s in listOf("how many loyalty points are there", "where is the shift", "who has a shift", "kis kis ka note hai", "who has a note")) {
+            val with = ask(s)
+            HudhudUtterance.useModel(null as ByteArray?)
+            val without = ask(s)
+            HudhudUtterance.useModel(stage)
+            assertEquals(s, without, with)
+        }
+        assertEquals(Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU), ask("who are you"))
+    }
+
     /** Of the four held-out sets: not one question or entry of the shop loses the reading it has without the stage (188 of them). */
     @Test fun noQuestionOfTheShopLosesItsAnswer() {
         val lost = ArrayList<String>()

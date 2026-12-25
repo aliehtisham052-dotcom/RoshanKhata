@@ -86,7 +86,8 @@ class HudhudWriteAsksTest {
         assertEquals(Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH, spent = true, kind = "bijli"), plain(read("इस महीने बिजली का बिल कितना भरा")))
         assertEquals(Ask.Cashbook(VoiceQuestion.Window.LAST_MONTH), plain(read("bilty kitni lagi pichle mahine")))
         // What is left after the expenses, and the staff's cost, are not the cashbook's.
-        for (s in listOf("Kharcha nikal kar kitna bacha", "Staff ka total kharcha kitna hai")) assertFalse(s, plain(read(s)) is Ask.Cashbook)
+        for (s in listOf("Kharcha nikal kar kitna bacha", "Staff ka total kharcha kitna hai", "kharche nikal ke is mahine kya bacha", "expense minus karke kitna profit bacha",
+            "how much is left after expenses", "خرچہ نکال کر کتنا بچا", "खर्चा निकाल कर कितना बचा")) assertFalse(s, plain(read(s)) is Ask.Cashbook)
     }
 
     @Test fun `a customer named with an amount is still his entry, an expense word beside it or not`() {
