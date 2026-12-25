@@ -71,7 +71,8 @@ internal object HudhudGoldenBook {
     }
 
     suspend fun seed(dao: KhataDao, now: Long): Ids {
-        fun ago(days: Int, hours: Int = 0) = now - days * DAY - hours * HOUR
+        // [order] sets the entries of one day apart, in minutes: in hours it crossed midnight and "75 days" read 76.
+        fun ago(days: Int, order: Int = 0) = now - days * DAY - order * MINUTE
         fun today(minutes: Int) = now - minutes * MINUTE
 
         // ---- the people
