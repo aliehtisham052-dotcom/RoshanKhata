@@ -2,8 +2,8 @@
 mood: CARE
 label: Whom to chase first
 line: By age, as “Dues by age” counts it (0–30, 31–60, 61–90, over 90 days): the oldest band first; in one band, those the Payment Radar calls late first, then the larger amount. Nothing is sent from here.
-row: party=1 | Ali Raza | Rs 17,000 | Oldest unpaid amount has waited 75 days · Often pays late
-row: party=2 | Bashir Ahmad | Rs 3,000 | Oldest unpaid amount has waited 90 days · Often pays late
+row: party=1 | Ali Raza | Rs 17,000 | Oldest unpaid amount has waited 75 days · Often pays late
+row: party=2 | Bashir Ahmad | Rs 3,000 | Oldest unpaid amount has waited 90 days · Often pays late
 open: FollowUpActivity
 money: true
 speech: Whom to chase first. By age, as “Dues by age” counts it (0–30, 31–60, 61–90, over 90 days): the oldest band first; in one band, those the Payment Radar calls late first, then the larger amount. Nothing is sent from here. Ali Raza, Rs 17,000, Oldest unpaid amount has waited 75 days, Often pays late. Bashir Ahmad, Rs 3,000, Oldest unpaid amount has waited 90 days, Often pays late.
@@ -13,12 +13,12 @@ ask: Advise(of=CHASE)
 === Advise(of=NEXT_30)
 mood: CARE
 label: Next 30 days (estimate) · Coming in
-figure: Rs 2,500
-line: Going out: Rs 164,000
-line: Net: −Rs 161,500
-line: Week of <date>: Rs 164,000 more is due to go out than is promised in by then.
+figure: Rs 2,500
+line: Going out: Rs 164,000
+line: Net: −Rs 161,500
+line: Week of <date>: Rs 164,000 more is due to go out than is promised in by then.
 line: Only what has a date is counted: instalment plans, days customers promised to pay, pending cheques and supplier bills with a due date. A promise is not money in hand, so promises already broken are not counted on; late bills are due now.
-row: party=1 | Ali Raza | Rs 2,500 | <date> · Cheque to receive
+row: party=1 | Ali Raza | Rs 2,500 | <date> · Cheque to receive
 open: CashFlowActivity
 money: true
 speech: Next 30 days (estimate), Coming in: Rs 2,500. Going out: Rs 164,000. Net: −Rs 161,500. Week of <date>: Rs 164,000 more is due to go out than is promised in by then. Only what has a date is counted: instalment plans, days customers promised to pay, pending cheques and supplier bills with a due date. A promise is not money in hand, so promises already broken are not counted on; late bills are due now. Ali Raza, Rs 2,500, <date>, Cheque to receive.
@@ -38,9 +38,9 @@ mood: CALM
 label: Share of credit with one customer
 figure: 85%
 line: Ali Raza owes 85% of all the money owed to you.
-line: All the money owed to you: Rs 20,000
-row: party=1 | Ali Raza | Rs 17,000 | 85% of the total
-row: party=2 | Bashir Ahmad | Rs 3,000 | 15% of the total
+line: All the money owed to you: Rs 20,000
+row: party=1 | Ali Raza | Rs 17,000 | 85% of the total
+row: party=2 | Bashir Ahmad | Rs 3,000 | 15% of the total
 open: KhataActivity
 money: true
 speech: Share of credit with one customer: 85%. Ali Raza owes 85% of all the money owed to you. All the money owed to you: Rs 20,000. Ali Raza, Rs 17,000, 85% of the total. Bashir Ahmad, Rs 3,000, 15% of the total.
@@ -51,8 +51,8 @@ ask: Advise(of=CONCENTRATION)
 mood: CALM
 label: Who owes the most
 line: No magic here, I’m afraid, but a reminder often works. These owe you the most:
-row: party=1 | Ali Raza | Rs 17,000 | -
-row: party=2 | Bashir Ahmad | Rs 3,000 | -
+row: party=1 | Ali Raza | Rs 17,000 | -
+row: party=2 | Bashir Ahmad | Rs 3,000 | -
 open: FollowUpActivity
 money: true
 speech: Who owes the most. No magic here, I’m afraid, but a reminder often works. These owe you the most. Ali Raza, Rs 17,000. Bashir Ahmad, Rs 3,000.
@@ -71,14 +71,17 @@ ask: Advise(of=LAPSED)
 === Advise(of=MORE_CREDIT, ids=[1])
 mood: CALM
 label: Ali Raza · More credit
-figure: Rs 17,000
-line: Balance now: Rs 17,000 · You will get
+figure: Rs 17,000
+line: Balance now: Rs 17,000 · You will get
 line: Not enough history yet
 line: Too few repaid amounts yet to say whether they pay late
 line: These are the facts in your book. Whether to give more credit is your decision.
+shown: Balance now: Rs 17,000 · You will get
+shown: Not enough history yet
+folded: 2
 openParty: 1
 money: true
-speech: Ali Raza, More credit: Rs 17,000. Balance now: Rs 17,000, You will get. Not enough history yet. Too few repaid amounts yet to say whether they pay late. These are the facts in your book. Whether to give more credit is your decision.
-speechHidden: Ali Raza, More credit. Not enough history yet. Too few repaid amounts yet to say whether they pay late. These are the facts in your book. Whether to give more credit is your decision. [an amount left out]
+speech: Ali Raza, More credit: Rs 17,000. Balance now: Rs 17,000, You will get. Not enough history yet.
+speechHidden: Ali Raza, More credit. Not enough history yet. [an amount left out]
 ask: Advise(of=MORE_CREDIT, ids=[1])
 

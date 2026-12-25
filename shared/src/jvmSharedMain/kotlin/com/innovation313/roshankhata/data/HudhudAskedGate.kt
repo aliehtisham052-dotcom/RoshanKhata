@@ -47,6 +47,8 @@ internal object HudhudAskedGate {
                 (a is Hudhud.Ask.Deliveries || a is Hudhud.Ask.Activity) && w.any { it in NOBODY }) && w.any { it in LOW_DAY } -> Hudhud.Ask.Chat(Hudhud.Talk.LOW)
             ability(w) -> Hudhud.Ask.Abilities
             othersShop(w) -> Hudhud.Ask.Unknown
+            // "Kal kitni sale hogi": tomorrow's sale is in no book; this month's was told for it.
+            measureOf(a) == Of.SALES && w.any { it in KAL } && w.any { it in WILL } && w.none { it in WAS } -> Hudhud.Ask.Unknown
             // Whether goods will be taken back or come one day is no list of what was.
             (a is Hudhud.Ask.Returns || a is Hudhud.Ask.Deliveries || a is Hudhud.Ask.Counter) && w.any { it in WILL } -> Hudhud.Ask.Unknown
             // The day's account is only for a sentence that asks for it: "aaj dil nahi lag raha" says the day and asks nothing.
@@ -163,6 +165,7 @@ internal object HudhudAskedGate {
     private val NEIGHBOUR by lazy { set("padosi parosi padosan parosan padosiyon parosiyon neighbour neighbor neighbours neighbors neighbour's پڑوسی پڑوسن پڑوسیوں ہمسایہ ہمسائے पड़ोसी पड़ोसन पड़ोस पाडोसी padosan parosan pados paros padosan پڑوس tetangga الجار جاري پاسوان পাশের প্রতিবেশী همسایه") }
 
     private val WILL by lazy { set("legi lega lenge degi dega denge hogi hoga ayegi ayega aayegi aayega will لے گی گا لیگی دے گی ہوگی ہوگا آئے लेगी लेगा देगी देगा होगी होगा आएगी आएगा गी गा گی گے") - set("لے دے آئے") }
+    private val WAS by lazy { set("hui hua hue thi tha ہوئی ہوا تھی تھا हुई हुआ थी था") }
     private val NOBODY by lazy { set("nobody koi کوئی कोई none") }
     private val DAY_ASKED by lazy { set("kya kaisa kaisi kaise kesa kesi how what kitna kitni kitne hisab hisaab summary khulasa report haal batao bata dikhao dikha sunao suna show tell give kaam karna yaad reminder today's todays update khata khaata roznamcha bahi " +
         "کھاتہ کھاتا روزنامچہ بہی खाता रोज़नामचा रोजनामचा बही کیا کیسا کیسی کیسے کتنا کتنی کتنے حساب خلاصہ رپورٹ حال بتاؤ بتا دکھاؤ دکھا سناؤ سنا کام یاد क्या कैसा कैसी कैसे कितना कितनी कितने हिसाब सारांश रिपोर्ट हाल बताओ दिखाओ सुनाओ काम याद ملخص ماذا كيف خلاصه چه چطور " +
@@ -180,6 +183,8 @@ internal object HudhudAskedGate {
         val a = unwrap(read)
         val w = words(said)
         if (w.size !in 2..14) return null
+        // The one word that names the matter ("biaya", "مخارج", "faktur pembelian"), where the reading is of another (BC-3881).
+        HudhudMeantWord.of(said, w, read)?.let { return it }
         fun on(s: Set<String>) = w.any { it in s }
         val goods = HudhudDialogue.goodsOf(a).orEmpty().ifEmpty { (a as? Hudhud.Ask.Rank)?.goods.orEmpty() }
         if (goods.isNotEmpty() && HudhudDialogue.peopleOf(a) == null) {
@@ -204,12 +209,34 @@ internal object HudhudAskedGate {
         // "Kitne mazdoor hain": the staff, never the customers (R8d-08).
         if (a is Hudhud.Ask.Count && a.thing == Hudhud.Thing.CUSTOMERS && on(LABOUR)) return Hudhud.Ask.Count(Hudhud.Thing.STAFF, null)
         // "Kiraya kitna diya", "bijli ka bill kitna aaya" (R8e-11): that kind's own expense, never the whole cashbook.
-        if (a is Hudhud.Ask.Cashbook && !a.spent && on(UTILITY) && on(MANY)) HudhudSmallSums.read("$said kharcha") { false }?.let { return it }
+        if (a is Hudhud.Ask.Cashbook && !a.spent && on(UTILITY) && on(MANY)) (HudhudSmallSums.read("$said kharcha") { false } ?: HudhudSmallSums.read(w.filter { it !in GAVE_IT }.joinToString(" ") + " kharcha") { false })?.let { return it }
         // "Sab se kam bikne wali cheez" (R8e-22): least sold is not low on the shelf, and he has no such list.
         if (a == Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK) && on(SUPER) && on(LITTLE_ONE) && on(SELLING)) return Hudhud.Ask.Unknown
         if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST) && smallest(w)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_LEAST)
         // "Kis kis ne dena bhula diya": those who have not paid, never what the shop owes.
         if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && on(FORGOT) && on(WHICH_ONE)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
+        val days = VoiceQuestion.windowOf(said)
+        // "Kis ki payment late hai" (BC-1128, the owner's word of 24 Dec 2026): those he is to get from, no side asked; a named man keeps his page.
+        // The shop's own side in it (BC-3801, the owner, 24 Dec 2026): what he owes, never who owes him; neither said: asked.
+        if (lateFrom(a)) VoiceQuestion.lateSide(said)?.let { side ->
+            val owes = Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
+            val owed = Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
+            return when (side) {
+                VoiceQuestion.LateSide.SHOP_OWES -> owes
+                VoiceQuestion.LateSide.OWED_TO_SHOP -> owed
+                VoiceQuestion.LateSide.UNCLEAR -> Hudhud.Ask.DidYouMean(listOf(owed, owes), Hudhud.Unsure.SIDE)
+            }
+        }
+        if (lateFrom(a) && VoiceQuestion.whosePaymentLate(said)) return Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
+        // "Kamran ki pichle mahine kitni entries" (BC-3734, R8e-05): counted over the days said, never the whole book's.
+        if (a is Hudhud.Ask.Person && a.facet == Hudhud.Facet.ENTRIES && a.window == null && days != null && days != VoiceQuestion.Window.ALL_TIME) return a.copy(window = days)
+        // "Parson kitna udhaar diya" (BC-3734, R8d-19): the dealings of that day, never all that is to get today.
+        if (a == Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET) && on(CREDIT_SAID) && on(GAVE_IT) && on(MANY) && !on(LEFT)) {
+            VoiceQuestion.datedOf(said)?.let { return Hudhud.Ask.OnDays(Hudhud.DatedOf.ACTIVITY, it) }
+            if (days != null && !days.isLong) return Hudhud.Ask.Activity(days)
+        }
+        // "شام لال نے کتنا دیا" (R8b-14): the evening at the head of a man's name is no part of the day; his account, not today's payment.
+        if (a is Hudhud.Ask.Moved && a.window == VoiceQuestion.Window.TODAY && w[0] in EVENING && w.getOrNull(2) in NAME_ENDS) return Hudhud.Ask.Parties(a.ids)
         val measure = measureOf(a) ?: return seasonOfGoods(a, w)
         fun over(x: VoiceQuestion.Window): Hudhud.Ask = when (measure) {
             Of.SALES -> Hudhud.Ask.Period(Hudhud.Measure.SALES, x)
@@ -220,6 +247,10 @@ internal object HudhudAskedGate {
         if (w.indices.any { i -> w[i] in FIRST_DAY && (w.getOrNull(i + 1) in FROM || w.getOrNull(i + 1) in DATE_WORD && w.getOrNull(i + 2) in FROM) } && on(TILL)) return over(VoiceQuestion.Window.THIS_MONTH)
         if (on(SEASON) && VoiceQuestion.datedOf(said) == null) return Hudhud.Ask.SpanLimit(listOf(VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_MONTH).map { over(it) }, false)
         if (a is Hudhud.Ask.Both) return null
+        // "Is mahine udhaar sale kitni hui": all the sales were told for those on credit. The dealings of the days, as for one day ("aaj udhaar sale").
+        if (measure == Of.SALES && on(CREDIT_SAID) && !on(AND_SAID) && days != null && !days.isLong) return Hudhud.Ask.Activity(days)
+        // "Har hafte kitni sale hoti hai" (BC-3734, R8b-13): what each week brings is no figure he has; the spans he has are offered.
+        if (w.indices.any { w[it] in EACH && w.getOrNull(it + 1) in SPAN_UNIT }) return Hudhud.Ask.SpanLimit(listOf(VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_MONTH).map { over(it) }, false)
         if (on(MORE) || on(LESS)) {
             val at = w.indexOfFirst { it in FROM || it == "than" }
             if (at > 0 && (measure == Of.SALES || measure == Of.PROFIT)) {
@@ -234,6 +265,16 @@ internal object HudhudAskedGate {
             }
         }
         return null
+    }
+
+    /** The readings a question of whose payment is late may have come to by a wrong or an unsure way; never a named one, an entry or a page. */
+    private fun lateFrom(a: Hudhud.Ask): Boolean = when (a) {
+        is Hudhud.Ask.DidYouMean -> a.unsure == Hudhud.Unsure.SIDE && a.options.all { it is Hudhud.Ask.Figure }
+        is Hudhud.Ask.Figure -> a.kind == VoiceQuestion.Kind.NOT_PAID || a.kind == VoiceQuestion.Kind.TO_GET || a.kind == VoiceQuestion.Kind.TO_GIVE || a.kind == VoiceQuestion.Kind.WHO_OWES_MOST
+        is Hudhud.Ask.WhenPays -> a.ids.isEmpty()
+        is Hudhud.Ask.NeedName -> true
+        is Hudhud.Ask.Collected, is Hudhud.Ask.Activity, Hudhud.Ask.Unknown -> true
+        else -> false
     }
 
     private enum class Of { SALES, PROFIT, CASHBOOK, COLLECTED }
@@ -254,6 +295,11 @@ internal object HudhudAskedGate {
     private fun wentOut(w: List<String>): Boolean = w.any { it in SOLD_VERB } || w.zipWithNext().any { (x, y) -> x in SELL_STEM && y in DONE } || w.last() in GONE || w.getOrNull(w.size - 2) in GONE && w.last() in IS
     private fun smallest(w: List<String>): Boolean = w.any { it in LEAST_ONE } || w.any { it in LITTLE_ONE } && w.any { it in SUPER } && w.none { it in MORE }
 
+    private val AND_SAID by lazy { set("aur or and se vs اور سے और से") }
+    private val EVENING by lazy { set("sham shaam شام शाम") }
+    private val NAME_ENDS by lazy { set("ne ko se ka ki ke نے کو سے کا کی کے ने को से का की के") }
+    private val EACH by lazy { set("har every each ہر हर") }
+    private val SPAN_UNIT by lazy { set("din roz hafte hafta mahine mahina saal day week month year دن روز ہفتے ہفتہ مہینے مہینہ سال दिन रोज़ हफ्ते हफ़्ते महीने साल") }
     private val CAME_IN_AR by lazy { set("دخل") }
     private val HOW_MANY_AR by lazy { set("كم") }
     private val TO_HIM by lazy { set("ko usko کو اسکو को उसको") }

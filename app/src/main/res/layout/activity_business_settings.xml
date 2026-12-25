@@ -410,6 +410,12 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTrade"
                         style="@style/ProfileChoiceButton" />
+
+                    <!-- The trades' tools (24 Dec 2026): services, job cards, serials, price lists, sizes, commission. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShopTools"
+                        style="@style/ProfileChoiceButton"
+                        android:text="@string/tools_title" />
                 </LinearLayout>
 
                 <!-- Country (21 Oct 2026): the WhatsApp code, tax name, week and calendar follow it. -->

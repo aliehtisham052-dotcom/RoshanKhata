@@ -209,4 +209,16 @@ class HudhudListenTest {
         assertFalse(HudhudListen.listensAgain(conversing = false, turns = 0, maxTurns = 12, notUnderstood = false))
         assertFalse(HudhudListen.listensAgain(conversing = true, turns = 12, maxTurns = 12, notUnderstood = false))
     }
+
+    @Test fun `a choice of names asked by voice is asked aloud once, and never otherwise (BC-3800)`() {
+        fun ask(choice: Boolean = true, byVoice: Boolean = true, conversing: Boolean = true, guessed: Boolean = false, before: Boolean = false, reader: Boolean = false) =
+            HudhudListen.asksWhichAloud(choice, byVoice, conversing, guessed, before, reader)
+        assertTrue(ask())
+        assertFalse("no choice of names", ask(choice = false))
+        assertFalse("typed or a chip", ask(byVoice = false))
+        assertFalse("voice answers off", ask(conversing = false))
+        assertFalse("after a guess", ask(guessed = true))
+        assertFalse("a second time", ask(before = true))
+        assertFalse("a screen reader is on", ask(reader = true))
+    }
 }

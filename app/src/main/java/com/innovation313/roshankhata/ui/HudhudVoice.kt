@@ -220,9 +220,12 @@ class HudhudVoice(context: Context) {
         if (ready) { then(tts); return }
         waiting += then
         if (tts != null) return
+        // An engine let go while it was still starting answers nobody: its answer made the next one, not started yet, "ready" (R8c-23).
+        val mine = engineTurn
         tts = runCatching {
             engineMaker(app, TextToSpeech.OnInitListener { status ->
                 main.post {
+                    if (mine != engineTurn) return@post
                     ready = status == TextToSpeech.SUCCESS
                     failed = !ready
                     if (ready) runCatching {
@@ -482,13 +485,26 @@ class HudhudVoice(context: Context) {
     private fun chunks(text: String, max: Int): List<String> {
         val out = ArrayList<String>()
         val sb = StringBuilder()
-        for (s in HudhudSpeech.parts(text)) {
+        // A sentence longer than the engine takes is said in pieces, cut at a space; its rest was never said (R8c-24).
+        val parts = HudhudSpeech.parts(text).flatMap { s ->
+            val left = ArrayList<String>()
+            var from = 0
+            while (s.length - from > max) {
+                val cut = s.lastIndexOf(' ', from + max).takeIf { it > from } ?: (from + max)
+                left += s.substring(from, cut)
+                from = cut
+                while (from < s.length && s[from] == ' ') from++
+            }
+            if (from < s.length) left += s.substring(from)
+            left
+        }
+        for (s in parts) {
             if (sb.isNotEmpty() && sb.length + 1 + s.length > max) {
                 out += sb.toString()
                 sb.setLength(0)
             }
             if (sb.isNotEmpty()) sb.append(' ')
-            sb.append(s.take(max))
+            sb.append(s)
         }
         if (sb.isNotEmpty()) out += sb.toString()
         return out.ifEmpty { listOf(text.take(max)) }

@@ -69,6 +69,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
         // The shop, then its book: the backup and its bell notes are this shop's (23 Oct 2026, the review).
         val businessId = com.innovation313.roshankhata.data.Businesses.active(ctx).id
         val dao = KhataDatabase.get(ctx).khataDao()
+        com.innovation313.roshankhata.ui.ZoneNote.followDueDays(ctx) // before a day is counted as due
 
         // Automatic backup last, and as a job of its own (22 Dec 2026, audit D-06): the notices below need no network and
         // take a moment; an upload can take minutes and be cut short by the system. Offline, with it switched off or with

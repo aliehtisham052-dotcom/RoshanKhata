@@ -232,6 +232,7 @@ class AnswerFiguresPurchaseTest : AnswerFigureBase() {
         val b = purchases("purchases-moved")
         val gave = ask(b.dao, Hudhud.Ask.Moved(listOf(b.rashid), VoiceQuestion.Window.THIS_MONTH, got = false))
         assertEquals("4,000.20 in cash and 1,000.05 of goods sent back; his cash bill wrote no khata row", dec("4000.20", "1000.05"), num(gave.figure), 0.0001)
+        assertEquals("money and goods sent back are said apart (R8b-05)", 2, gave.lines.count { "4,000.20" in it || "1,000.05" in it })
         val got = ask(b.dao, Hudhud.Ask.Moved(listOf(b.rashid), VoiceQuestion.Window.THIS_MONTH, got = true))
         assertEquals("the credit bill once (the binned bill's debt went with it)", 10_000.50, num(got.figure), 0.0001)
         // The bank bill: its debt and its payment, each once.

@@ -78,7 +78,7 @@ object HudhudCoordinator {
         // Track A (19 Dec 2026): "no account of that name" is the answer to whether one exists, not a missing record.
         W.hudhud_exists_none, W.hudhud_exists_none_customer,
         // Track E (19 Dec 2026): nobody to remind today, nothing to order, no date to estimate are the answers, not a missing record.
-        W.hudhud_remind_none, W.hudhud_reorder_none, W.hudhud_andaza_none
+        W.hudhud_reorder_none, W.hudhud_andaza_none
     )
 
     /** Words that look like a "none" by their key but are a part of a line, a label or a setting, never a whole answer. */

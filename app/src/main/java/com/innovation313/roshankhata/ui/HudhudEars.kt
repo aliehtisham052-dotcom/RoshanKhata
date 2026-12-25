@@ -638,9 +638,12 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         }
         // Neither ready nor a fault may ever come (BC-791): the microphone is not held for ever with a Stop button on the sheet.
         stopReadyWait()
+        // A recogniser made after he was asked starts while the state is still "listening" from the first one (R8a-21).
+        val again = madeAfterAsk
+        madeAfterAsk = false
         val wait = Runnable {
             readyWait = null
-            if (recognizer === r && HudhudListen.readyWaitOver(state)) {
+            if (recognizer === r && (again || HudhudListen.readyWaitOver(state))) {
                 log.note(now(), HudhudListen.MicNote.NO_READY)
                 drop(r)
                 failed(Trouble.OTHER)
@@ -745,6 +748,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         val request = lastIntent
         val onDevice = onDeviceNow
         val turn = turnId
+        val quiet = heardQuiet
         drop(old)
         freshPending?.let { main.removeCallbacks(it) }
         val go = Runnable go@{
@@ -760,7 +764,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 return@go
             }
             recognizer = r
-            heardQuiet = if (heardSoFar != null) (now() - changedAt).coerceAtLeast(0L) else -1L
+            // The silence really heard is kept from [carry]; the time without a recogniser is no silence of his (R8a-19).
+            heardQuiet = if (heardSoFar == null) -1L else if (quiet >= 0L) quiet else (now() - changedAt).coerceAtLeast(0L)
             rearmAt = now()
             listen(r, request, onDevice, newTurn = false)
             // The turn's watch goes on with the new recogniser at once (the ready wait is only the first session's): one
@@ -891,6 +896,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
      * "type instead" is kept as "only on this phone" and says [Trouble.NOT_OFFLINE_HERE]; a question closed unanswered
      * keeps nothing and says the same. Never a way to hear online without that yes.
      */
+    private var madeAfterAsk = false
+
     private fun askedInstead(): Boolean {
         val activity = context as? Activity ?: return false
         if (ListenChoice.lacking(ListenChoiceStore.mode(context), networkUp(context), canHear(context)) != ListenChoice.Lacking.ASK) return false
@@ -902,6 +909,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 if (mine == askId) {
                     asking = null
                     ListenChoiceStore.set(context, ListenChoice.answered(yesOnline = true))
+                    madeAfterAsk = true
                     begin(appTag)
                 }
             },
@@ -1070,10 +1078,16 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 tag?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) }
             }
+            // A speech service that never answers: told as online only after the same 2 s, and the recogniser is let go (R8a-20).
+            var told = false
             val done = { s: Status ->
-                runCatching { r.destroy() }
-                then(s)
+                if (!told) {
+                    told = true
+                    runCatching { r.destroy() }
+                    then(s)
+                }
             }
+            Handler(Looper.getMainLooper()).postDelayed({ done(Status.ONLINE_ONLY) }, HAS_PACK_WAIT_MS)
             try {
                 r.checkRecognitionSupport(probe, ContextCompat.getMainExecutor(context), object : RecognitionSupportCallback {
                     override fun onSupportResult(support: RecognitionSupport) {

@@ -197,7 +197,7 @@ object RestoreCheck {
             { it.copy(id = 0, partyId = null, uid = null).toString() }, { it.id }),
         // The PIN stands apart: a copy may leave it out, and restoring keeps the owner's own (BookSettings.ACCESS_KEYS).
         Other("staff", { it.allStaffForBackup() }, { it.staff }, { it.uid }, { true }, { nameKey(it.name) },
-            { "${it.name}|${it.phone.orEmpty()}|${it.monthlySalary}|${it.isActive}|${it.role.orEmpty()}" }, { it.id }),
+            { "${it.name}|${it.phone.orEmpty()}|${it.monthlySalary}|${it.isActive}|${it.role.orEmpty()}|${it.commissionPercent ?: 0.0}" }, { it.id }),
         Other("staff_attendance", { it.allAttendanceForBackup() }, { it.attendance }, { it.uid }, { true }, { "${it.day}|${it.status}" }, { "${it.day}|${it.status}" }, { it.id }),
         Other("staff_payments", { it.allStaffPaymentsForBackup() }, { it.staffPayments }, { it.uid }, { !it.isDeleted }, { "${money(it.amount)}|${it.kind}|${it.timestamp}" },
             { "${money(it.amount)}|${it.kind}|${it.timestamp}|${it.note.orEmpty()}" }, { it.id }),

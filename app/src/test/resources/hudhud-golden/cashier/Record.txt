@@ -106,27 +106,33 @@ ask: Record(facet=PLAN, ids=[], window=null)
 === Record(facet=PLAN, ids=[1], window=null)
 mood: CALM
 label: Ali Raza · Plans
-line: Next: <weekday>
+line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Next: <date>
+shown: Started: <date>
+folded: 2
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts.
+speech: Ali Raza, Plans. Next: <date>. Started: <date>
+speechHidden: Ali Raza, Plans. Next: <date>. Started: <date>
 ask: Record(facet=PLAN, ids=[1], window=null)
 
 === Record(facet=PLAN, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Ali Raza · Plans
-line: Next: <weekday>
+line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Next: <date>
+shown: Started: <date>
+folded: 2
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts.
+speech: Ali Raza, Plans. Next: <date>. Started: <date>
+speechHidden: Ali Raza, Plans. Next: <date>. Started: <date>
 ask: Record(facet=PLAN, ids=[1], window=THIS_MONTH)
 
 === Record(facet=PLAN_CLOSED, ids=[], window=null)
@@ -159,10 +165,12 @@ ask: Record(facet=PLAN_CLOSED, ids=[1], window=THIS_MONTH)
 === Record(facet=CHEQUE, ids=[], window=null)
 mood: CALM
 label: Cheques
-line:  has no cheques.
+figure: 1
+line: Cheques you got: 1
+line: Cheques you gave: 0
 open: ChequesActivity
-speech: Cheques. has no cheques.
-speechHidden: Cheques. has no cheques.
+speech: Cheques: 1. Cheques you got: 1. Cheques you gave: 0.
+speechHidden: Cheques: 1. Cheques you got: 1. Cheques you gave: 0.
 ask: Record(facet=CHEQUE, ids=[], window=null)
 
 === Record(facet=CHEQUE, ids=[1], window=null)
@@ -170,10 +178,10 @@ mood: CALM
 label: Ali Raza · Cheques
 figure: 1
 line: Pending: 1
-row: party=1 | Ali Raza | - | 000111 · Test Bank · Due <weekday> · Written <date>
+row: party=1 | Ali Raza | - | 000111 · Test Bank · Due <date> · Written <date>
 open: ChequesActivity
-speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <weekday>, Written <date>
-speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <weekday>, Written <date>
+speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <date>, Written <date>
+speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <date>, Written <date>
 ask: Record(facet=CHEQUE, ids=[1], window=null)
 
 === Record(facet=CHEQUE, ids=[1], window=THIS_MONTH)
@@ -181,9 +189,9 @@ mood: CALM
 label: Ali Raza · Cheques
 figure: 1
 line: Pending: 1
-row: party=1 | Ali Raza | - | 000111 · Test Bank · Due <weekday> · Written <date>
+row: party=1 | Ali Raza | - | 000111 · Test Bank · Due <date> · Written <date>
 open: ChequesActivity
-speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <weekday>, Written <date>
-speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <weekday>, Written <date>
+speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <date>, Written <date>
+speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <date>, Written <date>
 ask: Record(facet=CHEQUE, ids=[1], window=THIS_MONTH)
 

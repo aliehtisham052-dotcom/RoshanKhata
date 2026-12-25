@@ -52,7 +52,15 @@ object HudhudDialogue {
          */
         val toldReadOnly: Boolean = false,
         /** The last thing he told, a detour too (a meaning, a help page): what "explain it more" is about (BC-2680, [HudhudExplain.of]). */
-        val told: Hudhud.Ask? = null
+        val told: Hudhud.Ask? = null,
+        /** The figure of the last answer as its card wrote it (R8a-18): "same answer" is said only when it is the same. In memory only. */
+        val figure: String? = null,
+        /**
+         * The talk part by part (23 Dec 2026, [HudhudTalk]): the one man, the one product, the shop's last question with its days and
+         * the list last shown — each kept until another takes its place, so an entry asked back or a total in between does not
+         * lose the man. Ids and readings only: no word of his.
+         */
+        val frame: HudhudTalk.Frame = HudhudTalk.Frame()
     ) {
         /** The customers or suppliers the talk is about. */
         val person: List<Long>? get() = about?.let { peopleOf(it) }
@@ -93,7 +101,8 @@ object HudhudDialogue {
         // Today's account is offered under a "good morning" (BC-2912): "haan" takes it, as the tap does.
         if (taken is Hudhud.Ask.Chat && taken.talk == Hudhud.Talk.MORNING)
             return State(s.book, s.who, now).copy(pending = Hudhud.Ask.DidYouMean(listOf(Hudhud.Ask.Today)))
-        if (ends(taken)) return State(s.book, s.who, now)
+        // A goodbye only guessed ("... ya bas") does not throw the talk's man away (BC-3001): the guess may be wrong.
+        if (ends(taken)) return State(s.book, s.who, now).let { if (asked is Hudhud.Ask.Guessed) it.copy(about = s.about, frame = s.frame) else it }
         // The reply plan's counts ([State.same], [State.misses]): a detour was answered, so no miss is owed after it.
         if (reverent || detour(taken)) return s.copy(pending = null, same = 0, misses = 0,
             told = if (reverent || taken is Hudhud.Ask.Chat || taken == HudhudExplain.WHAT) s.told else taken)
@@ -108,7 +117,8 @@ object HudhudDialogue {
             last = taken,
             told = taken,
             same = same,
-            misses = misses
+            misses = misses,
+            frame = HudhudTalk.noted(s.frame, taken, guessed = asked is Hudhud.Ask.Guessed)
         )
     }
 
@@ -190,7 +200,9 @@ object HudhudDialogue {
         turn(first, Hudhud.saidBook(names, first, goods), topics, language, Hudhud.saidBook(goods, first, people = names), staff, s)?.let { return first to it }
         val before = before(first, s)
         val (said, ask) = Hudhud.understand(candidates, names, topics, language, goods, before, staff, aliases)
-        return said to (pointedBack(said, ask, names, topics, language, goods, staff, s) ?: ask)
+        val pointed = pointedBack(said, ask, names, topics, language, goods, staff, s) ?: ask
+        // The talk's own parts (BC-3000): the man, the product, the days or the list a sentence with no subject of its own means.
+        return said to (HudhudTalk.settle(said, pointed, s, names, topics, language, goods, staff) ?: pointed)
     }
 
     /**
@@ -198,7 +210,7 @@ object HudhudDialogue {
      * the talk's [State.about], except "us ke baad kya hua", "us se pehle" (BC-953): "after that", "before that" — the talk's man
      * is not carried into it. [first]: the recogniser's first guess.
      */
-    internal fun before(first: String, s: State): Hudhud.Ask? = if (thatTime(words(first))) null else s.about
+    internal fun before(first: String, s: State): Hudhud.Ask? = if (thatTime(words(first))) null else HudhudTalk.carried(s)
 
     /** "Us ke baad", "uske pehle", "اس کے بعد", "उसके बाद": a pronoun of a time, not of a man. */
     private fun thatTime(ws: List<String>): Boolean = ws.indices.any { i ->
@@ -324,10 +336,18 @@ object HudhudDialogue {
         // "Salam" or a "Shukria". A longer yes ("haan ji theek hai") answers his question as "haan" does.
         val heardWords = words(heard)
         if (pending != null && HudhudCourtesy.yes(heardWords)) return yes(pending)
+        // A "yes" with no question of his open (BC-3008): he agrees with what he heard; nothing is asked. Never read as a question.
+        if (pending == null && s.last != null && (alone in YES || HudhudCourtesy.yes(heardWords))) return CANCELLED
         if (HudhudCourtesy.read(heardWords) != null) return null
+        // "Acha", "acha acha", "theek", "hmm" inside a talk (BC-3008): he heard the answer; nothing is asked, least of all of the talk's man.
+        if (pending == null && s.last != null && said.all { it in ACK }) return CANCELLED
         // "Nahi, doosra Ali", "no, the other Ali", "nahi, Ali Hassan", "doosra Ali": only the part corrected changes.
         val last = s.last
+        // A place in the list just shown ("doosre number par kaun"): before "doosra" is read as "the other man" (BC-3005).
+        if (pending == null) HudhudTalk.pointedInList(heard, s, names, topics, language, goods, staff)?.let { return it }
         if (last != null) {
+            // "Nahi 3500" after an entry (BC-3007): the same entry with that sum — still only a form, and still asking whose if it did.
+            amountCorrected(said, last)?.let { return it }
             corrected(said, last, names, topics, language, goods, staff, s) { side }?.let { return it }
         }
         // A name, or a product, given to the question he asked back: "Ali Raza" after "whose number?".
@@ -516,8 +536,12 @@ object HudhudDialogue {
     ): Hudhud.Ask? {
         var i = 0
         while (i < said.size && said[i] in NO_FRONT) i++
-        val marked = i > 0
-        val rest = said.drop(i)
+        // "Tahir nahi Zahid", "oho Tahir nahi, Zahid ne" (BC-3007): the "no" stands between the wrong name and the right one.
+        val mid = if (i > 0) -1 else said.indexOfFirst { it in NO_FRONT }
+        val swapped = mid > 0 && mid < said.size - 1 && said.take(mid).filter { it !in MENDING }.let { it.isNotEmpty() && onlyName(it, names, language) } &&
+            onlyName(said.drop(mid + 1), names, language)
+        val marked = i > 0 || swapped
+        val rest = if (swapped) said.drop(mid + 1) else said.drop(i)
         if (rest.isEmpty()) return null
         val other = rest.any { it in OTHER }
         if (!marked && !other) return null
@@ -550,10 +574,36 @@ object HudhudDialogue {
         if (things != null && inner is Hudhud.Ask.Goods && inner.facet == Hudhud.GoodsFacet.OVERVIEW && inner.window == null) {
             return withGoods(last, inner.ids)
         }
+        // After an entry that asked "which customer?": the man now NAMED is its man (a name said, never a pronoun), by [retarget]'s rules.
+        if (last is Hudhud.Ask.Entry && people == null && onlyName(rest, names, language)) {
+            peopleOf(inner)?.let { ids -> return retarget(last, ids, rest.filter { it !in LINKS && it !in ONE_WORDS && it !in EN_CASE }, side()) }
+        }
+        // A name alone after the "no", where the question before had no man in it: that man, as his name alone would be read.
+        if (people == null && things == null && onlyName(rest, names, language) && peopleOf(inner) != null && !writes(read)) return read
         // Anything else after a "no" is not taken as a correction — the "no" may be the sentence's own ("nahi bika maal" is the dead
         // stock); the whole sentence is read on its own, carried on from the talk ("nahi, pichle mahine" is the same figure over it).
         return null
     }
+
+    /** [last], an entry, with the one sum said after a "no" ("nahi 3500", "no, 3,500 rupay"); null: not such a sentence. */
+    private fun amountCorrected(said: List<String>, last: Hudhud.Ask): Hudhud.Ask? {
+        val e = last as? Hudhud.Ask.Entry ?: return null
+        if (said.size < 2 || (said.first() !in NO_FRONT && said.first() !in MENDING)) return null
+        val rest = said.dropWhile { it in NO_FRONT || it in MENDING }.filter { it !in MONEY_WORDS }
+        val sum = rest.singleOrNull()?.let { Digits.toLatin(it).replace(",", "").replace("٬", "").toDoubleOrNull() } ?: return null
+        return if (sum > 0.0 && !Money.same(sum, e.amount)) e.copy(amount = sum) else null
+    }
+
+    /** Words in front of a thing said again, right this time: "wait 4500", "sorry, 4500", "arey Tahir nahi Zahid". */
+    private val MENDING = set("wait", "sorry", "oops", "oh", "oho", "ohho", "ho", "arey", "are", "arre", "balke", "bulke", "matlab", "i", "mean",
+        "اوہو", "اوہ", "ارے", "بلکہ", "مطلب", "معاف", "अरे", "ओहो", "ओह", "बल्कि", "मतलब", "सॉरी")
+
+    /** Words of money beside a sum. */
+    private val MONEY_WORDS = set("rs", "rupay", "rupaye", "rupees", "rupee", "rupe", "روپے", "روپیہ", "रुपये", "रुपए", "the", "tha", "تھے", "थे")
+
+    /** He heard the answer: words that ask nothing. */
+    private val ACK = set("acha", "achha", "accha", "achcha", "hmm", "hm", "hmmm", "oh", "ok", "okay", "theek", "thik", "sahi", "chalo", "chal",
+        "samajh", "gaya", "samjha", "i", "see", "alright", "fine", "got", "it", "اچھا", "ٹھیک", "صحیح", "چلو", "سمجھ", "گیا", "अच्छा", "ठीक", "सही", "चलो", "समझ", "गया")
 
     /**
      * A name or a product given in answer to the question he asked back: "Ali Raza" after "whose number?" is Ali Raza's number;
@@ -569,6 +619,8 @@ object HudhudDialogue {
                 ?.let { Hudhud.Ask.Goods(it.ids, p.facet) }
         }
         val said = words(heard).filter { it !in FILLERS }
+        // One word of the man's name in the owner's own script ("बट वाला" among the Imrans): only among the men offered.
+        peopleOf(p)?.takeIf { it.size > 1 }?.let { men -> HudhudTalk.amongOffered(said, men, names)?.let { return withPeople(p, listOf(it)) } }
         if (!onlyName(said, names, language)) return null
         // "Rashid Ahmad wala" (Marhala 6): the little words around the name read the fragment as his details, not him; the name alone
         // finds him as the choice's own rows do.
@@ -732,7 +784,7 @@ object HudhudDialogue {
 
     /** Words around a dialogue turn that change nothing: "ji", "please", "bhai", his own name. */
     private val FILLERS = set(
-        "ji", "jee", "please", "plz", "bhai", "yaar", "hudhud", "sir", "janab", "to", "na",
+        "ji", "jee", "please", "plz", "bhai", "yaar", "hudhud", "sir", "janab", "to", "na", "sirf", "only", "just", "صرف", "सिर्फ", "सिर्फ़",
         "جی", "بھائی", "ہدہد", "یار", "जी", "भाई", "हुदहुद", "ভাই", "জি", "يا", "لطفا", "لطفاً", "tolong", "dong", "deh", "pak"
     )
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -45,6 +46,7 @@ import com.innovation313.roshankhata.data.totals
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.dot
 import com.innovation313.roshankhata.ui.NameSearch
 import com.innovation313.roshankhata.ui.wideDot
 import com.innovation313.roshankhata.words.W
@@ -234,6 +236,7 @@ fun InvoiceForm(
                 Column(Modifier.weight(1f)) {
                     Text(l.itemName, color = c.ink, fontWeight = FontWeight.Bold)
                     Text(if (prices) word(W.bill_item_figures, Format.isolate(Format.qty(l.quantity, l.unit)), Format.moneyLtr(l.rate), Format.moneyLtr(l.lineTotal)) else Format.qty(l.quantity, l.unit), color = c.inkSoft, fontSize = 12.sp)
+                    l.batchNumber?.takeIf { it.isNotBlank() }?.let { Text(word(W.batch_label, Format.isolate(it)), color = c.inkSoft, fontSize = 12.sp) }
                 }
                 FluentButton(word(W.edit), { if (lineBusy) problem = needLine else correcting = i }, kind = ButtonKind.SUBTLE, enabled = correcting == null)
                 FluentButton(word(W.delete), { lines = lines.filterIndexed { j, _ -> j != i } }, kind = ButtonKind.DANGER, enabled = correcting == null)
@@ -425,10 +428,18 @@ private fun InvoiceLineForm(
     var qty by rememberSaveable { mutableStateOf(existing?.quantity?.let { Calc.trim(it) } ?: "1") }
     var unit by rememberSaveable { mutableStateOf(com.innovation313.roshankhata.data.UnitWords.label(existing?.unit)) }
     var rate by rememberSaveable { mutableStateOf(existing?.rate?.let { Calc.trim(it) }.orEmpty()) }
+    // Optional: printed under the name only when written. The batches in stock of the product named are offered, never forced.
+    var batch by rememberSaveable { mutableStateOf(existing?.batchNumber.orEmpty()) }
+    val inStock by androidx.compose.runtime.produceState(emptyList<String>(), name, products) {
+        value = emptyList()
+        val p = products?.product(name) ?: return@produceState
+        kotlinx.coroutines.delay(300)
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { products.batchesOf(p) }.getOrDefault(emptyList()) }
+    }
     // Why a line is not added (W2-21: the button was grey with no reason).
     var problem by remember { mutableStateOf<String?>(null) }
     // A line typed but not added yet: the invoice's Save waits for it (25 Oct 2026, the audit).
-    val busy = existing == null && (name.isNotBlank() || rate.isNotBlank())
+    val busy = existing == null && (name.isNotBlank() || rate.isNotBlank() || batch.isNotBlank())
     androidx.compose.runtime.LaunchedEffect(busy) { onBusy(busy) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         // The shop's products as the name is typed (the phone's SmartSuggest). A pick fills the name, and the
@@ -441,6 +452,12 @@ private fun InvoiceLineForm(
         Outlined(unit, { unit = it }, label = { Text(LocalTrade.current.unitHint()) }, singleLine = true, modifier = Modifier.weight(1f))
         // A challan's line has no rate box (prices are not printed); its rate is kept as 0.
         if (prices) Outlined(rate, { rate = it; problem = null }, label = { Text(word(W.invoice_item_rate_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Outlined(batch, { batch = it.take(40) }, label = { Text(word(W.batch_number_hint)) }, singleLine = true, modifier = Modifier.weight(2f))
+        Row(Modifier.weight(3f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (b in inStock) FluentPill(b, b == batch.trim()) { batch = b }
+        }
     }
     val q = Calc.evalAmount(qty)
     val r = if (prices) Calc.evalPad(rate) else 0.0
@@ -459,9 +476,9 @@ private fun InvoiceLineForm(
                 else -> {
                     val itsUnit = com.innovation313.roshankhata.data.UnitWords.canonical(unit)
                     // A challan's line keeps the rate it was saved with: the form has no box for it.
-                    onAdd(existing?.copy(itemName = name.trim(), quantity = q, unit = itsUnit, rate = if (prices) r else existing.rate)
-                        ?: InvoiceItem(invoiceId = 0, itemName = name.trim(), quantity = q, unit = itsUnit, rate = r))
-                    name = ""; qty = "1"; unit = ""; rate = ""
+                    onAdd(existing?.copy(itemName = name.trim(), quantity = q, unit = itsUnit, rate = if (prices) r else existing.rate, batchNumber = batch.trim().ifEmpty { null })
+                        ?: InvoiceItem(invoiceId = 0, itemName = name.trim(), quantity = q, unit = itsUnit, rate = r, batchNumber = batch.trim().ifEmpty { null }))
+                    name = ""; qty = "1"; unit = ""; rate = ""; batch = ""
                 }
             }
         }
@@ -584,7 +601,11 @@ class InvoicePrint(
         g.font = Font(PrintFonts.family, Font.PLAIN, 10)
         val qty = Format.qty(it.quantity, it.unit)
         // The name in the room its quantity leaves: a long one ran into the figures.
-        g.text(fitted(g, it.itemName, xQty - PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(qty)) - 12 - margin), margin, y)
+        val room = xQty - PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(qty)) - 12 - margin
+        // Its batch, when one was written, after the name; the name is what gives way.
+        val batch = it.batchNumber?.takeIf { b -> b.isNotBlank() }?.let { b -> words.text(W.batch_label, Format.isolate(b)) }
+        val taken = if (batch == null) 0.0 else PrintFonts.width(g, "x" dot batch)
+        g.text(fitted(g, it.itemName, room - taken) dot batch, margin, y)
         g.text(qty, xQty, y, end = true)
         if (prices) {
             g.text(Format.money(it.rate), xRate, y, end = true)

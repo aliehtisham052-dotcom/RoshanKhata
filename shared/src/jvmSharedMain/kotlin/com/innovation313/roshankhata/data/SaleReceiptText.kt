@@ -20,8 +20,9 @@ object SaleReceiptText {
         val lines = ArrayList<SaleItem>()
         for (it in s.items) {
             val last = lines.lastOrNull()
-            if (last != null && last.productId == it.productId && last.itemName == it.itemName && last.unit == it.unit && last.rate == it.rate)
-                lines[lines.size - 1] = last.copy(quantity = last.quantity + it.quantity, discount = last.discount + it.discount)
+            if (last != null && last.productId == it.productId && last.itemName == it.itemName && last.unit == it.unit && last.rate == it.rate && last.warrantyTill == it.warrantyTill)
+                lines[lines.size - 1] = last.copy(quantity = last.quantity + it.quantity, discount = last.discount + it.discount,
+                    serials = Serials.kept(listOfNotNull(last.serials, it.serials).joinToString("\n")))
             else lines.add(it)
         }
         for (i in lines) {
@@ -29,6 +30,7 @@ object SaleReceiptText {
             b.append("  ").append(Calc.trim(i.quantity)).append(com.innovation313.roshankhata.data.UnitWords.label(i.unit).let { u -> if (u.isEmpty()) "" else " $u" }).append(" × ").append(Format.ltr(Format.money(i.rate)))
             if (i.discount > 0.0) b.append("  −").append(Format.ltr(Format.money(i.discount)))
             b.append("  =  ").append(Format.ltr(Format.money(i.lineTotal))).append('\n')
+            for (l in SerialWords.lines(words, i)) b.append("  ").append(l).append('\n')
         }
         b.append('\n')
         // The discount line is the discount alone: points spent are a discount in the ticket's sum, and the loyalty

@@ -1052,7 +1052,7 @@ object InvoicePdfExport {
         val mSub = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f }
         val mTerms = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = InvoiceFonts.ibmPlexMono(context); textSize = 8f }
         val mWords = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = InvoiceFonts.ibmPlexMono(context); textSize = 9f }
-        estimatedH += items.sumOf { InvoiceTemplateKit.wrapLines(it.itemName, mBold, roll, 2).size.coerceAtLeast(1) * 11 + 15 }
+        estimatedH += items.sumOf { InvoiceTemplateKit.wrapLines(it.itemName, mBold, roll, 2).size.coerceAtLeast(1) * 11 + 15 + (if (it.batchNumber.isNullOrBlank()) 0 else 11) }
         estimatedH += BusinessProfile.businessAddress(context)?.let { (InvoiceTemplateKit.wrapLines(it, mSub, roll, 3).size - 1).coerceAtLeast(0) * 10f } ?: 0f
         if (prices) estimatedH += InvoiceTemplateKit.wrapLines(NumberWords.amountInWords(context, totals.grandTotal), mWords, roll, 12).size * 12f
         if (rollStamp(context)) estimatedH += 50f
@@ -1191,6 +1191,10 @@ object InvoicePdfExport {
             InvoiceTemplateKit.wrapLines(item.itemName, monoBold, pageW - 2 * pad, 2).forEachIndexed { i, line ->
                 if (i > 0) y += 11f
                 PdfRtl.drawText(c, line, pad, y, monoBold)
+            }
+            item.batchNumber?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                y += 11f
+                InvoiceTemplateKit.drawFit(c, context.getString(R.string.batch_label, it), pad, y, monoGrey, roll)
             }
             y += 11f
             if (prices) {

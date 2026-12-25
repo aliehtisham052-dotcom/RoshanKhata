@@ -2,9 +2,9 @@
 mood: CALM
 label: Returns · Today
 figure: 1
-line: Worth of goods returned: Rs 50
-line: Refunded: Rs 50
-row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+line: Worth of goods returned: Rs 50
+line: Refunded: Rs 50
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Returns, Today: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
 speechHidden: Returns, Today: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
@@ -14,9 +14,9 @@ ask: Returns(window=null)
 mood: CALM
 label: Returns · Today
 figure: 1
-line: Worth of goods returned: Rs 50
-line: Refunded: Rs 50
-row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+line: Worth of goods returned: Rs 50
+line: Refunded: Rs 50
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Returns, Today: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
 speechHidden: Returns, Today: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
@@ -35,9 +35,9 @@ ask: Returns(window=YESTERDAY)
 mood: CALM
 label: Returns · This week
 figure: 1
-line: Worth of goods returned: Rs 50
-line: Refunded: Rs 50
-row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+line: Worth of goods returned: Rs 50
+line: Refunded: Rs 50
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Returns, This week: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
 speechHidden: Returns, This week: 1. Walk-in customer, R-000001, Today <time> [an amount left out]
@@ -56,9 +56,9 @@ ask: Returns(window=LAST_WEEK)
 mood: CALM
 label: Returns · This month
 figure: 1
-line: Worth of goods returned: Rs 50
-line: Refunded: Rs 50
-row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
+line: Worth of goods returned: Rs 50
+line: Refunded: Rs 50
+row: party=0 | Walk-in customer | Rs 50 | R-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Returns, This month: 1. Worth of goods returned: Rs 50. Refunded: Rs 50. Walk-in customer, Rs 50, R-000001, Today <time>
 speechHidden: Returns, This month: 1. Walk-in customer, R-000001, Today <time> [an amount left out]

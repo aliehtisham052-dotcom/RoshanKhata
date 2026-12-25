@@ -58,9 +58,14 @@ object HudhudExplain {
     fun asked(heard: String): Boolean {
         val w = words(heard)
         if (w.isEmpty() || w.size > 14) return false
+        // "Dukan ka hisab tafseel se batao" (R8a-16): the shop's account is asked, not the last answer again.
+        if (w.any { it in SHOP_SAID } && w.any { it in ACCOUNT_SAID }) return false
         val core = w.any { it in CORE } || SIMPLER.any { run -> has(w, run) }
         return core && w.all { it in CORE || it in BESIDE }
     }
+
+    private val SHOP_SAID: Set<String> by lazy { set("dukan dukaan karobar karobaar business دکان کاروبار दुकान कारोबार") }
+    private val ACCOUNT_SAID: Set<String> by lazy { set("hisab hisaab khata khaata account حساب کھاتہ हिसाब खाता") }
 
     /** "In simple words", "in business language", "asaan lafzon mein": a manner that asks the same, with no word of explaining. */
     private val SIMPLER: List<List<String>> by lazy { listOf(
@@ -170,10 +175,13 @@ object HudhudExplain {
         val phone = w.any { it in DEVICE }
         val lost = w.any { it in LOST }
         if (!book || w.any { it in SEEN } && !lost) return null
+        // "Can the thief see my data" (R8a-17): who can open the book on a lost phone is the lock's page, not the backup's.
+        if (phone && lost && w.any { it in SEEN && it !in ANYONE } && w.none { it in BACK }) return "faq_lock"
         if (phone && (lost || w.any { it in CHANGED })) return if (w.any { it in BACK } || !lost) "faq_restore" else "faq_backup"
         return if (w.any { it in SAVED } && w.any { it in DATA }) "faq_backup" else null
     }
 
+    private val ANYONE: Set<String> by lazy { set("kisi someone anyone koi کوئی कोई") }
     private val DATA: Set<String> by lazy { set("data deta ڈیٹا डेटा डाटा") }
 
     // ------------------------------------------------------------------------------------------ a product said letter by letter

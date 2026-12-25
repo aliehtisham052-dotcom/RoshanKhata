@@ -1,19 +1,23 @@
 === Both(first=Figure(kind=TO_GET), second=Count(thing=CUSTOMERS, window=null))
 mood: CALM
-line: Total I have to get: Rs 20,000
+line: Total I have to get: Rs 20,000
 line: Customers: 2
 line: You will get: 2
 line: Settled: 0
 line: Paid ahead: 0
+shown: Total I have to get: Rs 20,000
+shown: Customers: 2
+shown: You will get: 2
+folded: 2
 open: KhataActivity
-speech: Total I have to get: Rs 20,000. Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
-speechHidden: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0. [an amount left out]
+speech: Total I have to get: Rs 20,000. Customers: 2. You will get: 2.
+speechHidden: Customers: 2. You will get: 2. [an amount left out]
 ask: Both(first=Figure(kind=TO_GET), second=Count(thing=CUSTOMERS, window=null))
 
 === Both(first=Figure(kind=SALES_TODAY), second=Drawer)
 mood: CALM
-line: Today's sale: Rs 13,200
-line: Should be in drawer: −Rs 90,850
+line: Today's sale: Rs 13,200
+line: Should be in drawer: −Rs 90,850
 line: Since the last count, <date>, <time>
 open: InsightsActivity
 speech: Today's sale: Rs 13,200. Should be in drawer: −Rs 90,850. Since the last count, <date>, <time>
@@ -22,9 +26,9 @@ ask: Both(first=Figure(kind=SALES_TODAY), second=Drawer)
 
 === Both(first=Period(measure=SALES, window=TODAY), second=Both(first=Period(measure=SALES, window=YESTERDAY), second=Period(measure=SALES, window=THIS_WEEK)))
 mood: CALM
-line: Today's sale: Rs 13,200
+line: Today's sale: Rs 13,200
 line: Yesterday's sale: Nothing was sold in these days.
-line: This week's sale: Rs 13,200
+line: This week's sale: Rs 13,200
 open: SalesReportActivity
 openExtras: sales_report_period=TODAY
 speech: Today's sale: Rs 13,200. Yesterday's sale: Nothing was sold in these days. This week's sale: Rs 13,200.

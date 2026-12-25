@@ -123,8 +123,6 @@ object HudhudCounter {
         "बिल", "टिकट", "पर्ची", "रसीद", "বিল", "টিকিট", "রসিদ", "struk", "nota", "bon", "tiket"
     )
 
-    private val SALE_STRONG = listOf("counter sale", "counter sales", "counter bill", "counter bills", "pos", "کاؤنٹر سیل", "काउंटर सेल")
-
     private val COUNTER_CTX = listOf(
         "counter", "counters", "pos", "till", "cash counter", "cashier",
         "کاؤنٹر", "کاونٹر", "کانٹر", "ڪائونٽر", "کائونٹر", "الكاونتر", "كاونتر", "الكاشير", "كاشير", "کانتر", "پیشخوان", "صندوق فروش",
@@ -171,8 +169,6 @@ object HudhudCounter {
         "कितना", "कितनी", "कितने", "कुल", "টোটাল", "কত", "কতগুলো", "মোট", "berapa", "total", "jumlah"
     )
 
-    private val HOW_MANY_ONLY = listOf("kitne", "kitni", "how many", "کتنے", "کتنی", "كم عدد", "چند", "कितने", "কতগুলো", "berapa banyak")
-
     private val BIG_SIZE = listOf(
         "sab se bada", "sab se bara", "sab se badi", "sab se bari", "sab se bade", "sab se barah", "sab se uncha", "sabse bada", "sabse bara",
         "sabse badi", "sabse bari", "biggest", "largest", "highest", "maximum", "max", "greatest", "top", "bigger", "big", "large", "bada", "bara", "badi",
@@ -185,15 +181,6 @@ object HudhudCounter {
         "সবচেয়ে বড়", "সর্বোচ্চ", "সবচেয়ে বেশি", "সবচেয়ে বড়", "বড়", "সবথেকে বড়",
         "terbesar", "tertinggi", "paling besar", "paling tinggi", "maksimum", "besar"
     )
-
-    /** "The most": for the bills a size is not enough ("sab se zyada bill" can be most of them, by whom). */
-    private val BIG_ALL = listOf(
-        "sab se zyada", "sab se ziada", "sab se ziyada", "sabse zyada", "most", "highest",
-        "سب سے زیادہ", "سڀ کان گهڻو", "سڀ کان وڌيڪ", "أكثر", "اكثر", "الأكثر", "بیشتر",
-        "सबसे ज्यादा", "सबसे ज़्यादा", "सबसे अधिक", "সবচেয়ে বেশি", "paling banyak"
-    )
-
-    private val BIG_ANY: List<String> by lazy { BIG_SIZE + BIG_ALL }
 
     private val DISCOUNT = listOf(
         "discount", "discounts", "discounted", "rebate", "riayat", "riyayat", "chhoot", "chhut", "choot", "kam kiya", "kam keya", "rate kam", "off", "diskaunt",
@@ -403,11 +390,6 @@ object HudhudCounter {
         "গণনা", "গুনেছি", "গুনেছে", "hitung", "dihitung", "hitungan", "penghitungan", "hitungan kas"
     )
 
-    private val CLOSE_WORDS = listOf(
-        "close", "closed", "closing", "band", "band kiya", "band kiye", "band kia", "din band", "end of day", "eod",
-        "بند", "بند کیا", "بند کی", "بند ڪيو", "إغلاق", "اغلاق", "أغلق", "اغلق", "بستن", "بستم", "बंद", "बंद किया", "বন্ধ", "শেষ", "tutup", "ditutup", "penutupan"
-    )
-
     private val CLOSE_THE_DAY = listOf(
         "din band", "din bandh", "day close", "close the day", "close day", "closing the day", "end of day", "eod", "z report", "z-report",
         "دن بند", "ڏينهن بند", "اغلاق اليوم", "إغلاق اليوم", "بستن روز", "दिन बंद", "দিন বন্ধ", "tutup hari", "tutup buku"
@@ -445,8 +427,6 @@ object HudhudCounter {
         "لکھا", "لکھے", "لکھی", "لکھا گیا", "لکھے گئے", "نکالا", "پھینکا", "ڪڍيو", "اڇليو", "شطب", "شُطب", "أُتلف", "حذف", "लिखा", "लिखे", "लिखा गया", "निकाला", "फेंका",
         "লেখা", "লেখা হয়েছে", "ফেলা", "ফেলে", "dicatat", "dibuang", "dihapus", "ditulis"
     )
-
-    private val TICKET_ONLY = listOf("bill", "bills", "ticket", "receipt", "بل", "ٹکٹ", "فاتورة", "बिल", "বিল", "struk")
 
     // ------------------------------------------------------------------------------------- groupings (plain data, tested here)
 

@@ -1,22 +1,24 @@
 === Goods(ids=[1], facet=OVERVIEW, window=null)
 mood: CALM
 label: Urea
-line: Cash price: Rs 4,000 / bag
-line: Credit price: Rs 4,200 / bag
+line: Cash price: Rs 4,000 / bag
+line: Credit price: Rs 4,200 / bag
 line: In stock: 47 bags
-line: Last came in: Tariq Butt · <date> · Rs 3,500
+line: Last came in: Tariq Butt · <date> · Rs 3,500 / bag
+shown: Cash price: Rs 4,000 / bag
+shown: Credit price: Rs 4,200 / bag
+folded: 2
 open: ProductsActivity
 money: true
-speech: Urea. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag. In stock: 47 bags. Last came in: Tariq Butt, <date>, Rs 3,500.
-speechHidden: Urea. In stock: 47 bags. [an amount left out]
+speech: Urea. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag.
 ask: Goods(ids=[1], facet=OVERVIEW, window=null)
 
 === Goods(ids=[1], facet=PRICE, window=null)
 mood: CALM
 label: Urea
-figure: Rs 4,000 / bag
-line: Cash price: Rs 4,000 / bag
-line: Credit price: Rs 4,200 / bag
+figure: Rs 4,000 / bag
+line: Cash price: Rs 4,000 / bag
+line: Credit price: Rs 4,200 / bag
 open: ProductsActivity
 money: true
 speech: Urea: Rs 4,000 / bag. Cash price: Rs 4,000 / bag. Credit price: Rs 4,200 / bag.
@@ -35,23 +37,23 @@ ask: Goods(ids=[1], facet=STOCK, window=null)
 === Goods(ids=[1], facet=COST, window=null)
 mood: CALM
 label: Urea
-figure: Rs 3,500 / bag
+figure: Rs 3,500 / bag
 line: Cost price
-line: Last came in: Tariq Butt · <date> · Rs 3,500
+line: Last came in: Tariq Butt · <date> · Rs 3,500 / bag
 open: SupplierRatesActivity
 money: true
-speech: Urea: Rs 3,500 / bag. Cost price. Last came in: Tariq Butt, <date>, Rs 3,500.
+speech: Urea: Rs 3,500 / bag. Cost price. Last came in: Tariq Butt, <date>, Rs 3,500 / bag.
 speechHidden: Urea. Cost price. [an amount left out]
 ask: Goods(ids=[1], facet=COST, window=null)
 
 === Goods(ids=[1], facet=SUPPLIERS, window=null)
 mood: CALM
 label: Urea
-line: Cheapest: Tariq Butt · Rs 3,500
-row: party=3 | Tariq Butt | Rs 3,500 | <date>
+line: Cheapest: Tariq Butt · Rs 3,500 / bag
+row: party=3 | Tariq Butt | Rs 3,500 / bag | <date>
 open: SupplierRatesActivity
 money: true
-speech: Urea. Cheapest: Tariq Butt, Rs 3,500. Tariq Butt, Rs 3,500, <date>.
+speech: Urea. Cheapest: Tariq Butt, Rs 3,500 / bag. Tariq Butt, Rs 3,500 / bag, <date>.
 speechHidden: Urea. Tariq Butt, <date>. [an amount left out]
 ask: Goods(ids=[1], facet=SUPPLIERS, window=null)
 
@@ -60,10 +62,10 @@ mood: CALM
 label: Urea
 figure: <date>
 line: Last came in
-line: Tariq Butt · Rs 3,500
-row: party=3 | Tariq Butt | Rs 3,500 | <date>
+line: Tariq Butt · Rs 3,500 / bag
+row: party=3 | Tariq Butt | Rs 3,500 / bag | <date>
 open: BillsActivity
-speech: Urea: <date>. Last came in. Tariq Butt, Rs 3,500. Tariq Butt, Rs 3,500, <date>.
+speech: Urea: <date>. Last came in. Tariq Butt, Rs 3,500 / bag. Tariq Butt, Rs 3,500 / bag, <date>.
 speechHidden: Urea: <date>. Last came in. Tariq Butt, <date>. [an amount left out]
 ask: Goods(ids=[1], facet=LAST_IN, window=null)
 
@@ -72,8 +74,8 @@ mood: CALM
 label: Urea
 figure: 2
 line: Customers
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
-row: party=1 | Ali Raza | Rs 17,000 | You will get
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=1 | Ali Raza | Rs 17,000 | You will get
 open: ProductCustomersActivity
 openExtras: productId=1, productName=Urea
 speech: Urea: 2. Customers. Bashir Ahmad, Rs 3,000, You will get. Ali Raza, Rs 17,000, You will get.
@@ -178,12 +180,15 @@ line: Urea season scheme
 line: Company: Green Field Co.
 line: <date> – <date>
 line: Targets and rewards
-line: 50 bags → Rs 5,000
+line: 50 bags → Rs 5,000
 line: Bought so far: 0 bags
+shown: Urea season scheme
+shown: Company: Green Field Co.
+folded: 4
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
-speech: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bags, then Rs 5,000. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>.
-speechHidden: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bags. Urea season scheme, Running, <date> – <date>. [an amount left out]
+speech: Urea: 1. Urea season scheme. Company: Green Field Co. Urea season scheme, Running, <date> – <date>.
+speechHidden: Urea: 1. Urea season scheme. Company: Green Field Co. Urea season scheme, Running, <date> – <date>.
 ask: Goods(ids=[1], facet=SCHEME, window=null)
 
 === Goods(ids=[1], facet=SOLD, window=TODAY)
@@ -221,7 +226,7 @@ mood: CALM
 label: Urea · Today
 figure: 1
 line: Customers
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
 open: ProductCustomersActivity
 openExtras: fromMillis=<millis>, productId=1, productName=Urea, toMillis=<millis>
 speech: Urea, Today: 1. Customers. Bashir Ahmad, Rs 3,000, You will get.
@@ -233,7 +238,7 @@ mood: CALM
 label: Urea · This month
 figure: 1
 line: Customers
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
 open: ProductCustomersActivity
 openExtras: fromMillis=<millis>, productId=1, productName=Urea, toMillis=<millis>
 speech: Urea, This month: 1. Customers. Bashir Ahmad, Rs 3,000, You will get.
@@ -245,8 +250,8 @@ mood: CALM
 label: Urea · Last 6 months
 figure: 2
 line: Customers
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
-row: party=1 | Ali Raza | Rs 17,000 | You will get
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=1 | Ali Raza | Rs 17,000 | You will get
 open: ProductCustomersActivity
 openExtras: fromMillis=<millis>, productId=1, productName=Urea, toMillis=<millis>
 speech: Urea, Last 6 months: 2. Customers. Bashir Ahmad, Rs 3,000, You will get. Ali Raza, Rs 17,000, You will get.
@@ -289,20 +294,20 @@ ask: Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 === Goods(ids=[3], facet=OVERVIEW, window=null)
 mood: CALM
 label: Paracetamol
-line: Cash price: Rs 50 / packet
+line: Cash price: Rs 50 / packet
 line: In stock: 96 packets
-line: Last came in: Tariq Butt · <date> · Rs 40
+line: Last came in: Tariq Butt · <date> · Rs 40 / packet
 open: ProductsActivity
 money: true
-speech: Paracetamol. Cash price: Rs 50 / packet. In stock: 96 packets. Last came in: Tariq Butt, <date>, Rs 40.
+speech: Paracetamol. Cash price: Rs 50 / packet. In stock: 96 packets. Last came in: Tariq Butt, <date>, Rs 40 / packet.
 speechHidden: Paracetamol. In stock: 96 packets. [an amount left out]
 ask: Goods(ids=[3], facet=OVERVIEW, window=null)
 
 === Goods(ids=[3], facet=PRICE, window=null)
 mood: CALM
 label: Paracetamol
-figure: Rs 50 / packet
-line: Cash price: Rs 50 / packet
+figure: Rs 50 / packet
+line: Cash price: Rs 50 / packet
 open: ProductsActivity
 money: true
 speech: Paracetamol: Rs 50 / packet. Cash price: Rs 50 / packet.
@@ -322,23 +327,23 @@ ask: Goods(ids=[3], facet=STOCK, window=null)
 === Goods(ids=[3], facet=COST, window=null)
 mood: CALM
 label: Paracetamol
-figure: Rs 40 / packet
+figure: Rs 40 / packet
 line: Cost price
-line: Last came in: Tariq Butt · <date> · Rs 40
+line: Last came in: Tariq Butt · <date> · Rs 40 / packet
 open: SupplierRatesActivity
 money: true
-speech: Paracetamol: Rs 40 / packet. Cost price. Last came in: Tariq Butt, <date>, Rs 40.
+speech: Paracetamol: Rs 40 / packet. Cost price. Last came in: Tariq Butt, <date>, Rs 40 / packet.
 speechHidden: Paracetamol. Cost price. [an amount left out]
 ask: Goods(ids=[3], facet=COST, window=null)
 
 === Goods(ids=[3], facet=SUPPLIERS, window=null)
 mood: CALM
 label: Paracetamol
-line: Cheapest: Tariq Butt · Rs 40
-row: party=3 | Tariq Butt | Rs 40 | <date>
+line: Cheapest: Tariq Butt · Rs 40 / packet
+row: party=3 | Tariq Butt | Rs 40 / packet | <date>
 open: SupplierRatesActivity
 money: true
-speech: Paracetamol. Cheapest: Tariq Butt, Rs 40. Tariq Butt, Rs 40, <date>.
+speech: Paracetamol. Cheapest: Tariq Butt, Rs 40 / packet. Tariq Butt, Rs 40 / packet, <date>.
 speechHidden: Paracetamol. Tariq Butt, <date>. [an amount left out]
 ask: Goods(ids=[3], facet=SUPPLIERS, window=null)
 
@@ -347,10 +352,10 @@ mood: CALM
 label: Paracetamol
 figure: <date>
 line: Last came in
-line: Tariq Butt · Rs 40
-row: party=3 | Tariq Butt | Rs 40 | <date>
+line: Tariq Butt · Rs 40 / packet
+row: party=3 | Tariq Butt | Rs 40 / packet | <date>
 open: BillsActivity
-speech: Paracetamol: <date>. Last came in. Tariq Butt, Rs 40. Tariq Butt, Rs 40, <date>.
+speech: Paracetamol: <date>. Last came in. Tariq Butt, Rs 40 / packet. Tariq Butt, Rs 40 / packet, <date>.
 speechHidden: Paracetamol: <date>. Last came in. Tariq Butt, <date>. [an amount left out]
 ask: Goods(ids=[3], facet=LAST_IN, window=null)
 
@@ -462,20 +467,20 @@ ask: Goods(ids=[3], facet=SCHEME, window=null)
 === Goods(ids=[2], facet=OVERVIEW, window=null)
 mood: CALM
 label: DAP
-line: Cash price: Rs 9,000 / bag
+line: Cash price: Rs 9,000 / bag
 line: In stock: 9 bags
-line: Last came in: Tariq Butt · <date> · Rs 8,500
+line: Last came in: Tariq Butt · <date> · Rs 8,500 / bag
 open: ProductsActivity
 money: true
-speech: DAP. Cash price: Rs 9,000 / bag. In stock: 9 bags. Last came in: Tariq Butt, <date>, Rs 8,500.
+speech: DAP. Cash price: Rs 9,000 / bag. In stock: 9 bags. Last came in: Tariq Butt, <date>, Rs 8,500 / bag.
 speechHidden: DAP. In stock: 9 bags. [an amount left out]
 ask: Goods(ids=[2], facet=OVERVIEW, window=null)
 
 === Goods(ids=[2], facet=PRICE, window=null)
 mood: CALM
 label: DAP
-figure: Rs 9,000 / bag
-line: Cash price: Rs 9,000 / bag
+figure: Rs 9,000 / bag
+line: Cash price: Rs 9,000 / bag
 open: ProductsActivity
 money: true
 speech: DAP: Rs 9,000 / bag. Cash price: Rs 9,000 / bag.
@@ -484,31 +489,31 @@ ask: Goods(ids=[2], facet=PRICE, window=null)
 === Goods(ids=[2], facet=COST, window=null)
 mood: CALM
 label: DAP
-figure: Rs 8,500 / bag
+figure: Rs 8,500 / bag
 line: Cost price
-line: Last came in: Tariq Butt · <date> · Rs 8,500
+line: Last came in: Tariq Butt · <date> · Rs 8,500 / bag
 open: SupplierRatesActivity
 money: true
-speech: DAP: Rs 8,500 / bag. Cost price. Last came in: Tariq Butt, <date>, Rs 8,500.
+speech: DAP: Rs 8,500 / bag. Cost price. Last came in: Tariq Butt, <date>, Rs 8,500 / bag.
 speechHidden: DAP. Cost price. [an amount left out]
 ask: Goods(ids=[2], facet=COST, window=null)
 
 === Goods(ids=[2], facet=SUPPLIERS, window=null)
 mood: CALM
 label: DAP
-line: Cheapest: Tariq Butt · Rs 8,500
-row: party=3 | Tariq Butt | Rs 8,500 | <date>
+line: Cheapest: Tariq Butt · Rs 8,500 / bag
+row: party=3 | Tariq Butt | Rs 8,500 / bag | <date>
 open: SupplierRatesActivity
 money: true
-speech: DAP. Cheapest: Tariq Butt, Rs 8,500. Tariq Butt, Rs 8,500, <date>.
+speech: DAP. Cheapest: Tariq Butt, Rs 8,500 / bag. Tariq Butt, Rs 8,500 / bag, <date>.
 speechHidden: DAP. Tariq Butt, <date>. [an amount left out]
 ask: Goods(ids=[2], facet=SUPPLIERS, window=null)
 
 === Goods(ids=[1, 2], facet=PRICE, window=null)
 mood: CALM
 label: Cash price
-row: party=0 | Urea | Rs 4,000 / bag | Green Field Co. | open=ProductsActivity | ask=Goods(ids=[1], facet=PRICE, window=null)
-row: party=0 | DAP | Rs 9,000 / bag | Kisan Co. | open=ProductsActivity | ask=Goods(ids=[2], facet=PRICE, window=null)
+row: party=0 | Urea | Rs 4,000 / bag | Green Field Co. | open=ProductsActivity | ask=Goods(ids=[1], facet=PRICE, window=null)
+row: party=0 | DAP | Rs 9,000 / bag | Kisan Co. | open=ProductsActivity | ask=Goods(ids=[2], facet=PRICE, window=null)
 open: ProductsActivity
 speech: Cash price. Urea, Rs 4,000 / bag, Green Field Co. DAP, Rs 9,000 / bag, Kisan Co.
 speechHidden: Cash price. Urea, Green Field Co. DAP, Kisan Co. [an amount left out]

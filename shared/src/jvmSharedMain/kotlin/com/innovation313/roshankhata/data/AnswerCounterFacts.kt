@@ -357,7 +357,7 @@ internal object AnswerCounterFacts {
                 }
                 val sub = listOfNotNull(
                     whenOf(c, s.openedAt),
-                    s.closedAt?.let { c.getString(W.shift_hours, Format.qty(s.hours ?: 0.0, null)) },
+                    s.closedAt?.let { c.getString(W.shift_hours, Format.qty(Format.rough(s.hours ?: 0.0), null)) },
                     line(c, W.hudhud_l_starting_cash, money(s.openingFloat)),
                     if (s.counted != null && s.expected != null)
                         line(c, W.stock_counted_hint, money(s.counted!!)) dot line(c, W.hudhud_l_books_said, money(s.expected!!)) else null,

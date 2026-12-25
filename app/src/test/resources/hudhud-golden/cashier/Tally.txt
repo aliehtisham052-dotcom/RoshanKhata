@@ -32,14 +32,17 @@ line: None yet.
 line: Items in stock: 0
 line: Out of stock: 0
 line: No category written: 3
+shown: None yet.
+shown: Items in stock: 0
+folded: 2
 open: ProductsActivity
-speech: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
-speechHidden: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
+speech: Pesticides. None yet. Items in stock: 0.
+speechHidden: Pesticides. None yet. Items in stock: 0.
 ask: Tally(q=Tally(of=PESTICIDES, amount=null, above=true, inclusive=false), goods=[])
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=false), goods=[])
 mood: CALM
-label: Customers who owe more than Rs 10,000
+label: Customers who owe more than Rs 10,000
 line: I'm sorry, only the owner or a manager can see this figure.
 speech: Customers who owe more than Rs 10,000. I'm sorry, only the owner or a manager can see this figure.
 speechHidden: I'm sorry, only the owner or a manager can see this figure. [an amount left out]
@@ -47,7 +50,7 @@ ask: Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=fa
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=5000.0, above=false, inclusive=false), goods=[])
 mood: CALM
-label: Customers who owe less than Rs 5,000
+label: Customers who owe less than Rs 5,000
 line: I'm sorry, only the owner or a manager can see this figure.
 speech: Customers who owe less than Rs 5,000. I'm sorry, only the owner or a manager can see this figure.
 speechHidden: I'm sorry, only the owner or a manager can see this figure. [an amount left out]
