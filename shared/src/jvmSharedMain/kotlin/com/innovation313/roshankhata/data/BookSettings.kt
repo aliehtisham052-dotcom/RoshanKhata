@@ -145,6 +145,9 @@ object BookSettings {
      */
     const val ENTRY_NUMBER_HIGH = "rk_high"
 
+    /** The owner's switch for one of the trades' tools ([ShopTools], schema 47): "1" on, "0" off, unset = the trade decides. */
+    fun toolKey(tool: ShopTool): String = "tool_" + tool.key
+
     fun isOn(v: String?): Boolean = v == "1"
 }
 

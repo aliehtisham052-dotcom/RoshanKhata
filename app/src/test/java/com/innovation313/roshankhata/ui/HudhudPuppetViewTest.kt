@@ -13,7 +13,7 @@ import com.innovation313.roshankhata.data.HudhudActing
 import com.innovation313.roshankhata.data.HudhudActing.Act
 import com.innovation313.roshankhata.data.HudhudActing.Doing
 import com.innovation313.roshankhata.data.HudhudChirp
-import com.innovation313.roshankhata.data.HudhudRig
+import com.innovation313.roshankhata.data.HudhudPicture
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,8 +54,8 @@ class HudhudPuppetViewTest {
         activity.setContentView(FrameLayout(activity).apply { addView(him, FrameLayout.LayoutParams(SIDE, SIDE)) })
         // His parts are read on a thread of their own.
         val end = System.currentTimeMillis() + 20_000
-        while (!him.drawn && System.currentTimeMillis() < end) { pass(16); Thread.sleep(10) }
-        assertTrue("his parts were not read", him.drawn)
+        while (!him.whole && System.currentTimeMillis() < end) { pass(16); Thread.sleep(10) }
+        assertTrue("his pictures were not read", him.whole)
         assertTrue(him.isAttachedToWindow && him.width == SIDE && him.isShown)
     }
 
@@ -66,10 +66,8 @@ class HudhudPuppetViewTest {
     private fun picture(): Bitmap = Bitmap.createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888).also { him.draw(Canvas(it)) }
     private fun sole(b: Bitmap, f: HudhudFeet.Foot) = (b.height - 1 downTo 0).first { y -> (f.left.toInt()..f.right.toInt()).any { x -> b.getPixel(x, y) ushr 24 > 60 } }
 
-    @Test fun `his picture holds every part, and he stands on his feet where his shadow is`() {
+    @Test fun `he stands on his feet where his shadow is`() {
         put()
-        val cut = HudhudParts.cut(activity.resources)
-        HudhudRig.Part.entries.forEachIndexed { i, p -> assertEquals("$p", p.w to p.h, cut[i].width to cut[i].height) }
         val b = picture()
         for (f in HudhudFeet.BOTH) assertEquals("the foot at ${f.middle}", f.sole, sole(b, f).toFloat(), 3f)
         assertTrue("his body", b.getPixel(250, 300) ushr 24 > 250)
@@ -80,12 +78,13 @@ class HudhudPuppetViewTest {
         put()
         for (act in Act.entries) {
             him.play(act)
-            var most = 0f
-            repeat(40) { val was = him.pose.v.copyOf(); him.advance(50f); most = maxOf(most, was.indices.maxOf { kotlin.math.abs(him.pose.v[it] - was[it]) }) }
-            assertTrue("$act: he did not move", act == Act.PLAIN || most > 0.05f)
-            repeat(30) { him.advance(50f) }
+            val seen = hashSetOf(him.pose.now)
+            var high = 0f
+            repeat(60) { him.advance(50f); seen += him.pose.now; high = maxOf(high, him.pose.rise) }
+            assertTrue("$act: he did not move", act == Act.PLAIN || seen.size > 1 || high > 5f)
+            repeat(80) { him.advance(50f) }
             assertEquals("$act: he hangs in the air", 0f, him.pose.rise, 0.5f)
-            assertEquals("$act: a wing stayed open", 0f, him.pose.far + him.pose.right, 0.1f)
+            assertEquals("$act: he does not stand again", HudhudPicture.STAND, him.pose.now)
         }
     }
 
@@ -123,10 +122,10 @@ class HudhudPuppetViewTest {
                 him.play(Act.WARN)
                 pass(200)
                 assertFalse(him.alive)
-                assertTrue("he looks grave", him.pose.sad < -0.5f)
-                val was = him.pose.v.copyOf()
+                assertEquals("he looks grave", HudhudPicture.WARN, him.pose.now)
+                val was = picture()
                 pass(1_000)
-                assertTrue("he moved", was.contentEquals(him.pose.v))
+                assertTrue("he moved", was.sameAs(picture()))
             } finally {
                 speed(1f); Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
             }
@@ -139,10 +138,10 @@ class HudhudPuppetViewTest {
         him.beak = { loud }
         him.doing(Doing.SPEAK)
         repeat(20) { him.advance(16f) }
-        assertTrue("${him.pose.beak}", him.pose.beak > 0.5f)
+        assertTrue("${him.pose.beak}", him.pose.beak == 2)
         loud = 0f
         repeat(60) { him.advance(16f) }
-        assertTrue("${him.pose.beak}", him.pose.beak < 0.05f)
+        assertTrue("${him.pose.beak}", him.pose.beak == 0)
     }
 
     /** R8a-01: the call's track was refused before its sound was written, so no call was ever heard. */

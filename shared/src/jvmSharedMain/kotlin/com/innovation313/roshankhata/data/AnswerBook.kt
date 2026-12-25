@@ -267,7 +267,7 @@ object AnswerBook {
             Hudhud.Ask.Unknown -> unknown(context)
             is Hudhud.Ask.OffTopic -> offTopic(context, ask)
             // Brain v2 (13 Nov 2026): the wider knowledge, each by its screen's own rule (AnswerFacts).
-            is Hudhud.Ask.Person -> AnswerFacts.person(context, dao, ask.ids, ask.facet, parties)
+            is Hudhud.Ask.Person -> AnswerFacts.person(context, dao, ask.ids, ask.facet, parties, ask.window)
             is Hudhud.Ask.Goods -> if (ask.margin) AnswerSmallSums.margin(context, dao, ask.ids) else AnswerFacts.goods(context, dao, ask.ids, ask.facet, ask.window)
             is Hudhud.Ask.Shop -> AnswerFacts.shop(context, ask.facet)
             is Hudhud.Ask.About -> AnswerFacts.about(context, ask.topic, parties)
@@ -502,8 +502,9 @@ object AnswerBook {
         val running = listOf(ask.first, ask.second).mapNotNull { (it as? Hudhud.Ask.Period)?.window }.firstOrNull { it in STILL_RUNNING }
         return AnswerCard(
             if (running == null && diff < 0 && !Money.isZero(diff)) Mood.CARE else Mood.CALM, label = title, figure = signed,
-            lines = lines + listOfNotNull(context.getString(W.z_variance) + ": " + signed,
-                running?.let { context.getString(W.hudhud_compare_running, context.getString(windowWord(it))) }), money = true
+            // The warning that a span is still running stands first: it is never behind "Details" (BC-1560).
+            lines = listOfNotNull(running?.let { context.getString(W.hudhud_compare_running, context.getString(windowWord(it))) }) +
+                lines + (context.getString(W.z_variance) + ": " + signed), money = true
         )
     }
 
@@ -1000,6 +1001,7 @@ object AnswerBook {
                 else sum(labelRes, label, PartyTotals.of(parties.map { it.balance }).get, ScreenId.KHATA, calm = true)
             VoiceQuestion.Kind.TO_GIVE -> if (parties.isEmpty()) noRecord(label, context.getString(W.voice_no_party), ScreenId.KHATA)
                 else sum(labelRes, label, PartyTotals.of(parties.map { it.balance }).give, ScreenId.KHATA, calm = true)
+                    .copy(rows = owedRows(context, dao, parties))
             VoiceQuestion.Kind.PROFIT_MONTH -> profit(context, labelRes, label, monthProfit(context, dao, VoiceQuestion.Window.THIS_MONTH), ScreenId.INSIGHTS)
             VoiceQuestion.Kind.WHO_OWES_MOST -> {
                 val top = HudhudAdviceRules.owedMost(parties, TOP) { it.balance }
@@ -1033,6 +1035,17 @@ object AnswerBook {
             VoiceQuestion.Kind.EXPIRING -> AnswerCard(Mood.CALM, label = label,
                 lines = listOf(context.getString(W.vq_expiring_body)), open = ScreenId.EXPIRING)
         }
+    }
+
+    /** Whom the shop has to give (BC-3802): the longest waiting first, each with the amount and the days of its oldest unpaid piece. */
+    private suspend fun owedRows(context: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>): List<Row> {
+        val now = context.now()
+        return Aging.compute(parties, LedgerLines.agingMoves(dao, parties), now).payable
+            .sortedBy { it.oldest ?: Long.MAX_VALUE }.take(TOP)
+            .map { r ->
+                val days = r.oldest?.let { DayMath.daysBetween(it, now) }?.coerceAtLeast(0)
+                Row(r.partyId, r.name, money(r.balance), days?.let { context.quantity(WP.radar_days, it, it) })
+            }
     }
 
     /** A profit with its heading, as Insights says it: its share of the sales it stands on, or that none is known. */
@@ -1178,11 +1191,16 @@ object AnswerBook {
                 lines = listOf(context.getString(way) dot words, AnswerFacts.line(context, W.hudhud_l_entries, moves.size.toString())),
                 openParty = p.id)
         }
+        // A supplier "given" may be money or goods sent back: the two are said apart (R8b-05).
+        val cash = if (got || p.isCustomer) total else dao.moneyEntryIds(p.id).toSet().let { ids -> moves.filter { it.id in ids }.sumOf { it.amount } }
+        val apart = if (!Money.isPositive(total - cash)) emptyList() else listOf(
+            AnswerFacts.line(context, W.payment_method_cash, money(cash)), AnswerFacts.line(context, W.hudhud_l_returned_worth, money(total - cash))
+        )
         return AnswerCard(
             Mood.CALM,
             label = p.name,
             figure = money(total),
-            lines = listOf(context.getString(way) dot words),
+            lines = listOf(context.getString(way) dot words) + apart,
             openParty = p.id,
             money = true
         )

@@ -17,9 +17,12 @@ line: None yet.
 line: Of 2 customers (suppliers apart, the recycle bin not counted)
 line: Customers you have to get from: 2
 line: Paid ahead: 0
+shown: None yet.
+shown: Of 2 customers (suppliers apart, the recycle bin not counted)
+folded: 2
 open: KhataActivity
-speech: Customers with nothing either way. None yet. Of 2 customers (suppliers apart, the recycle bin not counted). Customers you have to get from: 2. Paid ahead: 0.
-speechHidden: Customers with nothing either way. None yet. Of 2 customers (suppliers apart, the recycle bin not counted). Customers you have to get from: 2. Paid ahead: 0.
+speech: Customers with nothing either way. None yet. Of 2 customers (suppliers apart, the recycle bin not counted).
+speechHidden: Customers with nothing either way. None yet. Of 2 customers (suppliers apart, the recycle bin not counted).
 ask: Tally(q=Tally(of=CUSTOMERS_ZERO, amount=null, above=true, inclusive=false), goods=[])
 
 === Tally(q=Tally(of=COMPANIES, amount=null, above=true, inclusive=false), goods=[1])
@@ -40,14 +43,17 @@ line: None yet.
 line: Items in stock: 0
 line: Out of stock: 0
 line: No category written: 3
+shown: None yet.
+shown: Items in stock: 0
+folded: 2
 open: ProductsActivity
-speech: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
-speechHidden: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
+speech: Pesticides. None yet. Items in stock: 0.
+speechHidden: Pesticides. None yet. Items in stock: 0.
 ask: Tally(q=Tally(of=PESTICIDES, amount=null, above=true, inclusive=false), goods=[])
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=false), goods=[])
 mood: CALM
-label: Customers who owe more than Rs 10,000
+label: Customers who owe more than Rs 10,000
 figure: 1
 line: Customers you have to get from: 2
 line: Of 2 customers (suppliers apart, the recycle bin not counted)
@@ -58,7 +64,7 @@ ask: Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=fa
 
 === Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=5000.0, above=false, inclusive=false), goods=[])
 mood: CALM
-label: Customers who owe less than Rs 5,000
+label: Customers who owe less than Rs 5,000
 figure: 1
 line: Customers you have to get from: 2
 line: Of 2 customers (suppliers apart, the recycle bin not counted)

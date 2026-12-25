@@ -12,7 +12,6 @@ import com.innovation313.roshankhata.words.WP
  * card is the app's OWN computation for one of its screens, read through the very function that screen uses, never re-ranked and
  * never a figure of its own:
  *
- *  - [remind]: whom to remind today, Follow-up's list ([Automations.collect]: [FollowUpRank.order] and [FollowUpRank.remindToday]).
  *  - [reorder]: what to order, the Orders screen's "order the low stock" lines ([Automations.reorder]); with [Hudhud.Ask.Reorder.draft]
  *    the first order of them ([Automations.firstOrder]), with a button that opens that very draft for the owner to check and save.
  *
@@ -23,29 +22,6 @@ object AnswerAhead {
 
     /** At most this many lines of the order list on the card (the rest are on the Orders screen). */
     const val TOP = 5
-
-    /**
-     * Whom to remind today: Follow-up's own list, the first three by its order with each one's balance, who is in his usual paying
-     * days (the Radar, where it is on), and how many there are in all. Nothing is sent: the Follow-up page sends, one by one.
-     */
-    suspend fun remind(c: AnswerEnv, dao: KhataDao): AnswerCard {
-        val label = c.getString(W.hudhud_t_remind)
-        if (!AnswerGate.reports()) return AnswerFacts.ownerOnly(c, label)
-        val now = c.now()
-        // The morning notice's and Today's own read (radar only where it is this person's to see and switched on).
-        val collect = Automations.collect(dao, c.remindedToday(now), now, radar = c.radarOn())
-        if (collect.count == 0) {
-            return AnswerCard(Mood.GOOD, label = label, lines = listOf(c.getString(W.hudhud_remind_none)), open = ScreenId.FOLLOW_UP)
-        }
-        val rows = collect.top.map {
-            Row(it.id, it.name, AnswerBook.money(it.balance), if (it.id in collect.likelyIds) c.getString(W.radar_likely_now) else null)
-        }
-        return AnswerCard(
-            Mood.CARE, label = label,
-            lines = listOf(c.quantity(WP.hudhud_greet_remind, collect.count, collect.count), c.getString(W.hudhud_remind_note)),
-            rows = rows, open = ScreenId.FOLLOW_UP, money = true
-        )
-    }
 
     /**
      * What to order: the low shelf less what an open order already carries, each with the quantity the Orders screen's own button would

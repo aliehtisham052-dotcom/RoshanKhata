@@ -107,7 +107,26 @@ data class Sale(
      * ticket that was never resumed, and on every sale written before. A held uid already on a done sale is a ticket
      * already rung up ([CounterRefused.Why.HELD_GONE]); two done sales with one are a conflict for the owner.
      */
-    val heldUid: String? = null
+    val heldUid: String? = null,
+
+    /** Who sold it, for his commission (schema 47): a row of staff, whoever stood at the till ([createdBy]). Null = nobody's. */
+    val soldBy: Long? = null,
+    /** His commission's percent on the day of the sale ([Commission]): changing it later moves no month already paid. */
+    val commissionPercent: Double? = null,
+
+    // ---- A job card (schema 47, [JobCard]): work taken in — a phone to mend, a suit to stitch. It is a held ticket
+    // with a [jobState]: its lines are the parts and the labour, nothing of stock or money moves until its bill is rung
+    // up from it as from any held ticket. All null on every other sale, the bill itself among them.
+    val jobState: String? = null,
+    /** What was handed over: "Samsung A15, black". */
+    val jobItem: String? = null,
+    /** What is wrong with it, or the work asked for. */
+    val jobFault: String? = null,
+    val jobPhone: String? = null,
+    /** The day it was promised for, as a plain date ([DayNumber]: 20270115), the same day in every time zone. */
+    val jobDue: Int? = null,
+    /** The advance taken for it: a khata "I got" of the customer, the only place that money is written. */
+    val jobAdvanceId: Long? = null
 ) {
     /** What went to the customer's account. Zero for a walk-in by construction. */
     val creditAmount: Double get() = LineMath.round(grandTotal - paidTotal)
@@ -174,6 +193,10 @@ data class SaleItem(
     val taxRate: Double? = null,
     val taxAmount: Double? = null,
     val taxIncluded: Boolean? = null,
+    /** The numbers of the pieces sold on this line — IMEI, serial, chassis — one to a line of text (schema 47, [Serials]). */
+    val serials: String? = null,
+    /** The last day of their warranty, as a plain date ([DayNumber]); null = none was given. */
+    val warrantyTill: Int? = null,
     /** This row's identity across devices and backups (schema 38, live sync). */
     val uid: String? = Uid.next()
 ) {
@@ -336,7 +359,11 @@ object SaleMath {
         NO_LINES, BAD_QUANTITY, BAD_RATE, BAD_DISCOUNT, BAD_PAYMENT, BAD_METHOD,
         OVERPAID, WALK_IN_UNPAID, EMPTY_NAME,
         /** The counter's own (21 Oct 2026): a figure typed that is not one, caught before it counts as nothing. */
-        RATE_MISSING, UNREADABLE_DISCOUNT, BAD_TAX, UNREADABLE_PAYMENT
+        RATE_MISSING, UNREADABLE_DISCOUNT, BAD_TAX, UNREADABLE_PAYMENT,
+        /** More numbers than pieces on a line, or one number twice on the ticket ([Serials], schema 47). */
+        SERIALS_OVER, SERIAL_TWICE,
+        /** A warranty typed that is not 1 to 600 months: it was dropped without a word (BC-3843). */
+        BAD_WARRANTY
     }
 
     /** Why a posted ticket may not be voided (21 Oct 2026); null from [KhataDao.voidRefusal] when it may. */
@@ -607,4 +634,8 @@ object AuditAction {
     const val DOC_DESIGN = "doc_design"
     const val SCHEME_CLAIMED = "scheme_claimed"
     const val SCHEME_UNCLAIMED = "scheme_unclaimed"
+    /** A job card written or corrected, moved on, taken off the list ([JobCard], schema 47). */
+    const val JOB_SAVED = "job_saved"
+    const val JOB_STATE = "job_state"
+    const val JOB_DELETED = "job_deleted"
 }

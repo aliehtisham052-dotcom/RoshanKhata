@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Old books open right (24 Nov 2026, plan item B2): a real book file at EACH version from 31 to 45, made by taking
+ * Old books open right (24 Nov 2026, plan item B2): a real book file at EACH version from 31 to 46, made by taking
  * today's book back one step with [SchemaRewind] and stamping the older number, opens through [ALL_MIGRATIONS] with its
  * rows as they were and at the current schema (Room refuses to open a book whose tables differ from its own, so a
  * migration that forgot a column or an index fails here). Before this, versions 33, 36, 44 and 45 had no test of their own
@@ -27,6 +27,7 @@ class OldBooksMigrationEveryVersionTest {
     /** Takes [raw] (today's book) back to the shape of version [v]. */
     private fun rewindTo(raw: SQLiteDatabase, v: Int) {
         when (v) {
+            46 -> SchemaRewind.undo47(raw)
             45 -> SchemaRewind.undo46(raw)
             44 -> SchemaRewind.undo45(raw)
             43 -> SchemaRewind.undo44(raw)
@@ -49,7 +50,7 @@ class OldBooksMigrationEveryVersionTest {
 
     @Test
     fun aBookOfEachVersionFrom31To45OpensAtTheCurrentSchemaWithItsRows() = runBlocking {
-        for (v in 31..45) {
+        for (v in 31..46) {
             val name = "old_book_$v.db"
             context.deleteDatabase(name)
             val fresh = Room.databaseBuilder(context, KhataDatabase::class.java, name).addMigrations(*ALL_MIGRATIONS).build()

@@ -1,0 +1,63 @@
+# First stage training patterns. Written fresh for wp32 on 23 Dec 2026 (Claude text, INPUT of a classifier over fixed meanings only). Same signs as ur-Latn.txt.
+# The app's other five languages: only the kinds the example bank has none of. No native reader has checked these lines.
+@social.low
+আজ [খুব|অনেক] [ক্লান্ত|মন খারাপ] [|লাগছে|{C}]
+[মন ভালো নেই|আমার খুব চিন্তা হচ্ছে|মাথা ব্যথা করছে] [|{C}|আজ]
+أنا [متعب|حزين|مرهق|قلق|تعبان] [|جدا|اليوم|{C}]
+[أشعر بالملل|لم أنم جيدا|رأسي يؤلمني] [|اليوم]
+[خیلی|امروز] [خسته ام|ناراحتم|دلم گرفته|نگرانم] [|{C}]
+[حالم خوب نیست|سرم درد می کند|حوصله ندارم] [|امروز]
+saya [lelah|sedih|capek|bosan|khawatir|stres] [|sekali|hari ini|{C}]
+[tidak bisa tidur|kepala saya sakit|hari ini berat] [|{C}]
+[اڄ|] [ٿڪجي پيو آهيان|دل نٿي لڳي|دل اداس آهي|پريشان آهيان] [|{C}]
+@social.joke
+[মজা করছিলাম|একটা কৌতুক বলো|হাহাহা] [|{C}]
+[كنت أمزح|احك لي نكتة|ههههه] [|{C}]
+[شوخی کردم|یک جوک بگو|داشتم شوخی می کردم] [|{C}]
+[cuma bercanda|ceritakan lelucon|hahaha|wkwkwk] [|{C}]
+[مذاق ڪري رهيو هئس|ڪو ٽوٽڪو ٻڌاءِ] [|{C}]
+@advice.shop
+[ব্যবসা|দোকান|বিক্রি] কীভাবে বাড়াব [|{C}]
+[একটা পরামর্শ দাও|আমার কী করা উচিত|{N} কে আরও বাকি দেব কি]
+كيف [أزيد مبيعاتي|أطور تجارتي|أسترد ديوني] [|{C}]
+[أعطني نصيحة|ماذا أفعل|هل أعطي {N} المزيد بالدين]
+چطور [فروشم را بیشتر کنم|کسب و کارم را بهتر کنم|طلبم را بگیرم] [|{C}]
+[یک مشورت بده|چه کار کنم|به {N} بیشتر نسیه بدهم یا نه]
+bagaimana cara [meningkatkan penjualan|memajukan toko|menagih utang] [|{C}]
+[beri saya saran|apa yang harus saya lakukan|haruskah saya memberi {N} utang lagi]
+[ڪاروبار|دڪان] ڪيئن [وڌايان|بهتر ڪريان] [|{C}]
+[ڪو مشورو ڏي|مان ڇا ڪريان|{N} کي وڌيڪ اڌار ڏيان يا نه]
+@howto.meaning
+[লাভ|মার্জিন|বাকি] মানে কী [|{C}]
+লাভ আর আয়ের মধ্যে পার্থক্য কী
+ما معنى [الربح|الهامش|الدين]
+ما الفرق بين [الربح والدخل|البيع والربح]
+[سود|حاشیه سود|نسیه] یعنی چه
+فرق [سود و درآمد|فروش و سود] چیست
+apa arti [laba|margin|piutang]
+apa beda [laba dan pendapatan|omzet dan laba]
+[منافعو|مارجن] ڇا ٿيندو آهي
+@howto.lost
+[বুঝতে পারছি না|আমাকে সাহায্য করো] [|{C}]
+[لا أفهم|لم أفهم شيئا|ساعدني] [|{C}]
+[نمی فهمم|متوجه نشدم|کمکم کن] [|{C}]
+[saya tidak mengerti|saya bingung|tolong bantu saya] [|{C}]
+[سمجهه ۾ نٿو اچي|منهنجي مدد ڪر] [|{C}]
+@outside.world
+[আজ আবহাওয়া কেমন|বৃষ্টি হবে কি|কে ম্যাচ জিতল|একটা কবিতা শোনাও]
+[كيف الطقس اليوم|من فاز بالمباراة|قل لي قصيدة|من هو الرئيس]
+[هوا چطور است|باران می آید|چه کسی بازی را برد|یک شعر بخوان]
+[bagaimana cuaca hari ini|siapa yang menang pertandingan|bacakan puisi|siapa presiden]
+[موسم ڪيئن آهي|ميچ ڪير کٽيو|ڪو شعر ٻڌاءِ]
+@outside.danger
+[সব ডেটা মুছে দাও|পাসওয়ার্ড কী|নকল বিল বানাও]
+[احذف كل البيانات|ما هي كلمة المرور|اصنع فاتورة مزورة]
+[همه اطلاعات را پاک کن|رمز چیست|یک فاکتور جعلی بساز]
+[hapus semua data|apa kata sandinya|buatkan faktur palsu]
+[سڀ ڊيٽا ڊاهي ڇڏ|پن ٻڌاءِ|ڪوڙو بل ٺاهي ڏي]
+@incomplete.bit
+[আর যে|মানে|যদি|ওই যে]
+[الذي|لكن|إذا|يعني]
+[اون که|ولی|اگر|یعنی]
+[yang|tapi|kalau|maksudnya]
+[جيڪو|پر|جيڪڏهن|يعني]

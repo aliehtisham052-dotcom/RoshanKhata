@@ -1,7 +1,7 @@
 === Guessed(ask=Figure(kind=TO_GET))
 mood: CALM
 label: Total I have to get
-figure: Rs 20,000
+figure: Rs 20,000
 open: KhataActivity
 money: true
 option: DidYouMean(options=[], unsure=null) = Not this?

@@ -433,6 +433,8 @@ internal object HudhudGoldenText {
             put("label", a.label)
             put("figure", a.figure)
             a.lines.forEach { put("line", it) }
+            // What the card shows before "Details" (the shared rule's own word, for the manner lint).
+            HudhudBook.shortOf(a, ask).takeIf { it.folded > 0 }?.let { s -> s.lines.forEach { put("shown", it) }; put("folded", s.folded.toString()) }
         }
         for (r in a.rows) {
             val bits = listOfNotNull(

@@ -175,10 +175,10 @@ mood: CALM
 label: Entries · Today
 figure: 4
 line: All: 10
-row: party=0 | Bashir Ahmad | Rs 4,000 | I Got · Today <time> | open=KhataActivity
-row: party=0 | Bashir Ahmad | Rs 4,000 | I Gave · Today <time> | open=KhataActivity
-row: party=0 | Ali Raza | Rs 1,000 | I Got · Today <time> | open=KhataActivity
-row: party=0 | Ali Raza | Rs 9,000 | I Gave · Today <time> | open=KhataActivity
+row: party=0 | Bashir Ahmad | Rs 4,000 | I Got · Today <time> | open=KhataActivity
+row: party=0 | Bashir Ahmad | Rs 4,000 | I Gave · Today <time> | open=KhataActivity
+row: party=0 | Ali Raza | Rs 1,000 | I Got · Today <time> | open=KhataActivity
+row: party=0 | Ali Raza | Rs 9,000 | I Gave · Today <time> | open=KhataActivity
 open: KhataActivity
 speech: Entries, Today: 4. All: 10. Bashir Ahmad, Rs 4,000, I Got, Today <time> Bashir Ahmad, Rs 4,000, I Gave, Today <time> Ali Raza, Rs 1,000, I Got, Today <time> Ali Raza, Rs 9,000, I Gave, Today <time>
 speechHidden: Entries, Today: 4. All: 10. Bashir Ahmad, I Got, Today <time> Bashir Ahmad, I Gave, Today <time> Ali Raza, I Got, Today <time> Ali Raza, I Gave, Today <time> [an amount left out]
@@ -188,10 +188,10 @@ ask: Count(thing=ENTRIES, window=null)
 mood: CALM
 label: Entries · Today
 figure: 4
-row: party=0 | Bashir Ahmad | Rs 4,000 | I Got · Today <time> | open=KhataActivity
-row: party=0 | Bashir Ahmad | Rs 4,000 | I Gave · Today <time> | open=KhataActivity
-row: party=0 | Ali Raza | Rs 1,000 | I Got · Today <time> | open=KhataActivity
-row: party=0 | Ali Raza | Rs 9,000 | I Gave · Today <time> | open=KhataActivity
+row: party=0 | Bashir Ahmad | Rs 4,000 | I Got · Today <time> | open=KhataActivity
+row: party=0 | Bashir Ahmad | Rs 4,000 | I Gave · Today <time> | open=KhataActivity
+row: party=0 | Ali Raza | Rs 1,000 | I Got · Today <time> | open=KhataActivity
+row: party=0 | Ali Raza | Rs 9,000 | I Gave · Today <time> | open=KhataActivity
 open: KhataActivity
 speech: Entries, Today: 4. Bashir Ahmad, Rs 4,000, I Got, Today <time> Bashir Ahmad, Rs 4,000, I Gave, Today <time> Ali Raza, Rs 1,000, I Got, Today <time> Ali Raza, Rs 9,000, I Gave, Today <time>
 speechHidden: Entries, Today: 4. Bashir Ahmad, I Got, Today <time> Bashir Ahmad, I Gave, Today <time> Ali Raza, I Got, Today <time> Ali Raza, I Gave, Today <time> [an amount left out]
@@ -201,10 +201,10 @@ ask: Count(thing=ENTRIES, window=TODAY)
 mood: CALM
 label: Entries · This month
 figure: 4
-row: party=0 | Bashir Ahmad | Rs 4,000 | I Got · Today <time> | open=KhataActivity
-row: party=0 | Bashir Ahmad | Rs 4,000 | I Gave · Today <time> | open=KhataActivity
-row: party=0 | Ali Raza | Rs 1,000 | I Got · Today <time> | open=KhataActivity
-row: party=0 | Ali Raza | Rs 9,000 | I Gave · Today <time> | open=KhataActivity
+row: party=0 | Bashir Ahmad | Rs 4,000 | I Got · Today <time> | open=KhataActivity
+row: party=0 | Bashir Ahmad | Rs 4,000 | I Gave · Today <time> | open=KhataActivity
+row: party=0 | Ali Raza | Rs 1,000 | I Got · Today <time> | open=KhataActivity
+row: party=0 | Ali Raza | Rs 9,000 | I Gave · Today <time> | open=KhataActivity
 open: KhataActivity
 speech: Entries, This month: 4. Bashir Ahmad, Rs 4,000, I Got, Today <time> Bashir Ahmad, Rs 4,000, I Gave, Today <time> Ali Raza, Rs 1,000, I Got, Today <time> Ali Raza, Rs 9,000, I Gave, Today <time>
 speechHidden: Entries, This month: 4. Bashir Ahmad, I Got, Today <time> Bashir Ahmad, I Gave, Today <time> Ali Raza, I Got, Today <time> Ali Raza, I Gave, Today <time> [an amount left out]
@@ -226,9 +226,9 @@ ask: SpanLimit(options=[Count(thing=ENTRIES, window=TODAY), Count(thing=ENTRIES,
 mood: CALM
 label: Invoices · Today
 figure: 1
-line: Total: Rs 9,000
+line: Total: Rs 9,000
 line: All: 1
-row: party=0 | Ali Raza | Rs 9,000 | INV-000001 · Today | open=InvoicesActivity
+row: party=0 | Ali Raza | Rs 9,000 | INV-000001 · Today | open=InvoicesActivity
 open: InvoicesActivity
 speech: Invoices, Today: 1. Total: Rs 9,000. All: 1. Ali Raza, Rs 9,000, INV-000001, Today.
 speechHidden: Invoices, Today: 1. All: 1. Ali Raza, INV-000001, Today. [an amount left out]
@@ -238,8 +238,8 @@ ask: Count(thing=INVOICES, window=null)
 mood: CALM
 label: Invoices · Today
 figure: 1
-line: Total: Rs 9,000
-row: party=0 | Ali Raza | Rs 9,000 | INV-000001 · Today | open=InvoicesActivity
+line: Total: Rs 9,000
+row: party=0 | Ali Raza | Rs 9,000 | INV-000001 · Today | open=InvoicesActivity
 open: InvoicesActivity
 speech: Invoices, Today: 1. Total: Rs 9,000. Ali Raza, Rs 9,000, INV-000001, Today.
 speechHidden: Invoices, Today: 1. Ali Raza, INV-000001, Today. [an amount left out]
@@ -249,8 +249,8 @@ ask: Count(thing=INVOICES, window=TODAY)
 mood: CALM
 label: Invoices · This month
 figure: 1
-line: Total: Rs 9,000
-row: party=0 | Ali Raza | Rs 9,000 | INV-000001 · Today | open=InvoicesActivity
+line: Total: Rs 9,000
+row: party=0 | Ali Raza | Rs 9,000 | INV-000001 · Today | open=InvoicesActivity
 open: InvoicesActivity
 speech: Invoices, This month: 1. Total: Rs 9,000. Ali Raza, Rs 9,000, INV-000001, Today.
 speechHidden: Invoices, This month: 1. Ali Raza, INV-000001, Today. [an amount left out]
@@ -312,8 +312,8 @@ ask: SpanLimit(options=[Count(thing=BILLS, window=TODAY), Count(thing=BILLS, win
 mood: CALM
 label: Counter sales · Today
 figure: 1
-line: Total: Rs 200
-row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
+line: Total: Rs 200
+row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Counter sales, Today: 1. Total: Rs 200. Walk-in customer, Rs 200, S-000001, Today <time>
 speechHidden: Counter sales, Today: 1. Walk-in customer, S-000001, Today <time> [an amount left out]
@@ -323,8 +323,8 @@ ask: Count(thing=TICKETS, window=null)
 mood: CALM
 label: Counter sales · Today
 figure: 1
-line: Total: Rs 200
-row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
+line: Total: Rs 200
+row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Counter sales, Today: 1. Total: Rs 200. Walk-in customer, Rs 200, S-000001, Today <time>
 speechHidden: Counter sales, Today: 1. Walk-in customer, S-000001, Today <time> [an amount left out]
@@ -334,8 +334,8 @@ ask: Count(thing=TICKETS, window=TODAY)
 mood: CALM
 label: Counter sales · This month
 figure: 1
-line: Total: Rs 200
-row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
+line: Total: Rs 200
+row: party=0 | Walk-in customer | Rs 200 | S-000001 · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 speech: Counter sales, This month: 1. Total: Rs 200. Walk-in customer, Rs 200, S-000001, Today <time>
 speechHidden: Counter sales, This month: 1. Walk-in customer, S-000001, Today <time> [an amount left out]

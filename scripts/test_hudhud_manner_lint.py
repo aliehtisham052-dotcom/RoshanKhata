@@ -49,7 +49,8 @@ class RuleTests(unittest.TestCase):
         self.pf("S2.1", golden("Count", ["Rs 500 hai"]), golden("Count", ["Remember to check your khata. Rs 500 hai"]))
 
     def test_s3_1_line_budget(self):
-        self.pf("S3.1", golden("Count", ["a", "b", "c"]), golden("Count", ["a", "b", "c", "d"]))
+        # One line over stays on the card (no "Details" for a single line); two over must be folded.
+        self.pf("S3.1", golden("Count", ["a", "b", "c", "d"]), golden("Count", ["a", "b", "c", "d", "e"]))
 
     def test_s3_2_character_budget(self):
         self.pf("S3.2", golden("Count", ["short"]), golden("Count", ["x" * 210]))

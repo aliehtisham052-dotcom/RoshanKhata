@@ -12,18 +12,15 @@ ask: NeedName(facet=null, heard=null)
 
 === NeedName(facet=PHONE, heard=null)
 mood: CALM
-label: Numbers of recent customers
+label: Recent customers
 line: For one customer, add the name: “Ali's number”.
-row: party=2 | Bashir Ahmad | 0300 7654321 | -
-row: party=1 | Ali Raza | 0300 1234567 | -
-row: party=3 | Tariq Butt | 0300 0000001 | -
+row: party=2 | Bashir Ahmad | - | -
+row: party=1 | Ali Raza | - | -
+row: party=3 | Tariq Butt | - | -
 open: KhataActivity
-speech: Numbers of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, It's on the screen. Ali Raza, It's on the screen. Tariq Butt, It's on the screen.
-speechHidden: Numbers of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, It's on the screen. Ali Raza, It's on the screen. Tariq Butt, It's on the screen.
+speech: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
+speechHidden: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
 ask: NeedName(facet=PHONE, heard=null)
-secret: 0300 7654321
-secret: 0300 1234567
-secret: 0300 0000001
 
 === NeedName(facet=DETAILS, heard=null)
 mood: CALM

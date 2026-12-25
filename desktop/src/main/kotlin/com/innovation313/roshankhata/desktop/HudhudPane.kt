@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.innovation313.roshankhata.data.staffNames
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.AliasStore
 import com.innovation313.roshankhata.data.AnswerAlert
@@ -53,6 +54,7 @@ import com.innovation313.roshankhata.data.HudhudReadFailure
 import com.innovation313.roshankhata.data.HudhudReply
 import com.innovation313.roshankhata.data.HudhudSense
 import com.innovation313.roshankhata.data.HudhudSenseState
+import com.innovation313.roshankhata.data.HudhudUtterance
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.LedgerAlerts
 import com.innovation313.roshankhata.data.OpenWith
@@ -77,6 +79,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.plural
+import com.innovation313.roshankhata.data.HudhudShort
 
 /**
  * Hudhud on the computer (16 Nov 2026, audit T23): the shop's assistant, typed. What a question means is read by the same
@@ -379,6 +387,7 @@ class HudhudDeskEnv(
             HudhudSense.useModel(HudhudSenseState.reading("/hudhud/sense.bin") {
                 HudhudDeskEnv::class.java.getResourceAsStream("/hudhud/sense.bin")?.use { it.readBytes() }
             })
+            HudhudUtterance.useModel { HudhudDeskEnv::class.java.getResourceAsStream("/hudhud/kind.bin")?.use { it.readBytes() } }
         }
 
         /**
@@ -503,7 +512,7 @@ fun HudhudPanel(
             dao.productsOnce().flatMap { p -> listOf(Hudhud.Name(p.id, p.name)) + ProductFind.otherNamesOf(p.otherNames).map { Hudhud.Name(p.id, it) } }
         }
         staff = withContext(Dispatchers.IO) {
-            if (AnswerGate.staff()) dao.staffCardsOnce().filter { it.isActive }.map { Hudhud.Name(it.id, it.name) } else emptyList()
+            if (AnswerGate.staff()) Hudhud.staffNames(dao.staffCardsOnce()) else emptyList()
         }
         true
     } catch (e: kotlinx.coroutines.CancellationException) {
@@ -540,7 +549,12 @@ fun HudhudPanel(
         scope.launch {
             if (!bookRead) bookRead = readBook()
             if (!bookRead) {
+                // The old answer's lines and choices do not stay under the failure (R8c-28).
                 card = AnswerBook.failed(env)
+                waiting = false
+                shownAsk = null
+                lead = null
+                tail = null
                 busy = false
                 return@launch
             }
@@ -586,7 +600,7 @@ fun HudhudPanel(
                     runCatching { HudhudAliasRead.cardAfter(tap, read.heard, names, products, staff, aliases, now) }.getOrNull()
                 }
                 // What the talk is about now, so "uska number?" carries on (the phone's own rule).
-                talk = HudhudReply.after(state, q, answer.reverent, System.currentTimeMillis(), sig, frame)
+                talk = HudhudReply.after(state, q, answer.reverent, System.currentTimeMillis(), sig, frame, answer.figure)
                 // The guide is no answer to show again: "dobara" after it is still the guide.
                 if (answer.voice == null && !frame.replaces) lastReal.keep(answer, bookNow(), whoNow())
                 PanelAnswer(HudhudDeskEnv.forDesk(answer, env.words), next, q, read.taken, question, shown.lead, shown.tail)
@@ -677,7 +691,7 @@ fun HudhudPanel(
         },
         footer = { FluentButton(word(W.hudhud_send), { send() }, kind = ButtonKind.ACCENT, enabled = !busy && input.isNotBlank()) }
     ) {
-        HudhudAvatar(busy, card)
+        HudhudAvatar(busy, card, shownAsk)
         asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
         takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
         // The reply plan's lines (HudhudReply): over and under the card, never inside it.
@@ -783,7 +797,17 @@ private fun AnswerCardView(
             else Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         card.figure?.let { Text(it, color = figureColour, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-        card.lines.forEach { Text(it, color = c.ink, fontSize = 14.sp) }
+        // The short part first; "Details" opens the rest in place (BC-1560).
+        val short = HudhudShort.of(card.label, card.lines, card.ask, card.mood == AnswerCard.Mood.CARE, card.choice, card.openParty != null)
+        var all by remember(card) { mutableStateOf(false) }
+        (if (all) card.lines else short.lines).forEach { Text(it, color = c.ink, fontSize = 14.sp) }
+        if (!all && short.folded > 0) {
+            val more = plural(WP.hudhud_details_more, short.folded, short.folded)
+            Text(
+                word(W.hudhud_details), Modifier.clip(Look.ctl).clickable { all = true }.padding(vertical = 6.dp).semantics { contentDescription = more },
+                color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+            )
+        }
         if (card.verses.isNotEmpty()) {
             Column(
                 Modifier.fillMaxWidth().clip(Look.ctl).background(Look.subtle).padding(12.dp),

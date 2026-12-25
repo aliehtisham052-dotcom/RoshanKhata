@@ -15,9 +15,10 @@ object PaySlip {
         words.text(W.staff_slip_title, Format.isolate(person.name), DateWords.format("MMMM yyyy", from))
 
     /** The lines under the heading. */
-    fun lines(words: Words, person: Staff, m: Payroll.Month): List<String> = listOf(
+    fun lines(words: Words, person: Staff, m: Payroll.Month): List<String> = listOfNotNull(
         words.text(W.staff_salary_line, Format.moneyLtr(person.monthlySalary)),
         words.text(W.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString()),
+        if (m.commission == 0.0) null else words.text(W.staff_commission_line, Format.moneyLtr(m.commission)),
         words.text(W.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid)),
         when {
             m.due > Money.halfCoin -> words.text(W.staff_due, Format.moneyLtr(m.due))
