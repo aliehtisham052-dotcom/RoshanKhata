@@ -68,7 +68,7 @@ object HudhudSettingsRules {
     }
 
     /** The keys of his voice in the phone's "hudhud" preferences, whole and by their beginning (one for each language). */
-    private val VOICE_KEYS = setOf("voice_style", "voice_pace", "chirps")
+    private val VOICE_KEYS = setOf("voice_style", "voice_pace", "bird_calls")
     private val VOICE_KEYS_PER_LANGUAGE = listOf("voice_name_", "name_way_", "pron_way_")
 
     /** Whether "bring back the original voice settings" forgets [key]. Everything else he was told or asked stays as it is. */

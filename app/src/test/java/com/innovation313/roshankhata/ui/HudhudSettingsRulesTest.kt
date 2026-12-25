@@ -38,7 +38,7 @@ class HudhudSettingsRulesTest {
     }
 
     @Test fun `bringing the original voice back touches the voice and nothing else he was told`() {
-        for (k in listOf("voice_style", "voice_pace", "chirps", "voice_name_ur", "name_way_en", "pron_way_ALHAMDULILLAH_ur")) assertTrue(k, HudhudSettingsRules.isVoice(k))
+        for (k in listOf("voice_style", "voice_pace", "bird_calls", "voice_name_ur", "name_way_en", "pron_way_ALHAMDULILLAH_ur")) assertTrue(k, HudhudSettingsRules.isVoice(k))
         for (k in listOf("call_me", "faith_mode", "faith_offer_told", "listen_mode", "listen_local_only", "mic_denied", "hello_day", "privacy_told")) {
             assertFalse(k, HudhudSettingsRules.isVoice(k))
         }
@@ -46,7 +46,7 @@ class HudhudSettingsRulesTest {
         val prefs = listOf(java.io.File("src/main"), java.io.File("app/src/main")).first { it.isDirectory }
             .resolve("java/com/innovation313/roshankhata/ui/HudhudPrefs.kt").readText()
         val keys = Regex("private const val KEY_\\w+ = \"(\\w+)\"").findAll(prefs).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("voice_style", "voice_pace", "chirps", "voice_name_", "name_way_", "pron_way_"), keys.filter { HudhudSettingsRules.isVoice(it) }.toSet())
+        assertEquals(setOf("voice_style", "voice_pace", "bird_calls", "voice_name_", "name_way_", "pron_way_"), keys.filter { HudhudSettingsRules.isVoice(it) }.toSet())
         // 12 since 66ed8ab14: "listen_local_only" moved to ListenChoiceStore, its only reader.
         assertEquals("a new key: say whether it is his voice", 12, keys.size)
     }

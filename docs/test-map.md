@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1905 kinds of mistake, 1089 tests and checks.
+1909 kinds of mistake, 1090 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -177,7 +177,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## App hangs or is slow
 
-74 kinds, 1 open. Run first:
+75 kinds, 1 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `HudhudHeldOutClassesTest` (3)
@@ -262,7 +262,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## The app says something untrue
 
-67 kinds, 0 open. Run first:
+68 kinds, 0 open. Run first:
 
 - `HudhudMicFlowTest` (3)
 - `BusinessSuiteTest` (2)
@@ -313,17 +313,17 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Other
 
-184 kinds, 0 open. Run first:
+186 kinds, 0 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (7)
 - `HudhudTalkFrameTest` (4)
 - `TradeToolsReviewTest` (4)
 - `hudhud_k2_generate.py` (4)
 - `FormulaDisagreementsTest` (3)
+- `HudhudActingTest` (3)
 - `HudhudBothCompareTest` (3)
 - `HudhudDialogueTest` (3)
 - `HudhudFirstStageTest` (3)
 - `HudhudListenTest` (3)
 - `HudhudPanelTest` (3)
 - `HudhudVoiceModeTest` (3)
-- `HudhudWaveTwoTest` (3)

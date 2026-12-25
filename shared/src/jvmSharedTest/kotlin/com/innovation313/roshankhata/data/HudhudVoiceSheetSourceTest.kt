@@ -270,13 +270,13 @@ class HudhudVoiceSheetSourceTest {
 
     @Test fun `what he does comes from what was asked and from the card, and his thought is told as soon as it is known`() {
         val show = body(sheet, "show")
-        assertTrue(show.contains("puppet.play(HudhudActChoice.of(") && show.contains("moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets"))
+        assertTrue(show.contains("val acted = HudhudActChoice.of(") && show.contains("puppet.play(acted)") && show.contains("moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets"))
         val answer = body(sheet, "answer")
         assertTrue(answer.indexOf("puppet.think(HudhudActing.Thought.ANY)") in 0 until answer.indexOf("puppet.think(HudhudActChoice.thought(ask))"))
         assertTrue("before the book is read", answer.indexOf("puppet.think(HudhudActChoice.thought(ask))") < answer.indexOf("HudhudBook.answerCard("))
         assertTrue(answer.contains("asked = result.ask"))
-        // Outside the answer only what is not about a figure: a tap, and a thing that did not work.
-        assertEquals(3, Regex("puppet\\.play\\(").findAll(sheet).count())
+        // Outside the answer only what is not about a figure: a finger on him (one, two or three taps, or held), and a thing that did not work.
+        assertEquals(6, Regex("puppet\\.play\\(").findAll(sheet).count())
     }
 
     @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {

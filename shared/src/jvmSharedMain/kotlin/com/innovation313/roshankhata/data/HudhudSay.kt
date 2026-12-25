@@ -38,6 +38,18 @@ object HudhudSay {
         else -> listOf("Hudhud")
     }
 
+    /**
+     * The words heard, as they are shown: the phone's ears write his name "حدود" (limits), which it is not when he is being
+     * called or greeted (25 Dec 2026, BC-3906, the owner's recording: "السلام علیکم حدود بھیا"). Elsewhere the word stays.
+     */
+    fun heardName(heard: String): String = MISHEARD_CALLED.replace(MISHEARD_GREETED.replace(heard, "ہدہد"), "ہدہد")
+
+    /** "حدود بھیا", "حدود کیا حال ہے": someone is being spoken to. */
+    private val MISHEARD_CALLED = Regex("(?<![\\p{L}\\p{M}])(?:حدود|حد حد|ہد ہد)(?=[\\s،,]+(?:بھیا|بھائی|یار|جی|کیا حال|کیسے ہو)(?![\\p{L}\\p{M}]))")
+
+    /** "سلام حدود", "وعلیکم السلام حد حد". */
+    private val MISHEARD_GREETED = Regex("(?<=(?:سلام|علیکم|ہیلو)[\\s،,]{1,3})(?:حدود|حد حد|ہد ہد)(?![\\p{L}\\p{M}])")
+
     /** The language's word for the dash of a range of days or figures ("8 Nov – 12 Nov"). */
     private fun toWord(language: String): String? = when (language) {
         "en" -> "to"

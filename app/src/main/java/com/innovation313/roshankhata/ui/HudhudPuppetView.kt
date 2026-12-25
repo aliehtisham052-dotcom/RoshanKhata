@@ -211,6 +211,14 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
         val side = minOf(width, height).toFloat()
         canvas.save()
         canvas.translate((width - side) / 2f, (height - side) / 2f)
+        drawBird(canvas, side)
+        canvas.restore()
+    }
+
+    /** Him as he is now, [side] px square, at the canvas's own corner: in his place, or in the air ([HudhudFlightView]). */
+    internal fun drawBird(canvas: Canvas, side: Float) {
+        if (!drawn) return
+        canvas.save()
         canvas.scale(side / HudhudRig.SIDE, side / HudhudRig.SIDE)
         val pose = acting.pose
         draw(canvas, pose.under, pose)

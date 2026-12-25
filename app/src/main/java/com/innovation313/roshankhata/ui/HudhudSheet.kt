@@ -544,6 +544,7 @@ object HudhudSheet {
             }
             view.findViewById<View>(R.id.btnHudClose).setOnClickListener { sheet.dismiss() }
             stage.setOnClickListener { tapped() }
+            stage.setOnLongClickListener { held(); true }
             // The whole box around the round button takes the finger, with the button's own press.
             view.findViewById<View>(R.id.hudMicBox).let { box ->
                 box.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ -> box.touchDelegate = TouchDelegate(Rect(0, 0, r - l, b - t), btnMic) }
@@ -630,6 +631,8 @@ object HudhudSheet {
 
         fun close() {
             closed = true
+            view.removeCallbacks(tapsDone)
+            flight?.end()
             HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.SHEET_CLOSED)
             endConversation()
             view.removeCallbacks(lookAgain)
@@ -1017,7 +1020,7 @@ object HudhudSheet {
          * question that begins with a figure ("500 Ali ko diye") keeps the figure in front in an Urdu line.
          */
         private fun asked(words: String, spoken: Boolean): String =
-            ctx.getString(if (spoken) R.string.vq_heard else R.string.hudhud_you_asked, Format.isolate(words))
+            ctx.getString(if (spoken) R.string.vq_heard else R.string.hudhud_you_asked, Format.isolate(if (spoken) com.innovation313.roshankhata.data.HudhudSay.heardName(words) else words))
 
         /** [input]: how the question came in, for the check log ([offerCheck]); null when it is not known. */
         private fun answer(
@@ -1500,7 +1503,10 @@ object HudhudSheet {
             note(if (offerFor === a) R.string.hudhud_faith_offer else null)
             a.voice?.let { change(it) }
             // What he does with it, from what was asked and what the card says; one of his acts when it was asked for ("urr ke dikhao").
-            puppet.play(HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets)))
+            val acted = HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets))
+            puppet.play(acted)
+            // "Ur ke dikhao" is the same flight as one tap.
+            if (acted == HudhudActing.Act.FLY) fly(HudhudFlightView.Kind.LAP)
             // A choice of names asked by voice: "Kaunsa?" aloud and one listening (MIC-8 (b)); a second choice in a row is only written.
             val which = speak && asked != null && HudhudListen.asksWhichAloud(
                 a.choice, byVoice, conversing, guessed = asked is Hudhud.Ask.Guessed, askedBefore = whichFor != null, reader = touchReader()
@@ -1747,10 +1753,45 @@ object HudhudSheet {
             drawChips()
         }
 
-        /** A tap on Hudhud (13 Nov 2026, the owner): the finger's own light tap, and one small hop; while he listens, thinks or speaks he goes on with that. */
+        private var taps = 0
+        private var flight: HudhudFlightView? = null
+        private val tapsDone = Runnable {
+            val many = taps
+            taps = 0
+            if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return@Runnable
+            when (many) {
+                0 -> {}
+                1 -> { puppet.play(HudhudActing.Act.FLY); fly(HudhudFlightView.Kind.LAP) }
+                2 -> { puppet.play(HudhudActing.Act.HOP); fly(HudhudFlightView.Kind.SPIN) }
+                else -> puppet.play(HudhudActing.Act.DANCE)
+            }
+        }
+
+        /**
+         * Taps on Hudhud (25 Dec 2026, the owner: a different act for each): one, a lap about the screen; two, a somersault; three, his
+         * dance. Counted until the finger rests. While he listens, thinks or speaks he goes on with that.
+         */
         private fun tapped() {
             Motion.confirm(stage)
-            if (look.shown == HudhudVoiceMode.Phase.IDLE) puppet.play(HudhudActing.Act.TAP)
+            flight?.end()
+            taps++
+            view.removeCallbacks(tapsDone)
+            view.postDelayed(tapsDone, TAPS_MS)
+        }
+
+        /** A finger held on him: both wings, then his salaam. */
+        private fun held() {
+            view.removeCallbacks(tapsDone)
+            taps = 0
+            if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return
+            flight?.end()
+            puppet.play(HudhudActing.Act.GREET)
+        }
+
+        private fun fly(kind: HudhudFlightView.Kind) {
+            flight?.end()
+            val window = sheet.window?.decorView as? android.view.ViewGroup ?: return
+            flight = HudhudFlightView.start(window, puppet, kind) { gone -> feet.visibility = if (gone) View.INVISIBLE else View.VISIBLE }
         }
 
         private fun moodOf(m: HudhudBook.Mood): AnswerCard.Mood = when (m) {
@@ -2151,6 +2192,8 @@ object HudhudSheet {
             showHint()
             // What he does follows the same look and nothing else (BC-1594); typing leaves him as he is. A microphone or a question ends an act at once.
             puppet.doing(HudhudActing.doingOf(shown))
+            // No stunts while he listens or thinks.
+            if (shown == HudhudVoiceMode.Phase.LISTENING || shown == HudhudVoiceMode.Phase.THINKING) flight?.end()
             if (sounding) puppet.speaks()
             if (trouble && !troubled) puppet.play(HudhudActing.Act.SORRY)
             troubled = trouble
@@ -2300,6 +2343,8 @@ object HudhudSheet {
     private const val HEAD_ALONE_DP = 12
     private const val BUTTONS_WIDE_DP = 144
     private const val KEYBOARD_AFTER_MS = 250L
+    /** How long a finger may rest between two taps on Hudhud that count together. */
+    private const val TAPS_MS = 320L
     /** The round button's three jobs. */
     private enum class Action { MIC, SEND, STOP }
     /** A breath after his "I am listening" call before the microphone opens. */

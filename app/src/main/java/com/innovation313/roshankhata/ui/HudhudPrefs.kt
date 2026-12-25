@@ -25,7 +25,7 @@ object HudhudPrefs {
     private const val KEY_NAME_WAY = "name_way_"
     private const val KEY_PACE = "voice_pace"
     private const val KEY_PRIVACY_TOLD = "privacy_told"
-    private const val KEY_CHIRPS = "chirps"
+    private const val KEY_CHIRPS = "bird_calls"
     private const val KEY_PRON_WAY = "pron_way_"
     private const val KEY_FAITH = "faith_mode"
     private const val KEY_FAITH_OFFER = "faith_offer_told"
@@ -94,13 +94,10 @@ object HudhudPrefs {
     }
 
     /**
-     * Whether he makes his little bird calls ([com.innovation313.roshankhata.data.HudhudChirp]): what the owner chose;
-     * until he chooses, on with the cartoon voice and off with the others (a shop counter should not chirp unasked).
+     * His bird calls. Off unless the owner switches them on (25 Dec 2026, BC-3905, his recording: "har dafa baat karne se pehle seeti").
+     * A new key, so a phone that had them on by the cartoon style, or from before, is quiet too.
      */
-    fun chirps(context: Context): Boolean {
-        val p = prefs(context)
-        return if (p.contains(KEY_CHIRPS)) p.getBoolean(KEY_CHIRPS, false) else style(context) == HudhudStyle.CARTOON
-    }
+    fun chirps(context: Context): Boolean = prefs(context).getBoolean(KEY_CHIRPS, false)
 
     fun setChirps(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_CHIRPS, on).apply()

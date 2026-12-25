@@ -34,7 +34,8 @@ class HudhudActing(private var seed: Int = 7) {
         /** Very good news: both wings. */ JOY,
         WARN, SOFT, SALAAM, JOKE, BYE,
         /** The owner's finger on him: a hop, and every second time he turns about once. */ TAP,
-        /** What he can be asked to show. */ FLY, DANCE, HOP
+        /** What he can be asked to show. */ FLY, DANCE, HOP,
+        /** A finger held on him: both wings, then salaam. */ GREET
     }
 
     /** What he is thinking about: each has its own look, in three ways, and never the same way twice running. */
@@ -209,7 +210,8 @@ class HudhudActing(private var seed: Int = 7) {
     private fun aimed(): HudhudPicture {
         script?.let { return beat(it, scriptT).look }
         return when (doing) {
-            Doing.LISTEN -> LISTEN
+            // face to face (25 Dec 2026, BC-3904, the owner: "meri taraf kaan lagaye"): the old look turned his head away
+            Doing.LISTEN -> FRONT
             Doing.THINK -> beat(ways, thinkT % ways.last().until).look
             Doing.SPEAK -> mooded() ?: if (openT >= 0f) (if (near) HALF_NEAR else SHOW) else STAND
             Doing.REST -> mooded() ?: STAND
@@ -234,7 +236,7 @@ class HudhudActing(private var seed: Int = 7) {
         val b = script?.let { beat(it, scriptT) } ?: if (doing == Doing.THINK) beat(ways, thinkT % ways.last().until) else null
         if (b != null) { want[TILT] = b.tilt; want[LEAN] = b.lean; want[RISE] = b.rise; want[SQUASH] = b.squash; want[ASIDE] = b.aside; return }
         when (doing) {
-            Doing.LISTEN -> { want[TILT] = tiltTo * 1.5f + 4f * level; want[LEAN] = 1f + 2.5f * level }
+            Doing.LISTEN -> { want[TILT] = tiltTo * 2.5f + 2f * level; want[LEAN] = 1f + 2.5f * level; want[SQUASH] = 0.015f + 0.02f * level }
             Doing.SPEAK -> want[TILT] = nod
             else -> if (glanceT >= 0f) want[TILT] = glanceTo
         }
@@ -293,10 +295,11 @@ class HudhudActing(private var seed: Int = 7) {
         if (to != null) {
             // turning about, the two are apart from each other: a quick change, no lingering of both
             val p = if (turning >= 0) HudhudRig.smooth(0.34f, 0.66f, way) else HudhudRig.smooth(0f, 1f, way)
-            // the new one comes over the old one, which goes only when the new one is there: nothing behind him shines through
-            o.under.alpha = ((1f - p) * 2f).coerceAtMost(1f)
+            // Never two of him at once (25 Dec 2026, BC-3903, the owner's recording: "2-2, 3-3 sar"): one picture gives way to the next in one
+            // step, half way, when both heads lean alike (the bend below), so the step is at its smallest there.
+            o.under.alpha = if (p < 0.5f) 1f else 0f
             o.over.picture = to; o.over.mirrored = thereTurned
-            o.over.alpha = (p * 2f).coerceAtMost(1f)
+            o.over.alpha = 1f - o.under.alpha
             val d = to.bend - here.bend; val x = to.dx - here.dx; val y = to.dy - here.dy
             o.under.bend = p * d; o.under.dx = p * x; o.under.dy = p * y
             o.over.bend = (p - 1f) * d; o.over.dx = (p - 1f) * x; o.over.dy = (p - 1f) * y
@@ -364,18 +367,18 @@ class HudhudActing(private var seed: Int = 7) {
         /** What he looks like for each act with the animations off. */
         internal val MEANT = mapOf(
             Act.LEDGER to SHOW, Act.UP to SHOW, Act.DOWN to SOFT, Act.DUE to WARN, Act.STOCK to WARN, Act.CASH to SHOW, Act.NOTE to SHOW, Act.SHOW to SHOW, Act.ASK to PUZZLED, Act.SORRY to PUZZLED,
-            Act.JOY to GLAD, Act.WARN to WARN, Act.SOFT to SOFT, Act.SALAAM to SALAAM, Act.JOKE to GLAD, Act.BYE to BYE
+            Act.JOY to GLAD, Act.WARN to WARN, Act.SOFT to SOFT, Act.SALAAM to SALAAM, Act.GREET to SALAAM, Act.JOKE to GLAD, Act.BYE to BYE
         )
         /** Pictures with an open wing, each with how far, and the ones with both at his sides. */
         private val WINGS = mapOf(STAND to 0, LIFT to 1, LIFTED to 2, TURNED to 3, HALF to 4, SHOW to 4, LEVEL to 5, GLAD to 6, HALF_NEAR to 1, LEVEL_NEAR to 2, BYE to 3)
-        private val CLOSED = setOf(STAND, SALAAM, READ, COUNT, PUZZLED, PONDER, LISTEN, WARN, SOFT)
+        private val CLOSED = setOf(STAND, SALAAM, READ, COUNT, PUZZLED, PONDER, LISTEN, WARN, SOFT, FRONT)
         private fun steps(p: HudhudPicture) = WINGS[p] ?: 0
 
         /** The pictures that lie next to each other: he goes from one to the other only so. */
         internal val NEXT: List<Pair<HudhudPicture, HudhudPicture>> = listOf(
             STAND to LIFT, LIFT to LIFTED, LIFTED to TURNED, TURNED to HALF, HALF to LEVEL, LEVEL to GLAD, TURNED to SHOW,
             STAND to HALF_NEAR, HALF_NEAR to LEVEL_NEAR, LEVEL_NEAR to BYE,
-            STAND to SALAAM, STAND to READ, STAND to COUNT, STAND to PUZZLED, STAND to PONDER, STAND to LISTEN, STAND to WARN, STAND to SOFT, READ to COUNT, WARN to SOFT
+            STAND to SALAAM, STAND to READ, STAND to COUNT, STAND to PUZZLED, STAND to PONDER, STAND to LISTEN, STAND to WARN, STAND to SOFT, STAND to FRONT, READ to COUNT, WARN to SOFT
         )
 
         /** For each picture and where he wants to go, the next one on the shortest way. */
@@ -428,10 +431,12 @@ class HudhudActing(private var seed: Int = 7) {
             // he waves: up, a little down, up
             Act.BYE to all(b(560, BYE), b(130, LEVEL_NEAR), b(330, BYE), b(130, LEVEL_NEAR), b(330, BYE), b(130, LEVEL_NEAR), b(500, BYE)),
             Act.TAP to all(b(90, STAND, squash = 0.05f), b(150, LIFTED, rise = 26f), b(460, STAND, squash = 0.02f)),
+            // the wings beat for as long as his flight about the screen lasts ([HudhudFlight.LOOP_MS])
             Act.FLY to all(
-                b(230, HALF, squash = 0.07f), b(150, GLAD, rise = 40f), b(150, HALF, rise = 56f), b(190, GLAD, rise = 50f), b(150, HALF, rise = 58f), b(190, GLAD, rise = 50f), b(150, HALF, rise = 58f),
-                b(190, GLAD, rise = 40f), b(220, LEVEL), b(260, HALF, squash = 0.03f)
+                b(230, HALF, squash = 0.07f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f),
+                b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 30f), b(260, GLAD, rise = 20f), b(200, LEVEL), b(200, HALF, squash = 0.03f)
             ),
+            Act.GREET to all(b(800, GLAD), b(1_600, SALAAM)),
             Act.DANCE to all(b(420, HALF, 5f, -3f, aside = -14f), b(420, LEVEL, -5f, 3f, aside = 14f), b(420, HALF, 5f, -3f, aside = -14f), b(420, LEVEL, -5f, 3f, aside = 14f), b(300, HALF)),
             Act.HOP to all(b(110, STAND, squash = 0.06f), b(170, LIFTED, rise = 44f), b(130, LIFT, squash = 0.04f), b(160, LIFTED, rise = 34f), b(130, LIFT, squash = 0.03f), b(150, LIFTED, rise = 24f), b(420, STAND))
         )

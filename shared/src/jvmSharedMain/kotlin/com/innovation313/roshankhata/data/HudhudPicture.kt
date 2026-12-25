@@ -27,7 +27,7 @@ enum class HudhudPicture(
     TURNED(80.46f, 51.20f, 276.11f, 450.74f, free = true, straight = true),
     HALF(60.34f, 51.20f, 397.71f, 450.74f, free = true, straight = true),
     LEVEL(0.91f, 51.20f, 511.09f, 450.74f, straight = true),
-    FRONT(168.23f, 52.11f, 181.03f, 448.91f),
+    FRONT(168.23f, 52.11f, 181.03f, 448.91f, free = true),
     SIDE(25.60f, 48.46f, 373.03f, 452.57f),
     BACK(193.83f, 42.97f, 153.60f, 468.11f),
     BEHIND(66.74f, 44.80f, 297.14f, 456.23f),
@@ -66,11 +66,11 @@ object HudhudFace {
     fun lids(p: HudhudPicture, lid: Float): Boolean = lid > 0f && p.straight && p != HudhudPicture.WARN
 
     /** The turn's own pictures: read only when it is asked for. */
-    val TURN: List<HudhudPicture> = listOf(HudhudPicture.FRONT, HudhudPicture.SIDE, HudhudPicture.BACK, HudhudPicture.BEHIND)
+    val TURN: List<HudhudPicture> = listOf(HudhudPicture.SIDE, HudhudPicture.BACK, HudhudPicture.BEHIND)
 
     /** The rest, in the order he needs them: how he stands, blinks and speaks, what he does with a question, then the wings. */
     val FIRST: List<HudhudPicture> = run {
-        val soon = listOf(HudhudPicture.STAND, HudhudPicture.EYE, HudhudPicture.BEAK_HALF, HudhudPicture.BEAK_OPEN, HudhudPicture.LISTEN, HudhudPicture.PONDER, HudhudPicture.READ, HudhudPicture.COUNT, HudhudPicture.PUZZLED)
+        val soon = listOf(HudhudPicture.STAND, HudhudPicture.EYE, HudhudPicture.BEAK_HALF, HudhudPicture.BEAK_OPEN, HudhudPicture.FRONT, HudhudPicture.PONDER, HudhudPicture.READ, HudhudPicture.COUNT, HudhudPicture.PUZZLED)
         soon + HudhudPicture.entries.filter { it !in soon && it !in TURN }
     }
 }
