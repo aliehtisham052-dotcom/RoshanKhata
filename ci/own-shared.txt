@@ -1,3 +1,0 @@
-*.BinnedPartyFiguresRuleTest
-*.DottedLineTest
-*.LoyaltyWorthKeptTest
