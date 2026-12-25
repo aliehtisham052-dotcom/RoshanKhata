@@ -361,7 +361,9 @@ object SaleMath {
         /** The counter's own (21 Oct 2026): a figure typed that is not one, caught before it counts as nothing. */
         RATE_MISSING, UNREADABLE_DISCOUNT, BAD_TAX, UNREADABLE_PAYMENT,
         /** More numbers than pieces on a line, or one number twice on the ticket ([Serials], schema 47). */
-        SERIALS_OVER, SERIAL_TWICE
+        SERIALS_OVER, SERIAL_TWICE,
+        /** A warranty typed that is not 1 to 600 months: it was dropped without a word (BC-3843). */
+        BAD_WARRANTY
     }
 
     /** Why a posted ticket may not be voided (21 Oct 2026); null from [KhataDao.voidRefusal] when it may. */

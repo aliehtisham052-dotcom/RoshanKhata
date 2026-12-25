@@ -124,6 +124,7 @@ fun CounterSaleScreen(
     /** The camera, for a piece's number: what it reads joins the line's numbers. */
     onScanSerial: ((CounterDraft.Line) -> Unit)? = null
 ) {
+    SellerHere(draft, ShopTool.COMMISSION in tools, sellers)
     val c = LocalRoshanColors.current
     val ownStep = rememberSaveable { mutableStateOf(false) }
     var paying by payStep ?: ownStep
@@ -456,4 +457,5 @@ fun problemWord(p: SaleMath.Problem): String = when (p) {
     SaleMath.Problem.UNREADABLE_PAYMENT -> W.pos_err_payment_unread
     SaleMath.Problem.SERIALS_OVER -> W.pos_err_serials_over
     SaleMath.Problem.SERIAL_TWICE -> W.pos_err_serial_twice
+    SaleMath.Problem.BAD_WARRANTY -> W.pos_err_warranty
 }

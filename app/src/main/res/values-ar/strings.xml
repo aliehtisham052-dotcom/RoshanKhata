@@ -6438,6 +6438,11 @@
     <string name="serial_sell_again">بيع مجددًا</string>
     <string name="pos_err_serials_over">في سطر أرقام أكثر من القطع</string>
     <string name="pos_err_serial_twice">رقم واحد مكتوب مرتين</string>
+    <string name="pos_err_warranty">الضمان من 1 إلى 600 شهر، بالأرقام</string>
+    <string name="conflict_serial_twice">بيعت هذه القطعة على جهازين: الرقم نفسه في فاتورتين</string>
+    <string name="conflict_held_twice">تمت فوترة تذكرة معلّقة واحدة على جهازين</string>
+    <string name="conflict_void_return">أُلغيت هذه الفاتورة لكن أُرجعت بضاعة عليها</string>
+    <string name="conflict_over_return">أُرجع أكثر مما بيع</string>
     <string name="return_which">أي قطعة أُعيدت؟</string>
     <string name="pos_err_serial_back">اختر الأرقام المُعادة بعدد القطع</string>
     <string name="pos_sold_by">البائع</string>

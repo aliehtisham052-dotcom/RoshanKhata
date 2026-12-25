@@ -6125,6 +6125,11 @@
     <string name="serial_sell_again">ٻيهر وڪڻو</string>
     <string name="pos_err_serials_over">هڪ لائين ۾ پيس کان وڌيڪ نمبر آهن</string>
     <string name="pos_err_serial_twice">هڪ نمبر ٻه ڀيرا لکيل آهي</string>
+    <string name="pos_err_warranty">وارنٽي 1 کان 600 مهينن تائين، انگن ۾ لکو</string>
+    <string name="conflict_serial_twice">هي شيءِ ٻن ڊوائيسن تي وڪامي: ساڳيو نمبر ٻن بلن تي آهي</string>
+    <string name="conflict_held_twice">هڪ ئي روڪيل بل ٻن ڊوائيسن تي ٺهي ويو</string>
+    <string name="conflict_void_return">هي بل رد ٿيو، پر ان تي مال واپس به آيو آهي</string>
+    <string name="conflict_over_return">جيترو وڪاڻو ان کان وڌيڪ واپس آيو</string>
     <string name="return_which">ڪهڙو پيس واپس آيو؟</string>
     <string name="pos_err_serial_back">واپس آيل نمبر چونڊيو، جيترا پيس آهن</string>
     <string name="pos_sold_by">ڪنهن وڪيو</string>

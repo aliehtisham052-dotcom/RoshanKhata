@@ -160,6 +160,7 @@ fun CounterSalePane(
         AskDialog(title = word(W.serial_label), text = word(W.serial_sold_before, Format.ltr(p.serial), Format.ltr(p.saleNumber), p.customer?.let { Format.name(it) } ?: word(W.pos_walk_in)),
             confirm = word(W.serial_sell_again), onConfirm = { soldBefore = null; yes() }, onDismiss = { soldBefore = null })
     }
+    com.innovation313.roshankhata.screens.SellerHere(draft, ShopTool.COMMISSION in tools, sellers)
     fun tierOf(id: Long?): String? = parties.firstOrNull { it.id == id }?.priceTier
     var readFailed by remember { mutableStateOf(false) }
     // "When will he pay?" for what goes to the chosen customer's account (the entry editor's DueDialog).
@@ -337,6 +338,7 @@ fun CounterSalePane(
             SaleMath.Problem.UNREADABLE_PAYMENT -> W.pos_err_payment_unread
             SaleMath.Problem.SERIALS_OVER -> W.pos_err_serials_over
             SaleMath.Problem.SERIAL_TWICE -> W.pos_err_serial_twice
+            SaleMath.Problem.BAD_WARRANTY -> W.pos_err_warranty
         }
     )
 
@@ -436,7 +438,7 @@ fun CounterSalePane(
                         if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE && draft.jobNumber == null) draft.heldId = null
                         if (e is com.innovation313.roshankhata.data.Serials.AlreadySold && here.get()) {
                             told = null
-                            soldBefore = e.piece to { draft.soldAgain = true; complete(print, priceBy, discountBy, creditBy) }
+                            soldBefore = e.piece to { draft.soldAgain += e.piece.serial; complete(print, priceBy, discountBy, creditBy) }
                         } else sayFailed(why)
                     }
                 }
@@ -672,7 +674,7 @@ fun CounterSalePane(
                             ) {
                                 FluentField(line.serials, { line.serials = it }, Modifier.weight(3f), placeholder = word(W.serial_label), singleLine = false,
                                     error = if (line.serialsOver) word(W.pos_err_serials_over) else null)
-                                FluentField(line.warranty, { line.warranty = it }, Modifier.weight(1f), placeholder = word(W.warranty_months))
+                                FluentField(line.warranty, { line.warranty = it }, Modifier.weight(1f), placeholder = word(W.warranty_months), error = if (line.warrantyUnreadable) word(W.pos_err_warranty) else null)
                             }
                             Rule()
                         }
@@ -690,7 +692,7 @@ fun CounterSalePane(
                         val back = withContext(Dispatchers.IO) { dao.returnedOfSale(s.id) }.associate { it.saleItemId to it.qty }
                         val creditedBefore = withContext(Dispatchers.IO) { dao.returnedTotalOfSale(s.id) }
                         val serialsBack = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Serials.backOf(dao, full.items) }
-                        returning = com.innovation313.roshankhata.screens.ReturnDraft(full, back, creditedBefore, serialsBack)
+                        returning = com.innovation313.roshankhata.screens.ReturnDraft(full, back, creditedBefore, serialsBack, withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Serials.piecesOf(dao, full.items) })
                     }
                 }
             }

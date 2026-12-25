@@ -1137,7 +1137,46 @@ object Hudhud {
         if (HudhudAskedGate.brokenOff(all)) return Ask.Chat(Talk.ADDRESS) to HudhudKind.courtesy()
         if (before == null && HudhudCourtesy.loneAsk(all)) return Ask.Chat(Talk.ADDRESS) to HudhudKind.courtesy()
         withoutLead(heard, all, names)?.let { return gatedPlain(it, names, topics, language, goods, before, staff) }
-        return gatedRead(heard, names, topics, language, goods, before, staff)
+        return kindFirst(heard, gatedRead(heard, names, topics, language, goods, before, staff), names, goods, topics, language, before)
+    }
+
+    /**
+     * What kind of thing was said, against what the readers made of it (24 Dec 2026, BC-3880, [HudhudFirstStage]): a feeling, a question to
+     * himself, advice, how to do a thing or the world outside is no figure and nobody's account, in whatever words it is said. It only takes a
+     * reading away and says so in words there are; it never makes a figure, a name, a side or a form.
+     */
+    private fun kindFirst(
+        heard: String, first: Pair<Ask, HudhudKind.KindDecision>, names: List<Name>, goods: List<Name>, topics: List<Topic>, language: String?, before: Ask?
+    ): Pair<Ask, HudhudKind.KindDecision> {
+        val (read, kd) = first
+        // A hard rule has spoken already, or the stage has nothing to take away.
+        if (kd.kind != null || !HudhudFirstStage.speaks(language) || !(opensShop(read) || HudhudFirstStage.mayAnswer(read))) return first
+        val r = HudhudUtterance.read(heard) ?: return first
+        val w = words(heard)
+        val inner = generateSequence(read) { (it as? Ask.Guessed)?.ask ?: (it as? Ask.Now)?.ask }.last()
+        val men = HudhudDialogue.peopleOf(inner).orEmpty()
+        val things = HudhudDialogue.goodsOf(inner).orEmpty()
+        val who = names.filter { it.id in men }
+        val what = goods.filter { it.id in things }
+        val whole = (who + what).any { saidInFull(w, it) }
+        val named = whole || who.any { inItsPlace(w, it, true) } || what.any { inItsPlace(w, it, false) }
+        val ask = HudhudFirstStage.instead(r, w, inner, opensShop(read), read is Ask.Guessed, named, whole, before != null) {
+            // The page or the card that tells it, read with nobody in the book; a guess of it is no page.
+            understandInternal(heard, emptyList(), topics, language, emptyList(), null, emptyList())
+        } ?: return first
+        return ask to HudhudKind.courtesy(ask)
+    }
+
+    /** The whole of [n]'s name is said, in any order and either script. */
+    private fun saidInFull(w: List<String>, n: Name): Boolean {
+        val p = partsOf(n.name)
+        return p.isNotEmpty() && nameWords(n.name).size > 1 && p.all { x -> w.any { sameWhole(Form(it), x) } }
+    }
+
+    /** One word of [n] said as somebody is named, with ka/ki/ke/ko/ne/se behind it, or (nearly) alone. */
+    private fun inItsPlace(w: List<String>, n: Name, man: Boolean): Boolean {
+        val p = partsOf(n.name)
+        return w.indices.any { i -> p.any { sameWhole(Form(w[i]), it) } && (w.size == 1 || man && HudhudUtterance.marks(w.getOrNull(i + 1)) || !man && w.size <= 7) }
     }
 
     /** [heard] with the thousands' dots of an Indonesian sum taken out, or null when it has none (or is another language's). */

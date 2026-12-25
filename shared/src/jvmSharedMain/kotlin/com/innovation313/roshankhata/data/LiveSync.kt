@@ -997,6 +997,8 @@ object LiveSync {
         keepWhatHeWas(turned, sentToThem)
         takenBeforeTheyHeard(p.changes, recv, sentToThem)
         conflicts += counterChecks(p, now, cache)
+        addUpJobs(p)
+        conflicts += onePieceTwice(p, sentToThem, now, cache)
         // Only a pair of the two tables that can stand twice is read out of a parcel: the name goes into the query.
         val said = p.twice.filter { (t, _, _) -> MAKES_ONE.values.any { it.second == t } }.map { (t, a, b) -> Triple(t, localUid(t, a), b) }
         conflicts += tellTwoFromOne((doubles + said).distinct(), said.toSet(), p.device, now, cache)
@@ -1096,14 +1098,14 @@ object LiveSync {
                     "(SELECT 1 FROM sale_returns r WHERE r.saleId = s.id AND r.status = 'done' AND r.isDeleted = 0)",
                 part, "T"
             )
-            for (r in voided) if (noteCounter("sales", r[0] as String, "a return stands against this voided ticket", p.device, now, cache)) found++
+            for (r in voided) if (noteCounter("sales", r[0] as String, PROBLEM_VOID_RETURN, p.device, now, cache)) found++
             val over = rows(
                 "SELECT si.uid FROM sale_items si WHERE si.saleId IN ($ids) AND si.isDeleted = 0 AND si.uid IS NOT NULL AND " +
                     "(SELECT COALESCE(SUM(ri.quantity), 0) FROM sale_return_items ri JOIN sale_returns r ON r.id = ri.returnId " +
                     "WHERE ri.saleItemId = si.id AND ri.isDeleted = 0 AND r.status = 'done' AND r.isDeleted = 0) > si.quantity + 0.000001",
                 part, "T"
             )
-            for (r in over) if (noteCounter("sale_items", r[0] as String, "returned more than was sold", p.device, now, cache)) found++
+            for (r in over) if (noteCounter("sale_items", r[0] as String, PROBLEM_OVER_RETURN, p.device, now, cache)) found++
             // One held ticket rung up on two devices before either heard of the other (17 Nov 2026, the audit's L002):
             // every done sale of one held name ([Sale.heldUid]) after the first is noted — the first by uid, so both
             // devices note the very same rows. Nothing is voided here: money was taken at both counters.
@@ -1116,8 +1118,65 @@ object LiveSync {
                     "SELECT uid FROM sales WHERE heldUid = ? AND status = 'done' AND isDeleted = 0 AND uid IS NOT NULL ORDER BY uid",
                     listOf(root[0] as String), "T"
                 )
-                for (r in twins.drop(1)) if (noteCounter("sales", r[0] as String, "one held ticket rung up on two devices", p.device, now, cache)) found++
+                for (r in twins.drop(1)) if (noteCounter("sales", r[0] as String, PROBLEM_HELD_TWICE, p.device, now, cache)) found++
             }
+        }
+        return found
+    }
+
+    internal const val PROBLEM_VOID_RETURN = "a return stands against this voided ticket"
+    internal const val PROBLEM_OVER_RETURN = "returned more than was sold"
+    internal const val PROBLEM_HELD_TWICE = "one held ticket rung up on two devices"
+    internal const val PROBLEM_SERIAL = "one piece sold on two devices"
+
+    /**
+     * Two devices each put a part on one job card: both lines stand, and the card's row says one device's total. The open cards this
+     * parcel touched are added up again from their lines, on every device alike and as the counter adds them (BC-3849). Muted.
+     */
+    private suspend fun SyncTx.addUpJobs(p: Parcel) {
+        val cards = HashSet<Long>()
+        for (c in p.changes) if (c.op == "U") when (c.table) {
+            "sales" -> if (c.row?.let { jsonValue(it, "jobState") } != null) idOf("sales", c.uid)?.let { cards += it }
+            "sale_items" -> idOf("sale_items", c.uid)?.let { id ->
+                (rows("SELECT s.id FROM sale_items i JOIN sales s ON s.id = i.saleId WHERE i.id = ? AND s.jobState IS NOT NULL", listOf(id), "I").firstOrNull()?.get(0) as Long?)?.let { cards += it }
+            }
+        }
+        for (id in cards) {
+            val s = rows("SELECT discountAmount, taxPercent, grandTotal FROM sales WHERE id = ? AND status = 'held' AND jobState IS NOT NULL", listOf(id), "RRR").firstOrNull() ?: continue
+            val lines = rows("SELECT quantity, rate, discount, taxRate, taxIncluded FROM sale_items WHERE saleId = ? AND isDeleted = 0 ORDER BY lineNo, uid", listOf(id), "RRRRI").map { r ->
+                SaleItem(saleId = id, itemName = "", quantity = r[0] as Double? ?: 0.0, rate = r[1] as Double? ?: 0.0, discount = r[2] as Double? ?: 0.0,
+                    taxRate = r[3] as Double?, taxIncluded = (r[4] as Long?)?.let { it != 0L })
+            }
+            if (lines.any { !it.quantity.isFinite() || !it.rate.isFinite() || !it.discount.isFinite() }) continue
+            val t = SaleMath.totals(lines, s[0] as Double? ?: 0.0, s[1] as Double?)
+            if (t.grandTotal != s[2]) exec("UPDATE sales SET subtotal = ?, taxAmount = ?, grandTotal = ? WHERE id = ?", listOf(t.subtotal, t.tax, t.grandTotal, id))
+        }
+    }
+
+    /**
+     * One phone's number on two bills, each made before its device had heard of the other's: kept for the owner, as a held ticket rung up
+     * twice is. A piece sold again with his yes was sold by a device that knew of the first bill, and is not told of (BC-3850).
+     */
+    private suspend fun SyncTx.onePieceTwice(p: Parcel, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>): Int {
+        val came = p.changes.filter { it.table == "sale_items" && it.op == "U" && it.row?.let { r -> jsonValue(r, "serials") } != null }
+        if (came.isEmpty()) return 0
+        val theirs = came.mapTo(HashSet()) { localUid("sale_items", it.uid) }
+        class Piece(val uid: String, val line: Long, val sale: Long, val root: String?)
+        val done = "FROM sale_items i JOIN sales s ON s.id = i.saleId WHERE i.serials IS NOT NULL AND i.isDeleted = 0 AND s.isDeleted = 0 AND s.status = 'done'"
+        val mine = HashMap<String, Piece>()
+        for (r in rows("SELECT i.uid, i.id, i.saleId, s.heldUid, i.serials $done AND i.uid IN (SELECT uid FROM sync_log WHERE tbl = 'sale_items' AND seq > ?)", listOf(sentToThem), "TIITT")) {
+            val uid = r[0] as String
+            if (uid !in theirs) for (n in Serials.of(r[4] as String?)) mine[n] = Piece(uid, r[1] as Long, r[2] as Long, r[3] as String?)
+        }
+        if (mine.isEmpty()) return 0
+        suspend fun isBack(line: Long, n: String) = rows(
+            "SELECT i.serials FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId WHERE i.saleItemId = ? AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'", listOf(line), "T"
+        ).any { n in Serials.of(it[0] as String?) }
+        var found = 0
+        for (uid in theirs) for (r in rows("SELECT i.id, i.saleId, s.heldUid, i.serials $done AND i.uid = ?", listOf(uid), "IITT")) for (n in Serials.of(r[3] as String?)) {
+            val m = mine[n] ?: continue
+            if (m.sale == r[1] || m.root != null && m.root == r[2] || isBack(m.line, n) || isBack(r[0] as Long, n)) continue
+            if (noteCounter("sale_items", maxOf(uid, m.uid), PROBLEM_SERIAL, p.device, now, cache)) found++
         }
         return found
     }
@@ -1724,6 +1783,9 @@ object LiveSync {
         }
     }
 
+    /** A job card with its advance ([Sale.jobAdvanceId]). */
+    private fun hasAdvance(o: JSONObject): Boolean = jsonValue(o, "jobAdvanceId") != null
+
     private fun chequeStatus(o: JSONObject?): Int? = o?.let { jsonValue(it, "status") as? Number }?.toInt()
 
     /** Rule 8: which of two versions of one cheque stands. */
@@ -1922,6 +1984,9 @@ object LiveSync {
                 // A bounce wins over all; short of that, a cleared cheque has its payment in the khata and no edit or cancel made
                 // beside it takes that back (rule 8).
                 n == "cheques" && ownRow != null && chequeWeight(row) != chequeWeight(ownRow) -> if (chequeWeight(ownRow) > chequeWeight(row)) "mine" else "theirs"
+                // A job card's step moved on one device while the counter took its advance on the other: the money is on the customer's
+                // account either way, and a card that forgot it asked for the whole bill (BC-3849).
+                n == "sales" && ownRow != null && hasAdvance(row) != hasAdvance(ownRow) -> if (hasAdvance(ownRow)) "mine" else "theirs"
                 mine > from -> "mine"
                 else -> "theirs"
             }

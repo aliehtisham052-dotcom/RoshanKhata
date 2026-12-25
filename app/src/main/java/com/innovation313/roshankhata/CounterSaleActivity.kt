@@ -537,7 +537,7 @@ class CounterSaleActivity : BaseActivity() {
                         else -> failWord(e, R.string.pos_post_failed)
                     }
                     // A number the book says a customer has: a slip of the scanner, or a piece bought back. Asked, never guessed.
-                    if (e is com.innovation313.roshankhata.data.Serials.AlreadySold) { message = null; askSoldAgain(e.piece) { draft.soldAgain = true; complete(priceBy, discountBy, creditBy) } }
+                    if (e is com.innovation313.roshankhata.data.Serials.AlreadySold) { message = null; askSoldAgain(e.piece) { draft.soldAgain += e.piece.serial; complete(priceBy, discountBy, creditBy) } }
                     // A held ticket another counter rang up meanwhile: this one is no longer held.
                     // A job card keeps its name: let go, a second press would bill the same work again.
                     if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE && draft.jobNumber == null) draft.heldId = null
@@ -1090,7 +1090,7 @@ class CounterSaleActivity : BaseActivity() {
             val back = withContext(Dispatchers.IO) { dao.returnedOfSale(saleId) }.associate { it.saleItemId to it.qty }
             val creditedBefore = withContext(Dispatchers.IO) { dao.returnedTotalOfSale(saleId) }
             val draft = com.innovation313.roshankhata.screens.ReturnDraft(full, back, creditedBefore,
-                withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Serials.backOf(dao, full.items) })
+                withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Serials.backOf(dao, full.items) }, withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Serials.piecesOf(dao, full.items) })
             resume?.let { draft.restore(it) }
             val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES

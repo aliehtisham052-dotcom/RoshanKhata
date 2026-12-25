@@ -159,14 +159,23 @@ class CounterDraft {
     /** The customer's own price list ([PriceTier]); null = the ordinary one. Set with the customer. */
     var tier by mutableStateOf<String?>(null)
         private set
+    /** The worker signed in at this counter, where a commission is worked out: the seller until somebody says otherwise (25 Dec 2026). Set by the screen. */
+    var sellerHere by mutableStateOf<Long?>(null)
+    private var sellerPicked by mutableStateOf<Long?>(null)
+    private var sellerSaid by mutableStateOf(false)
     /** The worker this sale is credited to ([Sale.soldBy]); null = nobody. */
-    var soldBy by mutableStateOf<Long?>(null)
+    var soldBy: Long?
+        get() = if (sellerSaid) sellerPicked else sellerHere
+        set(id) { sellerPicked = id; sellerSaid = true }
     /** The job card this ticket bills ("J-000012"), and the advance already on the customer's account for it. */
     var jobNumber by mutableStateOf<String?>(null)
         private set
-    var jobAdvance by mutableStateOf(0.0)
-    /** The owner's yes to a piece sold before ([Serials.AlreadySold]); for this ticket as it stands. */
-    var soldAgain by mutableStateOf(false)
+    private var advanceHeld by mutableStateOf(0.0)
+    private var advanceOf by mutableStateOf<Long?>(null)
+    /** Nothing once the bill goes to another customer: the money is on the account of the one who gave it (BC-3841). */
+    val jobAdvance: Double get() = if (partyId != null && partyId == advanceOf) advanceHeld else 0.0
+    /** The numbers sold before that the owner said yes to ([Serials.AlreadySold]), each asked for by itself (BC-3842). */
+    var soldAgain by mutableStateOf<Set<String>>(emptySet())
 
     /** What the customer still hands over: what is owed on the ticket less the advance his account already holds for this job. */
     val toCollect: Double get() = if (jobAdvance > 0.0) LineMath.round((remaining - jobAdvance).coerceAtLeast(minOf(remaining, 0.0))) else remaining
@@ -265,6 +274,7 @@ class CounterDraft {
             payments.any { it.unreadable } -> SaleMath.Problem.UNREADABLE_PAYMENT
             Serials.twice(lines.map { it.serials }) != null -> SaleMath.Problem.SERIAL_TWICE
             lines.any { it.serialsOver } -> SaleMath.Problem.SERIALS_OVER
+            lines.any { it.warrantyUnreadable } -> SaleMath.Problem.BAD_WARRANTY
             else -> SaleMath.check(lines.map { it.toItem() }, toPayments(), totals.grandTotal, hasParty)
         }
 
@@ -405,7 +415,7 @@ class CounterDraft {
         lines.clear(); payments.clear()
         discount = ""; taxPercent = ""; note = ""; heldId = null
         pointsUsed = 0.0; pointsBalance = 0.0
-        tier = null; soldBy = null; jobNumber = null; jobAdvance = 0.0; soldAgain = false
+        tier = null; sellerPicked = null; sellerSaid = false; jobNumber = null; advanceHeld = 0.0; advanceOf = null; soldAgain = emptySet()
     }
 
     /**
@@ -424,7 +434,7 @@ class CounterDraft {
 
     /**
      * The ticket as typed, flat, for the phone's [com.innovation313.roshankhata.screens.DraftKeep] (RK-087: a half-rung
-     * ticket was gone when Android ended the app behind the scanner). A mark, fourteen fields of the ticket, how many lines,
+     * ticket was gone when Android ended the app behind the scanner). A mark, fifteen fields of the ticket, how many lines,
      * then the lines and the payments. Not the ticket that is posted: that is [snapshot] with its cashier and time.
      */
     fun snapshot(): List<String> = buildList {
@@ -432,7 +442,7 @@ class CounterDraft {
         add(partyId?.toString().orEmpty()); add(partyName.orEmpty()); add(due?.toString().orEmpty())
         add(discount); add(taxPercent); add(note); add(roundToWhole.toString())
         add(heldId?.toString().orEmpty()); add(pointsUsed.toString())
-        add(tier.orEmpty()); add(soldBy?.toString().orEmpty()); add(jobNumber.orEmpty()); add(jobAdvance.toString()); add(lines.size.toString())
+        add(tier.orEmpty()); add(if (sellerSaid) sellerPicked?.toString().orEmpty() else UNSAID); add(jobNumber.orEmpty()); add(advanceHeld.toString()); add(advanceOf?.toString().orEmpty()); add(lines.size.toString())
         for (l in lines) {
             add(l.productId?.toString().orEmpty()); add(l.name); add(l.qty); add(l.unit.orEmpty()); add(l.rate); add(l.discount)
             add(l.billItemId?.toString().orEmpty()); add(l.taxRate?.toString().orEmpty()); add(l.taxIncluded.toString())
@@ -462,8 +472,8 @@ class CounterDraft {
         roundToWhole = saved[7].toBoolean()
         heldId = saved[8].toLongOrNull()
         pointsUsed = saved[9].toDoubleOrNull() ?: 0.0
-        tier = PriceTier.of(saved[10]); soldBy = saved[11].toLongOrNull()
-        jobNumber = saved[12].ifEmpty { null }; jobAdvance = saved[13].toDoubleOrNull() ?: 0.0
+        tier = PriceTier.of(saved[10]); if (saved[11] != UNSAID) soldBy = saved[11].toLongOrNull()
+        jobNumber = saved[12].ifEmpty { null }; advanceHeld = saved[13].toDoubleOrNull() ?: 0.0; advanceOf = saved[14].toLongOrNull()
         rest.take(n * KEPT_LINE).chunked(KEPT_LINE).forEach { f ->
             lines += Line(
                 f[0].toLongOrNull(), f[1], f[2], f[3].ifEmpty { null }, f[4], f[5], f[6].toLongOrNull(),
@@ -502,7 +512,7 @@ class CounterDraft {
         clear()
         this.tier = if (held.sale.partyId == null) null else PriceTier.of(tier)
         soldBy = held.sale.soldBy
-        if (held.sale.jobState != null) { jobNumber = held.sale.saleNumber; this.jobAdvance = jobAdvance }
+        if (held.sale.jobState != null) { jobNumber = held.sale.saleNumber; advanceHeld = jobAdvance; advanceOf = held.sale.partyId }
         heldId = held.sale.id
         partyId = held.sale.partyId
         partyName = held.sale.customerName
@@ -524,7 +534,9 @@ class CounterDraft {
                 if (held.sale.jobState != null && i.rate == 0.0) "" else Calc.trim(i.rate),
                 if (i.discount > 0.0) Calc.trim(i.discount) else "", if (keepBatch) i.billItemId else null,
                 onHand = i.productId?.let(onHandOf), product = product,
-                taxRate = i.taxRate, taxIncluded = i.taxIncluded == true, weighed = fromScale(i, product), serials = i.serials.orEmpty()
+                taxRate = i.taxRate, taxIncluded = i.taxIncluded == true, weighed = fromScale(i, product), serials = i.serials.orEmpty(),
+                // The months the line was given, not the product's usual ones (BC-3840): typed for this piece, or taken off it.
+                warranty = i.warrantyTill?.let { DayNumber.monthsTo(DayNumber.of(held.sale.timestamp), it) }?.toString().orEmpty()
             )
         }
     }
@@ -610,9 +622,11 @@ class CounterDraft {
             if (saved.size < 11) return null
             val n = saved[10].toIntOrNull()?.takeIf { it in 0..(saved.size - 11) / 11 } ?: return null
             val lines = saved.drop(11).take(n * 11).chunked(11).flatMap { it + listOf("", "") }
-            return listOf(KEPT) + saved.subList(1, 10) + listOf("", "", "", "0.0", saved[10]) + lines + saved.drop(11 + n * 11)
+            return listOf(KEPT) + saved.subList(1, 10) + listOf("", UNSAID, "", "0.0", "", saved[10]) + lines + saved.drop(11 + n * 11)
         }
-        private const val KEPT_HEAD = 15
+        private const val KEPT_HEAD = 16
+        /** Nobody said who sold it: the worker signed in, whoever that is ([sellerHere]). */
+        private const val UNSAID = "?"
         private const val KEPT_LINE = 13
         private const val KEPT_PAYMENT = 3
 
@@ -730,8 +744,8 @@ object Counter {
         val now: Long = System.currentTimeMillis(),
         /** The customer's promised day for what went to his account ([CounterDraft.due]); null changes nothing. */
         val due: Long? = null,
-        /** The owner's yes to a piece sold before ([CounterDraft.soldAgain]). */
-        val soldAgain: Boolean = false
+        /** The numbers sold before that the owner said yes to ([CounterDraft.soldAgain]). */
+        val soldAgain: Set<String> = emptySet()
     )
 
     /** [post] for a ticket already taken from its draft. */

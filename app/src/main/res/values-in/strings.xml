@@ -6060,6 +6060,11 @@
     <string name="serial_sell_again">Jual lagi</string>
     <string name="pos_err_serials_over">Satu baris punya nomor lebih banyak dari barang</string>
     <string name="pos_err_serial_twice">Satu nomor tertulis dua kali</string>
+    <string name="pos_err_warranty">Garansi 1 sampai 600 bulan, dengan angka</string>
+    <string name="conflict_serial_twice">Barang ini terjual di dua perangkat: nomor yang sama di dua nota</string>
+    <string name="conflict_held_twice">Satu nota yang ditahan dibuat di dua perangkat</string>
+    <string name="conflict_void_return">Nota ini dibatalkan, tetapi ada barang yang dikembalikan</string>
+    <string name="conflict_over_return">Yang kembali lebih banyak dari yang terjual</string>
     <string name="return_which">Barang mana yang kembali?</string>
     <string name="pos_err_serial_back">Pilih nomor yang kembali, sebanyak barangnya</string>
     <string name="pos_sold_by">Dijual oleh</string>

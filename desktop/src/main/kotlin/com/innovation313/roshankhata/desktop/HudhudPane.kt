@@ -54,6 +54,7 @@ import com.innovation313.roshankhata.data.HudhudReadFailure
 import com.innovation313.roshankhata.data.HudhudReply
 import com.innovation313.roshankhata.data.HudhudSense
 import com.innovation313.roshankhata.data.HudhudSenseState
+import com.innovation313.roshankhata.data.HudhudUtterance
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.LedgerAlerts
 import com.innovation313.roshankhata.data.OpenWith
@@ -386,6 +387,7 @@ class HudhudDeskEnv(
             HudhudSense.useModel(HudhudSenseState.reading("/hudhud/sense.bin") {
                 HudhudDeskEnv::class.java.getResourceAsStream("/hudhud/sense.bin")?.use { it.readBytes() }
             })
+            HudhudUtterance.useModel { HudhudDeskEnv::class.java.getResourceAsStream("/hudhud/kind.bin")?.use { it.readBytes() } }
         }
 
         /**

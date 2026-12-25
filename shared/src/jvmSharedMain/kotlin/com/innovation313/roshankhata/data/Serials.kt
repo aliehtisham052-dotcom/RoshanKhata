@@ -48,8 +48,11 @@ object Serials {
         if (sold.serials == null) return null
         val left = less(sold.serials, dao.serialsBackOf(sold.id).flatMap { of(it) }.toSet())
         val named = of(line.serials)
-        val pieces = line.quantity * Units.factor(sold.productId?.let { dao.productById(it) }, sold.unit)
-        if (named.isEmpty()) return left.takeIf { it.isNotEmpty() && it.size <= pieces + 1e-9 }?.joinToString("\n")
+        val one = Units.factor(sold.productId?.let { dao.productById(it) }, sold.unit)
+        val pieces = line.quantity * one
+        // Three batteries and one number written: one battery back is not that one unless it is said (BC-3844).
+        val out = (sold.quantity - dao.returnedOfLine(sold.id)) * one
+        if (named.isEmpty()) return left.takeIf { it.isNotEmpty() && pieces + 1e-9 >= out }?.joinToString("\n")
         if (named.any { it !in left } || named.size > pieces + 1e-9) throw ReturnMath.Refused(ReturnMath.Problem.BAD_SERIAL)
         return named.joinToString("\n")
     }
@@ -57,6 +60,10 @@ object Serials {
     /** Of a ticket's lines, the numbers already back, by line: what the return form leaves out. */
     suspend fun backOf(dao: KhataDao, items: List<SaleItem>): Map<Long, List<String>> =
         items.filter { it.serials != null }.associate { i -> i.id to dao.serialsBackOf(i.id).flatMap { of(it) } }
+
+    /** How many pieces one of each line's unit is (a box of 12), for the lines that carry numbers: the return form counts the ticks by it. */
+    suspend fun piecesOf(dao: KhataDao, items: List<SaleItem>): Map<Long, Double> =
+        items.filter { it.serials != null }.associate { i -> i.id to Units.factor(i.productId?.let { dao.productById(it) }, i.unit) }
 
     /** One piece the shop sold: which ticket and line, to whom, till when it is covered, and how it stands. */
     data class Sold(
@@ -87,20 +94,34 @@ object Serials {
     suspend fun find(dao: KhataDao, typed: String): List<Sold> {
         val want = key(typed)
         if (want.length < MIN_PART) return emptyList()
-        val rows = dao.soldSerialLines(want)
-        val back = if (rows.isEmpty()) emptyList() else dao.returnedSerialLines(want)
+        // The number typed whole stands before those that only hold it.
+        return read(dao, want, FOUND) { want in it }.sortedWith(compareByDescending<Sold> { it.serial == want }.thenByDescending { it.soldAt })
+    }
+
+    private suspend fun read(dao: KhataDao, part: String, limit: Int, wanted: (String) -> Boolean): List<Sold> {
+        val rows = dao.soldSerialLines(part, limit)
+        val back = if (rows.isEmpty()) emptyList() else dao.returnedSerialLines(part)
         val out = ArrayList<Sold>()
         for (r in rows) for (n in of(r.serials)) {
-            if (want !in n) continue
+            if (!wanted(n)) continue
             val b = back.firstOrNull { it.saleItemId == r.saleItemId && n in of(it.serials) }
             out += Sold(n, r.saleId, r.saleNumber, r.timestamp, r.partyId, r.customer, r.phone, r.itemName, r.rate, r.warrantyTill, b?.returnNumber, b?.timestamp)
         }
-        // The number typed whole stands before those that only hold it.
-        return out.sortedWith(compareByDescending<Sold> { it.serial == want }.thenByDescending { it.soldAt })
+        return out
     }
 
-    /** The sale [serial] still stands on: sold and not back. */
-    suspend fun standing(dao: KhataDao, serial: String): Sold? = find(dao, serial).firstOrNull { it.serial == key(serial) && !it.isBack }
+    /**
+     * The newest sale one of [numbers] still stands on: sold and not back. Of any length, and however many sales hold a like number; a long
+     * ticket's numbers are looked for in one read of the lines that carry any, not one read each (BC-3848).
+     */
+    suspend fun standing(dao: KhataDao, numbers: Set<String>): Sold? = when {
+        numbers.isEmpty() -> null
+        numbers.size <= ONE_BY_ONE -> numbers.flatMap { n -> read(dao, n, Int.MAX_VALUE) { it == n } }
+        else -> read(dao, "", Int.MAX_VALUE) { it in numbers }
+    }?.filter { !it.isBack }?.maxByOrNull { it.soldAt }
+
+    private const val ONE_BY_ONE = 3
+    private const val FOUND = 200
 
     const val MIN_PART = 4
 

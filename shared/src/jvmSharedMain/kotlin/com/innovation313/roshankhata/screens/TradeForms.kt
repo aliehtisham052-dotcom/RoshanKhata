@@ -81,6 +81,13 @@ fun SerialBoxes(line: CounterDraft.Line, onScan: (() -> Unit)? = null, modifier:
     }
 }
 
+/** The worker signed in is the seller until somebody says otherwise ([CounterDraft.sellerHere]); [on]: the shop works out a commission. */
+@Composable
+fun SellerHere(draft: CounterDraft, on: Boolean, sellers: List<StaffName>) {
+    val here = com.innovation313.roshankhata.data.Access.current?.id?.takeIf { me -> on && sellers.any { it.id == me } }
+    LaunchedEffect(draft, here) { draft.sellerHere = here }
+}
+
 /** Who sold this ticket: one tap, "Nobody" first. */
 @Composable
 fun SellerPick(draft: CounterDraft, sellers: List<StaffName>, title: String = word(W.pos_sold_by), modifier: Modifier = Modifier) {

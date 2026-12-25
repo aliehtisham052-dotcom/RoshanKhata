@@ -6097,6 +6097,11 @@
     <string name="serial_sell_again">دوبارہ بیچیں</string>
     <string name="pos_err_serials_over">ایک لائن میں پیس سے زیادہ نمبر ہیں</string>
     <string name="pos_err_serial_twice">ایک نمبر دو بار لکھا ہے</string>
+    <string name="pos_err_warranty">وارنٹی 1 سے 600 مہینے تک، ہندسوں میں لکھیں</string>
+    <string name="conflict_serial_twice">یہ چیز دو ڈیوائسز پر بکی: ایک ہی نمبر دو بلوں پر ہے</string>
+    <string name="conflict_held_twice">ایک ہی روکا ہوا بل دو ڈیوائسز پر بن گیا</string>
+    <string name="conflict_void_return">یہ بل منسوخ ہوا، مگر اس پر مال واپس بھی آیا ہے</string>
+    <string name="conflict_over_return">جتنا بکا اس سے زیادہ واپس آیا</string>
     <string name="return_which">کون سا پیس واپس آیا؟</string>
     <string name="pos_err_serial_back">واپس آنے والے نمبر چنیں، جتنے پیس ہیں</string>
     <string name="pos_sold_by">کس نے بیچا</string>

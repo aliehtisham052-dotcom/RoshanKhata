@@ -32,7 +32,7 @@ object JobCard {
 
     /**
      * The lines of [now] set beside the card's lines as saved ([was]), so a card is corrected in place: a line kept keeps its row
-     * (two devices that each add a part then both stand), a new one is added, one taken off is binned.
+     * (two devices that each add a part apart then both stand, and live sync adds the card up again), a new one is added, one taken off is binned.
      */
     fun match(was: List<SaleItem>, now: List<SaleItem>): Triple<List<SaleItem>, List<SaleItem>, List<SaleItem>> {
         val free = was.toMutableList()
@@ -45,6 +45,43 @@ object JobCard {
             else { free -= old; changed += l.copy(id = old.id, uid = old.uid, saleId = old.saleId, lineNo = i, isDeleted = false) }
         }
         return Triple(changed, added, free)
+    }
+
+    private fun text(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
+    private fun <T> pick(opened: T, form: T, now: T): T = if (opened == form) now else form
+
+    /** What a form says of the card's own fields over the card as it stands [now]: only what differs from the card it [opened] with (BC-3845). */
+    fun over(opened: Sale, form: Sale, now: Sale): Sale {
+        val moved = opened.partyId != form.partyId || text(opened.customerName) != text(form.customerName)
+        return form.copy(
+            partyId = if (moved) form.partyId else now.partyId, customerName = if (moved) form.customerName else now.customerName,
+            note = pick(text(opened.note), text(form.note), now.note), discountAmount = pick(opened.discountAmount, form.discountAmount, now.discountAmount),
+            taxPercent = pick(opened.taxPercent, form.taxPercent, now.taxPercent), soldBy = pick(opened.soldBy, form.soldBy, now.soldBy),
+            jobState = pick(opened.jobState, form.jobState, now.jobState), jobItem = pick(text(opened.jobItem), text(form.jobItem), now.jobItem),
+            jobFault = pick(text(opened.jobFault), text(form.jobFault), now.jobFault), jobPhone = pick(text(opened.jobPhone), text(form.jobPhone), now.jobPhone),
+            jobDue = pick(opened.jobDue, form.jobDue, now.jobDue)
+        )
+    }
+
+    private fun sameText(a: SaleItem, b: SaleItem) = a.quantity == b.quantity && a.rate == b.rate && a.discount == b.discount && a.unit == b.unit &&
+        a.serials == b.serials && a.warrantyTill == b.warrantyTill && a.taxRate == b.taxRate
+
+    /**
+     * A form's lines over the card as it stands [now], when the form opened with [opened] (BC-3845): a part the other device added meanwhile
+     * stays, one it took off stays off unless it was changed here, and a line not touched on the form is left as it stands.
+     */
+    fun over(opened: List<SaleItem>, form: List<SaleItem>, now: List<SaleItem>): List<SaleItem> {
+        val free = opened.toMutableList()
+        val out = ArrayList<SaleItem>()
+        for (l in form) {
+            val o = free.firstOrNull { it.productId == l.productId && it.itemName == l.itemName && sameText(it, l) }
+                ?: free.firstOrNull { it.productId == l.productId && it.itemName == l.itemName }
+            if (o == null) { out += l; continue }
+            free -= o
+            val s = now.firstOrNull { it.id == o.id }
+            if (sameText(o, l)) { if (s != null) out += s } else out += l.copy(id = s?.id ?: 0)
+        }
+        return out + now.filter { s -> opened.none { it.id == s.id } }
     }
 
     /** Open cards by the day they were promised for, the late ones first; then those with no day; the finished last, newest first. */

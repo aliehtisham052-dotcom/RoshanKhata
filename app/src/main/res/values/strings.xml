@@ -6318,6 +6318,11 @@
     <string name="serial_sell_again">Sell again</string>
     <string name="pos_err_serials_over">A line has more numbers than pieces</string>
     <string name="pos_err_serial_twice">One number is written twice</string>
+    <string name="pos_err_warranty">Warranty is 1 to 600 months, in figures</string>
+    <string name="conflict_serial_twice">This piece was sold on two devices: same number on two bills</string>
+    <string name="conflict_held_twice">One parked ticket was billed on two devices</string>
+    <string name="conflict_void_return">This bill was cancelled, but goods were returned on it</string>
+    <string name="conflict_over_return">More came back than was sold</string>
     <string name="return_which">Which piece came back?</string>
     <string name="pos_err_serial_back">Choose the numbers that came back, as many as the pieces</string>
     <string name="pos_sold_by">Sold by</string>

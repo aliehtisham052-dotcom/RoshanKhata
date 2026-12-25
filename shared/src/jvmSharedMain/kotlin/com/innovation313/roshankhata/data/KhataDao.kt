@@ -5371,15 +5371,15 @@ interface KhataDao {
          * stayed when the ticket was then refused).
          */
         notes: List<AuditLog> = emptyList(),
-        /** The owner's yes to a piece the book says was sold before ([Serials.AlreadySold]): the shop bought it back. */
-        soldAgain: Boolean = false
+        /** The numbers the book says were sold before that the owner said yes to ([Serials.AlreadySold]): the shop bought them back. */
+        soldAgain: Set<String> = emptySet()
     ): Long {
         // The pieces' numbers in their one spelling, as many as the pieces at most, and none twice on the ticket (schema 47).
         val lines = items.filter { !it.isDeleted }.map { if (it.serials == null) it else it.copy(serials = Serials.kept(it.serials)) }
         if (Serials.twice(items.filter { !it.isDeleted }.map { it.serials }) != null) throw SaleMath.Refused(SaleMath.Problem.SERIAL_TWICE)
         for (l in lines) if (Serials.of(l.serials).size > l.quantity * Units.factor(l.productId?.let { productById(it) }.takeIf { l.serials != null }, l.unit) + 1e-9)
             throw SaleMath.Refused(SaleMath.Problem.SERIALS_OVER)
-        if (!soldAgain) for (n in lines.flatMap { Serials.of(it.serials) }) Serials.standing(this, n)?.let { throw Serials.AlreadySold(it) }
+        Serials.standing(this, lines.flatMapTo(HashSet()) { Serials.of(it.serials) } - soldAgain)?.let { throw Serials.AlreadySold(it) }
         val totals = SaleMath.totals(lines, sale.discountAmount, sale.taxPercent, roundToWhole)
         val hasParty = sale.partyId != null
         // Not to a customer in the recycle bin (22 Oct 2026, the review): his rows would count nowhere.
@@ -5593,8 +5593,11 @@ interface KhataDao {
         // A job card opened at the counter and parked again is the card itself with its lines as they now stand (schema 47):
         // as a new held ticket it left the job list, and the card kept lines the counter had changed.
         dropId?.let { getSale(it) }?.takeIf { it.jobState != null && !it.isDeleted }?.let { card ->
+            // The card keeps the day it was taken in, so its warranties are counted from there, as many months as were given (BC-3840).
+            val day = DayNumber.of(sale.timestamp); val taken = DayNumber.of(card.timestamp)
             return saveJob(card.copy(discountAmount = sale.discountAmount, taxPercent = sale.taxPercent, soldBy = sale.soldBy ?: card.soldBy,
-                partyId = sale.partyId ?: card.partyId, customerName = sale.customerName ?: card.customerName), items)
+                partyId = sale.partyId ?: card.partyId, customerName = sale.customerName ?: card.customerName),
+                items.map { i -> i.copy(warrantyTill = i.warrantyTill?.let { DayNumber.monthsTo(day, it) }?.let { DayNumber.plusMonths(taken, it) }) })
         }
         // Parked again from a held ticket (17 Nov 2026, L002): it keeps that ticket's name, so a sale of either is a sale
         // of both; refused when that ticket was rung up, here or on another device (a dropped one may be parked again).
@@ -5643,7 +5646,7 @@ interface KhataDao {
 
     // ---------- Every trade's needs (schema 47) ----------
 
-    /** The job cards, open and finished; what each came to is read beside it, never kept on it ([JobCard]). */
+    /** The job cards, every open one before the finished ones, so none waiting is past the [limit] (BC-3846); what each came to is read beside it, never kept on it ([JobCard]). */
     @Query(
         """
         SELECT s.id AS id, s.saleNumber AS number, s.partyId AS partyId, s.customerName AS customer, s.jobPhone AS phone, s.jobItem AS item,
@@ -5651,7 +5654,8 @@ interface KhataDao {
                COALESCE((SELECT t.amount FROM transactions t WHERE t.id = s.jobAdvanceId AND t.isDeleted = 0), 0) AS advance,
                b.id AS saleId, b.saleNumber AS saleNumber
         FROM sales s LEFT JOIN sales b ON b.id = (SELECT MIN(d.id) FROM sales d WHERE d.heldUid = s.uid AND d.status = 'done' AND d.isDeleted = 0)
-        WHERE s.status = 'held' AND s.isDeleted = 0 AND s.jobState IS NOT NULL ORDER BY s.timestamp DESC, s.id DESC LIMIT :limit
+        WHERE s.status = 'held' AND s.isDeleted = 0 AND s.jobState IS NOT NULL
+        ORDER BY (b.id IS NOT NULL OR s.jobState = 'closed'), s.timestamp DESC, s.id DESC LIMIT :limit
         """
     )
     fun observeJobs(limit: Int = 500): Flow<List<JobRow>>
@@ -5670,10 +5674,16 @@ interface KhataDao {
      * A job card written, new ([Sale.id] 0) or corrected, with its lines set beside the ones saved ([JobCard.match]). [advance] is money taken
      * now, by [method]: a khata "I got" of the customer, once on a card; a card whose advance stands keeps its customer. A name typed with
      * an advance becomes a customer (the one on that phone number, if there is one). Returns the card's id.
+     *
+     * [opened]: the card as the form opened with it. Only what the form changed is written, onto the card as it stands ([editParty]'s rule):
+     * a part, a step or a day the other device wrote while the form was open stays (BC-3845). Null: the card becomes what is given.
      */
     @Transaction
-    suspend fun saveJob(job: Sale, items: List<SaleItem>, advance: Double = 0.0, method: String = PaymentMethod.CASH, now: Long = System.currentTimeMillis()): Long {
-        val was = if (job.id == 0L) null else openJob(job.id)
+    suspend fun saveJob(given: Sale, lineItems: List<SaleItem>, advance: Double = 0.0, method: String = PaymentMethod.CASH, now: Long = System.currentTimeMillis(),
+                        opened: SaleWithLines? = null): Long {
+        val was = if (given.id == 0L) null else openJob(given.id)
+        val job = if (was == null || opened == null) given else JobCard.over(opened.sale, given, was)
+        val items = if (was == null || opened == null) lineItems else JobCard.over(opened.items, lineItems, saleItems(was.id))
         val item = job.jobItem?.trim()?.takeIf { it.isNotEmpty() } ?: throw JobCard.Refused(JobCard.Problem.NO_ITEM)
         val lines = items.filter { !it.isDeleted && it.itemName.isNotBlank() }.map { it.copy(itemName = it.itemName.trim(), serials = Serials.kept(it.serials)) }
         if (lines.any { !it.quantity.isFinite() || it.quantity <= 0.0 || !it.rate.isFinite() || it.rate < 0.0 }) throw JobCard.Refused(JobCard.Problem.BAD_LINE)
@@ -5689,7 +5699,11 @@ interface KhataDao {
             val known = if (phone != null) findPartyByPhone(phone) else findPartyByName(name!!)
             partyId = known?.takeIf { it.isCustomer }?.id ?: insertPartyAudited(Party(name = name!!, phone = phone))
         }
-        partyId?.let { id -> requireLiveParty(id); name = getParty(id)!!.name }
+        partyId?.let { id ->
+            // Said in words: "not saved" alone left the shop pressing Save on a card whose customer is in the bin (BC-3847).
+            val him = getParty(id)?.takeIf { !it.isDeleted } ?: throw CounterRefused(CounterRefused.Why.CUSTOMER_BINNED, "job refused: the customer is in the recycle bin")
+            name = him.name
+        }
         val totals = SaleMath.totals(lines, job.discountAmount, job.taxPercent)
         val advanceId = if (!Money.isPositive(advance)) was?.jobAdvanceId else insertEntryNumbered(
             LedgerEntry(partyId = partyId!!, amount = LineMath.round(advance), isGiven = false, entryNumber = "", note = item,
@@ -5737,10 +5751,10 @@ interface KhataDao {
                (SELECT p.phone FROM parties p WHERE p.id = s.partyId) AS phone, i.itemName AS itemName, i.rate AS rate, i.serials AS serials, i.warrantyTill AS warrantyTill
         FROM sale_items i JOIN sales s ON s.id = i.saleId
         WHERE i.serials IS NOT NULL AND i.serials LIKE '%' || :part || '%' AND i.isDeleted = 0 AND s.isDeleted = 0 AND s.status = 'done'
-        ORDER BY s.timestamp DESC, i.id DESC LIMIT 200
+        ORDER BY s.timestamp DESC, i.id DESC LIMIT :limit
         """
     )
-    suspend fun soldSerialLines(part: String): List<SerialLine>
+    suspend fun soldSerialLines(part: String, limit: Int = 200): List<SerialLine>
 
     @Query(
         """
@@ -5758,6 +5772,13 @@ interface KhataDao {
             "WHERE i.saleItemId = :saleItemId AND i.serials IS NOT NULL AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'"
     )
     suspend fun serialsBackOf(saleItemId: Long): List<String>
+
+    /** How much of one sold line is back on posted returns. */
+    @Query(
+        "SELECT COALESCE(SUM(i.quantity), 0) FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId " +
+            "WHERE i.saleItemId = :saleItemId AND i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'"
+    )
+    suspend fun returnedOfLine(saleItemId: Long): Double
 
     /** The done tickets of [from, to) a worker earns on ([Commission]); a customer in the bin counts nowhere, as in [countedSalesBetween]. */
     @Query(

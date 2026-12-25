@@ -6145,6 +6145,11 @@
     <string name="serial_sell_again">दोबारा बेचें</string>
     <string name="pos_err_serials_over">एक लाइन में पीस से ज़्यादा नंबर हैं</string>
     <string name="pos_err_serial_twice">एक नंबर दो बार लिखा है</string>
+    <string name="pos_err_warranty">वारंटी 1 से 600 महीने तक, अंकों में लिखें</string>
+    <string name="conflict_serial_twice">यह चीज़ दो डिवाइस पर बिकी: एक ही नंबर दो बिलों पर है</string>
+    <string name="conflict_held_twice">एक ही रोका हुआ बिल दो डिवाइस पर बन गया</string>
+    <string name="conflict_void_return">यह बिल रद्द हुआ, मगर इस पर माल वापस भी आया है</string>
+    <string name="conflict_over_return">जितना बिका उससे ज़्यादा वापस आया</string>
     <string name="return_which">कौन सा पीस वापस आया?</string>
     <string name="pos_err_serial_back">वापस आए नंबर चुनें, जितने पीस हैं</string>
     <string name="pos_sold_by">किसने बेचा</string>

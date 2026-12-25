@@ -6097,6 +6097,11 @@
     <string name="serial_sell_again">Dobara bechein</string>
     <string name="pos_err_serials_over">Ek line mein piece se zyada number hain</string>
     <string name="pos_err_serial_twice">Ek number do baar likha hai</string>
+    <string name="pos_err_warranty">Warranty 1 se 600 mahine tak, hindson mein likhein</string>
+    <string name="conflict_serial_twice">Ye piece do devices par bika: ek hi number do bills par hai</string>
+    <string name="conflict_held_twice">Ek hi roka hua bill do devices par ban gaya</string>
+    <string name="conflict_void_return">Ye bill cancel hua, magar is par maal wapas bhi aaya hai</string>
+    <string name="conflict_over_return">Jitna bika us se zyada wapas aaya</string>
     <string name="return_which">Kaun sa piece wapas aaya?</string>
     <string name="pos_err_serial_back">Wapas aane wale number chunein, jitne piece hain</string>
     <string name="pos_sold_by">Kis ne becha</string>

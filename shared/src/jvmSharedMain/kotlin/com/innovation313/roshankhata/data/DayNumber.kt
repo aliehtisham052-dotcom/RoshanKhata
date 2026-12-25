@@ -21,6 +21,10 @@ object DayNumber {
         return at.takeIf { of(it) == day }
     }
 
+    /** How many months after [from] a warranty ending on [till] was given for: the months [plusMonths] was asked for, read back. Null: none, or past [most]. */
+    fun monthsTo(from: Int, till: Int, most: Int = 600): Int? =
+        if (till <= from) null else (1..most).firstOrNull { m -> (plusMonths(from, m) ?: return null) >= till }
+
     /** [months] after [day]; the 31st goes to the last day of a shorter month. */
     fun plusMonths(day: Int, months: Int): Int? = millis(day)?.let { at ->
         of(Calendar.getInstance().apply { timeInMillis = at; add(Calendar.MONTH, months) }.timeInMillis)

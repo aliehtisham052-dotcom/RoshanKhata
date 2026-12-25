@@ -150,6 +150,17 @@ ORIGINS = [
      "Hudhud's learnt sense, written once by HudhudSense.trainShipped from bank.tsv (H4, 25 Nov 2026: recipe 2, a "
      "15-seed averaged-perceptron ensemble, pruned; docs/hudhud-recipe-25nov2026.md). HudhudModelTest re-learns it byte "
      "for byte from the bank on CI. Synthetic in the sense that it is learnt only from the AI-written bank."),
+    ("*/src/*/assets/hudhud/kind.bin", "model", "ur-Latn, ur, hi, en and lines in sd, bn, fa, ar, id", "yes", "RS-02",
+     "The first stage's learnt weights (what kind of thing was said, 24 Dec 2026), written by scripts/experiments/mind/train.py from "
+     "shared/hudhud/mind/*.txt, the bank, the W5 pool and two open sets named in shared/hudhud/mind/CREDITS.md (CLINC150, CC BY 3.0; "
+     "Hinglish-TOP, Apache-2.0). Never taught with a held-out set (HudhudUtteranceTest)."),
+    ("shared/hudhud/mind/CREDITS.md", "catalog", "en", "n/a", "RS-02", "Names the open sets kind.bin was taught with, and their licences."),
+    ("shared/hudhud/mind/*.txt", "train", "the file's name; other.txt sd, bn, fa, ar, id", "yes", "RS-02",
+     "Patterns that teach kind.bin what kind of thing is said (wp32 on 23 Dec 2026, t3 on 24 Dec 2026), written by an AI engine session; "
+     "no sentence of an exam or of the owner's set; the lines outside Urdu, Hindi and English had no native reader."),
+    ("*/src/*/resources/hudhud/mind/*.tsv", "regression", "column 2", "yes", "RS-03",
+     "Kind held-out sets, written by an AI engine session after the reader of the day was frozen (heldout 23 Dec, heldout2 23 Dec, "
+     "heldout3 and heldout4 24 Dec 2026). Never training data. heldout to heldout3 were looked at before kind.bin v3; heldout4 was not. classes15 holds many wordings of the fifteen classes open on 19 Dec 2026."),
 ]
 COLUMNS = ["path", "role", "languages", "rows", "bytes", "sha256", "synthetic", "native_read", "sources", "origin"]
 

@@ -239,7 +239,7 @@ class TradeToolsBookTest {
         assertEquals(listOf("AA11", "AA22\nAA33"), d.saleItems(id).map { it.serials })
         assertEquals(listOf(1.0, 2.0), d.saleItems(id).map { it.quantity })
         // The owner's word that a piece was bought back lets it go again.
-        val bought = CounterDraft().apply { add(battery).serials = "AA22"; soldAgain = true; payRestInCash() }
+        val bought = CounterDraft().apply { add(battery).serials = "AA22"; soldAgain = setOf("AA22"); payRestInCash() }
         Counter.post(d, bought)
         assertEquals(2, Serials.find(d, "AA22").size)
     }

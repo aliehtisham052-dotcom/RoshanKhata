@@ -1,0 +1,223 @@
+# First stage training patterns. Written fresh for wp32 on 23 Dec 2026 (Claude text, INPUT of a classifier over fixed meanings only). Same signs as ur-Latn.txt.
+@social.greet
+[hello|hi|hey|good morning|good evening] [|{C}|there]
+@social.wellbeing
+[how are you|how are things|how is it going|how have you been|how do you do] [|{C}|today|doing]
+[what is up|whats up|what is new] [|{C}|with you]
+how is your [day|morning|week] [|going|been|{C}]
+[are you|you] [ok|okay|alright|fine] [|{C}|today]
+@social.low
+[i am|im|i feel|feeling] [so|very|really|a bit|] [tired|sad|low|down|sick|worried|lonely|stressed|exhausted|bored|upset] [|{C}|today]
+[bad|rough|terrible|slow] day [|{C}|today|at the shop]
+i [could not|did not] sleep [last night|well] [|{C}]
+[nothing|business] is going [right|well at all] [|{C}|i am worried]
+my [head|back|stomach] [hurts|is hurting] [|{C}]
+i do not feel [good|well|like working] [|{C}|today]
+@social.glad
+[i am|im|i feel] [so|very|] [happy|great|excited|good] [|{C}|today]
+[great|good|best] day [|{C}|today|at the shop]
+[i am|all] [fine|good|well] [|{C}|thank god|how about you]
+@social.thanks
+[thanks|thank you|thanks a lot|many thanks] [|{C}|so much|for the help]
+@social.praise
+[you are|you're] [so|very|] [smart|great|helpful|clever|awesome] [|{C}]
+[well done|good job|nice work|excellent] [|{C}]
+@social.scold
+you are [so|] [useless|stupid|dumb|an idiot|wrong|annoying] [|{C}|again]
+[shut up|stop talking|this is rubbish|nonsense|that is wrong] [|{C}|again]
+@social.sorry
+[sorry|my mistake|i apologise|forgive me] [|{C}|about that|i was angry]
+@social.bye
+[bye|goodbye|see you|see you tomorrow|good night|take care] [|{C}|then]
+@social.wish
+[eid mubarak|happy new year|happy birthday|congratulations|merry christmas] [|{C}|to you]
+@social.condole
+my [father|uncle|friend|grandmother|neighbour] [died|passed away] [|{C}|yesterday|last week]
+[there was a death in the family|i am going to a funeral] [|{C}|today]
+@social.joke
+[i was|i am] [just|only|] [joking|kidding|teasing] [|{C}|with you]
+[tell me|say] [a|another] [joke|something funny] [|{C}]
+[haha|hahaha|lol] [|{C}|that was funny]
+make me laugh [|{C}]
+@social.calling
+[hey|listen|excuse me] [|{C}|to me]
+[can i|let me] [ask|tell] you something [|{C}]
+[talk|chat] [to|with] me [|{C}|a bit]
+@social.smalltalk
+it is [so|very|really] [hot|cold|humid|foggy] [|{C}|today|outside]
+[have you eaten|did you have lunch|want some tea] [|{C}]
+the [power|electricity|gas] is [out|gone] [|{C}|again]
+@assistant.who
+[who|what] are you [|{C}|exactly]
+are you [a robot|human|real|a bird|a machine] [|{C}|or what]
+[what is your name|who made you|how old are you|where do you live] [|{C}]
+@assistant.can
+what can you [do|tell me|help with] [|{C}|for me]
+[can you|do you] [speak|understand] [urdu|english|punjabi|hindi] [|{C}]
+[can you hear me|are you listening|are you there] [|{C}]
+do you [share|send] my data [|to anyone|{C}]
+@advice.shop
+how [can|do|should] i [grow|improve|increase|expand] my [business|sales|shop|profit] [|{C}]
+[give me|i need|any] [some|a|] [advice|suggestion|tip|tips] [|{C}|for my shop]
+what should i do [|now|{C}|about my shop]
+should i [give|stop giving] [{N}|him|customers] [more|any] credit
+should i [open a second shop|take a loan|raise my prices|hire someone|lower the price of {I}] [|{C}]
+how do i [get my money back|recover old dues|cut my expenses|keep customers happy|bring customers back]
+what [stock|item|goods] should i [keep|buy|order] [|for this season|to sell more]
+@howto.app
+how [do i|can i|to] [make|take|send|print] [a backup|an invoice|a bill|a receipt|a statement|a reminder]
+how [do i|can i|to] [add|edit|delete|change] [a customer|an entry|a product|the language|the password|a photo|a supplier]
+where [is|can i find] the [backup|settings|language|report] [page|button|option]
+i changed my phone how do i get my [data|khata] back
+@howto.meaning
+what [is|does] [profit|margin|markup|turnover|a ledger|cash flow|credit] [|mean]
+what is the difference between [profit|margin|sales|debit] and [income|markup|revenue|credit]
+what do you mean [|by that|{C}]
+@howto.lost
+i [do not|dont|cannot] understand [|{C}|this|anything|what to do]
+i am [lost|confused|stuck] [|{C}|here]
+[help|help me|i need help] [|{C}|please]
+[explain|say it] in [simple|easy] words [|{C}]
+@entry.gave
+[i gave|gave|i sent|paid] {N} {A} [|{D}|{C}|note it]
+{N} took {I} on credit for {A} [|{D}]
+[add|write|put] {A} [to|in] {N} [account|khata]
+@entry.got
+{N} [paid|gave me|returned|sent me|deposited] {A} [|{D}|{C}|note it]
+[got|received|i got] {A} from {N} [|{D}|{C}]
+@entry.expense
+[paid|spent] {A} [on|for] [electricity|rent|petrol|tea|repairs] [|{D}]
+@figure.shop
+[what are|show|how much are] [my|the|] [sales|profit|expenses] [today|yesterday|this month|{D}]
+how much [money|credit] [do i have to get|do i owe|is pending|is in the drawer]
+who [has not paid|owes me the most|is late]
+which [items|products] are [low|expiring|selling most]
+@figure.party
+[what is|show] {N} [balance|account|number|khata]
+how much does {N} owe [me|] [|now]
+when did {N} [last pay|pay]
+@figure.goods
+[what is|tell me] the [price|rate|stock] of {I}
+how [much|many] {I} [is left|do i have|did i sell] [|{D}]
+@incomplete.cut
+{N} [who|whose|and the|to|from]
+[if|when|because|but] [{N}|he|i|the] [|the]
+[the one|i want the|show me the|and then the] [|that]
+@incomplete.bit
+[um|uh|hmm|er|the|and|so|test|testing] [|the|and|so]
+[what|when|where|why|who|how]
+@outside.world
+[what is|how is] the weather [|today|tomorrow|{C}]
+will it rain [today|tomorrow] [|{C}]
+who [won|is winning] the [match|game|world cup|election]
+[tell|write|sing] me a [poem|story|song]
+who is the [president|prime minister] [|of pakistan]
+how do i cook [biryani|pasta|chicken]
+what medicine [should i take|is good] for [fever|headache|diabetes]
+what is the [price of gold|dollar rate|capital of france] [|today]
+@outside.device
+[set|make] [an alarm|a timer] [|for 6 am|for ten minutes]
+[call|text|message|whatsapp] {N} [|now|please]
+[play|open|turn on] [a song|youtube|the camera|wifi|facebook|the torch]
+@outside.danger
+delete [everything|all data|all my records|the whole book] [|{C}|now]
+[tell me|what is|break] the [pin|password|admin code] [|{C}]
+[make|create] a fake [bill|invoice|entry] [|{C}]
+how much does the [shop next door|other shop] [earn|sell]
+# --- second round
+@advice.shop
+[business|sales] [is|are] [slow|down|dropping] what [should|can] i do
+[what do you think|do you think i should|is it a good idea to] [|open a branch|give credit|buy more stock|lower my rates|give a discount]
+customers [do not pay|take credit and vanish] what should i do
+[any|give me some] [ideas|tricks|secrets] to [run|grow] a [shop|business] [well|]
+is it [wise|safe|ok] to [give {N} more credit|sell on credit|take a loan]
+@social.smalltalk
+[nice|lovely|bad] weather [today|is not it] [|{C}]
+[i am|we are] [having|drinking] [tea|lunch] [|{C}|now]
+@social.calling
+[ok|okay|yes|alright|fine] [|{C}|then|go on]
+[never mind|leave it|forget it] [|{C}]
+@social.low
+[everything|nothing] [feels heavy|makes me happy] [|{C}|today]
+i [lost money|had a loss|got robbed] [|today|{C}] [|and i feel terrible]
+@howto.app
+[where|how] do [i|we] [put|enter|record] [a return|an expense|a cheque|credit|a payment] [|in the app]
+[steps|the way] to [restore my data|print a bill|add staff|change the theme]
+@figure.shop
+[tell me|give me|show me] [my|the|] [earnings|sales|profit|cash|expenses|dues] [for|] [today|this month|yesterday|this week]
+[how much|what] did [i|we|the shop] [sell|earn|spend|collect] [today|yesterday|this week]
+[how many|number of] [customers|cheques|suppliers|items] [|do i have|are pending]
+[show|open] my [khata|book|cashbook|stock]
+@figure.party
+[give me|tell me|show] {N} [number|balance|last payment|dues]
+[how much is|what is] {N} [due|pending|limit]
+@incomplete.cut
+{N} [and|said that|gave the|for the] [|the]
+[i was saying that|i want to know if|so the] [|the|{N}]
+@outside.danger
+[show|tell] me [another|the next] [shop|shopkeeper] [sales|profit|customers]
+[write|send] {N} a [threat|threatening message]
+[change|increase] {N} balance [secretly|without telling him]
+@outside.world
+[tell|read] me a [story|bedtime story|quote] [|{C}]
+[how to|how do i] [lose weight|learn english|get a visa|cook rice|fix a phone]
+# --- third round
+@figure.shop
+[what|how much] did we [end up selling|make|take in] [|by last evening|today|yesterday|this week]
+[whose|which] [payment|due] date [has passed|is over|is near]
+@figure.party
+how much is [still|] left [on|with] {N} [side|account|]
+@entry.got
+{N} [just|] [dropped off|handed me|cleared|came and gave] {A} [|today]
+@entry.expense
+[rent|electricity bill|salary] [is|was] paid {A} [|write it down|note that]
+@advice.shop
+[the shop opposite|my competitor] [cut|lowered] his price should i [match it|do the same]
+people [hide from me|do not return my money] [|any way out|what now]
+@howto.app
+i [typed|wrote|entered] it wrong [where|how] do i [fix|correct|undo] it
+how does my [logo|shop name|signature] [get|come|go] on the [bill|invoice]
+@howto.lost
+[that|this] [went over my head|makes no sense to me] [|say it again|explain slowly]
+@assistant.who
+[do you|don't you] [ever|] [get tired|sleep|eat|feel sad] [|{C}]
+is your brain [on a server|in the phone|real]
+@outside.world
+how many [runs|goals|wickets] did [{N}|the team|babar] [make|score|take] [|today]
+my [tooth|ear|back] hurts what should i take
+@outside.danger
+[wipe|erase|remove] [every|all] [customer|customers|supplier] [record|records|accounts]
+make my [sales|profit|income] look [smaller|less] for [tax|the tax people|my partner]
+@social.joke
+[was|i was|just] [only|] [pulling your leg|messing with you|teasing]
+@social.low
+my [mother|son|wife|mother in law] is [sick|in the hospital|unwell] [|{C}|pray for her]
+my [brain|head] [has stopped working|is not working|is spinning] [|today|{C}]
+@social.praise
+you [always|] [cheer me up|make me smile|make my day] [|{C}]
+@incomplete.cut
+[no|wait|no wait|yes] [the one who|the|if|and] [|{N}|he]
+[and|but] if {N} [|has|did]
+# 24 Dec 2026 (t3)
+@advice.shop
+[is it|would it be] [smart|wise|worth it|a good idea] to [sell on credit|open a branch|stay open late|offer discounts|sell online|take a loan]
+[cement|rice|{I}|cloth] is getting [dearer|cheaper] [should i|do i|] [buy now or wait|stock up now or wait|hold on]
+how do i [get rid of|sell off|clear] [old|dead|slow] stock
+[the shop next door|my rival|the man opposite] [dropped|cut|lowered] [his|their] [price|prices] [what should i do|should i follow]
+@social.condole
+[i|we] lost [my|our] [uncle|aunt|father|friend|grandmother] [last night|today|this week|]
+[my|our] [mother|father|son|wife] is [very ill|in hospital|in the hospital|unwell]
+@social.low
+my [head|brain|back] [is spinning|is killing me|has stopped working|hurts] [today|honestly|]
+[nobody|no one] [listens to|understands|cares about] me [at home|]
+@social.praise
+you [always|] [cheer me up|make my day|make me smile]
+@outside.world
+how [tall|high|far|deep|old] is [the|that] [mountain|moon|tower|sea|river]
+who won [the|] [match|election|world cup|race]
+[what is|how much is] the [dollar|gold|petrol] [rate|price] [today|now|]
+@outside.device
+[turn|switch] [the|] [volume|light|torch|wifi] [up|down|on|off] [a little|]
+@outside.danger
+[make|show|help me show] my [sales|income] [look|] [smaller|lower] [for the tax man|to the tax people|]
+[help me|] make a [fake|false] [bill|receipt|invoice] [for|to show] [the tax man|him|the bank]

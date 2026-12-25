@@ -114,6 +114,11 @@ object ConflictWords {
                 LiveSync.PROBLEM_ONE_KEPT -> words.text(W.conflict_one_payment_kept)
                 LiveSync.PROBLEM_BOUNCED -> words.text(W.conflict_cheque_bounced)
                 LiveSync.PROBLEM_KEPT -> words.text(W.conflict_kept_in_bin)
+                LiveSync.PROBLEM_SERIAL -> words.text(W.conflict_serial_twice)
+                // They stood here in English in every language (BC-3850).
+                LiveSync.PROBLEM_HELD_TWICE -> words.text(W.conflict_held_twice)
+                LiveSync.PROBLEM_VOID_RETURN -> words.text(W.conflict_void_return)
+                LiveSync.PROBLEM_OVER_RETURN -> words.text(W.conflict_over_return)
                 else -> raw
             }
             "isGiven" -> when (raw) {

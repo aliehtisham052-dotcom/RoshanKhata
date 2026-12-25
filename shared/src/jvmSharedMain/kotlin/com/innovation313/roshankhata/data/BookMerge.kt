@@ -503,8 +503,13 @@ object BookMerge {
             for (s in n.sales.sortedBy { it.id }) {
                 var number = s.saleNumber
                 var note = s.note
-                // A job card has no number until its bill is made (schema 47).
-                if (s.status != SaleStatus.HELD && (number.isBlank() || dao.saleNumberUsed(number) > 0)) {
+                // A job card's number stands on the slip in the customer's hand: one this book has already becomes the next, the old one in its note (BC-3851).
+                if (s.jobState != null) {
+                    if (number.isBlank() || dao.saleNumberUsed(number) > 0) {
+                        note = listOfNotNull(note?.takeIf { it.isNotBlank() }, "↺ ${s.saleNumber}").joinToString(" · ")
+                        number = JobCard.number(dao.highestJobNumber()); renumbered++
+                    }
+                } else if (s.status != SaleStatus.HELD && (number.isBlank() || dao.saleNumberUsed(number) > 0)) {
                     note = listOfNotNull(note?.takeIf { it.isNotBlank() }, "↺ ${s.saleNumber}").joinToString(" · ")
                     number = SaleNumber.next(dao.highestSaleNumber()); renumbered++
                 }

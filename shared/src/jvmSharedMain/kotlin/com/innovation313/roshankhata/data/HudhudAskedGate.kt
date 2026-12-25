@@ -183,6 +183,8 @@ internal object HudhudAskedGate {
         val a = unwrap(read)
         val w = words(said)
         if (w.size !in 2..14) return null
+        // The one word that names the matter ("biaya", "مخارج", "faktur pembelian"), where the reading is of another (BC-3881).
+        HudhudMeantWord.of(said, w, read)?.let { return it }
         fun on(s: Set<String>) = w.any { it in s }
         val goods = HudhudDialogue.goodsOf(a).orEmpty().ifEmpty { (a as? Hudhud.Ask.Rank)?.goods.orEmpty() }
         if (goods.isNotEmpty() && HudhudDialogue.peopleOf(a) == null) {

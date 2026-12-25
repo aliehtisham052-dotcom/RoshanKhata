@@ -55,8 +55,10 @@ import com.innovation313.roshankhata.words.word
  */
 class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, private val returnedMoney: Double = 0.0,
     /** Per sold line, the numbers already back ([com.innovation313.roshankhata.data.Serials.backOf]). */
-    serialsBack: Map<Long, List<String>> = emptyMap()) {
-    class Line(val item: com.innovation313.roshankhata.data.SaleItem, val left: Double, private val sale: com.innovation313.roshankhata.data.Sale) {
+    serialsBack: Map<Long, List<String>> = emptyMap(),
+    /** Per sold line with numbers, the pieces in one of its unit ([com.innovation313.roshankhata.data.Serials.piecesOf]); 1 where none is given. */
+    pieces: Map<Long, Double> = emptyMap()) {
+    class Line(val item: com.innovation313.roshankhata.data.SaleItem, val left: Double, private val sale: com.innovation313.roshankhata.data.Sale, private val inOne: Double = 1.0) {
         var qty by mutableStateOf("")
         val qtyValue: Double get() = Calc.evalAmount(qty) ?: 0.0
         /** Typed, and not a quantity: the line was left out of the return without a word (RK-209). */
@@ -70,16 +72,24 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
         var serialsBack by mutableStateOf<Set<String>>(emptySet())
         fun flip(n: String) {
             serialsBack = if (n in serialsBack) serialsBack - n else serialsBack + n
-            // A piece ticked is a piece coming back: the quantity follows while it says less.
-            if (qtyValue < serialsBack.size) qty = Calc.trim(serialsBack.size.toDouble())
+            // A piece ticked is a piece coming back: the quantity follows while it says less. Not on a line sold by the box, where one
+            // piece ticked would bring back twelve (BC-3844): there the quantity is typed.
+            if (inOne == 1.0 && qtyValue < serialsBack.size) qty = Calc.trim(serialsBack.size.toDouble())
         }
-        /** The whole of what is left is back, or as many are ticked as came: nobody is left to say which. */
-        val serialsSaid: Boolean get() = qtyValue <= 0.0 || serialsLeft.isEmpty() || qtyValue + 1e-9 >= left || serialsBack.isNotEmpty()
+        /**
+         * The whole of what is left is back, or every piece that came is ticked or may be one sold with no number: nobody is left to say
+         * which. Never more ticks than pieces (BC-3844).
+         */
+        val serialsSaid: Boolean get() {
+            val back = qtyValue * inOne
+            if (serialsBack.size > back + 1e-9) return false
+            return qtyValue <= 0.0 || serialsLeft.isEmpty() || qtyValue + 1e-9 >= left || serialsBack.size + (left * inOne - serialsLeft.size).coerceAtLeast(0.0) + 1e-9 >= back
+        }
     }
 
     val lines: SnapshotStateList<Line> = mutableStateListOf<Line>().apply {
         sale.items.forEach { i ->
-            add(Line(i, com.innovation313.roshankhata.data.ReturnedLines.soldLeft(i.quantity, returnedSoFar[i.id] ?: 0.0), sale.sale).also { l ->
+            add(Line(i, com.innovation313.roshankhata.data.ReturnedLines.soldLeft(i.quantity, returnedSoFar[i.id] ?: 0.0), sale.sale, pieces[i.id] ?: 1.0).also { l ->
                 l.serialsLeft = com.innovation313.roshankhata.data.Serials.less(i.serials, serialsBack[i.id].orEmpty())
             })
         }
@@ -146,7 +156,7 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
 
     val problem: ReturnMath.Problem?
         get() = ReturnMath.check(toItems(), refundMethod, refund, total, hasParty, reason, lines.associate { it.item.id to it.left })
-            ?: ReturnMath.Problem.BAD_SERIAL.takeIf { lines.any { !it.serialsSaid || it.serialsBack.size > it.qtyValue * maxOf(1.0, it.serialsLeft.size / maxOf(it.left, 1.0)) + 1e-9 } }
+            ?: ReturnMath.Problem.BAD_SERIAL.takeIf { lines.any { !it.serialsSaid } }
 
     fun toReturn(createdBy: String? = com.innovation313.roshankhata.data.Access.userName) = SaleReturn(
         saleId = sale.sale.id, partyId = sale.sale.partyId, customerName = sale.sale.customerName,
