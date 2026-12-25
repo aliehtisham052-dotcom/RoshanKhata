@@ -14,6 +14,10 @@ object HudhudMeantWord {
     private val PROFIT by lazy { set("untung untungnya keuntungan laba labanya ربح أرباح الربح ربحنا سود munafa nafa منافع نفع मुनाफा मुनाफ़ा profit লাভ মুনাফা نفعو") }
     private val SALE by lazy { set("penjualan jual terjual laku omset مبيعات المبيعات بعنا فروش فروختیم sale sales bikri biki فروخت بکری बिक्री विक्री विक्रय বিক্রি وڪرو") }
 
+    /** What is LEFT once the expenses are out ("kharcha nikal kar kitna bacha") names the expense and asks the profit. */
+    private val LEFT by lazy { set("bacha bachi bache bachay bachta bachti bachat nikal nikaal kaat hata after minus net left saving deducting بچا بچی بچت بچتا بچتی نکال کاٹ बचा बची बचत बचता निकाल काट " +
+        "sisa bersih setelah dikurangi صافي الصافي بعد يتبقى باقي خالص پس کسر مانده بچيو بچت ڪڍي বাকি বাদ পর থাকে") }
+
     private val CUSTOMERS by lazy { set("customer customers client clients gahak gahakon grahak گاہک گاہکوں ग्राहक ग्राहकों العملاء الزبائن زبائن عملاء مشتری مشتری‌ها مشتریان pelanggan ক্রেতা গ্রাহক گراهڪ گراهڪن") }
     private val SETTLED by lazy { set("settle settled repay repaid chukaya chukaye chukayi chukai چکایا چکائے चुकाया चुकाए चुकता سدد سددوا سددها سداد دفع دفعوا membayar bayar melunasi پرداخت دادند") }
     private val COLLECTING by lazy { set("penagihan tertagih ditagih التحصيل تحصيل وصولی wasooli वसूली") }
@@ -99,7 +103,7 @@ object HudhudMeantWord {
             else -> VoiceQuestion.Window.THIS_MONTH
         }
         return when (one) {
-            M.EXPENSE -> Hudhud.Ask.Cashbook(over)
+            M.EXPENSE -> if (on(LEFT)) null else Hudhud.Ask.Cashbook(over)
             M.PROFIT -> Hudhud.Ask.Period(Hudhud.Measure.PROFIT, over)
             M.SALE -> Hudhud.Ask.Period(Hudhud.Measure.SALES, over)
         }
