@@ -10,22 +10,22 @@ table	day_close	class=DayClose;file=shared/src/jvmSharedMain/kotlin/com/innovati
 table	dismissed_duplicates	class=DismissedDuplicate;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/DismissedDuplicate.kt;columns=2	-	
 table	entry_items	class=EntryItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/EntryItem.kt;columns=14	-	
 table	installments	class=Installment;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Installment.kt;columns=8	-	
-table	invoice_items	class=InvoiceItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Invoice.kt;columns=8	-	
+table	invoice_items	class=InvoiceItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Invoice.kt;columns=9	-	
 table	invoices	class=Invoice;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Invoice.kt;columns=22	-	
 table	loyalty	class=LoyaltyEntry;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Loyalty.kt;columns=8	-	
-table	parties	class=Party;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Entities.kt;columns=16	-	
+table	parties	class=Party;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Entities.kt;columns=17	-	
 table	payment_plans	class=PaymentPlan;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Installment.kt;columns=12	-	
-table	products	class=Product;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Product.kt;columns=28	-	
+table	products	class=Product;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Product.kt;columns=32	-	
 table	purchase_order_items	class=PurchaseOrderItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Inventory.kt;columns=10	-	
 table	purchase_orders	class=PurchaseOrder;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Inventory.kt;columns=10	-	
-table	sale_items	class=SaleItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Sale.kt;columns=16	-	
+table	sale_items	class=SaleItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Sale.kt;columns=18	-	
 table	sale_payments	class=SalePayment;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Sale.kt;columns=8	-	
-table	sale_return_items	class=SaleReturnItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SaleReturn.kt;columns=12	-	
+table	sale_return_items	class=SaleReturnItem;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SaleReturn.kt;columns=13	-	
 table	sale_returns	class=SaleReturn;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SaleReturn.kt;columns=21	-	
-table	sales	class=Sale;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Sale.kt;columns=23	-	
+table	sales	class=Sale;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Sale.kt;columns=31	-	
 table	schemes	class=Scheme;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Scheme.kt;columns=21	-	
 table	shifts	class=Shift;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Shift.kt;columns=10	-	
-table	staff	class=Staff;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Staff.kt;columns=10	-	
+table	staff	class=Staff;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Staff.kt;columns=11	-	
 table	staff_attendance	class=StaffAttendance;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Staff.kt;columns=5	-	
 table	staff_payments	class=StaffPayment;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Staff.kt;columns=8	-	
 table	stock_adjustments	class=StockAdjustment;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Inventory.kt;columns=13	-	
@@ -126,6 +126,7 @@ column	installments.note	String?	READ	reader=AnswerRecordFacts.plan;gate=NONE;sc
 column	installments.paidAt	Long	READ	reader=AnswerRecordFacts.plan;gate=NONE;screen=PlansActivity
 column	installments.planId	Long	STRUCT	pattern
 column	installments.uid	String?	STRUCT	pattern
+column	invoice_items.batchNumber	String?	READ	reader=AnswerFacts.lastInvoice;gate=NONE;screen=InvoicesActivity
 column	invoice_items.id	Long	STRUCT	pattern
 column	invoice_items.invoiceId	Long	STRUCT	pattern
 column	invoice_items.isDeleted	Boolean	STRUCT	pattern
@@ -177,6 +178,7 @@ column	parties.noEntryShare	Boolean	STRUCT	why=the customer's own switch for the
 column	parties.note	String?	READ	reader=AnswerFacts.person;also=AnswerFacts.notesList;gate=NONE;screen=PartyDetailActivity
 column	parties.phone	String?	READ	reader=AnswerFacts.person;gate=NONE;screen=PartyDetailActivity
 column	parties.photoPath	String?	WITHHELD	why=the card's secret token and a picture's file path
+column	parties.priceTier	String?	WITHHELD	why=the price list a customer buys at, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	parties.qrToken	String?	WITHHELD	why=the card's secret token and a picture's file path
 column	parties.uid	String?	STRUCT	pattern
 column	parties.village	String?	READ	reader=AnswerFacts.person;gate=NONE;screen=PartyDetailActivity
@@ -198,11 +200,13 @@ column	products.company	String?	READ	reader=AnswerFacts.goods;gate=NONE;screen=P
 column	products.costPrice	Double?	READ	reader=AnswerFacts.goods;gate=REPORTS;screen=ProductsActivity;stricter=the product form greys the cost box for a cashier but still shows it, Hudhud keeps the cost (and so the margin) with REPORTS
 column	products.createdAt	Long	READ	reader=AnswerFacts.goods;also=AnswerFacts.needGoods;gate=NONE;screen=ProductsActivity
 column	products.creditPrice	Double?	READ	reader=AnswerFacts.goods;gate=NONE;screen=ProductsActivity
+column	products.dealerPrice	Double?	WITHHELD	why=a service mark, two more price lists and a warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	products.defaultUnit	String?	READ	reader=AnswerFacts.goods;gate=NONE;screen=ProductsActivity
 column	products.deletedAt	Long?	STRUCT	pattern
 column	products.formulation	String?	READ	reader=AnswerFacts.goods;also=AnswerFacts.needGoods;gate=NONE;screen=ProductsActivity
 column	products.id	Long	STRUCT	pattern
 column	products.isDeleted	Boolean	STRUCT	pattern
+column	products.isService	Boolean	WITHHELD	why=a service mark, two more price lists and a warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	products.lowStockLevel	Double?	READ	reader=AnswerFacts.lowStock;via=Valuation.compute;gate=NONE;screen=ProductsActivity
 column	products.name	String	READ	reader=AnswerFacts.goods;gate=NONE;screen=ProductsActivity
 column	products.nameKey	String	STRUCT	pattern
@@ -220,6 +224,8 @@ column	products.taxRate	Double?	READ	reader=AnswerFacts.goods;also=AnswerFacts.n
 column	products.technicalName	String?	READ	reader=AnswerFacts.goods;also=AnswerFacts.needGoods;gate=NONE;screen=ProductsActivity
 column	products.uid	String?	STRUCT	pattern
 column	products.variant	String?	READ	reader=AnswerFacts.goods;also=AnswerFacts.needGoods;gate=NONE;screen=ProductsActivity
+column	products.warrantyMonths	Int?	WITHHELD	why=a service mark, two more price lists and a warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
+column	products.wholesalePrice	Double?	WITHHELD	why=a service mark, two more price lists and a warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	purchase_order_items.id	Long	STRUCT	pattern
 column	purchase_order_items.isDeleted	Boolean	STRUCT	pattern
 column	purchase_order_items.itemName	String	READ	reader=AnswerFacts.lastOrder;gate=NONE;screen=OrdersActivity
@@ -251,11 +257,13 @@ column	sale_items.productId	Long?	STRUCT	pattern
 column	sale_items.quantity	Double	READ	reader=AnswerFacts.topGoods;via=KhataDao.topProductsBetween;gate=REPORTS;screen=InsightsActivity
 column	sale_items.rate	Double	READ	reader=AnswerCounterFacts.ticket;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_items.saleId	Long	STRUCT	pattern
+column	sale_items.serials	String?	WITHHELD	why=the pieces' numbers and their warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	sale_items.taxAmount	Double?	READ	reader=AnswerCounterFacts.dayFigures;via=ZReport.compute;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_items.taxIncluded	Boolean?	READ	reader=AnswerCounterFacts.dayFigures;via=ZReport.compute;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_items.taxRate	Double?	READ	reader=AnswerCounterFacts.ticket;gate=REPORTS;screen=CounterSaleActivity;stricter=told inside the ticket card, which stays with REPORTS (owner and manager) as its rate and discount do
 column	sale_items.uid	String?	STRUCT	pattern
 column	sale_items.unit	String?	READ	reader=AnswerFacts.topGoods;via=KhataDao.topProductsBetween;gate=REPORTS;screen=InsightsActivity
+column	sale_items.warrantyTill	Int?	WITHHELD	why=the pieces' numbers and their warranty, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	sale_payments.amount	Double	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_payments.cashEntryId	Long?	STRUCT	pattern
 column	sale_payments.id	Long	STRUCT	pattern
@@ -274,6 +282,7 @@ column	sale_return_items.quantity	Double	READ	reader=AnswerCounterFacts.returnGo
 column	sale_return_items.rate	Double	READ	reader=AnswerCounterFacts.returnGoods;via=KhataDao.returnedGoodsBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_return_items.returnId	Long	STRUCT	pattern
 column	sale_return_items.saleItemId	Long?	STRUCT	pattern
+column	sale_return_items.serials	String?	WITHHELD	why=which pieces came back, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 column	sale_return_items.uid	String?	STRUCT	pattern
 column	sale_return_items.unit	String?	READ	reader=AnswerCounterFacts.returnGoods;via=KhataDao.returnedGoodsBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_returns.createdBy	String?	READ	reader=AnswerCounterFacts.returnReasons;via=KhataDao.returnsWhyBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
@@ -297,6 +306,7 @@ column	sale_returns.total	Double	READ	reader=AnswerFacts.returns;gate=REPORTS;sc
 column	sale_returns.uid	String?	STRUCT	pattern
 column	sale_returns.voidReason	String?	READ	reader=AnswerCounterFacts.voided;via=KhataDao.voidedReturnsBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sale_returns.voidedAt	Long?	READ	reader=AnswerCounterFacts.voided;via=KhataDao.voidedReturnsBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	sales.commissionPercent	Double?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
 column	sales.createdBy	String?	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales.customerName	String?	READ	reader=AnswerFacts.count;gate=NONE;screen=CounterSaleActivity
 column	sales.deletedAt	Long?	STRUCT	pattern
@@ -306,12 +316,19 @@ column	sales.heldUid	String?	STRUCT	why=the held ticket a sale came from (schema
 column	sales.id	Long	STRUCT	pattern
 column	sales.invoiceId	Long?	STRUCT	pattern
 column	sales.isDeleted	Boolean	STRUCT	pattern
+column	sales.jobAdvanceId	Long?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
+column	sales.jobDue	Int?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
+column	sales.jobFault	String?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
+column	sales.jobItem	String?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
+column	sales.jobPhone	String?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
+column	sales.jobState	String?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
 column	sales.ledgerEntryId	Long?	STRUCT	pattern
 column	sales.note	String?	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales.paidTotal	Double	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales.partyId	Long?	STRUCT	pattern
 column	sales.roundOff	Double	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales.saleNumber	String	READ	reader=AnswerFacts.count;gate=NONE;screen=CounterSaleActivity
+column	sales.soldBy	Long?	WITHHELD	why=who sold it and the job card, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it, the commission itself is in the pay he tells (Commission.between)
 column	sales.status	String	READ	reader=AnswerCounterFacts.voided;via=KhataDao.voidedSalesBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales.subtotal	Double	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	sales.taxAmount	Double	READ	reader=AnswerCounterFacts.ticket;also=AnswerCounterFacts.byCashier+AnswerCounterFacts.dayFigures;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
@@ -351,6 +368,7 @@ column	shifts.openedAt	Long	READ	reader=AnswerCounterFacts.shifts;gate=REPORTS;s
 column	shifts.openingFloat	Double	READ	reader=AnswerCounterFacts.shifts;gate=REPORTS;screen=ShiftActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	shifts.uid	String?	STRUCT	pattern
 column	shifts.user	String?	READ	reader=AnswerCounterFacts.shifts;gate=REPORTS;screen=ShiftActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	staff.commissionPercent	Double?	WITHHELD	why=the percent is the owner's own setting, what it comes to in a month is told with the pay (AnswerRecordFacts.staffPay)
 column	staff.createdAt	Long	READ	reader=AnswerRecordFacts.staffPerson;gate=STAFF;screen=StaffActivity;why=a person's page: the counter role, the phone (shown, never said), the salary, the day added and whether still on the list, the PIN's hash and salt are never read
 column	staff.id	Long	STRUCT	pattern
 column	staff.isActive	Boolean	READ	reader=AnswerRecordFacts.staffPerson;gate=STAFF;screen=StaffActivity;why=a person's page: the counter role, the phone (shown, never said), the salary, the day added and whether still on the list, the PIN's hash and salt are never read
@@ -450,6 +468,7 @@ profile	sealChoice	SealChoice	READ	reader=AnswerFacts.shop;gate=SETTINGS;screen=
 profile	strn	String?	READ	reader=AnswerFacts.shop;gate=SETTINGS;screen=BusinessSettingsActivity;why=no screen of a cashier names the country, the email, the tax number or the bank, so they stay with the owner
 profile	taxLabel	String	READ	reader=AnswerFacts.shop;gate=SETTINGS;screen=BusinessSettingsActivity;why=no screen of a cashier names the country, the email, the tax number or the bank, so they stay with the owner
 profile	termsAndConditions	String?	READ	reader=AnswerFacts.shop;gate=SETTINGS;screen=BusinessSettingsActivity;why=the terms are written on the settings screen the owner opens, no other screen of a cashier shows them
+profile	tools	Set<ShopTool>	WITHHELD	why=which of the trades' tools the screens show, a cached switch and no fact of the shop
 profile	trade	String?	READ	reader=AnswerFacts.shop;gate=NONE;screen=BusinessSettingsActivity;alsoseen=PosterActivity,InspectorReportActivity;why=the trade picks the words and the register every screen shows
 more	about_us	group=help;target=AboutActivity	ANSWERED	tier=OPEN;ask=About;why=he tells what the app is, who made it, privacy and the version
 more	app_lock	group=security;target=AccessUi.switches	ANSWERED	tier=NEVER;ask=Help;why=the faq_lock page says what it is, he never switches it
@@ -498,6 +517,7 @@ screen	InspectorReportActivity	parent=ProductsActivity;gate=NONE	CHILD	of=Produc
 screen	InvoiceEditorActivity	parent=InvoicesActivity;gate=NONE	CHILD	of=InvoicesActivity
 screen	InvoiceSettingsActivity	parent=InvoicesActivity;gate=SETTINGS	CHILD	of=InvoicesActivity
 screen	InvoicesActivity	parent=MainActivity;gate=NONE	OPEN	pages=feature_documents
+screen	JobsActivity	parent=MainActivity;gate=NONE	NOT-ASKED	why=job cards, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it
 screen	KhataActivity	parent=MainActivity;gate=NONE	OPEN	pages=faq_khata_link,feature_customer_qr,screen_khata
 screen	LanguageActivity	parent=-;gate=NONE	OPEN	pages=faq_language
 screen	LapsedActivity	parent=InsightsActivity;gate=REPORTS	OPEN	pages=screen_lapsed
@@ -556,3 +576,4 @@ tile	tile_insights	InsightsActivity	OPEN	pages=screen_insights
 tile	tile_products	ProductsActivity	OPEN	pages=screen_products
 tile	tile_seasons	SeasonsActivity	OPEN	pages=screen_seasons
 tile	tile_zakat	ZakatActivity	OPEN	pages=screen_zakat
+tile	tool_jobs	JobsActivity	EXEMPT	why=job cards, new on 24 Dec 2026 (schema 47, the trades' tools): he is not taught it yet, the screen shows it

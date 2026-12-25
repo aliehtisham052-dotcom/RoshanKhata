@@ -384,6 +384,12 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".JobsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".OrdersActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"

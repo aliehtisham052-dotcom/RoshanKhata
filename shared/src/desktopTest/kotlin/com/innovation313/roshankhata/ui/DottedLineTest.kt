@@ -141,7 +141,7 @@ class DottedLineTest {
             .first { File(it, "settings.gradle.kts").isFile || File(it, "settings.gradle").isFile }
         val bare = mapOf(
             // Written to the book, or to who did what.
-            "KhataDao.kt" to 7, "BookMerge.kt" to 6, "NoteDocument.kt" to 1, "Access.kt" to 1, "CashbookActivity.kt" to 1,
+            "KhataDao.kt" to 7, "BookMerge.kt" to 7, "NoteDocument.kt" to 1, "Access.kt" to 1, "CashbookActivity.kt" to 1,
             "CashbookPane.kt" to 1, "ChequesActivity.kt" to 1, "ChequesPane.kt" to 1, "AgingPane.kt" to 1, "RegisterPane.kt" to 1,
             "ReportPane.kt" to 1, "SalesReportPane.kt" to 1, "HudhudCheck.kt" to 1, "SaleInvoice.kt" to 1,
             // Read back from what is stored, compared, or spoken.

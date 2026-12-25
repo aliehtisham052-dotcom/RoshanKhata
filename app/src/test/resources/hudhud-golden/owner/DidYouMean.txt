@@ -1,7 +1,7 @@
 === DidYouMean(options=[Figure(kind=TO_GET), Status(of=BILLS, cheques=null)], unsure=null)
 mood: CALM
 label: Total I have to get
-figure: Rs 20,000
+figure: Rs 20,000
 open: KhataActivity
 money: true
 option: Status(of=BILLS, cheques=null)

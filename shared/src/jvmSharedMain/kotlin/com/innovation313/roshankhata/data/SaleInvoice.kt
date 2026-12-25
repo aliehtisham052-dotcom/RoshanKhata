@@ -49,6 +49,8 @@ object SaleInvoice {
                 // Kept in the book, sent by sync and backup, typed over by the owner: no unseen marks in it (BC-2850).
                 note = listOfNotNull(
                     s.saleNumber, s.note,
+                    // Which pieces, and till when they are covered (schema 47): the paper a customer brings back with a claim.
+                    full.items.mapNotNull { i -> SerialWords.lines(words, i).takeIf { it.isNotEmpty() }?.let { i.itemName + " (" + it.joinToString(", ") + ")" } }.takeIf { it.isNotEmpty() }?.joinToString("; "),
                     inside.takeIf { it > Money.halfCoin }?.let { words.text(W.pos_tax_included) + ": " + Format.money(it) }
                 ).joinToString(" · ")
             )

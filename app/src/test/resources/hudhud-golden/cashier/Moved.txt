@@ -1,7 +1,7 @@
 === Moved(ids=[1], window=TODAY, got=true)
 mood: CALM
 label: Ali Raza
-figure: Rs 1,000
+figure: Rs 1,000
 line: I Got · Today
 openParty: 1
 money: true
@@ -12,7 +12,7 @@ ask: Moved(ids=[1], window=TODAY, got=true)
 === Moved(ids=[1], window=THIS_MONTH, got=true)
 mood: CALM
 label: Ali Raza
-figure: Rs 1,000
+figure: Rs 1,000
 line: I Got · This month
 openParty: 1
 money: true
@@ -23,7 +23,7 @@ ask: Moved(ids=[1], window=THIS_MONTH, got=true)
 === Moved(ids=[1], window=ALL_TIME, got=true)
 mood: CALM
 label: Ali Raza
-figure: Rs 5,000
+figure: Rs 5,000
 line: I Got · All time
 openParty: 1
 money: true
@@ -34,7 +34,7 @@ ask: Moved(ids=[1], window=ALL_TIME, got=true)
 === Moved(ids=[1], window=TODAY, got=false)
 mood: CALM
 label: Ali Raza
-figure: Rs 9,000
+figure: Rs 9,000
 line: I Gave · Today
 openParty: 1
 money: true
@@ -45,7 +45,7 @@ ask: Moved(ids=[1], window=TODAY, got=false)
 === Moved(ids=[1], window=THIS_MONTH, got=false)
 mood: CALM
 label: Ali Raza
-figure: Rs 9,000
+figure: Rs 9,000
 line: I Gave · This month
 openParty: 1
 money: true
@@ -56,7 +56,7 @@ ask: Moved(ids=[1], window=THIS_MONTH, got=false)
 === Moved(ids=[1], window=ALL_TIME, got=false)
 mood: CALM
 label: Ali Raza
-figure: Rs 22,000
+figure: Rs 22,000
 line: I Gave · All time
 openParty: 1
 money: true
@@ -67,7 +67,7 @@ ask: Moved(ids=[1], window=ALL_TIME, got=false)
 === Moved(ids=[2], window=ALL_TIME, got=false)
 mood: CALM
 label: Bashir Ahmad
-figure: Rs 4,000
+figure: Rs 4,000
 line: I Gave · All time
 openParty: 2
 money: true
@@ -78,8 +78,8 @@ ask: Moved(ids=[2], window=ALL_TIME, got=false)
 === Moved(ids=[1, 2], window=TODAY, got=true)
 mood: CALM
 label: Which one do you mean?
-row: party=1 | Ali Raza | - | -
-row: party=2 | Bashir Ahmad | - | -
+row: party=1 | Ali Raza | - | - | ask=Moved(ids=[1], window=TODAY, got=true)
+row: party=2 | Bashir Ahmad | - | - | ask=Moved(ids=[2], window=TODAY, got=true)
 ask: Moved(ids=[1, 2], window=TODAY, got=true)
 quiet: true
 

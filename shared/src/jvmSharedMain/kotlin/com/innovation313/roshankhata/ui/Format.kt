@@ -402,6 +402,9 @@ object Format {
         else if (value.isFinite()) java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
         else value.toString()
 
+    /** A measured time or an estimate: two decimals are enough ("0.38 h", "about 0.03 bags a day"); what is less than that is not made nothing. */
+    fun rough(value: Double): Double = (Math.round(value * 100.0) / 100.0).let { if (it == 0.0) value else it }
+
     /**
      * Quantity and unit alone — "5 bottles", "12.5 litre".
      *

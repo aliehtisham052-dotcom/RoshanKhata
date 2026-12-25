@@ -66,6 +66,8 @@ class RoshanKhataApp : Application() {
                 appAssets.open("hudhud/sense.bin").use { it.readBytes() }
             }
         )
+        // What kind of thing was said (24 Dec 2026, BC-3880): read on the first sentence too. Without it he goes on as before it was there.
+        com.innovation313.roshankhata.data.HudhudUtterance.useModel { appAssets.open("hudhud/kind.bin").use { it.readBytes() } }
         CrashLog.install(this)
         // Freezes and system kills leave no Java exception, so the crash file above never hears of them: what Android itself
         // noted about the last closes is written beside it (22 Dec 2026, H5-07). Off the main thread, and never in the way.

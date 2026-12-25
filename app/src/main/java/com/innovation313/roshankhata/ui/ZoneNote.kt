@@ -10,9 +10,13 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.DueDays
+import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.data.ShopCountry
 import com.innovation313.roshankhata.data.ViewerMode
 import com.innovation313.roshankhata.data.ZoneWatch
+import com.innovation313.roshankhata.data.syncSql
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,12 +46,20 @@ object ZoneNote {
         }
     }
 
-    private fun look(context: Context): ZoneWatch.Change? {
+    private suspend fun look(context: Context): ZoneWatch.Change? {
         // A helper's copy is dated by the owner's phone; its reader cannot put anything right.
         if (ViewerMode.isOn(context)) return null
+        // The due days of the open shop follow this phone's zone, whatever the owner answers below (24 Dec 2026).
+        followDueDays(context)
         val check = ZoneWatch.check(prefs(context).getString(KEY, null), ShopCountry.current)
         check.keep?.let { keep(context, it) }
         return check.change
+    }
+
+    /** The due days as this phone's zone has them ([DueDays]); off the main thread, and before a notice counts them. */
+    suspend fun followDueDays(context: Context) {
+        runCatching { DueDays.follow(KhataDatabase.get(context).syncSql()) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
     }
 
     private fun keep(context: Context, zone: String) { prefs(context).edit().putString(KEY, zone).apply() }

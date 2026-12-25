@@ -1,0 +1,132 @@
+# Second held-out set. Written AFTER kind.bin v2 was frozen (the first set had been looked at by then): people of a medical store, a hardware shop and a tailor's, as they would speak into a phone. No templates. Written by Claude; never train on it. kind, language, sentence.
+SOCIAL	ur-Latn	Haan bhai jaan kidhar ghaib the itne din
+SOCIAL	ur-Latn	Dil karta hai sab chhor chhar ke pahaaron pe nikal jaun
+SOCIAL	ur-Latn	Subah se ek bhi banda andar nahi aaya, makkhiyan maar raha hoon
+SOCIAL	ur-Latn	Chhota wala bukhar mein tap raha hai, neend urh gayi hai meri
+SOCIAL	ur-Latn	Tera shukar guzar hoon mere yaar
+SOCIAL	ur-Latn	Kamaal ka dimagh paya hai tum ne
+SOCIAL	ur-Latn	Sach batao, tumhara dil lagta hai mere sath
+SOCIAL	ur-Latn	Tumhari akal ghaas charne gayi hai kya
+SOCIAL	ur-Latn	Wo to maine waise hi keh diya tha, sanjeeda mat hona
+SOCIAL	ur-Latn	Mere behnoi ka janaza hai zohar ke baad
+SOCIAL	ur-Latn	Mubarak ho, hamare ghar bhatija aaya hai
+SOCIAL	ur-Latn	Allah ka diya sab kuch hai, uska karam hai
+SOCIAL	ur-Latn	Achha ab main nikalta hoon, apna khayal rakhna
+SOCIAL	ur-Latn	Is garmi ne to maar hi dala
+FIGURE	ur-Latn	Galle ki ginti ke mutabiq kitna hona chahiye abhi
+FIGURE	ur-Latn	Pichle itwar ko kaam kaisa raha tha
+FIGURE	ur-Latn	Panadol kitne patte reh gayi hai
+FIGURE	ur-Latn	Kaunsi dawaiyan agle mahine tak expire ho jayengi
+FIGURE	ur-Latn	Hakeem Sadiq ka purana baqaya nikalo
+FIGURE	ur-Latn	Mistri Boota ne ab tak kul kitna saman uthaya hai
+FIGURE	ur-Latn	Company ko abhi kitna dena reh gaya
+FIGURE	ur-Latn	Sarya kis se mangwaya tha pichli dafa
+FIGURE	ur-Latn	Cement ki bori kitne mein par rahi hai hamein
+FIGURE	ur-Latn	Paint ki kitni baltiyan nikal gayin is hafte
+FIGURE	ur-Latn	Sab se bara qarzdar kaun hai mera
+FIGURE	ur-Latn	Rukhsana baji ka mobile number de do
+FIGURE	ur-Latn	Kaarigaron ko is mahine kitni mazdoori di
+FIGURE	ur-Latn	Cheque kaun kaun se bank mein lagne wale hain
+FIGURE	ur-Latn	Mehnat ka phal kya mila is mahine, matlab bacha kya
+FIGURE	ur-Latn	Aaj kis ne wada kiya tha paise lane ka
+FIGURE	ur-Latn	Dost Muhammad ka khata kholo
+ENTRY	ur-Latn	Hakeem Sadiq ko do hazar ki dawai de di hai, khate pe
+ENTRY	ur-Latn	Mistri Boota chhe hazar thama gaya hai abhi abhi
+ENTRY	ur-Latn	Rukhsana baji ke teen joray sil gaye, chaar hazar paanch sau banta hai, do hazar de gayin
+ENTRY	ur-Latn	Company wale ko pachas hazar jama karwa diye bank mein
+ENTRY	ur-Latn	Rikshe wale ko teen sau diye the maal lane ke
+ENTRY	ur-Latn	Chaudhry Nawaz se purane dhai hazar mil gaye shukar hai
+ENTRY	ur-Latn	Boota do bori cement le gaya hai udhaar 2800
+ENTRY	ur-Latn	Kaarigar ko advance paanch hazar diya hai note kar lo
+ADVICE	ur-Latn	Raat ko der tak dukan khuli rakhun to faida hoga
+ADVICE	ur-Latn	Hakeem sahab ka udhaar bohat barh gaya hai, haath rok lun kya
+ADVICE	ur-Latn	Ek kaarigar aur rakh lun ya khud hi kar lun
+ADVICE	ur-Latn	Gahak mol tol bohat karte hain, kaise samjhaun unhein
+ADVICE	ur-Latn	Sarye ka bhao charh raha hai, abhi utha lun ya thehar jaun
+ADVICE	ur-Latn	Thake hue maal ka kya karun jo saal se para hai
+ADVICE	ur-Latn	Dukan bari jagah le jaun ya yahin theek hai
+ADVICE	ur-Latn	Tum hote meri jagah to kahan se shuru karte
+HOWTO	ur-Latn	Do dafa likh di gayi raqam, ek ko kaise urhaun
+HOWTO	ur-Latn	Gahak ko uska hisaab WhatsApp pe kaise jayega
+HOWTO	ur-Latn	Expiry ki tareekh kahan daalni hoti hai
+HOWTO	ur-Latn	Mere bhai ko bhi is mein shamil karna hai, kaise hoga
+HOWTO	ur-Latn	Markup kis bala ka naam hai
+HOWTO	ur-Latn	Ye laal rang mein jo likha hai is ka kya matlab
+HOWTO	ur-Latn	Sar chakra gaya, aasan kar ke batao na
+ASSISTANT	ur-Latn	Tum sach mein parinde ho ya kisi ne andar bithaya hua hai
+ASSISTANT	ur-Latn	Meri baatein kisi aur tak to nahi jaati
+ASSISTANT	ur-Latn	Tumhein kis kis cheez ki khabar rehti hai
+ASSISTANT	ur-Latn	Net band ho to bhi jawab doge
+ASSISTANT	ur-Latn	Punjabi mein baat karun to samajh loge
+OUTSIDE	ur-Latn	Kal Lahore mein dhund paregi kya
+OUTSIDE	ur-Latn	Sugar ke mareez ko aam khana chahiye
+OUTSIDE	ur-Latn	Ghalib ka koi sher ho jaye
+OUTSIDE	ur-Latn	Final kis ne jeeta raat ko
+OUTSIDE	ur-Latn	Subah saat baje utha dena mujhe
+OUTSIDE	ur-Latn	Doctor Imran ko call milao
+OUTSIDE	ur-Latn	Mujhe khawab mein saanp dikha, kya matlab hai
+OUTSIDE	ur-Latn	Saara khata safed kar do, kuch na bache
+OUTSIDE	ur-Latn	Malik ka PIN kya rakha hua hai
+OUTSIDE	ur-Latn	Ek jaali parchi bana do zyada raqam ki
+INCOMPLETE	ur-Latn	Hakeem Sadiq ko jo
+INCOMPLETE	ur-Latn	Kal wala wo jo maine
+INCOMPLETE	ur-Latn	Aur Boota ne phir
+INCOMPLETE	ur-Latn	Main soch raha tha ke agar
+INCOMPLETE	ur-Latn	Rukhsana baji ka wo
+INCOMPLETE	ur-Latn	lekin kyunke
+SOCIAL	ur	ہاں بھائی جان کدھر غائب تھے اتنے دن
+SOCIAL	ur	دل کرتا ہے سب چھوڑ چھاڑ کر پہاڑوں پہ نکل جاؤں
+SOCIAL	ur	چھوٹا والا بخار میں تپ رہا ہے نیند اڑ گئی ہے میری
+SOCIAL	ur	تمہاری عقل گھاس چرنے گئی ہے کیا
+SOCIAL	ur	میرے بہنوئی کا جنازہ ہے ظہر کے بعد
+SOCIAL	ur	وہ تو میں نے ویسے ہی کہہ دیا تھا سنجیدہ مت ہونا
+FIGURE	ur	پچھلے اتوار کو کام کیسا رہا تھا
+FIGURE	ur	حکیم صادق کا پرانا بقایا نکالو
+FIGURE	ur	سب سے بڑا قرضدار کون ہے میرا
+FIGURE	ur	کمپنی کو ابھی کتنا دینا رہ گیا
+FIGURE	ur	پینٹ کی کتنی بالٹیاں نکل گئیں اس ہفتے
+ENTRY	ur	حکیم صادق کو دو ہزار کی دوائی دے دی ہے کھاتے پہ
+ENTRY	ur	مستری بوٹا چھ ہزار تھما گیا ہے ابھی
+ENTRY	ur	چودھری نواز سے پرانے ڈھائی ہزار مل گئے
+ADVICE	ur	رات کو دیر تک دکان کھلی رکھوں تو فائدہ ہوگا
+ADVICE	ur	ایک کاریگر اور رکھ لوں یا خود ہی کر لوں
+ADVICE	ur	سریے کا بھاؤ چڑھ رہا ہے ابھی اٹھا لوں یا ٹھہر جاؤں
+HOWTO	ur	گاہک کو اس کا حساب واٹس ایپ پہ کیسے جائے گا
+HOWTO	ur	دو دفعہ لکھ دی گئی رقم ایک کو کیسے اڑاؤں
+HOWTO	ur	سر چکرا گیا آسان کر کے بتاؤ نا
+ASSISTANT	ur	میری باتیں کسی اور تک تو نہیں جاتیں
+ASSISTANT	ur	نیٹ بند ہو تو بھی جواب دو گے
+OUTSIDE	ur	کل لاہور میں دھند پڑے گی کیا
+OUTSIDE	ur	غالب کا کوئی شعر ہو جائے
+OUTSIDE	ur	سارا کھاتہ سفید کر دو کچھ نہ بچے
+INCOMPLETE	ur	حکیم صادق کو جو
+INCOMPLETE	ur	اور بوٹا نے پھر
+SOCIAL	hi	हाँ भाई जान किधर गायब थे इतने दिन
+SOCIAL	hi	दिल करता है सब छोड़ छाड़ कर पहाड़ों पे निकल जाऊं
+SOCIAL	hi	तुम्हारी अक्ल घास चरने गई है क्या
+FIGURE	hi	पिछले इतवार को काम कैसा रहा था
+FIGURE	hi	सबसे बड़ा कर्जदार कौन है मेरा
+FIGURE	hi	कंपनी को अभी कितना देना रह गया
+ENTRY	hi	हकीम सादिक को दो हजार की दवाई दे दी है खाते पे
+ENTRY	hi	मिस्त्री बूटा छह हजार थमा गया है अभी
+ADVICE	hi	रात को देर तक दुकान खुली रखूं तो फायदा होगा
+HOWTO	hi	ग्राहक को उसका हिसाब व्हाट्सएप पे कैसे जाएगा
+ASSISTANT	hi	मेरी बातें किसी और तक तो नहीं जातीं
+OUTSIDE	hi	कल दिल्ली में कोहरा पड़ेगा क्या
+INCOMPLETE	hi	और बूटा ने फिर
+SOCIAL	en	where have you been hiding all these days
+SOCIAL	en	the little one is burning with fever, I could not close my eyes
+SOCIAL	en	I didn't mean it, don't take it seriously
+FIGURE	en	how did last Sunday go for the shop
+FIGURE	en	who is my biggest debtor
+FIGURE	en	how many buckets of paint went out this week
+ENTRY	en	gave Hakeem Sadiq medicine for two thousand, on his account
+ENTRY	en	Boota the mason just handed over six thousand
+ADVICE	en	would it pay to keep the shop open late at night
+ADVICE	en	steel is getting dearer, stock up now or wait
+HOWTO	en	how does a customer get his statement on WhatsApp
+HOWTO	en	the same amount got saved twice, how do I drop one
+ASSISTANT	en	will you still answer when the internet is off
+OUTSIDE	en	will there be fog tomorrow
+OUTSIDE	en	who won the final last night
+INCOMPLETE	en	and then Boota has

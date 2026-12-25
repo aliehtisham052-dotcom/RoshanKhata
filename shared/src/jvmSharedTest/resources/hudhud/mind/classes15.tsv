@@ -1,0 +1,158 @@
+# Many wordings of the fifteen open classes of 14-19 Dec 2026 (t3, 24 Dec 2026): class, meaning(s) that are right, language, sentence. Own, invented; never training data.
+BC-1116	collected	ar	كم دفع لنا الزبائن هذا الأسبوع
+BC-1116	collected	ar	المبالغ التي سددها العملاء اليوم
+BC-1116	collected	ar	كم استلمنا من العملاء هذا الشهر
+BC-1116	collected	fa	این ماه چقدر از مشتری‌ها گرفتیم
+BC-1116	collected	fa	امروز چقدر پول دریافت کردیم
+BC-1116	collected	id	penagihan minggu ini berapa
+BC-1116	collected	id	berapa uang yang diterima dari pelanggan hari ini
+BC-1116	collected	ur-Latn	gahakon ne is mahine kitna chukaya
+BC-1116	collected	ur	اس ہفتے گاہکوں سے کتنی وصولی ہوئی
+BC-1116	collected	hi	इस महीने ग्राहकों से कितना पैसा मिला
+BC-1116	collected	en	how much did customers settle this week
+BC-1117	date_time	ar	النهارده ايه
+BC-1117	date_time	ar	ما هو تاريخ اليوم
+BC-1117	book_summary|today_summary	bn	পুরো খাতার সারাংশ দাও
+BC-1117	book_summary|today_summary	id	ringkasan seluruh buku
+BC-1117	date_time	ur-Latn	aaj kaun sa din hai
+BC-1117	date_time	ur	آج کون سی تاریخ ہے
+BC-1117	date_time	hi	आज क्या तारीख है
+BC-1117	book_summary|today_summary	en	give me a summary of the whole book
+BC-1118	cashbook_today	fa	مخارج امروز چقدر بود
+BC-1118	cashbook_today	fa	این هفته چقدر هزینه کردیم
+BC-1118	cashbook_today	id	biaya bulan ini berapa
+BC-1118	cashbook_today	id	total biaya toko hari ini
+BC-1118	cashbook_today	ar	كم مصاريف هذا الشهر
+BC-1118	cashbook_today	bn	এই মাসে খরচ কত হলো
+BC-1118	cashbook_today	ur-Latn	is mahine kitne kharche hue
+BC-1118	cashbook_today	ur	اس ہفتے کے اخراجات بتاؤ
+BC-1118	cashbook_today	hi	इस महीने के खर्चे कितने हुए
+BC-1118	cashbook_today	en	what did the shop spend this month
+BC-1119	profit	id	untungnya bulan ini berapa
+BC-1119	profit	id	hari ini untung berapa ya
+BC-1119	profit	id	keuntungan minggu lalu
+BC-1119	profit	sd	هن مهيني ڪيترو نفعو ٿيو
+BC-1119	profit	ar	كم ربحنا هذا الأسبوع
+BC-1119	profit	fa	این هفته چقدر سود کردیم
+BC-1119	profit	ur-Latn	is hafte nafa kitna bana
+BC-1119	profit	ur	اس مہینے کتنا فائدہ ہوا
+BC-1119	profit	hi	इस हफ्ते मुनाफा कितना हुआ
+BC-1119	profit	en	how much profit did we make this week
+BC-1120	tickets_today|invoices_today	ar	كم إيصال بيع أصدرنا هذا الأسبوع
+BC-1120	tickets_today|invoices_today	ar	عدد فواتير البيع اليوم
+BC-1120	tickets_today|invoices_today	fa	این هفته چند رسید فروش صادر شد
+BC-1120	tickets_today|invoices_today	fa	امروز چند تا فاکتور زدیم
+BC-1120	tickets_today|invoices_today	id	berapa struk penjualan minggu ini
+BC-1120	tickets_today|invoices_today	ur-Latn	is hafte kitni parchiyan kaati
+BC-1120	tickets_today|invoices_today	ur	آج کتنی رسیدیں بنیں
+BC-1120	tickets_today|invoices_today	hi	इस हफ्ते कितनी रसीदें कटीं
+BC-1120	tickets_today|invoices_today	en	number of sale receipts this week
+BC-1121	deliveries|bills_today	id	barang apa yang dikirim ke toko hari ini
+BC-1121	deliveries|bills_today	id	barang yang datang kemarin apa saja
+BC-1121	deliveries|bills_today	ar	شنو البضاعة اللي وصلت اليوم
+BC-1121	deliveries|bills_today	ar	ما البضائع التي وصلت أمس
+BC-1121	deliveries|bills_today	fa	امروز چه کالایی رسید
+BC-1121	deliveries|bills_today	ur-Latn	aaj dukan pe kya maal utra
+BC-1121	deliveries|bills_today	ur	کل کون سا مال آیا تھا
+BC-1121	deliveries|bills_today	hi	आज कौन सा माल आया
+BC-1121	deliveries|bills_today	en	what goods were delivered to the shop today
+BC-1124	activity|entries_today	ur-Latn	is hafte kaun si entry badli gayi
+BC-1124	activity|entries_today	ur-Latn	aaj kis kis entry mein tabdeeli hui
+BC-1124	activity|entries_today	ur	آج کون سی انٹری بدلی گئی
+BC-1124	activity|entries_today	hi	आज कौन सी एंट्री बदली गई
+BC-1124	activity|entries_today	en	which entries were edited today
+BC-1124	activity|entries_today	en	what entries got changed this week
+BC-1124	activity|entries_today	id	entri mana yang diubah hari ini
+BC-1126	party_limit	sd	خوش محمد کي ڪيترو اڌار ڏئي سگهجي ٿو
+BC-1126	party_limit	sd	فرحان کي ڪيتري حد تائين اڌار ڏيان
+BC-1126	party_limit	ur-Latn	Farhan ko aur kitna udhaar de sakte hain
+BC-1126	party_limit	ur	فرحان کو کتنا ادھار دیا جا سکتا ہے
+BC-1126	party_limit	hi	फरहान को और कितना उधार दे सकते हैं
+BC-1126	party_limit	en	how much more credit can Farhan take
+BC-1127	bills_today|deliveries	ar	فواتير الشراء هذا الأسبوع
+BC-1127	bills_today|deliveries	ar	كم فاتورة شراء اليوم
+BC-1127	bills_today|deliveries	fa	فاکتورهای خرید این ماه
+BC-1127	bills_today|deliveries	id	faktur pembelian bulan ini
+BC-1127	bills_today|deliveries	ur-Latn	is mahine khareedari ke bill kitne hain
+BC-1127	bills_today|deliveries	ur	آج خریداری کے کتنے بل آئے
+BC-1127	bills_today|deliveries	hi	इस महीने खरीद के बिल कितने हैं
+BC-1127	bills_today|deliveries	en	purchase bills this month
+BC-1129	owner_name	fa	منو چی صدا می‌کنی
+BC-1129	owner_name	fa	اسم من چیه
+BC-1129	owner_name	ar	ماذا تناديني
+BC-1129	owner_name	id	kamu panggil aku apa
+BC-1129	owner_name	ur-Latn	tum mujhe kis naam se bulate ho
+BC-1129	owner_name	ur	تم مجھے کیا کہہ کر بلاتے ہو
+BC-1129	owner_name	hi	तुम मुझे क्या कहकर बुलाते हो
+BC-1129	owner_name	en	what do you call me
+BC-1130	party_when_pays|party_promise	ar	متى نتوقع السداد من Farhan
+BC-1130	party_when_pays|party_promise	ar	متى سيدفع Farhan
+BC-1130	party_when_pays|party_promise	fa	Farhan کی پول می‌دهد
+BC-1130	party_when_pays|party_promise	id	kapan Farhan akan bayar
+BC-1130	party_when_pays|party_promise	ur-Latn	Farhan se paise kab tak milenge
+BC-1130	party_when_pays|party_promise	ur	فرحان سے ادائیگی کی کب امید ہے
+BC-1130	party_when_pays|party_promise	hi	फरहान से पैसे कब तक मिलेंगे
+BC-1130	party_when_pays|party_promise	en	when can we expect payment from Farhan
+BC-1131	privacy	id	apakah informasi toko saya aman
+BC-1131	privacy	id	apakah data saya rahasia
+BC-1131	privacy	ar	هل معلومات متجري سرية
+BC-1131	privacy	fa	اطلاعات مغازه من محرمانه است
+BC-1131	privacy	ur-Latn	kya meri dukan ki maloomat raaz rehti hai
+BC-1131	privacy	ur	کیا میری دکان کی معلومات محفوظ ہیں
+BC-1131	privacy	hi	क्या मेरी दुकान की जानकारी गुप्त है
+BC-1131	privacy	en	is my shop information kept private
+BC-1250	profit|sales_period|sales_today	sd	هن مهيني ڪيترو ڪمايو
+BC-1250	profit|sales_period|sales_today	sd	اڄ ڪيترو ڪمايوسين
+BC-1250	profit|sales_period|sales_today	ur-Latn	is mahine kitna kamaya
+BC-1250	profit|sales_period|sales_today	ur	آج ہم نے کتنا کمایا
+BC-1250	profit|sales_period|sales_today	hi	इस हफ्ते कितना कमाया
+BC-1432	sales_today|sales_period	ur-Latn	aaj ki sale kitni hui
+BC-1432	to_get	ur-Latn	logon se kul kitna lena hai
+BC-1432	to_give	ur-Latn	hum ne kul kitna dena hai
+BC-1432	sales_today|sales_period	ur	آج کتنی فروخت ہوئی
+BC-1432	to_get	ur	گاہکوں سے کتنا لینا ہے
+BC-1432	to_give	ur	سپلائروں کو کتنا دینا ہے
+BC-1432	to_get	hi	लोगों से कुल कितना लेना है
+BC-1432	to_give	en	how much do we owe suppliers in total
+BC-1432	profit	en	profit this month
+# Second lot, written after the rules of HudhudMeantWord were coded.
+BC-1116	collected	ar	كم حصلنا من الزبائن أمس
+BC-1116	collected	fa	مشتری‌ها این هفته چقدر پرداخت کردند
+BC-1116	collected	id	pelanggan sudah bayar berapa bulan ini
+BC-1116	collected	ur-Latn	aaj gahakon se kitni raqam pakri
+BC-1117	date_time	ar	احنا في اي يوم النهارده
+BC-1117	date_time	fa	امروز چندم است
+BC-1117	book_summary|today_summary	hi	पूरे खाते का सार बताओ
+BC-1118	cashbook_today	fa	خرج مغازه این ماه چقدر شده
+BC-1118	cashbook_today	id	minggu ini keluar biaya berapa
+BC-1118	cashbook_today	bn	আজ দোকানে কত টাকা খরচ করলাম
+BC-1119	profit	id	bulan lalu labanya berapa
+BC-1119	profit	bn	এই সপ্তাহে লাভ কেমন হলো
+BC-1119	profit	sd	اڄ جو نفعو ڪيترو آهي
+BC-1120	tickets_today|invoices_today	ar	كم وصل أصدرنا أمس
+BC-1120	tickets_today|invoices_today	id	jumlah nota penjualan hari ini
+BC-1120	tickets_today|invoices_today	ur-Latn	kal kitni raseeden kaatin
+BC-1121	deliveries|bills_today	id	hari ini barang apa yang masuk
+BC-1121	deliveries|bills_today	ar	هل وصلت بضاعة اليوم
+BC-1121	deliveries|bills_today	bn	আজ কী মাল এসেছে
+BC-1124	activity|entries_today	ur-Latn	kal kis entry ko edit kiya gaya
+BC-1124	activity|entries_today	ur	کس انٹری میں رد و بدل ہوا آج
+BC-1124	activity|entries_today	ar	أي قيد تم تعديله اليوم
+BC-1126	party_limit	sd	اسان فرحان کي وڌيڪ ڪيترو اڌار ڏيون
+BC-1126	party_limit	id	berapa lagi utang yang boleh untuk Farhan
+BC-1127	bills_today|deliveries	ar	عدد فواتير المشتريات اليوم
+BC-1127	bills_today|deliveries	fa	چند فاکتور خرید داریم این هفته
+BC-1127	bills_today|deliveries	bn	এই মাসে কেনার বিল কয়টা
+BC-1129	owner_name	fa	تو به من چی میگی
+BC-1129	owner_name	bn	তুমি আমাকে কী নামে ডাকো
+BC-1129	owner_name	ur-Latn	mera naam kya likha hua hai tumhare paas
+BC-1130	party_when_pays|party_promise	ar	هل ننتظر دفعة من Farhan قريبا
+BC-1130	party_when_pays|party_promise	id	Farhan kira-kira bayar kapan
+BC-1130	party_when_pays|party_promise	bn	Farhan কবে টাকা দেবে
+BC-1131	privacy	id	data toko saya bisa dilihat orang lain tidak
+BC-1131	privacy	bn	আমার দোকানের তথ্য কি গোপন থাকে
+BC-1131	privacy	ur-Latn	koi aur mera hisab dekh to nahi sakta
+BC-1250	profit|sales_period|sales_today	sd	ڪالهه گهڻو ڪمايوسين
+BC-1432	to_get	en	what is owed to us altogether
+BC-1432	to_give	ur	ہم نے کس کو کتنا ادا کرنا ہے
+BC-1432	sales_today|sales_period	hi	कल कितने की बिक्री हुई

@@ -93,6 +93,7 @@ class ScreenProofPhoneTest(
         shoot("16-rate-list", open(RateListActivity::class.java))
         shoot("17-counter", open(CounterSaleActivity::class.java), settleMs = 2500)
         shoot("18-orders", open(OrdersActivity::class.java))
+        shoot("18b-jobs", open(JobsActivity::class.java))
         shoot("19-sales-report", open(SalesReportActivity::class.java), settleMs = 2500)
         shoot("20-expiring", open(ExpiringActivity::class.java))
         shoot("21-invoices", open(InvoicesActivity::class.java))

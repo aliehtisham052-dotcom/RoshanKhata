@@ -16,16 +16,20 @@ package com.innovation313.roshankhata.data
  */
 object ProductCsv {
 
-    val HEADERS = listOf("name", "category", "company", "unit", "sale price", "credit price", "cost price", "barcode", "low stock", "type")
+    val HEADERS = listOf("name", "category", "company", "unit", "sale price", "credit price", "cost price", "barcode", "low stock", "type",
+        // The trades' tools (schema 47), after the ten older versions know: they read those and pass over these.
+        "wholesale price", "dealer price", "warranty months", "service")
 
-    /** The ten column names in the app's language, each with its English name beside it. */
+    /** The column names in the app's language, each with its English name beside it. */
     fun headers(words: com.innovation313.roshankhata.words.Words): List<String> {
         val own = listOf(
             com.innovation313.roshankhata.words.W.csv_col_name, com.innovation313.roshankhata.words.W.csv_col_category,
             com.innovation313.roshankhata.words.W.csv_col_company, com.innovation313.roshankhata.words.W.csv_col_unit,
             com.innovation313.roshankhata.words.W.csv_col_sale, com.innovation313.roshankhata.words.W.csv_col_credit,
             com.innovation313.roshankhata.words.W.csv_col_cost, com.innovation313.roshankhata.words.W.csv_col_barcode,
-            com.innovation313.roshankhata.words.W.csv_col_low, com.innovation313.roshankhata.words.W.csv_col_type
+            com.innovation313.roshankhata.words.W.csv_col_low, com.innovation313.roshankhata.words.W.csv_col_type,
+            com.innovation313.roshankhata.words.W.price_wholesale, com.innovation313.roshankhata.words.W.price_dealer,
+            com.innovation313.roshankhata.words.W.warranty_months, com.innovation313.roshankhata.words.W.tool_services
         ).map { words.text(it) }
         return HEADERS.zip(own) { english, local ->
             if (local.isBlank() || local.trim().equals(english, ignoreCase = true)) english else "$local ($english)"
@@ -44,7 +48,9 @@ object ProductCsv {
                     p.name, p.category.orEmpty(), p.company.orEmpty(), p.defaultUnit.orEmpty(),
                     p.salePrice?.let(LedgerCsv::plain).orEmpty(), p.creditPrice?.let(LedgerCsv::plain).orEmpty(),
                     p.costPrice?.let(LedgerCsv::plain).orEmpty(), p.barcode?.let(::asText).orEmpty(),
-                    p.lowStockLevel?.let(com.innovation313.roshankhata.ui.Format::plain).orEmpty(), p.productType.orEmpty()
+                    p.lowStockLevel?.let(com.innovation313.roshankhata.ui.Format::plain).orEmpty(), p.productType.orEmpty(),
+                    p.wholesalePrice?.let(LedgerCsv::plain).orEmpty(), p.dealerPrice?.let(LedgerCsv::plain).orEmpty(),
+                    p.warrantyMonths?.toString().orEmpty(), if (p.isService) "yes" else ""
                 )
             )
         }
@@ -66,7 +72,12 @@ object ProductCsv {
         val costPrice: Double? = null,
         val barcode: String? = null,
         val lowStock: Double? = null,
-        val type: String? = null
+        val type: String? = null,
+        /** A nought takes the price or the warranty off, as an empty box on the form does. */
+        val wholesalePrice: Double? = null,
+        val dealerPrice: Double? = null,
+        val warrantyMonths: Int? = null,
+        val service: Boolean? = null
     )
 
     /**
@@ -99,7 +110,7 @@ object ProductCsv {
         if (table.isEmpty()) return Read(emptyList())
         val dots = CsvImport.dotGroups(text)
         fun heads(r: List<String>) = r.map { it.trim().lowercase() }
-        fun kinds(h: String) = HEADER_WORDS.keys.filter { fits(it, h) }
+        fun kinds(h: String) = HEADER_WORDS.keys.filter { it !in TOOLS && fits(it, h) }
         // A heading may hold a digit ("Price 1"); a row with a figure under no known word is a product's.
         fun isHead(r: List<String>, atLeast: Int) = heads(r).let { h ->
             h.none { kinds(it).isEmpty() && CsvImport.amount(it, dots) != null } && h.flatMap(::kinds).distinct().size >= atLeast &&
@@ -108,13 +119,21 @@ object ProductCsv {
         val headAt = table.take(10).indexOfFirst { isHead(it, 2) }.takeIf { it >= 0 } ?: 0.takeIf { isHead(table[0], 1) }
         val shown = headAt?.let { at -> table[at].map { it.trim() } }.orEmpty()
         val first = heads(shown)
-        val cols = HEADER_WORDS.keys.associateWith { key ->
+        fun tierHead(h: String) = fits("wholesale", h) || fits("dealer", h)
+        val found = HEADER_WORDS.keys.associateWith { key ->
             if (headAt == null) DEFAULT_COLS[key]
             // "Item Name" over "Item": a heading with a word for "name" is the name's before any other.
             else first.indices.filter { fits(key, first[it]) }.let { at ->
-                if (key == "name") at.firstOrNull { i -> NAME_ITSELF.any { it in first[i] } } ?: at.firstOrNull() else at.firstOrNull()
+                when (key) {
+                    "name" -> at.firstOrNull { i -> NAME_ITSELF.any { it in first[i] } } ?: at.firstOrNull()
+                    // "Wholesale price" before "Sale price": the shop's own price is the one that is no other list's.
+                    "sale" -> at.firstOrNull { !tierHead(first[it]) } ?: at.firstOrNull()
+                    else -> at.firstOrNull()
+                }
             }
         }
+        // A sheet whose only price is a wholesale one gives the sale price, as it always did.
+        val cols = found.mapValues { (key, at) -> at?.takeUnless { key in TOOLS && at == found["sale"] } }
         if (cols["name"] == null) return Read(emptyList(), why = CsvImport.Why.UNCLEAR_COLUMNS)
         fun cell(r: List<String>, key: String): String? = cols[key]?.let { r.getOrNull(it)?.trim()?.ifEmpty { null } }
         var unread = 0
@@ -127,7 +146,11 @@ object ProductCsv {
             Row(
                 name = name, category = cell(r, "category"), company = cell(r, "company"), unit = cell(r, "unit"),
                 salePrice = figure(r, "sale"), creditPrice = figure(r, "credit"), costPrice = figure(r, "cost"),
-                barcode = cell(r, "barcode")?.let(::barcodeOf), lowStock = figure(r, "low"), type = cell(r, "type")
+                barcode = cell(r, "barcode")?.let(::barcodeOf), lowStock = figure(r, "low"), type = cell(r, "type"),
+                wholesalePrice = figure(r, "wholesale"), dealerPrice = figure(r, "dealer"),
+                warrantyMonths = // Bare months only: "1 year" read as a figure was one month.
+                    cell(r, "warranty")?.let { w -> Digits.toLatin(w).removeSuffix(".0").toIntOrNull()?.takeIf { it in 0..600 } ?: null.also { unread++ } },
+                service = cell(r, "service")?.lowercase()?.let { if (it in YES) true else if (it in NO) false else null.also { unread++ } }
             )
         }
         return Read(rows, cols["name"]?.let(shown::getOrNull), cols["sale"]?.let(shown::getOrNull), unread)
@@ -156,8 +179,16 @@ object ProductCsv {
         "cost" to listOf("cost", "purchase", "laagat", "لاگت", "خرید", "لاڳت", "تكلفة", "شراء", "هزینه", "लागत", "खरीद", "কেনা", "খরচ", "modal", "beli"),
         "barcode" to listOf("barcode", "code", "ean", "sku", "بارکوڈ", "بارڪوڊ", "باركود", "بارکد", "बारकोड", "বারকোড", "kode"),
         "low" to listOf("low stock", "min", "reorder", "کم اسٹاک", "گهٽ", "الحد الأدنى", "حداقل", "न्यूनतम", "সর্বনিম্ন"),
-        "type" to listOf("type", "qisam", "قسم", "نوع", "النوع", "प्रकार", "ধরন", "jenis", "tipe")
+        "type" to listOf("type", "qisam", "قسم", "نوع", "النوع", "प्रकार", "ধরন", "jenis", "tipe"),
+        "wholesale" to listOf("wholesale", "ہول سیل", "تھوک", "هول سيل", "थोक", "الجملة", "عمده", "পাইকারি", "grosir"),
+        "dealer" to listOf("dealer price", "dealer rate", "ڈیلر ریٹ", "ڈیلر قیمت", "ڊيلر اگهه", "डीलर रेट"),
+        "warranty" to listOf("warranty", "وارنٹی", "وارنٽي", "वारंटी", "ওয়ারেন্টি", "garansi", "الضمان", "گارانتی"),
+        "service" to listOf("(service)", "is service")
     )
+    /** The columns of schema 47: never what tells a heading from a product's row. */
+    private val TOOLS = setOf("wholesale", "dealer", "warranty", "service")
+    private val YES = setOf("yes", "y", "1", "true", "haan", "han", "ہاں", "ها", "हाँ", "हां", "نعم", "بله", "হ্যাঁ", "ya")
+    private val NO = setOf("no", "n", "0", "false", "nahi", "نہیں", "نه", "नहीं", "لا", "خیر", "না", "tidak")
     private val EXCLUDE = mapOf(
         // A price column that is the credit or the purchase price, in any of the languages.
         "sale" to listOf("cost", "credit", "purchase", "udhar", "laagat", "ادھار", "اڌار", "آجل", "نسیه", "لاگت", "خرید", "لاڳت",
@@ -209,14 +240,19 @@ object ProductCsv {
         defaultUnit = r.unit?.let { UnitWords.canonical(it) } ?: p.defaultUnit,
         salePrice = r.salePrice ?: p.salePrice, creditPrice = r.creditPrice ?: p.creditPrice,
         costPrice = r.costPrice ?: p.costPrice, barcode = r.barcode ?: p.barcode,
-        lowStockLevel = r.lowStock ?: p.lowStockLevel, productType = r.type ?: p.productType
+        lowStockLevel = r.lowStock ?: p.lowStockLevel, productType = r.type ?: p.productType,
+        wholesalePrice = if (r.wholesalePrice != null) r.wholesalePrice.takeIf { it > 0.0 } else p.wholesalePrice,
+        dealerPrice = if (r.dealerPrice != null) r.dealerPrice.takeIf { it > 0.0 } else p.dealerPrice,
+        warrantyMonths = if (r.warrantyMonths != null) r.warrantyMonths.takeIf { it > 0 } else p.warrantyMonths,
+        isService = r.service ?: p.isService
     )
 
     fun newProduct(r: Row): Product = Product(
         name = r.name.trim(), nameKey = ProductName.key(r.name), normalisedName = ProductName.normalised(r.name),
         category = r.category, company = r.company, defaultUnit = r.unit?.let { UnitWords.canonical(it) },
         salePrice = r.salePrice, creditPrice = r.creditPrice, costPrice = r.costPrice, barcode = r.barcode,
-        lowStockLevel = r.lowStock, productType = r.type
+        lowStockLevel = r.lowStock, productType = r.type, wholesalePrice = r.wholesalePrice?.takeIf { it > 0.0 }, dealerPrice = r.dealerPrice?.takeIf { it > 0.0 },
+        warrantyMonths = r.warrantyMonths?.takeIf { it > 0 }, isService = r.service == true
     )
 }
 

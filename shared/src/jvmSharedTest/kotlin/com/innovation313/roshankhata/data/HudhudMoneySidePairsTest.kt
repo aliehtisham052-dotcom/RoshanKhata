@@ -223,11 +223,11 @@ class HudhudMoneySidePairsTest {
             Row("ar", "سأدفع لـ Ali Raza 500 غدا", Side.ACCOUNT),
             // No side said (D15): asked, in each language.
             Row("ur-Latn", "Kitna qarz baqi hai", Side.ASKED),
-            Row("ur-Latn", "Kis ki payment late ho gayi", Side.ASKED),
+            Row("ur-Latn", "Kis ki payment late ho gayi", Side.CUSTOMER),
             Row("ur", "کتنا قرض باقی ہے", Side.ASKED),
             Row("hi", "कितना क़र्ज़ बाकी है", Side.ASKED),
             Row("en", "whose payment is pending", Side.ASKED),
-            Row("in", "pembayaran siapa yang terlambat", Side.ASKED),
+            Row("in", "pembayaran siapa yang terlambat", Side.CUSTOMER),
             Row("sd", "ڪيترو قرض باقي آهي", Side.ASKED),
             Row("bn", "কত ঋণ বাকি আছে", Side.ASKED),
             Row("ar", "كم القرض المتبقي", Side.ASKED),

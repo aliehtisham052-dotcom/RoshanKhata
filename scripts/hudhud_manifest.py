@@ -61,7 +61,7 @@ SCOPE = [
 LANGS = BANK.LANGS  # the nine, in the bank's order
 ALIASES = {"in": "id"}  # Android's folder name for Indonesian, used by the review sets
 BETA = {"sd", "bn", "fa", "ar"}  # D17: "beta" until a native speaker has read them (AI-reviewed only today)
-ROLES = {"train", "dev", "regression", "pages", "model", "catalog", "knowledge"}
+ROLES = {"train", "dev", "regression", "pages", "model", "catalog", "knowledge", "picture"}
 SYNTHETIC = {"yes", "no", "n/a"}
 
 # One rule per kind of file: (glob, role, languages, synthetic, sources, origin[, native_read override]).
@@ -144,10 +144,23 @@ ORIGINS = [
      "BC-1542 (19 Dec 2026): the gold help page of each how-to row of the held-out and owner sets, named by the row's line or id "
      "(never the sentence), with the pages.tsv keys that are right for it; written by hand by an AI engine session from the app's "
      "own pages. Read only by HudhudHowToGoldTest."),
+    ("*/src/*/assets/hudhud/bird/*.webp", "picture", "n/a", "n/a", "RS-03",
+     "his pictures: made by the owner in Google Flow (24 Dec 2026), cut out by scripts/bird/build_looks.py; no data of anyone"),
     ("*/src/*/assets/hudhud/sense.bin", "model", "bank", "yes", "RS-02",
      "Hudhud's learnt sense, written once by HudhudSense.trainShipped from bank.tsv (H4, 25 Nov 2026: recipe 2, a "
      "15-seed averaged-perceptron ensemble, pruned; docs/hudhud-recipe-25nov2026.md). HudhudModelTest re-learns it byte "
      "for byte from the bank on CI. Synthetic in the sense that it is learnt only from the AI-written bank."),
+    ("*/src/*/assets/hudhud/kind.bin", "model", "ur-Latn, ur, hi, en and lines in sd, bn, fa, ar, id", "yes", "RS-02",
+     "The first stage's learnt weights (what kind of thing was said, 24 Dec 2026), written by scripts/experiments/mind/train.py from "
+     "shared/hudhud/mind/*.txt, the bank, the W5 pool and two open sets named in shared/hudhud/mind/CREDITS.md (CLINC150, CC BY 3.0; "
+     "Hinglish-TOP, Apache-2.0). Never taught with a held-out set (HudhudUtteranceTest)."),
+    ("shared/hudhud/mind/CREDITS.md", "catalog", "en", "n/a", "RS-02", "Names the open sets kind.bin was taught with, and their licences."),
+    ("shared/hudhud/mind/*.txt", "train", "the file's name; other.txt sd, bn, fa, ar, id", "yes", "RS-02",
+     "Patterns that teach kind.bin what kind of thing is said (wp32 on 23 Dec 2026, t3 on 24 Dec 2026), written by an AI engine session; "
+     "no sentence of an exam or of the owner's set; the lines outside Urdu, Hindi and English had no native reader."),
+    ("*/src/*/resources/hudhud/mind/*.tsv", "regression", "column 2", "yes", "RS-03",
+     "Kind held-out sets, written by an AI engine session after the reader of the day was frozen (heldout 23 Dec, heldout2 23 Dec, "
+     "heldout3 and heldout4 24 Dec 2026). Never training data. heldout to heldout3 were looked at before kind.bin v3; heldout4 was not. classes15 holds many wordings of the fifteen classes open on 19 Dec 2026."),
 ]
 COLUMNS = ["path", "role", "languages", "rows", "bytes", "sha256", "synthetic", "native_read", "sources", "origin"]
 

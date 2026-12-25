@@ -1,8 +1,8 @@
 === Record(facet=STAFF_PAY, ids=[], window=null)
 mood: CALM
 label: Salary still to pay · This month
-figure: Rs #
-row: party=# | Hamid Khan | Rs # | Salary: Rs # a month | open=StaffActivity
+figure: Rs #
+row: party=# | Hamid Khan | Rs # | Salary: Rs # a month | open=StaffActivity
 open: StaffActivity
 money: true
 speech: Salary still to pay, This month: Rs #. Hamid Khan, Rs #, Salary: Rs # a month.
@@ -12,11 +12,11 @@ ask: Record(facet=STAFF_PAY, ids=[], window=null)
 === Record(facet=STAFF_PAY, ids=[1], window=null)
 mood: CARE
 label: Hamid Khan · Salary still to pay · This month
-figure: Rs #
-line: Salary: Rs # a month
-line: Earned Rs # · Advance Rs # · Paid Rs #
+figure: Rs #
+line: Salary: Rs # a month
+line: Earned Rs # · Advance Rs # · Paid Rs #
 line: Absent # · Half day # · Paid leave #
-line: Still to pay: Rs #
+line: Still to pay: Rs #
 open: StaffActivity
 money: true
 speech: Hamid Khan, Salary still to pay, This month: Rs #. Salary: Rs # a month. Earned Rs #, Advance Rs #, Paid Rs #. Absent #, Half day #, Paid leave #. Still to pay: Rs #.
@@ -26,11 +26,11 @@ ask: Record(facet=STAFF_PAY, ids=[#], window=null)
 === Record(facet=STAFF_PAY, ids=[1], window=THIS_MONTH)
 mood: CARE
 label: Hamid Khan · Salary still to pay · This month
-figure: Rs #
-line: Salary: Rs # a month
-line: Earned Rs # · Advance Rs # · Paid Rs #
+figure: Rs #
+line: Salary: Rs # a month
+line: Earned Rs # · Advance Rs # · Paid Rs #
 line: Absent # · Half day # · Paid leave #
-line: Still to pay: Rs #
+line: Still to pay: Rs #
 open: StaffActivity
 money: true
 speech: Hamid Khan, Salary still to pay, This month: Rs #. Salary: Rs # a month. Earned Rs #, Advance Rs #, Paid Rs #. Absent #, Half day #, Paid leave #. Still to pay: Rs #.
@@ -40,9 +40,9 @@ ask: Record(facet=STAFF_PAY, ids=[#], window=THIS_MONTH)
 === Record(facet=STAFF_PAID, ids=[], window=null)
 mood: CALM
 label: Paid to staff · This month
-figure: Rs 2,000
-line: Advance: Rs 2,000
-row: party=0 | Hamid Khan | Rs 2,000 | Advance · Today | open=StaffActivity
+figure: Rs 2,000
+line: Advance: Rs 2,000
+row: party=0 | Hamid Khan | Rs 2,000 | Advance · Today | open=StaffActivity
 open: StaffActivity
 money: true
 speech: Paid to staff, This month: Rs 2,000. Advance: Rs 2,000. Hamid Khan, Rs 2,000, Advance, Today.
@@ -52,9 +52,9 @@ ask: Record(facet=STAFF_PAID, ids=[], window=null)
 === Record(facet=STAFF_PAID, ids=[1], window=null)
 mood: CALM
 label: Paid to staff · This month
-figure: Rs 2,000
-line: Advance: Rs 2,000
-row: party=0 | Hamid Khan | Rs 2,000 | Advance · Today | open=StaffActivity
+figure: Rs 2,000
+line: Advance: Rs 2,000
+row: party=0 | Hamid Khan | Rs 2,000 | Advance · Today | open=StaffActivity
 open: StaffActivity
 money: true
 speech: Paid to staff, This month: Rs 2,000. Advance: Rs 2,000. Hamid Khan, Rs 2,000, Advance, Today.
@@ -64,9 +64,9 @@ ask: Record(facet=STAFF_PAID, ids=[1], window=null)
 === Record(facet=STAFF_PAID, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Paid to staff · This month
-figure: Rs 2,000
-line: Advance: Rs 2,000
-row: party=0 | Hamid Khan | Rs 2,000 | Advance · Today | open=StaffActivity
+figure: Rs 2,000
+line: Advance: Rs 2,000
+row: party=0 | Hamid Khan | Rs 2,000 | Advance · Today | open=StaffActivity
 open: StaffActivity
 money: true
 speech: Paid to staff, This month: Rs 2,000. Advance: Rs 2,000. Hamid Khan, Rs 2,000, Advance, Today.
@@ -113,12 +113,15 @@ mood: CALM
 label: Hamid Khan
 line: Counter login: Cashier
 line: Phone number: 0300 0000002
-line: Monthly salary: Rs 30,000
+line: Monthly salary: Rs 30,000
 line: Added on: <date>
+shown: Counter login: Cashier
+shown: Phone number: 0300 0000002
+folded: 2
 open: StaffActivity
 money: true
-speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Monthly salary: Rs 30,000. Added on: <date>
-speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Added on: <date> [an amount left out]
+speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
+speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
 ask: Record(facet=STAFF_PERSON, ids=[], window=null)
 secret: 0300 0000002
 
@@ -127,12 +130,15 @@ mood: CALM
 label: Hamid Khan
 line: Counter login: Cashier
 line: Phone number: 0300 0000002
-line: Monthly salary: Rs 30,000
+line: Monthly salary: Rs 30,000
 line: Added on: <date>
+shown: Counter login: Cashier
+shown: Phone number: 0300 0000002
+folded: 2
 open: StaffActivity
 money: true
-speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Monthly salary: Rs 30,000. Added on: <date>
-speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Added on: <date> [an amount left out]
+speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
+speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
 ask: Record(facet=STAFF_PERSON, ids=[1], window=null)
 secret: 0300 0000002
 
@@ -141,12 +147,15 @@ mood: CALM
 label: Hamid Khan
 line: Counter login: Cashier
 line: Phone number: 0300 0000002
-line: Monthly salary: Rs 30,000
+line: Monthly salary: Rs 30,000
 line: Added on: <date>
+shown: Counter login: Cashier
+shown: Phone number: 0300 0000002
+folded: 2
 open: StaffActivity
 money: true
-speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Monthly salary: Rs 30,000. Added on: <date>
-speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen. Added on: <date> [an amount left out]
+speech: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
+speechHidden: Hamid Khan. Counter login: Cashier. Phone number: It's on the screen.
 ask: Record(facet=STAFF_PERSON, ids=[1], window=THIS_MONTH)
 secret: 0300 0000002
 
@@ -162,35 +171,39 @@ ask: Record(facet=PLAN, ids=[], window=null)
 === Record(facet=PLAN, ids=[1], window=null)
 mood: CALM
 label: Ali Raza · Plans
-figure: Rs 10,000
-line: Paid Rs 0 of Rs 10,000
-line: Rs 10,000 left
-line: Each instalment: Rs 2,000
-line: Next: <weekday>
+figure: Rs 10,000
+line: Paid Rs 0 of Rs 10,000
+line: Rs 10,000 left
+line: Each instalment: Rs 2,000
+line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Paid Rs 0 of Rs 10,000
+shown: Rs 10,000 left
+folded: 5
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left. Each instalment: Rs 2,000. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts. [an amount left out]
+speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left.
 ask: Record(facet=PLAN, ids=[1], window=null)
 
 === Record(facet=PLAN, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Ali Raza · Plans
-figure: Rs 10,000
-line: Paid Rs 0 of Rs 10,000
-line: Rs 10,000 left
-line: Each instalment: Rs 2,000
-line: Next: <weekday>
+figure: Rs 10,000
+line: Paid Rs 0 of Rs 10,000
+line: Rs 10,000 left
+line: Each instalment: Rs 2,000
+line: Next: <date>
 line: Started: <date>
 line: Instalments paid: 0
 line: Tractor parts
+shown: Paid Rs 0 of Rs 10,000
+shown: Rs 10,000 left
+folded: 5
 open: PlansActivity
 money: true
-speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left. Each instalment: Rs 2,000. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts.
-speechHidden: Ali Raza, Plans. Next: <weekday>. Started: <date> Instalments paid: 0. Tractor parts. [an amount left out]
+speech: Ali Raza, Plans: Rs 10,000. Paid Rs 0 of Rs 10,000. Rs 10,000 left.
 ask: Record(facet=PLAN, ids=[1], window=THIS_MONTH)
 
 === Record(facet=PLAN_CLOSED, ids=[], window=null)
@@ -223,10 +236,12 @@ ask: Record(facet=PLAN_CLOSED, ids=[1], window=THIS_MONTH)
 === Record(facet=CHEQUE, ids=[], window=null)
 mood: CALM
 label: Cheques
-line:  has no cheques.
+figure: 1
+line: Cheques you got: 1 · Rs 2,500
+line: Cheques you gave: 0
 open: ChequesActivity
-speech: Cheques. has no cheques.
-speechHidden: Cheques. has no cheques.
+speech: Cheques: 1. Cheques you got: 1, Rs 2,500. Cheques you gave: 0.
+speechHidden: Cheques: 1. Cheques you gave: 0. [an amount left out]
 ask: Record(facet=CHEQUE, ids=[], window=null)
 
 === Record(facet=CHEQUE, ids=[1], window=null)
@@ -234,10 +249,10 @@ mood: CALM
 label: Ali Raza · Cheques
 figure: 1
 line: Pending: 1
-row: party=1 | Ali Raza | Rs 2,500 | 000111 · Test Bank · Due <weekday> · Written <date>
+row: party=1 | Ali Raza | Rs 2,500 | 000111 · Test Bank · Due <date> · Written <date>
 open: ChequesActivity
-speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, Rs 2,500, 000111, Test Bank, Due <weekday>, Written <date>
-speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <weekday>, Written <date> [an amount left out]
+speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, Rs 2,500, 000111, Test Bank, Due <date>, Written <date>
+speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <date>, Written <date> [an amount left out]
 ask: Record(facet=CHEQUE, ids=[1], window=null)
 
 === Record(facet=CHEQUE, ids=[1], window=THIS_MONTH)
@@ -245,9 +260,9 @@ mood: CALM
 label: Ali Raza · Cheques
 figure: 1
 line: Pending: 1
-row: party=1 | Ali Raza | Rs 2,500 | 000111 · Test Bank · Due <weekday> · Written <date>
+row: party=1 | Ali Raza | Rs 2,500 | 000111 · Test Bank · Due <date> · Written <date>
 open: ChequesActivity
-speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, Rs 2,500, 000111, Test Bank, Due <weekday>, Written <date>
-speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <weekday>, Written <date> [an amount left out]
+speech: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, Rs 2,500, 000111, Test Bank, Due <date>, Written <date>
+speechHidden: Ali Raza, Cheques: 1. Pending: 1. Ali Raza, 000111, Test Bank, Due <date>, Written <date> [an amount left out]
 ask: Record(facet=CHEQUE, ids=[1], window=THIS_MONTH)
 

@@ -6,15 +6,18 @@ line: I can't give this for that span. Here is how it stands today.
 line: You will get: 2
 line: Settled: 0
 line: Paid ahead: 0
+shown: I can't give this for that span. Here is how it stands today.
+shown: You will get: 2
+folded: 2
 open: KhataActivity
-speech: Customers: 2. I can't give this for that span. Here is how it stands today. You will get: 2. Settled: 0. Paid ahead: 0.
-speechHidden: Customers: 2. I can't give this for that span. Here is how it stands today. You will get: 2. Settled: 0. Paid ahead: 0.
+speech: Customers: 2. I can't give this for that span. Here is how it stands today. You will get: 2.
+speechHidden: Customers: 2. I can't give this for that span. Here is how it stands today. You will get: 2.
 ask: Now(ask=Count(thing=CUSTOMERS, window=null))
 
 === Now(ask=Figure(kind=TO_GET))
 mood: CALM
 label: Total I have to get
-figure: Rs 20,000
+figure: Rs 20,000
 line: I can't give this for that span. Here is how it stands today.
 open: KhataActivity
 money: true

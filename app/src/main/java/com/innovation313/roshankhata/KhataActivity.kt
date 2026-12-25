@@ -1995,7 +1995,7 @@ class KhataActivity : BaseActivity() {
         val language = lastVoiceLanguage
         spokenJob?.cancel()
         spokenJob = lifecycleScope.launch {
-            val read = withContext(Dispatchers.Default) { readSpoken(candidates, book, language).let { withProducts(it) } }
+            val read = withContext(Dispatchers.Default) { readSpoken(candidates, book, language).let { withProducts(it, language) } }
             if (isFinishing || isDestroyed) return@launch
             showSpoken(read)
         }
@@ -2043,17 +2043,21 @@ class KhataActivity : BaseActivity() {
 
     /**
      * A read with goods said ([SpokenRead.goods]) with the book's products named in its note, as Hudhud's ("2 bori urea", BC-827):
-     * the products are read only then, off the main thread with the rest. Any other read is returned as it was.
+     * the products are read only then, off the main thread with the rest. A small figure may be how many of one ("3 urea diye", BC-3730): then
+     * the amount is empty and asked for. Any other read is returned as it was.
      */
-    private suspend fun withProducts(read: SpokenRead): SpokenRead {
-        if (read.goods == null) return read
+    private suspend fun withProducts(read: SpokenRead, language: String?): SpokenRead {
+        val said = when (read) { is SpokenRead.One -> read.amount; is SpokenRead.Pick -> read.amount; is SpokenRead.Problem -> return read }
+        if (read.goods == null && said !in 1.0..999.0) return read
         val words = runCatching { dao.productsOnce() }.getOrDefault(emptyList())
             .flatMap { p -> p.name.split(' ') }.map { VoiceEntry.spokenKey(it) }.filter { it.length >= 3 }.toSet()
         if (words.isEmpty()) return read
-        val note = VoiceEntry.goodsSaid(read.heard) { VoiceEntry.spokenKey(it) in words } ?: return read
+        val isProduct: (String) -> Boolean = { VoiceEntry.spokenKey(it) in words }
+        val note = VoiceEntry.goodsSaid(read.heard, isProduct) ?: return read
+        val amount = if (VoiceEntry.onlyCounts(read.heard, language, isProduct)) 0.0 else said
         return when (read) {
-            is SpokenRead.One -> SpokenRead.One(read.heard, read.party, read.amount, read.isGiven, read.time, note)
-            is SpokenRead.Pick -> SpokenRead.Pick(read.heard, read.amount, read.isGiven, read.time, read.choices, read.cards, note)
+            is SpokenRead.One -> SpokenRead.One(read.heard, read.party, amount, read.isGiven, read.time, note)
+            is SpokenRead.Pick -> SpokenRead.Pick(read.heard, amount, read.isGiven, read.time, read.choices, read.cards, note)
             is SpokenRead.Problem -> read
         }
     }
@@ -2064,7 +2068,7 @@ class KhataActivity : BaseActivity() {
      * only its arguments).
      */
     private fun readSpoken(candidates: List<String>, parties: List<PartyWithBalance>, language: String?): SpokenRead {
-        val usedIndex = chooseSpoken(candidates, parties)
+        val usedIndex = chooseSpoken(candidates, parties, language)
         val heard = candidates[usedIndex]
 
         val parsed = VoiceEntry.parse(heard, parties.map { it.name }, language)
@@ -2226,10 +2230,10 @@ class KhataActivity : BaseActivity() {
      * Ties keep the recogniser's own order, so nothing changes for the many
      * sentences whose candidates differ only in how the verb was spelled.
      */
-    private fun chooseSpoken(candidates: List<String>, parties: List<PartyWithBalance>): Int {
+    private fun chooseSpoken(candidates: List<String>, parties: List<PartyWithBalance>, language: String?): Int {
         if (candidates.size < 2) return 0
         val names = parties.map { it.name }
-        return VoiceEntry.bestCandidate(candidates, names) { words ->
+        return VoiceEntry.bestCandidate(candidates, names, language) { words ->
             NameSearch.scoreSpoken(parties, words) { it.name }
                 .firstOrNull()?.score ?: 0.0
         }
