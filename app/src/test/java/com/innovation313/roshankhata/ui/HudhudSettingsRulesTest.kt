@@ -47,7 +47,8 @@ class HudhudSettingsRulesTest {
             .resolve("java/com/innovation313/roshankhata/ui/HudhudPrefs.kt").readText()
         val keys = Regex("private const val KEY_\\w+ = \"(\\w+)\"").findAll(prefs).map { it.groupValues[1] }.toSet()
         assertEquals(setOf("voice_style", "voice_pace", "chirps", "voice_name_", "name_way_", "pron_way_"), keys.filter { HudhudSettingsRules.isVoice(it) }.toSet())
-        assertEquals("a new key: say whether it is his voice", 13, keys.size)
+        // 12 since 66ed8ab14: "listen_local_only" moved to ListenChoiceStore, its only reader.
+        assertEquals("a new key: say whether it is his voice", 12, keys.size)
     }
 
     @Test fun `the pack is offered where the phone can have it, and not twice while it downloads`() {
