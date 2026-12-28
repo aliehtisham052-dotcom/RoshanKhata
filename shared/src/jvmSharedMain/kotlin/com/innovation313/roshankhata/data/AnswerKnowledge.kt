@@ -203,7 +203,7 @@ object AnswerKnowledge {
     /** Cards about Pakistan's own tax bodies and numbers (FBR, NTN, STRN): a shop of another country is not told them. */
     private val PAKISTAN_ONLY = setOf("K604", "K605", "K606", "K610", "K611", "K612", "K613")
 
-    private fun told(c: AnswerEnv, id: String): Boolean = id !in PAKISTAN_ONLY || c.country() == ShopCountry.PAKISTAN
+    private fun told(c: AnswerEnv, id: String): Boolean = id !in PAKISTAN_ONLY || c.profile.country() == ShopCountry.PAKISTAN
 
     fun chipLabel(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): String? =
         if (ask.kind == KnowKind.VERIFIED || ask.kind == KnowKind.GENERAL_GUIDANCE)
