@@ -25,8 +25,8 @@ import kotlin.math.sin
 
 /**
  * The light Hudhud stands in (23 Dec 2026, BC-2954, option C of wp27_5_perch.png; the owner: the brown bar under him looked
- * unprofessional): a soft round glow behind him and a soft floor under his feet, no line anywhere. It takes the colours of the halo round
- * the microphone (listening green, thinking gold, speaking a lighter green) and breathes slowly while he listens, thinks or speaks; at
+ * unprofessional): a soft floor under his feet, no line anywhere (26 Dec 2026: the round glow behind him read as a shadow and is gone).
+ * It takes the greens of the halo round the microphone and breathes slowly while he listens, thinks or speaks; at
  * rest it is still. By night his own warm light is in it, fading out before its edge.
  *
  * Its gradients are made once for a size and then only scaled and tinted, so a frame is three ovals. The clock runs only while the view
@@ -53,7 +53,6 @@ class HudhudGround @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     private val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     private val warm = ContextCompat.getColor(context, R.color.hudhud_glow)
-    private val halo = soft(if (night) 0.30f else 0.26f, 0.5f)
     private val floor = soft(if (night) 0.50f else 0.42f, 0.48f)
     private val warmth = soft(1f, 0.5f).apply { colorFilter = PorterDuffColorFilter(warm or OPAQUE, PorterDuff.Mode.SRC_IN); alpha = Color.alpha(warm) }
 
@@ -105,8 +104,7 @@ class HudhudGround @JvmOverloads constructor(context: Context, attrs: AttributeS
         context,
         when (p) {
             HudhudVoiceMode.Phase.LISTENING -> R.color.hudhud_voice_listen
-            HudhudVoiceMode.Phase.THINKING -> R.color.hudhud_voice_think
-            HudhudVoiceMode.Phase.SPEAKING, HudhudVoiceMode.Phase.IDLE -> R.color.hudhud_voice_speak
+            HudhudVoiceMode.Phase.THINKING, HudhudVoiceMode.Phase.SPEAKING, HudhudVoiceMode.Phase.IDLE -> R.color.hudhud_voice_speak
         }
     )
 
@@ -145,7 +143,6 @@ class HudhudGround @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     private fun tinted() {
         val filter = PorterDuffColorFilter(tint or OPAQUE, PorterDuff.Mode.SRC_IN)
-        halo.colorFilter = filter
         floor.colorFilter = filter
     }
 
@@ -159,13 +156,12 @@ class HudhudGround @JvmOverloads constructor(context: Context, attrs: AttributeS
         val ground = s.top + fit.y(HudhudFeet.GROUND)
         // Half way at rest: he breathes out from there and in again.
         val breath = 0.5f + 0.5f * depth * sin(2.0 * PI * t).toFloat()
-        val size = 0.94f + 0.12f * breath
-        val light = ((0.55f + 0.45f * breath) * 255).toInt()
+        // A quiet breath (26 Dec 2026, the owner: the light behind him swelled unevenly).
+        val size = 0.98f + 0.04f * breath
+        val light = ((0.75f + 0.15f * breath) * 255).toInt()
         canvas.save()
         canvas.clipRect(0, 0, width, height)
         if (warmth.alpha > 0) oval(canvas, x, s.top + s.height / 2f, s.width / 2f, s.height / 2f, warmth)
-        halo.alpha = light
-        oval(canvas, x, ground - him * 0.444f, him * 0.694f * size, him * 0.694f * size, halo)
         floor.alpha = light
         oval(canvas, x, ground, him * 0.639f * size, him * 0.132f * size, floor)
         canvas.restore()

@@ -9,33 +9,35 @@ import kotlin.math.hypot
 class HudhudFlightTest {
     private val screens = listOf(1080f to 2400f, 720f to 1280f, 2400f to 1080f, 1600f to 2560f)
 
-    @Test fun `a lap starts and ends in his place, stays on the screen, goes across it and never jumps`() {
-        for ((w, h) in screens) for (side in listOf(150f, 260f)) for (homeX in listOf(24f, w - side - 24f)) {
-            val homeY = h - side - 120f
+    @Test fun `he flies out of the screen and comes back, starts and ends in his place and never jumps`() {
+        for ((w, h) in screens) for (side in listOf(150f, 260f)) for (homeX in listOf(24f, w - side - 24f)) for (homeY in listOf(120f, h - side - 120f)) {
             var last = HudhudFlight.lap(0f, homeX, homeY, side, w, h)
             assertEquals(homeX, last.x, 0f); assertEquals(homeY, last.y, 0f)
-            var left = last.x; var right = last.x; var top = last.y
-            for (i in 1..180) {
-                val s = HudhudFlight.lap(i / 180f, homeX, homeY, side, w, h)
-                assertTrue("$w x $h at $i: ${s.x}, ${s.y}", s.x >= 0f && s.x <= w - side && s.y >= 0f && s.y <= h - side)
-                assertTrue("$w x $h jumps at $i", hypot(s.x - last.x, s.y - last.y) < maxOf(w, h) / 25f)
-                left = minOf(left, s.x); right = maxOf(right, s.x); top = minOf(top, s.y); last = s
+            var out = false; var top = last.y; var low = last.y
+            for (i in 1..360) {
+                val s = HudhudFlight.lap(i / 360f, homeX, homeY, side, w, h)
+                assertTrue("$w x $h at $i: ${s.y}", s.y >= 0f && s.y <= h - side)
+                assertTrue("$w x $h jumps at $i", hypot(s.x - last.x, s.y - last.y) < maxOf(w, h) / 40f)
+                if (s.x >= w || s.x + side <= 0f) out = true
+                top = minOf(top, s.y); low = maxOf(low, s.y); last = s
             }
-            assertEquals(homeX, last.x, 0f); assertEquals(homeY, last.y, 0f); assertEquals(0f, last.turn, 0f)
-            assertTrue("across $w x $h", right - left > (w - side) * 0.8f)
-            assertTrue("up $w x $h", top < h * 0.2f)
+            assertEquals(homeX, last.x, 0f); assertEquals(homeY, last.y, 0f); assertEquals(1f, last.scale, 0f)
+            assertTrue("out $w x $h", out)
+            assertTrue("up and down $w x $h", top < h * 0.2f && low > (h - side) * 0.6f)
         }
     }
 
-    @Test fun `a somersault turns him once right round and sets him down where he was`() {
-        var most = 0f
-        for (i in 0..60) {
-            val s = HudhudFlight.spin(i / 60f, 40f, 900f, 200f)
-            assertEquals(40f, s.x, 0f); assertTrue(s.y in 700f..900f); most = maxOf(most, s.turn)
+    @Test fun `from a place at the top he flies down the screen too, upright, facing the way he goes`() {
+        for ((w, h) in screens) for (homeX in listOf(24f, w - 260f - 24f)) {
+            var low = 0f; val headings = HashSet<Int>()
+            for (i in 1..179) {
+                val s = HudhudFlight.lap(i / 180f, homeX, 120f, 220f, w, h)
+                low = maxOf(low, s.y); headings.add(s.heading)
+                assertTrue("upright $w x $h at $i: ${s.turn}", s.turn >= -10f && s.turn <= 10f)
+            }
+            assertTrue("down $w x $h: $low", low > (h - 220f) * 0.7f)
+            assertTrue("both ways $w x $h", headings.contains(1) && headings.contains(-1))
         }
-        assertTrue(most > 340f)
-        val end = HudhudFlight.spin(1f, 40f, 900f, 200f)
-        assertEquals(900f, end.y, 0f); assertEquals(0f, end.turn, 0f)
     }
 
     @Test fun `the phone's mishearing of his name is shown right only where he is being spoken to`() {
@@ -54,5 +56,40 @@ class HudhudReadinessSourceTest {
     @Test fun `the voice is loaded ahead without a sound, and a greeting is not asked about`() {
         assertTrue(source("HudhudVoice.kt").substringAfter("fun warmUp()").substringBefore("private fun").contains("synthesizeToFile("))
         assertTrue(source("HudhudSheet.kt").substringAfter("private fun offerCheck(").substringBefore("private fun markCheck(").contains("if (answer.greets || answer.act != null) return@launch"))
+    }
+}
+
+/** A tap on him while he speaks or listens is "that is all" (26 Dec 2026); only the source can show it on this machine. */
+class HudhudTapStopsSourceTest {
+    @Test fun `a tap while he speaks or listens ends it, and no tap turns him upside down`() {
+        val sheet = listOf("app/src/main/java/com/innovation313/roshankhata/ui", "../app/src/main/java/com/innovation313/roshankhata/ui")
+            .map { java.io.File(it, "HudhudSheet.kt") }.first { it.isFile }.readText()
+        val tapped = sheet.substringAfter("private fun tapped() {").substringBefore("private fun held()")
+        assertTrue(tapped.contains("Phase.SPEAKING") && tapped.contains("Phase.LISTENING") && tapped.contains("finishByTap()"))
+        assertTrue(!sheet.contains("Kind.SPIN"))
+    }
+
+    /** BC-3912: a flight asked for by voice was ended by the look's own next refresh, and by the microphone opening again. */
+    @Test fun `a flight asked for by voice is flown to its end before he listens again`() {
+        val sheet = listOf("app/src/main/java/com/innovation313/roshankhata/ui", "../app/src/main/java/com/innovation313/roshankhata/ui")
+            .map { java.io.File(it, "HudhudSheet.kt") }.first { it.isFile }.readText()
+        val refresh = sheet.substringAfter("private fun refresh(").substringBefore("private fun nameTurns()")
+        assertTrue(refresh.contains("if (shown != before && (shown == HudhudVoiceMode.Phase.LISTENING"))
+        assertTrue(sheet.substringAfter("private fun listenSoon(").substringBefore("mayListenAgain(a)").contains("flight?.left()"))
+    }
+
+    @Test
+    fun `across the first screen he starts where he is, faces the way he goes and lands there`() {
+        val start = HudhudFlight.cross(0f, 0f, 120f, 40f)
+        assertEquals(0f, start.x, 0.01f)
+        assertEquals(0f, start.lift, 0.01f)
+        val mid = HudhudFlight.cross(0.5f, 120f, -120f, 40f)
+        assertEquals(0f, mid.x, 0.01f)
+        assertEquals(40f, mid.lift, 0.01f)
+        assertEquals("to the left he faces left", -1, mid.heading)
+        val end = HudhudFlight.cross(1f, 120f, -120f, 40f)
+        assertEquals(-120f, end.x, 0.01f)
+        assertEquals(0f, end.lift, 0.01f)
+        assertEquals("landed, he faces as he stands", 1, end.heading)
     }
 }

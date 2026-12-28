@@ -95,6 +95,25 @@ object HudhudSheetSize {
         return Level.NONE
     }
 
+    /**
+     * The first screen (28 Dec 2026, the owner: one big Hudhud, four buttons, small once there is an answer): how big he stands in
+     * the middle of a sheet [height] dp high whose fixed parts take [fixed] dp and chips [chips] dp. 0: no room for it (the
+     * keyboard, a small phone, landscape, large text), and the sheet stands as ever.
+     */
+    fun helloBird(height: Float, fixed: Float, chips: Float, keyboard: Boolean, scale: Float = 1f): Int {
+        if (keyboard || scale > HELLO_SCALE) return 0
+        return HELLO_BIRDS.firstOrNull { height - fixed - chips - helloBand(it) >= HELLO_ROOM_DP * maxOf(1f, scale) } ?: 0
+    }
+
+    /** The first screen's band: the row of buttons, him under it, his ground. */
+    fun helloBand(bird: Int): Float = BUTTONS_DP + bird + HELLO_GROUND_DP
+
+    const val HELLO_GROUND_DP = 14
+    /** Left under him for the greeting and its line. */
+    const val HELLO_ROOM_DP = 130f
+    private const val HELLO_SCALE = 1.3f
+    private val HELLO_BIRDS = listOf(200, 170)
+
     /** What [level] leaves for the answer, in text [scale] times normal. */
     fun room(height: Float, fixed: Float, chips: Float, level: Level, scale: Float = 1f, name: Float = 0f): Float =
         height - fixed - band(level, scale, name) - (if (level.chips) chips else 0f)

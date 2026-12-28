@@ -56,6 +56,18 @@ class HudhudSheetSizeTest {
     }
 
     @Test
+    fun theFirstScreenStandsBigOnlyWithRoom() {
+        assertEquals("a tall phone", 200, HudhudSheetSize.helloBird(720f, fixed, 110f, keyboard = false))
+        assertEquals("a small one, smaller or as ever", 0, HudhudSheetSize.helloBird(480f, fixed, 110f, keyboard = false))
+        assertEquals("over a keyboard", 0, HudhudSheetSize.helloBird(720f, fixed, 110f, keyboard = true))
+        assertEquals("large text", 0, HudhudSheetSize.helloBird(720f, fixed, 110f, keyboard = false, scale = 1.5f))
+        for (h in 480..720 step 10) {
+            val b = HudhudSheetSize.helloBird(h.toFloat(), fixed, 110f, keyboard = false)
+            if (b > 0) assertTrue("$h $b", h - fixed - 110f - HudhudSheetSize.helloBand(b) >= HudhudSheetSize.HELLO_ROOM_DP)
+        }
+    }
+
+    @Test
     fun nothingFlickersOnTheEdge() {
         // Just enough to stay full; one level down it needs a little more to come back.
         val edge = fixed + Level.FULL.skyDp + chips + HudhudSheetSize.ROOM_DP

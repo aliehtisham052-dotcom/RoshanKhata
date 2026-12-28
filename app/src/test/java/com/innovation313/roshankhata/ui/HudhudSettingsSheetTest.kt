@@ -34,7 +34,7 @@ class HudhudSettingsSheetTest {
         for (id in listOf("btnHudVoiceClose", "etHudCallMe", "cgHudStyle", "slHudPace", "tvHudPaceValue", "cgHudVoices", "tvHudNoVoice", "btnHudMoreVoices",
             "llHudName", "cgHudNameWay", "llHudPron", "cgHudPronWay", "cgHudFaith", "swHudChirps", "cgHudCalls", "btnHudSample", "tvHudListen", "btnHudListen",
             "swHudLocalEars", "rowHudTools", "llHudTools", "llHudCheck", "swHudCheck", "tvHudCheckCount", "btnHudCheckShare", "btnHudCheckClear", "btnHudMicReport", "rowHudSay", "llHudSay",
-            "tvHudFaithLine", "btnHudReset")) {
+            "tvHudFaithLine", "btnHudReset", "rowHudVoice", "llHudVoice", "rowHudMore", "llHudMore")) {
             assertTrue(id, id in ids)
             assertTrue("$id is used", code.contains("R.id.$id)"))
         }
@@ -66,16 +66,17 @@ class HudhudSettingsSheetTest {
 
     // ------------------------------------------------------------------------------------------ the order (BC-2728 on)
 
-    @Test fun `each control stands with its subject, and the sample stands under what it lets be heard`() {
+    @Test fun `each control stands with its subject, and the sample stands with the voices it lets be heard`() {
         val order = listOf("tvHudVoiceTitle", "btnHudVoiceClose", "svHudSettings", "etHudCallMe",
-            "cgHudVoices", "tvHudNoVoice", "btnHudMoreVoices", "cgHudStyle", "slHudPace", "btnHudSample", "rowHudSay", "llHudSay", "cgHudNameWay", "cgHudPronWay",
-            "swHudChirps", "cgHudCalls", "swHudLocalEars", "tvHudListen", "btnHudListen", "cgHudFaith", "tvHudFaithLine", "btnHudReset", "rowHudTools", "llHudTools")
+            "rowHudVoice", "llHudVoice", "cgHudVoices", "tvHudNoVoice", "btnHudMoreVoices", "btnHudSample", "cgHudStyle", "slHudPace",
+            "swHudLocalEars", "tvHudListen", "btnHudListen", "cgHudFaith", "tvHudFaithLine",
+            "rowHudMore", "llHudMore", "rowHudSay", "llHudSay", "cgHudNameWay", "cgHudPronWay", "swHudChirps", "cgHudCalls", "btnHudReset", "rowHudTools", "llHudTools")
         val ids = page.map { it.id() }
         assertEquals(order, ids.filter { it in order })
         // The title and the way out do not scroll away.
         assertTrue(layout.indexOf("btnHudVoiceClose") < layout.indexOf("<androidx.core.widget.NestedScrollView"))
         // Folds are closed when the page opens.
-        for (id in listOf("llHudSay", "llHudTools")) assertEquals("gone", page.single { it.id() == id }.getAttribute("android:visibility"))
+        for (id in listOf("llHudVoice", "llHudMore", "llHudSay", "llHudTools")) assertEquals("gone", page.single { it.id() == id }.getAttribute("android:visibility"))
     }
 
     @Test fun `a section's heading is plainly larger than the headings in it`() {

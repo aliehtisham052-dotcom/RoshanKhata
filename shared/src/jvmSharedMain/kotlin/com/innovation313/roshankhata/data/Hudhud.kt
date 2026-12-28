@@ -1835,7 +1835,19 @@ object Hudhud {
             val a = withMan(understandOne(masked, names, topics, language, goods, null, staff), id)
             return safeDraft(withoutSelf(heard), a, asRead(names), asRead(goods), language, asRead(staff))
         }
-        return understandOne(heard, names, topics, language, goods, before, staff)
+        val read = understandOne(heard, names, topics, language, goods, before, staff)
+        val meant = if (read is Ask.Guessed) read.ask else read
+        return if (meant is Ask.Act && onlySaysShow(words(heard))) Ask.Unknown else read
+    }
+
+    /**
+     * Nothing but "show", "do it" and the little words around a verb, and no verb (26 Dec 2026, the owner's recording: "bhai urr ke dikhao"
+     * lost its first words and "کے دکھاؤ" was answered with his dance). Which act was meant cannot be known, so none is played.
+     */
+    private fun onlySaysShow(said: List<String>): Boolean {
+        if (said.isEmpty() || actMove(said, said.joinToString(" ")) != null) return false
+        val little = (ACT_LITTLE + PLEASE_DO).flatMap { words(it) }.toSet()
+        return said.all { it in little || it in QUIET_SET || it in VOCATIVE_SET || it in HIS_OWN_NAME }
     }
 
     private fun understandOne(

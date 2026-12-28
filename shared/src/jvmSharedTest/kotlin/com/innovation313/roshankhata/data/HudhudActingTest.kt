@@ -20,7 +20,10 @@ class HudhudActingTest {
     @Test fun `every picture is a file of the app, and every look can be reached step by step`() {
         val dir = listOf("app/src/main/assets", "../app/src/main/assets").map(::File).first { it.isDirectory }
         for (p in HudhudPicture.entries) assertTrue(p.file, File(dir, p.file).length() in 500..60_000)
-        assertEquals(HudhudPicture.entries.size, File(dir, "hudhud/bird").list()!!.size)
+        // the walk_* pieces are HudhudWalker's own: him side on, cut at the legs
+        val (walk, looks) = File(dir, "hudhud/bird").list()!!.partition { it.startsWith("walk_") }
+        assertEquals(HudhudPicture.entries.size, looks.size)
+        assertEquals(listOf("walk_body.webp", "walk_far_foot.webp", "walk_far_shank.webp", "walk_near_foot.webp", "walk_near_shank.webp"), walk.sorted())
         assertEquals("each is read once", HudhudPicture.entries.toSet(), (HudhudFace.FIRST + HudhudFace.TURN).toSet())
         assertEquals(HudhudPicture.entries.size, HudhudFace.FIRST.size + HudhudFace.TURN.size)
         val used = (HudhudActing.SCRIPTS.values.flatten() + HudhudActing.THOUGHTS.values.flatten().flatten()).map { it.look } + HudhudActing.MEANT.values + HudhudPicture.LISTEN

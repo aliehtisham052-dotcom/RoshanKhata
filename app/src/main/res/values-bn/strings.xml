@@ -5217,9 +5217,9 @@
     <string name="hudhud_ask_entry_side">%1$s — দিয়েছেন, না পেয়েছেন?</string>
     <string name="hudhud_ask_one_or_two">একটা অঙ্ক (%1$s), নাকি দুটো (%2$s আর %3$s)?</string>
     <string name="hudhud_ask_one_or_parts">একটা অঙ্ক (%1$s), নাকি আলাদা আলাদা (%2$s)?</string>
-    <string name="hudhud_act_fly">দেখুন, আমি উড়ছি।</string>
-    <string name="hudhud_act_dance">দেখুন, আমার নাচ।</string>
-    <string name="hudhud_act_jump">দেখুন, আমি লাফাচ্ছি।</string>
+    <string name="hudhud_act_fly">এই নিন!</string>
+    <string name="hudhud_act_dance">এই নিন!</string>
+    <string name="hudhud_act_jump">এই নিন!</string>
     <string name="hudhud_chat_can_talk">জি, আমি শুনছি। আপনার প্রশ্নটি বলুন।</string>
     <string name="hudhud_chat_address">জি, বলুন।</string>
     <string name="hudhud_chat_address_named">জি %1$s, বলুন।</string>

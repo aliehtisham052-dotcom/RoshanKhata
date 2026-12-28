@@ -5217,9 +5217,9 @@
     <string name="hudhud_ask_entry_side">%1$s — दिए या लिए?</string>
     <string name="hudhud_ask_one_or_two">एक रकम (%1$s) या दो (%2$s और %3$s)?</string>
     <string name="hudhud_ask_one_or_parts">एक रकम (%1$s) या अलग-अलग (%2$s)?</string>
-    <string name="hudhud_act_fly">देखिए, मैं उड़ता हूँ।</string>
-    <string name="hudhud_act_dance">देखिए, मेरा नाच।</string>
-    <string name="hudhud_act_jump">देखिए, मैं फुदकता हूँ।</string>
+    <string name="hudhud_act_fly">लीजिए!</string>
+    <string name="hudhud_act_dance">लीजिए!</string>
+    <string name="hudhud_act_jump">लीजिए!</string>
     <string name="hudhud_chat_can_talk">जी, मैं सुन रहा हूँ। अपना सवाल पूछें।</string>
     <string name="hudhud_chat_address">जी, बताइए।</string>
     <string name="hudhud_chat_address_named">जी %1$s, बताइए।</string>

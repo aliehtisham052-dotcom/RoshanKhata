@@ -116,9 +116,8 @@ label: Bashir Ahmad
 line: Private note
 line: Pays after the harvest. Call 0300 7654321 first.
 openParty: 2
-speech: Bashir Ahmad. Private note. Pays after the harvest. Call It's on the screen first.
-speechHidden: Bashir Ahmad. Private note. Pays after the harvest. Call It's on the screen first.
 ask: Person(ids=[2], facet=NOTE)
+quiet: true
 secret: 0300 7654321
 
 === Person(ids=[2], facet=DETAILS)

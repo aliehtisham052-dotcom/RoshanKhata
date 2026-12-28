@@ -24,7 +24,6 @@ import com.innovation313.roshankhata.data.Trade
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.ui.CoachMarkController
 import com.innovation313.roshankhata.ui.HudhudSheet
-import com.innovation313.roshankhata.ui.HudhudStyle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -194,8 +193,8 @@ class HudhudOnDeviceTest {
             }
             assertTrue("no style chosen", waitFor(3000) { (style?.checkedChipId ?: View.NO_ID) != View.NO_ID })
             assertEquals(
-                "every style is offered, one chip each",
-                HudhudStyle.values().size, style?.childCount
+                "plain and cartoon are offered, one chip each",
+                2, style?.childCount
             )
             val speed = pace?.value ?: 0f
             assertTrue("the pace slider is outside its range: $speed", speed in 0.6f..1.5f)

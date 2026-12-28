@@ -13,6 +13,7 @@ import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
 import com.innovation313.roshankhata.data.HudhudActing
+import com.innovation313.roshankhata.data.HudhudGait
 import com.innovation313.roshankhata.data.HudhudFace
 import com.innovation313.roshankhata.data.HudhudPicture
 import com.innovation313.roshankhata.data.HudhudRig
@@ -220,11 +221,31 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (!drawn) return
         canvas.save()
         canvas.scale(side / HudhudRig.SIDE, side / HudhudRig.SIDE)
-        val pose = acting.pose
-        draw(canvas, pose.under, pose)
-        if (pose.changing) draw(canvas, pose.over, pose)
+        val step = walking
+        if (step != null && walker.ready) walker.draw(canvas, step, paint)
+        else {
+            val pose = acting.pose
+            draw(canvas, pose.under, pose)
+            if (pose.changing) draw(canvas, pose.over, pose)
+        }
         canvas.restore()
     }
+
+    private val walker = HudhudWalker()
+
+    /** Him on a walk, or null: he is himself again. Its pictures are read the first time, and until they are he hops as he stands. */
+    var walking: HudhudGait.Pose? = null
+        set(v) {
+            if (field == null && v == null) return
+            field = v
+            if (v != null) walker.read(context) { invalidate() }
+            invalidate()
+        }
+
+    internal val canWalk: Boolean get() = walker.ready
+
+    /** Reads the walk's pictures before the first walk. */
+    fun readyToWalk() = walker.read(context) { invalidate() }
 
     /** One picture of him, and on its face the shut eyes and the beak as they are now. */
     private fun draw(canvas: Canvas, layer: HudhudActing.Layer, pose: HudhudActing.Pose) {

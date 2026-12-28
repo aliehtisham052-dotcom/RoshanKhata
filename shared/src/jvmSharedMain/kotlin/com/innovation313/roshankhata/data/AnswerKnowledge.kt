@@ -89,7 +89,7 @@ object AnswerKnowledge {
     }
 
     private fun atomCard(c: AnswerEnv, id: String?): AnswerCard {
-        val atom = HudhudKnowledge.atom(id) ?: return AnswerBook.unknown(c)
+        val atom = HudhudKnowledge.atom(id)?.takeIf { told(c, it.id) } ?: return AnswerBook.unknown(c)
         fun said(w: AnswerEnv): List<String> = listOfNotNull(
             w.getString(atom.definition),
             atom.example?.let { w.getString(W.hudhud_kn_example, w.getString(it)) },
@@ -200,8 +200,14 @@ object AnswerKnowledge {
     // ------------------------------------------------------------------------------------------------ chips
 
     /** A chip's words for a knowledge question: the atom's own title; none for a worked figure, a question back or a refusal. */
+    /** Cards about Pakistan's own tax bodies and numbers (FBR, NTN, STRN): a shop of another country is not told them. */
+    private val PAKISTAN_ONLY = setOf("K604", "K605", "K606", "K610", "K611", "K612", "K613")
+
+    private fun told(c: AnswerEnv, id: String): Boolean = id !in PAKISTAN_ONLY || c.country() == ShopCountry.PAKISTAN
+
     fun chipLabel(c: AnswerEnv, ask: Hudhud.Ask.Knowledge): String? =
-        if (ask.kind == KnowKind.VERIFIED || ask.kind == KnowKind.GENERAL_GUIDANCE) HudhudKnowledge.atom(ask.atom)?.let { c.getString(it.title) } else null
+        if (ask.kind == KnowKind.VERIFIED || ask.kind == KnowKind.GENERAL_GUIDANCE)
+            HudhudKnowledge.atom(ask.atom)?.takeIf { told(c, it.id) }?.let { c.getString(it.title) } else null
 
     /** What follows an atom or a worked figure: the atoms beside it. A refusal and a question back lead nowhere. */
     fun next(ask: Hudhud.Ask.Knowledge): List<Hudhud.Ask> {

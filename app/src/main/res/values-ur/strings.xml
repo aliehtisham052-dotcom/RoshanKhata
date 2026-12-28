@@ -5169,9 +5169,9 @@
     <string name="hudhud_ask_entry_side">%1$s — دیے یا لیے؟</string>
     <string name="hudhud_ask_one_or_two">ایک رقم (%1$s) یا دو (%2$s اور %3$s)؟</string>
     <string name="hudhud_ask_one_or_parts">ایک رقم (%1$s) یا الگ الگ (%2$s)؟</string>
-    <string name="hudhud_act_fly">دیکھیے، میں اڑتا ہوں۔</string>
-    <string name="hudhud_act_dance">دیکھیے، میرا رقص۔</string>
-    <string name="hudhud_act_jump">دیکھیے، میں پھدکتا ہوں۔</string>
+    <string name="hudhud_act_fly">لیجیے!</string>
+    <string name="hudhud_act_dance">لیجیے!</string>
+    <string name="hudhud_act_jump">لیجیے!</string>
     <string name="hudhud_chat_can_talk">جی، میں سن رہا ہوں۔ اپنا سوال پوچھیں۔</string>
     <string name="hudhud_chat_address">جی، فرمائیے۔</string>
     <string name="hudhud_chat_address_named">جی %1$s، فرمائیے۔</string>

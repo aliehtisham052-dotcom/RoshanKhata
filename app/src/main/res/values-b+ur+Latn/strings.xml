@@ -5169,9 +5169,9 @@
     <string name="hudhud_ask_entry_side">%1$s — diye ya liye?</string>
     <string name="hudhud_ask_one_or_two">Ek raqam (%1$s) ya do (%2$s aur %3$s)?</string>
     <string name="hudhud_ask_one_or_parts">Ek raqam (%1$s) ya alag alag (%2$s)?</string>
-    <string name="hudhud_act_fly">Dekhiye, main udta hoon.</string>
-    <string name="hudhud_act_dance">Dekhiye, mera raqs.</string>
-    <string name="hudhud_act_jump">Dekhiye, main phudakta hoon.</string>
+    <string name="hudhud_act_fly">Lijiye!</string>
+    <string name="hudhud_act_dance">Lijiye!</string>
+    <string name="hudhud_act_jump">Lijiye!</string>
     <string name="hudhud_chat_can_talk">Ji, main sun raha hoon. Apna sawal poochein.</string>
     <string name="hudhud_chat_address">Ji, farmaiye.</string>
     <string name="hudhud_chat_address_named">Ji %1$s, farmaiye.</string>

@@ -1,7 +1,10 @@
 package com.innovation313.roshankhata.ui
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -17,11 +20,14 @@ import android.speech.RecognizerIntent
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.TouchDelegate
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -46,28 +52,35 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.innovation313.roshankhata.BaseActivity
 import com.innovation313.roshankhata.PartyDetailActivity
 import com.innovation313.roshankhata.R
-import com.innovation313.roshankhata.data.Digits
-import com.innovation313.roshankhata.data.quantity
-import com.innovation313.roshankhata.data.staffNames
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.AnswerCard
 import com.innovation313.roshankhata.data.AnswerGate
 import com.innovation313.roshankhata.data.BalancePrivacy
+import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.Hudhud
-import com.innovation313.roshankhata.data.HudhudBook
-import com.innovation313.roshankhata.data.HudhudChirp
-import com.innovation313.roshankhata.data.HudhudGate
-import com.innovation313.roshankhata.data.HudhudReply
-import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudActChoice
 import com.innovation313.roshankhata.data.HudhudActing
-import com.innovation313.roshankhata.data.HudhudVoiceMode
+import com.innovation313.roshankhata.data.HudhudBook
+import com.innovation313.roshankhata.data.HudhudChirp
+import com.innovation313.roshankhata.data.HudhudFlight
+import com.innovation313.roshankhata.data.HudhudGait
+import com.innovation313.roshankhata.data.HudhudRig
+import com.innovation313.roshankhata.data.HudhudGate
+import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudLook
+import com.innovation313.roshankhata.data.HudhudReply
+import com.innovation313.roshankhata.data.HudhudVoiceMode
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.VoiceLanguage
 import com.innovation313.roshankhata.data.VoiceQuestion
 import com.innovation313.roshankhata.data.get
+import com.innovation313.roshankhata.data.quantity
+import com.innovation313.roshankhata.data.staffNames
+import java.lang.ref.WeakReference
+import java.util.Locale
+import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -78,9 +91,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.lang.ref.WeakReference
-import java.util.Locale
-import kotlin.coroutines.resume
 
 /**
  * Hudhud's sheet (12 Nov 2026): the shop's assistant, opened from his bar on Home (and from Insights' microphone,
@@ -373,6 +383,8 @@ object HudhudSheet {
         var action = Action.MIC
         /** How much of the sheet stands around the answer now ([HudhudSheetSize.level]), and the check row's height once it has stood. */
         var level = HudhudSheetSize.Level.FULL
+        /** His size on the first screen ([HudhudSheetSize.helloBird]); 0: the sheet stands as ever. */
+        var helloBird = 0
         private var banded = false
         var checkHigh = 0
         var keyboardWatch: ViewTreeObserver.OnGlobalLayoutListener? = null
@@ -545,6 +557,7 @@ object HudhudSheet {
             view.findViewById<View>(R.id.btnHudClose).setOnClickListener { sheet.dismiss() }
             stage.setOnClickListener { tapped() }
             stage.setOnLongClickListener { held(); true }
+            walksWhenStroked()
             // The whole box around the round button takes the finger, with the button's own press.
             view.findViewById<View>(R.id.hudMicBox).let { box ->
                 box.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ -> box.touchDelegate = TouchDelegate(Rect(0, 0, r - l, b - t), btnMic) }
@@ -633,6 +646,7 @@ object HudhudSheet {
             closed = true
             view.removeCallbacks(tapsDone)
             flight?.end()
+            walk?.end()
             HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.SHEET_CLOSED)
             endConversation()
             view.removeCallbacks(lookAgain)
@@ -1508,7 +1522,7 @@ object HudhudSheet {
             val acted = HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets))
             puppet.play(acted)
             // "Ur ke dikhao" is the same flight as one tap.
-            if (acted == HudhudActing.Act.FLY) fly(HudhudFlightView.Kind.LAP)
+            if (acted == HudhudActing.Act.FLY) fly()
             // A choice of names asked by voice: "Kaunsa?" aloud and one listening (MIC-8 (b)); a second choice in a row is only written.
             val which = speak && asked != null && HudhudListen.asksWhichAloud(
                 a.choice, byVoice, conversing, guessed = asked is Hudhud.Ask.Guessed, askedBefore = whichFor != null, reader = touchReader()
@@ -1757,43 +1771,164 @@ object HudhudSheet {
 
         private var taps = 0
         private var flight: HudhudFlightView? = null
+        private var walk: ValueAnimator? = null
+
+        /** A finger drawn across him: he walks that way in little hops, stops, and walks back (26 Dec 2026, the owner). */
+        @SuppressLint("ClickableViewAccessibility")
+        private fun walksWhenStroked() {
+            puppet.readyToWalk()
+            val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+            var downX = 0f
+            stage.setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> downX = e.rawX
+                    MotionEvent.ACTION_MOVE -> if (abs(e.rawX - downX) > slop) v.cancelLongPress()
+                    MotionEvent.ACTION_UP -> if (abs(e.rawX - downX) > slop * 2) {
+                        val cancel = MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL }
+                        v.onTouchEvent(cancel)
+                        cancel.recycle()
+                        stroll(e.rawX - downX)
+                        return@setOnTouchListener true
+                    }
+                }
+                false
+            }
+        }
+
+        private fun stroll(drag: Float) {
+            walk?.end()
+            perch(0f)
+            flight?.end()
+            if (closed || look.shown != HudhudVoiceMode.Phase.IDLE || !Motion.enabled(ctx)) return
+            val parent = stage.parent as? View ?: return
+            // his own units: the side of his square is 512 of them
+            val unit = minOf(stage.width, stage.height) / HudhudRig.SIDE.toFloat()
+            if (unit <= 0f) return
+            val far = HudhudGait.MOST * unit
+            val toRight = minOf(far, (parent.width - stage.right).toFloat())
+            val toLeft = minOf(far, stage.left.toFloat())
+            // no room that way: he goes the other
+            val reach = if (drag > 0f && toRight > far / 3f || toLeft <= far / 3f) toRight else -toLeft
+            if (abs(reach) <= 0f) return
+            val units = reach / unit
+            val whole = HudhudGait.whole(units)
+            walk = ValueAnimator.ofFloat(0f, whole).apply {
+                duration = whole.toLong()
+                interpolator = LinearInterpolator()
+                addUpdateListener { a ->
+                    val at = HudhudGait.at(a.animatedValue as Float, units)
+                    puppet.walking = at
+                    // until his walking pictures are read he stays where he is
+                    if (puppet.canWalk) {
+                        perch(at.x * unit)
+                        stage.scaleX = at.heading.toFloat()
+                    }
+                }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationStart(animation: Animator) { ground.alpha = 0.35f }
+                    override fun onAnimationEnd(animation: Animator) {
+                        puppet.walking = null
+                        perch(0f)
+                        stage.scaleX = 1f
+                        ground.alpha = 1f
+                    }
+                })
+                start()
+            }
+        }
+
         private val tapsDone = Runnable {
             val many = taps
             taps = 0
             if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return@Runnable
             when (many) {
                 0 -> {}
-                1 -> { puppet.play(HudhudActing.Act.FLY); fly(HudhudFlightView.Kind.LAP) }
-                2 -> { puppet.play(HudhudActing.Act.HOP); fly(HudhudFlightView.Kind.SPIN) }
+                1 -> { puppet.play(HudhudActing.Act.FLY); if (helloBird > 0) cross() else fly() }
+                2 -> puppet.play(HudhudActing.Act.TICKLE)
                 else -> puppet.play(HudhudActing.Act.DANCE)
             }
         }
 
         /**
-         * Taps on Hudhud (25 Dec 2026, the owner: a different act for each): one, a lap about the screen; two, a somersault; three, his
-         * dance. Counted until the finger rests. While he listens, thinks or speaks he goes on with that.
+         * Taps on Hudhud (25 and 28 Dec 2026, the owner: a different act for each): one, a lap about the screen; two, he is tickled; three, his dance.
+         * Counted until the finger rests. While he speaks or listens one tap is "that is all", as the round button's stop (26 Dec 2026,
+         * the owner: a tap did nothing until he had finished); while he thinks he goes on.
          */
         private fun tapped() {
             Motion.confirm(stage)
             flight?.end()
+            walk?.end()
+            val busy = look.shown
+            if (talking || busy == HudhudVoiceMode.Phase.LISTENING || busy == HudhudVoiceMode.Phase.SPEAKING) {
+                view.removeCallbacks(tapsDone)
+                taps = 0
+                finishByTap()
+                return
+            }
             taps++
             view.removeCallbacks(tapsDone)
             view.postDelayed(tapsDone, TAPS_MS)
         }
 
-        /** A finger held on him: both wings, then his salaam. */
+        /** A finger held on him: he listens, as if the microphone was pressed (28 Dec 2026, the owner). */
         private fun held() {
             view.removeCallbacks(tapsDone)
             taps = 0
             if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return
             flight?.end()
-            puppet.play(HudhudActing.Act.GREET)
+            walk?.end()
+            Motion.confirm(stage)
+            listen()
         }
 
-        private fun fly(kind: HudhudFlightView.Kind) {
+        /** On the first screen he has room: across to the other side, and there he stays; the next tap brings him over again. */
+        private fun cross() {
             flight?.end()
+            val from = stage.translationX
+            walk?.end()
+            if (closed || !Motion.enabled(ctx)) return
+            val parent = stage.parent as? View ?: return
+            val side = (parent.width - stage.width) / 2f * PERCH_SHARE
+            if (side <= 0f) return
+            val to = if (from > 0f) -side else side
+            val high = stage.height * CROSS_HIGH
+            walk = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = HudhudFlight.CROSS_MS
+                interpolator = LinearInterpolator()
+                addUpdateListener { a ->
+                    val at = HudhudFlight.cross(a.animatedValue as Float, from, to, high)
+                    perch(at.x)
+                    stage.translationY = -at.lift
+                    stage.scaleX = at.heading.toFloat()
+                }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationStart(animation: Animator) { ground.alpha = 0.35f }
+                    override fun onAnimationEnd(animation: Animator) {
+                        perch(to)
+                        stage.translationY = 0f; stage.scaleX = 1f
+                        ground.alpha = 1f
+                    }
+                })
+                start()
+            }
+        }
+
+        /** He, the shadow at his feet and the light he stands in, [x] px from the middle. */
+        private fun perch(x: Float) {
+            stage.translationX = x
+            feet.translationX = x
+            ground.translationX = x
+        }
+
+        private fun fly() {
+            flight?.end()
+            walk?.end()
             val window = sheet.window?.decorView as? android.view.ViewGroup ?: return
-            flight = HudhudFlightView.start(window, puppet, kind) { gone -> feet.visibility = if (gone) View.INVISIBLE else View.VISIBLE }
+            flight = HudhudFlightView.start(window, puppet) { gone ->
+                feet.visibility = if (gone) View.INVISIBLE else View.VISIBLE
+                // His light fades while his place is empty.
+                ground.alpha = if (gone) 0.35f else 1f
+            }
         }
 
         private fun moodOf(m: HudhudBook.Mood): AnswerCard.Mood = when (m) {
@@ -1901,6 +2036,7 @@ object HudhudSheet {
                 v.measure(View.MeasureSpec.makeMeasureSpec(room, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED)
                 return v.measuredWidth
             }
+            if (helloBird > 0) { drawFirstChips(room, gap); return }
             val max = if (last == null || last === helloCard) ChipRows.OPENING else ChipRows.ANSWER
             val views = offered.take(ChipRows.CONSIDERED).map { (words, ask) -> chipView(words) { chip(words, ask) } }
             // The rest is what is not on show, whatever its place.
@@ -1909,6 +2045,20 @@ object HudhudSheet {
             chips.removeAllViews()
             val row = listOfNotNull(stopChip) + onShow.map { views[it] } + (if (onShow.size < offered.size) listOf(more) else emptyList())
             for (v in row) chips.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+
+        /** The first screen's four buttons, two by two: today's sale, who owes most, today's summary, more. */
+        private fun drawFirstChips(room: Int, gap: Int) {
+            val wanted = listOf(
+                Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY), Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST), Hudhud.Ask.Today
+            )
+            val first = wanted.map { ask -> offered.indexOfFirst { it.second == ask } }.filter { it >= 0 }
+            onShow = (first + offered.indices.filter { it !in first }).take(wanted.size)
+            chips.removeAllViews()
+            val views = onShow.map { val (words, ask) = offered[it]; chipView(words) { chip(words, ask) } } +
+                chipView(ctx.getString(R.string.more_options), muted = true) { moreQuestions() }
+            for (v in listOfNotNull(stopChip)) chips.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            for (v in views) chips.addView(v, ViewGroup.LayoutParams((room - gap) / 2, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
         /** The questions not on a chip, as the app's one list ([ChoiceSheet]); one picked is asked as its chip would be. */
@@ -2050,6 +2200,16 @@ object HudhudSheet {
         private fun listenSoon(a: HudhudBook.Answer) {
             listenAgain?.let { view.removeCallbacks(it) }
             listenAgain = null
+            // In the air: he lands first, then listens again.
+            val air = flight?.left() ?: 0L
+            if (air > 0L) {
+                view.postDelayed({
+                    if (closed || !conversing || last !== a || talking || ears.listening || job?.isActive == true) return@postDelayed
+                    listenSoon(a)
+                    refresh()
+                }, air)
+                return
+            }
             if (!mayListenAgain(a)) return
             val again = Runnable {
                 listenAgain = null
@@ -2194,8 +2354,9 @@ object HudhudSheet {
             showHint()
             // What he does follows the same look and nothing else (BC-1594); typing leaves him as he is. A microphone or a question ends an act at once.
             puppet.doing(HudhudActing.doingOf(shown))
-            // No stunts while he listens or thinks.
-            if (shown == HudhudVoiceMode.Phase.LISTENING || shown == HudhudVoiceMode.Phase.THINKING) flight?.end()
+            // No stunts once he begins to listen or think. Only as it begins: the look still says "thinking" for a moment after the answer is
+            // there, and a flight asked for by voice ended before it was seen (26 Dec 2026, BC-3912).
+            if (shown != before && (shown == HudhudVoiceMode.Phase.LISTENING || shown == HudhudVoiceMode.Phase.THINKING)) { flight?.end(); walk?.end() }
             if (sounding) puppet.speaks()
             if (trouble && !troubled) puppet.play(HudhudActing.Act.SORRY)
             troubled = trouble
@@ -2293,9 +2454,12 @@ object HudhudSheet {
             val room = HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next, scale, nameHigh) - (if (waits && !fits) high(choices) / density else 0f)
             val tight = room < HudhudSheetSize.CHECK_ROOM_DP
             stand(checkRow, if (tight) column else group, after = if (choices.parent === (if (tight) column else group)) choices else if (tight) card else answerFrame)
-            if (next == level && banded) return
+            val hello = if (last != null && last === helloCard && !waits) HudhudSheetSize.helloBird(sheetHigh, fixed / density, chipsHigh, keyboardUp(), scale) else 0
+            if (next == level && hello == helloBird && banded) return
+            val redraw = (hello > 0) != (helloBird > 0)
             banded = true
             level = next
+            helloBird = hello
             fun px(dp: Number) = (dp.toFloat() * density).toInt()
             tvState.setLines(HudhudSheetSize.stateLines(scale))
             nameTurns()
@@ -2317,8 +2481,39 @@ object HudhudSheet {
                 bottomMargin = if (next.birdDp > 0) px(4) else 0
             }
             stand(more, if (next.chips) group else column, after = if (next.chips) moreAt else column.getChildAt(column.childCount - 1))
+            greetingStands(hello, ::px)
+            if (redraw) chips.post { if (!closed) drawChips() }
             view.requestLayout()
             refresh()
+        }
+
+        /**
+         * The first screen: he stands big in the middle under the buttons, his name and word at their start, and the greeting is
+         * centred under him without a card. With [bird] 0 the card and his place are as ever.
+         */
+        private fun greetingStands(bird: Int, px: (Number) -> Int) {
+            val big = bird > 0
+            if (!big) { walk?.end(); perch(0f) }
+            val at = stage.layoutParams as FrameLayout.LayoutParams
+            at.gravity = Gravity.BOTTOM or if (big) Gravity.CENTER_HORIZONTAL else Gravity.START
+            at.marginStart = px(if (big) 0 else STAGE_START_DP)
+            if (big) {
+                at.width = px(bird)
+                at.height = px(bird)
+                at.bottomMargin = px(HudhudSheetSize.HELLO_GROUND_DP)
+                sky.layoutParams = sky.layoutParams.apply { height = px(HudhudSheetSize.helloBand(bird)) }
+                head.layoutParams = (head.layoutParams as ViewGroup.MarginLayoutParams).apply { marginStart = px(HEAD_ALONE_DP) }
+                (tvState.layoutParams as ViewGroup.MarginLayoutParams).topMargin = 0
+                names.layoutParams = (names.layoutParams as FrameLayout.LayoutParams).apply {
+                    gravity = Gravity.TOP or Gravity.START
+                    marginEnd = px(BUTTONS_WIDE_DP)
+                    bottomMargin = 0
+                }
+            }
+            stage.layoutParams = at
+            card.background = if (big) null else ContextCompat.getDrawable(ctx, R.drawable.bg_hudhud_card)
+            val align = if (big) View.TEXT_ALIGNMENT_CENTER else View.TEXT_ALIGNMENT_VIEW_START
+            for (id in intArrayOf(R.id.tvHudLabel, R.id.tvHudLines)) card.findViewById<View>(id).textAlignment = align
         }
 
         /** [part] stands in [to] (the sheet, or the column that scrolls), just under [after]. */
@@ -2340,7 +2535,11 @@ object HudhudSheet {
 
     private const val PREFS = "hudhud"
     private const val KEY_VOICE = "voice"
-    /** Between him and the words, their place when he is gone, and the three buttons' width. */
+    /** His place from the start, between him and the words, their place when he is gone, and the three buttons' width. */
+    private const val STAGE_START_DP = 4
+    /** How far to each side of the first screen he flies, of the room beside him, and how high on the way, of his size. */
+    private const val PERCH_SHARE = 0.75f
+    private const val CROSS_HIGH = 0.25f
     private const val HEAD_GAP_DP = 10
     private const val HEAD_ALONE_DP = 12
     private const val BUTTONS_WIDE_DP = 144

@@ -35,7 +35,8 @@ class HudhudActing(private var seed: Int = 7) {
         WARN, SOFT, SALAAM, JOKE, BYE,
         /** The owner's finger on him: a hop, and every second time he turns about once. */ TAP,
         /** What he can be asked to show. */ FLY, DANCE, HOP,
-        /** A finger held on him: both wings, then salaam. */ GREET
+        /** A finger held on him: both wings, then salaam. */ GREET,
+        /** Two taps: he is tickled, and wriggles and laughs where he stands. */ TICKLE
     }
 
     /** What he is thinking about: each has its own look, in three ways, and never the same way twice running. */
@@ -434,9 +435,15 @@ class HudhudActing(private var seed: Int = 7) {
             // the wings beat for as long as his flight about the screen lasts ([HudhudFlight.LOOP_MS])
             Act.FLY to all(
                 b(230, HALF, squash = 0.07f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f),
-                b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 30f), b(260, GLAD, rise = 20f), b(200, LEVEL), b(200, HALF, squash = 0.03f)
+                b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f),
+                b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f), b(230, HALF, rise = 36f), b(260, GLAD, rise = 30f),
+                b(230, HALF, rise = 30f), b(260, GLAD, rise = 20f), b(200, LEVEL), b(200, HALF, squash = 0.03f)
             ),
             Act.GREET to all(b(800, GLAD), b(1_600, SALAAM)),
+            Act.TICKLE to all(
+                b(130, LIFTED, 3f), b(130, LIFTED, -3f), b(130, TURNED, 3f), b(130, TURNED, -3f), b(130, TURNED, 3f), b(130, TURNED, -3f),
+                b(300, GLAD, 2f), b(130, GLAD, -2f), b(130, GLAD, 2f), b(350, GLAD)
+            ),
             Act.DANCE to all(b(420, HALF, 5f, -3f, aside = -14f), b(420, LEVEL, -5f, 3f, aside = 14f), b(420, HALF, 5f, -3f, aside = -14f), b(420, LEVEL, -5f, 3f, aside = 14f), b(300, HALF)),
             Act.HOP to all(b(110, STAND, squash = 0.06f), b(170, LIFTED, rise = 44f), b(130, LIFT, squash = 0.04f), b(160, LIFTED, rise = 34f), b(130, LIFT, squash = 0.03f), b(150, LIFTED, rise = 24f), b(420, STAND))
         )
@@ -445,28 +452,28 @@ class HudhudActing(private var seed: Int = 7) {
         internal val THOUGHTS: Map<Thought, List<List<Beat>>> = mapOf(
             // not known yet what about: he only takes it in
             Thought.ANY to listOf(
-                all(b(1_300, PONDER, -1.5f), b(1_100, PONDER, 3f)),
-                all(b(900, PONDER, 2f), b(1_200, READ, 1f)),
-                all(b(700, READ, -1f), b(1_500, PONDER, 1.5f))
+                all(b(1_300, READ, -1.5f), b(1_100, READ, 3f)),
+                all(b(900, READ, 2f), b(1_200, READ, 1f)),
+                all(b(700, READ, -1f), b(1_500, READ, 1.5f))
             ),
             Thought.READ to listOf(
-                all(b(420, READ, -3f), b(420, READ, 0f), b(420, READ, 3f), b(700, READ, -3f), b(900, PONDER)),
+                all(b(420, READ, -3f), b(420, READ, 0f), b(420, READ, 3f), b(700, READ, -3f), b(900, STAND)),
                 all(b(700, READ, 2f), b(1_100, COUNT, -1f), b(700, READ, -2f)),
                 all(b(600, COUNT, 1f), b(420, READ, -3f), b(420, READ, 1f), b(800, READ, 3f))
             ),
             Thought.ADD to listOf(
-                all(b(330, COUNT, 2f), b(330, COUNT, -2f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(1_000, PONDER)),
-                all(b(800, PONDER, -1f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(700, COUNT, 1f)),
+                all(b(330, COUNT, 2f), b(330, COUNT, -2f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(1_000, STAND)),
+                all(b(800, STAND, -1f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(700, COUNT, 1f)),
                 all(b(600, READ, 1f), b(330, COUNT, -2f), b(330, COUNT, 2f), b(900, COUNT))
             ),
             Thought.DAY to listOf(
-                all(b(1_200, PONDER, -2f), b(1_200, PONDER, 3f)),
-                all(b(900, PONDER, 2f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(700, COUNT)),
-                all(b(600, READ, 1f), b(1_600, PONDER, -1f))
+                all(b(1_200, READ, -2f), b(1_200, READ, 3f)),
+                all(b(900, READ, 2f), b(330, COUNT, 2f), b(330, COUNT, -2f), b(700, COUNT)),
+                all(b(600, READ, 1f), b(1_600, READ, -1f))
             ),
             Thought.SHELF to listOf(
                 all(b(900, SHOW), b(1_100, READ, 1f)),
-                all(b(700, PONDER, 2f), b(1_100, SHOW)),
+                all(b(700, STAND, 2f), b(1_100, SHOW)),
                 all(b(700, READ, -2f), b(500, READ, 2f), b(1_000, SHOW))
             ),
             Thought.PONDER to listOf(

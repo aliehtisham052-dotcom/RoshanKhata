@@ -118,6 +118,12 @@ object HudhudVoiceSheet {
         val cgVoices: ChipGroup = view.findViewById(R.id.cgHudVoices)
         val tvNoVoice: TextView = view.findViewById(R.id.tvHudNoVoice)
         val btnMore: View = view.findViewById(R.id.btnHudMoreVoices)
+        val rowVoice: View = view.findViewById(R.id.rowHudVoice)
+        val ivVoiceChevron: ImageView = view.findViewById(R.id.ivHudVoiceChevron)
+        val llVoice: View = view.findViewById(R.id.llHudVoice)
+        val rowMore: View = view.findViewById(R.id.rowHudMore)
+        val ivMoreChevron: ImageView = view.findViewById(R.id.ivHudMoreChevron)
+        val llMore: View = view.findViewById(R.id.llHudMore)
         val rowSay: View = view.findViewById(R.id.rowHudSay)
         val ivSayChevron: ImageView = view.findViewById(R.id.ivHudSayChevron)
         val llSay: View = view.findViewById(R.id.llHudSay)
@@ -198,6 +204,11 @@ object HudhudVoiceSheet {
                 voice.engine { engine -> if (!closed) HudhudVoice.openVoiceDownloads(host, engine) }
             }
             btnSample.setOnClickListener { sample() }
+            // The page shows what is changed often; the voices and the rest wait behind one row each.
+            FoldState.show(rowVoice, open = false)
+            rowVoice.setOnClickListener { fold(rowVoice, llVoice, ivVoiceChevron) }
+            FoldState.show(rowMore, open = false)
+            rowMore.setOnClickListener { fold(rowMore, llMore, ivMoreChevron) }
             FoldState.show(rowSay, open = false)
             rowSay.setOnClickListener { fold(rowSay, llSay, ivSayChevron) }
             btnReset.setOnClickListener { ask(R.string.hudhud_reset, R.string.hudhud_reset_ask) { resetVoice() } }
@@ -257,11 +268,12 @@ object HudhudVoiceSheet {
             if (scale >= TextFit.STACK_SCALE) group.chipSpacingVertical = (8 * ctx.resources.displayMetrics.density).toInt()
         }
 
-        /** The five styles, the one in use chosen; another is kept and heard at once. */
+        /** Two styles offered, plain and cartoon, and the one in use if it is another; a choice is kept and heard at once. */
         private fun startStyles() {
             val chosen = HudhudPrefs.style(ctx)
             building {
-                for (style in HudhudStyle.values()) {
+                val offered = HudhudStyle.values().filter { it == HudhudStyle.PROFESSIONAL || it == HudhudStyle.CARTOON || it == chosen }
+                for (style in offered) {
                     val chip = choiceChip(cgStyle, ctx.getString(style.label))
                     chip.tag = style
                     cgStyle.addView(chip)
@@ -387,6 +399,7 @@ object HudhudVoiceSheet {
             val none = ctx.resources.configuration.locales[0].language in NO_VOICE_ANYWHERE
             tvNoVoice.setText(if (none) R.string.hudhud_voice_none_language else R.string.hudhud_voice_none_here)
             tvNoVoice.visibility = View.VISIBLE
+            if (llVoice.visibility != View.VISIBLE) fold(rowVoice, llVoice, ivVoiceChevron)
         }
 
         /** What a voice's chip says after its number: its country in the app's language, and a word for its grade. */
@@ -721,7 +734,16 @@ object HudhudVoiceSheet {
             chevron.animate().cancel()
             if (Motion.enabled(ctx)) chevron.animate().rotation(turn).setDuration(TOOLS_TURN_MS).start()
             else chevron.rotation = turn
-            if (open) scroll.post { scroll.smoothScrollTo(0, row.top) }
+            // A row inside another fold has its top measured from that fold: add the folds up to the column that scrolls.
+            if (open) scroll.post {
+                var top = row.top
+                var parent = row.parent as? View
+                while (parent != null && parent !== scroll.getChildAt(0)) {
+                    top += parent.top
+                    parent = parent.parent as? View
+                }
+                scroll.smoothScrollTo(0, top)
+            }
         }
 
         /** The owner's check of a test build (14 Nov 2026, [HudhudCheck]): the switch, the counts, Share and Clear. */

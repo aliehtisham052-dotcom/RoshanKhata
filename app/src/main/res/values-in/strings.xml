@@ -5136,9 +5136,9 @@
     <string name="hudhud_ask_entry_side">%1$s — Anda beri atau terima?</string>
     <string name="hudhud_ask_one_or_two">Satu jumlah (%1$s) atau dua (%2$s dan %3$s)?</string>
     <string name="hudhud_ask_one_or_parts">Satu jumlah (%1$s) atau terpisah (%2$s)?</string>
-    <string name="hudhud_act_fly">Lihat, saya terbang.</string>
-    <string name="hudhud_act_dance">Lihat, saya menari.</string>
-    <string name="hudhud_act_jump">Lihat, saya melompat.</string>
+    <string name="hudhud_act_fly">Ini dia!</string>
+    <string name="hudhud_act_dance">Ini dia!</string>
+    <string name="hudhud_act_jump">Ini dia!</string>
     <string name="hudhud_chat_can_talk">Ya, saya mendengar Anda. Silakan ajukan pertanyaan Anda.</string>
     <string name="hudhud_chat_address">Ya, ada yang bisa saya bantu?</string>
     <string name="hudhud_chat_address_named">Ya, %1$s. Ada yang bisa saya bantu?</string>

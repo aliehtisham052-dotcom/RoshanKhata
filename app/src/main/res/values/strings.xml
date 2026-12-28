@@ -5386,9 +5386,9 @@
     <!-- BC-931 (14 Dec 2026, the owner's decision of 12 Dec): a comma figure that may be two sums, asked before any entry. -->
     <string name="hudhud_ask_one_or_two">One amount (%1$s), or two (%2$s and %3$s)?</string>
     <string name="hudhud_ask_one_or_parts">One amount (%1$s), or separate amounts (%2$s)?</string>
-    <string name="hudhud_act_fly">Watch me fly.</string>
-    <string name="hudhud_act_dance">Watch me dance.</string>
-    <string name="hudhud_act_jump">Watch me hop.</string>
+    <string name="hudhud_act_fly">Here you go!</string>
+    <string name="hudhud_act_dance">Here you go!</string>
+    <string name="hudhud_act_jump">Here you go!</string>
     <string name="hudhud_chat_can_talk">Yes, I can hear you. Please ask your question.</string>
     <string name="hudhud_chat_address">Yes, how can I help?</string>
     <string name="hudhud_chat_address_named">Yes, %1$s. How can I help?</string>
