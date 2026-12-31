@@ -8,4 +8,6 @@
     <item name="motion_pill_party" type="id" />
     <!-- A view's running result animators (ui/MotionKit), cancelled before the next result. -->
     <item name="motion_result" type="id" />
+    <!-- Hudhud's visit on a screen (ui/HudhudGuest): one at a time. -->
+    <item name="hudhud_guest" type="id" />
 </resources>

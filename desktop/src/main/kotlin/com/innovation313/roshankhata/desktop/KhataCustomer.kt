@@ -130,7 +130,9 @@ fun CustomerPane(
      */
     note: String? = null,
     /** ⋮ → Send khata link (17 Nov 2026, audit L022; the phone's menu, after Customer QR); null shows no row. */
-    onKhataLink: (() -> Unit)? = null
+    onKhataLink: (() -> Unit)? = null,
+    /** A payment has just brought this account to nought ([DeskVisits.cleared]): Hudhud is glad of it, at the page's foot. */
+    cleared: Boolean = false
 ) {
     val c = LocalRoshanColors.current
     val shape = RoundedCornerShape(16.dp)
@@ -311,6 +313,7 @@ fun CustomerPane(
                 }
             }
         }
+        if (cleared) HudhudGuest(com.innovation313.roshankhata.data.HudhudMoments.Place.CLEARED, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), word(W.hud_desk_cleared))
     }
 }
 

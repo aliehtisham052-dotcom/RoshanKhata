@@ -328,6 +328,7 @@ class BillsActivity : BaseActivity() {
             dao.observeBills().collectLatest { list ->
                 adapter.submit(list)
                 tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+                com.innovation313.roshankhata.ui.HudhudGuest.empty(this@BillsActivity, findViewById(R.id.emptyBills), findViewById(R.id.emptyBillsIcon), list.isEmpty())
                 // One way to add a bill at a time (13 Oct): an empty page has
                 // its own "Add the first bill", so the floating button waits
                 // until there is a list to sit over. On a helper's read-only

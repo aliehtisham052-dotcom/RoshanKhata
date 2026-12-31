@@ -6059,6 +6059,11 @@
     <string name="hudhud_faith_mode_tab">Show the tab</string>
     <string name="hudhud_faith_mode_full">Full</string>
     <string name="hudhud_faith_choose">A question of faith is always answered. Here you choose what is shown without asking.</string>
+    <string name="hud_desk_morning">Welcome! May your day go well.</string>
+    <string name="hud_desk_due">Something here is near its date. Please look at it today.</string>
+    <string name="hud_desk_cleared">This account is settled. Well done!</string>
+    <string name="hud_desk_less">Show Hudhud less</string>
+    <string name="hud_desk_less_note">He then comes only where he helps: an empty list, a customer you asked him for, and Help.</string>
     <string name="hudhud_faith_quiet_line">The Personal tab is not shown.</string>
     <string name="hudhud_faith_tab_line">The Personal tab is shown.</string>
     <string name="hudhud_faith_full_line">The Personal tab is shown, and Hudhud speaks with words of faith.</string>
@@ -6370,4 +6375,8 @@
     <string name="audit_job_saved">Job card saved</string>
     <string name="audit_job_state">Job card moved on</string>
     <string name="audit_job_deleted">Job card removed</string>
+    <string name="hudhud_less_title">Show Hudhud less</string>
+    <string name="hudhud_less_help">Hudhud comes only to empty lists and Help, and to show you a row. He leaves out the greeting wave, the notices and the nods. Only on this phone.</string>
+    <string name="hudhud_guest_cheque">A cheque needs a look today.</string>
+    <string name="hudhud_guest_expiry">Some goods need an expiry check.</string>
 </resources>

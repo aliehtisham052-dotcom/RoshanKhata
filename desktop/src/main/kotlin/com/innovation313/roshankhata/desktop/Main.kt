@@ -266,6 +266,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
             com.innovation313.roshankhata.data.Digits.nativeOnPrint = it.nativeDigits()
             RadarDesk.attach(it)
             DeskFaith.attach(it)
+            DeskGuests.attach(it)
             ZoneDesk.attach(it)
         }
     }
@@ -1079,6 +1080,9 @@ private fun Book(
     var showAlerts by remember { mutableStateOf(false) }
     // Hudhud's panel (16 Nov 2026, audit T23): the phone's assistant, typed, on the shared answers.
     var showHudhud by remember { mutableStateOf(false) }
+    // Where he comes by himself (31 Dec 2026): the row an answer opened, a payment that cleared an account.
+    val visits = remember { DeskVisits() }
+    visits.Watch(selected, onKhata = section == Section.KHATA)
     // The newest backup this computer holds: a daily copy, or one saved by hand this session.
     var lastBackupAt by remember { mutableStateOf<Long?>(null) }
     // Back up now while it writes (a whole percent) and how many it has finished here, for the chip (3 Nov 2026).
@@ -1744,7 +1748,7 @@ private fun Book(
                 else CompositionLocalProvider(LocalAllowedBy provides allowedHere) { when (page) {
                     Section.HOME -> Box(Modifier.fillMaxSize()) {
                         if (partiesRead !is LoadState.Ready) LoadBox(partiesRead, onRetry = { partiesRead = LoadState.Reading; reload++ }) { }
-                        else HomePane(
+                        else HomeWithGuest(bookAlerts) { HomePane(
                             parties = parties, late = late, alerts = bookAlerts, extra = extraAlerts,
                             figuresOf = { homeFigures(dao) }, reload = reload,
                             onOpen = { section = it },
@@ -1757,7 +1761,7 @@ private fun Book(
                             onNewBill = { newBill = true; section = Section.BILLS },
                             hidden = totalsHidden, onHidden = setTotalsHidden, dayTick = dayTick,
                             routine = routine, onStep = onStep
-                        )
+                        ) }
                     }
                     Section.COUNTER -> Box(Modifier.fillMaxSize()) {
                         CounterSalePane(
@@ -1923,6 +1927,7 @@ private fun Book(
                                     )
                                     KhataFindTools(partySide, { partySide = it }, partySort, { partySort = it })
                                 }
+                                visits.Reach(shown, listAt)
                                 LaunchedEffect(searchTick) { if (searchTick > 0) runCatching { searchFocus.requestFocus() } }
                                 // A tick on a customer the search has hidden is let go: "Delete" must bin only what is on screen (M20).
                                 LaunchedEffect(shown) {
@@ -1996,7 +2001,7 @@ private fun Book(
                                     // An empty book says how to begin; a search with nothing found says so (the audit: it
                                     // showed an empty card).
                                     partiesRead !is LoadState.Ready -> Box(Modifier.weight(1f)) { LoadBox(partiesRead, onRetry = { partiesRead = LoadState.Reading; reload++ }) { } }
-                                    parties.isEmpty() -> EmptyState("ic_tile_khata", word(W.nav_khata), word(W.no_parties_yet), Modifier.weight(1f)) {
+                                    parties.isEmpty() -> EmptyState("ic_tile_khata", word(W.nav_khata), word(W.no_parties_yet), Modifier.weight(1f), guest = true) {
                                         FluentButton(word(W.add_party), { addParty = true }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
                                     }
                                     shown.isEmpty() -> Text(word(W.no_matching_parties), Modifier.fillMaxWidth().weight(1f).padding(24.dp),
@@ -2004,14 +2009,14 @@ private fun Book(
                                     else -> ListBox(listAt, Modifier.fillMaxWidth().weight(1f), padding = PaddingValues(end = 10.dp), spacing = 6) {
                                         items(shown, key = { it.id }) { p ->
                                             val ticked = p.id in chosenIds
-                                            PartyCard(
+                                            GuidedRow(visits.guide == p.id) { PartyCard(
                                                 p, Photos.rememberBitmap(p.photoPath, 96), open = p.id == selected, selecting = selecting, ticked = ticked,
                                                 onClick = {
                                                     if (selecting) chosenIds = if (ticked) chosenIds - p.id else chosenIds + p.id
                                                     else selected = p.id
                                                 },
                                                 onTick = { on -> chosenIds = if (on) chosenIds + p.id else chosenIds - p.id }
-                                            )
+                                            ) }
                                         }
                                     }
                                 }
@@ -2061,7 +2066,8 @@ private fun Book(
                                     radar = radar,
                                     radarPromise = facts.promiseAt,
                                     radarTone = com.innovation313.roshankhata.data.ReminderLadder.learned(reminders.state(party.id), party.balance, System.currentTimeMillis()),
-                                    note = facts.note
+                                    note = facts.note,
+                                    cleared = visits.cleared(party)
                                 )
                             }
                             }
@@ -2442,6 +2448,7 @@ private fun Book(
             }
             entryKeep.clear()
             entryWay = null
+            if (!d.entry.isGiven) visits.paid = d.entry.partyId to Money.minor(before)
             reload++
             sayPictureLost(lost)
     }
@@ -3169,7 +3176,7 @@ private fun Book(
         TellDialog(title, text, { told = null }, height = if (text.length > 160) 340 else 260)
     }
     backedUp?.let { said ->
-        TellDialog(word(said.title), said.text, { backedUp = null }, height = 320)
+        TellDialog(word(said.title), said.text, { backedUp = null }, height = if (said.ok) 380 else 320, guest = said.ok)
     }
     // The display choices as one pick list each, the one in use marked (Marhala 4, part 10 — the audit: a bare list,
     // or a "✓" and spaces for a mark).
@@ -3365,6 +3372,8 @@ private fun Book(
                     showHudhud = false
                     selected = id
                     section = Section.KHATA
+                    // He shows the row, never over an entry form.
+                    visits.guide = if (form == null) id else null
                     // "Ali ko 500 diye": his entry opens filled in; nothing is written until the owner saves it there.
                     // Goods said with no price (BC-808): the amount stays empty for him to type, the goods in the note.
                     if (form != null) {

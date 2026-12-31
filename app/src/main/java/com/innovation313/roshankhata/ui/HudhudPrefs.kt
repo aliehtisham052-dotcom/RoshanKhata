@@ -5,6 +5,7 @@ import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.CustomerFaith
 import com.innovation313.roshankhata.data.DayMath
 import com.innovation313.roshankhata.data.FaithMode
+import com.innovation313.roshankhata.data.HudhudMoments
 import com.innovation313.roshankhata.data.HudhudPace
 import com.innovation313.roshankhata.data.HudhudPronounce
 import com.innovation313.roshankhata.data.ShopCountry
@@ -27,6 +28,8 @@ object HudhudPrefs {
     private const val KEY_PRIVACY_TOLD = "privacy_told"
     private const val KEY_CHIRPS = "bird_calls"
     private const val KEY_PRON_WAY = "pron_way_"
+    private const val KEY_LESS = "guest_less"
+    private const val KEY_GUEST_DAY = "guest_day_"
     private const val KEY_FAITH = "faith_mode"
     private const val KEY_FAITH_OFFER = "faith_offer_told"
     /** One "slower" or "faster" (14 Nov 2026): a tenth of his pace, kept between 0.6 and 1.5 of the style's own ([HudhudPace]). */
@@ -101,6 +104,20 @@ object HudhudPrefs {
 
     fun setChirps(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_CHIRPS, on).apply()
+    }
+
+    /** The owner asked to see less of him on the other screens ([HudhudGuest], 31 Dec 2026); off until he does. */
+    fun less(context: Context): Boolean = prefs(context).getBoolean(KEY_LESS, false)
+
+    fun setLess(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_LESS, on).apply()
+    }
+
+    /** The day he last came to [place], one he comes to once a day; 0 before the first. */
+    fun guestDay(context: Context, place: HudhudMoments.Place): Long = prefs(context).getLong(KEY_GUEST_DAY + place.name, 0L)
+
+    fun setGuestDay(context: Context, place: HudhudMoments.Place, day: Long) {
+        prefs(context).edit().putLong(KEY_GUEST_DAY + place.name, day).apply()
     }
 
     /** Whether he has yet told the owner, once, that the book stays on this phone (14 Nov 2026). */

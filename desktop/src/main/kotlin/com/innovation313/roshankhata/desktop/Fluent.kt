@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -495,19 +496,42 @@ fun ListHead(title: String, end: String? = null, endContent: (@Composable () -> 
 /**
  * An empty page's middle (the Figma empty state): the section's tile on a soft
  * disc, a 20 sp line, two lines of why, and the one action that fills it.
+ * [guest]: a list Hudhud welcomes the owner to: he stands at the words' start side, or in the tile's place where the page is narrow.
  */
 @Composable
-fun EmptyState(icon: String, title: String, text: String?, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
-    val c = LocalRoshanColors.current
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(Modifier.padding(32.dp).widthIn(max = 480.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(88.dp).background(Look.accentTint, CircleShape), contentAlignment = Alignment.Center) {
-                tileIcon(icon)?.let { Image(it, contentDescription = null, modifier = Modifier.size(44.dp)) }
-            }
-            Text(title, color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            text?.let { Text(it, color = c.inkSoft, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 20.sp) }
-            action?.let { Spacer(Modifier.height(4.dp)); it() }
+fun EmptyState(icon: String, title: String, text: String?, modifier: Modifier = Modifier, guest: Boolean = false, action: (@Composable () -> Unit)? = null) {
+    val him = com.innovation313.roshankhata.data.HudhudMoments.Place.EMPTY
+    val welcomed = remember(guest) { guest && DeskGuests.comes(him) }
+    if (!welcomed) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyWords(title, text, Modifier.padding(32.dp), { EmptyTile(icon) }, action) }
+        return
+    }
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (maxWidth < 560.dp) EmptyWords(title, text, Modifier.padding(32.dp), { HudhudGuest(him) }, action)
+        else Row(Modifier.padding(32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            HudhudGuest(him)
+            EmptyWords(title, text, Modifier.weight(1f, fill = false), { EmptyTile(icon) }, action)
         }
+    }
+}
+
+/** The section's tile on its soft disc. */
+@Composable
+private fun EmptyTile(icon: String) {
+    Box(Modifier.size(88.dp).background(Look.accentTint, CircleShape), contentAlignment = Alignment.Center) {
+        tileIcon(icon)?.let { Image(it, contentDescription = null, modifier = Modifier.size(44.dp)) }
+    }
+}
+
+/** The words of an [EmptyState] under their [head], and the action. */
+@Composable
+private fun EmptyWords(title: String, text: String?, modifier: Modifier, head: @Composable () -> Unit, action: (@Composable () -> Unit)?) {
+    val c = LocalRoshanColors.current
+    Column(modifier.widthIn(max = 480.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        head()
+        Text(title, color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        text?.let { Text(it, color = c.inkSoft, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 20.sp) }
+        action?.let { Spacer(Modifier.height(4.dp)); it() }
     }
 }
 
@@ -822,12 +846,16 @@ fun AskDialog(
 
 /** Something said in the app's own dialog, with one OK (Marhala 4: the Material ones had no frame of the app's). */
 @Composable
-fun TellDialog(title: String, text: String, onClose: () -> Unit, height: Int = 260) {
+fun TellDialog(title: String, text: String, onClose: () -> Unit, height: Int = 260, guest: Boolean = false) {
     AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(height.dp))) {
         // Nothing to type here: Enter is OK.
         LocalDialogChrome.current?.answer?.plainEnter = true
         DialogFrame(title, onClose = onClose, footer = { FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT) }) {
-            Text(text, color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+            // [guest]: a backup ended well, and Hudhud nods beside the words.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (guest) HudhudGuest(com.innovation313.roshankhata.data.HudhudMoments.Place.BACKUP, keepRoom = true)
+                Text(text, Modifier.weight(1f), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+            }
         }
     }
 }

@@ -575,6 +575,7 @@ class ProductsActivity : BaseActivity() {
         adapter.submitList(shown.map { ProductAdapter.Row(it, noteById[it.productId], lowById[it.productId]) })
         tvEmptyText.setText(if (allStock.isEmpty()) R.string.no_products else R.string.products_no_match)
         tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        com.innovation313.roshankhata.ui.HudhudGuest.empty(this, findViewById(R.id.emptyProducts), findViewById(R.id.emptyProductsIcon), allStock.isEmpty())
         val figures = com.innovation313.roshankhata.data.Digits.FIGURES
         findViewById<TextView>(R.id.tvStatProducts).text = "%,d".format(figures, allStock.size)
         findViewById<TextView>(R.id.tvStatOut).text =

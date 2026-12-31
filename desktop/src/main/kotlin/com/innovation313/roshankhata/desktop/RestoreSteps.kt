@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.rememberDialogState
+import com.innovation313.roshankhata.data.HudhudMoments
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.dotted
 import com.innovation313.roshankhata.words.W
@@ -114,7 +116,12 @@ fun RestoreStepsBody(run: RestoreRun) {
             StepRow(run.label(i), run.detail(i), run.states[i], last = i == run.labels.lastIndex)
         }
     }
-    run.message?.let { Text(it, color = c.ink, fontSize = 14.sp) }
+    // Every step through: Hudhud nods beside the last word. Never where one failed.
+    val well = run.heading != null && run.states.all { it == RestoreRun.State.DONE }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (well) HudhudGuest(HudhudMoments.Place.BACKUP, keepRoom = true)
+        run.message?.let { Text(it, Modifier.weight(1f), color = c.ink, fontSize = 14.sp) }
+    }
 }
 
 @Composable

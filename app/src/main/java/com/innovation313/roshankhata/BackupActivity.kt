@@ -783,8 +783,11 @@ class BackupActivity : BaseActivity() {
             motion.done {
                 backingUp = false
                 if (isFinishing || isDestroyed) return@done
+                // Hudhud nods at the title's end (31 Dec 2026, ui/HudhudGuest); without him the title is the dialog's own.
+                val head = com.innovation313.roshankhata.ui.HudhudGuest.heading(this@BackupActivity, R.string.backup_done_title)
                 MaterialAlertDialogBuilder(this@BackupActivity)
                     .setTitle(R.string.backup_done_title)
+                    .apply { if (head != null) setCustomTitle(head) }
                     .setMessage(
                         (if (downloadPath != null) {
                             getString(R.string.backup_done_saved, downloadPath)
@@ -797,6 +800,8 @@ class BackupActivity : BaseActivity() {
                         if (shareFile != null) shareBackup(shareFile)
                     }
                     .show()
+                    // The window's own name, which a title of ours does not give it (TalkBack says it as the dialog opens).
+                    .setTitle(R.string.backup_done_title)
             }
         }
     }
@@ -1403,7 +1408,7 @@ class BackupActivity : BaseActivity() {
             when {
                 // Joined (step 2) is done even when what followed it failed (the rounds' restart): the book is the
                 // shop's and syncs, so it is said as done — not "Not restored" under three ticks (3 Nov 2026, the review).
-                ok || reached >= 2 -> steps.finish(getString(R.string.restore_done), getString(R.string.live_receive_done), getString(R.string.ok)) { recreate() }
+                ok || reached >= 2 -> steps.finish(getString(R.string.restore_done), getString(R.string.live_receive_done), getString(R.string.ok), glad = ok) { recreate() }
                 outcome.isSuccess -> {
                     steps.failed(0)
                     steps.finish(getString(R.string.restore_not_done), getString(R.string.restore_keep_failed), getString(R.string.ok)) {}
@@ -1819,7 +1824,7 @@ class BackupActivity : BaseActivity() {
                 imagesNote
             ).joinToString("\n\n")
             // Every screen is started again on the restored book (goHome), once the owner has seen it is done.
-            steps.finish(getString(R.string.restore_done), body, getString(R.string.restore_open_book)) { goHome() }
+            steps.finish(getString(R.string.restore_done), body, getString(R.string.restore_open_book), glad = !imagesFailed && !unpackFailed) { goHome() }
         }
     }
 
@@ -2657,7 +2662,7 @@ class BackupActivity : BaseActivity() {
                 if (!isFinishing && !isDestroyed) {
                     steps.finish(
                         getString(if (done.isEmpty()) R.string.restore_not_done else R.string.restore_done),
-                        body, getString(R.string.restore_open_book)
+                        body, getString(R.string.restore_open_book), glad = done.isNotEmpty() && failed.isEmpty() && noPhotos.isEmpty()
                     ) { goHome() }
                 } else {
                     // Every screen still holds the book it was opened on: start them again on this one.

@@ -203,6 +203,7 @@ more	language	OPEN	tier=OPEN
 more	text_size	ANSWERED	ask=Look	tier=LOOK	why=at the owner's word he changes the text size one step or to a level, the card says what it was and has an Undo (HudhudLookDoor is the only writer)
 more	theme	ANSWERED	ask=Look	tier=LOOK	why=at the owner's word he changes the theme (light, dark, as the phone), the card says what it was and has an Undo (HudhudLookDoor is the only writer)
 more	hudhud_greet_title	NOT-ASKED	tier=NEVER	why=by the owner's decision D3 (25 Nov 2026) he changes only the text size and the theme, so his morning greeting is switched by the owner's own tap (More > Morning greeting, or the greeting's own close button for the day)
+more	hudhud_less_title	NOT-ASKED	tier=NEVER	why=by the owner's decision D3 (25 Nov 2026) he changes only the text size and the theme, so seeing less of him on the other screens is switched by the owner's own tap (More > Show Hudhud less)
 more	hudhud_voice_title	ANSWERED	ask=Voice	tier=LOOK	why=the voice questions change his own voice, pace and switch
 more	help_support	OPEN	tier=OPEN
 more	share_app	NOT-ASKED	tier=NEVER	why=sharing sends a message, and his files may never send (check_hudhud_readonly.py)

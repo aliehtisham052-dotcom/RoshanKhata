@@ -5890,6 +5890,11 @@
     <string name="hudhud_faith_mode_tab">टैब दिखाएँ</string>
     <string name="hudhud_faith_mode_full">पूरा</string>
     <string name="hudhud_faith_choose">धर्म का सवाल पूछें तो जवाब हमेशा मिलता है। यहाँ चुनें कि बिना पूछे क्या दिखे।</string>
+    <string name="hud_desk_morning">स्वागत है! आपका दिन अच्छा बीते।</string>
+    <string name="hud_desk_due">किसी चीज़ की तारीख़ पास है। आज एक नज़र देख लें।</string>
+    <string name="hud_desk_cleared">यह हिसाब बराबर हो गया। बहुत खूब!</string>
+    <string name="hud_desk_less">हुदहुद कम दिखाएँ</string>
+    <string name="hud_desk_less_note">फिर वह वहीं आएगा जहाँ मदद करे: खाली सूची, वह ग्राहक जिसके बारे में आपने पूछा, और मदद का पन्ना।</string>
     <string name="hudhud_faith_quiet_line">निजी टैब नहीं दिखता।</string>
     <string name="hudhud_faith_tab_line">निजी टैब दिखता है।</string>
     <string name="hudhud_faith_full_line">निजी टैब दिखता है, और हुदहुद धार्मिक शब्दों के साथ बात करता है।</string>
@@ -6197,4 +6202,8 @@
     <string name="audit_job_saved">जॉब कार्ड सेव हुआ</string>
     <string name="audit_job_state">जॉब कार्ड आगे बढ़ा</string>
     <string name="audit_job_deleted">जॉब कार्ड हटाया गया</string>
+    <string name="hudhud_less_title">हुदहुद को कम दिखाएं</string>
+    <string name="hudhud_less_help">हुदहुद सिर्फ़ ख़ाली सूची और मदद पर आता है, या कोई पंक्ति दिखाने के लिए। अभिवादन, याद दिलाने और शाबाशी पर नहीं आता। सिर्फ़ इस फ़ोन पर।</string>
+    <string name="hudhud_guest_cheque">आज एक चेक देख लें।</string>
+    <string name="hudhud_guest_expiry">कुछ माल की एक्सपायरी देख लें।</string>
 </resources>

@@ -277,15 +277,63 @@ class MainActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.TextFit.relax(bubble)
         bubble.visibility = View.VISIBLE
         val motion = com.innovation313.roshankhata.ui.Motion
+        val himself = salaam()
         if (!motion.enabled(this)) return
         bubble.alpha = 0f
         bubble.translationY = 8f * resources.displayMetrics.density
         bubble.animate().alpha(1f).translationY(0f).setDuration(GREET_RISE_MS).start()
+        if (himself) return
         val face = findViewById<View>(R.id.ivHudhudFace) ?: return
         val lift = -4f * resources.displayMetrics.density
         face.animate().translationY(lift).setStartDelay(GREET_RISE_MS).setDuration(180).withEndAction {
             face.animate().translationY(0f).setStartDelay(0).setDuration(260).start()
         }.start()
+    }
+
+    /**
+     * Once a day he greets in person (31 Dec 2026, HudhudMoments.MORNING): he stands where his face is, beside the bubble, for a moment.
+     * The face stays under him, unseen, so a screen reader still finds it; a tap on him does what a tap on the face does.
+     */
+    private fun salaam(): Boolean {
+        val face = findViewById<ImageView>(R.id.ivHudhudFace) ?: return false
+        val d = resources.displayMetrics.density
+        val side = (82 * d).toInt()
+        // The bar counts a child's height with its margins: his is the face's own, so the bar does not grow.
+        val at = android.widget.FrameLayout.LayoutParams(side, side, android.view.Gravity.BOTTOM or android.view.Gravity.START).apply {
+            marginStart = (2 * d).toInt()
+            topMargin = -(26 * d).toInt()
+            bottomMargin = (8 * d).toInt()
+        }
+        com.innovation313.roshankhata.ui.HudhudGuest.stand(
+            this, findViewById<android.widget.FrameLayout>(R.id.hudhudBar), com.innovation313.roshankhata.data.HudhudMoments.Place.MORNING, at,
+            onTap = { face.performClick() }
+        ) { face.imageAlpha = 255 } ?: return false
+        face.imageAlpha = 0
+        return true
+    }
+
+    /**
+     * Once a day he stands over the card that says a cheque or goods near their expiry wait (31 Dec 2026, HudhudMoments.DUE): the day's work
+     * when it holds them, else the strip. After the morning's greeting, on a later opening; never while the page is scrolled or the tour is due.
+     */
+    private fun warnOnce(day: com.innovation313.roshankhata.data.Routine.Day, alerts: List<com.innovation313.roshankhata.data.HomeAlerts.Alert>) {
+        if (com.innovation313.roshankhata.ui.HudhudGreet.due(this) || !CoachMarkController.hasRun(this)) return
+        fun waits(kind: com.innovation313.roshankhata.data.Automations.Kind) =
+            day.steps.any { it.kind == kind && it.state == com.innovation313.roshankhata.data.Routine.State.WAITING }
+        val cheque = waits(com.innovation313.roshankhata.data.Automations.Kind.CHEQUES)
+        val inDay = cheque || waits(com.innovation313.roshankhata.data.Automations.Kind.EXPIRY)
+        val chequeRow = alerts.any { it.kind == com.innovation313.roshankhata.data.HomeAlerts.Kind.CHEQUE }
+        if (!inDay && !chequeRow && alerts.none { it.kind == com.innovation313.roshankhata.data.HomeAlerts.Kind.EXPIRING }) return
+        val card = findViewById<View>(if (inDay) R.id.todayWork else R.id.todayStrip) ?: return
+        val page = card.parent as? LinearLayout ?: return
+        if (card.visibility != View.VISIBLE || findViewById<View>(R.id.featureScroll).scrollY != 0) return
+        val edge = (6 * resources.displayMetrics.density).toInt()
+        com.innovation313.roshankhata.ui.HudhudGuest.stand(
+            this, page, com.innovation313.roshankhata.data.HudhudMoments.Place.DUE,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = edge; marginEnd = edge },
+            at = page.indexOfChild(card),
+            line = if (if (inDay) cheque else chequeRow) R.string.hudhud_guest_cheque else R.string.hudhud_guest_expiry
+        )
     }
 
     /**
@@ -711,6 +759,7 @@ class MainActivity : BaseActivity() {
             paintWork(day)
             paintToday(alerts.orEmpty())
             if (alerts != null) greetOnce(n)
+            warnOnce(day, alerts.orEmpty())
             maybeOfferBackup()
         }
         showSealOffer()

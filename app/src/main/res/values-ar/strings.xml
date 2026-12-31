@@ -6183,6 +6183,11 @@
     <string name="hudhud_faith_mode_tab">إظهار التبويب</string>
     <string name="hudhud_faith_mode_full">كامل</string>
     <string name="hudhud_faith_choose">يُجاب عن السؤال الديني دائمًا. هنا تختار ما يظهر دون سؤال.</string>
+    <string name="hud_desk_morning">أهلًا بك! نتمنى لك يومًا طيبًا.</string>
+    <string name="hud_desk_due">هناك شيء اقترب موعده. ألقِ نظرة عليه اليوم.</string>
+    <string name="hud_desk_cleared">تمت تسوية هذا الحساب. أحسنت!</string>
+    <string name="hud_desk_less">إظهار الهدهد أقل</string>
+    <string name="hud_desk_less_note">عندها لا يأتي إلا حيث يساعد: قائمة فارغة، وعميل سألته عنه، وصفحة المساعدة.</string>
     <string name="hudhud_faith_quiet_line">لا يظهر تبويب «شخصي».</string>
     <string name="hudhud_faith_tab_line">يظهر تبويب «شخصي».</string>
     <string name="hudhud_faith_full_line">يظهر تبويب «شخصي»، ويتحدث هُدهُد بعبارات دينية.</string>
@@ -6490,4 +6495,8 @@
     <string name="audit_job_saved">حُفظت بطاقة عمل</string>
     <string name="audit_job_state">تقدمت بطاقة عمل</string>
     <string name="audit_job_deleted">أُزيلت بطاقة عمل</string>
+    <string name="hudhud_less_title">إظهار هُدهُد أقل</string>
+    <string name="hudhud_less_help">يأتي هُدهُد فقط إلى القوائم الفارغة والمساعدة، أو ليدلك على صف. ولا يأتي للتحية أو التنبيه أو الإيماء. على هذا الهاتف فقط.</string>
+    <string name="hudhud_guest_cheque">هناك شيك يحتاج إلى نظرة اليوم.</string>
+    <string name="hudhud_guest_expiry">راجع تاريخ انتهاء بعض البضائع.</string>
 </resources>

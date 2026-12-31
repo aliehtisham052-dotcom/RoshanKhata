@@ -40,6 +40,8 @@ class HelpActivity : BaseActivity() {
 
         savedInstanceState?.getIntArray(STATE_OPEN)?.let { openFaqs.addAll(it.toList()) }
         buildFaqList()
+        // Hudhud sits above the questions (31 Dec 2026).
+        (findViewById<View>(R.id.faqList).parent as? LinearLayout)?.let { com.innovation313.roshankhata.ui.HudhudGuest.help(this, it) }
 
         findViewById<TextView>(R.id.tvSupportEmail).text = ProblemReport.SUPPORT_EMAIL
         findViewById<TextView>(R.id.tvVersion).text =

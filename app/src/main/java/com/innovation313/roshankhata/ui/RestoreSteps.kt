@@ -15,6 +15,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.Digits
+import com.innovation313.roshankhata.data.HudhudMoments
 import com.innovation313.roshankhata.data.quantity
 
 /**
@@ -98,10 +99,15 @@ class RestoreSteps private constructor(
 
     /**
      * The end, once every tick has arrived: [heading] in the title's place, [message] (what to know, or what a
-     * failure means) above the one [action] button, which also closes the dialog.
+     * failure means) above the one [action] button, which also closes the dialog. [glad]: it all went well, and Hudhud nods beside the title.
      */
-    fun finish(heading: CharSequence, message: CharSequence?, action: CharSequence, onAction: () -> Unit) = later {
+    fun finish(heading: CharSequence, message: CharSequence?, action: CharSequence, glad: Boolean = false, onAction: () -> Unit) = later {
         hint.visibility = View.GONE
+        if (glad) {
+            val slot = root.findViewById<FrameLayout>(R.id.stepsGuest)
+            val full = FrameLayout.LayoutParams.MATCH_PARENT
+            if (HudhudGuest.stand(activity, slot, HudhudMoments.Place.BACKUP, FrameLayout.LayoutParams(full, full)) != null) slot.visibility = View.VISIBLE
+        }
         // A step that was never reached did not happen either (BC-2887): under "Not restored" the list still read "Book
         // replaced" and "Photos brought back", only paler.
         marks.forEachIndexed { i, mark ->

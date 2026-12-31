@@ -63,8 +63,8 @@ import com.innovation313.roshankhata.data.HudhudActing
 import com.innovation313.roshankhata.data.HudhudBook
 import com.innovation313.roshankhata.data.HudhudChirp
 import com.innovation313.roshankhata.data.HudhudFlight
+import com.innovation313.roshankhata.data.HudhudFigure
 import com.innovation313.roshankhata.data.HudhudGait
-import com.innovation313.roshankhata.data.HudhudRig
 import com.innovation313.roshankhata.data.HudhudGate
 import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudLook
@@ -278,6 +278,8 @@ object HudhudSheet {
         /** The card he opened with: while it is on show, the chips are the day's own and his usual ones. */
         var helloCard: HudhudBook.Answer? = null
         var last: HudhudBook.Answer? = null
+        /** The sheet closes because another screen opens. */
+        private var leaves = false
         var job: Job? = null
         var listenLauncher: ActivityResultLauncher<Intent>? = null
         var speakJob: Job? = null
@@ -669,6 +671,9 @@ object HudhudSheet {
             listenLauncher?.unregister()
             listenLauncher = null
             if (shown?.get() === sheet) shown = null
+            // Closed over the Khata list after an answer about one customer: he shows whose row it is (31 Dec 2026, HudhudGuest.guide).
+            val about = last?.openParty
+            if (!leaves && about != null) (host as? com.innovation313.roshankhata.KhataActivity)?.guideToParty(about)
         }
 
         // ------------------------------------------------------------------------------------- asking
@@ -1187,6 +1192,7 @@ object HudhudSheet {
         /** The session of whoever signed in ran out (or the counter is locked): the gate is shown and this sheet closes. */
         private fun sessionOver(): Boolean {
             if ((host as? BaseActivity)?.idleNow() != true) return false
+            leaves = true
             sheet.dismiss()
             return true
         }
@@ -1495,6 +1501,7 @@ object HudhudSheet {
                             chip(r.name, rowAsk)
                         }
                         screen != null -> {
+                            leaves = true
                             sheet.dismiss()
                             host.startActivity(Intent(host, screen))
                         }
@@ -1776,7 +1783,6 @@ object HudhudSheet {
         /** A finger drawn across him: he walks that way in little hops, stops, and walks back (26 Dec 2026, the owner). */
         @SuppressLint("ClickableViewAccessibility")
         private fun walksWhenStroked() {
-            puppet.readyToWalk()
             val slop = ViewConfiguration.get(ctx).scaledTouchSlop
             var downX = 0f
             stage.setOnTouchListener { v, e ->
@@ -1802,7 +1808,7 @@ object HudhudSheet {
             if (closed || look.shown != HudhudVoiceMode.Phase.IDLE || !Motion.enabled(ctx)) return
             val parent = stage.parent as? View ?: return
             // his own units: the side of his square is 512 of them
-            val unit = minOf(stage.width, stage.height) / HudhudRig.SIDE.toFloat()
+            val unit = minOf(stage.width, stage.height) / HudhudFigure.SIDE.toFloat()
             if (unit <= 0f) return
             val far = HudhudGait.MOST * unit
             val toRight = minOf(far, (parent.width - stage.right).toFloat())
@@ -1811,15 +1817,18 @@ object HudhudSheet {
             val reach = if (drag > 0f && toRight > far / 3f || toLeft <= far / 3f) toRight else -toLeft
             if (abs(reach) <= 0f) return
             val units = reach / unit
-            val whole = HudhudGait.whole(units)
+            val way = puppet.way(units) ?: return
+            val heading = if (units < 0f) -1 else 1
+            val whole = HudhudGait.whole(way)
             walk = ValueAnimator.ofFloat(0f, whole).apply {
                 duration = whole.toLong()
                 interpolator = LinearInterpolator()
                 addUpdateListener { a ->
-                    val at = HudhudGait.at(a.animatedValue as Float, units)
-                    puppet.walking = at
+                    val ms = a.animatedValue as Float
+                    val at = HudhudGait.there(way, ms, heading)
                     // until his walking pictures are read he stays where he is
-                    if (puppet.canWalk) {
+                    if (puppet.walks(way, ms)) {
+                        puppet.walking = at
                         perch(at.x * unit)
                         stage.scaleX = at.heading.toFloat()
                     }
@@ -1843,7 +1852,7 @@ object HudhudSheet {
             if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return@Runnable
             when (many) {
                 0 -> {}
-                1 -> { puppet.play(HudhudActing.Act.FLY); if (helloBird > 0) cross() else fly() }
+                1 -> if (helloBird > 0) { puppet.play(HudhudActing.Act.CROSS); cross() } else { puppet.play(HudhudActing.Act.FLY); fly() }
                 2 -> puppet.play(HudhudActing.Act.TICKLE)
                 else -> puppet.play(HudhudActing.Act.DANCE)
             }
@@ -1974,12 +1983,14 @@ object HudhudSheet {
                 else -> return
             }
             a.openExtras?.let { intent?.putExtras(it) }
+            leaves = true
             sheet.dismiss()
             intent?.let { host.startActivity(it) }
         }
 
         /** His page; [extras] the entry form filled in, when he was offered for an entry. */
         private fun openParty(id: Long, extras: android.os.Bundle? = null) {
+            leaves = true
             sheet.dismiss()
             val intent = Intent(host, PartyDetailActivity::class.java).putExtra(PartyDetailActivity.EXTRA_PARTY_ID, id)
             extras?.let { intent.putExtras(it) }

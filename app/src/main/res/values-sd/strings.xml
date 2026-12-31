@@ -5870,6 +5870,11 @@
     <string name="hudhud_faith_mode_tab">ٽيب ڏيکاريو</string>
     <string name="hudhud_faith_mode_full">پورو</string>
     <string name="hudhud_faith_choose">دين جو سوال پڇو ته جواب هميشه ملي ٿو. هتي چونڊيو ته پڇڻ کان سواءِ ڇا نظر اچي.</string>
+    <string name="hud_desk_morning">ڀلي ڪري آيا! توهان جو ڏينهن سٺو گذري.</string>
+    <string name="hud_desk_due">ڪنهن شيءِ جي تاريخ ويجهي آهي. اڄ هڪ نظر ڏسي وٺو.</string>
+    <string name="hud_desk_cleared">هي حساب برابر ٿي ويو. تمام سٺو!</string>
+    <string name="hud_desk_less">هدهد گهٽ ڏيکاريو</string>
+    <string name="hud_desk_less_note">پوءِ هو رڳو اتي ايندو جتي مدد ڪري: خالي فهرست، اهو گراهڪ جنهن بابت توهان پڇيو، ۽ مدد جو صفحو.</string>
     <string name="hudhud_faith_quiet_line">ذاتي ٽيب نظر نٿو اچي.</string>
     <string name="hudhud_faith_tab_line">ذاتي ٽيب نظر اچي ٿو.</string>
     <string name="hudhud_faith_full_line">ذاتي ٽيب نظر اچي ٿو، ۽ هُدهُد ديني لفظن سان ڳالهائي ٿو.</string>
@@ -6177,4 +6182,8 @@
     <string name="audit_job_saved">جاب ڪارڊ محفوظ ٿيو</string>
     <string name="audit_job_state">جاب ڪارڊ اڳتي وڌيو</string>
     <string name="audit_job_deleted">جاب ڪارڊ هٽايو ويو</string>
+    <string name="hudhud_less_title">هُدهُد کي گهٽ ڏيکاريو</string>
+    <string name="hudhud_less_help">هُدهُد رڳو خالي فهرست ۽ مدد تي اچي ٿو، يا ڪا قطار ڏيکارڻ لاءِ. سلام، ياد ڏياريندڙ ڳالهين ۽ شاباس تي نٿو اچي. رڳو هن فون تي.</string>
+    <string name="hudhud_guest_cheque">اڄ هڪ چيڪ ڏسي وٺو.</string>
+    <string name="hudhud_guest_expiry">ڪجهه مال جي ختم ٿيڻ جي تاريخ ڏسي وٺو.</string>
 </resources>

@@ -3,7 +3,7 @@
 # The upper half does not move when he talks, so it is taken whole from the closed beak of stand.webp.
 import os
 import cv2,numpy as np
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','app/src/main/assets/hudhud/bird/')
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','scripts/bird/pictures/')
 ST=(80.46,51.20,276.11,450.74); BOX={'beak_half':(250.51,199.31,106.06,51.20),'beak_open':(250.51,199.31,106.97,51.20)}
 S=1.85
 def canvas(x,y): return (320+(x/3-110)/S, 215+(y/3-70)/S)

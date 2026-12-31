@@ -789,6 +789,7 @@
         app:layout_constraintVertical_bias="0.42">
 
         <ImageView
+            android:id="@+id/emptyBookIcon"
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:background="@drawable/bg_trade_chip"

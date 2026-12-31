@@ -737,6 +737,7 @@ fun HudhudPanel(
         if (aliases != null && DeskAliases.mayTeach()) AliasListSection(aliases, env.words, names, products, staff)
         // On a counter a cashier needs a manager's or the owner's PIN, as for the phone's Hudhud settings (22 Dec 2026).
         FaithChoice(faith) { Gates.need(Access.Permission.HUDHUD) { env.setFaithMode(it); faith = it; if (!it.showsPersonal) personal = false } }
+        LessOfHim { less -> Gates.need(Access.Permission.HUDHUD) { DeskGuests.showLess(less) } }
     }
 }
 

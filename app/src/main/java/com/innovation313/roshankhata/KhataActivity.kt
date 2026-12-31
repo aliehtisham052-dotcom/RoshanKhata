@@ -115,6 +115,12 @@ class KhataActivity : BaseActivity() {
      */
     private var bookLoaded = false
 
+    /** Who the list is to show until it has, then where Hudhud stands: his visit, whose row, and its place. */
+    private var guideParty = 0L
+    private var guided: com.innovation313.roshankhata.ui.HudhudGuest.Visit? = null
+    private var guidedId = 0L
+    private var guidedAt = -1
+
     /**
      * What is actually on screen after searching, filtering and sorting.
      *
@@ -1348,6 +1354,8 @@ class KhataActivity : BaseActivity() {
         // sit above the viewport while the owner read the third-best.
         val scrollUp = query.isNotEmpty() && query != lastQuery
         lastQuery = query
+        // His row moved or left the list (a search, a sort): he goes too.
+        if (guided != null && sorted.getOrNull(guidedAt)?.id != guidedId) guided?.end()
         adapter.submitList(sorted) {
             if (scrollUp || swap) rv.scrollToPosition(0)
             // The update landed while the fold-back may still be running: every row plain once it is over.
@@ -1359,6 +1367,8 @@ class KhataActivity : BaseActivity() {
         val bookEmpty = allParties.isEmpty()
         findViewById<View>(R.id.emptyBook).visibility =
             if (bookEmpty || sorted.isEmpty()) View.VISIBLE else View.GONE
+        // An empty book: Hudhud stands where the icon was, above the first button (31 Dec 2026).
+        com.innovation313.roshankhata.ui.HudhudGuest.empty(this, findViewById(R.id.emptyBook), findViewById(R.id.emptyBookIcon), bookLoaded && bookEmpty)
         // The icon and the Add button belong to an empty book; a search
         // with no match gets the plain line only.
         findViewById<View>(R.id.btnEmptyAdd).visibility = if (bookEmpty) View.VISIBLE else View.GONE
@@ -1374,6 +1384,29 @@ class KhataActivity : BaseActivity() {
             query.isEmpty() -> R.string.filter_nothing_found
             else -> R.string.no_matching_parties
         })
+    }
+
+    /** Hudhud's sheet closed after an answer about customer [id]: the list, if it is on show and holds the row, points to it. */
+    fun guideToParty(id: Long) {
+        if (id <= 0L || !bookLoaded || selectedIds.isNotEmpty() || isFinishing || isDestroyed) return
+        val rv = findViewById<RecyclerView>(R.id.rvParties)
+        rv.post {
+            if (isFinishing || isDestroyed || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@post
+            guided?.end()
+            guideParty = id
+            guideTo(rv, shownParties)
+        }
+    }
+
+    /** The row asked for, once: brought to the top, lit, and Hudhud on its edge; nothing when it is not in the list. */
+    private fun guideTo(rv: RecyclerView, sorted: List<PartyWithBalance>) {
+        val id = guideParty
+        guideParty = 0L
+        val at = sorted.indexOfFirst { it.id == id }
+        if (at < 0 || isFinishing || isDestroyed) return
+        guidedId = id
+        guidedAt = at
+        guided = com.innovation313.roshankhata.ui.HudhudGuest.guide(this, rv, at) { guided = null }
     }
 
     /**

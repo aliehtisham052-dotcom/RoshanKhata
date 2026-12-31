@@ -47,7 +47,7 @@ object HudhudFlight {
         val y = curve(ys, i, f).coerceIn(0f, maxOf(homeY, floor))
         // he leans into the way he is going, and is upright again as he lands
         val going = curve(xs, i, (f + 0.05f).coerceAtMost(1f)) - curve(xs, i, f)
-        val lean = (going / side * 40f).coerceIn(-10f, 10f) * sin(PI.toFloat() * p)
+        val lean = (going / side * 20f).coerceIn(-4f, 4f) * sin(PI.toFloat() * p)
         val heading = if (abs(going) < side * 0.02f) 0 else if (going > 0f) 1 else -1
         val scale = if (p <= 0.5f) 1f else 1f + 0.3f * sin(PI.toFloat() * (p - 0.5f) * 2f)
         return Spot(x, y, lean, heading, scale)
@@ -57,7 +57,7 @@ object HudhudFlight {
     class Step(@JvmField val x: Float, @JvmField val lift: Float, @JvmField val heading: Int)
 
     /** From one side of the first screen to the other (28 Dec 2026, the owner: one tap flies him across, the next brings him back). */
-    const val CROSS_MS = 1_500L
+    const val CROSS_MS = 1_700L
 
     /**
      * At [t] (0 to 1) of a flight from [from] to [to] px off his place: eased at both ends, up in an arc of [high] px, facing the way

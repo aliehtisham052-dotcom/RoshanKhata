@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-OUT = 'app/src/main/assets/hudhud/bird'
+OUT = 'scripts/bird/pictures'
 X0, Y0, SIDE, PX = 35, 9, 942, 560                              # as in build_looks.py
 EYES = ((563.0, 368.5, 22.0, 19.5), (643.0, 385.5, 14.0, 17.5))     # middle and half size of each eye, in his picture
 

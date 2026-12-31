@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -13,17 +14,16 @@ import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
 import com.innovation313.roshankhata.data.HudhudActing
+import com.innovation313.roshankhata.data.HudhudFigure
 import com.innovation313.roshankhata.data.HudhudGait
-import com.innovation313.roshankhata.data.HudhudFace
-import com.innovation313.roshankhata.data.HudhudPicture
-import com.innovation313.roshankhata.data.HudhudRig
+import com.innovation313.roshankhata.data.HudhudPack
 import java.lang.ref.SoftReference
 import java.util.concurrent.Executors
 
 /**
  * Hudhud himself (the owner, 23 Dec 2026: he must react when he is asked, and his act must belong to what was asked; 24 Dec: his own whole pictures, no
- * wing laid on from outside). What he does is [HudhudActing]'s, where it is drawn is [HudhudRig]'s; this only reads his pictures, keeps the clock and draws. Until the
- * first picture is read, off the main thread, the place is empty for a moment; what he was asked to do meanwhile is done then.
+ * wing laid on from outside; 31 Dec: as in the film he approved). What he does is [HudhudActing]'s, where it is drawn is [HudhudFigure]'s; this only reads his pieces,
+ * keeps the clock and draws. Until he can stand, his pieces read off the main thread, the place is empty for a moment; what he was asked to do meanwhile is done then.
  *
  * The clock runs only while something moves and he can be seen: not with the sheet hidden, not between two breaths, not after a minute of
  * rest, and never with the phone's animations off or its battery saver on ([Motion.enabled]); then he stands still, looking what he means.
@@ -40,24 +40,21 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     private var about = HudhudActing.Thought.ANY
 
     private val acting = HudhudActing(SystemClock.uptimeMillis().toInt() or 1)
-    private val rig = HudhudRig()
-    private val corners = FloatArray(HudhudRig.CORNERS * 2)
-    private val face = HudhudActing.Layer()
+    private var figure: HudhudFigure? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-    private var looks: HudhudLooks.Set? = null
-    private var turnAsked = false
+    private var shelf: HudhudPieces.Shelf? = null
     private var waiting: HudhudActing.Act? = null
     private var lastRise = 0f
     /** A phone with little memory (Android's own word for it) draws half the frames: its main thread has the answer to show as well. */
     private val least = if ((context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true) LEAST_LOW_MS else LEAST_MS
 
-    @androidx.annotation.VisibleForTesting internal val pose: HudhudActing.Pose get() = acting.pose
+    @androidx.annotation.VisibleForTesting internal val pose: HudhudFigure.Pose get() = acting.pose
     /** Whether his clock runs or is set to run. */
     @androidx.annotation.VisibleForTesting internal val alive: Boolean get() = ticking || asleep
-    @androidx.annotation.VisibleForTesting internal val drawn: Boolean get() = has(HudhudPicture.STAND)
+    @androidx.annotation.VisibleForTesting internal val drawn: Boolean get() = shelf?.stands == true
 
-    /** Every picture of him but the turn's is read. */
-    @androidx.annotation.VisibleForTesting internal val whole: Boolean get() = HudhudFace.FIRST.all { has(it) }
+    /** What he is going through now. */
+    @androidx.annotation.VisibleForTesting internal val going: String get() = acting.track
 
     private val choreographer = Choreographer.getInstance()
     private var ticking = false
@@ -70,11 +67,9 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        // one that is still being read is waited for; if the phone could not read one, he goes on without it
-        acting.ready = { has(it) || looks?.failed == true }
+        // the pieces of a movement that is still being read are waited for, as he stands
+        acting.ready = { track -> shelf?.let { HudhudPieces.want(context, it, track) { came() } } == true }
     }
-
-    private fun has(p: HudhudPicture): Boolean = looks?.all?.get(p.ordinal) != null
 
     // -------------------------------------------------------------------------------------------- what the sheet tells him
 
@@ -96,7 +91,6 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** What he does with the answer now on show. */
     fun play(act: HudhudActing.Act) {
         if (!drawn) { waiting = act; return }
-        if (act == HudhudActing.Act.TAP && !turnAsked) { turnAsked = true; looks?.let { HudhudLooks.read(context, it, HudhudFace.TURN) { } } }
         stir { play(act) }
     }
 
@@ -165,7 +159,7 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
         val rise = acting.pose.rise
         if (rise == lastRise) return
         lastRise = rise
-        onRise?.invoke(rise * minOf(width, height) / HudhudRig.SIDE)
+        onRise?.invoke(rise * minOf(width, height) / HudhudFigure.SIDE)
     }
 
     private fun halt() {
@@ -184,23 +178,24 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     // A view asks its parent's class about visibility while it is still being made.
     private fun seen() {
-        @Suppress("SENSELESS_COMPARISON") if (choreographer == null || rig == null) return
+        @Suppress("SENSELESS_COMPARISON") if (choreographer == null || paint == null) return
         if (isAttachedToWindow && isShown && windowVisibility == VISIBLE) tick() else halt()
     }
 
     // -------------------------------------------------------------------------------------------- the drawing
 
     private fun fetch() {
-        if (looks != null) return
-        val set = HudhudLooks.set()
-        looks = set
-        if (HudhudFace.FIRST.all { set.all[it.ordinal] != null }) { came(); return }
-        HudhudLooks.read(context, set, HudhudFace.FIRST) { came() }
+        if (shelf != null) return
+        val set = HudhudPieces.shelf()
+        shelf = set
+        if (set.stands) { came(); return }
+        HudhudPieces.open(context, set) { came() }
     }
 
-    /** One more picture is there. */
+    /** More of his pieces are there. */
     private fun came() {
         if (!drawn) return
+        if (acting.pack == null) { val pack = shelf?.pack; acting.pack = pack; figure = pack?.let { HudhudFigure(it) } }
         val act = waiting
         waiting = null
         if (act != null) play(act) else if (moves()) tick() else { acting.settle(); invalidate() }
@@ -220,52 +215,52 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     internal fun drawBird(canvas: Canvas, side: Float) {
         if (!drawn) return
         canvas.save()
-        canvas.scale(side / HudhudRig.SIDE, side / HudhudRig.SIDE)
-        val step = walking
-        if (step != null && walker.ready) walker.draw(canvas, step, paint)
-        else {
-            val pose = acting.pose
-            draw(canvas, pose.under, pose)
-            if (pose.changing) draw(canvas, pose.over, pose)
-        }
+        canvas.scale(side / HudhudFigure.SIDE, side / HudhudFigure.SIDE)
+        val step = walking?.let { shelf?.walk?.get(it.picture) } ?: if (walking != null) lastStep else null
+        // on a walk he is one whole picture, and nothing else of him is drawn
+        if (step != null) { lastStep = step; paint.alpha = 255; canvas.drawBitmap(step.picture, null, step.at, paint) } else figure?.let { drawFigure(canvas, it) }
         canvas.restore()
     }
 
-    private val walker = HudhudWalker()
+    private fun drawFigure(canvas: Canvas, him: HudhudFigure) {
+        val all = shelf?.all ?: return
+        him.lay(acting.pose)
+        for (i in 0 until him.count) {
+            val part = him[i]
+            val picture = all[part.name] ?: continue
+            paint.alpha = (part.alpha * 255f + 0.5f).toInt().coerceIn(0, 255)
+            canvas.drawBitmapMesh(picture, HudhudFigure.COLS, HudhudFigure.ROWS, part.corners, 0, null, 0, paint)
+        }
+    }
 
-    /** Him on a walk, or null: he is himself again. Its pictures are read the first time, and until they are he hops as he stands. */
+    // -------------------------------------------------------------------------------------------- the walk
+
+    /** A whole picture of him on the walk, and its place in his 512 units. */
+    internal class Step(val picture: Bitmap, val at: RectF)
+    private var lastStep: Step? = null
+
+    /** Him on a walk, or null: he is himself again. */
     var walking: HudhudGait.Pose? = null
         set(v) {
             if (field == null && v == null) return
             field = v
-            if (v != null) walker.read(context) { invalidate() }
+            if (v == null) { lastStep = null; shelf?.walk?.clear() }
             invalidate()
         }
 
-    internal val canWalk: Boolean get() = walker.ready
-
-    /** Reads the walk's pictures before the first walk. */
-    fun readyToWalk() = walker.read(context) { invalidate() }
-
-    /** One picture of him, and on its face the shut eyes and the beak as they are now. */
-    private fun draw(canvas: Canvas, layer: HudhudActing.Layer, pose: HudhudActing.Pose) {
-        if (layer.alpha <= 0f) return
-        val p = layer.picture
-        mesh(canvas, layer, HudhudFace.speaking(p, pose.beak), p, layer.alpha, pose)
-        HudhudFace.beak(p, pose.beak)?.let { mesh(canvas, layer, it, p, layer.alpha, pose) }
-        if (HudhudFace.lids(p, pose.lid)) mesh(canvas, layer, HudhudFace.shut(p), p, layer.alpha * pose.lid, pose)
+    /** The way over [units] of his 512, or null: he cannot walk yet. Its first pictures are read at once. */
+    fun way(units: Float): HudhudGait.Way? {
+        val set = shelf ?: return null
+        val pack = set.pack ?: return null
+        return HudhudGait.way(pack, units).also { HudhudPieces.walk(context, set, HudhudGait.soon(it, 0f)) { invalidate() } }
     }
 
-    private fun mesh(canvas: Canvas, like: HudhudActing.Layer, what: HudhudPicture, on: HudhudPicture, alpha: Float, pose: HudhudActing.Pose) {
-        val all = looks?.all ?: return
-        // one that the phone could not read: as he stands, rather than not at all
-        val picture = all[what.ordinal] ?: if (what == on) all[HudhudPicture.STAND.ordinal] else null
-        picture ?: return
-        face.picture = if (all[what.ordinal] != null) what else HudhudPicture.STAND
-        face.bend = like.bend; face.dx = like.dx; face.dy = like.dy; face.mirrored = like.mirrored
-        rig.corners(face, pose, corners, on)
-        paint.alpha = (alpha * 255f + 0.5f).toInt().coerceIn(0, 255)
-        canvas.drawBitmapMesh(picture, HudhudRig.COLS, HudhudRig.ROWS, corners, 0, null, 0, paint)
+    /** Whether the picture he needs at [ms] of [way] is there; the next ones are read meanwhile. */
+    fun walks(way: HudhudGait.Way, ms: Float): Boolean {
+        val set = shelf ?: return false
+        val soon = HudhudGait.soon(way, ms)
+        HudhudPieces.walk(context, set, soon) { invalidate() }
+        return set.walk[soon[0]] != null || lastStep != null
     }
 
     private companion object {
@@ -276,34 +271,117 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 }
 
-/** His pictures ([HudhudPicture]), read one after the other off the main thread; let go by the system when memory is short and no one shows him. */
-internal object HudhudLooks {
-    class Set { val all = arrayOfNulls<Bitmap>(HudhudPicture.entries.size); var failed = false }
+/**
+ * His pieces, read off the main thread from his one pack; let go by the system when memory is short and no one shows him. Only the pieces he stands
+ * with and those of his last few movements are kept: all of them at once would be some 60 MB, one movement is 2 to 10.
+ */
+internal object HudhudPieces {
+    class Shelf {
+        /** In the order they were last used, the oldest first. */
+        val all = object : LinkedHashMap<String, Bitmap>(64, 0.75f, true) {}
+        val walk = HashMap<String, HudhudPuppetView.Step>()
+        @Volatile var pack: HudhudPack? = null
+        internal val needs = HashMap<String, Set<String>>()
+        internal val asked = HashSet<String>()
+        var stands = false
+        internal var opening = false
+        internal val waiting = ArrayList<() -> Unit>()
+    }
 
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "hudhud-looks").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
-    private var kept: SoftReference<Set>? = null
+    private var kept: SoftReference<Shelf>? = null
 
-    /** The one set of them, on the main thread; what is not read yet is null in it. */
-    fun set(): Set = kept?.get() ?: Set().also { kept = SoftReference(it) }
+    /** The one shelf of them, on the main thread. */
+    fun shelf(): Shelf = kept?.get() ?: Shelf().also { kept = SoftReference(it) }
 
-    /** Reads those of [which] that [into] has not got yet; [then] on the main thread after each one. */
-    fun read(context: Context, into: Set, which: List<HudhudPicture>, then: () -> Unit) {
+    // A phone with little memory (Android's own word for it) has them at half the size: a quarter of the memory.
+    private fun low(context: Context) = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
+
+    /** Reads his pack and the pieces he stands with; [then] on the main thread when he can stand. */
+    fun open(context: Context, into: Shelf, then: () -> Unit) {
+        into.waiting += then
+        if (into.opening) return
+        into.opening = true
         val assets = context.applicationContext.assets
-        // A phone with little memory (Android's own word for it) has them at half the size: a quarter of the memory.
-        val low = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
+        val low = low(context)
         worker.execute {
-            for (p in which) {
-                if (into.all[p.ordinal] != null) continue
-                // Out of memory is an Error: he goes on with the pictures he has, and the sheet with him.
-                val got = try { read(assets, p, low) } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
-                main.post { if (got != null) into.all[p.ordinal] = got else into.failed = true; then() }
-                if (got == null) break
+            // Out of memory is an Error: his place stays empty, and the screen goes on without him.
+            val got = try {
+                val pack = into.pack ?: assets.open(HudhudPack.FILE).use { HudhudPack.read(it) }.also { into.pack = it }
+                HudhudFigure.FIRST.filter { pack.piece(it) != null }.associateWith { read(pack, it, low) }
+            } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
+            main.post {
+                into.opening = false
+                val whole = got != null && got.values.all { it != null }
+                if (whole) { got?.forEach { (n, b) -> if (b != null) into.all[n] = b }; into.stands = true }
+                val told = into.waiting.toList(); into.waiting.clear()
+                if (whole) told.forEach { it() }
+            }
+        }
+    }
+
+    /** Whether every piece of the movement [track] is there; if not they are read, and [then] is told on the main thread. */
+    fun want(context: Context, from: Shelf, track: String, then: () -> Unit): Boolean {
+        if (!from.stands) return false
+        val names = from.needs[track]
+        if (names != null && names.all { from.all[it] != null }) return true
+        if (!from.asked.add(track)) return false
+        val pack = from.pack ?: return false
+        val low = low(context)
+        val have = from.all.keys.toSet()
+        worker.execute {
+            val need = names ?: HudhudFigure.needs(pack, track)
+            val got = HashMap<String, Bitmap>()
+            val whole = try {
+                need.all { n -> n in have || read(pack, n, low)?.let { got[n] = it } != null }
+            } catch (e: Exception) { false } catch (e: OutOfMemoryError) { false }
+            main.post {
+                from.needs[track] = need
+                from.asked -= track
+                if (whole) { from.all += got; trim(from, need); then() }
+            }
+        }
+        return false
+    }
+
+    /** The oldest go first; never one he stands with, nor one of the movement just read. */
+    private fun trim(from: Shelf, keep: Set<String>) {
+        var size = from.all.values.sumOf { it.allocationByteCount.toLong() }
+        val each = from.all.entries.iterator()
+        while (size > MOST_BYTES && each.hasNext()) {
+            val e = each.next()
+            if (e.key in keep || e.key in HudhudFigure.FIRST) continue
+            size -= e.value.allocationByteCount
+            each.remove()
+        }
+    }
+
+    /** Reads the walk's pictures [soon] needed, and lets go of the others. */
+    fun walk(context: Context, into: Shelf, soon: List<String>, then: () -> Unit) {
+        val pack = into.pack ?: return
+        if (into.walk.size > MOST_STEPS) into.walk.keys.retainAll(soon.toSet())
+        val low = low(context)
+        for (n in soon) {
+            if (into.walk[n] != null || !into.asked.add(n)) continue
+            worker.execute {
+                val got = try { read(pack, n, low) } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
+                val p = pack.piece(n)
+                main.post {
+                    into.asked -= n
+                    if (got != null && p != null) { into.walk[n] = HudhudPuppetView.Step(got, RectF(p.x, p.y, p.x + p.w, p.y + p.h)); then() }
+                }
             }
         }
     }
 
     @androidx.annotation.WorkerThread
-    internal fun read(assets: android.content.res.AssetManager, p: HudhudPicture, small: Boolean = false): Bitmap? =
-        assets.open(p.file).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inScaled = false; if (small) inSampleSize = 2 }) }?.also { it.prepareToDraw() }
+    internal fun read(pack: HudhudPack, name: String, small: Boolean = false): Bitmap? {
+        val p = pack.piece(name) ?: return null
+        val b = pack.picture(p)
+        return BitmapFactory.decodeByteArray(b, 0, b.size, BitmapFactory.Options().apply { inScaled = false; if (small) inSampleSize = 2 })?.also { it.prepareToDraw() }
+    }
+
+    private const val MOST_BYTES = 24_000_000L
+    private const val MOST_STEPS = 16
 }

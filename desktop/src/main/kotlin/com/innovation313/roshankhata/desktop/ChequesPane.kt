@@ -204,6 +204,7 @@ fun ChequesPane(
                 }
             }
         }
+        if (toBank.isNotEmpty() || toPay.isNotEmpty()) HudhudGuest(com.innovation313.roshankhata.data.HudhudMoments.Place.DUE, line = word(W.hud_desk_due))
     }
 
     // The cheque's actions, then each question, in the app's own dialogs (Marhala 4: Material's had no frame of ours).

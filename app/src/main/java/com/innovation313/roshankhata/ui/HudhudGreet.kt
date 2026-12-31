@@ -57,5 +57,22 @@ object HudhudGreet {
         ) { set(activity, !isOn) }
     }
 
+    /** More → Show Hudhud less: he keeps to empty lists, the help screen and showing where somebody is. */
+    fun lessSettings(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        val isOn = HudhudPrefs.less(activity)
+        SettingSheet.show(
+            activity,
+            icon = R.drawable.ic_menu_greeting,
+            tile = R.color.tile_bills_bg,
+            title = activity.getString(R.string.hudhud_less_title),
+            on = isOn,
+            summary = activity.getString(R.string.hudhud_less_help),
+            more = null,
+            actionLabel = activity.getString(if (isOn) R.string.radar_turn_off else R.string.radar_turn_on),
+            danger = isOn
+        ) { HudhudPrefs.setLess(activity, !isOn) }
+    }
+
     private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

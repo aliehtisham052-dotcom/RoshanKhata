@@ -13,12 +13,20 @@
     android:orientation="vertical"
     android:padding="24dp">
 
-    <ImageView
-        android:id="@+id/ivSettledCheck"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:contentDescription="@string/settled_check_desc"
-        android:src="@drawable/ic_settled_check" />
+    <!-- The tick in the middle; in the dialog Hudhud may stand at the line's end (31 Dec 2026, ui/HudhudGuest). -->
+    <FrameLayout
+        android:id="@+id/settledTop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/ivSettledCheck"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center_horizontal"
+            android:contentDescription="@string/settled_check_desc"
+            android:src="@drawable/ic_settled_check" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvSettledTitle"

@@ -353,7 +353,7 @@ class HudhudOnDeviceTest {
      * names and numbers (lesson 80).
      */
     @Test
-    fun aCustomersPrivateNoteIsToldWholeAndItsNumberIsOnlyShown() {
+    fun aCustomersPrivateNoteIsShownWholeAndNeverSaid() {
         val note = "Pays on the tenth of every month\nBrings his own bags\nWallet 0300 1234567"
         val id = onlyTheseNotes("Mehrab Cloth House" to note).getValue("Mehrab Cloth House")
 
@@ -365,10 +365,8 @@ class HudhudOnDeviceTest {
         assertEquals("Mehrab Cloth House", card.label)
         assertEquals("the number is a secret of the note", listOf("0300 1234567"), card.secrets)
         val said = HudhudBook.speech(context, card, hideMoney = false)?.text.orEmpty()
-        assertTrue("the first line of the note was not said: $said", said.contains("Pays on the tenth of every month"))
-        assertFalse("his number was said aloud: $said", said.contains("1234567"))
-        val onScreen = context.getString(R.string.hudhud_on_screen).trimEnd('.', '۔', '।', '!')
-        assertTrue("the number was not sent to the screen: $said", said.contains(onScreen))
+        // 28 Dec 2026 (BC-3913): the customer may be standing there; the note is on the screen and never aloud
+        for (word in listOf("tenth", "bags", "1234567")) assertFalse("the note was said aloud: $said", said.contains(word))
 
         // The sheet, asked by his name: the note's lines under his name, the number among them.
         ActivityScenario.launch<Activity>(home()).use { scenario ->

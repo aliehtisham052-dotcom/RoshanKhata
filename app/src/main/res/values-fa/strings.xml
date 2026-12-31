@@ -5870,6 +5870,11 @@
     <string name="hudhud_faith_mode_tab">نمایش زبانه</string>
     <string name="hudhud_faith_mode_full">کامل</string>
     <string name="hudhud_faith_choose">پرسش دینی همیشه پاسخ داده می‌شود. اینجا انتخاب کنید بدون پرسیدن چه چیزی نشان داده شود.</string>
+    <string name="hud_desk_morning">خوش آمدید! روز خوبی داشته باشید.</string>
+    <string name="hud_desk_due">تاریخ چیزی نزدیک است. لطفاً امروز نگاهی بیندازید.</string>
+    <string name="hud_desk_cleared">این حساب تسویه شد. آفرین!</string>
+    <string name="hud_desk_less">هدهد کمتر دیده شود</string>
+    <string name="hud_desk_less_note">آن وقت فقط جایی می‌آید که کمک کند: فهرست خالی، مشتری‌ای که از او پرسیدید، و صفحهٔ راهنما.</string>
     <string name="hudhud_faith_quiet_line">زبانهٔ شخصی نشان داده نمی‌شود.</string>
     <string name="hudhud_faith_tab_line">زبانهٔ شخصی نشان داده می‌شود.</string>
     <string name="hudhud_faith_full_line">زبانهٔ شخصی نشان داده می‌شود و هدهد با واژه‌های دینی حرف می‌زند.</string>
@@ -6177,4 +6182,8 @@
     <string name="audit_job_saved">کارت کار ذخیره شد</string>
     <string name="audit_job_state">کارت کار جلو رفت</string>
     <string name="audit_job_deleted">کارت کار برداشته شد</string>
+    <string name="hudhud_less_title">هدهد کمتر دیده شود</string>
+    <string name="hudhud_less_help">هدهد فقط در فهرست‌های خالی و راهنما می‌آید، یا برای نشان دادن یک ردیف. برای سلام، یادآوری و تأیید نمی‌آید. فقط در همین گوشی.</string>
+    <string name="hudhud_guest_cheque">امروز به یک چک نگاهی بیندازید.</string>
+    <string name="hudhud_guest_expiry">تاریخ انقضای چند کالا را ببینید.</string>
 </resources>

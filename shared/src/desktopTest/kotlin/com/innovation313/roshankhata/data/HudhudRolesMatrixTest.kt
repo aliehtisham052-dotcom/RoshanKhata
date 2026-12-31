@@ -684,9 +684,9 @@ class HudhudRolesMatrixTest {
     }
 
     @Test
-    fun aPrivateNoteIsWrittenButNeverSaidAtACounter() = runBlocking {
-        // The owner's decision D8 on T39 (25 Nov 2026): at a counter (counter mode on, or somebody signed in) the customer
-        // may be standing there, so his private note is on the card and never said aloud; the owner's own phone says it.
+    fun aPrivateNoteIsWrittenButNeverSaidAloud() = runBlocking {
+        // 28 Dec 2026 (BC-3913), instead of D8 of 25 Nov: the customer may be standing before any phone, the owner's too, so
+        // his private note is on the card and never said aloud, whoever asks.
         val now = System.currentTimeMillis()
         assumeTrue("too close to midnight", clockIsSafe(now))
         val owner = book("note-counter")
@@ -699,11 +699,7 @@ class HudhudRolesMatrixTest {
             val card = AnswerBook.answer(env, dao, ask, dao.partiesWithBalanceOnce())
             assertTrue("$role: the note is on the card", flat(textOf(card)).contains(flat(marker("private note"))))
             val said = AnswerBook.speech(env, card, hideMoney = false)?.text
-            if (role == HudhudRolesTable.Role.OWNER) {
-                assertTrue("the owner's phone says the note", said != null && flat(said).contains(flat(marker("private note"))))
-            } else {
-                assertTrue("$role: the note is not said at a counter: $said", said == null || !flat(said).contains(flat(marker("private note"))))
-            }
+            assertTrue("$role: the note is not said aloud: $said", said == null || !flat(said).contains(flat(marker("private note"))))
         }
         Access.resetForTest()
     }

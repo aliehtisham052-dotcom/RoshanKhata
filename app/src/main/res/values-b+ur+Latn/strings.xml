@@ -5842,6 +5842,11 @@
     <string name="hudhud_faith_mode_tab">Tab dikhayein</string>
     <string name="hudhud_faith_mode_full">Poora</string>
     <string name="hudhud_faith_choose">Deen ka sawal poochein to jawab hamesha milta hai. Yahan chunein ke pooche baghair kya nazar aaye.</string>
+    <string name="hud_desk_morning">Khush aamdeed! Aap ka din acha guzre.</string>
+    <string name="hud_desk_due">Kisi cheez ki tareekh qareeb hai. Aaj ek nazar dekh lein.</string>
+    <string name="hud_desk_cleared">Ye hisaab barabar ho gaya. Bohat khoob!</string>
+    <string name="hud_desk_less">Hudhud kam dikhayein</string>
+    <string name="hud_desk_less_note">Phir wo sirf wahin aaye ga jahan madad kare: khali list, wo gahak jis ka aap ne poocha, aur madad ka safha.</string>
     <string name="hudhud_faith_quiet_line">Zaati tab nazar nahi aata.</string>
     <string name="hudhud_faith_tab_line">Zaati tab nazar aata hai.</string>
     <string name="hudhud_faith_full_line">Zaati tab nazar aata hai, aur Hudhud deeni alfaaz ke saath baat karta hai.</string>
@@ -6149,4 +6154,8 @@
     <string name="audit_job_saved">Job card save hua</string>
     <string name="audit_job_state">Job card aage barha</string>
     <string name="audit_job_deleted">Job card hataya gaya</string>
+    <string name="hudhud_less_title">Hudhud ko kam dikhayein</string>
+    <string name="hudhud_less_help">Hudhud sirf khali list aur Madad par aata hai, ya koi row dikhane ke liye. Salaam, yaad-dehani aur shabashi par nahi aata. Sirf is phone par.</string>
+    <string name="hudhud_guest_cheque">Aaj ek cheque dekh lein.</string>
+    <string name="hudhud_guest_expiry">Kuch maal ki expiry dekh lein.</string>
 </resources>

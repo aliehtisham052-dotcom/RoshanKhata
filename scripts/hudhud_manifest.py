@@ -144,8 +144,9 @@ ORIGINS = [
      "BC-1542 (19 Dec 2026): the gold help page of each how-to row of the held-out and owner sets, named by the row's line or id "
      "(never the sentence), with the pages.tsv keys that are right for it; written by hand by an AI engine session from the app's "
      "own pages. Read only by HudhudHowToGoldTest."),
-    ("*/src/*/assets/hudhud/bird/*.webp", "picture", "n/a", "n/a", "RS-03",
-     "his pictures: made by the owner in Google Flow (24 Dec 2026), cut out by scripts/bird/build_looks.py; no data of anyone"),
+    ("*/src/*/assets/hudhud/bird.pack", "picture", "n/a", "n/a", "RS-03",
+     "his body and his movements (31 Dec 2026, the owner's approved film): layers cut from the owner's own pictures (scripts/bird/pictures, made by "
+     "him in Google Flow) and frames of his own 3D model for the walk, written by scripts/bird/film/export.py; no data of anyone"),
     ("*/src/*/assets/hudhud/sense.bin", "model", "bank", "yes", "RS-02",
      "Hudhud's learnt sense, written once by HudhudSense.trainShipped from bank.tsv (H4, 25 Nov 2026: recipe 2, a "
      "15-seed averaged-perceptron ensemble, pruned; docs/hudhud-recipe-25nov2026.md). HudhudModelTest re-learns it byte "

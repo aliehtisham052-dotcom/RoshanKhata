@@ -3768,7 +3768,12 @@ class PartyDetailActivity : BaseActivity() {
                 // card to send), instead of the plain "send this entry" bar.
                 val settledNow = !entry.isGiven && Money.isPositive(before) && !Money.isPositive(after)
                 when {
-                    settledNow -> com.innovation313.roshankhata.ui.SettledCelebration.show(this@PartyDetailActivity, partyName)
+                    settledNow -> com.innovation313.roshankhata.ui.SettledCelebration.show(
+                        this@PartyDetailActivity, partyName,
+                        nought = com.innovation313.roshankhata.data.HudhudMoments.cleared(
+                            if (Money.isZero(before)) 0L else Math.round(before * 1000), if (Money.isZero(after)) 0L else Math.round(after * 1000), undone = false
+                        )
+                    )
                     // Paid on the spot: nothing is owed, so no "udhar written" message
                     // to send; Undo takes back only the cash, if the box was ticked by mistake.
                     gotId != null -> {

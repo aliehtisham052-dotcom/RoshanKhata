@@ -253,7 +253,7 @@ fun BillsPane(
     // Which bill the supplier's debt sits on, newest first: the one rule of the phone's list, the assistant's card and the bell
     // (BillOwed, D15-03). Arithmetic over the list in hand, no database read.
     val onBill = remember(bills) { com.innovation313.roshankhata.data.BillOwed.onList(bills) }
-    RecordList(word(W.supplier_bills), word(W.bill_ledger_note), bills.isEmpty(), word(W.no_bills), action = word(W.add_bill) to { adding = true }, emptyIcon = "ic_tile_bills", state = readOnce(billsRead),
+    RecordList(word(W.supplier_bills), word(W.bill_ledger_note), bills.isEmpty(), word(W.no_bills), action = word(W.add_bill) to { adding = true }, emptyIcon = "ic_tile_bills", state = readOnce(billsRead), guest = true,
         head = {
             val owed = bills.distinctBy { it.partyId }.sumOf { (-it.supplierBalance).coerceAtLeast(0.0) }
             if (bills.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -513,7 +513,7 @@ fun ProductsPane(
     Column(Modifier.fillMaxSize()) {
         // An empty book says how products come; a search with nothing found says so (25 Oct 2026, the audit: the
         // two were the other way round, and the phone's words pointed "below" at nothing on the computer).
-        RecordList(word(W.tile_products), word(W.products_subtitle), products.isEmpty(), word(W.no_products_pc), emptyIcon = "ic_tile_products", state = readOnce(productsRead),
+        RecordList(word(W.tile_products), word(W.products_subtitle), products.isEmpty(), word(W.no_products_pc), emptyIcon = "ic_tile_products", state = readOnce(productsRead), guest = true,
             head = {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     FluentField(query, { query = it }, Modifier.weight(1f), placeholder = word(W.tile_products), leadingIcon = "ic_search")
@@ -862,7 +862,7 @@ fun InvoicesPane(
         if (!docsRead) LoadBox(LoadState.Reading, onRetry = {}) { }
         else if (invoices.isEmpty() && kind == null && open == null) {
             // The head's Add is the one way in (it was offered twice).
-            EmptyState("ic_tile_invoice", word(W.no_invoices), null, Modifier.weight(1f))
+            EmptyState("ic_tile_invoice", word(W.no_invoices), null, Modifier.weight(1f), guest = true)
             return@FluentPage
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -1125,6 +1125,10 @@ private fun RecordList(
     /** Not read yet, or not readable (RK-259); null for a list the book hands over by itself. The empty words are for a list that was read. */
     state: LoadState<*>? = null,
     onRetry: () -> Unit = {},
+    /** Hudhud welcomes the owner to it while it is empty ([EmptyState]). */
+    guest: Boolean = false,
+    /** Under the list, while it has rows. */
+    foot: (@Composable () -> Unit)? = null,
     head: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null,
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
@@ -1134,11 +1138,14 @@ private fun RecordList(
         head?.invoke(this)
         if (state != null && state !is LoadState.Ready) LoadBox(state, onRetry) { }
         else if (empty) {
-            EmptyState(emptyIcon, emptyText, null, Modifier.weight(1f)) {
+            EmptyState(emptyIcon, emptyText, null, Modifier.weight(1f), guest = guest) {
                 action?.let { (label, go) -> FluentButton(label, go, kind = ButtonKind.ACCENT, icon = "ic_add_plain") }
             }
-        } else ListCard(Modifier.weight(1f)) {
-            ListBox(modifier = Modifier.weight(1f).fillMaxWidth(), content = rows)
+        } else {
+            ListCard(Modifier.weight(1f)) {
+                ListBox(modifier = Modifier.weight(1f).fillMaxWidth(), content = rows)
+            }
+            foot?.invoke()
         }
     }
 }
@@ -1201,6 +1208,7 @@ fun ExpiryPane(dao: KhataDao, onLedgerChanged: () -> Unit = {}) {
     // (25 Oct 2026, the audit: the empty state never showed, and the trace sat in the list as a card in a card).
     RecordList(word(W.expiring_stock), word(W.expiring_subtitle), batches.isEmpty(), word(W.no_expiring), emptyIcon = "ic_tile_expiring",
         state = state, onRetry = { state = LoadState.Reading; tick++ },
+        foot = { HudhudGuest(com.innovation313.roshankhata.data.HudhudMoments.Place.DUE, line = word(W.hud_desk_due)) },
         head = { BatchTraceCard(dao) { buyersOf = it }; SaidLine(told?.first, bad = told?.second == true) { told = null } }) {
         items(batches, key = { it.itemId }) { b ->
             ButtonBand(Modifier.fillMaxWidth().press { buyersOf = b.itemId }.padding(horizontal = 16.dp, vertical = 12.dp), gap = 0.dp, start = {

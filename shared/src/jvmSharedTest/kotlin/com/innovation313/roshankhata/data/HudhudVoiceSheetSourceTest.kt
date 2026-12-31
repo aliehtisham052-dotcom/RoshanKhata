@@ -275,12 +275,12 @@ class HudhudVoiceSheetSourceTest {
         assertTrue(answer.indexOf("puppet.think(HudhudActing.Thought.ANY)") in 0 until answer.indexOf("puppet.think(HudhudActChoice.thought(ask))"))
         assertTrue("before the book is read", answer.indexOf("puppet.think(HudhudActChoice.thought(ask))") < answer.indexOf("HudhudBook.answerCard("))
         assertTrue(answer.contains("asked = result.ask"))
-        // Outside the answer only what is not about a figure: a finger on him (one, two or three taps, or held), and a thing that did not work.
+        // Outside the answer only what is not about a figure: a finger on him (one tap flies him across or about, two tickle him, three make him dance), and a thing that did not work.
         assertEquals(6, Regex("puppet\\.play\\(").findAll(sheet).count())
     }
 
     @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {
-        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("read(assets, p, low)"))
+        assertTrue(puppet.substringAfter("worker.execute {").substringBefore("main.post").contains("read(pack, it, low)"))
         assertTrue(puppet.contains("catch (e: OutOfMemoryError)"))
         val moves = puppet.substringAfter("private fun moves(): Boolean =").substringBefore("\n")
         for (w in listOf("isAttachedToWindow", "isShown", "windowVisibility == VISIBLE", "Motion.enabled(context)")) assertTrue(w, moves.contains(w))
@@ -297,7 +297,7 @@ class HudhudVoiceSheetSourceTest {
         for (d in res.listFiles().orEmpty()) for (f in d.list().orEmpty()) assertFalse("${d.name}/$f", f.startsWith("hudhud_") && f.endsWith(".webp") && f != "hudhud_face.webp")
         assertFalse(listOf("../desktop/src/main/resources/bird", "desktop/src/main/resources/bird").map(::File).any { it.isDirectory })
         val desk = listOf("../desktop/build.gradle.kts", "desktop/build.gradle.kts").map(::File).first { it.isFile }.readText()
-        assertTrue(desk.contains("bird/*.webp"))
+        assertTrue(desk.contains("bird.pack") && !desk.contains("bird/*.webp"))
     }
 
     @Test fun `nothing waits for a call that does not sound`() {

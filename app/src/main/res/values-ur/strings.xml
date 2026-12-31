@@ -5842,6 +5842,11 @@
     <string name="hudhud_faith_mode_tab">ٹیب دکھائیں</string>
     <string name="hudhud_faith_mode_full">پورا</string>
     <string name="hudhud_faith_choose">دین کا سوال پوچھیں تو جواب ہمیشہ ملتا ہے۔ یہاں چنیں کہ پوچھے بغیر کیا نظر آئے۔</string>
+    <string name="hud_desk_morning">خوش آمدید! آپ کا دن اچھا گزرے۔</string>
+    <string name="hud_desk_due">کسی چیز کی تاریخ قریب ہے۔ آج ایک نظر دیکھ لیں۔</string>
+    <string name="hud_desk_cleared">یہ حساب برابر ہو گیا۔ بہت خوب!</string>
+    <string name="hud_desk_less">ہدہد کم دکھائیں</string>
+    <string name="hud_desk_less_note">پھر وہ صرف وہیں آئے گا جہاں مدد کرے: خالی فہرست، وہ گاہک جس کا آپ نے پوچھا، اور مدد کا صفحہ۔</string>
     <string name="hudhud_faith_quiet_line">ذاتی ٹیب نظر نہیں آتا۔</string>
     <string name="hudhud_faith_tab_line">ذاتی ٹیب نظر آتا ہے۔</string>
     <string name="hudhud_faith_full_line">ذاتی ٹیب نظر آتا ہے، اور ہُدہُد دینی الفاظ کے ساتھ بات کرتا ہے۔</string>
@@ -6149,4 +6154,8 @@
     <string name="audit_job_saved">جاب کارڈ محفوظ ہوا</string>
     <string name="audit_job_state">جاب کارڈ آگے بڑھا</string>
     <string name="audit_job_deleted">جاب کارڈ ہٹایا گیا</string>
+    <string name="hudhud_less_title">ہُدہُد کو کم دکھائیں</string>
+    <string name="hudhud_less_help">ہُدہُد صرف خالی فہرست اور مدد پر آتا ہے، یا کوئی قطار دکھانے کے لیے۔ سلام، یاد دہانی اور شاباشی پر نہیں آتا۔ صرف اس فون پر۔</string>
+    <string name="hudhud_guest_cheque">آج ایک چیک دیکھ لیں۔</string>
+    <string name="hudhud_guest_expiry">کچھ مال کی ایکسپائری دیکھ لیں۔</string>
 </resources>

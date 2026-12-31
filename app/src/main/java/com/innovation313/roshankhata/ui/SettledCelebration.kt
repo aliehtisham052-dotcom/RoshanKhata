@@ -7,8 +7,10 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Animatable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -20,6 +22,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.BusinessProfile
+import com.innovation313.roshankhata.data.HudhudMoments
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +43,8 @@ object SettledCelebration {
 
     private const val FULL_TIMES = 5
 
-    fun show(activity: Activity, partyName: String) {
+    /** [nought]: the balance is exactly nothing now, not paid past it; Hudhud is glad beside the tick (HudhudMoments.cleared). */
+    fun show(activity: Activity, partyName: String, nought: Boolean = false) {
         val title = activity.getString(R.string.settled_title, Format.isolate(partyName))
         Motion.confirm(activity.findViewById(android.R.id.content))
 
@@ -63,6 +67,14 @@ object SettledCelebration {
             .setNegativeButton(R.string.ok, null)
             .setPositiveButton(R.string.settled_send_card) { _, _ -> shareCard(activity, partyName) }
             .show()
+        if (nought) {
+            // At the end of the tick's own line, where nothing is written; the card that is sent has no bird.
+            val side = (HudhudGuest.SMALL_DP * activity.resources.displayMetrics.density).toInt()
+            HudhudGuest.stand(
+                activity, view.findViewById(R.id.settledTop), HudhudMoments.Place.CLEARED,
+                FrameLayout.LayoutParams(side, side, Gravity.END or Gravity.CENTER_VERTICAL)
+            )
+        }
     }
 
     private fun fill(context: Context, view: View, partyName: String) {

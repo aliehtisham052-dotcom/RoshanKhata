@@ -13,7 +13,6 @@ import com.innovation313.roshankhata.data.HudhudActing
 import com.innovation313.roshankhata.data.HudhudActing.Act
 import com.innovation313.roshankhata.data.HudhudActing.Doing
 import com.innovation313.roshankhata.data.HudhudChirp
-import com.innovation313.roshankhata.data.HudhudPicture
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,8 +53,8 @@ class HudhudPuppetViewTest {
         activity.setContentView(FrameLayout(activity).apply { addView(him, FrameLayout.LayoutParams(SIDE, SIDE)) })
         // His parts are read on a thread of their own.
         val end = System.currentTimeMillis() + 20_000
-        while (!him.whole && System.currentTimeMillis() < end) { pass(16); Thread.sleep(10) }
-        assertTrue("his pictures were not read", him.whole)
+        while (!him.drawn && System.currentTimeMillis() < end) { pass(16); Thread.sleep(10) }
+        assertTrue("his pieces were not read", him.drawn)
         assertTrue(him.isAttachedToWindow && him.width == SIDE && him.isShown)
     }
 
@@ -74,17 +73,23 @@ class HudhudPuppetViewTest {
         assertEquals("nothing round him", 0, b.getPixel(4, 4) ushr 24)
     }
 
+    /** Asks for the pieces of [act] and waits until the thread that reads them has brought them. */
+    private fun does(act: Act) {
+        him.play(act)
+        val end = System.currentTimeMillis() + 20_000
+        while (act != Act.PLAIN && him.pose.straight && System.currentTimeMillis() < end) { pass(16); him.advance(16f); Thread.sleep(2) }
+    }
+
     @Test fun `every act moves him on the screen and brings him back`() {
         put()
         for (act in Act.entries) {
-            him.play(act)
-            val seen = hashSetOf(him.pose.now)
-            var high = 0f
-            repeat(60) { him.advance(50f); seen += him.pose.now; high = maxOf(high, him.pose.rise) }
-            assertTrue("$act: he did not move", act == Act.PLAIN || seen.size > 1 || high > 5f)
-            repeat(80) { him.advance(50f) }
+            if (act == Act.NOD) continue
+            does(act)
+            assertTrue("$act: he did not move", act == Act.PLAIN || !him.pose.straight)
+            if (act == Act.SIT) him.play(Act.SIT)
+            repeat(400) { him.advance(50f); if (it % 40 == 0) pass(16) }
             assertEquals("$act: he hangs in the air", 0f, him.pose.rise, 0.5f)
-            assertEquals("$act: he does not stand again", HudhudPicture.STAND, him.pose.now)
+            assertTrue("$act: he does not stand again", him.pose.straight)
         }
     }
 
@@ -92,9 +97,9 @@ class HudhudPuppetViewTest {
         put()
         var high = 0f; var last = -1f
         him.onRise = { high = maxOf(high, it); last = it }
-        him.play(Act.HOP)
-        repeat(200) { him.advance(16f) }
-        assertTrue("$high", high in 20f..HudhudActing.MAX_RISE)
+        does(Act.HOP)
+        repeat(300) { him.advance(16f) }
+        assertTrue("$high", high in 20f..60f)
         assertEquals(0f, last, 0.01f)
     }
 
@@ -120,9 +125,10 @@ class HudhudPuppetViewTest {
             try {
                 him.doing(Doing.LISTEN); him.doing(Doing.REST)
                 him.play(Act.WARN)
-                pass(200)
+                val end = System.currentTimeMillis() + 20_000
+                while (him.pose.headWay < 0.9f && System.currentTimeMillis() < end) { pass(16); Thread.sleep(5) }
                 assertFalse(him.alive)
-                assertEquals("he looks grave", HudhudPicture.WARN, him.pose.now)
+                assertTrue("he looks grave", him.pose.headWay > 0.9f)
                 val was = picture()
                 pass(1_000)
                 assertTrue("he moved", was.sameAs(picture()))

@@ -145,7 +145,7 @@ class SnapshotsActivity : BaseActivity() {
                 // that no longer exists on disk. Nothing is repaired in
                 // place; the whole task restarts against the file that is
                 // there now.
-                shown.finish(getString(R.string.snapshot_restored_title), getString(R.string.snapshot_restored_body), getString(R.string.ok)) {
+                shown.finish(getString(R.string.snapshot_restored_title), getString(R.string.snapshot_restored_body), getString(R.string.ok), glad = true) {
                     Snapshots.runSeen()
                     startActivity(
                         Intent(this@SnapshotsActivity, KhataActivity::class.java)

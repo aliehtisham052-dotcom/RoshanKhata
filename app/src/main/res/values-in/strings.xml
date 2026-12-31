@@ -5805,6 +5805,11 @@
     <string name="hudhud_faith_mode_tab">Tampilkan tab</string>
     <string name="hudhud_faith_mode_full">Lengkap</string>
     <string name="hudhud_faith_choose">Pertanyaan agama selalu dijawab. Di sini Anda memilih apa yang tampil tanpa ditanya.</string>
+    <string name="hud_desk_morning">Selamat datang! Semoga hari Anda lancar.</string>
+    <string name="hud_desk_due">Ada yang sudah dekat tanggalnya. Mohon dilihat hari ini.</string>
+    <string name="hud_desk_cleared">Akun ini sudah lunas. Bagus!</string>
+    <string name="hud_desk_less">Tampilkan Hudhud lebih jarang</string>
+    <string name="hud_desk_less_note">Ia hanya datang saat membantu: daftar kosong, pelanggan yang Anda tanyakan kepadanya, dan halaman Bantuan.</string>
     <string name="hudhud_faith_quiet_line">Tab Pribadi tidak ditampilkan.</string>
     <string name="hudhud_faith_tab_line">Tab Pribadi ditampilkan.</string>
     <string name="hudhud_faith_full_line">Tab Pribadi ditampilkan, dan Hudhud berbicara dengan ungkapan agama.</string>
@@ -6112,4 +6117,8 @@
     <string name="audit_job_saved">Kartu servis disimpan</string>
     <string name="audit_job_state">Kartu servis berlanjut</string>
     <string name="audit_job_deleted">Kartu servis dihapus</string>
+    <string name="hudhud_less_title">Tampilkan Hudhud lebih sedikit</string>
+    <string name="hudhud_less_help">Hudhud hanya datang di daftar kosong dan Bantuan, atau untuk menunjukkan satu baris. Ia tidak datang untuk salam, pengingat, dan anggukan. Hanya di ponsel ini.</string>
+    <string name="hudhud_guest_cheque">Ada cek yang perlu dilihat hari ini.</string>
+    <string name="hudhud_guest_expiry">Periksa tanggal kedaluwarsa beberapa barang.</string>
 </resources>
