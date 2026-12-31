@@ -92,4 +92,13 @@ class HudhudTapStopsSourceTest {
         assertEquals(0f, end.lift, 0.01f)
         assertEquals("landed, he faces as he stands", 1, end.heading)
     }
+
+    /** His coming as the sheet opens (31 Dec 2026): from beside and over the page down to his feet, never past them and never up again. */
+    @Test fun `he comes down in one easy line and lands on his place`() {
+        val steps = (0..100).map { HudhudFlight.arrive(it / 100f, -400f, 300f) }
+        assertEquals(-400f, steps.first().x, 0.01f); assertEquals(300f, steps.first().lift, 0.01f)
+        assertEquals(0f, steps.last().x, 0.01f); assertEquals(0f, steps.last().lift, 0.01f)
+        for ((a, b) in steps.zipWithNext()) { assertTrue(b.x >= a.x && b.x <= 0f); assertTrue(b.lift <= a.lift && b.lift >= 0f); assertEquals(1, b.heading) }
+        assertTrue("no jump", steps.zipWithNext().all { (a, b) -> b.x - a.x < 8f && a.lift - b.lift < 10f })
+    }
 }
