@@ -47,7 +47,8 @@ class HudhudGuestSourceTest {
         assertTrue("HudhudMoments.cleared(" in code("PartyDetailActivity.kt").substringAfter("SettledCelebration.show("))
         assertTrue("if (nought)" in body("ui/SettledCelebration.kt", "show"))
         assertFalse("the card that is sent has no bird", "HudhudGuest" in body("ui/SettledCelebration.kt", "shareCard"))
-        assertTrue("if (guideParty > 0L && bookLoaded) guideTo(rv, sorted)" in code("KhataActivity.kt"))
+        val guide = body("KhataActivity.kt", "guideToParty")
+        assertTrue("if (id <= 0L || !bookLoaded" in guide && "guideTo(rv, shownParties)" in guide)
     }
 
     @Test fun `a restore that failed has no nod`() {

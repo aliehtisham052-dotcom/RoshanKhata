@@ -39,7 +39,7 @@ class HudhudSettingsRulesTest {
 
     @Test fun `bringing the original voice back touches the voice and nothing else he was told`() {
         for (k in listOf("voice_style", "voice_pace", "bird_calls", "voice_name_ur", "name_way_en", "pron_way_ALHAMDULILLAH_ur")) assertTrue(k, HudhudSettingsRules.isVoice(k))
-        for (k in listOf("call_me", "faith_mode", "faith_offer_told", "listen_mode", "listen_local_only", "mic_denied", "hello_day", "privacy_told")) {
+        for (k in listOf("call_me", "faith_mode", "faith_offer_told", "listen_mode", "listen_local_only", "mic_denied", "hello_day", "privacy_told", "guest_less", "guest_day_MORNING")) {
             assertFalse(k, HudhudSettingsRules.isVoice(k))
         }
         // The names are the ones HudhudPrefs really keeps, every one of them on one side or the other.
@@ -48,7 +48,8 @@ class HudhudSettingsRulesTest {
         val keys = Regex("private const val KEY_\\w+ = \"(\\w+)\"").findAll(prefs).map { it.groupValues[1] }.toSet()
         assertEquals(setOf("voice_style", "voice_pace", "bird_calls", "voice_name_", "name_way_", "pron_way_"), keys.filter { HudhudSettingsRules.isVoice(it) }.toSet())
         // 12 since 66ed8ab14: "listen_local_only" moved to ListenChoiceStore, its only reader.
-        assertEquals("a new key: say whether it is his voice", 12, keys.size)
+        // 14 since 31 Dec 2026: "guest_less" and "guest_day_" (how often he comes on the other screens) are not his voice.
+        assertEquals("a new key: say whether it is his voice", 14, keys.size)
     }
 
     @Test fun `the pack is offered where the phone can have it, and not twice while it downloads`() {

@@ -77,7 +77,11 @@ class HudhudPuppetViewTest {
     private fun does(act: Act) {
         him.play(act)
         val end = System.currentTimeMillis() + 20_000
-        while (act != Act.PLAIN && him.pose.straight && System.currentTimeMillis() < end) { pass(16); him.advance(16f); Thread.sleep(2) }
+        while (act != Act.PLAIN && him.pose.straight && System.currentTimeMillis() < end) {
+            pass(16); him.advance(16f); Thread.sleep(10)
+            // The test's clock runs ahead of the thread that reads: he may have let the act be before its pieces came (BC-3922). Asked once more.
+            if (him.going.isEmpty() && act != Act.SIT) him.play(act)
+        }
     }
 
     @Test fun `every act moves him on the screen and brings him back`() {

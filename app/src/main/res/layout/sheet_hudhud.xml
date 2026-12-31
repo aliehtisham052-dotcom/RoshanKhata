@@ -54,6 +54,7 @@
 
         <!-- As wide as the second button at the other end, so the word stands in the middle of the page. -->
         <Space
+            android:id="@+id/hudEven"
             android:layout_width="48dp"
             android:layout_height="1dp" />
 

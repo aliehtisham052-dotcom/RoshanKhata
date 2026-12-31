@@ -21,6 +21,12 @@ class HudhudFeetTest {
         assertTrue("the ground's middle is under him", feet.minOf { it.left } < 256f && feet.maxOf { it.right } > 256f)
     }
 
+    /** BC-3923: what keeps his name in the middle gives way to the name at a very large text. */
+    @Test fun `his name has its room before the balance of the row`() {
+        assertTrue(read("res/layout/sheet_hudhud.xml").substringAfter("<Space").substringBefore("/>").contains("hudEven"))
+        assertTrue(read("java/com/innovation313/roshankhata/ui/HudhudSheet.kt").contains("fontScale >= HudhudSheetSize.LARGE) view.findViewById<View>(R.id.hudEven).visibility = View.GONE"))
+    }
+
     @Test fun `his ground is inside his place at every size`() {
         for (bird in listOf(66, 80, 100, 116, 180, 240, 300, 360)) {
             val fit = HudhudFeet.Fit(bird.toFloat(), bird.toFloat())

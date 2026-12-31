@@ -42,6 +42,9 @@ object HudhudSheetSize {
     /** Of his square, in hundredths: from its foot to over his crest as he stands (50 of 512 are empty over it). */
     private const val CREST = 92
 
+    /** From this text size on, words have the room before balance has. */
+    const val LARGE = 1.6f
+
     /** Large words of what he does ("Tayyar ho raha hoon…") take a second line. */
     fun stateLines(scale: Float): Int = if (scale > 1.35f) 2 else 1
 

@@ -587,6 +587,8 @@ object HudhudSheet {
             keyboardWatch = watch
             view.background = scene
             ground.him = puppet
+            // At a very large text his name needs the room that only keeps it in the middle.
+            if (ctx.resources.configuration.fontScale >= HudhudSheetSize.LARGE) view.findViewById<View>(R.id.hudEven).visibility = View.GONE
             ground.page = scene
             ground.onLight = { l -> wave.at(l.time, l.volume); if (liveOn && l.loops) tvLooks.at(l.time) }
             puppet.onPose = { ground.shade(); if (arriving && greets) view.post(arriveNow) }
