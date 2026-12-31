@@ -38,13 +38,10 @@ import org.jetbrains.skia.Point
 import org.jetbrains.skia.Shader
 
 /**
- * Hudhud on the computer's panel (24 Dec 2026): the phone's own pictures and the phone's own acting ([HudhudActing], [HudhudActChoice], [HudhudFigure]), smaller and
- * without a voice. He thinks while the book is read, then does what belongs to the answer; the answer never waits for him. No perch and no flight about the panel: those are the phone's.
- * A click, two, three or a held button get the phone's acts (25 Dec 2026).
+ * Hudhud on the computer (24 Dec 2026): the phone's own pictures and the phone's own acting ([HudhudActing], [HudhudActChoice], [HudhudFigure]),
+ * without a voice. His panel, with the light behind him and his shadow, is HudhudStage.kt's.
  */
 object HudhudDesk {
-    const val SIZE_DP = 84
-
     /** The corners of the mesh, made up to whole threes: the canvas takes no other number. */
     private const val POINTS = (HudhudFigure.CORNERS + 2) / 3 * 3
 
@@ -66,6 +63,17 @@ object HudhudDesk {
 
     /** Read before he needs them, off the screen's thread. */
     fun prepare() { for (n in HudhudFigure.FIRST) look(n) }
+
+    /** His pictures drawn once out of sight, so the first shadow made on the window's own thread waits for none to be unpacked. */
+    fun warm() {
+        val pack = pack ?: return
+        val small = org.jetbrains.skia.Surface.makeRasterN32Premul(WARM, WARM)
+        small.canvas.scale(WARM / HudhudFigure.SIDE.toFloat(), WARM / HudhudFigure.SIDE.toFloat())
+        draw(small.canvas, HudhudFigure.Pose(), HudhudFigure(pack))
+        small.close()
+    }
+
+    private const val WARM = com.innovation313.roshankhata.data.HudhudScene.SHADE
 
     /** What he does with [card], the answer to [ask]; the phone's rule. */
     fun act(ask: Hudhud.Ask?, card: AnswerCard): HudhudActing.Act =
@@ -135,56 +143,6 @@ fun HudhudFigureView(act: HudhudActing.Act, sizeDp: Int, serial: Int, modifier: 
     }
     val tap by rememberUpdatedState(onTap)
     Canvas(modifier.size(sizeDp.dp).pointerInput(Unit) { detectTapGestures(onTap = { tap() }) }) {
-        if (drawn < 0) return@Canvas
-        val him = figure ?: return@Canvas
-        drawIntoCanvas { c ->
-            val canvas = c.nativeCanvas
-            canvas.save()
-            canvas.scale(size.width / HudhudFigure.SIDE, size.height / HudhudFigure.SIDE)
-            HudhudDesk.draw(canvas, acting.pose, him)
-            canvas.restore()
-        }
-    }
-}
-
-private const val CLICKS_MS = 320L
-
-/** [busy]: a question is being worked out. [card] is the answer on show and [ask] what it answers. He says nothing to a screen reader: the answer does. */
-@Composable
-fun HudhudAvatar(busy: Boolean, card: AnswerCard, ask: Hudhud.Ask?, modifier: Modifier = Modifier) {
-    val acting = remember { HudhudActing(System.nanoTime().toInt() or 1) }
-    var figure by remember { mutableStateOf<HudhudFigure?>(null) }
-    var drawn by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        val pack = withContext(Dispatchers.IO) { HudhudDesk.prepare(); HudhudDesk.pack } ?: return@LaunchedEffect
-        acting.pack = pack
-        figure = HudhudFigure(pack)
-    }
-    // Clicks on him, counted until the mouse rests; [touch] is what the last count asked for, [answered] the last one he did.
-    var clicks by remember { mutableIntStateOf(0) }
-    var touch by remember { mutableStateOf<Pair<Int, HudhudActing.Act>?>(null) }
-    var answered by remember { mutableIntStateOf(0) }
-    var serial by remember { mutableIntStateOf(0) }
-    LaunchedEffect(clicks) {
-        if (clicks == 0) return@LaunchedEffect
-        delay(CLICKS_MS)
-        touch = ++serial to when (clicks) { 1 -> HudhudActing.Act.HOP; 2 -> HudhudActing.Act.TICKLE; else -> HudhudActing.Act.DANCE }
-        clicks = 0
-    }
-    LaunchedEffect(figure, busy, card, touch) {
-        if (figure == null) return@LaunchedEffect
-        val asked = touch
-        if (busy) acting.doing(HudhudActing.Doing.THINK)
-        else {
-            acting.doing(HudhudActing.Doing.REST)
-            if (asked != null && asked.first != answered) { answered = asked.first; acting.play(asked.second) } else acting.play(HudhudDesk.act(ask, card))
-        }
-        goOn(acting) { drawn++ }
-    }
-    Canvas(modifier.size(HudhudDesk.SIZE_DP.dp).pointerInput(busy) {
-        // the phone's finger rules, without the flight about the screen
-        detectTapGestures(onTap = { if (!busy) clicks++ }, onLongPress = { if (!busy) { clicks = 0; touch = ++serial to HudhudActing.Act.GREET } })
-    }) {
         if (drawn < 0) return@Canvas
         val him = figure ?: return@Canvas
         drawIntoCanvas { c ->

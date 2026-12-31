@@ -60,7 +60,7 @@ object TileIcons {
  * on the phone, which Compose's XML loader does not read): drawn flipped in a
  * right-to-left window (21 Oct 2026), as the phone draws them.
  */
-val MIRRORED_ICONS = setOf("ic_chevron_right", "ic_arrow_forward", "ic_arrow_back", "ic_undo")
+val MIRRORED_ICONS = setOf("ic_chevron_right", "ic_arrow_forward", "ic_arrow_back", "ic_undo", "ic_hudhud_send")
 
 /** Whether [icon] is drawn flipped now: a direction icon in a right-to-left window. */
 @Composable

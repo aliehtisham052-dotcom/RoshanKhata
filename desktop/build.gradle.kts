@@ -143,6 +143,8 @@ val syncTileIcons by tasks.registering(Sync::class) {
             "drawable/ic_camera.xml", "drawable/ic_note_small.xml",
             // 8 Nov 2026 (the owner's test): the Calculator's Copy and Add to a khata wear their own glyphs.
             "drawable/ic_copy.xml", "drawable/ic_khata_add.xml",
+            // Hudhud's panel (31 Dec 2026): Send on its round button, and the way back from his settings.
+            "drawable/ic_hudhud_send.xml", "drawable/ic_arrow_back.xml",
             // The shop-type picker's twenty-five trade icons (TradeKit).
             "drawable/ic_trade_*.xml"
         )
