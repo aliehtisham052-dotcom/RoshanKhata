@@ -123,7 +123,7 @@ object HudhudSheetSize {
         }
     }
 
-    private val BIRDS = listOf(360, 340, 320, 300, 270, 240, 210, 180, 150, 130, 100)
+    private val BIRDS = listOf(360, 340, 320, 300, 270, 240, 225, 210, 195, 180, 165, 150, 140, 130, 120, 110, 100)
     private const val KEYBOARD_BIRD_DP = 130
     /** Between the card and his crest. */
     private const val CLEAR_DP = 12f

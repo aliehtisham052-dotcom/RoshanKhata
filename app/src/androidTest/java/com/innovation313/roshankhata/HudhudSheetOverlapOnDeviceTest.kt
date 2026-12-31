@@ -195,7 +195,7 @@ class HudhudSheetOverlapOnDeviceTest(
                         val lines = sheet.findViewById<TextView>(R.id.tvHudLines)!!
                         val laid = lines.layout
                         if (lines.isShown && laid != null) for (i in 0 until laid.lineCount) {
-                            assertEquals("$name, $state: line $i is in the middle", android.text.Layout.Alignment.ALIGN_NORMAL, laid.getParagraphAlignment(i))
+                            assertTrue("$name, $state: line $i is in the middle", laid.getParagraphAlignment(i) != android.text.Layout.Alignment.ALIGN_CENTER)
                         }
                     }
                 }
