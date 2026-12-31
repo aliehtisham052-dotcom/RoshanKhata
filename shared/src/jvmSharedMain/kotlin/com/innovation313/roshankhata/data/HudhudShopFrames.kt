@@ -90,6 +90,8 @@ internal object HudhudShopFrames {
             on -> before?.let { measureOf(unwrap(it)) }
             else -> null
         } ?: return null
+        // "Aaj kya kya bika" (BC-3944): which goods went, never how much money.
+        if (m == M.SALES && w.zipWithNext().any { (x, y) -> x in WHAT && y in WHAT }) return null
         val money = said1.isEmpty() && came != went
         val spans = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(said))
         val dated = VoiceQuestion.datedOf(said)

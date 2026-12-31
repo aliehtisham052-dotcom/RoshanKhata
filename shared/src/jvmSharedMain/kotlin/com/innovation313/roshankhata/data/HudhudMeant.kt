@@ -204,7 +204,7 @@ internal object HudhudMeant {
         if (s.on(DATE) && s.on(DATE_END) && s.only(DATE, DATE_END, THING, WHICH, WHOSE, SA, WALA)) return expiring
         val which = s.on(WHICH)
         if (which && (s.on(FIRST) || s.on(SOON)) && s.on(SELL_OFF) && s.only(FIRST, SOON, SELL_OFF, THING, WHICH, SA, SHOULD)) return expiring
-        if (s.on(OLD) && (which || s.on(SHOW)) && s.only(OLD, THING, WHICH, SA, SHOW, LEFT)) return expiring
+        if (s.on(OLD) && (which || s.on(SHOW)) && s.only(OLD, THING, WHICH, SA, SHOW, LEFT, HAPPENS)) return expiring
         return null
     }
 
@@ -219,7 +219,6 @@ internal object HudhudMeant {
         s.on(CAME_BACK) && s.on(HOW) && s.on(TO_WRITE) && s.only(CAME_BACK, HOW, TO_WRITE, THING) -> help("intro_counter")
         s.on(BILL) && s.on(HOW) && s.on(LOOK) && s.only(BILL, HOW, LOOK, OLD, AGAIN) -> help("intro_documents")
         s.before == null && s.pair(THIS, PEOPLE) && s.on(BILL) && s.only(THIS, PEOPLE, BILL, SHOW) -> help("intro_documents")
-        s.on(BILL) && s.on(WHEN) && s.on(TO_GIVE) && s.only(BILL, WHEN, TO_GIVE, UTILITY) -> Hudhud.Ask.Status(Hudhud.StatusOf.BILLS)
         s.on(OFFER) && s.on(PICTURE_OF) && s.on(MAKE) && s.only(OFFER, PICTURE_OF, MAKE, NEW, SHOULD) -> help("screen_posters")
         else -> null
     }
@@ -499,7 +498,6 @@ internal object HudhudMeant {
     private val PUT_RIGHT: Set<String> by lazy { set("theek thik sahi durust ٹھیک صحیح درست ठीक सही") }
     private val CAME_BACK: Set<String> by lazy { set("wapsi return واپسی ریٹرن वापसी रिटर्न") }
     private val BILL: Set<String> by lazy { set("bill bills invoice invoices raseed بل انوائس رسید बिल रसीद") }
-    private val UTILITY: Set<String> by lazy { set("bijli gas pani internet phone kiraya بجلی گیس پانی کرایہ बिजली गैस पानी किराया") }
     private val OFFER: Set<String> by lazy { set("offer scheme sale discount آفر اسکیم ऑफर स्कीम") }
     private val PICTURE_OF: Set<String> by lazy { set("tasveer photo picture poster تصویر پوسٹر तस्वीर पोस्टर") }
     private val MAKE: Set<String> by lazy { set("banao bana banana banani banaun بناؤ بنا بنانا بنانی बनाओ बना बनाना बनानी") }

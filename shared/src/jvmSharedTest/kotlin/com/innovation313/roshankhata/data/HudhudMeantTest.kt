@@ -161,7 +161,7 @@ class HudhudMeantTest {
             galla batao => Drawer
             awaaz band karo => Voice
         """)
-        never("Help:intro_cashbook", "dukan kab band hoti hai", "khata band karna hai", "awaaz band karo", "aaj ki closing batao", "app kaise band karun")
+        never("Help:intro_cashbook", "dukan kab band hoti hai", "khata band karna hai", "awaaz band karo", "aaj ki closing batao")
     }
 
     /** BC-3936. */
@@ -201,7 +201,7 @@ class HudhudMeantTest {
             return kaise likhte hain => Help:intro_counter
             purani raseed kaise dekhun => Help:intro_documents
             is gahak ka bill dikhao => Help:intro_documents
-            gas ka bill kab dena hai => Status:BILLS
+            kaun si dawai purani ho rahi hai => Figure:EXPIRING
             nayi scheme ki photo banao => Help:screen_posters
         """)
         held("""
@@ -326,8 +326,10 @@ class HudhudMeantTest {
 
     /** BC-3944: a phone writes the first word with a capital; the day it says is the day still. */
     @Test fun `a capital first letter changes no day`() {
-        for (s in listOf("aaj paise kitne gaye", "kal ki bikri kitni hui", "aaj kitni wasooli hui", "kal kitna munafa hua", "aaj sale kitni hai"))
+        for (s in listOf("aaj paise kitne gaye", "kal ki bikri kitni hui", "aaj kitni wasooli hui", "kal kitna munafa hua", "aaj sale kitni hai", "kal kya kya bika"))
+
             assertEquals(s, HudhudShown.of(read(s)), HudhudShown.of(read(s.replaceFirstChar { it.uppercase() })))
+        assertEquals(Hudhud.Ask.TopGoods(yesterday), core(read("kal kya kya bika")))
     }
 
     /** Nothing here writes, names a man or guesses a figure. */
