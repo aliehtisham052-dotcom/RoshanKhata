@@ -144,7 +144,7 @@ class HudhudActing(private var seed: Int = 7) {
     fun say(loud: Float) { voice = loud.coerceIn(0f, 1f) }
 
     /** What he is going through now, for a test: the movement's name, or "" while he stands. */
-    internal val track: String get() = if (leaving < 0f && takes.isNotEmpty()) takes[take].track else ""
+    val track: String get() = if (leaving < 0f && takes.isNotEmpty()) takes[take].track else ""
 
     // ------------------------------------------------------------------------------------------- from one movement to another
 
@@ -290,6 +290,8 @@ class HudhudActing(private var seed: Int = 7) {
         const val STILL = -1f
         const val STILL_AFTER_MS = HudhudMotion.STILL_AFTER_MS.toFloat()
         const val MAX_STEP_MS = 100f
+        /** The highest he leaves his ground in a movement of his own, in the drawing's px. */
+        const val MAX_RISE = 60f
         const val BLINK_MS = 190f
         const val GLANCE_MS = 1_500f
         const val PHRASE_GAP_MS = 150f
