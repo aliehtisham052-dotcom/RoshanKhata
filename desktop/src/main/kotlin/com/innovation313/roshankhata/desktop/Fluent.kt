@@ -262,9 +262,12 @@ fun FluentField(
     /** Takes the cursor when the form opens (point 22): see [FocusFirstEmpty]. */
     focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
     /** What is wrong with what was typed (a wrong PIN, a refused figure): red words under a red edge, read out at once. */
-    error: String? = null
+    error: String? = null,
+    /** The round box of Hudhud's panel (31 Dec 2026): 48 dp, round ends, its edge green while it has the cursor (no line along its foot). */
+    round: Boolean = false
 ) {
     val c = LocalRoshanColors.current
+    val shape = if (round) CircleShape else Look.ctl
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     // A page's search box is where Ctrl+F goes ([PageHead.find]); a dialog's is not the page's.
@@ -278,11 +281,12 @@ fun FluentField(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Column(
-            Modifier.fillMaxWidth().clip(Look.ctl).background(if (enabled) Look.control else Look.subtle)
-                .border(if (error != null) 1.5.dp else 1.dp, eased(if (error != null) c.owedToMe else if (focused) Look.accent else Look.edge), Look.ctl)
+            Modifier.fillMaxWidth().clip(shape).background(if (enabled) Look.control else Look.subtle)
+                .border(if (error != null || (round && focused)) 1.5.dp else 1.dp, eased(if (error != null) c.owedToMe else if (focused) Look.accent else Look.edge), shape)
         ) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = if (big) 48.dp else 32.dp).padding(horizontal = 10.dp, vertical = if (singleLine) 0.dp else 6.dp),
+                Modifier.fillMaxWidth().heightIn(min = if (big || round) 48.dp else 32.dp)
+                    .padding(start = if (round) 20.dp else 10.dp, end = if (round) 6.dp else 10.dp).padding(vertical = if (singleLine) 0.dp else 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -318,7 +322,7 @@ fun FluentField(
                 trailing?.invoke()
             }
             // Fluent's focus line: 2 dp of accent along the foot of the box.
-            Box(Modifier.fillMaxWidth().height(2.dp).background(eased(if (focused) Look.accent else Color.Transparent)))
+            if (!round) Box(Modifier.fillMaxWidth().height(2.dp).background(eased(if (focused) Look.accent else Color.Transparent)))
         }
         // While the box holds a sum, its total takes the help line's place (a box whose help is
         // already its figure would otherwise say it twice).

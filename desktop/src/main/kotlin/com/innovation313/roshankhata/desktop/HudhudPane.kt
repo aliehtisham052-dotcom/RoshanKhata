@@ -1,24 +1,39 @@
 package com.innovation313.roshankhata.desktop
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -76,6 +91,7 @@ import com.innovation313.roshankhata.words.desktopWords
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -90,7 +106,9 @@ import com.innovation313.roshankhata.data.HudhudShort
  * Hudhud on the computer (16 Nov 2026, audit T23): the shop's assistant, typed. What a question means is read by the same
  * shared reader as on the phone ([Hudhud.understand]) and answered by the same shared answers ([AnswerBook]) behind the same
  * gate ([AnswerGate] over [Access]: a cashier signed in sees no money figure, as on the phone). Only the panel is the
- * computer's own: a box to type in, the card, its rows and button, and the chips under it.
+ * computer's own (31 Dec 2026, the film the owner approved): one quiet page, the answer's card at the top, he under it on his ground
+ * ([HudhudPage], [HudhudRoom]), the chips under him and a round box to type in. What is not asked every day (his own questions, matters of
+ * faith, the shop's words, less of him) waits behind the settings button.
  *
  * No voice here (decided 16 Nov 2026, the audit's T24: Windows has no free offline voice for Urdu, Sindhi, Farsi or
  * Bengali, and no free offline recogniser for them): the first card says once that the answer is written. A card that asks
@@ -439,7 +457,7 @@ class HudhudDeskEnv(
 }
 
 /**
- * Hudhud's panel: the card, the chips under it, and the box to type in. [onOpen] opens a page, on what the card said when it
+ * Hudhud's panel: the card, he under it, the chips, and the box to type in. [onOpen] opens a page, on what the card said when it
  * said something ([DeskStart]: the sales report's days, the day report's day, a product's buyers), [onParty] a customer's
  * page (with his entry form filled in when the card offers that: [OpenWith.EntryForm]), [onAutomations] the automations' window.
  */
@@ -462,6 +480,10 @@ fun HudhudPanel(
     val scope = rememberCoroutineScope()
     var input by remember { mutableStateOf("") }
     var asked by remember { mutableStateOf<String?>(null) }
+    // The question of the answer on show: it stays over its own answer until the next one is there, or he is seen to be looking.
+    var askedBefore by remember { mutableStateOf<String?>(null) }
+    // His settings, in the panel's own place.
+    var settings by remember { mutableStateOf(false) }
     // The reading on show, so a tap on a which-man row knows its question (the offer to remember the word).
     var shownAsk by remember { mutableStateOf<Hudhud.Ask?>(null) }
     // "'X' taken as NAME" for an answer a shop's word named the man in, and the shop's-words question under the card.
@@ -540,6 +562,7 @@ fun HudhudPanel(
     fun ask(words: String, known: Hudhud.Ask?, tap: Pair<Hudhud.Ask, Long>? = null) {
         if (busy || words.isBlank()) return
         busy = true
+        askedBefore = asked
         asked = words
         takenLine = null
         aliasCard = null
@@ -676,68 +699,201 @@ fun HudhudPanel(
         ask(t, null)
     }
 
-    val title = word(W.hudhud_name)
-    DialogFrame(
-        title,
-        onClose = onClose,
-        footerStart = {
-            FluentField(
-                input, { input = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = word(W.hudhud_ask),
-                singleLine = true,
-                keyboardActions = KeyboardActions(onDone = { send() })
-            )
-        },
-        footer = { FluentButton(word(W.hudhud_send), { send() }, kind = ButtonKind.ACCENT, enabled = !busy && input.isNotBlank()) }
-    ) {
-        HudhudAvatar(busy, card, shownAsk)
-        asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
-        takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
-        // The reply plan's lines (HudhudReply): over and under the card, never inside it.
-        lead?.let { Text(it, color = c.ink, fontSize = 14.sp) }
-        AnswerCardView(card, onOpen, onParty, onAutomations) { a, words, party -> row(a, words, party) }
-        // Straight under the question, before anything else: its answers and "leave it", never a general question among them.
-        if (waiting) {
-            WrapRow(Modifier.fillMaxWidth()) {
-                chips.forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
-                val leave = word(W.cancel)
-                FluentPill(leave, false) { ask(leave, Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)) }
+    // A quick answer takes the place of the one before; only a question that takes its time shows him looking, so nothing flickers.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(busy) {
+        if (busy) delay(LOOKING_AFTER_MS)
+        slow = busy
+    }
+    val looking = busy && slow
+    val question = if (busy && !slow) askedBefore else asked
+    // On a counter a cashier needs a manager's or the owner's PIN, as for the phone's Hudhud settings (22 Dec 2026).
+    val pickFaith: (FaithMode) -> Unit = { mode ->
+        Gates.need(Access.Permission.HUDHUD) { env.setFaithMode(mode); faith = mode; if (!mode.showsPersonal) personal = false }
+    }
+    // His own questions are open only when they were asked for, and only where the owner keeps them (31 Dec 2026).
+    val his = personal && faith.showsPersonal
+    val shownChips = if (his) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else if (waiting) emptyList() else chips
+    var allChips by remember(shownChips) { mutableStateOf(false) }
+    val light = rememberHudhudLight()
+    val him = rememberHudhudOnPage(busy, card, shownAsk, light)
+    // A new answer is read from its top.
+    val scroll = rememberScrollState()
+    LaunchedEffect(card, looking) { scroll.scrollTo(0) }
+    // This panel's head is the dialog's one title and ✕, as DialogFrame's is.
+    OwnDialogHead()
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val side = maxOf(24.dp, (maxWidth - HudhudRoom.WIDEST_DP.dp) / 2)
+        val stand = HudhudRoom.chipsStand(maxHeight.value, LocalDensity.current.fontScale)
+        val chipRow: @Composable () -> Unit = {
+            HudhudChips(shownChips, his, question == null, allChips, { allChips = true }, { personal = it }) { a, label -> ask(label, a) }
+        }
+        if (settings) Column(Modifier.fillMaxSize().background(Look.layer)) {
+            PanelHead(word(W.hudhud_settings), onBack = { settings = false }, onSettings = null, onClose = onClose)
+            ScrollBox(Modifier.weight(1f).fillMaxWidth(), padding = PaddingValues(start = side, end = side, top = 12.dp, bottom = 20.dp), spacing = 14) {
+                if (faith.showsPersonal) FluentButton(word(W.hudhud_about), { personal = true; settings = false }, icon = "ic_ask_chat")
+                FaithChoice(faith, pickFaith)
+                // The shop's words (P155-4): the owner's own list.
+                if (aliases != null && DeskAliases.mayTeach()) AliasListSection(aliases, env.words, names, products, staff)
+                LessOfHim { less -> Gates.need(Access.Permission.HUDHUD) { DeskGuests.showLess(less) } }
             }
-        }
-        tail?.let { Text(it, color = c.textMuted, fontSize = 13.sp) }
-        aliasCard?.let { q ->
-            AliasAskRow(HudhudAliasRead.text(env.words, q, Format::isolate), aliasReply, aliasBusy, { aliasYes(q) }, { aliasNo(q) })
-        }
-        if (offering) {
-            Text(word(W.hudhud_faith_offer_pc), color = c.textMuted, fontSize = 13.sp)
-            FluentButton(word(W.hudhud_faith_offer_yes), {
-                Gates.need(Access.Permission.HUDHUD) {
-                    env.setFaithMode(FaithMode.REVEALED)
-                    faith = FaithMode.REVEALED
-                    personal = true
-                    offering = false
+        } else HudhudPage(
+            him, light, busy,
+            head = { PanelHead(word(W.hudhud_name), onBack = null, onSettings = { settings = true }, onClose = onClose) },
+            words = {
+                ScrollBox(Modifier.fillMaxWidth(), state = scroll, padding = PaddingValues(start = side, end = side, top = 8.dp, bottom = 14.dp), spacing = 10) {
+                    if (looking) {
+                        Text(question.orEmpty(), Modifier.fillMaxWidth(), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        Text(word(W.hudhud_thinking), Modifier.fillMaxWidth(), color = Look.warn, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        return@ScrollBox
+                    }
+                    question?.let {
+                        Text(word(W.hudhud_you_asked, Format.isolate(it)), Modifier.fillMaxWidth(), color = c.inkSoft, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    }
+                    takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
+                    // The reply plan's lines (HudhudReply): over and under the card, never inside it.
+                    lead?.let { Text(it, color = c.ink, fontSize = 14.sp) }
+                    if (saidPlainly(card)) GreetingWords(card)
+                    else AnswerCardView(card, onOpen, onParty, onAutomations) { a, words, party -> row(a, words, party) }
+                    // Straight under the question, before anything else: its answers and "leave it", never a general question among them.
+                    if (waiting) {
+                        WrapRow(Modifier.fillMaxWidth(), lineGap = 8.dp) {
+                            chips.forEach { (a, label) -> HudhudChip(label) { ask(label, a) } }
+                            val leave = word(W.cancel)
+                            HudhudChip(leave) { ask(leave, Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)) }
+                        }
+                    }
+                    tail?.let { Text(it, color = c.textMuted, fontSize = 13.sp) }
+                    aliasCard?.let { q ->
+                        AliasAskRow(HudhudAliasRead.text(env.words, q, Format::isolate), aliasReply, aliasBusy, { aliasYes(q) }, { aliasNo(q) })
+                    }
+                    if (offering) {
+                        Text(word(W.hudhud_faith_offer_pc), color = c.textMuted, fontSize = 13.sp)
+                        FluentButton(word(W.hudhud_faith_offer_yes), {
+                            Gates.need(Access.Permission.HUDHUD) {
+                                env.setFaithMode(FaithMode.REVEALED)
+                                faith = FaithMode.REVEALED
+                                personal = true
+                                offering = false
+                            }
+                        }, kind = ButtonKind.SUBTLE)
+                        // The offer names this choice as the one below it; at any other time it is in his settings.
+                        FaithChoice(faith, pickFaith)
+                    }
+                    if (!stand) chipRow()
                 }
-            }, kind = ButtonKind.SUBTLE)
-        }
-        val shownChips = if (personal && faith.showsPersonal) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else chips
-        if (!waiting && shownChips.isNotEmpty()) {
-            // Four while he only greets, three under an answer, the rest behind "More" (BC-2951, the phone's rule): they wrap, and
-            // none stands past the edge.
-            var all by remember(shownChips) { mutableStateOf(false) }
-            val few = if (asked == null) com.innovation313.roshankhata.ui.ChipRows.OPENING else com.innovation313.roshankhata.ui.ChipRows.ANSWER
-            WrapRow(Modifier.fillMaxWidth()) {
-                // No tab on the computer: one quiet pill turns the row to his own questions and back, only where it was chosen.
-                if (faith.showsPersonal) FluentPill(word(W.hudhud_tab_personal), personal) { personal = !personal }
-                (if (all) shownChips else shownChips.take(few)).forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
-                if (!all && shownChips.size > few) FluentButton(word(W.more_options), { all = true }, kind = ButtonKind.SUBTLE)
+            },
+            chips = { if (stand && shownChips.isNotEmpty()) ScrollBox(Modifier.fillMaxWidth(), padding = PaddingValues(start = side, end = side, top = 4.dp, bottom = 4.dp)) { chipRow() } },
+            foot = {
+                FluentField(
+                    input, { input = it },
+                    modifier = Modifier.fillMaxWidth().padding(start = side, end = side, top = 8.dp, bottom = 18.dp),
+                    placeholder = word(W.hudhud_ask),
+                    singleLine = true,
+                    keyboardActions = KeyboardActions(onDone = { send() }),
+                    trailing = { RoundSend(enabled = !busy && input.isNotBlank()) { send() } },
+                    round = true
+                )
             }
+        )
+    }
+}
+
+/** How long a question may take before he is shown looking: a shorter wait is not seen as one. */
+private const val LOOKING_AFTER_MS = 180L
+
+/** The panel's one line at the top: the title in the middle, the way back (from his settings) at its start, his settings and the ✕ at its end. */
+@Composable
+private fun PanelHead(title: String, onBack: (() -> Unit)?, onSettings: (() -> Unit)?, onClose: () -> Unit) {
+    val c = LocalRoshanColors.current
+    // The ✕ asks first when a form in the panel holds typing, as Esc does (L005).
+    val close = guardedClose(onClose)
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(72.dp)) { if (onBack != null) HeadButton("ic_arrow_back", word(W.back), onBack) }
+        Text(title, Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.width(72.dp), horizontalArrangement = Arrangement.End) {
+            if (onSettings != null) HeadButton("ic_tune", word(W.hudhud_settings), onSettings)
+            HeadButton("ic_close", word(W.close), close)
         }
-        // The shop's words (P155-4): the owner's own list, under the panel.
-        if (aliases != null && DeskAliases.mayTeach()) AliasListSection(aliases, env.words, names, products, staff)
-        // On a counter a cashier needs a manager's or the owner's PIN, as for the phone's Hudhud settings (22 Dec 2026).
-        FaithChoice(faith) { Gates.need(Access.Permission.HUDHUD) { env.setFaithMode(it); faith = it; if (!it.showsPersonal) personal = false } }
-        LessOfHim { less -> Gates.need(Access.Permission.HUDHUD) { DeskGuests.showLess(less) } }
+    }
+}
+
+/** A quiet round button of the head: one glyph, named for the keyboard, the screen reader and the hover tip. */
+@Composable
+private fun HeadButton(icon: String, name: String, onClick: () -> Unit) {
+    HoverTip(name) {
+        Box(Modifier.size(36.dp).press(CircleShape, name = name, onClick = onClick), contentAlignment = Alignment.Center) {
+            Glyph(icon, LocalRoshanColors.current.inkSoft, if (icon == "ic_close") 14 else 18)
+        }
+    }
+}
+
+/** Send, round, inside the end of the box. It is the panel's answer to Ctrl+Enter, as the accent button of a dialog's foot is. */
+@Composable
+private fun RoundSend(enabled: Boolean, onClick: () -> Unit) {
+    val answer = LocalDialogChrome.current?.answer
+    val click = rememberUpdatedState(if (enabled) onClick else null)
+    DisposableEffect(answer) {
+        val read = { click.value }
+        answer?.add(read)
+        onDispose { answer?.remove(read) }
+    }
+    val name = word(W.hudhud_send)
+    HoverTip(name) {
+        Box(
+            Modifier.size(36.dp).clip(CircleShape).background(eased(if (enabled) Look.accent else Look.subtle))
+                .press(CircleShape, wash = Color.Black.copy(alpha = 0.14f), enabled = enabled, name = name, onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) { Glyph("ic_hudhud_send", if (enabled) Look.onAccent else LocalRoshanColors.current.textMuted, 17) }
+    }
+}
+
+/** A question to choose, on his page: round, the card's own fill and edge, so it is seen on the page by day and by night. */
+@Composable
+private fun HudhudChip(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        Modifier.clip(CircleShape).background(Look.layer).border(1.dp, Look.strokeCard, CircleShape).press(CircleShape, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        color = LocalRoshanColors.current.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
+    )
+}
+
+/**
+ * The questions offered: four while he only greets, three under an answer, the rest behind "More" (BC-2951, the phone's rule); they wrap, and none
+ * stands past the edge. The two tabs, the shop's questions and [his] own, are there only while his own are open (31 Dec 2026, the owner's word).
+ */
+@Composable
+private fun HudhudChips(
+    chips: List<Pair<Hudhud.Ask, String>>, his: Boolean, greeting: Boolean, all: Boolean, onAll: () -> Unit,
+    onPersonal: (Boolean) -> Unit, onAsk: (Hudhud.Ask, String) -> Unit
+) {
+    if (chips.isEmpty()) return
+    val few = if (greeting) com.innovation313.roshankhata.ui.ChipRows.OPENING else com.innovation313.roshankhata.ui.ChipRows.ANSWER
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (his) WrapRow {
+            FluentPill(word(W.hudhud_tab_ask), false) { onPersonal(false) }
+            FluentPill(word(W.hudhud_tab_personal), true) { onPersonal(true) }
+        }
+        WrapRow(lineGap = 8.dp) {
+            (if (all) chips else chips.take(few)).forEach { (a, label) -> HudhudChip(label) { onAsk(a, label) } }
+            if (!all && chips.size > few) HudhudChip(word(W.more_options), onAll)
+        }
+    }
+}
+
+/** A greeting and nothing more: it is said to the owner, large and in the middle, and stands in no card. */
+private fun saidPlainly(card: AnswerCard): Boolean =
+    card.greets && card.figure == null && card.tookAs == null && card.rows.isEmpty() && card.verses.isEmpty() &&
+        card.open == null && card.openParty == null && !card.automations
+
+@Composable
+private fun GreetingWords(card: AnswerCard) {
+    val c = LocalRoshanColors.current
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        card.label?.let { Text(it, Modifier.fillMaxWidth(), color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
+        card.lines.forEach { Text(it, Modifier.fillMaxWidth(), color = c.inkSoft, fontSize = 14.sp, textAlign = TextAlign.Center) }
     }
 }
 
@@ -790,18 +946,29 @@ private fun AnswerCardView(
         AnswerCard.Mood.CARE -> Look.warn
         AnswerCard.Mood.CALM -> c.ink
     }
-    Column(Modifier.fillMaxWidth().card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth().shadow(6.dp, shape, clip = false).clip(shape).background(Look.layer).border(1.dp, Look.strokeCard, shape).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         card.tookAs?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
         // The day's greeting is said to him, not a heading over figures (BC-1596).
         card.label?.let {
             if (card.greets) Text(it, color = c.ink, fontSize = 16.sp)
             else Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-        card.figure?.let { Text(it, color = figureColour, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
+        card.figure?.let { Text(it, color = figureColour, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
         // The short part first; "Details" opens the rest in place (BC-1560).
         val short = HudhudShort.of(card.label, card.lines, card.ask, card.mood == AnswerCard.Mood.CARE, card.choice, card.openParty != null)
         var all by remember(card) { mutableStateOf(false) }
-        (if (all) card.lines else short.lines).forEach { Text(it, color = c.ink, fontSize = 14.sp) }
+        // Under a figure that needs care the first line says why ("5 din se late"): an amber dot stands before it, and the words say it too.
+        val why = card.mood == AnswerCard.Mood.CARE && card.figure != null
+        (if (all) card.lines else short.lines).forEachIndexed { i, line ->
+            if (why && i == 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(8.dp).background(Look.gold, CircleShape))
+                Text(line, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            } else Text(line, color = c.ink, fontSize = 14.sp)
+        }
         if (!all && short.folded > 0) {
             val more = plural(WP.hudhud_details_more, short.folded, short.folded)
             Text(
@@ -861,8 +1028,12 @@ private fun AnswerCardView(
             else -> null
         }
         if (action != null && !card.voiceSettings) {
-            Box(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                FluentButton(word(card.openLabel ?: W.vq_open), action, kind = ButtonKind.STANDARD)
+            Box(
+                Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 44.dp).clip(Look.card).background(Look.accent)
+                    .press(Look.card, wash = Color.Black.copy(alpha = 0.14f), onClick = action).padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(word(card.openLabel ?: W.vq_open), color = Look.onAccent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

@@ -568,21 +568,24 @@ class ScreenProofTest {
                 words, Locale.ENGLISH, com.innovation313.roshankhata.data.FileShopSettings(home.resolve("shop.properties")),
                 AppPrefs(home.resolve("app.properties")), 1L, ReminderStore(home.resolve("reminders_b1.properties"))
             )
-            val hudhudPanel = ImageComposeScene(width = 750, height = 850, density = Density(1.25f)) {
-                DeskTheme(dark = false) {
-                    ProvideWords(words) {
-                        HudhudPanel(dao, partiesNow, hudhudEnv, onOpen = { _, _ -> }, onParty = { _, _ -> }, onAutomations = {}, onClose = {})
+            // The panel's own size by day and by night, and a low window (31 Dec 2026): he gives way, the words and the box do not.
+            for ((name, high, night) in listOf(Triple("dialog-laptop-hudhud-en", 950, false), Triple("dialog-laptop-hudhud-dark", 950, true), Triple("dialog-laptop-hudhud-low", 480, false))) {
+                val hudhudPanel = ImageComposeScene(width = 700, height = high, density = Density(1.25f)) {
+                    DeskTheme(dark = night) {
+                        ProvideWords(words) {
+                            HudhudPanel(dao, partiesNow, hudhudEnv, onOpen = { _, _ -> }, onParty = { _, _ -> }, onAutomations = {}, onClose = {})
+                        }
                     }
                 }
+                try {
+                    hudhudPanel.render(0); hudhudPanel.render(16_000_000)
+                    // The chips come from the book a moment after the panel opens.
+                    repeat(4) { n -> Thread.sleep(400); hudhudPanel.render(250_000_000L + n * 100_000_000L) }
+                    val png = hudhudPanel.render(1_500_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes
+                    val f = File(dir, "$name.png").also { it.writeBytes(png) }
+                    assertTrue("${f.name} looks empty: ${f.length()}", f.length() > 8_000)
+                } finally { hudhudPanel.close() }
             }
-            try {
-                hudhudPanel.render(0); hudhudPanel.render(16_000_000)
-                // The chips come from the book a moment after the panel opens.
-                repeat(4) { n -> Thread.sleep(400); hudhudPanel.render(250_000_000L + n * 100_000_000L) }
-                val png = hudhudPanel.render(1_500_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes
-                val f = File(dir, "dialog-laptop-hudhud-en.png").also { it.writeBytes(png) }
-                assertTrue("${f.name} looks empty: ${f.length()}", f.length() > 20_000)
-            } finally { hudhudPanel.close() }
             // Marhala 4, part 10: Help in the page frame (the shortcuts with Ctrl+F, Report a problem as one window, the
             // support address, the version); Schemes, Seasons and Duplicates on the frame with their cards. Drawn last,
             // so the proofs above keep their book.

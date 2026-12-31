@@ -3358,7 +3358,7 @@ private fun Book(
             onCloseRequest = closeHudhud,
             onPreviewKeyEvent = escCloses(closeHudhud),
             title = word(W.hudhud_name),
-            state = rememberDialogState(width = fitW(600.dp), height = fitH(680.dp))
+            state = rememberDialogState(width = fitW(560.dp), height = fitH(760.dp))
         ) {
             HudhudPanel(
                 dao, parties, hudhudEnv,
