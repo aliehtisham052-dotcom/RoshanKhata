@@ -47,14 +47,31 @@ object HudhudLips {
             steps++
         }
 
-        /** How loud he is [ms] into the sound; 0 past what has come. */
+        /** How far his beak is open [ms] into the sound; 0 past what has come. */
         fun at(ms: Long): Float {
             val x = (ms.toFloat() / STEP_MS - 0.5f).coerceAtLeast(0f)
             val i = x.toInt()
-            val all = loud
             if (i >= steps) return 0f
-            val next = if (i + 1 < steps) all[i + 1] else 0f
-            return all[i] + (next - all[i]) * (x - i)
+            val here = beat(i)
+            val next = if (i + 1 < steps) beat(i + 1) else 0f
+            return here + (next - here) * (x - i)
+        }
+
+        /**
+         * Between the quietest and the loudest of the moments about it (31 Dec 2026, BC-3951): a voice that reads aloud falls only some
+         * 10 dB between two syllables, so on loudness alone the beak stood open from the first word to the last. So it shuts between the
+         * syllables and opens on each, the wider the louder the voice is there.
+         */
+        private fun beat(i: Int): Float {
+            val all = loud
+            var low = 1f; var high = 0f
+            for (n in maxOf(0, i - ABOUT)..minOf(steps - 1, i + ABOUT)) { low = minOf(low, all[n]); high = maxOf(high, all[n]) }
+            if (high < SOUND) return 0f
+            // a sound that is held (a long vowel, his call's one note) stays open: there is nothing to beat
+            val beats = ((high - low) / SWING).coerceAtMost(1f)
+            // the quiet quarter between two syllables is shut, the loud end of one wide
+            val part = if (high > low) (((all[i] - low) / (high - low) - 0.25f) / 0.6f).coerceIn(0f, 1f) else 1f
+            return (all[i] * (1f - beats) + part * (0.45f + 0.55f * high) * beats).coerceIn(0f, 1f)
         }
     }
 
@@ -107,7 +124,7 @@ object HudhudLips {
 
         fun add(id: String, pcm: ByteArray) { synchronized(this) { pieces[id] }?.sound?.add(pcm) }
 
-        @Synchronized fun started(id: String, now: Long) { saying = id; from = now; wordAt = -1L }
+        @Synchronized fun started(id: String, now: Long) { saying = id; from = now + LATE_MS; wordAt = -1L }
 
         /** A word of [size] letters begins, [frame] samples into its piece (0: the engine did not say). */
         @Synchronized fun word(id: String, now: Long, size: Int, frame: Int) {
@@ -123,13 +140,19 @@ object HudhudLips {
         @Synchronized fun at(now: Long): Float {
             val id = saying ?: return 0f
             val sound = pieces[id]?.sound
-            if (sound != null && sound.steps > 0) return sound.at(now - from)
+            if (sound != null && sound.steps > 0) return if (now < from) 0f else sound.at(now - from)
             if (wordAt >= 0L) return word(now - wordAt, letters)
             // The first word may only just be coming.
             return if (now - from < WAIT_MS) 0f else UNKNOWN
         }
     }
 
+    /** So many steps to each side are about a moment (a syllable and the one after it); quieter than [SOUND] is silence; from [SWING] on the voice beats. */
+    private const val ABOUT = 6
+    private const val SOUND = 0.12f
+    private const val SWING = 0.2f
+    /** From the engine's "started" to the first sound out of the phone: it says so as it hands the sound over. A word's own mark sets it right. */
+    const val LATE_MS = 90L
     private const val KEPT = 6
     private const val CALL = "call"
     private const val TRUST_MS = 1_500L

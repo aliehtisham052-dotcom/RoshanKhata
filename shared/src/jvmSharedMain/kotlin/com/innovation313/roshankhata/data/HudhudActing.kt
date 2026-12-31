@@ -33,7 +33,7 @@ class HudhudActing(private var seed: Int = 7) {
         /** Very good news: both wings. */ JOY,
         WARN, SOFT, SALAAM, JOKE, BYE,
         /** The owner's finger on him: a hop, and every second time he turns about once. */ TAP,
-        /** What he can be asked to show; CROSS: his short flight to the other side. */ FLY, CROSS, DANCE, HOP,
+        /** What he can be asked to show; CROSS: his flight to the other side; ARRIVE: he comes flying and lands. */ FLY, CROSS, ARRIVE, DANCE, HOP,
         /** A finger held on him: both wings, then salaam. */ GREET,
         /** Two taps: he is tickled, and wriggles and laughs where he stands. */ TICKLE,
         /** He sits down and stays ([SIT] again, or anything else, and he is up). */ SIT,
@@ -146,6 +146,23 @@ class HudhudActing(private var seed: Int = 7) {
     /** What he is going through now, for a test: the movement's name, or "" while he stands. */
     val track: String get() = if (leaving < 0f && takes.isNotEmpty()) takes[take].track else ""
 
+    /**
+     * His flight's own time: 0 until his feet leave the ground, 1 from when they touch it again, -1 while he does not fly. Whoever moves him over
+     * the page asks this and keeps no clock of its own: a phone that is slow, or still reads his pieces, holds both back together (BC-3950).
+     */
+    val flight: Float get() {
+        if (line != Line.ACT || act !in FLIGHTS || takes.isEmpty() && leaving < 0f) return -1f
+        if (takes.isEmpty()) return 0f
+        var past = 0f; var leaves = 0f; var lands = 0f; var all = 0f
+        for ((i, x) in takes.withIndex()) {
+            if (x.track == "takeoff") leaves = all + (LEAVES_AT - x.from) / x.quick
+            if (x.track == "land") lands = all + LANDS_AT / x.quick
+            if (i < take) past += (end(x) - x.from) / x.quick else if (i == take) past += (at - x.from) / x.quick
+            all += (end(x) - x.from) / x.quick
+        }
+        return ((past - leaves) / (lands - leaves).coerceAtLeast(1f)).coerceIn(0f, 1f)
+    }
+
     // ------------------------------------------------------------------------------------------- from one movement to another
 
     private fun go(to: Line, what: List<Take>) {
@@ -199,6 +216,10 @@ class HudhudActing(private var seed: Int = 7) {
         val was = film.head; val wasWay = film.headWay
         val lean = film.lean; val turned = film.nod; val dip = film.dip; val tail = film.tail
         var moving = roll(dt)
+        val air = flight
+        if (air >= 0f) HudhudFlight.hold(film, air, act != Act.ARRIVE)
+        // a head that has no open beak (reading, counting, wondering) comes up before he speaks: the words come out of a beak that moves (BC-3951)
+        if (doing == Doing.SPEAK && film.headWay > 0f && !speaks(film.head)) film.headWay = 0f
         // the crest rises and falls, it never snaps: between two movements too
         if (film.headWay > 0f && (film.head == was || wasWay < 0.02f)) film.headWay = film.headWay.coerceIn(wasWay - HEAD_PER_MS * dt, wasWay + HEAD_PER_MS * dt).coerceIn(0f, 1f)
         else if (film.headWay == 0f && wasWay > HEAD_PER_MS * dt) { film.head = was; film.headWay = wasWay - HEAD_PER_MS * dt; moving = true }
@@ -236,6 +257,8 @@ class HudhudActing(private var seed: Int = 7) {
         if (meant != null && ready(meant.first)) pack?.pose(meant.first, meant.second.toFloat(), film)
         compose(); pose.breath = 0f; pose.lid = 0f; pose.beak = 0; pose.rise = 0f
     }
+
+    private fun speaks(head: Int): Boolean { val p = pack ?: return true; return head == 0 || p.piece("h" + p.heads[head.coerceIn(0, p.heads.size - 1)] + "1000_2") != null }
 
     private fun near(to: Float, from: Float, most: Float) = to.coerceIn(from - most, from + most)
 
@@ -311,6 +334,11 @@ class HudhudActing(private var seed: Int = 7) {
         private val DAMP = floatArrayOf(0.8f, 0.9f)
         private val NOTHING = HudhudFigure.Pose()
 
+        private val FLIGHTS = setOf(Act.FLY, Act.CROSS, Act.ARRIVE)
+        /** The frame of "takeoff" in which his feet leave the ground, and of "land" in which they are on it. */
+        private const val LEAVES_AT = 19f
+        private const val LANDS_AT = 2f
+
         private val QUIET_WING = setOf(Act.ASK, Act.NOTE, Act.SORRY, Act.SOFT, Act.WARN, Act.DUE, Act.DOWN, Act.SALAAM)
 
         private fun held(track: String, from: Int, to: Int) = listOf(Take(track, 0, to, loops = true, turnFrom = from))
@@ -340,9 +368,10 @@ class HudhudActing(private var seed: Int = 7) {
             Act.JOKE to all(Take("glad")),
             Act.BYE to all(Take("bye")),
             Act.TAP to all(Take("tell", quick = 1.3f)),
-            // the wings beat for as long as his flight about the screen lasts ([HudhudFlight.LOOP_MS]): 22 frames up, 72 beating, 22 down, a little quicker than the film
+            // 22 frames up, 72 beating, 22 down; where he is meanwhile follows from [flight]
             Act.FLY to all(Take("takeoff"), Take("fly"), Take("fly", 0, 21), Take("land")),
-            Act.CROSS to all(Take("takeoff", 2, 21, quick = 2.4f), Take("fly", 0, 21, quick = 1.15f), Take("land", quick = 1.5f)),
+            Act.CROSS to all(Take("takeoff", 2, 21, quick = 1.7f), Take("fly", 0, 42, quick = 1.25f), Take("land", quick = 1.2f)),
+            Act.ARRIVE to all(Take("fly", 0, 42, quick = 1.25f), Take("land", quick = 1.2f)),
             Act.GREET to all(Take("glad"), Take("salaam")),
             Act.TICKLE to all(Take("glad", quick = 1.25f)),
             Act.DANCE to all(Take("glad"), Take("bye")),

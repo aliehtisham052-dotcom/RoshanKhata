@@ -149,4 +149,38 @@ class HudhudSheetSizeTest {
             assertTrue("$window dp, text $scale, check $check, keyboard $keyboard: $before -> $now", now >= before - spare || (level.chips && now >= HudhudSheetSize.ANSWER_DP))
         }
     }
+
+    /**
+     * The owner's phone, 31 Dec 2026 (BC-3947): the page shook for as long as he said his greeting. The page is worked out again and again as the
+     * sheet does it, the buttons following the answer; it must come to rest in every window, with "Stop" among them or not.
+     */
+    @Test fun `while he speaks his greeting the page comes to rest, in every window`() {
+        fun rests(high: Float, fixed: Float, card: Float, asOnTheOwnersPhone: Boolean): Boolean {
+            var first = true; val seen = ArrayList<Pair<Boolean, Int>>()
+            repeat(12) {
+                // three lines on the first screen with "Stop", two on any other
+                val now = 4f + 48f * (if (first && asOnTheOwnersPhone) 3 else 2)
+                val rows = if (asOnTheOwnersPhone) now else 100f
+                val bird = HudhudSheetSize.place(high, fixed, rows, HudhudSheetSize.Level.FULL, card, 0f, false).bird
+                first = if (asOnTheOwnersPhone) bird >= 150 else HudhudSheetSize.first(high, fixed, 100f, card, false, 360f, 150)
+                seen += first to bird
+            }
+            return seen.takeLast(4).toSet().size == 1
+        }
+        var shook = 0
+        for (high in 480..800 step 8) for (card in 120..420 step 6) for (fixed in listOf(150f, 170f, 190f)) {
+            if (!rests(high.toFloat(), fixed, card.toFloat(), true)) shook++
+            assertTrue("$high $fixed $card", rests(high.toFloat(), fixed, card.toFloat(), false))
+        }
+        assertTrue("the old rule did shake: $shook", shook > 0)
+    }
+
+    @Test fun `on the first screen Stop takes the place of More, and the page keeps still while the owner speaks`() {
+        val sheet = listOf("src/main/java/com/innovation313/roshankhata/ui/HudhudSheet.kt", "app/src/main/java/com/innovation313/roshankhata/ui/HudhudSheet.kt").map { java.io.File(it) }.first { it.isFile }.readText()
+        assertTrue(sheet.substringAfter("private fun drawFirstChips(").substringBefore("private fun moreQuestions()").contains("(stopChip ?: chipView("))
+        assertTrue(sheet.substringAfter("private fun fit() {").substringBefore("private fun grows(").contains("if (liveOn && banded && birdNow > 0 && live.height <= answerFrame.height) return"))
+        for (act in listOf("private fun fly()", "private fun cross(", "private fun stroll("))
+            assertTrue(act, sheet.substringAfter(act).substringBefore("ValueAnimator").contains("reverent()"))
+        assertTrue(sheet.substringAfter("private val tapsDone").substringBefore("private fun tapped()").let { it.indexOf("reverent()") in 1 until it.indexOf("cross()") })
+    }
 }

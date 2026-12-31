@@ -201,7 +201,9 @@ class HudhudFigure(val pack: HudhudPack) {
         val sx = if (near) NEAR_X else FAR_X
         // in the air the wings stay level though his body leans
         val level = if (p.tuck > 0f) -p.lean * p.tuck else 0f
-        put(steps.names[i]) { x, y -> turn(x, y, sx, SHOULDER_Y, rest + level); body(ox, oy, p, WING) }
+        // at his ear it is folded nearer to him: whole, it stood as high as his crest and looked like a salaam (31 Dec 2026, the owner, BC-3949)
+        val s = if (chain == 'L') 1f - EAR_FOLD * smooth((v - 3.2f) / 1.4f) else 1f
+        put(steps.names[i]) { x, y -> turn(sx + (x - sx) * s, SHOULDER_Y + (y - SHOULDER_Y) * s, sx, SHOULDER_Y, rest + level); body(ox, oy, p, WING) }
     }
 
     private inline fun put(name: String, place: (Float, Float) -> Unit) {
@@ -299,6 +301,8 @@ class HudhudFigure(val pack: HudhudPack) {
         private const val FAR_X = 341f * K
         private const val SHOULDER_Y = 336f * K
         private const val SLEEVE = 0.14f
+        /** How much smaller his wing is at his ear than held out. */
+        private const val EAR_FOLD = 0.3f
         private const val OPEN = 1.45f
         private val SPEAKS = arrayOf("hSTAND0000", "hSTAND0000_1", "hSTAND0000_2")
         /** Where his feet stand in the drawing: the middle of them, and the ground. */

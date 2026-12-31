@@ -157,3 +157,4 @@ parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 # 24 Dec 2026 (BC-1560): what of an answer is shown and said first; and the workers the reader knows by name.
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudShort.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudStaffNames.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudHeard.kt

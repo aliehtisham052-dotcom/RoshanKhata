@@ -411,10 +411,12 @@
                 android:id="@+id/tvHudLive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="5"
+                android:gravity="center"
+                android:maxLines="3"
+                android:minLines="3"
                 android:textAlignment="center"
                 android:textColor="@color/brand_green_text"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <com.innovation313.roshankhata.ui.HudhudLooking

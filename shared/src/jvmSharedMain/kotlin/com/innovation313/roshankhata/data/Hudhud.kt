@@ -1073,12 +1073,31 @@ object Hudhud {
         goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList(),
         aliases: List<Alias> = emptyList()
     ): Pair<Ask, HudhudKind.KindDecision> {
-        val plain = gatedPlain(heard, names, topics, language, goods, before, staff)
+        @Suppress("NAME_SHADOWING") val heard = HudhudHeard.book(heard) { w -> wholeWordOf(w, names) || wholeWordOf(w, goods) || wholeWordOf(w, staff) }
+        val plain = gatedPlain(heard, names, topics, language, goods, before, staff).let { (ask, kind) -> (nobodyKnown(heard, ask) ?: ask) to kind }
         if (aliases.isEmpty()) return plain
         return HudhudAlias.resolve(heard, names, goods, staff, aliases, plain) { s ->
             gatedPlain(s, names, topics, language, goods, before, staff)
         }?.let { it.ask to it.kind } ?: plain
     }
+
+    /**
+     * "Aslam ka baqiya batao" with no Aslam in the book (31 Dec 2026, BC-3953): somebody's account is asked for, so he says he does not
+     * find him. The name was read for what it sounds like: Aslam for salaam, Amna for "safe" and the privacy page, Zubair for the cheques.
+     */
+    private fun nobodyKnown(heard: String, read: Ask): Ask? {
+        val meant = if (read is Ask.Guessed) read.ask else read
+        if (!(meant == Ask.Salaam || meant == Ask.Hello || meant == Ask.Clock || meant == Ask.Unknown || meant is Ask.About || meant is Ask.Act || meant is Ask.Chat ||
+                // "Qistoon ka hisaab" is the plans, read firmly; only the book itself, or a guess, gives way
+                meant is Ask.Status && (read is Ask.Guessed || meant.of == StatusOf.BOOK))) return null
+        val who = HudhudHeard.whose(heard) { w ->
+            w != AMNA && (w in QUIET_SET || HudhudMind.meaningOf(w).isNotEmpty() || ordinaryWordOf(w))
+        } ?: return null
+        return Ask.NeedName(heard = who)
+    }
+
+    /** A woman's name in Urdu, and "safe" in Arabic. */
+    private val AMNA by lazy { norm("آمنہ") }
 
     /** Whether [w] (as [norm] writes it) is a whole word of one of [names], by the name search's own rule ([wholeNameWord]). */
     internal fun wholeWordOf(w: String, names: List<Name>): Boolean = names.isNotEmpty() && wholeNameWord(w, asRead(names))
@@ -8800,7 +8819,9 @@ object Hudhud {
             has(joined, VOLUME_PHRASES) -> VoiceChange.VOLUME
             has(joined, SLOWER) -> VoiceChange.SLOWER
             has(joined, FASTER) -> VoiceChange.FASTER
-            has(joined, SAY_AGAIN) -> VoiceChange.AGAIN
+            // "Sab ka hisab batao", "کل کا حساب بتاؤ" (31 Dec 2026, BC-3954): every word of it is a small one and "batao" alone means "say it
+            // again", so the shop's account was answered with the card before it. With an account in it only a real "again" is one.
+            has(joined, SAY_AGAIN) -> if (said.any { it in ACCOUNT_SAID } && !has(joined, SAY_AGAIN - TELL)) return null else VoiceChange.AGAIN
             has(joined, BE_QUIET) -> VoiceChange.QUIET
             else -> return null
         }
@@ -8869,6 +8890,9 @@ object Hudhud {
         "تکرار کن", "نفهمیدم", "ٻيهر", "وري", "سمجهه ۾ نه آيو", "ٻڌايو", "फिर से", "फिर", "दोबारा", "एक बार फिर", "समझ नहीं आया",
         "बताओ", "सुनाओ", "আবার", "আরেকবার", "বুঝিনি", "বুঝতে পারিনি", "বলো", "ulangi", "sekali lagi", "tidak paham",
         "nggak ngerti", "lagi") }
+    /** Of [SAY_AGAIN], the plain "tell": again only when nothing is named to be told. */
+    private val TELL by lazy { setOf("batao", "sunao", "kaho", "بتاؤ", "بتائیں", "سناؤ", "سنائیں", "کہو", "ٻڌايو", "बताओ", "सुनाओ", "বলো") }
+    private val ACCOUNT_SAID by lazy { wordsOf("hisab", "hisaab", "khata", "khaata", "baqaya", "balance", "حساب", "کھاتہ", "کھاتا", "بقایا", "بیلنس", "हिसाब", "खाता", "बकाया", "हिसाब", "হিসাব", "খাতা") }
     private val BE_QUIET by lazy { listOf("chup", "chup ho jao", "chup karo", "chupp", "khamosh", "bas karo", "bas", "rehne do",
         "rehnay do", "chhodo", "chodo", "stop", "be quiet", "stop talking", "enough", "never mind", "چپ", "چپ ہو جاؤ", "خاموش",
         "بس کرو", "بس", "رہنے دو", "چھوڑو", "اسكت", "توقف", "كفى", "خلاص", "ساکت", "بسه", "ول کن", "خاموش ٿي وڃو", "بس ڪريو",

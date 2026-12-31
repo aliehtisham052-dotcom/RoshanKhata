@@ -3,7 +3,7 @@
 Made by `python3 scripts/bug_finder.py --map` from `docs/bug-classes.tsv`; do not edit by hand.
 For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names the nearest known kinds and their tests. Run those first.
 
-1944 kinds of mistake, 1096 tests and checks.
+1953 kinds of mistake, 1098 tests and checks.
 
 ## Same rows twice, or lost, between two devices
 
@@ -126,7 +126,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Cheque, plan, bill, promise
 
-103 kinds, 1 open. Run first:
+105 kinds, 1 open. Run first:
 
 - `AnrImagesOffMainTest` (2)
 - `AnswerToldRightTest` (2)
@@ -138,12 +138,12 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 - `DeskFormTruthTest` (2)
 - `HudhudLeftClassesTest` (2)
 - `HudhudMeantAsSaidTest` (2)
+- `HudhudMisheardKhataTest` (2)
 - `HudhudWaveThreeTest` (2)
-- `PageKeepTest` (2)
 
 ## Somebody sees what he may not
 
-97 kinds, 0 open. Run first:
+98 kinds, 0 open. Run first:
 
 - `AccessTest` (4)
 - `HudhudVoiceSheetSourceTest` (4)
@@ -177,7 +177,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## App hangs or is slow
 
-78 kinds, 1 open. Run first:
+79 kinds, 1 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (5)
 - `HudhudHeldOutClassesTest` (3)
@@ -245,7 +245,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Print, PDF, cards, posters
 
-80 kinds, 0 open. Run first:
+81 kinds, 0 open. Run first:
 
 - `PaperS5Test` (8)
 - `HudhudGoldenAnswersTest` (3)
@@ -262,7 +262,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## The app says something untrue
 
-70 kinds, 0 open. Run first:
+71 kinds, 0 open. Run first:
 
 - `HudhudMicFlowTest` (3)
 - `BusinessSuiteTest` (2)
@@ -279,7 +279,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## A page answers instead of the figure, or the reverse
 
-42 kinds, 0 open. Run first:
+43 kinds, 0 open. Run first:
 
 - `HudhudMeantTest` (2)
 - `HudhudSettingsSheetTest` (2)
@@ -313,7 +313,7 @@ For a new fault: `python3 scripts/bug_finder.py --find "what was seen"` names th
 
 ## Other
 
-193 kinds, 0 open. Run first:
+195 kinds, 0 open. Run first:
 
 - `HudhudVoiceSheetSourceTest` (8)
 - `HudhudMeantTest` (4)

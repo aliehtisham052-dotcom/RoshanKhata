@@ -1572,9 +1572,8 @@ object HudhudSheet {
             a.voice?.let { change(it) }
             // What he does with it, from what was asked and what the card says; one of his acts when it was asked for ("urr ke dikhao").
             val acted = HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets))
-            puppet.play(acted)
-            // "Ur ke dikhao" is the same flight as one tap.
-            if (acted == HudhudActing.Act.FLY) fly()
+            standsStill()
+            if (acted == HudhudActing.Act.FLY) fly() else puppet.play(acted)
             // A choice of names asked by voice: "Kaunsa?" aloud and one listening (MIC-8 (b)); a second choice in a row is only written.
             val which = speak && asked != null && HudhudListen.asksWhichAloud(
                 a.choice, byVoice, conversing, guessed = asked is Hudhud.Ask.Guessed, askedBefore = whichFor != null, reader = touchReader()
@@ -1847,17 +1846,18 @@ object HudhudSheet {
         }
 
         private fun stroll(drag: Float) {
+            if (crossing || coming) return
             walk?.end()
-            perch(0f)
             flight?.end()
-            if (closed || look.shown != HudhudVoiceMode.Phase.IDLE || !Motion.enabled(ctx)) return
+            if (closed || reverent() || look.shown != HudhudVoiceMode.Phase.IDLE || !Motion.enabled(ctx)) return
+            val stood = stage.translationX
             val parent = stage.parent as? View ?: return
             // his own units: the side of his square is 512 of them
             val unit = minOf(stage.width, stage.height) / HudhudFigure.SIDE.toFloat()
             if (unit <= 0f) return
             val far = HudhudGait.MOST * unit
-            val toRight = minOf(far, (parent.width - stage.right).toFloat())
-            val toLeft = minOf(far, stage.left.toFloat())
+            val toRight = minOf(far, parent.width - stage.right - stood).coerceAtLeast(0f)
+            val toLeft = minOf(far, stage.left + stood).coerceAtLeast(0f)
             // no room that way: he goes the other
             val reach = if (drag > 0f && toRight > far / 3f || toLeft <= far / 3f) toRight else -toLeft
             if (abs(reach) <= 0f) return
@@ -1874,14 +1874,14 @@ object HudhudSheet {
                     // until his walking pictures are read he stays where he is
                     if (puppet.walks(way, ms)) {
                         puppet.walking = at
-                        perch(at.x * unit)
+                        perch(stood + at.x * unit)
                         aloft(0f, at.heading)
                     }
                 }
                 addListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
                         puppet.walking = null
-                        perch(0f)
+                        perch(stood)
                         aloft(0f, 1)
                     }
                 })
@@ -1915,37 +1915,81 @@ object HudhudSheet {
             val from = -(view.width + stage.width) / 2f
             val high = stage.height * ARRIVE_HIGH
             coming = true
-            puppet.play(HudhudActing.Act.CROSS)
+            puppet.play(HudhudActing.Act.ARRIVE)
             column.alpha = 0f
+            airborne({ t -> column.alpha = ((t - 0.7f) / 0.3f).coerceIn(0f, 1f); HudhudFlight.arrive(t, from, high) }) {
+                coming = false
+                column.alpha = 1f
+                if (closed) return@airborne
+                puppet.play(HudhudActing.Act.SALAAM)
+                refresh()
+                view.requestLayout()
+            }
+        }
+
+        /**
+         * Carries him along [path] for as long as he flies: where he is and what his wings and legs do follow one time, his own ([HudhudActing.flight]).
+         * Ended before he has landed (the microphone, a question) he comes down where he was going. [landed]: he stands.
+         */
+        private fun airborne(path: (Float) -> HudhudFlight.Step, landed: () -> Unit) {
+            var over = false
+            fun put(s: HudhudFlight.Step) { perch(s.x); aloft(s.lift, s.heading, s.scale, s.face) }
+            fun down() {
+                if (over) return
+                over = true
+                val end = path(1f)
+                val x = stage.translationX; val lift = -stage.translationY; val size = stage.scaleY
+                if (closed || lift < 1f && abs(x - end.x) < 1f || !Motion.enabled(ctx)) { put(end); landed(); return }
+                view.post {
+                    if (closed) { put(end); landed(); return@post }
+                    walk = ValueAnimator.ofFloat(0f, 1f).apply {
+                        duration = DOWN_MS
+                        interpolator = MotionKit.STANDARD
+                        addUpdateListener { a ->
+                            val u = a.animatedValue as Float
+                            perch(x + (end.x - x) * u)
+                            aloft(lift * (1f - u), 1, size + (1f - size) * u)
+                        }
+                        addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(animation: Animator) { put(end); landed() } })
+                        start()
+                    }
+                }
+            }
+            put(path(0f))
             walk = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = HudhudFlight.CROSS_MS
+                duration = AIR_MOST_MS
                 interpolator = LinearInterpolator()
                 addUpdateListener { a ->
-                    val at = HudhudFlight.arrive(a.animatedValue as Float, from, high)
-                    perch(at.x)
-                    aloft(at.lift, 1)
-                    column.alpha = ((a.animatedValue as Float - 0.7f) / 0.3f).coerceIn(0f, 1f)
+                    if (over) return@addUpdateListener
+                    val t = puppet.flight
+                    if (t < 0f || a.animatedFraction >= 1f) { down(); view.post { cancel() } } else put(path(t))
                 }
-                addListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) {
-                        coming = false
-                        perch(0f)
-                        aloft(0f, 1)
-                        column.alpha = 1f
-                        if (closed) return
-                        puppet.play(HudhudActing.Act.SALAAM)
-                        refresh()
-                        view.requestLayout()
-                    }
-                })
+                addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(animation: Animator) { down() } })
                 start()
             }
         }
 
+        /** A matter of faith is on the page, or its tab is open (31 Dec 2026, the owner, BC-3955): he stands by it with respect; no flight, no dance, no walk. */
+        private fun reverent(): Boolean = personal && mayPersonal || last?.reverent == true
+
+        /** What he was at in the air or on his way ends as soon as such a page comes. */
+        private fun standsStill() {
+            if (!reverent()) return
+            view.removeCallbacks(tapsDone)
+            taps = 0
+            val stunt = (flight?.left() ?: 0L) > 0L || crossing
+            flight?.end()
+            walk?.end()
+            if (stunt) puppet.play(HudhudActing.Act.PLAIN)
+        }
+
         /** The whole of him [px] over his ground, looking to [heading]: his shadow stays on it. */
-        private fun aloft(px: Float, heading: Int) {
+        private fun aloft(px: Float, heading: Int, scale: Float = 1f, face: Float = heading.toFloat()) {
+            stage.pivotX = stage.width / 2f
+            stage.pivotY = stage.height * HudhudFeet.GROUND / HudhudFeet.DRAWING
             stage.translationY = -px
-            stage.scaleX = heading.toFloat()
+            stage.scaleX = face * scale
+            stage.scaleY = scale
             ground.aloft(px, heading)
             feet.aloft(px, stage.height.toFloat())
         }
@@ -1954,24 +1998,27 @@ object HudhudSheet {
             val many = taps
             taps = 0
             if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return@Runnable
-            when (many) {
-                0 -> {}
-                1 -> if (greets) { puppet.play(HudhudActing.Act.CROSS); cross() } else { puppet.play(HudhudActing.Act.FLY); fly() }
-                2 -> puppet.play(HudhudActing.Act.TICKLE)
+            when {
+                many == 0 -> {}
+                reverent() -> puppet.play(HudhudActing.Act.NOD)
+                many == 1 -> cross()
+                many == 2 -> cross(andBack = true)
                 else -> puppet.play(HudhudActing.Act.DANCE)
             }
         }
 
         /**
-         * Taps on Hudhud (25 and 28 Dec 2026, the owner: a different act for each): one, a lap about the screen; two, he is tickled; three, his dance.
+         * Taps on Hudhud (25 and 28 Dec 2026, the owner: a different act for each): one, he flies to the other side of the page and sits there; two, there and back; three, his dance.
          * Counted until the finger rests. While he speaks or listens one tap is "that is all", as the round button's stop (26 Dec 2026,
          * the owner: a tap did nothing until he had finished); while he thinks he goes on.
          */
         private fun tapped() {
             Motion.confirm(stage)
+            val busy = look.shown
+            // In the air he flies to his end; a tap meanwhile is no second one.
+            if ((crossing || coming) && !talking && busy == HudhudVoiceMode.Phase.IDLE) return
             flight?.end()
             walk?.end()
-            val busy = look.shown
             if (talking || busy == HudhudVoiceMode.Phase.LISTENING || busy == HudhudVoiceMode.Phase.SPEAKING) {
                 view.removeCallbacks(tapsDone)
                 taps = 0
@@ -1994,32 +2041,29 @@ object HudhudSheet {
             listen()
         }
 
-        /** On the first screen he has room: across to the other side, and there he stays; the next tap brings him over again. */
-        private fun cross() {
+        /** The side of the page he sits on: -1 left, 1 right, 0 its middle, where he begins. [crossing]: he is on his way over. */
+        private var perched = 0
+        private var crossing = false
+
+        /** Under the words, never over them: from where he is to the other side of the page, and there he stays; the next tap brings him over again. */
+        private fun cross(andBack: Boolean = false) {
             flight?.end()
-            val from = stage.translationX
             walk?.end()
-            if (closed || !Motion.enabled(ctx)) return
+            if (closed || reverent() || look.shown != HudhudVoiceMode.Phase.IDLE || !puppet.drawn || !Motion.enabled(ctx)) return
             val parent = stage.parent as? View ?: return
-            val side = (parent.width - stage.width) / 2f * PERCH_SHARE
-            if (side <= 0f) return
-            val to = if (from > 0f) -side else side
-            val high = stage.height * CROSS_HIGH
-            walk = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = HudhudFlight.CROSS_MS
-                interpolator = LinearInterpolator()
-                addUpdateListener { a ->
-                    val at = HudhudFlight.cross(a.animatedValue as Float, from, to, high)
-                    perch(at.x)
-                    aloft(at.lift, at.heading)
-                }
-                addListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) {
-                        perch(to)
-                        aloft(0f, 1)
-                    }
-                })
-                start()
+            growing?.end()
+            val from = stage.translationX
+            val right = perched <= 0
+            val to = HudhudFlight.perch(right, (parent.width - stage.width) / 2f, stage.width.toFloat())
+            val high = HudhudFlight.over(stage.height.toFloat())
+            crossing = true
+            puppet.play(HudhudActing.Act.CROSS)
+            airborne({ t -> HudhudFlight.cross(t, from, to, high) }) {
+                crossing = false
+                perched = if (right) 1 else -1
+                if (closed) return@airborne
+                view.requestLayout()
+                if (andBack) cross()
             }
         }
 
@@ -2033,6 +2077,8 @@ object HudhudSheet {
         private fun fly() {
             flight?.end()
             walk?.end()
+            if (reverent()) return
+            puppet.play(HudhudActing.Act.FLY)
             val window = sheet.window?.decorView as? android.view.ViewGroup ?: return
             flight = HudhudFlightView.start(window, puppet) { gone ->
                 feet.visibility = if (gone) View.INVISIBLE else View.VISIBLE
@@ -2166,9 +2212,9 @@ object HudhudSheet {
             val first = wanted.map { ask -> offered.indexOfFirst { it.second == ask } }.filter { it >= 0 }
             onShow = (first + offered.indices.filter { it !in first }).take(wanted.size)
             chips.removeAllViews()
+            // While he speaks "Stop" stands in the place of "More": a button of its own made a third line, and the page moved with it (BC-3947).
             val views = onShow.map { val (words, ask) = offered[it]; chipView(words) { chip(words, ask) } } +
-                chipView(ctx.getString(R.string.more_options), muted = true) { moreQuestions() }
-            for (v in listOfNotNull(stopChip)) chips.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                (stopChip ?: chipView(ctx.getString(R.string.more_options), muted = true) { moreQuestions() })
             for (v in views) chips.addView(v, ViewGroup.LayoutParams((room - gap) / 2, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
@@ -2239,6 +2285,7 @@ object HudhudSheet {
         private fun selectTab(toPersonal: Boolean) {
             if (personal == toPersonal) return
             personal = toPersonal
+            standsStill()
             styleTabs()
             showChips(nextChips)
         }
@@ -2292,11 +2339,8 @@ object HudhudSheet {
             if (looks && !on) view.postDelayed(liveSoon, LIVE_AFTER_MS)
             if (on) {
                 val words = if (looks) liveWords.orEmpty() else partial.orEmpty()
-                val tail = if (words.length > LIVE_TAIL) "\u2026" + words.takeLast(LIVE_TAIL).trimStart() else words
-                if (tvLive.text.toString() != tail) {
-                    tvLive.text = tail
-                    tvLive.textSize = if (tail.length <= TITLE_LETTERS) LIVE_SP else TITLE_SP
-                }
+                val tail = liveTail(words)
+                if (tvLive.text.toString() != tail) tvLive.text = tail
                 tvLooks.visibility = if (looks) View.VISIBLE else View.INVISIBLE
             }
             wave.visibility = if (on && hears) View.VISIBLE else View.GONE
@@ -2310,6 +2354,15 @@ object HudhudSheet {
             comes.animate().cancel()
             comes.alpha = 1f
             if (Motion.enabled(ctx)) { comes.alpha = 0f; comes.animate().alpha(1f).setDuration(LIVE_FADE_MS).setInterpolator(MotionKit.STANDARD).start() }
+        }
+
+        /** The last of [words] that stand whole in the page's three lines: the size of the letters and of the page is the same from the first word on. */
+        private fun liveTail(words: String): String {
+            val short = if (words.length > LIVE_TAIL) words.takeLast(LIVE_TAIL).substringAfter(' ') else words
+            val room = (tvLive.width - tvLive.paddingLeft - tvLive.paddingRight) * LIVE_LINES
+            var tail = short
+            if (room > 0f) while (tail.contains(' ') && tvLive.paint.measureText(tail) > room) tail = tail.substringAfter(' ')
+            return if (tail.length < words.length) "\u2026" + tail else tail
         }
 
         private fun note(words: Int?) {
@@ -2572,8 +2625,10 @@ object HudhudSheet {
          */
         private fun fit() {
             // In the air he is not measured again; the page asks once more when he has landed.
-            if (coming || (liveOn && live.height == 0)) return
+            if (coming || crossing || (liveOn && live.height == 0)) return
             if (view.height == 0 || view.isLayoutRequested) return
+            // While the owner speaks nothing on the page changes its size: his words have their three lines from the first of them on (BC-3948).
+            if (liveOn && banded && birdNow > 0 && live.height <= answerFrame.height) return
             val density = ctx.resources.displayMetrics.density
             val group = view as? ViewGroup ?: return
             fun high(v: View): Int {
@@ -2594,8 +2649,13 @@ object HudhudSheet {
             val waits = choices.visibility == View.VISIBLE
             val whole = if (waits) (card.bottom + high(choices)) / density else 0f
             val sheetHigh = view.height / density
-            val chipsHigh = if (more.visibility == View.GONE) 0f else high(more) / density
-            val next = HudhudSheetSize.level(
+            // The first screen is asked for with its own two lines of buttons, never with what stands there now (BC-3947).
+            val rowsHigh = (high(more) - chips.height + 2 * (chips.getChildAt(0)?.height ?: (CHIP_DP * density).toInt())) / density
+            val greeting = column.height - (if (more.parent === column && more.visibility != View.GONE) high(more) else 0)
+            val first = if (liveOn) greets else last != null && last === helloCard && !waits && more.visibility != View.GONE &&
+                HudhudSheetSize.first(sheetHigh, fixed / density, rowsHigh, greeting / density, keyboardUp(), view.width / density, FIRST_LEAST_DP)
+            val chipsHigh = if (more.visibility == View.GONE) 0f else if (first) rowsHigh else high(more) / density
+            val next = if (first && !liveOn) HudhudSheetSize.Level.FULL else HudhudSheetSize.level(
                 sheetHigh, fixed / density, chipsHigh, keyboardUp(), level, answer, scale, whole
             )
             val fits = whole <= HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next)
@@ -2617,8 +2677,7 @@ object HudhudSheet {
                 sheetHigh, fixed / density, chipsHigh, next, card = (if (liveOn) live.height else column.height - under) / density,
                 under = under / density, keyboard = keyboardUp(), width = view.width / density
             )
-            val bird = place.bird
-            val first = last != null && last === helloCard && !waits && bird >= FIRST_LEAST_DP
+            val bird = if (liveOn) minOf(place.bird, LIVE_BIRD_DP) else place.bird
             if (next == level && bird == birdNow && first == greets && banded && kotlin.math.abs(place.sky - skyNow) < 1f) return
             val redraw = first != greets
             val was = birdNow
@@ -2631,7 +2690,6 @@ object HudhudSheet {
             tvState.setLines(HudhudSheetSize.stateLines(scale))
             nameTurns()
             walk?.end()
-            perch(0f)
             sky.layoutParams = sky.layoutParams.apply { height = px(place.sky) }
             val here = if (bird > 0) View.VISIBLE else View.GONE
             for (v in listOf(stage, ground, feet)) v.visibility = here
@@ -2649,19 +2707,30 @@ object HudhudSheet {
             refresh()
         }
 
-        /** From the size he was to the one he is, on his feet, so he never jumps from one to the other. */
+        private var growing: ValueAnimator? = null
+
+        /** From the size he was to the one he is, on his feet and on his side of the page, so he never jumps from one to the other. */
         private fun grows(was: Int, now: Int) {
-            stage.animate().cancel()
-            stage.scaleX = 1f
-            stage.scaleY = 1f
-            if (was <= 0 || was == now || !Motion.enabled(ctx)) return
-            val from = was / now.toFloat()
-            if (arriving || coming) return
-            stage.pivotX = now * ctx.resources.displayMetrics.density / 2f
-            stage.pivotY = now * ctx.resources.displayMetrics.density * HudhudFeet.GROUND / HudhudFeet.DRAWING
-            stage.scaleX = from
-            stage.scaleY = from
-            stage.animate().scaleX(1f).scaleY(1f).setDuration(GROW_MS).setInterpolator(MotionKit.STANDARD).start()
+            growing?.cancel()
+            val side = now * ctx.resources.displayMetrics.density
+            val from = stage.translationX
+            val to = if (perched == 0) 0f else HudhudFlight.perch(perched > 0, (sky.width - side) / 2f, side)
+            stage.pivotX = side / 2f
+            stage.pivotY = side * HudhudFeet.GROUND / HudhudFeet.DRAWING
+            fun at(u: Float) {
+                val size = 1f + (was / now.toFloat() - 1f) * (1f - u)
+                stage.scaleX = size
+                stage.scaleY = size
+                perch(from + (to - from) * u)
+            }
+            if (was <= 0 || was == now && from == to || arriving || coming || !Motion.enabled(ctx)) { stage.scaleX = 1f; stage.scaleY = 1f; perch(to); return }
+            at(0f)
+            growing = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = GROW_MS
+                interpolator = MotionKit.STANDARD
+                addUpdateListener { at(it.animatedValue as Float) }
+                start()
+            }
         }
 
         /** The ground on the page is under his feet, wherever he has been put. */
@@ -2710,14 +2779,19 @@ object HudhudSheet {
 
     private const val PREFS = "hudhud"
     private const val KEY_VOICE = "voice"
-    /** How far to each side of the first screen he flies, of the room beside him, and how high on the way, of his size. */
-    private const val PERCH_SHARE = 0.75f
-    private const val CROSS_HIGH = 0.25f
+    /** A flight is over by then whatever his pieces do; its time is his own ([HudhudActing.flight]). */
+    private const val AIR_MOST_MS = 12_000L
+    /** Asked in the air, he comes down so fast. */
+    private const val DOWN_MS = 260L
     /** The sheet's rounded top, as its theme has it (ShapeAppearance.RoshanKhata.HudhudSheet). */
     private const val CORNER_DP = 24f
     /** So big at least he is the first screen's own, with its four buttons and his flight across. */
     private const val FIRST_LEAST_DP = 150
-    private const val GROW_MS = 260L
+    private const val GROW_MS = 380L
+    /** The least height of a chip. */
+    private const val CHIP_DP = 48
+    /** While the owner speaks he comes no nearer than this. */
+    private const val LIVE_BIRD_DP = 240
     private const val CARD_LIFT_DP = 3f
     /** He has come flying once since the app was opened; how high he comes from, of his size; and when he is there without it if he is late. */
     @androidx.annotation.VisibleForTesting internal var arrived = false
@@ -2726,12 +2800,13 @@ object HudhudSheet {
     /** The owner's words on the page: their size, the most of them, and how long an answer may take before its card gives way to them. */
     private const val LIVE_SP = 28f
     private const val LIVE_TAIL = 110
+    /** So many full lines of words fit the three there are, broken where they may be. */
+    private const val LIVE_LINES = 2.5f
     private const val LIVE_AFTER_MS = 450L
     private const val LIVE_FADE_MS = 180L
     /** The greeting: up to this text size, its first words large when they are this short; else as on any card. */
     private const val HELLO_SCALE = 1.3f
     private const val TITLE_LETTERS = 34
-    private const val TITLE_SP = 22f
     private const val LEAD_SP = 16f
     private const val LABEL_SP = 14f
     private const val KEYBOARD_AFTER_MS = 250L

@@ -101,10 +101,11 @@ private const val CELL_DP = 4f
 
 /**
  * He thinks while [busy], then does what belongs to [card], the answer to [ask]; the answer never waits for him. A click, two, three or a held
- * button get the phone's acts (25 Dec 2026).
+ * button get the phone's acts (25 Dec 2026). With a matter of [faith] on the page, or its tab open, he stands by it with respect and a click gets
+ * a nod: no hop, no dance (31 Dec 2026, the owner, BC-3955).
  */
 @Composable
-internal fun rememberHudhudOnPage(busy: Boolean, card: AnswerCard, ask: Hudhud.Ask?, light: HudhudScene.Light): HudhudOnPage {
+internal fun rememberHudhudOnPage(busy: Boolean, card: AnswerCard, ask: Hudhud.Ask?, light: HudhudScene.Light, faith: Boolean = card.reverent): HudhudOnPage {
     val him = remember { HudhudOnPage() }
     val now by rememberUpdatedState(light)
     var answered by remember { mutableIntStateOf(0) }
@@ -116,16 +117,17 @@ internal fun rememberHudhudOnPage(busy: Boolean, card: AnswerCard, ask: Hudhud.A
     LaunchedEffect(him.clicks) {
         if (him.clicks == 0) return@LaunchedEffect
         delay(CLICKS_MS)
-        him.ask(when (him.clicks) { 1 -> HudhudActing.Act.HOP; 2 -> HudhudActing.Act.TICKLE; else -> HudhudActing.Act.DANCE })
+        him.ask(if (faith) HudhudActing.Act.NOD else when (him.clicks) { 1 -> HudhudActing.Act.HOP; 2 -> HudhudActing.Act.TICKLE; else -> HudhudActing.Act.DANCE })
     }
-    LaunchedEffect(him.figure, busy, card, him.touch) {
+    LaunchedEffect(him.figure, busy, card, him.touch, faith) {
         now.show(if (busy) HudhudVoiceMode.Phase.THINKING else HudhudVoiceMode.Phase.IDLE)
         if (him.figure == null) return@LaunchedEffect
         val asked = him.touch
         if (busy) him.acting.doing(HudhudActing.Doing.THINK)
         else {
             him.acting.doing(HudhudActing.Doing.REST)
-            if (asked != null && asked.first != answered) { answered = asked.first; him.acting.play(asked.second) } else him.acting.play(HudhudDesk.act(ask, card))
+            if (asked != null && asked.first != answered) { answered = asked.first; him.acting.play(if (faith) HudhudActing.Act.NOD else asked.second) }
+            else him.acting.play(if (faith) HudhudActing.Act.PLAIN else HudhudDesk.act(ask, card))
         }
         goOn(him) { now }
     }

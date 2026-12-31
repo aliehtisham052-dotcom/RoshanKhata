@@ -35,7 +35,8 @@ class HudhudActingTest {
     }
 
     @Test fun `nothing of him jumps, whatever comes in the middle of whatever`() {
-        val acts = Act.entries.filter { it != Act.PLAIN }
+        // ARRIVE begins beside the page, where nobody sees him
+        val acts = Act.entries.filter { it != Act.PLAIN && it != Act.ARRIVE }
         for (seed in 1..40) {
             val a = him(seed)
             var n = seed * 7

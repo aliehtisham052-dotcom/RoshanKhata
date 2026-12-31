@@ -101,6 +101,14 @@ object HudhudSheetSize {
         return BIRDS.firstOrNull { it in (level.birdDp + 1)..most && it <= width && sky(it) <= free } ?: level.birdDp
     }
 
+    /**
+     * Whether the first screen, with its four buttons in two [rows] dp high, has room for him at [least] dp over a greeting [card] dp high. It
+     * asks nothing of what stands there now: on 31 Dec 2026 the answer hung on the height of the buttons and the buttons on the answer, so
+     * with "Stop" among them the whole page went to and fro between the two until he had said his greeting (BC-3947).
+     */
+    fun first(height: Float, fixed: Float, rows: Float, card: Float, keyboard: Boolean, width: Float, least: Int): Boolean =
+        !keyboard && level(height, fixed, rows, false, Level.FULL).let { it.chips && place(height, fixed, rows, it, card, 0f, false, width).bird >= least }
+
     /** How big he stands, and how high his place is, in dp. */
     class Place(val bird: Int, val sky: Float)
 

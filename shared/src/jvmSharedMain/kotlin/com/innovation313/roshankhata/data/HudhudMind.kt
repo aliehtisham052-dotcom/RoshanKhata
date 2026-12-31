@@ -451,6 +451,16 @@ internal object HudhudMind {
     private fun twoTongued(word: String, arabic: Boolean): Set<C> =
         if (word == RAQAM || ARABIC_FRONT.any { word == it + RAQAM }) setOf(if (arabic) C.PHONE else C.MONEY) else emptySet()
 
+    /**
+     * Arabic's own words that Urdu writes with the same letters for something else (31 Dec 2026, BC-3952): the owner asked for Aslam's khata,
+     * the phone wrote "اسلم کا خطہ بتاؤ" (a region), and "خطة", Arabic's plan, answered with the instalments. In an Arabic sentence it means what it did
+     * ([arabicOnly]). The learnt sense reads these meanings too: another word here needs the sense learnt again (HudhudModelTest).
+     */
+    private val ARABICS_OWN: Map<String, C> by lazy {
+        listOf("خطة" to C.PLAN)
+            .associate { (w, c) -> norm(w) to c }
+    }
+
     /** A word whose own meaning gives way when a phrase takes it ("من": Persian's "me" in "دفتر من"). */
     private val GIVES_WAY: Set<String> by lazy { setOf(norm("من")) }
 
@@ -585,7 +595,8 @@ internal object HudhudMind {
             val w = said[i]
             // Persian's "my" after its noun ("دفتر من") is not Arabic's "who": the phrase alone says what it is.
             if (covered[i] && w in GIVES_WAY) continue
-            val m = meaningOf(w).ifEmpty { twoTongued(w, arabic) }.ifEmpty { if (arabic) arabicJoined(w) else emptySet() }
+            val whole = meaningOf(w).let { all -> if (arabic) all else ARABICS_OWN[w]?.let { all - it } ?: all }
+            val m = whole.ifEmpty { twoTongued(w, arabic) }.ifEmpty { if (arabic) arabicJoined(w) else emptySet() }
             // A phrase's word keeps its own meaning too ("is ka": "is" is also "this"), except "pata" and friends,
             // whose only meaning here is the phrase's.
             if (m.isNotEmpty()) meanings[i] = meanings[i] + m

@@ -716,7 +716,7 @@ fun HudhudPanel(
     val shownChips = if (his) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else if (waiting) emptyList() else chips
     var allChips by remember(shownChips) { mutableStateOf(false) }
     val light = rememberHudhudLight()
-    val him = rememberHudhudOnPage(busy, card, shownAsk, light)
+    val him = rememberHudhudOnPage(busy, card, shownAsk, light, faith = personal && faith.showsPersonal || card.reverent)
     // A new answer is read from its top.
     val scroll = rememberScrollState()
     LaunchedEffect(card, looking) { scroll.scrollTo(0) }

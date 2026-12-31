@@ -37,9 +37,11 @@ internal class HudhudFlightView private constructor(
 
     private fun begin() {
         if (over) return
-        clock.duration = HudhudFlight.LOOP_MS
-        clock.addUpdateListener { a ->
-            val t = a.animatedValue as Float
+        clock.duration = HudhudFlight.LOOP_MS * 2
+        clock.addUpdateListener {
+            // his own time: his wings, his legs and his way are one (BC-3950)
+            val t = puppet.flight
+            if (t < 0f) { end(); return@addUpdateListener }
             val here = IntArray(2).also { getLocationInWindow(it) }
             val home = IntArray(2).also { puppet.getLocationInWindow(it) }
             val side = minOf(puppet.width, puppet.height).toFloat()

@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.data
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
 /**
@@ -11,7 +12,7 @@ import kotlin.math.sin
  */
 object HudhudFlight {
 
-    /** One full turn about the screen. */
+    /** One full turn about the screen is over by then at the latest; its time is [HudhudActing.flight]'s. */
     const val LOOP_MS = 5_000L
 
     /** Where he is drawn: the left and top of his box, how far he leans (degrees), which way he goes (-1 left, 1 right, 0 as before), how near. */
@@ -53,21 +54,54 @@ object HudhudFlight {
         return Spot(x, y, lean, heading, scale)
     }
 
-    /** Where he is on a flight across: how far from his place, how high in px, which way he faces. */
-    class Step(@JvmField val x: Float, @JvmField val lift: Float, @JvmField val heading: Int)
+    /** Where he is on a flight across: how far from his place, how high in px, which way he faces ([face]: the same, on its way round) and how big. */
+    class Step(@JvmField val x: Float, @JvmField val lift: Float, @JvmField val heading: Int, @JvmField val scale: Float = 1f, @JvmField val face: Float = heading.toFloat())
 
-    /** From one side of the first screen to the other (28 Dec 2026, the owner: one tap flies him across, the next brings him back). */
-    const val CROSS_MS = 1_700L
+    /** So much smaller he is at the top of his way across: he goes over the page, away from the eye and back, and there is air over him to fly in. */
+    const val AWAY = 0.3f
+    /** The last of the way, in which he comes round to stand as he always does. */
+    private const val ROUND = 0.1f
 
     /**
      * At [t] (0 to 1) of a flight from [from] to [to] px off his place: eased at both ends, up in an arc of [high] px, facing the way
-     * he goes until he lands. [Step.lift] is in px here.
+     * he goes until he lands. [Step.lift] is in px here. What his wings do meanwhile is [HudhudActing]'s, which also keeps the time
+     * ([HudhudActing.flight]): since 31 Dec 2026 there is one clock, so he never hangs in the air on standing legs (BC-3950).
      */
     fun cross(t: Float, from: Float, to: Float, high: Float): Step {
         val p = t.coerceIn(0f, 1f)
         val e = p * p * (3f - 2f * p)
         val way = if (to >= from) 1 else -1
-        return Step(from + (to - from) * e, high * sin(PI.toFloat() * p), if (p >= 1f) 1 else way)
+        val top = sin(PI.toFloat() * p)
+        val face = if (way > 0 || p <= 1f - ROUND) way.toFloat() else -cos(PI.toFloat() * (p - 1f + ROUND) / ROUND)
+        return Step(from + (to - from) * e, high * top, if (p >= 1f || face > 0f) 1 else -1, 1f - AWAY * top, if (p >= 1f) 1f else face)
+    }
+
+    /** How high he may go on his way across, a stage [side] px high: as he grows smaller, so his crest never reaches the words over him. */
+    fun over(side: Float): Float = side * AWAY * 0.86f
+
+    /**
+     * His place at the [right] or the left of a page with [beside] px at each side of his square of [side] px: what he is drawn on stands
+     * whole on the page, his tail (at the left) or his beak (at the right) a little from its edge. From the middle, in px.
+     */
+    fun perch(right: Boolean, beside: Float, side: Float): Float =
+        if (right) beside + side * BEAK_FREE else -(beside + side * TAIL_FREE)
+
+    /** Empty air in his square beside his beak and beside his tail, less a little to the page's edge. */
+    private const val BEAK_FREE = 0.22f
+    private const val TAIL_FREE = 0.12f
+
+    /**
+     * How he holds himself at [air] of a flight (0 off the ground, 1 on it again): his legs go back together only as he leaves the ground
+     * ([leaves]; else he is in the air already), and before he touches it he leans back and lets them down (BC-3950).
+     */
+    fun hold(o: HudhudFigure.Pose, air: Float, leaves: Boolean) {
+        val up = if (leaves) HudhudFigure.smooth(air / 0.14f) else 1f
+        val k = minOf(up, HudhudFigure.smooth((1f - air) / 0.16f))
+        val flare = HudhudFigure.smooth((air - 0.6f) / 0.3f)
+        val sway = if (o.tuck > 0f) (o.legs - 35f) * 0.25f else 0f
+        o.tuck = k
+        o.legs = k * (44f - 38f * flare + sway)
+        o.lean += k * (10f - 15f * flare)
     }
 
     /**

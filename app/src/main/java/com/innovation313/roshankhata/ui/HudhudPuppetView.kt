@@ -53,6 +53,8 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     internal val pose: HudhudFigure.Pose get() = acting.pose
     /** Whether his clock runs or is set to run. */
     @androidx.annotation.VisibleForTesting internal val alive: Boolean get() = ticking || asleep
+    /** His flight's own time ([HudhudActing.flight]). */
+    internal val flight: Float get() = acting.flight
     internal val drawn: Boolean get() = shelf?.stands == true
 
     /** What he is going through now. */

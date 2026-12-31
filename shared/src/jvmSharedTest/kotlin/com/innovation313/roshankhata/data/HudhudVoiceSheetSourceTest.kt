@@ -293,9 +293,10 @@ class HudhudVoiceSheetSourceTest {
         assertTrue(answer.indexOf("puppet.think(HudhudActing.Thought.ANY)") in 0 until answer.indexOf("puppet.think(HudhudActChoice.thought(ask))"))
         assertTrue("before the book is read", answer.indexOf("puppet.think(HudhudActChoice.thought(ask))") < answer.indexOf("HudhudBook.answerCard("))
         assertTrue(answer.contains("asked = result.ask"))
-        // Outside the answer only what is not about a figure: a finger on him (one tap flies him across or about, two tickle him, three make him dance), a thing that did not work,
-        // and his flight in as the sheet opens with the salaam after it (31 Dec 2026).
-        assertEquals(8, Regex("puppet\\.play\\(").findAll(sheet).count())
+        // Outside the answer only what is not about a figure: a finger on him (one tap flies him across, two there and back, three make him dance; by a
+        // matter of faith a nod, and what he was at in the air ends), the flight he was asked for, a thing that did not work, and his flight in as the sheet
+        // opens with the salaam after it (31 Dec 2026).
+        assertEquals(9, Regex("puppet\\.play\\(").findAll(sheet).count())
     }
 
     @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {
