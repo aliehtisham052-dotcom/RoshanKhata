@@ -42,6 +42,12 @@ class HudhudPuppetViewTest {
     /** The phone's own speed of animations; the test runner has them off, as a battery saver has. */
     private fun speed(scale: Float) = ValueAnimator::class.java.getDeclaredMethod("setDurationScale", Float::class.javaPrimitiveType).run { isAccessible = true; invoke(null, scale) }
 
+    /**
+     * A shelf of its own for every test (BC-3924). The app has one for as long as it lives; a test that ends while a movement is being read drops the
+     * message that brings it, and on a shelf handed on that movement stayed "being read" for good: the ledger, asked for in the first test, never came.
+     */
+    private fun ownShelf() = HudhudPieces::class.java.getDeclaredField("kept").run { isAccessible = true; set(HudhudPieces, null) }
+
     private fun pass(ms: Long) {
         var left = ms
         while (left > 0) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(minOf(16L, left))); left -= 16L }
@@ -59,7 +65,7 @@ class HudhudPuppetViewTest {
     }
 
     // Frames come by the clock: unpaused, each one is given at once and moves the time itself, and a clock that listens on never lets a test end.
-    @Before fun moving() { speed(1f); ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
+    @Before fun moving() { ownShelf(); speed(1f); ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
     @After fun still() { speed(0f) }
 
     private fun picture(): Bitmap = Bitmap.createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888).also { him.draw(Canvas(it)) }
