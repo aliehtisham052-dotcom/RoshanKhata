@@ -6178,6 +6178,7 @@
     <string name="hudhud_faith_told_risalat_1">في الإسلام، سيدنا محمد ﷺ رسول الله وخاتم النبيين. وتقول الشهادة: أشهد أن لا إله إلا الله وأشهد أن محمدًا رسول الله.</string>
     <string name="hudhud_faith_told_risalat_2">جاء في القرآن: ما كان محمد أبا أحد من رجالكم ولكن رسول الله وخاتم النبيين (33:40)، وجاء فيه: إن الله وملائكته يصلون على النبي يا أيها الذين آمنوا صلوا عليه وسلموا تسليمًا (33:56) — ولذلك يقول المسلمون: صلى الله عليه وسلم.</string>
     <string name="hudhud_faith_mode_title">المحتوى الديني والشخصي</string>
+    <string name="hudhud_about">عن هُدهُد</string>
     <string name="hudhud_faith_mode_help">يُجاب عن السؤال الديني متى سألت. هنا تختار ما يظهر دون سؤال. في باكستان تبقى رسائل العملاء والملصقات كما هي؛ وفي غيرها تتبع هذا الاختيار. يبقى على هذا الجهاز وحده.</string>
     <string name="hudhud_faith_mode_quiet">إيقاف</string>
     <string name="hudhud_faith_mode_tab">إظهار التبويب</string>

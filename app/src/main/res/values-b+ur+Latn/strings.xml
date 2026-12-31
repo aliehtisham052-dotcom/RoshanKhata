@@ -5837,6 +5837,7 @@
     <string name="hudhud_faith_told_risalat_1">Islam mein Sayyiduna Muhammad Rasulullah ﷺ Allah ke aakhri Nabi aur Rasool hain. Kalima yehi kehta hai: “Main gawahi deta hoon ke Allah ke siwa koi mabood nahi, aur gawahi deta hoon ke Muhammad ﷺ Allah ke Rasool hain.”</string>
     <string name="hudhud_faith_told_risalat_2">Quran mein hai: “Muhammad tumhare mardon mein se kisi ke baap nahi, magar Allah ke Rasool aur sab nabiyon ke aakhri (Khatam-un-Nabiyyin) hain” (33:40). Aur: “Beshak Allah aur us ke farishte Nabi par durood bhejte hain; ae iman walo, tum bhi un par durood o salaam bhejo” (33:56) — is liye Musalman kehte hain: Sallallahu alaihi wa sallam.</string>
     <string name="hudhud_faith_mode_title">Dini aur zaati mawad</string>
+    <string name="hudhud_about">Hudhud ke baare mein</string>
     <string name="hudhud_faith_mode_help">Deen ka sawal poochne par jawab hamesha milta hai. Yahan aap chunte hain ke pooche baghair kya nazar aaye. Pakistan mein gahak ke paighaam aur poster jaise hain waise rehte hain; doosre mulkon mein wo isi intikhab par chalte hain. Ye sirf isi device par rehta hai.</string>
     <string name="hudhud_faith_mode_quiet">Band</string>
     <string name="hudhud_faith_mode_tab">Tab dikhayein</string>

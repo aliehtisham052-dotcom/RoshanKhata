@@ -108,9 +108,10 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
         assertEquals("the screen's flow says the same at the held clock", screen, CashTotals.observe(dao, clock = { now }).first())
         assertTrue("rows dated ahead exist and are left out", allOut > moneyOut(0L, now + 1))
         assertTrue("no rows over the whole book", whole.rows.isEmpty())
-        // No row is in two spans: today's and yesterday's rows together are the two days' rows.
+        // No row is in two spans: today's and yesterday's rows together are the two days' rows so far. Up to now, as the card's today is: on a
+        // month's last day the month's last-millisecond scrap is dated tonight (BC-3918, seen on 31 Dec 2026).
         val twoDays = lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY)), 1) + lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.YESTERDAY)), 1)
-        assertEquals(dao.cashbookTotalOver(true, dayStart - day, dayEnd), twoDays, 0.0001)
+        assertEquals(dao.cashbookTotalOver(true, dayStart - day, now + 1), twoDays, 0.0001)
 
         // F26: the (from, to] sums read through their wrappers are the same [from, to) rows; F20 keeps only cash (no way said is cash).
         assertEquals(moneyIn(dayStart, dayEnd), dao.cashbookTotalOver(true, dayStart, dayEnd), 0.0001)
