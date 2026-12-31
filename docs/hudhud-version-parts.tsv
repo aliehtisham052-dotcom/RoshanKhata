@@ -143,6 +143,7 @@ unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/H
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudLips.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFigure.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFlight.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudScene.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudGait.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMoments.kt
 # 23 Dec 2026 (wp34, BC-3000 to BC-3009): HudhudTalk.kt keeps the talk part by part (man, product, the shop's question with its days, the list shown) and decides what a turn takes from it; it shapes answers beside HudhudDialogue.kt, so it is listed with it.

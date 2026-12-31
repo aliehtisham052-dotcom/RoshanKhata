@@ -23,6 +23,8 @@ class HudhudFeetOnDeviceTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val home = Intent(instrumentation.targetContext, MainActivity::class.java).putExtra(MainActivity.EXTRA_UNLOCKED, true)
         ActivityScenario.launch<Activity>(home).use { scenario ->
+            // He stands there at once: his flight in is not what is looked at here.
+            HudhudSheet.arrived = true
             var him: HudhudPuppetView? = null
             scenario.onActivity { a -> him = HudhudSheet.open(a, speak = false)?.findViewById(R.id.hudPuppet) }
             val side = HudhudFeet.DRAWING.toInt()

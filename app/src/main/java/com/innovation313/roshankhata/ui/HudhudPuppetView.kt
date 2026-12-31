@@ -34,6 +34,8 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     var beak: ((Long) -> Float)? = null
     /** Told how high he is in a hop, in this view's own px: his shadow grows smaller. */
     var onRise: ((Float) -> Unit)? = null
+    /** Told of every new pose, before it is drawn: his shadow is his own shape (31 Dec 2026). */
+    var onPose: (() -> Unit)? = null
 
     /** What he is doing on the screen, and what the question is about once it is known; the look may come a moment after it. */
     private var now = HudhudActing.Doing.REST
@@ -48,10 +50,10 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** A phone with little memory (Android's own word for it) draws half the frames: its main thread has the answer to show as well. */
     private val least = if ((context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true) LEAST_LOW_MS else LEAST_MS
 
-    @androidx.annotation.VisibleForTesting internal val pose: HudhudFigure.Pose get() = acting.pose
+    internal val pose: HudhudFigure.Pose get() = acting.pose
     /** Whether his clock runs or is set to run. */
     @androidx.annotation.VisibleForTesting internal val alive: Boolean get() = ticking || asleep
-    @androidx.annotation.VisibleForTesting internal val drawn: Boolean get() = shelf?.stands == true
+    internal val drawn: Boolean get() = shelf?.stands == true
 
     /** What he is going through now. */
     @androidx.annotation.VisibleForTesting internal val going: String get() = acting.track
@@ -156,6 +158,7 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun told() {
+        onPose?.invoke()
         val rise = acting.pose.rise
         if (rise == lastRise) return
         lastRise = rise
@@ -198,7 +201,7 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (acting.pack == null) { val pack = shelf?.pack; acting.pack = pack; figure = pack?.let { HudhudFigure(it) } }
         val act = waiting
         waiting = null
-        if (act != null) play(act) else if (moves()) tick() else { acting.settle(); invalidate() }
+        if (act != null) play(act) else if (moves()) tick() else { acting.settle(); told(); invalidate() }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -245,6 +248,7 @@ class HudhudPuppetView @JvmOverloads constructor(context: Context, attrs: Attrib
             if (field == null && v == null) return
             field = v
             if (v == null) { lastStep = null; shelf?.walk?.clear() }
+            onPose?.invoke()
             invalidate()
         }
 

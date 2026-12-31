@@ -166,6 +166,8 @@ class HudhudSheetOverlapOnDeviceTest(
         try {
             val home = Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_UNLOCKED, true)
             ActivityScenario.launch<Activity>(home).use { scenario ->
+                // He stands there at once: his flight in is not what is looked at here.
+                HudhudSheet.arrived = true
                 var opened: BottomSheetDialog? = null
                 scenario.onActivity { a -> opened = HudhudSheet.open(a, speak = false) }
                 val sheet = opened!!

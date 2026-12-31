@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Hudhud's sheet (12 Nov 2026; redrawn 22 Dec 2026, ui/HudhudSheet). Three parts, one height that never changes (HudhudSheetSize):
-   - at the top one band: he stands at its start, his name, the short word of what he is doing and the three small buttons beside him;
+  Hudhud's sheet (12 Nov 2026; redrawn 22 and 31 Dec 2026, ui/HudhudSheet): one plain page, one height that never changes (HudhudSheetSize).
+   - at the top a row: his voice, one word (his name, or what he is doing), his settings, close;
    - the answer, the only part that scrolls: what was asked, his card with its one way onward;
+   - Hudhud in the middle on the page's own ground, as big as the card leaves room for;
    - at the bottom the questions he knows as chips, and the box with the one round button
      that is a microphone, a stop while he listens and "send" once something is typed.
   Nothing outside the answer comes or goes from turn to turn, so nothing jumps. Where the room is short (the keyboard, a small phone,
@@ -31,138 +32,86 @@
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_sheet_grabber" />
 
-    <!-- One band (wp33, 23 Dec 2026): he stands at its start; beside him the three small buttons (his voice, his settings, close; 48 dp each), and
-         under them his name with the one short word of what he is doing, as a person's name stands beside his face. A screen reader hears
-         the name once, from him (hudStage). Its height and his
-         size are HudhudSheet.fit's. It runs from left to right in every language: he is drawn looking right, and so he looks at the
-         words (he was mirrored in Urdu before). clipChildren off so a hop or a raised crest is never cut. -->
-    <FrameLayout
-        android:id="@+id/hudSky"
+    <!-- The top row (31 Dec 2026, the owner: a plain page, as in his film): his voice at the start, his settings and close at the end (48 dp
+         each), and between them one word: his name at rest, what he is doing while he does it. A screen reader hears the name once, from him
+         (hudStage). -->
+    <LinearLayout
+        android:id="@+id/hudHead"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_hudhud_sky"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:layoutDirection="ltr"
-        android:minHeight="132dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!-- The light he stands in, and the shadow at his feet: both take their place from his stage (HudhudGround). -->
-        <com.innovation313.roshankhata.ui.HudhudGround
-            android:id="@+id/hudGround"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no" />
+        <ImageButton
+            android:id="@+id/btnHudVoice"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hudhud_voice_on"
+            android:scaleType="center"
+            android:src="@drawable/ic_volume_on"
+            app:tint="@color/brand_green_text" />
 
-        <com.innovation313.roshankhata.ui.HudhudFootShadow
-            android:id="@+id/hudShadow"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no" />
+        <!-- As wide as the second button at the other end, so the word stands in the middle of the page. -->
+        <Space
+            android:layout_width="24dp"
+            android:layout_height="1dp" />
 
         <FrameLayout
-            android:id="@+id/hudHead"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginStart="126dp">
+            android:id="@+id/hudNames"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvHudName"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_gravity="top|end"
-                android:orientation="horizontal">
-
-                <ImageButton
-                    android:id="@+id/btnHudVoice"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/hudhud_voice_on"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_volume_on"
-                    app:tint="@color/brand_green_text" />
-
-                <ImageButton
-                    android:id="@+id/btnHudSettings"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/hudhud_settings"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_tune"
-                    app:tint="@color/brand_green_text" />
-
-                <ImageButton
-                    android:id="@+id/btnHudClose"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/close"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_close"
-                    app:tint="@color/brand_green_text" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/hudNames"
-                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|start"
-                android:layout_marginBottom="4dp"
-                android:orientation="vertical">
+                android:layout_gravity="center"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/hudhud_name"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvHudName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:importantForAccessibility="no"
-                    android:maxLines="1"
-                    android:text="@string/hudhud_name"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/ink"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <!-- What he is doing, in one short word (22 Dec 2026: "Listening… · Tap to stop" was cut off beside the buttons; the round
-                     button itself says what a tap does). Its line is always there, empty while he rests, so nothing moves. -->
-                <TextView
-                    android:id="@+id/tvHudState"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:accessibilityLiveRegion="polite"
-                    android:drawablePadding="6dp"
-                    android:ellipsize="end"
-                    android:gravity="top|start"
-                    android:lines="1"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/brand_green_text"
-                    android:textSize="14sp" />
-            </LinearLayout>
+            <!-- What he is doing, in one short word (22 Dec 2026: "Listening… · Tap to stop" was cut off beside the buttons; the round
+                 button itself says what a tap does). Its line is always there, empty while he rests, so nothing moves. -->
+            <TextView
+                android:id="@+id/tvHudState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:lines="1"
+                android:textColor="@color/brand_green_text"
+                android:textSize="14sp" />
         </FrameLayout>
 
-        <!-- A tap on Hudhud is answered by one small hop and the finger's own light tap: no ripple (fg_hudhud_stage only rings him for
-             keyboard focus). His description says what he is doing (HudhudSheet.refresh). Last, so a wing he opens is over the words, not under. -->
-        <FrameLayout
-            android:id="@+id/hudStage"
-            android:layout_width="116dp"
-            android:layout_height="116dp"
-            android:layout_gravity="bottom|start"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="14dp"
-            android:clickable="true"
-            android:clipChildren="false"
-            android:contentDescription="@string/hudhud_name"
-            android:focusable="true"
-            android:foreground="@drawable/fg_hudhud_stage">
+        <ImageButton
+            android:id="@+id/btnHudSettings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hudhud_settings"
+            android:scaleType="center"
+            android:src="@drawable/ic_tune"
+            app:tint="@color/brand_green_text" />
 
-            <com.innovation313.roshankhata.ui.HudhudPuppetView
-                android:id="@+id/hudPuppet"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no" />
-        </FrameLayout>
-    </FrameLayout>
+        <ImageButton
+            android:id="@+id/btnHudClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:scaleType="center"
+            android:src="@drawable/ic_close"
+            app:tint="@color/brand_green_text" />
+    </LinearLayout>
 
     <!-- 23 Dec 2026 (BC-2710, the owner's phone): the sheet does not cut its children (the round button's halo stands past its box), and
          that let a long answer run on under the check row, the chips and the box. This frame cuts, so the answer ends at its own edge.
@@ -171,6 +120,7 @@
         android:id="@+id/hudAnswerFrame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginStart="-12dp"
         android:layout_marginEnd="-12dp"
         android:layout_weight="1"
         android:clipChildren="true">
@@ -192,16 +142,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingEnd="12dp">
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp">
 
                 <TextView
                     android:id="@+id/tvHudHeard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textAlignment="viewStart"
+                    android:textAlignment="center"
                     android:textColor="@color/text_muted"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -440,6 +392,42 @@
                     app:chipSpacingVertical="0dp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        <!-- The page while he listens and looks (31 Dec 2026, his film; HudhudSheet.showLive): the owner's own words, large, and what he does
+             with them. A screen reader hears what he does from tvHudState; words that change under the open microphone are not read out. -->
+        <LinearLayout
+            android:id="@+id/hudLive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvHudLive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="5"
+                android:textAlignment="center"
+                android:textColor="@color/brand_green_text"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <com.innovation313.roshankhata.ui.HudhudLooking
+                android:id="@+id/tvHudLooks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/hudhud_vm_thinking"
+                android:textAlignment="center"
+                android:textColor="@color/hudhud_voice_think"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="invisible" />
+        </LinearLayout>
     </FrameLayout>
 
     <!-- The owner's check of a test build (14 Nov 2026, HudhudCheck): only in a test build and only for the owner:
@@ -498,6 +486,52 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Hudhud, in the middle under the answer (31 Dec 2026): as big as the card leaves room for (HudhudSheetSize.bird), on the ground the page
+         itself has (HudhudSceneDrawable). It runs from left to right in every language: he is drawn looking right. clipChildren off so a hop
+         or a raised crest is never cut. -->
+    <FrameLayout
+        android:id="@+id/hudSky"
+        android:layout_width="match_parent"
+        android:layout_height="132dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layoutDirection="ltr">
+
+        <!-- His own shadow on the ground, and the clock of the light on the page (HudhudGround, HudhudSceneDrawable); the small one at each foot. -->
+        <com.innovation313.roshankhata.ui.HudhudGround
+            android:id="@+id/hudGround"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <com.innovation313.roshankhata.ui.HudhudFootShadow
+            android:id="@+id/hudShadow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+
+        <!-- A tap on Hudhud is answered by one small hop and the finger's own light tap: no ripple (fg_hudhud_stage only rings him for
+             keyboard focus). His description says what he is doing (HudhudSheet.refresh). -->
+        <FrameLayout
+            android:id="@+id/hudStage"
+            android:layout_width="116dp"
+            android:layout_height="116dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="14dp"
+            android:clickable="true"
+            android:clipChildren="false"
+            android:contentDescription="@string/hudhud_name"
+            android:focusable="true"
+            android:foreground="@drawable/fg_hudhud_stage">
+
+            <com.innovation313.roshankhata.ui.HudhudPuppetView
+                android:id="@+id/hudPuppet"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+    </FrameLayout>
+
     <!-- Where the chips stand when they stand over the box (HudhudSheet.fit). -->
     <Space
         android:id="@+id/hudMoreAt"
@@ -511,9 +545,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- The two tabs (14 Nov 2026, the owner: "personal tab ho, highlight na ho"): the shop's questions, and the quiet
-             Personal one with his own story and the questions of faith. Small words with a line under the open one, no
-             fill. Shown only where the owner chose the Personal tab (22 Dec 2026, FaithMode): never by itself, so it starts gone. -->
+        <!-- The two tabs (14 Nov 2026): the shop's questions, and the quiet Personal one with his own story and the questions of faith. Small
+             words with a line under the open one, no fill. Never on the page by themselves (31 Dec 2026, the owner): there only while the
+             Personal questions are open, asked for in his settings (FaithMode), so it starts gone. -->
         <LinearLayout
             android:id="@+id/hudTabs"
             android:layout_width="match_parent"
@@ -573,30 +607,46 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:background="@drawable/bg_hudhud_box"
         android:clipChildren="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <EditText
-            android:id="@+id/etHudAsk"
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/bg_hudhud_field"
-            android:hint="@string/hudhud_ask"
-            android:imeOptions="actionSend"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences|textMultiLine"
-            android:maxLines="3"
-            android:minHeight="56dp"
-            android:paddingStart="16dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="8dp"
-            android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/text_muted"
-            android:textSize="16sp" />
+            android:layout_weight="1">
+
+            <EditText
+                android:id="@+id/etHudAsk"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:hint="@string/hudhud_ask"
+                android:imeOptions="actionSend"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="3"
+                android:minHeight="56dp"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/text_muted"
+                android:textSize="16sp" />
+
+            <!-- The owner's voice as bars while he listens (HudhudWave). -->
+            <com.innovation313.roshankhata.ui.HudhudWave
+                android:id="@+id/hudWave"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="8dp"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <!-- One round button, three jobs (14 Nov 2026, the owner: "likhte hain to aage send aana chahiye"): the
              microphone when the box is empty, a stop while he listens, "send" once something is typed. Since 8 Dec 2026

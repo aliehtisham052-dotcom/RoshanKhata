@@ -70,6 +70,16 @@ object HudhudFlight {
         return Step(from + (to - from) * e, high * sin(PI.toFloat() * p), if (p >= 1f) 1 else way)
     }
 
+    /**
+     * At [t] (0 to 1) of his coming, as the sheet opens (31 Dec 2026, his film): from [from] px beside his place and [high] px over it, down
+     * in one easy line that ends at his feet.
+     */
+    fun arrive(t: Float, from: Float, high: Float): Step {
+        val p = t.coerceIn(0f, 1f)
+        val left = 1f - p
+        return Step(from * (1f - p * p * (3f - 2f * p)), high * left * left * left, 1)
+    }
+
     /** A smooth way through the points (Catmull-Rom), from point [i] to the next, [f] of the way. */
     private fun curve(v: FloatArray, i: Int, f: Float): Float {
         val a = v[(i - 1).coerceAtLeast(0)]

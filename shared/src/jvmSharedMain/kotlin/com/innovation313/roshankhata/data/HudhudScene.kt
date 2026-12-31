@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.data
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -89,6 +90,10 @@ object HudhudScene {
         private fun wants(p: HudhudVoiceMode.Phase) = if (phase == p) 1f else 0f
         private val wantsRest get() = 1f - wants(HudhudVoiceMode.Phase.LISTENING) - wants(HudhudVoiceMode.Phase.THINKING)
 
+        /** The voice as it is shown (eased), and the time the looks run on, in seconds. */
+        val volume: Float get() = loud
+        val time: Float get() = t
+
         /** Whether there is more to show after this moment; false: nothing changes until [show]. */
         val moving: Boolean
             get() = rest != wantsRest || hears != wants(HudhudVoiceMode.Phase.LISTENING) || thinks != wants(HudhudVoiceMode.Phase.THINKING) ||
@@ -152,6 +157,15 @@ object HudhudScene {
             val RING = FloatArray(8) { (it * PI / 4).toFloat() }
             val RING_LEFT = floatArrayOf(0.55f, 0.85f, 0.75f, 0.75f, 0.45f, 0.30f, 0.60f, 0.60f)
         }
+    }
+
+    /** The bars of the owner's voice in the box: how high bar [i] of [BARS] is, 0 to 1, at [t] seconds with the voice at [loud]. */
+    const val BARS = 30
+    fun bar(i: Int, t: Float, loud: Float): Float {
+        val off = (i - (BARS - 1) / 2f) / 9f
+        val hill = exp(-off * off)
+        val beat = 0.25f + 0.75f * abs(sin(t * 11f + i * 1.35f) * cos(t * 5f + i * 0.6f))
+        return (0.12f + 0.88f * hill * beat * (0.35f + 0.65f * loud.coerceIn(0f, 1f))).coerceIn(0f, 1f)
     }
 
     // ------------------------------------------------------------------------------------------------ his shadow

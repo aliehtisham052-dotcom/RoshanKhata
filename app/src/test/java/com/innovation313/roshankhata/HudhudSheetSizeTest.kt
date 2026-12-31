@@ -10,15 +10,15 @@ import org.junit.Test
 /** The one height of Hudhud's sheet and what gives way around the answer (22 Dec 2026, BC-1608), for small phones, large text, landscape. */
 class HudhudSheetSizeTest {
 
-    /** The sheet's fixed parts (grabber, box) at normal text without his band, and its chips, in dp. */
-    private val fixed = 109f
+    /** The sheet's fixed parts (grabber, the top row, box) at normal text without him, and its chips, in dp. */
+    private val fixed = 157f
     private val chips = 52f
 
     @Test
     fun oneHeightBetweenItsLimitsAndNeverPastTheWindow() {
-        assertEquals(563.2f, HudhudSheetSize.height(640f), 0.1f)
-        assertEquals("a tall phone", 720f, HudhudSheetSize.height(900f), 0.1f)
-        assertEquals("a short one", 480f, HudhudSheetSize.height(520f), 0.1f)
+        assertEquals(601.6f, HudhudSheetSize.height(640f), 0.1f)
+        assertEquals("a tall phone", 800f, HudhudSheetSize.height(900f), 0.1f)
+        assertEquals("a short one", 480f, HudhudSheetSize.height(500f), 0.1f)
         for (w in 200..1000 step 10) assertTrue("$w", HudhudSheetSize.height(w.toFloat()) < w)
     }
 
@@ -35,35 +35,39 @@ class HudhudSheetSizeTest {
     @Test
     fun largeTextAndLandscapeKeepRoomForTheAnswer() {
         val h = HudhudSheetSize.height(640f)
-        assertEquals("150%, an answer", Level.CALM, HudhudSheetSize.level(h, 125.5f, 52f, keyboard = false, now = Level.FULL, answer = true, scale = 1.5f))
-        assertEquals("200%, an answer", Level.NONE, HudhudSheetSize.level(h, 136f, 54f, keyboard = false, now = Level.FULL, answer = true, scale = 2f))
+        assertEquals("150%, an answer", Level.CALM, HudhudSheetSize.level(h, 173.5f, 52f, keyboard = false, now = Level.FULL, answer = true, scale = 1.5f))
+        assertEquals("200%, an answer: he is small, and it has its room", Level.CALM, HudhudSheetSize.level(h, 200f, 54f, keyboard = false, now = Level.FULL, answer = true, scale = 2f))
         // Landscape: a window 360 dp high.
         for (answer in listOf(false, true)) assertEquals(Level.NONE, HudhudSheetSize.level(HudhudSheetSize.height(360f), fixed, chips, keyboard = false, now = Level.FULL, answer = answer, scale = 1.3f))
     }
 
-    /** Beside him the three buttons, his name and what he does have their room at every text size and in every letter; with him gone they fold to a row. */
+    /** The top row is no part of him any more: his place is him alone, his crest and the ground under him inside it. */
     @Test
-    fun theBandHoldsItsWords() {
-        for (l in Level.values()) for (scale in listOf(0.85f, 1f, 1.3f, 1.5f, 2f)) for (name in listOf(0f, 34f * scale)) {
-            val first = maxOf(27f * scale, name)
-            val word = first * 0.7f * HudhudSheetSize.stateLines(scale)
-            val b = HudhudSheetSize.band(l, scale, name)
-            assertTrue("$l $scale $name", b >= l.skyDp && b >= 48f && b >= maxOf(first, word))
-            if (l != Level.NONE) assertTrue("$l $scale $name: $b", b >= 48f + first + word)
-            else assertTrue("$scale $name: both, or in turns", HudhudSheetSize.turns(l, scale) || b >= first + word)
+    fun hisPlaceHoldsHim() {
+        for (l in Level.values()) {
+            assertEquals("$l", l.birdDp > 0, l.skyDp > 0)
+            if (l.birdDp > 0) assertTrue("$l", l.skyDp >= l.birdDp * 460 / 512 + l.groundDp)
         }
-        assertFalse(HudhudSheetSize.turns(Level.NONE, 1f) || HudhudSheetSize.turns(Level.CALM, 2f))
+        assertEquals(0, HudhudSheetSize.sky(0))
+        assertEquals(1, HudhudSheetSize.stateLines(1f)); assertEquals(2, HudhudSheetSize.stateLines(1.5f))
     }
 
+    /** His film (31 Dec 2026): big with a greeting, smaller over a figure, small with a list, and never over the card. */
     @Test
-    fun theFirstScreenStandsBigOnlyWithRoom() {
-        assertEquals("a tall phone", 200, HudhudSheetSize.helloBird(720f, fixed, 110f, keyboard = false))
-        assertEquals("a small one, smaller or as ever", 0, HudhudSheetSize.helloBird(480f, fixed, 110f, keyboard = false))
-        assertEquals("over a keyboard", 0, HudhudSheetSize.helloBird(720f, fixed, 110f, keyboard = true))
-        assertEquals("large text", 0, HudhudSheetSize.helloBird(720f, fixed, 110f, keyboard = false, scale = 1.5f))
-        for (h in 480..720 step 10) {
-            val b = HudhudSheetSize.helloBird(h.toFloat(), fixed, 110f, keyboard = false)
-            if (b > 0) assertTrue("$h $b", h - fixed - 110f - HudhudSheetSize.helloBand(b) >= HudhudSheetSize.HELLO_ROOM_DP)
+    fun heIsAsBigAsTheCardLeavesRoomFor() {
+        val h = HudhudSheetSize.height(780f)
+        fun bird(holds: Float, level: Level = Level.FULL, keyboard: Boolean = false, width: Float = 360f) = HudhudSheetSize.bird(h, fixed, chips, level, holds, keyboard, width)
+        val hello = bird(90f); val figure = bird(210f); val list = bird(600f, Level.LOW)
+        assertTrue("a greeting $hello", hello >= 340)
+        assertTrue("a figure $figure", figure in 240 until hello)
+        assertEquals("a list", Level.LOW.birdDp, list)
+        assertEquals("over the keyboard he stays small", 130, bird(40f, Level.CALM, keyboard = true))
+        assertTrue("never wider than the page", bird(40f, width = 320f) <= 320)
+        assertEquals("gone is gone", 0, bird(0f, Level.NONE))
+        for (window in 560..900 step 20) for (holds in 0..700 step 10) for (l in Level.values()) {
+            val sheet = HudhudSheetSize.height(window.toFloat())
+            val b = HudhudSheetSize.bird(sheet, fixed, chips, l, holds.toFloat(), false)
+            if (b > l.birdDp) assertTrue("$window $holds $l $b", sheet - fixed - (if (l.chips) chips else 0f) - HudhudSheetSize.sky(b) >= holds)
         }
     }
 
@@ -78,8 +82,8 @@ class HudhudSheetSizeTest {
 
     /** The parts that do not change with his band, in text [scale], the check row [check] dp: as the sheet of 23 Dec had them, and now. */
     private fun fixedThen(scale: Float, check: Float) = 128f + 52f * scale + check
-    // His name's row and the word's line are in the band now; 4 dp stand over the chips.
-    private fun fixedNow(scale: Float, check: Float) = fixedThen(scale, check) - (4f + maxOf(48f, 27f * scale)) - (4f + 19f * scale) + 4f
+    // The word of what he does stands in the buttons' own row; 4 dp stand over the chips.
+    private fun fixedNow(scale: Float, check: Float) = fixedThen(scale, check) - (4f + maxOf(48f, 27f * scale)) - (4f + 19f * scale) + maxOf(48f, 19f * scale * HudhudSheetSize.stateLines(scale)) + 4f
     private fun chipsOf(scale: Float) = 4f + maxOf(48f, 12f + 19f * scale)
 
     @Test
@@ -88,14 +92,14 @@ class HudhudSheetSizeTest {
             val h = HudhudSheetSize.height(window.toFloat())
             val f = fixedNow(scale, check)
             val l = HudhudSheetSize.level(h, f, chipsOf(scale), false, Level.CALM, answer = true, scale = scale)
-            assertTrue("$window $scale $check $l", l == Level.NONE || HudhudSheetSize.room(h, f, chipsOf(scale), l, scale) * 3 >= h)
+            assertTrue("$window $scale $check $l", l == Level.NONE || HudhudSheetSize.room(h, f, chipsOf(scale), l) * 3 >= h)
         }
     }
 
     @Test
     fun aChoiceIsShownWholeAndNothingFlickersWithAnAnswerEither() {
         val h = HudhudSheetSize.height(720f)
-        assertEquals("a high card of choices takes his room", Level.NONE, HudhudSheetSize.level(h, fixed, chips, false, Level.CALM, answer = true, whole = 450f))
+        assertEquals("a high card of choices takes his room", Level.NONE, HudhudSheetSize.level(h, fixed, chips, false, Level.CALM, answer = true, whole = 500f))
         for (f in 40..500 step 5) for (scale in listOf(1f, 1.5f, 2f)) for (from in Level.values()) {
             val once = HudhudSheetSize.level(h, f.toFloat(), chips, false, from, answer = true, scale = scale)
             assertEquals("$f $scale $from", once, HudhudSheetSize.level(h, f.toFloat(), chips, false, once, answer = true, scale = scale))
@@ -120,7 +124,7 @@ class HudhudSheetSizeTest {
             val c = chipsOf(scale)
             val before = roomThen(h, fixedThen(scale, check), c, keyboard)
             val level = HudhudSheetSize.level(h, fixedNow(scale, check), c, keyboard, Level.CALM, answer = true, scale = scale)
-            val now = HudhudSheetSize.room(h, fixedNow(scale, check), c, level, scale)
+            val now = HudhudSheetSize.room(h, fixedNow(scale, check), c, level)
             val spare = if (scale >= 2f) 6.1f else 0.1f
             assertTrue("$window dp, text $scale, check $check, keyboard $keyboard: $before -> $now", now >= before - spare || (level.chips && now >= HudhudSheetSize.ANSWER_DP))
         }

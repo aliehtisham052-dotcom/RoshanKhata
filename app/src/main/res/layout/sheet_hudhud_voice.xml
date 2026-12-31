@@ -342,6 +342,19 @@
                 android:textColor="@color/text_muted"
                 android:textSize="14sp" />
 
+            <!-- His own story and matters of faith open from here, never from the front of his sheet (31 Dec 2026, the owner). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHudAbout"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/hudhud_about"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_green_text"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"

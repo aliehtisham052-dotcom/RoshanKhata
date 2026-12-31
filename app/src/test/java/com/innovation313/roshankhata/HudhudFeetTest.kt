@@ -21,27 +21,31 @@ class HudhudFeetTest {
         assertTrue("the ground's middle is under him", feet.minOf { it.left } < 256f && feet.maxOf { it.right } > 256f)
     }
 
-    @Test fun `his ground is inside the sky at every size`() {
-        for (l in HudhudSheetSize.Level.values()) if (l.birdDp > 0) {
-            val fit = HudhudFeet.Fit(l.birdDp.toFloat(), l.birdDp.toFloat())
-            // His stage stands so far over the band's edge: the feet, and the floor's lower half under them.
-            val feet = l.skyDp - l.groundDp - l.birdDp + fit.y(HudhudFeet.GROUND)
-            assertTrue("$l: he is cut at the top", l.birdDp + l.groundDp <= l.skyDp)
-            assertTrue("$l $feet", feet + 0.132f * 1.06f * fit.px * HudhudFeet.DRAWING <= l.skyDp)
+    @Test fun `his ground is inside his place at every size`() {
+        for (bird in listOf(66, 80, 100, 116, 180, 240, 300, 360)) {
+            val fit = HudhudFeet.Fit(bird.toFloat(), bird.toFloat())
+            val feet = HudhudSheetSize.sky(bird) - HudhudSheetSize.ground(bird) - bird + fit.y(HudhudFeet.GROUND)
+            assertTrue("$bird: his crest is cut", HudhudSheetSize.sky(bird) - HudhudSheetSize.ground(bird) - bird + fit.y(50f) >= 0f)
+            assertTrue("$bird: no ground under him", feet + bird * 0.05f <= HudhudSheetSize.sky(bird))
         }
     }
 
+    /** The owner, 31 Dec 2026: the screen never sticks. The light and his shadow move only while they are seen, and give way on a weak phone. */
     @Test fun `no bar is left, and the light moves only when it is seen and may move`() {
         val sheet = read("res/layout/sheet_hudhud.xml")
         assertFalse(sheet.contains("hudPerch") || File(main, "res/drawable/bg_hudhud_perch.xml").exists())
         assertTrue(sheet.contains("ui.HudhudGround") && sheet.contains("ui.HudhudFootShadow"))
         val ground = read("java/com/innovation313/roshankhata/ui/HudhudGround.kt")
-        val seen = ground.substringAfter("private fun onScreen()").substringBefore("\n\n")
-        for (w in listOf("isAttachedToWindow", "isShown", "windowVisibility == VISIBLE", "Motion.enabled(context)")) assertTrue(w, seen.contains(w))
-        assertTrue(ground.substringAfter("override fun onDetachedFromWindow()").substringBefore("}").contains("stopClock()"))
+        for (w in listOf("isAttachedToWindow", "isShown", "windowVisibility == VISIBLE")) assertTrue(w, ground.substringAfter("private fun seen()").substringBefore("\n").contains(w))
+        val go = ground.substringAfter("private fun go() {").substringBefore("\n    }\n")
+        assertTrue(go.contains("!Motion.enabled(context)") && go.contains("!on.light.moving"))
+        assertTrue(ground.substringAfter("override fun onDetachedFromWindow()").substringBefore("}").let { it.contains("halt()") && it.contains("removeCallbacks(late)") })
+        assertTrue("a phone with little memory", ground.contains("if (weak) null else") && ground.contains("light?.loops = !weak"))
+        assertTrue("a phone where it costs too much", ground.contains("if (small == null || dear || !seen()) return"))
         // Nothing is made anew in a frame.
         val frames = ground.split("override fun onDraw(").drop(1).map { it.substringBefore("\n    }\n") }
         assertEquals(2, frames.size)
-        for (f in frames) assertFalse(f.contains("Paint(") || f.contains("Gradient("))
+        val page = read("java/com/innovation313/roshankhata/ui/HudhudSceneDrawable.kt").substringAfter("override fun draw(").substringBefore("\n    }\n")
+        for (f in frames + page) assertFalse(f.contains("Paint(") || f.contains("Gradient(") || f.contains("createBitmap"))
     }
 }

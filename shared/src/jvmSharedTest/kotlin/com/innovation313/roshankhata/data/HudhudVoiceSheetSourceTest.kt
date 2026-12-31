@@ -184,6 +184,24 @@ class HudhudVoiceSheetSourceTest {
         assertTrue(Regex("SpeakingStopReceiver\"\\s*android:exported=\"false\"").containsMatchIn(manifest))
     }
 
+    /** 31 Dec 2026, the film the owner approved: the page while he listens and looks, and what never leaves it. */
+    @Test fun `the owner's words stand on the page while he listens, and a question back is never taken away`() {
+        val live = body(sheet, "showLive")
+        assertTrue("which Saleem? stays in sight", live.contains("val waits = choices.visibility == View.VISIBLE") && Regex("val (hears|looks) = [^\n]*&& !waits").findAll(live).count() == 2)
+        assertTrue("only while the microphone is really open", live.contains("ears.listening"))
+        assertTrue("a quick answer never blinks", live.contains("liveOn || late") && live.contains("LIVE_AFTER_MS"))
+        assertTrue(body(sheet, "refresh").contains("showLive()"))
+        val show = body(sheet, "show")
+        assertTrue("the card is back with its answer", show.indexOf("liveWords = null") in 0 until show.indexOf("showLive()"))
+        assertTrue(element(layout, "hudLive").contains("android:importantForAccessibility=\"noHideDescendants\""))
+        assertTrue(body(sheet, "close").let { it.contains("removeCallbacks(liveSoon)") && it.contains("removeCallbacks(arriveNow)") })
+    }
+
+    @Test fun `the Personal tab opens from his settings alone`() {
+        assertTrue(body(sheet, "styleTabs").contains("if (mayPersonal && personal) View.VISIBLE else View.GONE"))
+        assertTrue(element(read("res/layout/sheet_hudhud_voice.xml"), "btnHudAbout").contains("android:visibility=\"gone\""))
+    }
+
     @Test fun `every new card is read from its top`() {
         val show = body(sheet, "show")
         assertTrue(show.indexOf("scroll.scrollTo(0, 0)") > show.indexOf("last = a"))
@@ -275,8 +293,9 @@ class HudhudVoiceSheetSourceTest {
         assertTrue(answer.indexOf("puppet.think(HudhudActing.Thought.ANY)") in 0 until answer.indexOf("puppet.think(HudhudActChoice.thought(ask))"))
         assertTrue("before the book is read", answer.indexOf("puppet.think(HudhudActChoice.thought(ask))") < answer.indexOf("HudhudBook.answerCard("))
         assertTrue(answer.contains("asked = result.ask"))
-        // Outside the answer only what is not about a figure: a finger on him (one tap flies him across or about, two tickle him, three make him dance), and a thing that did not work.
-        assertEquals(6, Regex("puppet\\.play\\(").findAll(sheet).count())
+        // Outside the answer only what is not about a figure: a finger on him (one tap flies him across or about, two tickle him, three make him dance), a thing that did not work,
+        // and his flight in as the sheet opens with the salaam after it (31 Dec 2026).
+        assertEquals(8, Regex("puppet\\.play\\(").findAll(sheet).count())
     }
 
     @Test fun `he is read off the main thread, moves only where he is seen, and is never mirrored`() {

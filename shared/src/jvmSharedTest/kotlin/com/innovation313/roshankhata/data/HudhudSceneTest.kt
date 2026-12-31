@@ -73,6 +73,16 @@ class HudhudSceneTest {
         }
     }
 
+    @Test fun `the bars stand higher with the voice, highest in the middle, and never leave the box`() {
+        val mean = { loud: Float -> (0 until 40).map { HudhudScene.bar(15, it * 0.05f, loud) }.average() }
+        assertTrue(mean(1f) > mean(0f) * 1.5)
+        for (t in 0 until 60) for (i in 0 until HudhudScene.BARS) {
+            val h = HudhudScene.bar(i, t * 0.07f, 1f)
+            assertTrue(h in 0.1f..1f)
+            if (i == 0 || i == HudhudScene.BARS - 1) assertTrue(h < 0.25f)
+        }
+    }
+
     // ---- his shadow
 
     private fun him(open: Boolean): IntArray = IntArray(HudhudScene.SHADE * HudhudScene.SHADE).also { a ->

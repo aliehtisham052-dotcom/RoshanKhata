@@ -79,9 +79,9 @@ object HudhudVoiceSheet {
 
     /**
      * Opens the settings over [activity]; the sheet, for the on-device test (null when the screen is going). [onClosed]: told when they
-     * close, so the sheet under them shows what was chosen.
+     * close, so the sheet under them shows what was chosen, and whether "about him" was pressed (his own questions, 31 Dec 2026).
      */
-    fun show(activity: Activity, onClosed: () -> Unit = {}): BottomSheetDialog? {
+    fun show(activity: Activity, onClosed: ((about: Boolean) -> Unit)? = null): BottomSheetDialog? {
         if (activity.isFinishing || activity.isDestroyed) return null
         val host = activity as? ComponentActivity ?: return null
         val sheet = BottomSheetDialog(activity, R.style.ThemeOverlay_RoshanKhata_HudhudSheet)
@@ -90,15 +90,18 @@ object HudhudVoiceSheet {
         sheet.setContentView(view)
         sheet.behavior.skipCollapsed = true
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        val ui = Ui(host, sheet, view)
-        DialogLife.bind(activity, sheet, onDismiss = { ui.close(); onClosed() })
+        val ui = Ui(host, sheet, view, mayAbout = onClosed != null)
+        DialogLife.bind(activity, sheet, onDismiss = { ui.close(); onClosed?.invoke(ui.about) })
         sheet.show()
         KeyboardFollow.dialog(sheet)
         ui.start()
         return sheet
     }
 
-    private class Ui(val host: ComponentActivity, val sheet: BottomSheetDialog, val view: View) {
+    private class Ui(val host: ComponentActivity, val sheet: BottomSheetDialog, val view: View, private val mayAbout: Boolean) {
+        /** "About him" was pressed: the sheet under this one opens his own questions. */
+        var about = false
+            private set
         val ctx: Context = host
         val inflater: LayoutInflater = LayoutInflater.from(view.context)
         val voice = HudhudVoice(host)
@@ -488,6 +491,11 @@ object HudhudVoiceSheet {
 
         /** What the choice does on this phone; outside Pakistan it is also what the customers see ([CustomerFaith]), and it is said there. */
         private fun showFaithLine(mode: FaithMode) {
+            // Over his own sheet, and only where the owner keeps such questions: they open there, never by themselves.
+            view.findViewById<View>(R.id.btnHudAbout).apply {
+                visibility = if (mayAbout && mode.showsPersonal) View.VISIBLE else View.GONE
+                setOnClickListener { about = true; sheet.dismiss() }
+            }
             tvFaithLine.text = listOfNotNull(
                 when (mode) {
                     FaithMode.QUIET -> R.string.hudhud_faith_quiet_line
