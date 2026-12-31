@@ -401,7 +401,8 @@ internal object HudhudMeant {
     private val TRADE: Set<String> by lazy { set("karobar dhandha dhanda business کاروبار دھندا دھندہ कारोबार धंधा बिजनेस") }
     private val WORK: Set<String> by lazy { set("kaam kam کام काम") - setOf("kam") }
     private val PAST: Set<String> by lazy { set("tha thi the thay hua hui diya diye mile mila aaye aaya gaye تھا تھی تھے ہوا دیا دیے ملے آئے گئے था थी थे हुआ दिया दिए मिले आए गए") }
-    private val TOMORROW: Set<String> by lazy { set("kal parson کل پرسوں कल परसों") }
+    /** The Urdu "کل" is "total" as often as "tomorrow" ("کل کتنے پیسے لینے ہیں" is the whole sum), so it is no tomorrow here. */
+    private val TOMORROW: Set<String> by lazy { set("kal parson پرسوں कल परसों") }
     private val TO_GIVE: Set<String> by lazy { set("dene dena deni jana jaane دینے دینا دینی देने देना देनी") }
     private val TO_TAKE: Set<String> by lazy { set("aane aana aani lene lena milne milna آنے آنا لینے لینا ملنے आने आना लेने लेना मिलने") }
     private val TO_GIVE_BARE: Set<String> by lazy { set("dena den دینا دین देना देन") }

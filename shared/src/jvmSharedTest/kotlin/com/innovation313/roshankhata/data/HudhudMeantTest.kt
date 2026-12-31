@@ -133,7 +133,7 @@ class HudhudMeantTest {
             parson kitne paise dene hain => Help:screen_cashflow
             kal kitni raqam aani hai => Help:screen_cashflow
             aane wale cheque aur bill => Help:screen_cashflow
-            کل کتنے پیسے آنے ہیں => Help:screen_cashflow
+            پرسوں کتنے پیسے آنے ہیں => Help:screen_cashflow
             कल कितने पैसे देने हैं => Help:screen_cashflow
         """)
         held("""
@@ -141,6 +141,7 @@ class HudhudMeantTest {
             kal kitne paise mile => Collected
             kitne paise dene hain => Figure:TO_GIVE
             kitne paise lene hain => Figure:TO_GET
+            کل کتنے روپے لینے ہیں => Figure:TO_GET
             kal kis ko paise dene hain => Figure:TO_GIVE
         """)
     }
