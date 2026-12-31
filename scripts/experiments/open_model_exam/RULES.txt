@@ -1,0 +1,7 @@
+Fixed before either was run, 31 Dec 2026.
+Part 1: 180 sentences (20 x 9), one right meaning each; same list for both.
+Part 2: 45 of open talk (5 x 9), read one by one: right language AND script, sensible, no made-up shop figure.
+A. TEACHER passes: at least 90% on part 1 AND at least 5 points over the present assistant AND money side wrong 0 of 18.
+B. ASSISTANT passes: at least 36 of 45 (80%) good AND no language under 3 of 5.
+C. A language is "usable" at 16 of 20 (80%) on part 1.
+Speed: seconds a sentence on this 2-processor machine, measured, not a phone's.

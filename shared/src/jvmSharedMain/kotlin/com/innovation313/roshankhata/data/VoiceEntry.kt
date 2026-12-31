@@ -511,9 +511,24 @@ object VoiceEntry {
      * Only these frames; a waiver ("pardoned", "forgave") stays.
      */
     internal fun withoutApology(s: String): String {
-        if (APOLOGY_FRAME.containsMatchIn(s).not()) return s
-        return APOLOGY_FRAME.replace(s, " ").trim()
+        val plain = handedAsGave(s)
+        if (APOLOGY_FRAME.containsMatchIn(plain).not()) return plain
+        return APOLOGY_FRAME.replace(plain, " ").trim()
     }
+
+    /**
+     * English says "gave" in many ways (31 Dec 2026, BC-3945): "Kamran handed me 1200", "passed me", "slipped me", "brought me", "wired us" had no
+     * verb of money, so the side fell to the learnt sense, which drafted the shop GIVING. Read as "gave" ("handed back" as "returned"), before
+     * every reader, so all that is known of "gave" holds for them too. Only with a figure in the sentence; "brought" only before "me" or "us"
+     * ("I brought 1200 from Kamran" is the shop's own), and "passed" never as "passed away" or "passed the exam".
+     */
+    private fun handedAsGave(s: String): String {
+        if (s.none { it.isDigit() } || !HANDED.containsMatchIn(s)) return s
+        return HANDED.replace(HANDED_BACK.replace(s, "returned"), "gave")
+    }
+
+    private val HANDED_BACK = Regex("(?i)\\b(handed|passed)\\s+back\\b")
+    private val HANDED = Regex("(?i)\\b(handed\\s+over|handed|wired|slipped|passed\\s+over|passed(?!\\s+(away|out|by|the|on|an?|his|her|my)\\b)|brought(?=\\s+(me|us)\\b)|dropped\\s+off(?=\\s+.*\\d))\\b")
 
     private val APOLOGY_FRAME = Regex("(?i)\\b(pardon me|excuse me|forgive me|sorry to bother)\\b[,.!]?")
 

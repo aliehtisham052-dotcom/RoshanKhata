@@ -1186,7 +1186,30 @@ object VoiceQuestion {
     internal fun notAMove(clause: String): Boolean =
         saysCondition(clause) || saysFuture(clause) || paysAhead(clause) || paysAsHabit(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
             sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause) || (saysFor(clause) && !movesMoney(clause)) ||
-            mayCome(clause) || maybeBefore(clause)
+            mayCome(clause) || maybeBefore(clause) || asksMessage(clause)
+
+    /**
+     * A message to be written ("Kamran ko message likho ke us par 1200 baqaya hai", "اكتب رسالة لتذكير كامران بأن عليه 1200", "Tuliskan pesan
+     * untuk Kamran …"; 31 Dec 2026, BC-3946): the figure is what the message says, no money moved, yet "I gave 1200" was drafted. A clause that
+     * says a move as well ("500 diye, message bhejo" said in one breath) is read as before.
+     */
+    internal fun asksMessage(clause: String): Boolean {
+        val w = normalise(clause).split(' ').filter { it.isNotEmpty() }
+        if (w.none { it in MESSAGE_WORDS }) return false
+        // "Write a short polite message …", "Tuliskan pesan …": the sentence is the order itself, whatever the message is to say.
+        if (w[0] in WRITE_WORDS && w.take(6).any { it in MESSAGE_WORDS }) return true
+        return w.any { it in WRITE_WORDS } && !movesMoney(clause)
+    }
+
+    private val MESSAGE_WORDS: Set<String> by lazy {
+        listOf("message", "msg", "sms", "messege", "paigham", "paighaam", "pegham", "reminder", "پیغام", "میسج", "संदेश", "सन्देश", "मैसेज", "پيغام", "ميسيج",
+            "پیام", "رسالة", "رساله", "মেসেজ", "বার্তা", "pesan").map { normalise(it) }.toSet()
+    }
+    private val WRITE_WORDS: Set<String> by lazy {
+        listOf("write", "draft", "compose", "send", "likho", "likh", "likhein", "likhen", "likhdo", "bhejo", "bhej", "لکھ", "لکھو", "لکھیں", "بھیجو", "بھیج",
+            "लिख", "लिखो", "लिखें", "भेजो", "भेज", "لکو", "لکي", "لکي ڏيو", "موڪل", "موڪليو", "بنویس", "بنویسید", "بفرست", "اكتب", "اكتبي", "أرسل", "ارسل",
+            "লিখে", "লেখো", "লিখুন", "পাঠাও", "পাঠিয়ে", "tulis", "tuliskan", "buatkan", "kirim", "kirimkan").map { normalise(it) }.toSet()
+    }
 
     /**
      * A payment that MAY come, said with the bare subjunctive (15 Dec 2026, BC-1184): "کامران کل 500 دے", "कामरान कल 500 दे", "ho sakta

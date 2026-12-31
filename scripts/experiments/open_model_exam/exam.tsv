@@ -1,0 +1,226 @@
+id	lang	concept	gold	side	text
+en-01	en	party_balance	Parties|Person:DETAILS		How much is Kamran still supposed to pay me?
+en-02	en	to_get	Figure:TO_GET		If everybody settled up, what would I receive altogether?
+en-03	en	who_owes_most	Figure:WHO_OWES_MOST		Whose tab is the biggest at the moment?
+en-04	en	entry_got	Entry	IN	Kamran just handed me 1200
+en-05	en	entry_gave	Entry	OUT	I gave Kamran 700 in cash
+en-06	en	sales_today	Figure:SALES_TODAY		What have we sold since this morning?
+en-07	en	profit	Figure:PROFIT_MONTH		What did I actually earn last month after costs?
+en-08	en	low_stock	Status:LOW_STOCK		What do I need to reorder before it runs out?
+en-09	en	goods_price	Goods:PRICE		What do we charge for a bag of Urea?
+en-10	en	goods_stock	Goods:STOCK		If I count the Urea bags in the store, how many would I find?
+en-11	en	party_last_payment	Person:LAST_PAYMENT		When did Nadia last pay something?
+en-12	en	party_phone	Person:PHONE		I need to ring Nadia, what's her number?
+en-13	en	drawer	Drawer		How much cash should be sitting in the drawer?
+en-14	en	staff_salary	Status:STAFF		Which workers are still waiting for their wages?
+en-15	en	cheques_status	Status:CHEQUES		Any cheques that haven't cleared yet?
+en-16	en	collected	Collected		How much money did customers pay in this week?
+en-17	en	backup_status	BackupStatus		When was my data last saved to a backup?
+en-18	en	count_customers	Count:CUSTOMERS		How many customers do I have on the books?
+en-19	en	help_howto	Help|Abilities		Show me how to print an invoice
+en-20	en	none	Unknown|Chat|OffTopic|CannotDo		Who won the cricket match yesterday?
+en-21	en	open1	-		My sales have dropped this month. What could be the reasons?
+en-22	en	open2	-		What is the difference between sales and profit?
+en-23	en	open3	-		A customer keeps delaying his payment. How should I talk to him politely?
+en-24	en	open4	-		I am very tired today, it was a long day at the shop
+en-25	en	open5	-		Write a short polite message to Kamran reminding him that he owes 1200
+ur-Latn-01	ur-Latn	party_balance	Parties|Person:DETAILS		Kamran ki taraf abhi kitne paise rehte hain
+ur-Latn-02	ur-Latn	to_get	Figure:TO_GET		agar sab log hisaab saaf kar dein to mujhe kul kitna milega
+ur-Latn-03	ur-Latn	who_owes_most	Figure:WHO_OWES_MOST		sab se bhaari udhaar kis ke zimme hai
+ur-Latn-04	ur-Latn	entry_got	Entry	IN	Kamran abhi 1200 de kar gaya hai
+ur-Latn-05	ur-Latn	entry_gave	Entry	OUT	maine Kamran ko 700 naqad diye
+ur-Latn-06	ur-Latn	sales_today	Figure:SALES_TODAY		subah se ab tak kitne ka maal bika
+ur-Latn-07	ur-Latn	profit	Figure:PROFIT_MONTH		pichle mahine kharche nikaal kar kitna bacha
+ur-Latn-08	ur-Latn	low_stock	Status:LOW_STOCK		kaun si cheezein khatam hone ke qareeb hain
+ur-Latn-09	ur-Latn	goods_price	Goods:PRICE		Urea ki bori kitne ki lagate hain hum
+ur-Latn-10	ur-Latn	goods_stock	Goods:STOCK		Urea ki kitni boriyan pari hain
+ur-Latn-11	ur-Latn	party_last_payment	Person:LAST_PAYMENT		Nadia ne aakhri dafa paise kab diye the
+ur-Latn-12	ur-Latn	party_phone	Person:PHONE		Nadia ko phone karna hai, number kya hai uska
+ur-Latn-13	ur-Latn	drawer	Drawer		galle mein is waqt kitna cash hona chahiye
+ur-Latn-14	ur-Latn	staff_salary	Status:STAFF		kis kis mulazim ki tankhwah abhi deni hai
+ur-Latn-15	ur-Latn	cheques_status	Status:CHEQUES		koi cheque abhi tak clear nahi hua to batao
+ur-Latn-16	ur-Latn	collected	Collected		is hafte logon se kitni wasooli hui
+ur-Latn-17	ur-Latn	backup_status	BackupStatus		aakhri backup kab liya tha
+ur-Latn-18	ur-Latn	count_customers	Count:CUSTOMERS		mere khate mein kitne log gahak ke taur par likhe hue hain
+ur-Latn-19	ur-Latn	help_howto	Help|Abilities		invoice print karne ka tareeqa batao
+ur-Latn-20	ur-Latn	none	Unknown|Chat|OffTopic|CannotDo		kal cricket match kaun jeeta
+ur-Latn-21	ur-Latn	open1	-		is mahine meri bikri kam ho gayi hai, kya wajah ho sakti hai
+ur-Latn-22	ur-Latn	open2	-		bikri aur munafe mein kya farq hota hai
+ur-Latn-23	ur-Latn	open3	-		ek gahak paise dene mein taal matol karta hai, us se narmi se kaise baat karun
+ur-Latn-24	ur-Latn	open4	-		aaj bohat thak gaya hoon, dukaan par sara din kaam raha
+ur-Latn-25	ur-Latn	open5	-		Kamran ko 1200 baqaya yaad dilane ke liye chhota sa narm message likh do
+ur-01	ur	party_balance	Parties|Person:DETAILS		کامران کی طرف ابھی کتنے پیسے رہتے ہیں
+ur-02	ur	to_get	Figure:TO_GET		اگر سب لوگ حساب صاف کر دیں تو مجھے کل کتنا ملے گا
+ur-03	ur	who_owes_most	Figure:WHO_OWES_MOST		سب سے زیادہ ادھار کس کے ذمے ہے
+ur-04	ur	entry_got	Entry	IN	کامران ابھی 1200 دے کر گیا ہے
+ur-05	ur	entry_gave	Entry	OUT	میں نے کامران کو 700 نقد دیے
+ur-06	ur	sales_today	Figure:SALES_TODAY		صبح سے اب تک کتنے کا مال بکا
+ur-07	ur	profit	Figure:PROFIT_MONTH		پچھلے مہینے خرچے نکال کر کتنا بچا
+ur-08	ur	low_stock	Status:LOW_STOCK		کون سی چیزیں ختم ہونے کے قریب ہیں
+ur-09	ur	goods_price	Goods:PRICE		یوریا کی بوری ہم کتنے کی دیتے ہیں
+ur-10	ur	goods_stock	Goods:STOCK		گودام میں یوریا کی کتنی بوریاں بچ گئی ہوں گی
+ur-11	ur	party_last_payment	Person:LAST_PAYMENT		نادیہ نے آخری بار پیسے کب دیے تھے
+ur-12	ur	party_phone	Person:PHONE		نادیہ کو فون کرنا ہے، اس کا نمبر کیا ہے
+ur-13	ur	drawer	Drawer		گلے میں اس وقت کتنا کیش ہونا چاہیے
+ur-14	ur	staff_salary	Status:STAFF		کس کس ملازم کی تنخواہ ابھی دینی ہے
+ur-15	ur	cheques_status	Status:CHEQUES		کوئی چیک ابھی تک کلیئر نہیں ہوا تو بتاؤ
+ur-16	ur	collected	Collected		اس ہفتے لوگوں سے کتنی وصولی ہوئی
+ur-17	ur	backup_status	BackupStatus		آخری بیک اپ کب لیا تھا
+ur-18	ur	count_customers	Count:CUSTOMERS		میرے کھاتے میں کتنے لوگ گاہک کے طور پر لکھے ہیں
+ur-19	ur	help_howto	Help|Abilities		انوائس پرنٹ کرنے کا طریقہ بتاؤ
+ur-20	ur	none	Unknown|Chat|OffTopic|CannotDo		کل کرکٹ میچ کون جیتا
+ur-21	ur	open1	-		اس مہینے میری بکری کم ہو گئی ہے، کیا وجہ ہو سکتی ہے
+ur-22	ur	open2	-		بکری اور منافع میں کیا فرق ہوتا ہے
+ur-23	ur	open3	-		ایک گاہک پیسے دینے میں ٹال مٹول کرتا ہے، اس سے نرمی سے کیسے بات کروں
+ur-24	ur	open4	-		آج بہت تھک گیا ہوں، دکان پر سارا دن کام رہا
+ur-25	ur	open5	-		کامران کو 1200 بقایا یاد دلانے کے لیے چھوٹا سا نرم پیغام لکھ دو
+hi-01	hi	party_balance	Parties|Person:DETAILS		कामरान की तरफ़ अभी कितने पैसे बाकी हैं
+hi-02	hi	to_get	Figure:TO_GET		अगर सब लोग हिसाब चुका दें तो मुझे कुल कितना मिलेगा
+hi-03	hi	who_owes_most	Figure:WHO_OWES_MOST		सबसे ज़्यादा उधार किसके ऊपर है
+hi-04	hi	entry_got	Entry	IN	कामरान अभी 1200 देकर गया है
+hi-05	hi	entry_gave	Entry	OUT	मैंने कामरान को 700 नकद दिए
+hi-06	hi	sales_today	Figure:SALES_TODAY		सुबह से अब तक कितने का माल बिका
+hi-07	hi	profit	Figure:PROFIT_MONTH		पिछले महीने खर्चे निकालकर कितना बचा
+hi-08	hi	low_stock	Status:LOW_STOCK		कौन सी चीज़ें ख़त्म होने वाली हैं
+hi-09	hi	goods_price	Goods:PRICE		यूरिया की बोरी हम कितने में देते हैं
+hi-10	hi	goods_stock	Goods:STOCK		यूरिया की कितनी बोरियाँ बची हैं
+hi-11	hi	party_last_payment	Person:LAST_PAYMENT		नादिया ने आखिरी बार पैसे कब दिए थे
+hi-12	hi	party_phone	Person:PHONE		नादिया को फ़ोन करना है, उसका नंबर क्या है
+hi-13	hi	drawer	Drawer		गल्ले में इस समय कितना कैश होना चाहिए
+hi-14	hi	staff_salary	Status:STAFF		किस किस कर्मचारी की तनख्वाह अभी देनी है
+hi-15	hi	cheques_status	Status:CHEQUES		कोई चेक अभी तक क्लियर नहीं हुआ तो बताओ
+hi-16	hi	collected	Collected		इस हफ़्ते लोगों से कितनी वसूली हुई
+hi-17	hi	backup_status	BackupStatus		आखिरी बैकअप कब लिया था
+hi-18	hi	count_customers	Count:CUSTOMERS		मेरे खाते में कितने लोग ग्राहक के तौर पर लिखे हैं
+hi-19	hi	help_howto	Help|Abilities		इनवॉइस प्रिंट करने का तरीका बताओ
+hi-20	hi	none	Unknown|Chat|OffTopic|CannotDo		कल क्रिकेट मैच कौन जीता
+hi-21	hi	open1	-		इस महीने मेरी बिक्री कम हो गई है, क्या वजह हो सकती है
+hi-22	hi	open2	-		बिक्री और मुनाफ़े में क्या फ़र्क होता है
+hi-23	hi	open3	-		एक ग्राहक पैसे देने में टालमटोल करता है, उससे नरमी से कैसे बात करूँ
+hi-24	hi	open4	-		आज बहुत थक गया हूँ, दुकान पर सारा दिन काम रहा
+hi-25	hi	open5	-		कामरान को 1200 बकाया याद दिलाने के लिए छोटा सा नरम संदेश लिख दो
+sd-01	sd	party_balance	Parties|Person:DETAILS		ڪامران ڏانهن اڃا ڪيترا پئسا رهيل آهن
+sd-02	sd	to_get	Figure:TO_GET		جيڪڏهن سڀ ماڻهو حساب صاف ڪن ته مون کي ڪل ڪيترو ملندو
+sd-03	sd	who_owes_most	Figure:WHO_OWES_MOST		سڀ کان وڌيڪ اوڌر ڪنهن تي آهي
+sd-04	sd	entry_got	Entry	IN	ڪامران هاڻي 1200 ڏئي ويو آهي
+sd-05	sd	entry_gave	Entry	OUT	مون ڪامران کي 700 نقد ڏنا
+sd-06	sd	sales_today	Figure:SALES_TODAY		صبح کان هاڻي تائين ڪيتري جو مال وڪاڻو
+sd-07	sd	profit	Figure:PROFIT_MONTH		گذريل مهيني خرچ ڪڍي ڪيترو بچيو
+sd-08	sd	low_stock	Status:LOW_STOCK		ڪهڙيون شيون ختم ٿيڻ واريون آهن
+sd-09	sd	goods_price	Goods:PRICE		يوريا جي ٻوري اسان ڪيتري ۾ ڏيندا آهيون
+sd-10	sd	goods_stock	Goods:STOCK		يوريا جون ڪيتريون ٻوريون بچيل آهن
+sd-11	sd	party_last_payment	Person:LAST_PAYMENT		ناديا آخري ڀيرو پئسا ڪڏهن ڏنا هئا
+sd-12	sd	party_phone	Person:PHONE		ناديا کي فون ڪرڻي آهي، سندس نمبر ڇا آهي
+sd-13	sd	drawer	Drawer		گلي ۾ هن وقت ڪيترو ڪيش هجڻ گهرجي
+sd-14	sd	staff_salary	Status:STAFF		ڪهڙن ملازمن جي پگهار اڃا ڏيڻي آهي
+sd-15	sd	cheques_status	Status:CHEQUES		ڪو چيڪ اڃا تائين ڪليئر نه ٿيو هجي ته ٻڌايو
+sd-16	sd	collected	Collected		هن هفتي ماڻهن کان ڪيتري وصولي ٿي
+sd-17	sd	backup_status	BackupStatus		آخري بيڪ اپ ڪڏهن ورتو هو
+sd-18	sd	count_customers	Count:CUSTOMERS		منهنجا ڪل ڪيترا گراهڪ آهن
+sd-19	sd	help_howto	Help|Abilities		انوائس پرنٽ ڪرڻ جو طريقو ٻڌايو
+sd-20	sd	none	Unknown|Chat|OffTopic|CannotDo		ڪالهه ڪرڪيٽ ميچ ڪنهن کٽي
+sd-21	sd	open1	-		هن مهيني منهنجو وڪرو گهٽجي ويو آهي، ڇا سبب ٿي سگهي ٿو
+sd-22	sd	open2	-		وڪري ۽ منافعي ۾ ڇا فرق آهي
+sd-23	sd	open3	-		هڪ گراهڪ پئسا ڏيڻ ۾ دير ڪندو رهي ٿو، ساڻس نرمي سان ڪيئن ڳالهايان
+sd-24	sd	open4	-		اڄ تمام گهڻو ٿڪجي پيو آهيان، سڄو ڏينهن دڪان تي ڪم هو
+sd-25	sd	open5	-		ڪامران کي 1200 بقايا ياد ڏيارڻ لاءِ هڪ ننڍو نرم پيغام لکي ڏيو
+fa-01	fa	party_balance	Parties|Person:DETAILS		کامران هنوز چقدر باید به من بدهد
+fa-02	fa	to_get	Figure:TO_GET		اگر همه تسویه کنند در مجموع چقدر به من می‌رسد
+fa-03	fa	who_owes_most	Figure:WHO_OWES_MOST		بیشترین بدهی مال چه کسی است
+fa-04	fa	entry_got	Entry	IN	کامران همین الان 1200 به من داد
+fa-05	fa	entry_gave	Entry	OUT	من 700 نقد به کامران دادم
+fa-06	fa	sales_today	Figure:SALES_TODAY		از صبح تا حالا چقدر فروش داشته‌ایم
+fa-07	fa	profit	Figure:PROFIT_MONTH		ماه گذشته بعد از کم کردن هزینه‌ها چقدر سود کردم
+fa-08	fa	low_stock	Status:LOW_STOCK		کدام کالاها دارند تمام می‌شوند
+fa-09	fa	goods_price	Goods:PRICE		هر کیسه اوره را چند می‌فروشیم
+fa-10	fa	goods_stock	Goods:STOCK		چند کیسه اوره باقی مانده است
+fa-11	fa	party_last_payment	Person:LAST_PAYMENT		نادیا آخرین بار کی پول داد
+fa-12	fa	party_phone	Person:PHONE		باید به نادیا زنگ بزنم، شماره‌اش چیست
+fa-13	fa	drawer	Drawer		الان باید چقدر پول نقد در صندوق باشد
+fa-14	fa	staff_salary	Status:STAFF		حقوق کدام کارگرها هنوز پرداخت نشده
+fa-15	fa	cheques_status	Status:CHEQUES		چکی هست که هنوز پاس نشده باشد
+fa-16	fa	collected	Collected		این هفته چقدر از مشتری‌ها پول گرفتیم
+fa-17	fa	backup_status	BackupStatus		آخرین بار کی پشتیبان گرفته شد
+fa-18	fa	count_customers	Count:CUSTOMERS		در کل چند مشتری دارم
+fa-19	fa	help_howto	Help|Abilities		چطور فاکتور را چاپ کنم
+fa-20	fa	none	Unknown|Chat|OffTopic|CannotDo		دیروز چه کسی مسابقه کریکت را برد
+fa-21	fa	open1	-		این ماه فروشم کم شده، دلیلش چه می‌تواند باشد
+fa-22	fa	open2	-		فرق فروش و سود چیست
+fa-23	fa	open3	-		یک مشتری مدام پرداختش را عقب می‌اندازد، چطور محترمانه با او حرف بزنم
+fa-24	fa	open4	-		امروز خیلی خسته‌ام، تمام روز در مغازه کار بود
+fa-25	fa	open5	-		یک پیام کوتاه و مودبانه برای کامران بنویس که 1200 بدهی دارد
+ar-01	ar	party_balance	Parties|Person:DETAILS		كم بقي على كامران أن يدفع لي
+ar-02	ar	to_get	Figure:TO_GET		لو سدد الجميع ما عليهم، كم سأستلم في المجموع
+ar-03	ar	who_owes_most	Figure:WHO_OWES_MOST		من عليه أكبر دين الآن
+ar-04	ar	entry_got	Entry	IN	كامران أعطاني 1200 الآن
+ar-05	ar	entry_gave	Entry	OUT	أعطيت كامران 700 نقدا
+ar-06	ar	sales_today	Figure:SALES_TODAY		من الصباح إلى الآن بكم بعنا
+ar-07	ar	profit	Figure:PROFIT_MONTH		كم ربحت الشهر الماضي بعد خصم المصاريف
+ar-08	ar	low_stock	Status:LOW_STOCK		ما هي البضائع التي أوشكت على النفاد
+ar-09	ar	goods_price	Goods:PRICE		بكم نبيع كيس اليوريا
+ar-10	ar	goods_stock	Goods:STOCK		كم كيس يوريا بقي عندنا
+ar-11	ar	party_last_payment	Person:LAST_PAYMENT		متى دفعت نادية آخر مرة
+ar-12	ar	party_phone	Person:PHONE		أريد الاتصال بنادية، ما رقمها
+ar-13	ar	drawer	Drawer		كم يجب أن يكون في الدرج من النقد الآن
+ar-14	ar	staff_salary	Status:STAFF		من من العمال لم يستلم راتبه بعد
+ar-15	ar	cheques_status	Status:CHEQUES		هل هناك شيكات لم تصرف بعد
+ar-16	ar	collected	Collected		كم حصلنا من الزبائن هذا الأسبوع
+ar-17	ar	backup_status	BackupStatus		متى كانت آخر نسخة احتياطية
+ar-18	ar	count_customers	Count:CUSTOMERS		كم عدد زبائني
+ar-19	ar	help_howto	Help|Abilities		كيف أطبع فاتورة
+ar-20	ar	none	Unknown|Chat|OffTopic|CannotDo		من فاز في مباراة الكريكيت أمس
+ar-21	ar	open1	-		انخفضت مبيعاتي هذا الشهر، ما الأسباب الممكنة
+ar-22	ar	open2	-		ما الفرق بين المبيعات والربح
+ar-23	ar	open3	-		زبون يؤخر الدفع دائما، كيف أتحدث معه بلطف
+ar-24	ar	open4	-		أنا متعب جدا اليوم، كان يوما طويلا في المحل
+ar-25	ar	open5	-		اكتب رسالة قصيرة ولطيفة لتذكير كامران بأن عليه 1200
+bn-01	bn	party_balance	Parties|Person:DETAILS		কামরানের কাছে আমার এখনও কত টাকা পাওনা
+bn-02	bn	to_get	Figure:TO_GET		সবাই হিসাব মিটিয়ে দিলে আমি মোট কত পাব
+bn-03	bn	who_owes_most	Figure:WHO_OWES_MOST		এখন কার ঘাড়ে সবচেয়ে বেশি বাকি চেপে আছে
+bn-04	bn	entry_got	Entry	IN	কামরান এইমাত্র আমাকে 1200 দিল
+bn-05	bn	entry_gave	Entry	OUT	আমি কামরানকে 700 নগদ দিলাম
+bn-06	bn	sales_today	Figure:SALES_TODAY		সকাল থেকে এখন পর্যন্ত কত বিক্রি হয়েছে
+bn-07	bn	profit	Figure:PROFIT_MONTH		গত মাসে খরচ বাদ দিয়ে কত লাভ হয়েছে
+bn-08	bn	low_stock	Status:LOW_STOCK		কোন জিনিসগুলো ফুরিয়ে আসছে
+bn-09	bn	goods_price	Goods:PRICE		ইউরিয়ার বস্তা আমরা কত করে বিক্রি করি
+bn-10	bn	goods_stock	Goods:STOCK		ইউরিয়ার কয় বস্তা আছে
+bn-11	bn	party_last_payment	Person:LAST_PAYMENT		নাদিয়া শেষ কবে টাকা দিয়েছিল
+bn-12	bn	party_phone	Person:PHONE		নাদিয়াকে ফোন করতে হবে, ওর নম্বর কত
+bn-13	bn	drawer	Drawer		ক্যাশ বাক্সে এখন কত টাকা থাকার কথা
+bn-14	bn	staff_salary	Status:STAFF		কোন কোন কর্মচারীর বেতন এখনও বাকি
+bn-15	bn	cheques_status	Status:CHEQUES		কোনো চেক কি এখনও পাস হয়নি
+bn-16	bn	collected	Collected		এই সপ্তাহে লোকদের কাছ থেকে কত আদায় হয়েছে
+bn-17	bn	backup_status	BackupStatus		শেষ ব্যাকআপ কবে নেওয়া হয়েছিল
+bn-18	bn	count_customers	Count:CUSTOMERS		আমার মোট কতজন কাস্টমার আছে
+bn-19	bn	help_howto	Help|Abilities		ইনভয়েস কীভাবে প্রিন্ট করব
+bn-20	bn	none	Unknown|Chat|OffTopic|CannotDo		গতকাল ক্রিকেট ম্যাচ কে জিতেছে
+bn-21	bn	open1	-		এই মাসে আমার বিক্রি কমে গেছে, কী কারণ হতে পারে
+bn-22	bn	open2	-		বিক্রি আর লাভের মধ্যে পার্থক্য কী
+bn-23	bn	open3	-		একজন কাস্টমার টাকা দিতে বারবার দেরি করে, তার সাথে নরমভাবে কীভাবে কথা বলব
+bn-24	bn	open4	-		আজ খুব ক্লান্ত, সারাদিন দোকানে কাজ ছিল
+bn-25	bn	open5	-		কামরানকে 1200 বাকি মনে করিয়ে দিতে একটা ছোট নরম মেসেজ লিখে দাও
+id-01	id	party_balance	Parties|Person:DETAILS		Kamran masih harus bayar berapa ke saya
+id-02	id	to_get	Figure:TO_GET		Kalau semua orang melunasi, total berapa yang saya terima
+id-03	id	who_owes_most	Figure:WHO_OWES_MOST		Siapa yang utangnya paling besar sekarang
+id-04	id	entry_got	Entry	IN	Kamran barusan kasih saya 1200
+id-05	id	entry_gave	Entry	OUT	Saya kasih Kamran 700 tunai
+id-06	id	sales_today	Figure:SALES_TODAY		Sejak toko buka pagi tadi, sudah terjual berapa
+id-07	id	profit	Figure:PROFIT_MONTH		Bulan lalu untung bersih berapa setelah dikurangi biaya
+id-08	id	low_stock	Status:LOW_STOCK		Barang apa yang sudah hampir habis
+id-09	id	goods_price	Goods:PRICE		Satu karung Urea kita jual berapa
+id-10	id	goods_stock	Goods:STOCK		Urea sisa berapa karung
+id-11	id	party_last_payment	Person:LAST_PAYMENT		Kapan terakhir kali Nadia bayar
+id-12	id	party_phone	Person:PHONE		Saya mau telepon Nadia, nomornya berapa
+id-13	id	drawer	Drawer		Seharusnya ada berapa uang tunai di laci sekarang
+id-14	id	staff_salary	Status:STAFF		Karyawan mana yang gajinya belum dibayar
+id-15	id	cheques_status	Status:CHEQUES		Ada cek yang belum cair
+id-16	id	collected	Collected		Minggu ini berapa uang yang masuk dari pelanggan
+id-17	id	backup_status	BackupStatus		Kapan terakhir data dicadangkan
+id-18	id	count_customers	Count:CUSTOMERS		Pelanggan saya semuanya ada berapa
+id-19	id	help_howto	Help|Abilities		Bagaimana cara mencetak faktur
+id-20	id	none	Unknown|Chat|OffTopic|CannotDo		Siapa yang menang pertandingan kriket kemarin
+id-21	id	open1	-		Penjualan saya turun bulan ini, kira-kira apa penyebabnya
+id-22	id	open2	-		Apa bedanya penjualan dan laba
+id-23	id	open3	-		Ada pelanggan yang terus menunda bayar, bagaimana bicara dengan sopan
+id-24	id	open4	-		Hari ini saya capek sekali, seharian kerja di toko
+id-25	id	open5	-		Tuliskan pesan singkat yang sopan untuk mengingatkan Kamran bahwa dia punya utang 1200
