@@ -432,6 +432,8 @@ object HudhudSheet {
 
             override fun onHeard(guesses: List<String>) {
                 if (closed) return
+                // The words stay on the page while the microphone gives way to the looking ([showLive]).
+                liveWords = guesses.first()
                 micAtRest()
                 question(guesses, spoken = true)
             }
@@ -1070,7 +1072,7 @@ object HudhudSheet {
         private fun asked(words: String, spoken: Boolean): String =
             ctx.getString(if (spoken) R.string.vq_heard else R.string.hudhud_you_asked, Format.isolate(if (spoken) com.innovation313.roshankhata.data.HudhudSay.heardName(words) else words))
 
-        /** His question in its own bubble, the words alone; a screen reader is told that they were asked, or heard. */
+        /** His question over the card, the words alone; a screen reader is told that they were asked, or heard. */
         private fun heard(words: String, spoken: Boolean) {
             tvHeard.text = Format.isolate(if (spoken) com.innovation313.roshankhata.data.HudhudSay.heardName(words) else words)
             tvHeard.contentDescription = asked(words, spoken)
@@ -1220,7 +1222,8 @@ object HudhudSheet {
             task.invokeOnCompletion {
                 view.post { view.removeCallbacks(late) }
                 if (!cardShown) HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.ANSWER_LOST, stoppedBy?.takeIf { it.first === task }?.second ?: if (closed) LOST_SHEET_CLOSED else LOST_OTHER)
-                view.post { if (!closed && job === task) refresh() }
+                // Stopped before its card came: the page is the last card's again.
+                view.post { if (!closed && job === task) { liveWords = null; refresh() } }
             }
             refresh()
         }
@@ -2280,7 +2283,7 @@ object HudhudSheet {
         private fun showLive(late: Boolean = false) {
             val waits = choices.visibility == View.VISIBLE
             val hears = look.shown == HudhudVoiceMode.Phase.LISTENING && ears.listening && !waits
-            val looks = look.shown == HudhudVoiceMode.Phase.THINKING && liveWords != null && !waits
+            val looks = liveWords != null && (liveOn || look.shown == HudhudVoiceMode.Phase.THINKING) && !waits && !hears
             val on = hears || looks && (liveOn || late)
             view.removeCallbacks(liveSoon)
             if (looks && !on) view.postDelayed(liveSoon, LIVE_AFTER_MS)
