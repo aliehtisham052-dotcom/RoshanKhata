@@ -190,6 +190,14 @@ class HudhudSheetOverlapOnDeviceTest(
                     })
                     SystemClock.sleep(900)
                     clear(sheet, state)
+                    // An answer reads from its start: only the greeting stands in the middle (BC-3921).
+                    onMain {
+                        val lines = sheet.findViewById<TextView>(R.id.tvHudLines)!!
+                        val laid = lines.layout
+                        if (lines.isShown && laid != null) for (i in 0 until laid.lineCount) {
+                            assertEquals("$name, $state: line $i is in the middle", android.text.Layout.Alignment.ALIGN_NORMAL, laid.getParagraphAlignment(i))
+                        }
+                    }
                 }
                 onMain { sheet.dismiss() }
             }

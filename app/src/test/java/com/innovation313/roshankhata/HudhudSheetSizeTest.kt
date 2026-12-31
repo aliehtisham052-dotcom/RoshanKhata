@@ -71,6 +71,26 @@ class HudhudSheetSizeTest {
         }
     }
 
+    /** BC-3920: at every phone and card the words are whole where they can be, and chips are never cut by him. */
+    @Test
+    fun theWordsStandWholeAndHeHasTheRest() {
+        for (window in 480..900 step 20) for (card in 40..520 step 10) for (under in listOf(0f, 56f, 104f)) for (l in Level.values()) {
+            val h = HudhudSheetSize.height(window.toFloat())
+            val free = h - fixed - (if (l.chips) chips else 0f)
+            val p = HudhudSheetSize.place(h, fixed, chips, l, card.toFloat(), under, false)
+            val at = "$window $card $under $l: ${p.bird} ${p.sky}"
+            assertTrue("$at: he is out of his place", p.sky >= HudhudSheetSize.sky(p.bird))
+            if (card <= free) assertTrue("$at: the card is cut", card + p.sky <= free + 0.01f)
+            // Whole with the card, or wholly under the edge (he, or nobody, is there); a chip half over his crest is what this is for.
+            val seen = free - p.sky - card
+            if (p.bird > 0 && card <= free && under > 0f) assertTrue("$at: chips cut at $seen", seen >= under - 0.01f || seen <= 0.01f)
+        }
+        // The owner's own cases on a 360 x 640 phone with three buttons under it: a greeting with its four questions, "which Saleem?" with its choices.
+        val h = HudhudSheetSize.height(568f)
+        assertTrue(HudhudSheetSize.place(h, fixed, chips, Level.CALM, 120f, 104f, false).bird >= 100)
+        assertTrue(HudhudSheetSize.place(h, fixed, chips, Level.CALM, 300f, 0f, false).let { it.bird > 0 && 300f + it.sky <= h - fixed })
+    }
+
     @Test
     fun nothingFlickersOnTheEdge() {
         // Just enough to stay full; one level down it needs a little more to come back.

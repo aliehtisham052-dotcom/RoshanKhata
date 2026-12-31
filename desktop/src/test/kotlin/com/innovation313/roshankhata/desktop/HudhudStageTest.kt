@@ -25,7 +25,10 @@ import java.util.Locale
 /** The page of Hudhud's panel as it is drawn (31 Dec 2026): he stands under the card, the light turns gold while he looks, his shadow is on the ground. */
 class HudhudStageTest {
 
-    private class Drawn(val px: PixelMap, val words: Rect, val chips: Rect, val foot: Rect, val him: HudhudOnPage)
+    /** Where he stood while the page was up: once it closes he is told that he has no room. */
+    private class Stood(val feetX: Float, val feetY: Float, val side: Float)
+
+    private class Drawn(val px: PixelMap, val words: Rect, val chips: Rect, val foot: Rect, val him: Stood)
 
     /** The page [high] dp high, its words [words] dp; every part an empty box, so all that is drawn is the page and he. */
     private fun draw(high: Int, words: Int, busy: Boolean = false, dark: Boolean = false): Drawn {
@@ -50,7 +53,7 @@ class HudhudStageTest {
         try {
             scene.render(0)
             repeat(30) { n -> Thread.sleep(60); scene.render(100_000_000L + n * 60_000_000L) }
-            return Drawn(scene.render(2_000_000_000L).toComposeImageBitmap().toPixelMap(), at, row, foot, him)
+            return Drawn(scene.render(2_000_000_000L).toComposeImageBitmap().toPixelMap(), at, row, foot, Stood(him.feetX, him.feetY, him.side))
         } finally { scene.close() }
     }
 

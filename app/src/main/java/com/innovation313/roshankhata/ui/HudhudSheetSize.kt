@@ -98,6 +98,31 @@ object HudhudSheetSize {
         return BIRDS.firstOrNull { it in (level.birdDp + 1)..most && it <= width && sky(it) <= free } ?: level.birdDp
     }
 
+    /** How big he stands, and how high his place is, in dp. */
+    class Place(val bird: Int, val sky: Float)
+
+    /**
+     * What stands first is the words (31 Dec 2026, BC-3920, the first real pictures: chips and a second "Saleem" cut in half over his head):
+     * the [card] and, where they stand under it ([under] dp; 0: they are not there), the chips are whole, and he has the rest. Where that is
+     * too little for him with the chips, they wait whole below the edge, a scroll away, never half in sight. Where the card is whole only
+     * without him he goes. A card longer than the whole room scrolls over him, small.
+     */
+    fun place(height: Float, fixed: Float, chips: Float, level: Level, card: Float, under: Float, keyboard: Boolean, width: Float = 360f): Place {
+        val free = height - fixed - (if (level.chips) chips else 0f)
+        // Without him the chips under a card that fits are cut by nothing but the edge, as on any page that scrolls.
+        if (level.birdDp == 0) return Place(0, 0f)
+        /** The size [level] gives him over so high a page, or the least of all where only that leaves it whole. */
+        fun over(high: Float) = bird(height, fixed, chips, level, high, keyboard, width).let { if (high + sky(it) <= free) it else Level.LOW.birdDp }
+        val both = over(card + under)
+        if (card + under + sky(both) <= free) return Place(both, sky(both).toFloat())
+        val alone = over(card)
+        return when {
+            card + sky(alone) <= free -> Place(alone, if (under > 0f) maxOf(sky(alone).toFloat(), free - card) else sky(alone).toFloat())
+            card <= free -> Place(0, 0f)
+            else -> Place(level.birdDp, level.skyDp.toFloat())
+        }
+    }
+
     private val BIRDS = listOf(360, 340, 320, 300, 270, 240, 210, 180, 150, 130, 100)
     private const val KEYBOARD_BIRD_DP = 130
     /** Between the card and his crest. */

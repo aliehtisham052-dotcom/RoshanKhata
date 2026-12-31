@@ -390,6 +390,7 @@ object HudhudSheet {
         var level = HudhudSheetSize.Level.FULL
         /** How big he stands now ([HudhudSheetSize.bird]); [greets]: with his greeting, the first screen. */
         var birdNow = 0
+        private var skyNow = 0f
         private var greets = false
         /** The plain page behind the sheet; the ground on it is where his feet are. */
         private val scene = HudhudSceneDrawable(
@@ -2608,23 +2609,28 @@ object HudhudSheet {
             val room = HudhudSheetSize.room(sheetHigh, fixed / density, chipsHigh, next) - (if (waits && !fits) high(choices) / density else 0f)
             val tight = room < HudhudSheetSize.CHECK_ROOM_DP
             stand(checkRow, if (tight) column else group, after = if (choices.parent === (if (tight) column else group)) choices else if (tight) card else answerFrame)
-            // He is as big as the card leaves room for; the chips under it, inside the scroll, are not the card.
-            val holds = (if (liveOn) live.height else column.height - (if (more.parent === column) high(more) else 0)) / density
-            val bird = HudhudSheetSize.bird(sheetHigh, fixed / density, chipsHigh, next, holds, keyboardUp(), view.width / density)
+            // The card and the chips under it stand whole first, he has the rest. A row that is GONE keeps the height it had: it is not counted.
+            val under = if (!liveOn && more.parent === column && more.visibility != View.GONE) high(more) else 0
+            val place = HudhudSheetSize.place(
+                sheetHigh, fixed / density, chipsHigh, next, card = (if (liveOn) live.height else column.height - under) / density,
+                under = under / density, keyboard = keyboardUp(), width = view.width / density
+            )
+            val bird = place.bird
             val first = last != null && last === helloCard && !waits && bird >= FIRST_LEAST_DP
-            if (next == level && bird == birdNow && first == greets && banded) return
+            if (next == level && bird == birdNow && first == greets && banded && kotlin.math.abs(place.sky - skyNow) < 1f) return
             val redraw = first != greets
             val was = birdNow
             banded = true
             level = next
             birdNow = bird
+            skyNow = place.sky
             greets = first
             fun px(dp: Number) = (dp.toFloat() * density).toInt()
             tvState.setLines(HudhudSheetSize.stateLines(scale))
             nameTurns()
             walk?.end()
             perch(0f)
-            sky.layoutParams = sky.layoutParams.apply { height = px(HudhudSheetSize.sky(bird)) }
+            sky.layoutParams = sky.layoutParams.apply { height = px(place.sky) }
             val here = if (bird > 0) View.VISIBLE else View.GONE
             for (v in listOf(stage, ground, feet)) v.visibility = here
             if (bird > 0) {
@@ -2667,7 +2673,13 @@ object HudhudSheet {
             card.background = if (on) null else ContextCompat.getDrawable(ctx, R.drawable.bg_hudhud_card)
             card.elevation = if (on) 0f else CARD_LIFT_DP * ctx.resources.displayMetrics.density
             val align = if (on) View.TEXT_ALIGNMENT_CENTER else View.TEXT_ALIGNMENT_VIEW_START
-            for (v in listOf(tvLead, tvLabel, tvLines)) v.textAlignment = align
+            for (v in listOf(tvLead, tvLabel, tvLines)) if (v.textAlignment != align) {
+                v.textAlignment = align
+                // A line that keeps its size keeps the layout it had, in the middle or not (BC-3921): the words are laid out again.
+                val words = v.text
+                v.text = null
+                v.text = words
+            }
             val title = if (tvLead.visibility == View.VISIBLE) tvLead else tvLabel
             for (v in listOf(tvLead, tvLabel)) {
                 val large = on && v === title && v.text.length <= TITLE_LETTERS
