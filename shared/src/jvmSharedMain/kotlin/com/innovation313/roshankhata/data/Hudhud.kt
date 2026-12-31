@@ -1120,7 +1120,11 @@ object Hudhud {
         // Ordinary words of talk only (BC-2651): read with an empty book, so no saved name takes a word of it for its own.
         // A shop that sells doors, footballs or biryani (R8a-04): its own product said by that word is no talk of the topic. A contact saved as "Joke" is (BC-2655).
         val bookWord = goods.any { x -> nameWords(x.name).singleOrNull()?.let { it in all && HudhudCourtesy.offTopic(all) } == true }
-        if (!HudhudCourtesy.offTopic(all) && HudhudFaith.read(heard) == HudhudFaith.read(heard) { w -> wholeNameWord(w, names) } && generalTalk(all, names, goods, staff, before)) generalRead(heard, topics, language)?.let { return it to HudhudKind.courtesy() }
+        if (!HudhudCourtesy.offTopic(all) && HudhudFaith.read(heard) == HudhudFaith.read(heard) { w -> wholeNameWord(w, names) } && generalTalk(all, names, goods, staff, before)) generalRead(heard, topics, language)?.let { talk ->
+            // "Mujhe ye nahi chahiye" was his owner's name (BC-3943): the last look over talk too, and never a figure of the book from it.
+            val meant = HudhudMeant.of(heard, talk, before) { key -> topics.any { it.key == key } }?.takeIf { !opensShop(it) }
+            return (meant ?: talk) to HudhudKind.courtesy()
+        }
         // A topic no book holds, among ordinary words (BC-2655): a "Mausam Khan" or a "Cricket Club" of the book takes no word of it.
         if (!bookWord && offBookNamed(all, names, goods, staff)) {
             val read = understandInternal(heard, emptyList(), topics, language, emptyList(), null, emptyList())
@@ -1137,7 +1141,11 @@ object Hudhud {
         if (HudhudAskedGate.brokenOff(all)) return Ask.Chat(Talk.ADDRESS) to HudhudKind.courtesy()
         if (before == null && HudhudCourtesy.loneAsk(all)) return Ask.Chat(Talk.ADDRESS) to HudhudKind.courtesy()
         withoutLead(heard, all, names)?.let { return gatedPlain(it, names, topics, language, goods, before, staff) }
-        return kindFirst(heard, gatedRead(heard, names, topics, language, goods, before, staff), names, goods, topics, language, before)
+        val (read, kd) = kindFirst(heard, gatedRead(heard, names, topics, language, goods, before, staff), names, goods, topics, language, before)
+        // The last look (31 Dec 2026, [HudhudMeant]): what all its words mean together, where one strong word had taken the sentence. A kind that
+        // may not read the book is never given a figure of it.
+        val meant = HudhudMeant.of(heard, read, before) { key -> topics.any { it.key == key } }?.takeIf { kd.data || !opensShop(it) }
+        return (meant ?: read) to (if (meant == null || kd.data) kd else HudhudKind.courtesy(meant))
     }
 
     /**
