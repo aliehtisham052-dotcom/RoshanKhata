@@ -5849,8 +5849,8 @@
     <string name="hud_desk_less">ہدہد کم دکھائیں</string>
     <string name="hud_desk_less_note">پھر وہ صرف وہیں آئے گا جہاں مدد کرے: خالی فہرست، وہ گاہک جس کا آپ نے پوچھا، اور مدد کا صفحہ۔</string>
     <string name="hudhud_faith_quiet_line">ذاتی ٹیب نظر نہیں آتا۔</string>
-    <string name="hudhud_faith_tab_line">ذاتی ٹیب نظر آتا ہے۔</string>
-    <string name="hudhud_faith_full_line">ذاتی ٹیب نظر آتا ہے، اور ہُدہُد دینی الفاظ کے ساتھ بات کرتا ہے۔</string>
+    <string name="hudhud_faith_tab_line">ذاتی سوال “ہُدہُد کے بارے میں” سے کھلتے ہیں۔</string>
+    <string name="hudhud_faith_full_line">ذاتی سوال “ہُدہُد کے بارے میں” سے کھلتے ہیں، اور ہُدہُد دینی الفاظ کے ساتھ بات کرتا ہے۔</string>
     <string name="hudhud_faith_abroad">گاہک کے پیغام اور پوسٹر بھی اسی انتخاب پر چلتے ہیں۔</string>
     <string name="hudhud_faith_device">یہ انتخاب صرف اسی فون پر رہتا ہے۔</string>
     <string name="hudhud_faith_offer">ایسے سوالوں کے لیے ایک الگ ذاتی ٹیب رکھا جا سکتا ہے۔ یہ آپ ہُدہُد کی ترتیبات میں کبھی بھی بدل سکتے ہیں۔</string>

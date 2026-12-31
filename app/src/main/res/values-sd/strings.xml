@@ -5877,8 +5877,8 @@
     <string name="hud_desk_less">هدهد گهٽ ڏيکاريو</string>
     <string name="hud_desk_less_note">پوءِ هو رڳو اتي ايندو جتي مدد ڪري: خالي فهرست، اهو گراهڪ جنهن بابت توهان پڇيو، ۽ مدد جو صفحو.</string>
     <string name="hudhud_faith_quiet_line">ذاتي ٽيب نظر نٿو اچي.</string>
-    <string name="hudhud_faith_tab_line">ذاتي ٽيب نظر اچي ٿو.</string>
-    <string name="hudhud_faith_full_line">ذاتي ٽيب نظر اچي ٿو، ۽ هُدهُد ديني لفظن سان ڳالهائي ٿو.</string>
+    <string name="hudhud_faith_tab_line">ذاتي سوال “هُدهُد بابت” مان کلن ٿا.</string>
+    <string name="hudhud_faith_full_line">ذاتي سوال “هُدهُد بابت” مان کلن ٿا، ۽ هُدهُد ديني لفظن سان ڳالهائي ٿو.</string>
     <string name="hudhud_faith_abroad">گراهڪ جا پيغام ۽ پوسٽر به هن ئي چونڊ تي هلن ٿا.</string>
     <string name="hudhud_faith_device">هي چونڊ رڳو هن ئي فون تي رهي ٿي.</string>
     <string name="hudhud_faith_offer">اهڙن سوالن لاءِ هڪ الڳ ذاتي ٽيب رکي سگهجي ٿو. هي توهان هُدهُد جي سيٽنگن ۾ ڪڏهن به بدلائي سگهو ٿا.</string>

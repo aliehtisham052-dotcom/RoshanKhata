@@ -6190,8 +6190,8 @@
     <string name="hud_desk_less">إظهار الهدهد أقل</string>
     <string name="hud_desk_less_note">عندها لا يأتي إلا حيث يساعد: قائمة فارغة، وعميل سألته عنه، وصفحة المساعدة.</string>
     <string name="hudhud_faith_quiet_line">لا يظهر تبويب «شخصي».</string>
-    <string name="hudhud_faith_tab_line">يظهر تبويب «شخصي».</string>
-    <string name="hudhud_faith_full_line">يظهر تبويب «شخصي»، ويتحدث هُدهُد بعبارات دينية.</string>
+    <string name="hudhud_faith_tab_line">تُفتح الأسئلة الشخصية من «عن هُدهُد».</string>
+    <string name="hudhud_faith_full_line">تُفتح الأسئلة الشخصية من «عن هُدهُد»، ويتحدث هُدهُد بعبارات دينية.</string>
     <string name="hudhud_faith_abroad">رسائل العملاء والملصقات تتبع هذا الاختيار أيضًا.</string>
     <string name="hudhud_faith_device">يبقى هذا الاختيار على هذا الهاتف وحده.</string>
     <string name="hudhud_faith_offer">يمكن أن يكون لهذه الأسئلة تبويب شخصي هادئ. يمكنك تغيير ذلك متى شئت من إعدادات هُدهُد.</string>

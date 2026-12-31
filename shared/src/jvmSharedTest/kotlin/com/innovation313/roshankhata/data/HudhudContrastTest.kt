@@ -26,7 +26,7 @@ class HudhudContrastTest {
     private val texts = listOf(
         "ink" to "hudhud_sheet", "ink" to "surface", "ink" to "hudhud_verse_bg", "text_muted" to "hudhud_sheet", "text_muted" to "surface",
         "gold_accent" to "surface", "brand_green_text" to "surface", "brand_green_text" to "hudhud_sheet", "brand_green_text" to "brand_green_soft",
-        "brand_green_text" to "hudhud_verse_bg"
+        "brand_green_text" to "hudhud_verse_bg", "hudhud_voice_think" to "hudhud_sheet"
     )
     private val marks = listOf(
         "hudhud_verse_line" to "hudhud_verse_bg", "hudhud_tab_line" to "hudhud_sheet", "hudhud_voice_listen" to "hudhud_sheet",

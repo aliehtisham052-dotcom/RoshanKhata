@@ -5849,8 +5849,8 @@
     <string name="hud_desk_less">Hudhud kam dikhayein</string>
     <string name="hud_desk_less_note">Phir wo sirf wahin aaye ga jahan madad kare: khali list, wo gahak jis ka aap ne poocha, aur madad ka safha.</string>
     <string name="hudhud_faith_quiet_line">Zaati tab nazar nahi aata.</string>
-    <string name="hudhud_faith_tab_line">Zaati tab nazar aata hai.</string>
-    <string name="hudhud_faith_full_line">Zaati tab nazar aata hai, aur Hudhud deeni alfaaz ke saath baat karta hai.</string>
+    <string name="hudhud_faith_tab_line">Zaati sawal “Hudhud ke baare mein” se khulte hain.</string>
+    <string name="hudhud_faith_full_line">Zaati sawal “Hudhud ke baare mein” se khulte hain, aur Hudhud deeni alfaaz ke saath baat karta hai.</string>
     <string name="hudhud_faith_abroad">Gahak ke paighaam aur poster bhi isi intikhab par chalte hain.</string>
     <string name="hudhud_faith_device">Ye intikhab sirf isi phone par rehta hai.</string>
     <string name="hudhud_faith_offer">Aise sawalon ke liye ek alag Zaati tab rakha ja sakta hai. Yeh aap Hudhud ki settings mein kabhi bhi badal sakte hain.</string>

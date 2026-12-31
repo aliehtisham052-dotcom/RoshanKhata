@@ -5877,8 +5877,8 @@
     <string name="hud_desk_less">هدهد کمتر دیده شود</string>
     <string name="hud_desk_less_note">آن وقت فقط جایی می‌آید که کمک کند: فهرست خالی، مشتری‌ای که از او پرسیدید، و صفحهٔ راهنما.</string>
     <string name="hudhud_faith_quiet_line">زبانهٔ شخصی نشان داده نمی‌شود.</string>
-    <string name="hudhud_faith_tab_line">زبانهٔ شخصی نشان داده می‌شود.</string>
-    <string name="hudhud_faith_full_line">زبانهٔ شخصی نشان داده می‌شود و هدهد با واژه‌های دینی حرف می‌زند.</string>
+    <string name="hudhud_faith_tab_line">پرسش‌های شخصی از «درباره هدهد» باز می‌شوند.</string>
+    <string name="hudhud_faith_full_line">پرسش‌های شخصی از «درباره هدهد» باز می‌شوند و هدهد با واژه‌های دینی حرف می‌زند.</string>
     <string name="hudhud_faith_abroad">پیام‌های مشتری و پوسترها هم از همین انتخاب پیروی می‌کنند.</string>
     <string name="hudhud_faith_device">این انتخاب فقط در همین گوشی می‌ماند.</string>
     <string name="hudhud_faith_offer">این پرسش‌ها می‌توانند یک زبانه شخصی جدا داشته باشند. هر وقت خواستید در تنظیمات هدهد عوضش کنید.</string>

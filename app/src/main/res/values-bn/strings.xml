@@ -5897,8 +5897,8 @@
     <string name="hud_desk_less">হুদহুদকে কম দেখান</string>
     <string name="hud_desk_less_note">তখন সে শুধু সেখানেই আসবে যেখানে সাহায্য হয়: খালি তালিকা, যে গ্রাহকের কথা আপনি জিজ্ঞেস করেছেন, আর সাহায্যের পাতা।</string>
     <string name="hudhud_faith_quiet_line">ব্যক্তিগত ট্যাব দেখা যায় না।</string>
-    <string name="hudhud_faith_tab_line">ব্যক্তিগত ট্যাব দেখা যায়।</string>
-    <string name="hudhud_faith_full_line">ব্যক্তিগত ট্যাব দেখা যায়, আর হুদহুদ ধর্মীয় শব্দসহ কথা বলে।</string>
+    <string name="hudhud_faith_tab_line">ব্যক্তিগত প্রশ্ন “হুদহুদ সম্পর্কে” থেকে খোলে।</string>
+    <string name="hudhud_faith_full_line">ব্যক্তিগত প্রশ্ন “হুদহুদ সম্পর্কে” থেকে খোলে, আর হুদহুদ ধর্মীয় শব্দসহ কথা বলে।</string>
     <string name="hudhud_faith_abroad">গ্রাহকের বার্তা ও পোস্টারও এই পছন্দ মেনে চলে।</string>
     <string name="hudhud_faith_device">এই পছন্দ শুধু এই ফোনেই থাকে।</string>
     <string name="hudhud_faith_offer">এমন প্রশ্নের জন্য আলাদা একটি ব্যক্তিগত ট্যাব রাখা যায়। হুদহুদের সেটিংসে এটি যখন খুশি বদলাতে পারবেন।</string>

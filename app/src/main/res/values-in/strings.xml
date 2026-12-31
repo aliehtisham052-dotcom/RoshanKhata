@@ -5812,8 +5812,8 @@
     <string name="hud_desk_less">Tampilkan Hudhud lebih jarang</string>
     <string name="hud_desk_less_note">Ia hanya datang saat membantu: daftar kosong, pelanggan yang Anda tanyakan kepadanya, dan halaman Bantuan.</string>
     <string name="hudhud_faith_quiet_line">Tab Pribadi tidak ditampilkan.</string>
-    <string name="hudhud_faith_tab_line">Tab Pribadi ditampilkan.</string>
-    <string name="hudhud_faith_full_line">Tab Pribadi ditampilkan, dan Hudhud berbicara dengan ungkapan agama.</string>
+    <string name="hudhud_faith_tab_line">Pertanyaan pribadi dibuka dari “Tentang Hudhud”.</string>
+    <string name="hudhud_faith_full_line">Pertanyaan pribadi dibuka dari “Tentang Hudhud”, dan Hudhud berbicara dengan ungkapan agama.</string>
     <string name="hudhud_faith_abroad">Pesan ke pelanggan dan poster juga mengikuti pilihan ini.</string>
     <string name="hudhud_faith_device">Pilihan ini hanya tersimpan di ponsel ini.</string>
     <string name="hudhud_faith_offer">Pertanyaan seperti ini bisa punya tab Pribadi sendiri. Anda bisa mengubahnya kapan saja di pengaturan Hudhud.</string>

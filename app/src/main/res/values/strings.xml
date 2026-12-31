@@ -6066,8 +6066,8 @@
     <string name="hud_desk_less">Show Hudhud less</string>
     <string name="hud_desk_less_note">He then comes only where he helps: an empty list, a customer you asked him for, and Help.</string>
     <string name="hudhud_faith_quiet_line">The Personal tab is not shown.</string>
-    <string name="hudhud_faith_tab_line">The Personal tab is shown.</string>
-    <string name="hudhud_faith_full_line">The Personal tab is shown, and Hudhud speaks with words of faith.</string>
+    <string name="hudhud_faith_tab_line">The Personal questions open from “About Hudhud”.</string>
+    <string name="hudhud_faith_full_line">The Personal questions open from “About Hudhud”, and Hudhud speaks with words of faith.</string>
     <string name="hudhud_faith_abroad">Messages to customers and posters follow this choice too.</string>
     <string name="hudhud_faith_device">This choice stays only on this phone.</string>
     <string name="hudhud_faith_offer">These questions can have a quiet Personal tab of their own. You can change this any time in Hudhud\'s settings.</string>

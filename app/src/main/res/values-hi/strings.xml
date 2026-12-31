@@ -5897,8 +5897,8 @@
     <string name="hud_desk_less">हुदहुद कम दिखाएँ</string>
     <string name="hud_desk_less_note">फिर वह वहीं आएगा जहाँ मदद करे: खाली सूची, वह ग्राहक जिसके बारे में आपने पूछा, और मदद का पन्ना।</string>
     <string name="hudhud_faith_quiet_line">निजी टैब नहीं दिखता।</string>
-    <string name="hudhud_faith_tab_line">निजी टैब दिखता है।</string>
-    <string name="hudhud_faith_full_line">निजी टैब दिखता है, और हुदहुद धार्मिक शब्दों के साथ बात करता है।</string>
+    <string name="hudhud_faith_tab_line">निजी सवाल “हुदहुद के बारे में” से खुलते हैं।</string>
+    <string name="hudhud_faith_full_line">निजी सवाल “हुदहुद के बारे में” से खुलते हैं, और हुदहुद धार्मिक शब्दों के साथ बात करता है।</string>
     <string name="hudhud_faith_abroad">ग्राहक के संदेश और पोस्टर भी इसी चुनाव पर चलते हैं।</string>
     <string name="hudhud_faith_device">यह चुनाव सिर्फ़ इसी फ़ोन पर रहता है।</string>
     <string name="hudhud_faith_offer">ऐसे सवालों के लिए एक अलग निजी टैब रखा जा सकता है। इसे आप हुदहुद की सेटिंग में कभी भी बदल सकते हैं।</string>
