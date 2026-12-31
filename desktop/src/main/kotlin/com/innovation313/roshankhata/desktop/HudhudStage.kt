@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -229,6 +230,8 @@ internal fun HudhudPage(
 private fun HudhudGround(him: HudhudOnPage, light: HudhudScene.Light) {
     val night = isDark()
     val paint = remember(night) { HudhudPagePaint(night) }
+    // Off the screen (his settings are open in his place) he waits: no clock runs for what is not seen.
+    DisposableEffect(him) { onDispose { him.stand(0f, 0f, 0f) } }
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
         paint.page(this, him, light, him.lit)
         if (him.drawn > 0) paint.bird(this, him)
