@@ -91,7 +91,7 @@ internal object HudhudShopFrames {
             else -> null
         } ?: return null
         val money = said1.isEmpty() && came != went
-        val spans = VoiceQuestion.spanWordsIn(said)
+        val spans = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(said))
         val dated = VoiceQuestion.datedOf(said)
         val weekday = w.firstNotNullOfOrNull { WEEKDAY[it] }
         if (w.any { x -> x !in MEASURE.getValue(m) && x !in LITTLE && x !in spans && x !in KAL && WEEKDAY[x] == null && !(money && (x in MONEY || x in CAME || x in WENT)) && !(dated != null && (x.any { it.isDigit() } || x in DATE_SAID || VoiceQuestion.datedOf("1 $x")?.month != null)) }) return null
@@ -201,7 +201,7 @@ internal object HudhudShopFrames {
 
     /** "Kal kya kya hua tha": the day's doings, never its sale. */
     private fun happened(said: String, w: List<String>): Hudhud.Ask? {
-        val spans = VoiceQuestion.spanWordsIn(said)
+        val spans = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(said))
         val window = VoiceQuestion.windowOf(said) ?: return null
         val twice = w.zipWithNext().any { (a, b) -> a == b && a in WHAT }
         if (!twice || w.none { it in HAPPENED } || !w.all { it in WHAT || it in HAPPENED || it in spans || it in DOINGS }) return null
@@ -258,7 +258,7 @@ internal object HudhudShopFrames {
     /** "Aaj kitna card se aaya aur kitna cash": the ways of paying of the day's bills. */
     private fun ways(said: String, w: List<String>): Hudhud.Ask? {
         if (w.none { it in CARD } || w.none { it in CASH } || w.any { x -> x.any { it.isDigit() } }) return null
-        val spans = VoiceQuestion.spanWordsIn(said)
+        val spans = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(said))
         if (!w.all { it in CARD || it in CASH || it in spans || it in LITTLE || it in WAY_LITTLE }) return null
         // No day said is no "today": what came in is told whole, as it is read elsewhere (BC-2657).
         return Hudhud.Ask.Counter(Hudhud.CounterFacet.PAY_WAYS, VoiceQuestion.windowOf(said) ?: return null)
