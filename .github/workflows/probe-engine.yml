@@ -1,0 +1,16 @@
+name: Probe engine
+on:
+  push:
+    branches: [ probe-book-engine ]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with: { java-version: '17', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with: { gradle-version: 8.14.3, cache-read-only: true }
+      - run: gradle :shared:desktopTest --tests '*BookEngine30Test*' --tests '*BinnedPartyFiguresRuleTest*' --stacktrace -i 2>&1 | grep -E 'BOOK30|FAILED|PASSED|error:|^e: |expected|Exception|BUILD' | head -150; exit ${PIPESTATUS[0]}
