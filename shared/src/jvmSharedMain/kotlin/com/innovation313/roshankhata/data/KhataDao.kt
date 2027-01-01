@@ -7400,6 +7400,85 @@ interface KhataDao {
         log(if (on) BookSeals.AUDIT_ON else BookSeals.AUDIT_OFF, user, "book_settings")
         return true
     }
+
+    // ---------- The book engine (1 Jan 2027, BookFacts) ----------
+
+    /** Every live party with his village and what stands between him and the shop ([partiesWithBalanceOnce]'s own sum). */
+    @Query(
+        """
+        SELECT p.id AS id, p.name AS name, p.village AS village, p.isCustomer AS isCustomer,
+               COALESCE(SUM(CASE WHEN t.isGiven = 1 THEN t.amount ELSE -t.amount END), 0) AS balance
+        FROM parties p LEFT JOIN transactions t ON t.partyId = p.id AND t.isDeleted = 0
+        WHERE p.isDeleted = 0 GROUP BY p.id ORDER BY p.id
+        """
+    )
+    suspend fun factParties(): List<BookFacts.Person>
+
+    /** The rows [customerReceivedBetween] sums, one a row: customers' "I got" that is money, and the walk-in takings. */
+    @Query(
+        """
+        SELECT t.id AS record, 0 AS walkIn, t.timestamp AS at, t.amount AS amount, t.partyId AS whoId, p.name AS who, p.village AS village
+        FROM transactions t JOIN parties p ON p.id = t.partyId
+        WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'PAID')
+          AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id)
+          AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id)
+        UNION ALL
+        SELECT c.id, 1, c.timestamp, c.amount, NULL, NULL, NULL FROM cashbook c WHERE c.isIncome = 1 AND c.isDeleted = 0 AND c.category = 'Sale'
+        """
+    )
+    suspend fun factPayments(): List<BookFacts.Paid>
+
+    /** The sales [salesTotalBetween] sums, one row a goods line (one with no goods where none was written): khata sales and walk-in tickets. */
+    @Query(
+        """
+        SELECT t.id AS record, 0 AS walkIn, t.timestamp AS at, t.amount AS total, t.partyId AS whoId, p.name AS who, p.isCustomer AS isCustomer,
+               p.village AS village, ei.productId AS itemId, COALESCE(pr.name, ei.itemName) AS item, pr.company AS company, pr.category AS category,
+               ei.quantity AS quantity, ei.unit AS unit, ei.rate AS rate, 0.0 AS off
+        FROM transactions t JOIN parties p ON p.id = t.partyId
+        LEFT JOIN entry_items ei ON ei.entryId = t.id LEFT JOIN products pr ON pr.id = ei.productId
+        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0
+          AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
+        UNION ALL
+        SELECT s.id, 1, s.timestamp, s.grandTotal, NULL, NULLIF(TRIM(s.customerName), ''), 1, NULL, i.productId, COALESCE(pr.name, i.itemName),
+               pr.company, pr.category, i.quantity, i.unit, i.rate, i.discount
+        FROM sales s LEFT JOIN sale_items i ON i.saleId = s.id AND i.isDeleted = 0 LEFT JOIN products pr ON pr.id = i.productId
+        WHERE s.isDeleted = 0 AND s.status = 'done' AND s.partyId IS NULL
+        """
+    )
+    suspend fun factSaleLines(): List<BookFacts.GoodsLine>
+
+    /** The bills [purchaseBillTotals] sums, one row a goods line (one with no goods where none was written). */
+    @Query(
+        """
+        SELECT b.id AS record, 0 AS walkIn, b.billDate AS at, b.totalAmount AS total, b.partyId AS whoId, p.name AS who, p.isCustomer AS isCustomer,
+               p.village AS village, i.productId AS itemId, COALESCE(pr.name, i.productName) AS item, pr.company AS company, pr.category AS category,
+               i.quantity AS quantity, i.unit AS unit, i.rate AS rate, 0.0 AS off
+        FROM supplier_bills b JOIN parties p ON p.id = b.partyId
+        LEFT JOIN bill_items i ON i.billId = b.id AND i.isDeleted = 0 LEFT JOIN products pr ON pr.id = i.productId
+        WHERE b.isDeleted = 0 AND p.isDeleted = 0
+        """
+    )
+    suspend fun factBillLines(): List<BookFacts.GoodsLine>
+
+    /** Goods customers brought back, one row a goods line: on the khata ([khataReturnRowsBetween]'s rows) and at the counter ([countedReturnsBetween]'s done ones). */
+    @Query(
+        """
+        SELECT t.id AS record, 0 AS walkIn, t.timestamp AS at, t.amount AS total, t.partyId AS whoId, p.name AS who, p.isCustomer AS isCustomer,
+               p.village AS village, ei.productId AS itemId, COALESCE(pr.name, ei.itemName) AS item, pr.company AS company, pr.category AS category,
+               ei.quantity AS quantity, ei.unit AS unit, ei.rate AS rate, 0.0 AS off
+        FROM transactions t JOIN parties p ON p.id = t.partyId JOIN entry_items ei ON ei.entryId = t.id LEFT JOIN products pr ON pr.id = ei.productId
+        WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND ((p.isCustomer = 1 AND t.entryKind = 'NORMAL') OR t.entryKind = 'SOLD') AND t.isQarzeHasna = 0
+          AND t.id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL)
+          AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
+        UNION ALL
+        SELECT r.id, 1, r.timestamp, r.total, r.partyId, COALESCE(p.name, NULLIF(TRIM(r.customerName), '')), 1, p.village, ri.productId, COALESCE(pr.name, ri.itemName),
+               pr.company, pr.category, ri.quantity, ri.unit, ri.rate, 0.0
+        FROM sale_returns r LEFT JOIN parties p ON p.id = r.partyId
+        LEFT JOIN sale_return_items ri ON ri.returnId = r.id AND ri.isDeleted = 0 LEFT JOIN products pr ON pr.id = ri.productId
+        WHERE r.isDeleted = 0 AND r.status = 'done' AND (r.partyId IS NULL OR p.isDeleted = 0)
+        """
+    )
+    suspend fun factReturnLines(): List<BookFacts.GoodsLine>
 }
 
 /**
