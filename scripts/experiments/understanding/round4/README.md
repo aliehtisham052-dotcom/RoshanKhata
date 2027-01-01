@@ -8,3 +8,10 @@ Pages and ideas: first 90 of 130, in the first three 105; never taught with a se
 Turns when the app itself remembers what it offered (not part of the sealed rule): 137/200. Weak: pick 5/14, no_but 23/46.
 Tone 466/500 (calm is most of them). Learning a saying after one yes (alike >= 0.85): reworded 18 -> 81 of 120, 1 of 300 other questions pulled wrong.
 Not measured: phone form and size, speed on a phone, together with the shipped engine.
+
+## Checks before any round 5 (1 Jan 2027)
+- Why round 4 fell: own lessons book 97.5% / cards 85.8% / turns 99.0%; new exam rows 83% / - / 63%. It memorised; variety was too small (1,198 dialogues).
+- Reader size, left frozen, one linear layer, 3,671 lessons, subject right of 300: e5-small 177, e5-base 189, e5-large 210. A bigger teacher helps; it does not reach 95% alone.
+- Phone form, int8, cloud CPU one thread: whole vocabulary 118.3 MB / +162 MB RAM / 3.3 ms; 38,316 pieces 37.0 MB / +73 MB / 3.4 ms. 10 of 300 exam sentences lose a piece with the small one.
+- Sources opened: PRESTO (CC BY 4.0; hi 36,020, en 47,806 train rows; 19,096 corrections, 2,673 cancels), Hinglish-TOP (Apache 2.0; 10,896), MASSIVE (CC BY 4.0), Roman-Urdu pairs (about 6 of 18 sampled were faulty). Aya dropped (654 Urdu, essay prompts).
+- Gate for round 5: turns on exam 4 from 63% to at least 80% and book questions not lower, else no full training.
