@@ -1,0 +1,70 @@
+b01	Aslam ne kis tareekh ko paise diye	door=book about=payment want=date name=Aslam	door=book about=payment want=who pick=none side=in not=t when=none	not_paid
+b02	Aslam ki last recovery	door=book about=payment pick=last name=Aslam	door=book about=payment want=amount pick=none side=in not=f when=none	collected
+b03	is mahine kis kis ne sulphur liya	door=book about=sale want=who item=sulphur when=this_month	door=book about=payment want=who pick=none side=in not=f when=today	likely_payers
+b04	is mahine kis company ka maal sab se kam liya	door=book about=purchase pick=least when=this_month	door=book about=order want=which pick=none side=none not=f when=none	deliveries
+b05	kis ne urea liya magar paise nahi diye	door=book item=urea not=true	door=book about=payment want=who pick=none side=in not=t when=today	not_paid
+a01	Aslam ka khata batao	door=book about=balance name=Aslam	door=help about=setting want=none pick=none side=none not=f when=none	book_summary
+a02	Aslam kitne paise dabaye baitha hai	door=book about=balance name=Aslam	door=book about=balance want=amount pick=none side=in not=f when=none	to_get
+a03	Aslam se kya lena dena hai	door=book about=balance name=Aslam	door=talk about=stock want=which pick=none side=none not=f when=none	low_stock
+a04	Aslam ka hisaab kahan tak pohancha	door=book about=balance name=Aslam	door=help about=setting want=none pick=none side=none not=f when=none	privacy
+a05	Aslam clear hai ya kuch rehta hai	door=book about=balance name=Aslam	door=talk about=none want=none pick=none side=none not=f when=none	how_are_you
+a06	اسلم کی طرف کتنا بنتا ہے	door=book about=balance name=اسلم	door=book about=balance want=amount pick=none side=none not=f when=none	to_get
+a07	اسلم کا خطہ بتاؤ	door=book about=balance name=اسلم	door=book about=shop want=none pick=none side=none not=f when=none	shop_info
+a08	what's the story with Aslam's money	door=book about=balance name=Aslam	door=book about=balance want=amount pick=none side=in not=f when=none	to_get
+a09	Aslam ne mere kitne dene hain abhi	door=book about=balance side=in name=Aslam	door=book about=balance want=amount pick=none side=out not=f when=none	to_give
+a10	zara Aslam wala page dekho kitna baqaya hai	door=book about=balance name=Aslam	door=book about=balance want=amount pick=none side=none not=f when=none	to_get
+c01	sab se zyada udhaar kis par hai	door=book about=balance pick=most side=in	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+c02	pichle mahine bijli ka kitna kharcha hua	door=book about=expense when=last_month	door=book about=cash want=amount pick=none side=none not=f when=today	cashbook_today
+c03	is hafte kitne cheque bank mein lagne hain	door=book about=cheque when=this_week	door=book about=cheque want=amount pick=none side=none not=f when=none	cheques_status
+c04	kaun sa cheque bounce hua tha	door=book about=cheque	door=book about=cheque want=amount pick=none side=none not=f when=none	cheques_status
+c05	kaun si dawai expire hone wali hai	door=book about=expiry	door=book about=expiry want=who pick=none side=none not=f when=none	expiring
+c06	aaj galle mein kitna hona chahiye	door=book about=cash	door=book about=cash want=amount pick=none side=none not=f when=today	cashbook_today
+c07	Imran ki is mahine kitni chuttiyan hui	door=book about=staff name=Imran when=this_month	door=book about=app want=count pick=none side=none not=f when=today	tickets_today
+c08	Imran ko advance kitna de chuka hoon	door=book about=staff want=amount name=Imran	door=book about=staff want=amount pick=none side=none not=f when=none	staff_salary
+c09	kis din sab se zyada bikri hui	door=book about=sale pick=most	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+c10	kaun sa maal bik hi nahi raha	door=book about=sale not=true	door=book about=sale want=who pick=none side=none not=f when=today	deliveries
+c11	DAP ki kitni bori bachi hain	door=book about=stock item=DAP	door=book about=customer want=count pick=none side=none not=f when=none	count_customers
+c12	supplier ko kitna dena baqi hai	door=book about=balance side=out	door=book about=balance want=amount pick=none side=out not=f when=none	to_give
+c13	is saal munafa pichle saal se zyada hai ya kam	door=book about=profit want=compare	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+c14	kis ki qist is mahine reh gayi	door=book about=installment when=this_month	door=book about=installment want=count pick=none side=none not=f when=none	plans_status
+c15	pichle hafte kitna maal wapas aaya	door=book about=return when=last_week	door=book about=return want=amount pick=none side=none not=f when=today	returns_today
+c16	kis ne kaha tha jumme ko paise dega	door=book about=promise want=who	door=book about=payment want=who pick=none side=in not=t when=none	not_paid
+c17	urea ka udhaar rate kya rakha hai	door=book about=price item=urea	door=book about=balance want=amount pick=none side=in not=f when=none	to_give
+c18	Rashid ka phone number kya hai	door=book about=customer name=Rashid	door=book about=shop want=none pick=none side=none not=f when=none	shop_info
+c19	Engro ki scheme mein kitna target reh gaya	door=book about=scheme name=Engro	door=book about=installment want=amount pick=none side=none not=f when=none	plans_status
+c20	wo order jo bheja tha aa gaya kya	door=book about=order	door=book about=stock want=which pick=none side=none not=f when=none	low_stock
+c21	kal kitne gahak aaye	door=book about=sale want=count when=yesterday	door=book about=customer want=count pick=none side=none not=f when=none	count_customers
+c22	do mahine se kis ne ek paisa nahi diya	door=book about=payment want=who not=true	door=book about=payment want=who pick=none side=in not=t when=today	not_paid
+c23	Rashid aur Aslam mein se kis par zyada udhaar hai	door=book about=balance pick=most	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+c24	sulphur aakhri baar kis bhao kharida tha	door=book about=purchase pick=last item=sulphur	door=book about=profit want=amount pick=none side=none not=f when=today	profit
+h01	zuban kaise badlun	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+h02	naya gahak kaise daalun	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+h03	backup kahan se hota hai	door=help	door=help about=setting want=none pick=none side=none not=f when=none	backup_status
+h04	do khate aik kaise karun	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+h05	app par taala kaise lagaun	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+h06	galti se entry mit gayi wapas kaise laun	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+h07	computer aur mobile aik sath kaise chalein	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+h08	bill par apni dukan ka logo kaise lagega	door=help	door=help about=setting want=none pick=none side=none not=f when=none	help_howto
+d01	Aslam ko 500 diye likh do	door=do side=out name=Aslam	door=talk about=none want=none pick=none side=out not=f when=none	entry_gave
+d02	Aslam ne 2000 jama karwaye likh lo	door=do side=in name=Aslam	door=do about=entry want=none pick=none side=in not=f when=none	entry_got
+d03	Rashid ko yaad dihani ka message bana do	door=do name=Rashid	door=help about=setting want=none pick=none side=none not=f when=none	privacy
+d04	chai ka 150 kharcha daal do	door=do	door=book about=cash want=amount pick=none side=none not=f when=today	cashbook_today
+d05	naya bill banao	door=do	door=book about=bill want=none pick=none side=none not=f when=today	bills_today
+t01	assalam o alaikum kaise ho	door=talk	door=talk about=none want=none pick=none side=none not=f when=none	salaam
+t02	yaar aaj bohat thak gaya hoon	door=talk	door=talk about=none want=none pick=none side=none not=f when=none	how_are_you
+t03	shukriya tum ne acha bataya	door=talk	door=talk about=none want=none pick=none side=none not=f when=none	thanks
+t04	tum kaun ho aur kya kar sakte ho	door=talk|help	door=talk about=none want=none pick=none side=none not=f when=none	who_are_you
+t05	margin ka matlab kya hota hai	door=talk|help	door=help about=setting want=none pick=none side=none not=f when=none	calculator_uses
+t06	gahak se paise mangte sharam aati hai kya karun	door=talk	door=help about=setting want=none pick=none side=in not=f when=none	languages
+t07	business chal nahi raha koi mashwara do	door=talk	door=help about=setting want=none pick=none side=none not=f when=none	abilities
+t08	koi latifa sunao	door=talk	door=talk about=none want=none pick=none side=none not=f when=none	maker
+t09	Pakistan ka wazir e azam kaun hai	door=talk	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+t10	kya mujhe dukan bari karni chahiye	door=talk	door=book about=stock want=which pick=none side=none not=f when=none	low_stock
+l01	पिछले महीने किसने सबसे ज्यादा माल लिया	door=book about=sale want=who pick=most when=last_month	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+l02	من آخرین بار کی از علی پول گرفتم	door=book about=payment pick=last side=in	door=book about=payment want=who pick=last side=in not=t when=none	not_paid
+l03	من أكثر زبون عليه دين	door=book about=balance pick=most side=in	door=book about=balance want=who pick=most side=in not=f when=none	who_owes_most
+l04	এই মাসে কোন খরচ সবচেয়ে বেশি হয়েছে	door=book about=expense pick=most when=this_month	door=book about=cash want=amount pick=none side=none not=f when=today	cashbook_today
+l05	siapa yang belum bayar bulan ini	door=book want=who not=true when=this_month	door=book about=payment want=who pick=none side=in not=t when=today	not_paid
+l06	هن مهيني ڪنهن يوريا ورتو	door=book about=sale want=who when=this_month	door=book about=invoice want=list pick=none side=none not=f when=today	activity
+l07	آج کس کس نے پیسے جمع کرائے	door=book about=payment want=who when=today	door=book about=payment want=who pick=none side=in not=f when=today	collected
+l08	کیا ہدایت پر فون بند ہو جائے تو ڈیٹا بچتا ہے	door=help|talk	door=help about=setting want=none pick=none side=none not=f when=none	privacy

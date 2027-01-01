@@ -1,0 +1,30 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20089.69it/s]
+train 25013 vocab 19763 params M 29.272049
+20 2344 14.108 15
+100 2344 8.402 77
+200 2344 5.305 155
+400 2344 2.971 308
+600 2344 1.927 461
+HELD {'door': 98.4, 'about': 94.4, 'want': 97.7, 'pick': 99.7, 'side': 96.9, 'not': 99.6, 'when': 99.6, 'meaning': 85.7}
+held all parts 90.3
+800 2344 1.687 627
+1000 2344 1.47 803
+1200 2344 1.292 992
+1400 2344 1.491 1172
+HELD {'door': 98.8, 'about': 97.4, 'want': 98.8, 'pick': 99.7, 'side': 98.7, 'not': 99.8, 'when': 99.6, 'meaning': 91.7}
+held all parts 95.6
+1600 2344 1.032 1359
+1800 2344 0.426 1544
+2000 2344 0.487 1725
+2200 2344 0.847 1902
+HELD {'door': 98.8, 'about': 98.1, 'want': 98.9, 'pick': 99.8, 'side': 99.3, 'not': 99.8, 'when': 99.8, 'meaning': 93.1}
+held all parts 96.6
+SET70 door 58 70 about 22 44
+/home/claude/small/w/tr.py:68: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  x,m=bt(['aslam ka khata batao']); net.eval(); torch.onnx.export(net,(x,m),out+'.onnx',input_names=['x','m'],output_names=H+['meaning'],dynamic_axes={'x':{0:'b',1:'n'},'m':{0:'b',1:'n'}},dynamo=False)
+/usr/local/lib/python3.13/site-packages/transformers/masking_utils.py:228: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if (padding_length := kv_length + kv_offset - attention_mask.shape[-1]) > 0:
+/usr/local/lib/python3.13/site-packages/transformers/integrations/sdpa_attention.py:149: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  is_causal = q_length > 1 and attention_mask is None and is_causal
+/usr/local/lib/python3.13/site-packages/torch/onnx/_internal/torchscript_exporter/symbolic_opset11.py:955: UserWarning: Exporting aten::index operator of advanced indexing in opset 20 is achieved by combination of multiple ONNX operators, including Reshape, Transpose, Concat, and Gather. If indices include negative values, the exported graph will produce incorrect results.
+  return opset9.index(g, self, index)
