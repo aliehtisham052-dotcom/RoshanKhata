@@ -1,0 +1,18 @@
+templates 5979 bad 0 bank 8221
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   6%|▌         | 12/199 [00:00<00:05, 32.17it/s]Loading weights:   9%|▊         | 17/199 [00:00<00:05, 32.44it/s]Loading weights:  18%|█▊        | 35/199 [00:00<00:03, 48.61it/s]Loading weights:  21%|██        | 42/199 [00:00<00:02, 52.55it/s]Loading weights:  25%|██▌       | 50/199 [00:01<00:02, 53.58it/s]Loading weights:  28%|██▊       | 56/199 [00:01<00:03, 35.84it/s]Loading weights:  35%|███▌      | 70/199 [00:01<00:02, 53.47it/s]Loading weights:  40%|███▉      | 79/199 [00:01<00:01, 60.34it/s]Loading weights:  44%|████▎     | 87/199 [00:02<00:02, 37.97it/s]Loading weights:  47%|████▋     | 93/199 [00:02<00:02, 40.16it/s]Loading weights:  57%|█████▋    | 114/199 [00:02<00:01, 55.29it/s]Loading weights:  63%|██████▎   | 126/199 [00:02<00:01, 65.62it/s]Loading weights:  74%|███████▍  | 148/199 [00:02<00:00, 90.53it/s]Loading weights:  80%|███████▉  | 159/199 [00:02<00:00, 62.20it/s]Loading weights:  84%|████████▍ | 168/199 [00:03<00:00, 61.43it/s]Loading weights:  89%|████████▉ | 178/199 [00:03<00:00, 63.50it/s]Loading weights: 100%|██████████| 199/199 [00:03<00:00, 59.22it/s]
+vocab 64925 M 46.6
+50 2600 10.953 52
+250 2600 5.812 242
+500 2600 3.671 472
+750 2600 2.329 704
+UNSEEN TEMPLATES {'door': 97.7, 'about': 89.7, 'want': 89.7, 'pick': 95.7, 'side': 91.7, 'not': 98.3, 'when': 89.0} all but when 76.0
+1000 2600 2.637 965
+1250 2600 1.781 1220
+1500 2600 1.618 1471
+UNSEEN TEMPLATES {'door': 97.7, 'about': 93.3, 'want': 95.0, 'pick': 97.7, 'side': 94.7, 'not': 99.3, 'when': 97.7} all but when 86.3
+1750 2600 1.708 1724
+2000 2600 1.676 1976
+2250 2600 1.634 2235
+UNSEEN TEMPLATES {'door': 98.3, 'about': 94.3, 'want': 94.7, 'pick': 99.0, 'side': 96.7, 'not': 99.7, 'when': 98.7} all but when 89.3
+2500 2600 1.694 2491
+UNSEEN TEMPLATES {'door': 98.0, 'about': 94.7, 'want': 95.0, 'pick': 98.3, 'side': 96.3, 'not': 99.3, 'when': 99.0} all but when 87.7

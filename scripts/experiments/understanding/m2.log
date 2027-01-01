@@ -1,0 +1,29 @@
+templates 5979 bad 0 bank 8221
+dropped, too near an exam sentence 6
+free 5839
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2215.67it/s]
+vocab 62263 M 45.6
+50 3400 11.063 53
+250 3400 6.897 254
+500 3400 4.334 507
+750 3400 3.212 763
+UNSEEN FREE {'door': 92.1, 'about': 68.7, 'want': 81.1, 'pick': 93.8, 'side': 77.7, 'not': 96.6, 'when': 88.0} all but when 46.7
+UNSEEN TEMPLATES {'door': 96.3, 'about': 86.3, 'want': 87.3, 'pick': 95.3, 'side': 88.7, 'not': 97.0, 'when': 91.7} all but when 69.0
+1000 3400 2.869 1041
+1250 3400 2.81 1325
+1500 3400 2.758 1602
+UNSEEN FREE {'door': 92.4, 'about': 72.9, 'want': 83.8, 'pick': 96.2, 'side': 79.7, 'not': 97.6, 'when': 94.2} all but when 55.7
+UNSEEN TEMPLATES {'door': 97.3, 'about': 92.0, 'want': 91.3, 'pick': 97.3, 'side': 92.7, 'not': 98.3, 'when': 98.3} all but when 79.3
+1750 3400 2.416 1882
+2000 3400 2.335 2164
+2250 3400 2.218 2442
+UNSEEN FREE {'door': 95.9, 'about': 77.7, 'want': 87.3, 'pick': 97.9, 'side': 85.2, 'not': 97.3, 'when': 95.2} all but when 64.9
+UNSEEN TEMPLATES {'door': 97.7, 'about': 92.3, 'want': 93.0, 'pick': 98.7, 'side': 93.7, 'not': 98.0, 'when': 99.0} all but when 82.3
+2500 3400 2.0 2718
+2750 3400 1.93 2991
+3000 3400 1.98 3264
+UNSEEN FREE {'door': 95.2, 'about': 79.7, 'want': 87.3, 'pick': 97.6, 'side': 84.9, 'not': 97.3, 'when': 95.5} all but when 64.9
+UNSEEN TEMPLATES {'door': 98.3, 'about': 93.7, 'want': 94.7, 'pick': 98.3, 'side': 95.7, 'not': 98.3, 'when': 99.0} all but when 85.3
+3250 3400 2.523 3539
+UNSEEN FREE {'door': 95.5, 'about': 80.1, 'want': 88.3, 'pick': 98.3, 'side': 85.2, 'not': 96.9, 'when': 95.2} all but when 67.4
+UNSEEN TEMPLATES {'door': 98.3, 'about': 94.0, 'want': 95.0, 'pick': 98.7, 'side': 95.7, 'not': 98.3, 'when': 99.0} all but when 85.7
