@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   6%|▌         | 11/199 [00:00<00:02, 67.21it/s]Loading weights:  12%|█▏        | 23/199 [00:00<00:02, 85.59it/s]Loading weights:  17%|█▋        | 34/199 [00:00<00:02, 57.65it/s]Loading weights:  21%|██        | 41/199 [00:00<00:03, 50.72it/s]Loading weights:  32%|███▏      | 64/199 [00:00<00:01, 68.66it/s]Loading weights:  38%|███▊      | 76/199 [00:01<00:01, 66.37it/s]Loading weights:  47%|████▋     | 94/199 [00:01<00:01, 68.34it/s]Loading weights:  51%|█████     | 101/199 [00:01<00:01, 65.57it/s]Loading weights:  59%|█████▉    | 118/199 [00:01<00:01, 79.35it/s]Loading weights:  64%|██████▍   | 127/199 [00:01<00:01, 57.56it/s]Loading weights:  71%|███████▏  | 142/199 [00:02<00:00, 69.35it/s]Loading weights:  76%|███████▋  | 152/199 [00:02<00:00, 62.37it/s]Loading weights:  80%|████████  | 160/199 [00:02<00:00, 65.41it/s]Loading weights:  84%|████████▍ | 168/199 [00:02<00:00, 50.06it/s]Loading weights:  87%|████████▋ | 174/199 [00:02<00:00, 50.49it/s]Loading weights:  92%|█████████▏| 184/199 [00:02<00:00, 59.96it/s]Loading weights: 100%|██████████| 199/199 [00:02<00:00, 66.69it/s]
+untrained exam3 subjects it was taught 123/477 = 25.8%  in first three 47.0% 
+untrained exam3 never taught 8/23 = 34.8%  in first three 56.5% {'expiry': [('order', 3), ('stock', 3), ('expiry', 2), ('promise', 2)], 'scheme': [('scheme', 6), ('order', 1), ('promise', 1), ('return', 1)]}
+untrained 400 never taught 44/400 = 11.0%  in first three 30.5% {'expiry': [('order', 56), ('promise', 34), ('stock', 26), ('expiry', 22)], 'scheme': [('order', 54), ('promise', 23), ('help', 22), ('scheme', 22)]}
+100 1.981 131
+200 1.429 265
+step 200 exam3 subjects it was taught 343/477 = 71.9%  in first three 86.0% 
+step 200 exam3 never taught 14/23 = 60.9%  in first three 82.6% {'expiry': [('expiry', 6), ('purchase', 2), ('promise', 1), ('scheme', 1)], 'scheme': [('scheme', 8), ('outside', 2)]}
+step 200 400 never taught 199/400 = 49.8%  in first three 75.5% {'expiry': [('expiry', 112), ('stock', 17), ('purchase', 15), ('outside', 14)], 'scheme': [('scheme', 87), ('purchase', 18), ('outside', 15), ('order', 14)]}
+300 1.385 403
+400 0.904 545

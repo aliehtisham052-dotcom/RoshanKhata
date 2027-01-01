@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2316.38it/s]
+untrained exam3 all 17/500 = 3.4%  in first three 12.4% 
+100 1.808 78
+200 0.73 155
+step 200 exam3 all 363/500 = 72.6%  in first three 87.2% 
+300 0.909 240
+400 0.899 318
+500 0.678 398
+600 0.517 472
+700 0.405 546
+step 700 exam3 all 415/500 = 83.0%  in first three 94.6% 

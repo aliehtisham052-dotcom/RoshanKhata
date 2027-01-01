@@ -1,0 +1,11 @@
+SINGLES first 222/300 = 74.0%  within two 246  within three 258  money side wrong 8  tone 288
+{'fa': '19/19', 'door book': '125/150', 'when': '147/150', 'hi': '27/34', 'id': '12/19', 'door do': '15/20', 'en': '27/34', 'door outside': '9/15', 'ur-Latn': '58/95', 'bn': '16/19', 'door term': '24/35', 'door talk': '22/40', 'sd': '15/19', 'door help': '27/40', 'ur': '32/42', 'card never taught': '10/32', 'card never taught, first three': '17/32', 'ar': '16/19'}
+{'sure0.7': 242, 'sure0.7 right': 190, 'sure0.7 side': 5, 'sure0.8': 222, 'sure0.8 right': 177, 'sure0.8 side': 3, 'sure0.9': 168, 'sure0.9 right': 131, 'sure0.9 side': 1}
+TALK 200 {'act': 166, 'meaning': 135, 'both': 126, 'side': 5, 'tone': 178, 'm3': 163}
+{'change': '42/52', 'no_but': '23/46', 'new': '20/26', 'yes': '7/20', 'no': '12/16', 'more': '10/14', 'pick': '5/14', 'again': '2/6', 'stop': '5/6'}
+ALL 348 500 69.6%
+MEMORY before learning: the saying 11 reworded 18 of 60 120
+ alike >= 0.8 after one yes, reworded right 98 of 120 taken for another saying 0 | other questions pulled wrong 13 of 300
+ alike >= 0.85 after one yes, reworded right 81 of 120 taken for another saying 0 | other questions pulled wrong 1 of 300
+ alike >= 0.9 after one yes, reworded right 65 of 120 taken for another saying 0 | other questions pulled wrong 0 of 300
+ alike >= 0.93 after one yes, reworded right 55 of 120 taken for another saying 0 | other questions pulled wrong 0 of 300

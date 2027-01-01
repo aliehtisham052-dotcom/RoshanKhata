@@ -1,0 +1,10 @@
+# Round 4, 1 Jan 2027: one reader for meaning, talk, tone, which page / idea / kind of talk, and the shop's own sayings
+Wired to no screen. All sentences, the exam and its marking are AI-written; no native speaker and no real shopkeeper checked them.
+Small trials: two subjects hidden from training went from 11.0% to 49.8% of 400 (200 steps) by their written meaning alone; for subjects that are taught, cards gave nothing (411 against 415 of 500).
+Training: 22,508 rows (3,659 new singles for 210 cards, 1,198 new turns of talks), e5-small started from round 3, whole vocabulary kept, 2,800 steps.
+Sealed exam 4 (300 singles, 200 turns, 60 sayings; rule and exam hashed before): singles 222/300 (74.0%), within three 258; turns 126/200 (63.0%); all 348/500 = 69.6%. Money side wrong 13. NOT the 95% asked for.
+Same singles without asking WHICH page or idea: round 3 230/300, round 4 261/300; questions of the book 117 and 125 of 150.
+Pages and ideas: first 90 of 130, in the first three 105; never taught with a sentence 13 of 32.
+Turns when the app itself remembers what it offered (not part of the sealed rule): 137/200. Weak: pick 5/14, no_but 23/46.
+Tone 466/500 (calm is most of them). Learning a saying after one yes (alike >= 0.85): reworded 18 -> 81 of 120, 1 of 300 other questions pulled wrong.
+Not measured: phone form and size, speed on a phone, together with the shipped engine.
