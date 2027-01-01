@@ -13,4 +13,8 @@ jobs:
         with: { java-version: '17', distribution: 'temurin' }
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
         with: { gradle-version: 8.14.3, cache-read-only: true }
-      - run: gradle :shared:desktopTest --tests '*BookEngine30Test*' --tests '*BinnedPartyFiguresRuleTest*' --stacktrace -i 2>&1 | grep -E 'BOOK30|FAILED|PASSED|error:|^e: |expected|Exception|BUILD' | head -150; exit ${PIPESTATUS[0]}
+      - shell: bash
+        run: |
+          set +e
+          gradle :shared:desktopTest --tests '*BookEngine30Test*' --tests '*BinnedPartyFiguresRuleTest*' --stacktrace -i 2>&1 | grep -E 'BOOK30|FAILED|PASSED|error:|^e: |expected|Exception|BUILD' | head -150
+          exit ${PIPESTATUS[0]}
