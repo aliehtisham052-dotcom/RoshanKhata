@@ -14,3 +14,5 @@ Pass mark was 90% and 0 wrong money sides: NOT PASSED as an answerer of everythi
 Only when sure: >=0.8 390/500 answered, 98.5% right, 1 wrong side; >=0.9 296/500, 99.0%, 0 wrong sides. (Dev exams 1+2: >=0.9 318/600, 95.9%, 2 wrong sides.)
 Right answer among its first three: 475/500 (95.0%).
 The sure lines above were measured with the full model, not int8, and read off after the marking. Not measured: speed on a phone, live use.
+Phone form (int8) with joint decoding: 438/500, 11 wrong sides; sure >=0.9: 287 answered, 98.6% right, 1 wrong side; >=0.8: 384, 97.1%, 2; first three 476/500.
+16 plain daily sentences tried by hand (Roman Urdu, Urdu, Hindi): 16 right, "Aslam ka khata batao" among them.
