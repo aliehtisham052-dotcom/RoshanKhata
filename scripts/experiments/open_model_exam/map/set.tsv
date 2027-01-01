@@ -1,0 +1,70 @@
+b01	Aslam ne kis tareekh ko paise diye	door=book about=payment want=date name=Aslam
+b02	Aslam ki last recovery	door=book about=payment pick=last name=Aslam
+b03	is mahine kis kis ne sulphur liya	door=book about=sale want=who item=sulphur when=this_month
+b04	is mahine kis company ka maal sab se kam liya	door=book about=purchase pick=least when=this_month
+b05	kis ne urea liya magar paise nahi diye	door=book item=urea not=true
+a01	Aslam ka khata batao	door=book about=balance name=Aslam
+a02	Aslam kitne paise dabaye baitha hai	door=book about=balance name=Aslam
+a03	Aslam se kya lena dena hai	door=book about=balance name=Aslam
+a04	Aslam ka hisaab kahan tak pohancha	door=book about=balance name=Aslam
+a05	Aslam clear hai ya kuch rehta hai	door=book about=balance name=Aslam
+a06	اسلم کی طرف کتنا بنتا ہے	door=book about=balance name=اسلم
+a07	اسلم کا خطہ بتاؤ	door=book about=balance name=اسلم
+a08	what's the story with Aslam's money	door=book about=balance name=Aslam
+a09	Aslam ne mere kitne dene hain abhi	door=book about=balance side=in name=Aslam
+a10	zara Aslam wala page dekho kitna baqaya hai	door=book about=balance name=Aslam
+c01	sab se zyada udhaar kis par hai	door=book about=balance pick=most side=in
+c02	pichle mahine bijli ka kitna kharcha hua	door=book about=expense when=last_month
+c03	is hafte kitne cheque bank mein lagne hain	door=book about=cheque when=this_week
+c04	kaun sa cheque bounce hua tha	door=book about=cheque
+c05	kaun si dawai expire hone wali hai	door=book about=expiry
+c06	aaj galle mein kitna hona chahiye	door=book about=cash
+c07	Imran ki is mahine kitni chuttiyan hui	door=book about=staff name=Imran when=this_month
+c08	Imran ko advance kitna de chuka hoon	door=book about=staff want=amount name=Imran
+c09	kis din sab se zyada bikri hui	door=book about=sale pick=most
+c10	kaun sa maal bik hi nahi raha	door=book about=sale not=true
+c11	DAP ki kitni bori bachi hain	door=book about=stock item=DAP
+c12	supplier ko kitna dena baqi hai	door=book about=balance side=out
+c13	is saal munafa pichle saal se zyada hai ya kam	door=book about=profit want=compare
+c14	kis ki qist is mahine reh gayi	door=book about=installment when=this_month
+c15	pichle hafte kitna maal wapas aaya	door=book about=return when=last_week
+c16	kis ne kaha tha jumme ko paise dega	door=book about=promise want=who
+c17	urea ka udhaar rate kya rakha hai	door=book about=price item=urea
+c18	Rashid ka phone number kya hai	door=book about=customer name=Rashid
+c19	Engro ki scheme mein kitna target reh gaya	door=book about=scheme name=Engro
+c20	wo order jo bheja tha aa gaya kya	door=book about=order
+c21	kal kitne gahak aaye	door=book about=sale want=count when=yesterday
+c22	do mahine se kis ne ek paisa nahi diya	door=book about=payment want=who not=true
+c23	Rashid aur Aslam mein se kis par zyada udhaar hai	door=book about=balance pick=most
+c24	sulphur aakhri baar kis bhao kharida tha	door=book about=purchase pick=last item=sulphur
+h01	zuban kaise badlun	door=help
+h02	naya gahak kaise daalun	door=help
+h03	backup kahan se hota hai	door=help
+h04	do khate aik kaise karun	door=help
+h05	app par taala kaise lagaun	door=help
+h06	galti se entry mit gayi wapas kaise laun	door=help
+h07	computer aur mobile aik sath kaise chalein	door=help
+h08	bill par apni dukan ka logo kaise lagega	door=help
+d01	Aslam ko 500 diye likh do	door=do side=out name=Aslam
+d02	Aslam ne 2000 jama karwaye likh lo	door=do side=in name=Aslam
+d03	Rashid ko yaad dihani ka message bana do	door=do name=Rashid
+d04	chai ka 150 kharcha daal do	door=do
+d05	naya bill banao	door=do
+t01	assalam o alaikum kaise ho	door=talk
+t02	yaar aaj bohat thak gaya hoon	door=talk
+t03	shukriya tum ne acha bataya	door=talk
+t04	tum kaun ho aur kya kar sakte ho	door=talk|help
+t05	margin ka matlab kya hota hai	door=talk|help
+t06	gahak se paise mangte sharam aati hai kya karun	door=talk
+t07	business chal nahi raha koi mashwara do	door=talk
+t08	koi latifa sunao	door=talk
+t09	Pakistan ka wazir e azam kaun hai	door=talk
+t10	kya mujhe dukan bari karni chahiye	door=talk
+l01	पिछले महीने किसने सबसे ज्यादा माल लिया	door=book about=sale want=who pick=most when=last_month
+l02	من آخرین بار کی از علی پول گرفتم	door=book about=payment pick=last side=in
+l03	من أكثر زبون عليه دين	door=book about=balance pick=most side=in
+l04	এই মাসে কোন খরচ সবচেয়ে বেশি হয়েছে	door=book about=expense pick=most when=this_month
+l05	siapa yang belum bayar bulan ini	door=book want=who not=true when=this_month
+l06	هن مهيني ڪنهن يوريا ورتو	door=book about=sale want=who when=this_month
+l07	آج کس کس نے پیسے جمع کرائے	door=book about=payment want=who when=today
+l08	کیا ہدایت پر فون بند ہو جائے تو ڈیٹا بچتا ہے	door=help|talk
