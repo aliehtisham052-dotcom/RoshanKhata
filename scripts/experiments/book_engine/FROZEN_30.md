@@ -49,3 +49,7 @@ Imran: absent 30 Dec, 4, 8, 11 Jan; half day 12 Jan. Advance 6 Jan 2,000, 11 Jan
 28 Aslam ne pehli dafa kab maal liya | 10 Dec
 29 DAP ki kitni bori bachi hain | 21 bori
 30 grahak dukan par kyun nahi aaya | not written in the book, said so
+
+## Result (1 Jan 2027, GitHub, a real Room book, run 53080169984, first run)
+30 of 30 as frozen; the engine's whole sums equal the screens' (sales, payments, expenses, bills, to get) over six spans; a cashier is refused every
+subject. The plans were made by hand: this proves the answers, not the understanding of a sentence. Not measured: a large book, schemes, shifts, orders.

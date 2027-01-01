@@ -181,6 +181,6 @@ class HudhudSheetSizeTest {
         assertTrue(sheet.substringAfter("private fun fit() {").substringBefore("private fun grows(").contains("if (liveOn && banded && birdNow > 0 && live.height <= answerFrame.height) return"))
         for (act in listOf("private fun fly()", "private fun cross(", "private fun stroll("))
             assertTrue(act, sheet.substringAfter(act).substringBefore("ValueAnimator").contains("reverent()"))
-        assertTrue(sheet.substringAfter("private val tapsDone").substringBefore("private fun tapped()").let { it.indexOf("reverent()") in 1 until it.indexOf("cross()") })
+        assertTrue(sheet.substringAfter("private fun tapped()").substringBefore("private fun held()").let { it.indexOf("reverent()") in 1 until it.indexOf("else cross()") })
     }
 }

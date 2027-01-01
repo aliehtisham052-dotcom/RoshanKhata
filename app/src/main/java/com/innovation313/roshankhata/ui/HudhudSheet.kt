@@ -681,7 +681,7 @@ object HudhudSheet {
             view.removeCallbacks(arriveNow)
             view.removeCallbacks(liveSoon)
             flight?.end()
-            walk?.end()
+            walk?.finish()
             HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.SHEET_CLOSED)
             endConversation()
             view.removeCallbacks(lookAgain)
@@ -1847,7 +1847,7 @@ object HudhudSheet {
 
         private fun stroll(drag: Float) {
             if (crossing || coming) return
-            walk?.end()
+            walk?.finish()
             flight?.end()
             if (closed || reverent() || look.shown != HudhudVoiceMode.Phase.IDLE || !Motion.enabled(ctx)) return
             val stood = stage.translationX
@@ -1882,7 +1882,7 @@ object HudhudSheet {
                     override fun onAnimationEnd(animation: Animator) {
                         puppet.walking = null
                         perch(stood)
-                        aloft(0f, 1)
+                        aloft(0f, facing())
                     }
                 })
                 start()
@@ -1948,7 +1948,7 @@ object HudhudSheet {
                         addUpdateListener { a ->
                             val u = a.animatedValue as Float
                             perch(x + (end.x - x) * u)
-                            aloft(lift * (1f - u), 1, size + (1f - size) * u)
+                            aloft(lift * (1f - u), HudhudFlight.faces(end.x), size + (1f - size) * u)
                         }
                         addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(animation: Animator) { put(end); landed() } })
                         start()
@@ -1979,7 +1979,7 @@ object HudhudSheet {
             taps = 0
             val stunt = (flight?.left() ?: 0L) > 0L || crossing
             flight?.end()
-            walk?.end()
+            walk?.finish()
             if (stunt) puppet.play(HudhudActing.Act.PLAIN)
         }
 
@@ -1994,41 +1994,39 @@ object HudhudSheet {
             feet.aloft(px, stage.height.toFloat())
         }
 
-        private val tapsDone = Runnable {
-            val many = taps
-            taps = 0
-            if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return@Runnable
-            when {
-                many == 0 -> {}
-                reverent() -> puppet.play(HudhudActing.Act.NOD)
-                many == 1 -> cross()
-                many == 2 -> cross(andBack = true)
-                else -> puppet.play(HudhudActing.Act.DANCE)
-            }
-        }
+        private val tapsDone = Runnable { taps = 0 }
 
         /**
-         * Taps on Hudhud (25 and 28 Dec 2026, the owner: a different act for each): one, he flies to the other side of the page and sits there; two, there and back; three, his dance.
-         * Counted until the finger rests. While he speaks or listens one tap is "that is all", as the round button's stop (26 Dec 2026,
-         * the owner: a tap did nothing until he had finished); while he thinks he goes on.
+         * Taps on Hudhud (25 and 28 Dec 2026, the owner: a different act for each): one, he flies to the other side of the page and sits there; two, there and back;
+         * three, over there and then his dance. He leaves at the first of them (1 Jan 2027, the owner: he waited to see whether another came), and what the others
+         * ask follows when he has landed. While he speaks or listens one tap is "that is all", as the round button's stop (26 Dec 2026, the owner: a tap did
+         * nothing until he had finished); while he thinks he goes on.
          */
         private fun tapped() {
             Motion.confirm(stage)
             val busy = look.shown
-            // In the air he flies to his end; a tap meanwhile is no second one.
-            if ((crossing || coming) && !talking && busy == HudhudVoiceMode.Phase.IDLE) return
-            flight?.end()
-            walk?.end()
-            if (talking || busy == HudhudVoiceMode.Phase.LISTENING || busy == HudhudVoiceMode.Phase.SPEAKING) {
-                view.removeCallbacks(tapsDone)
+            val stops = talking || busy == HudhudVoiceMode.Phase.LISTENING || busy == HudhudVoiceMode.Phase.SPEAKING
+            if (!stops && coming) return
+            view.removeCallbacks(tapsDone)
+            if (stops) {
+                flight?.end()
+                walk?.finish()
                 taps = 0
                 finishByTap()
                 return
             }
             taps++
-            view.removeCallbacks(tapsDone)
             view.postDelayed(tapsDone, TAPS_MS)
+            // In the air he flies to his end; a tap that is not one of a quick few is no second flight.
+            if (crossing) { if (taps in 2..3) asked = taps; return }
+            flight?.end()
+            walk?.finish()
+            if (closed || busy != HudhudVoiceMode.Phase.IDLE) return
+            if (reverent()) puppet.play(HudhudActing.Act.NOD) else cross()
         }
+
+        /** How many quick taps his flight in hand was asked with. */
+        private var asked = 1
 
         /** A finger held on him: he listens, as if the microphone was pressed (28 Dec 2026, the owner). */
         private fun held() {
@@ -2036,7 +2034,7 @@ object HudhudSheet {
             taps = 0
             if (closed || look.shown != HudhudVoiceMode.Phase.IDLE) return
             flight?.end()
-            walk?.end()
+            walk?.finish()
             Motion.confirm(stage)
             listen()
         }
@@ -2046,26 +2044,38 @@ object HudhudSheet {
         private var crossing = false
 
         /** Under the words, never over them: from where he is to the other side of the page, and there he stays; the next tap brings him over again. */
-        private fun cross(andBack: Boolean = false) {
+        private fun cross() {
             flight?.end()
-            walk?.end()
+            walk?.finish()
             if (closed || reverent() || look.shown != HudhudVoiceMode.Phase.IDLE || !puppet.drawn || !Motion.enabled(ctx)) return
             val parent = stage.parent as? View ?: return
-            growing?.end()
+            growing?.finish()
             val from = stage.translationX
             val right = perched <= 0
             val to = HudhudFlight.perch(right, (parent.width - stage.width) / 2f, stage.width.toFloat())
             val high = HudhudFlight.over(stage.height.toFloat())
             crossing = true
+            asked = 1
             puppet.play(HudhudActing.Act.CROSS)
             airborne({ t -> HudhudFlight.cross(t, from, to, high) }) {
                 crossing = false
                 perched = if (right) 1 else -1
                 if (closed) return@airborne
                 view.requestLayout()
-                if (andBack) cross()
+                val more = asked
+                asked = 1
+                if (more == 2) cross() else if (more == 3 && !reverent()) puppet.play(HudhudActing.Act.DANCE)
             }
         }
+
+        /** Which way he looks where he stands: over the page. */
+        private fun facing(): Int = HudhudFlight.faces(stage.translationX)
+
+        /**
+         * Ended now, where it was going. Android's own end() on one that is over already plays its last frame once more: a tap threw him from his
+         * side to the middle, where he had stood when he last grew, and he flew half the page (1 Jan 2027, the owner's recording, BC-3956).
+         */
+        private fun ValueAnimator.finish() { if (isStarted) end() }
 
         /** He and his shadow, [x] px from the middle; the light stays in the page's own middle. */
         private fun perch(x: Float) {
@@ -2076,7 +2086,7 @@ object HudhudSheet {
 
         private fun fly() {
             flight?.end()
-            walk?.end()
+            walk?.finish()
             if (reverent()) return
             puppet.play(HudhudActing.Act.FLY)
             val window = sheet.window?.decorView as? android.view.ViewGroup ?: return
@@ -2567,7 +2577,7 @@ object HudhudSheet {
             if (!coming) puppet.doing(HudhudActing.doingOf(shown))
             // No stunts once he begins to listen or think. Only as it begins: the look still says "thinking" for a moment after the answer is
             // there, and a flight asked for by voice ended before it was seen (26 Dec 2026, BC-3912).
-            if (shown != before && (shown == HudhudVoiceMode.Phase.LISTENING || shown == HudhudVoiceMode.Phase.THINKING)) { flight?.end(); walk?.end() }
+            if (shown != before && (shown == HudhudVoiceMode.Phase.LISTENING || shown == HudhudVoiceMode.Phase.THINKING)) { flight?.end(); walk?.finish() }
             if (sounding) puppet.speaks()
             if (trouble && !troubled) puppet.play(HudhudActing.Act.SORRY)
             troubled = trouble
@@ -2689,7 +2699,7 @@ object HudhudSheet {
             fun px(dp: Number) = (dp.toFloat() * density).toInt()
             tvState.setLines(HudhudSheetSize.stateLines(scale))
             nameTurns()
-            walk?.end()
+            walk?.finish()
             sky.layoutParams = sky.layoutParams.apply { height = px(place.sky) }
             val here = if (bird > 0) View.VISIBLE else View.GONE
             for (v in listOf(stage, ground, feet)) v.visibility = here
@@ -2719,11 +2729,11 @@ object HudhudSheet {
             stage.pivotY = side * HudhudFeet.GROUND / HudhudFeet.DRAWING
             fun at(u: Float) {
                 val size = 1f + (was / now.toFloat() - 1f) * (1f - u)
-                stage.scaleX = size
+                stage.scaleX = size * HudhudFlight.faces(to)
                 stage.scaleY = size
                 perch(from + (to - from) * u)
             }
-            if (was <= 0 || was == now && from == to || arriving || coming || !Motion.enabled(ctx)) { stage.scaleX = 1f; stage.scaleY = 1f; perch(to); return }
+            if (was <= 0 || was == now && from == to || arriving || coming || !Motion.enabled(ctx)) { stage.scaleX = HudhudFlight.faces(to).toFloat(); stage.scaleY = 1f; perch(to); return }
             at(0f)
             growing = ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = GROW_MS

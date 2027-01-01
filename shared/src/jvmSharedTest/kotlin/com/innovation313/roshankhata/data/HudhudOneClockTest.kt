@@ -33,6 +33,19 @@ class HudhudOneClockTest {
         }
     }
 
+    /** 1 Jan 2027, the owner: his legs stagger. He bends his knees and does not sit on his feet, and in the air both hang still (BC-3958). */
+    @Test fun `on a flight his legs bend a little and hang still`() {
+        val a = him(); a.play(HudhudActing.Act.CROSS)
+        var before = Float.NaN
+        while (true) {
+            a.step(16f)
+            val t = a.flight
+            if (t < 0f) break
+            assertTrue("sat down at $t: ${a.pose.dip}", a.pose.dip <= 16f)
+            if (t in 0.2f..0.55f) { if (!before.isNaN()) assertTrue("swings at $t", kotlin.math.abs(a.pose.legs - before) < 0.5f); before = a.pose.legs }
+        }
+    }
+
     @Test fun `his pieces come late - the flight waits with him`() {
         val a = him(); var there = false
         a.ready = { there }
@@ -49,9 +62,10 @@ class HudhudOneClockTest {
         for (wide in listOf(320f, 360f, 412f, 600f)) for (side in listOf(120f, 195f, 320f)) if (side <= wide) {
             val beside = (wide - side) / 2f
             val left = HudhudFlight.perch(false, beside, side); val right = HudhudFlight.perch(true, beside, side)
-            assertTrue("$wide/$side a real flight: ${right - left}", right - left >= wide - side * 0.67f)
-            // his tail is 18 and his beak 72 hundredths from the left of his square
-            assertTrue("tail", beside + left + 0.18f * side >= 0f); assertTrue("beak", beside + right + 0.73f * side <= wide)
+            assertTrue("$wide/$side a real flight: ${right - left}", right - left >= wide - side * 0.77f)
+            // his tail is 18 hundredths from the edge of his square he turns his back to, and he looks over the page from both sides
+            assertEquals(1, HudhudFlight.faces(left)); assertEquals(-1, HudhudFlight.faces(right))
+            assertTrue("tail", beside + left + 0.18f * side >= 0f); assertTrue("tail", beside + right + 0.82f * side <= wide)
             for (i in 0..100) { val s = HudhudFlight.cross(i / 100f, left, right, HudhudFlight.over(side)); assertTrue("crest at $i", s.lift + s.scale * side * 0.88f <= side * 0.89f) }
         }
     }

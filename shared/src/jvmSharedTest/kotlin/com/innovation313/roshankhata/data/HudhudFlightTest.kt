@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.hypot
@@ -91,6 +92,26 @@ class HudhudTapStopsSourceTest {
         assertEquals(-120f, end.x, 0.01f)
         assertEquals(0f, end.lift, 0.01f)
         assertEquals("landed, he faces as he stands", 1, end.heading)
+    }
+
+    /** 1 Jan 2027, the owner's recording (BC-3956, BC-3957): half the page, a turn in one frame, and a bird as thin as a line. */
+    @Test fun `from side to side he goes the whole way, needs no turn to leave and is never a line`() {
+        for ((from, to) in listOf(-120f to 120f, 120f to -120f, 0f to 120f)) {
+            val way = (0..200).map { HudhudFlight.cross(it / 200f, from, to, 40f) }
+            assertEquals("he leaves from where he stands", from, way.first().x, 0.01f); assertEquals(to, way.last().x, 0.01f)
+            val goes = if (to > from) 1f else -1f
+            for (s in way.take(170)) assertEquals("he looks where he goes from the first", goes, s.face, 0.001f)
+            assertEquals("he looks over the page", HudhudFlight.faces(to).toFloat(), way.last().face, 0.001f)
+            assertTrue(way.all { kotlin.math.abs(it.face) >= HudhudFlight.THIN - 0.001f })
+            for ((a, b) in way.zipWithNext()) assertTrue("no jump", kotlin.math.abs(b.x - a.x) < 2.5f)
+        }
+    }
+
+    /** Android's end() on an animator that is over plays its last frame again: whatever he was at before would throw him there (BC-3956). */
+    @Test fun `what is over is never ended again`() {
+        val sheet = listOf("../app/src/main/java/com/innovation313/roshankhata/ui/HudhudSheet.kt", "app/src/main/java/com/innovation313/roshankhata/ui/HudhudSheet.kt").map { java.io.File(it) }.first { it.isFile }.readText()
+        for (gone in listOf("walk?.end()", "growing?.end()")) assertFalse(gone, sheet.contains(gone))
+        assertTrue(sheet.contains("private fun ValueAnimator.finish() { if (isStarted) end() }"))
     }
 
     /** His coming as the sheet opens (31 Dec 2026): from beside and over the page down to his feet, never past them and never up again. */

@@ -248,9 +248,10 @@ class HudhudFigure(val pack: HudhudPack) {
     private fun hang(x: Float, y: Float, hip: Float, p: Pose) {
         val k = minOf(1f, p.tuck * 2f)
         turn(hip, 480f * K, 268f * K, 470f * K, p.lean)
+        // it begins inside the thigh, as far back as it leans: a light gap stood between the two in the air (BC-3958)
         val hx = hip + (ox - hip) * k; val hy = 480f * K
-        val z = 1f - 0.2f * p.tuck
-        turn(hx + (x - hip) * z, hy + (y - 480f * K) * z, hx, hy, p.legs)
+        val z = 1f - 0.1f * p.tuck
+        turn(hx + (x - hip) * z, hy + (y - 480f * K) * z - IN_THIGH * k, hx, hy, p.legs)
         oy += p.dip - p.rise
     }
 
@@ -259,7 +260,8 @@ class HudhudFigure(val pack: HudhudPack) {
         val air = (abs(p.legs) / 5f).coerceAtMost(1f)
         val dip = p.dip * (1f - air)
         turn(tx, ty, 268f * K, 470f * K, p.lean)
-        val hx = ox + (if (far) knee(p) else 0f); val hy = oy + dip
+        // stretched, the leg still begins inside the thigh: a light line stood between the two (BC-3958)
+        val hx = ox + (if (far) knee(p) else 0f); val hy = oy + dip - (abs(p.lean) * 1.2f - dip).coerceIn(0f, 5f * K)
         val long = (ay - hy).coerceAtLeast(3f * K)
         val t = (y - ty) / (ay - ty)
         val nx: Float; val ny: Float
@@ -297,12 +299,13 @@ class HudhudFigure(val pack: HudhudPack) {
         /** The film was made on a drawing of 560. */
         internal const val K = 512f / 560f
         private const val KNEE = 12f * K
+        private const val IN_THIGH = 9f * K
         private const val NEAR_X = 250f * K
         private const val FAR_X = 341f * K
         private const val SHOULDER_Y = 336f * K
         private const val SLEEVE = 0.14f
         /** How much smaller his wing is at his ear than held out. */
-        private const val EAR_FOLD = 0.3f
+        private const val EAR_FOLD = 0.15f
         private const val OPEN = 1.45f
         private val SPEAKS = arrayOf("hSTAND0000", "hSTAND0000_1", "hSTAND0000_2")
         /** Where his feet stand in the drawing: the middle of them, and the ground. */

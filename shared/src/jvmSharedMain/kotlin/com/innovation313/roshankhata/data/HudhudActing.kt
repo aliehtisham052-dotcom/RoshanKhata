@@ -217,7 +217,11 @@ class HudhudActing(private var seed: Int = 7) {
         val lean = film.lean; val turned = film.nod; val dip = film.dip; val tail = film.tail
         var moving = roll(dt)
         val air = flight
-        if (air >= 0f) HudhudFlight.hold(film, air, act != Act.ARRIVE)
+        if (air >= 0f) {
+            // before he leaves and as he lands he bends his knees, he does not sit down on his feet (1 Jan 2027, the owner, BC-3958)
+            if (film.dip > 0f) film.dip *= CROUCH
+            HudhudFlight.hold(film, air, act != Act.ARRIVE)
+        }
         // a head that has no open beak (reading, counting, wondering) comes up before he speaks: the words come out of a beak that moves (BC-3951)
         if (doing == Doing.SPEAK && film.headWay > 0f && !speaks(film.head)) film.headWay = 0f
         // the crest rises and falls, it never snaps: between two movements too
@@ -338,6 +342,8 @@ class HudhudActing(private var seed: Int = 7) {
         /** The frame of "takeoff" in which his feet leave the ground, and of "land" in which they are on it. */
         private const val LEAVES_AT = 19f
         private const val LANDS_AT = 2f
+        /** So much of the film's crouch he takes in a flight. */
+        private const val CROUCH = 0.5f
 
         private val QUIET_WING = setOf(Act.ASK, Act.NOTE, Act.SORRY, Act.SOFT, Act.WARN, Act.DUE, Act.DOWN, Act.SALAAM)
 

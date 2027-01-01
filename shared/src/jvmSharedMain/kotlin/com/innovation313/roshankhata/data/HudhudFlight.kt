@@ -59,21 +59,33 @@ object HudhudFlight {
 
     /** So much smaller he is at the top of his way across: he goes over the page, away from the eye and back, and there is air over him to fly in. */
     const val AWAY = 0.3f
-    /** The last of the way, in which he comes round to stand as he always does. */
-    private const val ROUND = 0.1f
+    /** The last of the way, in which he comes round to look back over the page. */
+    private const val ROUND = 0.12f
+    /** He is never thinner than this while he comes round: a picture turned on its edge was one line for a frame (BC-3957). */
+    const val THIN = 0.45f
+
+    /** Which way he looks where he stands, [x] px from the middle: over the page, never out of it, so his next flight needs no turn first. */
+    fun faces(x: Float): Int = if (x > 0.5f) -1 else 1
+
+    /** Round from looking [from] to looking [to] at [u] (0 to 1) of it: narrower, over, and wide again. */
+    fun round(from: Int, to: Int, u: Float): Float =
+        if (from == to) to.toFloat() else if (u < 0.5f) from * (1f - (1f - THIN) * HudhudFigure.smooth(u * 2f)) else to * (THIN + (1f - THIN) * HudhudFigure.smooth(u * 2f - 1f))
 
     /**
      * At [t] (0 to 1) of a flight from [from] to [to] px off his place: eased at both ends, up in an arc of [high] px, facing the way
-     * he goes until he lands. [Step.lift] is in px here. What his wings do meanwhile is [HudhudActing]'s, which also keeps the time
-     * ([HudhudActing.flight]): since 31 Dec 2026 there is one clock, so he never hangs in the air on standing legs (BC-3950).
+     * he goes; as he comes down he turns to look over the page ([faces]). [Step.lift] is in px here. What his wings do meanwhile is
+     * [HudhudActing]'s, which also keeps the time ([HudhudActing.flight]): since 31 Dec 2026 there is one clock, so he never hangs in the
+     * air on standing legs (BC-3950).
      */
     fun cross(t: Float, from: Float, to: Float, high: Float): Step {
         val p = t.coerceIn(0f, 1f)
         val e = p * p * (3f - 2f * p)
         val way = if (to >= from) 1 else -1
         val top = sin(PI.toFloat() * p)
-        val face = if (way > 0 || p <= 1f - ROUND) way.toFloat() else -cos(PI.toFloat() * (p - 1f + ROUND) / ROUND)
-        return Step(from + (to - from) * e, high * top, if (p >= 1f || face > 0f) 1 else -1, 1f - AWAY * top, if (p >= 1f) 1f else face)
+        // only a man who stood looking the other way (one from the page's middle) turns as he leaves
+        val was = faces(from)
+        val face = if (p < ROUND && was != way) round(was, way, p / ROUND) else round(way, faces(to), (p - 1f + ROUND) / ROUND)
+        return Step(from + (to - from) * e, high * top, if (face > 0f) 1 else -1, 1f - AWAY * top, face)
     }
 
     /** How high he may go on his way across, a stage [side] px high: as he grows smaller, so his crest never reaches the words over him. */
@@ -81,13 +93,11 @@ object HudhudFlight {
 
     /**
      * His place at the [right] or the left of a page with [beside] px at each side of his square of [side] px: what he is drawn on stands
-     * whole on the page, his tail (at the left) or his beak (at the right) a little from its edge. From the middle, in px.
+     * whole on the page, his tail a little from its edge; he looks over the page from both ([faces]). From the middle, in px.
      */
-    fun perch(right: Boolean, beside: Float, side: Float): Float =
-        if (right) beside + side * BEAK_FREE else -(beside + side * TAIL_FREE)
+    fun perch(right: Boolean, beside: Float, side: Float): Float = (beside + side * TAIL_FREE) * if (right) 1f else -1f
 
-    /** Empty air in his square beside his beak and beside his tail, less a little to the page's edge. */
-    private const val BEAK_FREE = 0.22f
+    /** Empty air in his square beside his tail, less a little to the page's edge. */
     private const val TAIL_FREE = 0.12f
 
     /**
@@ -98,7 +108,8 @@ object HudhudFlight {
         val up = if (leaves) HudhudFigure.smooth(air / 0.14f) else 1f
         val k = minOf(up, HudhudFigure.smooth((1f - air) / 0.16f))
         val flare = HudhudFigure.smooth((air - 0.6f) / 0.3f)
-        val sway = if (o.tuck > 0f) (o.legs - 35f) * 0.25f else 0f
+        // they hang still: swung with every beat of his wings they looked loose (1 Jan 2027, the owner, BC-3958)
+        val sway = if (o.tuck > 0f) (o.legs - 35f) * 0.06f else 0f
         o.tuck = k
         o.legs = k * (44f - 38f * flare + sway)
         o.lean += k * (10f - 15f * flare)
