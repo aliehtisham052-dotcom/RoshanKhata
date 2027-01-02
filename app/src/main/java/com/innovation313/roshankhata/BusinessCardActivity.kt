@@ -169,8 +169,6 @@ class BusinessCardActivity : BaseActivity() {
             .forEach { it.addTextChangedListener(watcher) }
 
         findViewById<Button>(R.id.btnShareCard).apply {
-            backgroundTintList = ColorStateList.valueOf(BRAND_GREEN)
-            setTextColor(Color.WHITE)
             setOnClickListener { shareCard() }
         }
 
@@ -686,6 +684,5 @@ class BusinessCardActivity : BaseActivity() {
         private const val KEY_LOGO = "show_logo"
         private const val KEY_LANG = "card_lang"
 
-        private val BRAND_GREEN = Color.parseColor("#1B5E3A")
     }
 }

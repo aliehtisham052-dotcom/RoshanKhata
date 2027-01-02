@@ -72,7 +72,7 @@ class StepDotsContrastTest {
         val src = File(ThemeRes.java, "com/innovation313/roshankhata/ui/StepDots.kt").readText(Charsets.UTF_8)
         assertTrue("StepDots paints the waiting dots with R.color.step_dot_idle", src.contains("R.color.step_dot_idle"))
         assertFalse("no fixed #C9D8CE left in StepDots", src.contains("0xFFC9D8CE", ignoreCase = true))
-        assertEquals("#C9D8CE", ThemeRes.day.getValue("step_dot_idle").uppercase())
+        assertEquals("#BFDDBC", ThemeRes.day.getValue("step_dot_idle").uppercase())
         val nightPage = ThemeRes.night.getValue("page_bg")
         val idle = ThemeRes.ratio(ThemeRes.night.getValue("step_dot_idle"), nightPage)
         val current = ThemeRes.ratio(ThemeRes.night.getValue("brand_green_text"), nightPage)

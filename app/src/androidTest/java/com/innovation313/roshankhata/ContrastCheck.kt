@@ -3,6 +3,7 @@ package com.innovation313.roshankhata
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableContainer
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
@@ -86,6 +87,9 @@ object ContrastCheck {
         is LayerDrawable -> (d.numberOfLayers - 1 downTo 0)
             .filter { d.getLayerHeight(it) <= 0 && d.getLayerWidth(it) <= 0 }
             .firstNotNullOfOrNull { drawableColour(d.getDrawable(it), state) }
+        // A picture per state (the chosen tab, the microphone): the one on show. Unread, a dark glyph on the light green was judged
+        // against the page behind it (BC-3960, 2 Jan 2027).
+        is DrawableContainer -> d.current?.takeIf { it !== d }?.let { drawableColour(it, state) }
         is InsetDrawable -> d.drawable?.let { drawableColour(it, state) }
         else -> null
     }

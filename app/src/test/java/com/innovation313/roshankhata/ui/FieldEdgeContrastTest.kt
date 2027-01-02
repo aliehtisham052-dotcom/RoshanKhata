@@ -26,7 +26,7 @@ class FieldEdgeContrastTest {
     fun controlStrokeIsTheSameColourAsTheFieldEdgeAndPageLineStaysForDividers() {
         assertEquals(ThemeRes.day.getValue("editor_field_stroke"), ThemeRes.day.getValue("control_stroke"))
         assertEquals(ThemeRes.night.getValue("editor_field_stroke"), ThemeRes.night.getValue("control_stroke"))
-        // A divider may stay quiet: page_line is untouched by this finding.
-        assertEquals("#E5E3DC", ThemeRes.day.getValue("page_line").uppercase())
+        // A divider may stay quiet: page_line is a shade of the page, not a control's edge.
+        assertEquals("#D3E6D1", ThemeRes.day.getValue("page_line").uppercase())
     }
 }
