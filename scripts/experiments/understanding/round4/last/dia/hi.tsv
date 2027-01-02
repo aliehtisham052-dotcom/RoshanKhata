@@ -1,0 +1,150 @@
+hi	वर्मा जी पे कितना चढ़ा है	क्या आप वर्मा जी का आखिरी भुगतान पूछ रहे हैं?	नहीं, कुल कितना बाकी	no_but	calm	book	balance	amount	none	in	no	none
+hi	हमें महाजनों को कितना देना है	ग्राहकों से 1,84,000 लेने बाकी हैं।	उल्टा बोल दिया, जो हमें चुकाना है	no_but	angry	book	balance	amount	none	out	no	none
+hi	रेखा ने पिछली बार कब पैसा दिया	रेखा पर 2,300 बाकी हैं।	रकम नहीं पूछी, तारीख	no_but	calm	book	payment	date	last	in	no	none
+hi	सीमेंट कितनी बोरी पड़ी है	सीमेंट 390 रुपये बोरी बिकता है।	भाव नहीं यार, गिनती	no_but	angry	book	stock	quantity	none	none	no	none
+hi	सरिया किस रेट पे दे रहे हैं	सरिया स्टॉक में 18 क्विंटल है।	नहीं, रेट	no_but	calm	book	price	rate	none	in	no	none
+hi	टाइल हमें कितने की पड़ी थी	टाइल 55 रुपये फुट बिकती है।	बेचने का नहीं, लागत वाला	no_but	calm	book	price	rate	none	out	no	none
+hi	इस हफ्ते कितना माल निकला	इस हफ्ते 88,000 की वसूली हुई।	पैसे की आमद नहीं, बिक्री	no_but	calm	book	sale	amount	none	in	no	this_week
+hi	कल का खर्चा	कल की बिक्री 12,600 थी।	बिक्री नहीं, खर्च	no_but	angry	book	expense	amount	none	out	no	yesterday
+hi	कौन सी क्रीम की तारीख निकलने वाली है	ये 4 चीज़ें खत्म होने के करीब हैं, मात्रा कम है।	मात्रा नहीं, एक्सपायरी	no_but	calm	book	expiry	list	none	none	no	none
+hi	किस कंपनी का माल आना बाकी है	किस कंपनी को पैसे देने हैं, ये देखें?	ना ना, ऑर्डर वाला माल जो पहुँचा नहीं	no_but	angry	book	order	who	none	none	yes	none
+hi	पंकज ने कितनी बार खरीदा इस महीने	पंकज ने इस महीने 14,200 का सामान लिया।	रकम नहीं, कितने चक्कर	no_but	calm	book	sale	count	none	in	no	this_month
+hi	गल्ले में अभी कितना होना चाहिए	आज का मुनाफा करीब 2,700 है।	मुनाफा नहीं, रोकड़	no_but	calm	book	cash	amount	none	none	no	today
+hi	पिछले साल का नफा	इस साल अब तक 3,80,000 का नफा है।	नहीं, गया साल	no_but	calm	book	profit	amount	none	none	no	last_year
+hi	सुनीता को कितना एडवांस गया	सुनीता इस महीने 24 दिन आई।	हाज़िरी छोड़ो, एडवांस बताओ	no_but	angry	book	staff	amount	none	out	no	this_month
+hi	किन लोगों की किस्त अटकी है	इस महीने 11 किस्तें मिल चुकी हैं।	जो मिलीं वो नहीं, जिन्होंने नहीं दी	no_but	calm	book	instalment	who	none	in	yes	this_month
+hi	सबसे पुराना उधार किसका	सबसे बड़ा बकाया यादव ट्रेडर्स का है।	बड़ा नहीं, सबसे पुराना	no_but	calm	book	balance	who	first	in	no	none
+hi	अनिल का चेक पास हुआ क्या	आपने अनिल को जो चेक दिया वो 3 तारीख का है।	मैंने नहीं दिया, उसने मुझे दिया था	no_but	angry	book	cheque	yesno	none	in	no	none
+hi	गोयल एजेंसी को आखिरी पेमेंट	आखिरी पेमेंट मोहन से 900 की आई।	जो हमने गोयल को भेजी	no_but	calm	book	payment	date	last	out	no	none
+hi	इस सीज़न कितना लौटा माल	इस सीज़न 5,60,000 का माल बिका।	बिका नहीं, वापस आया	no_but	calm	book	return	amount	none	none	no	season
+hi	किशन का वादा कब का था	किशन पर 7,500 बाकी है।	बकाया नहीं, उसने कौन सी तारीख बोली थी	no_but	calm	book	promise	date	none	in	no	none
+hi	टारगेट कितना बचा कंपनी का	कंपनी से इस महीने 2,20,000 का माल आया।	इनाम वाला लक्ष्य, कितना और चाहिए	no_but	calm	book	scheme	amount	none	none	no	none
+hi	दीपक का पता	दीपक पर 1,450 बाकी हैं।	पता मांगा था, घर कहाँ है	no_but	angry	book	customer	list	none	none	no	none
+hi	कल सप्लायर से क्या क्या आया	कल 31 ग्राहकों को बिल बने।	ग्राहक नहीं, जो माल दुकान में उतरा	no_but	calm	book	purchase	which	none	out	no	yesterday
+hi	क्या नहीं बिक रहा आजकल	सबसे ज्यादा शैम्पू पाउच बिक रहे हैं।	सीधा उल्टा बता दिया	no_but	angry	book	sale	which	none	in	yes	none
+hi	चांदी का भाव	आपकी दुकान में "चांदी" नाम का कोई माल नहीं।	अरे बाज़ार वाला भाव	no_but	angry	outside	none	none	none	none	no	none
+hi	मार्कअप कितना है मेरा	इस महीने का नफा 46,000 है।	रकम नहीं, ये शब्द होता क्या है वो समझाओ	no_but	calm	term	none	none	none	none	no	none
+hi	रिकवरी कैसे होगी	क्या आप इस महीने की वसूली पूछ रहे हैं?	नहीं, गलती से मिटा ग्राहक वापस लाना है, वो कैसे	no_but	calm	help	none	none	none	none	no	none
+hi	तुम भी ना	क्या आप आज की बिक्री पूछ रहे हैं?	कुछ नहीं पूछ रहा, बस परेशान हूँ आज	no_but	sad	talk	none	none	none	none	no	none
+hi	महेश का खाता खोलो	महेश इलेक्ट्रिक पर 12,000 बाकी हैं।	ये नहीं, महेश दूधवाला	no_but	calm	book	balance	amount	none	in	no	none
+hi	इरफान से कितने लिए	आपने इरफान को 3,000 दिए थे।	दिए नहीं, लिए	no_but	angry	book	payment	amount	none	in	no	none
+hi	अप्रैल में कूलर कितने बिके	अप्रैल में 40 कूलर खरीदे गए थे।	खरीद नहीं, सेल	no_but	calm	book	sale	quantity	none	in	no	other
+hi	बिल का क्या	क्या पिछले बिल दिखाऊँ?	दिखाओ मत, सरोज का नया बनाओ	no_but	hurry	do	none	none	none	none	no	none
+hi	दाल का स्टॉक	दाल की आखिरी खरीद 2 तारीख को हुई।	डिब्बे में बची कितनी है ये पूछा	no_but	calm	book	stock	quantity	none	none	no	none
+hi	चाय पानी पे महीने में कितना जाता है	चाय पत्ती का स्टॉक 22 किलो है।	माल नहीं, मेरा खर्च	no_but	calm	book	expense	amount	none	out	no	this_month
+hi	कितने चेक बाउंस हुए	3 चेक अभी क्लियर होने बाकी हैं।	बाकी वाले नहीं, जो लौट आए	no_but	calm	book	cheque	count	none	in	no	none
+hi	पिछले हफ्ते कितना उधार वापस आया	पिछले हफ्ते 65,000 का माल उधार गया।	दिया हुआ नहीं, आया हुआ	no_but	calm	book	payment	amount	none	in	no	last_week
+hi	कौन सा नौकर कल नहीं आया	स्टाफ की तनख्वाह का कुल 27,000 है।	तनख्वाह नहीं, कल कौन गायब था	no_but	angry	book	staff	who	none	none	yes	yesterday
+hi	पर्सनल केयर में किसका रेट बदला	पर्सनल केयर का 9,000 का स्टॉक है।	कीमत बदली किस चीज़ की	no_but	calm	book	price	which	none	in	no	none
+hi	गांव वाले कितने ग्राहक हैं	गांव वालों पर 74,000 बाकी है।	पैसा नहीं, आदमी गिनो	no_but	calm	book	customer	count	none	none	no	none
+hi	सुबह गल्ला कितने से शुरू किया	अभी गल्ले में 18,900 होने चाहिए।	अभी का नहीं, ओपनिंग	no_but	calm	book	cash	amount	first	none	no	today
+hi	सर्फ कब मंगाया था आखिरी बार	सर्फ आखिरी बार 12 दिसंबर को बिका।	बिका नहीं, आया कब	no_but	calm	book	purchase	date	last	out	no	none
+hi	रोहित का क्या हिसाब है	क्या रोहित का फ़ोन नंबर चाहिए?	नहीं	no	calm	talk	none	none	none	none	no	none
+hi	आज का	क्या आज का खर्च बताऊँ?	ना	no	calm	talk	none	none	none	none	no	none
+hi	कविता वाला	क्या कविता का बिल बनाऊँ?	नहीं भई नहीं	no	angry	talk	none	none	none	none	no	none
+hi	स्टॉक	स्टॉक में 214 आइटम हैं।	गलत बता रहे हो	no	angry	talk	none	none	none	none	no	none
+hi	चेक का	क्या उछले हुए चेक दिखाऊँ?	जी नहीं	no	calm	talk	none	none	none	none	no	none
+hi	मीना पर कितना	मीना पर 860 बाकी हैं।	और फरहान पर?	change	calm	book	balance	amount	none	in	no	none
+hi	आज कितना बिका	आज 24,300 की बिक्री हुई।	इस महीने का जोड़ के बताओ	change	calm	book	sale	amount	none	in	no	this_month
+hi	ग्राहकों से कितना आना है	2,75,000 आना है।	और हमारा देना?	change	calm	book	balance	amount	none	out	no	none
+hi	सबसे ज्यादा क्या बिका	सबसे ज्यादा आटा 5 किलो बिका।	सबसे कम?	change	calm	book	sale	which	least	in	no	none
+hi	पंखे कितने बचे	14 पंखे बचे हैं।	और कूलर	change	calm	book	stock	quantity	none	none	no	none
+hi	इस महीने की वसूली	इस महीने 1,32,000 आया।	कितने लोगों ने दिया	change	calm	book	payment	count	none	in	no	this_month
+hi	किसने पैसे दिए आज	आज संजय, आरती और मनोज ने दिए।	और किसका वादा था पर आया नहीं	change	angry	book	promise	who	none	in	yes	today
+hi	चीनी कितने में आ रही है हमें	41 रुपये किलो।	बेचते कितने में हैं	change	calm	book	price	rate	none	in	no	none
+hi	इस महीने खरीद कितनी	इस महीने 3,40,000 की खरीद हुई।	सबसे ज्यादा किस पार्टी से	change	calm	book	purchase	who	most	out	no	this_month
+hi	राजू कितने दिन आया	राजू 26 दिन आया।	कितनी नागा की	change	calm	book	staff	count	none	none	yes	this_month
+hi	राजू की तनख्वाह	9,000 महीना।	उसमें से अब देना कितना रहा	change	calm	book	staff	amount	none	out	no	none
+hi	आज का मुनाफा	आज करीब 3,200।	कल से कम है क्या	change	calm	book	profit	compare	none	none	no	today
+hi	कितने चेक पड़े हैं	4 चेक क्लियर होने बाकी हैं।	सबसे पहले कौन सा लगेगा	change	calm	book	cheque	which	first	in	no	none
+hi	नरेश ने कब देने को बोला	15 तारीख को।	कितना देने को	change	calm	book	promise	amount	none	in	no	none
+hi	किसका सबसे ज्यादा देना है हमें	अग्रवाल एंड संस का, 96,000।	ग्राहकों में सबसे बड़ा कर्जदार कौन	change	calm	book	balance	who	most	in	no	none
+hi	बिस्कुट की एक्सपायरी	फरवरी 2027।	कितने डिब्बे हैं उस बैच के	change	calm	book	expiry	quantity	none	none	no	none
+hi	प्रिया ने आखिरी बार कब खरीदा	28 दिसंबर को।	क्या क्या ले गई थी	change	calm	book	sale	which	last	in	no	none
+hi	प्रिया का बाकी	540 रुपये।	पहली बार कब आई थी दुकान पे	change	calm	book	sale	date	first	in	no	none
+hi	इस हफ्ते खर्चा	इस हफ्ते 6,100।	बिजली पे कितना गया इसमें	change	calm	book	expense	amount	none	out	no	this_week
+hi	कल कितने बिल कटे	कल 47 बिल।	आज अब तक?	change	calm	book	sale	count	none	in	no	today
+hi	अगली किस्त किसकी	हेमा की, 8 जनवरी।	कितनी किस्तें बाकी हैं उसकी	change	calm	book	instalment	count	none	in	no	none
+hi	हमने चेक किसको दिए	मित्तल ट्रेडर्स को 2 चेक।	कुल रकम कितनी थी	change	calm	book	cheque	amount	none	out	no	none
+hi	नमक कब मंगाया	6 दिसंबर को।	किस भाव आया था	change	calm	book	price	rate	last	out	no	none
+hi	ऑर्डर आ गया क्या	तेल वाला ऑर्डर आ गया।	और कौन सा लटका है	change	calm	book	order	which	none	none	yes	none
+hi	चावल खत्म तो नहीं	चावल 120 किलो बचा है।	कौन कौन सी चीज़ खत्म हो चुकी	change	calm	book	stock	which	none	none	yes	none
+hi	सोनू कहाँ का है	सोनू रामपुर का है।	रामपुर से कितने और आते हैं	change	calm	book	customer	count	none	none	no	none
+hi	गल्ला मिलाया तो कितना फर्क	आज 150 रुपये ज्यादा निकले।	पिछले हफ्ते कभी कम पड़ा था?	change	calm	book	cash	yesno	none	none	no	last_week
+hi	वापसी कितनी हुई इस महीने	ग्राहकों से 6 वापसी।	हमने कंपनी को क्या भेजा वापस	change	calm	book	return	which	none	none	no	this_month
+hi	बबलू पे कितना	बबलू पर 22,000 हैं।	कब से लटका रखा है इसने	change	angry	book	balance	date	first	in	no	none
+hi	पिछले महीने की बिक्री	5,90,000।	और इस महीने से मिलाओ	change	calm	book	sale	compare	none	in	no	this_month
+hi	स्कीम का कितना हुआ	80 प्रतिशत पूरा।	आखिरी तारीख क्या है	change	calm	book	scheme	date	none	none	no	none
+hi	दूध वाले को कितना दिया	इस महीने 4,500 दिए।	पिछले महीने?	change	calm	book	payment	amount	none	out	no	last_month
+hi	आज कौन से वादे हैं	आज 3 लोगों का वादा है।	कल किस किस का है	change	calm	book	promise	who	none	in	no	other
+hi	इस साल कितना कमाया	4,80,000 का नफा।	पिछले साल कितना था	change	calm	book	profit	amount	none	none	no	last_year
+hi	गेहूं कितना गया इस सीज़न	320 क्विंटल।	रुपयों में कितना बना	change	calm	book	sale	amount	none	in	no	season
+hi	आज की वसूली	11,000 आया।	दो सौ का समोसा भी लिख दो खर्चे में	change	calm	do	none	none	none	out	no	none
+hi	सलीम का क्या देखें, बाकी या आखिरी खरीद?	बाकी रकम, या आखिरी खरीद?	खरीद वाला	pick	calm	book	sale	date	last	in	no	none
+hi	तेल का	तेल का रेट बताऊँ या स्टॉक?	दूसरा	pick	calm	book	stock	quantity	none	none	no	none
+hi	तेल का भाव	बिक्री भाव या खरीद भाव?	खरीद	pick	calm	book	price	rate	none	out	no	none
+hi	खर्च दिखाओ	आज का, हफ्ते का, या महीने का?	हफ्ते वाला	pick	calm	book	expense	amount	none	out	no	this_week
+hi	लेन देन वाला	जो लेना है या जो देना है?	लेना	pick	calm	book	balance	amount	none	in	no	none
+hi	जावेद	उनका फोन नंबर चाहिए या बकाया?	नंबर	pick	hurry	book	customer	list	none	none	no	none
+hi	किस्त वाली लिस्ट	आने वाली या चूकी हुई?	चूक गए जो	pick	calm	book	instalment	list	none	in	yes	none
+hi	चेक	मिले हुए या दिए हुए?	दिए हुए वाले	pick	calm	book	cheque	list	none	out	no	none
+hi	तारीख वाला माल	निकल चुका या निकलने वाला?	जो अभी निकलेगा	pick	calm	book	expiry	list	none	none	no	none
+hi	साबुन कितने	दुकान में बचे, या इस महीने बिके?	बिके वाले	pick	calm	book	sale	quantity	none	in	no	this_month
+hi	नफा	इस महीने का या पूरे साल का?	साल	pick	calm	book	profit	amount	none	none	no	this_year
+hi	स्टाफ का	हाज़िरी या एडवांस?	हाज़ि	pick	hurry	book	staff	count	none	none	no	this_month
+hi	टॉप वाले	सबसे ज्यादा खरीदने वाले या सबसे ज्यादा बाकी वाले?	पहले वाले	pick	calm	book	sale	who	most	in	no	none
+hi	माल का	आर्डर दिया हुआ देखें या आ चुका?	जो अभी आया नहीं	pick	calm	book	order	list	none	none	yes	none
+hi	वापसी	ग्राहक वाली या सप्लायर वाली?	सप्लायर	pick	calm	book	return	list	none	none	no	none
+hi	पेमेंट	कल की या आज की?	आज वाली, सुनते नहीं क्या	pick	angry	book	payment	amount	none	in	no	today
+hi	बिक्री कब की	इस सीज़न की या पिछले महीने की?	महीना, पिछला	pick	calm	book	sale	amount	none	in	no	last_month
+hi	पुराना बकाया	सबसे पुराना एक, या पूरी लिस्ट?	पूरी	pick	calm	book	balance	list	first	in	no	none
+hi	गल्ला	ओपनिंग दिखाऊँ या अब का?	अब	pick	hurry	book	cash	amount	none	none	no	today
+hi	हरीश	क्या 500 हरीश को दिए लिखूँ या हरीश से मिले?	मिले	pick	calm	do	none	none	none	in	no	none
+hi	रिपोर्ट	बिक्री की रिपोर्ट या मुनाफे की?	आखिर वाली	pick	calm	book	profit	amount	none	none	no	none
+hi	भुगतान	जो आया या जो गया? नकद या गिनती?	जो गया, रकम	pick	calm	book	payment	amount	none	out	no	none
+hi	सोहन का बाकी	क्या आप सोहन का बकाया पूछ रहे हैं?	हाँ जी	yes	calm	book	balance	amount	none	in	no	none
+hi	आज वाला	आज की बिक्री बताऊँ?	हां बताओ	yes	calm	book	sale	amount	none	in	no	today
+hi	महाजन वाला	क्या गुप्ता होलसेल को देने वाली रकम बताऊँ?	बिल्कुल वही	yes	calm	book	balance	amount	none	out	no	none
+hi	खत्म होने वाला	क्या कम बचे माल की लिस्ट दिखाऊँ?	हाँ जल्दी करो	yes	hurry	book	stock	which	least	none	no	none
+hi	पुरानी तारीख	क्या एक्सपायर हो चुका माल पूछ रहे हैं?	हम्म वही	yes	calm	book	expiry	list	none	none	no	none
+hi	घी वाला दाम	क्या घी का बेचने वाला रेट बताऊँ?	जी	yes	calm	book	price	rate	none	in	no	none
+hi	लड़के का	क्या लड़के की इस महीने की हाज़िरी दिखाऊँ?	हां हां	yes	calm	book	staff	count	none	none	no	this_month
+hi	पासवर्ड वाला	क्या आप ऐप पर ताला लगाने का तरीका पूछ रहे हैं?	हाँ यही तो	yes	calm	help	none	none	none	none	no	none
+hi	वो एफआईएफओ	क्या आप इसका मतलब जानना चाहते हैं?	हां समझा दो	yes	calm	term	none	none	none	none	no	none
+hi	राधा के दो सौ	क्या राधा से 200 जमा कर दूँ?	कर दो	yes	calm	do	none	none	none	in	no	none
+hi	टाइम पे न देने वाले	क्या देर से देने वालों की लिस्ट दिखाऊँ?	हाँ वही, कब से बोल रहा हूँ	yes	angry	book	payment	who	none	in	no	none
+hi	कल के ग्राहक	क्या कल आए ग्राहकों के नाम बताऊँ?	ठीक है बताओ	yes	calm	book	sale	who	none	in	no	yesterday
+hi	आरिफ का कितना	आरिफ पर 1,900 बाकी हैं।	रिफाइंड आज किस भाव बेचना है	new	calm	book	price	rate	none	in	no	none
+hi	आज की बिक्री	19,000।	मंडी से जो गाड़ी मंगाई थी वो पहुँची?	new	calm	book	order	yesno	none	none	no	none
+hi	इस महीने खर्च	21,000 हुआ।	लता किस मोहल्ले की है	new	calm	book	customer	which	none	none	no	none
+hi	आटा स्टॉक	आटा 45 बोरी है।	इस महीने छोटू ने कितनी छुट्टी मारी	new	calm	book	staff	count	none	none	yes	this_month
+hi	चेक पास हुआ?	नहीं, अभी नहीं।	बाहर बारिश होगी क्या आज	new	calm	outside	none	none	none	none	no	none
+hi	नीरज का बाकी	नीरज पर 3,300 हैं।	नीरज को पाँच सौ का सामान उधार दिया, लिख लो	new	calm	do	none	none	none	out	no	none
+hi	नफा कितना	इस महीने 52,700।	दूसरी दुकान कैसे जोड़ें इसमें	new	calm	help	none	none	none	none	no	none
+hi	आज वसूली	7,400 आई।	वर्किंग कैपिटल कहते किसे हैं	new	calm	term	none	none	none	none	no	none
+hi	पप्पू का हिसाब	पप्पू पर 610 हैं।	भाई तुम तो कमाल निकले	new	happy	talk	none	none	none	none	no	none
+hi	गैस चूल्हा रेट	1,450 रुपये।	पिछले महीने कुल कितना माल खरीदा था	new	calm	book	purchase	amount	none	out	no	last_month
+hi	कितने ग्राहक हैं	268 ग्राहक।	इस हफ्ते सबसे ज्यादा क्या निकला	new	calm	book	sale	which	most	in	no	this_week
+hi	कल का खर्च	1,100।	बिजली के तार का कितना स्टॉक है	new	calm	book	stock	quantity	none	none	no	none
+hi	इस महीने का मुनाफा	52,000 रुपये।	ये निकला कैसे	more	calm	book	profit	amount	none	none	no	this_month
+hi	गौरव पर कितना	गौरव पर 14,500 हैं।	पूरा ब्योरा दो, कब कब का	more	calm	book	balance	amount	none	in	no	none
+hi	गल्ले में कितना चाहिए	18,900 होने चाहिए।	इतना कैसे? मेरे पास तो कम निकल रहे	more	angry	book	cash	amount	none	none	no	today
+hi	आज की बिक्री	31,000।	किस किस चीज़ की, खोल के	more	calm	book	sale	amount	none	in	no	today
+hi	चायपत्ती महंगी हुई?	हाँ, 380 से 410।	क्यों भला	more	calm	book	price	yesno	none	in	no	none
+hi	कितनी चीज़ें एक्सपायर होंगी	5 चीज़ें इस महीने।	थोड़ा खोल के बताना इसको	more	calm	book	expiry	count	none	none	no	this_month
+hi	पिछले महीने खर्च	17,800।	ज़रा समझाओ कहाँ उड़ गया इतना	more	sad	book	expense	amount	none	out	no	last_month
+hi	तनुजा का बाकी	4,450 रुपये।	क्या बोले? फिर से	again	calm	book	balance	amount	none	in	no	none
+hi	आज कितना आया	9,200 रुपये।	आवाज़ कट गई, दोबारा	again	calm	book	payment	amount	none	in	no	today
+hi	मैदा का भाव	34 रुपये किलो।	हैं? कितना बोला	again	hurry	book	price	rate	none	in	no	none
+hi	सप्लायर को कितना देना	1,18,000 रुपये।	एक बार और धीरे से बताना	again	calm	book	balance	amount	none	out	no	none
+hi	योगेश का खाता	योगेश पर 9,000 हैं।	रहने दो अभी	stop	calm	talk	none	none	none	none	no	none
+hi	सारे बकायेदार	112 लोग हैं, पहले 10 दिखाऊँ?	बाद में, ग्राहक खड़ा है	stop	hurry	talk	none	none	none	none	no	none
+hi	हिसाब दिखाओ	किसका हिसाब चाहिए?	छोड़ो यार, दिमाग मत खाओ	stop	angry	talk	none	none	none	none	no	none
+hi	विकास ट्रेडर्स का क्या	विकास ट्रेडर्स पर आपका 8,000 लेना है।	लेना नहीं रे, हमें उनको देना है	no_but	angry	book	balance	amount	none	out	no	none
+hi	किस गांव से ज्यादा ग्राहक	सबसे ज्यादा बाकी सुल्तानपुर वालों पर है।	बाकी नहीं, आदमी किधर के ज्यादा	no_but	calm	book	customer	which	most	none	no	none
+hi	आज कितने लोग आए	आज 16,800 की बिक्री हुई।	रुपया नहीं, सिर गिनो	no_but	calm	book	sale	count	none	in	no	today
+hi	अगले हफ्ते किसको पैसे देने हैं	अगले हफ्ते 3 ग्राहकों ने देने का बोला है।	उनका नहीं, हमें जो भरना है	no_but	angry	book	promise	who	none	out	no	other
+hi	परसों कितना आया	परसों 6,000 आया।	और कल?	change	calm	book	payment	amount	none	in	no	yesterday
+hi	जनवरी का किराया गया?	हाँ, 8,000 गया।	दिसंबर वाला?	change	calm	book	expense	yesno	none	out	no	last_month
+hi	बेसन कितना है	बेसन 30 किलो है।	ये कितने दिन पहले खरीदा था	change	calm	book	purchase	date	last	out	no	none
+hi	अशोक से कुल कितना आया इस साल	41,000 रुपये।	कितनी बार में दिया	change	calm	book	payment	count	none	in	no	this_year

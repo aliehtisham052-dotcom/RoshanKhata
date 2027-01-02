@@ -1,0 +1,402 @@
+ur-Latn	Aslam ka kitna baqaya hai	Kya aap Aslam ka aakhri payment pooch rahe hain?	nahi yaar, total jo us ne dena hai	no_but	calm	book	balance	amount	none	in	no	none
+ur-Latn	Waheed ne kab paise diye thay	Waheed ka baqaya 8,400 hai.	baqaya nahi, tareekh poochi hai tareekh	no_but	angry	book	payment	date	last	in	no	none
+ur-Latn	aaj ki sale batao	Aaj ki wasooli 14,200 rupay hai.	wasooli nahi bhai, bikri	no_but	calm	book	sale	amount	none	in	no	today
+ur-Latn	is mahine ka kharcha	Is mahine ki khareed 2,10,000 hai.	ohho, kharcha poocha tha kharcha	no_but	angry	book	expense	amount	none	out	no	this_month
+ur-Latn	Madina Traders ko kitna dena hai	Madina Traders se aap ne 45,000 lene hain.	ulta hai, mene unko dene hain	no_but	angry	book	balance	amount	none	out	no	none
+ur-Latn	pichle hafte ki bikri	Is hafte bikri 62,000 rahi.	pichla hafta, ye wala nahi	no_but	calm	book	sale	amount	none	in	no	last_week
+ur-Latn	cheeni kitni pari hai	Cheeni ka rate 160 rupay kilo hai.	rate nahi puchya, maal kinna pya ae	no_but	angry	book	stock	quantity	none	none	no	none
+ur-Latn	ghee ka rate kya hai	Ghee ke 12 dabbay stock mein hain.	bhai rate!	no_but	angry	book	price	rate	none	in	no	none
+ur-Latn	Rafiq ko cement kis bhaa diya tha	Cement aap ko 1,340 mein para.	meri khareed nahi, Rafiq ko jis pe becha	no_but	calm	book	price	rate	last	in	no	none
+ur-Latn	DAP mujhe kitne ki pari thi	DAP aap 12,800 pe bechte hain.	bechne wala nahi, lagat wala	no_but	calm	book	price	rate	none	out	no	none
+ur-Latn	sab se zyada udhaar kis pe hai	Kul udhaar 3,75,000 rupay hai.	raqam nahi, banda batao jis pe sab se ziada	no_but	calm	book	balance	who	most	in	no	none
+ur-Latn	kitne logon ne paise dene hain	Logon se kul 2,90,000 lene hain.	kitne bande hain wo pucha, paisay nahi	no_but	angry	book	balance	count	none	in	no	none
+ur-Latn	aaj kis kis ne paise diye	Aaj kul 18,000 wasool hue.	naam chahiye naam	no_but	angry	book	payment	who	none	in	no	today
+ur-Latn	kal kitni boriyan biki	Kal ki sale 54,000 thi.	paisay nahi, boriyan ginti mein	no_but	calm	book	sale	quantity	none	in	no	yesterday
+ur-Latn	kon sa maal khatam hone wala hai	Finished items 4 hain.	khatam hua nahi, hone wala, thora reh gaya jo	no_but	calm	book	stock	which	least	none	no	none
+ur-Latn	kya kya bilkul khatam hai	Kam stock mein 9 cheezein hain.	kam nahi, jo zero ho gaya bas wo	no_but	calm	book	stock	which	none	none	yes	none
+ur-Latn	expire hone wali dawai	Stock mein 30 qisam ki dawai hai.	sari nahi, jin di tareekh muk rahi ae	no_but	calm	book	expiry	which	none	none	no	none
+ur-Latn	is saal kitna kamaya	Is saal ki sale 48 lakh rahi.	sale nahi, bacha kya, munafa	no_but	angry	book	profit	amount	none	none	no	this_year
+ur-Latn	galle mein kitne hone chahiye	Aaj ka munafa 6,200 hai.	galla puchya si, cash	no_but	calm	book	cash	amount	none	none	no	today
+ur-Latn	kaun sa cheque abhi clear nahi hua	Is mahine 5 cheque clear hue.	jo latke hue hain wo, clear wale nahi	no_but	angry	book	cheque	which	none	in	yes	none
+ur-Latn	Naveed ka cheque kab lagana hai	Naveed ka baqaya 30,000 hai.	cheque di tareekh dasso	no_but	calm	book	cheque	date	none	in	no	none
+ur-Latn	maine kis kis ko cheque diye hue hain	Aap ko 3 cheque mile hue hain.	mile hue nahi, jo mene diye	no_but	angry	book	cheque	who	none	out	no	none
+ur-Latn	Akbar ne kis din dene ka wada kiya tha	Akbar ne aakhri dafa 2,000 diye thay.	diye wo nahi, agla wada kab ka hai	no_but	calm	book	promise	date	none	in	no	none
+ur-Latn	aaj kis ka wada tha	Aaj 7 grahak aaye.	grahak nahi, jinho ne aaj paise dene bole thay	no_but	calm	book	promise	who	none	in	no	today
+ur-Latn	kis ki qist reh gayi	Is mahine 11 qisten mili hain.	jo nahi aayi wo batao	no_but	calm	book	instalment	who	none	in	yes	this_month
+ur-Latn	Sajida ki kitni kishtein baqi hain	Sajida ne 4 qisten di hain.	di hoi nahi, reh gayi kinni	no_but	calm	book	instalment	count	none	in	no	none
+ur-Latn	company se kya reward banta hai	Company ka baqaya 1,20,000 hai.	baqaya choro, inaam wala target	no_but	angry	book	scheme	amount	none	none	no	none
+ur-Latn	Imran larke ki kitni tankhah reh gayi	Imran is mahine 22 din aaya.	haazri nahi, paisay jo usko dene reh gaye	no_but	calm	book	staff	amount	none	out	no	this_month
+ur-Latn	Bilal kitne din nahi aaya	Bilal 19 din aaya.	aya nahi, naagay kinnay kitay	no_but	calm	book	staff	count	none	none	yes	none
+ur-Latn	aaj kon kon kaam pe aaya	Aaj staff ki salary 2,400 banti hai.	salary nahi, haazri, kon aya	no_but	calm	book	staff	who	none	none	no	today
+ur-Latn	company se kaunsa order nahi pohancha	Aap ke 3 order mukammal ho gaye.	jo aane wale rehte hain	no_but	calm	book	order	which	none	none	yes	none
+ur-Latn	Khalid ka number do	Khalid ka baqaya 5,600 hai.	number manga hai, hisaab nahi	no_but	angry	book	customer	list	none	none	no	none
+ur-Latn	is mahine naye gahak kitne	Is mahine 340 bill banay.	bill nahi, naye banday	no_but	calm	book	customer	count	none	none	no	this_month
+ur-Latn	wapas kitna maal aaya is hafte	Is hafte 90 bori gayi.	gayi nahi, wapis aayi jo	no_but	calm	book	return	quantity	none	none	no	this_week
+ur-Latn	is season mein kis ne sab se zyada liya	Is season sab se zyada urea bika.	cheez nahi, gahak ka naam	no_but	calm	book	sale	who	most	in	no	season
+ur-Latn	sab se zyada kya bikta hai	Sab se bara gahak Haji Nazir hai.	banda nahi puchya, cheez	no_but	angry	book	sale	which	most	in	no	none
+ur-Latn	Zubair ki aakhri adaigi	Zubair ne aakhri dafa 3 Dec ko maal liya.	maal nahi, paisay kab diye aur kitne... kitne batao	no_but	calm	book	payment	amount	last	in	no	none
+ur-Latn	Faisal ka pehla bill kab bana tha	Faisal ka aakhri bill 28 Dec ka hai.	pehla wala, shuru ka	no_but	calm	book	sale	date	first	in	no	none
+ur-Latn	bijli ka bill kitna diya pichle mahine	Is mahine bijli 7,800 thi.	nai nai pichle mahine da	no_but	calm	book	expense	amount	none	out	no	last_month
+ur-Latn	Noor Traders se aakhri dafa kab maal aaya	Noor Traders ko aakhri payment 20 Dec ko di.	payment nahi, maal kab aya	no_but	calm	book	purchase	date	last	out	no	none
+ur-Latn	kal maal kis se aaya tha	Kal maal Aslam ne liya tha.	liya nahi, aaya, supplier ka puch reha	no_but	angry	book	purchase	who	none	out	no	yesterday
+ur-Latn	pichle saal eid pe kitni sale hui	Is saal ki sale 48 lakh hai.	pichla saal	no_but	calm	book	sale	amount	none	in	no	last_year
+ur-Latn	Mushtaq ka khata dikhao	Kya Mushtaq ko 500 udhaar likhna hai?	likhna kuch nahi, sirf dikhao	no_but	angry	book	balance	amount	none	none	no	none
+ur-Latn	Mushtaq ko 500 likho	Mushtaq ke zimme 4,500 hain.	dekhna nahi, 500 charhao us pe	no_but	angry	do	none	none	none	out	no	none
+ur-Latn	Tariq ne 2000 diye	Tariq ko 2000 udhaar likh dun?	ulta! us ne diye hain mujhe, jama karo	no_but	angry	do	none	none	none	in	no	none
+ur-Latn	Asif 300 ka saman le gaya	Asif se 300 wasool likh dun?	wasool nahi, udhaar likho	no_but	calm	do	none	none	none	out	no	none
+ur-Latn	aaj chai ka 200 kharcha	Galle mein 200 jama karun?	jama nahi, kharche mein likho	no_but	calm	do	none	none	none	out	no	none
+ur-Latn	Rana sahab ko yaad dahani bhejo	Rana sahab ka bill bana dun?	bill nai yaar, message paiso wala	no_but	calm	do	none	none	none	none	no	none
+ur-Latn	udhaar purana dekhna hai	Kya aap stopped coming wali list chahte hain?	nahi, jin ke paise bohat din se atke hain unka page kahan	no_but	calm	help	none	none	none	none	no	none
+ur-Latn	gahak kam aa rahe	Kya aap aaj ke gahakon ki ginti chahte hain?	ginti nahi, mashwara de koi ke gahak kaise barhein	no_but	sad	talk	none	none	none	none	no	none
+ur-Latn	net ka matlab	Aaj cashbook mein net 3,000 hai.	raqam nahi, matlab samjhao is lafz ka	no_but	calm	term	none	none	none	none	no	none
+ur-Latn	margin kitna hai	Is mahine margin 11 fisad raha.	mera nahi, ye margin hota kya hai wo	no_but	calm	term	none	none	none	none	no	none
+ur-Latn	backup lagana hai	Aakhri backup 2 din pehle hua tha.	tareeqa pocha hai, kidhar se lagta	no_but	calm	help	none	none	none	none	no	none
+ur-Latn	sona kya chal raha	Aap ke stock mein sona naam ki koi cheez nahi.	bazaar wala rate yaar, sone ka	no_but	angry	outside	none	none	none	none	no	none
+ur-Latn	stock kahan se dekhun	Stock ki maliyat 6 lakh hai.	qeemat nahi, screen kidhar hai wo btao	no_but	angry	help	none	none	none	none	no	none
+ur-Latn	khareed ke rate ka safha	Aap ne urea 4,300 pe khareedi thi.	ek cheez ka nahi, page kahan hai jahan sab company ke rate hon	no_but	calm	help	none	none	none	none	no	none
+ur-Latn	double khata	Kya aap do dukaanein rakhna chahte hain?	nahi, ek gahak do dafa ban gaya hai	no_but	calm	help	none	none	none	none	no	none
+ur-Latn	tum bekaar ho	Maazrat, kya main hisaab dobara dekhun?	koi hisaab nahi, bas gussa hai mujhe tum pe	no_but	angry	talk	none	none	none	none	no	none
+ur-Latn	Yasir ka baqaya	Yasmeen ka baqaya 2,300 hai.	Yasir, Yasmeen nahi	no_but	angry	book	balance	amount	none	in	no	none
+ur-Latn	Gulshan ko kitne dene	Gulshan se 900 lene hain.	jo mujhe dene hain usko	no_but	calm	book	balance	amount	none	out	no	none
+ur-Latn	hamein kis kis se lene hain	Aap ko 6 logon ko paise dene hain.	nahi, lene wale	no_but	angry	book	balance	who	none	in	no	none
+ur-Latn	hum ne kis ko kitna dena hai sab	Logon se lene wali list ye rahi.	dene wali, dene wali	no_but	angry	book	balance	list	none	out	no	none
+ur-Latn	is mahine company ko kitna diya	Is mahine gahakon se 80,000 aaye.	nai ji jo main ne ditta ae company nu	no_but	calm	book	payment	amount	none	out	no	this_month
+ur-Latn	aaj ki wasooli	Aaj aap ne suppliers ko 12,000 diye.	diye nahi, aaye kitne	no_but	calm	book	payment	amount	none	in	no	today
+ur-Latn	kis gahak ne kaafi din se kuch nahi liya	Aakhri gahak Sabir tha.	jo aana chor gaye wo	no_but	calm	book	customer	who	none	none	yes	none
+ur-Latn	kitne bill bane aaj	Aaj ki bikri 33,000 hai.	raqam nahi, bill ginti	no_but	calm	book	sale	count	none	in	no	today
+ur-Latn	kya spray ki bottlein kaafi hain	Spray ki bottle 450 ki hai.	qeemat nahi, maal pura hai ya nahi	no_but	calm	book	stock	yesno	none	none	no	none
+ur-Latn	Haneef ne paise diye ya nahi	Haneef ka baqaya 7,000 hai.	baqaya pata hai, ye bata diye ke nahi is haftay	no_but	calm	book	payment	yesno	none	in	no	this_week
+ur-Latn	khaad mehngi hui hai kya company se	Khaad aap 5,100 mein bech rahe hain.	company wala rate, badla hai ke nahi	no_but	calm	book	price	yesno	none	out	no	none
+ur-Latn	is mahine aur pichle mahine ki sale	Is mahine sale 4 lakh hai.	sirf ek nahi, dono ka muqabla	no_but	calm	book	sale	compare	none	in	no	this_month
+ur-Latn	kharcha itna kyun barha	Is mahine kharcha 38,000 hai.	kitna nahi, kyun barha	no_but	angry	book	expense	reason	none	out	no	this_month
+ur-Latn	Akram ka credit limit	Akram ka baqaya 19,000 hai.	had kitni rakhi hai us ki	no_but	calm	book	balance	amount	none	in	no	none
+ur-Latn	sab se purana udhaar kis ka	Sab se bara udhaar Jameel ka hai.	bara nahi, purana, sab ton purana	no_but	angry	book	balance	who	first	in	no	none
+ur-Latn	Latif ka udhaar kitne din ka ho gaya	Latif ka udhaar 14,000 hai.	din, kinnay din hoye	no_but	calm	book	balance	date	none	in	no	none
+ur-Latn	Aslam ka baqaya	Aslam se 12,500 lene hain.	aur Rashid ka?	change	calm	book	balance	amount	none	in	no	none
+ur-Latn	Aslam ka baqaya	Aslam se 12,500 lene hain.	us ne aakhri paise kab diye	change	calm	book	payment	date	last	in	no	none
+ur-Latn	aaj ki sale	Aaj 22,000 ki bikri hui.	kal di vi dass	change	calm	book	sale	amount	none	in	no	yesterday
+ur-Latn	aaj ki sale	Aaj 22,000 ki bikri hui.	aur kharcha?	change	calm	book	expense	amount	none	out	no	today
+ur-Latn	aaj ki sale	Aaj 22,000 ki bikri hui.	bachat kitni hui is mein	change	calm	book	profit	amount	none	none	no	today
+ur-Latn	is hafte ki wasooli	Is hafte 51,000 wasool hue.	pichle hafte?	change	calm	book	payment	amount	none	in	no	last_week
+ur-Latn	is hafte ki wasooli	Is hafte 51,000 wasool hue.	kis kis se aaye	change	calm	book	payment	who	none	in	no	this_week
+ur-Latn	is mahine ka munafa	Is mahine 41,000 bacha.	pichla mahina dikhao	change	calm	book	profit	amount	none	none	no	last_month
+ur-Latn	is mahine ka munafa	Is mahine 41,000 bacha.	pooray saal ka?	change	calm	book	profit	amount	none	none	no	this_year
+ur-Latn	is mahine ka munafa	Is mahine 41,000 bacha.	pichle saal kitna tha	change	calm	book	profit	amount	none	none	no	last_year
+ur-Latn	hamein kul kitne lene hain	Aap ko 4,20,000 lene hain.	aur dene kinne ne	change	calm	book	balance	amount	none	out	no	none
+ur-Latn	company ko kitna dena hai	Suppliers ko 1,75,000 dene hain.	aur logon se lena?	change	calm	book	balance	amount	none	in	no	none
+ur-Latn	sab se zyada udhaar kis ka	Sab se zyada Jameel ka 62,000.	sab se kam?	change	calm	book	balance	who	least	in	no	none
+ur-Latn	sab se zyada kya bika	Sab se zyada cheeni biki.	jo bilkul nahi bika wo batao	change	calm	book	sale	which	none	in	yes	none
+ur-Latn	sab se zyada kya bika	Sab se zyada cheeni biki.	sab ton ghatt ki vikya	change	calm	book	sale	which	least	in	no	none
+ur-Latn	sab se zyada kya bika	Sab se zyada cheeni biki.	kis ne sab se zyada khareeda	change	calm	book	sale	who	most	in	no	none
+ur-Latn	cheeni kitni pari hai	Cheeni ki 14 bori hain.	te atta?	change	calm	book	stock	quantity	none	none	no	none
+ur-Latn	cheeni kitni pari hai	Cheeni ki 14 bori hain.	kis bhaa bech rahe	change	calm	book	price	rate	none	in	no	none
+ur-Latn	cheeni kitni pari hai	Cheeni ki 14 bori hain.	is mahine kitni bik gayi	change	calm	book	sale	quantity	none	in	no	this_month
+ur-Latn	urea ka rate	Urea 4,500 ki bori hai.	mujhe kitne mein pari thi	change	calm	book	price	rate	none	out	no	none
+ur-Latn	urea ka rate	Urea 4,500 ki bori hai.	DAP ka bhi bata do	change	calm	book	price	rate	none	in	no	none
+ur-Latn	aaj kitne grahak aaye	Aaj 27 bill banay.	kal kinne aaye si	change	calm	book	sale	count	none	in	no	yesterday
+ur-Latn	Nadeem ne is mahine kitna maal liya	Nadeem ne 36,000 ka maal liya.	aur diye kitne us ne	change	calm	book	payment	amount	none	in	no	this_month
+ur-Latn	Nadeem ne is mahine kitna maal liya	Nadeem ne 36,000 ka maal liya.	kitni dafa aaya	change	calm	book	sale	count	none	in	no	this_month
+ur-Latn	Nadeem ne is mahine kitna maal liya	Nadeem ne 36,000 ka maal liya.	kya kya le gaya	change	calm	book	sale	which	none	in	no	this_month
+ur-Latn	bijli ka kharcha	Is mahine bijli 9,200 hai.	kiraya?	change	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	kharche batao	Kul kharcha 31,000 hai.	sab se bara kharcha kaunsa tha	change	calm	book	expense	which	most	out	no	none
+ur-Latn	Rafique chacha ka udhaar	Rafique chacha se 3,100 lene hain.	un ka fon number?	change	calm	book	customer	list	none	none	no	none
+ur-Latn	Rafique chacha ka udhaar	Rafique chacha se 3,100 lene hain.	kab dene ko bole thay	change	calm	book	promise	date	none	in	no	none
+ur-Latn	kal wali wasooli	Kal 9,000 aaye.	aur hum ne kitne diye kal	change	calm	book	payment	amount	none	out	no	yesterday
+ur-Latn	is season kitna udhaar gaya	Is season 8 lakh udhaar diya.	pichle season mein	change	calm	book	sale	amount	none	in	no	other
+ur-Latn	aaj ka cash	Galle mein 17,800 hone chahiye.	subah kitne se khola tha	change	calm	book	cash	amount	none	none	no	today
+ur-Latn	is mahine kitne cheque mile	Is mahine 6 cheque mile.	kitne wapis aaye bounce ho ke	change	calm	book	cheque	count	none	in	no	this_month
+ur-Latn	kis ki qist aani hai is hafte	Is hafte 3 qisten due hain.	jinho ne nahi di wo?	change	calm	book	instalment	who	none	in	yes	this_week
+ur-Latn	Waqas ki haazri	Waqas 21 din aaya.	advance kinna lai gya	change	calm	book	staff	amount	none	out	no	none
+ur-Latn	Waqas ki haazri	Waqas 21 din aaya.	Sohail ki bhi	change	calm	book	staff	count	none	none	no	none
+ur-Latn	kya expire ho raha hai	2 batch is mahine khatam honge.	aglay mahine wale?	change	calm	book	expiry	which	none	none	no	other
+ur-Latn	kya expire ho raha hai	2 batch is mahine khatam honge.	jo guzar chuke un ki ginti	change	calm	book	expiry	count	none	none	no	none
+ur-Latn	company ka target	Target ka 70 fisad pura hua.	kitna maal aur lena paray ga	change	calm	book	scheme	quantity	none	none	no	none
+ur-Latn	kaunsa order aana hai	Bashir Agency se order baqi hai.	kab tak aayega	change	calm	book	order	date	none	none	no	none
+ur-Latn	wapsi wala maal is mahine	Is mahine 5,400 ka maal wapas aaya.	kis ne wapis kiya	change	calm	book	return	who	none	none	no	this_month
+ur-Latn	naye gahak is mahine	Is mahine 13 naye gahak hain.	pichle mahine kinne si	change	calm	book	customer	count	none	none	no	last_month
+ur-Latn	Faheem ko aakhri dafa kis rate pe diya	Faheem ko 2,150 pe diya tha.	Kashif ko?	change	calm	book	price	rate	last	in	no	none
+ur-Latn	pichle 10 din ki sale	Pichle 10 din mein 1,90,000 bikri hui.	wasooli bhi batao utne dino ki	change	calm	book	payment	amount	none	in	no	other
+ur-Latn	March mein kitna maal aaya	March mein 3 lakh ka maal aaya.	April mein?	change	calm	book	purchase	amount	none	out	no	other
+ur-Latn	kis supplier se zyada maal liya	Sab se zyada Ravi Agency se.	us ko kitna dena baqi	change	calm	book	balance	amount	none	out	no	none
+ur-Latn	aaj ki bikri	Aaj 15,600 ki bikri hui.	naqad kitni aayi galle mein ab	change	calm	book	cash	amount	none	none	no	today
+ur-Latn	Haji Nazir ka hisaab	Haji Nazir se 24,000 lene hain.	aur unhon ne kul kitna maal liya is saal	change	calm	book	sale	amount	none	in	no	this_year
+ur-Latn	mera total stock	Stock ki qeemat 7,40,000 hai.	boriyan kitni hain khaad ki	change	calm	book	stock	quantity	none	none	no	none
+ur-Latn	Tanveer ka baqaya	Tanveer se 800 lene hain.	is ko message bhej do paiso ka	new	calm	do	none	none	none	none	no	none
+ur-Latn	Tanveer ka baqaya	Tanveer se 800 lene hain.	acha ye backup kaise lagta hai	new	calm	help	none	none	none	none	no	none
+ur-Latn	aaj ki sale	Aaj 22,000 ki bikri hui.	yaar aik latifa to sunao	new	happy	talk	none	none	none	none	no	none
+ur-Latn	stock batao	Stock mein 132 items hain.	kal match kaun jeeta tha	new	calm	outside	none	none	none	none	no	none
+ur-Latn	urea ka rate	Urea 4,500 ki bori hai.	markup kisay kehte	new	calm	term	none	none	none	none	no	none
+ur-Latn	kharcha is mahine	Kharcha 31,000 hai.	Shabbir ne 1500 jama karwaye hain likh lo	new	calm	do	none	none	none	in	no	none
+ur-Latn	Aslam ka baqaya	Aslam se 12,500 lene hain.	company ko cheque dena hai 5 tareekh ko, likh do	new	hurry	do	none	none	none	out	no	none
+ur-Latn	is hafte ki wasooli	51,000 wasool hue.	godown mein zinc kitna hai	new	hurry	book	stock	quantity	none	none	no	none
+ur-Latn	naye gahak	13 naye gahak bane.	bijli walon ko kitna diya pichle mahine	new	calm	book	expense	amount	none	out	no	last_month
+ur-Latn	cheque ka page kahan hai	More mein Cheques kholein.	aaj kis ne cheez wapis ki	new	calm	book	return	who	none	none	no	today
+ur-Latn	backup kaise lagaun	Backup & Restore kholein.	Sadiq ko kitne dene hain hum ne	new	calm	book	balance	amount	none	out	no	none
+ur-Latn	ye margin kya hota	Bikri mein se bachat ka hissa.	aaj mera kitna bana	new	calm	book	profit	amount	none	none	no	today
+ur-Latn	shukriya	Koi baat nahi ji.	chalo ab batao sab se zyada udhaar wala kaun	new	calm	book	balance	who	most	in	no	none
+ur-Latn	salam	Wa alaikum salam, farmaiye.	Anwar ka khata kholo	new	calm	book	balance	amount	none	none	no	none
+ur-Latn	aaj ki sale	22,000 ki bikri.	mera sar dard se phat raha hai	new	sad	talk	none	none	none	none	no	none
+ur-Latn	Bashir ka udhaar	Bashir se 5,000 lene hain.	naya gahak add karo Munir naam ka	new	calm	do	none	none	none	none	no	none
+ur-Latn	cement kitna para hai	Cement 60 bori hai.	dollar aaj kya chal raha	new	calm	outside	none	none	none	none	no	none
+ur-Latn	is mahine ki khareed	2,10,000 ki khareed hui.	larke ko 500 advance diya likho	new	calm	do	none	none	none	out	no	none
+ur-Latn	gala kitna hai	Galle mein 9,000 hone chahiye.	aaj raat backup kahan se hoga	new	calm	help	none	none	none	none	no	none
+ur-Latn	Rashid ka number	0 number save nahi.	is hafte kitni qist milni thi	new	calm	book	instalment	amount	none	in	no	this_week
+ur-Latn	munafa batao	Is mahine 41,000.	kal company se kitna maal aaya tha	new	calm	book	purchase	amount	none	out	no	yesterday
+ur-Latn	aaj kon aaya kaam pe	Imran aur Waqas aaye.	kon sa batch khatam hone wala hai dawai ka	new	calm	book	expiry	which	none	none	no	none
+ur-Latn	kaun late hai	Sabir 40 din se late hai.	order wala maal pohancha ke nahi	new	calm	book	order	yesno	none	none	no	none
+ur-Latn	Aslam ka baqaya	Aslam ke naam do khate hain, Aslam Butt aur Aslam Nai. Kaun sa?	butt wala	pick	calm	book	balance	amount	none	in	no	none
+ur-Latn	Aslam ka baqaya	Aslam Butt ya Aslam Nai?	doosra	pick	calm	book	balance	amount	none	in	no	none
+ur-Latn	Akram ka pooch raha hun	Baqaya, ya aakhri wasooli?	wasooli	pick	calm	book	payment	amount	last	in	no	none
+ur-Latn	Akram ka pooch raha hun	Baqaya, ya aakhri wasooli?	pehla wala	pick	calm	book	balance	amount	none	in	no	none
+ur-Latn	rate batao ghee ka	Bechne wala rate ya khareed wala?	khareed wala	pick	calm	book	price	rate	none	out	no	none
+ur-Latn	rate batao ghee ka	Bechne wala rate ya khareed wala?	jis pe gahak ko dete	pick	calm	book	price	rate	none	in	no	none
+ur-Latn	aaj ka hisaab	Bikri, wasooli ya kharcha?	bikri wikri	pick	calm	book	sale	amount	none	in	no	today
+ur-Latn	aaj ka hisaab	Bikri, wasooli ya kharcha?	aakhri wala	pick	calm	book	expense	amount	none	out	no	today
+ur-Latn	aaj ka hisaab	Bikri, wasooli ya kharcha?	wasool	pick	calm	book	payment	amount	none	in	no	today
+ur-Latn	cheeni ka batao	Stock, rate, ya bikri?	kitni pari hai wo	pick	calm	book	stock	quantity	none	none	no	none
+ur-Latn	cheeni ka batao	Stock, rate, ya bikri?	biki kinni ae oh	pick	calm	book	sale	quantity	none	in	no	none
+ur-Latn	Jameel	Khata dekhna hai ya fon number?	numbr	pick	calm	book	customer	list	none	none	no	none
+ur-Latn	Jameel	Khata dekhna hai ya fon number?	khata yaar	pick	angry	book	balance	amount	none	none	no	none
+ur-Latn	udhaar ka pata karo	Lene wala ya dene wala?	lene	pick	calm	book	balance	amount	none	in	no	none
+ur-Latn	udhaar ka pata karo	Lene wala ya dene wala?	jo main ne chukana hai	pick	calm	book	balance	amount	none	out	no	none
+ur-Latn	munafa	Is hafte ka ya is mahine ka?	mahina	pick	calm	book	profit	amount	none	none	no	this_month
+ur-Latn	munafa	Is hafte ka ya is mahine ka?	haftay wala	pick	calm	book	profit	amount	none	none	no	this_week
+ur-Latn	sale dikhao	Aaj ki, kal ki, ya is mahine ki?	kal ali	pick	calm	book	sale	amount	none	in	no	yesterday
+ur-Latn	sale dikhao	Aaj ki, kal ki, ya is mahine ki?	teesri	pick	calm	book	sale	amount	none	in	no	this_month
+ur-Latn	kharcha dikhao	Bijli, kiraya ya sab?	kiraye wala	pick	calm	book	expense	amount	none	out	no	none
+ur-Latn	cheque wali baat	Aaye hue cheque ya diye hue?	diye hoye	pick	calm	book	cheque	list	none	out	no	none
+ur-Latn	cheque wali baat	Aaye hue cheque ya diye hue?	jo gahkon se mile	pick	calm	book	cheque	list	none	in	no	none
+ur-Latn	Imran ka batao	Haazri ya tankhah?	haazri	pick	calm	book	staff	count	none	none	no	none
+ur-Latn	Imran ka batao	Haazri ya tankhah?	paisay wali	pick	calm	book	staff	amount	none	out	no	none
+ur-Latn	Noor ka hisaab	Noor Traders (supplier) ya Noor Bibi (gahak)?	bibi	pick	calm	book	balance	amount	none	in	no	none
+ur-Latn	Noor ka hisaab	Noor Traders (supplier) ya Noor Bibi (gahak)?	company wala	pick	calm	book	balance	amount	none	out	no	none
+ur-Latn	qist ka batao	Aane wali qisten ya reh gayi?	reh gayi jo	pick	calm	book	instalment	list	none	in	yes	none
+ur-Latn	maal kitna gaya	Boriyon ki ginti ya raqam?	ginti	pick	calm	book	sale	quantity	none	in	no	none
+ur-Latn	maal kitna gaya	Boriyon ki ginti ya raqam?	rupay	pick	calm	book	sale	amount	none	in	no	none
+ur-Latn	udhaar wale	Sab ke naam, ya sirf sab se bara?	sab to bada	pick	calm	book	balance	who	most	in	no	none
+ur-Latn	udhaar wale	Sab ke naam, ya sirf sab se bara?	saray naam	pick	calm	book	balance	list	none	in	no	none
+ur-Latn	gahak ka pata	Zyada khareedne wale ya jo aana chor gaye?	chor gaye walay	pick	calm	book	customer	who	none	none	yes	none
+ur-Latn	rate ka puch reha	Aaj ka rate, ya pichli dafa jis pe diya?	pichli dafa	pick	calm	book	price	rate	last	in	no	none
+ur-Latn	discount wali baat	Aap discount ka matlab poochna chahte hain ya bill mein lagane ka tareeqa?	lagane ka	pick	calm	help	none	none	none	none	no	none
+ur-Latn	discount wali baat	Aap discount ka matlab poochna chahte hain ya bill mein lagane ka tareeqa?	matlab	pick	calm	term	none	none	none	none	no	none
+ur-Latn	FIFO	Is lafz ka matlab, ya app ka expiry wala safha?	safha	pick	calm	help	none	none	none	none	no	none
+ur-Latn	sona	Bazaar ka rate, ya aap ke stock ki cheez?	bazar wala	pick	calm	outside	none	none	none	none	no	none
+ur-Latn	zakat	Zakat page kholne ka tareeqa, ya nisab ka matlab?	pehla, page wala	pick	calm	help	none	none	none	none	no	none
+ur-Latn	Saleem ka	Baqaya, bill, ya aakhri payment?	dono nahi yaar, pehla wala	pick	angry	book	balance	amount	none	in	no	none
+ur-Latn	Saleem ka	Baqaya, bill, ya aakhri payment?	akhri adaigi	pick	calm	book	payment	amount	last	in	no	none
+ur-Latn	Saleem ka	Baqaya, bill, ya aakhri payment?	bill bill	pick	hurry	book	sale	list	none	in	no	none
+ur-Latn	Majid ko 1000	Udhaar diya ya us se wasool hue?	wasool hoye	pick	calm	do	none	none	none	in	no	none
+ur-Latn	Majid ko 1000	Udhaar diya ya us se wasool hue?	pehla	pick	calm	do	none	none	none	out	no	none
+ur-Latn	maal ka pata	Khatam ho chuka ya khatam hone wala?	jo muk gaya	pick	calm	book	stock	which	none	none	yes	none
+ur-Latn	maal ka pata	Khatam ho chuka ya khatam hone wala?	honay wala	pick	calm	book	stock	which	least	none	no	none
+ur-Latn	Aslam ka pata	Kya aap Aslam ka baqaya pooch rahe hain?	haan ji	yes	calm	book	balance	amount	none	in	no	none
+ur-Latn	paise wala mamla Sajid	Sajid ne aakhri dafa kab diye, ye dekhun?	hmm wohi	yes	calm	book	payment	date	last	in	no	none
+ur-Latn	aaj kaisa raha	Aaj ki bikri bataun?	bilkul	yes	calm	book	sale	amount	none	in	no	today
+ur-Latn	urea	Urea ka stock dekhna hai?	haan bhai dekho	yes	calm	book	stock	quantity	none	none	no	none
+ur-Latn	Farooq	Farooq ka khata kholun?	ji yehi	yes	calm	book	balance	amount	none	none	no	none
+ur-Latn	bohat udhaar phans gaya	Kya sab se purane udhaar wale dikhaun?	haan dikhao	yes	sad	book	balance	who	first	in	no	none
+ur-Latn	kharche ne maar diya	Is mahine ke kharche ki tafseel dikhaun?	han yar	yes	sad	book	expense	list	none	out	no	this_month
+ur-Latn	company	Kya aap suppliers ko baqaya pooch rahe hain?	aho ohi	yes	calm	book	balance	amount	none	out	no	none
+ur-Latn	rate DAP	DAP ka bechne wala rate?	haan haan jaldi	yes	hurry	book	price	rate	none	in	no	none
+ur-Latn	expire	Jo batch jald khatam honge, wo dikhaun?	g dikha do	yes	calm	book	expiry	which	none	none	no	none
+ur-Latn	Nasir ko yaad dilana	Nasir ko reminder bhej dun?	haan bhej do	yes	calm	do	none	none	none	none	no	none
+ur-Latn	Hamid 700	Hamid se 700 wasool likh dun?	ji likh dein	yes	calm	do	none	none	none	in	no	none
+ur-Latn	2500 petrol	Kharche mein 2500 petrol likh dun?	haan likho	yes	calm	do	none	none	none	out	no	none
+ur-Latn	order	Kya jo order nahi pohanche wo chahiye?	ahan wahi	yes	calm	book	order	which	none	none	yes	none
+ur-Latn	backup	Backup ka tareeqa bataun?	haan samjhao	yes	calm	help	none	none	none	none	no	none
+ur-Latn	markup	Markup ka matlab samjhaun?	acha haan	yes	calm	term	none	none	none	none	no	none
+ur-Latn	bore ho gaya	Aik latifa sunaun?	haan sunao	yes	happy	talk	none	none	none	none	no	none
+ur-Latn	cheque	Jo cheque clear nahi hue wo dikhaun?	haan wohi wale	yes	calm	book	cheque	list	none	in	yes	none
+ur-Latn	galla	Aaj galle mein kitne hone chahiye, ye bataun?	yes yes	yes	calm	book	cash	amount	none	none	no	today
+ur-Latn	Iqbal sb	Iqbal sahab ka wada kis din ka hai, dekhun?	g haan	yes	calm	book	promise	date	none	in	no	none
+ur-Latn	wapsi	Is hafte ka wapas aaya maal dikhaun?	dikha de	yes	calm	book	return	list	none	none	no	this_week
+ur-Latn	sale ka muqabla	Is mahine ko pichle mahine se milaun?	haan milao	yes	calm	book	sale	compare	none	in	no	this_month
+ur-Latn	Asif	Asif ka aakhri bill dekhna hai?	bas wahi	yes	calm	book	sale	list	last	in	no	none
+ur-Latn	target	Company scheme ka bacha hua target bataun?	haan g	yes	calm	book	scheme	amount	none	none	no	none
+ur-Latn	haazri	Aaj jo nahi aaye wo bataun?	han	yes	calm	book	staff	who	none	none	yes	today
+ur-Latn	rate list	Price list banane ka tareeqa bataun?	bata yaar	yes	calm	help	none	none	none	none	no	none
+ur-Latn	aur kya haal	Main theek hun, aap ka hisaab dekhun ya gappein?	gappein	pick	happy	talk	none	none	none	none	no	none
+ur-Latn	is mahine ka munafa	Is mahine 41,000 bacha.	kaise nikala ye	more	calm	book	profit	amount	none	none	no	this_month
+ur-Latn	is mahine ka munafa	Is mahine 41,000 bacha.	itna kam kyun	more	angry	book	profit	amount	none	none	no	this_month
+ur-Latn	Aslam ka baqaya	Aslam se 12,500 lene hain.	tafseel dikhao	more	calm	book	balance	amount	none	in	no	none
+ur-Latn	Aslam ka baqaya	Aslam se 12,500 lene hain.	ye 12 hazar kab kab bane, khol ke batao	more	calm	book	balance	amount	none	in	no	none
+ur-Latn	aaj ki sale	22,000 ki bikri hui.	poori detail do	more	calm	book	sale	amount	none	in	no	today
+ur-Latn	galle ka hisaab	Galle mein 17,800 hone chahiye.	ye kiven banya	more	calm	book	cash	amount	none	none	no	none
+ur-Latn	markup kya hota	Lagat ke oopar barhaya hua hissa.	misaal de ke samjhao	more	calm	term	none	none	none	none	no	none
+ur-Latn	dead stock ka matlab	Jo maal muddat se na bike.	matlab? thora aur khol ke	more	calm	term	none	none	none	none	no	none
+ur-Latn	backup kaise karun	Backup & Restore kholein aur Google se sign in karein.	phir aagay kya dabana hai	more	calm	help	none	none	none	none	no	none
+ur-Latn	app lock kaise	More mein App Lock hai.	kithay? sahi tarah dass	more	angry	help	none	none	none	none	no	none
+ur-Latn	kharcha batao	Is mahine 31,000 kharcha.	kahan kahan gaya	more	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	company ko dena	Suppliers ko 1,75,000 dene hain.	itnay kaise ho gaye	more	angry	book	balance	amount	none	out	no	none
+ur-Latn	stock ki qeemat	Stock 7,40,000 ka hai.	ye kis hisaab se lagaya	more	calm	book	stock	amount	none	none	no	none
+ur-Latn	udhaar dun Kamran ko?	Us ka purana baqaya 40 din se ruka hai, ehtiyat karein.	kyun, wajah batao	more	calm	talk	none	none	none	none	no	none
+ur-Latn	sab se zyada kya bika	Cheeni sab se zyada biki.	kitni biki zara mazeed batao	more	calm	book	sale	which	most	in	no	none
+ur-Latn	is saal ki wasooli	Is saal 31 lakh aaye.	mahina war dikha sakte?	more	calm	book	payment	amount	none	in	no	this_year
+ur-Latn	Bilal ki tankhah	Bilal ko 6,000 dene baqi hain.	kaise, 15000 thi na, samjha	more	calm	book	staff	amount	none	out	no	none
+ur-Latn	qarz e hasna kya	Baghair nafay ka udhaar jo raqam hi wapas aaye.	acha aur koi misaal	more	calm	term	none	none	none	none	no	none
+ur-Latn	Aslam ka baqaya	Kya aap Aslam ki aakhri khareed pooch rahe hain?	nahi	no	calm	talk	none	none	none	none	no	none
+ur-Latn	aaj kitna aaya	Aaj ki bikri 22,000 hai.	ghalat	no	angry	talk	none	none	none	none	no	none
+ur-Latn	rate	Kya aap stock pooch rahe hain?	ye nahi	no	calm	talk	none	none	none	none	no	none
+ur-Latn	Faiz ka	Faiz ka khata kholun?	na na rehne de ye nahi	no	calm	talk	none	none	none	none	no	none
+ur-Latn	paisay	Suppliers ki payment dikhaun?	nahi ji	no	calm	talk	none	none	none	none	no	none
+ur-Latn	kal wala	Kal ka kharcha 900 tha.	bilkul ghalat bata rahe ho	no	angry	talk	none	none	none	none	no	none
+ur-Latn	cheque	Cheque ka safha kholne ka tareeqa bataun?	nai	no	calm	talk	none	none	none	none	no	none
+ur-Latn	Saima	Saima ki qist likh dun?	nahiiin	no	angry	talk	none	none	none	none	no	none
+ur-Latn	bijli	Bijli jane ke auqat pooch rahe hain?	nah yaar	no	calm	talk	none	none	none	none	no	none
+ur-Latn	maal	Purchase order banana hai?	nhi bhai	no	calm	talk	none	none	none	none	no	none
+ur-Latn	hisaab	Zakat wala safha chahiye?	yeh wala nahi	no	calm	talk	none	none	none	none	no	none
+ur-Latn	Qasim 500	Qasim ko 500 udhaar likhun?	mat likho, nahi	no	angry	talk	none	none	none	none	no	none
+ur-Latn	udhaar	Kya stopped coming wale dikhaun?	galat samjhe ho	no	angry	talk	none	none	none	none	no	none
+ur-Latn	aaj ki sale	22,000 ki bikri hui.	phir se batana, shor tha	again	calm	book	sale	amount	none	in	no	today
+ur-Latn	Aslam ka baqaya	Aslam se 12,500 lene hain.	kitna? sunai nahi diya	again	calm	book	balance	amount	none	in	no	none
+ur-Latn	urea ka rate	Urea 4,500 ki bori hai.	dobara bolo	again	calm	book	price	rate	none	in	no	none
+ur-Latn	is mahine ka kharcha	Kharcha 31,000 hai.	kya kaha? ik vaari fer	again	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	company ko kitna dena	1,75,000 dene hain.	repeat karo zara	again	calm	book	balance	amount	none	out	no	none
+ur-Latn	margin ka matlab	Bikri ki qeemat mein se bachat ka fisad.	aik dafa aur, dhyan nahi tha	again	calm	term	none	none	none	none	no	none
+ur-Latn	backup ka tareeqa	Home se Backup & Restore kholein.	dubara dasso	again	calm	help	none	none	none	none	no	none
+ur-Latn	kal ki wasooli	Kal 9,000 aaye.	hain? kya bola	again	calm	book	payment	amount	none	in	no	yesterday
+ur-Latn	stock cheeni	14 bori hain.	awaz kat gayi, phir bolo	again	calm	book	stock	quantity	none	none	no	none
+ur-Latn	sab se bara udhaar	Jameel, 62,000.	naam dobara lena	again	calm	book	balance	who	most	in	no	none
+ur-Latn	galla	17,800 hone chahiye.	suna nahi, fir se dass de	again	angry	book	cash	amount	none	none	no	none
+ur-Latn	Aslam ka pura hisaab	Aslam ki entries ye hain, pehli 2 January ki...	bas bas rehne do	stop	angry	talk	none	none	none	none	no	none
+ur-Latn	saal ki report	Poora saal mahine war bata raha hun.	chhoro baad mein dekhenge	stop	calm	talk	none	none	none	none	no	none
+ur-Latn	udhaar walon ke naam	Pehla naam Jameel, doosra Sabir...	ruk ja, hun nai chahida	stop	calm	talk	none	none	none	none	no	none
+ur-Latn	rate list	Cheeni 160, atta 120, ghee...	stop karo yaar	stop	angry	talk	none	none	none	none	no	none
+ur-Latn	kharche ki tafseel	Bijli, kiraya, chai...	jaan chor, gahak khara hai	stop	hurry	talk	none	none	none	none	no	none
+ur-Latn	stock sunao	Urea 30, DAP 12, zinc 8...	chalo chor, koi faida nahi	stop	sad	talk	none	none	none	none	no	none
+ur-Latn	backup samjhao	Pehle Backup & Restore kholein...	rehne dein, larka aa ke karega	stop	calm	talk	none	none	none	none	no	none
+ur-Latn	latifa sunao	Aik dukandar tha...	bas karo, mood nahi	stop	sad	talk	none	none	none	none	no	none
+ur-Latn	Zahid ka baqaya	Zahid ki aakhri adaigi 5,000 thi.	baqaya bola hai mene, sunte nahi ho	no_but	angry	book	balance	amount	none	in	no	none
+ur-Latn	aaj ki bikri	Is mahine bikri 4 lakh hai.	mahina kis ne manga, aaj ki	no_but	angry	book	sale	amount	none	in	no	today
+ur-Latn	pichle mahine ka munafa	Is mahine 41,000 bacha.	pichlay mahinay ka bola tha yaar	no_but	angry	book	profit	amount	none	none	no	last_month
+ur-Latn	is hafte kis ne paise diye	Is hafte 51,000 aaye.	kis kis ne, ye batao, jora mat do	no_but	angry	book	payment	who	none	in	no	this_week
+ur-Latn	khaad ki kitni bori gayi aaj	Aaj 64,000 ki bikri hui.	sirf khaad di bori, paisay nahi	no_but	angry	book	sale	quantity	none	in	no	today
+ur-Latn	Pervez ko kab paise diye the hum ne	Pervez ne aap ko 10 Dec ko diye.	us ne nahi, hum ne diye usko	no_but	angry	book	payment	date	last	out	no	none
+ur-Latn	company wala cheque kab katega	Gahak Sohail ka cheque 8 tareekh ko hai.	gahak da nahi, jo main ne company nu ditta	no_but	angry	book	cheque	date	none	out	no	none
+ur-Latn	kis ko maal dene ka wada hai paise ka	Aap se 3 logon ne wada kiya hai.	mene jo wada kiya hua hai dene ka, wo	no_but	calm	book	promise	list	none	out	no	none
+ur-Latn	meri apni qist kab hai	Sajida ki qist 7 tareekh ko hai.	gahak ki nahi, jo main ne bharni hai	no_but	calm	book	instalment	date	none	out	no	none
+ur-Latn	Hafeez ka number	Hafeez se 2,000 lene hain.	paisay nai, phone number!	no_but	angry	book	customer	list	none	none	no	none
+ur-Latn	Hafeez kahan ka hai	Hafeez ka number 0 save hai.	pind kehra ae ohda	no_but	calm	book	customer	which	none	none	no	none
+ur-Latn	DAP kitni order ki hui hai	DAP stock mein 6 bori hai.	stock nahi, jo mangwai hui hai abhi aayi nahi	no_but	calm	book	order	quantity	none	none	no	none
+ur-Latn	kya sab order aa gaye	Is hafte 2 order diye.	aaye ke nahi, ye poocha	no_but	calm	book	order	yesno	none	none	no	none
+ur-Latn	is mahine chai ka kharcha	Kul kharcha 31,000 hai.	sirf chai pani, sab nahi	no_but	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	kiraya diya ke nahi	Kiraya 15,000 hota hai.	raqam nahi, is mahine ada hua ya nahi	no_but	calm	book	expense	yesno	none	out	no	this_month
+ur-Latn	aaj kitne bande ko advance diya	Aaj ki haazri 4 hai.	haazri nahi, advance kisko kitna	no_but	calm	book	staff	amount	none	out	no	today
+ur-Latn	Rizwan ne aakhri dafa kya liya	Rizwan ne aakhri dafa 4,000 diye.	diye nahi, liya kya, cheez	no_but	angry	book	sale	which	last	in	no	none
+ur-Latn	sab se purana maal kaunsa para hai	Sab se zyada stock cheeni ka hai.	zyada nahi, purana, jo shuru se para	no_but	angry	book	stock	which	first	none	no	none
+ur-Latn	kis company se zyada khareeda is saal	Sab se bara gahak Nazir hai.	gahak nahi, company	no_but	angry	book	purchase	who	most	out	no	this_year
+ur-Latn	kya urea ka bhaa barha hai	Urea 22 bori hai.	bori nahi, rate barhya ke nai	no_but	calm	book	price	yesno	none	in	no	none
+ur-Latn	kitne cheque bounce huay	Aap ke 6 cheque clear huay.	bounce, wapis walay	no_but	angry	book	cheque	count	none	in	no	none
+ur-Latn	Anees ka udhaar had se upar to nahi	Anees ka udhaar 22,000 hai.	limit cross hui ya nahi, ye dasso	no_but	calm	book	balance	yesno	none	in	no	none
+ur-Latn	Danish kab se paise nahi de raha	Danish se 7,500 lene hain.	kab toun, tareekh	no_but	calm	book	payment	date	last	in	no	none
+ur-Latn	jinho ne is mahine kuch nahi diya	Is mahine 22 logon ne paise diye.	ulta, jinho ne NAHI diye	no_but	angry	book	payment	who	none	in	yes	this_month
+ur-Latn	aaj kon sa maal bilkul nahi bika	Aaj sab se zyada atta bika.	jo nahi vikya oh puchya	no_but	angry	book	sale	which	none	in	yes	today
+ur-Latn	Aslam ka hisaab	Aslam se 12,500 lene hain.	Akram ka	change	calm	book	balance	amount	none	in	no	none
+ur-Latn	Aslam ka hisaab	Aslam se 12,500 lene hain.	ohda phone nambar?	change	calm	book	customer	list	none	none	no	none
+ur-Latn	Aslam ka hisaab	Aslam se 12,500 lene hain.	aur Bhola sabzi wale se?	change	calm	book	balance	amount	none	in	no	none
+ur-Latn	cheeni ka rate	Cheeni 160 rupay kilo.	aur pichli dafa kis bhaa li thi company se	change	calm	book	price	rate	last	out	no	none
+ur-Latn	cheeni ka rate	Cheeni 160 rupay kilo.	kitni bachi hai	change	calm	book	stock	quantity	none	none	no	none
+ur-Latn	cheeni ka rate	Cheeni 160 rupay kilo.	chawal?	change	calm	book	price	rate	none	in	no	none
+ur-Latn	aaj ki wasooli	Aaj 18,000 aaye.	kal?	change	calm	book	payment	amount	none	in	no	yesterday
+ur-Latn	aaj ki wasooli	Aaj 18,000 aaye.	hum ne kitne bhare	change	calm	book	payment	amount	none	out	no	today
+ur-Latn	aaj ki wasooli	Aaj 18,000 aaye.	sirf ginti do kitne bande aaye paise dene	change	calm	book	payment	count	none	in	no	today
+ur-Latn	is mahine ki bikri	4 lakh ki bikri hui.	pichle saal is mahine se bara koi mahina?	change	calm	book	sale	compare	none	in	no	last_year
+ur-Latn	is mahine ki bikri	4 lakh ki bikri hui.	sab se acha din kaunsa raha	change	calm	book	sale	which	most	in	no	this_month
+ur-Latn	is mahine ki bikri	4 lakh ki bikri hui.	aur maal kitna aaya is mahine	change	calm	book	purchase	amount	none	out	no	this_month
+ur-Latn	is mahine ki bikri	4 lakh ki bikri hui.	tay kharcha kinna hoya	change	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	is mahine ki bikri	4 lakh ki bikri hui.	season bhar ki batao	change	calm	book	sale	amount	none	in	no	season
+ur-Latn	kis se sab se zyada lene hain	Jameel se 62,000.	aur dene kis ko sab se zyada?	change	calm	book	balance	who	most	out	no	none
+ur-Latn	kis se sab se zyada lene hain	Jameel se 62,000.	us ne akhri dafa kab kuch diya	change	calm	book	payment	date	last	in	no	none
+ur-Latn	kis se sab se zyada lene hain	Jameel se 62,000.	dooje number te kaun	change	calm	book	balance	who	most	in	no	none
+ur-Latn	khatam hone wala maal	Zinc aur DAP kam hain.	bilkul hi khatam kya hai	change	calm	book	stock	which	none	none	yes	none
+ur-Latn	khatam hone wala maal	Zinc aur DAP kam hain.	in ka order diya hua hai ya nahi	change	calm	book	order	yesno	none	none	no	none
+ur-Latn	expire wala maal	Is mahine 2 batch.	pichle hafte jo guzar gaye	change	angry	book	expiry	which	none	none	no	last_week
+ur-Latn	Imran aaj aaya	Ji, Imran aaj haazir hai.	is mahine kitni chuttiyan ki us ne	change	angry	book	staff	count	none	none	yes	this_month
+ur-Latn	Imran aaj aaya	Ji, Imran aaj haazir hai.	aur tankhah kitni bani	change	calm	book	staff	amount	none	out	no	none
+ur-Latn	kitne cheque diye hue hain	Aap ke 2 cheque baqi hain.	jo mile hue hain woh bhi	change	calm	book	cheque	count	none	in	no	none
+ur-Latn	is hafte ke waday	Is hafte 5 wade hain.	aaj wale sirf	change	hurry	book	promise	who	none	in	no	today
+ur-Latn	is hafte ke waday	Is hafte 5 wade hain.	agle hafte ke	change	calm	book	promise	who	none	in	no	other
+ur-Latn	Ghafoor ki qist	Ghafoor ki 3 qisten baqi.	raqam kitni banti hai baqi	change	calm	book	instalment	amount	none	in	no	none
+ur-Latn	wapsi wala maal	Is hafte 2 cheezein wapas aayin.	is saal ka total paison mein	change	calm	book	return	amount	none	none	no	this_year
+ur-Latn	kiraya kitna gaya	15,000 kiraya diya.	bijli ka batao ab, har dafa kiraya mat sunao	change	angry	book	expense	amount	none	out	no	none
+ur-Latn	Nadeem ka bill	Nadeem ka aakhri bill 3,200 ka tha.	us se pehle wala nahi, sab se pehla bill kab ka	change	calm	book	sale	date	first	in	no	none
+ur-Latn	Nadeem ka bill	Nadeem ka aakhri bill 3,200 ka tha.	us ke kul kitne bill hain yaar jaldi	change	hurry	book	sale	count	none	in	no	none
+ur-Latn	kis supplier ko dena hai	Ravi Agency aur Noor Traders ko.	Ravi wale se kya kya aaya tha	change	calm	book	purchase	which	none	out	no	none
+ur-Latn	kis supplier ko dena hai	Ravi Agency aur Noor Traders ko.	aur maal ka bill kab aaya tha aakhri	change	calm	book	purchase	date	last	out	no	none
+ur-Latn	naye gahak	13 naye bane.	purane jo gayab hain unko ginwa do	change	calm	book	customer	count	none	none	yes	none
+ur-Latn	galle mein kitne	17,800.	subah se kitna nikala kharche mein	change	calm	book	expense	amount	none	out	no	today
+ur-Latn	galle mein kitne	17,800.	kal raat band karte waqt kam tha ya ziada	change	calm	book	cash	yesno	none	none	no	yesterday
+ur-Latn	scheme ka kya haal	Target 70 fisad hua.	inaam kitna milega pura ho to	change	calm	book	scheme	amount	none	none	no	none
+ur-Latn	aaj ka munafa	Aaj 6,200 bacha.	kal se zyada hai ya kam	change	calm	book	profit	compare	none	none	no	today
+ur-Latn	is mahine ka munafa	41,000 bacha.	kis cheez se sab se zyada bacha	change	calm	book	profit	which	most	none	no	this_month
+ur-Latn	Yaqoob ka udhaar	Yaqoob se 9,900 lene hain.	us ko kis rate pe dia tha ghee	change	calm	book	price	rate	last	in	no	none
+ur-Latn	Aslam ka baqaya	Aslam naam ke do hain, Butt aur Arain.	arain wala oye	pick	angry	book	balance	amount	none	in	no	none
+ur-Latn	kis ka bill	Munir ka aakhri ya pehla bill?	pehlay wala	pick	calm	book	sale	date	first	in	no	none
+ur-Latn	kis ka bill	Munir ka aakhri ya pehla bill?	taza wala	pick	calm	book	sale	date	last	in	no	none
+ur-Latn	stock ya rate	Zinc ka stock ya rate?	dono nahi, order ka puchna hai, doosra nahi pehla bhi nahi	new	angry	book	order	yesno	none	none	no	none
+ur-Latn	Saif	Saif ka udhaar ya us ki wapsi?	jo maal us ne lotaya	pick	calm	book	return	list	none	none	no	none
+ur-Latn	hisaab do	Is hafte ka ya pichle hafte ka?	pichla	pick	calm	book	sale	amount	none	in	no	last_week
+ur-Latn	bachat	Sirf aaj ki ya poore saal ki?	poora saal	pick	calm	book	profit	amount	none	none	no	this_year
+ur-Latn	Kaleem ka	Lene wale ya dene wale paise?	mujhe usay dene hain wo	pick	calm	book	balance	amount	none	out	no	none
+ur-Latn	khareed	Raqam ya boriyan?	bori	pick	calm	book	purchase	quantity	none	out	no	none
+ur-Latn	paise	Jo aaye ya jo diye?	jo ditte	pick	calm	book	payment	amount	none	out	no	none
+ur-Latn	paise	Jo aaye ya jo diye?	aaye aaye, pehla hi	pick	angry	book	payment	amount	none	in	no	none
+ur-Latn	haazri	Sab ki ya sirf jo nahi aaye?	gair hazir walay	pick	calm	book	staff	who	none	none	yes	none
+ur-Latn	Bashir	Khata, reminder bhejna, ya number?	message wala	pick	calm	do	none	none	none	none	no	none
+ur-Latn	udhaar	Total raqam ya logon ke naam?	naam sunao	pick	calm	book	balance	list	none	in	no	none
+ur-Latn	Rehmat sahab ka wada bataun?	Rehmat sahab ka wada dekhna hai?	ji bilkul wahi	yes	calm	book	promise	date	none	in	no	none
+ur-Latn	bijli	Is mahine ka bijli kharcha bataun?	aho dass	yes	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	cheez wapis	Wapas aaye maal ki list dikhaun?	haan haan wohi to keh raha hun kab se	yes	angry	book	return	list	none	none	no	none
+ur-Latn	Saleem ko 2000	Saleem ko diye hue 2000 udhaar likh dun?	han likho na	yes	angry	do	none	none	none	out	no	none
+ur-Latn	purana udhaar	60 din se ruke baqaye dikhaun?	ji zaroor	yes	calm	book	balance	list	none	in	no	none
+ur-Latn	bohat der ho gayi	Dukaan band karne se pehle day close ka tareeqa bataun?	haan wohi	yes	calm	help	none	none	none	none	no	none
+ur-Latn	kal ki sale	Kal ki bikri 54,000 thi.	Waseem ne 700 jama karaye hain chadha do	new	hurry	do	none	none	none	in	no	none
+ur-Latn	kal ki sale	Kal ki bikri 54,000 thi.	petrol ka bhaa kya ho gaya sarkari	new	calm	outside	none	none	none	none	no	none
+ur-Latn	khata dikhao Rana	Rana se 4,000 lene hain.	zinc khatam to nahi ho raha	new	calm	book	stock	yesno	none	none	no	none
+ur-Latn	sale report	Mahine ki report ye rahi.	ye cheque bounce hota kya hai	new	calm	term	none	none	none	none	no	none
+ur-Latn	sale report	Mahine ki report ye rahi.	Noor Traders ko kitna baqi hai hamara dena	new	calm	book	balance	amount	none	out	no	none
+ur-Latn	udhaar	Total 3,75,000 lene hain.	aaj kis kis ki qist due hai	new	calm	book	instalment	who	none	in	no	today
+ur-Latn	stock	132 items hain.	company ka inaam kab milega, target kitna reh gaya	new	calm	book	scheme	amount	none	none	no	none
+ur-Latn	weather	Ye main nahi bata sakta.	to chalo bill banao Akbar ka 2 bori atta	new	angry	do	none	none	none	none	no	none
+ur-Latn	Aslam ka baqaya	12,500.	ye kis tarah jura, entry dikhao sari	more	angry	book	balance	amount	none	in	no	none
+ur-Latn	Jamshed ko kitne ka maal diya	Jamshed ne 8,000 diye.	us ne nahi diye, mene maal diya, wo puch raha hun	no_but	angry	book	sale	amount	none	in	no	none
+ur-Latn	hamari taraf kis company ka paisa rehta	Gahak Sabir se 3,000 lene hain.	company bola hai, gahak nahi	no_but	angry	book	balance	who	none	out	no	none
+ur-Latn	is hafte kitna udhaar diya	Is hafte 51,000 wasool hue.	wasool chhoro, udhaar kitna gaya	no_but	angry	book	sale	amount	none	in	no	this_week
+ur-Latn	ghar ke liye kitne nikale is mahine	Is mahine dukaan kharcha 31,000.	dukaan da nai, ghar wala	no_but	calm	book	expense	amount	none	out	no	this_month
+ur-Latn	aaj kitne grahak ko maal diya	Aaj 22,000 ki bikri.	rupay nahi, banday ginti	no_but	calm	book	sale	count	none	in	no	today
+ur-Latn	pichla bill Arshad ka	Arshad ka baqaya 1,200 hai.	bill dikhao, baqaya nahi	no_but	angry	book	sale	list	last	in	no	none
+ur-Latn	Arshad se aakhri wasooli	Arshad ka aakhri bill 12 Dec.	bill nahi paisay!	no_but	angry	book	payment	date	last	in	no	none
+ur-Latn	sab se sasta urea kis company ne diya	Sab se zyada urea Ravi se aaya.	zyada nahi, sasta	no_but	calm	book	price	who	least	out	no	none
+ur-Latn	sab se mehnga kharcha	Sab se bara gahak Nazir.	kharcha yaar kharcha, gahak nahi	no_but	angry	book	expense	which	most	out	no	none
+ur-Latn	kis din sab se zyada sale hui	Sab se zyada cheeni biki.	cheez nahi din, kaunsa din	no_but	angry	book	sale	which	most	in	no	none
+ur-Latn	Mehboob ne cheque diya tha	Mehboob ko aap ne cheque diya tha.	ulta bol rahe ho, us ne diya tha	no_but	angry	book	cheque	list	none	in	no	none
+ur-Latn	is mahine kin ki qist aani hai	Is mahine 3 qist aap ne bharni hain.	meri nahi, gahkon wali	no_but	calm	book	instalment	who	none	in	no	this_month
+ur-Latn	aaj bank mein kitna jama hona cheque se	Galle mein 17,800.	naqad nahi, aaj ke cheque	no_but	calm	book	cheque	amount	none	in	no	today
+ur-Latn	zinc kitne ka bech rahe	Zinc 5 packet pare hain.	ginti nahi poochi, bhaa	no_but	angry	book	price	rate	none	in	no	none
+ur-Latn	aaj kitne packet zinc bika	Zinc ka rate 220 hai.	rate nahi, kitne bikay	no_but	calm	book	sale	quantity	none	in	no	today
+ur-Latn	kis kis ki haazri nahi lagi	Aaj 4 bande aaye.	jo nahi aaye unka naam	no_but	calm	book	staff	who	none	none	yes	none
+ur-Latn	Tariq ka page	Kya Tariq ko reminder bhejun?	bhejo mat, bas page kholo	no_but	angry	book	balance	amount	none	none	no	none
+ur-Latn	sale ka bill banao	Sale report dikhaun?	report nahi, naya bill banana hai	no_but	calm	do	none	none	none	none	no	none
+ur-Latn	dukaan ka card	Aap price list banana chahte hain?	nahi, visiting card	no_but	calm	help	none	none	none	none	no	none
+ur-Latn	kya ye data koi dekhta	Kya aap app lock lagana chahte hain?	lock nahi, tum log dekhte ho mera hisaab ya nahi	no_but	calm	help	none	none	none	none	no	none
+ur-Latn	gross profit	Is mahine gross 58,000 raha.	figure nahi chahiye, ye lafz samjhao	no_but	calm	term	none	none	none	none	no	none
+ur-Latn	rate pucha	Urea ka rate 4,500.	dollar ka rate bola tha main ne	no_but	angry	outside	none	none	none	none	no	none
+ur-Latn	Khalid ka bill	12,000 baqaya hai.	kar kya rahe ho, bill bola	no_but	angry	book	sale	list	none	in	no	none
+ur-Latn	kitna stock aaya is hafte	Is hafte 90 bori gayi.	aaya bola, gaya nahi	no_but	angry	book	purchase	quantity	none	out	no	this_week
+ur-Latn	aaj ki sale	22,000 ki bikri.	aur naqad kitni thi us mein se wasooli	change	calm	book	payment	amount	none	in	no	today
+ur-Latn	aaj ki sale	22,000 ki bikri.	pooray hafte ki	change	calm	book	sale	amount	none	in	no	this_week
+ur-Latn	aaj ki sale	22,000 ki bikri.	kitne bande aaye	change	calm	book	sale	count	none	in	no	today
+ur-Latn	aaj ki sale	22,000 ki bikri.	kya kya bika	change	calm	book	sale	which	none	in	no	today
+ur-Latn	Aslam ka baqaya	12,500 lene hain.	kab se latka hai	change	angry	book	balance	date	none	in	no	none
+ur-Latn	Aslam ka baqaya	12,500 lene hain.	wada kab ka tha us ka	change	calm	book	promise	date	none	in	no	none
+ur-Latn	company ko kitna dena	1,75,000.	kis company ko sab se zyada	change	calm	book	balance	who	most	out	no	none
+ur-Latn	company ko kitna dena	1,75,000.	is mahine kitna de chuke	change	calm	book	payment	amount	none	out	no	this_month
+ur-Latn	kharcha is mahine	31,000.	pichle mahine se zyada hai?	change	calm	book	expense	compare	none	out	no	this_month
+ur-Latn	kharcha is mahine	31,000.	aaj ka dass bas	change	hurry	book	expense	amount	none	out	no	today
+ur-Latn	ghee kitna para	12 dabbay.	ghee ki expiry kab hai	change	calm	book	expiry	date	none	none	no	none
+ur-Latn	ghee kitna para	12 dabbay.	kis company se aata hai	change	calm	book	purchase	who	none	out	no	none
+ur-Latn	qist wale kitne	8 log qist pe hain.	un mein se late kaun	change	calm	book	instalment	who	none	in	yes	none
+ur-Latn	order diya tha Ravi ko	Ji, 2 Dec ko 20 bori.	Noor Traders wala order?	change	calm	book	order	list	none	none	no	none
+ur-Latn	aaj kis ne paise diye	Rana aur Sabir ne.	aur kis ko hum ne diye	change	calm	book	payment	who	none	out	no	today
+ur-Latn	sab se bara gahak	Haji Nazir.	sab se bara supplier?	change	calm	book	purchase	who	most	out	no	none
+ur-Latn	kis ne kab se nahi liya maal	Munir 60 din se nahi aaya.	un sab ke naam ek sath do	change	calm	book	customer	list	none	none	yes	none

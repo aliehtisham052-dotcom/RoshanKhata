@@ -1,0 +1,150 @@
+fa	مهدی چقدر بدهکاره	مهدی ۲ میلیون و ۳۰۰ بدهکاره.	نه، آخرین بار کی پول داد رو می‌گم	no_but	calm	book	payment	date	last	in	no	none
+fa	امروز چقدر فروختم	فروش امروز ۸ میلیونه.	پولشو نمی‌گم، چند تا نوشابه رفت	no_but	calm	book	sale	quantity	none	in	no	today
+fa	کی از همه بیشتر بدهکاره	خانم نوری، ۱۵ میلیون.	برعکس، من به کی بیشتر بدهکارم	no_but	calm	book	balance	who	most	out	no	none
+fa	حساب کاله	رضا کاله ۴۰۰ بدهکاره.	بابا رضا نه، شرکت کاله، چقدر طلب داره ازم	no_but	angry	book	balance	amount	none	out	no	none
+fa	این شربت کی تاریخش می‌گذره	منظورت اینه چند تا شربت مونده؟	نه، تاریخ انقضاشو می‌خوام	no_but	calm	book	expiry	date	none	none	no	none
+fa	قند چقدر مونده	۷ کیسه قند داری.	اینو نمی‌گم، کیسه‌ای چند برام دراومده	no_but	calm	book	price	rate	none	out	no	none
+fa	فروش این هفته	این هفته ۳۵ میلیون فروختی.	هفته پیشو گفتم نه این هفته	no_but	angry	book	sale	amount	none	in	no	last_week
+fa	اجاره این ماه	اجاره این ماه ۱۲ میلیونه.	کی گفت فقط اجاره! کل خرج مغازه	no_but	angry	book	expense	amount	none	out	no	this_month
+fa	چکای حاج صادق	دو تا چک ازش گرفتی.	اَی بابا اینا نه! اونایی که من بهش دادم	no_but	angry	book	cheque	list	none	out	no	none
+fa	بار میهن رسید؟	منظورت بدهی‌ت به میهنه؟	ای بابا! می‌گم جنسی که سفارش دادم اومد یا نه	no_but	angry	book	order	yesno	none	none	no	none
+fa	حسین چند بار دیر اومده	حسین ۳ میلیون مساعده گرفته.	دیر اومدن چیه، می‌گم این ماه چند روز اصلاً نیومده، حواست کجاست	no_but	angry	book	staff	count	none	none	yes	this_month
+fa	دیروز کی پول داد	دیروز سعید و مریم پول دادن.	نه اونایی که قول دادن و ندادن	no_but	calm	book	promise	who	none	in	yes	none
+fa	سود امروز	فروش امروز ۶ میلیونه.	سود گفتم، فروش نه	no_but	angry	book	profit	amount	none	none	no	today
+fa	حساب آقای احمدی	شماره آقای احمدی رو می‌خوای؟	نه حسابشو، چقدر مونده	no_but	calm	book	balance	amount	none	in	no	none
+fa	پنکه چنده	فروش پنکه ۳ میلیونه.	چرا پرت می‌گی، برای خودم چند تموم شده	no_but	angry	book	price	rate	none	out	no	none
+fa	تو دخل چقدره	باید ۴ میلیون تو دخل باشه.	دیروز کم اومده بود یا نه، اینو می‌پرسم	no_but	calm	book	cash	yesno	none	none	no	yesterday
+fa	چی بیشتر می‌ره	فروش این ماه ۲۰۰ میلیونه.	جمعو نمی‌خوام، کدوم جنس بیشتر رفته	no_but	angry	book	sale	which	most	in	no	this_month
+fa	چند تا مشتری دارم	۱۵۰ تا مشتری داری.	اَه، کلشو نخواستم، تازه‌واردای ماه پیش	no_but	angry	book	customer	count	none	none	no	last_month
+fa	قسطای خانم رحیمی	۲ تا از ۵ قسط پرداخت شده.	نه کدوم قسطو نداده	no_but	calm	book	instalment	which	none	in	yes	none
+fa	مرجوعی‌ها	مشتریا ۸۰۰ هزار جنس پس آوردن.	اونا نه، اونی که من به پخش برگردوندم	no_but	calm	book	return	list	none	out	no	none
+fa	هدف شرکت گلرنگ	به گلرنگ ۹ میلیون بدهکاری.	بدهی رو نگفتم که، طرح جایزه‌ش، کجای کارم	no_but	calm	book	scheme	amount	none	none	no	none
+fa	چی داره ته می‌کشه	جنسای منقضی رو می‌خوای؟	نه نه، اونایی که دارن تموم می‌شن	no_but	calm	book	stock	which	least	none	no	none
+fa	حقوق ندا	ندا ۲۴ روز اومده.	روزاشو می‌خوام چیکار!! چقدر از حقوقش مونده	no_but	angry	book	staff	amount	none	out	no	none
+fa	چقدر بدهکارم	به فروشنده‌ها ۶۷ میلیون بدهکاری.	بابا طلبامو می‌گم، مردم به من	no_but	angry	book	balance	amount	none	in	no	none
+fa	چک اکبری پاس شد؟	مانده اکبری ۵ میلیونه.	مانده‌شو چیکار دارم، چکش چی شد	no_but	angry	book	cheque	yesno	none	in	no	none
+fa	آخرین خریدم از زمزم	۱۲ آذر ازشون خریدی.	منظورم اینه رب رو از کی می‌گیرم	no_but	calm	book	purchase	who	none	out	no	none
+fa	خرج امروز	خرج امروز ۵۰۰ هزاره.	فقط بنزین موتور، کل این ماه	no_but	calm	book	expense	amount	none	out	no	this_month
+fa	زهرا خانم چی برده	مانده زهرا خانم ۱ میلیونه.	حسابشو نه، دفعه آخر چی برد	no_but	calm	book	sale	list	last	in	no	none
+fa	روغن چنده	روغن فروشش ۴۵۰ تومنه.	شرکت چند بهم می‌ده رو می‌گم، گوش کن	no_but	angry	book	price	rate	none	out	no	none
+fa	این ماه کیا پول دادن	فرهاد و میلاد دادن.	کیا ندادن! ندادن!	no_but	angry	book	payment	who	none	in	yes	this_month
+fa	کاظم	مانده کاظم رو می‌خوای؟	نه شماره‌شو بده زنگ بزنم	no_but	calm	book	customer	list	none	none	no	none
+fa	خریدای آذر	خرید آذر ۳۰۰ میلیون بوده.	چند دفعه بار آوردن رو می‌گم	no_but	calm	book	purchase	count	none	out	no	other
+fa	موجودیم چقدر می‌ارزه	حدود ۵۴۰ میلیون.	قیمتشو نمی‌خوام، چند کارتن شیر دارم	no_but	calm	book	stock	quantity	none	none	no	none
+fa	پیمان پول داد؟	جمعه ۲ میلیون داد.	بقیه‌شو گفت کی میاره	no_but	calm	book	promise	date	none	in	no	none
+fa	اطلاعاتم اینجا امنه؟	دفترت رو گوشی خودته.	می‌خوام بدونم چجوری ازش نسخه پشتیبان بگیرم	no_but	calm	help	none	none	none	none	no	none
+fa	سود صابون	۴۰ تا صابون مونده.	تعداد ولش کن، بگو حاشیه سود اصلاً چیه	no_but	calm	term	none	none	none	none	no	none
+fa	حساب شیرین	شیرین ۱ میلیون و ۱۵۰ بدهکاره.	نه، می‌خوام اسمشو از برنامه پاک کنم	no_but	calm	help	none	none	none	none	no	none
+fa	گزارش فروش	فروش این ماه ۱۹۰ میلیونه.	عدد نخواستم، صفحه گزارش کجاست	no_but	calm	help	none	none	none	none	no	none
+fa	سود ناخالص من	این ماه ۳۰ میلیونه.	نه، اصلاً سود ناخالص یعنی چی	no_but	calm	term	none	none	none	none	no	none
+fa	کمک می‌کنی؟	می‌تونی حساب هر مشتری رو بپرسی.	نه بابا، فقط خواستم سلام کنم	no_but	calm	talk	none	none	none	none	no	none
+fa	لیست انقضا	۳ تا محموله تا دو ماه دیگه منقضی می‌شن.	اَه لیستو نمی‌خوام، تاریخ انقضا رو چجوری وارد کنم	no_but	angry	help	none	none	none	none	no	none
+fa	پرداخت جواد	جواد دوشنبه ۸ میلیون داد.	نه، من به جواد پول دادم، چقدر بود	no_but	calm	book	payment	amount	none	out	no	none
+fa	بیسکوییت	۱۸ کارتن تو انباره.	موجودی نه، از صبح چقدر فروش رفته	no_but	hurry	book	sale	quantity	none	in	no	today
+fa	فروش ماه	این ماه ۲۴۰ میلیون.	با ماه قبلش مقایسه کن، اینو خواستم	no_but	calm	book	sale	compare	none	in	no	this_month
+fa	ناصر چقدر بدهکاره	۷ میلیون.	بهرام چی؟	change	calm	book	balance	amount	none	in	no	none
+fa	فروش امروز	امروز ۲ میلیون و ۱۵۰.	دیروز چطور	change	calm	book	sale	amount	none	in	no	yesterday
+fa	بزرگترین بدهکارم کیه	آقای قاسمی، ۳۰ میلیون.	کمترینش؟	change	calm	book	balance	who	least	in	no	none
+fa	پول برق این ماه	۳ میلیون و ۸۰۰.	کرایه حمل چقدر شد	change	calm	book	expense	amount	none	out	no	this_month
+fa	چند کیسه سیمان مونده	۲۲ تا.	گچ چی	change	calm	book	stock	quantity	none	none	no	none
+fa	رب چنده	۱۲۰ هزار می‌فروشی.	خریدش چنده	change	calm	book	price	rate	none	out	no	none
+fa	امسال به پاک چقدر دادم	۶۰ میلیون.	پارسال چی	change	calm	book	payment	amount	none	out	no	last_year
+fa	چکای وصول‌نشده مشتریا	دو تا: علیرضا و مینا.	اونایی که خودم کشیدم چی	change	calm	book	cheque	list	none	out	yes	none
+fa	لیلا این هفته چند بار اومد	۳ بار خرید کرده.	چقدر خرید کلاً	change	calm	book	sale	amount	none	in	no	this_week
+fa	چقدر به آردسازی بدهکارم	۸۵ میلیون.	آخرین بار کی بهشون دادیم	change	calm	book	payment	date	last	out	no	none
+fa	کدوم جنس بیشتر سود داد	برنج.	کمترین؟	change	calm	book	profit	which	least	none	no	none
+fa	امروز کی نیومده	کیوان امروز غایبه.	این ماه چند روز نیومده	change	calm	book	staff	count	none	none	yes	this_month
+fa	خرید ماه پیش از دلستر	۴۸ میلیون خریدی.	چند تا باکس بود	change	calm	book	purchase	quantity	none	out	no	last_month
+fa	این ماه چی تاریخش تموم می‌شه	ماست و دو سری آبمیوه.	ماه بعد چی	change	calm	book	expiry	which	none	none	no	other
+fa	سود امسال	تا حالا ۴۱۰ میلیون.	نسبت به پارسال چطوره	change	calm	book	profit	compare	none	none	no	this_year
+fa	یاسر قسطشو داد؟	بله، قسط این ماه رو داده.	اونایی که در رفتن و ندادن کیان	change	angry	book	instalment	who	none	in	yes	this_month
+fa	سمیرا چی پس آورد	یه کتری.	قیمتش چقدر بود	change	calm	book	return	amount	none	none	no	none
+fa	دیشب دخل چند بسته شد	۱۱ میلیون و ۲۰۰.	امروز صبح با چقدر باز کردیم	change	hurry	book	cash	amount	none	none	no	today
+fa	فروش اسفند به آقای مرادی	اسفند ۹ میلیون جنس برده.	از اول سال چقدر	change	calm	book	sale	amount	none	in	no	this_year
+fa	امروز کی قول پول داده	احسان قول ۵ میلیون داده.	هفته دیگه کیا	change	calm	book	promise	who	none	in	no	other
+fa	داود چقدر مساعده گرفته	۶ میلیون.	پس چقدر از حقوقش مونده	change	calm	book	staff	amount	none	out	no	none
+fa	تو سفارش روغن چیه	۲۰ کارتن روغن.	کی می‌رسه	change	calm	book	order	date	none	none	no	none
+fa	امروز کی شیر برد	رویا و جعفر.	رو هم چند تا پاکت شد	change	calm	book	sale	quantity	none	in	no	today
+fa	حساب نسرین	۲ میلیون و ۴۰۰ بدهکاره.	شماره تلفنش	change	hurry	book	customer	list	none	none	no	none
+fa	آرد الان چنده	کیسه‌ای ۱ میلیون و ۸۰۰.	گرون‌تر شده یا نه	change	calm	book	price	compare	none	in	no	none
+fa	این هفته چقدر طلب وصول کردم	۱۷ میلیون.	به فروشنده‌ها چقدر دادم	change	calm	book	payment	amount	none	out	no	this_week
+fa	طرح فامیلا چنده هدفش	صد کارتن.	چند تاشو زدم	change	calm	book	scheme	quantity	none	none	no	none
+fa	قدیمی‌ترین طلبم	آقای باقری، ۸ ماهه.	مبلغش؟	change	calm	book	balance	amount	first	in	no	none
+fa	موجودی وایتکس	۳ تا مونده.	دیگه چیا دارن تموم می‌شن	change	calm	book	stock	which	least	none	no	none
+fa	چک فلاحی پاس شده؟	هنوز نه.	تاریخش کیه	change	calm	book	cheque	date	none	in	no	none
+fa	فروش این ماه	۱۷۵ میلیون.	فقط امروزو بگو	change	calm	book	sale	amount	none	in	no	today
+fa	فریبا چقدر بدهکاره	۹۰۰ هزار.	از کی این جنسو برده و پولشو نداده	change	angry	book	sale	date	none	in	no	none
+fa	امیر امروز پول داد؟	نه، امروز چیزی نداده.	پس آخرین بار کی بود، ما رو مسخره کرده	change	angry	book	payment	date	last	in	no	none
+fa	به پخش مهر چقدر بدهکارم	۳۱ میلیون.	اونام جنس بردن نامردا، من چقدر طلب دارم؟ کلاه سرم نره	change	angry	book	balance	amount	none	in	no	none
+fa	دیروز چقدر خرج شد	۱ میلیون و ۷۰۰.	خرج چی آخه!	change	angry	book	expense	which	none	out	no	yesterday
+fa	برنج رو از کی می‌خرم	بیشتر از برنج‌فروشی گیلان.	به چه قیمتی	change	calm	book	price	rate	none	out	no	none
+fa	چک برگشتی دارم؟	چک کرمی برگشت خورده.	امسال چند تا برگشت خورده، بدبخت شدم	change	angry	book	cheque	count	none	in	no	this_year
+fa	پرفروش‌ترین هفته پیش	نون.	کم‌فروش‌ترینش	change	calm	book	sale	which	least	in	no	last_week
+fa	بدهی وحید	۱۲ میلیون.	مال پریسا	change	hurry	book	balance	amount	none	in	no	none
+fa	خرج این فصل مغازه	۱۴۰ میلیون.	اجاره‌ش چقدر بوده	change	calm	book	expense	amount	none	out	no	season
+fa	منظورت بدهی ابراهیمه یا آخرین پرداختش؟	مانده یا آخرین واریز؟	دومی	pick	calm	book	payment	date	last	in	no	none
+fa	شکر	قیمت فروش یا موجودی؟	موجودیش	pick	calm	book	stock	quantity	none	none	no	none
+fa	منصوری	حسابش یا شماره‌ش؟	شماره	pick	calm	book	customer	list	none	none	no	none
+fa	پول امروز	فروش امروز یا پول تو دخل؟	دخل	pick	calm	book	cash	amount	none	none	no	today
+fa	دوغ	چند می‌فروشی یا چند می‌خری؟	اونی که می‌خرم	pick	calm	book	price	rate	none	out	no	none
+fa	پرداختا	دریافتی از مشتریا یا پرداختی به فروشنده‌ها؟	آخری	pick	calm	book	payment	amount	none	out	no	none
+fa	عباس	مانده‌ش یا جنسایی که برده؟	همون اولی زود	pick	hurry	book	balance	amount	none	in	no	none
+fa	چکا	چکای دریافتی یا صادرشده؟	دریافتی‌ها	pick	calm	book	cheque	list	none	in	no	none
+fa	مشکل شیر	شیرایی که تاریخشون نزدیکه، یا دارن تموم می‌شن؟	همون تاریخی‌ه	pick	calm	book	expiry	date	none	none	no	none
+fa	کریم	حضور کریم شاگرد، یا حساب کریم مشتری؟	شاگردمو می‌گم	pick	calm	book	staff	count	none	none	no	none
+fa	پولای مونده	طلبت از مردم یا بدهی خودت؟	بدهی خودم	pick	calm	book	balance	amount	none	out	no	none
+fa	ماه پیش	فروشش، خریدش، یا سودش؟	وسطی	pick	calm	book	purchase	amount	none	out	no	last_month
+fa	این هفته	فروش یا خرج؟	خرج	pick	calm	book	expense	amount	none	out	no	this_week
+fa	نون	نونی که امروز رفت یا موجودی؟	هیچکدوم، دیروز چقدر فروش رفت	no_but	calm	book	sale	quantity	none	in	no	yesterday
+fa	کامران	بدهیش یا تاریخ قولش؟	قولش	pick	calm	book	promise	date	none	in	no	none
+fa	بهترین مشتری	از نظر مبلغ یا دفعات؟	دفعات	pick	calm	book	sale	who	most	in	no	none
+fa	دامداران	سفارشی که دادی یا بدهی‌ت بهشون؟	بدهیه	pick	calm	book	balance	amount	none	out	no	none
+fa	کارت شارژ	موجودیش یا فروشنده‌ش؟	از کی می‌گیرم	pick	calm	book	purchase	who	none	out	no	none
+fa	پول سلیمی	مانده‌ش یا آخرین پرداختش؟	نه اون نه این... همون اولی، مانده	pick	calm	book	balance	amount	none	in	no	none
+fa	جنس برگشتی	از مشتری یا به فروشنده؟	مال مشتریا	pick	calm	book	return	list	none	in	no	none
+fa	قسطا	کیا سررسید دارن یا کیا عقب افتادن؟	عقب‌افتاده‌ها	pick	calm	book	instalment	who	none	in	yes	none
+fa	گاز	قیمت کپسول یا قبض گاز مغازه؟	دومی، قبض	pick	calm	book	expense	amount	none	out	no	none
+fa	آبان	فروش آبان یا سود آبان؟	سودش	pick	calm	book	profit	amount	none	none	no	other
+fa	قضیه سهرابی چیه	می‌خوای بدونی سهرابی چقدر بدهکاره؟	آره آره	yes	calm	book	balance	amount	none	in	no	none
+fa	برنجه	یعنی چند کیسه برنج مونده؟	دقیقاً	yes	calm	book	stock	quantity	none	none	no	none
+fa	خاله اکرم	منظورت آخرین پرداختشه؟	هوم همون	yes	calm	book	payment	date	last	in	no	none
+fa	اون داروها	داروهایی که تا دو ماه دیگه منقضی می‌شن رو نشون بدم؟	آره بی‌زحمت	yes	calm	book	expiry	list	none	none	no	none
+fa	چطور بودیم	سود امروزو می‌گی؟	بله امروز	yes	calm	book	profit	amount	none	none	no	today
+fa	پول پسره	یعنی چقدر از حقوق پویا مونده؟	درسته	yes	calm	book	staff	amount	none	out	no	none
+fa	کارتنای تن ماهی	همون سفارشی که نرسیده؟	خودشه	yes	calm	book	order	which	none	none	yes	none
+fa	موتور برق	بنزین موتور این ماه ۷ میلیون شده. ماه قبلم بگم؟	بگو ببینم	yes	calm	book	expense	amount	none	out	no	last_month
+fa	خانم کاظمی	۴ میلیون بدهکاره. بگم چیا برده؟	آره نشون بده	yes	calm	book	sale	list	none	in	no	none
+fa	سطل آبی	قیمت فروششو می‌خوای؟	ها	yes	calm	book	price	rate	none	in	no	none
+fa	بدقولا	اونایی که از تاریخ قولشون گذشته؟	آره همونا	yes	calm	book	promise	who	none	in	yes	none
+fa	پولم دست مردمه	جمع طلبت از مشتریا؟	همین، جمعش	yes	calm	book	balance	amount	none	in	no	none
+fa	زینب چقدر بدهکاره	۶ میلیون.	خب سه تا بدهکار بزرگمو ردیف کن	new	calm	book	balance	list	most	in	no	none
+fa	موجودی نمک	۴۰ بسته.	راستی حقوق راننده رو دادیم؟	new	calm	book	staff	yesno	none	out	no	none
+fa	فروش امروز	۲۷ میلیون.	چیزی هست که این هفته تاریخش بگذره؟	new	calm	book	expiry	list	none	none	no	this_week
+fa	اجاره رو دادم؟	اول ماه دادی.	چند تا چک هنوز وصول نکردم	new	calm	book	cheque	count	none	in	yes	none
+fa	حساب اوستا رحیم	۳ میلیون.	کپسول کوچیکو چند می‌دیم	new	calm	book	price	rate	none	in	no	none
+fa	سود ماه پیش	۹۶ میلیون.	کی قول داده فردا پول بیاره	new	calm	book	promise	who	none	in	no	other
+fa	سارا پول داد؟	امروز ۱ میلیون داد.	تا جایزه طرح تاید چقدر مونده	new	calm	book	scheme	amount	none	none	no	none
+fa	ارزش انبار	حدود ۳۰۰ میلیون.	دیروز چیا خریدم	new	calm	book	purchase	list	none	out	no	yesterday
+fa	حساب امین	۸ میلیون و ۸۰۰.	الان باید چقدر تو دخل باشه	new	calm	book	cash	amount	none	none	no	today
+fa	فروش هفته پیش	۱۴۰ میلیون.	امسال چند تا مشتری جدید اومده	new	calm	book	customer	count	none	none	no	this_year
+fa	شماره مادر سینا	تو صفحه‌ش ثبته.	مرسی. ماه پیش چقدر پول نایلون دادم	new	calm	book	expense	amount	none	out	no	last_month
+fa	باتری چنده	۳۵ هزار.	از اول زمستون چیا اصلاً فروش نرفته	new	calm	book	sale	which	none	in	yes	other
+fa	چرا سودم کمه	خرجات این ماه بالا رفته.	یعنی چی، کدوم خرجا	more	calm	book	profit	reason	none	none	no	this_month
+fa	چقدر بدهی دارم	۵۲ میلیون به سه فروشنده.	ریزشو بگو	more	calm	book	balance	amount	none	out	no	none
+fa	دخل درسته؟	۴۵۰ هزار کم داره.	چرا کم؟!	more	angry	book	cash	reason	none	none	no	none
+fa	فروش چطوره	۱۲ درصد کمتر از ماه قبل.	بیشتر توضیح بده	more	calm	book	sale	compare	none	in	no	this_month
+fa	موسی خوش‌حسابه؟	معمولاً دیر می‌ده.	دیر یعنی چقدر، روشن بگو	more	calm	book	payment	reason	none	in	no	none
+fa	چی داره تموم می‌شه	پنج قلم رو به اتمامه.	درباره‌شون بیشتر بگو	more	calm	book	stock	which	least	none	no	none
+fa	حساب قادر	۱۹ میلیون.	چطوری این‌قدر شد	more	calm	book	balance	reason	none	in	no	none
+fa	امروز چقدر فروختم	۱۸ میلیون و ۴۰۰.	دوباره بگو، موتوریا نذاشتن بشنوم	again	calm	book	sale	amount	none	in	no	today
+fa	آرد چنده	کیسه‌ای ۲ میلیون و ۳۰۰.	چی؟	again	calm	book	price	rate	none	in	no	none
+fa	کی بیشتر بدهکاره	آقای عزتی، ۵۵ میلیون.	یه بار دیگه	again	calm	book	balance	who	most	in	no	none
+fa	خرج این ماه	۳۴ میلیون.	تکرار کن، داشتم پول خرد می‌شمردم	again	hurry	book	expense	amount	none	out	no	this_month
+fa	حساب علی	۲ میلیون. ریز حسابو بگم؟	نه	no	calm	talk	none	none	none	none	no	none
+fa	بی‌بی‌گل کی پول داد	منظورت بدهیشه؟	نه اون نه	no	calm	talk	none	none	none	none	no	none
+fa	آب	قبض آبو می‌خوای؟	غلطه	no	angry	talk	none	none	none	none	no	none
+fa	همون قضیه	سفارش روغنو می‌گی؟	نخیر	no	calm	talk	none	none	none	none	no	none
+fa	طارقی	براش یادآوری بفرستم؟	نه نفرست	no	calm	talk	none	none	none	none	no	none
+fa	بدهکارا رو نشون بده	۳۸ نفر بدهکارن، اولیش...	ولش کن بعداً می‌بینم	stop	calm	talk	none	none	none	none	no	none
+fa	دو ماه رو مقایسه کن	این ماه با ماه قبل؟	بیخیال، مشتری منتظره	stop	hurry	talk	none	none	none	none	no	none
+fa	اتو	اتو بخار یا آهن؟	ول کن تو رو خدا، خستم کردی	stop	angry	talk	none	none	none	none	no	none

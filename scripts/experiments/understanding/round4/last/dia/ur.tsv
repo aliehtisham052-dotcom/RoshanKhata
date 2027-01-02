@@ -1,0 +1,150 @@
+ur	اکرم سے کتنے لینے ہیں	کیا آپ اکرم کی آخری ادائیگی پوچھ رہے ہیں؟	نہیں، ٹوٹل بقایا	no_but	calm	book	balance	amount	none	in	no	none
+ur	آج کی بکری کتنی ہوئی	آج نقد وصولی 8,400 ہوئی ہے۔	وصولی نہیں پوچھی، بکری، جو مال گیا	no_but	angry	book	sale	amount	none	in	no	today
+ur	کمپنی والوں کا کتنا دینا ہے	گاہکوں سے آپ کو 2,15,000 لینے ہیں۔	الٹا بتا رہے ہو، جو مجھے دینے ہیں	no_but	angry	book	balance	amount	none	out	no	none
+ur	پچھلے مہینے کا خرچہ بتاؤ	اس مہینے کا خرچ 18,700 ہے۔	نہیں، پچھلے مہینے کا	no_but	calm	book	expense	amount	none	out	no	last_month
+ur	یوریا کا ریٹ کیا لگا رہے ہیں	یوریا کی 42 بوریاں سٹاک میں ہیں۔	بوریاں نہیں گننی، بھاؤ	no_but	calm	book	price	rate	none	in	no	none
+ur	ڈی اے پی ہمیں کتنے کی پڑتی ہے	ڈی اے پی 13,200 میں بیچی جاتی ہے۔	بیچنے والا نہیں، خرید والا	no_but	calm	book	price	rate	none	out	no	none
+ur	بشیر نے آخری بار پیسے کب دیے	بشیر کا بقایا 7,600 ہے۔	غلط	no_but	angry	book	payment	date	last	in	no	none
+ur	کون سی دوائی ختم ہونے والی ہے	یہ تین دوائیں اگلے مہینے ایکسپائر ہوں گی۔	تاریخ والی بات نہیں، ختم مطلب مقدار تھوڑی رہ گئی	no_but	calm	book	stock	which	least	none	no	none
+ur	اس ہفتے کتنے بل کٹے	اس ہفتے کی بکری 96,000 ہے۔	رقم نہیں، بلوں کی گنتی	no_but	calm	book	sale	count	none	in	no	this_week
+ur	نواز کا چیک کلیئر ہوا؟	آپ کا دیا ہوا چیک 12 تاریخ کو کٹ چکا ہے۔	میرا دیا ہوا نہیں، وہ جو اس نے مجھے دیا تھا	no_but	calm	book	cheque	yesno	none	in	no	none
+ur	کمپنی کو آخری ادائیگی کب کی تھی	آخری وصولی 28 دسمبر کو اسلم سے ہوئی۔	نہیں نہیں، جو ہم نے دی	no_but	angry	book	payment	date	last	out	no	none
+ur	سیف کب پیسے دے گا کہا تھا	سیف کے ذمے 23,000 ہیں۔	وعدہ کس تاریخ کا کیا تھا وہ بتا	no_but	angry	book	promise	date	none	in	no	none
+ur	لڑکے کی تنخواہ کتنی بنتی ہے	ندیم اس مہینے 22 دن حاضر رہا۔	دن نہیں، پیسے	no_but	calm	book	staff	amount	none	out	no	this_month
+ur	آج غلے میں کتنا ہونا چاہیے	آج کا نفع تقریباً 3,100 ہے۔	نفع چھوڑ، دراز کی رقم	no_but	angry	book	cash	amount	none	none	no	today
+ur	قسط کس کی رہتی ہے	اس مہینے 5 قسطیں وصول ہوئیں۔	جو آئیں وہ نہیں، جس نے نہیں دی	no_but	calm	book	instalment	who	none	in	yes	this_month
+ur	سٹاک میں زنک کتنی پڑی ہے	زنک کا ریٹ 650 ہے۔	اف! کتنی پڑی ہے	no_but	angry	book	stock	quantity	none	none	no	none
+ur	سب سے زیادہ ادھار کس پہ ہے	سب سے پرانا ادھار رمضان کا ہے، 14 مہینے سے۔	پرانا نہیں، بڑا	no_but	calm	book	balance	who	most	in	no	none
+ur	اس سال کتنا کمایا	اس سال کی بکری 38 لاکھ ہے۔	بکری نہیں بھائی، بچت	no_but	calm	book	profit	amount	none	none	no	this_year
+ur	کل کس نے پیسے دیے تھے	کل 4 گاہک دکان پہ آئے۔	آنے والے نہیں، دینے والے	no_but	calm	book	payment	who	none	in	no	yesterday
+ur	منظور کا فون نمبر دو	منظور کا بقایا 3,450 ہے۔	نمبر مانگا ہے نمبر	no_but	angry	book	customer	list	none	none	no	none
+ur	کمپنی کی سکیم میں کتنا رہتا ہے ٹارگٹ	اس مہینے کمپنی سے 4 لاکھ کا مال آیا۔	خرید نہیں، انعام والے ہدف میں باقی کتنا	no_but	calm	book	scheme	amount	none	none	no	none
+ur	فاطمہ زرعی سے کیا کیا منگوایا ہوا ہے جو نہیں آیا	فاطمہ زرعی کا آپ پہ 85,000 بقایا ہے۔	حساب نہیں، آرڈر والا مال	no_but	calm	book	order	which	none	none	yes	none
+ur	اس مہینے کتنا مال واپس آیا	اس مہینے 2 لاکھ کا مال خریدا گیا۔	واپسی پوچھی تھی واپسی	no_but	angry	book	return	quantity	none	none	no	this_month
+ur	پرسوں والا بل کس کمپنی کا تھا	آخری بل حمید صاحب کو 5,200 کا بنا تھا۔	گاہک والا نہیں، جو مال ہمارے پاس آیا	no_but	calm	book	purchase	who	none	out	no	other
+ur	آج کل چینی کا ریٹ بازار میں کیا ہے	آپ کی چینی 165 روپے کلو لگی ہے۔	اپنا نہیں، منڈی کا پوچھ رہا ہوں	no_but	calm	outside	none	none	none	none	no	none
+ur	مارجن کتنا ہے میرا	آپ کا اس مہینے کا نفع 41,000 ہے۔	نہیں، یہ لفظ مارجن ہوتا کیا ہے	no_but	calm	term	none	none	none	none	no	none
+ur	بیک اپ کب ہوا تھا	کیا آپ پچھلی ادائیگی کی تاریخ پوچھ رہے ہیں؟	ارے نہیں، حساب محفوظ کرنا کیسے ہے وہ بتاؤ	no_but	angry	help	none	none	none	none	no	none
+ur	قسط کیسے بنتی ہے	اشرف کی اگلی قسط 10 تاریخ کو ہے۔	اشرف کو چھوڑو، نئی قسط باندھنے کا طریقہ سیکھنا ہے	no_but	calm	help	none	none	none	none	no	none
+ur	سارا دن ہو گیا مغز ماری کرتے	کیا آپ آج کا خرچ پوچھ رہے ہیں؟	نہیں یار، تھک گیا ہوں بس	no_but	sad	talk	none	none	none	none	no	none
+ur	جاوید کا کھاتہ	جاوید کے ذمے 9,800 ہیں۔	یہ والا نہیں، جاوید ٹریکٹر والا، اس کا پوچھا تھا	no_but	calm	book	balance	amount	none	in	no	none
+ur	میں نے رفیق کو کتنے دیے تھے	رفیق نے آپ کو 5,000 دیے۔	الٹ! میں نے اس کو دیے	no_but	angry	book	payment	amount	none	out	no	none
+ur	جنوری میں کھاد کتنی بکی	جنوری میں کھاد کی خرید 310 بوری تھی۔	خرید نہیں، گئی کتنی	no_but	calm	book	sale	quantity	none	in	no	other
+ur	سیزن کی وصولی بتا	اس سیزن کا ادھار 6,40,000 دیا گیا۔	دیا ہوا نہیں، جو واپس آیا	no_but	calm	book	payment	amount	none	in	no	season
+ur	کون سا مال پڑا ہی ہے، ہلتا نہیں	سب سے زیادہ بکنے والی چیز گلائفوسیٹ ہے۔	اس کا الٹ بتاؤ، جو بکتا نہیں	no_but	calm	book	sale	which	none	in	yes	none
+ur	بجلی کا بل اس دفعہ کتنا آیا	کل کا آخری بل 1,900 کا تھا۔	دکان کی بتی کا خرچہ پوچھا ہے	no_but	angry	book	expense	amount	none	out	no	this_month
+ur	تاریخ گزرا مال کتنا ہے	سٹاک میں کل 1,240 دانے ہیں۔	سارا نہیں، صرف پرانی تاریخ والا	no_but	calm	book	expiry	quantity	none	none	no	none
+ur	صبح غلہ کتنے سے کھولا تھا	غلے میں اس وقت 27,300 ہونے چاہئیں۔	ابھی کا نہیں، صبح والا	no_but	calm	book	cash	amount	first	none	no	today
+ur	نئے گاہک کتنے بنے اس مہینے	آپ کے کل 412 گاہک ہیں۔	کل نہیں، نئے	no_but	calm	book	customer	count	none	none	no	this_month
+ur	اعجاز کا بل بناؤ	کیا اعجاز کا بقایا دکھاؤں؟	نہیں، نیا بل کاٹنا ہے اس کا	no_but	hurry	do	none	none	none	none	no	none
+ur	رانا صاحب کو کتنی چھوٹ دی	رانا صاحب نے 12 بار خریداری کی ہے۔	نہیں	no	calm	talk	none	none	none	none	no	none
+ur	کل کی بکری	کیا آپ کل کی وصولی پوچھ رہے ہیں؟	نہ	no	calm	talk	none	none	none	none	no	none
+ur	سٹاک دکھا	کیا ایکسپائری والی فہرست دکھاؤں؟	نہیں نہیں، غلط سمجھے	no	angry	talk	none	none	none	none	no	none
+ur	اسلم کا حساب	اسلم کے ذمے 12,500 ہیں۔	یہ ٹھیک نہیں ہے	no	calm	talk	none	none	none	none	no	none
+ur	چیک کا کیا بنا	کیا آپ قسط کا پوچھ رہے ہیں؟	بالکل نہیں	no	angry	talk	none	none	none	none	no	none
+ur	طارق کا کتنا رہتا ہے	طارق کے ذمے 6,700 ہیں۔	اور ساجد کا؟	change	calm	book	balance	amount	none	in	no	none
+ur	آج کی بکری	آج 31,500 کی بکری ہوئی۔	اور کل کی؟	change	calm	book	sale	amount	none	in	no	yesterday
+ur	گاہکوں سے کتنا لینا ہے	کل 4,80,000 لینے ہیں۔	اور دینا کتنا ہے	change	calm	book	balance	amount	none	out	no	none
+ur	سب سے زیادہ کیا بکا اس مہینے	سب سے زیادہ سلفر بکا۔	اور سب سے کم؟	change	calm	book	sale	which	least	in	no	this_month
+ur	اس ہفتے کتنا خرچ ہوا	اس ہفتے 4,300 خرچ ہوئے۔	پورے سال کا بتاؤ	change	calm	book	expense	amount	none	out	no	this_year
+ur	یوریا کتنی بوری پڑی ہے	یوریا 42 بوری ہے۔	ڈی اے پی؟	change	calm	book	stock	quantity	none	none	no	none
+ur	آج کتنے لوگوں نے پیسے دیے	آج 6 لوگوں نے دیے۔	ٹوٹل رقم کتنی بنی	change	calm	book	payment	amount	none	in	no	today
+ur	وقاص نے پیسے دیے؟	جی، وقاص نے 2 تاریخ کو 3,000 دیے۔	کس کس نے نہیں دیے اس مہینے	change	calm	book	payment	who	none	in	yes	this_month
+ur	کھاد کا خرید ریٹ	کھاد ہمیں 4,750 کی پڑتی ہے۔	اور ہم دیتے کتنے کی ہیں	change	calm	book	price	rate	none	in	no	none
+ur	پچھلے ہفتے کتنا مال منگوایا	پچھلے ہفتے 1,72,000 کی خرید ہوئی۔	کس کس سے لیا تھا	change	calm	book	purchase	who	none	out	no	last_week
+ur	ندیم کتنے دن آیا	ندیم 21 دن آیا۔	چھٹیاں کتنی ماریں	change	angry	book	staff	count	none	none	yes	this_month
+ur	ندیم کی حاضری	ندیم اس مہینے 21 دن آیا۔	اس کو پیشگی کتنی دی ہوئی ہے	change	calm	book	staff	amount	none	out	no	none
+ur	اس مہینے کا نفع	اس مہینے 52,000 نفع ہوا۔	پچھلے مہینے سے زیادہ ہے کہ کم؟	change	calm	book	profit	compare	none	none	no	this_month
+ur	کتنے چیک پڑے ہیں کلیئر ہونے والے	3 چیک ابھی کلیئر نہیں ہوئے۔	کس کس کے ہیں	change	calm	book	cheque	who	none	in	yes	none
+ur	بلال نے کب دینے کا کہا تھا	بلال نے 5 جنوری کا کہا تھا۔	اور کل کس کس کا وعدہ ہے	change	calm	book	promise	who	none	in	no	other
+ur	کس کمپنی کا سب سے زیادہ دینا ہے	سب سے زیادہ زرعی مرکز کا، 1,90,000۔	اور گاہکوں میں سے کس نے سب سے زیادہ دینا ہے	change	calm	book	balance	who	most	in	no	none
+ur	گلائفوسیٹ کی ایکسپائری کب ہے	مارچ 2027 میں۔	اور کون کون سی اس سے پہلے نکل جائیں گی	change	calm	book	expiry	list	none	none	no	other
+ur	اس مہینے کتنا مال گیا	اس مہینے 2,85,000 کا مال گیا۔	بوریوں میں کتنا بنا	change	calm	book	sale	quantity	none	in	no	this_month
+ur	شاہد کا آخری سودا کب تھا	شاہد نے 18 دسمبر کو سامان لیا تھا۔	اور پہلی دفعہ کب آیا تھا	change	calm	book	sale	date	first	in	no	none
+ur	شاہد کا کتنا بقایا	شاہد کے ذمے 4,100 ہیں۔	لیا کیا کیا تھا اس نے	change	calm	book	sale	which	none	in	no	none
+ur	آج کا خرچہ	آج 950 خرچ ہوئے۔	کس چیز پہ زیادہ لگا	change	calm	book	expense	which	most	out	no	today
+ur	کل کتنے گاہک آئے	کل 19 گاہک آئے۔	پچھلے ہفتے اسی دن؟	change	calm	book	sale	count	none	in	no	last_week
+ur	اگلی قسط کس کی آنی ہے	ارشد کی، 7 تاریخ کو۔	کتنے کی ہے	change	calm	book	instalment	amount	none	in	no	none
+ur	کمپنی کا چیک کب کا دیا تھا	آپ نے 20 دسمبر کو دیا تھا۔	کتنی رقم کا تھا وہ	change	calm	book	cheque	amount	none	out	no	none
+ur	زنک آخری بار کب منگوائی	2 دسمبر کو۔	کس بھاؤ پہ آئی تھی	change	calm	book	price	rate	last	out	no	none
+ur	سکیم کا ٹارگٹ کتنا ہوا	ٹارگٹ کا 70 فیصد ہو گیا ہے۔	کب تک مہلت ہے	change	calm	book	scheme	date	none	none	no	none
+ur	آرڈر پہنچا؟	جی، سلفر کا آرڈر کل پہنچ گیا۔	باقی کون سا نہیں آیا ابھی	change	calm	book	order	which	none	none	yes	none
+ur	بیج کتنے پیکٹ بچے	مکئی کے بیج کے 14 پیکٹ بچے ہیں۔	گندم والا ختم تو نہیں؟	change	calm	book	stock	yesno	none	none	no	none
+ur	رحمت کس گاؤں سے ہے	رحمت کوٹلی سے ہے۔	کوٹلی کے اور کتنے گاہک ہیں	change	calm	book	customer	count	none	none	no	none
+ur	دن بند کیا تو کتنا فرق نکلا	آج 200 روپے کم نکلے۔	پچھلے ہفتے کسی دن بیشی ہوئی تھی؟	change	calm	book	cash	yesno	none	none	no	last_week
+ur	کتنی واپسی آئی اس سیزن	اس سیزن 11 بار مال واپس آیا۔	ہم نے کمپنی کو کیا لوٹایا	change	calm	book	return	which	none	none	no	season
+ur	لیاقت کے ذمے کتنا	لیاقت کے ذمے 15,000 ہیں۔	کتنے مہینے سے اٹکا ہوا ہے یہ	change	angry	book	balance	date	first	in	no	none
+ur	پیٹرول پہ کتنا گیا اس مہینے	پیٹرول پہ 6,200 گئے۔	اور کرایہ؟	change	calm	book	expense	amount	none	out	no	this_month
+ur	اس مہینے کی بکری	اس مہینے 7,10,000 ہوئی۔	پچھلے سال اسی مہینے سے ملا کے دکھاؤ	change	calm	book	sale	compare	none	in	no	this_month
+ur	آج وصولی کتنی ہوئی	آج 14,000 وصول ہوئے۔	اور اس ہفتے ٹوٹل؟	change	calm	book	payment	amount	none	in	no	this_week
+ur	کون سا گاہک دیر سے دیتا ہے	نعیم اکثر دیر سے دیتا ہے۔	اور جو وقت پہ دیتے ہیں ان میں سب سے اچھا کون	change	calm	book	payment	who	most	in	no	none
+ur	آج کتنا خرچہ ہوا	ابھی تک 1,200 خرچ ہوئے ہیں۔	لکھ لو چائے کے 150 اور	change	calm	do	none	none	none	out	no	none
+ur	ادریس کا کیا دیکھنا ہے، بقایا یا آخری ادائیگی؟	بقایا، یا آخری ادائیگی؟	دوسرا والا	pick	calm	book	payment	amount	last	in	no	none
+ur	سلفر کا	سلفر کا ریٹ دیکھیں گے یا سٹاک؟	بھاؤ	pick	calm	book	price	rate	none	in	no	none
+ur	سلفر کا	بیچنے کا ریٹ یا خرید کا؟	آخر والا	pick	calm	book	price	rate	none	out	no	none
+ur	بکری بتاؤ	آج کی، اس ہفتے کی، یا اس مہینے کی؟	مہینے والی	pick	calm	book	sale	amount	none	in	no	this_month
+ur	حساب دکھاؤ لینے دینے کا	گاہکوں سے لینے والا یا کمپنیوں کو دینے والا؟	دینے والا	pick	calm	book	balance	amount	none	out	no	none
+ur	مشتاق کا	نقد وصولی پوچھنی ہے یا ادھار بقایا؟	وہ نقد والا	pick	calm	book	payment	amount	none	in	no	none
+ur	چیک والی بات	جو آپ کو ملے، یا جو آپ نے دیے؟	پہلا	pick	calm	book	cheque	list	none	in	no	none
+ur	ایکسپائری	گزر چکی تاریخ والے دیکھیں یا قریب والے؟	جو نکل چکی	pick	calm	book	expiry	list	none	none	no	none
+ur	کھاد کتنی	سٹاک میں پڑی، یا اس مہینے بکی؟	پڑی ہوئی	pick	calm	book	stock	quantity	none	none	no	none
+ur	عمران کا	اس کا بقایا دکھاؤں، فون نمبر، یا آخری خریداری؟	بیچ والا	pick	calm	book	customer	list	none	none	no	none
+ur	خرچ دیکھنا ہے	آج کا یا پچھلے مہینے کا؟	پچھلا	pick	calm	book	expense	amount	none	out	no	last_month
+ur	سٹاف	حاضری یا تنخواہ؟	تنخ	pick	hurry	book	staff	amount	none	out	no	none
+ur	قسطیں	آنے والی قسطیں یا رہ گئی ہوئی؟	جو رہ گئیں	pick	calm	book	instalment	list	none	in	yes	none
+ur	نفع	اس سال کا یا پچھلے سال کا؟	ابھی والا سال	pick	calm	book	profit	amount	none	none	no	this_year
+ur	وعدے	آج کے وعدے یا اس ہفتے کے؟	آج آج	pick	hurry	book	promise	list	none	in	no	today
+ur	پیسے	جو آئے، یا جو آپ نے دیے؟	دونوں نہیں، پہلا	pick	calm	book	payment	amount	none	in	no	none
+ur	ٹاپ گاہک	زیادہ خریدنے والے یا زیادہ ادھار والے؟	ادھار	pick	calm	book	balance	who	most	in	no	none
+ur	مال	جو منگوایا اور آیا، یا جو ابھی راستے میں ہے؟	راستے والا	pick	calm	book	order	list	none	none	yes	none
+ur	بل	گاہک کو نیا بل بنانا ہے یا پرانے بل دیکھنے ہیں؟	نیا بنانا	pick	calm	do	none	none	none	none	no	none
+ur	سیزن	پچھلے سیزن کا ادھار یا اس سیزن کا؟	اس والے کا یار، کتنی دفعہ کہوں	pick	angry	book	balance	amount	none	in	no	season
+ur	واپسی	گاہکوں سے آئی ہوئی یا کمپنی کو بھیجی ہوئی؟ رقم یا گنتی؟	گنتی، گاہک والی	pick	calm	book	return	count	none	none	no	none
+ur	دراز	صبح کا کھولنا دیکھیں یا ابھی کا اندازہ؟	ابھی	pick	hurry	book	cash	amount	none	none	no	today
+ur	افضل کا بقایا پوچھنا ہے؟	کیا آپ افضل کا بقایا پوچھ رہے ہیں؟	ہاں ہاں وہی	yes	calm	book	balance	amount	none	in	no	none
+ur	آج والا حساب	آج کی بکری بتاؤں؟	جی بتائیں	yes	calm	book	sale	amount	none	in	no	today
+ur	وہ کمپنی والا	کیا زرعی مرکز کا بقایا دکھاؤں جو آپ نے دینا ہے؟	بالکل	yes	calm	book	balance	amount	none	out	no	none
+ur	مال ختم	کیا وہ چیزیں دکھاؤں جو ختم ہونے والی ہیں؟	ہاں دکھاؤ جلدی	yes	hurry	book	stock	which	least	none	no	none
+ur	وہ تاریخ والا	کیا آپ ایکسپائری کے قریب والا مال پوچھ رہے ہیں؟	ہوں وہی	yes	calm	book	expiry	list	none	none	no	none
+ur	کھاد والا بھاؤ	کیا کھاد کا بیچنے والا ریٹ بتاؤں؟	آہو	yes	calm	book	price	rate	none	in	no	none
+ur	منشی کا	کیا منشی کی اس مہینے کی تنخواہ کا حساب دکھاؤں؟	جی جی یہی	yes	calm	book	staff	amount	none	out	no	this_month
+ur	فون والا مسئلہ	کیا آپ نئے فون میں کھاتہ واپس لانے کا طریقہ پوچھ رہے ہیں؟	جی بالکل یہی	yes	calm	help	none	none	none	none	no	none
+ur	وہ لفظ نقد بیسس	کیا آپ اس کا مطلب جاننا چاہتے ہیں؟	ہاں سمجھاؤ	yes	calm	term	none	none	none	none	no	none
+ur	سلیم کا پانچ سو	کیا سلیم سے 500 وصولی لکھ دوں؟	ہاں لکھ دو	yes	calm	do	none	none	none	in	no	none
+ur	کل کا کون آنا تھا	کیا کل کے وعدے والے گاہک دکھاؤں؟	ہاں وہ ہی تو کہہ رہا ہوں	yes	angry	book	promise	who	none	in	no	other
+ur	دیر والے	کیا وہ قسطیں دکھاؤں جو وقت پہ نہیں آئیں؟	ٹھیک ہے دکھا	yes	calm	book	instalment	list	none	in	yes	none
+ur	رفیع کا کتنا ہے	رفیع کے ذمے 2,300 ہیں۔	آج کل ریٹ کیا لگا رہے ہیں سپرے کا	new	calm	book	price	rate	none	in	no	none
+ur	آج کی بکری	آج 22,000 کی بکری ہوئی۔	کمپنی کا آرڈر آیا کہ نہیں	new	calm	book	order	yesno	none	none	no	none
+ur	اس مہینے کا خرچ	اس مہینے 14,000 خرچ ہوئے۔	حنیف کا گاؤں کون سا ہے	new	calm	book	customer	which	none	none	no	none
+ur	یوریا سٹاک	یوریا 42 بوری ہے۔	آج نذیر نہیں آیا کام پہ، اس مہینے کتنی بار ایسا کیا	new	angry	book	staff	count	none	none	yes	this_month
+ur	چیک کلیئر ہوا؟	ابھی نہیں ہوا۔	موسم کیسا رہے گا کل	new	calm	outside	none	none	none	none	no	none
+ur	بقایا بتاؤ گلزار کا	گلزار کے ذمے 8,000 ہیں۔	گلزار سے دو ہزار لے لیے ہیں، جمع کر دو	new	calm	do	none	none	none	in	no	none
+ur	نفع کتنا	اس مہینے 39,000۔	دن ختم کرنے کا طریقہ کہاں ہے اس میں	new	calm	help	none	none	none	none	no	none
+ur	آج وصولی	آج 5,000 آئے۔	ڈیڈ سٹاک کسے کہتے ہیں	new	calm	term	none	none	none	none	no	none
+ur	ارشد کا حساب	ارشد کے ذمے 1,100 ہیں۔	تم بڑے کام کے بندے ہو	new	happy	talk	none	none	none	none	no	none
+ur	زنک ریٹ	زنک 650 کی ہے۔	پچھلے مہینے کمپنی سے کل کتنے کا مال آیا	new	calm	book	purchase	amount	none	out	no	last_month
+ur	گاہک کتنے ہیں	412 گاہک ہیں۔	اس ہفتے کون سی چیز سب سے زیادہ گئی	new	calm	book	sale	which	most	in	no	this_week
+ur	کل کا خرچ	کل 700 خرچ ہوئے۔	سکیم والا انعام کتنا بنے گا ہمارا	new	calm	book	scheme	amount	none	none	no	none
+ur	اس مہینے کا نفع بتاؤ	اس مہینے 52,000 نفع ہوا۔	یہ کیسے نکالا	more	calm	book	profit	amount	none	none	no	this_month
+ur	کرامت کا بقایا	کرامت کے ذمے 31,000 ہیں۔	تفصیل دو کب کب کا ہے	more	calm	book	balance	amount	none	in	no	none
+ur	غلے میں کتنا ہونا چاہیے	27,300 ہونے چاہئیں۔	اتنا کیوں؟ میرے پاس تو کم ہیں	more	angry	book	cash	amount	none	none	no	today
+ur	آج کی بکری	31,500 کی۔	کھول کے دکھاؤ ذرا	more	calm	book	sale	amount	none	in	no	today
+ur	سلفر کا ریٹ بدلا ہے؟	جی، 900 سے 980 ہو گیا۔	کیوں؟	more	calm	book	price	yesno	none	in	no	none
+ur	کتنی ایکسپائری ہے اس مہینے	3 چیزیں اس مہینے ختم تاریخ ہوں گی۔	ذرا تفصیل سے سمجھاؤ یہ	more	calm	book	expiry	count	none	none	no	this_month
+ur	پچھلے مہینے کا خرچ	پچھلے مہینے 21,400 خرچ ہوئے۔	ذرا کھول کے سمجھاؤ یہ اتنا کیسے	more	calm	book	expense	amount	none	out	no	last_month
+ur	سجاد کا کتنا رہتا ہے	سجاد کے ذمے 7,250 ہیں۔	کیا؟ دوبارہ بولو	again	calm	book	balance	amount	none	in	no	none
+ur	آج کی وصولی	آج 14,000 وصول ہوئے۔	سنا نہیں، شور ہے یہاں	again	calm	book	payment	amount	none	in	no	today
+ur	ڈی اے پی کا ریٹ	13,200 روپے۔	ہیں؟ پھر سے	again	hurry	book	price	rate	none	in	no	none
+ur	کمپنی کا کتنا دینا	زرعی مرکز کا 1,90,000 دینا ہے۔	ایک بار اور بتانا آہستہ سے	again	calm	book	balance	amount	none	out	no	none
+ur	امتیاز کا کھاتہ	امتیاز کے ذمے 18,000 ہیں۔	چھوڑو اس کو ابھی	stop	calm	talk	none	none	none	none	no	none
+ur	سارے بقایا دار دکھاؤ	کل 86 لوگ ہیں، پہلے 10 دکھاؤں؟	رہنے دے، بعد میں دیکھوں گا گاہک کھڑا ہے	stop	hurry	talk	none	none	none	none	no	none
+ur	رپورٹ بتاؤ	کس مہینے کی رپورٹ چاہیے؟	بس کرو یار، دماغ نہ کھاؤ	stop	angry	talk	none	none	none	none	no	none
+ur	پچھلے سال کتنا کمایا تھا	اس سال کا نفع 4,10,000 ہے۔	یہ والا نہیں، گزرا ہوا سال	no_but	calm	book	profit	amount	none	none	no	last_year
+ur	اکبر نے اس مہینے کتنا اٹھایا	اکبر نے اس مہینے 3 دفعہ خریداری کی۔	پھیرے نہیں پوچھے، رقم کتنی بنی	no_but	angry	book	sale	amount	none	in	no	this_month
+ur	بقایا کی یاد دہانی نصیر کو	کیا نصیر کا بقایا دکھاؤں؟	دکھانا نہیں، اسے پیغام بھیجنا ہے	no_but	calm	do	none	none	none	none	no	none
+ur	منافع	کیا آپ آج کا نفع پوچھ رہے ہیں؟	نہیں، ہفتے بھر کا	no_but	calm	book	profit	amount	none	none	no	this_week
+ur	بھٹی ٹریڈرز سے مال	بھٹی ٹریڈرز کو آپ کا 40,000 دینا ہے۔	آخری دفعہ کیا اٹھایا تھا ان سے	no_but	calm	book	purchase	which	last	out	no	none
+ur	کتنے گاہکوں نے ادھار چکایا	کل 2,40,000 وصول ہوئے۔	پیسے نہیں، بندے گنو	no_but	calm	book	payment	count	none	in	no	none
+ur	اس سال سلفر کتنا گیا	اس سال 410 پیکٹ سلفر بکا ہے۔	اور پچھلے برس؟	change	calm	book	sale	quantity	none	in	no	last_year
+ur	کل کتنا خرچ	کل 700 خرچ ہوئے۔	اور پرسوں؟	change	calm	book	expense	amount	none	out	no	other
+ur	ہمیں کتنا دینا ہے سب کا	کمپنیوں کا کل 5,30,000۔	کتنی کمپنیاں ہیں وہ	change	calm	book	balance	count	none	out	no	none

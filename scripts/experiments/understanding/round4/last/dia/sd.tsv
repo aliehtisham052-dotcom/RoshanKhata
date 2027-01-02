@@ -1,0 +1,150 @@
+sd	غلام نبيءَ تي ڪيترا آهن	ڇا توهان غلام نبيءَ جي آخري ادائيگي پڇو ٿا؟	نه، ڪل ڪيترا رهن ٿا	no_but	calm	book	balance	amount	none	in	no	none
+sd	اسان کي واپارين کي ڪيترو ڏيڻو آ	گراهڪن کان توهان کي 96,000 وٺڻا آهن.	ابتو پيو ٻڌائين، جيڪو مون کي ڏيڻو آ	no_but	angry	book	balance	amount	none	out	no	none
+sd	زليخان پئسا ڪڏهن ڏنا هئا	زليخان تي 1,350 رهيل آهن.	رقم نه، تاريخ ٻڌاءِ	no_but	calm	book	payment	date	last	in	no	none
+sd	کنڊ ڪيتري پئي آ	کنڊ 150 رپيا ڪلو آهي.	اگهه نٿو پڇان، ٻوريون	no_but	angry	book	stock	quantity	none	none	no	none
+sd	گيهه ڇا اگهه ڏيون ٿا	گيهه جا 30 دٻا پيا آهن.	نه يار، ريٽ	no_but	calm	book	price	rate	none	in	no	none
+sd	سڻڀ تيل اسان کي ڪيتري ۾ پوي ٿو	سڻڀ تيل 520 ۾ وڪجي ٿو.	وڪڻڻ وارو نه، خريد وارو	no_but	calm	book	price	rate	none	out	no	none
+sd	هن هفتي ڪيترو مال نڪتو	هن هفتي 54,000 وصول ٿيا.	وصولي نه، وڪرو	no_but	calm	book	sale	amount	none	in	no	this_week
+sd	ڪالهوڪو خرچ	ڪالهه 8,900 جو وڪرو ٿيو.	وڪرو نه، خرچ	no_but	angry	book	expense	amount	none	out	no	yesterday
+sd	ڪهڙي دوا جي تاريخ ختم ٿيڻ واري آ	هي 5 شيون کٽڻ تي آهن.	کٽڻ نه، تاريخ گذرڻ واري	no_but	calm	book	expiry	list	none	none	no	none
+sd	ڪهڙو آرڊر اڃا ڪونه پهتو	ڇا توهان ڪمپنين جا بقايا ڏسڻ چاهيو ٿا؟	نه نه، گهرايل مال جيڪو نه آيو	no_but	calm	book	order	which	none	none	yes	none
+sd	شبير هن مهيني ڪيترا ڀيرا آيو سامان وٺڻ	شبير هن مهيني 6,200 جو مال ورتو.	پئسا نه، ڀيرا ڳڻ	no_but	calm	book	sale	count	none	in	no	this_month
+sd	گلي ۾ هاڻي ڪيترا هجڻ کپن	اڄ جو نفعو اٽڪل 1,800 آ.	نفعو ڇڏ، نقد پئسا	no_but	angry	book	cash	amount	none	none	no	today
+sd	پر سال ڪيترو ڪمايوسين	هن سال هيستائين 2,90,000 نفعو ٿيو آ.	نه، گذريل سال	no_but	calm	book	profit	amount	none	none	no	last_year
+sd	ڪريم بخش کي اڳواٽ ڪيترو ڏنو	ڪريم بخش هن مهيني 23 ڏينهن آيو.	حاضري نه، ايڊوانس	no_but	calm	book	staff	amount	none	out	no	this_month
+sd	ڪنهن جي قسط رهيل آ	هن مهيني 7 قسطون آيون.	جيڪي آيون سي نه، جن ڪونه ڏني	no_but	calm	book	instalment	who	none	in	yes	this_month
+sd	سڀ کان پراڻي اوڌر ڪنهن تي	سڀ کان وڏو بقايو ميمڻ برادرس تي آ.	وڏو نه، پراڻو	no_but	calm	book	balance	who	first	in	no	none
+sd	منظور وارو چيڪ پاس ٿيو؟	توهان جيڪو چيڪ منظور کي ڏنو سو 2 تاريخ جو آ.	مون ڪونه ڏنو، هن مون کي ڏنو هو	no_but	angry	book	cheque	yesno	none	in	no	none
+sd	لغاري ٽريڊرس کي آخري دفعو ڪڏهن ڏنا	آخري رقم حنيف کان 700 آئي.	جيڪي اسان لغاري کي ڏنا	no_but	calm	book	payment	date	last	out	no	none
+sd	هن فصل ۾ ڪيترو مال واپس آيو	هن فصل 8,40,000 جو وڪرو ٿيو.	وڪرو نه، واپسي	no_but	calm	book	return	amount	none	none	no	season
+sd	ڌڻي بخش ڪڏهن ڏيڻ جو چيو هو	ڌڻي بخش تي 5,500 آهن.	بقايو نه، واعدي جي تاريخ	no_but	calm	book	promise	date	none	in	no	none
+sd	ڪمپني وارو ٽارگيٽ ڪيترو بچيو	ڪمپنيءَ مان هن مهيني 1,60,000 جو مال آيو.	انعام لاءِ باقي ڪيترو کپي	no_but	calm	book	scheme	amount	none	none	no	none
+sd	رستم جو نمبر	رستم تي 2,100 آهن.	فون نمبر گهريو اٿم	no_but	angry	book	customer	list	none	none	no	none
+sd	ڪالهه سپلائر کان ڇا آيو	ڪالهه 22 گراهڪن جا بل ٺهيا.	گراهڪ نه، دڪان ۾ جيڪو مال لٿو	no_but	calm	book	purchase	which	none	out	no	yesterday
+sd	ڪهڙي شيءِ نٿي وڪامي	سڀ کان وڌيڪ صابڻ وڪامي ٿو.	ابتو ٻڌايئي	no_but	angry	book	sale	which	none	in	yes	none
+sd	چانديءَ جو اگهه ڇا آ اڄ	توهان جي دڪان ۾ اهڙي ڪا شيءِ ڪانهي.	بازار وارو اگهه پڇان ٿو	no_but	calm	outside	none	none	none	none	no	none
+sd	مارجن ٻڌاءِ	هن مهيني جو نفعو 37,000 آ.	رقم نه، اهو لفظ آهي ڇا	no_but	calm	term	none	none	none	none	no	none
+sd	واپس آڻڻ جو ڇا ٿيو	ڇا توهان سامان جي واپسي پڇو ٿا؟	نه، ڊاهيل کاتو واپس ڪيئن آڻجي	no_but	calm	help	none	none	none	none	no	none
+sd	اڙي الا	ڇا توهان اڄ جو وڪرو پڇو ٿا؟	ڪجهه نٿو پڇان، مٿو ٿو سور ڪري	no_but	sad	talk	none	none	none	none	no	none
+sd	بشير جو کاتو	بشير ڪريانو تي 13,000 آهن.	هي نه، بشير درزي	no_but	calm	book	balance	amount	none	in	no	none
+sd	اڪبر کان ڪيترا ورتا	توهان اڪبر کي 2,000 ڏنا هئا.	ڏنا نه، ورتا	no_but	angry	book	payment	amount	none	in	no	none
+sd	جون ۾ پکا ڪيترا وڪيا	جون ۾ 60 پکا خريد ڪيا ويا.	خريد نه، وڪرو	no_but	calm	book	sale	quantity	none	in	no	other
+sd	بل وارو	ڇا پراڻا بل ڏيکاريان؟	نه، سومر ڪاڇيلي جو نئون بل ٺاهه	no_but	hurry	do	none	none	none	none	no	none
+sd	اٽو اسٽاڪ	اٽو آخري دفعو 3 تاريخ تي خريد ٿيو.	پيو ڪيترو آ اهو ٻڌاءِ	no_but	calm	book	stock	quantity	none	none	no	none
+sd	ڊيزل تي مهيني ۾ ڪيترو وڃي ٿو	ڊيزل جو اسٽاڪ ڪونهي.	مال نه، منهنجو خرچ	no_but	calm	book	expense	amount	none	out	no	this_month
+sd	ڪيترا چيڪ موٽيا	2 چيڪ اڃا پاس ٿيڻا آهن.	رهيل نه، جيڪي واپس ٿيا	no_but	calm	book	cheque	count	none	in	no	none
+sd	گذريل هفتي ڪيتري اوڌر موٽي	گذريل هفتي 48,000 جو مال اوڌر ويو.	ڏنل نه، واپس آيل	no_but	calm	book	payment	amount	none	in	no	last_week
+sd	ڪالهه ڪهڙو ڇوڪرو ڪونه آيو	اسٽاف جي پگهار ڪل 31,000 آ.	پگهار نه، ڪير غائب هو	no_but	angry	book	staff	who	none	none	yes	yesterday
+sd	ڳوٺاڻن گراهڪن جو تعداد	ڳوٺاڻن تي 62,000 بقايا آهي.	پئسا نه، ماڻهو ڳڻ	no_but	calm	book	customer	count	none	none	no	none
+sd	صبح گلو ڪيتري سان کوليو	هاڻي گلي ۾ 14,600 هجڻ گهرجن.	هاڻوڪو نه، شروع وارو	no_but	calm	book	cash	amount	first	none	no	today
+sd	واشنگ پائوڊر آخري دفعو ڪڏهن گهرايو	واشنگ پائوڊر 10 تاريخ تي وڪيو.	وڪيو نه، آيو ڪڏهن	no_but	calm	book	purchase	date	last	out	no	none
+sd	عبدالله جو حساب	ڇا عبدالله جو فون نمبر گهرجي؟	نه	no	calm	talk	none	none	none	none	no	none
+sd	اڄوڪو	ڇا اڄ جو خرچ ٻڌايان؟	نه سائين	no	calm	talk	none	none	none	none	no	none
+sd	رسيد	ڇا نئون بل ٺاهيان؟	نه بابا نه	no	angry	talk	none	none	none	none	no	none
+sd	مال	اسٽاڪ ۾ 173 شيون آهن.	غلط پيو ٻڌائين	no	angry	talk	none	none	none	none	no	none
+sd	چيڪ	ڇا موٽيل چيڪ ڏيکاريان؟	جي نه	no	calm	talk	none	none	none	none	no	none
+sd	صاحبڏني تي ڪيترا	صاحبڏني تي 780 آهن.	۽ الهه رکئي تي؟	change	calm	book	balance	amount	none	in	no	none
+sd	اڄ ڪيترو وڪرو	اڄ 17,400 جو وڪرو ٿيو.	سڄي مهيني جو ٻڌاءِ	change	calm	book	sale	amount	none	in	no	this_month
+sd	گراهڪن کان ڪيترو اچڻو آ	1,95,000 اچڻا آهن.	۽ اسان تي ڪيترو قرض آ	change	calm	book	balance	amount	none	out	no	none
+sd	سڀ کان وڌيڪ ڇا وڪيو	سڀ کان وڌيڪ اٽو.	سڀ کان گهٽ؟	change	calm	book	sale	which	least	in	no	none
+sd	پکا ڪيترا بچيا	9 پکا بچيا آهن.	۽ ڪولر؟	change	calm	book	stock	quantity	none	none	no	none
+sd	هن مهيني وصولي	هن مهيني 88,000 آيا.	ڪيترن ماڻهن ڏنا	change	calm	book	payment	count	none	in	no	this_month
+sd	اڄ ڪنهن پئسا ڏنا	رمضان ۽ ليلا ڏنا.	۽ ڪنهن جو واعدو هو پر نه آيو	change	angry	book	promise	who	none	in	yes	today
+sd	کنڊ اسان کي ڪيتري ۾ پوي	138 رپيا ڪلو.	۽ وڪڻون ڪيتري ۾	change	calm	book	price	rate	none	in	no	none
+sd	هن مهيني ڪيتري خريد ٿي	2,10,000 جي خريد.	سڀ کان وڌيڪ ڪنهن کان ورتو	change	calm	book	purchase	who	most	out	no	this_month
+sd	نظير ڪيترا ڏينهن آيو	نظير 25 ڏينهن آيو.	ناغا ڪيترا ڪيائين	change	calm	book	staff	count	none	none	yes	this_month
+sd	نظير جي پگهار	12,000 مهينو.	هاڻي ڏيڻو ڪيترو رهيو	change	calm	book	staff	amount	none	out	no	none
+sd	اڄ جو نفعو	اٽڪل 2,300.	ڪالهه کان گهٽ آ ڇا	change	calm	book	profit	compare	none	none	no	today
+sd	ڪيترا چيڪ پيا آهن	3 چيڪ پاس ٿيڻا آهن.	پهرين ڪهڙو لڳندو	change	calm	book	cheque	which	first	in	no	none
+sd	قادر بخش ڪڏهن ڏيندو	12 تاريخ چيو اٿس.	ڪيترا ڏيڻ جو چيو	change	calm	book	promise	amount	none	in	no	none
+sd	اسان تي سڀ کان وڏو قرض ڪنهن جو	سومرو ايجنسي جو، 74,000.	گراهڪن ۾ سڀ کان وڏو قرضي ڪير	change	calm	book	balance	who	most	in	no	none
+sd	بسڪٽ جي ايڪسپائري	مارچ 2027.	ان بيچ جا ڪيترا دٻا آهن	change	calm	book	expiry	quantity	none	none	no	none
+sd	مريم آخري ڀيرو ڪڏهن آئي	27 ڊسمبر تي.	ڇا ڇا ورتائين	change	calm	book	sale	which	last	in	no	none
+sd	مريم جو بقايو	430 رپيا.	پهريون دفعو ڪڏهن آئي هئي دڪان تي	change	calm	book	sale	date	first	in	no	none
+sd	هن هفتي جو خرچ	5,300.	ان ۾ بجلي تي ڪيترو ويو	change	calm	book	expense	amount	none	out	no	this_week
+sd	ڪالهه ڪيترا بل ڪٽيا	33 بل.	اڄ هيستائين؟	change	calm	book	sale	count	none	in	no	today
+sd	اڳلي قسط ڪنهن جي	جنت خاتون جي، 9 جنوري.	ان جون ڪيتريون قسطون رهيل آهن	change	calm	book	instalment	count	none	in	no	none
+sd	اسان ڪنهن کي چيڪ ڏنا	شيخ ٽريڊرس کي 2 چيڪ.	ڪل رقم ڪيتري هئي	change	calm	book	cheque	amount	none	out	no	none
+sd	لوڻ ڪڏهن گهرايو	4 ڊسمبر تي.	ڪهڙي اگهه تي آيو هو	change	calm	book	price	rate	last	out	no	none
+sd	آرڊر پهتو؟	تيل وارو آرڊر پهچي ويو.	باقي ڪهڙو لٽڪيل آ	change	calm	book	order	which	none	none	yes	none
+sd	چانور کٽا ته ڪونه	چانور 90 ڪلو پيا آهن.	ڪهڙيون شيون بلڪل کٽي ويون آهن	change	calm	book	stock	which	none	none	yes	none
+sd	انور ڪٿان جو آ	انور ڏوڪريءَ جو آهي.	ڏوڪريءَ مان ٻيا ڪيترا اچن ٿا	change	calm	book	customer	count	none	none	no	none
+sd	ڏينهن بند ڪيم، فرق ڪيترو	اڄ 120 رپيا گهٽ نڪتا.	گذريل هفتي به ڪڏهن گهٽ نڪتا هئا؟	change	calm	book	cash	yesno	none	none	no	last_week
+sd	هن مهيني ڪيتري واپسي	گراهڪن کان 4 واپسيون.	اسان ڪمپنيءَ کي ڇا موٽايو	change	calm	book	return	which	none	none	no	this_month
+sd	ميران تي ڪيترا	ميران تي 19,000 آهن.	ڪڏهوڪو ڦاسايو اٿس	change	angry	book	balance	date	first	in	no	none
+sd	گذريل مهيني جو وڪرو	4,30,000.	هن مهيني سان ڀيٽي ڏيکار	change	calm	book	sale	compare	none	in	no	this_month
+sd	اسڪيم ڪيتري ٿي	75 سيڪڙو پوري.	آخري تاريخ ڪهڙي آ	change	calm	book	scheme	date	none	none	no	none
+sd	کير واري کي ڪيترا ڏنا	هن مهيني 3,800.	گذريل مهيني؟	change	calm	book	payment	amount	none	out	no	last_month
+sd	اڄ ڪهڙا واعدا آهن	2 ڄڻن جو واعدو آ.	سڀاڻي ڪنهن ڪنهن جو آهي	change	calm	book	promise	who	none	in	no	other
+sd	هن سال ڪيترو ڪمايو	3,60,000 نفعو.	پر سال ڪيترو هو	change	calm	book	profit	amount	none	none	no	last_year
+sd	هن فصل ۾ ڪڻڪ ڪيتري وڪي	210 مڻ.	رپين ۾ ڪيترو ٿيو	change	calm	book	sale	amount	none	in	no	season
+sd	پرينهن ڪيترا آيا	4,000 آيا.	۽ ڪالهه؟	change	calm	book	payment	amount	none	in	no	yesterday
+sd	ڊسمبر جي مسواڙ وئي؟	ها، 7,000 ويا.	۽ جنوريءَ واري؟	change	calm	book	expense	yesno	none	out	no	this_month
+sd	دال ڪيتري آهي	دال 25 ڪلو آهي.	اها ڪڏهن خريد ڪئي هئي	change	calm	book	purchase	date	last	out	no	none
+sd	غلام حسين کان هن سال ڪل ڪيترو آيو	29,000.	ڪيترن ڀيرن ۾ ڏنائين	change	calm	book	payment	count	none	in	no	this_year
+sd	اڄ وصولي	6,500 آئي.	ٻه سئو جي چانهه به خرچ ۾ لکي ڇڏ	change	calm	do	none	none	none	out	no	none
+sd	قربان جو ڇا ڏسجي، بقايو يا آخري خريد؟	بقايو يا آخري خريداري؟	خريد وارو	pick	calm	book	sale	date	last	in	no	none
+sd	تيل جو	تيل جو اگهه ٻڌايان يا اسٽاڪ؟	ٻيو	pick	calm	book	stock	quantity	none	none	no	none
+sd	تيل جو اگهه	وڪري وارو يا خريد وارو؟	خريد	pick	calm	book	price	rate	none	out	no	none
+sd	خرچ ڏيکار	اڄ جو، هفتي جو يا مهيني جو؟	هفتي وارو	pick	calm	book	expense	amount	none	out	no	this_week
+sd	ليتي ديتي	جيڪو وٺڻو آ يا جيڪو ڏيڻو آ؟	وٺڻ وارو	pick	calm	book	balance	amount	none	in	no	none
+sd	اياز	ان جو نمبر کپي يا بقايو؟	نمبر	pick	hurry	book	customer	list	none	none	no	none
+sd	قسطن واري لسٽ	ايندڙ يا رهجي ويل؟	رهجي ويل	pick	calm	book	instalment	list	none	in	yes	none
+sd	چيڪ	مليل يا ڏنل؟	ڏنل وارا	pick	calm	book	cheque	list	none	out	no	none
+sd	تاريخ وارو مال	گذري ويل يا گذرڻ وارو؟	جيڪو اڃا گذرڻو آ	pick	calm	book	expiry	list	none	none	no	none
+sd	صابڻ ڪيترا	پيل، يا هن مهيني وڪيل؟	وڪيل وارا	pick	calm	book	sale	quantity	none	in	no	this_month
+sd	نفعو	مهيني جو يا سال جو؟	سال	pick	calm	book	profit	amount	none	none	no	this_year
+sd	اسٽاف جو	حاضري يا ايڊوانس؟	حاض	pick	hurry	book	staff	count	none	none	no	this_month
+sd	ٽاپ وارا	گهڻو خريد ڪندڙ يا گهڻي اوڌر وارا؟	پهرين وارا	pick	calm	book	sale	who	most	in	no	none
+sd	آرڊر وارو	اچي ويل مال ڏسون يا رستي ۾؟	جيڪو اڃا نه آيو	pick	calm	book	order	list	none	none	yes	none
+sd	واپسي	گراهڪن واري يا سپلائر واري؟	سپلائر	pick	calm	book	return	list	none	none	no	none
+sd	ادائيگي	ڪالهه جي يا اڄ جي؟	اڄ واري، ٻڌين نٿو ڇا	pick	angry	book	payment	amount	none	in	no	today
+sd	وڪرو ڪڏهن جو	هن فصل جو يا گذريل مهيني جو؟	مهينو، گذريل	pick	calm	book	sale	amount	none	in	no	last_month
+sd	پراڻا بقايا	سڀ کان پراڻو هڪ، يا سڄي لسٽ؟	سڄي	pick	calm	book	balance	list	first	in	no	none
+sd	گلو	صبح وارو يا هاڻوڪو؟	هاڻو	pick	hurry	book	cash	amount	none	none	no	today
+sd	رحيم داد	500 رحيم داد کي ڏنا لکان يا ان کان مليا؟	مليا	pick	calm	do	none	none	none	in	no	none
+sd	رپورٽ	وڪري جي يا نفعي جي؟	آخري واري	pick	calm	book	profit	amount	none	none	no	none
+sd	پئسا	آيل يا ويل؟ رقم يا ڳاڻيٽو؟	ويل، رقم	pick	calm	book	payment	amount	none	out	no	none
+sd	لونگ فقير جو بقايو	ڇا توهان لونگ فقير جو بقايو پڇو ٿا؟	هائو سائين	yes	calm	book	balance	amount	none	in	no	none
+sd	اڄ وارو	اڄ جو وڪرو ٻڌايان؟	ها ٻڌاءِ	yes	calm	book	sale	amount	none	in	no	today
+sd	واپاري وارو	ڇا کوسو هول سيل کي ڏيڻ واري رقم ٻڌايان؟	بلڪل اها	yes	calm	book	balance	amount	none	out	no	none
+sd	کٽڻ وارو	ڇا گهٽ بچيل مال جي لسٽ ڏيکاريان؟	ها جلدي ڪر	yes	hurry	book	stock	which	least	none	no	none
+sd	پراڻي تاريخ	ڇا تاريخ گذريل مال پڇو ٿا؟	هون، اهو ئي	yes	calm	book	expiry	list	none	none	no	none
+sd	گيهه واري قيمت	ڇا گيهه جو وڪڻڻ وارو اگهه ٻڌايان؟	جي	yes	calm	book	price	rate	none	in	no	none
+sd	ڇوڪري جو	ڇا ڇوڪري جي هن مهيني جي حاضري ڏيکاريان؟	ها ها	yes	calm	book	staff	count	none	none	no	this_month
+sd	تالي وارو	ڇا توهان ايپ تي لاڪ لڳائڻ جو طريقو پڇو ٿا؟	ها اهو ئي ته	yes	calm	help	none	none	none	none	no	none
+sd	اهو فيفو	ڇا ان جي معنيٰ ڄاڻڻ چاهيو ٿا؟	ها سمجهاءِ	yes	calm	term	none	none	none	none	no	none
+sd	سڪينه جا ٽي سئو	ڇا سڪينه کان 300 جمع ڪريان؟	ڪري ڇڏ	yes	calm	do	none	none	none	in	no	none
+sd	دير وارا	ڇا دير سان ڏيندڙن جي لسٽ ڏيکاريان؟	ها بابا، ڪڏهن کان پيو چوان	yes	angry	book	payment	who	none	in	no	none
+sd	ڪالهه وارا گراهڪ	ڇا ڪالهه آيل گراهڪن جا نالا ٻڌايان؟	چڱو ٻڌاءِ	yes	calm	book	sale	who	none	in	no	yesterday
+sd	ساجن جو ڪيترو	ساجن تي 1,600 آهن.	کنڊ جو اڄ ڪهڙو اگهه هڻون	new	calm	book	price	rate	none	in	no	none
+sd	اڄ جو وڪرو	12,000.	جيڪا گاڏي مال جي گهرائي هئي سا پهتي؟	new	calm	book	order	yesno	none	none	no	none
+sd	هن مهيني خرچ	16,000.	ڀاڳي ڪهڙي پاڙي ۾ رهي ٿي	new	calm	book	customer	which	none	none	no	none
+sd	اٽو اسٽاڪ	32 ٻوريون.	هن مهيني مٺو ڪيترا ڏينهن غائب رهيو	new	calm	book	staff	count	none	none	yes	this_month
+sd	چيڪ پاس ٿيو؟	اڃا نه.	ٻاهر گرمي ڏاڍي آ، مينهن ايندو؟	new	calm	outside	none	none	none	none	no	none
+sd	نياز جو بقايو	نياز تي 2,700.	نياز کي چار سئو جو سامان اوڌر تي ڏنم، لکي ڇڏ	new	calm	do	none	none	none	out	no	none
+sd	ڪيترو نفعو	هن مهيني 41,000.	ٻيو دڪان هن ۾ ڪيئن وجهان	new	calm	help	none	none	none	none	no	none
+sd	اڄ وصولي	5,100 آئي.	ورڪنگ ڪيپيٽل ڇا کي چئبو آ	new	calm	term	none	none	none	none	no	none
+sd	ڪوڙو مل جو حساب	ڪوڙو مل تي 540.	ڀائو تون ته ڪمال آهين	new	happy	talk	none	none	none	none	no	none
+sd	چلهي جو اگهه	1,300 رپيا.	گذريل مهيني ڪل ڪيتري جو مال خريد ڪيو	new	calm	book	purchase	amount	none	out	no	last_month
+sd	ڪيترا گراهڪ آهن	193 گراهڪ.	هن هفتي سڀ کان وڌيڪ ڇا نڪتو	new	calm	book	sale	which	most	in	no	this_week
+sd	ڪالهه جو خرچ	900.	بجليءَ جي تار جو اسٽاڪ ڪيترو	new	calm	book	stock	quantity	none	none	no	none
+sd	هن مهيني جو نفعو	41,000 رپيا.	اهو ڪيئن ڪڍيئي	more	calm	book	profit	amount	none	none	no	this_month
+sd	فيض محمد تي ڪيترا	11,500.	سڄو تفصيل ڏي، ڪڏهن ڪڏهن جا	more	calm	book	balance	amount	none	in	no	none
+sd	گلي ۾ ڪيترا هجڻ کپن	14,600.	ايترا ڪيئن؟ مون وٽ ته گهٽ آهن	more	angry	book	cash	amount	none	none	no	today
+sd	اڄ جو وڪرو	26,000.	کولي ٻڌاءِ ڇا ڇا ويو	more	calm	book	sale	amount	none	in	no	today
+sd	چانهه مهانگي ٿي؟	ها، 360 مان 395.	ڇو ڀلا	more	calm	book	price	yesno	none	in	no	none
+sd	ڪيتريون شيون ايڪسپائر ٿينديون	3 شيون هن مهيني.	ٿورو تفصيل سان سمجهاءِ	more	calm	book	expiry	count	none	none	no	this_month
+sd	گذريل مهيني خرچ	15,200.	سمجهاءِ ته ايترو ويو ڪيڏانهن	more	sad	book	expense	amount	none	out	no	last_month
+sd	حضور بخش جو بقايو	3,250 رپيا.	ڇا چيئي؟ وري ٻڌاءِ	again	calm	book	balance	amount	none	in	no	none
+sd	اڄ ڪيترا آيا	7,800.	آواز ڪٽجي ويو، ٻيهر	again	calm	book	payment	amount	none	in	no	today
+sd	ميدي جو اگهه	95 رپيا ڪلو.	هين؟ ڪيترو	again	hurry	book	price	rate	none	in	no	none
+sd	سپلائر کي ڪيترو ڏيڻو	87,000.	هڪ ڀيرو ٻيو آهستي ٻڌاءِ	again	calm	book	balance	amount	none	out	no	none
+sd	وشن داس جو کاتو	وشن داس تي 6,000.	ڇڏ هاڻي	stop	calm	talk	none	none	none	none	no	none
+sd	سڀ قرضي ڏيکار	74 ماڻهو آهن، پهرين ڏهه ڏيکاريان؟	پوءِ ڏسبو، گراهڪ بيٺو آ	stop	hurry	talk	none	none	none	none	no	none
+sd	حساب کول	ڪنهن جو حساب؟	ڇڏ يار، مٿو نه کاءُ	stop	angry	talk	none	none	none	none	no	none
+sd	سهراب ٽريڊرس جو ڇا	سهراب ٽريڊرس کان توهان کي 8,000 وٺڻا آهن.	وٺڻا نه ڙي، اسان کي کين ڏيڻا آهن	no_but	angry	book	balance	amount	none	out	no	none
+sd	ڪهڙي ڳوٺ جا گراهڪ وڌيڪ	سڀ کان وڌيڪ بقايو گل محمد ڳوٺ وارن تي آ.	بقايو نه، ماڻهو ڪٿان جا گهڻا آهن	no_but	calm	book	customer	which	most	none	no	none
+sd	اڄ ڪيترا ماڻهو آيا	اڄ 11,200 جو وڪرو ٿيو.	رپيا نه، مٿا ڳڻ	no_but	angry	book	sale	count	none	in	no	today
+sd	اڳلي هفتي ڪنهن کي پئسا ڏيڻا آهن	اڳلي هفتي 3 گراهڪن ڏيڻ جو چيو آ.	انهن جو نه، اسان کي جيڪو ڀرڻو آ	no_but	calm	book	promise	who	none	out	no	other
+sd	اڄ ڪنهن کان مال ورتو	اڄ 14 گراهڪن مال ورتو.	مان پنهنجي خريد ٿو پڇان، ڪهڙي واپاري کان	no_but	angry	book	purchase	who	none	out	no	today

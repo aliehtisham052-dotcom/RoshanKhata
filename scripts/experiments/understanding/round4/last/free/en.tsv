@@ -1,0 +1,274 @@
+en	if somebody snatches my phone at the bus park, is all that credit record just gone?	faq_backup	calm
+en	got a new handset this morning, need my old accounts in it quick	faq_restore	hurry
+en	me and my brother also run a kiosk across town, can this one app hold that book separately	faq_business	calm
+en	i messed up so many entries today, i wish i could get it how it was yesterday morning	faq_snapshot	sad
+en	my nephew keeps picking up the phone and scrolling through who owes me, how do i stop that	faq_lock	calm
+en	customer is leaning over the counter, how do i cover the total figure now now	faq_hide	hurry
+en	can i just type 850 minus ten percent right in the money box or must i work it out first	faq_percent	calm
+en	oh no i removed mama grace from the list by mistake, she still owes me	faq_delete	sad
+en	if i start in english and later want it in another language can i switch	faq_language	calm
+en	all these names and amounts, where do they actually sit? who can look at them	faq_data	calm
+en	where's the page with all the people who have tabs running with me	screen_khata	calm
+en	where do i put in what i got from the wholesaler and haven't paid for	screen_bills	calm
+en	i want the place that shows what's sitting on my shelves	screen_products	calm
+en	is there a page that tells me which things move and which just gather dust	screen_insights	calm
+en	i want something nice with my shop name and number to hand people, can the app make it	screen_card	happy
+en	do i have to leave the app to add up a few figures	screen_calc	calm
+en	ramadan coming, is there anything here to help me work out my zakah	screen_zakat	calm
+en	customers keep asking how much for this and that, can i send them one picture with all my prices	screen_rates	calm
+en	where can i see money i'm expecting to get next to money i have to hand over in coming days	screen_cashflow	calm
+en	my accountant wants the sales figures laid out in one report, which screen	screen_sales_report	calm
+en	can i make a status picture for eid offers with the shop name on top	screen_posters	happy
+en	farmers here pay after harvest, is there a screen that groups the credit by planting season	screen_seasons	calm
+en	the company gives a bonus if i lift enough cartons, where do i follow that target	screen_schemes	calm
+en	somebody changed a price in my shop and i want to see who it was, which page shows that	screen_audit	angry
+en	where do i find debts sorted by how long they've been sitting, thirty sixty ninety like that	screen_aging	calm
+en	i'm stuck, is there somewhere in here to get assistance or report a fault	screen_help	calm
+en	my supplier sent me a link to see what i owe him, where does that show on my side	screen_mera_khata	calm
+en	can the phone shout out when money lands in my mobile wallet so i don't have to check	screen_payment_voice	calm
+en	my wife wants to look at the book from her own phone but not touch anything	screen_viewer	calm
+en	if something happens to me, how will my family get into these records	screen_waris	sad
+en	mr okafor says i'm cheating him, can i send him something so he sees his own account	faq_khata_link	calm
+en	how do i change the shop address and put my logo	screen_profile	calm
+en	that message that pops up every morning on the home page, how do i switch it off	screen_greeting	calm
+en	someone walks in, pays cash, picks two items and goes. where do i ring that up	intro_counter	calm
+en	a school wants a price quote first then an invoice later, can the app do those papers	intro_documents	calm
+en	how do i close up at night and check the till money	intro_cashbook	calm
+en	a man paid me by cheque, where do i write it so it isn't counted before the bank pays	intro_cheques	calm
+en	can i give regulars a little card they flash so their account opens straight away	intro_customer_qr	calm
+en	i've got two boys working here, where do i mark who came and what i paid them	intro_staff	calm
+en	she wants to pay the fridge off in five monthly bits, how do i set that up	intro_plans	calm
+en	is there a list that tells me who i should chase for money today	intro_followup	calm
+en	running short of cooking oil, how do i send an order to the supplier through this	intro_orders	calm
+en	how do i get warned before my medicines go out of date	intro_expiry	calm
+en	what does receivable mean	K101	calm
+en	the money i'm still supposed to hand over to others, what do accountants call that	K102	calm
+en	he owes me five and i owe him two, what's it called when you just say he owes me three	K103	calm
+en	nearly all my credit is with one man, is there a name for that risk	K104	calm
+en	whats assets and liabilites	K105	calm
+en	if i sold off everything and paid all i owe, what's left is mine. what is that figure called	K106	calm
+en	when i take money from the till for school fees, how is that treated in the books	K107	calm
+en	difference between writing a sale when goods leave and writing it only when cash comes in	K108	calm
+en	explain depreciation for my freezer in simple words	K109	calm
+en	the bank paper and my own bank record don't match, what is the checking of those two called	K110	calm
+en	what slips and receipts should i keep behind each entry	K111	calm
+en	i sold 40,000 this week, does that mean i earned 40,000? explain	K112	calm
+en	whats a balance sheet and how is it not the same as a profit report	K113	calm
+en	what is margin	K201	calm
+en	i add something on top of my cost to get the selling price, what's that add-on called	K202	calm
+en	margin vs markup, i always mix them up	K203	calm
+en	from one loaf, after what that loaf costs me, how much goes toward paying rent, what do you call it	K204	calm
+en	how many pieces must i sell before i stop losing, is there a term for that	K205	calm
+en	what's gross profit	K207	calm
+en	after rent, light bill, wages, everything, what remains. tell me the proper name, if anything does remain	K208	sad
+en	cost of goods sold, what goes in that	K209	calm
+en	transport from the city makes each bag dearer for me, is there a word for the cost including that	K210	calm
+en	what are fixed costs	K211	calm
+en	how much money of sales do i need in a month just to cover myself, what's that called	K213	calm
+en	the distributor knocks off some percent on the list price for us retailers, what is that	K214	calm
+en	if i want to keep twenty percent of the selling price, how do i work out what to charge	K216	calm
+en	net sales, meaning?	K217	calm
+en	bill comes to 999.60, is it ok to make it 1000, how does rounding work	K218	calm
+en	report says i made profit but my drawer is empty!! how is that possible	K301	angry
+en	what do you call the time from paying for stock until the money comes back to me	K302	calm
+en	when people take now pay later, how is it different from cash selling for my money	K303	calm
+en	working capital, what is it	K304	calm
+en	how fast can i turn what i have into cash if trouble comes, what's the word	K305	calm
+en	meaning of cash flow pls	K306	calm
+en	how do i draw up a forecast of money in and money out for coming weeks	K307	calm
+en	on average how long customers take to pay me, what's that number called	K308	calm
+en	supplier wrote net 30 on the invoice, what he mean	K310	calm
+en	my trade is dead in rainy months and crazy at christmas, how should i plan the money	K311	calm
+en	how much should i keep aside for the licence and tax so it doesn't hit me at once	K312	calm
+en	is a new fridge the same kind of spending as the electricity it eats	K313	calm
+en	how many days my rice will last at the speed it's selling, whats that called	K401	calm
+en	what is reorder point	K402	calm
+en	these torches haven't moved since last year, what do traders call such stuff	K403	sad
+en	fifo and fefo, which is which	K404	calm
+en	how many times a year my shelves empty and fill again, is there a term	K405	calm
+en	the little extra i hold in case the lorry delays, what's the name	K406	calm
+en	i can't count everything, should i count a few things each week? how does that work	K407	calm
+en	book says 50 soaps, shelf has 41. what do you call this kind of loss	K408	angry
+en	what is this ABC thing for sorting goods	K410	calm
+en	goods sitting there still cost me money, space and all, what is that cost called	K411	calm
+en	umbrellas and school bags only sell certain months, what's that sort of stock	K412	calm
+en	what should i understand by near expiry versus expired stock	K413	calm
+en	what's a credit limit	K501	calm
+en	ageing of debts, explain	K502	calm
+en	how should i word a message asking for my money without annoying the person	K503	calm
+en	i lent my neighbour cash with no interest, qard hasan. is that the same as selling on credit	K504	calm
+en	she paid only half of what she owes, how is that recorded in ideas, what is it called	K508	calm
+en	should i write down when they must pay and sign it, why bother	K509	calm
+en	cheque dated next month, what do they call that	K510	calm
+en	bank sent the cheque back unpaid. what does bounced actually mean for my account	K511	angry
+en	withholding tax, what is it	K602	calm
+en	when a price says tax inclusive how is that different from plus tax	K603	calm
+en	what does NTN stand for	K604	calm
+en	and that STRN number, what is it	K605	calm
+en	does a small shop like mine have to register for sales tax, who must	K606	calm
+en	what makes a bill a proper tax invoice	K607	calm
+en	he returned goods and wants a paper taking money off his bill, what is that note called	K608	calm
+en	for how long and what records must i keep for the tax people	K609	calm
+en	what is a tax period and the return you file for it	K610	calm
+en	what's being a filer, that active list	K612	calm
+en	am i allowed to put sales tax on a receipt if i am not registered	K613	calm
+en	what is this nisab it shows on the zakah page	K701	calm
+en	money i loaned as qard, does the zakah page count it	K702	calm
+en	some of these people will never pay me, do i still pay zakah on that	K703	sad
+en	what is a batch number and why put expiry with it	K802	calm
+en	why would a price list show one price for cash and another for credit	K803	calm
+en	is a receipt same thing as invoice	K804	calm
+en	what is a quotation	K805	calm
+en	when the delivery van drops goods what should i check before signing	K806	calm
+en	customer says he just doesn't like the colour, must i take it back like a faulty one	K807	calm
+en	these reward points i give, what do they really cost me	K808	calm
+en	the stripes and number under a packet, what's that code	K809	calm
+en	the figure beside each line that keeps changing as you go down the account, what is it	K904	calm
+en	why there's only a dash where profit should be	K907	calm
+en	does the profit already take off my shop expenses or not	K908	calm
+en	how does the app arrive at what my stock is worth	K909	calm
+en	i entered a cheque but the man's balance didn't reduce, why so	K913	calm
+en	what does it mean when a plan shows 3 of 6 paid	K914	calm
+en	it says a plan is due, what is that telling me	K915	calm
+en	the radar says someone will likely pay around the 10th, what does that guess mean	K917	calm
+en	on what basis does it call a person a late payer	K918	calm
+en	what is this amount the app says should be in the till	K920	calm
+en	closing says i'm short by 300, what does that difference mean	K921	angry
+en	cashbook shows in, out and net. whats net there	K922	calm
+en	when goods come back what happens to the account and the shelf count	K926	calm
+en	what's included in a worker's month figure	K927	calm
+en	it compares this month so far with last month, is that the whole of last month or same days	K929	calm
+en	things i threw in the bin, are they still added in the totals	K930	calm
+en	what's the bell icon trying to tell me	K931	calm
+en	how do i know if a number is just a guess or something actually written down	K932	calm
+en	where can i see how much each supplier has been charging me for every item	screen_purchase_rates	calm
+en	i want to put two wholesalers' prices for sugar side by side, which page	screen_purchase_rates	calm
+en	is there somewhere listing what i paid per product to each company	screen_purchase_rates	calm
+en	this vendor is overcharging me i'm sure, where's the screen with buying prices from all of them	screen_purchase_rates	angry
+en	open the place for cost prices by supplier, how i reach it	screen_purchase_rates	hurry
+en	some people used to come every day and now i don't see them, does the app show that	screen_lapsed	sad
+en	is there a list of customers who've gone quiet on me	screen_lapsed	calm
+en	how can i find folks who haven't bought anything for a long while	screen_lapsed	calm
+en	what is that stopped coming page for	screen_lapsed	calm
+en	i think the new shop opposite is pulling my people, where do i check who no longer shows up	screen_lapsed	sad
+en	i've got john mwangi written twice, how do i join them into one	screen_duplicates	calm
+en	same woman is in my list three times!! where do i fix this	screen_duplicates	angry
+en	is there a tool that spots two accounts with the same phone number	screen_duplicates	calm
+en	merge customers, where is it	screen_duplicates	calm
+en	my helper keeps opening a new name for an old buyer, can the app catch the doubles	screen_duplicates	calm
+en	where do i see each customer's usual paying habit	intro_radar	calm
+en	can the app guess when a debtor is likely to bring money, where is that	intro_radar	calm
+en	what is the payment radar screen	intro_radar	calm
+en	before i give mr bello more goods on tab, is there a place showing how he normally pays	intro_radar	calm
+en	payment rader, how does it learn about my people	intro_radar	calm
+en	if i put 20 percent on cost and then give 20 percent discount, am i back where i started?	K206	calm
+en	how are discount and markup different	K206	calm
+en	one adds to my cost, the other cuts from the sticker price, explain how they work together	K206	calm
+en	i marked up then cut the price for a friend, why did i make less than i thought	K206	calm
+en	meaning of mark up and discount please	K206	calm
+en	what is a variable cost	K212	calm
+en	costs that go up the more i sell, like carrier bags, what are they called	K212	calm
+en	is packaging a variable expense, explain what that means	K212	calm
+en	variabel cost meaning	K212	calm
+en	some spending is zero when i sell nothing and rises with each plate i serve, name for it?	K212	calm
+en	what's average days payable	K309	calm
+en	on the average how long do i take to settle my suppliers, what is that measure called	K309	calm
+en	days payable, explain it like i never went to business school	K309	calm
+en	there's a figure for how slowly a shop pays its own bills, what is it	K309	calm
+en	if i pay my wholesalers after 45 days on average, what do you call that number	K309	calm
+en	i bought flour at two different prices, which cost counts when i sell, oldest or mixed	K409	calm
+en	difference between fifo costing and average costing	K409	calm
+en	what does average cost of stock mean compared with first in first out	K409	calm
+en	price went up mid month, how is profit figured, by the old lot first or by blending them	K409	calm
+en	weighted average versus fifo for valuing what i sold	K409	calm
+en	customer dropped money before taking anything, what is that in my books	K507	calm
+en	what is an advance from a customer	K507	calm
+en	a bride paid me deposit for cloth not yet delivered, is that my income already	K507	calm
+en	someone paid me ahead, so now it's me who owes him goods, right? what's this called	K507	happy
+en	meaning of advance payment received	K507	calm
+en	what is sales tax	K601	calm
+en	that tax added on goods which the shop collects for government, explain it	K601	calm
+en	who actually pays sales tax, me or the buyer	K601	calm
+en	explain sales tax to me small small	K601	calm
+en	meaning of the tax charged at the point of selling	K601	calm
+en	i buy by the carton and sell one one, how do packs and pieces work	K801	calm
+en	what's the difference between a unit and a pack	K801	calm
+en	one crate is 24 bottles, how is that handled in counting stock	K801	calm
+en	some things i get by dozen and sell singly, explain the units thing	K801	calm
+en	what does packing size mean on an item	K801	calm
+en	is a purchase order the same as the supplier's bill	K924	calm
+en	i sent an order list to the company, does that mean i now owe them	K924	calm
+en	when does what i requested turn into money i have to pay	K924	calm
+en	difference between the paper i send to ask for goods and the one that comes charging me	K924	calm
+en	why my order didn't add anything to stock or to what i owe	K924	calm
+en	what are loyalty points	K925	calm
+en	those points buyers collect and later use, how does that work	K925	calm
+en	my regular says she has points, what does that mean	K925	calm
+en	explain reward points for returning customers	K925	calm
+en	do points count like money off on the next purchase	K925	calm
+en	nothing happening in the shop, just chat with me a bit	t_bored	calm
+en	i'm so bored, say something	t_bored	calm
+en	slow afternoon, keep me company nah	t_bored	calm
+en	no reason, i just want to talk	t_bored	calm
+en	got two hours to kill before closing	t_bored	calm
+en	recite me a nice poem	t_poem	happy
+en	give me a proverb about patience	t_poem	calm
+en	sing something for me	t_poem	happy
+en	got any lines of poetry about hard work	t_poem	calm
+en	tell me a wise saying for traders	t_poem	calm
+en	my friend uses another bookkeeping app, why should i stay with you	t_compare_apps	calm
+en	are you better than khatabook	t_compare_apps	calm
+en	the other app i had before was way faster than this	t_compare_apps	angry
+en	what do you have that those other ledger apps don't	t_compare_apps	calm
+en	should i move my records to quickbooks instead	t_compare_apps	calm
+en	assalamu alaikum, my friend	t_salaam	happy
+en	good morning o, shop just opened	t_morning	happy
+en	how you dey today	t_how_are_you	calm
+en	sorry, who am i talking to?	t_who_are_you	calm
+en	so what kind of things can i ask you	t_what_can_you_do	calm
+en	is there a real person typing back or it's a machine	t_are_you_human	calm
+en	which company built you	t_who_made_you	calm
+en	have you got a wife or you're single like me	t_about_you	happy
+en	what you up to right now	t_doing_now	calm
+en	cheers mate, that sorted it	t_thanks	happy
+en	you're brilliant, saved me a whole evening	t_praise	happy
+en	shutters coming down, catch you tomorrow	t_bye	calm
+en	sorry i snapped at you just now	t_sorry	sad
+en	useless thing, you take forever	t_scold	angry
+en	you stupid piece of rubbish	t_abuse	angry
+en	no that's not correct at all	t_wrong_answer	angry
+en	that went over my head	t_not_understood	calm
+en	been feeling really alone lately, nobody to talk to	t_sad	sad
+en	my head is pounding and i haven't eaten since morning	t_tired	sad
+en	hardly a soul has walked in all week and my money is tied up everywhere	t_trade_worry	sad
+en	we got a baby girl last night!!	t_good_news	happy
+en	thieves broke in overnight and cleared the front shelf	t_bad_news	sad
+en	happy new year to you, may it be a blessed one	t_wish	happy
+en	make me laugh, tell one joke	t_joke	calm
+en	hahaha you're funny, i got you there	t_laugh	happy
+en	how can i pull more people into my shop	t_advice_sales	calm
+en	this guy wants goods on tab again though he hasn't cleared the last one, should i agree	t_advice_credit	calm
+en	my son doesn't want to continue school, what would you do	t_advice_life	sad
+en	what do you think, is shopkeeping a good life	t_opinion	calm
+en	i'm emeka, 52, selling provisions in enugu since i was young	t_about_me	calm
+en	do you even know my name	t_remember_me	calm
+en	when i say tick i mean goods taken on credit, ok	t_teach_word	calm
+en	drop what i taught you about that word	t_forget_it	calm
+en	is it permissible to charge a customer extra for paying late	t_religion	calm
+en	alright then	t_ok	calm
+en	hello? you there?	t_call	calm
+en	hang on, customer at the counter	t_wait	hurry
+en	can you talk a bit louder, the generator is noisy	t_voice	calm
+en	can you answer me in swahili	t_language	calm
+en	is anybody listening when i speak to you	t_privacy	calm
+en	will you people start charging me for this later	t_app_price	calm
+en	i wish this thing could print to my little bluetooth printer by itself, add that	t_wish_feature	calm
+en	quick one, what's heavier, a kilo of cotton or a kilo of nails	t_test_it	happy
+en	will it rain this afternoon, i want to put goods outside	o_weather	calm
+en	who's leading in the elections	o_news	calm
+en	did arsenal win last night	o_sport	happy
+en	what's the dollar going for today	o_rates	calm
+en	which is the longest river in the world	o_general	calm
+en	what can i take for this cough	o_health	calm
+en	my phone keeps saying storage full, how to clear whatsapp	o_tech	calm
+en	what time is the power coming back in our area	o_local	calm

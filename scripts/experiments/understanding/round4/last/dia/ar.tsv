@@ -1,0 +1,150 @@
+ar	كم على أبو أحمد	أبو أحمد عليه ٤٥٠ دينار.	لا، قصدي متى آخر مرة دفع	no_but	calm	book	payment	date	last	in	no	none
+ar	قديش بعت اليوم	مبيعات اليوم ٣٢٠ دينار.	مش المصاري، كم كيس رز طلع	no_but	calm	book	sale	quantity	none	in	no	today
+ar	مين أكتر واحد عليه دين	أبو يوسف، ١٢٠٠.	لا العكس، أنا لمين مديون أكتر	no_but	angry	book	balance	who	most	out	no	none
+ar	حساب النجم	أحمد النجم عليه ٩٠.	مو هو، شركة النجم للتوريد، كم لهم عندي	no_but	calm	book	balance	amount	none	out	no	none
+ar	متى ينتهي دوا الكحة	تقصد كم علبة دوا كحة باقي؟	لا يا خي، تاريخ الانتهاء	no_but	angry	book	expiry	date	none	none	no	none
+ar	كم باقي سكر	باقي ٦ أكياس سكر.	أنا بسأل بكم اشتريته الكيس	no_but	calm	book	price	rate	none	out	no	none
+ar	مبيعات هذا الأسبوع	هالأسبوع بعت بـ ٨٨٠٠.	مش ده، قلت الأسبوع اللي فات	no_but	angry	book	sale	amount	none	in	no	last_week
+ar	إيجار هالشهر	الإيجار ٢٥٠ دينار.	لا كل مصاريف المحل مو بس الإيجار	no_but	calm	book	expense	amount	none	out	no	this_month
+ar	شيكات أبو سالم	وصلك منه شيكين.	لأ، اللي أنا كتبتهم له	no_but	calm	book	cheque	list	none	out	no	none
+ar	وصلت طلبية المراعي؟	تقصد كم للمراعي عليك؟	غلط! أبغى أعرف البضاعة وصلت ولا لا	no_but	angry	book	order	yesno	none	none	no	none
+ar	كم مرة تأخر محمود	محمود عليه سلفة ٢٠٠.	لا، كم يوم غاب هالشهر	no_but	calm	book	staff	count	none	none	yes	this_month
+ar	مين دفع لي امبارح	امبارح دفعوا خالد وسعاد.	لا بدي اللي وعدوا وما دفعوا	no_but	calm	book	promise	who	none	in	yes	none
+ar	ربح اليوم	مبيعات اليوم ١١٠٠.	ربح قلتلك مش بيع	no_but	angry	book	profit	amount	none	none	no	today
+ar	حساب أستاذ فؤاد	تقصد رقم تلفون فؤاد؟	لا، حسابه، كم باقي عليه	no_but	calm	book	balance	amount	none	in	no	none
+ar	المروحة بكم	سعر بيع المروحة ٤٥ دينار.	لا، علي بكم واقفة	no_but	calm	book	price	rate	none	out	no	none
+ar	الدرج فيه كم	المفروض بالدرج ٩٤٠.	لا، امبارح طلع ناقص ولا لأ	no_but	calm	book	cash	yesno	none	none	no	yesterday
+ar	ايه اكتر حاجة بتتباع	مبيعات الشهر ٢١٠٠٠.	مش الإجمالي، أنهي صنف ماشي أكتر	no_but	angry	book	sale	which	most	in	no	this_month
+ar	كم زبون عندي	عندك ١٣٤ زبون.	يوه! الجداد بس، اللي انضافوا الشهر الفايت	no_but	angry	book	customer	count	none	none	no	last_month
+ar	قسط أم خالد	أم خالد دفعت ٢ من ٥.	لأ أقصد أي قسط فوتته	no_but	calm	book	instalment	which	none	in	yes	none
+ar	المرتجعات	الزباين رجعوا بضاعة بـ ٣٦.	مو من الزباين يا أخي! اللي أنا رجعته للمورد	no_but	angry	book	return	list	none	out	no	none
+ar	هدف شركة نستله	عليك لنستله ٤٥٠.	دين إيه بس! هدف المكافأة، وصلت فين	no_but	angry	book	scheme	amount	none	none	no	none
+ar	شو قرب يخلص	بدك الأصناف المنتهية؟	لا لا، اللي قرّب يخلص من الرف	no_but	calm	book	stock	which	least	none	no	none
+ar	راتب سامر	سامر داوم ٢٤ يوم.	ما بسأل عن الأيام، كم باقي له من راتبه	no_but	calm	book	staff	amount	none	out	no	none
+ar	كم علي ديون	عليك للموردين ٦٧٠٠.	لا يا زلمة، اللي إلي عند الناس	no_but	angry	book	balance	amount	none	in	no	none
+ar	شيك أبو ناصر انصرف؟	رصيد أبو ناصر ٢٢٠.	مش رصيده، الشيك الشيك!	no_but	angry	book	cheque	yesno	none	in	no	none
+ar	آخر مرة اشتريت من المصنع	آخر شراء ٣ ديسمبر.	قصدي من وين أجيب الأسمنت أصلًا	no_but	calm	book	purchase	who	none	out	no	none
+ar	مصاريف اليوم	مصاريف اليوم ٢١.	المازوت لحاله، عن هالشهر	no_but	calm	book	expense	amount	none	out	no	this_month
+ar	أم علي أخدت إيه	أم علي عليها ٥٧٠.	مش الحساب، أخدت بضاعة إيه آخر مرة	no_but	calm	book	sale	list	last	in	no	none
+ar	بكم الزيت	الزيت ينباع بـ ١٩.	شو دخلني بسعر البيع! الشركة بكم تعطيني إياه	no_but	angry	book	price	rate	none	out	no	none
+ar	مين دفع هالشهر	اللي دفعوا: فهد وماجد.	يا أخي مين اللي ما دفع!!	no_but	angry	book	payment	who	none	in	yes	this_month
+ar	أبو عمر	تبي حساب أبو عمر؟	لا، رقمه عشان أكلمه	no_but	calm	book	customer	list	none	none	no	none
+ar	مشتريات ديسمبر	مشتريات ديسمبر ٣٠٠٠٠.	ما فهمت علي، كم مرة نزل المورد بضاعة	no_but	calm	book	purchase	count	none	out	no	other
+ar	قيمة المخزون كم	المخزون يساوي تقريبًا ٥٤٠٠.	مش القيمة، كم كرتونة حليب عندي	no_but	calm	book	stock	quantity	none	none	no	none
+ar	أبو زيد دفع؟	دفع ٢٠ الجمعة.	لا، امتى وعد يدفع الباقي	no_but	calm	book	promise	date	none	in	no	none
+ar	البيانات هنا أمان؟	دفترك محفوظ على موبايلك.	لا أنا عايز أعرف أعمل نسخة احتياطية إزاي	no_but	calm	help	none	none	none	none	no	none
+ar	ربح الصابون	الصابون باقي ٤٠ حبة.	سيبك من العدد، فهمني يعني إيه هامش ربح	no_but	calm	term	none	none	none	none	no	none
+ar	حساب ليلى	ليلى عليها ١١٥.	مو كذا، أبغى أحذف اسمها من البرنامج	no_but	calm	help	none	none	none	none	no	none
+ar	تقرير المبيعات	مبيعات الشهر ١٩٠٠٠.	لك وين شاشة التقرير نفسها، بلا أرقام	no_but	angry	help	none	none	none	none	no	none
+ar	إجمالي الربح	الربح الإجمالي هالشهر ١٥٠٠.	لا، شو يعني ربح إجمالي من الأساس	no_but	calm	term	none	none	none	none	no	none
+ar	مساعدة	تقدر تسألني عن حساب أي زبون.	لا بس حابب أسلم عليك، كيفك	no_but	calm	talk	none	none	none	none	no	none
+ar	قائمة الانتهاء	٣ دفعات تنتهي خلال ٦٠ يوم.	مش القايمة! كيف أدخل تاريخ الانتهاء أصلًا	no_but	angry	help	none	none	none	none	no	none
+ar	دفعة حسن	حسن دفع ٨٠ الاثنين.	لا أنا اللي دفعت لحسن، كم أعطيته	no_but	calm	book	payment	amount	none	out	no	none
+ar	البسكويت كم	البسكويت بالمخزن ١٨ كرتونة.	اللي انباع من الصبح مو اللي بالمخزن	no_but	hurry	book	sale	quantity	none	in	no	today
+ar	مبيعات الشهر	هالشهر ٢٤٠٠٠.	قارنها بالشهر اللي قبله، هيك قصدي	no_but	calm	book	sale	compare	none	in	no	this_month
+ar	كم على ياسر	ياسر عليه ٧٠.	وعادل؟	change	calm	book	balance	amount	none	in	no	none
+ar	مبيعات اليوم	بعت اليوم ٢١٥.	وامبارح؟	change	calm	book	sale	amount	none	in	no	yesterday
+ar	مين أكتر واحد عليه	أبو حمزة، ٣٠٠٠.	وأقل واحد؟	change	calm	book	balance	who	least	in	no	none
+ar	صرفت كم على الكهربا	كهربا الشهر ٣٨.	والمواصلات؟	change	calm	book	expense	amount	none	out	no	this_month
+ar	كم كيس أسمنت باقي	٢٢ كيس.	والحديد؟	change	calm	book	stock	quantity	none	none	no	none
+ar	بكم معجون الطماطم	ينباع بـ ٤٫٥.	وعليا بكام	change	calm	book	price	rate	none	out	no	none
+ar	قديش دفعت لشركة الدرة	دفعتلهم ٦٠٠٠ هالسنة.	والسنة الماضية	change	calm	book	payment	amount	none	out	no	last_year
+ar	الشيكات المعلقة من الزباين	شيكين: علي ومنصور.	واللي أنا طالعهم؟	change	calm	book	cheque	list	none	out	yes	none
+ar	كم مرة جت أم سعد هالأسبوع	اشترت ٣ مرات.	طب بكام اشترت	change	calm	book	sale	amount	none	in	no	this_week
+ar	كم لمطاحن الشرق	لهم عليك ٨٥٠٠.	امتى آخر مرة دفعنالهم	change	calm	book	payment	date	last	out	no	none
+ar	أكتر صنف ربحني	الرز أكتر صنف ربح.	وأقل واحد ربح؟	change	calm	book	profit	which	least	none	no	none
+ar	مين غايب اليوم	كريم غايب اليوم.	وكم يوم غاب هالشهر	change	calm	book	staff	count	none	none	yes	this_month
+ar	مشتريات من بيبسي الشهر الماضي	اشتريت بـ ٤٨٠٠.	كم صندوق يعني	change	calm	book	purchase	quantity	none	out	no	last_month
+ar	شو بينتهي هالشهر	اللبن ودفعتين عصير.	والشهر الجاي	change	calm	book	expiry	which	none	none	no	other
+ar	ربح السنة	الربح لحد الآن ٤١٠٠٠.	بالنسبة للسنة اللي فاتت أحسن ولا أسوأ	change	calm	book	profit	compare	none	none	no	this_year
+ar	يوسف دفع قسطه؟	أيوه دفع قسط الشهر.	ومين اللي مطنشني ومادفعش، هاتهم	change	angry	book	instalment	who	none	in	yes	this_month
+ar	أم فيصل رجعت شي	رجعت غلاية وحدة.	وكم قيمتها	change	calm	book	return	amount	none	none	no	none
+ar	الكاش آخر امبارح	تسكير امبارح ١١٢٠.	وفتحنا اليوم بكم؟	change	hurry	book	cash	amount	none	none	no	today
+ar	بضاعة أبو رامي بشهر آذار	بآذار أخذ بـ ٩٠٠.	ومن أول السنة؟	change	calm	book	sale	amount	none	in	no	this_year
+ar	مين واعد يدفع اليوم	ثامر واعد بـ ٥٠٠ اليوم.	والأسبوع الجاي مين	change	calm	book	promise	who	none	in	no	other
+ar	بسام أخذ سلفة كم	بسام أخذ ٦٠.	طيب كم باقي له من الراتب	change	calm	book	staff	amount	none	out	no	none
+ar	طلبية زيت العافية فيها إيه	٢٠ كرتونة زيت.	وهتوصل امتى	change	calm	book	order	date	none	none	no	none
+ar	مين اشترى حليب اليوم	أم نور وأبو جواد.	كم علبة طلعت بالمجموع	change	calm	book	sale	quantity	none	in	no	today
+ar	حساب نادية	نادية عليها ٢٤.	عطني رقمها	change	hurry	book	customer	list	none	none	no	none
+ar	سعر الطحين هلأ	الكيس بـ ١٨.	غلي عن قبل ولا لأ	change	calm	book	price	compare	none	in	no	none
+ar	كم حصلت من الديون هالأسبوع	حصلت ١٧٣٠.	وكم طلع للموردين	change	calm	book	payment	amount	none	out	no	this_week
+ar	هدف سكيم أريال	الهدف ١٠٠ كرتونة.	كم خلصت منهم	change	calm	book	scheme	quantity	none	none	no	none
+ar	أقدم دين عندي	دين أبو مازن من ٨ شهور.	كام المبلغ	change	calm	book	balance	amount	first	in	no	none
+ar	مخزون الكلور	باقي ٣ قناني.	وإيه كمان قرب يخلص	change	calm	book	stock	which	least	none	no	none
+ar	شيك الحربي انصرف؟	لسه معلق.	تاريخه متى	change	calm	book	cheque	date	none	in	no	none
+ar	إيجار الموسم	إيجار الموسم ٤٥٠٠.	وكل المصاريف للفترة نفسها	change	calm	book	expense	amount	none	out	no	season
+ar	كم على هدى	هدى عليها ٩.	من امتى دي ماخداها وساكتة!	change	angry	book	sale	date	none	in	no	none
+ar	مبيعات الشهر	مبيعات الشهر ١٧٥٠٠.	واليوم بس	change	calm	book	sale	amount	none	in	no	today
+ar	عبدالله دفع اليوم؟	لا، ما دفع اليوم.	طيب متى آخر مرة، الرجال يلعب علي	change	angry	book	payment	date	last	in	no	none
+ar	كم للتاجر أبو صالح	له عليك ٣١٠٠.	وهو أخذ من عندي كمان، كم لي عليه؟ لا تغشني	change	angry	book	balance	amount	none	in	no	none
+ar	صرفت كم امبارح	امبارح صرفت ١٧.	على شو!	change	angry	book	expense	which	none	out	no	yesterday
+ar	من وين بجيب الرز	غالبًا من السنابل.	وبأي سعر	change	calm	book	price	rate	none	out	no	none
+ar	في شيك رجع؟	شيك العنزي رجع.	كم شيك رجع هالسنة كلها، مصيبة	change	angry	book	cheque	count	none	in	no	this_year
+ar	أكثر صنف مبيعًا الأسبوع الماضي	الخبز.	والأقل؟	change	calm	book	sale	which	least	in	no	last_week
+ar	كم بعت كاش اليوم	بعت كاش ٦٠٠.	وآجل كام، الزباين دي هتخرب بيتي	change	angry	book	sale	amount	none	in	no	today
+ar	تقصد كم على إبراهيم، ولا متى دفع؟	رصيد إبراهيم أو آخر دفعة؟	التانية	pick	calm	book	payment	date	last	in	no	none
+ar	السكر	سعر البيع ولا الكمية الباقية؟	الباقي	pick	calm	book	stock	quantity	none	none	no	none
+ar	أبو منصور	حسابه ولا رقم تلفونه؟	الرقم	pick	calm	book	customer	list	none	none	no	none
+ar	فلوس اليوم	مبيعات اليوم ولا اللي بالدرج؟	بتاع الدرج	pick	calm	book	cash	amount	none	none	no	today
+ar	البيبسي	سعر البيع ولا سعر الشرا؟	الشرا	pick	calm	book	price	rate	none	out	no	none
+ar	الدفعات	اللي قبضته من الزباين ولا اللي دفعته للموردين؟	الأخيرة	pick	calm	book	payment	amount	none	out	no	none
+ar	عدنان	رصيد عدنان ولا البضاعة اللي أخدها؟	أول وحدة يلا	pick	hurry	book	balance	amount	none	in	no	none
+ar	الشيكات	اللي استلمتها ولا اللي كتبتها؟	اللي استلمتها	pick	calm	book	cheque	list	none	in	no	none
+ar	مشكلة الحليب	حليب قرب ينتهي، ولا قرب يخلص من الرف؟	تبع التاريخ، اللي رح يخرب	pick	calm	book	expiry	date	none	none	no	none
+ar	كيف جميل	دوام جميل العامل، ولا حساب جميل الزبون؟	العامل تبعي	pick	calm	book	staff	count	none	none	no	none
+ar	المصاري المعلقة	اللي إلك عند الزباين ولا اللي عليك؟	اللي علي أنا	pick	calm	book	balance	amount	none	out	no	none
+ar	الشهر اللي فات	مبيعاته، مشترياته، ولا ربحه؟	النص	pick	calm	book	purchase	amount	none	out	no	last_month
+ar	هالأسبوع	المبيعات ولا المصاريف؟	المصروف	pick	calm	book	expense	amount	none	out	no	this_week
+ar	الخبز	الخبز اللي انباع اليوم ولا اللي بالرف؟	ولا واحد، قصدي اللي انباع امبارح	no_but	calm	book	sale	quantity	none	in	no	yesterday
+ar	أبو تركي	دينه ولا موعد وعده؟	الوعد	pick	calm	book	promise	date	none	in	no	none
+ar	أحسن زبون	بالمبلغ ولا بعدد الزيارات؟	اللي بيجي كتير، الزيارات	pick	calm	book	sale	who	most	in	no	none
+ar	المراعي	الطلبية اللي طلبتها ولا الفاتورة اللي عليك؟	أبو الفاتورة	pick	calm	book	balance	amount	none	out	no	none
+ar	كروت الشحن	الكمية الموجودة ولا مين المورد؟	مين بجيبها منه	pick	calm	book	purchase	who	none	out	no	none
+ar	فلوس سعيد	الباقي عليه ولا آخر دفعة منه؟	لا دي ولا دي... قصدي الأولى، الباقي	pick	calm	book	balance	amount	none	in	no	none
+ar	البضاعة الراجعة	من الزباين ولا للموردين؟	بتاعة الزباين	pick	calm	book	return	list	none	in	no	none
+ar	الأقساط	مين عنده قسط مستحق، ولا مين متأخر؟	المتأخرين دول	pick	calm	book	instalment	who	none	in	yes	none
+ar	الغاز	سعر جرة الغاز ولا فاتورة غاز المحل؟	التاني، الفاتورة	pick	calm	book	expense	amount	none	out	no	none
+ar	أرباح ديسمبر ولا مبيعاته	تبي مبيعات ديسمبر أو ربح ديسمبر؟	الربح	pick	calm	book	profit	amount	none	none	no	other
+ar	شو وضع أبو سليم	بدك تعرف كم عليه؟	أيوه أيوه	yes	calm	book	balance	amount	none	in	no	none
+ar	قصة الرز	تقصد كم باقي رز؟	بالظبط	yes	calm	book	stock	quantity	none	none	no	none
+ar	الحاجة فاطمة	تقصد آخر مرة دفعت؟	إي والله هيدا	yes	calm	book	payment	date	last	in	no	none
+ar	الأدوية هديك	أعرضلك الأدوية اللي بتنتهي خلال شهرين؟	ياريت	yes	calm	book	expiry	list	none	none	no	none
+ar	كيف الشغل	تقصد ربح اليوم؟	أيه اليوم	yes	calm	book	profit	amount	none	none	no	today
+ar	فلوس الولد	تسأل كم باقي من راتب وليد؟	صح	yes	calm	book	staff	amount	none	out	no	none
+ar	كراتين الكبوس	تقصد طلبية الكبوس اللي ما وصلت؟	هي نفسها	yes	calm	book	order	which	none	none	yes	none
+ar	المولد	بنزين المولد هالشهر ٧٥. تبي الشهر اللي فات بعد؟	إيه ورني	yes	calm	book	expense	amount	none	out	no	last_month
+ar	أم جاسم	عليها ٤٠. أعرض لك وش أخذت؟	يلا اعرض	yes	calm	book	sale	list	none	in	no	none
+ar	السطل الأزرق	تقصد سعر بيعه؟	آه	yes	calm	book	price	rate	none	in	no	none
+ar	المتأخرين	تريد اللي فاتوا موعد وعدهم؟	أيوة دول	yes	calm	book	promise	who	none	in	yes	none
+ar	فلوسي برا	تقصد مجموع اللي على الزباين؟	هو ده، المجموع	yes	calm	book	balance	amount	none	in	no	none
+ar	كم على زينة	زينة عليها ٦٢.	طيب مين أكتر تلاتة مديونين، اعرضهم	new	calm	book	balance	list	most	in	no	none
+ar	قديش مخزون الملح	٤٠ كيس.	عالفكرة الشوفير قبض راتبه؟	new	calm	book	staff	yesno	none	out	no	none
+ar	مبيعات اليوم	اليوم ٢٧٠.	في إشي رح تنتهي صلاحيته هالأسبوع؟	new	calm	book	expiry	list	none	none	no	this_week
+ar	الإيجار اندفع؟	اندفع أول الشهر.	كم شيك لسه ما حصلته	new	calm	book	cheque	count	none	in	yes	none
+ar	حساب أبو عبيد	عليه ٣٠.	جرة الغاز الصغيرة بنبيعها بكام	new	calm	book	price	rate	none	in	no	none
+ar	ربح الشهر الماضي	كان ٩٦٠٠.	مين واعد يجيب مصاري بكرا	new	calm	book	promise	who	none	in	no	other
+ar	سارة دفعت؟	دفعت ١٠ اليوم.	قديش باقيلي على هدف مكافأة تايد	new	calm	book	scheme	amount	none	none	no	none
+ar	قيمة البضاعة	تقريبًا ٣٠٠٠.	وش اشتريت أمس	new	calm	book	purchase	list	none	out	no	yesterday
+ar	حساب عمار	عليه ٨٨.	الدرج المفروض فيه كم الحين	new	calm	book	cash	amount	none	none	no	today
+ar	مبيعات الأسبوع الماضي	١٤٠٠.	كم زبون جديد من أول السنة	new	calm	book	customer	count	none	none	no	this_year
+ar	رقم أم وسام	محفوظ بصفحتها.	تمام. وهلأ قديش صرفت على الأكياس الشهر الماضي	new	calm	book	expense	amount	none	out	no	last_month
+ar	بكم البطارية	البطارية بـ ١٫٥.	إيه البضاعة اللي ما اتباعتش خالص من أول الشتا	new	calm	book	sale	which	none	in	yes	other
+ar	ليش الربح قليل	المصاريف زادت هالشهر.	كيف يعني، أي مصاريف	more	calm	book	profit	reason	none	none	no	this_month
+ar	كم علي	عليك ٥٢٠٠ لثلاث موردين.	فصّلها لي	more	calm	book	balance	amount	none	out	no	none
+ar	الدرج مظبوط؟	الدرج ناقص ٤٥.	ناقص ليه!!	more	angry	book	cash	reason	none	none	no	none
+ar	كيف المبيعات	أقل ١٢ بالمية من الشهر الماضي.	اعطيني التفاصيل	more	calm	book	sale	compare	none	in	no	this_month
+ar	منصور بيدفع ولا لأ	منصور عادة بيتأخر.	شو قصدك بيتأخر، وضّح	more	calm	book	payment	reason	none	in	no	none
+ar	إيش اللي قرب يخلص	خمس أصناف قربت تخلص.	قل لي أكثر عنها	more	calm	book	stock	which	least	none	no	none
+ar	حساب فيصل	عليه ١٩٠٠.	إزاي وصل للرقم ده كله	more	calm	book	balance	reason	none	in	no	none
+ar	قديش بعت اليوم	١٨٤ دينار.	عيدها، صوت الشارع عالي	again	calm	book	sale	amount	none	in	no	today
+ar	بكم الطحين	الكيس بـ ٢٣.	ها؟	again	calm	book	price	rate	none	in	no	none
+ar	مين أكثر واحد عليه	أبو نايف، ٥٥٠٠.	ما سمعتك، مرة ثانية	again	calm	book	balance	who	most	in	no	none
+ar	مصاريف الشهر	٣٤٠٠.	عيد بالله كنت بعد الفراطة	again	hurry	book	expense	amount	none	out	no	this_month
+ar	حساب علي	عليه ٢٠. تبي القيود؟	لا	no	calm	talk	none	none	none	none	no	none
+ar	متى دفعت سلمى	تقصد كم على سلمى؟	لا مو هذا	no	calm	talk	none	none	none	none	no	none
+ar	المي	بدك فاتورة المي؟	غلط	no	angry	talk	none	none	none	none	no	none
+ar	الشغلة تبع المرة الماضية	قصدك طلبية الكبوس؟	لأ	no	calm	talk	none	none	none	none	no	none
+ar	شوف طارق	أبعت لطارق تذكير؟	لا لا ما تبعت	no	calm	talk	none	none	none	none	no	none
+ar	اعرض المديونين	في ٣٨ شخص عليهم، أولهم...	خليها، بشوفها بعدين	stop	calm	talk	none	none	none	none	no	none
+ar	قارن الشهرين	بدك هالشهر مقابل الماضي؟	انسى، في زبون	stop	hurry	talk	none	none	none	none	no	none
+ar	الحديد	قصدك حديد البناء ولا المكواة؟	سيبك منه، صدعتني	stop	angry	talk	none	none	none	none	no	none

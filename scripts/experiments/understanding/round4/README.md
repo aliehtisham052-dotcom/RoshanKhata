@@ -27,3 +27,6 @@ Two equal trainings of 900 steps from round 4; the second with 40% talk built on
 - e5-large with linear heads on 15,891 lessons, mixed with ours (mix.py): exam 4 book+do 136 -> 129..136 of 170, exam 3 337 -> 331..338 of 384. Dropped.
 - 5,369 sentences for thin kinds and opposite sides (gap/, written by Sonnet; probe of 360 written apart by Opus), 900 steps: probe 260 -> 285, side wrong 56 -> 42; bar was 289, so just missed. Nothing else fell (exam 4 singles 222 -> 224, turns 137 -> 134, exam 3 450 -> 447).
 - Straight answers on exam 3 at sure >= 0.8: 370 of 500, 7 wrong, 0 side wrong (model "real"; exam already seen, cut chosen afterwards).
+
+## Last training (r8.py, 32,417 rows, 3,600 steps from gap.pt): stopped at the quarter look, 2 Jan 2027
+Rule fixed before: singles >= 240/300 and turns >= 150/200 on exam 4. Got 236 and 142 (before: 224 and 134), all 358 -> 378, pages taught for the first time 11 -> 22 of 32, probe 285 -> 281, side wrong 42 -> 43. Under the bar, so stopped; checkpoint at step 800 kept. Exam 5 (600, sealed, hashed) not touched. Its second reader agreed on all 600, which is unusually high; both are the same kind of model, so it is weak proof.

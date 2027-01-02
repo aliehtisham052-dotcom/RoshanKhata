@@ -1,0 +1,150 @@
+bn	মতিন ভাইয়ের কাছে কত পাই	আপনি কি মতিন ভাইয়ের শেষ পেমেন্ট জানতে চান?	না, মোট বাকি কত	no_but	calm	book	balance	amount	none	in	no	none
+bn	মহাজনরা আমার কাছে কত পায়	কাস্টমারদের কাছে আপনার পাওনা ১,৪২,০০০।	উল্টা কইতেছেন, আমি যেইটা দিমু	no_but	angry	book	balance	amount	none	out	no	none
+bn	শিউলি আপা কবে টাকা দিছিল	শিউলি আপার বাকি ১,১৮০।	টাকার অংক না, তারিখটা	no_but	calm	book	payment	date	last	in	no	none
+bn	ডাল কয় বস্তা আছে	ডাল ১৩০ টাকা কেজি।	দাম না, বস্তা	no_but	angry	book	stock	quantity	none	none	no	none
+bn	তেল কত কইরা ছাড়তেছি	তেল ৬৪ লিটার আছে।	না না, রেট	no_but	calm	book	price	rate	none	in	no	none
+bn	সিমেন্ট আমাদের কত পড়ে	সিমেন্ট ৫৪০ টাকায় বিক্রি হয়।	বেচার টা না, কেনা	no_but	calm	book	price	rate	none	out	no	none
+bn	এই সপ্তাহে কত মাল গেল	এই সপ্তাহে আদায় হইছে ৪৭,০০০।	আদায় না, বেচা	no_but	calm	book	sale	amount	none	in	no	this_week
+bn	কালকের খরচ কত	কালকে বেচা ছিল ৯,৩০০।	বেচা না ভাই, খরচ	no_but	angry	book	expense	amount	none	out	no	yesterday
+bn	কোন ওষুধের মেয়াদ শেষের দিকে	এই ৪টা মাল ফুরায় আসতেছে।	ফুরানো না, ডেট শেষ হওয়া	no_but	calm	book	expiry	list	none	none	no	none
+bn	কোন অর্ডারের মাল আসে নাই	কোম্পানির বাকি দেখবেন?	আরে না, মাল যেটা পৌঁছায় নাই	no_but	angry	book	order	which	none	none	yes	none
+bn	রাশেদ এই মাসে কয়বার আসছে	রাশেদ এই মাসে ৫,৪০০ টাকার মাল নিছে।	টাকা না, কয়বার	no_but	calm	book	sale	count	none	in	no	this_month
+bn	ক্যাশে এখন কত থাকা উচিত	আজকের লাভ আন্দাজ ২,১০০।	লাভ না, ক্যাশবাক্স	no_but	calm	book	cash	amount	none	none	no	today
+bn	গত বছর লাভ কত ছিল	এই বছর এখন পর্যন্ত লাভ ৩,২০,০০০।	এইটা না, গত বছরেরটা	no_but	calm	book	profit	amount	none	none	no	last_year
+bn	রুবেলরে অগ্রিম কত দিছি	রুবেল এই মাসে ২২ দিন আসছে।	হাজিরা থুন, অগ্রিমটা কন	no_but	angry	book	staff	amount	none	out	no	this_month
+bn	কার কার কিস্তি আটকা	এই মাসে ৯টা কিস্তি আসছে।	যেগুলা আসছে সেগুলা না, যারা দেয় নাই	no_but	calm	book	instalment	who	none	in	yes	this_month
+bn	সবচেয়ে পুরান বাকি কার	সবচেয়ে বড় বাকি হাওলাদার ট্রেডার্সের।	বড় না, পুরান	no_but	calm	book	balance	who	first	in	no	none
+bn	সোহাগের চেক পাস হইছে	আপনি সোহাগরে যে চেক দিছেন সেটা ৪ তারিখের।	আমি দেই নাই, সে আমারে দিছে	no_but	angry	book	cheque	yesno	none	in	no	none
+bn	ভূঁইয়া এজেন্সিরে শেষ কবে টাকা দিছি	শেষ টাকা আসছে হাবিবের থেকে, ৮০০।	আমরা ভূঁইয়ারে যেটা দিছি	no_but	calm	book	payment	date	last	out	no	none
+bn	এই সিজনে কত মাল ফেরত আসছে	এই সিজনে বেচা ৭,১০,০০০।	বেচা না, ফেরত	no_but	calm	book	return	amount	none	none	no	season
+bn	কামাল কবে দিবে কইছিল	কামালের বাকি ৪,৬০০।	বাকি না, কোন তারিখ কইছে	no_but	calm	book	promise	date	none	in	no	none
+bn	কোম্পানির টার্গেট কত বাকি	এই মাসে কোম্পানি থেকে ১,৯০,০০০ টাকার মাল আসছে।	পুরস্কারের জন্য আর কত লাগবে	no_but	calm	book	scheme	amount	none	none	no	none
+bn	জসিমের নাম্বার	জসিমের বাকি ১,৭৫০।	ফোন নাম্বার চাইছি	no_but	angry	book	customer	list	none	none	no	none
+bn	গতকাল মহাজনের থেকে কি কি আসলো	গতকাল ২৭ জন কাস্টমার মাল নিছে।	কাস্টমার না, দোকানে যা ঢুকছে	no_but	calm	book	purchase	which	none	out	no	yesterday
+bn	কোন মাল চলতেছে না	সবচেয়ে বেশি চলে বিস্কুট।	উল্টাটা কইলেন	no_but	angry	book	sale	which	none	in	yes	none
+bn	আজকে ডলারের রেট কত	আপনার দোকানে এমন কোনো মাল নাই।	আরে বাজারের রেট	no_but	calm	outside	none	none	none	none	no	none
+bn	মার্কআপ কত আমার	এই মাসে লাভ ৩৯,০০০।	টাকা না, শব্দটার মানে কি	no_but	calm	term	none	none	none	none	no	none
+bn	ফেরত আনমু কেমনে	আপনি কি মাল ফেরতের হিসাব চান?	না, ডিলিট করা কাস্টমার ফিরায় আনা	no_but	calm	help	none	none	none	none	no	none
+bn	ধুর মিয়া	আপনি কি আজকের বেচা জানতে চান?	কিচ্ছু না, মেজাজ খারাপ আছে	no_but	angry	talk	none	none	none	none	no	none
+bn	হাসানের খাতা	হাসান স্টোরের বাকি ১১,০০০।	এইটা না, হাসান নাপিত	no_but	calm	book	balance	amount	none	in	no	none
+bn	বাবুল থেকে কত নিলাম	আপনি বাবুলরে ১,৫০০ দিছিলেন।	দেই নাই, নিছি	no_but	angry	book	payment	amount	none	in	no	none
+bn	বৈশাখে ফ্যান কয়টা গেল	বৈশাখে ফ্যান কেনা হইছিল ৪৫টা।	কেনা না, বিক্রি	no_but	calm	book	sale	quantity	none	in	no	other
+bn	বিলটা	পুরান বিল দেখাবো?	না, মনির ভাইয়ের নতুন বিল বানান	no_but	hurry	do	none	none	none	none	no	none
+bn	আটার স্টক	আটা শেষ কেনা হইছে ৫ তারিখে।	এখন কয় বস্তা আছে সেইটা	no_but	calm	book	stock	quantity	none	none	no	none
+bn	কারেন্ট বিলে মাসে কত যায়	বাল্বের স্টক ৩৬ পিস।	মাল না, আমার খরচ	no_but	calm	book	expense	amount	none	out	no	this_month
+bn	কয়টা চেক বাউন্স হইছে	৩টা চেক এখনো পাস হয় নাই।	ঝুলন্ত গুলা না, ফেরত আসা	no_but	calm	book	cheque	count	none	in	no	none
+bn	গত সপ্তাহে বাকি কত উঠলো	গত সপ্তাহে ৩৮,০০০ টাকার মাল বাকিতে গেছে।	দেওয়া না, ফেরত পাইছি যেটা	no_but	calm	book	payment	amount	none	in	no	last_week
+bn	কাল কোন ছেলেটা আসে নাই	স্টাফ বেতন মোট ২৪,০০০।	বেতন না, কে কামাই দিল	no_but	angry	book	staff	who	none	none	yes	yesterday
+bn	গ্রামের কাস্টমার কয়জন	গ্রামের লোকের কাছে বাকি ৫৩,০০০।	টাকা না, মাথা গুনেন	no_but	calm	book	customer	count	none	none	no	none
+bn	সকালে ক্যাশ কত দিয়া শুরু	এখন ক্যাশে থাকার কথা ১৬,৪০০।	এখনকার না, শুরুরটা	no_but	calm	book	cash	amount	first	none	no	today
+bn	লবণ শেষ কবে আনছিলাম	লবণ শেষ বিক্রি ৯ তারিখ।	বিক্রি না, আসছে কবে	no_but	calm	book	purchase	date	last	out	no	none
+bn	সালমার হিসাব	সালমার ফোন নাম্বার লাগবে?	না	no	calm	talk	none	none	none	none	no	none
+bn	আজকেরটা	আজকের খরচ কমু?	নাহ	no	calm	talk	none	none	none	none	no	none
+bn	রশিদ	নতুন বিল বানাবো?	না রে বাবা না	no	angry	talk	none	none	none	none	no	none
+bn	মাল	স্টকে ১৮৬টা আইটেম।	ভুল বকতেছেন	no	angry	talk	none	none	none	none	no	none
+bn	চেকের কথা	বাউন্স চেক দেখাবো?	জি না	no	calm	talk	none	none	none	none	no	none
+bn	নাসিমার কাছে কত	নাসিমার বাকি ৬৪০।	আর ফারুকের?	change	calm	book	balance	amount	none	in	no	none
+bn	আজকে কত বেচলাম	আজকে ১৫,৭০০।	পুরা মাসেরটা কন	change	calm	book	sale	amount	none	in	no	this_month
+bn	কাস্টমারের কাছে কত পাই	১,৬৮,০০০।	আর আমার দেনা?	change	calm	book	balance	amount	none	out	no	none
+bn	সবচেয়ে বেশি কি চলছে	সবচেয়ে বেশি চিনি।	সবচেয়ে কম কোনটা	change	calm	book	sale	which	least	in	no	none
+bn	ফ্যান কয়টা আছে	১১টা আছে।	কুলার?	change	calm	book	stock	quantity	none	none	no	none
+bn	এই মাসের আদায়	এই মাসে ৭২,০০০ আসছে।	কয়জনে দিছে	change	calm	book	payment	count	none	in	no	this_month
+bn	আজ কারা টাকা দিল	রিনা আর সেলিম দিছে।	কার দেওয়ার কথা ছিল কিন্তু দিল না	change	angry	book	promise	who	none	in	yes	today
+bn	পেঁয়াজ আমাদের কত পড়ছে	৭২ টাকা কেজি।	আর বেচি কত	change	calm	book	price	rate	none	in	no	none
+bn	এই মাসে কত কিনলাম	১,৮৫,০০০।	সবচেয়ে বেশি কার থেকে	change	calm	book	purchase	who	most	out	no	this_month
+bn	আলম কয়দিন আসছে	২৪ দিন।	কামাই কয়দিন	change	calm	book	staff	count	none	none	yes	this_month
+bn	আলমের বেতন	মাসে ১০,০০০।	এখন আর কত দিতে বাকি	change	calm	book	staff	amount	none	out	no	none
+bn	আজকের লাভ	আন্দাজ ১,৯০০।	কালকের চেয়ে কম নাকি	change	calm	book	profit	compare	none	none	no	today
+bn	কয়টা চেক হাতে আছে	২টা পাস হওয়া বাকি।	আগে কোনটা লাগাবো	change	calm	book	cheque	which	first	in	no	none
+bn	নুরু কবে দিবে	১৪ তারিখে।	কত দিবে কইছে	change	calm	book	promise	amount	none	in	no	none
+bn	কার কাছে আমার দেনা সবচেয়ে বেশি	সরকার ব্রাদার্স, ৬৮,০০০।	আর কাস্টমারের মধ্যে কে সবচেয়ে বেশি খাইছে	change	calm	book	balance	who	most	in	no	none
+bn	বিস্কুটের মেয়াদ	ফেব্রুয়ারি ২০২৭।	ওই ব্যাচের কয় কার্টন	change	calm	book	expiry	quantity	none	none	no	none
+bn	তানিয়া শেষ কবে আসছিল	২৬ ডিসেম্বর।	কি কি নিছিল	change	calm	book	sale	which	last	in	no	none
+bn	তানিয়ার বাকি	৩৭০ টাকা।	পয়লা কবে মাল নিছিল আমার থেকে	change	calm	book	sale	date	first	in	no	none
+bn	এই সপ্তাহের খরচ	৪,৭০০।	এর মধ্যে কারেন্টে কত	change	calm	book	expense	amount	none	out	no	this_week
+bn	গতকাল কয়টা বিল	৩৯টা।	আজকে এখন পর্যন্ত?	change	calm	book	sale	count	none	in	no	today
+bn	পরের কিস্তি কার	রোকেয়া বেগম, ১০ জানুয়ারি।	উনার আর কয় কিস্তি বাকি	change	calm	book	instalment	count	none	in	no	none
+bn	কারে কারে চেক দিছি	পাল ট্রেডার্সরে ২টা।	মোট কত টাকার	change	calm	book	cheque	amount	none	out	no	none
+bn	চিনি কবে আনছি	৭ ডিসেম্বর।	কত দরে আসছিল	change	calm	book	price	rate	last	out	no	none
+bn	অর্ডার আসছে	তেলের অর্ডারটা আসছে।	আর কোনটা ঝুলে আছে	change	calm	book	order	which	none	none	yes	none
+bn	চাল শেষ নাকি	চাল ১৪০ কেজি আছে।	কোন কোন মাল একদম নাই	change	calm	book	stock	which	none	none	yes	none
+bn	মিঠু কই থাকে	মিঠু চরপাড়ার।	চরপাড়া থেকে আর কয়জন আসে	change	calm	book	customer	count	none	none	no	none
+bn	ক্যাশ মিলাইলাম, কত গরমিল	আজকে ৮০ টাকা কম।	গত সপ্তাহেও কি কোনোদিন কম পড়ছিল	change	calm	book	cash	yesno	none	none	no	last_week
+bn	এই মাসে কয়টা ফেরত	কাস্টমার থেকে ৫টা।	আমরা কোম্পানিরে কি ফেরত দিছি	change	calm	book	return	which	none	none	no	this_month
+bn	হানিফের কাছে কত	১৭,৫০০।	কবে থেইকা ঝুলায় রাখছে	change	angry	book	balance	date	first	in	no	none
+bn	গত মাসের বিক্রি	৩,৯০,০০০।	এই মাসের লগে মিলায় দেখান	change	calm	book	sale	compare	none	in	no	this_month
+bn	স্কিম কতদূর	৭০ ভাগ হইছে।	শেষ তারিখ কবে	change	calm	book	scheme	date	none	none	no	none
+bn	দুধওয়ালারে কত দিছি	এই মাসে ৩,২০০।	গত মাসে?	change	calm	book	payment	amount	none	out	no	last_month
+bn	আজকে কোন কোন ওয়াদা	আজ ২ জনের।	কালকে কার কার	change	calm	book	promise	who	none	in	no	other
+bn	এই বছর লাভ কত	২,৯০,০০০।	গত বছর কত ছিল	change	calm	book	profit	amount	none	none	no	last_year
+bn	এই সিজনে ধান কত গেল	১৯০ মণ।	টাকায় কত দাঁড়াইলো	change	calm	book	sale	amount	none	in	no	season
+bn	পরশু কত আসছে	৫,০০০।	আর কালকে?	change	calm	book	payment	amount	none	in	no	yesterday
+bn	ডিসেম্বরের ভাড়া দিছি	হ, ৬,০০০ গেছে।	জানুয়ারিরটা?	change	calm	book	expense	yesno	none	out	no	this_month
+bn	বেসন কত আছে	১৮ কেজি।	এইটা কবে কিনছিলাম	change	calm	book	purchase	date	last	out	no	none
+bn	আনিস থেকে এই বছর কত পাইলাম	২৬,০০০।	কয় দফায় দিছে	change	calm	book	payment	count	none	in	no	this_year
+bn	আজকের আদায়	৫,৮০০ আসছে।	আর একশ টাকার চা খরচে তুইলা রাখেন	change	calm	do	none	none	none	out	no	none
+bn	শফিকের কোনটা, বাকি না শেষ কেনাকাটা?	বাকি, নাকি শেষ কেনাকাটা?	কেনাকাটারটা	pick	calm	book	sale	date	last	in	no	none
+bn	তেলের	তেলের দাম কমু নাকি স্টক?	পরেরটা	pick	calm	book	stock	quantity	none	none	no	none
+bn	তেলের দাম	বেচার দর নাকি কেনার?	কেনা	pick	calm	book	price	rate	none	out	no	none
+bn	খরচ দেখান	আজকের, সপ্তাহের, না মাসের?	সপ্তা	pick	calm	book	expense	amount	none	out	no	this_week
+bn	লেনদেন	পাওনা নাকি দেনা?	পাওনাটা	pick	calm	book	balance	amount	none	in	no	none
+bn	ইকবাল	উনার নাম্বার চান না বাকি?	নাম্বার	pick	hurry	book	customer	list	none	none	no	none
+bn	কিস্তির লিস্ট	সামনের গুলা নাকি মিস হওয়া?	মিস গুলা	pick	calm	book	instalment	list	none	in	yes	none
+bn	চেক	পাওয়া নাকি দেওয়া?	দেওয়া গুলা	pick	calm	book	cheque	list	none	out	no	none
+bn	ডেটের মাল	পার হওয়া নাকি সামনে পার হবে?	যেগুলা সামনে	pick	calm	book	expiry	list	none	none	no	none
+bn	সাবান কয়টা	দোকানে আছে, নাকি এই মাসে গেছে?	গেছে যেইটা	pick	calm	book	sale	quantity	none	in	no	this_month
+bn	লাভ	মাসের না বছরের?	বছর	pick	calm	book	profit	amount	none	none	no	this_year
+bn	স্টাফ	হাজিরা না অগ্রিম?	হাজি	pick	hurry	book	staff	count	none	none	no	this_month
+bn	সেরা কাস্টমার	বেশি কেনে যারা, নাকি বেশি বাকি যাদের?	আগেরটা	pick	calm	book	sale	who	most	in	no	none
+bn	অর্ডারের মাল	আসা গুলা দেখবেন নাকি রাস্তায় যা?	যেটা এখনো আসে নাই	pick	calm	book	order	list	none	none	yes	none
+bn	ফেরত	কাস্টমারের না সাপ্লায়ারের?	সাপ্লায়ার	pick	calm	book	return	list	none	none	no	none
+bn	পেমেন্ট	কালকের না আজকের?	আজকেরটা, শোনেন না নাকি	pick	angry	book	payment	amount	none	in	no	today
+bn	কোন সময়ের বেচা	এই সিজনের নাকি গত মাসের?	মাস, গেল মাস	pick	calm	book	sale	amount	none	in	no	last_month
+bn	পুরান বাকি	সবচেয়ে পুরান একটা, না পুরা লিস্ট?	পুরাটা	pick	calm	book	balance	list	first	in	no	none
+bn	ক্যাশ	সকালের না এখনকার?	এখন	pick	hurry	book	cash	amount	none	none	no	today
+bn	আমিন	আমিনরে ৫০০ দিলেন লিখবো, না আমিন থেকে পাইলেন?	পাইলাম	pick	calm	do	none	none	none	in	no	none
+bn	রিপোর্ট	বিক্রির না লাভের?	শেষেরটা	pick	calm	book	profit	amount	none	none	no	none
+bn	টাকা	আসা না যাওয়া? অংক না গোনা?	যাওয়া, অংক	pick	calm	book	payment	amount	none	out	no	none
+bn	বিল্লালের বাকি	আপনি কি বিল্লালের বাকি জানতে চান?	হ ভাই	yes	calm	book	balance	amount	none	in	no	none
+bn	আজকেরটা কন	আজকের বেচা বলবো?	হ্যাঁ বলেন	yes	calm	book	sale	amount	none	in	no	today
+bn	মহাজনেরটা	দাস হোলসেলরে যা দিতে হবে সেটা কমু?	একদম ওইটাই	yes	calm	book	balance	amount	none	out	no	none
+bn	ফুরাইতেছে যেগুলা	কম থাকা মালের লিস্ট দেখাবো?	হ জলদি	yes	hurry	book	stock	which	least	none	no	none
+bn	পুরান ডেট	মেয়াদ শেষ হওয়া মাল জানতে চান?	হুম ওইটা	yes	calm	book	expiry	list	none	none	no	none
+bn	ঘি এর দাম	ঘি বেচার রেট বলবো?	জ্বি	yes	calm	book	price	rate	none	in	no	none
+bn	পোলার	ছেলেটার এই মাসের হাজিরা দেখাবো?	হ হ	yes	calm	book	staff	count	none	none	no	this_month
+bn	লক	অ্যাপে তালা দেওয়ার নিয়ম জানতে চাচ্ছেন?	হ্যাঁ ওইটাই তো	yes	calm	help	none	none	none	none	no	none
+bn	ওই ফিফো	এইটার মানে জানতে চান?	হ বুঝায় দেন	yes	calm	term	none	none	none	none	no	none
+bn	নাজমার দুইশ	নাজমার থেকে ২০০ জমা করবো?	করেন	yes	calm	do	none	none	none	in	no	none
+bn	লেট পার্টি	দেরি করে যারা তাদের লিস্ট দেখাবো?	হ রে ভাই, কখন থিকা কইতেছি	yes	angry	book	payment	who	none	in	no	none
+bn	কালকের খদ্দের	কালকে যারা আসছিল তাদের নাম কমু?	আইচ্ছা কন	yes	calm	book	sale	who	none	in	no	yesterday
+bn	সুমনের কত	সুমনের বাকি ১,৩০০।	আলুর আজকে কত কইরা ধরবো	new	calm	book	price	rate	none	in	no	none
+bn	আজকের বেচা	১১,০০০।	যে গাড়ির মাল অর্ডার দিছিলাম পৌঁছাইছে?	new	calm	book	order	yesno	none	none	no	none
+bn	এই মাসের খরচ	১৪,০০০।	পারুল কোন পাড়ায় থাকে	new	calm	book	customer	which	none	none	no	none
+bn	আটার স্টক	২৬ বস্তা।	এই মাসে টিটু কয়দিন কামাই করলো	new	calm	book	staff	count	none	none	yes	this_month
+bn	চেক পাস হইছে?	না এখনো।	বাইরে যে গরম, বৃষ্টি হবে?	new	calm	outside	none	none	none	none	no	none
+bn	রতনের বাকি	২,৩০০।	রতনরে চারশ টাকার মাল বাকিতে দিলাম, লেখেন	new	calm	do	none	none	none	out	no	none
+bn	লাভ কত	এই মাসে ৩৬,০০০।	আরেকটা দোকান এইটায় ঢুকাবো কেমনে	new	calm	help	none	none	none	none	no	none
+bn	আজকের আদায়	৪,৪০০।	ওয়ার্কিং ক্যাপিটাল কথাটার মানে কি	new	calm	term	none	none	none	none	no	none
+bn	দুলালের হিসাব	দুলালের ৪৮০।	আপনি তো জিনিয়াস ভাই	new	happy	talk	none	none	none	none	no	none
+bn	চুলার দাম	১,৬৫০ টাকা।	গত মাসে মোট কত টাকার মাল তুলছি	new	calm	book	purchase	amount	none	out	no	last_month
+bn	কাস্টমার কয়জন	২১৭ জন।	এই সপ্তায় কোনটা বেশি কাটছে	new	calm	book	sale	which	most	in	no	this_week
+bn	কালকের খরচ	৮৫০।	তারের রোল কয়টা আছে	new	calm	book	stock	quantity	none	none	no	none
+bn	এই মাসের লাভ	৩৬,০০০ টাকা।	হিসাবটা কেমনে আসলো	more	calm	book	profit	amount	none	none	no	this_month
+bn	মকবুলের কাছে কত	৯,৮০০।	ভাইঙ্গা কন, কোন কোন দিনের	more	calm	book	balance	amount	none	in	no	none
+bn	ক্যাশে কত থাকার কথা	১৬,৪০০।	এত কেমনে? আমার কাছে তো কম	more	angry	book	cash	amount	none	none	no	today
+bn	আজকের বেচা	২৩,০০০।	কি কি গেল খুইলা দেখান	more	calm	book	sale	amount	none	in	no	today
+bn	চা পাতার দাম বাড়ছে?	হ, ৪২০ থেকে ৪৬০।	কারণ কি	more	calm	book	price	yesno	none	in	no	none
+bn	কয়টা মালের মেয়াদ যাবে	এই মাসে ৪টা।	একটু ভাইঙ্গা কন তো ব্যাপারটা	more	calm	book	expiry	count	none	none	no	this_month
+bn	গত মাসের খরচ	১৩,৬০০।	বুঝায় কন তো, এত টাকা গেল কই	more	sad	book	expense	amount	none	out	no	last_month
+bn	শাহিনের বাকি	২,৯৫০ টাকা।	কি কইলেন? আবার	again	calm	book	balance	amount	none	in	no	none
+bn	আজ কত আসলো	৬,৩০০।	লাইন কাটা গেছে, আরেকবার	again	calm	book	payment	amount	none	in	no	today
+bn	ময়দার দর	৬২ টাকা কেজি।	অ্যাঁ? কত	again	hurry	book	price	rate	none	in	no	none
+bn	সাপ্লায়ার কত পাবে	৭৯,০০০।	ধীরে ধীরে আরেকবার কন	again	calm	book	balance	amount	none	out	no	none
+bn	বেলালের খাতা	বেলালের বাকি ৫,০০০।	থাক এখন	stop	calm	talk	none	none	none	none	no	none
+bn	সব বাকিওয়ালা দেখান	৯৬ জন আছে, প্রথম ১০ জন দেখাবো?	পরে দেখমু, কাস্টমার খাড়ায় আছে	stop	hurry	talk	none	none	none	none	no	none
+bn	হিসাব খুলেন	কার হিসাব?	বাদ দেন তো, মাথা খাইয়েন না	stop	angry	talk	none	none	none	none	no	none
+bn	রহমান ট্রেডার্সের কি অবস্থা	রহমান ট্রেডার্সের কাছে আপনার পাওনা ৮,০০০।	পাওনা না রে ভাই, ওরা আমার থেকে পায়	no_but	angry	book	balance	amount	none	out	no	none
+bn	কোন গ্রামের লোক বেশি	সবচেয়ে বেশি বাকি বালুচরের লোকের।	বাকি না, খদ্দের কোথাকার বেশি	no_but	calm	book	customer	which	most	none	no	none
+bn	আজ কয়জন আসলো	আজকে ১২,৬০০ টাকার বেচা।	টাকা না, লোক গুনেন	no_but	angry	book	sale	count	none	in	no	today
+bn	সামনের সপ্তাহে কারে টাকা দিতে হবে	সামনের সপ্তাহে ৩ জন কাস্টমার দিবে বলছে।	ওরা না, আমার যেটা শোধ করার	no_but	calm	book	promise	who	none	out	no	other
+bn	আজ কার থেকে মাল আনলাম	আজকে ১৮ জন মাল নিছে।	আমার কেনার কথা কইতেছি, কোন মহাজন	no_but	calm	book	purchase	who	none	out	no	today

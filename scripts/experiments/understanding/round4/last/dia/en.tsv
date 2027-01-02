@@ -1,0 +1,150 @@
+en	how much does Tunde owe me	Tunde owes you 14,500.	no, i meant when did he last pay anything	no_but	calm	book	payment	date	last	in	no	none
+en	what did i sell today	Today's sales are 32,800.	not the money, how many bags of rice went	no_but	calm	book	sale	quantity	none	in	no	today
+en	who owes me the most	Mrs Adeyemi, 41,000.	wrong side! who am I owing the most	no_but	angry	book	balance	who	most	out	no	none
+en	Kamau's balance	Kamau owes 3,200.	rubbish, i said Kamau Supplies the company, what i have to pay them	no_but	angry	book	balance	amount	none	out	no	none
+en	when does the cough syrup expire	Did you mean how much cough syrup is in stock?	no, the date, when it goes bad	no_but	calm	book	expiry	date	none	none	no	none
+en	how much sugar is left	Sugar: 6 bags on the shelf.	what i'm asking is what it cost me per bag	no_but	calm	book	price	rate	none	out	no	none
+en	sales this week	This week you sold 88,000.	not this week, i said last week	no_but	calm	book	sale	amount	none	in	no	last_week
+en	rent paid this month	Rent this month is 25,000.	who asked rent only?? everything the shop spent	no_but	angry	book	expense	amount	none	out	no	this_month
+en	cheques from Patel	You have received 2 cheques from Patel.	haba, not those ones, the ones I wrote to him	no_but	angry	book	cheque	list	none	out	no	none
+en	did the order from Unilever come	Did you mean what you owe Unilever?	wrong!! i want to know if the goods i ordered arrived	no_but	angry	book	order	yesno	none	none	no	none
+en	how many times did Joseph come late	Joseph's advance is 4,000.	no, how many days he didn't come at all this month	no_but	calm	book	staff	count	none	none	yes	this_month
+en	who paid me yesterday	Yesterday Chidi and Grace paid.	no i want the ones who promised and didn't pay	no_but	angry	book	promise	who	none	in	yes	none
+en	profit today	Sales today are 12,000.	profit, not sales	no_but	angry	book	profit	amount	none	none	no	today
+en	Mr Singh account	Do you mean Mr Singh's phone number?	no the account, what is pending from him	no_but	calm	book	balance	amount	none	in	no	none
+en	how much did we buy from the mill	Purchases from the mill: 120,000.	how much flour came in bags, not the money	no_but	calm	book	purchase	quantity	none	out	no	none
+en	fan price	The standing fan sells at 18,000.	no my buying price	no_but	calm	book	price	rate	none	out	no	none
+en	cash in drawer	Cash in the drawer should be 9,450.	i'm asking was it short yesterday	no_but	calm	book	cash	yesno	none	none	no	yesterday
+en	which item sells best	Sales this month are 210,000.	not the total, which thing is moving most	no_but	angry	book	sale	which	most	in	no	this_month
+en	Fatima instalment	Fatima has paid 2 of 5 instalments.	no i mean which one she has missed	no_but	calm	book	instalment	which	none	in	yes	none
+en	returns this month	Customers returned goods worth 3,600.	not from customers, what i sent back to the supplier	no_but	calm	book	return	list	none	out	no	none
+en	my target with Nestle	You owe Nestle 45,000.	not the debt, the scheme target, how far am i	no_but	calm	book	scheme	amount	none	none	no	none
+en	what's running low	Do you want the expired items?	no no, what's nearly finishing	no_but	calm	book	stock	which	least	none	no	none
+en	wages for Blessing	Blessing worked 24 days.	i'm not asking days, how much salary is left to give her	no_but	calm	book	staff	amount	none	out	no	none
+en	how much do i owe	You owe suppliers 67,000 in total.	nah, the people owing me	no_but	calm	book	balance	amount	none	in	no	none
+en	did Ahmed's cheque clear	Ahmed's balance is 22,000.	not his balance, the cheque	no_but	angry	book	cheque	yesno	none	in	no	none
+en	when did i last buy from Dangote	You bought from Dangote on 3 December.	sorry i meant who i buy cement from	no_but	calm	book	purchase	who	none	out	no	none
+en	today's expenses	Today's expenses are 2,100.	how about what i spent on diesel only, this month	no_but	calm	book	expense	amount	none	out	no	this_month
+en	what did Wanjiku take	Wanjiku's balance is 5,700.	not the balance, what goods did she carry last time	no_but	calm	book	sale	list	last	in	no	none
+en	oil price	Cooking oil sells at 1,900.	I SAID what the company charges me for it, are you sleeping	no_but	angry	book	price	rate	none	out	no	none
+en	who hasn't paid this month	These paid this month: Bola, Femi.	are you deaf, who has NOT paid	no_but	angry	book	payment	who	none	in	yes	this_month
+en	Okoro	Do you want Okoro's balance?	mtcheww, his number, i want to call him	no_but	angry	book	customer	list	none	none	no	none
+en	purchases in December	Purchases in December: 300,000.	you never get it, HOW MANY TIMES did the supplier deliver	no_but	angry	book	purchase	count	none	out	no	other
+en	how much is my stock	Your stock is worth about 540,000.	i don't care about value!! how many cartons of milk	no_but	angry	book	stock	quantity	none	none	no	none
+en	did Peter pay	Peter paid 2,000 last Friday.	no, when he said he will pay	no_but	calm	book	promise	date	none	in	no	none
+en	is it safe to keep data here	Your ledger stays on your phone.	no i want to know how to back it up	no_but	calm	help	none	none	none	none	no	none
+en	how much profit on soap	Soap stock is 40 pieces.	forget the count, just explain what margin is	no_but	calm	term	none	none	none	none	no	none
+en	Lillian's account	Lillian owes 1,150.	not that one, how do i delete her name from the app	no_but	calm	help	none	none	none	none	no	none
+en	sales report	Sales this month are 190,000.	stop giving me figures, where is the report screen itself	no_but	angry	help	none	none	none	none	no	none
+en	what's my gross figure	Gross sales this month are 150,000.	no, what does gross profit mean in the first place	no_but	calm	term	none	none	none	none	no	none
+en	hello can you help	You can ask me about any customer's balance.	no, i just want to greet you, how are you	no_but	calm	talk	none	none	none	none	no	none
+en	expiry list	3 batches expire within 60 days.	ugh not the list, how do i even enter an expiry date	no_but	angry	help	none	none	none	none	no	none
+en	Hassan payment	Hassan paid 8,000 on Monday.	no, i paid Hassan, how much did i give him	no_but	calm	book	payment	amount	none	out	no	none
+en	total for biscuits	Biscuits in stock: 18 cartons.	sold, not in stock, since morning	no_but	hurry	book	sale	quantity	none	in	no	today
+en	month sales	This month: 240,000.	compare it with the month before, that's what i asked	no_but	calm	book	sale	compare	none	in	no	this_month
+en	how much does Baraka owe	Baraka owes 7,000.	and Neema?	change	calm	book	balance	amount	none	in	no	none
+en	sales today	Today you sold 21,500.	yesterday?	change	calm	book	sale	amount	none	in	no	yesterday
+en	who owes me the most	Mr Dlamini owes the most, 30,000.	and the smallest one?	change	calm	book	balance	who	least	in	no	none
+en	what did i spend on light this month	Electricity this month: 3,800.	and on transport?	change	calm	book	expense	amount	none	out	no	this_month
+en	how many bags of cement left	22 bags of cement.	what about iron sheets	change	calm	book	stock	quantity	none	none	no	none
+en	rate of tomato paste	Tomato paste sells at 450.	what does it cost me	change	calm	book	price	rate	none	out	no	none
+en	how much have i paid Bidco	You paid Bidco 60,000 this year.	and last year	change	calm	book	payment	amount	none	out	no	last_year
+en	which cheques are pending from customers	Two: Ali's and Mensah's.	and the ones i've given out?	change	calm	book	cheque	list	none	out	yes	none
+en	how many times did Ada come this week	Ada bought 3 times this week.	how much money did she spend then	change	calm	book	sale	amount	none	in	no	this_week
+en	what i owe Flour Mills	You owe Flour Mills 85,000.	when did we last pay them	change	calm	book	payment	date	last	out	no	none
+en	which item made most profit	Rice made the most profit.	which makes the least	change	calm	book	profit	which	least	none	no	none
+en	who is absent today	Kofi is absent today.	how many days has he missed this month	change	calm	book	staff	count	none	none	yes	this_month
+en	purchases from Coca Cola last month	Last month you bought 48,000 from Coca Cola.	how many crates was that	change	calm	book	purchase	quantity	none	out	no	last_month
+en	what's expiring this month	Yoghurt and two juice batches.	and next month	change	calm	book	expiry	which	none	none	no	other
+en	profit this year	Profit this year so far is 410,000.	how's that against last year	change	calm	book	profit	compare	none	none	no	this_year
+en	did Yusuf pay his instalment	Yes, Yusuf paid this month's instalment.	and the ones dodging me, who hasn't	change	angry	book	instalment	who	none	in	yes	this_month
+en	what did Mary return	Mary returned one kettle.	and how much money was it	change	calm	book	return	amount	none	none	no	none
+en	how much cash yesterday at close	Closing cash yesterday was 11,200.	opening this morning?	change	hurry	book	cash	amount	none	none	no	today
+en	sales to Mr Brown in March	In March Mr Brown took goods worth 9,000.	what about since january	change	calm	book	sale	amount	none	in	no	other
+en	promise due today	Sani promised to pay 5,000 today.	who's due next week	change	calm	book	promise	who	none	in	no	other
+en	how much advance did James take	James has taken 6,000 advance.	how much salary is left for him then	change	calm	book	staff	amount	none	out	no	none
+en	order to Kapa Oil, what is on it	20 cartons of cooking oil.	when is it supposed to reach	change	calm	book	order	date	none	none	no	none
+en	who bought milk today	Rose and John bought milk.	how many packets altogether	change	calm	book	sale	quantity	none	in	no	today
+en	Nakato's balance	Nakato owes you 2,400.	her phone number	change	hurry	book	customer	list	none	none	no	none
+en	what's the price of maize flour now	Maize flour is 180 a packet.	has it gone up from before	change	calm	book	price	compare	none	in	no	none
+en	how much did we take in from debtors this week	Recoveries this week: 17,300.	and how much went out to those greedy suppliers	change	angry	book	payment	amount	none	out	no	this_week
+en	scheme with Omo, what's the target	Target is 100 cartons.	how many done so far	change	calm	book	scheme	quantity	none	none	no	none
+en	oldest debt	Mr Abubakar's debt is the oldest, 8 months.	how much is it	change	calm	book	balance	amount	first	in	no	none
+en	stock of bleach	Bleach: 3 bottles.	what else is nearly out	change	calm	book	stock	which	least	none	no	none
+en	cheque from Lopez, did it clear	Lopez's cheque is still waiting.	what's the date on it	change	calm	book	cheque	date	none	in	no	none
+en	rent this season	Rent this season: 45,000.	all expenses together for the same	change	calm	book	expense	amount	none	out	no	season
+en	what does Grace owe	Grace owes 900.	since when has she been sitting on my money, when did she take it	change	angry	book	sale	date	none	in	no	none
+en	sales this month	Sales this month are 175,000.	and today only	change	calm	book	sale	amount	none	in	no	today
+en	did Otieno pay today	No, nothing from Otieno today.	so when was the last time	change	angry	book	payment	date	last	in	no	none
+en	how much do i owe Mehta Traders	You owe Mehta Traders 31,000.	and what THEY owe me, don't cheat me, they took goods too	change	angry	book	balance	amount	none	in	no	none
+en	expenses yesterday	Yesterday you spent 1,700.	on what?	change	calm	book	expense	which	none	out	no	yesterday
+en	which supplier do i buy rice from	Mainly from Golden Grains.	at what rate	change	calm	book	price	rate	none	out	no	none
+en	any cheque bounced	Kiptoo's cheque bounced.	how many bounced this year	change	calm	book	cheque	count	none	in	no	this_year
+en	most sold item last week	Bread sold the most last week.	least?	change	calm	book	sale	which	least	in	no	last_week
+en	how much is Halima's total account	Halima owes 12,000.	Aisha	change	hurry	book	balance	amount	none	in	no	none
+en	Do you mean what Ibrahim owes, or when he last paid?	Balance, or last payment from Ibrahim?	the second	pick	calm	book	payment	date	last	in	no	none
+en	sugar	Sugar's selling price, or how much is left?	left	pick	calm	book	stock	quantity	none	none	no	none
+en	Mensah account	His balance, or his phone number?	number	pick	calm	book	customer	list	none	none	no	none
+en	today's figure	Sales today, or cash in the drawer?	the drawer one	pick	calm	book	cash	amount	none	none	no	today
+en	Coke	What you sell it at, or what it costs you?	what it costs	pick	calm	book	price	rate	none	out	no	none
+en	payments	Money received from customers, or money you paid suppliers?	the last one	pick	calm	book	payment	amount	none	out	no	none
+en	cheques	Cheques you received, or cheques you issued?	received	pick	calm	book	cheque	list	none	in	no	none
+en	milk problem	Milk expiring soon, or milk running low?	spoiling one, the date thing	pick	calm	book	expiry	date	none	none	no	none
+en	how is Joy	Joy the worker's attendance, or Joy the customer's balance?	my worker	pick	calm	book	staff	count	none	none	no	none
+en	money pending	What customers owe you, or what you owe?	what i owe, not dem own	pick	calm	book	balance	amount	none	out	no	none
+en	last month	Last month's sales, purchases, or profit?	the middle one	pick	calm	book	purchase	amount	none	out	no	last_month
+en	this week	Sales or expenses this week?	spending	pick	calm	book	expense	amount	none	out	no	this_week
+en	bread	Bread sold today, or bread on the shelf?	neither, i mean the sold one yesterday not today	no_but	calm	book	sale	quantity	none	in	no	yesterday
+en	Kariuki	Kariuki's debt or his promise date?	promise	pick	calm	book	promise	date	none	in	no	none
+en	top customer	By money spent, or by number of visits?	visits	pick	calm	book	sale	who	most	in	no	none
+en	Nestle	The order you placed, or the bill you owe them?	bill wan	pick	calm	book	balance	amount	none	out	no	none
+en	phone cards	Quantity in stock, or which supplier you get them from?	who i get it from	pick	calm	book	purchase	who	none	out	no	none
+en	Chinedu money	His outstanding amount, or his last payment?	both no, i mean the first... his outstanding	pick	calm	book	balance	amount	none	in	no	none
+en	goods back	Returned by customers, or returned to suppliers?	customers own	pick	calm	book	return	list	none	in	no	none
+en	the instalments	Who has one due, or who has missed?	missed ones	pick	calm	book	instalment	who	none	in	yes	none
+en	Rahman	Did you want what Rahman took this month, or what he still owes?	what he carried this month	pick	calm	book	sale	list	none	in	no	this_month
+en	Njeri	Njeri's balance or credit limit?	limit	pick	calm	book	balance	amount	none	in	no	none
+en	sales or profit for December?	Do you want December's sales, or December's profit?	profit one	pick	calm	book	profit	amount	none	none	no	other
+en	what's up with Suleiman	Do you want to know how much Suleiman owes you?	yes yes	yes	calm	book	balance	amount	none	in	no	none
+en	rice thing	Are you asking how much rice is left?	exactly that	yes	calm	book	stock	quantity	none	none	no	none
+en	Auntie Bee	Did you mean when Auntie Bee last paid?	hmm yeah that	yes	calm	book	payment	date	last	in	no	none
+en	those drugs	Shall I show the medicines expiring within 60 days?	please do	yes	calm	book	expiry	list	none	none	no	none
+en	how did we do	Do you mean today's profit?	yes today's	yes	calm	book	profit	amount	none	none	no	today
+en	the boy's money	Are you asking how much salary is left for Daniel?	correct	yes	calm	book	staff	amount	none	out	no	none
+en	cartons from Bidco	Is it the order from Bidco that hasn't arrived?	yeah, that one	yes	calm	book	order	which	none	none	yes	none
+en	the generator	Your generator fuel this month came to 7,500. Want last month's too?	sure, show me	yes	calm	book	expense	amount	none	out	no	last_month
+en	Ngozi	You can see Ngozi owes 4,000. Should I show what she bought?	ok show	yes	calm	book	sale	list	none	in	no	none
+en	how much is the blue bucket	Did you mean its selling price?	na so	yes	calm	book	price	rate	none	in	no	none
+en	who's late	Do you want those who missed their promised date?	yes those	yes	calm	book	promise	who	none	in	yes	none
+en	my money outside	You mean the total customers owe you?	that's it, the total	yes	calm	book	balance	amount	none	in	no	none
+en	how much does Zainab owe	Zainab owes 6,200.	ok who are my three biggest debtors, list them	new	calm	book	balance	list	most	in	no	none
+en	what's the stock of salt	Salt: 40 packets.	by the way did the driver get his wages	new	calm	book	staff	yesno	none	out	no	none
+en	today's sales	Today: 27,000.	anything expiring this week i should worry about	new	calm	book	expiry	list	none	none	no	this_week
+en	rent paid?	Rent of 20,000 was paid on the 1st.	how many cheques am i still waiting on	new	calm	book	cheque	count	none	in	yes	none
+en	Obi's balance	Obi owes 3,000.	what price do we sell the small gas at	new	calm	book	price	rate	none	in	no	none
+en	profit last month	Last month's profit was 96,000.	who promised to bring money tomorrow	new	calm	book	promise	who	none	in	no	other
+en	did Sara pay	Sara paid 1,000 today.	how far am i on the Blueband reward target	new	calm	book	scheme	amount	none	none	no	none
+en	stock value	Stock is worth about 300,000.	what did i buy yesterday	new	calm	book	purchase	list	none	out	no	yesterday
+en	Amir account	Amir owes 8,800.	how much cash should be in the till now	new	calm	book	cash	amount	none	none	no	today
+en	sales last week	Last week: 140,000.	how many new customers this year	new	calm	book	customer	count	none	none	no	this_year
+en	what's Joyce's number	Joyce's number is saved on her page.	thanks. now what did i spend on packing bags last month	new	calm	book	expense	amount	none	out	no	last_month
+en	battery price	AA batteries sell at 150.	which goods have not sold at all since the rains started	new	calm	book	sale	which	none	in	yes	other
+en	why is my profit low	Expenses were higher this month.	how so, which ones	more	calm	book	profit	reason	none	none	no	this_month
+en	how much do i owe	You owe 52,000 to three suppliers.	break it down for me	more	calm	book	balance	amount	none	out	no	none
+en	is the till correct	The drawer is short by 450.	short again?! why	more	angry	book	cash	reason	none	none	no	none
+en	how are sales	Sales are 12 percent lower than last month.	give me the details	more	calm	book	sale	compare	none	in	no	this_month
+en	has Musa been paying	Musa usually pays late.	explain that, what do you mean late	more	calm	book	payment	reason	none	in	no	none
+en	what is nearly finished	Five items are running low.	tell me more about those	more	calm	book	stock	which	least	none	no	none
+en	Kwame's balance	Kwame owes 19,000.	how did it get that high	more	calm	book	balance	reason	none	in	no	none
+en	what did i sell today	Today's sales are 18,400.	say that again, the keke was too loud	again	calm	book	sale	amount	none	in	no	today
+en	how much is flour	Flour sells at 2,300 a bag.	pardon?	again	calm	book	price	rate	none	in	no	none
+en	who owes the most	Mr Eze, 55,000.	come again	again	calm	book	balance	who	most	in	no	none
+en	expenses this month	Expenses this month: 34,000.	repeat please i was counting change	again	hurry	book	expense	amount	none	out	no	this_month
+en	Ali's account	Ali owes 2,000. Do you want the entries?	no	no	calm	talk	none	none	none	none	no	none
+en	when did Bisi pay	Did you mean how much Bisi owes?	no that's not it	no	calm	talk	none	none	none	none	no	none
+en	water stock	Are you asking about the water bill?	wrong	no	angry	talk	none	none	none	none	no	none
+en	the thing from last time	Do you mean the order to Kapa Oil?	nope	no	calm	talk	none	none	none	none	no	none
+en	check Tariq	Shall I send Tariq a reminder?	no don't	no	calm	talk	none	none	none	none	no	none
+en	show the debtors	There are 38 people owing you, starting with...	leave it, i'll look later	stop	calm	talk	none	none	none	none	no	none
+en	compare the months	Do you want this month against last month?	forget it, customer dey wait	stop	hurry	talk	none	none	none	none	no	none
+en	how much for the iron	Did you mean iron sheets or the pressing iron?	abeg drop it, you're tiring me	stop	angry	talk	none	none	none	none	no	none

@@ -1,0 +1,274 @@
+id	kalo hp ku ilang di pasar, catetan utang pelanggan ikut ilang semua ga	faq_backup	calm
+id	baru ganti hp nih, gimana balikin data yang lama, cepetan	faq_restore	hurry
+id	saya punya warung dua, bisa dipisah ga di satu aplikasi	faq_business	calm
+id	aduh hari ini salah input banyak, pengen balik kayak kemaren aja	faq_snapshot	sad
+id	adek saya suka iseng buka buka catetan utang, biar ga bisa gimana	faq_lock	calm
+id	ada pembeli di sebelah, angkanya ditutupin gimana cepet	faq_hide	hurry
+id	di kolom nominal bisa langsung ketik seribu dua ratus potong lima belas persen ga	faq_percent	calm
+id	yah Bu Tini kehapus, padahal masih ada bon nya	faq_delete	sad
+id	nanti kalo mau ganti bahasa bisa ga	faq_language	calm
+id	ini data nama sama duit disimpennya di mana sih, ada yang bisa ngintip?	faq_data	calm
+id	halaman yang isinya orang ngutang ke saya sebelah mana	screen_khata	calm
+id	barang dari agen belum dibayar, dicatetnya di mana	screen_bills	calm
+id	mau liat sisa barang di rak, menunya apa	screen_products	calm
+id	ada ga halaman yang nunjukin barang mana laris mana yang ngendon	screen_insights	calm
+id	pengen bikin kartu nama toko buat dibagiin, bisa dari sini?	screen_card	happy
+id	mau itung itungan dikit harus keluar aplikasi dulu?	screen_calc	calm
+id	bentar lagi puasa, ada bantuan buat ngitung zakat dagangan ga	screen_zakat	calm
+id	pelanggan nanya harga mulu, bisa ga kirim satu gambar isinya harga semua	screen_rates	calm
+id	liat duit yang bakal masuk sama yang harus dibayar beberapa hari ke depan di mana	screen_cashflow	calm
+id	diminta laporan penjualan buat koperasi, bukanya di layar mana	screen_sales_report	calm
+id	bisa bikin gambar promo lebaran buat status wa ada nama tokonya?	screen_posters	happy
+id	petani sini bayarnya abis panen, ada tampilan bon per musim tanam?	screen_seasons	calm
+id	dari pabrik ada hadiah kalo ambil sekian dus, mantaunya di mana	screen_schemes	calm
+id	ada yang ngubah harga di toko saya, ceknya di mana biar tau siapa	screen_audit	angry
+id	mau liat utang yang udah lama banget, dikelompokin sebulan dua bulan gitu, di mana	screen_aging	calm
+id	bingung nih, ada tempat minta bantuan atau lapor error ga	screen_help	calm
+id	grosir ngirim link buat liat utang saya ke dia, munculnya di mana	screen_mera_khata	calm
+id	bisa ga hp ngomong sendiri kalo ada transferan masuk ke dompet digital	screen_payment_voice	calm
+id	istri mau ngeliat dari hp dia tapi jangan bisa ngubah apa apa	screen_viewer	calm
+id	kalo saya kenapa napa, keluarga bisa buka catetan ini gimana	screen_waris	sad
+id	Pak Darto ga percaya utangnya segitu, bisa dikirimin biar dia liat sendiri?	faq_khata_link	calm
+id	ganti alamat toko sama pasang logo di mana ya	screen_profile	calm
+id	sapaan tiap pagi yang nongol pas buka itu matiinnya gimana	screen_greeting	calm
+id	ada yang beli dua barang bayar tunai terus pergi, masukinnya di mana	intro_counter	calm
+id	sekolah minta penawaran dulu baru faktur, aplikasinya bisa bikin?	intro_documents	calm
+id	cara tutup kasir malem sama ngitung duit laci gimana	intro_cashbook	calm
+id	dibayar pake giro, nulisnya di mana biar ga kehitung sebelum cair	intro_cheques	calm
+id	bisa ga kasih kartu ke langganan, discan langsung kebuka bonnya	intro_customer_qr	calm
+id	karyawan saya dua, absen sama gajinya dicatet di mana	intro_staff	calm
+id	ibu itu mau nyicil kulkas enam kali, setelnya gimana	intro_plans	calm
+id	ada daftar siapa aja yang mesti ditagih hari ini ga	intro_followup	calm
+id	minyak mau abis, cara pesen ke suplier lewat sini gimana	intro_orders	calm
+id	biar diingetin sebelum susu kadaluarsa caranya gimana	intro_expiry	calm
+id	piutang itu apaan sih	K101	calm
+id	duit yang masih harus saya setor ke orang, orang akuntansi nyebutnya apa	K102	calm
+id	dia ngutang lima ke saya, saya ngutang dua ke dia, kalo dibilang tinggal tiga itu namanya apa	K103	calm
+id	bon saya numpuk di satu orang doang, risiko kayak gini ada namanya?	K104	calm
+id	aset sama kewajiban maksudnya apa	K105	calm
+id	kalo semua dijual terus utang dilunasin, sisanya punya saya, itu disebut apa	K106	calm
+id	ambil duit laci buat jajan anak, di pembukuan itungannya apa	K107	calm
+id	bedanya nyatet pas barang keluar sama nyatet pas duit diterima	K108	calm
+id	penyusutan kulkas toko itu gimana maksudnya	K109	calm
+id	mutasi bank beda sama catetan saya, nyocokinnya disebut apa	K110	calm
+id	tiap transaksi perlu simpen bukti apa aja	K111	calm
+id	jualan sejuta berarti untung sejuta? jelasin dong	K112	calm
+id	neraca sama laporan laba rugi bedanya apa	K113	calm
+id	margin itu apa	K201	calm
+id	harga modal saya tambahin buat jadi harga jual, tambahannya itu istilahnya apa	K202	calm
+id	margin sama markup suka ketuker, bedain dong	K203	calm
+id	dari satu gorengan abis dipotong bahan, sisanya yang buat nutup sewa itu namanya apa	K204	calm
+id	mesti laku berapa biji biar ga tekor, ada istilahnya ga	K205	calm
+id	laba kotor itu apa	K207	calm
+id	udah dipotong sewa listrik gaji semuanya, kalo masih ada sisa itu disebut apa	K208	sad
+id	HPP itu isinya apa aja	K209	calm
+id	ongkir bikin modal per karung naik, harga plus ongkos itu ada sebutannya?	K210	calm
+id	biaya tetap maksudnya	K211	calm
+id	sebulan mesti omzet berapa cuma buat balik modal, istilahnya apa	K213	calm
+id	agen kasih potongan sekian persen dari harga daftar buat pedagang, itu namanya apa	K214	calm
+id	mau untung dua puluh persen dari harga jual, cara ngitung harganya gimana	K216	calm
+id	penjualan bersih itu yang gimana	K217	calm
+id	totalnya 49.850 boleh dijadiin 50 ribu ga, pembulatan gimana aturannya	K218	calm
+id	katanya untung tapi laci kosong melompong!! kok bisa	K301	angry
+id	dari bayar barang sampe duitnya balik lagi ke saya, jangka waktunya disebut apa	K302	calm
+id	jual bon sama jual tunai ngaruhnya ke duit saya beda gimana	K303	calm
+id	modal kerja itu apa	K304	calm
+id	kalo mendadak butuh, secepat apa barang saya jadi duit, itu istilahnya	K305	calm
+id	arus kas artinya apa sih	K306	calm
+id	cara bikin perkiraan duit masuk keluar minggu minggu depan	K307	calm
+id	rata rata berapa hari pelanggan baru bayar, angkanya disebut apa	K308	calm
+id	di faktur agen ada tulisan tempo 30 hari, maksudnya	K310	calm
+id	dagangan saya sepi musim hujan rame pas lebaran, atur duitnya gimana	K311	calm
+id	buat izin sama pajak nyisihin berapa biar ga kaget	K312	calm
+id	beli kulkas baru sama bayar listriknya itu jenis biaya yang sama?	K313	calm
+id	beras saya cukup buat berapa hari kalo lakunya segini, istilahnya apa	K401	calm
+id	titik pemesanan ulang itu apa	K402	calm
+id	barang ini dari taun lalu ga gerak, orang dagang nyebutnya apa	K403	sad
+id	fifo sama fefo bedanya	K404	calm
+id	setaun rak saya kosong terus diisi berapa kali, ada istilahnya?	K405	calm
+id	stok lebihan buat jaga jaga kalo kiriman telat itu disebut apa	K406	calm
+id	ga sanggup ngitung semua, ngitung beberapa barang tiap minggu boleh ga, gimana	K407	calm
+id	di buku 50 di rak 41, barang ilang kayak gini namanya apa	K408	angry
+id	pengelompokan ABC barang itu apaan	K410	calm
+id	barang numpuk di gudang tetep makan biaya, itu biaya apa namanya	K411	calm
+id	jas hujan cuma laku musim ujan, barang model gitu disebut apa	K412	calm
+id	hampir kadaluarsa sama udah kadaluarsa bedanya apa	K413	calm
+id	limit kredit itu apa	K501	calm
+id	umur piutang maksudnya	K502	calm
+id	nagih lewat wa biar ga bikin tersinggung ngomongnya gimana	K503	calm
+id	saya minjemin tetangga tanpa bunga, qardhul hasan, sama ga kayak jual bon	K504	calm
+id	dia bayar setengah doang, itu disebut apa dan itungannya gimana	K508	calm
+id	perlu ga nulis tanggal janji bayar terus ditandatangan, gunanya apa	K509	calm
+id	giro tanggalnya bulan depan, namanya apa	K510	calm
+id	cek nya ditolak bank, tolakan itu artinya gimana buat piutang saya	K511	angry
+id	pajak potong pungut itu apa	K602	calm
+id	harga termasuk pajak sama belum termasuk bedanya	K603	calm
+id	NTN itu singkatan apa	K604	calm
+id	nomor STRN itu buat apa	K605	calm
+id	warung kecil kayak saya wajib daftar pajak penjualan ga, siapa yang wajib	K606	calm
+id	faktur pajak itu yang kayak gimana	K607	calm
+id	barang diretur, dia minta surat pengurang tagihan, namanya apa	K608	calm
+id	berkas buat pajak disimpen berapa lama dan apa aja	K609	calm
+id	SPT sama masa pajak artinya apa	K610	calm
+id	daftar wajib pajak aktif itu apa	K612	calm
+id	belum daftar boleh ga naro pajak di nota	K613	calm
+id	nisab yang ada di halaman zakat itu apa	K701	calm
+id	duit yang saya pinjemin qardh itu diitung di zakatnya ga	K702	calm
+id	ada utang orang yang kayaknya ga bakal balik, tetep kena zakat?	K703	sad
+id	nomor batch itu apa, kok barengan sama tanggal expired	K802	calm
+id	kenapa daftar harga ada harga tunai sama harga tempo	K803	calm
+id	kwitansi sama invoice itu sama?	K804	calm
+id	surat penawaran harga itu apaan	K805	calm
+id	barang dateng dari sales, yang dicek apa aja sebelum tanda tangan	K806	calm
+id	pembeli bilang ga suka warnanya, harus diterima balik kayak barang cacat?	K807	calm
+id	poin yang saya bagiin itu sebenernya ngabisin biaya berapa	K808	calm
+id	garis garis sama angka di bawah bungkus itu kode apa	K809	calm
+id	angka di samping tiap baris yang berubah terus di buku utang itu apa	K904	calm
+id	kok di bagian laba cuma ada strip	K907	calm
+id	laba yang ditampilin udah dipotong pengeluaran toko belum	K908	calm
+id	nilai stok itu diitungnya dari mana sama aplikasinya	K909	calm
+id	udah masukin giro kok utangnya ga berkurang	K913	calm
+id	tulisannya cicilan 3 dari 6, artinya	K914	calm
+id	katanya ada cicilan jatuh tempo, maksudnya apa	K915	calm
+id	radar bayar bilang kira kira tanggal 25 dia bayar, itu artinya apa, janji?	K917	calm
+id	orang dibilang telat bayar itu patokannya apa	K918	calm
+id	uang yang katanya harus ada di laci itu dapet angka dari mana	K920	calm
+id	tutup kasir kurang 15 ribu! selisih ini artinya apa	K921	angry
+id	buku kas ada masuk keluar sama neto, neto itu apa	K922	calm
+id	barang balik itu ngaruhnya ke bon sama stok gimana	K926	calm
+id	hitungan sebulan karyawan itu isinya apa aja	K927	calm
+id	bandingin bulan ini sama bulan lalu, bulan lalunya full apa sampe tanggal segini juga	K929	calm
+id	yang udah saya buang ke tempat sampah masih keitung di total?	K930	calm
+id	lonceng di atas itu ngasih tau apa	K931	calm
+id	bedain angka kira kira sama yang beneran dicatet gimana	K932	calm
+id	liat harga tiap agen ngasih ke saya per barang di mana	screen_purchase_rates	calm
+id	mau bandingin harga gula dua grosir, buka yang mana	screen_purchase_rates	calm
+id	ada daftar harga kulakan saya dari masing masing supplier ga	screen_purchase_rates	calm
+id	sales ini kemahalan kayaknya, halaman harga beli semua agen di mana sih	screen_purchase_rates	angry
+id	cepet, menu harga modal per pemasok ada di mana	screen_purchase_rates	hurry
+id	ada pelanggan dulu tiap hari dateng sekarang ngilang, keliatan ga di aplikasi	screen_lapsed	sad
+id	daftar pembeli yang udah ga mampir lagi dong	screen_lapsed	calm
+id	gimana taunya siapa yang udah lama ga belanja	screen_lapsed	calm
+id	halaman "berhenti datang" itu gunanya apa	screen_lapsed	calm
+id	sejak ada minimarket depan pembeli berkurang, ceknya siapa aja yang kabur di mana	screen_lapsed	sad
+id	Budi Santoso kecatet dua kali, gabunginnya gimana	screen_duplicates	calm
+id	satu ibu ada tiga nama!! beresinnya di mana	screen_duplicates	angry
+id	ada ga yang nemuin akun nomer hp nya sama	screen_duplicates	calm
+id	gabung pelanggan dobel di mana	screen_duplicates	calm
+id	anak saya suka bikin nama baru buat langganan lama, bisa kedeteksi ga	screen_duplicates	calm
+id	liat kebiasaan bayar tiap pelanggan di mana	intro_radar	calm
+id	bisa nebak kapan yang ngutang bakal bayar ga, di mana itu	intro_radar	calm
+id	radar pembayaran itu halaman apa	intro_radar	calm
+id	sebelum kasih bon lagi ke Pak Joko, pengen liat biasanya dia bayarnya gimana, di mana	intro_radar	calm
+id	radar itu belajar soal pelanggan saya dari mana	intro_radar	calm
+id	modal saya naikin 20 persen terus diskon 20 persen, balik ke modal ga sih	K206	calm
+id	diskon sama markup bedanya apa	K206	calm
+id	satu nambah dari modal, satu motong dari harga jual, jelasin dua duanya	K206	calm
+id	udah dimarkup terus temen saya kasih diskon, kok untungnya tipis banget	K206	calm
+id	arti mark up sama potongan harga	K206	calm
+id	biaya variabel itu apa	K212	calm
+id	ongkos yang naik kalo jualan naik, kayak kresek, namanya apa	K212	calm
+id	bungkus itu termasuk biaya variabel? maksudnya gimana	K212	calm
+id	jelasin soal biaya ga tetap	K212	calm
+id	ada biaya yang nol kalo ga laku, nambah tiap porsi, itu disebut apa	K212	calm
+id	rata rata hari bayar utang dagang itu apa	K309	calm
+id	saya biasanya lunasin agen berapa lama, ukuran itu namanya apa	K309	calm
+id	DPO tuh apaan, jelasin pake bahasa warung	K309	calm
+id	ada angka yang nunjukin seberapa lambat toko bayar tagihannya sendiri, apa itu	K309	calm
+id	kalo rata rata saya bayar supplier 45 hari, angka itu disebutnya apa	K309	calm
+id	beli terigu dua harga, pas dijual yang dipake modal yang mana	K409	calm
+id	metode fifo sama harga rata rata bedanya	K409	calm
+id	harga pokok rata rata itu gimana maksudnya	K409	calm
+id	tengah bulan harga naik, laba diitung pake stok lama dulu apa dicampur	K409	calm
+id	nilai barang terjual pake rata rata tertimbang atau fifo, ngaruhnya apa	K409	calm
+id	pembeli udah setor duit tapi belum ambil barang, di buku masuk apa	K507	calm
+id	uang muka dari pelanggan itu apa	K507	calm
+id	ada yang kasih DP kain belum saya kirim, itu udah pendapatan belum	K507	calm
+id	dia bayar duluan, berarti sekarang saya yang utang barang ya? namanya apa	K507	happy
+id	arti panjar dalam pembukuan	K507	calm
+id	pajak penjualan itu apa	K601	calm
+id	pajak yang nempel di barang terus toko setor ke negara, jelasin	K601	calm
+id	yang nanggung pajak penjualan tuh saya apa pembeli	K601	calm
+id	maksudnya pajak atas penjualan gimana	K601	calm
+id	itu lho pajak yang dipungut pas orang belanja, apaan	K601	calm
+id	kulakan per dus jual per biji, kemasan sama satuan gimana	K801	calm
+id	bedanya pack sama pcs	K801	calm
+id	satu krat isi 24 botol, di stok jadinya gimana	K801	calm
+id	ada barang datengnya lusinan dijual eceran, jelasin soal satuan	K801	calm
+id	isi per kemasan itu maksudnya	K801	calm
+id	PO sama faktur supplier itu sama ga	K924	calm
+id	udah kirim pesenan ke pabrik, berarti saya udah punya utang?	K924	calm
+id	kapan pesenan saya berubah jadi tagihan	K924	calm
+id	bedanya surat pesen yang saya kirim sama nota yang nagih	K924	calm
+id	kok pesenan tadi ga nambah stok sama ga nambah utang	K924	calm
+id	poin loyalitas itu apa	K925	calm
+id	poin yang dikumpulin pembeli terus dipake, cara kerjanya	K925	calm
+id	langganan bilang dia punya poin, maksudnya	K925	calm
+id	jelasin hadiah poin buat pelanggan tetap	K925	calm
+id	poinnya nanti jadi potongan pas belanja lagi?	K925	calm
+id	warung sepi, ngobrol yuk	t_bored	calm
+id	gabut banget, ngomong apa kek	t_bored	calm
+id	ga ada apa apa, pengen ngobrol aja	t_bored	calm
+id	bengong dari tadi, temenin dong	t_bored	calm
+id	masih dua jam lagi tutup, lama amat	t_bored	calm
+id	bacain puisi dong	t_poem	happy
+id	kasih pantun buat pedagang	t_poem	calm
+id	nyanyiin satu lagu	t_poem	happy
+id	ada peribahasa soal sabar ga	t_poem	calm
+id	bikinin kata mutiara soal rezeki	t_poem	calm
+id	temen pake BukuWarung, ngapain saya pake kamu	t_compare_apps	calm
+id	bagusan kamu apa BukuKas	t_compare_apps	calm
+id	aplikasi saya yang dulu lebih ngebut dari ini	t_compare_apps	angry
+id	kelebihan kamu dibanding aplikasi catetan lain apa	t_compare_apps	calm
+id	pindah ke Excel aja lebih enak ga ya	t_compare_apps	calm
+id	assalamualaikum	t_salaam	happy
+id	selamat pagi, baru buka nih	t_morning	happy
+id	gimana kabarmu	t_how_are_you	calm
+id	maaf ini siapa ya	t_who_are_you	calm
+id	kamu bisa bantu apa aja emang	t_what_can_you_do	calm
+id	ini orang beneran apa robot yang bales	t_are_you_human	calm
+id	yang bikin kamu siapa	t_who_made_you	calm
+id	kamu udah nikah belum	t_about_you	happy
+id	lagi ngapain	t_doing_now	calm
+id	makasih ya, beres deh	t_thanks	happy
+id	pinter banget kamu, kerjaan saya jadi enteng	t_praise	happy
+id	udah ya mau tutup, sampe besok	t_bye	calm
+id	maaf tadi saya ngebentak	t_sorry	sad
+id	lemot banget sih, ga guna	t_scold	angry
+id	dasar goblok	t_abuse	angry
+id	salah itu, ngaco	t_wrong_answer	angry
+id	ga ngerti saya maksudnya	t_not_understood	calm
+id	lagi ngerasa sendirian banget akhir akhir ini	t_sad	sad
+id	kepala pusing belum makan dari pagi	t_tired	sad
+id	seminggu ini sepi banget, duit nyangkut di mana mana	t_trade_worry	sad
+id	alhamdulillah istri saya lahiran tadi malem!!	t_good_news	happy
+id	bapak saya meninggal kemarin	t_bad_news	sad
+id	selamat tahun baru ya, semoga berkah	t_wish	happy
+id	ceritain yang lucu dong	t_joke	calm
+id	wkwkwk kena kamu	t_laugh	happy
+id	gimana ya biar warung makin rame	t_advice_sales	calm
+id	dia mau ngebon lagi padahal yang lama belum lunas, kasih ga	t_advice_credit	calm
+id	anak saya ga mau lanjut sekolah, menurutmu gimana	t_advice_life	sad
+id	menurut kamu enakan dagang apa kerja kantoran	t_opinion	calm
+id	saya Pak Slamet, umur 48, buka warung di Klaten	t_about_me	calm
+id	kamu tau nama saya ga	t_remember_me	calm
+id	kalo saya bilang kasbon artinya utang ya, inget	t_teach_word	calm
+id	lupain aja kata yang tadi saya ajarin	t_forget_it	calm
+id	boleh ga sih nambahin harga buat yang telat bayar menurut agama	t_religion	calm
+id	oh ya udah	t_ok	calm
+id	halo? woi masih di situ?	t_call	calm
+id	bentar bentar ada yang beli	t_wait	hurry
+id	suaranya gedein dikit, berisik jalanan	t_voice	calm
+id	bisa ngomong pake bahasa Jawa ga	t_language	calm
+id	omongan saya ini ada yang dengerin ga	t_privacy	calm
+id	ini gratis terus apa nanti bayar	t_app_price	calm
+id	coba bisa kirim struk otomatis ke printer kecil, tambahin dong	t_wish_feature	calm
+id	coba jawab, sekilo kapas sama sekilo besi berat mana	t_test_it	happy
+id	sore ini ujan ga ya, mau jemur karung	o_weather	calm
+id	berita pemilu gimana	o_news	calm
+id	Persib menang ga semalem	o_sport	happy
+id	harga emas hari ini berapa	o_rates	calm
+id	gunung paling tinggi di dunia apa	o_general	calm
+id	batuk pilek enaknya minum obat apa	o_health	calm
+id	hp saya memori penuh terus, hapus apanya	o_tech	calm
+id	listrik mati sampe jam berapa ya	o_local	calm

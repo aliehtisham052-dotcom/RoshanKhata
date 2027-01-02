@@ -1,0 +1,150 @@
+id	utang Pak Agus berapa	Pak Agus ngutang 450 ribu.	bukan, kapan terakhir dia bayar	no_but	calm	book	payment	date	last	in	no	none
+id	hari ini laku berapa	Penjualan hari ini 1,2 juta.	bukan duitnya, beras keluar berapa karung	no_but	calm	book	sale	quantity	none	in	no	today
+id	siapa paling banyak ngutang	Bu Sari, 2 juta.	kebalik, saya paling banyak utang ke siapa	no_but	angry	book	balance	who	most	out	no	none
+id	bon si Wings	Mas Wing ngutang 40 ribu.	bukan mas itu, PT Wings, saya masih utang berapa ke mereka	no_but	calm	book	balance	amount	none	out	no	none
+id	obat batuk expired kapan	Maksudnya sisa obat batuk berapa?	bukan, tanggal kadaluarsanya	no_but	calm	book	expiry	date	none	none	no	none
+id	gula tinggal berapa	Gula sisa 6 karung.	yang saya tanya modalnya per karung	no_but	calm	book	price	rate	none	out	no	none
+id	omzet minggu ini	Minggu ini 8,8 juta.	bukan minggu ini, minggu kemaren	no_but	angry	book	sale	amount	none	in	no	last_week
+id	sewa bulan ini	Sewa bulan ini 2,5 juta.	siapa yang nanya sewa doang sih, semua pengeluaran toko	no_but	angry	book	expense	amount	none	out	no	this_month
+id	giro dari Pak Hendra	Ada 2 giro dari Pak Hendra.	aduh bukan itu! yang saya kasih ke dia	no_but	angry	book	cheque	list	none	out	no	none
+id	pesenan Indofood udah dateng?	Maksudnya utang ke Indofood?	salah!! barangnya udah nyampe apa belum	no_but	angry	book	order	yesno	none	none	no	none
+id	Joko telat berapa kali	Kasbon Joko 300 ribu.	bukan kasbonnya woy, bulan ini dia ga masuk berapa hari	no_but	angry	book	staff	count	none	none	yes	this_month
+id	kemarin siapa yang bayar	Kemarin Dedi sama Rina bayar.	bukan, yang janji bayar tapi ga nongol	no_but	calm	book	promise	who	none	in	yes	none
+id	untung hari ini	Penjualan hari ini 600 ribu.	untungnya, bukan jualannya	no_but	angry	book	profit	amount	none	none	no	today
+id	akun Pak Wahyu	Mau nomor hp Pak Wahyu?	bukan, bonnya, sisa berapa	no_but	calm	book	balance	amount	none	in	no	none
+id	kipas angin berapaan	Kipas dijual 180 ribu.	modal saya berapa	no_but	calm	book	price	rate	none	out	no	none
+id	duit laci	Harusnya ada 945 ribu.	kemaren kurang ga, itu yang ditanya	no_but	calm	book	cash	yesno	none	none	no	yesterday
+id	barang paling laris apa	Penjualan bulan ini 21 juta.	bukan totalnya, barang apa yang paling kenceng	no_but	angry	book	sale	which	most	in	no	this_month
+id	pelanggan saya berapa	Ada 134 pelanggan.	yang baru bulan lalu aja	no_but	calm	book	customer	count	none	none	no	last_month
+id	cicilan Bu Wati	Bu Wati udah bayar 2 dari 5.	bukan, yang kelewat yang mana	no_but	calm	book	instalment	which	none	in	yes	none
+id	retur bulan ini	Pembeli balikin barang 36 ribu.	bukan dari pembeli, yang saya balikin ke supplier	no_but	calm	book	return	list	none	out	no	none
+id	target Unilever	Utang ke Unilever 450 ribu.	bukan utang, target hadiahnya udah sampe mana	no_but	calm	book	scheme	amount	none	none	no	none
+id	apa yang mau abis	Mau liat yang expired?	bukan ih, yang stoknya tipis	no_but	angry	book	stock	which	least	none	no	none
+id	gaji Santi	Santi masuk 24 hari.	ngapain ngitung hari!! sisa gajinya berapa	no_but	angry	book	staff	amount	none	out	no	none
+id	utang saya berapa	Utang ke supplier 6,7 juta.	bukan, yang orang utang ke saya	no_but	calm	book	balance	amount	none	in	no	none
+id	giro Pak Rudi cair?	Sisa bon Pak Rudi 220 ribu.	bukan bonnya, GIRONYA	no_but	angry	book	cheque	yesno	none	in	no	none
+id	terakhir beli di Toko Jaya	Terakhir 3 Desember.	maksud saya semen itu saya ambil dari siapa sih	no_but	calm	book	purchase	who	none	out	no	none
+id	pengeluaran hari ini	Hari ini 210 ribu.	bensin aja, sebulan ini	no_but	calm	book	expense	amount	none	out	no	this_month
+id	Bu Ani ambil apa	Bon Bu Ani 57 ribu.	bukan totalnya, terakhir dia bawa barang apa	no_but	calm	book	sale	list	last	in	no	none
+id	minyak berapa	Minyak dijual 19 ribu.	dari agennya dapet berapa, gitu lho	no_but	angry	book	price	rate	none	out	no	none
+id	siapa bayar bulan ini	Yang bayar: Tono, Lina.	yang BELUM bayar, gimana sih	no_but	angry	book	payment	who	none	in	yes	this_month
+id	Pak Bambang	Mau liat bon Pak Bambang?	engga, nomornya aja mau saya telpon	no_but	calm	book	customer	list	none	none	no	none
+id	pembelian Desember	Pembelian Desember 30 juta.	maksudnya berapa kali barang dikirim	no_but	calm	book	purchase	count	none	out	no	other
+id	nilai stok	Kira kira 54 juta.	ga butuh nilainya, kesel, susu tinggal berapa dus	no_but	angry	book	stock	quantity	none	none	no	none
+id	Yanto udah bayar?	Jumat bayar 200 ribu.	sisanya dia janji kapan	no_but	calm	book	promise	date	none	in	no	none
+id	data di sini aman ga	Catetan tersimpan di hp.	mau tau cara cadangin nya gimana	no_but	calm	help	none	none	none	none	no	none
+id	untung sabun	Sabun sisa 40.	bukan stok, jelasin aja margin itu apa	no_but	calm	term	none	none	none	none	no	none
+id	akun Lia	Lia utang 115 ribu.	bukan, mau hapus namanya dari aplikasi	no_but	calm	help	none	none	none	none	no	none
+id	laporan penjualan	Bulan ini 19 juta.	bukan angkanya, layar laporannya di mana	no_but	angry	help	none	none	none	none	no	none
+id	laba kotor saya	Bulan ini 3 juta.	bukan, laba kotor itu apaan dulu	no_but	calm	term	none	none	none	none	no	none
+id	bisa bantu?	Bisa tanya bon pelanggan mana aja.	enggak, cuma mau nyapa kok, sehat?	no_but	calm	talk	none	none	none	none	no	none
+id	daftar expired	3 batch expired 60 hari lagi.	duh bukan daftarnya, cara masukin tanggal expired gimana	no_but	angry	help	none	none	none	none	no	none
+id	bayaran Hasan	Hasan bayar 800 ribu Senin.	bukan, saya yang bayar ke Hasan, berapa	no_but	calm	book	payment	amount	none	out	no	none
+id	biskuit	Di gudang 18 dus.	yang laku dari pagi, bukan sisanya	no_but	hurry	book	sale	quantity	none	in	no	today
+id	omzet bulan	Bulan ini 24 juta.	bandingin sama bulan sebelumnya maksud saya	no_but	calm	book	sale	compare	none	in	no	this_month
+id	Dodi ngutang berapa	Dodi 70 ribu.	kalo Maman?	change	calm	book	balance	amount	none	in	no	none
+id	jualan hari ini	Hari ini 2,15 juta.	kemaren?	change	calm	book	sale	amount	none	in	no	yesterday
+id	siapa utangnya paling gede	Pak Eko, 3 juta.	yang paling kecil?	change	calm	book	balance	who	least	in	no	none
+id	bayar listrik bulan ini	380 ribu.	kalo transport	change	calm	book	expense	amount	none	out	no	this_month
+id	semen sisa berapa	22 sak.	paku gimana	change	calm	book	stock	quantity	none	none	no	none
+id	saos berapaan	Dijual 4.500.	belinya berapa	change	calm	book	price	rate	none	out	no	none
+id	tahun ini setor ke Mayora berapa	6 juta.	tahun lalu	change	calm	book	payment	amount	none	out	no	last_year
+id	giro pelanggan yang belum cair	Dua: Anto sama Yuni.	yang saya keluarin gimana	change	calm	book	cheque	list	none	out	yes	none
+id	Bu Rini minggu ini dateng berapa kali	Belanja 3 kali.	total belanjanya berapa duit	change	calm	book	sale	amount	none	in	no	this_week
+id	utang ke agen tepung	8,5 juta.	terakhir kita bayar kapan	change	calm	book	payment	date	last	out	no	none
+id	barang paling cuan	Beras.	yang paling tipis?	change	calm	book	profit	which	least	none	no	none
+id	siapa ga masuk hari ini	Asep absen.	udah berapa hari bulan ini	change	calm	book	staff	count	none	none	yes	this_month
+id	beli Teh Botol bulan lalu	4,8 juta.	itu berapa krat	change	calm	book	purchase	quantity	none	out	no	last_month
+id	yang expired bulan ini	Yogurt sama dua jus.	bulan depan?	change	calm	book	expiry	which	none	none	no	other
+id	untung taun ini	Sampe sekarang 41 juta.	dibanding taun kemaren gimana	change	calm	book	profit	compare	none	none	no	this_year
+id	Ucup udah bayar cicilan?	Udah, bulan ini lunas.	terus yang pada ngemplang siapa, yang belum bayar	change	angry	book	instalment	who	none	in	yes	this_month
+id	Bu Maya retur apa	Satu teko.	harganya berapa tadi	change	calm	book	return	amount	none	none	no	none
+id	kas tutup semalem	1,12 juta.	buka pagi ini berapa	change	hurry	book	cash	amount	none	none	no	today
+id	belanjaan Pak Bimo bulan Maret	Maret 900 ribu.	kalo dari awal tahun	change	calm	book	sale	amount	none	in	no	this_year
+id	siapa janji bayar hari ini	Nanang janji 500 ribu.	minggu depan siapa aja	change	calm	book	promise	who	none	in	no	other
+id	kasbon Wawan berapa	600 ribu.	terus sisa gajinya	change	calm	book	staff	amount	none	out	no	none
+id	pesenan minyak isinya apa	20 karton.	nyampe kapan	change	calm	book	order	date	none	none	no	none
+id	siapa beli susu hari ini	Bu Nur sama Pak Jaja.	semuanya berapa kotak	change	calm	book	sale	quantity	none	in	no	today
+id	utang Nining	240 ribu.	nomor hpnya	change	hurry	book	customer	list	none	none	no	none
+id	tepung sekarang berapa	Sak 180 ribu.	naik ga dari sebelumnya	change	calm	book	price	compare	none	in	no	none
+id	minggu ini ketagih berapa	1,73 juta.	yang keluar ke supplier	change	calm	book	payment	amount	none	out	no	this_week
+id	target program Rinso	100 karton.	udah dapet berapa	change	calm	book	scheme	quantity	none	none	no	none
+id	piutang paling lama	Pak Gito, 8 bulan.	nominalnya	change	calm	book	balance	amount	first	in	no	none
+id	stok pembersih lantai	Tinggal 3.	apa lagi yang mau abis	change	calm	book	stock	which	least	none	no	none
+id	giro Herman cair belum	Masih nunggu.	tanggalnya kapan	change	calm	book	cheque	date	none	in	no	none
+id	sewa musim ini	4,5 juta.	semua pengeluaran periode itu	change	calm	book	expense	amount	none	out	no	season
+id	Bu Yati utang berapa	90 ribu.	dari kapan itu barang diambil, ga dibayar bayar!	change	angry	book	sale	date	none	in	no	none
+id	omzet bulan ini	17,5 juta.	hari ini doang	change	calm	book	sale	amount	none	in	no	today
+id	Feri bayar hari ini?	Belum ada.	terus terakhir kapan?! main main nih orang	change	angry	book	payment	date	last	in	no	none
+id	utang ke Toko Makmur	3,1 juta.	lah mereka juga ambil barang, piutang saya berapa, jangan ngakalin	change	angry	book	balance	amount	none	in	no	none
+id	kemarin keluar duit berapa	170 ribu.	buat apa aja sih!	change	angry	book	expense	which	none	out	no	yesterday
+id	beras ambil dari mana	Biasanya UD Padi Jaya.	harganya	change	calm	book	price	rate	none	out	no	none
+id	ada giro ditolak	Giro Pak Tomi ditolak.	taun ini udah berapa biji yang ditolak, parah	change	angry	book	cheque	count	none	in	no	this_year
+id	paling laku minggu lalu	Roti.	paling ga laku?	change	calm	book	sale	which	least	in	no	last_week
+id	bon Ujang	120 ribu.	kalo Iwan	change	hurry	book	balance	amount	none	in	no	none
+id	Maksudnya bon Ibrahim atau kapan dia bayar?	Sisa utang atau pembayaran terakhir?	yang kedua	pick	calm	book	payment	date	last	in	no	none
+id	gula	Harga jual atau sisa stok?	sisanya	pick	calm	book	stock	quantity	none	none	no	none
+id	Pak Manto	Bonnya atau nomornya?	nomer	pick	calm	book	customer	list	none	none	no	none
+id	duit hari ini	Penjualan atau uang di laci?	yang laci	pick	calm	book	cash	amount	none	none	no	today
+id	kopi sachet	Harga jual apa harga kulakan?	kulakan	pick	calm	book	price	rate	none	out	no	none
+id	pembayaran	Terima dari pelanggan atau bayar ke supplier?	yang belakangan	pick	calm	book	payment	amount	none	out	no	none
+id	Udin	Utangnya apa barang yang diambil?	yang pertama dah	pick	hurry	book	balance	amount	none	in	no	none
+id	giro	Yang diterima atau yang dikeluarin?	diterima	pick	calm	book	cheque	list	none	in	no	none
+id	susu bermasalah	Mau expired atau mau abis?	yang expired itu lho	pick	calm	book	expiry	date	none	none	no	none
+id	Dewi gimana	Absen Dewi karyawan atau bon Dewi pelanggan?	yang kerja di saya	pick	calm	book	staff	count	none	none	no	none
+id	duit ngegantung	Piutang atau utang sendiri?	utang saya	pick	calm	book	balance	amount	none	out	no	none
+id	bulan lalu	Penjualan, pembelian, atau laba?	tengah	pick	calm	book	purchase	amount	none	out	no	last_month
+id	minggu ini	Omzet atau pengeluaran?	pengeluaran	pick	calm	book	expense	amount	none	out	no	this_week
+id	roti	Roti laku hari ini atau sisa di rak?	bukan dua duanya, yang laku kemaren	no_but	calm	book	sale	quantity	none	in	no	yesterday
+id	Sutrisno	Utangnya atau janji bayarnya?	janjinya	pick	calm	book	promise	date	none	in	no	none
+id	pelanggan terbaik	Dari nilai belanja atau seringnya datang?	yang sering dateng	pick	calm	book	sale	who	most	in	no	none
+id	Sosro	Pesenan atau tagihan?	tagihannya	pick	calm	book	balance	amount	none	out	no	none
+id	pulsa voucher	Stoknya atau suppliernya?	belinya dari siapa	pick	calm	book	purchase	who	none	out	no	none
+id	duit Pak Yono	Sisa utang atau bayaran terakhir?	bukan itu bukan ini... eh yang pertama, sisa	pick	calm	book	balance	amount	none	in	no	none
+id	barang balik	Dari pembeli atau ke agen?	dari pembeli	pick	calm	book	return	list	none	in	no	none
+id	cicilan	Yang jatuh tempo atau yang nunggak?	yang nunggak	pick	calm	book	instalment	who	none	in	yes	none
+id	gas	Harga tabung apa biaya gas toko?	kedua, biayanya	pick	calm	book	expense	amount	none	out	no	none
+id	Desember	Omzet Desember atau laba Desember?	labanya	pick	calm	book	profit	amount	none	none	no	other
+id	Pak Sugeng gimana	Mau tau utang Pak Sugeng?	iya iya	yes	calm	book	balance	amount	none	in	no	none
+id	soal beras	Maksudnya sisa beras berapa?	nah itu	yes	calm	book	stock	quantity	none	none	no	none
+id	Mbak Ratna	Kapan Mbak Ratna terakhir bayar, gitu?	heeh	yes	calm	book	payment	date	last	in	no	none
+id	obat obatan itu	Tampilin obat yang expired 2 bulan lagi?	boleh	yes	calm	book	expiry	list	none	none	no	none
+id	gimana hasilnya	Maksudnya laba hari ini?	iya hari ini	yes	calm	book	profit	amount	none	none	no	today
+id	duit si bocah	Nanya sisa gaji Rian?	betul	yes	calm	book	staff	amount	none	out	no	none
+id	kardus mie	Pesenan mie yang belum dateng?	yang itu	yes	calm	book	order	which	none	none	yes	none
+id	genset	Solar genset bulan ini 750 ribu. Mau liat bulan lalu?	mau dong	yes	calm	book	expense	amount	none	out	no	last_month
+id	Bu Endang	Utangnya 400 ribu. Mau liat barang yang diambil?	ya coba	yes	calm	book	sale	list	none	in	no	none
+id	ember biru	Harga jualnya?	iyo	yes	calm	book	price	rate	none	in	no	none
+id	yang bandel	Yang lewat tanggal janji?	iya mereka itu	yes	calm	book	promise	who	none	in	yes	none
+id	duit saya di luar	Total piutang pelanggan?	itu, totalnya	yes	calm	book	balance	amount	none	in	no	none
+id	Zainal utang berapa	620 ribu.	oke, tiga penghutang terbesar siapa aja	new	calm	book	balance	list	most	in	no	none
+id	stok garam	40 bungkus.	eh supir udah digaji belum	new	calm	book	staff	yesno	none	out	no	none
+id	jualan hari ini	2,7 juta.	ada yang mau expired minggu ini?	new	calm	book	expiry	list	none	none	no	this_week
+id	sewa udah dibayar?	Udah tanggal 1.	giro yang belum cair ada berapa	new	calm	book	cheque	count	none	in	yes	none
+id	bon Pak Ujo	300 ribu.	tabung gas kecil kita jual berapa	new	calm	book	price	rate	none	in	no	none
+id	laba bulan lalu	9,6 juta.	siapa yang janji setor besok	new	calm	book	promise	who	none	in	no	other
+id	Sinta udah bayar?	Hari ini 100 ribu.	kurang berapa lagi buat hadiah Rinso	new	calm	book	scheme	amount	none	none	no	none
+id	nilai barang	Sekitar 30 juta.	kemaren belanja apa aja ya	new	calm	book	purchase	list	none	out	no	yesterday
+id	bon Amir	880 ribu.	di laci harusnya ada berapa sekarang	new	calm	book	cash	amount	none	none	no	today
+id	omzet minggu lalu	14 juta.	pelanggan baru taun ini berapa orang	new	calm	book	customer	count	none	none	no	this_year
+id	nomor Bu Tuti	Ada di halamannya.	sip. bulan lalu beli kresek abis berapa	new	calm	book	expense	amount	none	out	no	last_month
+id	baterai berapa	Dijual 5 ribu.	barang apa yang sama sekali ga laku sejak musim ujan	new	calm	book	sale	which	none	in	yes	other
+id	kenapa untung kecil	Pengeluaran naik bulan ini.	kok bisa, pengeluaran apa	more	calm	book	profit	reason	none	none	no	this_month
+id	utang saya	5,2 juta ke tiga supplier.	rinciin	more	calm	book	balance	amount	none	out	no	none
+id	laci pas ga	Kurang 45 ribu.	kok kurang lagi!	more	angry	book	cash	reason	none	none	no	none
+id	jualan gimana	Turun 12 persen dari bulan lalu.	detailnya dong	more	calm	book	sale	compare	none	in	no	this_month
+id	Pak Mul rajin bayar ga	Biasanya telat.	telat gimana maksudnya	more	calm	book	payment	reason	none	in	no	none
+id	yang mau abis apa	Lima barang.	ceritain lebih lengkap	more	calm	book	stock	which	least	none	no	none
+id	bon Kardi	1,9 juta.	kok bisa segitu banyak	more	calm	book	balance	reason	none	in	no	none
+id	hari ini laku berapa	1,84 juta.	apa? ulang, ada motor lewat	again	calm	book	sale	amount	none	in	no	today
+id	terigu berapa	Sak 230 ribu.	hah?	again	calm	book	price	rate	none	in	no	none
+id	siapa utang terbanyak	Pak Naryo, 5,5 juta.	sekali lagi	again	calm	book	balance	who	most	in	no	none
+id	pengeluaran bulan ini	3,4 juta.	ulangin, tadi lagi ngitung kembalian	again	hurry	book	expense	amount	none	out	no	this_month
+id	bon Ali	20 ribu. Mau liat rinciannya?	ga usah	no	calm	talk	none	none	none	none	no	none
+id	kapan Bu Siti bayar	Maksudnya utang Bu Siti?	bukan itu	no	calm	talk	none	none	none	none	no	none
+id	air	Mau liat tagihan air?	salah	no	angry	talk	none	none	none	none	no	none
+id	yang waktu itu	Pesenan minyak maksudnya?	enggak	no	calm	talk	none	none	none	none	no	none
+id	cek Tarno	Kirim pengingat ke Tarno?	jangan	no	calm	talk	none	none	none	none	no	none
+id	tampilin yang ngutang	Ada 38 orang, pertama...	udah ntar aja	stop	calm	talk	none	none	none	none	no	none
+id	bandingin dua bulan	Bulan ini lawan bulan lalu?	ga jadi, ada pembeli	stop	hurry	talk	none	none	none	none	no	none
+id	setrika	Setrika listrik atau arang?	udahlah, bikin pusing	stop	angry	talk	none	none	none	none	no	none

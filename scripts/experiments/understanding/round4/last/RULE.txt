@@ -1,0 +1,1 @@
+RULE for the last training, fixed 2 Jan before the run: quarter look on exam 4: go on when singles >= 240/300 and turns >= 150/200; if below, stop and report. Final pass marks on exam 5: singles first 88%, within three 95%, turns 90% goal; sure>=0.8 answers wrong < 2%, money side 0.
