@@ -63,7 +63,7 @@ object HudhudCoordinator {
         W.hudhud_product_fields_none, W.hudhud_promise_none, W.hudhud_rates_none, W.hudhud_returns_none, W.hudhud_rank_none,
         W.hudhud_scheme_none, W.hudhud_sold_none, W.hudhud_staff_paid_none, W.hudhud_took_none, W.hudhud_took_none_span,
         W.hudhud_top_goods_none, W.hudhud_trend_none, W.hudhud_v_again_none, W.insights_profit_none, W.party_no_entries,
-        W.po_none, W.schemes_empty, W.staff_none, W.no_products, W.voice_no_party, W.cf_empty
+        W.po_none, W.schemes_empty, W.staff_none, W.meant_none, W.meant_not_kept, W.meant_no_pictures, W.meant_no_warranty, W.meant_no_jobs, W.no_products, W.voice_no_party, W.cf_empty
     )
 
     /** A true zero of the book's state, said as good news or a fact: an answer ([Outcome.ACCEPT]), not a missing record. */
@@ -159,6 +159,12 @@ object HudhudCoordinator {
             is Hudhud.Ask.Exists -> byCard(card, w) { Verdict(Outcome.ACCEPT, if (ask.ids.size > 1) "exists_choice" else "exists") }
             // Track E (19 Dec 2026): whom to remind, what to order; nobody to remind and nothing to order are true states (NONE_STATES).
             Hudhud.Ask.Remind, is Hudhud.Ask.Reorder -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            // The understanding model's reading (2 Jan 2027): an entry's form is a draft, a time not understood is asked back, the rest is its card's.
+            is Hudhud.Ask.Meant -> when {
+                card.openWith is OpenWith.EntryForm || card.rows.any { it.amount != null } -> Verdict(Outcome.DRAFT, "entry_form")
+                card.choice || card.options.isNotEmpty() -> Verdict(Outcome.CLARIFY, "choice")
+                else -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            }
             // More credit with nobody named (Marhala 10): he asks whose, as for any fact of somebody's.
             is Hudhud.Ask.Advise -> if (ask.of == Hudhud.AdviseOf.MORE_CREDIT && ask.ids.isEmpty()) Verdict(Outcome.CLARIFY, "whose")
                 else byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }

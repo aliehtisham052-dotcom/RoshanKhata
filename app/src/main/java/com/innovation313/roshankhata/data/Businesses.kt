@@ -343,6 +343,7 @@ object Businesses {
         context.deleteSharedPreferences("send_log_b$id")
         context.deleteSharedPreferences("notebook_b$id")
         context.deleteSharedPreferences("hudhud_aliases_b$id")
+        context.deleteSharedPreferences("hudhud_meant_b$id")
         context.deleteSharedPreferences("reminder_ladder_b$id")
 
         // Bookkeeping that lives as SUFFIXED KEYS inside shared prefs files

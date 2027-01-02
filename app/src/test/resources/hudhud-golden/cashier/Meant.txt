@@ -1,0 +1,11 @@
+=== Meant(meaning=Meaning(door=book, about=balance, want=amount, pick=none, side=in, not=false, when=none, card=null), slots=MeantSlots(people=[1], goods=[], company=null, village=null, category=null, staff=[], amount=null, over=null, under=null, from=null, to=null, spans=[], oneOf=false, by=null))
+mood: CALM
+label: Ali Raza
+figure: Rs 17,000
+line: You will get
+openParty: 1
+money: true
+speech: Ali Raza: Rs 17,000. You will get.
+speechHidden: Ali Raza. You will get. [an amount left out]
+ask: Meant(meaning=Meaning(door=book, about=balance, want=amount, pick=none, side=in, not=false, when=none, card=null), slots=MeantSlots(people=[1], goods=[], company=null, village=null, category=null, staff=[], amount=null, over=null, under=null, from=null, to=null, spans=[], oneOf=false, by=null))
+

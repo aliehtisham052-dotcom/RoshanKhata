@@ -106,6 +106,7 @@ object HudhudCertainty {
         // Nobody named is the list of likely payers, a question of its own: no person was asked.
         is Hudhud.Ask.WhenPays -> if (a.ids.isEmpty()) Level.NOT_ASKED else count(a.ids)
         is Hudhud.Ask.NeedName -> Level.MISSING
+        is Hudhud.Ask.Meant -> if (a.slots.people.isEmpty()) Level.NOT_ASKED else if (a.slots.oneOf) Level.CHOICE else Level.SURE
         else -> Level.NOT_ASKED
     }
 
@@ -113,6 +114,7 @@ object HudhudCertainty {
         is Hudhud.Ask.Goods -> count(a.ids)
         is Hudhud.Ask.Took -> count(a.goods)
         is Hudhud.Ask.NeedGoods -> Level.MISSING
+        is Hudhud.Ask.Meant -> if (a.slots.goods.isEmpty()) Level.NOT_ASKED else Level.SURE
         else -> Level.NOT_ASKED
     }
 

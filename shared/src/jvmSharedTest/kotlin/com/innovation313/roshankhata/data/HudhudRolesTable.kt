@@ -93,6 +93,7 @@ object HudhudRolesTable {
         "Remind" to Row(Held.GATED, Gate.REPORTS, "track E: whom to remind today is Follow-up's list of who owes and is due, with each one's balance"),
         "Reorder" to Row(Held.GATED, Gate.REPORTS, "track E: what to order, quantities worked from the sales (as SOLD, COVER) and the supplier's name (as SUPPLIERS); the draft likewise"),
         "Exists" to Row(Held.OPEN, why = "track A: whether an account of a name exists, no figure; a supplier (the shop's payable) is confirmed only with REPORTS, a cashier is told no CUSTOMER of that name was found (balanceShown, BC-828)"),
+        "Meant" to Row(Held.FACETS, why = "the understanding model's reading: an existing question's own gate, every plan and list REPORTS, the staff and who changed what STAFF, refused in MeantAnswer.lay before the book is read (MeantAnswerTest asks every meaning as a cashier)"),
         "Knowledge" to Row(Held.OPEN, why = "a meaning or a formula from its source, a sum of the sentence's own figures, or a refusal: no book figure (Marhala 9)")
     )
 

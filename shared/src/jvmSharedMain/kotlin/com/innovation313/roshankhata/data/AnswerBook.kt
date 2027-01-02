@@ -185,7 +185,7 @@ object AnswerBook {
     }
 
     /** [answer] without the sync line: the halves of a Both and the inside of a guess are read through it. */
-    private suspend fun read(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard {
+    internal suspend fun read(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard {
         // The one door every ask passes before the book is read (15 Nov 2026): a span he cannot give is never read as
         // another, however the ask came (a chip, an answer repeated, a question carried on).
         val within = Hudhud.keepWithinReach(ask)
@@ -232,6 +232,7 @@ object AnswerBook {
         if (inner != null) return readsFigures(inner)
         if (ask is Hudhud.Ask.Both) return readsFigures(ask.first) || readsFigures(ask.second)
         if (ask is Hudhud.Ask.Compare) return readsFigures(ask.first) || readsFigures(ask.second)
+        if (ask is Hudhud.Ask.Meant) return ask.meaning.door == "book"
         return ask::class in FIGURE_ASKS || ask == Hudhud.Ask.Today || ask == Hudhud.Ask.Drawer || ask == Hudhud.Ask.Qarz
     }
 
@@ -322,6 +323,8 @@ object AnswerBook {
             Hudhud.Ask.Remind -> AnswerAdvisor.advise(context, dao, Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), parties)
             is Hudhud.Ask.Reorder -> AnswerAhead.reorder(context, dao, ask, parties)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
+            // The understanding model's reading (2 Jan 2027): an existing question, a plan over the book, or a record; each behind its own gate.
+            is Hudhud.Ask.Meant -> MeantAnswer.answer(context, dao, ask, parties)
             is Hudhud.Ask.Look -> look(context, ask.request)
             is Hudhud.Ask.LookDone -> lookDone(context, ask.made)
             // D62 (wave 2): days away over a span split absent / paid leave / half day, and a month's pay of everyone with nobody named.
@@ -1847,6 +1850,8 @@ object AnswerBook {
         // Track E (19 Dec 2026).
         Hudhud.Ask.Remind -> c.getString(W.hudhud_chip_remind)
         is Hudhud.Ask.Reorder -> c.getString(if (ask.draft) W.hudhud_t_order_draft else W.hudhud_chip_reorder)
+        // The names are the card's to give ([MeantAnswer.labels]); a chip alone says the question without them.
+        is Hudhud.Ask.Meant -> MeantWords.line(c, ask, MeantWords.Names.NONE)
         is Hudhud.Ask.OffTopic -> null
         // A value of the look as a chip: "Text size Large", "Theme Dark" (the others, a step and "show", have none).
         is Hudhud.Ask.Look -> when (val r = ask.request) {
@@ -2342,6 +2347,7 @@ object AnswerBook {
         is Hudhud.Ask.Status -> a.of == Hudhud.StatusOf.STAFF
         is Hudhud.Ask.Count -> a.thing == Hudhud.Thing.STAFF
         is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
+        is Hudhud.Ask.Meant -> MeantAnswer.needsOwner(a)
         else -> false
     }
 
@@ -2352,6 +2358,7 @@ object AnswerBook {
         is Hudhud.Ask.DidYouMean -> a.options.any { aboutStaff(it) }
         is Hudhud.Ask.Status -> a.of == Hudhud.StatusOf.STAFF
         is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
+        is Hudhud.Ask.Meant -> a.meaning.about == "staff" || a.meaning.card == "r_commission"
         else -> false
     }
 
@@ -2373,6 +2380,7 @@ object AnswerBook {
         is Hudhud.Ask.Compare, is Hudhud.Ask.Why, is Hudhud.Ask.Trend, is Hudhud.Ask.Advise, is Hudhud.Ask.Rank -> true
         // Track E: who owes and is due (Follow-up), quantities from the sales and the supplier's name (Orders).
         Hudhud.Ask.Remind, is Hudhud.Ask.Reorder -> true
+        is Hudhud.Ask.Meant -> MeantAnswer.needsReports(a)
         // Wave 2 (D46): a cheque's amount and date, a customer's limit and pace, suppliers' rates are shop figures.
         is Hudhud.Ask.Cheque, is Hudhud.Ask.Limit, is Hudhud.Ask.Cheapest -> true
         // The customers' counts are the shop's (D46); the goods' counts are the Products page's, open to all.

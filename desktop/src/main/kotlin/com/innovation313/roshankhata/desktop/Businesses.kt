@@ -96,6 +96,9 @@ class Businesses(private val home: File) {
      */
     fun aliasFile(id: Long) = File(home, "aliases_b$id.txt")
 
+    /** What the owner's taps on the option card taught ([com.innovation313.roshankhata.data.MeantStore]), by the same rule; in no copy and no backup. */
+    fun meantFile(id: Long) = File(home, "meant_b$id.txt")
+
     /** Every business, Business 1 first; Business 1 is always there. */
     fun list(): List<Business> {
         val ids = (props.getProperty(KEY_IDS)?.split(',')?.mapNotNull { it.trim().toLongOrNull() } ?: emptyList())
@@ -171,7 +174,7 @@ class Businesses(private val home: File) {
      * business before KEY_HIGHEST was kept still has that shop's copies, pictures or settings lying there.
      */
     fun leftoverMax(): Long {
-        val top = Regex("""^(?:khata_b(\d+)\.db.*|shop_b(\d+)\.properties.*|card_b(\d+)\.properties.*|poster_b(\d+)\.properties.*|party_photos_b(\d+)|entry_signatures_b(\d+)|reminders_b(\d+)\.properties.*|aliases_b(\d+)\.txt.*|counter_ticket_(\d+)\.(?:txt|found-).*)$""")
+        val top = Regex("""^(?:khata_b(\d+)\.db.*|shop_b(\d+)\.properties.*|card_b(\d+)\.properties.*|poster_b(\d+)\.properties.*|party_photos_b(\d+)|entry_signatures_b(\d+)|reminders_b(\d+)\.properties.*|aliases_b(\d+)\.txt.*|meant_b(\d+)\.txt.*|counter_ticket_(\d+)\.(?:txt|found-).*)$""")
         val inHome = home.listFiles()?.mapNotNull { f -> top.find(f.name)?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() }?.toLongOrNull() }.orEmpty()
         val folder = Regex("""^b(\d+)$""")
         val inDirs = listOf("daily", "profile").flatMap { d ->
@@ -241,7 +244,7 @@ class Businesses(private val home: File) {
         CounterJournal.of(home, id).forgetAsides()
         // Each with the copy a save keeps beside it ([FileReplace]) and one a power cut left half written.
         listOf(settingsFile(id), File(home, "card_b$id.properties"), File(home, "poster_b$id.properties"),
-            File(home, "reminders_b$id.properties"), aliasFile(id), CounterJournal.fileOf(home, id))
+            File(home, "reminders_b$id.properties"), aliasFile(id), meantFile(id), CounterJournal.fileOf(home, id))
             .forEach { f -> listOf("", ".tmp", ".bak", ".bak.tmp").forEach { File(f.path + it).delete() } }
         listOf(DailyCopies.dir(home, id), File(home, "profile/b$id"), Photos.partyDir(home, id), EntrySignatures.dir(home, id)).forEach { it.deleteRecursively() }
         // The highest id stays remembered, so this one is never given out again.

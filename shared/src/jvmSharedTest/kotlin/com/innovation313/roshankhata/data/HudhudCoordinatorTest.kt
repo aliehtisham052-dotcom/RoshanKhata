@@ -98,6 +98,11 @@ class HudhudCoordinatorTest {
         Triple(Hudhud.Ask.Notebook(listOf("urea")), answered, Outcome.ACCEPT),
         // Track A (19 Dec 2026): whether an account exists is answered, yes or no; nothing opened.
         Triple(Hudhud.Ask.Exists(listOf(1L), "Adnan"), answered, Outcome.ACCEPT),
+        // The understanding model's reading (2 Jan 2027): an answer, no record, a form, a time asked back.
+        Triple(Hudhud.Ask.Meant(Meaning("book", "sale", "amount", side = "in")), answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Meant(Meaning("book", "return", "list")), card(W.meant_none), Outcome.NO_DATA),
+        Triple(Hudhud.Ask.Meant(Meaning("do", side = "out")), card("check").copy(openWith = OpenWith.EntryForm(500.0, true)), Outcome.DRAFT),
+        Triple(Hudhud.Ask.Meant(Meaning("book", "sale", "amount", side = "in", `when` = "other")), card("which days").copy(options = listOf(Hudhud.Ask.Drawer)), Outcome.CLARIFY),
         // Track E (19 Dec 2026): whom to remind, what to order; nobody to remind and nothing to order are answers too.
         Triple(Hudhud.Ask.Remind, answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Reorder(), answered, Outcome.ACCEPT),

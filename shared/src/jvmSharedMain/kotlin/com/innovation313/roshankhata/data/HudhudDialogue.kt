@@ -733,6 +733,7 @@ object HudhudDialogue {
         is Hudhud.Ask.Took -> a.ids
         // Asked whether his account exists (track A): "uska balance?" next is his; with two of that name, neither is assumed.
         is Hudhud.Ask.Exists -> a.ids.takeIf { it.size == 1 }
+        is Hudhud.Ask.Meant -> a.slots.people.takeIf { it.size == 1 }
         is Hudhud.Ask.Guessed -> peopleOf(a.ask)
         is Hudhud.Ask.Now -> peopleOf(a.ask)
         else -> null
@@ -741,6 +742,7 @@ object HudhudDialogue {
     internal fun goodsOf(a: Hudhud.Ask): List<Long>? = when (a) {
         is Hudhud.Ask.Goods -> a.ids
         is Hudhud.Ask.Took -> a.goods
+        is Hudhud.Ask.Meant -> a.slots.goods
         is Hudhud.Ask.Guessed -> goodsOf(a.ask)
         is Hudhud.Ask.Now -> goodsOf(a.ask)
         else -> null

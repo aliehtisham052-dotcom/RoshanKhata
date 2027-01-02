@@ -449,6 +449,12 @@ object Hudhud {
          */
         data class Reorder(val draft: Boolean = false) : Ask()
 
+        /**
+         * What the understanding model read ([Meaning]) with the names the book holds ([slots], 2 Jan 2027): answered by [MeantAnswer], which
+         * asks an existing question where one gives the very fact and the book engine otherwise. Never made by the rules or the sense.
+         */
+        data class Meant(val meaning: Meaning, val slots: MeantSlots = MeantSlots()) : Ask()
+
         data class Advise(val of: AdviseOf, val ids: List<Long> = emptyList()) : Ask() {
             override fun toString(): String = if (ids.isEmpty()) "Advise(of=$of)" else "Advise(of=$of, ids=$ids)"
         }
@@ -8041,6 +8047,8 @@ object Hudhud {
         // low_stock sentences "kya mangwana hai" read so, and the sense's measures stay as they were).
         Ask.Remind -> null
         is Ask.Reorder -> if (a.draft) null else "low_stock"
+        // 2 Jan 2027: the understanding model's own reading, no meaning in the bank.
+        is Ask.Meant -> null
     }
 
     /**

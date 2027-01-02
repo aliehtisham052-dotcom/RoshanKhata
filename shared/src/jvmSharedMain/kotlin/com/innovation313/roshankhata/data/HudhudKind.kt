@@ -348,6 +348,8 @@ object HudhudKind {
             is Hudhud.Ask.Why, is Hudhud.Ask.Trend -> out += Cap.LEDGER_READ
             // Track E (19 Dec 2026): Follow-up's list of whom to remind, the Orders screen's low-stock lines: reads of the book.
             Hudhud.Ask.Remind, is Hudhud.Ask.Reorder -> out += Cap.LEDGER_READ
+            // The model's reading: only one over the book (or a record of it) reads the book.
+            is Hudhud.Ask.Meant -> if (a.meaning.door == "book" || a.meaning.door == "do" || a.meaning.card?.startsWith("r_") == true) { named(a.slots.people); goods(a.slots.goods) }
             // "Whose?" and "which item?" list the latest customers or the products with their figures: a read of the book.
             is Hudhud.Ask.NeedName -> { out += Cap.CLARIFY; out += Cap.LEDGER_READ }
             is Hudhud.Ask.NeedGoods -> { out += Cap.CLARIFY; out += Cap.PRODUCT_SEARCH; out += Cap.LEDGER_READ }

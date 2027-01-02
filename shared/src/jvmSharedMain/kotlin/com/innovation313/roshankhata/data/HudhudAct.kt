@@ -31,6 +31,7 @@ object HudhudAct {
             correction -> Act.CORRECT
             social(a) || (HudhudReply.Signal.THANKS in said && a == Hudhud.Ask.Unknown) -> Act.SOCIAL
             a is Hudhud.Ask.Exists -> Act.ASK_YESNO
+            a is Hudhud.Ask.Meant -> meant(a.meaning)
             a is Hudhud.Ask.Advise || a == Hudhud.Ask.Remind || a is Hudhud.Ask.Reorder -> Act.ASK_ADVICE
             a is Hudhud.Ask.Trend || a is Hudhud.Ask.Compare || a is Hudhud.Ask.Why -> Act.COMPARE
             request(a) -> Act.REQUEST_ACTION
@@ -41,6 +42,16 @@ object HudhudAct {
             (a == Hudhud.Ask.Unknown || a == Hudhud.Ask.Abilities) && Hudhud.saysOrderDo(heard) -> Act.REQUEST_ACTION
             else -> Act.ASK_FIGURE
         }
+    }
+
+    /** The understanding model says the kind of turn itself (2 Jan 2027). */
+    private fun meant(m: Meaning): Act = when {
+        m.door == "do" -> Act.REQUEST_ACTION
+        m.door == "help" -> Act.ASK_HOWTO
+        m.door == "talk" -> if (m.card?.startsWith("t_advice") == true) Act.ASK_ADVICE else Act.SOCIAL
+        m.want == "compare" || m.want == "reason" -> Act.COMPARE
+        m.want == "yesno" -> Act.ASK_YESNO
+        else -> Act.ASK_FIGURE
     }
 
     /** The reading inside the wrappers that only add a note ("taken as", "as it stands now"). */

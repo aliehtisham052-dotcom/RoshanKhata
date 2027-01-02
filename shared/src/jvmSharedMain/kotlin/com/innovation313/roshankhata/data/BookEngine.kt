@@ -11,11 +11,13 @@ import java.util.Calendar
  */
 object BookEngine {
 
-    enum class About { BALANCE, PAYMENT, SALE, PURCHASE, EXPENSE, CHEQUE, INSTALMENT, RETURN, ATTENDANCE, STAFF_PAY, STOCK, PEOPLE, REASON }
+    /** [PAYMENT] is money customers paid; [PAID_OUT] what the shop paid its suppliers, [PAID_BACK] money a supplier gave back; [PROMISE] a day named for paying; [JOINED] a party on the day he was added. */
+    enum class About { BALANCE, PAYMENT, PAID_OUT, PAID_BACK, SALE, PURCHASE, EXPENSE, CHEQUE, INSTALMENT, RETURN, ATTENDANCE, STAFF_PAY, STOCK, PEOPLE, JOINED, PROMISE, EXPIRY, ORDER, REASON }
 
     enum class Want { AMOUNT, QUANTITY, COUNT, RATE, DATE }
 
-    enum class By { WHO, ITEM, COMPANY, CATEGORY, VILLAGE, DAY, MONTH }
+    /** [RECORD]: each entry, bill or cheque on its own, with its day: the biggest payment, the last sale, a list. */
+    enum class By { WHO, ITEM, COMPANY, CATEGORY, VILLAGE, DAY, MONTH, RECORD }
 
     enum class Pick { NONE, MOST, LEAST, FIRST, LAST }
 
@@ -57,8 +59,8 @@ object BookEngine {
         val butNot: Plan? = null
     )
 
-    /** One row told: [value] in [unit] (null for money or a count), and the day it stands for where it is a day's. */
-    data class Line(val id: Long?, val name: String?, val value: Double, val unit: String? = null, val at: Long? = null)
+    /** One row told: [value] in [unit] (null for money or a count), the day it stands for where it is a day's, and the [record] it is ([By.RECORD]). */
+    data class Line(val id: Long?, val name: String?, val value: Double, val unit: String? = null, val at: Long? = null, val record: String? = null)
 
     sealed class Answer {
         /** One figure ([value] in [unit]; [records] rows of the book stand behind it). */
@@ -168,6 +170,7 @@ object BookEngine {
         By.VILLAGE -> f.village?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         By.DAY -> f.at?.let { DayMath.startOfDay(it) }
         By.MONTH -> f.at?.let { monthOf(it) }
+        By.RECORD -> f.record
     }
 
     private fun nameOf(by: By, f: Fact): String? = when (by) {
@@ -176,6 +179,7 @@ object BookEngine {
         By.COMPANY -> f.company
         By.CATEGORY -> f.category
         By.VILLAGE -> f.village
+        By.RECORD -> f.who ?: f.item ?: f.category
         else -> null
     }
 
@@ -192,14 +196,20 @@ object BookEngine {
         for ((key, rows) in found.groupBy { keyOf(by, it) }) {
             if (key != null && key in out) continue
             val first = rows.maxByOrNull { it.at ?: 0L }!!
-            val id = when (by) { By.WHO -> first.whoId; By.ITEM -> first.itemId; else -> null }
-            val at = if (by == By.DAY || by == By.MONTH) key as Long? else null
+            val id = when (by) { By.WHO, By.RECORD -> first.whoId; By.ITEM -> first.itemId; else -> null }
+            val at = when {
+                by == By.DAY || by == By.MONTH -> key as Long?
+                // The first or the last of them goes by its own day; without one every group stood at no day and any was taken.
+                plan.pick == Pick.FIRST -> rows.mapNotNull { it.at }.minOrNull()
+                plan.pick == Pick.LAST || by == By.RECORD -> first.at
+                else -> null
+            }
             val values = when (plan.want) {
                 Want.QUANTITY -> byUnit(rows)
                 Want.RATE -> listOfNotNull(rate(plan.pick, rows))
                 else -> listOf(Line(null, null, worth(plan.want, rows)!!))
             }
-            (if (key == null) noName else lines) += values.map { it.copy(id = id, name = nameOf(by, first), at = at ?: it.at.takeIf { plan.want == Want.RATE }) }
+            (if (key == null) noName else lines) += values.map { it.copy(id = id, name = nameOf(by, first), at = at ?: it.at.takeIf { plan.want == Want.RATE }, record = first.record.takeIf { by == By.RECORD }) }
         }
         val kept = lines.filter { l -> (plan.over == null || l.value > plan.over) && (plan.under == null || l.value < plan.under) }
         val untold = when (plan.want) {
@@ -214,11 +224,15 @@ object BookEngine {
                 val edge = if (plan.pick == Pick.MOST) l.maxOf { it.value } else l.minOf { it.value }
                 l.filter { Math.abs(it.value - edge) < 1e-6 }
             }
-            Pick.FIRST -> listOf(kept.minByOrNull { it.at ?: 0L }!!)
-            Pick.LAST -> listOf(kept.maxByOrNull { it.at ?: 0L }!!)
+            Pick.FIRST -> listOf(kept.minByOrNull { it.at ?: Long.MAX_VALUE }!!)
+            Pick.LAST -> listOf(kept.maxByOrNull { it.at ?: Long.MIN_VALUE }!!)
             Pick.NONE -> kept
         }
-        val order = if (plan.pick == Pick.LEAST) compareBy<Line> { it.value } else compareByDescending { it.value }
+        val order = when {
+            plan.pick == Pick.LEAST -> compareBy<Line> { it.value }
+            by == By.RECORD && plan.pick == Pick.NONE -> compareByDescending { it.at ?: Long.MIN_VALUE }
+            else -> compareByDescending { it.value }
+        }
         return Answer.Rows(picked.sortedWith(order.thenBy { it.name.orEmpty() }), noName, untold)
     }
 }

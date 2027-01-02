@@ -339,6 +339,8 @@ internal object HudhudGoldenAsks {
         a += Hudhud.Ask.Exists(customers, "Ali")
         a += Hudhud.Ask.Exists(emptyList(), "Zubair Khan")
         a += Hudhud.Ask.Exists(listOf(ids.tariq), "Tariq")
+        // The understanding model's reading where an existing question answers it: that question's own card (MeantAnswerTest holds the rest).
+        a += Hudhud.Ask.Meant(Meaning("book", "balance", "amount", side = "in"), MeantSlots(ali))
         a += Hudhud.Ask.Entry(5000.0, true, emptyList(), emptyList(), suppliers = true)
         a += Hudhud.Ask.Both(Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.TODAY),
             Hudhud.Ask.Both(Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY),

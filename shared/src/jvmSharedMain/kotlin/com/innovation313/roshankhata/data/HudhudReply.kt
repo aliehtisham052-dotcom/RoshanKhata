@@ -268,6 +268,8 @@ object HudhudReply {
             is Hudhud.Ask.Limit -> aboutOr(one(ask.ids, person), ask, card)
             is Hudhud.Ask.Cheque -> aboutOr(one(ask.ids, person), ask, card)
             is Hudhud.Ask.Took -> aboutOr(one(ask.ids, person), ask, card)
+            // The understanding model's reading: of one man his name, else the card's heading, which is the question said back ([MeantWords]).
+            is Hudhud.Ask.Meant -> if (ask.meaning.door != "book") null else aboutOr(one(ask.slots.people, person), ask, card)
             // The topics with chip words are said by them (no heading carried); the new ones without (S1.1) by the card's heading.
             else -> if (!TOPICS.any { it.isInstance(ask) }) null
                 else if (ask::class in BY_HEADING) topicOf(ask, card)

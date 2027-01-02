@@ -173,7 +173,7 @@ object AnswerWhy {
     }
 
     /** A category as the cashbook shows it: the counter's own in the owner's language, the owner's typed ones as typed. */
-    private fun categoryOf(c: AnswerEnv, category: String): String = when (category) {
+    internal fun categoryOf(c: AnswerEnv, category: String): String = when (category) {
         CashCategory.SALE -> c.getString(W.cash_category_sale)
         CashCategory.RETURN -> c.getString(W.cash_category_return)
         else -> category
