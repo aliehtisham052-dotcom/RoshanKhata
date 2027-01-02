@@ -140,6 +140,8 @@ class BinnedPartyFiguresRuleTest {
         // Schema 47: the job cards are held tickets; a card's own advance; which piece went to whom is told even of a customer in the bin
         // (the phone still comes back under warranty); the rest count rows or numbers, no money.
         "observeJobs" to "held", "highestJobNumber" to "book", "jobAdvance" to "own", "soldSerialLines" to "own", "returnedSerialLines" to "own",
+        // BC-3961: a piece under warranty comes back whoever bought it, a customer in the bin too, as soldSerialLines; no money is summed
+        "recordWarranties" to "own",
         "serialsBackOf" to "own", "observeCommissionSources" to "book", "toolsUsed" to "book",
         // one ticket's, one return's or one customer's own rows (postedTicketsOf is the guard that keeps him out of the bin)
         "postedTicketsOf" to "own", "dealingsSinceImport" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
