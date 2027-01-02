@@ -151,6 +151,12 @@ class RoshanKhataApp : Application() {
         }
     }
 
+    /** Memory is short: the assistant's understanding model is the largest thing kept in memory, and it is let go first ([com.innovation313.roshankhata.data.MeantPhone]). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        com.innovation313.roshankhata.data.MeantPhone.trim(level)
+    }
+
     /** What [com.innovation313.roshankhata.data.AppFailures] does on the phone: the record, the log line, the toast. */
     private fun saveFailed(e: Throwable) {
         // No fault of the app's: the row was deleted or changed on the other device while its form was open (BC-3302).

@@ -1,9 +1,7 @@
 package com.innovation313.roshankhata.data
 
-import com.innovation313.roshankhata.words.W
-
 /**
- * Whether what the model read is answered at once or offered as rows to tap (2 Jan 2027). Pure but for the words of the rows.
+ * Whether what the model read is answered at once or offered as rows to tap (2 Jan 2027). Pure; the card of the rows is [MeantAnswer.choice].
  *
  * - The first reading stands alone when its share is at least [SURE].
  * - Two likeliest that differ only in which way the money runs are always offered: a wrong side is the worst mistake there is.
@@ -61,29 +59,4 @@ object MeantChoice {
         for (r in listOf(first) + rest.filter { it.p >= LEAST }) if (rows.none { near(it, r.meaning) }) rows += r.meaning
         return if (rows.size == 1) Choice.Straight(rows.first()) else Choice.Offer(rows.take(ROWS))
     }
-
-    /**
-     * The card of [Choice.Offer], [title] its question: each meaning a row in its own words, rows that read alike once. A reading the one asking may not open is no row
-     * ([AnswerBook.allowed]). One row left is no choice: null, and the caller answers it ([only]).
-     */
-    fun card(c: AnswerEnv, meanings: List<Meaning>, slots: MeantSlots, names: MeantWords.Names, title: String = W.hudhud_card_pick): AnswerCard? {
-        val labels = rows(c, meanings, slots, names)
-        if (labels.size < 2) return null
-        return AnswerCard(AnswerCard.Mood.CALM, label = c.getString(title), options = labels.keys.toList(), optionLabels = labels, optionCard = true, quiet = true)
-    }
-
-    fun rows(c: AnswerEnv, meanings: List<Meaning>, slots: MeantSlots, names: MeantWords.Names): LinkedHashMap<Hudhud.Ask, String> {
-        val labels = LinkedHashMap<Hudhud.Ask, String>()
-        for (m in meanings) {
-            val ask = Hudhud.Ask.Meant(m, slots)
-            val line = MeantWords.line(c, ask, names) ?: continue
-            if (labels.values.any { MeantWords.same(it, line) } || !AnswerBook.allowed(c, ask)) continue
-            labels[ask] = line
-            if (labels.size == ROWS) break
-        }
-        return labels
-    }
-
-    /** A card whose rows wait for a tap: the options, and the way out the platforms draw last ("none of these"). */
-    fun waits(card: AnswerCard): Boolean = card.optionCard && card.options.isNotEmpty()
 }

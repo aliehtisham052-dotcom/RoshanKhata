@@ -91,6 +91,10 @@ android {
         buildConfigField("boolean", "DEV_TOOLS", "false")
     }
 
+    // The assistant's model files stay unpacked in the app, so the large one (hudhud/meaning.bin) is mapped, not held in memory twice
+    // (2 Jan 2027, MeantPhone). They hardly shrink when packed.
+    androidResources { noCompress += "bin" }
+
     signingConfigs {
         create("release") {
             // The keystore is supplied by CI as a decoded file + secrets, never

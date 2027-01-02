@@ -72,6 +72,13 @@ import com.innovation313.roshankhata.data.HudhudSenseState
 import com.innovation313.roshankhata.data.HudhudUtterance
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.LedgerAlerts
+import com.innovation313.roshankhata.data.MeantAnswer
+import com.innovation313.roshankhata.data.MeantBook
+import com.innovation313.roshankhata.data.MeantModel
+import com.innovation313.roshankhata.data.MeantPlaces
+import com.innovation313.roshankhata.data.MeantRead
+import com.innovation313.roshankhata.data.MeantSession
+import com.innovation313.roshankhata.data.MeantStore
 import com.innovation313.roshankhata.data.OpenWith
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.PaymentRadar
@@ -477,6 +484,8 @@ fun HudhudPanel(
      * after a which-man tap, asked again after six months, listed under the panel. Null: none read and none offered.
      */
     aliases: AliasStore? = null,
+    /** What the owner's clicks on the understanding model's rows taught ([DeskMeant.store]). Null: nothing is learnt and nothing read. */
+    learnt: MeantStore? = null,
     /** What the panel opens on in place of his greeting; null in the app, always. */
     first: DeskFirst? = null
 ) {
@@ -527,6 +536,9 @@ fun HudhudPanel(
     val names = remember(parties) { parties.map { Hudhud.Name(it.id, it.name, it.phone) } }
     val topics = remember(env) { AnswerBook.topics(env) }
     val language = env.locale.toLanguageTag()
+    // The talk as the understanding model's side keeps it (2 Jan 2027, MeantRead), and the companies and villages of the book.
+    val meant = remember(dao) { MeantSession() }
+    var places by remember(dao) { mutableStateOf(MeantPlaces()) }
 
     // The shop's products and staff names, read from the book. A read that FAILS is no empty list (24 Nov 2026, BC-256): he
     // would answer "I could not find this" against a book that looked empty. It says so with the failure card, and the next
@@ -552,9 +564,11 @@ fun HudhudPanel(
 
     LaunchedEffect(dao) {
         HudhudDeskEnv.useSense()
+        AppScope.launch { DeskMeant.prepare() }
         // Looks at the sense now, so a missing model is written down when the panel opens, not at the first question.
         withContext(Dispatchers.Default) { HudhudSenseState.check() }
         bookRead = readBook()
+        places = withContext(Dispatchers.IO) { HudhudReadFailure.bestEffort(MeantPlaces()) { MeantAnswer.places(dao) } }
         if (!bookRead) card = AnswerBook.failed(env)
         // The day's own questions first (what the bell has), then the ones he always knows. A row of chips may stay empty.
         val day = withContext(Dispatchers.IO) { HudhudReadFailure.bestEffort(emptyList<Hudhud.Ask>()) { AnswerBook.suggested(env, dao) } }
@@ -565,9 +579,10 @@ fun HudhudPanel(
     /**
      * One question: its words, and how it was read (typed: read now, with the shop's words; a chip or a row: known already).
      * [tap]: the which-man question and the man tapped in it, when this is that tap (the answer may offer to remember the word).
+     * [none]: "none of these" clicked; under the model's rows the rest of what it could have been comes first, once ([MeantSession.none]).
      * [choice]: the row of his card it was clicked in: the question asked stays over the card, and the answer opens in that row.
      */
-    fun ask(words: String, known: Hudhud.Ask?, tap: Pair<Hudhud.Ask, Long>? = null, choice: Hudhud.Ask? = null) {
+    fun ask(words: String, known: Hudhud.Ask?, tap: Pair<Hudhud.Ask, Long>? = null, choice: Hudhud.Ask? = null, none: Boolean = false) {
         if (busy || words.isBlank()) return
         busy = true
         askedBefore = asked
@@ -578,6 +593,7 @@ fun HudhudPanel(
         aliasReply = null
         offering = false
         val state = talkNow()
+        val choices = choosing?.ask ?: shownAsk
         scope.launch {
             if (!bookRead) bookRead = readBook()
             if (!bookRead) {
@@ -593,11 +609,19 @@ fun HudhudPanel(
             }
             val result: PanelAnswer? = try {
                 val now = System.currentTimeMillis()
-                val read = if (known != null) HudhudAliasRead.Result(words, known) else {
+                val read = if (none) HudhudAliasRead.Result(words, withContext(Dispatchers.Default) { meant.none(choices) })
+                else if (known != null) {
+                    // A row of the model's card clicked teaches what such a sentence means here: the owner's click alone.
+                    withContext(Dispatchers.IO) { meant.tapped(known, words)?.let { (place, row) -> if (DeskAliases.mayTeach()) learnt?.learn(place, row, now) } }
+                    HudhudAliasRead.Result(words, known)
+                } else {
                     // The list is read from its file on IO; the sentence is read on Default (never the window's thread).
                     val usable = aliases?.let { s -> withContext(Dispatchers.IO) { s.usable(now, names, products) } }.orEmpty()
                     withContext(Dispatchers.Default) {
-                        HudhudAliasRead.read(listOf(words), names, topics, language, products, staff, state, usable)
+                        // The rules read it first, and then the two decide who answers; without the model it is the rules alone.
+                        val customers = parties.associate { it.id to it.isCustomer }
+                        meant.learnt = learnt?.let { it::of }
+                        MeantRead.read(MeantRead.Said(listOf(words), topics, language, state, usable, now), MeantBook(names, products, staff, places, customers::get), meant, MeantModel)
                     }
                 }
                 val q = read.ask
@@ -607,7 +631,12 @@ fun HudhudPanel(
                 if (used != null && aliases != null) AppScope.launch(Dispatchers.IO) { aliases.touch(used.id, now) }
                 val again = (q as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
                 val kept = if (again) lastReal.of(bookNow(), whoNow()) else null
-                val book = if (kept != null) null else withContext(Dispatchers.IO) { AnswerBook.answer(env, dao, q, parties) }
+                val book = if (kept != null) null else withContext(Dispatchers.IO) {
+                    // "Forget what you learnt": said to be done only once it is; for anyone else the page about it.
+                    if (MeantRead.forgets(q) && DeskAliases.mayTeach() && learnt?.forget() == true) MeantAnswer.forgotten(env)
+                    else AnswerBook.answer(env, dao, q, parties)
+                }
+                book?.let { b -> withContext(Dispatchers.Default) { meant.shown(b) } }
                 val before = lastNext
                 // The reply plan (shared with the phone's sheet): read beside the reading, never fed back; the card is the book's own.
                 val here = context()
@@ -791,7 +820,7 @@ fun HudhudPanel(
                         card, env, choosing, onOpen, onParty, onAutomations,
                         onPick = { a, label -> ask(label, a, choice = a) },
                         // "None of these": the next step is his own "I did not understand", asked as any chip is.
-                        onNone = { label -> ask(label, Hudhud.Ask.Unknown) }, onFold = { fold() }
+                        onNone = { label -> ask(label, Hudhud.Ask.Unknown, none = true) }, onFold = { fold() }
                     ) { a, words, party -> row(a, words, party) }
                     // Straight under the question, before anything else: its answers and "leave it", never a general question among them.
                     if (waiting) {

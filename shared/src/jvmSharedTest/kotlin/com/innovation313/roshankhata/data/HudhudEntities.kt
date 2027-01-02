@@ -55,7 +55,8 @@ object HudhudEntities {
                     c.sides += k.sides; c.people += k.people; c.sideAsked = c.sideAsked || k.sideAsked
                 }
                 // The kind asked back (Marhala 3): its options are offers a tap opens, nothing carried.
-                Hudhud.Unsure.KIND -> Unit
+                // The understanding model's rows are offers too.
+                Hudhud.Unsure.KIND, Hudhud.Unsure.MEANT, Hudhud.Unsure.MEANT_NEXT -> Unit
                 null -> a.options.firstOrNull()?.let { add(it, c) }
             }
             is Hudhud.Ask.Both -> { add(a.first, c); add(a.second, c) }

@@ -40,6 +40,13 @@ object MeantAnswer {
         return card.copy(ask = ask)
     }
 
+    /** The companies, villages and kinds of goods the book holds: read once when the assistant opens. */
+    suspend fun places(dao: KhataDao): MeantPlaces {
+        val goods = dao.productsOnce()
+        fun tidy(l: List<String?>) = l.mapNotNull { it?.trim()?.takeIf { w -> w.length >= 2 } }.distinct()
+        return MeantPlaces(tidy(goods.map { it.company }), tidy(dao.factParties().map { it.village }), tidy(goods.map { it.category } + dao.cashCategories()))
+    }
+
     /** The names a meaning's line says, read once. A staff name is the owner's to see. */
     suspend fun names(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Meant, parties: List<PartyWithBalance>): MeantWords.Names {
         val goods = if (ask.slots.goods.isEmpty()) emptyMap() else dao.productsOnce().associate { it.id to it.name }

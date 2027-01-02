@@ -81,7 +81,9 @@ object HudhudBook {
         /** [options] are rows to tap inside the card ([AnswerCard.optionCard]). */
         val optionCard: Boolean = false,
         /** Pictures the book keeps, drawn on the card ([AnswerCard.pictures]). */
-        val pictures: List<BookRecords.Picture> = emptyList()
+        val pictures: List<BookRecords.Picture> = emptyList(),
+        /** The figure's side, for its colour beside a picture ([AnswerCard.owed]). */
+        val owed: Boolean? = null
     )
 
     /** What [speech] said of a card: its words, and whether amounts were left out for the hidden balance. */
@@ -109,6 +111,7 @@ object HudhudBook {
         choice = c.choice,
         optionCard = c.optionCard,
         pictures = c.pictures,
+        owed = c.owed,
         voiceSettings = c.voiceSettings,
         automations = c.automations,
         ask = c.ask,
@@ -156,6 +159,9 @@ object HudhudBook {
      */
     suspend fun answerCard(context: Context, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard =
         AnswerBook.answer(env(context), dao, ask, parties)
+
+    /** What the owner's taps taught is cleared ([MeantStore.forget] has done it). */
+    fun forgotten(context: Context): AnswerCard = com.innovation313.roshankhata.data.MeantAnswer.forgotten(env(context))
 
     /** The reply plan's words in the language of [w] (the app's, or the voice's): a word by its key, with its one argument. */
     fun say(w: Context): (String, String?) -> String {

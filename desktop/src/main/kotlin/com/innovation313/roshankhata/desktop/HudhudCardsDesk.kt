@@ -153,7 +153,7 @@ internal fun HudhudPersonPicture(card: AnswerCard, p: BookRecords.Picture, hidde
         Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(name, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             (listOfNotNull(card.label.takeUnless { HudhudCardLook.sameName(it, name) }) + card.lines).forEach { Text(shy(it), color = c.textMuted, fontSize = 13.sp) }
-            card.figure?.let { Text(if (hidden && card.money) HudhudCardLook.MASK else shy(it), color = Look.accent, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+            card.figure?.let { Text(if (hidden && card.money) HudhudCardLook.MASK else shy(it), color = owedColour(card.owed, hidden), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
             PictureNote(picture, hidden)
         }
     }
@@ -168,6 +168,11 @@ internal fun HudhudPersonPicture(card: AnswerCard, p: BookRecords.Picture, hidde
     }
     if (large) PhotoDialog(HudhudCardLook.large(p) { said.text(it) }, p.path) { large = false }
 }
+
+/** Money owed in the khata's own two colours; a hidden figure keeps the card's, so its colour says nothing either. */
+@Composable
+private fun owedColour(owed: Boolean?, hidden: Boolean) =
+    if (owed == null || hidden) Look.accent else if (owed) LocalRoshanColors.current.owedToMe else LocalRoshanColors.current.iOwe
 
 /** The pictures as rows, the newest first: a small copy, what it is of, its day, its amount; a click shows it large. */
 @Composable
@@ -198,7 +203,7 @@ private fun PictureRow(p: BookRecords.Picture, all: List<BookRecords.Picture>, h
         Column(Modifier.weight(1f)) {
             Text(HudhudCardLook.title(p) { said.text(it) }, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             HudhudCardLook.sub(p, all)?.let { Text(it, color = c.textMuted, fontSize = 13.sp) }
-            p.amount?.let { Text(if (hidden) HudhudCardLook.MASK else AnswerBook.money(it), color = Look.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            p.amount?.let { Text(if (hidden) HudhudCardLook.MASK else AnswerBook.money(it), color = owedColour(p.owed, hidden), fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             PictureNote(picture, hidden)
         }
         if (opens) Glyph("ic_chevron_right", c.brandGreenText, 22)

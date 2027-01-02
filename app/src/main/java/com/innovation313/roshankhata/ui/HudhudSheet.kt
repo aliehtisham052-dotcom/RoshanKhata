@@ -71,6 +71,13 @@ import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.HudhudReply
 import com.innovation313.roshankhata.data.HudhudVoiceMode
 import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.MeantAnswer
+import com.innovation313.roshankhata.data.MeantBook
+import com.innovation313.roshankhata.data.MeantModel
+import com.innovation313.roshankhata.data.MeantPlaces
+import com.innovation313.roshankhata.data.MeantRead
+import com.innovation313.roshankhata.data.MeantSession
+import com.innovation313.roshankhata.data.MeantStore
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.VoiceLanguage
 import com.innovation313.roshankhata.data.VoiceQuestion
@@ -512,6 +519,20 @@ object HudhudSheet {
          */
         val aliasStore: com.innovation313.roshankhata.data.AliasStore get() = com.innovation313.roshankhata.data.AliasPrefs.store(host.applicationContext)
         val aliasWords: com.innovation313.roshankhata.words.Words by lazy { com.innovation313.roshankhata.data.AndroidWords(host) }
+        /** The talk as the understanding model's side keeps it, and what the owner's taps taught it in the open shop (2 Jan 2027, MeantRead). */
+        private val meant = MeantSession()
+        private var meantShop: Pair<Long, MeantStore>? = null
+
+        /** The open shop's own store, made again when another shop is open. Read and written off the main thread. */
+        private fun meantStore(): MeantStore {
+            val shop = bookNow()
+            return meantShop?.takeIf { it.first == shop }?.second
+                ?: com.innovation313.roshankhata.data.MeantPrefs.store(host.applicationContext).also { meantShop = shop to it }
+        }
+
+        /** The companies, villages and kinds of goods the book has, for the names in a sentence. Without them only the names of people and goods are known. */
+        private val places: Deferred<MeantPlaces> = host.lifecycleScope.async(Dispatchers.IO) { runCatching { MeantAnswer.places(dao) }.getOrDefault(MeantPlaces()) }
+
         /** A which-man row just tapped: the question and the man, picked up by the answer that tap starts ([answer]). */
         var tappedMan: Pair<Hudhud.Ask, Long>? = null
         /** The question on show in the alias row, or null. */
@@ -566,6 +587,8 @@ object HudhudSheet {
 
         fun start(ask: String?, listenNow: Boolean, typing: Boolean, today: Boolean, intro: Boolean, reopen: HudhudLookDoor.Reopen?) {
             host.lifecycle.addObserver(lifeWatch)
+            // The understanding model starts loading on a thread of its own; a question asked before it is in memory is the rules' alone.
+            com.innovation313.roshankhata.data.MeantPhone.prepare(ctx)
             // One person's answers never stay open for the next (BC-1612): the counter locking, a sign-in or a sign-out closes the sheet.
             removeLock = AccessUi.onLock { if (!closed) sheet.dismiss() }
             puppet.beak = { now -> voice.mouth.at(now) }
@@ -1064,9 +1087,13 @@ object HudhudSheet {
             val input = if (spoken) CheckLog.Input.VOICE else CheckLog.Input.TYPED
             val state = talkNow()
             // Run by [answer] on Dispatchers.Default: the shop's words are read from the disk there, never on the main thread.
-            answer(candidates.first(), spoken, input) { names, products, staff ->
+            answer(candidates.first(), spoken, input) { known, where, names, products, staff ->
                 val aliases = aliasStore.usable(System.currentTimeMillis(), names, products)
-                com.innovation313.roshankhata.data.HudhudAliasRead.read(candidates, names, topics, language, products, staff, state, aliases)
+                // The rules read it first, and then the two decide who answers ([MeantRead]); without the model it is the rules alone.
+                val customers = known.associate { it.id to it.isCustomer }
+                meant.learnt = meantStore()::of
+                MeantRead.read(MeantRead.Said(candidates, topics, language, state, aliases, System.currentTimeMillis()),
+                    MeantBook(names, products, staff, where, customers::get), meant, MeantModel)
             }
         }
 
@@ -1077,7 +1104,11 @@ object HudhudSheet {
          */
         private fun chip(words: String, ask: Hudhud.Ask, input: CheckLog.Input? = CheckLog.Input.CHIP) {
             endConversation()
-            answer(words, spoken = false, input = input) { _, _, _ -> com.innovation313.roshankhata.data.HudhudAliasRead.Result(words, ask) }
+            answer(words, spoken = false, input = input) { _, _, _, _, _ ->
+                // A row of the model's card tapped teaches what such a sentence means here: the owner's tap alone.
+                meant.tapped(ask, words)?.let { (place, row) -> if (mayTeachWords()) meantStore().learn(place, row, System.currentTimeMillis()) }
+                com.innovation313.roshankhata.data.HudhudAliasRead.Result(words, ask)
+            }
         }
 
         /**
@@ -1097,7 +1128,7 @@ object HudhudSheet {
         /** [input]: how the question came in, for the check log ([offerCheck]); null when it is not known. */
         private fun answer(
             heardFirst: String, spoken: Boolean, input: CheckLog.Input?,
-            understand: (List<Hudhud.Name>, List<Hudhud.Name>, List<Hudhud.Name>) -> com.innovation313.roshankhata.data.HudhudAliasRead.Result
+            understand: (List<PartyWithBalance>, MeantPlaces, List<Hudhud.Name>, List<Hudhud.Name>, List<Hudhud.Name>) -> com.innovation313.roshankhata.data.HudhudAliasRead.Result
         ) {
             // A session that ran out while the sheet stood open answers nothing: the gate is up and the sheet goes (BC-1615).
             if (sessionOver()) return
@@ -1142,7 +1173,8 @@ object HudhudSheet {
                     val names = known.map { Hudhud.Name(it.id, it.name, it.phone) }
                     val products = goods.await()
                     val staff = staffNames.await()
-                    val read = withContext(Dispatchers.Default) { understand(names, products, staff) }
+                    val where = places.await()
+                    val read = withContext(Dispatchers.Default) { understand(known, where, names, products, staff) }
                     val heard = read.heard
                     val ask = read.ask
                     // What it is about is known: he looks it up in that thing's own way; the answer never waits for him.
@@ -1157,7 +1189,12 @@ object HudhudSheet {
                     // reply plan's guide (BC-1170, HudhudReply.GUIDE), the computer's panel by the same rule.
                     val again = (ask as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
                     val kept = if (again) lastReal.of(bookNow(), whoNow()) else null
-                    val book = if (kept != null) null else proof?.invoke(ask) ?: withContext(Dispatchers.IO) { HudhudBook.answerCard(ctx, dao, ask, known) }
+                    val book = if (kept != null) null else proof?.invoke(ask) ?: withContext(Dispatchers.IO) {
+                        // "Forget what you learnt": said to be done only once it is; for anyone else the page about it.
+                        if (MeantRead.forgets(ask) && mayTeachWords() && meantStore().forget()) HudhudBook.forgotten(ctx)
+                        else HudhudBook.answerCard(ctx, dao, ask, known)
+                    }
+                    book?.let { shown -> withContext(Dispatchers.Default) { meant.shown(shown) } }
                     val before = nextChips
                     val reply = withContext(Dispatchers.Default) {
                         replyFor(if (moodWords.isEmpty()) "" else heard, typed, ask, book, here, before, names, products)
@@ -1505,7 +1542,12 @@ object HudhudSheet {
             lines = listOf(ctx.getString(R.string.hudhud_limit_manager)), voice = Hudhud.VoiceChange.VOLUME)
 
         /** "None of these": the next step is his own "I did not understand", asked as any chip is, so the owner says it in other words. */
-        private fun noneOfThese(words: String) = chip(words, Hudhud.Ask.Unknown)
+        private fun noneOfThese(words: String) {
+            endConversation()
+            // Under the model's rows the rest of what it could have been comes first, once ([MeantSession.none]).
+            val card = choosing?.ask ?: shownAsk
+            answer(words, spoken = false, input = CheckLog.Input.CHIP) { _, _, _, _, _ -> com.innovation313.roshankhata.data.HudhudAliasRead.Result(words, meant.none(card)) }
+        }
 
         /** The opened choice is closed: the same choices again, none of them open. */
         private fun foldChoice() {

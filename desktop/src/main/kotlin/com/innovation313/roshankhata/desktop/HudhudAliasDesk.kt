@@ -27,6 +27,9 @@ import com.innovation313.roshankhata.data.AliasStore
 import com.innovation313.roshankhata.data.FileAliasStorage
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudAliasWords
+import com.innovation313.roshankhata.data.MeaningModel
+import com.innovation313.roshankhata.data.MeantModel
+import com.innovation313.roshankhata.data.MeantStore
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
@@ -54,6 +57,19 @@ object DeskAliases {
 
     /** Whether the shop's words may be taught, confirmed or deleted now: the owner (the computer holds no helper's copy). */
     fun mayTeach(): Boolean = !Access.locked && Access.can(Access.Permission.SETTINGS)
+}
+
+/**
+ * The understanding model on the computer (2 Jan 2027, [MeantRead]): the phone's own file as a resource (/hudhud/meaning.bin), loaded when the
+ * panel first opens; without it the rules answer alone. What the owner's clicks teach is kept in the open business's own file, as its words are.
+ */
+object DeskMeant {
+    private val lock = Any()
+
+    fun store(businesses: Businesses, id: Long): MeantStore = MeantStore(FileAliasStorage(businesses.meantFile(id)), lock)
+
+    /** Never on the window's thread: the file is some 40 MB. */
+    fun prepare() = MeantModel.prepare(timed = false) { DeskMeant::class.java.getResourceAsStream("/hudhud/meaning.bin")?.let { MeaningModel.load(it) } }
 }
 
 /**

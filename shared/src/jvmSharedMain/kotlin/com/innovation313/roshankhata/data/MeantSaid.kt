@@ -2,16 +2,8 @@ package com.innovation313.roshankhata.data
 
 import java.util.Calendar
 
-/** What the shop wrote besides its people, goods and staff: read once when the assistant opens, for [MeantSaid] and for the model's [ShopNames]. */
-class MeantPlaces(val companies: List<String> = emptyList(), val villages: List<String> = emptyList(), val categories: List<String> = emptyList()) {
-    companion object {
-        suspend fun of(dao: KhataDao): MeantPlaces {
-            val goods = dao.productsOnce()
-            fun tidy(l: List<String?>) = l.mapNotNull { it?.trim()?.takeIf { w -> w.length >= 2 } }.distinct()
-            return MeantPlaces(tidy(goods.map { it.company }), tidy(dao.factParties().map { it.village }), tidy(goods.map { it.category } + dao.cashCategories()))
-        }
-    }
-}
+/** What the shop wrote besides its people, goods and staff ([MeantAnswer.places]), for [MeantSaid] and for the model's [ShopNames]. */
+class MeantPlaces(val companies: List<String> = emptyList(), val villages: List<String> = emptyList(), val categories: List<String> = emptyList())
 
 /** The book as it stands for one question: the names the rules read too, with who is a customer. */
 class MeantBook(
@@ -105,7 +97,6 @@ class MeantSaid private constructor(
         // The bounds of the languages [VoiceQuestion.thresholdOf] does not read.
         private val OVER = listOf("বেশি", "উপরে", "أكثر من", "فوق", "بیشتر از", "بیش از", "بالای", "lebih dari", "di atas", "کان وڌيڪ", "کان مٿي", "کان وڌ")
         private val UNDER = listOf("কম", "নিচে", "أقل من", "تحت", "کمتر از", "زیر", "kurang dari", "di bawah", "کان گهٽ")
-        private const val PAISA = 0.005
 
         internal fun nameOf(list: List<Hudhud.Name>, id: Long): String = list.firstOrNull { it.id == id }?.name.orEmpty()
 
@@ -138,7 +129,7 @@ class MeantSaid private constructor(
             val none = Triple<Double?, Double?, Double?>(null, null, null)
             val spelt = SumWords.spelt(heard)
             VoiceQuestion.thresholdOf(spelt)?.let { b ->
-                val at = if (b.inclusive) PAISA else 0.0
+                val at = if (b.inclusive) Money.halfCoin else 0.0
                 return if (b.above) Triple(b.amount - at, null, null) else Triple(null, b.amount + at, null)
             }
             val left = VoiceEntry.withoutOtherNumbers(VoiceQuestion.withoutDate(SumWords.withoutPercent(spelt)))

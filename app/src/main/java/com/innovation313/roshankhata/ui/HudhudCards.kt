@@ -159,6 +159,7 @@ internal class HudhudCards(private val host: ComponentActivity, sheet: View, pri
         fun shy(text: String) = if (hidden) HudhudCardLook.hide(text) else text
         put(box.findViewById(R.id.tvHudPersonLines), lines.joinToString("\n", transform = ::shy))
         put(box.findViewById(R.id.tvHudPersonFigure), a.figure?.let { if (hidden && a.money) HudhudCardLook.MASK else shy(it) })
+        paint(box.findViewById(R.id.tvHudPersonFigure), a.owed, hidden)
         val note = box.findViewById<TextView>(R.id.tvHudPersonNote)
         val enlarge = box.findViewById<View>(R.id.btnHudEnlarge)
         val frame = box.findViewById<View>(R.id.hudPersonFrame)
@@ -217,6 +218,7 @@ internal class HudhudCards(private val host: ComponentActivity, sheet: View, pri
         put(row.findViewById(R.id.tvHudPictureTitle), HudhudCardLook.title(p, this::say))
         put(row.findViewById(R.id.tvHudPictureSub), HudhudCardLook.sub(p, all))
         put(row.findViewById(R.id.tvHudPictureAmount), p.amount?.let { if (hidden) HudhudCardLook.MASK else HudhudBook.money(it) })
+        paint(row.findViewById(R.id.tvHudPictureAmount), p.owed, hidden)
         row.findViewById<View>(R.id.hudPictureFrame).clipToOutline = true
         val title = HudhudCardLook.large(p, this::say)
         row.setOnClickListener { large(p, title) }
@@ -268,6 +270,12 @@ internal class HudhudCards(private val host: ComponentActivity, sheet: View, pri
     /** What a tap does, for a screen reader: the row's own words are read by themselves. */
     private fun says(row: View, action: Int) =
         ViewCompat.replaceAccessibilityAction(row, AccessibilityActionCompat.ACTION_CLICK, host.getString(action), null)
+
+    /** Money owed in the khata's own two colours; a hidden figure keeps the card's, so its colour says nothing either. */
+    private fun paint(figure: TextView, owed: Boolean?, hidden: Boolean) {
+        if (owed == null || hidden) return
+        figure.setTextColor(ContextCompat.getColor(host, if (owed) R.color.bal_owed_to_me else R.color.bal_i_owe))
+    }
 
     private fun put(to: TextView, words: String?) {
         to.visibility = if (words.isNullOrBlank()) View.GONE else View.VISIBLE

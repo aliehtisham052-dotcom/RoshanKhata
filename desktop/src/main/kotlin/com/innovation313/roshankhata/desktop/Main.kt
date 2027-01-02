@@ -3354,6 +3354,7 @@ private fun Book(
         }
         // The open business's own words (plan 15.5): its own file beside its settings (Businesses.aliasFile); nothing is read here.
         val hudhudAliases = remember(activeBusiness) { DeskAliases.store(businesses, activeBusiness) }
+        val hudhudLearnt = remember(activeBusiness) { DeskMeant.store(businesses, activeBusiness) }
         AppDialog(
             onCloseRequest = closeHudhud,
             onPreviewKeyEvent = escCloses(closeHudhud),
@@ -3382,7 +3383,8 @@ private fun Book(
                 },
                 onAutomations = { showHudhud = false; showAutomations = true },
                 onClose = closeHudhud,
-                aliases = hudhudAliases
+                aliases = hudhudAliases,
+                learnt = hudhudLearnt
             )
         }
     }

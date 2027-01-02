@@ -174,7 +174,8 @@ val syncPrintAssets by tasks.registering(Sync::class) {
     // /hudhud/sense.bin; without it he reads by his rules alone (16 Nov 2026, audit T23).
     from(rootProject.file("app/src/main/assets/hudhud")) {
         // kind.bin (about 350 KB): what kind of thing was said, read before the book is opened (24 Dec 2026, BC-3880).
-        include("sense.bin", "kind.bin", "bird.pack")
+        // meaning.bin (about 40 MB): the understanding model; without it the rules answer alone (2 Jan 2027).
+        include("sense.bin", "kind.bin", "bird.pack", "meaning.bin")
         into("hudhud")
     }
     into(layout.buildDirectory.dir("printAssets"))
