@@ -231,6 +231,18 @@ object HudhudSheet {
         val tvFigure: TextView = view.findViewById(R.id.tvHudFigure)
         val tvLines: TextView = view.findViewById(R.id.tvHudLines)
         private val tvDetails: TextView = view.findViewById(R.id.tvHudDetails)
+        /** The choices as rows, and the pictures the book keeps (2 Jan 2027). */
+        private val cards = HudhudCards(host, view, object : HudhudCards.On {
+            override fun pick(words: String, ask: Hudhud.Ask) { rowTapped = ask; chip(words, ask) }
+            override fun none(words: String) = noneOfThese(words)
+            override fun fold() = foldChoice()
+            override fun khata(a: HudhudBook.Answer, who: Long?) { if (a.openParty != null) go(a) else if (who != null) openParty(who) }
+        })
+        /** The choices on show as rows, and which of them is open; null: none. */
+        private var choosing: HudhudCards.Choosing? = null
+        /** The row just tapped, for the answer it starts; [inRow]: that answer is being worked out. */
+        private var rowTapped: Hudhud.Ask? = null
+        private var inRow = false
         val rows: LinearLayout = view.findViewById(R.id.hudRows)
         val tvNote: TextView = view.findViewById(R.id.tvHudNote)
         val buttons: View = view.findViewById(R.id.hudButtons)
@@ -689,6 +701,7 @@ object HudhudSheet {
             removeLock = null
             speechOver?.let { view.removeCallbacks(it) }
             lastReal.forget()
+            cards.letGo()
             host.lifecycle.removeObserver(lifeWatch)
             view.removeCallbacks(awayTooLong)
             sign.quiet()
@@ -1097,6 +1110,10 @@ object HudhudSheet {
             val moodWords = if (input == CheckLog.Input.VOICE || input == CheckLog.Input.TYPED) heardFirst else ""
             val typed = input == CheckLog.Input.TYPED
             tappedMan = null
+            // A choice tapped in its row (2 Jan 2027): the question asked stays over the card, and the answer opens in that row.
+            val row = rowTapped.takeIf { choosing != null }
+            rowTapped = null
+            inRow = row != null
             byVoice = input == CheckLog.Input.VOICE
             stopJob(LOST_NEW_QUESTION)
             if (ears.listening) {
@@ -1116,7 +1133,7 @@ object HudhudSheet {
             liveWords = heardFirst
             refresh()
             tvHeard.visibility = View.VISIBLE
-            heard(heardFirst, spoken)
+            if (row == null) heard(heardFirst, spoken)
             // A new question is read from its top: the last answer may have been scrolled to its end.
             scroll.scrollTo(0, 0)
             val task = host.lifecycleScope.launch {
@@ -1140,7 +1157,7 @@ object HudhudSheet {
                     // reply plan's guide (BC-1170, HudhudReply.GUIDE), the computer's panel by the same rule.
                     val again = (ask as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
                     val kept = if (again) lastReal.of(bookNow(), whoNow()) else null
-                    val book = if (kept != null) null else withContext(Dispatchers.IO) { HudhudBook.answerCard(ctx, dao, ask, known) }
+                    val book = if (kept != null) null else proof?.invoke(ask) ?: withContext(Dispatchers.IO) { HudhudBook.answerCard(ctx, dao, ask, known) }
                     val before = nextChips
                     val reply = withContext(Dispatchers.Default) {
                         replyFor(if (moodWords.isEmpty()) "" else heard, typed, ask, book, here, before, names, products)
@@ -1169,7 +1186,7 @@ object HudhudSheet {
                     Answered(heardFirst, null, HudhudBook.failed(ctx), emptyList())
                 }
                 if (closed) return@launch
-                heard(result.heard, spoken)
+                if (row == null) heard(result.heard, spoken)
                 // …and its answer card is shown: its kind and how many it matched, never the words (8 Dec 2026, the owner: "no
                 // result follows" — one copy of the report now shows whether a turn reached its card).
                 cardShown = true
@@ -1189,7 +1206,7 @@ object HudhudSheet {
                 // Words he could not place are said once; the microphone does not open again by itself after them.
                 lastNotUnderstood = result.ask == Hudhud.Ask.Unknown
                 val given = withFaithOffer(result.answer)
-                show(given, speak = true, reply = result.reply, asked = result.ask)
+                show(given, speak = true, reply = result.reply, asked = result.ask, inChoice = row)
                 tvAlias.textOrGone(result.taken?.let { com.innovation313.roshankhata.data.HudhudAliasWords.takenAs(aliasWords, it, Format::isolate) })
                 showAliasCard(result.aliasCard)
                 offerCheck(result.heard, result.ask, given, input)
@@ -1487,7 +1504,21 @@ object HudhudSheet {
         private fun settingsRefused() = HudhudBook.Answer(HudhudBook.Mood.CALM, label = ctx.getString(R.string.hudhud_settings),
             lines = listOf(ctx.getString(R.string.hudhud_limit_manager)), voice = Hudhud.VoiceChange.VOLUME)
 
-        private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null, asked: Hudhud.Ask? = null) {
+        /** "None of these": the next step is his own "I did not understand", asked as any chip is, so the owner says it in other words. */
+        private fun noneOfThese(words: String) = chip(words, Hudhud.Ask.Unknown)
+
+        /** The opened choice is closed: the same choices again, none of them open. */
+        private fun foldChoice() {
+            val c = choosing ?: return
+            if (job?.isActive == true) return
+            stopSpeaking()
+            shownAsk = (c.ask as? Hudhud.Ask.Guessed)?.ask ?: c.ask
+            show(c.card, speak = false, asked = c.ask)
+            showChips(c.card.options)
+        }
+
+        /** [inChoice]: the choice this answer opens in ([HudhudCards]); null for any other answer. */
+        private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null, asked: Hudhud.Ask? = null, inChoice: Hudhud.Ask? = null) {
             if (paceRefused(a.voice)) { show(settingsRefused(), speak); return }
             // The guide (BC-1170) is no answer to show again: "phir se" after it is still the guide, never the guide as an answer.
             // Only an answer: the greeting or "the microphone is busy" is not what "phir se batao" asks for (R8c-21), as on the computer.
@@ -1502,6 +1533,12 @@ object HudhudSheet {
             tvAlias.visibility = View.GONE
             showAliasCard(null)
             last = a
+            inRow = false
+            choosing = when {
+                a.optionCard -> HudhudCards.Choosing(a, asked)
+                inChoice != null -> choosing?.let { HudhudCards.Choosing(it.card, it.ask, inChoice) }
+                else -> null
+            }
             liveWords = null
             showLive()
             // Every new card is read from its top, not only an asked one (BC-2740: a card of the sheet's own opened where the last was left).
@@ -1525,7 +1562,7 @@ object HudhudSheet {
             styleGreeting(a === helloCard && ctx.resources.configuration.fontScale <= HELLO_SCALE)
             choices.removeAllViews()
             choices.visibility = View.GONE
-            more.visibility = View.VISIBLE
+            more.visibility = if (choosing == null) View.VISIBLE else View.GONE
             rows.removeAllViews()
             rows.visibility = if (a.rows.isEmpty()) View.GONE else View.VISIBLE
             val inflater = LayoutInflater.from(ctx)
@@ -1568,10 +1605,12 @@ object HudhudSheet {
             }
             tvVerseNote.textOrGone(a.verseNote)
             showButtons(a)
+            drawCards(a)
             note(if (offerFor === a) R.string.hudhud_faith_offer else null)
             a.voice?.let { change(it) }
             // What he does with it, from what was asked and what the card says; one of his acts when it was asked for ("urr ke dikhao").
-            val acted = HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets))
+            val acted = HudhudActChoice.of(a.act?.let { Hudhud.Ask.Act(it) } ?: asked, HudhudActChoice.Card(moodOf(a.mood), a.figure, a.rows.size, a.choice, a.reverent, a.greets,
+                points = a.optionCard || a.pictures.isNotEmpty()))
             standsStill()
             if (acted == HudhudActing.Act.FLY) fly() else puppet.play(acted)
             // A choice of names asked by voice: "Kaunsa?" aloud and one listening (MIC-8 (b)); a second choice in a row is only written.
@@ -1586,6 +1625,28 @@ object HudhudSheet {
                 refresh()
             } else {
                 settle(a.mood)
+            }
+        }
+
+        /**
+         * The choices and the pictures of [a] ([HudhudCards]). What they draw themselves is not written twice: the heading of both, a customer's
+         * lines and figure beside his face, and the button to his khata. With Home's balance hidden a card of pictures shows no amount.
+         */
+        private fun drawCards(a: HudhudBook.Answer) {
+            cards.draw(a, choosing)
+            if (a.optionCard) {
+                tvLabel.visibility = View.GONE
+                buttons.visibility = View.GONE
+            }
+            if (a.pictures.isEmpty()) return
+            tvLabel.visibility = View.GONE
+            if (HudhudCardLook.person(a.pictures) != null) {
+                for (v in listOf<View>(tvFigure, tvLines, tvDetails, btnOpen)) v.visibility = View.GONE
+                buttons.visibility = btnReplay.visibility
+            } else if (BalancePrivacy.isHidden(ctx)) {
+                if (a.money && a.figure != null) tvFigure.text = HudhudCardLook.MASK
+                tvLines.text = HudhudCardLook.hide(a.lines.joinToString("\n"))
+                tvDetails.visibility = View.GONE
             }
         }
 
@@ -2260,7 +2321,8 @@ object HudhudSheet {
         private fun showChoices(first: List<Hudhud.Ask>) {
             choices.removeAllViews()
             val a = last
-            val waits = a != null && com.innovation313.roshankhata.data.AnswerBook.waitsForChoice(shownAsk, a.options, a.choice)
+            // Choices drawn as rows in the card are not offered a second time under it.
+            val waits = a != null && !a.optionCard && com.innovation313.roshankhata.data.AnswerBook.waitsForChoice(shownAsk, a.options, a.choice)
             if (a != null && waits) {
                 for (o in first.distinct()) if (o in a.options) {
                     val words = a.optionLabels[o] ?: HudhudBook.chipLabel(ctx, o) ?: continue
@@ -2270,7 +2332,7 @@ object HudhudSheet {
                 addChoice(leave, muted = true) { chip(leave, Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)) }
             }
             choices.visibility = if (waits) View.VISIBLE else View.GONE
-            more.visibility = if (waits) View.GONE else View.VISIBLE
+            more.visibility = if (waits || choosing != null) View.GONE else View.VISIBLE
         }
 
         private fun addChoice(words: String, muted: Boolean = false, at: Int = -1, tap: () -> Unit) {
@@ -2341,7 +2403,7 @@ object HudhudSheet {
          * [LIVE_AFTER_MS] ([late]).
          */
         private fun showLive(late: Boolean = false) {
-            val waits = choices.visibility == View.VISIBLE
+            val waits = choices.visibility == View.VISIBLE || choosing?.let { it.opened == null || inRow } == true
             val hears = look.shown == HudhudVoiceMode.Phase.LISTENING && ears.listening && !waits
             val looks = liveWords != null && (liveOn || look.shown == HudhudVoiceMode.Phase.THINKING) && !waits && !hears
             val on = hears || looks && (liveOn || late)
@@ -2657,7 +2719,8 @@ object HudhudSheet {
             val answer = !liveOn && last != null && last !== helloCard && last?.act == null
             // A question he waits on is seen whole with its answers, wherever they stand now.
             val waits = choices.visibility == View.VISIBLE
-            val whole = if (waits) (card.bottom + high(choices)) / density else 0f
+            // Rows to choose from are seen whole too: he gives way, never they.
+            val whole = if (waits) (card.bottom + high(choices)) / density else if (choosing != null && !liveOn) card.bottom / density else 0f
             val sheetHigh = view.height / density
             // The first screen is asked for with its own two lines of buttons, never with what stands there now (BC-3947).
             val rowsHigh = (high(more) - chips.height + 2 * (chips.getChildAt(0)?.height ?: (CHIP_DP * density).toInt())) / density
@@ -2805,6 +2868,8 @@ object HudhudSheet {
     private const val CARD_LIFT_DP = 3f
     /** He has come flying once since the app was opened; how high he comes from, of his size; and when he is there without it if he is late. */
     @androidx.annotation.VisibleForTesting internal var arrived = false
+    /** The screen proofs' own card for a question, made up (null: the book answers, as always in the app). */
+    @androidx.annotation.VisibleForTesting internal var proof: ((Hudhud.Ask) -> AnswerCard?)? = null
     private const val ARRIVE_HIGH = 1.1f
     private const val ARRIVE_BY_MS = 1_200L
     /** The owner's words on the page: their size, the most of them, and how long an answer may take before its card gives way to them. */

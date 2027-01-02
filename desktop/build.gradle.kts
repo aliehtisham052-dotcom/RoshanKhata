@@ -145,6 +145,8 @@ val syncTileIcons by tasks.registering(Sync::class) {
             "drawable/ic_copy.xml", "drawable/ic_khata_add.xml",
             // Hudhud's panel (31 Dec 2026): Send on its round button, and the way back from his settings.
             "drawable/ic_hudhud_send.xml", "drawable/ic_arrow_back.xml",
+            // His card's choices as rows, each with the glyph of its kind, and a face that is not on this computer (2 Jan 2027).
+            "drawable/ic_hudhud_opt_*.xml", "drawable/ic_person.xml", "drawable/ic_image.xml",
             // The shop-type picker's twenty-five trade icons (TradeKit).
             "drawable/ic_trade_*.xml"
         )

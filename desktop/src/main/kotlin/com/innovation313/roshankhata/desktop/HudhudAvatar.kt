@@ -77,7 +77,8 @@ object HudhudDesk {
 
     /** What he does with [card], the answer to [ask]; the phone's rule. */
     fun act(ask: Hudhud.Ask?, card: AnswerCard): HudhudActing.Act =
-        HudhudActChoice.of(ask, HudhudActChoice.Card(card.mood, card.figure, card.rows.size, card.choice, card.reverent, card.greets))
+        HudhudActChoice.of(ask, HudhudActChoice.Card(card.mood, card.figure, card.rows.size, card.choice, card.reverent, card.greets,
+            points = card.optionCard || card.pictures.isNotEmpty()))
 
     /** Two triangles for each cell of the mesh. */
     private val CELLS = ShortArray(HudhudFigure.COLS * HudhudFigure.ROWS * 6).also { out ->

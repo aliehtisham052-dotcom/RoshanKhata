@@ -156,6 +156,46 @@ class HudhudSheetOverlapOnDeviceTest(
     }
 
     /**
+     * The choices as rows, the one tapped with its answer in it, and the pictures the book keeps (2 Jan 2027, [HudhudCardScenes]): nothing
+     * stands on anything, every row is at least 48 dp to touch, and a tap opens the answer in its own row with the others still under it.
+     */
+    @Test
+    fun theChoicesAndThePicturesStandOnNothing() {
+        val home = Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_UNLOCKED, true)
+        try {
+            ActivityScenario.launch<Activity>(home).use { scenario ->
+                HudhudSheet.arrived = true
+                for (scene in HudhudCardScenes.Scene.values()) {
+                    if (scene == HudhudCardScenes.Scene.CHOSEN) continue
+                    var opened: BottomSheetDialog? = null
+                    scenario.onActivity { a -> opened = HudhudCardScenes.open(a, scene) }
+                    val sheet = opened!!
+                    val part = if (scene == HudhudCardScenes.Scene.CHOICES) R.id.hudOptions else R.id.hudPictures
+                    assertTrue("$name: no card for $scene", waitFor(15_000) { sheet.findViewById<ViewGroup>(part)!!.let { it.visibility == View.VISIBLE && it.childCount > 0 } })
+                    SystemClock.sleep(1200)
+                    clear(sheet, scene.picture)
+                    if (scene == HudhudCardScenes.Scene.CHOICES) chosen(sheet)
+                    onMain { sheet.dismiss() }
+                    assertTrue(waitFor(5_000) { !HudhudSheet.isOpen() })
+                }
+            }
+        } finally { HudhudCardScenes.done() }
+    }
+
+    private fun chosen(sheet: BottomSheetDialog) {
+        val density = sheet.context.resources.displayMetrics.density
+        fun tall(rows: List<View>) = rows.forEach { assertTrue("$name: a row ${it.height / density} dp high", it.height >= 47.5f * density) }
+        // The heading, three choices, "none of these".
+        onMain { val all = HudhudCardScenes.rows(sheet); assertEquals(name, 5, all.size); tall(all.drop(1)); all[1].performClick() }
+        val head = sheet.findViewById<ViewGroup>(R.id.hudOpened)!!
+        assertTrue("$name: the answer did not open in its row", waitFor(15_000) { head.visibility == View.VISIBLE && sheet.findViewById<View>(R.id.tvHudFigure)!!.isShown })
+        SystemClock.sleep(900)
+        clear(sheet, HudhudCardScenes.Scene.CHOSEN.picture)
+        onMain { val left = HudhudCardScenes.rows(sheet); assertEquals("$name: the other choices", 2, left.size); tall(left); head.getChildAt(0).performClick() }
+        assertTrue("$name: the row did not close", waitFor(5_000) { head.visibility == View.GONE && HudhudCardScenes.rows(sheet).size == 5 })
+    }
+
+    /**
      * The sheet's states one after another in one sheet, as an owner meets them: his greeting, a short word, a list, a long text, an entry's
      * form, a question back, which of two men, words he cannot place, and a matter of faith with its verses and the tabs.
      */

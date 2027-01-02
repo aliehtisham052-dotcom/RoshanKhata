@@ -167,218 +167,250 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- The reply plan's lead line (HudhudReply, 15 Dec 2026): "Ji.", "Maazrat.", "Wohi jawab:" over the answer, or the
-                         guide's own line. A line of the plan, never a word of the answer: the card below is the book's own. -->
-                    <TextView
-                        android:id="@+id/tvHudLead"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/ink"
-                        android:textSize="16sp"
-                        android:visibility="gone" />
-
-                    <!-- What a sentence nothing fitted exactly was taken as (13 Nov 2026): over the answer, so a wrong
-                         reading is seen at once. -->
-                    <TextView
-                        android:id="@+id/tvHudTook"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/brand_green_text"
-                        android:textSize="14sp"
-                        android:visibility="gone" />
-
-                    <!-- The shop's own word that named the man (plan 15.5, P155-1, 14 Dec 2026): "'X' taken as NAME", so whom a word
-                         was read as is always seen with the answer (HudhudAliasWords.takenAs). -->
-                    <TextView
-                        android:id="@+id/tvHudAlias"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/brand_green_text"
-                        android:textSize="14sp"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/tvHudLabel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/gold_accent"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/tvHudFigure"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/ink"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/tvHudLines"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:lineSpacingMultiplier="1.15"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/ink"
-                        android:textSize="16sp"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/tvHudDetails"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:minHeight="48dp"
-                        android:minWidth="48dp"
-                        android:text="@string/hudhud_details"
-                        android:textColor="@color/brand_green_text"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-
+                    <!-- The answer itself. Plain on the card, as always; where one of the choices below was tapped (HudhudCards) it stands in
+                         that choice's own row: its words at the top (hudOpened), the edge lit. -->
                     <LinearLayout
-                        android:id="@+id/hudRows"
+                        android:id="@+id/hudAnswer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:orientation="vertical"
-                        android:visibility="gone" />
+                        android:orientation="vertical">
 
-                    <!-- Verses (14 Nov 2026, HudhudFaith): only under an answer about Tawheed, hamd or the Prophet's risalat,
-                         each an item_hudhud_verse; the note under them says the words above are a brief meaning. -->
-                    <LinearLayout
-                        android:id="@+id/hudVerses"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:orientation="vertical"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/tvHudVerseNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-
-                    <!-- The reply plan's tail line (HudhudReply): "Koi baat nahi.", "Poori tafseel is safhe par hai.", "Kuch aur poochna tha?". -->
-                    <TextView
-                        android:id="@+id/tvHudTail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/text_muted"
-                        android:textSize="14sp"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/tvHudNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/text_muted"
-                        android:textSize="14sp"
-                        android:visibility="gone" />
-
-                    <LinearLayout
-                        android:id="@+id/hudButtons"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:visibility="gone">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnHudOpen"
-                            style="@style/BackupPrimaryButton"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:id="@+id/hudOpened"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:minHeight="48dp"
-                            android:text="@string/vq_open" />
+                            android:orientation="vertical"
+                            android:visibility="gone" />
 
-                        <ImageButton
-                            android:id="@+id/btnHudReplay"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/bg_hudhud_ring"
-                            android:contentDescription="@string/hudhud_replay"
-                            android:scaleType="center"
-                            android:src="@drawable/ic_replay"
-                            app:tint="@color/brand_green_text" />
-                    </LinearLayout>
+                        <!-- The reply plan's lead line (HudhudReply, 15 Dec 2026): "Ji.", "Maazrat.", "Wohi jawab:" over the answer, or the
+                             guide's own line. A line of the plan, never a word of the answer: the card below is the book's own. -->
+                        <TextView
+                            android:id="@+id/tvHudLead"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/ink"
+                            android:textSize="16sp"
+                            android:visibility="gone" />
 
-                    <!-- The shop's own words (plan 15.5, 14 Dec 2026): after a which-man tap, "remember: 'X' = NAME?"; for a word not
-                         used for six months, "is 'X' still NAME?" (M1-04). Nothing is kept until the owner taps yes. The question
-                         stands over its buttons, so a long Urdu line at the largest text size wraps instead of squeezing. -->
-                    <LinearLayout
-                        android:id="@+id/hudAliasRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="vertical"
-                        android:visibility="gone">
+                        <!-- What a sentence nothing fitted exactly was taken as (13 Nov 2026): over the answer, so a wrong
+                             reading is seen at once. -->
+                        <TextView
+                            android:id="@+id/tvHudTook"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/brand_green_text"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+
+                        <!-- The shop's own word that named the man (plan 15.5, P155-1, 14 Dec 2026): "'X' taken as NAME", so whom a word
+                             was read as is always seen with the answer (HudhudAliasWords.takenAs). -->
+                        <TextView
+                            android:id="@+id/tvHudAlias"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/brand_green_text"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+
+                        <!-- The pictures the book keeps (2 Jan 2027, HudhudCards): one customer's face beside his name, or a row for each. -->
+                        <LinearLayout
+                            android:id="@+id/hudPictures"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone" />
 
                         <TextView
-                            android:id="@+id/tvHudAliasAsk"
+                            android:id="@+id/tvHudLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAlignment="viewStart"
-                            android:textColor="@color/ink"
-                            android:textSize="14sp" />
+                            android:textColor="@color/gold_accent"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
 
-                        <LinearLayout
-                            android:id="@+id/hudAliasButtons"
+                        <TextView
+                            android:id="@+id/tvHudFigure"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:gravity="end|center_vertical"
-                            android:orientation="horizontal">
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/ink"
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tvHudLines"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:lineSpacingMultiplier="1.15"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/ink"
+                            android:textSize="16sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tvHudDetails"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="48dp"
+                            android:minWidth="48dp"
+                            android:text="@string/hudhud_details"
+                            android:textColor="@color/brand_green_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/hudRows"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:orientation="vertical"
+                            android:visibility="gone" />
+
+                        <!-- Verses (14 Nov 2026, HudhudFaith): only under an answer about Tawheed, hamd or the Prophet's risalat,
+                             each an item_hudhud_verse; the note under them says the words above are a brief meaning. -->
+                        <LinearLayout
+                            android:id="@+id/hudVerses"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:orientation="vertical"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tvHudVerseNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/text_muted"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+
+                        <!-- The reply plan's tail line (HudhudReply): "Koi baat nahi.", "Poori tafseel is safhe par hai.", "Kuch aur poochna tha?". -->
+                        <TextView
+                            android:id="@+id/tvHudTail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/text_muted"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tvHudNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textAlignment="viewStart"
+                            android:textColor="@color/text_muted"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/hudButtons"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnHudAliasNo"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/btnHudOpen"
+                                style="@style/BackupPrimaryButton"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:minHeight="48dp"
-                                android:text="@string/hudhud_alias_no"
-                                android:textAllCaps="false"
-                                android:textColor="@color/brand_green_text" />
+                                android:text="@string/vq_open" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnHudAliasYes"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
+                            <ImageButton
+                                android:id="@+id/btnHudReplay"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
                                 android:layout_marginStart="8dp"
-                                android:minHeight="48dp"
-                                android:text="@string/hudhud_alias_yes"
-                                android:textAllCaps="false"
-                                android:textColor="@color/brand_green_text" />
+                                android:background="@drawable/bg_hudhud_ring"
+                                android:contentDescription="@string/hudhud_replay"
+                                android:scaleType="center"
+                                android:src="@drawable/ic_replay"
+                                app:tint="@color/brand_green_text" />
+                        </LinearLayout>
+
+                        <!-- The shop's own words (plan 15.5, 14 Dec 2026): after a which-man tap, "remember: 'X' = NAME?"; for a word not
+                             used for six months, "is 'X' still NAME?" (M1-04). Nothing is kept until the owner taps yes. The question
+                             stands over its buttons, so a long Urdu line at the largest text size wraps instead of squeezing. -->
+                        <LinearLayout
+                            android:id="@+id/hudAliasRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/tvHudAliasAsk"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAlignment="viewStart"
+                                android:textColor="@color/ink"
+                                android:textSize="14sp" />
+
+                            <LinearLayout
+                                android:id="@+id/hudAliasButtons"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="end|center_vertical"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnHudAliasNo"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:text="@string/hudhud_alias_no"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/brand_green_text" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnHudAliasYes"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:minHeight="48dp"
+                                    android:text="@string/hudhud_alias_yes"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/brand_green_text" />
+                            </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
+
+                    <!-- The choices as rows to tap, and "none of these" (2 Jan 2027, HudhudCards). -->
+                    <LinearLayout
+                        android:id="@+id/hudOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- The answers of a question he waits on, straight under it (23 Dec 2026), wrapped so each is in sight; where the card

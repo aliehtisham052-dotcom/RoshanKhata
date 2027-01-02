@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The choice that was tapped, its answer inside: the edge is lit. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/hudhud_option" />
+    <stroke android:width="2dp" android:color="@color/accent_edge" />
+    <corners android:radius="16dp" />
+</shape>

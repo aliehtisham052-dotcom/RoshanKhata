@@ -257,6 +257,20 @@ class ScreenProofPhoneTest(
                 }, 900)
             }
         }
+        // The choices as rows, one of them open, and the pictures the book keeps (2 Jan 2027), made up, in every look; the last with Home's
+        // balance hidden.
+        try {
+            for (scene in HudhudCardScenes.Scene.values()) {
+                shoot(scene.picture, open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) }, settleMs = 2500) { a -> HudhudCardScenes.open(a, scene) }
+            }
+            BalancePrivacy.setHidden(app, true)
+            shoot("66-hudhud-pictures-hidden", open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) }, settleMs = 2500) { a ->
+                HudhudCardScenes.open(a, HudhudCardScenes.Scene.BILLS)
+            }
+        } finally {
+            BalancePrivacy.setHidden(app, false)
+            HudhudCardScenes.done()
+        }
         // The five screens the capability matrix had no picture of (24 Nov 2026): who did what over the seeded book's own
         // audit rows, the shift screen with no shift open, the seeded company scheme's card, the seasons the credit sale
         // falls in, and the statement's first page in the in-app preview (the file statementProof made, so the preview

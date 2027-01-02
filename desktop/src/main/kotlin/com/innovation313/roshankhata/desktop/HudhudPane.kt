@@ -196,6 +196,8 @@ class HudhudDeskEnv(
     override fun faithOfferDue(): Boolean = prefs.prop(KEY_FAITH_OFFER) != "true"
     override fun faithOfferTold() = prefs.setProp(KEY_FAITH_OFFER, "true")
     override fun radarOn(): Boolean = RadarDesk.on
+    /** Home's eye is closed: no picture and no amount beside one is drawn on his card (2 Jan 2027, the phone's BalancePrivacy). */
+    fun balancesHidden(): Boolean = prefs.balancesHidden()
     /** The computer never holds a helper's read-only copy. */
     override fun viewer(): Boolean = false
 
@@ -474,12 +476,14 @@ fun HudhudPanel(
      * The open business's own words (plan 15.5, wired 14 Dec 2026; [DeskAliases.store]): read with each typed question, offered
      * after a which-man tap, asked again after six months, listed under the panel. Null: none read and none offered.
      */
-    aliases: AliasStore? = null
+    aliases: AliasStore? = null,
+    /** What the panel opens on in place of his greeting; null in the app, always. */
+    first: DeskFirst? = null
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberCoroutineScope()
     var input by remember { mutableStateOf("") }
-    var asked by remember { mutableStateOf<String?>(null) }
+    var asked by remember { mutableStateOf(first?.asked) }
     // The question of the answer on show: it stays over its own answer until the next one is there, or he is seen to be looking.
     var askedBefore by remember { mutableStateOf<String?>(null) }
     // His settings, in the panel's own place.
@@ -491,10 +495,13 @@ fun HudhudPanel(
     var aliasCard by remember { mutableStateOf<HudhudAliasRead.Card?>(null) }
     var aliasReply by remember { mutableStateOf<String?>(null) }
     var aliasBusy by remember { mutableStateOf(false) }
-    var card by remember(env) { mutableStateOf(HudhudDeskEnv.opening(env)) }
+    var card by remember(env) { mutableStateOf(first?.card ?: HudhudDeskEnv.opening(env)) }
     var chips by remember { mutableStateOf<List<Pair<Hudhud.Ask, String>>>(emptyList()) }
     // The card waits for one of its answers ("diye ya liye?"): only those and a way out are offered (BC-2747, the phone's rule).
     var waiting by remember { mutableStateOf(false) }
+    // The choices on show as rows and the one that is open (2 Jan 2027, HudhudCardsDesk); [inRow]: a row's answer is being worked out.
+    var choosing by remember(env) { mutableStateOf(first?.choosing) }
+    var inRow by remember { mutableStateOf(false) }
     // The talk (Marhala 7, the phone's own rule): ended by another business, another person signed in, ten quiet minutes, a greeting.
     // The panel is handed the open business's own DAO: another business is another DAO, so the talk is filed by it.
     var talk by remember(dao) { mutableStateOf(HudhudDialogue.State()) }
@@ -558,12 +565,14 @@ fun HudhudPanel(
     /**
      * One question: its words, and how it was read (typed: read now, with the shop's words; a chip or a row: known already).
      * [tap]: the which-man question and the man tapped in it, when this is that tap (the answer may offer to remember the word).
+     * [choice]: the row of his card it was clicked in: the question asked stays over the card, and the answer opens in that row.
      */
-    fun ask(words: String, known: Hudhud.Ask?, tap: Pair<Hudhud.Ask, Long>? = null) {
+    fun ask(words: String, known: Hudhud.Ask?, tap: Pair<Hudhud.Ask, Long>? = null, choice: Hudhud.Ask? = null) {
         if (busy || words.isBlank()) return
         busy = true
         askedBefore = asked
-        asked = words
+        inRow = choice != null && choosing != null
+        if (!inRow) asked = words
         takenLine = null
         aliasCard = null
         aliasReply = null
@@ -574,6 +583,7 @@ fun HudhudPanel(
             if (!bookRead) {
                 // The old answer's lines and choices do not stay under the failure (R8c-28).
                 card = AnswerBook.failed(env)
+                choosing = null
                 waiting = false
                 shownAsk = null
                 lead = null
@@ -634,6 +644,7 @@ fun HudhudPanel(
             }
             if (result == null) {
                 waiting = false
+                choosing = null
                 card = AnswerBook.failed(env)
                 chips = HudhudDeskEnv.labelled(env, AnswerBook.usualChips(env), null)
                 shownAsk = null
@@ -646,7 +657,13 @@ fun HudhudPanel(
                 tail = result.tail
                 lastNext = result.next
                 shownAsk = (result.ask as? Hudhud.Ask.Guessed)?.ask ?: result.ask
-                waiting = AnswerBook.waitsForChoice(shownAsk, result.card.options, result.card.choice)
+                choosing = when {
+                    result.card.optionCard -> DeskChoosing(result.card, shownAsk)
+                    choice != null -> choosing?.copy(opened = choice)
+                    else -> null
+                }
+                // Choices drawn as rows in the card are not offered a second time under it.
+                waiting = !result.card.optionCard && AnswerBook.waitsForChoice(shownAsk, result.card.options, result.card.choice)
                 chips = HudhudDeskEnv.labelled(env, if (waiting) result.card.options else result.next + AnswerBook.usualChips(env), result.card)
                 takenLine = result.taken?.let { HudhudAliasWords.takenAs(env.words, it, Format::isolate) }
                 aliasCard = result.aliasCard
@@ -667,6 +684,20 @@ fun HudhudPanel(
         val q = shownAsk
         val tap = if (q is Hudhud.Ask.DidYouMean && q.unsure == Hudhud.Unsure.PERSON && party in q.men) q to party else null
         ask(words, a, tap)
+    }
+
+    /** The opened choice closed: the same choices again, none of them open. */
+    fun fold() {
+        val c = choosing ?: return
+        if (busy) return
+        choosing = c.copy(opened = null)
+        card = c.card
+        shownAsk = c.ask
+        waiting = false
+        lead = null
+        tail = null
+        takenLine = null
+        aliasCard = null
     }
 
     /** Yes under the card: the golden set (seconds, the full set on the computer) on the app's own scope, off the window's thread. */
@@ -705,7 +736,8 @@ fun HudhudPanel(
         if (busy) delay(LOOKING_AFTER_MS)
         slow = busy
     }
-    val looking = busy && slow
+    // The choices stay in sight while one of them is worked out (the phone's rule).
+    val looking = busy && slow && !inRow
     val question = if (busy && !slow) askedBefore else asked
     // On a counter a cashier needs a manager's or the owner's PIN, as for the phone's Hudhud settings (22 Dec 2026).
     val pickFaith: (FaithMode) -> Unit = { mode ->
@@ -713,7 +745,7 @@ fun HudhudPanel(
     }
     // His own questions are open only when they were asked for, and only where the owner keeps them (31 Dec 2026).
     val his = personal && faith.showsPersonal
-    val shownChips = if (his) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else if (waiting) emptyList() else chips
+    val shownChips = if (his) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else if (waiting || choosing != null) emptyList() else chips
     var allChips by remember(shownChips) { mutableStateOf(false) }
     val light = rememberHudhudLight()
     val him = rememberHudhudOnPage(busy, card, shownAsk, light, faith = personal && faith.showsPersonal || card.reverent)
@@ -755,7 +787,12 @@ fun HudhudPanel(
                     // The reply plan's lines (HudhudReply): over and under the card, never inside it.
                     lead?.let { Text(it, color = c.ink, fontSize = 14.sp) }
                     if (saidPlainly(card)) GreetingWords(card)
-                    else AnswerCardView(card, onOpen, onParty, onAutomations) { a, words, party -> row(a, words, party) }
+                    else AnswerCardView(
+                        card, env, choosing, onOpen, onParty, onAutomations,
+                        onPick = { a, label -> ask(label, a, choice = a) },
+                        // "None of these": the next step is his own "I did not understand", asked as any chip is.
+                        onNone = { label -> ask(label, Hudhud.Ask.Unknown) }, onFold = { fold() }
+                    ) { a, words, party -> row(a, words, party) }
                     // Straight under the question, before anything else: its answers and "leave it", never a general question among them.
                     if (waiting) {
                         WrapRow(Modifier.fillMaxWidth(), lineGap = 8.dp) {
@@ -886,7 +923,7 @@ private fun HudhudChips(
 
 /** A greeting and nothing more: it is said to the owner, large and in the middle, and stands in no card. */
 private fun saidPlainly(card: AnswerCard): Boolean =
-    card.greets && card.figure == null && card.tookAs == null && card.rows.isEmpty() && card.verses.isEmpty() &&
+    card.greets && !card.optionCard && card.pictures.isEmpty() && card.figure == null && card.tookAs == null && card.rows.isEmpty() && card.verses.isEmpty() &&
         card.open == null && card.openParty == null && !card.automations
 
 @Composable
@@ -931,10 +968,35 @@ private class PanelAnswer(
     val lead: String? = null, val tail: String? = null
 )
 
-/** The card: what it was taken as, the heading and figure, its lines, verses and rows, and its one button. */
+/** The card's frame, and in it the answer; with choices as rows the answer stands in the one that was clicked ([HudhudChoiceRows]). */
 @Composable
 private fun AnswerCardView(
     card: AnswerCard,
+    env: HudhudDeskEnv,
+    choosing: DeskChoosing?,
+    onOpen: (Section, DeskStart?) -> Unit,
+    onParty: (Long, OpenWith.EntryForm?) -> Unit,
+    onAutomations: () -> Unit,
+    onPick: (Hudhud.Ask, String) -> Unit,
+    onNone: (String) -> Unit,
+    onFold: () -> Unit,
+    onAsk: (Hudhud.Ask, String, Long) -> Unit
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth().shadow(6.dp, shape, clip = false).clip(shape).background(Look.layer).border(1.dp, Look.strokeCard, shape).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        val answer: @Composable () -> Unit = { AnswerCardWords(card, env, onOpen, onParty, onAutomations, onAsk) }
+        if (choosing != null) HudhudChoiceRows(choosing, env, onPick, onNone, onFold, answer) else answer()
+    }
+}
+
+/** What the card says: what it was taken as, the heading and figure, its lines, pictures, verses and rows, and its one button. */
+@Composable
+private fun AnswerCardWords(
+    card: AnswerCard,
+    env: HudhudDeskEnv,
     onOpen: (Section, DeskStart?) -> Unit,
     onParty: (Long, OpenWith.EntryForm?) -> Unit,
     onAutomations: () -> Unit,
@@ -947,24 +1009,30 @@ private fun AnswerCardView(
         AnswerCard.Mood.CARE -> Look.warn
         AnswerCard.Mood.CALM -> c.ink
     }
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        Modifier.fillMaxWidth().shadow(6.dp, shape, clip = false).clip(shape).background(Look.layer).border(1.dp, Look.strokeCard, shape).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+    // Home's eye closed: a card of pictures draws neither them nor an amount (the other cards are as they were).
+    val hidden = card.pictures.isNotEmpty() && env.balancesHidden()
+    val face = com.innovation313.roshankhata.ui.HudhudCardLook.person(card.pictures)
+    fun shy(text: String) = if (hidden) com.innovation313.roshankhata.ui.HudhudCardLook.hide(text) else text
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         card.tookAs?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
+        if (face != null) {
+            val whose = card.openParty ?: face.whoId
+            HudhudPersonPicture(card, face, hidden, whose?.let { id -> { onParty(id, card.openWith as? OpenWith.EntryForm) } })
+            return@Column
+        }
+        if (card.pictures.isNotEmpty()) HudhudPictureRows(card, hidden)
         // The day's greeting is said to him, not a heading over figures (BC-1596).
-        card.label?.let {
+        card.label?.takeUnless { card.optionCard || card.pictures.isNotEmpty() }?.let {
             if (card.greets) Text(it, color = c.ink, fontSize = 16.sp)
             else Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-        card.figure?.let { Text(it, color = figureColour, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
+        card.figure?.let { Text(if (hidden && card.money) com.innovation313.roshankhata.ui.HudhudCardLook.MASK else it, color = figureColour, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
         // The short part first; "Details" opens the rest in place (BC-1560).
         val short = HudhudShort.of(card.label, card.lines, card.ask, card.mood == AnswerCard.Mood.CARE, card.choice, card.openParty != null)
         var all by remember(card) { mutableStateOf(false) }
         // Under a figure that needs care the first line says why ("5 din se late"): an amber dot stands before it, and the words say it too.
         val why = card.mood == AnswerCard.Mood.CARE && card.figure != null
-        (if (all) card.lines else short.lines).forEachIndexed { i, line ->
+        (if (all) card.lines else short.lines).map(::shy).forEachIndexed { i, line ->
             if (why && i == 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(8.dp).background(Look.gold, CircleShape))
                 Text(line, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -1028,7 +1096,7 @@ private fun AnswerCardView(
             open != null -> { -> onOpen(open, HudhudDeskEnv.startOf(card.openWith)) }
             else -> null
         }
-        if (action != null && !card.voiceSettings) {
+        if (action != null && !card.voiceSettings && !card.optionCard) {
             Box(
                 Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 44.dp).clip(Look.card).background(Look.action).border(1.dp, Look.actionEdge, Look.card)
                     .press(Look.card, wash = Color.Black.copy(alpha = 0.14f), onClick = action).padding(horizontal = 16.dp, vertical = 8.dp),

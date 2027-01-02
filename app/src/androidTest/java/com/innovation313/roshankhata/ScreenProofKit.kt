@@ -156,6 +156,9 @@ object ScreenProofKit {
     /** The picture was wider than tall (BC-2648): what a sideways look needs to know. Null: no picture was taken. */
     @Volatile var lastWasWide: Boolean? = null
 
+    /** How long what was opened over the screen has before its picture; a scene of two steps asks for more and puts it back. */
+    var afterMs = 1500L
+
     fun shoot(look: String, app: Context, name: String, intent: Intent, settleMs: Long = 1500, then: ((Activity) -> Unit)? = null) {
         lastWasWide = null
         try {
@@ -187,7 +190,7 @@ object ScreenProofKit {
                 if (then != null) {
                     it.onActivity { a -> then(a) }
                     InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                    SystemClock.sleep(1500)
+                    SystemClock.sleep(afterMs)
                 }
                 val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
                 assertTrue("no picture for $name", bmp != null && bmp.width > 0)

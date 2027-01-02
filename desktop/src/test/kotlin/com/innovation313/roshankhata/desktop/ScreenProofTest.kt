@@ -47,6 +47,77 @@ class ScreenProofTest {
     // One fixed time of day for every run (BC-2642, ProofClock): two runs of the same code draw the same pictures.
     private val now = ProofClock.now
 
+    /** His choices as rows, one of them open, and the pictures the book keeps (2 Jan 2027): made-up cards, the pictures drawn here. */
+    private fun hudhudCards(
+        dao: com.innovation313.roshankhata.data.KhataDao, partiesNow: List<PartyWithBalance>, words: com.innovation313.roshankhata.words.Words, home: File, dir: File
+    ) {
+        val papers = (0..1).map { n ->
+            home.resolve("proof_card_$n.png").also { file ->
+                val img = java.awt.image.BufferedImage(480, 480 + n * 160, java.awt.image.BufferedImage.TYPE_INT_RGB)
+                img.createGraphics().apply {
+                    color = java.awt.Color(207, 232, 204); fillRect(0, 0, img.width, img.height)
+                    color = java.awt.Color(15, 92, 46)
+                    if (n == 0) { fillOval(156, 96, 168, 168); fillOval(70, 300, 340, 340) } else for (i in 0..8) fillRect(50, 60 + i * 60, 380, 12)
+                    dispose()
+                }
+                javax.imageio.ImageIO.write(img, "png", file)
+            }.path
+        }
+        val who = "Zarnab Traders"
+        val lena = com.innovation313.roshankhata.data.Hudhud.Ask.Parties(listOf(9_999_001L))
+        val aakhri = com.innovation313.roshankhata.data.Hudhud.Ask.Person(listOf(9_999_001L), com.innovation313.roshankhata.data.Hudhud.Facet.LAST_PAYMENT)
+        val maal = com.innovation313.roshankhata.data.Hudhud.Ask.Took(listOf(9_999_001L), emptyList())
+        val calm = com.innovation313.roshankhata.data.AnswerCard.Mood.CALM
+        val asks = com.innovation313.roshankhata.data.AnswerCard(
+            calm, options = listOf(lena, aakhri, maal), optionCard = true,
+            optionLabels = mapOf(lena to "$who se kitna lena hai", aakhri to "$who ne aakhri dafa kitna diya", maal to "$who ne kitna maal liya")
+        )
+        val owes = com.innovation313.roshankhata.data.AnswerCard(
+            calm, label = who, figure = com.innovation313.roshankhata.data.AnswerBook.money(12_500.0), money = true, lines = listOf("Chak 12"), openParty = 9_999_001L
+        )
+        fun kept(kind: com.innovation313.roshankhata.data.BookRecords.PictureOf, id: Long, path: String, amount: Double?) =
+            com.innovation313.roshankhata.data.BookRecords.Picture(kind, id, path, 9_999_001L, who, if (amount == null) null else now - id * 9 * day, amount)
+        val face = owes.copy(pictures = listOf(kept(com.innovation313.roshankhata.data.BookRecords.PictureOf.PERSON, 1, papers[0], null)))
+        val bills = com.innovation313.roshankhata.data.AnswerCard(
+            calm, label = "$who: 3", pictures = listOf(
+                kept(com.innovation313.roshankhata.data.BookRecords.PictureOf.BILL, 1, papers[1], 4_500.0),
+                kept(com.innovation313.roshankhata.data.BookRecords.PictureOf.CHEQUE, 2, papers[1], 1_234_567.0),
+                kept(com.innovation313.roshankhata.data.BookRecords.PictureOf.CASH, 3, "/not/on/this/computer.jpg", 1_800.0)
+            )
+        )
+        val hisPrefs = AppPrefs(home.resolve("app.properties"))
+        val hisCards = listOf(
+            "choices" to DeskFirst("$who ka kitna hai?", asks, DeskChoosing(asks, null)),
+            "choice-open" to DeskFirst("$who ka kitna hai?", owes, DeskChoosing(asks, null, lena)),
+            "face" to DeskFirst("$who ki photo", face), "bills" to DeskFirst("$who ke bill ki photo", bills), "hidden" to DeskFirst("$who ke bill ki photo", bills)
+        )
+        val eye = hisPrefs.balancesHidden()
+        try {
+            for ((name, first) in hisCards) for ((tag, night) in listOf("en" to false, "ur" to true)) {
+                hisPrefs.setBalancesHidden(name == "hidden")
+                val locale = if (tag == "ur") Locale("ur") else Locale.ENGLISH
+                val said = if (tag == "ur") desktopWords(locale) else words
+                val env = HudhudDeskEnv(said, locale, com.innovation313.roshankhata.data.FileShopSettings(home.resolve("shop.properties")), hisPrefs, 1L, ReminderStore(home.resolve("reminders_b1.properties")))
+                val scene = ImageComposeScene(width = 700, height = 950, density = Density(1.25f)) {
+                    DeskTheme(dark = night) {
+                        ProvideWords(said) {
+                            CompositionLocalProvider(LocalLayoutDirection provides if (tag == "ur") LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                                HudhudPanel(dao, partiesNow, env, onOpen = { _, _ -> }, onParty = { _, _ -> }, onAutomations = {}, onClose = {}, first = first)
+                            }
+                        }
+                    }
+                }
+                try {
+                    scene.render(0); scene.render(16_000_000)
+                    // The pictures are read from their files a moment after the card is there.
+                    repeat(4) { n -> Thread.sleep(300); scene.render(250_000_000L + n * 100_000_000L) }
+                    val f = File(dir, "dialog-laptop-hudhud-$name-$tag.png").also { it.writeBytes(scene.render(1_500_000_000).encodeToData(EncodedImageFormat.PNG)!!.bytes) }
+                    assertTrue("${f.name} looks empty: ${f.length()}", f.length() > 8_000)
+                } finally { scene.close() }
+            }
+        } finally { hisPrefs.setBalancesHidden(eye) }
+    }
+
     private val parties = listOf(
         PartyWithBalance(1, "Muhammad Aslam", "03000000001", true, null, 36200.0, now - 2 * 60 * 60 * 1000),
         PartyWithBalance(2, "Ghulam Rasool", "03000000002", true, null, 18900.0, now - 5 * 60 * 60 * 1000),
@@ -586,6 +657,7 @@ class ScreenProofTest {
                     assertTrue("${f.name} looks empty: ${f.length()}", f.length() > 8_000)
                 } finally { hudhudPanel.close() }
             }
+            hudhudCards(dao, partiesNow, words, home, dir)
             // Marhala 4, part 10: Help in the page frame (the shortcuts with Ctrl+F, Report a problem as one window, the
             // support address, the version); Schemes, Seasons and Duplicates on the frame with their cards. Drawn last,
             // so the proofs above keep their book.

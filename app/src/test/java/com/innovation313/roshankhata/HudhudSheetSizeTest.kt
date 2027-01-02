@@ -41,6 +41,20 @@ class HudhudSheetSizeTest {
         for (answer in listOf(false, true)) assertEquals(Level.NONE, HudhudSheetSize.level(HudhudSheetSize.height(360f), fixed, chips, keyboard = false, now = Level.FULL, answer = answer, scale = 1.3f))
     }
 
+    /** The rows to choose from (2 Jan 2027) are seen whole: he is smaller, then gone, before one of them is cut. */
+    @Test
+    fun heGivesWayToTheRowsToChooseFrom() {
+        val h = HudhudSheetSize.height(780f)
+        // No chips stand with the rows. A heading, its line, three rows and "none of these" at normal text, then at 150% and 200%.
+        for ((rows, scale) in listOf(330f to 1f, 430f to 1.5f, 560f to 2f)) {
+            val level = HudhudSheetSize.level(h, fixed, 0f, keyboard = false, now = Level.FULL, answer = true, scale = scale, whole = rows)
+            val place = HudhudSheetSize.place(h, fixed, 0f, level, rows, 0f, keyboard = false)
+            assertTrue("$rows: the rows and he fit, or he is gone", rows + place.sky <= h - fixed || place.bird == 0)
+        }
+        assertTrue("at normal text he stands and points", HudhudSheetSize.level(h, fixed, 0f, keyboard = false, now = Level.FULL, answer = true, whole = 330f).birdDp > 0)
+        for (small in listOf(480f, 352f)) assertEquals("a short window", Level.NONE, HudhudSheetSize.level(small, fixed, 0f, keyboard = false, now = Level.FULL, answer = true, whole = 330f))
+    }
+
     /** The top row is no part of him any more: his place is him alone, his crest and the ground under him inside it. */
     @Test
     fun hisPlaceHoldsHim() {

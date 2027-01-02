@@ -86,6 +86,27 @@ object BillPhoto {
     }
 
     /**
+     * A small copy of a stored photo for a row ([edge] px and no less on its short side), read small from the file and never whole; null if
+     * it is missing. The caller's own: it lets it go (Bitmap.recycle) when the row goes.
+     */
+    @WorkerThread
+    fun small(path: String?, edge: Int): Bitmap? {
+        if (path.isNullOrBlank() || !File(path).isFile) return null
+        return try {
+            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, size)
+            if (size.outWidth <= 0 || size.outHeight <= 0) return null
+            BitmapFactory.decodeFile(path, BitmapFactory.Options().apply {
+                inSampleSize = PhotoDecode.sampleSize(size.outWidth, size.outHeight, edge, keepShortEdge = true)
+            })
+        } catch (e: Exception) {
+            null
+        } catch (e: OutOfMemoryError) {
+            null
+        }
+    }
+
+    /**
      * Run a permanent delete, then remove the bill photos it left with no
      * row pointing at them (1 Oct). Compared by the exact paths THIS
      * business's rows referenced before and after, so a cascade (a party

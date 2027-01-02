@@ -77,7 +77,11 @@ object HudhudBook {
         val lookUndo: HudhudLook.Made? = null,
         val greets: Boolean = false,
         /** The rows are a choice he waits on ([AnswerCard.choice]). */
-        val choice: Boolean = false
+        val choice: Boolean = false,
+        /** [options] are rows to tap inside the card ([AnswerCard.optionCard]). */
+        val optionCard: Boolean = false,
+        /** Pictures the book keeps, drawn on the card ([AnswerCard.pictures]). */
+        val pictures: List<BookRecords.Picture> = emptyList()
     )
 
     /** What [speech] said of a card: its words, and whether amounts were left out for the hidden balance. */
@@ -103,6 +107,8 @@ object HudhudBook {
         options = c.options,
         optionLabels = c.optionLabels,
         choice = c.choice,
+        optionCard = c.optionCard,
+        pictures = c.pictures,
         voiceSettings = c.voiceSettings,
         automations = c.automations,
         ask = c.ask,

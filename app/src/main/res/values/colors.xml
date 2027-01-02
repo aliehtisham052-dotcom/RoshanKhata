@@ -434,6 +434,8 @@
     <color name="hudhud_sheet">#F0FDEF</color>
     <!-- The foot of his plain page (31 Dec 2026, HudhudScene): the phone's own bar under the sheet takes it. -->
     <color name="hudhud_page_foot">#D3EDD0</color>
+    <!-- A row to tap on his card (2 Jan 2027, HudhudCards): a step off the card, the page's own tint by day. -->
+    <color name="hudhud_option">#F0FDEF</color>
     <color name="hudhud_look_light">#E9BE55</color>
     <color name="hudhud_shadow">#57000000</color>
     <!-- A verse he shows (Tawheed, hamd, risalat): a quiet panel beside the words, never a button. -->

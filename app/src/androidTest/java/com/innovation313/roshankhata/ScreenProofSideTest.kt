@@ -55,10 +55,10 @@ class ScreenProofSideTest(
         // BC-2648: 13 of 18 "sideways" pictures were upright; the freeze was lost after the first screens. It is set again before
         // every picture, and a picture that is not wider than tall fails the test after all the others are taken.
         val upright = ArrayList<String>()
-        fun shoot(name: String, intent: Intent, settleMs: Long = 1500) {
+        fun shoot(name: String, intent: Intent, settleMs: Long = 1500, then: ((Activity) -> Unit)? = null) {
             ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
             SystemClock.sleep(700)
-            ScreenProofKit.shoot(look, app, "$look-$name", intent, settleMs)
+            ScreenProofKit.shoot(look, app, "$look-$name", intent, settleMs, then)
             if (ScreenProofKit.lastWasWide == false) upright.add(name)
         }
 
@@ -75,6 +75,12 @@ class ScreenProofSideTest(
         shoot("19-sales-report", open(SalesReportActivity::class.java), settleMs = 2500)
         shoot("28-calculator", open(CalculatorActivity::class.java))
         shoot("01b-todays-work", open(AlertsActivity::class.java))
+        // Hudhud's choices and pictures (2 Jan 2027) where there is no room for him.
+        try {
+            for (scene in listOf(HudhudCardScenes.Scene.CHOICES, HudhudCardScenes.Scene.CHOSEN, HudhudCardScenes.Scene.FACE)) {
+                shoot(scene.picture, open(MainActivity::class.java) { putExtra(MainActivity.EXTRA_UNLOCKED, true) }, settleMs = 2500) { a -> HudhudCardScenes.open(a, scene) }
+            }
+        } finally { HudhudCardScenes.done() }
         org.junit.Assert.assertTrue("pictures taken upright, not on their side: $upright", upright.isEmpty())
     }
 

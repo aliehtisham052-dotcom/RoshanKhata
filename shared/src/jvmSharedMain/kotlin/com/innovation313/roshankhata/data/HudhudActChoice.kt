@@ -17,7 +17,9 @@ object HudhudActChoice {
     /** What the card shows, as far as the act needs it. */
     class Card(
         val mood: AnswerCard.Mood, val figure: String? = null, val rows: Int = 0, val choice: Boolean = false,
-        val reverent: Boolean = false, val greets: Boolean = false
+        val reverent: Boolean = false, val greets: Boolean = false,
+        /** The card holds rows to choose from, or pictures: he points to it with his wing. */
+        val points: Boolean = false
     ) {
         /** He really found something. */
         val told: Boolean get() = !figure.isNullOrBlank() || rows > 0
@@ -31,6 +33,7 @@ object HudhudActChoice {
             Hudhud.Move.DANCE -> Act.DANCE
             Hudhud.Move.JUMP -> Act.HOP
         }
+        if (card.points) return Act.SHOW
         if (card.choice) return Act.ASK
         return when (what) {
             null -> if (card.greets) Act.SALAAM else if (card.mood == AnswerCard.Mood.CARE) Act.SORRY else Act.PLAIN

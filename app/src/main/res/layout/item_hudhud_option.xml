@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One choice on Hudhud's card (2 Jan 2027, HudhudCards; the owner's picture): a green tile with the kind of question, its words, an arrow.
+  Tapped, its answer opens under it in the same frame and the arrow is turned up; the same row is then the answer's head.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
+
+    <FrameLayout
+        android:id="@+id/hudOptionTile"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_hudhud_option_tile">
+
+        <ImageView
+            android:id="@+id/ivHudOption"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/accent_ink" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvHudOption"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:textAlignment="viewStart"
+        android:textColor="@color/ink"
+        android:textSize="16sp" />
+
+    <ImageView
+        android:id="@+id/ivHudOptionArrow"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/brand_green_text" />
+</LinearLayout>
