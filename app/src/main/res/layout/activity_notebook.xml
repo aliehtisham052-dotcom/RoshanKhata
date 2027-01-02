@@ -155,7 +155,9 @@
         android:letterSpacing="0"
         android:text="@string/notebook_add"
         android:textAllCaps="false"
-        android:textColor="@color/white"
+        android:textColor="@color/accent_ink"
+        app:strokeColor="@color/accent_edge"
+        app:strokeWidth="1dp"
         app:backgroundTint="@color/button_green"
         app:cornerRadius="12dp" />
 </LinearLayout>

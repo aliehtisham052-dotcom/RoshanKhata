@@ -69,6 +69,7 @@ fun PartyTabs(type: PartyType, counts: Map<PartyType, Int>, onType: (PartyType) 
             Row(
                 Modifier.weight(1f).atLeastTall(32.dp).clip(RoundedCornerShape(11.dp))
                     .background(eased(if (on) Look.pickedFill else Color.Transparent))
+                    .then(if (on) Modifier.border(1.dp, Look.actionEdge, RoundedCornerShape(11.dp)) else Modifier)
                     .press(RoundedCornerShape(11.dp), role = Role.Tab, selected = on) { onType(t) }
                     .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center

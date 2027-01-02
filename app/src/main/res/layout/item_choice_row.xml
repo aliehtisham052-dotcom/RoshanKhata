@@ -88,6 +88,6 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_check_plain"
-            app:tint="@color/white" />
+            app:tint="@color/accent_ink" />
     </FrameLayout>
 </LinearLayout>

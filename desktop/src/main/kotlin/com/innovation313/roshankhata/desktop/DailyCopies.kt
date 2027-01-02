@@ -690,7 +690,7 @@ private fun OutsideFolderCard(folder: File?, dir: File?, onFolder: (File?) -> Un
             }
         }
         WrapRow {
-            FillButton(chooseTitle, Look.accent) {
+            FillButton(chooseTitle, Look.action) {
                 // D14: copies in this folder leave the computer, so they are locked: the first time asks for the password
                 // (and a hint) before the folder is kept; cancelled, the folder is not set and nothing is written.
                 chooseFolder(chooseTitle, folder, chooserWords)?.let { chosen ->

@@ -477,9 +477,11 @@
             android:ellipsize="end"
             android:text="@string/product_add"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/accent_ink"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             app:backgroundTint="@color/button_green"
             app:icon="@drawable/ic_add_plain"
-            app:iconTint="@color/white" />
+            app:iconTint="@color/accent_ink" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </LinearLayout>

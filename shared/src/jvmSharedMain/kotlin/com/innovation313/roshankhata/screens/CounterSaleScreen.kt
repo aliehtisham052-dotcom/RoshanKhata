@@ -171,8 +171,8 @@ fun CounterSaleScreen(
                     })
                 )
                 if (onScan != null) {
-                    Button(onClick = onScan, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.testTag("posScan")) {
-                        Text(word(W.pos_scan), color = Color.White, fontWeight = FontWeight.Bold)
+                    Button(onClick = onScan, colors = actionColors(), border = actionEdge(), modifier = Modifier.testTag("posScan")) {
+                        Text(word(W.pos_scan), color = c.onAction, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -271,9 +271,9 @@ fun CounterSaleScreen(
                     else if (onShowRecent != null) OutlinedButton(onClick = onShowRecent, modifier = side.testTag("posRecent"), contentPadding = pad) { Text(word(W.pos_recent), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
                     Button(
                         onClick = { paying = true }, enabled = draft.lines.isNotEmpty(),
-                        colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(1f).evenButton().testTag("posPay"), contentPadding = pad
+                        colors = actionColors(), border = actionEdge(draft.lines.isNotEmpty()), modifier = Modifier.weight(1f).evenButton().testTag("posPay"), contentPadding = pad
                     // Disabled, the fill fades to grey: white words on it could not be read (lesson 10).
-                    ) { Text(word(W.pos_next_pay), color = if (draft.lines.isNotEmpty()) Color.White else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
+                    ) { Text(word(W.pos_next_pay), color = if (draft.lines.isNotEmpty()) c.onAction else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
                 }
             }
         } else {
@@ -409,8 +409,8 @@ fun CounterSaleScreen(
                 OutlinedButton(onClick = { paying = false }, modifier = Modifier.weight(1f).evenButton(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)) { Text(word(W.pos_back_to_ticket), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 Button(
                     onClick = { onComplete() }, enabled = problem == null && !draft.posting,
-                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(2f).evenButton().testTag("posComplete")
-                ) { Text(word(W.pos_post), color = if (problem == null && !draft.posting) Color.White else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    colors = actionColors(), border = actionEdge(problem == null && !draft.posting), modifier = Modifier.weight(2f).evenButton().testTag("posComplete")
+                ) { Text(word(W.pos_post), color = if (problem == null && !draft.posting) c.onAction else c.textMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             }
         }
     }

@@ -2,6 +2,6 @@
 <!-- Walkthrough progress: the part already seen. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/brand_green" />
+    <solid android:color="@color/accent_edge" />
     <corners android:radius="2dp" />
 </shape>

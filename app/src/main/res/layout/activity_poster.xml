@@ -973,13 +973,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="48dp"
                         android:layout_marginTop="10dp"
+                        app:strokeColor="@color/accent_edge"
+                        app:strokeWidth="1dp"
                         android:backgroundTint="@color/button_green"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:letterSpacing="0"
                         android:text="@string/poster_add_phone"
                         android:textAllCaps="false"
-                        android:textColor="@color/white"
+                        android:textColor="@color/accent_ink"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
 
@@ -1071,36 +1073,40 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             android:backgroundTint="@color/button_green"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/accent_ink"
             android:textSize="16sp"
             android:textStyle="bold"
             app:cornerRadius="14dp"
             app:icon="@drawable/ic_arrow_forward"
             app:iconGravity="textEnd"
-            app:iconTint="@color/white" />
+            app:iconTint="@color/accent_ink" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStatus"
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             android:backgroundTint="@color/button_green"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"
             android:text="@string/poster_put_on_status"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/accent_ink"
             android:textSize="15sp"
             app:cornerRadius="14dp"
             app:icon="@drawable/ic_action_whatsapp"
             app:iconGravity="textStart"
-            app:iconTint="@color/white" />
+            app:iconTint="@color/accent_ink" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSharePoster"

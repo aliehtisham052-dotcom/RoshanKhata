@@ -56,13 +56,13 @@ object SaleSavedSheet {
         if (!arriving) {
             view.findViewById<android.widget.ImageView>(R.id.ivSaleTick).apply {
                 setImageResource(R.drawable.ic_check_plain)
-                imageTintList = android.content.res.ColorStateList.valueOf(activity.getColor(R.color.white))
+                imageTintList = android.content.res.ColorStateList.valueOf(activity.getColor(R.color.accent_ink))
             }
             return sheet
         }
         // The arrival, in the mockup's order: tick, number, receipt, then the change.
         MotionKit.popIn(tick, delay = 60, duration = 240)
-        MotionKit.drawCheck(view.findViewById(R.id.ivSaleTick), R.drawable.avd_save_check, R.drawable.ic_check_plain, R.color.white)
+        MotionKit.drawCheck(view.findViewById(R.id.ivSaleTick), R.drawable.avd_save_check, R.drawable.ic_check_plain, R.color.accent_ink)
         MotionKit.riseIn(titleView, delay = 100, duration = 180)
         MotionKit.riseIn(receiptView, delay = 160, duration = 200)
         if (giveBack) MotionKit.popIn(chip, delay = 300, duration = 220, from = 0.96f)

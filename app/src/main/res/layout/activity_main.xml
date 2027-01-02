@@ -497,6 +497,9 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnHomeSealOn"
+                            android:textColor="@color/accent_ink"
+                            app:strokeColor="@color/accent_edge"
+                            app:strokeWidth="1dp"
                             app:backgroundTint="@color/button_green"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -878,7 +881,8 @@
                 android:contentDescription="@string/vq_ask"
                 android:scaleType="center"
                 android:src="@drawable/ic_mic"
-                android:stateListAnimator="@animator/hudhud_mic_press" />
+                android:stateListAnimator="@animator/hudhud_mic_press"
+                app:tint="@color/mic_glyph" />
         </LinearLayout>
 
         <!--

@@ -122,7 +122,9 @@
                     android:minHeight="48dp"
                     android:text="@string/mera_khata_own_button"
                     android:textAllCaps="false"
-                    android:textColor="@color/white"
+                    android:textColor="@color/accent_ink"
+                    app:strokeColor="@color/accent_edge"
+                    app:strokeWidth="1dp"
                     app:backgroundTint="@color/button_green"
                     app:cornerRadius="12dp" />
             </LinearLayout>

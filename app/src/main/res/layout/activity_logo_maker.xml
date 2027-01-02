@@ -221,9 +221,11 @@
             android:ellipsize="end"
             android:text="@string/logo_use"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/accent_ink"
             android:textSize="16sp"
             android:textStyle="bold"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             app:backgroundTint="@color/button_green"
             app:cornerRadius="12dp" />
     </LinearLayout>

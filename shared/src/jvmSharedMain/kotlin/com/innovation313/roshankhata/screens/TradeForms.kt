@@ -262,7 +262,7 @@ fun VariantForm(parent: Product, onMake: suspend (List<String>) -> Pair<Int, Lis
             scope.launch {
                 try { made = onMake(labels); onMade() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { failed = true } finally { busy = false }
             }
-        }, enabled = ready, modifier = Modifier.fillMaxWidth().testTag("variantMake"), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = androidx.compose.ui.graphics.Color.White)) {
+        }, enabled = ready, modifier = Modifier.fillMaxWidth().testTag("variantMake"), colors = actionColors(), border = actionEdge(ready)) {
             Text(word(W.variants_make), fontWeight = FontWeight.Bold)
         }
     }

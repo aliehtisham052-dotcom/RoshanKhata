@@ -339,7 +339,7 @@ internal fun ItemForm(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // Puts the line back as it was; it closes no form, so nothing is asked.
         if (onCancel != null) IconAction("ic_close", word(W.cancel), onCancel)
-        FillButton(word(if (existing == null) W.add_item else W.save), Look.accent, enabled = enabled) {
+        FillButton(word(if (existing == null) W.add_item else W.save), Look.action, enabled = enabled) {
             val q = Calc.evalAmount(qty)
             when {
                 name.isBlank() -> problem = needProduct

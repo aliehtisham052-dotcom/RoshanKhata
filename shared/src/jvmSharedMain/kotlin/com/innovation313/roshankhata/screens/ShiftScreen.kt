@@ -146,7 +146,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
                     },
                     enabled = float != null && !busy,
                     // The words grey with the button (31 Oct 2026's lesson, RK-217): white on the disabled grey could not be read.
-                    colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
+                    colors = actionColors(), border = actionEdge(float != null && !busy)
                 ) { Text(word(W.shift_open), fontWeight = FontWeight.Bold) }
             } else {
                 Text(words.text(W.shift_opened_at, Format.dateTime(closing.openedAt)), color = c.textMuted, fontSize = 13.sp)
@@ -208,7 +208,7 @@ fun ShiftScreen(dao: KhataDao, modifier: Modifier = Modifier, lent: Boolean = fa
                             }
                         },
                         enabled = counted != null && (!needsReason || !figuresOpen) && !busy,
-                        colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
+                        colors = actionColors(), border = actionEdge(counted != null && (!needsReason || !figuresOpen) && !busy)
                     ) { Text(word(W.shift_close), fontWeight = FontWeight.Bold) }
                 }
                 if (chosen != null) OutlinedButton(onClick = { chosen = null }) { Text(word(W.cancel), color = c.ink) }

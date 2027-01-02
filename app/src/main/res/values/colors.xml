@@ -15,9 +15,9 @@
     -->
 
     <!-- Surfaces: what was navy is now paper -->
-    <color name="navy_deep">#EFEDE5</color>
+    <color name="navy_deep">#E3F6E1</color>
     <color name="navy_primary">#1B5E3A</color>  <!-- was #FFFFFF: only ever used as a heading text colour, so it must be dark to read on pale screens -->
-    <color name="navy_surface">#FAF9F5</color>
+    <color name="navy_surface">#FAFFF9</color>
 
     <!--
       Gold, darkened until it is legible AS TEXT.
@@ -29,8 +29,8 @@
     <color name="gold_accent">#836412</color>
 
     <!-- The page beneath the cards -->
-    <color name="page_bg">#F7F6F2</color>
-    <color name="page_line">#E5E3DC</color>
+    <color name="page_bg">#F0FDEF</color>
+    <color name="page_line">#D3E6D1</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#1A1A18</color>
@@ -74,22 +74,22 @@
       The list beneath stays paper, so the numbers — which are the point — keep
       the contrast they need.
     -->
-    <color name="section_khata">#1B5E3A</color>
+    <color name="section_khata">#0A2113</color>
     <color name="section_khata_soft">#B8D0C0</color>
 
-    <color name="section_cashbook">#0E5236</color>
+    <color name="section_cashbook">#0A2113</color>
     <color name="section_cashbook_soft">#9FCBB0</color>
 
-    <color name="section_cheques">#12564E</color>
+    <color name="section_cheques">#0A2113</color>
     <color name="section_cheques_soft">#9FC9C0</color>
 
-    <color name="section_plans">#3E5B2A</color>
+    <color name="section_plans">#0A2113</color>
     <color name="section_plans_soft">#C3D4A8</color>
 
-    <color name="section_bills">#5C4A16</color>
+    <color name="section_bills">#0A2113</color>
     <color name="section_bills_soft">#E0D2A0</color>
 
-    <color name="section_tools">#374A40</color>
+    <color name="section_tools">#0A2113</color>
     <color name="section_tools_soft">#A6BBAC</color>
 
     <!--
@@ -100,14 +100,14 @@
       family so the app reads as one thing rather than a row of unrelated
       headers.
     -->
-    <color name="brand_green">#1B5E3A</color>
+    <color name="brand_green">#0A2113</color>
     <!-- The fill of a button with white words (23 Dec 2026, BC-2952): by day the brand's own colours; at night a lighter shade of the
          same hue, 3:1 and more on the page and a card (they were 2.1 to 3.0, a dark button on a dark page), white words 5:1. -->
-    <color name="button_green">#1B5E3A</color>
+    <color name="button_green">#10FF06</color>
     <color name="button_gave">#A32D2D</color>
     <color name="button_got">#0F6E56</color>
-    <color name="brand_green_soft">#E7F2EA</color>  <!-- status strip fill on white cards -->
-    <color name="brand_green_dark">#134228</color>
+    <color name="brand_green_soft">#DDF7DB</color>  <!-- status strip fill on white cards -->
+    <color name="brand_green_dark">#04140A</color>
     <color name="brand_gold">#D4A02A</color>
     <!-- The red of a count badge, an alert tag and the backup dot, white words on it 4.99:1 (RK-106). Not red_gave, which means money given. Same by day and night. -->
     <color name="alert_red">#CF3534</color>
@@ -115,7 +115,7 @@
     <!-- 8% white over the green header: lifts a tile off the header while
          gold_on_dark still measures 4.68:1 on it (10% would drop to 4.46) -->
     <color name="header_tile_fill">#14FFFFFF</color>
-    <color name="chip_on_band">#2A6A4C</color>  <!-- a quiet chip on a green band; solid, white words on it 6.5:1 -->
+    <color name="chip_on_band">#23402E</color>  <!-- a quiet chip on a green band; solid, white words on it 6.5:1 -->
 
 
     <!--
@@ -142,9 +142,9 @@
     <!-- Bright variants for use ON the dark green party header only -->
     <color name="bal_owed_to_me_on_dark">#FFB3AB</color>  <!-- was #FFA8A8: 4.22:1 on section_khata at 17sp; now the same value as red_gave_on_dark -->
     <color name="bal_i_owe_on_dark">#7FE3C4</color>
-    <color name="section_insights">#1E5A4E</color>
+    <color name="section_insights">#0A2113</color>
     <color name="section_insights_soft">#A8CBC2</color>
-    <color name="section_followup">#3F6032</color>
+    <color name="section_followup">#0A2113</color>
     <color name="section_followup_soft">#C6DBBA</color>  <!-- was #BCD3AF (4.46:1 at 12sp); 4.86:1 -->
 
     <!--
@@ -156,38 +156,38 @@
       Kept pale on purpose: thirteen saturated cards would fight each other
       and the header above them. The icon carries the full-strength colour.
     -->
-    <color name="tile_khata_bg">#E6F0EA</color>
-    <color name="tile_cashbook_bg">#E4EFE8</color>
-    <color name="tile_cheques_bg">#E3EEEC</color>
-    <color name="tile_bills_bg">#F3EEDD</color>
-    <color name="tile_plans_bg">#EBF0E2</color>
-    <color name="tile_stock_bg">#F5EAE4</color>
-    <color name="tile_calc_bg">#E9EDF0</color>
-    <color name="tile_insights_bg">#E8EDF2</color>
-    <color name="tile_zakat_bg">#F1EDE0</color>
-    <color name="tile_card_bg">#EDEAF2</color>
-    <color name="tile_backup_bg">#E5EEF0</color>
-    <color name="tile_settings_bg">#ECEDEA</color>
+    <color name="tile_khata_bg">#CDF6CB</color>
+    <color name="tile_cashbook_bg">#CDF6CB</color>
+    <color name="tile_cheques_bg">#CDF6CB</color>
+    <color name="tile_bills_bg">#CDF6CB</color>
+    <color name="tile_plans_bg">#CDF6CB</color>
+    <color name="tile_stock_bg">#CDF6CB</color>
+    <color name="tile_calc_bg">#CDF6CB</color>
+    <color name="tile_insights_bg">#CDF6CB</color>
+    <color name="tile_zakat_bg">#CDF6CB</color>
+    <color name="tile_card_bg">#CDF6CB</color>
+    <color name="tile_backup_bg">#CDF6CB</color>
+    <color name="tile_settings_bg">#CDF6CB</color>
     <color name="tile_bin_bg">#F2E9E9</color>
-    <color name="tile_invoice_bg">#F6E6ED</color>
-    <color name="tile_followup_bg">#E9EFE3</color>
+    <color name="tile_invoice_bg">#CDF6CB</color>
+    <color name="tile_followup_bg">#CDF6CB</color>
 
-    <color name="tile_stock_fg">#8A4B2A</color>
-    <color name="tile_calc_fg">#3A5068</color>
-    <color name="tile_insights_fg">#2F4C6B</color>
-    <color name="tile_card_fg">#514476</color>
-    <color name="tile_backup_fg">#1D5C66</color>
-    <color name="tile_settings_fg">#4A4A45</color>
+    <color name="tile_stock_fg">#085C22</color>
+    <color name="tile_calc_fg">#085C22</color>
+    <color name="tile_insights_fg">#085C22</color>
+    <color name="tile_card_fg">#085C22</color>
+    <color name="tile_backup_fg">#085C22</color>
+    <color name="tile_settings_fg">#085C22</color>
     <color name="tile_bin_fg">#8C3A3A</color>
-    <color name="tile_invoice_fg">#8C3F5E</color>
-    <color name="tile_followup_fg">#3F6032</color>  <!-- deep leaf green: collection/recovery reads as growth, and no other tile owns this hue -->
+    <color name="tile_invoice_fg">#085C22</color>
+    <color name="tile_followup_fg">#085C22</color>  <!-- deep leaf green: collection/recovery reads as growth, and no other tile owns this hue -->
 
     <!--
       The screen behind the grid: page colour easing into the header's green
       at the very top, so the tiles sit on something rather than a flat sheet.
     -->
-    <color name="page_grad_top">#EDF1EC</color>
-    <color name="page_grad_bottom">#F7F6F2</color>
+    <color name="page_grad_top">#F0FDEF</color>
+    <color name="page_grad_bottom">#F0FDEF</color>
 
     <!--
       The header behind the balance, on Home, Khata and Business settings.
@@ -202,9 +202,9 @@
       Everything clears 4.5:1. The maroon it replaces read as a different app
       beside the green logo.
     -->
-    <color name="header_grad_start">#1B5E3A</color>
-    <color name="header_grad_mid">#154D30</color>
-    <color name="header_grad_end">#0E3A23</color>
+    <color name="header_grad_start">#0A2113</color>
+    <color name="header_grad_mid">#071A0E</color>
+    <color name="header_grad_end">#041009</color>
 
     <!--
       The quiet type on that header: the tagline, the "Net balance" label, the
@@ -224,7 +224,7 @@
     <color name="summary_get_bg">#FBEAE6</color>
     <color name="summary_give_bg">#E3F1E8</color>
     <!-- Neutral card for the "settled" count — its own light background, same pattern as get/give, not the dark header's own text colour repurposed for a light card. -->
-    <color name="summary_settled_bg">#E6E3D9</color>
+    <color name="summary_settled_bg">#E3F1E1</color>
 
     <!-- Behind the launcher icon, matching the cream inside the logo's rim. -->
     <!--
@@ -252,11 +252,11 @@
     <color name="editor_field_stroke">#8A8678</color>  <!-- RK-107 (22 Dec 2026): was #C9C5B8, 1.73:1; a control edge needs 3:1 (WCAG 1.4.11). 3.64 on white, 3.37 on the page. -->
     <!-- The edge of an outlined button or text box, same values as editor_field_stroke. page_line stays for dividers. Used only where a finding names it. -->
     <color name="control_stroke">#8A8678</color>
-    <color name="editor_card_stroke">#E4E1D7</color>
+    <color name="editor_card_stroke">#D6E8D4</color>
     <!-- An unreached step on the editor's progress bar: white at 22% on the green header. -->
     <color name="step_bar_idle">#38FFFFFF</color>
     <!-- A step still to come in the setup dots (StepDots, RK-106): a pale green by day, a dim green at night so the waiting dots are never brighter than the current one. -->
-    <color name="step_dot_idle">#C9D8CE</color>
+    <color name="step_dot_idle">#BFDDBC</color>
 
     <!--
       The light header (7 Oct, option P2, the owner's pick): Home and
@@ -266,19 +266,19 @@
       figure); the backup state on a paper card in the deep gold. The Khata
       screen keeps its green header, smoothed (one soft gradient, no rings).
     -->
-    <color name="header_light_top">#E6F1EA</color>
-    <color name="header_light_bottom">#F2F4EF</color>
-    <color name="header_light_line">#D3E1D7</color>
+    <color name="header_light_top">#F0FDEF</color>
+    <color name="header_light_bottom">#F0FDEF</color>
+    <color name="header_light_line">#CFE6CC</color>
     <!-- The border of the paper buttons on the light header (backup, profile).
          Its own colour, not header_light_line: a hairline may be faint at
          night, a control's edge may not (3.9:1 on the night header). -->
-    <color name="header_light_button_line">#D3E1D7</color>
+    <color name="header_light_button_line">#CFE6CC</color>
     <color name="header_light_ink">#0F4A33</color>
     <color name="header_light_ink_soft">#3E6B55</color>
-    <color name="home_balance_solid">#0F4A33</color>
-    <color name="backup_ink">#8E6508</color>
+    <color name="home_balance_solid">#06180D</color>
+    <color name="backup_ink">#085C22</color>
     <!-- The dots under the Home banner (7 Oct): brand green by day, soft white by night. -->
-    <color name="slide_dot">#1B5E3A</color>
+    <color name="slide_dot">#0A2113</color>
     <!-- The eye button's round backing (12% white). -->
     <color name="home_eye_fill">#1FFFFFFF</color>
     <!-- Body text of the header walkthrough card; 7.3:1 on white. -->
@@ -291,10 +291,10 @@
       text on the green headers. The day values are exactly what was there.
     -->
     <color name="surface">#FFFFFF</color>
-    <color name="note_bg">#FFF6E0</color>
+    <color name="note_bg">#FFFFFF</color>
     <color name="note_text">#5C4A16</color>
-    <color name="panel_bg">#F0EFEA</color>
-    <color name="divider_grey">#E0E0E0</color>
+    <color name="panel_bg">#E6F6E5</color>
+    <color name="divider_grey">#D6E4D5</color>
     <color name="text_grey">#6B6B66</color>  <!-- was #777777 (4.14:1 on the page); RK-106 22 Dec 2026: same value as text_muted, 4.95:1 on the page -->
     <!-- #6B6B66 (22 Dec 2026, RK-106): #767676 was 4.20:1 on the page (3.98 at its top); this is 4.95 / 4.69. Same value as text_grey and text_muted. -->
     <color name="text_faint">#6B6B66</color>
@@ -327,25 +327,25 @@
     <!-- The "hisaab saaf" tick (2 Oct). -->
     <color name="settled_green">#0F6E56</color>
     <!-- Loading placeholders (ShimmerRows, 5 Oct) -->
-    <color name="shimmer_base">#E9E7E1</color>
+    <color name="shimmer_base">#DDEFDB</color>
     <color name="shimmer_highlight">#FFFFFF</color>
     <!-- Home tile icon tones (6 Oct): a = soft, b = deep -->
-    <color name="fi_green_a">#7FC59B</color>
-    <color name="fi_green_b">#1B5E3A</color>
-    <color name="fi_gold_a">#F2D47A</color>
-    <color name="fi_gold_b">#8E6508</color>
-    <color name="fi_blue_a">#8FBCE8</color>
-    <color name="fi_blue_b">#185FA5</color>
-    <color name="fi_orange_a">#F3B07C</color>
-    <color name="fi_orange_b">#A14A12</color>
-    <color name="fi_violet_a">#B5ADEB</color>
-    <color name="fi_violet_b">#4B3FA3</color>
+    <color name="fi_green_a">#4FBF63</color>
+    <color name="fi_green_b">#085C22</color>
+    <color name="fi_gold_a">#4FBF63</color>
+    <color name="fi_gold_b">#085C22</color>
+    <color name="fi_blue_a">#4FBF63</color>
+    <color name="fi_blue_b">#085C22</color>
+    <color name="fi_orange_a">#4FBF63</color>
+    <color name="fi_orange_b">#085C22</color>
+    <color name="fi_violet_a">#4FBF63</color>
+    <color name="fi_violet_b">#085C22</color>
     <color name="fi_red_a">#F0A1A1</color>
     <color name="fi_red_b">#A32D2D</color>
-    <color name="fi_teal_a">#8ED4C1</color>
-    <color name="fi_teal_b">#0F6E56</color>
-    <color name="fi_pink_a">#F0A9C3</color>
-    <color name="fi_pink_b">#993556</color>
+    <color name="fi_teal_a">#4FBF63</color>
+    <color name="fi_teal_b">#085C22</color>
+    <color name="fi_pink_a">#4FBF63</color>
+    <color name="fi_pink_b">#085C22</color>
 
     <!-- Trade picker (9 Oct): one tint per trade for the icon chip, in the family of the Home tiles. Each fg clears 4.5:1 on its bg. -->
     <color name="trade_agri_bg">#E3EFE6</color>
@@ -409,12 +409,12 @@
     <color name="shop_card_ink">#123F27</color>
     <color name="shop_card_track">#2D5A40</color>
     <!-- The All / Customers / Suppliers track (11 Oct). -->
-    <color name="type_tabs_track">#ECE9DF</color>
+    <color name="type_tabs_track">#D9F2D7</color>
     <!-- The poster screen's warm note (12 Oct). -->
     <color name="poster_note_bg">#FFF6DD</color>
     <color name="poster_note_stroke">#E8C873</color>
     <!-- Poster screen (12 Oct): the soft green under a chosen item and the photo drop. -->
-    <color name="poster_soft_green">#EEF5F0</color>
+    <color name="poster_soft_green">#E6FAE4</color>
     <!-- An example inside an empty field (13 Oct): pale enough that it never reads as already typed. -->
     <color name="hint_pale">#8F8C82</color>
     <!-- The outline of a tile on a dark section header (13 Oct): opaque, so
@@ -431,9 +431,9 @@
     <color name="gold_ink">#5C4A16</color>
     <!-- Hudhud's sheet: the page's colour by day; by night a step lighter than the page, so the sheet stands off
          the dimmed screen behind it and its white-by-day cards still stand off it. -->
-    <color name="hudhud_sheet">#F7F6F2</color>
+    <color name="hudhud_sheet">#F0FDEF</color>
     <!-- The foot of his plain page (31 Dec 2026, HudhudScene): the phone's own bar under the sheet takes it. -->
-    <color name="hudhud_page_foot">#D8E3DA</color>
+    <color name="hudhud_page_foot">#D3EDD0</color>
     <color name="hudhud_look_light">#E9BE55</color>
     <color name="hudhud_shadow">#57000000</color>
     <!-- A verse he shows (Tawheed, hamd, risalat): a quiet panel beside the words, never a button. -->
@@ -448,4 +448,11 @@
     <color name="hudhud_voice_think">#8A6A15</color>
     <color name="hudhud_voice_speak">#2E7D4F</color>
     <color name="hudhud_mic_ripple">#40FFFFFF</color>
+    <!-- The chosen green (2 Jan 2027, the owner's pick from a picture: #10FF06) is a FILL: a button, a chosen chip, the microphone, a tick. Its
+         words are always accent_ink (14:1); it is never text on a pale ground (1.4:1) and never a figure of money. accent_edge is the thin
+         line round it, 3:1 and more on the pale page, where the fill alone is not seen as a shape. -->
+    <color name="accent_ink">#06140A</color>
+    <color name="accent_edge">#088C2C</color>
+    <!-- The foot of the round microphone's gradient. -->
+    <color name="accent_foot">#0CDE0C</color>
 </resources>

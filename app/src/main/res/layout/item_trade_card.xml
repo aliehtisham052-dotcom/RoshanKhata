@@ -70,5 +70,5 @@
         android:padding="4dp"
         android:src="@drawable/ic_check_plain"
         android:visibility="gone"
-        app:tint="@color/white" />
+        app:tint="@color/accent_ink" />
 </FrameLayout>

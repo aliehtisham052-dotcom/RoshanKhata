@@ -79,7 +79,7 @@ object SavedCard {
             tick.setImageDrawable(ContextCompat.getDrawable(activity, R.drawable.avd_save_check)?.mutate())
         } else {
             tick.setImageResource(R.drawable.ic_check_plain)
-            tick.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.white))
+            tick.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.accent_ink))
         }
 
         card.findViewById<ImageButton>(R.id.btnSavedShare).apply {

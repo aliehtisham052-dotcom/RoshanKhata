@@ -682,7 +682,8 @@
                 android:elevation="2dp"
                 android:scaleType="center"
                 android:src="@drawable/ic_mic"
-                android:stateListAnimator="@animator/hudhud_mic_press" />
+                android:stateListAnimator="@animator/hudhud_mic_press"
+                app:tint="@color/mic_glyph" />
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

@@ -11,7 +11,7 @@
             <path
                 android:name="check"
                 android:pathData="M13,25 L21,33 L36,16"
-                android:strokeColor="#FFFFFFFF"
+                android:strokeColor="@color/accent_ink"
                 android:strokeWidth="4.5"
                 android:strokeLineCap="round"
                 android:strokeLineJoin="round"

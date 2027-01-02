@@ -53,8 +53,8 @@ class PremiumLookTest {
     fun `a chosen chip is filled green with words that read on it, by day and at night`() {
         assertTrue(ThemeRes.text("layout/item_rate_list_chip.xml").contains("@style/ChoiceChip"))
         for (palette in listOf(ThemeRes.day, ThemeRes.night)) {
-            val a = ThemeRes.luminance(palette["white"] ?: ThemeRes.day.getValue("white"))
-            val b = ThemeRes.luminance(palette["brand_green"] ?: ThemeRes.day.getValue("brand_green"))
+            val a = ThemeRes.luminance(palette["accent_ink"] ?: ThemeRes.day.getValue("accent_ink"))
+            val b = ThemeRes.luminance(palette["button_green"] ?: ThemeRes.day.getValue("button_green"))
             assertTrue((maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05) >= 4.5)
         }
     }

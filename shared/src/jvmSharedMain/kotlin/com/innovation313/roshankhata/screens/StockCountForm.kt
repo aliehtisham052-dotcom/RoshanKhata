@@ -175,7 +175,7 @@ fun StockCountForm(draft: CountDraft, onSave: () -> Unit, onCancel: () -> Unit, 
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onCancel) { Text(word(W.cancel), color = c.ink) }
             Spacer(Modifier.weight(1f))
-            Button(onClick = { if (!draft.saving) onSave() }, enabled = draft.counts().isNotEmpty() && unread.isEmpty() && !draft.saving, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) {
+            Button(onClick = { if (!draft.saving) onSave() }, enabled = draft.counts().isNotEmpty() && unread.isEmpty() && !draft.saving, colors = actionColors(), border = actionEdge(draft.counts().isNotEmpty() && unread.isEmpty() && !draft.saving)) {
                 Text(word(W.save), fontWeight = FontWeight.Bold) // greyed with the button when disabled (31 Oct 2026)
             }
         }

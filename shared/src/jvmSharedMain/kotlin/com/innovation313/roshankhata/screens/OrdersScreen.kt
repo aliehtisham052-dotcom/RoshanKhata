@@ -262,7 +262,7 @@ fun OrdersScreen(
         Row(Modifier.fillMaxWidth().padding(12.dp).evenLine(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Half the row each, two lines allowed (30 Oct 2026, the phone audit: in Indonesian, or English at 130%,
             // the two free-sized buttons ran past a 360 dp screen).
-            Button(onClick = { newOrder(false) }, modifier = Modifier.weight(1f).evenButton(), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)) { Text(word(W.po_new), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center) }
+            Button(onClick = { newOrder(false) }, modifier = Modifier.weight(1f).evenButton(), colors = actionColors(), border = actionEdge()) { Text(word(W.po_new), color = c.onAction, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center) }
             OutlinedButton(onClick = { newOrder(true) }, modifier = Modifier.weight(1f).evenButton()) { Text(word(W.po_from_low), color = c.ink, maxLines = 2, textAlign = TextAlign.Center) }
         }
         told?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = c.inkSoft, fontSize = 13.sp) }
@@ -393,7 +393,7 @@ private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, it
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onCancel) { Text(word(W.cancel), color = c.ink) }
             Spacer(Modifier.weight(1f))
-            Button(onClick = onSave, enabled = draft.valid && problem == null && !draft.saving, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) { Text(word(W.save), fontWeight = FontWeight.Bold) }
+            Button(onClick = onSave, enabled = draft.valid && problem == null && !draft.saving, colors = actionColors(), border = actionEdge(draft.valid && problem == null && !draft.saving)) { Text(word(W.save), fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -452,7 +452,7 @@ private fun ReceiveEditor(
             Button(
                 onClick = { val missing = draft.noRate(); if (missing.isEmpty()) onSave() else asking = missing },
                 enabled = draft.arrived && problem == null && !draft.totalUnreadable && !draft.saving,
-                colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
+                colors = actionColors(), border = actionEdge(draft.arrived && problem == null && !draft.totalUnreadable && !draft.saving)
             ) { Text(word(W.save), fontWeight = FontWeight.Bold) }
         }
     }

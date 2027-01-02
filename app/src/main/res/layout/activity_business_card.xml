@@ -400,15 +400,17 @@
             android:letterSpacing="0"
             android:text="@string/biz_card_send_picture"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/accent_ink"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/brand_green"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
+            app:backgroundTint="@color/button_green"
             app:cornerRadius="16dp"
             app:icon="@drawable/ic_share"
             app:iconGravity="textStart"
             app:iconPadding="10dp"
-            app:iconTint="@color/white" />
+            app:iconTint="@color/accent_ink" />
 
         <!-- A short silent looping clip of the card's own motion, for WhatsApp. -->
         <com.google.android.material.button.MaterialButton

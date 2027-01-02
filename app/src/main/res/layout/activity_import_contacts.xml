@@ -271,9 +271,11 @@
                         android:ellipsize="end"
                         android:text="@string/contacts_allow_access"
                         android:textAllCaps="false"
-                        android:textColor="@color/white"
+                        android:textColor="@color/accent_ink"
                         android:textSize="16sp"
                         android:textStyle="bold"
+                        app:strokeColor="@color/accent_edge"
+                        app:strokeWidth="1dp"
                         app:backgroundTint="@color/button_green"
                         app:cornerRadius="12dp" />
 
@@ -323,15 +325,17 @@
             android:ellipsize="end"
             android:text="@string/import_selected"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/accent_ink"
             android:textSize="16sp"
             android:textStyle="bold"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             app:backgroundTint="@color/button_green"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_add_plain"
             app:iconGravity="textStart"
             app:iconPadding="8dp"
             app:iconSize="20dp"
-            app:iconTint="@color/white" />
+            app:iconTint="@color/accent_ink" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

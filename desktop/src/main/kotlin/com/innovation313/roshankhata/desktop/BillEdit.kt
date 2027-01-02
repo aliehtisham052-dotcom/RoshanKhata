@@ -109,7 +109,7 @@ fun BillEditDialog(dao: KhataDao, words: Words, billId: Long, supplierName: Stri
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Spacer(Modifier.weight(1f))
                 CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
-                FillButton(word(W.save), Look.accent, enabled = amount != null && amount > 0 && !dueTooEarly && !saving.busy) {
+                FillButton(word(W.save), Look.action, enabled = amount != null && amount > 0 && !dueTooEarly && !saving.busy) {
                     val a = amount ?: return@FillButton
                     val num = number.trim().ifEmpty { null }
                     val n = note.trim().ifEmpty { null }

@@ -842,10 +842,11 @@ private fun RoundSend(enabled: Boolean, onClick: () -> Unit) {
     val name = word(W.hudhud_send)
     HoverTip(name) {
         Box(
-            Modifier.size(36.dp).clip(CircleShape).background(eased(if (enabled) Look.accent else Look.subtle))
+            Modifier.size(36.dp).clip(CircleShape).background(eased(if (enabled) Look.action else Look.subtle))
+                .then(if (enabled) Modifier.border(1.dp, Look.actionEdge, CircleShape) else Modifier)
                 .press(CircleShape, wash = Color.Black.copy(alpha = 0.14f), enabled = enabled, name = name, onClick = onClick),
             contentAlignment = Alignment.Center
-        ) { Glyph("ic_hudhud_send", if (enabled) Look.onAccent else LocalRoshanColors.current.textMuted, 17) }
+        ) { Glyph("ic_hudhud_send", if (enabled) Look.onAction else LocalRoshanColors.current.textMuted, 17) }
     }
 }
 
@@ -1029,11 +1030,11 @@ private fun AnswerCardView(
         }
         if (action != null && !card.voiceSettings) {
             Box(
-                Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 44.dp).clip(Look.card).background(Look.accent)
+                Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 44.dp).clip(Look.card).background(Look.action).border(1.dp, Look.actionEdge, Look.card)
                     .press(Look.card, wash = Color.Black.copy(alpha = 0.14f), onClick = action).padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(word(card.openLabel ?: W.vq_open), color = Look.onAccent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(word(card.openLabel ?: W.vq_open), color = Look.onAction, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

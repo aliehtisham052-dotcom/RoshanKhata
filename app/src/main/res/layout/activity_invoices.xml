@@ -139,10 +139,12 @@
         android:textAllCaps="false"
         android:letterSpacing="0"
         android:text="@string/add_invoice"
-        android:textColor="@color/white"
+        android:textColor="@color/accent_ink"
+        app:strokeColor="@color/accent_edge"
+        app:strokeWidth="1dp"
         app:backgroundTint="@color/button_green"
         app:icon="@drawable/ic_add_plain"
-        app:iconTint="@color/white"
+        app:iconTint="@color/accent_ink"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

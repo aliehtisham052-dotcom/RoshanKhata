@@ -1454,21 +1454,21 @@ class KhataActivity : BaseActivity() {
         sheet.setContentView(view)
 
         fun col(id: Int) = ContextCompat.getColor(this, id)
-        val chosenFill = col(R.color.brand_green)
-        val chosenEdge = col(R.color.gold_on_dark)
-        val white = col(R.color.white)
+        val chosenFill = col(R.color.button_green)
+        val chosenEdge = col(R.color.accent_edge)
+        val chosenInk = col(R.color.accent_ink)
         val strokePx = (1.5f * resources.displayMetrics.density).toInt()
 
         // How an option looks when it is NOT chosen: the colours of the thing
-        // it filters for. Chosen, every option looks the same — brand green,
-        // gold edge — so the eye finds the active one in both groups at once.
+        // it filters for. Chosen, every option looks the same — the chosen green,
+        // dark words — so the eye finds the active one in both groups at once.
         data class Look(val fill: Int, val text: Int, val edge: Int)
         fun paint(b: MaterialButton, chosen: Boolean, idle: Look) {
             b.backgroundTintList = android.content.res.ColorStateList.valueOf(if (chosen) chosenFill else idle.fill)
             b.strokeColor = android.content.res.ColorStateList.valueOf(if (chosen) chosenEdge else idle.edge)
             b.strokeWidth = strokePx
-            b.setTextColor(if (chosen) white else idle.text)
-            b.iconTint = android.content.res.ColorStateList.valueOf(if (chosen) chosenEdge else idle.text)
+            b.setTextColor(if (chosen) chosenInk else idle.text)
+            b.iconTint = android.content.res.ColorStateList.valueOf(if (chosen) chosenInk else idle.text)
             b.isSelected = chosen
         }
 

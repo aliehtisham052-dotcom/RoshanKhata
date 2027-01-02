@@ -195,6 +195,8 @@
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textStyle="bold"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             app:backgroundTint="@color/trade_continue_fill"
             app:cornerRadius="14dp"
             android:textColor="@color/trade_continue_text" />

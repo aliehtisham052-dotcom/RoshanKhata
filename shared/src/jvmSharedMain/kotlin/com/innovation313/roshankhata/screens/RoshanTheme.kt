@@ -36,7 +36,15 @@ data class RoshanColors(
     /** The You gave button and pill (red_gave; the same in dark). */
     val gaveFill: Color,
     /** The 31-60 day part of the dues-by-age bar: 3:1 and more on the card (RK-217: F2A900 was 2.01:1 on the white one). */
-    val agingAmber: Color = Color(0xFFB87900)
+    val agingAmber: Color = Color(0xFFB87900),
+    /**
+     * The chosen green (button_green, 2 Jan 2027, the owner's pick): a fill only, by day and by night. Its words are always
+     * [onAction]; [actionEdge] is the line round it, without which the fill is not seen as a shape on the pale page. Never a
+     * text colour, and never a figure of money.
+     */
+    val action: Color = Color(0xFF10FF06),
+    val onAction: Color = Color(0xFF06140A),
+    val actionEdge: Color = Color(0xFF088C2C)
 ) {
     /**
      * The thin line between two rows (RK-217): one role, seen on the page and on a card, by day and at night. The page's
@@ -47,14 +55,14 @@ data class RoshanColors(
 
 object RoshanPalette {
     val light = RoshanColors(
-        pageBg = Color(0xFFF7F6F2),
+        pageBg = Color(0xFFF0FDEF),
         surface = Color(0xFFFFFFFF),
         ink = Color(0xFF1A1A18),
         inkSoft = Color(0xFF5F5E5A),
         textMuted = Color(0xFF6B6B66),
         brandGreen = Color(0xFF1B5E3A),
         brandGreenText = Color(0xFF1B5E3A),
-        sectionKhata = Color(0xFF1B5E3A),
+        sectionKhata = Color(0xFF0A2113),
         onDark = Color(0xFFFFFFFF),
         owedToMe = Color(0xFF8E2226),
         iOwe = Color(0xFF0A5A44),
@@ -69,14 +77,16 @@ object RoshanPalette {
         brandGreenText = Color(0xFF7FD1A3),
         owedToMe = Color(0xFFFF9C9C),
         iOwe = Color(0xFF7FE3C4),
-        agingAmber = Color(0xFFF2A900)
+        agingAmber = Color(0xFFF2A900),
+        sectionKhata = Color(0xFF1B5E3A),
+        actionEdge = Color(0xFF10FF06)
     )
 }
 
 val LocalRoshanColors = staticCompositionLocalOf { RoshanPalette.light }
 
-/** The fill of a chosen chip, the same by day and by night: brand_green, which poster_chip_bg.xml gives the phone's own pages. */
-internal val ChosenGreen = Color(0xFF1B5E3A)
+/** The fill of a chosen chip, the same by day and by night: button_green, which poster_chip_bg.xml gives the phone's own pages. */
+internal val ChosenGreen = Color(0xFF10FF06)
 
 /**
  * The phone's lettering for these screens (BC-2813, 23 Dec 2026): Material spreads its body text's letters by half a
@@ -127,9 +137,9 @@ fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), phone: Boolean = false, c
             surfaceContainerHighest = colors.surface,
             // A chosen chip (the counter's payment ways, the return's refund way) in the shop's green,
             // not Material's default lilac (21 Oct 2026, the critical review). Filled, as every other choice in the app
-            // (BC-2842, 23 Dec 2026): the phone's deep green with white words, the computer's own light one with dark.
-            secondaryContainer = if (phone) ChosenGreen else colors.brandGreenText,
-            onSecondaryContainer = if (phone) Color.White else Color(0xFF0B2A1A)
+            // (BC-2842, 23 Dec 2026): the chosen green with dark words, on the phone and the computer alike.
+            secondaryContainer = ChosenGreen,
+            onSecondaryContainer = colors.onAction
         )
     } else {
         lightColorScheme(
@@ -153,7 +163,7 @@ fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), phone: Boolean = false, c
             surfaceContainerHigh = colors.surface,
             surfaceContainerHighest = colors.surface,
             secondaryContainer = ChosenGreen,
-            onSecondaryContainer = Color.White
+            onSecondaryContainer = colors.onAction
         )
     }
     MaterialTheme(colorScheme = scheme, typography = if (phone) PhoneType else MaterialTheme.typography) {

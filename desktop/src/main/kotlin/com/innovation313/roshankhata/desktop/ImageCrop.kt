@@ -190,7 +190,7 @@ fun CropWindowContent(source: BufferedImage, start: Rectangle, onUse: (BufferedI
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
             CancelButton(onCancel, kind = ButtonKind.STANDARD)
-            FillButton(word(W.adjust_crop_use), Look.accent) {
+            FillButton(word(W.adjust_crop_use), Look.action) {
                 val x = box.l.toInt().coerceIn(0, source.width - 1)
                 val y = box.t.toInt().coerceIn(0, source.height - 1)
                 val cw = (box.r.toInt() - x).coerceIn(1, source.width - x)

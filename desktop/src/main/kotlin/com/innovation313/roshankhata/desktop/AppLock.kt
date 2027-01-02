@@ -138,7 +138,7 @@ fun LockScreen(prefs: AppPrefs, onUnlocked: () -> Unit) {
                 waiting -> Text(com.innovation313.roshankhata.words.plural(WP.n_wait_seconds, left, left), color = c.owedToMe, fontSize = 13.sp)
                 wrong -> StatusText(word(W.lock_pin_wrong), bad = true)
             }
-            FillButton(word(W.lock_unlock), Look.accent, enabled = !waiting && !checking.busy && pin.isNotEmpty()) { tryPin() }
+            FillButton(word(W.lock_unlock), Look.action, enabled = !waiting && !checking.busy && pin.isNotEmpty()) { tryPin() }
             Text(word(W.lock_tagline), Modifier.padding(top = 16.dp), color = c.textMuted, fontSize = 12.sp)
         }
     }
@@ -195,7 +195,7 @@ fun AppLockSettings(prefs: AppPrefs, onDone: () -> Unit) {
         else problem?.let { StatusText(it, bad = true) }
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
             CancelButton(onDone, kind = ButtonKind.STANDARD)
-            FillButton(word(if (on) W.app_lock_turn_off else W.app_lock_turn_on), if (on) c.gaveFill else Look.accent, enabled = !waiting && !checking.busy) { go() }
+            FillButton(word(if (on) W.app_lock_turn_off else W.app_lock_turn_on), if (on) c.gaveFill else Look.action, enabled = !waiting && !checking.busy) { go() }
         }
     }
 }

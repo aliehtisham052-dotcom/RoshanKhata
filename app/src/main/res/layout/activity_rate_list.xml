@@ -88,8 +88,10 @@
             android:minHeight="48dp"
             android:text="@string/add_prices"
             android:textAllCaps="false"
-            android:textColor="@color/white"
-            app:backgroundTint="@color/section_bills" />
+            android:textColor="@color/accent_ink"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
+            app:backgroundTint="@color/button_green" />
     </LinearLayout>
 
     <LinearLayout
@@ -143,6 +145,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnShareRateList"
+                android:textColor="@color/accent_ink"
+                app:strokeColor="@color/accent_edge"
+                app:strokeWidth="1dp"
                 app:backgroundTint="@color/button_green"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -154,6 +159,7 @@
                 android:maxLines="1"
                 android:text="@string/share"
                 android:textAllCaps="false"
+                app:iconTint="@color/accent_ink"
                 app:icon="@drawable/ic_share" />
         </LinearLayout>
     </LinearLayout>

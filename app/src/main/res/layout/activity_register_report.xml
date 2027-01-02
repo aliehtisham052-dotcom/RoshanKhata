@@ -85,6 +85,9 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnRegRange"
+                            android:textColor="@color/accent_ink"
+                            app:strokeColor="@color/accent_edge"
+                            app:strokeWidth="1dp"
                             app:backgroundTint="@color/button_green"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -93,6 +96,7 @@
                             android:minHeight="48dp"
                             android:text="@string/range_this_month"
                             android:textAllCaps="false"
+                            app:iconTint="@color/accent_ink"
                             app:icon="@drawable/ic_calendar"
                             app:iconGravity="textStart" />
                     </LinearLayout>
@@ -196,7 +200,11 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="@string/share"
+            android:textColor="@color/accent_ink"
+            app:strokeColor="@color/accent_edge"
+            app:strokeWidth="1dp"
             app:backgroundTint="@color/button_green"
+            app:iconTint="@color/accent_ink"
             app:icon="@drawable/ic_share"
             android:layout_marginStart="6dp"
             android:insetTop="0dp"

@@ -44,6 +44,10 @@ STROKE = {"strokeColor", "app:strokeColor", "app:boxStrokeColor"}
 # on the page is judged like text, so it must be a colour that stays light at night, not a header fill.
 GRAPHIC_MARKS = {"bg_month_bar.xml", "bg_month_bar_selected.xml"}
 
+# The chosen green (2 Jan 2027, BC-3960): a light FILL by day and by night, whose words are accent_ink. accent_edge is its line and a small mark.
+ACCENT = {"button_green", "accent_foot", "accent_edge"}
+PALE = {"white", "gold_on_dark", "header_on_dark"}
+
 uses = []  # (colour, kind, where)
 csl = {}   # res/color list -> colours inside it
 for f in glob.glob(f"{RES}/color/*.xml"):
@@ -72,8 +76,26 @@ for m in re.finditer(r'<item name="([^"]+)"[^>]*>@color/(\w+)<', open(f"{RES}/va
     uses.append((c, "fill" if a in THEME_FILL else "text", f"themes.xml {a}"))
 
 bad = []
+# White or gold words on the chosen green cannot be read (1.4:1): every view and style that wears it says its own dark ink.
+ON_ACCENT = {n for n, cols in csl.items() if "button_green" in cols} | {"button_green"}
+for f in glob.glob(f"{RES}/layout*/*.xml"):
+    for el in re.findall(r"<[A-Za-z][\w.]*\s[^<>]*>", open(f, encoding="utf-8").read()):
+        fill = re.search(r':backgroundTint="@color/(\w+)"', el)
+        if not fill or fill.group(1) not in ON_ACCENT:
+            continue
+        who = (re.search(r"@\+id/(\w+)", el) or [0, "a view"])[1]
+        inks = re.findall(r':(textColor|iconTint|drawableTint|tint)="@color/(\w+)"', el)
+        if "Button" in el.split()[0] and not any(a == "textColor" for a, _ in inks):
+            bad.append(f"{who} in {f.split('/')[-1]} wears {fill.group(1)} with no textColor: the theme's white is 1.4:1 on it")
+        if "app:icon=" in el and not any(a == "iconTint" for a, _ in inks):
+            bad.append(f"{who} in {f.split('/')[-1]} wears {fill.group(1)} with an icon and no iconTint: the theme's white is 1.4:1 on it")
+        for a, c in inks:
+            if c in PALE:
+                bad.append(f"{who} in {f.split('/')[-1]} has {a} {c} on {fill.group(1)}: use accent_ink")
 for col, kind, where in uses:
-    if col not in night:
+    if kind == "text" and col in ("button_green", "accent_foot"):
+        bad.append(f"{col} is a fill, 1.4:1 as words on a pale ground, but is TEXT in {where}")
+    if col not in night or (kind == "fill" and col in ACCENT):
         continue
     # Translucent overlays (hairlines, scrims) take the colour of what is
     # under them; their luminance alone says nothing.

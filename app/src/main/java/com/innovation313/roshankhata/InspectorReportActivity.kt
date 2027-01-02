@@ -154,7 +154,7 @@ class InspectorReportActivity : BaseActivity() {
             val colour = ContextCompat.getColor(this, if (on) R.color.button_green else R.color.surface)
             view.backgroundTintList = android.content.res.ColorStateList.valueOf(colour)
             view.setTextColor(
-                ContextCompat.getColor(this, if (on) R.color.white else R.color.ink)
+                ContextCompat.getColor(this, if (on) R.color.accent_ink else R.color.ink)
             )
             // Said too, not only painted (22 Dec 2026): TalkBack could not tell which window was chosen.
             view.isSelected = on

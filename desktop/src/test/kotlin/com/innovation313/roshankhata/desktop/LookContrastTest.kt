@@ -31,14 +31,18 @@ class LookContrastTest {
         val dark = RoshanPalette.dark
         for ((name, ground) in listOf("page" to light.pageBg, "card" to light.surface, "rail" to LookPalette.RAIL_LIGHT)) {
             atLeast(3.0, "light edge on $name", LookPalette.EDGE_LIGHT, ground)
-            atLeast(3.0, "light chosen fill on $name", LookPalette.PICKED_LIGHT, ground)
+            atLeast(3.0, "the chosen fill's edge on $name by day", light.actionEdge, ground)
         }
         for ((name, ground) in listOf("page" to dark.pageBg, "card" to dark.surface, "rail" to LookPalette.RAIL_DARK)) {
             atLeast(3.0, "dark edge on $name", LookPalette.EDGE_DARK, ground)
-            atLeast(3.0, "dark chosen fill on $name", LookPalette.PICKED_DARK, ground)
+            atLeast(3.0, "the chosen fill on $name by night", LookPalette.PICKED, ground)
         }
-        atLeast(4.5, "words on the light chosen fill", Color.White, LookPalette.PICKED_LIGHT)
-        atLeast(4.5, "words on the dark chosen fill", LookPalette.ON_PICKED_DARK, LookPalette.PICKED_DARK)
+        atLeast(4.5, "words on the chosen fill", LookPalette.ON_PICKED_DARK, LookPalette.PICKED)
+        for (p in listOf(light, dark)) {
+            assertTrue("one green for the phone and the computer", p.action == LookPalette.PICKED)
+            atLeast(4.5, "words on a main button", p.onAction, p.action)
+            for (money in listOf(p.iOwe, p.owedToMe)) assertTrue("the chosen green is never a figure of money", money != p.action)
+        }
     }
 
     private fun over(base: Color, wash: Color, alpha: Float) = Color(

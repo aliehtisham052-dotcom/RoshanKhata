@@ -106,9 +106,9 @@ class InvoicePagesLookTest {
     fun `a chosen choice is filled everywhere`() {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "shared/src").isDirectory }
         val theme = File(root, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/screens/RoshanTheme.kt").readText()
-        assertTrue("val ChosenGreen = Color(0xFF1B5E3A)" in theme)
-        assertTrue("name=\"brand_green\">#1B5E3A<" in File(main, "res/values/colors.xml").readText())
-        assertEquals("by day and at night", 2, Regex("secondaryContainer = (if \\(phone\\) )?ChosenGreen").findAll(theme).count())
+        assertTrue("val ChosenGreen = Color(0xFF10FF06)" in theme)
+        assertTrue("name=\"button_green\">#10FF06<" in File(main, "res/values/colors.xml").readText())
+        assertEquals("by day and at night", 2, Regex("secondaryContainer = ChosenGreen").findAll(theme).count())
         assertTrue("@color/button_green\"" in File(main, "res/drawable/bg_filter_chip.xml").readText().substringAfter("state_selected=\"true\"").substringBefore("</item>"))
         assertTrue("@color/poster_chip_bg" in File(main, "res/values/themes.xml").readText().substringAfter("<style name=\"ChoiceChip\"").substringBefore("</style>"))
     }

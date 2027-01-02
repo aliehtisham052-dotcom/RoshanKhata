@@ -468,7 +468,7 @@ private fun InvoiceLineForm(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         // Puts the line back as it was; it closes no form, so nothing is asked.
         if (onCancel != null) IconAction("ic_close", word(W.cancel), onCancel)
-        FillButton(word(if (existing == null) W.add_item else W.save), Look.accent) {
+        FillButton(word(if (existing == null) W.add_item else W.save), Look.action) {
             when {
                 name.isBlank() -> problem = needName
                 q == null -> problem = badQty

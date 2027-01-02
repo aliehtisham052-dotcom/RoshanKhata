@@ -170,26 +170,26 @@ fun isDark(): Boolean = LocalRoshanColors.current.pageBg == RoshanPalette.dark.p
  */
 object Look {
     /** Dividers and card edges: quiet on purpose, they only group (no contrast rule for decoration). */
-    val line: Color @Composable get() = if (isDark()) Color(0xFF2E3431) else Color(0xFFECEAE4)
+    val line: Color @Composable get() = if (isDark()) Color(0xFF2E3431) else Color(0xFFDDEDDB)
     /**
      * The edge of something to click (a pill, an outlined button): at least 3:1 on the
      * page, the card and the rail (WCAG 1.4.11; 1.28:1 before 1.8.3). LookContrastTest holds it.
      */
     val edge: Color @Composable get() = if (isDark()) LookPalette.EDGE_DARK else LookPalette.EDGE_LIGHT
     /** A chosen pill's fill and its words: the phone's deep green by day; by night the light green, 8.9:1 on the card. */
-    val pickedFill: Color @Composable get() = if (isDark()) LookPalette.PICKED_DARK else LookPalette.PICKED_LIGHT
-    val onPicked: Color @Composable get() = if (isDark()) LookPalette.ON_PICKED_DARK else Color.White
+    val pickedFill: Color @Composable get() = LookPalette.PICKED
+    val onPicked: Color @Composable get() = LookPalette.ON_PICKED_DARK
     /** What a hovered control is washed with (Motion.kt's [press]). */
     val hover: Color @Composable get() = if (isDark()) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
     /** The open section and the chosen row (brand_green_soft, day and night). */
-    val chosen: Color @Composable get() = if (isDark()) LookPalette.ACCENT_TINT_DARK else Color(0xFFE6F0EA)
+    val chosen: Color @Composable get() = if (isDark()) LookPalette.ACCENT_TINT_DARK else Color(0xFFD6F5D4)
     val rail: Color @Composable get() = if (isDark()) LookPalette.RAIL_DARK else LookPalette.RAIL_LIGHT
     /** The rail's edge against the page (the mockup's pale green line). */
-    val railEdge: Color @Composable get() = if (isDark()) Color(0xFF26302A) else Color(0xFFD3E1D7)
+    val railEdge: Color @Composable get() = if (isDark()) Color(0xFF26302A) else Color(0xFFCFE6CC)
     /** The rail's group names: a dark olive by day, a pale green by night (6.5:1 and 9:1 on the rail). */
     val groupText: Color @Composable get() = if (isDark()) LookPalette.GROUP_TEXT_DARK else LookPalette.GROUP_TEXT_LIGHT
     /** The Net balance card: brand_green_dark with the gold label, as on the phone. */
-    val hero = Color(0xFF134228)
+    val hero = Color(0xFF06180D)
     val heroLabel = Color(0xFFE9C46A)
     val gold = Color(0xFFD4A02A)
     /** The phone's gold edge round its chosen and primary controls (the approved mockup of 25 Oct 2026). */
@@ -197,24 +197,28 @@ object Look {
 
     // ---- Surfaces: the phone's own (25 Oct 2026, the owner's chosen mockup; RoshanPalette's page and card) ----
     /** The page behind everything: the phone's warm off-white by day. */
-    val base: Color @Composable get() = if (isDark()) Color(0xFF121513) else Color(0xFFF7F6F2)
+    val base: Color @Composable get() = if (isDark()) Color(0xFF121513) else Color(0xFFF0FDEF)
     /** A card or dialog (layer). */
     val layer: Color @Composable get() = if (isDark()) Color(0xFF1E2220) else Color(0xFFFFFFFF)
     /** The content area behind the cards: the page colour, as on the phone. */
-    val layerAlt: Color @Composable get() = if (isDark()) Color(0xFF171A18) else Color(0xFFF7F6F2)
+    val layerAlt: Color @Composable get() = if (isDark()) Color(0xFF171A18) else Color(0xFFF0FDEF)
     /** A quiet fill: an unchosen pill, a table's header row. */
-    val subtle: Color @Composable get() = if (isDark()) Color(0xFF2A2F2C) else Color(0xFFF1EFE9)
+    val subtle: Color @Composable get() = if (isDark()) Color(0xFF2A2F2C) else Color(0xFFE3F4E1)
     /** A text box's fill. */
     val control: Color @Composable get() = if (isDark()) Color(0xFF232825) else Color(0xFFFFFFFF)
     /** A card's 1 px edge (decoration, under the contrast rule's floor on purpose). */
-    val strokeCard: Color @Composable get() = if (isDark()) Color(0xFF2E3431) else Color(0xFFE5E3DC)
+    val strokeCard: Color @Composable get() = if (isDark()) Color(0xFF2E3431) else Color(0xFFD3E6D1)
     /** The accent: the phone's deep green by day, the light green by night. */
+    /** The chosen green (2 Jan 2027, the owner's pick): a fill with dark words, never text and never a figure of money. */
+    val action: Color @Composable get() = LocalRoshanColors.current.action
+    val onAction: Color @Composable get() = LocalRoshanColors.current.onAction
+    val actionEdge: Color @Composable get() = LocalRoshanColors.current.actionEdge
     val accent: Color @Composable get() = if (isDark()) Color(0xFF7FD1A3) else Color(0xFF1B5E3A)
     val onAccent: Color @Composable get() = if (isDark()) Color(0xFF0B2A1A) else Color.White
     /** The keyboard ring's inner line, seen on an accent fill: gold by day, the dark ink on the night's light green. */
     val ringOnFill: Color @Composable get() = if (isDark()) LookPalette.ON_PICKED_DARK else goldEdge
     /** Tints behind an icon or a figure: green, red (will get), blue (will give), amber (a warning). */
-    val accentTint: Color @Composable get() = if (isDark()) LookPalette.ACCENT_TINT_DARK else Color(0xFFE6F0EA)
+    val accentTint: Color @Composable get() = if (isDark()) LookPalette.ACCENT_TINT_DARK else Color(0xFFD6F5D4)
     val getTint: Color @Composable get() = if (isDark()) Color(0xFF3A2824) else Color(0xFFFBEAE6)
     val giveTint: Color @Composable get() = if (isDark()) LookPalette.GIVE_TINT_DARK else Color(0xFFE8EDF2)
     val warnTint: Color @Composable get() = if (isDark()) LookPalette.WARN_TINT_DARK else Color(0xFFF3EEDD)
@@ -230,7 +234,7 @@ object Look {
 
     // The mockup's tool and face colours (Marhala 4, 25 Oct 2026: the Khata page's tool buttons and the parties'
     // initials), each an ink on its own tint, day and night; LookContrastTest measures every pair (4.5:1).
-    val tabTrack: Color @Composable get() = if (isDark()) Color(0xFF222826) else Color(0xFFECE9DF)
+    val tabTrack: Color @Composable get() = if (isDark()) Color(0xFF222826) else Color(0xFFD9F2D7)
     val violet: Color @Composable get() = if (isDark()) LookPalette.VIOLET_DARK else LookPalette.VIOLET_LIGHT
     val violetTint: Color @Composable get() = if (isDark()) LookPalette.VIOLET_TINT_DARK else LookPalette.VIOLET_TINT_LIGHT
     val slate: Color @Composable get() = if (isDark()) LookPalette.SLATE_DARK else LookPalette.SLATE_LIGHT
@@ -260,10 +264,9 @@ object Look {
 object LookPalette {
     val EDGE_LIGHT = Color(0xFF858585)
     val EDGE_DARK = Color(0xFF8C8C8C)
-    val PICKED_LIGHT = Color(0xFF1B5E3A)
-    val PICKED_DARK = Color(0xFF7FD1A3)
-    val ON_PICKED_DARK = Color(0xFF0B2A1A)
-    val RAIL_LIGHT = Color(0xFFF2F4EF)
+    val PICKED = Color(0xFF10FF06)
+    val ON_PICKED_DARK = Color(0xFF06140A)
+    val RAIL_LIGHT = Color(0xFFE6F8E4)
     val RAIL_DARK = Color(0xFF161917)
     val GROUP_TEXT_LIGHT = Color(0xFF3F6032)
     val GROUP_TEXT_DARK = Color(0xFF9CC5A8)
@@ -273,17 +276,17 @@ object LookPalette {
     val HERO_GET = Color(0xFFFFB4AD)
     val HERO_GIVE = Color(0xFF9EE6B8)
     // The Khata page's tools and faces (Marhala 4): ink on tint, 5.3:1 to 8.3:1 day and night.
-    val VIOLET_LIGHT = Color(0xFF514476); val VIOLET_TINT_LIGHT = Color(0xFFEDEAF2)
+    val VIOLET_LIGHT = Color(0xFF085C22); val VIOLET_TINT_LIGHT = Color(0xFFCDF6CB)
     val VIOLET_DARK = Color(0xFFC4B8E8); val VIOLET_TINT_DARK = Color(0xFF2C2838)
-    val SLATE_LIGHT = Color(0xFF2F4C6B); val SLATE_TINT_LIGHT = Color(0xFFE8EDF2)
+    val SLATE_LIGHT = Color(0xFF085C22); val SLATE_TINT_LIGHT = Color(0xFFCDF6CB)
     val SLATE_DARK = Color(0xFFA4C0E0); val SLATE_TINT_DARK = Color(0xFF232C35)
-    val CLAY_LIGHT = Color(0xFF8A4B2A); val CLAY_TINT_LIGHT = Color(0xFFF5EAE4)
+    val CLAY_LIGHT = Color(0xFF085C22); val CLAY_TINT_LIGHT = Color(0xFFCDF6CB)
     val CLAY_DARK = Color(0xFFE8A882); val CLAY_TINT_DARK = Color(0xFF3A2A22)
-    val LEAF_LIGHT = Color(0xFF0F6E56); val LEAF_TINT_LIGHT = Color(0xFFE4EFE8)
+    val LEAF_LIGHT = Color(0xFF085C22); val LEAF_TINT_LIGHT = Color(0xFFCDF6CB)
     val LEAF_DARK = Color(0xFF7FD1B9); val LEAF_TINT_DARK = Color(0xFF1C3329)
     val ROSE_LIGHT = Color(0xFF8C3A3A); val ROSE_TINT_LIGHT = Color(0xFFF2E9E9)
     val ROSE_DARK = Color(0xFFE8A0A0); val ROSE_TINT_DARK = Color(0xFF382424)
-    val OLIVE_LIGHT = Color(0xFF3F6032); val OLIVE_TINT_LIGHT = Color(0xFFE9EFE3)
+    val OLIVE_LIGHT = Color(0xFF085C22); val OLIVE_TINT_LIGHT = Color(0xFFCDF6CB)
     val OLIVE_DARK = Color(0xFFB8D6A4); val OLIVE_TINT_DARK = Color(0xFF26301F)
     // The phone's khata, insights and bills tints by night (22 Dec 2026): the night values had drifted from the phone's;
     // PhoneWindowsPaletteTest reads both.
@@ -393,7 +396,7 @@ private fun RailRow(s: Section, on: Boolean, badge: Int, onClick: () -> Unit) {
             .padding(vertical = 1.dp)
             .clip(Look.ctl)
             .background(eased(if (on) Look.pickedFill else Color.Transparent))
-            .then(if (on) Modifier.border(1.5.dp, Look.goldEdge, Look.ctl) else Modifier)
+            .then(if (on) Modifier.border(1.dp, Look.actionEdge, Look.ctl) else Modifier)
             .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on, onClick = onClick)
             .atLeastTall(36.dp)
             .padding(start = 10.dp, end = 10.dp),
@@ -469,10 +472,11 @@ fun FillButton(text: String, fill: Color, enabled: Boolean = true, onClick: () -
         shape = Look.ctl,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp),
         modifier = Modifier.atLeastTall(32.dp),
+        border = if (enabled && fill == Look.action) androidx.compose.foundation.BorderStroke(1.dp, Look.actionEdge) else null,
         // The words take the colour the fill can carry (31 Oct 2026): white was written on every fill, and by night the
         // accent is a light green (#7FD1A3) — Save on an "I got" entry read 1.82:1. White keeps 4.5:1 up to a fill
-        // luminance of 0.18; a lighter fill gets the dark ink Look.onAccent uses.
-        colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = if (fill.luminance() > 0.18f) Color(0xFF0B2A1A) else Color.White)
+        // luminance of 0.18; a lighter fill gets the dark ink Look.onAction.
+        colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = if (fill.luminance() > 0.18f) Look.onAction else Color.White)
     ) { Text(text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, softWrap = false) }
 }
 
@@ -487,6 +491,7 @@ fun TwoWay(first: String, second: String, firstOn: Boolean, onPick: (Boolean) ->
                 label,
                 // Shares the row when both do not fit (a long word at the largest text), and says it was shortened.
                 Modifier.weight(1f, fill = false).clip(Look.ctl).background(eased(if (on) Look.pickedFill else Color.Transparent))
+                    .then(if (on) Modifier.border(1.dp, Look.actionEdge, Look.ctl) else Modifier)
                     .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on) { onPick(isFirst) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 color = if (on) Look.onPicked else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis

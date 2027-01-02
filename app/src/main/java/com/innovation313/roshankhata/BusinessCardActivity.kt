@@ -281,8 +281,8 @@ class BusinessCardActivity : BaseActivity() {
 
     /** A choice in green when it is the chosen one, on the page's own card colour when not, and said so to TalkBack. */
     private fun paintChoice(btn: Button, selected: Boolean) {
-        btn.backgroundTintList = ColorStateList.valueOf(getColor(if (selected) R.color.brand_green else R.color.surface))
-        btn.setTextColor(getColor(if (selected) R.color.white else R.color.ink))
+        btn.backgroundTintList = ColorStateList.valueOf(getColor(if (selected) R.color.button_green else R.color.surface))
+        btn.setTextColor(getColor(if (selected) R.color.accent_ink else R.color.ink))
         btn.isSelected = selected
     }
 

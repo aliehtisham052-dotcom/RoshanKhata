@@ -532,15 +532,15 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/invoice_next"
-                android:textColor="@color/white"
+                android:textColor="@color/accent_ink"
                 android:textSize="15sp"
                 app:backgroundTint="@color/button_green"
                 app:cornerRadius="14dp"
                 app:icon="@drawable/ic_arrow_forward"
                 app:iconGravity="textEnd"
                 app:iconPadding="8dp"
-                app:iconTint="@color/gold_on_dark"
-                app:strokeColor="@color/gold_on_dark"
+                app:iconTint="@color/accent_ink"
+                app:strokeColor="@color/accent_edge"
                 app:strokeWidth="1.5dp" />
         </LinearLayout>
     </LinearLayout>

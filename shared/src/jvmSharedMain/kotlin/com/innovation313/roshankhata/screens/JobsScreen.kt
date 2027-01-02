@@ -97,7 +97,7 @@ fun JobList(rows: List<JobRow>, onNew: () -> Unit, onOpen: (JobRow) -> Unit, mod
     }
     Column(modifier) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onNew, modifier = Modifier.fillMaxWidth().testTag("jobNew"), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) {
+            Button(onClick = onNew, modifier = Modifier.fillMaxWidth().testTag("jobNew"), colors = actionColors(), border = actionEdge()) {
                 Text(word(W.job_new), fontWeight = FontWeight.Bold)
             }
             if (rows.isNotEmpty()) {
@@ -251,7 +251,7 @@ fun JobForm(
                 if (onBill != null && draft.state != JobCard.CLOSED) OutlinedButton(onClick = onBill, enabled = problem == null && !draft.saving && draft.ticket.lines.isNotEmpty(), modifier = Modifier.weight(1f).testTag("jobBill")) {
                     Text(word(W.job_make_bill), maxLines = 2, textAlign = TextAlign.Center)
                 }
-                Button(onClick = onSave, enabled = problem == null && !draft.saving, modifier = Modifier.weight(1f).testTag("jobSave"), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) {
+                Button(onClick = onSave, enabled = problem == null && !draft.saving, modifier = Modifier.weight(1f).testTag("jobSave"), colors = actionColors(), border = actionEdge(problem == null && !draft.saving)) {
                     Text(word(W.save), fontWeight = FontWeight.Bold)
                 }
             }

@@ -111,13 +111,13 @@ fun FluentButton(
         }
     }
     val fill = when (kind) {
-        ButtonKind.ACCENT -> Look.accent
+        ButtonKind.ACCENT -> Look.action
         ButtonKind.STANDARD -> Look.control
         ButtonKind.SUBTLE -> Color.Transparent
         ButtonKind.DANGER -> Look.getTint
     }
     val words = when (kind) {
-        ButtonKind.ACCENT -> Look.onAccent
+        ButtonKind.ACCENT -> Look.onAction
         ButtonKind.DANGER -> c.owedToMe
         else -> c.ink
     }
@@ -126,11 +126,11 @@ fun FluentButton(
         modifier.heightIn(min = if (tall) 40.dp else 32.dp)
             .clip(Look.ctl)
             .background(eased(if (enabled) fill else Look.subtle))
-            // The phone's primary button: deep green with its gold edge (the owner's mockup, 25 Oct 2026).
+            // The phone's primary button: the chosen green with its darker edge (the owner's pick, 2 Jan 2027).
             .then(
                 when {
                     kind == ButtonKind.STANDARD -> Modifier.border(1.dp, Look.edge, Look.ctl)
-                    kind == ButtonKind.ACCENT && enabled -> Modifier.border(1.5.dp, Look.goldEdge, Look.ctl)
+                    kind == ButtonKind.ACCENT && enabled -> Modifier.border(1.dp, Look.actionEdge, Look.ctl)
                     else -> Modifier
                 }
             )
@@ -182,6 +182,7 @@ fun FluentPill(text: String, on: Boolean, modifier: Modifier = Modifier, onClick
     Text(
         text,
         modifier.clip(CircleShape).background(eased(if (on) Look.pickedFill else Look.subtle))
+            .then(if (on) Modifier.border(1.dp, Look.actionEdge, CircleShape) else Modifier)
             .press(CircleShape, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         color = if (on) Look.onPicked else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis

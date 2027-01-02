@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -361,6 +362,7 @@ fun StaffPane(dao: KhataDao, shopName: String? = null) {
                             word(label),
                             Modifier.fillMaxWidth().clip(Look.ctl)
                                 .background(if (on) Look.pickedFill else Look.subtle, Look.ctl)
+                                .then(if (on) Modifier.border(1.dp, Look.actionEdge, Look.ctl) else Modifier)
                                 .press(Look.ctl, enabled = !saving.busy, role = Role.RadioButton, selected = on) {
                                     // Closed once the day is marked; one that could not be written stays open under "not saved".
                                     saving.run(scope) {
