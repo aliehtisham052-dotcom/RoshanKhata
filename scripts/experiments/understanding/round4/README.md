@@ -36,3 +36,9 @@ Rule fixed before: singles >= 240/300 and turns >= 150/200 on exam 4. Got 236 an
 - Without training: nearest taught sentences +10..16 of 1,160 on dev, average of three saves +7, spelling normaliser +1..2. Chosen on dev: average + examples; exam 5 then 352/400 = 88.0%, within three 389. All four gained are pages and talk, so only page examples (about 6,600) need to go along, not all 29,635.
 - Straight answers on exam 5: model alone, sure >= .8 and a clear page: 216 of 400, 3 wrong, 0 money side; with examples, sure >= .9: 300 of 400, 10 wrong, 2 money side. Cuts read from exam 5 itself, so still to be confirmed.
 - Exam 4 377 at two thirds, 373 at the end: this size of model has levelled off.
+
+## "Think again" (think.py, fit.py), 2 Jan 2027: a small real gain, at twice the size
+The same encoder (from soup.pt) reads the sentence together with each of its own first four meanings and scores the pair; 26,798 lessons, 2,000 steps, about 87 minutes. Dev sets only (exams 3, 4, 5 and the probe, 1,560, all seen before), weight found on one half and scored on the other:
+- first 1,326 -> 1,347 (85.0 -> 86.3%); exam 5 350 -> 357, exam 4 234 -> 242, exam 3 453 -> 456, probe 289 -> 292; money side wrong 64 -> 58. Looks at 400/800/1,200/1,600/2,000 steps: 1,331, 1,331, 1,339, 1,338, 1,347.
+- Alone (without the first score) it is worse than the first reader (1,197). It is a second encoder: 37 MB more, past the 50 MB cap. So not shipped as it is; worth having only as a second job of the one encoder, taught in the final training.
+- Read by hand: many "wrong" answers are near ones (a list where an amount was asked, who for which): the app can show both.
