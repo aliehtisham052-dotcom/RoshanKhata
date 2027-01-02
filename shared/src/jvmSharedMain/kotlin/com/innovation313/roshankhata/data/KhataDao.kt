@@ -7401,6 +7401,49 @@ interface KhataDao {
         return true
     }
 
+    // ---------- The book's records, shown and not added up (2 Jan 2027, BookRecords) ----------
+
+    /** Every picture a live record keeps, with whose it is and the day it was written for. */
+    @Query(
+        """
+        SELECT 'PERSON' AS kind, p.id AS id, p.photoPath AS path, p.id AS whoId, p.name AS who, NULL AS at, NULL AS amount
+        FROM parties p WHERE p.photoPath IS NOT NULL AND p.isDeleted = 0
+        UNION ALL
+        SELECT 'ENTRY', t.id, t.billPhotoPath, t.partyId, p.name, t.timestamp, t.amount
+        FROM transactions t JOIN parties p ON p.id = t.partyId WHERE t.billPhotoPath IS NOT NULL AND t.isDeleted = 0 AND p.isDeleted = 0
+        UNION ALL
+        SELECT 'CHEQUE', c.id, c.photoPath, c.partyId, p.name, c.dueDate, c.amount
+        FROM cheques c JOIN parties p ON p.id = c.partyId WHERE c.photoPath IS NOT NULL AND c.isDeleted = 0 AND p.isDeleted = 0
+        UNION ALL
+        SELECT 'CASH', c.id, c.photoPath, NULL, NULL, c.timestamp, c.amount FROM cashbook c WHERE c.photoPath IS NOT NULL AND c.isDeleted = 0
+        UNION ALL
+        SELECT 'BILL', b.id, b.photoPath, b.partyId, p.name, b.billDate, b.totalAmount
+        FROM supplier_bills b JOIN parties p ON p.id = b.partyId WHERE b.photoPath IS NOT NULL AND b.isDeleted = 0 AND p.isDeleted = 0
+        """
+    )
+    suspend fun recordPictures(): List<BookRecords.Picture>
+
+    /** The lines of done tickets sold with a warranty, less those wholly back on posted returns. */
+    @Query(
+        """
+        SELECT i.id AS saleItemId, s.id AS saleId, s.saleNumber AS saleNumber, s.timestamp AS soldAt, s.partyId AS whoId,
+               COALESCE((SELECT p.name FROM parties p WHERE p.id = s.partyId), s.customerName) AS who,
+               i.itemName AS item, i.serials AS serials, i.warrantyTill AS till
+        FROM sale_items i JOIN sales s ON s.id = i.saleId
+        WHERE i.warrantyTill IS NOT NULL AND i.isDeleted = 0 AND s.isDeleted = 0 AND s.status = 'done'
+          AND i.quantity > COALESCE((SELECT SUM(x.quantity) FROM sale_return_items x JOIN sale_returns r ON r.id = x.returnId
+                                     WHERE x.saleItemId = i.id AND x.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done'), 0) + 0.000001
+        """
+    )
+    suspend fun recordWarranties(): List<BookRecords.Warranty>
+
+    /** What was done to one record, the newest first, with no row's seal ([auditLinesBetween]). */
+    @Query(
+        "SELECT id, timestamp, user, action, refTable, refId, detail, NULL AS hash FROM audit_log " +
+            "WHERE refTable = :table AND refId = :id ORDER BY timestamp DESC, id DESC"
+    )
+    suspend fun recordHistory(table: String, id: Long): List<AuditLog>
+
     // ---------- The book engine (1 Jan 2027, BookFacts) ----------
 
     /** Every live party with his village and what stands between him and the shop ([partiesWithBalanceOnce]'s own sum). */
