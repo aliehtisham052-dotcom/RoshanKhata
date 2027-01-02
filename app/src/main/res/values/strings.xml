@@ -6380,4 +6380,15 @@
     <string name="hudhud_less_help">Hudhud comes only to empty lists and Help, and to show you a row. He leaves out the greeting wave, the notices and the nods. Only on this phone.</string>
     <string name="hudhud_guest_cheque">A cheque needs a look today.</string>
     <string name="hudhud_guest_expiry">Some goods need an expiry check.</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">Which of these are you asking?</string>
+    <string name="hudhud_card_pick_hint">Tap one and its answer opens right here</string>
+    <string name="hudhud_card_pick_hint_pc">Click one and its answer opens right here</string>
+    <string name="hudhud_card_none">None of these</string>
+    <string name="hudhud_card_enlarge">Make the picture large</string>
+    <string name="hudhud_card_khata">Open khata</string>
+    <string name="hudhud_card_newest">Newest first. Tap one to see it large</string>
+    <string name="hudhud_card_newest_pc">Newest first. Click one to see it large</string>
+    <string name="hudhud_card_hidden">Hidden, because the balance is hidden on Home</string>
+    <string name="hudhud_card_close">Close this answer</string>
 </resources>

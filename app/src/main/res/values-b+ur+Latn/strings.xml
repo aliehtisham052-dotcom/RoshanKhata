@@ -6159,4 +6159,15 @@
     <string name="hudhud_less_help">Hudhud sirf khali list aur Madad par aata hai, ya koi row dikhane ke liye. Salaam, yaad-dehani aur shabashi par nahi aata. Sirf is phone par.</string>
     <string name="hudhud_guest_cheque">Aaj ek cheque dekh lein.</string>
     <string name="hudhud_guest_expiry">Kuch maal ki expiry dekh lein.</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">Aap in mein se kya pooch rahe hain?</string>
+    <string name="hudhud_card_pick_hint">Ek par tap karein, jawab yahin khul jayega</string>
+    <string name="hudhud_card_pick_hint_pc">Ek par click karein, jawab yahin khul jayega</string>
+    <string name="hudhud_card_none">In mein se koi nahi</string>
+    <string name="hudhud_card_enlarge">Tasveer bari karein</string>
+    <string name="hudhud_card_khata">Khata kholein</string>
+    <string name="hudhud_card_newest">Nayi pehle. Tap karein to bari khulegi</string>
+    <string name="hudhud_card_newest_pc">Nayi pehle. Click karein to bari khulegi</string>
+    <string name="hudhud_card_hidden">Chhupa hua hai, kyunke Home par balance chhupa hai</string>
+    <string name="hudhud_card_close">Ye jawab band karein</string>
 </resources>

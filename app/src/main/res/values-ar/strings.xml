@@ -6500,4 +6500,15 @@
     <string name="hudhud_less_help">يأتي هُدهُد فقط إلى القوائم الفارغة والمساعدة، أو ليدلك على صف. ولا يأتي للتحية أو التنبيه أو الإيماء. على هذا الهاتف فقط.</string>
     <string name="hudhud_guest_cheque">هناك شيك يحتاج إلى نظرة اليوم.</string>
     <string name="hudhud_guest_expiry">راجع تاريخ انتهاء بعض البضائع.</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">أي من هذه تسأل عنه؟</string>
+    <string name="hudhud_card_pick_hint">اضغط على واحد وسيفتح الجواب هنا</string>
+    <string name="hudhud_card_pick_hint_pc">انقر على واحد وسيفتح الجواب هنا</string>
+    <string name="hudhud_card_none">لا شيء من هذه</string>
+    <string name="hudhud_card_enlarge">تكبير الصورة</string>
+    <string name="hudhud_card_khata">فتح الحساب</string>
+    <string name="hudhud_card_newest">الأحدث أولًا. اضغط على صورة لتراها كبيرة</string>
+    <string name="hudhud_card_newest_pc">الأحدث أولًا. انقر على صورة لتراها كبيرة</string>
+    <string name="hudhud_card_hidden">مخفي لأن الرصيد مخفي في الشاشة الرئيسية</string>
+    <string name="hudhud_card_close">أغلق هذا الجواب</string>
 </resources>

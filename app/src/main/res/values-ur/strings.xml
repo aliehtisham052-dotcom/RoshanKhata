@@ -6159,4 +6159,15 @@
     <string name="hudhud_less_help">ہُدہُد صرف خالی فہرست اور مدد پر آتا ہے، یا کوئی قطار دکھانے کے لیے۔ سلام، یاد دہانی اور شاباشی پر نہیں آتا۔ صرف اس فون پر۔</string>
     <string name="hudhud_guest_cheque">آج ایک چیک دیکھ لیں۔</string>
     <string name="hudhud_guest_expiry">کچھ مال کی ایکسپائری دیکھ لیں۔</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">آپ ان میں سے کیا پوچھ رہے ہیں؟</string>
+    <string name="hudhud_card_pick_hint">ایک پر ٹیپ کریں، جواب یہیں کھل جائے گا</string>
+    <string name="hudhud_card_pick_hint_pc">ایک پر کلک کریں، جواب یہیں کھل جائے گا</string>
+    <string name="hudhud_card_none">ان میں سے کوئی نہیں</string>
+    <string name="hudhud_card_enlarge">تصویر بڑی کریں</string>
+    <string name="hudhud_card_khata">کھاتہ کھولیں</string>
+    <string name="hudhud_card_newest">نئی پہلے۔ ٹیپ کریں تو بڑی کھلے گی</string>
+    <string name="hudhud_card_newest_pc">نئی پہلے۔ کلک کریں تو بڑی کھلے گی</string>
+    <string name="hudhud_card_hidden">چھپا ہوا ہے، کیونکہ ہوم پر بیلنس چھپا ہے</string>
+    <string name="hudhud_card_close">یہ جواب بند کریں</string>
 </resources>

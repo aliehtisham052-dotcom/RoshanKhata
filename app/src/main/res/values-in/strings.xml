@@ -6122,4 +6122,15 @@
     <string name="hudhud_less_help">Hudhud hanya datang di daftar kosong dan Bantuan, atau untuk menunjukkan satu baris. Ia tidak datang untuk salam, pengingat, dan anggukan. Hanya di ponsel ini.</string>
     <string name="hudhud_guest_cheque">Ada cek yang perlu dilihat hari ini.</string>
     <string name="hudhud_guest_expiry">Periksa tanggal kedaluwarsa beberapa barang.</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">Yang mana yang Anda tanyakan?</string>
+    <string name="hudhud_card_pick_hint">Ketuk salah satu, jawabannya terbuka di sini</string>
+    <string name="hudhud_card_pick_hint_pc">Klik salah satu, jawabannya terbuka di sini</string>
+    <string name="hudhud_card_none">Tidak satu pun dari ini</string>
+    <string name="hudhud_card_enlarge">Perbesar foto</string>
+    <string name="hudhud_card_khata">Buka catatan</string>
+    <string name="hudhud_card_newest">Terbaru dulu. Ketuk untuk melihat besar</string>
+    <string name="hudhud_card_newest_pc">Terbaru dulu. Klik untuk melihat besar</string>
+    <string name="hudhud_card_hidden">Disembunyikan, karena saldo di Beranda disembunyikan</string>
+    <string name="hudhud_card_close">Tutup jawaban ini</string>
 </resources>

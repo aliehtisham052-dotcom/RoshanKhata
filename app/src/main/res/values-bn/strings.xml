@@ -6207,4 +6207,15 @@
     <string name="hudhud_less_help">হুদহুদ শুধু খালি তালিকা ও সাহায্যে আসে, অথবা কোনো সারি দেখাতে। শুভেচ্ছা, মনে করানো বা সম্মতির জন্য আসে না। শুধু এই ফোনে।</string>
     <string name="hudhud_guest_cheque">আজ একটি চেক দেখে নিন।</string>
     <string name="hudhud_guest_expiry">কিছু মালের মেয়াদ দেখে নিন।</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">আপনি এগুলোর মধ্যে কোনটি জানতে চাইছেন?</string>
+    <string name="hudhud_card_pick_hint">একটিতে ট্যাপ করুন, উত্তর এখানেই খুলবে</string>
+    <string name="hudhud_card_pick_hint_pc">একটিতে ক্লিক করুন, উত্তর এখানেই খুলবে</string>
+    <string name="hudhud_card_none">এগুলোর কোনোটি নয়</string>
+    <string name="hudhud_card_enlarge">ছবিটি বড় করুন</string>
+    <string name="hudhud_card_khata">খাতা খুলুন</string>
+    <string name="hudhud_card_newest">নতুনগুলো আগে। বড় করে দেখতে ট্যাপ করুন</string>
+    <string name="hudhud_card_newest_pc">নতুনগুলো আগে। বড় করে দেখতে ক্লিক করুন</string>
+    <string name="hudhud_card_hidden">লুকানো আছে, কারণ হোমে ব্যালেন্স লুকানো</string>
+    <string name="hudhud_card_close">এই উত্তর বন্ধ করুন</string>
 </resources>

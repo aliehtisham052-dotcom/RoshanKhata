@@ -6187,4 +6187,15 @@
     <string name="hudhud_less_help">هدهد فقط در فهرست‌های خالی و راهنما می‌آید، یا برای نشان دادن یک ردیف. برای سلام، یادآوری و تأیید نمی‌آید. فقط در همین گوشی.</string>
     <string name="hudhud_guest_cheque">امروز به یک چک نگاهی بیندازید.</string>
     <string name="hudhud_guest_expiry">تاریخ انقضای چند کالا را ببینید.</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">کدام‌یک از این‌ها را می‌پرسید؟</string>
+    <string name="hudhud_card_pick_hint">روی یکی بزنید، پاسخ همین‌جا باز می‌شود</string>
+    <string name="hudhud_card_pick_hint_pc">روی یکی کلیک کنید، پاسخ همین‌جا باز می‌شود</string>
+    <string name="hudhud_card_none">هیچ‌کدام از این‌ها</string>
+    <string name="hudhud_card_enlarge">بزرگ کردن عکس</string>
+    <string name="hudhud_card_khata">باز کردن حساب</string>
+    <string name="hudhud_card_newest">جدیدترین اول. برای دیدن بزرگ، روی عکس بزنید</string>
+    <string name="hudhud_card_newest_pc">جدیدترین اول. برای دیدن بزرگ، روی عکس کلیک کنید</string>
+    <string name="hudhud_card_hidden">پنهان است، چون مانده در خانه پنهان است</string>
+    <string name="hudhud_card_close">بستن این پاسخ</string>
 </resources>

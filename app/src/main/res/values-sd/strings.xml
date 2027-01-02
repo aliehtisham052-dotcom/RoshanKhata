@@ -6187,4 +6187,15 @@
     <string name="hudhud_less_help">هُدهُد رڳو خالي فهرست ۽ مدد تي اچي ٿو، يا ڪا قطار ڏيکارڻ لاءِ. سلام، ياد ڏياريندڙ ڳالهين ۽ شاباس تي نٿو اچي. رڳو هن فون تي.</string>
     <string name="hudhud_guest_cheque">اڄ هڪ چيڪ ڏسي وٺو.</string>
     <string name="hudhud_guest_expiry">ڪجهه مال جي ختم ٿيڻ جي تاريخ ڏسي وٺو.</string>
+    <!-- Hudhud's card: the rows to choose from and the pictures (2 Jan 2027). -->
+    <string name="hudhud_card_pick">توهان انهن مان ڇا پڇي رهيا آهيو؟</string>
+    <string name="hudhud_card_pick_hint">هڪ تي ٽيپ ڪريو، جواب هتي ئي کلي ويندو</string>
+    <string name="hudhud_card_pick_hint_pc">هڪ تي ڪلڪ ڪريو، جواب هتي ئي کلي ويندو</string>
+    <string name="hudhud_card_none">انهن مان ڪو به نه</string>
+    <string name="hudhud_card_enlarge">تصوير وڏي ڪريو</string>
+    <string name="hudhud_card_khata">کاتو کوليو</string>
+    <string name="hudhud_card_newest">نيون پهرين. ٽيپ ڪريو ته وڏي کلندي</string>
+    <string name="hudhud_card_newest_pc">نيون پهرين. ڪلڪ ڪريو ته وڏي کلندي</string>
+    <string name="hudhud_card_hidden">لڪل آهي، ڇو ته مکيه صفحي تي بيلنس لڪل آهي</string>
+    <string name="hudhud_card_close">هي جواب بند ڪريو</string>
 </resources>
