@@ -36,6 +36,13 @@ data class AnswerCard(
     val options: List<Hudhud.Ask> = emptyList(),
     /** The words of the chips in [options] when the usual chip words would not say them (a span each chip says). */
     val optionLabels: Map<Hudhud.Ask, String> = emptyMap(),
+    /**
+     * [options] drawn as rows to tap inside the card, the pointing wing beside them, with "none of these" last (the owner's picture,
+     * 2 Jan 2027): a tap opens that answer in its own row, the others stay below. False: the small chips under the card, as before.
+     */
+    val optionCard: Boolean = false,
+    /** Pictures the book keeps ([BookRecords.pictures]), shown in the card, the newest first; a tap shows one large. */
+    val pictures: List<BookRecords.Picture> = emptyList(),
     /** The button opens Hudhud's voice settings (what he calls the owner). */
     val voiceSettings: Boolean = false,
     /** "Open" shows the automations' own window, where the owner turns them on or off. */
