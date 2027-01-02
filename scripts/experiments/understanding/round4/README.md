@@ -30,3 +30,9 @@ Two equal trainings of 900 steps from round 4; the second with 40% talk built on
 
 ## Last training (r8.py, 32,417 rows, 3,600 steps from gap.pt): stopped at the quarter look, 2 Jan 2027
 Rule fixed before: singles >= 240/300 and turns >= 150/200 on exam 4. Got 236 and 142 (before: 224 and 134), all 358 -> 378, pages taught for the first time 11 -> 22 of 32, probe 285 -> 281, side wrong 42 -> 43. Under the bar, so stopped; checkpoint at step 800 kept. Exam 5 (600, sealed, hashed) not touched. Its second reader agreed on all 600, which is unusually high; both are the same kind of model, so it is weak proof.
+
+### Resumed on his word and finished, 2 Jan 2027
+- Sealed exam 5 (400 singles, 200 turns), first look: singles 350/400 = 87.5% (before this training 333), within three 390 = 97.5% (377), money side wrong 6, turns 145/200 = 72.5% (129). Marks set before: 88 / 95 / 90. Only the second was passed.
+- Without training: nearest taught sentences +10..16 of 1,160 on dev, average of three saves +7, spelling normaliser +1..2. Chosen on dev: average + examples; exam 5 then 352/400 = 88.0%, within three 389. All four gained are pages and talk, so only page examples (about 6,600) need to go along, not all 29,635.
+- Straight answers on exam 5: model alone, sure >= .8 and a clear page: 216 of 400, 3 wrong, 0 money side; with examples, sure >= .9: 300 of 400, 10 wrong, 2 money side. Cuts read from exam 5 itself, so still to be confirmed.
+- Exam 4 377 at two thirds, 373 at the end: this size of model has levelled off.

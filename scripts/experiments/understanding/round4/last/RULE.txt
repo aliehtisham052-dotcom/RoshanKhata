@@ -1,1 +1,3 @@
 RULE for the last training, fixed 2 Jan before the run: quarter look on exam 4: go on when singles >= 240/300 and turns >= 150/200; if below, stop and report. Final pass marks on exam 5: singles first 88%, within three 95%, turns 90% goal; sure>=0.8 answers wrong < 2%, money side 0.
+which model is kept: the higher total of exam 4 (500) + probe (360) + exam 3 (500), fin.q.pt or fin.pt; exam 5 then reported for that one
+chosen on the dev sets before exam 5: average of three saves (soup.pt) + examples, weights .4 and 2.0; singles only
