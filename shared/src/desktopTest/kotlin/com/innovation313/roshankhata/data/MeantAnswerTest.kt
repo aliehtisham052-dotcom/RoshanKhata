@@ -124,10 +124,26 @@ class MeantAnswerTest : AnswerFigureBase() {
         assertEquals(listOf("Rashid"), told(dao, "payment who none in yes").rows.map { it.name })
         assertEquals(listOf("Kisan Depot"), told(dao, "payment who none out yes", MeantSlots(from = now - 2 * day)).rows.map { it.name })
         // Goods on credit from a supplier are never told as money he paid.
-        assertEquals(env().getString(W.meant_none), told(dao, "payment amount none in no", MeantSlots(listOf(x.madina))).lines.single())
+        assertEquals(env().getString(W.meant_none), told(dao, "payment amount none in no", MeantSlots(listOf(x.madina))).lines.first())
         assertEquals("Aslam", told(dao, "promise who none in no").rows.first { it.name == "Aslam" }.name)
         assertEquals(listOf("Madina Traders"), told(dao, "promise who none out yes").rows.map { it.name })
         assertEquals(listOf("Rashid"), told(dao, "instalment who none in yes").rows.map { it.name })
+    }
+
+    /** Read the wrong way round or not, the other way stands under it with its own name and figure (BC-3965). */
+    @Test
+    fun aSumOfOneWayShowsTheOtherWayUnderIt() = blocking {
+        val dao = book("ways")
+        val x = seed(dao)
+        for ((q, s, other) in listOf(
+            Triple("balance amount none in no", MeantSlots(), 10_000.0), Triple("balance amount none out no", MeantSlots(), 10_000.0),
+            Triple("payment amount none out no", MeantSlots(listOf(x.aslam)), 2_000.0), Triple("payment amount none in no", MeantSlots(listOf(x.madina)), 3_000.0))) {
+            val card = told(dao, q, s)
+            val turned = told(dao, if (" in " in q) q.replace(" in ", " out ") else q.replace(" out ", " in "), s)
+            assertTrue("$q: ${card.text()}", card.lines.any { AnswerBook.money(other) in it && turned.label.orEmpty().substringBefore("?") in it })
+        }
+        // One man's account says its side itself, and a list is no sum.
+        assertFalse(told(dao, "balance amount none in no", MeantSlots(listOf(x.aslam))).lines.any { "9,000" in it })
     }
 
     @Test

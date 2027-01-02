@@ -37,8 +37,31 @@ object MeantAnswer {
         }
         val route = MeantRoute.of(ask.meaning, s, c.now()) { id -> parties.firstOrNull { it.id == id }?.isCustomer }
         val card = lay(c, dao, ask, route, parties, label)
-        return card.copy(ask = ask)
+        val other = otherWay(c, dao, ask, parties)
+        // A card with money on it is a card of money, whatever its own figure was: a hidden balance hides the line too.
+        return card.copy(ask = ask, lines = card.lines + listOfNotNull(other), money = card.money || other != null)
     }
+
+    /**
+     * The same money going the other way, named and with its own figure, under a sum of one way: a sentence read the wrong way round then shows both,
+     * each with its name, and is never a wrong figure with nothing beside it (the owner, 3 Jan 2027). One man's account says its own side already.
+     */
+    private suspend fun otherWay(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Meant, parties: List<PartyWithBalance>): String? {
+        val m = MeantRoute.settled(ask.meaning, ask.slots)
+        if (m.door != "book" || m.about !in TWO_WAYS || m.want != "amount" || m.pick != "none" || m.not || m.side != "in" && m.side != "out") return null
+        if (m.about == "balance" && ask.slots.people.isNotEmpty() || ask.slots.by != null) return null
+        val turned = ask.copy(meaning = ask.meaning.copy(side = if (m.side == "in") "out" else "in"))
+        val label = MeantWords.line(c, turned, names(c, dao, turned, parties)) ?: return null
+        val route = MeantRoute.of(turned.meaning, turned.slots, c.now()) { id -> parties.firstOrNull { it.id == id }?.isCustomer }
+        if (route !is Route.Same && route !is Route.Book) return null
+        val card = lay(c, dao, turned, route, parties, label).takeIf { it.money } ?: return null
+        val figure = card.figure?.takeIf { it != AnswerBook.money(0.0) } ?: return null
+        // That card's own heading, so both ways are named alike.
+        val said = card.label ?: label
+        return said + (if (said.any { it == '?' || it == '\u061F' }) " " else ": ") + Format.isolate(figure)
+    }
+
+    private val TWO_WAYS = setOf("balance", "payment", "cheque")
 
     /** The companies, villages and kinds of goods the book holds: read once when the assistant opens. */
     suspend fun places(dao: KhataDao): MeantPlaces {

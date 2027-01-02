@@ -311,6 +311,25 @@ class HudhudMeantReadTest {
     }
 
     @Test
+    fun whichWayMoneyRunsIsNotTheModelsWordAloneBelowNinetyFive() {
+        fun sides(a: Hudhud.Ask) = rowsOf(a).filterIsInstance<Hudhud.Ask.Meant>().take(2).map { it.meaning.side }
+        for (about in listOf("balance", "payment", "cheque", "promise")) for ((side, other) in listOf("in" to "out", "out" to "in")) {
+            val m = book(about, "who", side = side)
+            fresh(); assertEquals(listOf(side, other), sides(read("qwerty zxcv", says(m to 0.94))))
+            fresh(); assertEquals(Hudhud.Ask.Meant(m), read("qwerty zxcv", says(m to 0.96)))
+            // Less sure still: both ways stand first among the rows.
+            fresh(); assertEquals(listOf(side, other), sides(read("qwerty zxcv", says(m to 0.6, page to 0.3))))
+        }
+        // The rules read the same way: two witnesses, and the usual share is enough.
+        val who = book("balance", "which", side = "in")
+        assertFalse(MeantRead.alone(Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET), Hudhud.Ask.Meant(who)))
+        assertTrue(MeantRead.alone(Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES), Hudhud.Ask.Meant(book("cheque", "who", side = "in"))))
+        // One man's account says its own side; goods sold or bought run one way only.
+        assertFalse(MeantRead.alone(Hudhud.Ask.Unknown, Hudhud.Ask.Meant(book("balance", side = "in"), MeantSlots(people = listOf(1)))))
+        assertFalse(MeantRead.alone(Hudhud.Ask.Unknown, Hudhud.Ask.Meant(sale)))
+    }
+
+    @Test
     fun aVillageIsNobodysName() {
         val s = "Kot Ali walon ka balance"
         val a = read(s, says(book("balance", side = "in") to 0.95))

@@ -13,7 +13,8 @@ import com.innovation313.roshankhata.data.MeantChoice.Choice
  *
  * THE MODEL DECIDES every other sentence: sure ([MeantChoice.SURE]) is answered, unsure is two or three rows to tap. Where the rules read the
  * sentence firmly and both mean the same, their tested card answers. Where they differ the model needs [OVER_RULES], else both are offered.
- * Where they differ on the side of the money nothing is answered, whatever the share: both are offered.
+ * Where they differ on the side of the money nothing is answered, whatever the share: both are offered. Where the rules read no side at all, the
+ * model's word alone needs [SIDE_ALONE] ([alone]); below it both ways stand first on the card.
  *
  * Nothing here writes. An entry the rules did not draft opens the form, which shows its way, only from [OVER_RULES] up and with one man, a side and
  * an amount ([entry]).
@@ -22,6 +23,8 @@ object MeantRead {
 
     /** The share with which the model is believed against a firm reading of the rules. */
     const val OVER_RULES = 0.90f
+    /** The share from which the model's word alone says which way money runs (BC-3965). */
+    const val SIDE_ALONE = 0.95f
 
     /** The words of one sentence, as both platforms hand them in. */
     class Said(val candidates: List<String>, val topics: List<Hudhud.Topic>, val language: String?, val talk: HudhudDialogue.State, val aliases: List<Alias>, val now: Long)
@@ -180,6 +183,23 @@ object MeantRead {
         return a.first == b.first && a.second != b.second
     }
 
+    private val TWO_WAYS = setOf("balance", "payment", "cheque", "promise")
+
+    /**
+     * Whether only the model says which way [new]'s money runs: the rules ([old]) read no side of that money, or none that agrees. One man's balance is no
+     * such doubt: his card shows the side his account stands on, whichever was asked.
+     */
+    internal fun alone(old: Hudhud.Ask, new: Hudhud.Ask.Meant): Boolean {
+        val m = new.meaning
+        if (m.door != "book" || m.about !in TWO_WAYS || m.side != "in" && m.side != "out") return false
+        if (m.about == "balance" && new.slots.people.isNotEmpty()) return false
+        val read = asMeant((old as? Hudhud.Ask.Guessed)?.ask ?: old)?.meaning
+        return read == null || way(read) != way(m)
+    }
+
+    /** The same question of the other way. */
+    internal fun turned(a: Hudhud.Ask.Meant): Hudhud.Ask.Meant = a.copy(meaning = a.meaning.copy(side = if (a.meaning.side == "in") "out" else "in"))
+
     // --------------------------------------------------------------------------------------------------------- an entry
 
     /**
@@ -308,6 +328,7 @@ class MeantSession {
                 val side = rowsNow.drop(1).any { MeantChoice.sideOnly(it.meaning, rowsNow[0].meaning) }
                 val both = rowsNow.firstOrNull { MeantRead.same(old.ask, it, said.now, book.customer) }
                 if (firm && !side && known == null && both != null) { talk(both); old.ask }
+                else if (MeantRead.alone(old.ask, rowsNow[0])) offer(listOfNotNull(rowsNow[0], MeantRead.turned(rowsNow[0]), old.ask.takeIf { firm && both == null }) + rowsNow.drop(1))
                 else if (firm && both == null) offer(listOf(rowsNow[0], old.ask) + rowsNow.drop(1))
                 else offer(rowsNow)
             }
@@ -375,8 +396,9 @@ class MeantSession {
             if (MeantRead.opposed(old, new.meaning)) return offer(listOf(new, old))
             if (MeantRead.same(old, new, now, book.customer)) { talk(new); return old }
             if (MeantRead.narrower(old, new)) { leave(heard); return old }
-            if (p < MeantRead.OVER_RULES) return offer(listOf(new, old))
         }
+        if (p < MeantRead.SIDE_ALONE && MeantRead.alone(old, new)) return offer(listOfNotNull(new, MeantRead.turned(new), old.takeIf { firm }))
+        if (firm && p < MeantRead.OVER_RULES) return offer(listOf(new, old))
         talk(new)
         return new
     }
