@@ -158,7 +158,7 @@ ORIGINS = [
     ("*/src/*/assets/hudhud/meaning.bin", "model", "ur-Latn, ur, hi, en, sd, bn, fa, ar, id", "yes", "RS-02",
      "The understanding model (2 Jan 2027): the published e5-small model, trained further and made small by scripts/experiments/understanding "
      "on sentences written by AI sessions of this project (its README, ROUND3.md and round4); the sealed exams are in no training. The base "
-     "model's own licence is not written in this repository: unknown here. Read by MeaningModel.kt."),
+     "model is multilingual-e5-small, MIT (RS-45). Read by MeaningModel.kt."),
     ("shared/hudhud/mind/CREDITS.md", "catalog", "en", "n/a", "RS-02", "Names the open sets kind.bin was taught with, and their licences."),
     ("shared/hudhud/mind/*.txt", "train", "the file's name; other.txt sd, bn, fa, ar, id", "yes", "RS-02",
      "Patterns that teach kind.bin what kind of thing is said (wp32 on 23 Dec 2026, t3 on 24 Dec 2026), written by an AI engine session; "
