@@ -6534,7 +6534,7 @@
     <string name="meant_give_old">لمن أقدم دين عليك؟</string>
     <string name="meant_give_old_of">منذ متى عليك دين لـ %1$s؟</string>
     <string name="meant_give_new">لمن أحدث دين عليك؟</string>
-    <string name="meant_in_all">كم دفع الزبائن؟</string>
+    <string name="meant_in_all">كم دفع العملاء؟</string>
     <string name="meant_in_of">كم دفع لك %1$s؟</string>
     <string name="meant_in_who">من دفع لك؟</string>
     <string name="meant_in_not">من عليه دين ولم يدفع؟</string>
@@ -6553,7 +6553,7 @@
     <string name="meant_sale_who_item">من اشترى %1$s؟</string>
     <string name="meant_sale_what">ماذا بيع؟</string>
     <string name="meant_sale_not_what">ماذا لم يُبع؟</string>
-    <string name="meant_sale_not_who">أي الزبائن لم يشتروا؟</string>
+    <string name="meant_sale_not_who">أي العملاء لم يشتروا؟</string>
     <string name="meant_sale_last_of">متى اشترى %1$s آخر مرة؟</string>
     <string name="meant_sale_list">قائمة المبيعات</string>
     <string name="meant_buy_all">كم اشتريت من الموردين؟</string>
@@ -6574,7 +6574,7 @@
     <string name="meant_cheque_out">الشيكات الصادرة</string>
     <string name="meant_cheque_in_wait">شيكات مستلمة لم تُصرف بعد</string>
     <string name="meant_cheque_out_wait">شيكات صادرة لم تُصرف بعد</string>
-    <string name="meant_part">أقساط الزبائن</string>
+    <string name="meant_part">أقساط العملاء</string>
     <string name="meant_part_missed">من تأخر قسطه؟</string>
     <string name="meant_part_out">الأقساط التي تدفعها</string>
     <string name="meant_word_in">من وعد بالدفع ومتى؟</string>
@@ -6600,13 +6600,13 @@
     <string name="meant_cost_of">ما سعر شراء %1$s؟</string>
     <string name="meant_price_missing">أي بضاعة لا سعر لها؟</string>
     <string name="meant_price_cheapest">أي مورد هو الأرخص؟</string>
-    <string name="meant_price_own">أي زبون له سعر خاص؟</string>
+    <string name="meant_price_own">أي عميل له سعر خاص؟</string>
     <string name="meant_cash">كم في الدرج من نقد؟</string>
     <string name="meant_cash_count">جرد الدرج</string>
     <string name="meant_cash_skipped">في أي يوم لم يُعد الدرج؟</string>
     <string name="meant_profit">كم كان الربح؟</string>
     <string name="meant_profit_what">أي بضاعة حققت ربحا؟</string>
-    <string name="meant_profit_who">أي الزبائن حققوا ربحا؟</string>
+    <string name="meant_profit_who">أي العملاء حققوا ربحا؟</string>
     <string name="meant_profit_days">في أي أيام كان الربح؟</string>
     <string name="meant_profit_nothing">أين لم يكن هناك ربح؟</string>
     <string name="meant_scheme">عروض الشركات</string>
@@ -6615,10 +6615,10 @@
     <string name="meant_staff_away">من غاب عن العمل؟</string>
     <string name="meant_staff_days">كم يوما غاب كل موظف؟</string>
     <string name="meant_staff_list">موظفوك</string>
-    <string name="meant_people">زبائنك</string>
+    <string name="meant_people">عملاؤك</string>
     <string name="meant_people_of">تفاصيل %1$s</string>
-    <string name="meant_people_phone">أي الزبائن بلا رقم هاتف؟</string>
-    <string name="meant_people_village">كم زبونا في كل قرية؟</string>
+    <string name="meant_people_phone">أي العملاء بلا رقم هاتف؟</string>
+    <string name="meant_people_village">كم عميلا في كل قرية؟</string>
     <string name="meant_do_out">تسجيل ما أُعطي</string>
     <string name="meant_do_in">تسجيل ما استُلم</string>
     <string name="meant_do_any">تسجيل شيء جديد</string>
@@ -6632,7 +6632,7 @@
     <string name="meant_buyer_prices">السعر لكل نوع من المشترين</string>
     <string name="meant_commission">عمولة الموظفين</string>
     <string name="meant_statement">كشف الحساب</string>
-    <string name="meant_qr">رمز QR للزبون</string>
+    <string name="meant_qr">رمز QR للعميل</string>
     <string name="meant_talk">مجرد حديث</string>
     <string name="meant_outside">أمر خارج الدكان</string>
     <string name="meant_p_most">الأكثر</string>
