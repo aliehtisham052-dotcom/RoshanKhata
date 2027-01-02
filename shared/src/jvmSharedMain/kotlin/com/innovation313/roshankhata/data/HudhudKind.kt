@@ -368,6 +368,7 @@ object HudhudKind {
                 // The kind asked back: its options are offers only a tap opens (a new turn), never an answer.
                 Hudhud.Unsure.KIND -> out += Cap.CLARIFY
                 // The side, the man (BC-930) or the sum (BC-931) asked: a question, and what each tap would then need.
+                Hudhud.Unsure.MEANT, Hudhud.Unsure.MEANT_NEXT -> out += Cap.CLARIFY
                 Hudhud.Unsure.SIDE, Hudhud.Unsure.PERSON, Hudhud.Unsure.AMOUNT -> { out += Cap.CLARIFY; a.options.forEach { needsInto(it, out) } }
                 null -> a.options.forEach { needsInto(it, out) }
             }

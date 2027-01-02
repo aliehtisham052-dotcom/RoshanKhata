@@ -342,7 +342,7 @@ object AnswerBook {
             // mean" answers its first meaning the same way and offers the others as chips.
             is Hudhud.Ask.Guessed -> guessed(context, dao, ask.ask, parties, emptyList(), correctable = true)
             // Asked first, never answered (D15): what the sentence left uncertain — which way the money runs.
-            is Hudhud.Ask.DidYouMean -> if (ask.unsure != null) unsure(context, ask, parties)
+            is Hudhud.Ask.DidYouMean -> if (ask.unsure != null) unsure(context, dao, ask, parties)
             else ask.options.firstOrNull()?.let { guessed(context, dao, it, parties, ask.options.drop(1)) } ?: unknown(context)
         }
 
@@ -573,10 +573,11 @@ object AnswerBook {
      * words ("Mujhe lene hain" / "Mujhe dene hain"), and a tap asks that side's figure through its own gate. Built as [spanLimit]'s card
      * and [pick]'s question: a question only the owner or a manager may see is offered to nobody else, and says so.
      */
-    private fun unsure(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
+    private suspend fun unsure(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
         if (ask.unsure == Hudhud.Unsure.KIND) return askKind(context, ask)
         if (ask.unsure == Hudhud.Unsure.PERSON) return whichMan(context, ask, parties)
         if (ask.unsure == Hudhud.Unsure.AMOUNT) return oneOrMore(context, ask)
+        if (HudhudDialogue.meant(ask)) return MeantAnswer.choice(context, dao, ask, parties)
         // A side asked of one entry, or of the entries one figure splits into (BC-931: "Rafiq 500,600" answered "two sums").
         if (ask.options.isNotEmpty() && ask.options.all { it is Hudhud.Ask.Entry || it is Hudhud.Ask.Entries }) return entrySide(context, ask, parties)
         val question = context.getString(W.hudhud_ask_side)

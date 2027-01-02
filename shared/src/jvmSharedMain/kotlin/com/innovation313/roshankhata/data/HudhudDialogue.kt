@@ -194,15 +194,23 @@ object HudhudDialogue {
          * sentence read on its own — a turn of the talk (yes, no, "the other one", a name given to "whose?") is answered without them.
          */
         aliases: List<Alias> = emptyList()
-    ): Pair<String, Hudhud.Ask> {
-        val first = candidates.firstOrNull() ?: return "" to Hudhud.Ask.Unknown
+    ): Pair<String, Hudhud.Ask> = heard(candidates, names, topics, language, goods, staff, s, aliases).let { it.said to it.ask }
+
+    /** [read], and whether the sentence was a turn of the talk itself ([turn]: yes, the second one, "no, the other Ali") and no question of its own. */
+    internal class Heard(val said: String, val ask: Hudhud.Ask, val turn: Boolean)
+
+    internal fun heard(
+        candidates: List<String>, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
+        goods: List<Hudhud.Name>, staff: List<Hudhud.Name>, s: State, aliases: List<Alias> = emptyList()
+    ): Heard {
+        val first = candidates.firstOrNull() ?: return Heard("", Hudhud.Ask.Unknown, false)
         // The turns of the talk see the book as the sentence does: a contact called "Munafa" is not the man of "aur munafa?" (BC-2683).
-        turn(first, Hudhud.saidBook(names, first, goods), topics, language, Hudhud.saidBook(goods, first, people = names), staff, s)?.let { return first to it }
+        turn(first, Hudhud.saidBook(names, first, goods), topics, language, Hudhud.saidBook(goods, first, people = names), staff, s)?.let { return Heard(first, it, true) }
         val before = before(first, s)
         val (said, ask) = Hudhud.understand(candidates, names, topics, language, goods, before, staff, aliases)
         val pointed = pointedBack(said, ask, names, topics, language, goods, staff, s) ?: ask
         // The talk's own parts (BC-3000): the man, the product, the days or the list a sentence with no subject of its own means.
-        return said to (HudhudTalk.settle(said, pointed, s, names, topics, language, goods, staff) ?: pointed)
+        return Heard(said, HudhudTalk.settle(said, pointed, s, names, topics, language, goods, staff) ?: pointed, false)
     }
 
     /**
@@ -261,7 +269,7 @@ object HudhudDialogue {
     }
 
     /** Whether a reading opens a form to save, anywhere in it (an entry, a choice of entries). */
-    private fun writes(a: Hudhud.Ask): Boolean = when (a) {
+    internal fun writes(a: Hudhud.Ask): Boolean = when (a) {
         is Hudhud.Ask.Entry, is Hudhud.Ask.Entries -> true
         is Hudhud.Ask.Guessed -> writes(a.ask)
         is Hudhud.Ask.Now -> writes(a.ask)
@@ -495,7 +503,7 @@ object HudhudDialogue {
      */
     private fun yes(p: Hudhud.Ask): Hudhud.Ask = when {
         p is Hudhud.Ask.Guessed && safe(p.ask) -> p.ask
-        p is Hudhud.Ask.DidYouMean && p.unsure == null && p.options.size == 1 && safe(p.options.first()) -> p.options.first()
+        p is Hudhud.Ask.DidYouMean && (p.unsure == null || meant(p)) && p.options.size == 1 && safe(p.options.first()) -> p.options.first()
         p is Hudhud.Ask.DidYouMean && p.unsure == null && p.options.firstOrNull()?.let(::safe) == true -> p.options.first()
         else -> p
     }
@@ -505,6 +513,9 @@ object HudhudDialogue {
         if (p is Hudhud.Ask.DidYouMean && p.unsure == null && p.options.size > 1 && p.options.drop(1).all(::safe))
             Hudhud.Ask.DidYouMean(p.options.drop(1)) else CANCELLED
 
+    /** The model's rows ([MeantRead]): which of these was asked. */
+    internal fun meant(a: Hudhud.Ask?): Boolean = a is Hudhud.Ask.DidYouMean && (a.unsure == Hudhud.Unsure.MEANT || a.unsure == Hudhud.Unsure.MEANT_NEXT)
+
     /** A reading "haan" may take: one that only reads. Never an entry form, a name to keep, the look, his voice (D7). */
     internal fun safe(a: Hudhud.Ask): Boolean = when (a) {
         is Hudhud.Ask.Entry, is Hudhud.Ask.Entries, is Hudhud.Ask.CallMe, is Hudhud.Ask.Look, is Hudhud.Ask.LookDone,
@@ -512,6 +523,7 @@ object HudhudDialogue {
         is Hudhud.Ask.Guessed -> safe(a.ask)
         is Hudhud.Ask.Now -> safe(a.ask)
         is Hudhud.Ask.DidYouMean -> false
+        is Hudhud.Ask.Meant -> a.meaning.door != "do"
         else -> true
     }
 
@@ -757,6 +769,7 @@ object HudhudDialogue {
         is Hudhud.Ask.Entry -> a.copy(ids = ids)
         is Hudhud.Ask.OnDays -> a.copy(ids = ids)
         is Hudhud.Ask.Took -> a.copy(ids = ids)
+        is Hudhud.Ask.Meant -> a.copy(slots = a.slots.copy(people = ids, oneOf = ids.size > 1))
         is Hudhud.Ask.Guessed -> withPeople(a.ask, ids)
         is Hudhud.Ask.Now -> Hudhud.Ask.Now(withPeople(a.ask, ids))
         else -> Hudhud.Ask.Parties(ids)
@@ -765,6 +778,7 @@ object HudhudDialogue {
     private fun withGoods(a: Hudhud.Ask, ids: List<Long>): Hudhud.Ask = when (a) {
         is Hudhud.Ask.Goods -> a.copy(ids = ids)
         is Hudhud.Ask.Took -> a.copy(goods = ids)
+        is Hudhud.Ask.Meant -> a.copy(slots = a.slots.copy(goods = ids))
         is Hudhud.Ask.Guessed -> withGoods(a.ask, ids)
         is Hudhud.Ask.Now -> Hudhud.Ask.Now(withGoods(a.ask, ids))
         else -> Hudhud.Ask.Goods(ids, Hudhud.GoodsFacet.OVERVIEW)
@@ -776,6 +790,9 @@ object HudhudDialogue {
         if (rest.size != 1) return null
         return ORDINALS.entries.firstOrNull { (_, ws) -> rest[0] in ws }?.key
     }
+
+    /** The place said alone ("the second one"), from 1, in any of the languages; null: not such a sentence. */
+    internal fun placeSaid(heard: String): Int? = ordinal(words(heard).filter { it !in FILLERS })
 
     private fun words(s: String): List<String> = VoiceQuestion.normalise(s).split(' ').filter { it.isNotEmpty() }
 

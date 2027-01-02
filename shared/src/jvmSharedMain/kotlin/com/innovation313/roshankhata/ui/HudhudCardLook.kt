@@ -19,6 +19,7 @@ object HudhudCardLook {
     fun glyph(ask: Hudhud.Ask): Glyph = when (ask) {
         is Hudhud.Ask.Guessed -> glyph(ask.ask)
         is Hudhud.Ask.Now -> glyph(ask.ask)
+        is Hudhud.Ask.Meant -> glyph(ask.meaning)
         is Hudhud.Ask.Parties, is Hudhud.Ask.Figure, is Hudhud.Ask.Qarz, is Hudhud.Ask.Limit -> Glyph.GET
         is Hudhud.Ask.Person -> when (ask.facet) {
             Hudhud.Facet.LAST_PAYMENT, Hudhud.Facet.LAST_ENTRY, Hudhud.Facet.SINCE, Hudhud.Facet.PROMISE, Hudhud.Facet.ENTRIES -> Glyph.TIME
@@ -65,10 +66,10 @@ object HudhudCardLook {
     fun title(p: BookRecords.Picture, say: (String) -> String): String =
         p.who?.takeIf { p.kind == BookRecords.PictureOf.PERSON && it.isNotBlank() }?.let(Format::isolate) ?: say(kindWord(p.kind))
 
-    /** A row's second line: its day, and whose it is where the card's pictures are of more than one person. Null: nothing to say. */
+    /** A row's second line: the entry's own number where it has one, its day, and whose it is where the card's pictures are of more than one person. Null: nothing to say. */
     fun sub(p: BookRecords.Picture, all: List<BookRecords.Picture>): String? {
         val whose = p.who?.takeIf { p.kind != BookRecords.PictureOf.PERSON && it.isNotBlank() && all.mapNotNull { a -> a.who }.distinct().size > 1 }
-        return listOfNotNull(p.at?.let(Format::dateOnly), whose?.let(Format::isolate)).takeIf { it.isNotEmpty() }?.dotted()
+        return listOfNotNull(p.number?.trim()?.takeIf { it.isNotEmpty() }?.let(Format::ltr), p.at?.let(Format::dateOnly), whose?.let(Format::isolate)).takeIf { it.isNotEmpty() }?.dotted()
     }
 
     /** The one dialog title of a picture shown large. */

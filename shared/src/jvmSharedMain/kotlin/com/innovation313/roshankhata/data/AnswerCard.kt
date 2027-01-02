@@ -43,6 +43,8 @@ data class AnswerCard(
     val optionCard: Boolean = false,
     /** Pictures the book keeps ([BookRecords.pictures]), shown in the card, the newest first; a tap shows one large. */
     val pictures: List<BookRecords.Picture> = emptyList(),
+    /** [figure] is a balance: to come to the shop (true) or to go from it (false), for its colour beside a picture; null: no side. */
+    val owed: Boolean? = null,
     /** The button opens Hudhud's voice settings (what he calls the owner). */
     val voiceSettings: Boolean = false,
     /** "Open" shows the automations' own window, where the owner turns them on or off. */

@@ -980,15 +980,18 @@ object HudhudAliasRead {
      * What to answer: [heard] and [ask]. [taken]: the alias that named the man (the screen shows "'X' taken as NAME" and marks it
      * used). [first]: the alias whose man was put first in a which-man question (marked used; the question is still asked).
      */
-    class Result(val heard: String, val ask: Hudhud.Ask, val taken: Alias? = null, val first: Alias? = null)
+    class Result(val heard: String, val ask: Hudhud.Ask, val taken: Alias? = null, val first: Alias? = null,
+        /** A turn of the talk itself ([HudhudDialogue.heard]), no question of its own. */
+        val turn: Boolean = false)
 
     /** [HudhudDialogue.read] of [candidates] in the talk [s], with [aliases] ([AliasStore.usable]) by the rule above. */
     fun read(
         candidates: List<String>, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
         goods: List<Hudhud.Name>, staff: List<Hudhud.Name>, s: HudhudDialogue.State, aliases: List<Alias>
     ): Result {
-        val plain = HudhudDialogue.read(candidates, names, topics, language, goods, staff, s)
-        val kept = Result(plain.first, plain.second)
+        val said = HudhudDialogue.heard(candidates, names, topics, language, goods, staff, s)
+        val plain = said.said to said.ask
+        val kept = Result(said.said, said.ask, turn = said.turn)
         // The cheap look first: a sentence that says no alias pays for no second reading.
         if (aliases.isEmpty() || candidates.none { HudhudAlias.said(it, aliases) }) return kept
         val with = HudhudDialogue.read(candidates, names, topics, language, goods, staff, s, aliases)

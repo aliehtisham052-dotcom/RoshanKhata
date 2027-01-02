@@ -1681,6 +1681,18 @@ object VoiceQuestion {
     }
     private val THIS_ONE by lazy { listOf("is", "iss", "isi", "this", "اس", "اسی", "इस", "इसी", "এই", "هن", "این", "هذا", "ini").map { normalise(it) }.toSet() }
 
+    /**
+     * "The last ten days", "pichle 2 hafte" (2 Jan 2027, [MeantSaid]): how many days and how many months back to now; null for any other count
+     * ("10 days ago", "the first 6 months", a span ahead, two counts).
+     */
+    internal fun lastCount(heard: String): Pair<Int, Int>? {
+        val c = countedSpans(heard).singleOrNull() ?: return null
+        val t = normalise(heard)
+        if (c.ago || c.first || c.n.isNaN() || c.n < 1 || c.n > 400 || c.n % 1.0 != 0.0 || saysAny(t, NEXT) || !saysAny(t, LAST)) return null
+        val n = c.n.toInt()
+        return when (c.unit) { SpanUnit.DAY -> n to 0; SpanUnit.WEEK -> 7 * n to 0; SpanUnit.MONTH -> 0 to n; SpanUnit.YEAR -> 0 to 12 * n }
+    }
+
     private enum class SpanUnit { DAY, WEEK, MONTH, YEAR }
 
     /** [n] of a [unit]: "pichle 6 mahine" is 6 of MONTH. NaN is a figure written in several words ("twenty six"). */
@@ -3191,6 +3203,20 @@ object VoiceQuestion {
             starts(after, OVER_AFTER) || ends(before, OVER_BEFORE) -> Threshold(amount, above = true)
             starts(after, UNDER_AFTER) || ends(before, UNDER_BEFORE) -> Threshold(amount, above = false)
             else -> null
+        }
+    }
+
+    /** The one figure of money said in a question ("the 5,000 payment"), with its scale; null when there is none or more than one. */
+    internal fun oneFigure(text: String): Double? {
+        val raw = Digits.toLatin(text).lowercase(Locale.ROOT)
+        val m = THRESHOLD_FIGURE.findAll(raw).toList().singleOrNull() ?: return null
+        val base = m.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
+        // "5000 ki payment": the k of "ki" is no thousand.
+        val scale = m.groupValues[2].takeIf { raw.getOrNull(m.range.last + 1)?.isLetter() != true }.orEmpty()
+        return base * when (normalise(scale)) {
+            "k", "hazar", "hazaar", "hajar", "thousand", "ہزار", "हजार" -> 1_000.0
+            "lakh", "lac", "lakhs", "لاکھ", "लाख" -> 100_000.0
+            else -> 1.0
         }
     }
 

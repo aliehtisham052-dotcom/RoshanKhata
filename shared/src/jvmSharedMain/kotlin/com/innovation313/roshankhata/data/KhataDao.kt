@@ -7406,18 +7406,18 @@ interface KhataDao {
     /** Every picture a live record keeps, with whose it is and the day it was written for. */
     @Query(
         """
-        SELECT 'PERSON' AS kind, p.id AS id, p.photoPath AS path, p.id AS whoId, p.name AS who, NULL AS at, NULL AS amount
+        SELECT 'PERSON' AS kind, p.id AS id, p.photoPath AS path, p.id AS whoId, p.name AS who, NULL AS at, NULL AS amount, NULL AS number, NULL AS owed
         FROM parties p WHERE p.photoPath IS NOT NULL AND p.isDeleted = 0
         UNION ALL
-        SELECT 'ENTRY', t.id, t.billPhotoPath, t.partyId, p.name, t.timestamp, t.amount
+        SELECT 'ENTRY', t.id, t.billPhotoPath, t.partyId, p.name, t.timestamp, t.amount, t.entryNumber, t.isGiven
         FROM transactions t JOIN parties p ON p.id = t.partyId WHERE t.billPhotoPath IS NOT NULL AND t.isDeleted = 0 AND p.isDeleted = 0
         UNION ALL
-        SELECT 'CHEQUE', c.id, c.photoPath, c.partyId, p.name, c.dueDate, c.amount
+        SELECT 'CHEQUE', c.id, c.photoPath, c.partyId, p.name, c.dueDate, c.amount, NULL, c.isReceived
         FROM cheques c JOIN parties p ON p.id = c.partyId WHERE c.photoPath IS NOT NULL AND c.isDeleted = 0 AND p.isDeleted = 0
         UNION ALL
-        SELECT 'CASH', c.id, c.photoPath, NULL, NULL, c.timestamp, c.amount FROM cashbook c WHERE c.photoPath IS NOT NULL AND c.isDeleted = 0
+        SELECT 'CASH', c.id, c.photoPath, NULL, NULL, c.timestamp, c.amount, NULL, NULL FROM cashbook c WHERE c.photoPath IS NOT NULL AND c.isDeleted = 0
         UNION ALL
-        SELECT 'BILL', b.id, b.photoPath, b.partyId, p.name, b.billDate, b.totalAmount
+        SELECT 'BILL', b.id, b.photoPath, b.partyId, p.name, b.billDate, b.totalAmount, NULL, 0
         FROM supplier_bills b JOIN parties p ON p.id = b.partyId WHERE b.photoPath IS NOT NULL AND b.isDeleted = 0 AND p.isDeleted = 0
         """
     )

@@ -489,8 +489,11 @@ object Hudhud {
      * ([Ask.DidYouMean.men], in order), and nothing is drafted until he taps one.
      * [AMOUNT] — whether a figure written with a thousands comma is one sum or a list ("Rafiq ko 500,600 diye": 500,600 or 500 and 600;
      * BC-931, the owner's decision of 12 Dec): the first option is the one sum, the second the sums apart ([Ask.DidYouMean.figures]).
+     * [MEANT] — which of two or three questions was asked, where the understanding model is not sure or differs from the rules (2 Jan 2027,
+     * [MeantRead]): each a row to tap, nothing answered. [MEANT_NEXT] — the same after a "no", said with a short sorry; with no option
+     * left he asks for other words.
      */
-    enum class Unsure { SIDE, KIND, PERSON, AMOUNT }
+    enum class Unsure { SIDE, KIND, PERSON, AMOUNT, MEANT, MEANT_NEXT }
 
     /** What a day or a month named outright is asked of ([Ask.OnDays]). */
     enum class DatedOf { SALES, PROFIT, COLLECTED, ACTIVITY, PAID, TOOK }
@@ -3566,6 +3569,14 @@ object Hudhud {
 
     /** Said before a man's name: "to", "from" (English) ([namedSets]). */
     private val PERSON_BEFORE: Set<String> by lazy { listOf("to", "from", "gave", "paid").map { norm(it) }.toSet() }
+
+    /**
+     * The names of [list] said in [heard] in whole words, one set of ids for each name said, in its order (2 Jan 2027, [MeantSaid]): two ids in
+     * one set are two of the book ONE name could be. [other]: the goods beside people, the people beside goods.
+     */
+    internal fun saidNames(heard: String, list: List<Name>, other: List<Name>, people: Boolean): List<List<Long>> =
+        if (list.isEmpty()) emptyList()
+        else namedSets(norm(heard), asRead(if (people) saidBook(list, heard, goods = other) else saidBook(list, heard, people = other))).map { it.distinct() }
 
     /** Every man [namedSets] finds, in the order said. */
     private fun namedWhole(clean: String, n: List<Name>): List<Long> = namedSets(clean, n).flatten().distinct()

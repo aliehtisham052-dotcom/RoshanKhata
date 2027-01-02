@@ -98,7 +98,7 @@ object MeantAnswer {
                 val none = parties.filter { it.isCustomer && it.phone.isNullOrBlank() }.sortedBy { it.name }
                 AnswerCard(Mood.CALM, label = label, figure = none.size.toString(), lines = rest(c, none.size), rows = none.take(TOP).map { Row(it.id, it.name, "", null) }, open = ScreenId.KHATA)
             }
-            is Route.Pictures -> pictures(c, dao, ask, route, label)
+            is Route.Pictures -> pictures(c, dao, ask, route, label, parties)
             is Route.Warranty -> {
                 val rows = (BookRecords.warranties(dao, s.people.toSet()) as? BookRecords.Found.Rows)?.rows.orEmpty()
                 val now = c.now()
@@ -386,13 +386,20 @@ object MeantAnswer {
 
     // ------------------------------------------------------------------------------------------------ the records
 
-    private suspend fun pictures(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Meant, r: Route.Pictures, label: String?): AnswerCard {
+    private suspend fun pictures(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Meant, r: Route.Pictures, label: String?, parties: List<PartyWithBalance>): AnswerCard {
         val s = ask.slots
         val span = MeantRoute.spanOf(ask.meaning, s, c.now()) ?: BookEngine.Span.ALL
         val found = (BookRecords.pictures(dao, r.kinds, s.people.toSet(), if (BookRecords.PictureOf.PERSON in r.kinds) BookEngine.Span.ALL else span) as? BookRecords.Found.Rows)
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_owner_only)))
         val rows = found.rows.filter { p -> s.amount == null || p.amount != null && abs(p.amount - s.amount) < 0.5 }
         if (rows.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.meant_no_pictures)), openParty = s.people.singleOrNull())
+        // One man's own picture: his name large, where he lives, and how his account stands. The reports' gate has been passed above.
+        val face = com.innovation313.roshankhata.ui.HudhudCardLook.person(rows)
+        parties.firstOrNull { face != null && it.id == face.whoId }?.let { p ->
+            val place = dao.getParty(p.id)?.village?.trim()?.takeIf { it.isNotEmpty() }?.let(Format::isolate)
+            return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(abs(p.balance)), lines = listOfNotNull(place, AnswerBook.side(c, p.balance)), pictures = rows,
+                owed = if (Money.isZero(p.balance)) null else p.balance > 0, openParty = p.id, money = true, spoken = { w -> w.getString(W.hudhud_on_screen) })
+        }
         return AnswerCard(Mood.CALM, label = label, lines = rest(c, rows.size), pictures = rows.take(TOP), openParty = s.people.singleOrNull(), spoken = { w -> w.getString(W.hudhud_on_screen) })
     }
 
@@ -413,6 +420,34 @@ object MeantAnswer {
         }
         return if (rows.isEmpty()) AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_price_none)), open = ScreenId.PRODUCTS)
             else AnswerCard(Mood.CALM, label = label, rows = rows, open = ScreenId.PRODUCTS, money = true)
+    }
+
+    /**
+     * Two or three questions the sentence could be ([MeantRead]), each a row in its own words and nothing answered. A row that reads like another, or
+     * that the one asking may not open, is left out; one left alone is answered, and with none the first says itself why it is closed. After a
+     * "no" ([Hudhud.Unsure.MEANT_NEXT]) the card says a short sorry, and one row alone is still only offered.
+     */
+    suspend fun choice(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
+        val again = ask.unsure == Hudhud.Unsure.MEANT_NEXT
+        val labels = LinkedHashMap<Hudhud.Ask, String>()
+        for (o in ask.options) {
+            val line = rowWords(c, dao, o, parties) ?: continue
+            if (labels.values.none { MeantWords.same(it, line) } && AnswerBook.allowed(c, o)) labels[o] = line
+        }
+        if (again && labels.isEmpty()) return AnswerCard(Mood.CALM, lines = listOf(c.getString(W.meant_sorry_ask)), spoken = { w -> w.getString(W.meant_sorry_ask) })
+        if (!again && labels.size < 2) return AnswerBook.read(c, dao, labels.keys.firstOrNull() ?: ask.options.firstOrNull() ?: Hudhud.Ask.Unknown, parties)
+        val title = if (again) W.meant_sorry_next else W.hudhud_card_pick
+        return AnswerCard(Mood.CALM, label = c.getString(title), options = labels.keys.toList(), optionLabels = labels, optionCard = true, quiet = true)
+    }
+
+    /** One row: a reading of the rules in the same words as the model's where they can be put so, else by its own chip and whom it is about. */
+    private suspend fun rowWords(c: AnswerEnv, dao: KhataDao, o: Hudhud.Ask, parties: List<PartyWithBalance>): String? {
+        MeantRead.asMeant(o)?.let { m -> MeantWords.line(c, m, names(c, dao, m, parties)) }?.let { return it }
+        if (o is Hudhud.Ask.Meant) return null
+        val chip = AnswerBook.chipLabel(c, o) ?: return null
+        val who = HudhudDialogue.peopleOf(o)?.singleOrNull()?.let { id -> parties.firstOrNull { it.id == id }?.name }
+            ?: HudhudDialogue.goodsOf(o)?.singleOrNull()?.let { id -> dao.productsOnce().firstOrNull { it.id == id }?.name }
+        return listOfNotNull(chip, who?.let(Format::isolate)).dotted()
     }
 
     /** "Forget what you learnt", once [MeantStore.forget] has cleared it: said only after it is done. */

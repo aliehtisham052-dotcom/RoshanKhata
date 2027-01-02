@@ -224,4 +224,52 @@ class MeantAnswerTest : AnswerFigureBase() {
         assertEquals("Aslam ko kitna dena hai?", said("balance amount none out no", MeantSlots(listOf(x.aslam))))
         assertEquals("Urea kitna bika? · Is mahine", said("sale quantity none in no this_month", MeantSlots(goods = listOf(x.urea))))
     }
+
+    @Test
+    fun theRowsOfAChoiceSayBothSidesAndNothingIsAnswered() = blocking {
+        val dao = book("choice"); val x = seed(dao)
+        val out = Hudhud.Ask.Meant(m("balance amount none out no"))
+        val rules = Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET)
+        val card = ask(dao, Hudhud.Ask.DidYouMean(listOf(out, rules), Hudhud.Unsure.MEANT))
+        assertTrue(card.optionCard)
+        assertEquals(listOf(out, rules), card.options)
+        assertEquals(2, card.optionLabels.values.distinct().size)
+        assertEquals(null, card.figure)
+        // The same question said twice is no choice: answered.
+        val one = ask(dao, Hudhud.Ask.DidYouMean(listOf(Hudhud.Ask.Meant(m("balance amount none in no")), rules), Hudhud.Unsure.MEANT))
+        assertFalse(one.optionCard)
+        assertNotNull(one.figure)
+        // After a "no" one row is still only offered, and none left asks for other words.
+        assertTrue(ask(dao, Hudhud.Ask.DidYouMean(listOf(out), Hudhud.Unsure.MEANT_NEXT)).optionCard)
+        assertEquals(1, ask(dao, Hudhud.Ask.DidYouMean(emptyList(), Hudhud.Unsure.MEANT_NEXT)).lines.size)
+        // A reading of the rules about one man says whom.
+        val man = ask(dao, Hudhud.Ask.DidYouMean(listOf(out, Hudhud.Ask.Person(listOf(x.aslam), Hudhud.Facet.PHONE)), Hudhud.Unsure.MEANT))
+        assertTrue(man.optionLabels.values.last().contains("Aslam"))
+    }
+
+    @Test
+    fun oneMansPictureCarriesHisPlaceAndHowHisAccountStands() = blocking {
+        val dao = book("face"); val x = seed(dao)
+        for (id in listOf(x.aslam, x.madina)) dao.updateParty(dao.getParty(id)!!.copy(photoPath = "p$id.jpg"))
+        val ask = { id: Long -> Hudhud.Ask.Meant(Meaning("outside", card = "r_photo"), MeantSlots(listOf(id))) }
+        val his = ask(dao, ask(x.aslam))
+        assertEquals(1, his.pictures.size)
+        assertEquals(AnswerBook.money(7_000.0), his.figure)
+        assertTrue(his.money)
+        assertEquals(true, his.owed)
+        assertTrue(his.lines.first().contains("Chak 12"))
+        ask(dao, ask(x.madina)).let { assertEquals(AnswerBook.money(9_000.0), it.figure); assertEquals(false, it.owed) }
+        // A cheque's picture row: to come to the shop.
+        val cheque = ask(dao, Hudhud.Ask.Meant(Meaning("outside", card = "r_cheque_photo"))).pictures.single()
+        assertEquals(true, cheque.owed)
+    }
+
+    @Test
+    fun theFirstAndTheLastOfAGroupGoByTheirDay() = blocking {
+        val dao = book("firstlast"); val x = seed(dao)
+        suspend fun who(pick: BookEngine.Pick) =
+            (BookFacts.answer(dao, BookEngine.Plan(BookEngine.About.PURCHASE, by = BookEngine.By.WHO, pick = pick), now) as BookEngine.Answer.Rows).lines.single().id
+        assertEquals(x.madina, who(BookEngine.Pick.FIRST))
+        assertEquals(x.kisan, who(BookEngine.Pick.LAST))
+    }
 }

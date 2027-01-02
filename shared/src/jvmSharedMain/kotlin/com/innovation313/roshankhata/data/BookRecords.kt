@@ -21,7 +21,13 @@ object BookRecords {
     enum class PictureOf { PERSON, ENTRY, CHEQUE, CASH, BILL }
 
     /** A picture kept on this device ([path]; pictures do not travel by sync), and what it is of. */
-    data class Picture(val kind: PictureOf, val id: Long, val path: String, val whoId: Long?, val who: String?, val at: Long?, val amount: Double?)
+    data class Picture(
+        val kind: PictureOf, val id: Long, val path: String, val whoId: Long?, val who: String?, val at: Long?, val amount: Double?,
+        /** The khata entry's own number, as its page writes it; null for what has none. */
+        val number: String? = null,
+        /** [amount] is to come to the shop (he was given it, his cheque is to be cashed: true) or to go from it (false); null: neither. */
+        val owed: Boolean? = null
+    )
 
     /** One sold line under a warranty ([KhataDao.recordWarranties]); [till] is its last day ([DayNumber]). */
     data class Warranty(
