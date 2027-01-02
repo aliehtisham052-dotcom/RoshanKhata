@@ -42,3 +42,17 @@ The same encoder (from soup.pt) reads the sentence together with each of its own
 - first 1,326 -> 1,347 (85.0 -> 86.3%); exam 5 350 -> 357, exam 4 234 -> 242, exam 3 453 -> 456, probe 289 -> 292; money side wrong 64 -> 58. Looks at 400/800/1,200/1,600/2,000 steps: 1,331, 1,331, 1,339, 1,338, 1,347.
 - Alone (without the first score) it is worse than the first reader (1,197). It is a second encoder: 37 MB more, past the 50 MB cap. So not shipped as it is; worth having only as a second job of the one encoder, taught in the final training.
 - Read by hand: many "wrong" answers are near ones (a list where an amount was asked, who for which): the app can show both.
+
+## 2 Jan 2027, evening: trades never taught, service words, and a harder sealed exam
+| model | seen 1,560 first | side wrong | 15 trades outside the app's list (of 226) | sealed exam 6: first of 500 / within three / side / turns both of 200 |
+|---|---|---|---|---|
+| wide.pt | 1,322 | 65 | 178 | not marked |
+| con.pt (sentence pairs loss) | 1,326 | 59 | about the same | not marked |
+| all.pt (slang, records, invented words, 213 label fixes) | 1,332 | 51 | about 179 | 313 / 395 / 24 / not marked |
+| svc.pt (all.pt + 1,170 service sentences; SHIPPED as app/src/main/assets/hudhud/meaning.bin) | not finished (killed for time) | - | 190 (academy 108) | 333 (66.6%) / 416 (83.2%) / 15 / 89 |
+
+Exam 5 with the app's own Kotlin int8 reader: all.pt 351 of 400, svc.pt 353 of 400. So exam 5 was written in the lessons' own manner and flattered the model by about 20 points.
+Exam 6 was labelled again by a second marker on 250 rows: 95.6% agreement, so the labels stand. Of the reader's 85 wrong there, 18 would still show the right facts, 61 are real faults:
+card confusion 19, one misleading everyday word 11, service wording 10, negation 6, story before the question 4, side wrong 7. Exam 6 is now SEEN as classes: the next model needs exam 7.
+What helped: an invented word as the goods, all trades' words, covering the shop's own names before reading (monthly tuition 31 to 215 of 226). What did not: the pairs loss, bfloat16 for speed (same seconds a step).
+Run: r11s.py (training), ../../hudhud_model/export.py (the app's file), Main.kt + VQ.kt + score.py (marks the app's own reader; prints numbers only).
