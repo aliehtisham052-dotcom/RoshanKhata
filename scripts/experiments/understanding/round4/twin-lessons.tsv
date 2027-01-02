@@ -1,0 +1,276 @@
+ur-Latn	mujhe logon se kitne paise lene hain	book	balance	amount	none	in	no	none
+ur-Latn	hamein bazar se total kitna lena hai	book	balance	amount	none	in	no	none
+ur-Latn	mere kitne paise logon ki taraf phanse hain	book	balance	amount	none	in	no	none
+ur-Latn	mujhe {name} se kitna lena hai	book	balance	amount	none	in	no	none
+ur-Latn	{name} ki taraf hamara kitna nikalta hai	book	balance	amount	none	in	no	none
+ur-Latn	mujhe logon ko kitne paise dene hain	book	balance	amount	none	out	no	none
+ur-Latn	hamein bazar mein total kitna dena hai	book	balance	amount	none	out	no	none
+ur-Latn	main ne abhi kitna chukana hai	book	balance	amount	none	out	no	none
+ur-Latn	mujhe {name} ko kitna dena hai	book	balance	amount	none	out	no	none
+ur-Latn	{company} ka hamari taraf kitna nikalta hai	book	balance	amount	none	out	no	none
+ur-Latn	{name} ne mujhe kitne paise diye	book	payment	amount	none	in	no	none
+ur-Latn	{name} se ab tak kitna mil chuka	book	payment	amount	none	in	no	none
+ur-Latn	mujhe {name} ki taraf se kitna aaya	book	payment	amount	none	in	no	none
+ur-Latn	main ne {name} ko kitne paise diye	book	payment	amount	none	out	no	none
+ur-Latn	main {company} ko ab tak kitna de chuka	book	payment	amount	none	out	no	none
+ur-Latn	hamari taraf se {company} ko kitna gaya	book	payment	amount	none	out	no	none
+ur-Latn	{name} ne paise aakhri dafa kis din diye	book	payment	date	last	in	no	none
+ur-Latn	{name} se aakhri dafa paise kab aaye	book	payment	date	last	in	no	none
+ur-Latn	main ne {name} ko aakhri dafa paise kis din diye	book	payment	date	last	out	no	none
+ur-Latn	{company} ko aakhri dafa paise kab bheje	book	payment	date	last	out	no	none
+ur-Latn	{company} se main ne kitna maal liya	book	purchase	amount	none	out	no	none
+ur-Latn	{company} se kitne ka maal uthaya	book	purchase	amount	none	out	no	none
+ur-Latn	main ne {company} se kitne ka saman mangwaya	book	purchase	amount	none	out	no	none
+ur-Latn	{name} ne mujh se kitna maal liya	book	sale	amount	none	in	no	none
+ur-Latn	{name} kitne ka maal utha chuka	book	sale	amount	none	in	no	none
+ur-Latn	main ne {name} ko kitne ka saman becha	book	sale	amount	none	in	no	none
+ur-Latn	{item} mujhe kis rate pe parti hai	book	price	rate	none	out	no	none
+ur-Latn	{item} hamein kitne mein aati hai	book	price	rate	none	out	no	none
+ur-Latn	{item} hum kis bhao uthate hain	book	price	rate	none	out	no	none
+ur-Latn	{item} main kis rate pe deta hoon	book	price	rate	none	in	no	none
+ur-Latn	{item} gahak ko kitne mein milti hai	book	price	rate	none	in	no	none
+ur-Latn	{item} ka kya lete hain hum	book	price	rate	none	in	no	none
+ur-Latn	{item} kitni aayi	book	purchase	quantity	none	out	no	none
+ur-Latn	naya maal {item} kitna aaya	book	purchase	quantity	none	out	no	none
+ur-Latn	{item} kitni mangwayi thi	book	purchase	quantity	none	out	no	none
+ur-Latn	{item} kitni nikli	book	sale	quantity	none	in	no	none
+ur-Latn	{item} gahak kitni le gaye	book	sale	quantity	none	in	no	none
+ur-Latn	{item} kitni bech di	book	sale	quantity	none	in	no	none
+ur-Latn	{item} kitni reh gayi	book	stock	quantity	none	none	no	none
+ur-Latn	{item} dukan mein kitni pari	book	stock	quantity	none	none	no	none
+ur-Latn	{item} kitni baqi bachi hai	book	stock	quantity	none	none	no	none
+ur-Latn	jo cheque hamein milne hain	book	cheque	list	none	in	no	none
+ur-Latn	logon ke diye hue cheque	book	cheque	list	none	in	no	none
+ur-Latn	jo cheque hamein dene hain	book	cheque	list	none	out	no	none
+ur-Latn	hamare diye hue cheque	book	cheque	list	none	out	no	none
+ur	مجھے لوگوں سے کتنے پیسے لینے ہیں	book	balance	amount	none	in	no	none
+ur	میرے کتنے پیسے لوگوں کی طرف ہیں	book	balance	amount	none	in	no	none
+ur	مجھے {name} سے کتنا لینا ہے	book	balance	amount	none	in	no	none
+ur	مجھے لوگوں کو کتنے پیسے دینے ہیں	book	balance	amount	none	out	no	none
+ur	میں نے ابھی کتنا چکانا ہے	book	balance	amount	none	out	no	none
+ur	مجھے {name} کو کتنا دینا ہے	book	balance	amount	none	out	no	none
+ur	{name} نے مجھے کتنے پیسے دیے	book	payment	amount	none	in	no	none
+ur	{name} سے اب تک کتنا مل چکا	book	payment	amount	none	in	no	none
+ur	میں نے {name} کو کتنے پیسے دیے	book	payment	amount	none	out	no	none
+ur	میں {company} کو اب تک کتنا دے چکا	book	payment	amount	none	out	no	none
+ur	{name} نے آخری دفعہ پیسے کس دن دیے	book	payment	date	last	in	no	none
+ur	میں نے {name} کو آخری دفعہ پیسے کس دن دیے	book	payment	date	last	out	no	none
+ur	{company} سے میں نے کتنا مال لیا	book	purchase	amount	none	out	no	none
+ur	{company} سے کتنے کا مال اٹھایا	book	purchase	amount	none	out	no	none
+ur	{name} نے مجھ سے کتنا مال لیا	book	sale	amount	none	in	no	none
+ur	میں نے {name} کو کتنے کا سامان بیچا	book	sale	amount	none	in	no	none
+ur	{item} مجھے کس ریٹ پہ پڑتی ہے	book	price	rate	none	out	no	none
+ur	{item} ہمیں کتنے میں آتی ہے	book	price	rate	none	out	no	none
+ur	{item} میں کس ریٹ پہ دیتا ہوں	book	price	rate	none	in	no	none
+ur	{item} گاہک کو کتنے میں ملتی ہے	book	price	rate	none	in	no	none
+ur	{item} کتنی آئی	book	purchase	quantity	none	out	no	none
+ur	{item} کتنی منگوائی تھی	book	purchase	quantity	none	out	no	none
+ur	{item} کتنی نکلی	book	sale	quantity	none	in	no	none
+ur	{item} گاہک کتنی لے گئے	book	sale	quantity	none	in	no	none
+ur	{item} کتنی رہ گئی	book	stock	quantity	none	none	no	none
+ur	{item} دکان میں کتنی پڑی	book	stock	quantity	none	none	no	none
+ur	جو چیک ہمیں ملنے ہیں	book	cheque	list	none	in	no	none
+ur	جو چیک ہمیں دینے ہیں	book	cheque	list	none	out	no	none
+hi	मुझे लोगों से कितने पैसे लेने हैं	book	balance	amount	none	in	no	none
+hi	मेरा कितना पैसा लोगों के पास फँसा है	book	balance	amount	none	in	no	none
+hi	मुझे {name} से कितना लेना है	book	balance	amount	none	in	no	none
+hi	मुझे लोगों को कितने पैसे देने हैं	book	balance	amount	none	out	no	none
+hi	मुझे अभी कितना चुकाना है	book	balance	amount	none	out	no	none
+hi	मुझे {name} को कितना देना है	book	balance	amount	none	out	no	none
+hi	{name} ने मुझे कितने पैसे दिए	book	payment	amount	none	in	no	none
+hi	{name} से अब तक कितना मिल चुका	book	payment	amount	none	in	no	none
+hi	मैंने {name} को कितने पैसे दिए	book	payment	amount	none	out	no	none
+hi	मैं {company} को अब तक कितना दे चुका	book	payment	amount	none	out	no	none
+hi	{name} ने आख़िरी बार पैसे किस दिन दिए	book	payment	date	last	in	no	none
+hi	मैंने {name} को आख़िरी बार पैसे किस दिन दिए	book	payment	date	last	out	no	none
+hi	{company} से मैंने कितना माल लिया	book	purchase	amount	none	out	no	none
+hi	{company} से कितने का माल उठाया	book	purchase	amount	none	out	no	none
+hi	{name} ने मुझसे कितना माल लिया	book	sale	amount	none	in	no	none
+hi	मैंने {name} को कितने का सामान बेचा	book	sale	amount	none	in	no	none
+hi	{item} मुझे किस भाव पड़ती है	book	price	rate	none	out	no	none
+hi	{item} हमें कितने में आती है	book	price	rate	none	out	no	none
+hi	{item} मैं किस भाव देता हूँ	book	price	rate	none	in	no	none
+hi	{item} ग्राहक को कितने में मिलती है	book	price	rate	none	in	no	none
+hi	{item} कितनी आई	book	purchase	quantity	none	out	no	none
+hi	{item} कितनी मँगवाई थी	book	purchase	quantity	none	out	no	none
+hi	{item} कितनी निकली	book	sale	quantity	none	in	no	none
+hi	{item} ग्राहक कितनी ले गए	book	sale	quantity	none	in	no	none
+hi	{item} कितनी रह गई	book	stock	quantity	none	none	no	none
+hi	{item} दुकान में कितनी पड़ी है	book	stock	quantity	none	none	no	none
+hi	जो चेक हमें मिलने हैं	book	cheque	list	none	in	no	none
+hi	जो चेक हमें देने हैं	book	cheque	list	none	out	no	none
+en	how much should I get from people	book	balance	amount	none	in	no	none
+en	how much of my money is with customers	book	balance	amount	none	in	no	none
+en	how much am I owed by {name}	book	balance	amount	none	in	no	none
+en	how much do I have to collect from {name}	book	balance	amount	none	in	no	none
+en	how much should I give to people	book	balance	amount	none	out	no	none
+en	how much do I still have to pay out	book	balance	amount	none	out	no	none
+en	how much do I owe {name}	book	balance	amount	none	out	no	none
+en	how much do I have to pay {name}	book	balance	amount	none	out	no	none
+en	how much did {name} pay me	book	payment	amount	none	in	no	none
+en	how much has {name} given me so far	book	payment	amount	none	in	no	none
+en	how much did I pay {name}	book	payment	amount	none	out	no	none
+en	how much have I given {company} so far	book	payment	amount	none	out	no	none
+en	how much did I pay {company}	book	payment	amount	none	out	no	none
+en	what day did {name} last pay me	book	payment	date	last	in	no	none
+en	what day did I last pay {name}	book	payment	date	last	out	no	none
+en	how much stock did I take from {company}	book	purchase	amount	none	out	no	none
+en	how much have I bought from {company}	book	purchase	amount	none	out	no	none
+en	how much stock did {name} take from me	book	sale	amount	none	in	no	none
+en	how much have I sold to {name}	book	sale	amount	none	in	no	none
+en	what does {item} cost me	book	price	rate	none	out	no	none
+en	what do I get {item} for	book	price	rate	none	out	no	none
+en	what rate do I buy {item} at	book	price	rate	none	out	no	none
+en	what do I charge for {item}	book	price	rate	none	in	no	none
+en	what does the customer pay for {item}	book	price	rate	none	in	no	none
+en	what rate do I sell {item} at	book	price	rate	none	in	no	none
+en	how much {item} came in	book	purchase	quantity	none	out	no	none
+en	how many {item} did I order in	book	purchase	quantity	none	out	no	none
+en	how much {item} went out	book	sale	quantity	none	in	no	none
+en	how many {item} did customers take	book	sale	quantity	none	in	no	none
+en	how much {item} do I still have	book	stock	quantity	none	none	no	none
+en	how many {item} are on the shelf	book	stock	quantity	none	none	no	none
+en	cheques I should be getting	book	cheque	list	none	in	no	none
+en	cheques I should be giving	book	cheque	list	none	out	no	none
+ar	كم لازم آخذ من الناس	book	balance	amount	none	in	no	none
+ar	كم فلوسي عند الناس	book	balance	amount	none	in	no	none
+ar	كم لي عند {name}	book	balance	amount	none	in	no	none
+ar	كم لازم آخذ من {name}	book	balance	amount	none	in	no	none
+ar	كم لازم أعطي الناس	book	balance	amount	none	out	no	none
+ar	كم باقي علي أدفع	book	balance	amount	none	out	no	none
+ar	كم علي لـ {name}	book	balance	amount	none	out	no	none
+ar	كم لازم أعطي {name}	book	balance	amount	none	out	no	none
+ar	كم {name} أعطاني فلوس	book	payment	amount	none	in	no	none
+ar	كم وصلني من {name}	book	payment	amount	none	in	no	none
+ar	كم أعطيت {name} فلوس	book	payment	amount	none	out	no	none
+ar	كم دفعت لـ {company} لحد الحين	book	payment	amount	none	out	no	none
+ar	أي يوم {name} دفع لي آخر مرة	book	payment	date	last	in	no	none
+ar	أي يوم دفعت لـ {name} آخر مرة	book	payment	date	last	out	no	none
+ar	كم بضاعة أخذت من {company}	book	purchase	amount	none	out	no	none
+ar	بكم اشتريت من {company}	book	purchase	amount	none	out	no	none
+ar	كم بضاعة أخذ مني {name}	book	sale	amount	none	in	no	none
+ar	بكم بعت لـ {name}	book	sale	amount	none	in	no	none
+ar	بكم يطلع علي {item}	book	price	rate	none	out	no	none
+ar	بكم آخذ {item} من المورد	book	price	rate	none	out	no	none
+ar	بكم أعطي {item} للزبون	book	price	rate	none	in	no	none
+ar	بكم أبيع {item}	book	price	rate	none	in	no	none
+ar	كم {item} وصل	book	purchase	quantity	none	out	no	none
+ar	كم {item} طلبت من المورد	book	purchase	quantity	none	out	no	none
+ar	كم {item} طلع للزباين	book	sale	quantity	none	in	no	none
+ar	كم {item} بعنا	book	sale	quantity	none	in	no	none
+ar	كم {item} بقي عندي	book	stock	quantity	none	none	no	none
+ar	كم {item} على الرف	book	stock	quantity	none	none	no	none
+ar	الشيكات اللي لازم أستلمها	book	cheque	list	none	in	no	none
+ar	الشيكات اللي لازم أعطيها	book	cheque	list	none	out	no	none
+bn	আমি মানুষের কাছে কত টাকা পাব	book	balance	amount	none	in	no	none
+bn	আমার কত টাকা লোকের কাছে আটকা	book	balance	amount	none	in	no	none
+bn	আমি {name} এর কাছে কত পাব	book	balance	amount	none	in	no	none
+bn	আমাকে মানুষকে কত টাকা দিতে হবে	book	balance	amount	none	out	no	none
+bn	আমার আর কত শোধ করতে হবে	book	balance	amount	none	out	no	none
+bn	আমাকে {name} কে কত দিতে হবে	book	balance	amount	none	out	no	none
+bn	{name} আমাকে কত টাকা দিল	book	payment	amount	none	in	no	none
+bn	{name} এর থেকে এ পর্যন্ত কত পেলাম	book	payment	amount	none	in	no	none
+bn	আমি {name} কে কত টাকা দিলাম	book	payment	amount	none	out	no	none
+bn	{company} কে এ পর্যন্ত কত দিয়েছি	book	payment	amount	none	out	no	none
+bn	{name} শেষবার কোন দিন টাকা দিল	book	payment	date	last	in	no	none
+bn	আমি {name} কে শেষবার কোন দিন টাকা দিলাম	book	payment	date	last	out	no	none
+bn	{company} থেকে আমি কত মাল নিলাম	book	purchase	amount	none	out	no	none
+bn	{company} থেকে কত টাকার মাল কিনলাম	book	purchase	amount	none	out	no	none
+bn	{name} আমার থেকে কত মাল নিল	book	sale	amount	none	in	no	none
+bn	{name} কে কত টাকার মাল বেচলাম	book	sale	amount	none	in	no	none
+bn	{item} আমার কত করে পড়ে	book	price	rate	none	out	no	none
+bn	{item} কত দামে আনি	book	price	rate	none	out	no	none
+bn	{item} আমি কত করে দিই	book	price	rate	none	in	no	none
+bn	কাস্টমার {item} কত দামে পায়	book	price	rate	none	in	no	none
+bn	{item} কত আসল	book	purchase	quantity	none	out	no	none
+bn	{item} কত আনিয়েছিলাম	book	purchase	quantity	none	out	no	none
+bn	{item} কত বের হলো	book	sale	quantity	none	in	no	none
+bn	কাস্টমার {item} কত নিল	book	sale	quantity	none	in	no	none
+bn	{item} কত রয়ে গেছে	book	stock	quantity	none	none	no	none
+bn	দোকানে {item} কত আছে	book	stock	quantity	none	none	no	none
+bn	যে চেক আমরা পাব	book	cheque	list	none	in	no	none
+bn	যে চেক আমরা দেব	book	cheque	list	none	out	no	none
+fa	من از مردم چقدر باید بگیرم	book	balance	amount	none	in	no	none
+fa	چقدر پولم دست مردمه	book	balance	amount	none	in	no	none
+fa	از {name} چقدر باید بگیرم	book	balance	amount	none	in	no	none
+fa	من به مردم چقدر باید بدم	book	balance	amount	none	out	no	none
+fa	چقدر دیگه باید پرداخت کنم	book	balance	amount	none	out	no	none
+fa	به {name} چقدر باید بدم	book	balance	amount	none	out	no	none
+fa	{name} چقدر پول به من داد	book	payment	amount	none	in	no	none
+fa	تا حالا از {name} چقدر گرفتم	book	payment	amount	none	in	no	none
+fa	من چقدر پول به {name} دادم	book	payment	amount	none	out	no	none
+fa	تا حالا به {company} چقدر دادم	book	payment	amount	none	out	no	none
+fa	{name} آخرین بار چه روزی به من پول داد	book	payment	date	last	in	no	none
+fa	من آخرین بار چه روزی به {name} پول دادم	book	payment	date	last	out	no	none
+fa	از {company} چقدر جنس گرفتم	book	purchase	amount	none	out	no	none
+fa	چقدر از {company} خرید کردم	book	purchase	amount	none	out	no	none
+fa	{name} چقدر جنس از من گرفت	book	sale	amount	none	in	no	none
+fa	چقدر به {name} جنس فروختم	book	sale	amount	none	in	no	none
+fa	{item} برای من چند در میاد	book	price	rate	none	out	no	none
+fa	{item} رو چند می‌خرم	book	price	rate	none	out	no	none
+fa	{item} رو به مشتری چند میدم	book	price	rate	none	in	no	none
+fa	{item} رو چند می‌فروشم	book	price	rate	none	in	no	none
+fa	{item} چند تا رسید	book	purchase	quantity	none	out	no	none
+fa	{item} چند تا سفارش داده بودم	book	purchase	quantity	none	out	no	none
+fa	{item} چند تا رفت	book	sale	quantity	none	in	no	none
+fa	مشتری‌ها {item} چند تا بردن	book	sale	quantity	none	in	no	none
+fa	{item} چند تا مونده	book	stock	quantity	none	none	no	none
+fa	{item} تو مغازه چند تا هست	book	stock	quantity	none	none	no	none
+fa	چک‌هایی که باید بگیریم	book	cheque	list	none	in	no	none
+fa	چک‌هایی که باید بدیم	book	cheque	list	none	out	no	none
+sd	مون کي ماڻهن کان ڪيترا پئسا وٺڻا آهن	book	balance	amount	none	in	no	none
+sd	منهنجا ڪيترا پئسا ماڻهن وٽ آهن	book	balance	amount	none	in	no	none
+sd	مون کي {name} کان ڪيترو وٺڻو آهي	book	balance	amount	none	in	no	none
+sd	مون کي ماڻهن کي ڪيترا پئسا ڏيڻا آهن	book	balance	amount	none	out	no	none
+sd	مون کي اڃا ڪيترو چڪائڻو آهي	book	balance	amount	none	out	no	none
+sd	مون کي {name} کي ڪيترو ڏيڻو آهي	book	balance	amount	none	out	no	none
+sd	{name} مون کي ڪيترا پئسا ڏنا	book	payment	amount	none	in	no	none
+sd	{name} کان هيستائين ڪيترو مليو	book	payment	amount	none	in	no	none
+sd	مون {name} کي ڪيترا پئسا ڏنا	book	payment	amount	none	out	no	none
+sd	مان {company} کي هيستائين ڪيترو ڏئي چڪو آهيان	book	payment	amount	none	out	no	none
+sd	{name} آخري ڀيرو ڪهڙي ڏينهن پئسا ڏنا	book	payment	date	last	in	no	none
+sd	مون {name} کي آخري ڀيرو ڪهڙي ڏينهن پئسا ڏنا	book	payment	date	last	out	no	none
+sd	{company} کان مون ڪيترو مال ورتو	book	purchase	amount	none	out	no	none
+sd	{company} کان ڪيتري جو مال کنيو	book	purchase	amount	none	out	no	none
+sd	{name} مون کان ڪيترو مال ورتو	book	sale	amount	none	in	no	none
+sd	مون {name} کي ڪيتري جو سامان وڪيو	book	sale	amount	none	in	no	none
+sd	{item} مون کي ڪهڙي اگهه ۾ پوي ٿي	book	price	rate	none	out	no	none
+sd	{item} اسان کي ڪيتري ۾ اچي ٿي	book	price	rate	none	out	no	none
+sd	{item} مان ڪهڙي اگهه ۾ ڏيان ٿو	book	price	rate	none	in	no	none
+sd	{item} گراهڪ کي ڪيتري ۾ ملي ٿي	book	price	rate	none	in	no	none
+sd	{item} ڪيتري آئي	book	purchase	quantity	none	out	no	none
+sd	{item} ڪيتري گهرائي هئي	book	purchase	quantity	none	out	no	none
+sd	{item} ڪيتري نڪتي	book	sale	quantity	none	in	no	none
+sd	{item} گراهڪ ڪيتري کڻي ويا	book	sale	quantity	none	in	no	none
+sd	{item} ڪيتري رهجي وئي	book	stock	quantity	none	none	no	none
+sd	{item} دڪان ۾ ڪيتري پئي آهي	book	stock	quantity	none	none	no	none
+sd	جيڪي چيڪ اسان کي ملڻا آهن	book	cheque	list	none	in	no	none
+sd	جيڪي چيڪ اسان کي ڏيڻا آهن	book	cheque	list	none	out	no	none
+id	berapa uang yang harus saya terima dari orang	book	balance	amount	none	in	no	none
+id	uang saya yang masih di orang berapa	book	balance	amount	none	in	no	none
+id	berapa yang harus saya tagih ke {name}	book	balance	amount	none	in	no	none
+id	berapa uang yang harus saya kasih ke orang	book	balance	amount	none	out	no	none
+id	saya masih harus bayar berapa	book	balance	amount	none	out	no	none
+id	berapa yang harus saya bayar ke {name}	book	balance	amount	none	out	no	none
+id	{name} kasih saya uang berapa	book	payment	amount	none	in	no	none
+id	dari {name} sudah masuk berapa	book	payment	amount	none	in	no	none
+id	saya kasih {name} uang berapa	book	payment	amount	none	out	no	none
+id	saya sudah bayar {company} berapa	book	payment	amount	none	out	no	none
+id	{name} terakhir bayar saya hari apa	book	payment	date	last	in	no	none
+id	saya terakhir bayar {name} hari apa	book	payment	date	last	out	no	none
+id	saya ambil barang dari {company} berapa	book	purchase	amount	none	out	no	none
+id	saya belanja ke {company} berapa	book	purchase	amount	none	out	no	none
+id	{name} ambil barang dari saya berapa	book	sale	amount	none	in	no	none
+id	saya jual ke {name} berapa	book	sale	amount	none	in	no	none
+id	{item} jatuhnya berapa buat saya	book	price	rate	none	out	no	none
+id	saya beli {item} harga berapa	book	price	rate	none	out	no	none
+id	saya kasih {item} ke pembeli harga berapa	book	price	rate	none	in	no	none
+id	saya jual {item} harga berapa	book	price	rate	none	in	no	none
+id	{item} yang datang berapa	book	purchase	quantity	none	out	no	none
+id	{item} yang saya pesan ke supplier berapa	book	purchase	quantity	none	out	no	none
+id	{item} yang keluar berapa	book	sale	quantity	none	in	no	none
+id	{item} dibawa pembeli berapa	book	sale	quantity	none	in	no	none
+id	{item} masih ada berapa	book	stock	quantity	none	none	no	none
+id	{item} di toko tinggal berapa	book	stock	quantity	none	none	no	none
+id	cek yang akan kita terima	book	cheque	list	none	in	no	none
+id	cek yang harus kita kasih	book	cheque	list	none	out	no	none

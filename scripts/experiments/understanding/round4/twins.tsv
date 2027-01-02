@@ -1,0 +1,56 @@
+ur-Latn	Naveed ne 900 kab diye	about=payment side=in	Naveed ko 900 kab diye	about=payment side=out
+ur-Latn	chai patti kitni biki	about=sale	chai patti kitni bachi	about=stock
+ur-Latn	Gulzar se kitne lene hain	side=in	Gulzar ko kitne dene hain	side=out
+ur-Latn	sabun kitne ka bika	about=sale|price side=in	sabun kitne ka para	about=price|purchase side=out
+ur-Latn	kis ka cheque aana hai	side=in	kis ko cheque jana hai	side=out
+ur-Latn	sab se zyada udhaar kis ka	pick=most	sab se purana udhaar kis ka	pick=first
+ur-Latn	kaun si dawai khatam hui	about=stock	kaun si dawai ki tareekh khatam hui	about=expiry
+ur-Latn	kis larke ko tankhwah mili	about=staff|expense not=none	kis larke ko tankhwah nahi mili	about=staff|expense not=yes
+ur-Latn	is hafte kitna kamaya	about=profit|sale	is hafte kitna gawaya	about=expense|profit
+ur-Latn	pipe wapas kitne aaye	about=return	pipe naye kitne aaye	about=purchase
+ur-Latn	parchi kaise banti hai	door=help	parchi kitne ki bani	door=book
+ur-Latn	Hashim kab dega	about=promise|payment|instalment	Hashim ne kab diya	about=payment
+ur-Latn	nafa kya hota hai	door=term	nafa kya hua	door=book about=profit
+ur-Latn	aaj kaun aaya dukan pe	about=customer|sale	aaj kaun sa maal aaya dukan pe	about=purchase
+ur-Latn	sariya kis bhao bikta hai	side=in	sariya kis bhao aata hai	side=out
+ur-Latn	agli qist kab hai	pick=first|none	pichli qist kab thi	pick=last
+ur-Latn	sab se mehnga rang kaunsa	about=price pick=most	sab se zyada bikne wala rang kaunsa	about=sale pick=most
+ur-Latn	kitne order pure hue	about=order not=none	kitne order pure nahi hue	about=order not=yes
+ur	اسلم نے پانچ سو دیے تھے کیا	side=in	اسلم کو پانچ سو دیے تھے کیا	side=out
+ur	صابن کتنا بکا	about=sale	صابن کتنا بچا	about=stock
+ur	کس سے پیسے لینے ہیں	side=in	کس کو پیسے دینے ہیں	side=out
+ur	سب سے کم بکنے والا جوتا	about=sale pick=least	سب سے کم بچا ہوا جوتا	about=stock pick=least
+ur	کل کتنا خرچ ہوا	about=expense	کل کتنا وصول ہوا	about=payment
+hi	सुरेंद्र ने पैसे कब दिए	side=in	सुरेंद्र को पैसे कब दिए	side=out
+hi	साबुन कितना बिका	about=sale	साबुन कितना बचा	about=stock
+hi	किससे लेना बाकी है	side=in	किसको देना बाकी है	side=out
+hi	माल कितने में बेचा	side=in	माल कितने में खरीदा	side=out
+hi	कौन सी दवा खत्म है	about=stock	कौन सी दवा एक्सपायर है	about=expiry
+hi	मार्जिन क्या होता है	door=term	मार्जिन कितना रहा	door=book about=profit
+en	what did Felix pay us	side=in	what did we pay Felix	side=out
+en	how many lamps were sold	about=sale	how many lamps are unsold	about=stock
+en	who do we owe	side=out	who owes us	side=in
+en	lamps returned this week	about=return	lamps received this week	about=purchase
+en	who kept their promise to pay	about=promise not=none	who broke their promise to pay	about=promise not=yes
+en	how do I print a bill	door=help	how many bills did I print today	door=book
+en	oldest debt	about=balance pick=first	biggest debt	about=balance pick=most
+ar	كم دفع لنا جابر	side=in	كم دفعنا لجابر	side=out
+ar	كم بعنا زيت	about=sale side=in	كم اشترينا زيت	about=purchase side=out
+ar	مين لازم يدفع لنا	side=in	مين لازم ندفع له	side=out
+ar	كم صابونة انباعت	about=sale	كم صابونة بقيت	about=stock
+ar	أقدم دين عند مين	pick=first	أكبر دين عند مين	pick=most
+bn	জলিল কত টাকা দিল	side=in	জলিলকে কত টাকা দিলাম	side=out
+bn	সাবান কত বিক্রি হলো	about=sale	সাবান কত বাকি আছে দোকানে	about=stock
+bn	কার কাছে টাকা পাব	side=in	কাকে টাকা দিতে হবে	side=out
+bn	মাল কত দামে কিনি	side=out	মাল কত দামে বেচি	side=in
+fa	کامران چقدر به ما داد	side=in	چقدر به کامران دادیم	side=out
+fa	صابون چند تا فروختیم	about=sale side=in	صابون چند تا خریدیم	about=purchase side=out
+fa	از کی طلب داریم	side=in	به کی بدهکاریم	side=out
+fa	قدیمی‌ترین بدهی	pick=first	بزرگ‌ترین بدهی	pick=most
+sd	اڪبر ڪيترا پئسا ڏنا	side=in	اڪبر کي ڪيترا پئسا ڏنا	side=out
+sd	صابڻ ڪيترو وڪيو	about=sale	صابڻ ڪيترو بچيو	about=stock
+sd	ڪنهن کان پئسا وٺڻا آهن	side=in	ڪنهن کي پئسا ڏيڻا آهن	side=out
+id	Anton bayar ke kita berapa	side=in	kita bayar ke Anton berapa	side=out
+id	sabun terjual berapa	about=sale	sabun tersisa berapa	about=stock
+id	siapa yang utang ke kita	side=in	kita utang ke siapa	side=out
+id	lemari laku berapa	about=sale	lemari retur berapa	about=return

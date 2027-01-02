@@ -49,10 +49,22 @@ The same encoder (from soup.pt) reads the sentence together with each of its own
 | wide.pt | 1,322 | 65 | 178 | not marked |
 | con.pt (sentence pairs loss) | 1,326 | 59 | about the same | not marked |
 | all.pt (slang, records, invented words, 213 label fixes) | 1,332 | 51 | about 179 | 313 / 395 / 24 / not marked |
-| svc.pt (all.pt + 1,170 service sentences; SHIPPED as app/src/main/assets/hudhud/meaning.bin) | not finished (killed for time) | - | 190 (academy 108) | 333 (66.6%) / 416 (83.2%) / 15 / 89 |
+| svc.pt (all.pt + 1,170 service sentences) | not finished (killed for time) | - | 190 (academy 108) | 333 (66.6%) / 416 (83.2%) / 15 / 89 |
 
 Exam 5 with the app's own Kotlin int8 reader: all.pt 351 of 400, svc.pt 353 of 400. So exam 5 was written in the lessons' own manner and flattered the model by about 20 points.
 Exam 6 was labelled again by a second marker on 250 rows: 95.6% agreement, so the labels stand. Of the reader's 85 wrong there, 18 would still show the right facts, 61 are real faults:
 card confusion 19, one misleading everyday word 11, service wording 10, negation 6, story before the question 4, side wrong 7. Exam 6 is now SEEN as classes: the next model needs exam 7.
 What helped: an invented word as the goods, all trades' words, covering the shop's own names before reading (monthly tuition 31 to 215 of 226). What did not: the pairs loss, bfloat16 for speed (same seconds a step).
 Run: r11s.py (training), ../../hudhud_model/export.py (the app's file), Main.kt + VQ.kt + score.py (marks the app's own reader; prints numbers only).
+
+## 3 Jan 2027: the last training, and sealed exam 7. SHIPPED as app/src/main/assets/hudhud/meaning.bin
+fin2.pt = svc.pt + 2,000 steps (r12.py), with 3,695 sentences written by another hand in six lots (services, misleading words, pages, negation and stories, talk turns, speech and time; every row read and its label checked here; a tenth held out) and 276 patterns where the same words send the money or the goods the other way (twin-lessons.tsv).
+Exam 7 (Opus, sealed and hashed before the training ended; 90 lessons near any exam dropped), marked once each with the app's own int8 reader (score7.py):
+| | everyday 250: first / within three / side | hard 250: first / within three / side | talk 100 + 100 | look-alike pairs 56, both right |
+|---|---|---|---|---|
+| svc.pt | 206 (82.4%) / 232 (92.8%) / 9 | 143 (57.2%) / 178 (71.2%) / 17 | 54 + 29 | 43 |
+| fin2.pt | 211 (84.4%) / 236 (94.4%) / 8 | 145 (58.0%) / 184 (73.6%) / 17 | 61 + 32 | 47 |
+A small gain everywhere, none of it past chance on its own except taken together. This size of model has levelled off on sentences written by models: more of them is not the way on. What shopkeepers really say, and where they tap, is.
+The money's side: of 1,000 sentences above, the model was .95 sure or more of 76 and had the side wrong in none; below that the app offers both ways (BC-3965), and a sum of one way shows the other under it.
+Weak still: yes, no and "more" in hard talk (0 to 1 of 13), everyday words with a second meaning ("para", "gawaya", "aata hai"), Urdu, Arabic and Hindi in the hard half.
+Not done: a second marker for exam 7; real speech; speed on a real phone. Exam 7 is spent: a next model needs a new one.
