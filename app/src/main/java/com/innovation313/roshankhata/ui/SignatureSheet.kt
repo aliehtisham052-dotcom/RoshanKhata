@@ -156,7 +156,7 @@ object SignatureSheet {
 
         val money = about.amount
         amount.text = if (money != null) Format.money(money) else ""
-        amount.setTextColor(color(if (about.isGiven) R.color.red_gave_text else R.color.brand_green_text))
+        amount.setTextColor(color(if (about.isGiven) R.color.red_gave_text else R.color.green_got_text))
 
         date.text = about.time?.let { Format.dateTime(it) }.orEmpty()
         val short = activity.resources.configuration.screenHeightDp < SHORT_DP

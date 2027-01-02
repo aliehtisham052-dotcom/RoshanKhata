@@ -247,7 +247,7 @@
                                     android:layout_gravity="center"
                                     android:contentDescription="@null"
                                     android:src="@drawable/ic_register_stock"
-                                    app:tint="@color/section_bills_text" />
+                                    app:tint="@color/fi_gold_b" />
                             </FrameLayout>
 
                             <LinearLayout
@@ -316,7 +316,7 @@
                                     android:layout_gravity="center"
                                     android:contentDescription="@null"
                                     android:src="@drawable/ic_register_sales"
-                                    app:tint="@color/section_bills_text" />
+                                    app:tint="@color/fi_gold_b" />
                             </FrameLayout>
 
                             <LinearLayout

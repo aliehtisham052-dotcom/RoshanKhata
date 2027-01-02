@@ -80,10 +80,13 @@ bad = []
 ON_ACCENT = {n for n, cols in csl.items() if "button_green" in cols} | {"button_green"}
 for f in glob.glob(f"{RES}/layout*/*.xml"):
     for el in re.findall(r"<[A-Za-z][\w.]*\s[^<>]*>", open(f, encoding="utf-8").read()):
+        who = (re.search(r"@\+id/(\w+)", el) or [0, "a view"])[1]
+        # By night brand_green_text is the chosen green: a figure of money never wears it (BC-3960).
+        if re.search(r"(Amount|Total|Result|Owes|Owed|Balance|Figure|NisabValue)$", who) and 'textColor="@color/brand_green_text"' in el:
+            bad.append(f"{who} in {f.split('/')[-1]} is a figure in brand_green_text: use figure_text, ink or a money colour")
         fill = re.search(r':backgroundTint="@color/(\w+)"', el)
         if not fill or fill.group(1) not in ON_ACCENT:
             continue
-        who = (re.search(r"@\+id/(\w+)", el) or [0, "a view"])[1]
         inks = re.findall(r':(textColor|iconTint|drawableTint|tint)="@color/(\w+)"', el)
         if "Button" in el.split()[0] and not any(a == "textColor" for a, _ in inks):
             bad.append(f"{who} in {f.split('/')[-1]} wears {fill.group(1)} with no textColor: the theme's white is 1.4:1 on it")

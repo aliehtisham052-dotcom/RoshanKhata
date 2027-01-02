@@ -98,7 +98,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:textAlignment="viewStart"
-            android:textColor="@color/brand_green_text"
+            android:textColor="@color/figure_text"
             android:textDirection="ltr"
             android:textSize="13sp"
             android:textStyle="bold"

@@ -104,7 +104,7 @@
             app:autoSizeMinTextSize="14sp"
             app:autoSizeStepGranularity="1sp"
             app:autoSizeTextType="uniform"
-            android:textColor="@color/brand_green_text"
+            android:textColor="@color/figure_text"
             android:textSize="26sp"
             android:textStyle="bold"
             tools:text="1,050" />

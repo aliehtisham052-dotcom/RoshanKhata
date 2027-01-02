@@ -132,7 +132,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="2dp"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/brand_green_text"
+                    android:textColor="@color/figure_text"
                     android:textDirection="ltr"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -213,7 +213,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="2dp"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/brand_green_text"
+                    android:textColor="@color/figure_text"
                     android:textDirection="ltr"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -273,7 +273,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="2dp"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/brand_green_text"
+                    android:textColor="@color/figure_text"
                     android:textDirection="ltr"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -351,7 +351,7 @@
 
                 <LinearLayout android:id="@+id/rowSumBalance" style="@style/SumRow">
                     <TextView style="@style/SumLabel" android:text="@string/invoice_sum_balance" android:textColor="@color/brand_green_text" android:textStyle="bold" />
-                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumBalance" style="@style/SumValue" android:textColor="@color/brand_green_text" />
+                    <com.innovation313.roshankhata.ui.WholeTextView android:id="@+id/tvSumBalance" style="@style/SumValue" android:textColor="@color/figure_text" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

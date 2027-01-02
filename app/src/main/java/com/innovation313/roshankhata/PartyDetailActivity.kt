@@ -2598,7 +2598,7 @@ class PartyDetailActivity : BaseActivity() {
             tv.visibility = if (mark == null) View.GONE else View.VISIBLE
             if (r != null) tv.setOnClickListener { com.innovation313.roshankhata.ui.RadarUi.explain(this, partyId, r, livePromise()) { refreshRadar(); tv.visibility = View.GONE } }
         }
-        etAmount.setTextColor(color(if (isGiven) R.color.red_gave_text else R.color.brand_green_text))
+        etAmount.setTextColor(color(if (isGiven) R.color.red_gave_text else R.color.green_got_text))
 
         val preview = view.findViewById<View>(R.id.entryBalancePreview)
         // At larger text the balance after the entry stands over SAVE, in sight while the figure is typed (M4, 23 Dec 2026).

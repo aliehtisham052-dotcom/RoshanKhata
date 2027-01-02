@@ -193,20 +193,22 @@
     <color name="hudhud_voice_think">#E5BE55</color>
     <color name="hudhud_voice_speak">#7FD1A3</color>
 
-    <!-- Bands and fills that had one value for day and night until 2 Jan 2027: the night keeps it. -->
-    <color name="section_khata">#1B5E3A</color>
-    <color name="section_cashbook">#0E5236</color>
-    <color name="section_cheques">#12564E</color>
-    <color name="section_plans">#3E5B2A</color>
-    <color name="section_bills">#5C4A16</color>
-    <color name="section_tools">#374A40</color>
-    <color name="section_insights">#1E5A4E</color>
-    <color name="section_followup">#3F6032</color>
-    <color name="brand_green">#1B5E3A</color>
-    <color name="brand_green_dark">#134228</color>
-    <color name="header_grad_start">#1B5E3A</color>
-    <color name="header_grad_mid">#154D30</color>
-    <color name="header_grad_end">#0E3A23</color>
+    <!-- Bands and fills with a night value of their own since 2 Jan 2027: every section's band is one deep green. -->
+    <color name="section_khata">#14462B</color>
+    <color name="section_cashbook">#14462B</color>
+    <color name="section_cheques">#14462B</color>
+    <color name="section_plans">#14462B</color>
+    <color name="section_bills">#14462B</color>
+    <color name="section_tools">#14462B</color>
+    <color name="section_insights">#14462B</color>
+    <color name="section_followup">#14462B</color>
+    <color name="brand_green">#14462B</color>
+    <color name="brand_green_dark">#0A2817</color>
+    <color name="header_grad_start">#14462B</color>
+    <color name="header_grad_mid">#0F3721</color>
+    <color name="header_grad_end">#0A2817</color>
     <color name="chip_on_band">#2A6A4C</color>
+    <color name="figure_text">#7FD1A3</color>
+    <color name="note_line">#8A6A15</color>
     <color name="accent_edge">#10FF06</color>
 </resources>

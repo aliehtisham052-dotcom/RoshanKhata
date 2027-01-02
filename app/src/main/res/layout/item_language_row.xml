@@ -118,6 +118,6 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_check_plain"
             android:visibility="invisible"
-            app:tint="@color/white" />
+            app:tint="@color/accent_ink" />
     </FrameLayout>
 </LinearLayout>

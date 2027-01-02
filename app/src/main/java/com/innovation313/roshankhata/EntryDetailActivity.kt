@@ -529,14 +529,14 @@ class EntryDetailActivity : BaseActivity() {
         view.findViewById<android.widget.ImageView>(R.id.ivEditDirection).apply {
             setImageResource(if (e.isGiven) R.drawable.ic_arrow_gave else R.drawable.ic_arrow_got)
             imageTintList = android.content.res.ColorStateList.valueOf(
-                color(if (e.isGiven) R.color.red_gave_text else R.color.brand_green_text)
+                color(if (e.isGiven) R.color.red_gave_text else R.color.green_got_text)
             )
         }
         view.findViewById<View>(R.id.editIconTile).backgroundTintList =
             android.content.res.ColorStateList.valueOf(
                 color(if (e.isGiven) R.color.tile_stock_bg else R.color.brand_green_soft)
             )
-        etAmount.setTextColor(color(if (e.isGiven) R.color.red_gave_text else R.color.brand_green_text))
+        etAmount.setTextColor(color(if (e.isGiven) R.color.red_gave_text else R.color.green_got_text))
 
         // The signature, editable here too; filed only when Save is tapped.
         var editTime = e.timestamp

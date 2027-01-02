@@ -453,6 +453,11 @@
          line round it, 3:1 and more on the pale page, where the fill alone is not seen as a shape. -->
     <color name="accent_ink">#06140A</color>
     <color name="accent_edge">#088C2C</color>
+    <!-- A figure the app works out as he types ("= Rs 1,500"): the brand's own green, never the chosen green of the buttons (BC-3960: money
+         has its own colours). An answer's figures are ink: a green one would say "I owe". -->
+    <color name="figure_text">#1B5E3A</color>
+    <!-- The edge of a notice on Home. -->
+    <color name="note_line">#CFE6CC</color>
     <!-- The foot of the round microphone's gradient. -->
     <color name="accent_foot">#0CDE0C</color>
 </resources>

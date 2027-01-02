@@ -9,5 +9,5 @@
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="#165C4A16" />
+    <solid android:color="@color/tile_bills_bg" />
 </shape>
