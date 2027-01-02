@@ -6,6 +6,7 @@ import com.innovation313.roshankhata.data.BookRecords.PictureOf
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudActChoice
 import com.innovation313.roshankhata.data.HudhudActing
+import com.innovation313.roshankhata.data.Meaning
 import com.innovation313.roshankhata.data.VoiceQuestion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,6 +26,12 @@ class HudhudCardLookTest {
         assertEquals(HudhudCardLook.Glyph.GOODS, HudhudCardLook.glyph(Hudhud.Ask.Took(listOf(1L), emptyList())))
         assertEquals(HudhudCardLook.Glyph.GOODS, HudhudCardLook.glyph(Hudhud.Ask.Guessed(Hudhud.Ask.Moved(listOf(1L), VoiceQuestion.Window.THIS_MONTH, got = false))))
         assertEquals(HudhudCardLook.Glyph.ASK, HudhudCardLook.glyph(Hudhud.Ask.Abilities))
+        assertEquals(HudhudCardLook.Glyph.GET, HudhudCardLook.glyph(Meaning("book", "balance", "amount")))
+        assertEquals(HudhudCardLook.Glyph.TIME, HudhudCardLook.glyph(Meaning("book", "payment", "amount", pick = "last")))
+        assertEquals(HudhudCardLook.Glyph.GOODS, HudhudCardLook.glyph(Meaning("book", "sale", "list")))
+        assertEquals(HudhudCardLook.Glyph.ASK, HudhudCardLook.glyph(Meaning("help", card = "faq_backup")))
+        assertEquals("usual", HudhudCardLook.hint(listOf(""), "usual"))
+        assertEquals("its own", HudhudCardLook.hint(listOf("its own"), "usual"))
     }
 
     @Test

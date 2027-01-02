@@ -95,7 +95,8 @@ internal class HudhudCards(private val host: ComponentActivity, sheet: View, pri
         options.visibility = View.VISIBLE
         val open = c.opened
         if (open == null) {
-            options.addView(head(options, c.card.label ?: host.getString(R.string.hudhud_card_pick), host.getString(R.string.hudhud_card_pick_hint)))
+            options.addView(head(options, c.card.label ?: host.getString(R.string.hudhud_card_pick),
+                HudhudCardLook.hint(c.card.lines, host.getString(R.string.hudhud_card_pick_hint))))
         } else {
             opened.visibility = View.VISIBLE
             val row = option(opened, open, words(open).orEmpty())

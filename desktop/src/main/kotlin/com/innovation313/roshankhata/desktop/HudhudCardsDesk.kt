@@ -77,7 +77,7 @@ internal fun HudhudChoiceRows(
     val open = c.opened
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (open == null) {
-            CardHead(c.card.label ?: word(W.hudhud_card_pick), word(W.hudhud_card_pick_hint_pc))
+            CardHead(c.card.label ?: word(W.hudhud_card_pick), HudhudCardLook.hint(c.card.lines, word(W.hudhud_card_pick_hint_pc)))
             answer()
         } else Column(
             Modifier.fillMaxWidth().clip(ROW).background(Look.control).border(2.dp, Look.actionEdge, ROW).padding(12.dp),

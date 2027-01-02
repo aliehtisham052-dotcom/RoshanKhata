@@ -1028,11 +1028,13 @@ private fun AnswerCardWords(
         }
         card.figure?.let { Text(if (hidden && card.money) com.innovation313.roshankhata.ui.HudhudCardLook.MASK else it, color = figureColour, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
         // The short part first; "Details" opens the rest in place (BC-1560).
-        val short = HudhudShort.of(card.label, card.lines, card.ask, card.mood == AnswerCard.Mood.CARE, card.choice, card.openParty != null)
+        // The choices' heading has the card's own lines under it (HudhudChoiceRows).
+        val lines = if (card.optionCard) emptyList() else card.lines
+        val short = HudhudShort.of(card.label, lines, card.ask, card.mood == AnswerCard.Mood.CARE, card.choice, card.openParty != null)
         var all by remember(card) { mutableStateOf(false) }
         // Under a figure that needs care the first line says why ("5 din se late"): an amber dot stands before it, and the words say it too.
         val why = card.mood == AnswerCard.Mood.CARE && card.figure != null
-        (if (all) card.lines else short.lines).map(::shy).forEachIndexed { i, line ->
+        (if (all) lines else short.lines).map(::shy).forEachIndexed { i, line ->
             if (why && i == 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(8.dp).background(Look.gold, CircleShape))
                 Text(line, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

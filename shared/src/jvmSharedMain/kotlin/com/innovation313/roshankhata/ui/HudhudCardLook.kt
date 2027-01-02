@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.ui
 import com.innovation313.roshankhata.data.BookRecords
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.Hudhud
+import com.innovation313.roshankhata.data.Meaning
 import com.innovation313.roshankhata.words.W
 
 /**
@@ -29,6 +30,21 @@ object HudhudCardLook {
         is Hudhud.Ask.NeedGoods, is Hudhud.Ask.Returns -> Glyph.GOODS
         else -> Glyph.ASK
     }
+
+    /** The same of the understanding model's own reading: the last time or a day first, then goods, then money owed. */
+    fun glyph(m: Meaning): Glyph = when {
+        m.door != "book" && m.door != "do" -> Glyph.ASK
+        m.want == "date" || m.pick == "last" || m.about == "promise" -> Glyph.TIME
+        m.about in GOODS -> Glyph.GOODS
+        m.about in OWED -> Glyph.GET
+        else -> Glyph.ASK
+    }
+
+    private val GOODS = setOf("sale", "purchase", "stock", "expiry", "price", "return", "order")
+    private val OWED = setOf("balance", "payment", "cash")
+
+    /** The small line under the choices' heading: the card's own, else [usual]. */
+    fun hint(lines: List<String>, usual: String): String = lines.filter { it.isNotBlank() }.joinToString("\n").ifEmpty { usual }
 
     /** The rows under the opened one, in the order they were offered; all of them while none is open. */
     fun <T> rest(options: List<T>, opened: T?): List<T> = options.distinct().filter { it != opened }

@@ -1635,8 +1635,7 @@ object HudhudSheet {
         private fun drawCards(a: HudhudBook.Answer) {
             cards.draw(a, choosing)
             if (a.optionCard) {
-                tvLabel.visibility = View.GONE
-                buttons.visibility = View.GONE
+                for (v in listOf<View>(tvLabel, tvLines, tvDetails, buttons)) v.visibility = View.GONE
             }
             if (a.pictures.isEmpty()) return
             tvLabel.visibility = View.GONE
