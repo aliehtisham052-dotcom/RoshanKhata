@@ -1,0 +1,505 @@
+en	what's the biggest amount Mrs. Okafor has promised me this week	book	promise	amount	most	in	no	this_week
+en	Between Brian's cheque and the one from Wanjiru, which matures sooner?	book	cheque	compare	first	in	no	none
+en	who said they'd pay earlier, Marlon or old man Pereira	book	promise	compare	first	in	no	none
+en	why did we push back Northgate Wholesalers' date last week	book	promise	reason	none	out	no	last_week
+en	whos the largest payment i've committed to this month, which supplier	book	promise	who	most	out	no	this_month
+en	The final instalment on our side, which one is it and what month?	book	instalment	which	last	out	no	none
+en	any installment we gotta cough up this wk, which one	book	instalment	which	none	out	no	this_week
+en	Which party is first in line for money we promised this month?	book	promise	who	first	out	no	this_month
+en	did I write bigger cheques to Delta Foods or to Hamid this month	book	cheque	compare	none	out	no	this_month
+en	How much was the fattest order we placed this season	book	order	amount	most	none	no	season
+en	the newest customer added this month, what village is he from	book	customer	which	last	none	no	this_month
+en	which of the boys skipped work most this week	book	staff	who	most	none	yes	this_week
+en	Between Kofi and Ama, who was off fewer days last month?	book	staff	compare	least	none	yes	last_month
+en	when did we last run clean out of cooking oil	book	stock	date	last	none	yes	none
+en	smallest payment that came in today, how much was it	book	payment	amount	least	in	no	today
+en	whats the thinnest profit we booked on a sack of flour this year	book	profit	amount	least	none	no	this_year
+en	which of the installments i pay is the tiniest one	book	instalment	which	least	out	no	none
+en	The smallest sum anyone's pledged to us this month is how much?	book	promise	amount	least	in	no	this_month
+en	names of staff who didnt turn up yesterday pls	book	staff	list	none	none	yes	yesterday
+en	since when have we been owing Lakeside Traders, love	book	balance	date	none	out	no	none
+en	Which of my suppliers hasn't had a penny from us this month?	book	payment	which	none	out	yes	this_month
+en	whats the smallest order we placed this year in money terms	book	order	amount	least	none	no	this_year
+en	what was that last thing I spent on today	book	expense	which	last	out	no	today
+en	Yusuf's plan, the ten month one, which installment number is he on?	book	instalment	which	none	in	no	none
+en	show me customers with no phone number saved	book	customer	list	none	none	yes	none
+en	how many vendors still havent been paid since Easter	book	payment	count	none	out	yes	other
+en	when was the very first installment we paid on the delivery van	book	instalment	date	first	out	no	none
+en	what's the littlest cheque we've issued, amount please	book	cheque	amount	least	out	no	none
+en	Last profit figure recorded this week, what was it?	book	profit	amount	last	none	no	this_week
+en	which item costs us the least to buy in	book	price	which	least	out	no	none
+en	whats the most recent thing to go out of stock since Monday	book	stock	which	last	none	yes	other
+en	list out everything sitting at zero on the shelves	book	stock	list	none	none	yes	none
+en	why has Mr Dlamini been entered without any number	book	customer	reason	none	none	yes	none
+en	when did Joseph take his first ever advance from me	book	staff	date	first	out	no	none
+en	What was the latest day Precious failed to show up?	book	staff	date	last	none	yes	none
+en	biggest promise we've made to any supplier, how much was it	book	promise	amount	most	out	no	none
+en	how much did we pay the bank on the installment last month, the latest one	book	instalment	amount	last	out	no	last_month
+en	the last cheque we got from Chinedu, what date was that	book	cheque	date	last	in	no	none
+en	How come the bank installment didn't go out last month?	book	instalment	reason	none	out	yes	last_month
+en	as of today which company do we owe the most	book	balance	which	most	out	no	today
+en	Dig out the oldest Sunrise Distributors invoice we still haven't settled	book	balance	which	first	out	yes	none
+en	oldest bill of Tariq's that he's never paid, which one is it	book	balance	which	first	in	yes	none
+en	tiniest sale of the day, what did it come to	book	sale	amount	least	in	no	today
+en	why on earth did we take that pricey lot from Everest last time	book	purchase	reason	last	out	no	none
+en	how many items are down to fewer than five pieces	book	stock	count	least	none	no	none
+en	The electricity bill last time was huge, what was the reason?	book	expense	reason	last	out	no	none
+en	whats the fewest bales of cloth we ever bought in one go	book	purchase	quantity	least	out	no	none
+en	last year whose goods expired on us the most, which supplier	book	expiry	who	most	none	no	last_year
+en	count the things i asked suppliers for that havent landed yet	book	order	count	none	none	yes	none
+en	Which company handed out the most generous scheme rewards this season?	book	scheme	who	most	none	no	season
+en	the cheque for the smallest amount that i signed, who got it	book	cheque	who	least	out	no	none
+en	how much was the last cheque somebody gave us yesterday	book	cheque	amount	last	in	no	yesterday
+en	why is there no selling price put in for the camphor	book	price	reason	none	in	yes	none
+en	Riverbend's delivery still isnt here, what date was it due	book	order	date	none	none	yes	none
+en	did i forget to pay the internet this month	book	expense	yesno	none	out	yes	this_month
+en	Did Saturday's day closing get left undone?	book	cash	yesno	none	none	yes	other
+en	which customer earned me the least this month	book	profit	who	least	none	no	this_month
+en	show all the customers who broke their promise this week	book	promise	list	none	in	yes	this_week
+en	since Easter which area had the most people going back on their word to pay	book	promise	which	most	in	yes	other
+en	first time we ever had yoghurt expire on us, when was it	book	expiry	date	first	none	no	none
+en	who did the latest order go to	book	order	who	last	none	no	none
+en	whos missed the most installments this year	book	instalment	who	most	in	yes	this_year
+en	Is there any village we've got zero customers from? which	book	customer	which	none	none	yes	none
+en	which day last week had the most staff missing	book	staff	which	most	none	no	last_week
+en	which customers did i make nothing off at all last month	book	profit	who	none	none	yes	last_month
+en	read me both sides, who owes us and who we owe, everything	book	balance	list	none	none	no	none
+en	which company got the biggest share of our money this year	book	payment	which	most	out	no	this_year
+en	Which firms have we fixed a payment date with?	book	promise	which	none	out	no	none
+en	whats the most we sold in a single day this season	book	sale	amount	most	in	no	season
+en	how much was the first sale yesterday	book	sale	amount	first	in	no	yesterday
+en	make me a list of what's nearly finished	book	stock	list	least	none	no	none
+en	how much do i knock off when someone buys ten bags wholesale	book	price	amount	none	in	no	none
+en	who was the last to change the price on the torch batteries today	book	price	who	last	in	no	today
+en	when did we last add a brand new customer	book	customer	date	last	none	no	none
+en	why is collection from Hillview the weakest this month	book	payment	reason	least	in	no	this_month
+en	On which dates was Grace not at work this month?	book	staff	date	none	none	yes	this_month
+en	bring up the latest cheques received	book	cheque	list	last	in	no	none
+en	is it right that both Bilal and Hassan skipped their installment this month	book	instalment	yesno	none	in	yes	this_month
+en	no cheque due to clear this week at all, is that so	book	cheque	yesno	none	in	yes	this_week
+en	what did i give each of the lads on top for Christmas, list it	book	staff	list	none	out	no	other
+en	whose credit entry is the newest one	book	balance	who	last	in	no	none
+en	who got the most money off us last week, which wholesaler	book	payment	who	most	out	no	last_week
+en	when was Ade's smallest ever payment made	book	payment	date	least	in	no	none
+en	I didn't send Crestline anything the day before yesterday, did I?	book	payment	yesno	none	out	yes	other
+en	nothing's going off in the next three months is it	book	expiry	yesno	none	none	yes	other
+en	dont we have a single customer in Oakfield	book	customer	yesno	none	none	yes	none
+en	who gave us the cheapest rate on sugar	book	price	who	least	out	no	none
+en	of the cheques we've written, which one gets cut first	book	cheque	which	first	out	no	none
+en	why were we charged a late fine on our installment	book	instalment	reason	none	out	no	none
+en	whats the longest pending order thats still not turned up	book	order	which	first	none	yes	none
+en	how much was in the till on the very first day of the year	book	cash	amount	first	none	no	other
+en	which company was the last to send us a free gift under a scheme	book	scheme	who	last	none	no	none
+en	why didnt we pay Baraka Supplies on the day we promised	book	promise	reason	none	out	yes	none
+en	nothing came back as a return yesterday, right?	book	return	yesno	none	none	yes	yesterday
+en	who promised the smallest amount this week	book	promise	who	least	in	no	this_week
+en	to which party did I hand my latest cheque this month	book	cheque	who	last	out	no	this_month
+en	how many people did i give a pay-by date to yesterday	book	promise	count	none	out	no	yesterday
+en	Last month's smallest order, which one was it?	book	order	which	least	none	no	last_month
+en	when's the first time the shop ever ran at a loss	book	profit	date	first	none	no	none
+en	what stuff did we shelve most recently today	book	stock	which	last	none	no	today
+en	which company did we settle with last in March	book	payment	who	last	out	no	other
+en	who was first to get paid by us today	book	payment	who	first	out	no	today
+en	the latest date i committed to the wholesaler, which day is it	book	promise	date	last	out	no	none
+en	how much was my last cheque to Meridian last month	book	cheque	amount	last	out	no	last_month
+en	what did yesterday's closing cash count come to	book	cash	amount	last	none	no	yesterday
+en	how many days this week did we make no profit	book	profit	count	none	none	yes	this_week
+en	how many customers paid nothing this season	book	payment	count	none	in	yes	season
+en	when was stock last counted in here	book	stock	date	last	none	no	none
+en	how long since the till was counted, when was the last time we didn't skip it	book	cash	date	last	none	yes	none
+en	who sends back the least goods from Eastfield	book	return	who	least	none	no	none
+en	what was on the latest purchase from Sunrise this week	book	purchase	which	last	out	no	this_week
+en	on which day did we get the first ever target reward	book	scheme	date	first	none	no	none
+en	the largest cheque i issued this year, what was the figure	book	cheque	amount	most	out	no	this_year
+en	which worker has the fewest absences this month	book	staff	who	least	none	yes	this_month
+en	which batch has the fewest days left	book	expiry	which	least	none	no	none
+en	how many companies do we still owe	book	balance	count	none	out	no	none
+en	what's the starting price of our wall clocks	book	price	rate	least	in	no	none
+en	whats the next cheque of ours that i need to have funds for	book	cheque	which	none	out	no	none
+en	as of today list every company i owe more than 20k	book	balance	list	none	out	no	today
+en	which supplier account has been standing unpaid the longest, the very first one	book	balance	who	first	out	no	none
+en	who gets our lowest rate, which customer	book	price	who	least	in	no	none
+en	when did i first ever do a cash count in this app	book	cash	date	first	none	no	none
+en	who was the first one this year whose cheque bounced	book	cheque	who	first	in	no	this_year
+en	since when has Mama Njeri not bought anything	book	sale	date	last	in	yes	none
+en	is there anybody at all who doesnt owe us a thing	book	balance	yesno	none	in	yes	none
+en	is there a customer we've set a special price for, who	book	price	who	none	in	no	none
+en	Peter hasn't shown his face in three days, is that correct?	book	staff	yesno	none	none	yes	other
+en	how many of the damaged pieces we sent before Diwali never came back replaced	book	return	quantity	none	none	yes	other
+en	why hasn't the Delta cheque been debited from our account yet	book	cheque	reason	none	out	yes	none
+en	how many who shopped last month haven't come this month	book	sale	count	none	in	yes	this_month
+en	why couldn't we shift the milk powder before it went out of date	book	expiry	reason	none	none	yes	none
+en	which village owes us the least today	book	balance	which	least	in	no	today
+en	how much did Farouk pay the very first time	book	payment	amount	first	in	no	none
+en	last time how many cartons of soap did we order in, and how many arrived	book	purchase	quantity	last	out	no	none
+en	when did the delivery boy last come to work	book	staff	date	last	none	no	none
+en	what did people mostly buy on installment from us this season	book	instalment	which	most	in	no	season
+en	how much was Lerato's last installment payment	book	instalment	amount	last	in	no	none
+en	what was the final reward we got from that scheme last year	book	scheme	amount	last	none	no	last_year
+en	why did we quit buying from Goldline	book	purchase	reason	none	out	yes	none
+en	How come the water bill didn't get paid this month?	book	expense	reason	none	out	yes	this_month
+en	when did we pay the showroom our most recent instalment	book	instalment	date	last	out	no	none
+en	whose promised date is the furthest off	book	promise	who	last	in	no	none
+en	how much did Nomsa put down first when we made her the plan	book	instalment	amount	first	in	no	none
+en	who gave me the cheque with the latest date on it	book	cheque	who	last	in	no	none
+en	the smallest order for batteries this month, who's it with	book	order	who	least	none	no	this_month
+en	when did the last scheme cashback of this season come in	book	scheme	date	last	none	no	season
+en	which promise of ours did we break with Meridian	book	promise	which	none	out	yes	none
+en	why's the PVC pipe been out all month	book	stock	reason	none	none	yes	this_month
+en	did we pay Obi from the drawer or from the bank	book	payment	which	none	out	no	none
+en	what was our best profit day last year, the date	book	profit	date	most	none	no	last_year
+en	what rate did we first pick up these fans at	book	price	rate	first	out	no	none
+en	show me all the money we sent suppliers last week	book	payment	list	none	out	no	last_week
+en	what time did I open the till this morning	book	cash	date	none	none	no	today
+en	from which year has Mr. Santos been in our book	book	customer	date	first	none	no	none
+en	what did the last petrol spend for the bike come to	book	expense	amount	last	out	no	none
+en	why didn't we send Lakeside their money last week	book	payment	reason	none	out	yes	last_week
+en	how many cheques in the drawer havent been deposited yet	book	cheque	count	none	in	yes	none
+en	whats the smallest cheque we're holding	book	cheque	amount	least	in	no	none
+en	in which month this year did we first make a really good profit	book	profit	which	first	none	no	this_year
+en	which company's bill was the first we ever got for paint	book	purchase	which	first	out	no	none
+en	Who did yesterday's last drawer count?	book	cash	who	last	none	no	yesterday
+en	what from last month's orders still hasnt reached us, list	book	order	list	none	none	yes	last_month
+en	when was the first time we got the shop signboard repaired	book	expense	date	first	out	no	none
+en	did no company give us a target this season	book	scheme	yesno	none	none	yes	season
+en	whats the latest thing a customer brought back today	book	return	which	last	none	no	today
+en	how did Amara pay the last time she came this week, cash or transfer	book	payment	which	last	in	no	this_week
+en	roughly till what date will the rice stock last us	book	stock	date	none	none	no	none
+en	so there's nothing at all left from Goldline, yeah?	book	stock	yesno	none	none	yes	none
+en	when was the first return of those bulbs	book	return	date	first	none	no	none
+en	when did we first give Crestline money in advance this year	book	payment	date	first	out	no	this_year
+en	when did Rashid last pay his installment	book	instalment	date	last	in	no	none
+en	why hasn't the biscuit order Mercy asked for last week arrived	book	order	reason	none	none	yes	last_week
+en	is Juma someone who owes us or we owe him, and how much	book	balance	amount	none	none	no	none
+en	who did we send money to the day before yesterday	book	payment	who	none	out	no	other
+en	who all are holding cheques from us	book	cheque	who	none	out	no	none
+en	why has Samuel stopped paying his installments	book	instalment	reason	none	in	yes	none
+en	who got my biggest cheque this year	book	cheque	who	most	out	no	this_year
+en	when's the nearest date i need to take a cheque to the bank	book	cheque	date	first	in	no	none
+en	who's had more days off, Dennis or Ruth	book	staff	compare	none	none	yes	none
+en	who is the newest hire this year	book	staff	who	last	none	no	this_year
+en	which day this week was collection the poorest	book	payment	which	least	in	no	this_week
+en	which is bigger, our bank installment or the co-op one	book	instalment	compare	none	out	no	none
+en	how many boxes of toothpaste were in our last order to Everest last month	book	order	quantity	last	none	no	last_month
+en	why has Kwame gone quiet on payments	book	payment	reason	none	in	yes	none
+en	what was the amount on Northgate's latest bill this week	book	purchase	amount	last	out	no	this_week
+en	whose final installment falls this month	book	instalment	who	last	in	no	this_month
+en	which party did we let down on a promised payment	book	promise	who	none	out	yes	none
+en	which shopkeepers got a prize from the Delta scheme last season	book	scheme	who	none	none	no	other
+en	give me the numbers of the cheques we issued to Riverbend in June	book	cheque	list	none	out	no	other
+en	the Sunrise salesman didn't deliver anything this month, did he	book	purchase	yesno	none	out	yes	this_month
+en	why did the ghee cost us more this week	book	price	reason	none	out	no	this_week
+en	who did we last buy the padlocks from last year	book	purchase	who	last	out	no	last_year
+en	last month's rent, who did I hand it to	book	expense	who	none	out	no	last_month
+en	show every cheque thats not yet cleared	book	cheque	list	none	in	yes	none
+en	did we never place the order with Hillview this week	book	order	yesno	none	none	yes	this_week
+en	since what date has our account with Baraka been open and unpaid	book	balance	date	first	out	no	none
+en	who was our very first supplier	book	purchase	who	first	out	no	none
+en	when did we last throw out face powder gone past date	book	expiry	date	last	none	no	none
+en	last time we made any profit this month, when was it	book	profit	date	last	none	no	this_month
+en	whose instalment is coming up soonest	book	instalment	who	first	in	no	none
+en	whose return slip is the most recent this week	book	return	who	last	none	no	this_week
+en	how many customers have no address filled in	book	customer	count	none	none	yes	none
+en	who handed me the smallest cheque today	book	cheque	who	least	in	no	today
+en	when did we write Goldline their first cheque	book	cheque	date	first	out	no	none
+en	what day did Abdi first say he'd pay	book	promise	date	first	in	no	none
+en	whats the latest date Tunde gave	book	promise	date	last	in	no	none
+en	what's the oldest return logged for Mrs Banda this year	book	return	which	first	none	no	this_year
+en	what did we order most recently this week	book	order	which	last	none	no	this_week
+en	when was our first order to Everest	book	order	date	first	none	no	none
+en	whats the latest bonus scheme from Meridian this season, which one	book	scheme	which	last	none	no	season
+en	are we paying suppliers more or less than last month	book	payment	compare	none	out	no	this_month
+en	whose money came in last yesterday	book	payment	who	last	in	no	yesterday
+en	on what date do we pay Crestline their installment	book	instalment	date	none	out	no	none
+en	who came to work the fewest days this week	book	staff	who	least	none	no	this_week
+en	which suppliers havent we ordered from yet this month	book	order	who	none	none	yes	this_month
+en	which milk has the longest date on it	book	expiry	which	most	none	no	none
+en	which day was the drawer short	book	cash	which	none	none	no	none
+en	who was the last one to buy a gas cylinder	book	sale	who	last	in	no	none
+en	two lots of juice, which one expires first	book	expiry	compare	first	none	no	none
+en	how many days did we end up in the red this month	book	profit	count	none	none	no	this_month
+en	what was the last transfer we made to Lakeside last month	book	payment	amount	last	out	no	last_month
+en	why didnt the till tally yesterday	book	cash	reason	none	none	yes	yesterday
+en	how many nights did I skip closing the book this month	book	cash	count	none	none	yes	this_month
+en	how much have we told Riverbend we'll pay them next week	book	promise	amount	none	out	no	other
+en	who was the first to bring back a blender this month	book	return	who	first	none	no	this_month
+en	when was our last order to Delta placed	book	order	date	last	none	no	none
+en	why is our scheme target smaller than before	book	scheme	reason	none	none	no	none
+en	when did Chipo pay her first monthly installment	book	instalment	date	first	in	no	none
+en	which installment has Otieno missed	book	instalment	which	none	in	yes	none
+en	do i owe more to the gas agency or to Sunrise as on today	book	balance	compare	none	out	no	today
+en	tell me honestly is more coming in to me or more going out that i owe	book	balance	compare	none	none	no	none
+en	which village has the most of our customers	book	customer	which	most	none	no	none
+en	why isnt Garfield's balance coming down lately	book	balance	reason	none	in	yes	none
+en	how many times have i given the mason an advance this year	book	staff	count	none	out	no	this_year
+en	why doesnt the Everest account match what their clerk says	book	balance	reason	none	out	no	none
+en	which company did we order from most often last year	book	order	which	most	none	no	last_year
+en	Aisha's last invoice this month, how much was it	book	sale	amount	last	in	no	this_month
+en	when did we send the money to Baraka last month	book	payment	date	none	out	no	last_month
+en	which company's reward got confirmed first	book	scheme	which	first	none	no	none
+en	whats the easiest target still open, the one needing least stock	book	scheme	which	least	none	no	none
+en	whose promise comes due first today	book	promise	who	first	in	no	today
+en	which customer has the fewest installments left	book	instalment	who	least	in	no	none
+en	Mandla said yesterday he'd come, why didnt he	book	promise	reason	none	in	yes	yesterday
+en	who's got the biggest order from us this week	book	order	who	most	none	no	this_week
+en	why did we pay Goldline so much yesterday	book	payment	reason	none	out	no	yesterday
+en	how many customers are totally clear with nothing pending	book	balance	count	none	in	yes	none
+en	what price did we put on the kettle when we first sold it	book	price	rate	first	in	no	none
+en	what date do i usually give salaries	book	staff	date	none	out	no	none
+en	why did the driver take leave	book	staff	reason	none	none	no	none
+en	who havent we refunded yet for the stuff they returned	book	return	who	none	none	yes	none
+en	Fatuma hasn't bought anything in two months, true?	book	sale	yesno	none	in	yes	other
+en	did Deepak give a cheque or cash today	book	payment	which	none	in	no	today
+en	how many items are at zero right now	book	stock	count	none	none	yes	none
+en	which months this year did i have to put money in from home	book	profit	which	none	none	no	this_year
+en	sales were good yesterday yet nothing was left over, why	book	profit	reason	none	none	yes	yesterday
+en	who's on the lowest wage	book	staff	who	least	out	no	none
+en	whats the oldest order still open	book	order	which	first	none	no	none
+en	which company's scheme is going best for us	book	scheme	which	most	none	no	none
+en	did we pay the freezer installment this month	book	instalment	yesno	none	out	no	this_month
+en	how many installments never came in last year	book	instalment	count	none	in	yes	last_year
+en	when did I raise Joseph's pay	book	staff	date	none	none	no	none
+en	when did Meridian last get money from us	book	payment	date	last	out	no	none
+en	which cheques from customers have no date written on them	book	cheque	which	none	in	yes	none
+en	is soap cheaper for us this month from Everest or from Delta	book	price	compare	none	out	no	this_month
+en	this month, who still has the most left to pay on installments	book	instalment	who	most	in	no	this_month
+en	which box of syrup expires last of all	book	expiry	which	last	none	no	none
+en	show all the Equity Bank cheques we got this week	book	cheque	list	none	in	no	this_week
+en	how long has Njoroge's credit been running	book	balance	date	first	in	no	none
+en	attendance for all shop staff this week please	book	staff	list	none	none	no	this_week
+en	of the cheques received this week which should clear first	book	cheque	which	first	in	no	this_week
+en	which supplier do i not owe a single shilling	book	balance	who	none	out	yes	none
+en	whats the oldest stock rotting at the back	book	stock	which	first	none	no	none
+en	which companies have we given a payment date to	book	promise	who	none	out	no	none
+en	how many instalments left on the shop loan	book	instalment	count	none	out	no	none
+en	which month's rickshaw instalment did we not pay	book	instalment	which	none	out	yes	none
+en	what's the very last thing that just left the shop	book	sale	which	last	in	no	none
+en	of the things we sent on order, how many are still not delivered	book	order	quantity	none	none	yes	none
+en	first expense entered last week, which was it	book	expense	which	first	out	no	last_week
+en	which customer made us the most money last year	book	profit	who	most	none	no	last_year
+en	this account of Mensah's, how many days has it been open	book	balance	date	none	in	no	none
+en	show profit customer by customer for last month	book	profit	list	none	none	no	last_month
+en	fewest people came from which village this month	book	customer	which	least	none	no	this_month
+en	which supplier got not a single cent this month	book	payment	who	none	out	yes	this_month
+en	among suppliers who do we owe the least	book	balance	who	least	out	no	none
+en	in how many chunks have i paid Crestline this year	book	payment	count	none	out	no	this_year
+en	what do we have that sells under three fifty	book	price	which	none	in	no	none
+en	why does Gift keep changing the date she'll pay	book	promise	reason	none	in	no	none
+en	when did Moses first ever pay us	book	payment	date	first	in	no	none
+en	which of the boys got a festival bonus from me	book	staff	who	none	out	no	none
+en	which customers have nothing outstanding	book	balance	who	none	in	yes	none
+en	as of today is any customer's money sitting with me as extra, who	book	balance	who	none	out	no	today
+en	on which days last week was the cash box nearly empty	book	cash	which	least	none	no	last_week
+en	which employee has been with me since the beginning	book	staff	who	first	none	no	none
+en	why didnt Amit come in yesterday	book	staff	reason	none	none	yes	yesterday
+en	who took the most leave last month	book	staff	who	most	none	no	last_month
+en	when did we ourselves last send goods back to Goldline	book	return	date	last	none	no	none
+en	whats the cheapest tea we stock	book	price	which	least	in	no	none
+en	when did the rate of cement change last	book	price	date	last	in	no	none
+en	what did Lindiwe buy from us the first time ever	book	sale	which	first	in	no	none
+en	why did Northgate send our cheque back	book	cheque	reason	none	out	no	none
+en	why are we getting fewer customers this season	book	customer	reason	none	none	no	season
+en	who was the last new person i added today	book	customer	who	last	none	no	today
+en	the screen guard costs us one fifty, right?	book	price	yesno	none	out	no	none
+en	when did i last count the cash	book	cash	date	last	none	no	none
+en	which company's goods got returned the least this year	book	return	which	least	none	no	this_year
+en	whos our oldest customer	book	customer	who	first	none	no	none
+en	when was Mr. Reyes added in	book	customer	date	none	none	no	none
+en	why did Thabo pay two installments at once yesterday	book	instalment	reason	none	in	no	yesterday
+en	who paid first today	book	payment	who	first	in	no	today
+en	bring me everyone who gave just a verbal assurance to pay this week	book	promise	list	none	in	no	this_week
+en	when did the matchboxes finish	book	stock	date	none	none	yes	none
+en	when did we first hire the sweeper boy	book	staff	date	first	none	no	none
+en	which day did we collect absolutely nothing	book	payment	which	none	in	yes	none
+en	how many kinds of lipstick are on the counter	book	stock	count	none	none	no	none
+en	what sizes do the buckets come in here	book	stock	which	none	none	no	none
+en	how much did Zainab give me today	book	payment	amount	none	in	no	today
+en	how much did i give Zainab today	book	payment	amount	none	out	no	today
+en	who paid us yesterday	book	payment	who	none	in	no	yesterday
+en	who did we pay yesterday	book	payment	who	none	out	no	yesterday
+en	when did Kamau last send money	book	payment	date	last	in	no	none
+en	when did we last send Kamau money	book	payment	date	last	out	no	none
+en	has Brightway paid us this week	book	payment	yesno	none	in	no	this_week
+en	have we paid Brightway this week	book	payment	yesno	none	out	no	this_week
+en	how many payments came from Otis this month	book	payment	count	none	in	no	this_month
+en	how many payments went to Otis this month	book	payment	count	none	out	no	this_month
+en	biggest amount received last month	book	payment	amount	most	in	no	last_month
+en	biggest amount paid out last month	book	payment	amount	most	out	no	last_month
+en	list money in for today	book	payment	list	none	in	no	today
+en	list money out for today	book	payment	list	none	out	no	today
+en	did more cash come from Sade or from Bola	book	payment	compare	none	in	no	none
+en	did more cash go to Sade or to Bola	book	payment	compare	none	out	no	none
+en	what was the first payment we got from Harbor Mart	book	payment	amount	first	in	no	none
+en	what was the first payment we made Harbor Mart	book	payment	amount	first	out	no	none
+en	total collected since Monday?	book	payment	amount	none	in	no	other
+en	total disbursed since Monday?	book	payment	amount	none	out	no	other
+en	which party sent us the least this season	book	payment	who	least	in	no	season
+en	which party got the least from us this season	book	payment	who	least	out	no	season
+en	Mrs Chen settled with us on which date	book	payment	date	none	in	no	none
+en	we settled with Mrs Chen on which date	book	payment	date	none	out	no	none
+en	has my transfer from Ibrahim landed	book	payment	yesno	none	in	no	none
+en	has my transfer to Ibrahim gone	book	payment	yesno	none	out	no	none
+en	show UPI receipts this month	book	payment	list	none	in	no	this_month
+en	show UPI payments we made this month	book	payment	list	none	out	no	this_month
+en	did we get anything from Nguyen Traders last year	book	payment	yesno	none	in	no	last_year
+en	did Nguyen Traders get anything from us last year	book	payment	yesno	none	out	no	last_year
+en	what came in more, this week or last week	book	payment	compare	none	in	no	this_week
+en	what went out more, this week or last week	book	payment	compare	none	out	no	this_week
+en	how much do my customers owe me altogether	book	balance	amount	none	in	no	none
+en	how much do i owe my suppliers altogether	book	balance	amount	none	out	no	none
+en	whos got the biggest debt with us	book	balance	who	most	in	no	none
+en	who have we got the biggest debt with	book	balance	who	most	out	no	none
+en	how many parties owe us over 5000	book	balance	count	none	in	no	none
+en	how many parties do we owe over 5000	book	balance	count	none	out	no	none
+en	does Fernando owe me anything	book	balance	yesno	none	in	no	none
+en	do i owe Fernando anything	book	balance	yesno	none	out	no	none
+en	list of people who have to pay us	book	balance	list	none	in	no	none
+en	list of people we have to pay	book	balance	list	none	out	no	none
+en	show me cheques we received this week	book	cheque	list	none	in	no	this_week
+en	show me cheques we wrote this week	book	cheque	list	none	out	no	this_week
+en	when will the cheque from Kessler clear	book	cheque	date	none	in	no	none
+en	when will the cheque to Kessler clear	book	cheque	date	none	out	no	none
+en	how many cheques did Lopez give us	book	cheque	count	none	in	no	none
+en	how many cheques did we give Lopez	book	cheque	count	none	out	no	none
+en	did any incoming cheque bounce this month	book	cheque	yesno	none	in	no	this_month
+en	did any cheque of ours bounce this month	book	cheque	yesno	none	out	no	this_month
+en	what's the installment Mr Bassey has to pay us each month	book	instalment	amount	none	in	no	none
+en	what's the installment we have to pay Mr Bassey each month	book	instalment	amount	none	out	no	none
+en	whose installments are due to us next week	book	instalment	who	none	in	no	other
+en	which installments are due from us next week	book	instalment	which	none	out	no	other
+en	how many installments has Tendai paid us	book	instalment	count	none	in	no	none
+en	how many installments have we paid Tendai	book	instalment	count	none	out	no	none
+en	who promised to pay us on Friday	book	promise	who	none	in	no	other
+en	who did we promise to pay on Friday	book	promise	who	none	out	no	other
+en	what date did Carlos promise	book	promise	date	none	in	no	none
+en	what date did we promise Carlos	book	promise	date	none	out	no	none
+en	any promises coming in today	book	promise	yesno	none	in	no	today
+en	any promises we have to keep today	book	promise	yesno	none	out	no	today
+en	what are we charging for a crate of eggs	book	price	rate	none	in	no	none
+en	what are we paying for a crate of eggs	book	price	rate	none	out	no	none
+en	the last selling rate of blankets	book	price	rate	last	in	no	none
+en	the last buying rate of blankets	book	price	rate	last	out	no	none
+en	did our sale price of diesel filters go up this year	book	price	yesno	none	in	no	this_year
+en	did our cost price of diesel filters go up this year	book	price	yesno	none	out	no	this_year
+en	which item do we sell dearest	book	price	which	most	in	no	none
+en	which item do we buy dearest	book	price	which	most	out	no	none
+en	how much did we sell this month	book	sale	amount	none	in	no	this_month
+en	how much did we buy this month	book	purchase	amount	none	out	no	this_month
+en	how many bags of maize went out yesterday	book	sale	quantity	none	in	no	yesterday
+en	how many bags of maize came in yesterday	book	purchase	quantity	none	out	no	yesterday
+en	list the bills we made last week	book	sale	list	none	in	no	last_week
+en	list the bills we got last week	book	purchase	list	none	out	no	last_week
+en	put down 2000 received from Ali	do	none	none	none	in	no	none
+en	put down 2000 paid to Ali	do	none	none	none	out	no	none
+en	Adaeze gave me 750, write it	do	none	none	none	in	no	none
+en	I gave Adaeze 750, write it	do	none	none	none	out	no	none
+en	enter the cheque Rosen handed me for 12000	do	none	none	none	in	no	none
+en	enter the cheque i handed Rosen for 12000	do	none	none	none	out	no	none
+en	record 300 that Chepkoech returned to me	do	none	none	none	in	no	none
+en	record 300 that i returned to Chepkoech	do	none	none	none	out	no	none
+en	Miguel's installment of 900 has come, add it	do	none	none	none	in	no	none
+en	Miguel's installment of 900, we've paid it, add it	do	none	none	none	out	no	none
+en	note that Baptiste transferred us 4,500	do	none	none	none	in	no	none
+en	note that we transferred Baptiste 4,500	do	none	none	none	out	no	none
+en	who paid this week	book	payment	who	none	in	no	this_week
+en	who has not paid this week	book	payment	who	none	in	yes	this_week
+en	which items sold today	book	sale	which	none	in	no	today
+en	which items didnt sell today	book	sale	which	none	in	yes	today
+en	which customers came in this month	book	sale	who	none	in	no	this_month
+en	which customers didnt come in this month	book	sale	who	none	in	yes	this_month
+en	how many suppliers have we paid this month	book	payment	count	none	out	no	this_month
+en	how many suppliers have we not paid this month	book	payment	count	none	out	yes	this_month
+en	show the cheques that cleared	book	cheque	list	none	in	no	none
+en	show the cheques that havent cleared	book	cheque	list	none	in	yes	none
+en	which days did Neema attend	book	staff	date	none	none	no	none
+en	which days did Neema miss	book	staff	date	none	none	yes	none
+en	did the Everest order arrive	book	order	yesno	none	none	no	none
+en	which Everest orders have not arrived	book	order	which	none	none	yes	none
+en	who kept their promise yesterday	book	promise	who	none	in	no	yesterday
+en	who broke their promise yesterday	book	promise	who	none	in	yes	yesterday
+en	whose installment came this month	book	instalment	who	none	in	no	this_month
+en	whose installment didn't come this month	book	instalment	who	none	in	yes	this_month
+en	how many of the lads turned up today	book	staff	count	none	none	no	today
+en	how many of the lads are absent today	book	staff	count	none	none	yes	today
+en	Did Samira pay anything towards her account last week	book	payment	yesno	none	in	no	last_week
+en	Did we pay anything towards Samira's account last week	book	payment	yesno	none	out	no	last_week
+en	money we got from Volta Agencies, all of it, show	book	payment	list	none	in	no	none
+en	money we gave to Volta Agencies, all of it, show	book	payment	list	none	out	no	none
+en	on which date did the 8000 from Dube come	book	payment	date	none	in	no	none
+en	on which date did the 8000 for Dube go	book	payment	date	none	out	no	none
+en	how much cash did customers hand over yesterday	book	payment	amount	none	in	no	yesterday
+en	how much cash did i hand over to vendors yesterday	book	payment	amount	none	out	no	yesterday
+en	who was the last to pay us	book	payment	who	last	in	no	none
+en	who was the last we paid	book	payment	who	last	out	no	none
+en	how many times has Castillo paid this year	book	payment	count	none	in	no	this_year
+en	how many times have we paid Castillo this year	book	payment	count	none	out	no	this_year
+en	count bank transfers received in March	book	payment	count	none	in	no	other
+en	count bank transfers sent in March	book	payment	count	none	out	no	other
+en	which month did we collect the most	book	payment	which	most	in	no	none
+en	which month did we shell out the most	book	payment	which	most	out	no	none
+en	recovery figure for today please	book	payment	amount	none	in	no	today
+en	supplier payment figure for today please	book	payment	amount	none	out	no	today
+en	did the butcher's money reach me	book	payment	yesno	none	in	no	none
+en	did my money reach the butcher	book	payment	yesno	none	out	no	none
+en	Wafula's last payment to us, how much	book	payment	amount	last	in	no	none
+en	our last payment to Wafula, how much	book	payment	amount	last	out	no	none
+en	who gave more this season, Musa or Danjuma	book	payment	compare	none	in	no	season
+en	who got more this season, Musa or Danjuma	book	payment	compare	none	out	no	season
+en	has anyone sent us money since morning	book	payment	yesno	none	in	no	today
+en	have we sent anyone money since morning	book	payment	yesno	none	out	no	today
+en	all receipts from the fishmonger in April	book	payment	list	none	in	no	other
+en	all payments to the fishmonger in April	book	payment	list	none	out	no	other
+en	which villages have paid us the most this year	book	payment	which	most	in	no	this_year
+en	which companies have we paid the most this year	book	payment	which	most	out	no	this_year
+en	Imani's account, is she the one owing	book	balance	yesno	none	in	no	none
+en	Imani's account, are we the ones owing	book	balance	yesno	none	out	no	none
+en	oldest unpaid amount someone has with us, whose	book	balance	who	first	in	no	none
+en	oldest unpaid amount we have with someone, whose	book	balance	who	first	out	no	none
+en	cheque amounts coming to us next month, total	book	cheque	amount	none	in	no	other
+en	cheque amounts going from us next month, total	book	cheque	amount	none	out	no	other
+en	whos cheque are we holding for the 15th	book	cheque	who	none	in	no	other
+en	who is holding our cheque for the 15th	book	cheque	who	none	out	no	other
+en	latest date a customer has given for paying	book	promise	date	last	in	no	none
+en	latest date we've given a supplier for paying	book	promise	date	last	out	no	none
+en	sofa set, what do we let it go for	book	price	rate	none	in	no	none
+en	sofa set, what does it come to us for	book	price	rate	none	out	no	none
+en	what did Kibet take from us last week	book	sale	which	none	in	no	last_week
+en	what did we take from Kibet's wholesale last week	book	purchase	which	none	out	no	last_week
+en	took 150 from the tailor lady, jot it down	do	none	none	none	in	no	none
+en	gave 150 to the tailor lady, jot it down	do	none	none	none	out	no	none
+en	Anil's dues to us, how old are they	book	balance	date	none	in	no	none
+en	our dues to Anil, how old are they	book	balance	date	none	out	no	none
+en	any cheque come in today	book	cheque	yesno	none	in	no	today
+en	any cheque go out today	book	cheque	yesno	none	out	no	today
+en	biggest cheque received this year	book	cheque	amount	most	in	no	this_year
+en	biggest cheque issued this year	book	cheque	amount	most	out	no	this_year
+en	number of installments still to come from Rao	book	instalment	count	none	in	no	none
+en	number of installments still to go to Rao	book	instalment	count	none	out	no	none
+en	when is Farah's installment due to us	book	instalment	date	none	in	no	none
+en	when is our installment due to Farah	book	instalment	date	none	out	no	none
+en	who all gave us their word for next week	book	promise	list	none	in	no	other
+en	who all did we give our word to for next week	book	promise	list	none	out	no	other
+en	how much has Devon committed to pay	book	promise	amount	none	in	no	none
+en	how much have we committed to pay Devon	book	promise	amount	none	out	no	none
+en	wheelbarrow selling price now?	book	price	rate	none	in	no	none
+en	wheelbarrow purchase price now?	book	price	rate	none	out	no	none
+en	what did we sell Mwangi in May	book	sale	which	none	in	no	other
+en	what did we buy from Mwangi in May	book	purchase	which	none	out	no	other
+en	last bill we made for Horizon	book	sale	amount	last	in	no	none
+en	last bill Horizon made for us	book	purchase	amount	last	out	no	none
+en	Joy paid cash 60, post it	do	none	none	none	in	no	none
+en	paid Joy cash 60, post it	do	none	none	none	out	no	none
+en	add: Sunil sent 5000 online	do	none	none	none	in	no	none
+en	add: sent Sunil 5000 online	do	none	none	none	out	no	none
+en	give me the total sales of sneakers this season	book	sale	amount	none	in	no	season
+en	give me the total purchases of sneakers this season	book	purchase	amount	none	out	no	season
+en	which bills got paid by customers today	book	sale	which	none	in	no	today
+en	which bills haven't customers paid today	book	sale	which	none	in	yes	today
+en	who returned their borrowed crates	book	return	who	none	none	no	none
+en	who has not returned our borrowed crates	book	return	who	none	none	yes	none
+en	did Wanda come to work yesterday	book	staff	yesno	none	none	no	yesterday
+en	was Wanda off work yesterday	book	staff	yesno	none	none	yes	yesterday
+en	which schemes did we achieve last season	book	scheme	which	none	none	no	other
+en	which schemes did we miss out on last season	book	scheme	which	none	none	yes	other
+en	what has arrived from our order to Delta	book	order	which	none	none	no	none
+en	what is still missing from our order to Delta	book	order	which	none	none	yes	none

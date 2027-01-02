@@ -1,0 +1,506 @@
+sd	هن هفتي سڀ کان وڏي رقم ڏيڻ جو جيڪو چيو اٿائون اها ڪيتري آهي	book	promise	amount	most	in	no	this_week
+sd	سائين بخش وارو چيڪ پهرين لڳندو يا نور محمد وارو	book	cheque	compare	first	in	no	none
+sd	گلشير ۽ مٺل ٻنهي تاريخ ڏني هئي، ڪنهن جي پهرين اچي ٿي	book	promise	compare	first	in	no	none
+sd	سنڌ ٽريڊرز کي ڏنل ڏينهن اسان اڳتي ڇو ڌڪيو	book	promise	reason	none	out	no	none
+sd	اسان سڀ کان وڏي رقم جي زبان ڪنهن واپاري کي ڏني آهي	book	promise	who	most	out	no	none
+sd	بينڪ واري اسان جي پوئين قسط ڪهڙي مهيني ۾ آهي	book	instalment	which	last	out	no	none
+sd	هن مهيني اسان کي ڪهڙيون قسطون ڀرڻيون آهن	book	instalment	which	none	out	no	this_month
+sd	جن کي تاريخ ڏني اٿئون انهن ۾ پهريون نمبر ڪنهن جو آهي	book	promise	who	first	out	no	none
+sd	گذريل مهيني اسان جا چيڪ مهراڻ ڪمپني کي وڌيڪ ڪٽيا يا الهداد کي	book	cheque	compare	none	out	no	last_month
+sd	هن سال جو سڀ کان ڳرو آرڊر ڪيترن پئسن جو هو	book	order	amount	most	none	no	this_year
+sd	جيڪو نئون گراهڪ سڀني کان پوءِ لکيو سو ڪهڙي ڳوٺ جو آهي	book	customer	which	last	none	no	none
+sd	هن مهيني ڪهڙي ڇوڪري سڀ کان گهڻا ناغا ڪيا	book	staff	who	most	none	yes	this_month
+sd	هن هفتي گهٽ غير حاضر ڪير رهيو، آصف يا ڪاشف	book	staff	compare	least	none	yes	this_week
+sd	کنڊ پوئين ڀيري ڪڏهن کٽي هئي	book	stock	date	last	none	yes	none
+sd	اڄ جيڪا اوڳاڙي ٿي ان ۾ سڀ کان ننڍي رقم ڪيتري هئي	book	payment	amount	least	in	no	today
+sd	گذريل هفتي ڪنهن هڪ شيءِ تي سڀ کان ٿورو نفعو ڪيترو ٿيو	book	profit	amount	least	none	no	last_week
+sd	جيڪي قسطون اسان ڀريون ٿا انهن ۾ ننڍي ڪهڙي آهي	book	instalment	which	least	out	no	none
+sd	هن مهيني جي واعدن ۾ سڀ کان گهٽ رقم ڪيتري چئي اٿائون	book	promise	amount	least	in	no	this_month
+sd	اڄ جيڪي ڇوڪرا نه آيا انهن جا نالا ٻڌاءِ	book	staff	list	none	none	yes	today
+sd	ڀٽائي فلور مل جا پئسا اسان تي ڪڏهن کان بيٺا آهن	book	balance	date	none	out	no	none
+sd	هن مهيني ڪهڙي ڪمپنيءَ کي هڪ رپيو به ناهي ڏنو	book	payment	which	none	out	yes	this_month
+sd	گذريل مهيني سڀ کان هلڪو آرڊر ڪيتري جو هو	book	order	amount	least	none	no	last_month
+sd	اڄ آخر ۾ خرچ ڪهڙي شيءِ جو لکيو اٿم	book	expense	which	last	out	no	today
+sd	حاجي ڌڻي بخش جي ڪهڙي قسط هلي رهي آهي	book	instalment	which	none	in	no	none
+sd	جن گراهڪن جو فون نمبر ناهي لکيل اهي ڏيکار	book	customer	list	none	none	yes	none
+sd	هن مهيني ڪيتريون پارٽيون آهن جن کي اڃا پئسا نه ڏنا اٿئون	book	payment	count	none	out	yes	this_month
+sd	فرج واري کي پهرين قسط ڪهڙي تاريخ تي ڏني هئي	book	instalment	date	first	out	no	none
+sd	هن سال اسان جيڪو ننڍي ۾ ننڍو چيڪ ڪٽيو اهو گهڻي جو هو	book	cheque	amount	least	out	no	this_year
+sd	پوئين ڀيري جيڪو نفعو نڪتو سو ڪيترو هو	book	profit	amount	last	none	no	none
+sd	خريد ۾ سڀ کان سستو تيل ڪهڙو پوي ٿو	book	price	which	least	out	no	none
+sd	هن هفتي سڀ کان پوءِ ڪهڙي شيءِ کٽي	book	stock	which	last	none	yes	this_week
+sd	جيڪو سامان بلڪل ختم آ ان جي لسٽ ڪڍ	book	stock	list	none	none	yes	none
+sd	مولا بخش ڊرزيءَ جو ڳوٺ کاتي ۾ ڇو ناهي	book	customer	reason	none	none	yes	none
+sd	غلام علي کي پهريون ڀيرو اڳواٽ پئسا ڪڏهن ڏنا هئا	book	staff	date	first	out	no	none
+sd	ننڍو ڇوڪرو پوئين ڀيري ڪهڙي ڏينهن نه آيو هو	book	staff	date	last	none	yes	none
+sd	ڪنهن ڪمپنيءَ کي اسان وڏي ۾ وڏي ڪيتري رقم ڏيڻ چيو آ	book	promise	amount	most	out	no	none
+sd	موٽر سائيڪل جي پوئين قسط ڪيتري ڀري هئي	book	instalment	amount	last	out	no	none
+sd	رئيس خادم جو آخري چيڪ ڪهڙي تاريخ تي مليو هو	book	cheque	date	last	in	no	none
+sd	گذريل مهيني مشين جي قسط اسان کان ڇو رهجي وئي	book	instalment	reason	none	out	yes	last_month
+sd	سڀ کان وڌيڪ اسان کي ڪهڙي ڪمپنيءَ جا ڏيڻا آهن	book	balance	which	most	out	no	none
+sd	گلف گهيءَ وارن جو اهو پراڻو بل ڪهڙو آهي جنهن جا پئسا اسان اڃا نه ڏنا	book	balance	which	first	out	yes	none
+sd	استاد رمضان جو سڀ کان پراڻو بل ڪهڙو آهي جيڪو هن ناهي ڀريو	book	balance	which	first	in	yes	none
+sd	اڄ سڀ کان ننڍو وڪرو ڪيتري جو ٿيو	book	sale	amount	least	in	no	today
+sd	پوئين ڀيري حيدرآباد واري کان ايترو مهانگو مال ڇو کنيو	book	purchase	reason	last	out	no	none
+sd	ڪيتريون شيون آهن جيڪي ختم ٿيڻ تي آهن	book	stock	count	least	none	no	none
+sd	پوئين ڀيري ڀاڙي جو خرچ ايڏو وڏو ڇو هو	book	expense	reason	last	out	no	none
+sd	اٽي جون ٻوريون هڪ ڀيري ۾ گهٽ ۾ گهٽ ڪيتريون گهرايون هيون	book	purchase	quantity	least	out	no	none
+sd	ڪنهن سپلائر جو مال سڀ کان گهڻو تاريخ لنگهي خراب ٿئي ٿو	book	expiry	who	most	none	no	none
+sd	هن هفتي جا ڪيترا آرڊر اڃا دڪان تي نه پهتا	book	order	count	none	none	yes	this_week
+sd	هن سيزن ۾ سڀ کان سٺا انعام ڪهڙي ڪمپني ڏئي ٿي	book	scheme	who	most	none	no	season
+sd	سڀ کان ننڍو چيڪ اسان ڪنهن جي نالي ڪٽيو	book	cheque	who	least	out	no	none
+sd	پويون چيڪ جيڪو هٿ آيو سو ڪيتري رقم جو هو	book	cheque	amount	last	in	no	none
+sd	مصالحن تي وڪڻڻ وارو اگهه اڃا ڇو نه وڌو اٿئون	book	price	reason	none	in	yes	none
+sd	ٽپال چانهه واري گاڏي اڃا نه آئي، ڪهڙي ڏينهن اچڻي هئي	book	order	date	none	none	yes	none
+sd	هن مهيني دڪان جي مسواڙ ڏيڻ رهجي ته نه وئي	book	expense	yesno	none	out	yes	this_month
+sd	ڪالهه گلو بند ڪرڻ رهجي ويو هو ڇا	book	cash	yesno	none	none	yes	yesterday
+sd	ڪهڙي گراهڪ مان مون کي سڀ کان گهٽ بچت ٿئي ٿي	book	profit	who	least	none	no	none
+sd	جن تاريخ ڏئي به پئسا نه ڏنا انهن سڀني جي لسٽ ڏي	book	promise	list	none	in	yes	none
+sd	واعدو ٽوڙڻ وارا سڀ کان گهڻا ڪهڙي ڳوٺ جا آهن	book	promise	which	most	in	yes	none
+sd	بسڪيٽ پهريون ڀيرو ڪڏهن تاريخ لنگهيا هئا	book	expiry	date	first	none	no	none
+sd	سڀ کان پوءِ آرڊر ڪنهن ماڻهوءَ کي لکرايو	book	order	who	last	none	no	none
+sd	قسطون ٽوڙڻ ۾ سڀ کان اڳيان ڪهڙو گراهڪ آ	book	instalment	who	most	in	yes	none
+sd	اهڙا ڪهڙا ڳوٺ آهن جتان اسان جو ڪو گراهڪ ڪونهي	book	customer	which	none	none	yes	none
+sd	هن مهيني ڪهڙي ڏينهن تي سڀ کان گهڻا ماڻهو غير حاضر هئا	book	staff	which	most	none	no	this_month
+sd	اهي ڪهڙا گراهڪ آهن جن مان مون کي ڪجهه به نه ٿو بچي	book	profit	who	none	none	yes	none
+sd	وٺڻا ۽ ڏيڻا ٻئي هڪ ئي ڀيري ٻڌائي ڇڏ	book	balance	list	none	none	no	none
+sd	هن مهيني سڀ کان گهڻا پئسا ڪهڙي ڪمپنيءَ ڏانهن ويا	book	payment	which	most	out	no	this_month
+sd	ڪهڙين ڪهڙين پارٽين سان اسان ادائگي جو ڏينهن طئي ڪيو آهي	book	promise	which	none	out	no	none
+sd	هن سال هڪ ڏينهن جي سڀ کان وڏي وڪري ڪيتري ٿي	book	sale	amount	most	in	no	this_year
+sd	اڄ صبح جو پهريون سودو ڪيتري جو ٿيو	book	sale	amount	first	in	no	today
+sd	جيڪي شيون کٽڻ واريون آهن انهن جا نالا پڙهي ٻڌاءِ	book	stock	list	least	none	no	none
+sd	سڄي ٻوري کڻڻ واري کي آئون ڪيترا رپيا گهٽ ڪندو آهيان	book	price	amount	none	in	no	none
+sd	بصر جو وڪري وارو اگهه پوئين ڀيري ڪنهن بدلايو	book	price	who	last	in	no	none
+sd	پوئين دفعي نئون کاتو ڪڏهن کوليو ويو	book	customer	date	last	none	no	none
+sd	هن مهيني شاهه پور مان اوڳاڙي ايتري گهٽ ڇو آئي	book	payment	reason	least	in	no	this_month
+sd	مزور کي ڏهاڙي ڪهڙي حساب سان ڏيون ٿا	book	staff	rate	none	out	no	none
+sd	هن مهيني سجاد ڪهڙين تاريخن تي نه آيو	book	staff	date	none	none	yes	this_month
+sd	گراهڪن جا جيڪي سڀ کان تازا چيڪ آيا اهي ڏيکار	book	cheque	list	last	in	no	none
+sd	ادي زينب هن مهيني جي قسط اڃا نه ڏني آ نه	book	instalment	yesno	none	in	yes	this_month
+sd	هن هفتي ڪو به چيڪ لڳائڻو ناهي، پڪ؟	book	cheque	yesno	none	in	yes	this_week
+sd	هن مهيني ڪنهن ڪنهن ملازم ڪيترا پئسا اڳواٽ ورتا	book	staff	list	none	out	no	this_month
+sd	سڀ کان تازي اوڌر ڪنهن لکرائي	book	balance	who	last	in	no	none
+sd	هن هفتي سڀ کان وڌيڪ ادائگي ڪنهن کي ٿي	book	payment	who	most	out	no	this_week
+sd	علڻ سڀ کان ٿورا پئسا ڪڏهن جمع ڪرايا هئا	book	payment	date	least	in	no	none
+sd	ڪالهه مون آئل واري کي ڪجهه به نه ڏنو هو، ائين ئي آ نه	book	payment	yesno	none	out	yes	yesterday
+sd	ايندڙ مهيني تائين ڪنهن دوا جي تاريخ ته نه ٿي لنگهي	book	expiry	yesno	none	none	yes	other
+sd	ٽنڊو واري پاسي جو اسان وٽ هڪ به گراهڪ ناهي ڇا	book	customer	yesno	none	none	yes	none
+sd	چانور سڀ کان سستا ڪنهن کان مليا هئا	book	price	who	least	out	no	none
+sd	اسان جي ڏنل چيڪن مان پهرين ڪهڙو کاتي مان ڪٽبو	book	cheque	which	first	out	no	none
+sd	اسان جي قسط تي ڏنڊ ڇو پيو	book	instalment	reason	none	out	no	none
+sd	سڀ کان پراڻو آرڊر ڪهڙو آ جيڪو اڃا نه لٿو	book	order	which	first	none	yes	none
+sd	کاتو شروع ڪرڻ واري ڏينهن گلي ۾ ڪيترا پئسا هئا	book	cash	amount	first	none	no	none
+sd	آخري ڀيرو تحفو ڪهڙي ڪمپنيءَ وارن موڪليو هو	book	scheme	who	last	none	no	none
+sd	لغاري اينڊ سنز کي تاريخ ڏئي به پئسا ڇو نه ڏناسين	book	promise	reason	none	out	yes	none
+sd	ڪالهه ڪا به شيءِ واپس نه آئي نه	book	return	yesno	none	none	yes	yesterday
+sd	جن پئسا ڏيڻ چيو آ انهن ۾ سڀ کان ننڍي رقم ڪنهن جي آ	book	promise	who	least	in	no	none
+sd	چيڪ بڪ جو آخري پنو ڪنهن جي نالي ويو	book	cheque	who	last	out	no	none
+sd	اسان ڪيترن ماڻهن کي پئسا ڏيڻ جو واعدو ڪري ويٺا آهيون	book	promise	count	none	out	no	none
+sd	گذريل مهيني سڀ کان ننڍو آرڊر ڪهڙي مال جو هو	book	order	which	least	none	no	last_month
+sd	دڪان کي پهريون ڀيرو گهاٽو ڪڏهن پيو هو	book	profit	date	first	none	no	none
+sd	گودام ۾ سڀ کان آخر ۾ ڪهڙو سامان رکرايو	book	stock	which	last	none	no	none
+sd	پوئين ڀيري ڪهڙي واپاري جو حساب چڪايو هو	book	payment	who	last	out	no	none
+sd	اڄ سڀ کان پهرين مال جا پئسا ڪنهن کي ڏناسين	book	payment	who	first	out	no	today
+sd	آخري ڀيرو ڪنهن کي پئسا ڏيڻ لاءِ ڪهڙي تاريخ چئي سين	book	promise	date	last	out	no	none
+sd	نئشنل وارن کي جيڪو پويون چيڪ ڏنو اهو ڪيتري جو هو	book	cheque	amount	last	out	no	none
+sd	آخري ڀيرو گلو ڳڻيو هو ته ڪيترا پئسا نڪتا	book	cash	amount	last	none	no	none
+sd	هن مهيني ڪيترا ڏينهن اهڙا ويا جو ڪجهه نه بچيو	book	profit	count	none	none	yes	this_month
+sd	هن سيزن ۾ ڪيترن ماڻهن هڪ رپيو به نه ڀريو	book	payment	count	none	in	yes	season
+sd	مال جي ڳڻپ پوئين ڀيري ڪڏهن ڪئي هئي	book	stock	date	last	none	no	none
+sd	ڪيترن ڏينهن کان گلو نه ملايو آ	book	cash	date	last	none	yes	none
+sd	علي آباد وارن مان سڀ کان گهٽ مال ڪنهن موٽايو آ	book	return	who	least	none	no	none
+sd	ميمڻ ڊسٽريبيوٽر کان پوئين ڀيري ڇا ڇا آيو هو	book	purchase	which	last	out	no	none
+sd	ٽارگيٽ وارو پهريون انعام ڪهڙي تاريخ تي مليو	book	scheme	date	first	none	no	none
+sd	هن سال اسان جو سڀ کان وڏو ڪٽيل چيڪ ڪيتري جو هو	book	cheque	amount	most	out	no	this_year
+sd	هن مهيني سڀ کان گهٽ موڪل ڪنهن ڪئي	book	staff	who	least	none	yes	this_month
+sd	ڪهڙي بيچ جي تاريخ ۾ سڀ کان ٿورا ڏينهن بچيا آهن	book	expiry	which	least	none	no	none
+sd	ڪيترين ڪمپنين جو اسان تي بقايا بيٺو آ	book	balance	count	none	out	no	none
+sd	اسان وٽ گهڙيال گهٽ ۾ گهٽ ڪيتري کان وڪبو آ	book	price	rate	least	in	no	none
+sd	اسان جو اڳيون چيڪ ڪهڙو آ جنهن لاءِ پئسا رکڻا آهن	book	cheque	which	none	out	no	none
+sd	جن جن کي اسان کي ڏيڻا آهن سڀني جي لسٽ کول	book	balance	list	none	out	no	none
+sd	سڀ کان پراڻو قرض اسان تي ڪهڙي سپلائر جو هليو اچي	book	balance	who	first	out	no	none
+sd	ڪهڙي گراهڪ کي سڀ کان سستو اگهه لڳايل اٿم	book	price	who	least	in	no	none
+sd	پهريون ڀيرو ڏينهن بند ڪري پئسا ڪڏهن ڳڻيا هئم	book	cash	date	first	none	no	none
+sd	سڀ کان پهريون چيڪ اسان کي ڪهڙي گراهڪ ڏنو	book	cheque	who	first	in	no	none
+sd	ڊاڪٽر صاحب ڪڏهن کان دڪان تان ڪجهه وٺڻ نه آيو	book	sale	date	last	in	yes	none
+sd	ڪو اهڙو به آ جنهن تي اسان جو ڪجهه نه نڪرندو هجي	book	balance	yesno	none	in	yes	none
+sd	ڪنهن ڪنهن لاءِ مون الڳ اگهه رکيو آ	book	price	who	none	in	no	none
+sd	بخشل هن هفتي منهن ئي نه ڏيکاريو آ، صحيح آ نه	book	staff	yesno	none	none	yes	this_week
+sd	گذريل مهيني ڪمپنيءَ کي موٽايل دٻن مان ڪيترا بدلجي نه آيا	book	return	quantity	none	none	yes	last_month
+sd	جيلاني وارن کي ڏنل چيڪ اڃا تائين کاتي مان ڇو نه ڪٽيو	book	cheque	reason	none	out	yes	none
+sd	ڪيترا گراهڪ آهن جيڪي گذريل مهيني آيا پر هن مهيني نه آيا	book	sale	count	none	in	yes	this_month
+sd	ڊبل روٽي تاريخ کان اڳ ڇو نه وڪي سگهي	book	expiry	reason	none	none	yes	none
+sd	ڪهڙي ڳوٺ تي سڀ کان گهٽ اوڌر آ	book	balance	which	least	in	no	none
+sd	مائي ڀاڳل پهريون ڀيرو ڪيترا رپيا جمع ڪرايا هئا	book	payment	amount	first	in	no	none
+sd	سيمنٽ پوئين ڀيري ڪيتريون ٻوريون گهرايون هيون	book	purchase	quantity	last	out	no	none
+sd	صفائي وارو ڇوڪرو آخري ڀيرو ڪڏهن آيو هو	book	staff	date	last	none	no	none
+sd	ماڻهو سڀ کان وڌيڪ ڪهڙي شيءِ قسطن تي کڻن ٿا	book	instalment	which	most	in	no	none
+sd	واحد بخش پوئين قسط ۾ ڪيترا ڏنا	book	instalment	amount	last	in	no	none
+sd	اسڪيم جو پويون انعام گهڻي ماليت جو هو	book	scheme	amount	last	none	no	none
+sd	ايگرو وارن کان مال کڻڻ ڇو بند ڪيوسين	book	purchase	reason	none	out	yes	none
+sd	گذريل مهيني بجليءَ جو بل ڇو نه ڀريو ويو	book	expense	reason	none	out	yes	last_month
+sd	دڪان واري قرض جي پوئين قسط ڪڏهن ڀري سين	book	instalment	date	last	out	no	none
+sd	سڀ کان پري واري تاريخ ڪنهن ڏني آ	book	promise	who	last	in	no	none
+sd	رحيم داد ٽي وي کڻڻ وقت پهرين قسط ڪيتري ڏني هئي	book	instalment	amount	first	in	no	none
+sd	سڀ کان اڳتي جي تاريخ وارو چيڪ ڪنهن جو آ	book	cheque	who	last	in	no	none
+sd	تيل جو سڀ کان ننڍو آرڊر ڪنهن کي ڏنو هو	book	order	who	least	none	no	none
+sd	پوئين اسڪيم جا پئسا موٽي ڪڏهن آيا	book	scheme	date	last	none	no	none
+sd	ڪهڙي ڪمپنيءَ سان ڪيل اسان جو واعدو ٽٽي پيو	book	promise	which	none	out	yes	none
+sd	هن مهيني صابڻ بار بار ڇو ٿو کٽي	book	stock	reason	none	none	yes	this_month
+sd	کير واري کي گلي مان ڏنا هئا يا بينڪ مان موڪليا	book	payment	which	none	out	no	none
+sd	ڪهڙي ڏينهن سڀ کان گهڻو ڪمايوسين	book	profit	date	most	none	no	none
+sd	دال شروع ۾ ڪهڙي اگهه تي خريد ڪئي هئي	book	price	rate	first	out	no	none
+sd	گذريل هفتي ڪمپنين کي جيڪي پئسا ويا سڀ ڏيکار	book	payment	list	none	out	no	last_week
+sd	اڄ صبح گلو ڪهڙي وقت کوليو هئم	book	cash	date	none	none	no	today
+sd	ماسي حوا اسان جي گراهڪ ڪهڙي سال کان آ	book	customer	date	first	none	no	none
+sd	چانهه پاڻي تي پوئين ڀيري ڪيترو لڳو هو	book	expense	amount	last	out	no	none
+sd	هن هفتي ڪڪڙ فيڊ واري کي پئسا ڇو نه ڏناسين	book	payment	reason	none	out	yes	this_week
+sd	ڪيترا چيڪ دراز ۾ پيا آهن جيڪي اڃا بينڪ ۾ نه وڌا	book	cheque	count	none	in	yes	none
+sd	هن مهيني مليل سڀ کان ننڍو چيڪ ڪيتري جو آ	book	cheque	amount	least	in	no	this_month
+sd	سٺو نفعو پهريون ڀيرو ڪهڙي مهيني ۾ ڏٺوسين	book	profit	which	first	none	no	none
+sd	ڪپڙو سڀ کان پهرين ڪهڙي سيٺ وٽان آيو هو	book	purchase	which	first	out	no	none
+sd	ڪالهه گلو آخر ۾ ڪنهن ڳڻيو	book	cash	who	last	none	no	yesterday
+sd	رستي ۾ رهيل سڀ آرڊر هڪ ڀيرو ڏيکار	book	order	list	none	none	yes	none
+sd	دڪان جي رنگ تي پهريون ڀيرو خرچ ڪڏهن ڪيو	book	expense	date	first	out	no	none
+sd	هن سيزن ۾ ڪنهن ڪمپني ڪو ٽارگيٽ نه ڏنو آ ڇا	book	scheme	yesno	none	none	yes	season
+sd	اڄ سڀ کان پوءِ ڪهڙي شيءِ واپس آئي	book	return	which	last	none	no	today
+sd	شمن پوئين ڀيري پئسا روڪ ڏنا يا فون تان موڪليا	book	payment	which	last	in	no	none
+sd	گهيءَ جو اسٽاڪ ڪهڙي تاريخ تائين هلندو	book	stock	date	none	none	no	none
+sd	لپٽن جو هڪ پيڪٽ به نه بچيو آ ڇا	book	stock	yesno	none	none	yes	none
+sd	پکو پهريون ڀيرو ڪڏهن واپس آيو هو	book	return	date	first	none	no	none
+sd	ٺيڪيدار کي پهرين ادائگي ڪڏهن ڪئي هئي	book	payment	date	first	out	no	none
+sd	ڪريم بخش پنهنجي پوئين قسط ڪڏهن ڏني	book	instalment	date	last	in	no	none
+sd	گذريل هفتي لکرايل کنڊ اڃا ڇو نه پهتي	book	order	reason	none	none	yes	last_week
+sd	حاجي سومر سان حساب ڪهڙو آ، اسان کي ڏيڻا آهن يا وٺڻا، ڪيترا	book	balance	amount	none	none	no	none
+sd	ڪالهه ڪنهن ڪنهن کي پئسا ڏناسين	book	payment	who	none	out	no	yesterday
+sd	اسان جا ڏنل چيڪ هن وقت ڪنهن ڪنهن وٽ آهن	book	cheque	who	none	out	no	none
+sd	الهڏني قسط ڀرڻ اوچتو ڇو ڇڏي ڏني	book	instalment	reason	none	in	yes	none
+sd	هن سال اسان سڀ کان وڏو چيڪ ڪهڙي پارٽيءَ کي ڏنو	book	cheque	who	most	out	no	this_year
+sd	گراهڪ جو ڪهڙو چيڪ سڀ کان پهرين بينڪ ۾ وجهڻو آ، تاريخ ٻڌاءِ	book	cheque	date	first	in	no	none
+sd	گذريل هفتي وڌيڪ ناغا اعجاز ڪيا يا فياض	book	staff	compare	none	none	yes	last_week
+sd	دڪان تي سڀ کان پوءِ نوڪريءَ تي ڪير آيو	book	staff	who	last	none	no	none
+sd	هن مهيني ڪهڙي تاريخ تي سڀ کان ٿوري وصولي ٿي	book	payment	which	least	in	no	this_month
+sd	رڪشي واري قسط وڏي آ يا فرج واري جيڪا اسان ڀريون ٿا	book	instalment	compare	none	out	no	none
+sd	ٽوٿ پيسٽ پوئين آرڊر ۾ ڪيترا دٻا لکرايا هئا	book	order	quantity	last	none	no	none
+sd	سائين داد پئسا ڏيڻ ۾ ٽال مٽول ڇو پيو ڪري	book	payment	reason	none	in	yes	none
+sd	انگرو ڀاڻ وارن جو پويون بل ڪيتري جو ٺهيو	book	purchase	amount	last	out	no	none
+sd	هن مهيني ڪهڙي گراهڪ جي آخري قسط اچڻي آ	book	instalment	who	last	in	no	this_month
+sd	ڪهڙين ڪمپنين کي زبان ڏئي اسان ڦري وياسين	book	promise	who	none	out	yes	none
+sd	تپال جي اسڪيم ۾ ڪنهن ڪنهن دڪاندار کي انعام مليو	book	scheme	who	none	none	no	none
+sd	قادري ايجنسيءَ کي ڏنل چيڪ جو نمبر ۽ رقم ڏيکار	book	cheque	list	none	out	no	none
+sd	ڪالهه بوتلن وارو مال ڏيڻ کان سواءِ هليو ويو هو نه	book	purchase	yesno	none	out	yes	yesterday
+sd	چانهه جي پتي هن ڀيري ايتري مهانگي ڇو پئي	book	price	reason	none	out	no	none
+sd	لوڻ جو مال آخري ڀيرو ڪنهن کان کنيو	book	purchase	who	last	out	no	none
+sd	هن هفتي مزوريءَ جا پئسا ڪنهن کي ويا	book	expense	who	none	out	no	this_week
+sd	جيڪي چيڪ اڃا پاس نه ٿيا اهي سڀ ڏيکار	book	cheque	list	none	in	yes	none
+sd	هن هفتي ميمڻ وارن کي آرڊر لکرائڻ رهجي ويو ڇا	book	order	yesno	none	none	yes	this_week
+sd	سومرا برادرز جا پئسا اسان وٽ ڪڏهن کان رڪيل آهن	book	balance	date	first	out	no	none
+sd	دڪان کولڻ وقت سڀ کان پهرين مال ڪنهن ڀريو	book	purchase	who	first	out	no	none
+sd	ڏهي آخري ڀيرو ڪڏهن خراب ٿي اڇلائڻي پئي	book	expiry	date	last	none	no	none
+sd	پوئين ڀيري فائدو ڪهڙي ڏينهن ٿيو	book	profit	date	last	none	no	none
+sd	قسط ڏيڻ جو وارو سڀ کان پهرين ڪنهن جو آ	book	instalment	who	first	in	no	none
+sd	آخري واپسي واري پرچي ڪنهن جي نالي آ	book	return	who	last	none	no	none
+sd	ڪيترن گراهڪن جي ائڊريس خالي پئي آ	book	customer	count	none	none	yes	none
+sd	هن مهيني سڀ کان گهٽ رقم وارو چيڪ ڪنهن ڏنو	book	cheque	who	least	in	no	this_month
+sd	دڪان جي مالڪ کي پهريون چيڪ ڪڏهن ڏنو هو	book	cheque	date	first	out	no	none
+sd	جمعو خان پهريون ڀيرو پئسن جو ڪهڙو ڏينهن ٻڌايو هو	book	promise	date	first	in	no	none
+sd	منظور آخري ڀيرو ڪهڙي تاريخ ڏئي ويو	book	promise	date	last	in	no	none
+sd	استاد نذير سڀ کان پهرين ڪهڙي شيءِ موٽائي هئي	book	return	which	first	none	no	none
+sd	پويون آرڊر ۾ ڇا ڇا گهرايو هو	book	order	which	last	none	no	none
+sd	يونيليور کي پهريون آرڊر ڪڏهن ڏنو سين	book	order	date	first	none	no	none
+sd	پوئين اسڪيم ڪهڙي مال تي هئي	book	scheme	which	last	none	no	none
+sd	هن مهيني سپلائرن کي گذريل کان وڌيڪ ڏنو يا گهٽ	book	payment	compare	none	out	no	this_month
+sd	اڄ آخر ۾ پئسا ڪنهن ڀريا	book	payment	who	last	in	no	today
+sd	بينڪ جي قسط اسان کي ڪهڙي تاريخ تي ڀرڻي پوي ٿي	book	instalment	date	none	out	no	none
+sd	هن هفتي سڀ کان ٿورا ڏينهن ڪير آيو	book	staff	who	least	none	no	this_week
+sd	ڪهڙي سيلز مين کي هن مهيني ڪجهه نه لکرايو آ	book	order	who	none	none	yes	this_month
+sd	سڀ کان ڊگهي تاريخ وارو جوس ڪهڙو آ	book	expiry	which	most	none	no	none
+sd	اڄ گلي ۾ ڇا ڇا آيو ۽ ويو، هر مد جو ٻڌاءِ	book	cash	which	none	none	no	today
+sd	کاڻ جي آخري ٻوري ڪير کڻي ويو	book	sale	who	last	in	no	none
+sd	شربت جي ٻن بيچن مان پهرين ڪهڙي جي تاريخ پوري ٿيندي	book	expiry	compare	first	none	no	none
+sd	هن مهيني ڪيترا ڏينهن نقصان ۾ ويا	book	profit	count	none	none	no	this_month
+sd	ڪمپنيءَ کي پوئين ڀيري بينڪ مان ڪيترا موڪليا	book	payment	amount	last	out	no	none
+sd	ڪالهه شام گلي ۾ پئسا گهٽ ڇو نڪتا	book	cash	reason	none	none	yes	yesterday
+sd	هن هفتي ڪيترا ڀيرا حساب بند ڪرڻ کان سواءِ گهر هليو ويس	book	cash	count	none	none	yes	this_week
+sd	چنا سيٺ کي ڪيتري رقم ڏيڻ جو واعدو ڪيو اٿئون	book	promise	amount	none	out	no	none
+sd	سڀ کان پهرين ڪنهن استري واپس ڪئي	book	return	who	first	none	no	none
+sd	ڪوڪ وارن کي آخري ڀيرو آرڊر ڪڏهن لکرايو	book	order	date	last	none	no	none
+sd	ٽارگيٽ پورو ڪرڻ کان پوءِ به انعام ڇو نه مليو	book	scheme	reason	none	none	no	none
+sd	ادي مريم سلائي مشين جي پهرين قسط ڪڏهن ڏني هئي	book	instalment	date	first	in	no	none
+sd	امداد جون ڪهڙيون قسطون وچ ۾ رهيل آهن	book	instalment	which	none	in	yes	none
+sd	کير واري جا وڌيڪ ڏيڻا آهن يا آئل واري جا	book	balance	compare	none	out	no	none
+sd	سچ ٻڌاءِ، وٺڻا وڌيڪ آهن يا ڏيڻا	book	balance	compare	none	none	no	none
+sd	سڀ کان گهڻا گراهڪ ڪهڙي ڳوٺ مان اچن ٿا	book	customer	which	most	none	no	none
+sd	شير محمد تي رقم گهٽجي ڇو نٿي	book	balance	reason	none	in	yes	none
+sd	هن سال ڊرائيور ڪيترا ڀيرا اڳواٽ پئسا ورتا	book	staff	count	none	out	no	this_year
+sd	سولنگي ٽريڊرز جو حساب اسان جي کاتي سان ڇو نٿو ملي	book	balance	reason	none	out	no	none
+sd	اسان سڀ کان وڌيڪ آرڊر ڪهڙي ڊيلر کي ڏيندا آهيون	book	order	which	most	none	no	none
+sd	رئيس صاحب جو پويون بل ڪيتري جو هو	book	sale	amount	last	in	no	none
+sd	گاڏي واري کي پئسا ڪهڙي تاريخ تي پهچايا هئا	book	payment	date	none	out	no	none
+sd	ڪهڙي ڪمپنيءَ جي اسڪيم سڀ کان پهرين کٽيسين	book	scheme	which	first	none	no	none
+sd	رهيل اسڪيمن مان ڪهڙي ڪمپنيءَ واري سڀ کان سولي پوري ٿيندي	book	scheme	which	least	none	no	none
+sd	اڄ جن واعدو ڪيو آ انهن ۾ پهريون وارو ڪنهن جو آ	book	promise	who	first	in	no	today
+sd	ڪنهن گراهڪ جون سڀ کان گهٽ قسطون بچيون آهن	book	instalment	who	least	in	no	none
+sd	گل حسن ڪالهه اچڻ جو چئي ويو، پئسا کڻي ڇو نه آيو	book	promise	reason	none	in	yes	yesterday
+sd	سڀ کان وڏو آرڊر ڪهڙي پارٽيءَ وٽ ويل آ	book	order	who	most	none	no	none
+sd	ڪاريگر کي مقرر کان وڌيڪ رقم ڇو ڏئي ڇڏي سين	book	payment	reason	none	out	no	none
+sd	ڪيترا کاتا آهن جيڪي بلڪل صاف آهن	book	balance	count	none	in	yes	none
+sd	بيضا پهريون ڀيرو ڪهڙي اگهه تي وڪيا هئا	book	price	rate	first	in	no	none
+sd	ملازمن جي پگهار آئون ڪهڙي تاريخ تي ڏيندو آهيان	book	staff	date	none	out	no	none
+sd	بشير موڪل ڪهڙي سبب ورتي آ	book	staff	reason	none	none	no	none
+sd	موٽيل مال جا پئسا اڃا ڪنهن کي نه ڏنا اٿئون	book	return	who	none	none	yes	none
+sd	ماستر عبدالله هن مهيني ڪجهه به نه کنيو، ائين آ	book	sale	yesno	none	in	yes	this_month
+sd	اعظم پئسا هٿ ۾ ڏنا هئا يا موبائل تان موڪليا	book	payment	which	none	in	no	none
+sd	ڪيتريون شيون آهن جن جو هڪ داڻو به نه رهيو	book	stock	count	none	none	yes	none
+sd	هن سال ڪهڙن مهينن ۾ گهاٽو ٿيو	book	profit	which	none	none	no	this_year
+sd	ڪالهه وڪرو سٺو هو پوءِ به ڪمائي ڇو نه ٿي	book	profit	reason	none	none	yes	yesterday
+sd	سڀ کان گهٽ پگهار ڪنهن ڇوڪري جي آ	book	staff	who	least	out	no	none
+sd	کليل آرڊرن ۾ سڀ کان پراڻو ڪهڙو آ	book	order	which	first	none	no	none
+sd	هن سيزن ڪهڙي ڪمپنيءَ جي اسڪيم سڀ کان فائدي واري آ	book	scheme	which	most	none	no	season
+sd	هن مهيني فرج واري قسط ڀري ڇڏي سين نه	book	instalment	yesno	none	out	no	this_month
+sd	هن سال گراهڪن جون ڪيتريون قسطون نه آيون	book	instalment	count	none	in	yes	this_year
+sd	نياز جي پگهار ڪڏهن وڌائي هئي	book	staff	date	none	none	no	none
+sd	گئس جو بل آخري ڀيرو ڪڏهن ڀريو	book	payment	date	last	out	no	none
+sd	ڪهڙا چيڪ آهن جن تي تاريخ لکيل ئي ناهي	book	cheque	which	none	in	yes	none
+sd	بيٽري اسان کي سکر واري کان سستي ملي ٿي يا لاڙڪاڻي واري کان	book	price	compare	none	out	no	none
+sd	ڪنهن گراهڪ ڏانهن قسطن جا سڀ کان وڌيڪ پئسا رهيل آهن	book	instalment	who	most	in	no	none
+sd	ڪريم جو ڪهڙو دٻو سڀ کان آخر ۾ خراب ٿيندو	book	expiry	which	last	none	no	none
+sd	حبيب بينڪ جا مليل سڀ چيڪ ڪڍ	book	cheque	list	none	in	no	none
+sd	وڏيري نبي بخش جي اوڌر ڪڏهن کان هلي پئي	book	balance	date	first	in	no	none
+sd	اڄ سڄو اسٽاف حاضر آ يا نه، سڀني جي حاضري ڏيکار	book	staff	list	none	none	no	today
+sd	رکيل چيڪن مان پهرين ڪهڙو پاس ٿيڻو آ	book	cheque	which	first	in	no	none
+sd	اهي ڪهڙا سپلائر آهن جن جو هاڻ ڪجهه به ڏيڻو ناهي	book	balance	who	none	out	yes	none
+sd	دڪان ۾ سڀ کان ڊگهي وقت کان پيل مال ڪهڙو آ	book	stock	which	first	none	no	none
+sd	ڪنهن ڪنهن کي مون پئسا ڏيڻ لاءِ تاريخ ڏني آ	book	promise	who	none	out	no	none
+sd	دڪان جي قرض جون ڪيتريون قسطون اڃا رهيل آهن	book	instalment	count	none	out	no	none
+sd	هن سال ڪهڙي مهيني جي قسط اسان کان ناغو ٿي وئي	book	instalment	which	none	out	yes	this_year
+sd	هينئر سڀ کان آخر ۾ ڇا وڪيو	book	sale	which	last	in	no	today
+sd	گهرايل پکن مان ڪيترا اڃا نه پهتا آهن	book	order	quantity	none	none	yes	none
+sd	هن مهيني جو پهريون خرچ ڪهڙو لکيو هئم	book	expense	which	first	out	no	this_month
+sd	هن سال سڀ کان گهڻو فائدو ڪهڙي گراهڪ مان ٿيو	book	profit	who	most	none	no	this_year
+sd	جيئند خان تي هي رقم ڪيترن ڏينهن کان چڙهيل آ	book	balance	date	none	in	no	none
+sd	هر گراهڪ مان ڪيترو بچيو، نالي وار لسٽ ٺاهي ڏي	book	profit	list	none	none	no	none
+sd	ڪهڙي پاڙي مان سڀ کان ٿورا گراهڪ اچن ٿا	book	customer	which	least	none	no	none
+sd	هن هفتي ڪهڙي ڪمپنيءَ کي ڪجهه به ناهي موڪليو	book	payment	who	none	out	yes	this_week
+sd	سڀ کان ٿورو قرض اسان تي ڪهڙي ڪمپنيءَ جو آ	book	balance	who	least	out	no	none
+sd	رائيس مل کي اسان هينئر تائين ڪيترا ڀيرا پئسا ڏنا	book	payment	count	none	out	no	none
+sd	پنجاهه رپين کان گهٽ ۾ وڪجڻ واريون ڪهڙيون شيون آهن	book	price	which	none	in	no	none
+sd	دلبر هر ڀيري نئين تاريخ ڇو ٿو ڏئي	book	promise	reason	none	in	no	none
+sd	گدا حسين پهريون ڀيرو پئسا ڪڏهن ڏنا هئا	book	payment	date	first	in	no	none
+sd	گذريل مهيني عيد خرچي ڪنهن ڪنهن ملازم کي ڏني سين	book	staff	who	none	out	no	last_month
+sd	ڪهڙا ماڻهو آهن جن تي ڪجهه به بقايا ناهي	book	balance	who	none	in	yes	none
+sd	ڪنهن گراهڪ جا واڌو پئسا مون وٽ پيا آهن	book	balance	who	none	out	no	none
+sd	هن هفتي ڪهڙي ڏينهن گلي ۾ سڀ کان ٿورا پئسا هئا	book	cash	which	least	none	no	this_week
+sd	اسان وٽ سڀ کان پراڻو ملازم ڪير آ	book	staff	who	first	none	no	none
+sd	ثمر ڪالهه ڇو نه آيو	book	staff	reason	none	none	yes	yesterday
+sd	گذريل مهيني سڀ کان وڌيڪ موڪلون ڪنهن ڪيون	book	staff	who	most	none	no	last_month
+sd	گراهڪ کان آخري ڀيرو مال ڪڏهن موٽي آيو	book	return	date	last	none	no	none
+sd	سڀ کان گهٽ اگهه وارو صابڻ ڪهڙو رکيل آ	book	price	which	least	in	no	none
+sd	اٽي جو وڪري وارو اگهه آخري ڀيرو ڪڏهن بدليو	book	price	date	last	in	no	none
+sd	سوڍو مل سڀ کان پهرين اسان کان ڇا وٺي ويو هو	book	sale	which	first	in	no	none
+sd	ڪمپني جي بينڪ اسان وارو چيڪ ڇو موٽايو	book	cheque	reason	none	out	no	none
+sd	هن مهيني دڪان تي ماڻهو گهٽ ڇو ٿا اچن	book	customer	reason	none	none	no	this_month
+sd	کاتي ۾ سڀ کان آخر ۾ ڪنهن جو نالو چڙهيو	book	customer	who	last	none	no	none
+sd	ماچيس جو پيڪٽ اسان کي ٻارهن رپين ۾ پوي ٿو نه	book	price	yesno	none	out	no	none
+sd	گلي جي پوئين ڳڻپ ڪهڙي ڏينهن ٿي هئي	book	cash	date	last	none	no	none
+sd	ڪهڙي ڪمپنيءَ جو مال سڀ کان گهٽ موٽي اچي ٿو	book	return	which	least	none	no	none
+sd	اسان جي دڪان جو پهريون گراهڪ ڪير لکيل آ	book	customer	who	first	none	no	none
+sd	عبدالرشيد کي کاتي ۾ ڪڏهن وڌو هو	book	customer	date	none	none	no	none
+sd	گلزار ٻه قسطون هڪ ئي ڀيري ڇو ڏئي ويو	book	instalment	reason	none	in	no	none
+sd	اڄ صبح سڀ کان پهرين پئسا ڪنهن جمع ڪرايا	book	payment	who	first	in	no	today
+sd	جن رڳو زباني تاريخ ڏني آ اهي سڀ سامهون آڻ	book	promise	list	none	in	no	none
+sd	لوڻ ڪهڙي ڏينهن بلڪل ختم ٿيو	book	stock	date	none	none	yes	none
+sd	چانهه آڻڻ وارو ڇوڪرو ڪڏهن رکيو هو	book	staff	date	first	none	no	none
+sd	هن مهيني ڪهڙي ڏينهن هڪ رپيو به وصول نه ٿيو	book	payment	which	none	in	yes	this_month
+sd	اچار جا ڪيترا قسم رکيل آهن	book	stock	count	none	none	no	none
+sd	جتيون ڪهڙن ڪهڙن نمبرن ۾ پيون آهن	book	stock	which	none	none	no	none
+sd	غلام رسول اڄ ڪيترا ڏنا	book	payment	amount	none	in	no	today
+sd	غلام رسول کي اڄ ڪيترا ڏنا	book	payment	amount	none	out	no	today
+sd	ڪالهه ڪنهن ڪنهن کان پئسا آيا	book	payment	who	none	in	no	yesterday
+sd	ڪالهه ڪنهن ڪنهن کي پئسا ويا	book	payment	who	none	out	no	yesterday
+sd	هن مهيني گراهڪن کان ڪل ڪيتري وصولي ٿي	book	payment	amount	none	in	no	this_month
+sd	هن مهيني سپلائرن کي ڪل ڪيترا ڀريا	book	payment	amount	none	out	no	this_month
+sd	عبدالغني کان آخري ڀيرو پئسا ڪڏهن مليا	book	payment	date	last	in	no	none
+sd	عبدالغني کي آخري ڀيرو پئسا ڪڏهن ڏنا	book	payment	date	last	out	no	none
+sd	قربان جا پئسا اڄ آيا ڇا	book	payment	yesno	none	in	no	today
+sd	قربان کي پئسا اڄ ويا ڇا	book	payment	yesno	none	out	no	today
+sd	گذريل هفتي نثار ڪيترا ڀيرا جمع ڪرايو	book	payment	count	none	in	no	last_week
+sd	گذريل هفتي نثار کي ڪيترا ڀيرا ڏنو	book	payment	count	none	out	no	last_week
+sd	هن هفتي جون سڀ وصوليون کول	book	payment	list	none	in	no	this_week
+sd	هن هفتي جون سڀ ادائگيون کول	book	payment	list	none	out	no	this_week
+sd	دودو کان پوئين ڀيري ڪيترا ورتا هئا	book	payment	amount	last	in	no	none
+sd	دودو کي پوئين ڀيري ڪيترا ڏنا هئا	book	payment	amount	last	out	no	none
+sd	گذريل مهيني سڀ کان گهڻا پئسا ڪنهن ڏنا	book	payment	who	most	in	no	last_month
+sd	گذريل مهيني سڀ کان گهڻا پئسا ڪنهن کي ڏنا	book	payment	who	most	out	no	last_month
+sd	هن مهيني اوڳاڙي گذريل کان وڌيڪ آ يا گهٽ	book	payment	compare	none	in	no	this_month
+sd	هن مهيني ادائگي گذريل کان وڌيڪ آ يا گهٽ	book	payment	compare	none	out	no	this_month
+sd	هن سال پير بخش وٽان ڪيترو آيو	book	payment	amount	none	in	no	this_year
+sd	هن سال پير بخش ڏانهن ڪيترو ويو	book	payment	amount	none	out	no	this_year
+sd	انور پئسا ڪهڙي طريقي سان موڪليا، بينڪ يا روڪ	book	payment	which	none	in	no	none
+sd	انور کي پئسا ڪهڙي طريقي سان موڪليا، بينڪ يا روڪ	book	payment	which	none	out	no	none
+sd	اڄ سڀ کان پهرين ڪنهن کان وصولي ٿي	book	payment	who	first	in	no	today
+sd	اڄ سڀ کان پهرين ڪنهن کي ادائگي ٿي	book	payment	who	first	out	no	today
+sd	هفتي جي سڀ کان وڏي رقم جيڪا آئي	book	payment	amount	most	in	no	this_week
+sd	هفتي جي سڀ کان وڏي رقم جيڪا وئي	book	payment	amount	most	out	no	this_week
+sd	ويهه هزار ذوالفقار کان ڪهڙي تاريخ تي آيا	book	payment	date	none	in	no	none
+sd	ويهه هزار ذوالفقار کي ڪهڙي تاريخ تي ويا	book	payment	date	none	out	no	none
+sd	چاچا فوٽو ڪالهه ڇا ڏنو	book	payment	amount	none	in	no	yesterday
+sd	چاچا فوٽو کي ڪالهه ڇا ڏنو	book	payment	amount	none	out	no	yesterday
+sd	حيدر کان مون کي ڪيترا وٺڻا آهن	book	balance	amount	none	in	no	none
+sd	حيدر کي مون کي ڪيترا ڏيڻا آهن	book	balance	amount	none	out	no	none
+sd	سڀ کان وڌيڪ ڪنهن مان وٺڻا آهن	book	balance	who	most	in	no	none
+sd	سڀ کان وڌيڪ ڪنهن کي ڏيڻا آهن	book	balance	who	most	out	no	none
+sd	بازار ۾ اسان جا ڪل ڪيترا ڦاٿل آهن	book	balance	amount	none	in	no	none
+sd	بازار جا اسان تي ڪل ڪيترا چڙهيل آهن	book	balance	amount	none	out	no	none
+sd	جن کان وٺڻا آهن انهن سڀني جا نالا	book	balance	list	none	in	no	none
+sd	جن کي ڏيڻا آهن انهن سڀني جا نالا	book	balance	list	none	out	no	none
+sd	ڪيترا ماڻهو اسان جا قرضي آهن	book	balance	count	none	in	no	none
+sd	اسان ڪيترن ماڻهن جا قرضي آهيون	book	balance	count	none	out	no	none
+sd	اسان جو سڀ کان پراڻو لهڻو ڪڏهن کان آ	book	balance	date	first	in	no	none
+sd	اسان جو سڀ کان پراڻو ڏيڻو ڪڏهن کان آ	book	balance	date	first	out	no	none
+sd	ابڙو صاحب تي اسان جو ڪجهه رهي ٿو	book	balance	yesno	none	in	no	none
+sd	ابڙو صاحب جو اسان تي ڪجهه رهي ٿو	book	balance	yesno	none	out	no	none
+sd	هن مهيني اسان کي مليل چيڪ ڏيکار	book	cheque	list	none	in	no	this_month
+sd	هن مهيني اسان جا ڏنل چيڪ ڏيکار	book	cheque	list	none	out	no	this_month
+sd	مختيار جيڪو چيڪ ڏنو سو ڪيتري جو آ	book	cheque	amount	none	in	no	none
+sd	مختيار کي جيڪو چيڪ ڏنو سو ڪيتري جو آ	book	cheque	amount	none	out	no	none
+sd	اصغر کان مليل چيڪ ڪڏهن بينڪ ۾ وجهڻو آ	book	cheque	date	none	in	no	none
+sd	اصغر کي ڏنل چيڪ ڪڏهن کاتي مان ڪٽبو	book	cheque	date	none	out	no	none
+sd	هن هفتي ڪيترا چيڪ هٿ آيا	book	cheque	count	none	in	no	this_week
+sd	هن هفتي ڪيترا چيڪ هٿان ويا	book	cheque	count	none	out	no	this_week
+sd	اڄ اسان کي چيڪ ڪنهن ڏنو	book	cheque	who	none	in	no	today
+sd	اڄ اسان چيڪ ڪنهن کي ڏنو	book	cheque	who	none	out	no	today
+sd	رستم جي اڳين قسط ڪڏهن ايندي	book	instalment	date	none	in	no	none
+sd	رستم کي اسان جي اڳين قسط ڪڏهن ويندي	book	instalment	date	none	out	no	none
+sd	هن مهيني قسطن مان ڪيترا ايندا	book	instalment	amount	none	in	no	this_month
+sd	هن مهيني قسطن ۾ ڪيترا ويندا	book	instalment	amount	none	out	no	this_month
+sd	دلمراد کان ڪيتريون قسطون وٺڻيون رهيل آهن	book	instalment	count	none	in	no	none
+sd	دلمراد کي ڪيتريون قسطون ڏيڻيون رهيل آهن	book	instalment	count	none	out	no	none
+sd	اڄ ڪير پئسا ڏيڻ اچڻو آ	book	promise	who	none	in	no	today
+sd	اڄ ڪنهن کي پئسا ڏيڻ وڃڻو آ	book	promise	who	none	out	no	today
+sd	شاهنواز پئسن جو ڪهڙو ڏينهن چيو آ	book	promise	date	none	in	no	none
+sd	شاهنواز کي پئسن جو ڪهڙو ڏينهن چيو اٿئون	book	promise	date	none	out	no	none
+sd	هن هفتي جن اسان کي تاريخ ڏني آ انهن جي لسٽ	book	promise	list	none	in	no	this_week
+sd	هن هفتي جن کي اسان تاريخ ڏني آ انهن جي لسٽ	book	promise	list	none	out	no	this_week
+sd	ديسي گيهه اسان ڪهڙي اگهه تي وڪڻون ٿا	book	price	rate	none	in	no	none
+sd	ديسي گيهه اسان کي ڪهڙي اگهه تي پوي ٿو	book	price	rate	none	out	no	none
+sd	ڀاڻ پوئين ڀيري ڪهڙي اگهه تي ڏنو هو	book	price	rate	last	in	no	none
+sd	ڀاڻ پوئين ڀيري ڪهڙي اگهه تي ورتو هو	book	price	rate	last	out	no	none
+sd	ٽارچ جو وڪري وارو اگهه وڌيو آ ڇا	book	price	yesno	none	in	no	none
+sd	ٽارچ جو خريد وارو اگهه وڌيو آ ڇا	book	price	yesno	none	out	no	none
+sd	ڪالهه ڪيتري جو مال وڪيو	book	sale	amount	none	in	no	yesterday
+sd	ڪالهه ڪيتري جو مال خريد ڪيو	book	purchase	amount	none	out	no	yesterday
+sd	مدينه هوٽل کي هن مهيني ڇا ڇا ڏنو	book	sale	list	none	in	no	this_month
+sd	مدينه هوٽل وٽان هن مهيني ڇا ڇا ورتو	book	purchase	list	none	out	no	this_month
+sd	ڪپهه جو ٻج آخري ڀيرو ڪڏهن وڪيو	book	sale	date	last	in	no	none
+sd	ڪپهه جو ٻج آخري ڀيرو ڪڏهن گهرايو	book	purchase	date	last	out	no	none
+sd	هن هفتي اٽو ڪيتريون ٻوريون نڪتو	book	sale	quantity	none	in	no	this_week
+sd	هن هفتي اٽو ڪيتريون ٻوريون آيو	book	purchase	quantity	none	out	no	this_week
+sd	هن سال اسان کان سڀ کان گهڻو مال ڪير کڻي ويو	book	sale	who	most	in	no	this_year
+sd	هن سال اسان سڀ کان گهڻو مال ڪنهن کان کنيو	book	purchase	who	most	out	no	this_year
+sd	نور الدين کان ست سؤ مليا، لکي ڇڏ	do	none	none	none	in	no	none
+sd	نور الدين کي ست سؤ ڏنا، لکي ڇڏ	do	none	none	none	out	no	none
+sd	ادي شبانه جا ٻه هزار جمع ڪر	do	none	none	none	in	no	none
+sd	ادي شبانه جي نالي ٻه هزار چاڙهه	do	none	none	none	out	no	none
+sd	پنج سؤ علي نواز ڏئي ويو، انٽري هڻ	do	none	none	none	in	no	none
+sd	پنج سؤ علي نواز کڻي ويو، انٽري هڻ	do	none	none	none	out	no	none
+sd	ميهر خان ٽي هزار موڪليا آهن، رسيد ٺاهه	do	none	none	none	in	no	none
+sd	ميهر خان کي ٽي هزار موڪليا آهن، داخل ڪر	do	none	none	none	out	no	none
+sd	هينئر تائين جان محمد ڪيترا ڀريا	book	payment	amount	none	in	no	none
+sd	هينئر تائين جان محمد کي ڪيترا ڀريا سين	book	payment	amount	none	out	no	none
+sd	ڪالهه سيال وارن وٽان ڪجهه آيو هو	book	payment	yesno	none	in	no	yesterday
+sd	ڪالهه سيال وارن ڏانهن ڪجهه ويو هو	book	payment	yesno	none	out	no	yesterday
+sd	هن سيزن ۾ هارين کان ڪيترو گڏ ٿيو	book	payment	amount	none	in	no	season
+sd	هن سيزن ۾ ڀاڻ وارن کي ڪيترو ڏنو	book	payment	amount	none	out	no	season
+sd	سڀ کان آخر ۾ اسان کي پئسا ڪنهن ڏنا	book	payment	who	last	in	no	none
+sd	سڀ کان آخر ۾ اسان پئسا ڪنهن کي ڏنا	book	payment	who	last	out	no	none
+sd	هفتي جي سڀ کان ننڍي وصولي ڪيتري هئي	book	payment	amount	least	in	no	this_week
+sd	هفتي جي سڀ کان ننڍي ادائگي ڪيتري هئي	book	payment	amount	least	out	no	this_week
+sd	سال ۾ ڪهڙي مهيني سڀ کان گهڻو پئسو اندر آيو	book	payment	which	most	in	no	this_year
+sd	سال ۾ ڪهڙي مهيني سڀ کان گهڻو پئسو ٻاهر ويو	book	payment	which	most	out	no	this_year
+sd	ماسي فاطمه کان هن مهيني ڪيترا ڀيرا پئسا مليا	book	payment	count	none	in	no	this_month
+sd	ماسي فاطمه کي هن مهيني ڪيترا ڀيرا پئسا ڏنا	book	payment	count	none	out	no	this_month
+sd	ملوڪ تي اسان جو ڪيترو ٺهي ٿو	book	balance	amount	none	in	no	none
+sd	ملوڪ جو اسان تي ڪيترو ٺهي ٿو	book	balance	amount	none	out	no	none
+sd	سڀ کان ٿورا پئسا ڪنهن ڏانهن رهيا آهن	book	balance	who	least	in	no	none
+sd	سڀ کان ٿورا پئسا اسان ڏانهن ڪنهن جا رهيا آهن	book	balance	who	least	out	no	none
+sd	پنهل تي وڌيڪ اوڌر آ يا سومر تي	book	balance	compare	none	in	no	none
+sd	پنهل جا اسان تي وڌيڪ آهن يا سومر جا	book	balance	compare	none	out	no	none
+sd	هن مهيني آيل چيڪن جو ٽوٽل ڪيترو	book	cheque	amount	none	in	no	this_month
+sd	هن مهيني ڪٽيل چيڪن جو ٽوٽل ڪيترو	book	cheque	amount	none	out	no	this_month
+sd	آخري چيڪ اسان کي ڪڏهن مليو	book	cheque	date	last	in	no	none
+sd	آخري چيڪ اسان ڪڏهن ڪٽيو	book	cheque	date	last	out	no	none
+sd	گراهڪن تي هلندڙ سڀ قسطون ڏيکار	book	instalment	list	none	in	no	none
+sd	اسان تي هلندڙ سڀ قسطون ڏيکار	book	instalment	list	none	out	no	none
+sd	گلاب ڪيترا ڏيڻ جو واعدو ڪيو	book	promise	amount	none	in	no	none
+sd	گلاب کي ڪيترا ڏيڻ جو واعدو ڪيو سين	book	promise	amount	none	out	no	none
+sd	ڊزن بيضا گراهڪ کي ڪيتري جا ڏيندا آهيون	book	price	amount	none	in	no	none
+sd	ڊزن بيضا منڊيءَ مان ڪيتري جا ايندا آهن	book	price	amount	none	out	no	none
+sd	صالح کان پهرين وصولي ڪهڙي ڏينهن ٿي	book	payment	date	first	in	no	none
+sd	صالح کي پهرين ادائگي ڪهڙي ڏينهن ٿي	book	payment	date	first	out	no	none
+sd	اڄ سڀ کان ڳري رقم ڪنهن جمع ڪرائي	book	payment	who	most	in	no	today
+sd	اڄ سڀ کان ڳري رقم ڪنهن کي ڏني وئي	book	payment	who	most	out	no	today
+sd	هن مهيني ڪنهن ڪنهن گراهڪ پئسا جمع ڪرايا	book	payment	who	none	in	no	this_month
+sd	هن مهيني ڪنهن ڪنهن گراهڪ پئسا جمع نه ڪرايا	book	payment	who	none	in	yes	this_month
+sd	گذريل هفتي ڪهڙين ڪمپنين کي پئسا ويا	book	payment	who	none	out	no	last_week
+sd	گذريل هفتي ڪهڙين ڪمپنين کي پئسا نه ويا	book	payment	who	none	out	yes	last_week
+sd	اڄ ڪيترا ڄڻا پئسا ڏئي ويا	book	payment	count	none	in	no	today
+sd	اڄ ڪيترا ڄڻا پئسا نه ڏئي ويا	book	payment	count	none	in	yes	today
+sd	هن هفتي ڪهڙيون شيون وڪيون	book	sale	which	none	in	no	this_week
+sd	هن هفتي ڪهڙيون شيون بلڪل نه وڪيون	book	sale	which	none	in	yes	this_week
+sd	هن مهيني جيڪو مال هليو ان جي لسٽ	book	sale	list	none	in	no	this_month
+sd	هن مهيني جيڪو مال چريو به نه ان جي لسٽ	book	sale	list	none	in	yes	this_month
+sd	ڪالهه ڪير ڪير سودو وٺي ويو	book	sale	who	none	in	no	yesterday
+sd	ڪالهه روز اچڻ وارن مان ڪير سودو وٺڻ نه آيو	book	sale	who	none	in	yes	yesterday
+sd	اڄ ڪير ڪير ڪم تي پهتو	book	staff	who	none	none	no	today
+sd	اڄ ڪير ڪير ڪم تي نه پهتو	book	staff	who	none	none	yes	today
+sd	علي حيدر هن مهيني ڪيترا ڏينهن آيو	book	staff	count	none	none	no	this_month
+sd	علي حيدر هن مهيني ڪيترا ڏينهن نه آيو	book	staff	count	none	none	yes	this_month
+sd	گهرايل سامان مان ڇا ڇا پهتو آ	book	order	which	none	none	no	none
+sd	گهرايل سامان مان ڇا ڇا نه پهتو آ	book	order	which	none	none	yes	none
+sd	گراهڪن جا ڪهڙا چيڪ پاس ٿي ويا	book	cheque	which	none	in	no	none
+sd	گراهڪن جا ڪهڙا چيڪ پاس نه ٿيا	book	cheque	which	none	in	yes	none
+sd	هن مهيني ڪنهن ڪنهن جي قسط آئي	book	instalment	who	none	in	no	this_month
+sd	هن مهيني ڪنهن ڪنهن جي قسط نه آئي	book	instalment	who	none	in	yes	this_month
+sd	هن هفتي ڪير پنهنجي ڏنل تاريخ تي پئسا کڻي آيو	book	promise	who	none	in	no	this_week
+sd	هن هفتي ڪير پنهنجي ڏنل تاريخ تي پئسا نه کڻي آيو	book	promise	who	none	in	yes	this_week
+sd	ڪهڙيون داليون اڃا ٻوريءَ ۾ پيون آهن	book	stock	which	none	none	no	none
+sd	ڪهڙين دالين جون ٻوريون خالي ٿي ويون	book	stock	which	none	none	yes	none
+sd	هن مهيني بجليءَ جو بل ڀرجي ويو	book	expense	yesno	none	out	no	this_month
+sd	هن مهيني بجليءَ جو بل رهيل آ ڇا	book	expense	yesno	none	out	yes	this_month
+sd	هن سيزن ڪهڙين ڪمپنين جو ٽارگيٽ پورو ٿيو	book	scheme	which	none	none	no	season
+sd	هن سيزن ڪهڙين ڪمپنين جو ٽارگيٽ پورو نه ٿيو	book	scheme	which	none	none	yes	season
+sd	گذريل هفتي کان هن هفتي آمد وڌي آ ڇا	book	payment	compare	none	in	no	this_week
+sd	گذريل هفتي کان هن هفتي چڪائڻ وڌيو آ ڇا	book	payment	compare	none	out	no	this_week
+sd	لال بخش اسان کي بينڪ مان ڪيترا موڪليا	book	payment	amount	none	in	no	none
+sd	لال بخش کي اسان بينڪ مان ڪيترا موڪليا	book	payment	amount	none	out	no	none
+sd	ڪالهه جن کان پئسا آيا، نالو ۽ رقم ٻڌاءِ	book	payment	list	none	in	no	yesterday
+sd	ڪالهه جن کي پئسا ويا، نالو ۽ رقم ٻڌاءِ	book	payment	list	none	out	no	yesterday
+sd	گذريل مهيني شوڪت وٽان ڇا آيو	book	payment	amount	none	in	no	last_month
+sd	گذريل مهيني شوڪت ڏانهن ڇا ويو	book	payment	amount	none	out	no	last_month
+sd	رانجهو اسٽور کي پويون بل ڪيتري جو ٺاهي ڏنو	book	sale	amount	last	in	no	none
+sd	رانجهو اسٽور وٽان پويون بل ڪيتري جو ٺهي آيو	book	purchase	amount	last	out	no	none
+sd	اڄ اسان ڪيتريون پرچيون ڪٽيون	book	sale	count	none	in	no	today
+sd	اڄ اسان جي نالي ڪيتريون پرچيون ڪٽيون	book	purchase	count	none	out	no	today
+sd	هيءَ رقم سليمان ڪڏهن کان دٻائي ويٺو آ	book	balance	date	none	in	no	none
+sd	هيءَ رقم اسان سليمان جي ڪڏهن کان دٻائي ويٺا آهيون	book	balance	date	none	out	no	none
+sd	وٺڻ وارا کاتا وڏي رقم کان شروع ڪري ڏيکار	book	balance	list	none	in	no	none
+sd	ڏيڻ وارا کاتا وڏي رقم کان شروع ڪري ڏيکار	book	balance	list	none	out	no	none
+sd	ادي نسيم کان پوئين قسط ڪيتري آئي	book	instalment	amount	last	in	no	none
+sd	ادي نسيم کي پوئين قسط ڪيتري ويئي	book	instalment	amount	last	out	no	none
+sd	هن هفتي ڪنهن ڪنهن کان قسط وٺڻي آ	book	instalment	who	none	in	no	this_week
+sd	هن هفتي ڪهڙي قسط اسان کي ڏيڻي آ	book	instalment	which	none	out	no	this_week
+sd	ملان عمر ڪيستائين پئسا پهچائڻ جو چئي ويو	book	promise	date	none	in	no	none
+sd	ملان عمر کي ڪيستائين پئسا پهچائڻ جو چيو اٿئون	book	promise	date	none	out	no	none
+sd	هن هفتي ڪيترن گراهڪن پئسا آڻڻ جو چيو آ	book	promise	count	none	in	no	this_week
+sd	هن هفتي ڪيترين پارٽين کي پئسا پهچائڻ جو چيو اٿئون	book	promise	count	none	out	no	this_week
+sd	ڳڙ شروع ۾ ڪهڙي اگهه تي وڪيو هو	book	price	rate	first	in	no	none
+sd	ڳڙ شروع ۾ ڪهڙي اگهه تي خريديو هو	book	price	rate	first	out	no	none
+sd	هي پنجاهه هزار وارو چيڪ اسان کي ڪنهن ڏنو	book	cheque	who	none	in	no	none
+sd	هي پنجاهه هزار وارو چيڪ اسان ڪنهن کي ڏنو	book	cheque	who	none	out	no	none
+sd	ٿڌي بوتل جو اسان جو وڪري وارو اگهه اڳي کان چڙهيو آ يا ساڳيو	book	price	compare	none	in	no	none
+sd	ٿڌي بوتل جو ڪمپني وارو اگهه اڳي کان چڙهيو آ يا ساڳيو	book	price	compare	none	out	no	none
+sd	اڄ کنڊ جي ڪا ٻوري وڪي ڇا	book	sale	yesno	none	in	no	today
+sd	اڄ کنڊ جي ڪا ٻوري خريد ڪئي سين ڇا	book	purchase	yesno	none	out	no	today
+sd	هن هفتي آخر ۾ رقم ڪنهن کان آئي	book	payment	who	last	in	no	this_week
+sd	هن هفتي آخر ۾ رقم ڪنهن ڏانهن وئي	book	payment	who	last	out	no	this_week

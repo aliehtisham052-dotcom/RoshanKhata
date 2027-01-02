@@ -1,0 +1,506 @@
+hi	इस महीने सबसे तगड़ी रकम देने की जो बात हुई है वो कितने की है	book	promise	amount	most	in	no	this_month
+hi	गुप्ता जी वाला चेक पहले भुनेगा या वर्मा जी वाला	book	cheque	compare	first	in	no	none
+hi	पप्पू और सोनू में से पैसे लाने की तारीख़ पहले किसकी पड़ती है	book	promise	compare	first	in	no	none
+hi	अग्रवाल एजेंसी को जो दिन बोला था वो हमने टाल क्यों दिया	book	promise	reason	none	out	no	none
+hi	हमने सबसे मोटी रकम का भरोसा किसको दे रखा है	book	promise	who	most	out	no	none
+hi	हमारी लोन वाली किस्त कौन से महीने जाकर ख़त्म होती है	book	instalment	which	last	out	no	none
+hi	ये हफ्ता कौन सी किस्त हमारे सिर पर है	book	instalment	which	none	out	no	this_week
+hi	जिनको हमने तारीख़ दी है उनमें सबसे पहले किसका नंबर लगेगा	book	promise	who	first	out	no	none
+hi	पिछले महीने हमारे चेक बालाजी वालों के ज़्यादा कटे या मित्तल ट्रेडर्स के	book	cheque	compare	none	out	no	last_month
+hi	इस महीने का सबसे भारी ऑर्डर कितने रुपए का गया	book	order	amount	most	none	no	this_month
+hi	अभी जो सबसे नया ग्राहक चढ़ा है वो किस गली का है	book	customer	which	last	none	no	none
+hi	पिछले हफ्ते सबसे ज़्यादा गोल कौन रहा काम से	book	staff	who	most	none	yes	last_week
+hi	महीने में कम नागा किसका है, रिंकू का या टिंकू का	book	staff	compare	least	none	yes	this_month
+hi	सरसों का तेल पिछली बार कब ख़त्म हुआ था	book	stock	date	last	none	yes	none
+hi	हफ्ते भर में सबसे छोटी जमा कितने की आई	book	payment	amount	least	in	no	this_week
+hi	किसी एक सौदे पे सबसे कम बचत कितनी रही	book	profit	amount	least	none	no	none
+hi	हम जो किस्तें चुकाते हैं उनमें सबसे हल्की कौन सी पड़ती है	book	instalment	which	least	out	no	none
+hi	इस हफ्ते देने का वादा करने वालों में सबसे कम रकम कितनी बोली गई	book	promise	amount	least	in	no	this_week
+hi	कल ड्यूटी से गायब कौन कौन थे, नाम बोलो	book	staff	list	none	none	yes	yesterday
+hi	महावीर फ्लोर मिल का उधार हम पे कब से टंगा है	book	balance	date	none	out	no	none
+hi	इस हफ्ते किस पार्टी को फूटी कौड़ी नहीं दी	book	payment	which	none	out	yes	this_week
+hi	पिछले महीने का सबसे छोटा ऑर्डर कितने का था	book	order	amount	least	none	no	last_month
+hi	कल आखिर में खर्चा किस चीज़ का लिखा था	book	expense	which	last	out	no	yesterday
+hi	मनोज भैया की कौन से नंबर की किस्त चल रही है	book	instalment	which	none	in	no	none
+hi	जिन ग्राहकों का गांव नहीं भरा उनकी सूची निकालो	book	customer	list	none	none	yes	none
+hi	पिछले महीने कितने सप्लायर बिना पैसे के रह गए	book	payment	count	none	out	yes	last_month
+hi	कूलर वाली दुकान को पहली किस्त हमने कब पकड़ाई थी	book	instalment	date	first	out	no	none
+hi	इस महीने हमने सबसे कम रकम का जो चेक काटा वो कितने का था	book	cheque	amount	least	out	no	this_month
+hi	पिछली बार जो मुनाफ़ा चढ़ा था वो कितना था	book	profit	amount	last	none	no	none
+hi	लेने में सबसे सस्ता तेल कौन सी कंपनी का बैठता है	book	price	which	least	out	no	none
+hi	आज आखिर में कौन सा सामान निपट गया	book	stock	which	last	none	yes	today
+hi	जो जो माल खलास है सब गिना दो	book	stock	list	none	none	yes	none
+hi	सुरेश हलवाई का पता खाते में क्यों नहीं है	book	customer	reason	none	none	yes	none
+hi	गोलू ने पहली दफ़ा एडवांस कब मांगा था जो दिया	book	staff	date	first	out	no	none
+hi	राजू पिछली बार किस तारीख को नहीं आया था	book	staff	date	last	none	yes	none
+hi	किसी सप्लायर से हमने ज़्यादा से ज़्यादा कितना देने का वादा किया हुआ है	book	promise	amount	most	out	no	none
+hi	बाइक की पिछली ईएमआई कितने की कटी हमारी	book	instalment	amount	last	out	no	none
+hi	लाला रामदास का आखिरी चेक किस दिन मिला था	book	cheque	date	last	in	no	none
+hi	इस महीने मशीन की किस्त हमने क्यों छोड़ दी	book	instalment	reason	none	out	yes	this_month
+hi	सबसे मोटा बकाया हमारा किस कंपनी की तरफ़ देना है	book	balance	which	most	out	no	none
+hi	पारले वालों का सबसे पुराना कौन सा बिल है जिसका पैसा हमने अटका रखा है	book	balance	which	first	out	yes	none
+hi	दिनेश ठेकेदार का वो सबसे पहला बिल कौन सा है जो उसने आज तक नहीं भरा	book	balance	which	first	in	yes	none
+hi	कल का सबसे हल्का बिल कितने रुपल्ली का था	book	sale	amount	least	in	no	yesterday
+hi	पिछली खेप में डाबर से इतने महंगे भाव पे क्यों भरा	book	purchase	reason	last	out	no	none
+hi	कितने आइटम हैं जो गिनती के दो चार बचे हैं	book	stock	count	least	none	no	none
+hi	पिछली बार टेम्पो भाड़ा इतना ऊंचा क्यों लगा	book	expense	reason	last	out	no	none
+hi	गेहूं की बोरी हमने एक बारी में सबसे कम कितनी मंगाई है	book	purchase	quantity	least	out	no	none
+hi	किसका सामान सबसे ज़्यादा एक्सपायर होके बैठ जाता है	book	expiry	who	most	none	no	none
+hi	इस हफ्ते के कितने ऑर्डर अभी दुकान तक नहीं आए	book	order	count	none	none	yes	this_week
+hi	इस साल गिफ्ट सबसे ज़्यादा किस कंपनी ने थमाए	book	scheme	who	most	none	no	this_year
+hi	सबसे कम पैसे का चेक हमने किसको लिख के दिया	book	cheque	who	least	out	no	none
+hi	जो आखिरी चेक हमारे पास आया उसमें कितनी रकम भरी थी	book	cheque	amount	last	in	no	none
+hi	नए खिलौनों पे बेचने का दाम क्यों नहीं लगा अब तक	book	price	reason	none	in	yes	none
+hi	हल्दीराम वाला माल अभी तक पहुंचा नहीं, किस तारीख को आना था	book	order	date	none	none	yes	none
+hi	इस महीने इंटरनेट का बिल भरना बाकी तो नहीं रह गया	book	expense	yesno	none	out	yes	this_month
+hi	कल रात रोकड़ बंद करना छूट गया था क्या मुझसे	book	cash	yesno	none	none	yes	yesterday
+hi	किस गिराहक से मेरी कमाई सबसे पतली है	book	profit	who	least	none	no	none
+hi	जो जो अपनी बात से मुकर गए और पैसे नहीं लाए वो सब दिखाओ	book	promise	list	none	in	yes	none
+hi	तारीख देकर न आने वाले सबसे ज़्यादा किस टोले से हैं	book	promise	which	most	in	yes	none
+hi	नमकीन का पैकेट पहली बार किस तारीख को बासी निकला था	book	expiry	date	first	none	no	none
+hi	हमने सबसे बाद में ऑर्डर किस एजेंट को लिखाया	book	order	who	last	none	no	none
+hi	किस्त डकारने में नंबर एक कौन सा ग्राहक है	book	instalment	who	most	in	yes	none
+hi	वो कौन से मोहल्ले हैं जहां से एक भी खरीदार नहीं जुड़ा	book	customer	which	none	none	yes	none
+hi	पिछले महीने किस वार को स्टाफ़ सबसे ज़्यादा नदारद रहा	book	staff	which	most	none	no	last_month
+hi	कौन से ग्राहक हैं जिनसे मेरे पल्ले कुछ नहीं पड़ता	book	profit	who	none	none	yes	none
+hi	लेन देन दोनों का पूरा चिट्ठा एक बार में सुना दो	book	balance	list	none	none	no	none
+hi	इस महीने हमारा सबसे ज़्यादा पैसा किस पार्टी के पास गया	book	payment	which	most	out	no	this_month
+hi	हमने किस किस सप्लायर को भुगतान का दिन बता रखा है	book	promise	which	none	out	no	none
+hi	इस महीने एक दिन की सबसे धांसू बिक्री कितने की रही	book	sale	amount	most	in	no	this_month
+hi	कल सवेरे पहला ग्राहक कितने का सामान ले गया	book	sale	amount	first	in	no	yesterday
+hi	जो चीज़ें ख़त्म होने के कगार पे हैं उनकी पर्ची बना के दिखाओ	book	stock	list	least	none	no	none
+hi	पूरा कार्टन उठाने वाले को हम कितने रुपए कम लगाते हैं	book	price	amount	none	in	no	none
+hi	प्याज का बेच वाला रेट आखिरी दफ़ा किसने छेड़ा	book	price	who	last	in	no	none
+hi	पिछली बार नया आदमी बही में कब जोड़ा था	book	customer	date	last	none	no	none
+hi	इस महीने रामपुर की उगाही इतनी ढीली क्यों पड़ी है	book	payment	reason	least	in	no	this_month
+hi	हेल्पर को रोज़ के हिसाब से क्या दर बंधी है	book	staff	rate	none	out	no	none
+hi	सोनू पिछले महीने कौन कौन सी तारीख को गोल था	book	staff	date	none	none	yes	last_month
+hi	ग्राहकों से सबसे ताज़ा जो चेक मिले वो दिखाना	book	cheque	list	last	in	no	none
+hi	सुनीता भाभी ने इस महीने की किस्त अभी तक नहीं पटाई ना	book	instalment	yesno	none	in	yes	this_month
+hi	इस हफ्ते कोई चेक लगाने को नहीं है, पक्का?	book	cheque	yesno	none	in	yes	this_week
+hi	इस महीने किस किस कर्मचारी ने कितना एडवांस उठाया	book	staff	list	none	out	no	this_month
+hi	सबसे हाल में उधारी किसने लगवाई	book	balance	who	last	in	no	none
+hi	महीने में हमारे गल्ले से सबसे ज़्यादा भुगतान किसके हिस्से गया	book	payment	who	most	out	no	this_month
+hi	महेश ने अपनी सबसे मामूली जमा किस दिन कराई थी	book	payment	date	least	in	no	none
+hi	कल मैंने गैस वाले को एक पैसा नहीं दिया था, सही याद है?	book	payment	yesno	none	out	yes	yesterday
+hi	अगले महीने तक किसी सामान की तारीख तो नहीं निकल रही	book	expiry	yesno	none	none	yes	other
+hi	नया टोला से अपना कोई ग्राहक है ही नहीं क्या	book	customer	yesno	none	none	yes	none
+hi	चावल सबसे कम रेट पे हमें किससे मिला था	book	price	who	least	out	no	none
+hi	अपने दिए चेकों में से खाते से सबसे पहले कौन सा कटेगा	book	cheque	which	first	out	no	none
+hi	हमारी किस्त पे पेनाल्टी किस बात की लगी	book	instalment	reason	none	out	no	none
+hi	सबसे पुराना कौन सा ऑर्डर है जो आज तक उतरा नहीं	book	order	which	first	none	yes	none
+hi	इस बही के पहले दिन गल्ले में कितनी रोकड़ थी	book	cash	amount	first	none	no	none
+hi	आखिरी बार स्कीम वाला तोहफ़ा किस कंपनी ने भेजा	book	scheme	who	last	none	no	none
+hi	शर्मा सप्लायर को तारीख देने के बाद भी हमने भरा क्यों नहीं	book	promise	reason	none	out	yes	none
+hi	कल कोई भी सामान वापस नहीं आया ना	book	return	yesno	none	none	yes	yesterday
+hi	देने का वादा करने वालों में सबसे छोटी रकम किसकी है	book	promise	who	least	in	no	none
+hi	चेकबुक से आखिरी पन्ना हमने किसके नाम फाड़ा	book	cheque	who	last	out	no	none
+hi	अपन ने कितने लोगों को पैसे देने की हामी भर रखी है	book	promise	count	none	out	no	none
+hi	पिछले महीने सबसे मामूली ऑर्डर किस माल का था	book	order	which	least	none	no	last_month
+hi	दुकान घाटे में पहली दफ़ा कब गई थी	book	profit	date	first	none	no	none
+hi	दुकान के पिछवाड़े सबसे आखिर में कौन सा सामान रखवाया	book	stock	which	last	none	no	none
+hi	पिछली बार किस कंपनी का भुगतान किया था हमने	book	payment	who	last	out	no	none
+hi	आज सबसे पहले माल के पैसे किसे थमाए	book	payment	who	first	out	no	today
+hi	आखिरी बार हमने किसी को चुकाने की कौन सी तारीख बोली	book	promise	date	last	out	no	none
+hi	गोयल साहब को जो पिछला चेक काटा वो कितने का था	book	cheque	amount	last	out	no	none
+hi	पिछली गिनती में गल्ला कितने पे मिला था	book	cash	amount	last	none	no	none
+hi	इस हफ्ते ऐसे कितने दिन रहे जब हाथ कुछ न लगा	book	profit	count	none	none	yes	this_week
+hi	इस महीने कितनों ने एक भी रुपया नहीं चुकाया	book	payment	count	none	in	yes	this_month
+hi	सामान की गिनती पिछली बार कब लगाई थी	book	stock	date	last	none	no	none
+hi	रोकड़ मिलाए कितने रोज़ से टल रहा है	book	cash	date	last	none	yes	none
+hi	शिवपुरी वालों में सबसे कम माल किसने लौटाया है	book	return	who	least	none	no	none
+hi	सिंघल एंड संस से आखिरी खेप में क्या क्या आया था	book	purchase	which	last	out	no	none
+hi	टारगेट वाला पहला इनाम किस तारीख को हाथ आया	book	scheme	date	first	none	no	none
+hi	इस महीने हमारा सबसे वज़नदार चेक कितने का कटा	book	cheque	amount	most	out	no	this_month
+hi	पिछले महीने सबसे कम छुट्टी मारने वाला कौन था	book	staff	who	least	none	yes	last_month
+hi	किस खेप की एक्सपायरी में सबसे कम वक़्त बचा है	book	expiry	which	least	none	no	none
+hi	कितनी कंपनियों का पैसा हम दबाए बैठे हैं	book	balance	count	none	out	no	none
+hi	अपने यहां चप्पल कम से कम कितने रुपए में बिकती है	book	price	rate	least	in	no	none
+hi	अपना अगला कौन सा चेक है जिसके लिए खाते में पैसे रखने हैं	book	cheque	which	none	out	no	none
+hi	जिन जिन का हमें चुकाना है उनकी पूरी लिस्ट खोलो	book	balance	list	none	out	no	none
+hi	सबसे पुरानी देनदारी किस थोक वाले की खड़ी है	book	balance	who	first	out	no	none
+hi	सबसे रियायती भाव किस खरीदार के लिए लगा रखा है	book	price	who	least	in	no	none
+hi	गल्ला पहली बार गिनकर कब दर्ज किया था	book	cash	date	first	none	no	none
+hi	इस साल पहला चेक किस ग्राहक ने पकड़ाया	book	cheque	who	first	in	no	this_year
+hi	पंडित जी कब से कुछ लेने दुकान पर नहीं पधारे	book	sale	date	last	in	yes	none
+hi	कोई है भी ऐसा जिस पे हमारा एक पैसा न निकलता हो	book	balance	yesno	none	in	yes	none
+hi	किन ग्राहकों का भाव मैंने अलग तय कर रखा है	book	price	who	none	in	no	none
+hi	कल्लू दो दिन से गायब है ना, बता	book	staff	yesno	none	none	yes	none
+hi	इस महीने कंपनी को लौटाए डिब्बों में से कितने बदलकर नहीं आए	book	return	quantity	none	none	yes	this_month
+hi	हमारा वर्धमान वालों को दिया चेक अभी तक खाते से क्यों नहीं निकला	book	cheque	reason	none	out	yes	none
+hi	पिछले महीने आने वाले कितने लोग इस महीने दिखे ही नहीं	book	sale	count	none	in	yes	this_month
+hi	ब्रेड तारीख रहते निकल क्यों नहीं पाई	book	expiry	reason	none	none	yes	none
+hi	किस गांव पर उधारी सबसे हल्की है	book	balance	which	least	in	no	none
+hi	गीता मौसी ने पहली बारी में कितने रुपए जमा किए थे	book	payment	amount	first	in	no	none
+hi	पिछली बार चीनी के कितने कट्टे मंगवाए थे	book	purchase	quantity	last	out	no	none
+hi	झाड़ू पोछा वाली बाई आखिरी बार किस दिन आई	book	staff	date	last	none	no	none
+hi	लोग किस सामान को सबसे ज़्यादा किस्तों पे उठाते हैं	book	instalment	which	most	in	no	none
+hi	यादव जी ने पिछली किस्त में कितना पकड़ाया	book	instalment	amount	last	in	no	none
+hi	स्कीम का जो आखिरी इनाम आया वो कितने का था	book	scheme	amount	last	none	no	none
+hi	गर्ग ट्रेडर्स से माल लेना बंद किस वजह से किया	book	purchase	reason	none	out	yes	none
+hi	पिछले महीने दुकान का बिजली बिल क्यों नहीं जमा हुआ	book	expense	reason	none	out	yes	last_month
+hi	फाइनेंस वाले को आखिरी किस्त हमने कब भरी थी	book	instalment	date	last	out	no	none
+hi	सबसे लंबी मोहलत लेकर तारीख किसने दी है	book	promise	who	last	in	no	none
+hi	रमेश ने टीवी उठाते वक़्त पहली किस्त कितनी दी थी	book	instalment	amount	first	in	no	none
+hi	हाथ में रखे चेकों में सबसे आगे की तारीख वाला किसका है	book	cheque	who	last	in	no	none
+hi	माचिस का सबसे ज़रा सा ऑर्डर किसको पकड़ाया था	book	order	who	least	none	no	none
+hi	पिछली स्कीम का पैसा वापस कब आया था	book	scheme	date	last	none	no	none
+hi	किस सप्लायर को दी हुई ज़बान हमसे निभ नहीं पाई	book	promise	which	none	out	yes	none
+hi	इस महीने मैगी बार बार निपट क्यों रही है	book	stock	reason	none	none	yes	this_month
+hi	सब्ज़ी वाले को गल्ले से दिया था या फ़ोन पे किया	book	payment	which	none	out	no	none
+hi	किस दिन की कमाई सबसे मोटी रही	book	profit	date	most	none	no	none
+hi	दाल शुरू शुरू में किस भाव पे भरी थी	book	price	rate	first	out	no	none
+hi	पिछले हफ्ते कंपनियों को जितने भुगतान गए सब दिखाओ	book	payment	list	none	out	no	last_week
+hi	आज सुबह पहली बार गल्ला कितने बजे खुला	book	cash	date	none	none	no	today
+hi	अहमद भाई अपने खाते में किस साल से हैं	book	customer	date	first	none	no	none
+hi	पिछली बार दुकान के चाय पानी पे कितना लगा था	book	expense	amount	last	out	no	none
+hi	इस महीने दूध वाले का पैसा क्यों रोक रखा है हमने	book	payment	reason	none	out	yes	this_month
+hi	अलमारी में कितने चेक पड़े हैं जो अभी लगे नहीं	book	cheque	count	none	in	yes	none
+hi	इस हफ्ते का सबसे छुटकू चेक कितने का मिला	book	cheque	amount	least	in	no	this_week
+hi	बढ़िया मुनाफ़े वाला महीना सबसे पहले कौन सा था	book	profit	which	first	none	no	none
+hi	अगरबत्ती का पहला बिल हमारे नाम किस फर्म से आया	book	purchase	which	first	out	no	none
+hi	कल रोकड़ आखिर में किसने मिलाई थी	book	cash	who	last	none	no	yesterday
+hi	रास्ते में अटके सारे ऑर्डर एक बार दिखा दो	book	order	list	none	none	yes	none
+hi	दुकान की पुताई पे पहली बार खर्चा कब हुआ	book	expense	date	first	out	no	none
+hi	इस महीने किसी कंपनी ने कोई नया टारगेट नहीं पकड़ाया क्या	book	scheme	yesno	none	none	yes	this_month
+hi	कल सबसे बाद में क्या चीज़ लौट के आई	book	return	which	last	none	no	yesterday
+hi	विजय का पिछला पैसा यूपीआई से आया था या नकद	book	payment	which	last	in	no	none
+hi	घर में पड़ा आटा कितने रोज़ और खिंचेगा	book	stock	date	none	none	no	none
+hi	अमूल का कुछ भी फ्रिज में नहीं बचा क्या	book	stock	yesno	none	none	yes	none
+hi	बल्ब पहली बार किस तारीख को वापस आया था	book	return	date	first	none	no	none
+hi	किरायेदार सेठ को पहली पेशगी हमने कब दी	book	payment	date	first	out	no	none
+hi	बबलू ने पिछली किस्त किस तारीख को दी थी	book	instalment	date	last	in	no	none
+hi	इस हफ्ते का बोला हुआ साबुन अभी तक उतरा क्यों नहीं	book	order	reason	none	none	yes	this_week
+hi	नीलम ब्यूटी पार्लर से हमें लेना निकलता है या देना, और कितना	book	balance	amount	none	none	no	none
+hi	आज अपन ने किस किस का भुगतान किया	book	payment	who	none	out	no	today
+hi	हमारे काटे हुए चेक किन किन के हाथ में हैं	book	cheque	who	none	out	no	none
+hi	सतीश ने अचानक किस्त भरना छोड़ क्यों दिया	book	instalment	reason	none	in	yes	none
+hi	इस महीने का सबसे भारी चेक हमने किस पार्टी को थमाया	book	cheque	who	most	out	no	this_month
+hi	सबसे नज़दीक की तारीख वाला ग्राहक का चेक कब का है	book	cheque	date	first	in	no	none
+hi	पिछले हफ्ते ज़्यादा नागा किसने किया, अनिल या सुनील	book	staff	compare	none	none	yes	last_week
+hi	दुकान पे सबसे आख़िर में किसको रखा था काम पर	book	staff	who	last	none	no	none
+hi	महीने में किस तारीख को वसूली सबसे फीकी रही	book	payment	which	least	in	no	this_month
+hi	अपनी स्कूटर वाली ईएमआई और मशीन वाली में से कौन भारी है	book	instalment	compare	none	out	no	none
+hi	कोलगेट पिछली बार कितने पीस का ऑर्डर गया	book	order	quantity	last	none	no	none
+hi	शंकर पैसे देने में आनाकानी किस लिए कर रहा है	book	payment	reason	none	in	yes	none
+hi	ब्रिटानिया का पिछला बिल कितने रुपए बैठा	book	purchase	amount	last	out	no	none
+hi	इस महीने किस ग्राहक की आखिरी वाली किस्त आनी है	book	instalment	who	last	in	no	this_month
+hi	किस पार्टी से हमने वादा करके निभाया नहीं	book	promise	who	none	out	yes	none
+hi	नेस्ले की स्कीम में कौन कौन से दुकानदार ने इनाम जीता	book	scheme	who	none	none	no	none
+hi	सोमानी एजेंसी को दिए चेक की पूरी डिटेल दिखाओ	book	cheque	list	none	out	no	none
+hi	कल पेप्सी वाला बिना माल दिए निकल गया था ना	book	purchase	yesno	none	out	yes	yesterday
+hi	रिफाइंड इस बार हमें इतना महंगा क्यों लगा	book	price	reason	none	out	no	none
+hi	नमक की बोरी आखिरी बार किस से ली थी	book	purchase	who	last	out	no	none
+hi	इस हफ्ते ठेले का भाड़ा किस के हाथ में गया	book	expense	who	none	out	no	this_week
+hi	जो चेक अब तक क्लियर नहीं हुए सब सामने लाओ	book	cheque	list	none	in	yes	none
+hi	इस महीने मित्तल जी को माल बोलना रह ही गया क्या	book	order	yesno	none	none	yes	this_month
+hi	कपूर साहब का बकाया हमने कब से लटका रखा है	book	balance	date	first	out	no	none
+hi	दुकान चालू करते वक़्त सबसे पहले माल किसने दिया था	book	purchase	who	first	out	no	none
+hi	पिछली बार दही कब सड़ के फेंकना पड़ा	book	expiry	date	last	none	no	none
+hi	आखिरी बार नफ़ा किस दिन दर्ज हुआ	book	profit	date	last	none	no	none
+hi	अगली किस्त सबसे पहले किस गिराहक की गिरनी है	book	instalment	who	first	in	no	none
+hi	पिछली वापसी वाली पर्ची किसके नाम की कटी	book	return	who	last	none	no	none
+hi	कितने खातेदारों का ठिकाना लिखा ही नहीं	book	customer	count	none	none	yes	none
+hi	इस महीने सबसे कम रकम का चेक किसने थमाया	book	cheque	who	least	in	no	this_month
+hi	गोदाम मालिक को शुरू का चेक किस दिन काटा था	book	cheque	date	first	out	no	none
+hi	नरेश ने पहली बार पैसे लाने का कौन सा दिन बताया	book	promise	date	first	in	no	none
+hi	दीपक की दी हुई सबसे ताज़ा तारीख क्या है	book	promise	date	last	in	no	none
+hi	ममता आंटी ने पहली वापसी में क्या लौटाया था	book	return	which	first	none	no	none
+hi	पिछली बारी हमने ऑर्डर में क्या मंगाया	book	order	which	last	none	no	none
+hi	आईटीसी को सबसे पहला ऑर्डर किस तारीख को लगाया	book	order	date	first	none	no	none
+hi	आखिरी वाली स्कीम किस माल पे थी	book	scheme	which	last	none	no	none
+hi	इस महीने थोक वालों को पहले से ज़्यादा चुकाया है क्या	book	payment	compare	none	out	no	this_month
+hi	आज आख़िरी जमा किस भाई की आई	book	payment	who	last	in	no	today
+hi	लोन की किस्त महीने की कौन सी तारीख को कटती है	book	instalment	date	none	out	no	none
+hi	इस महीने हाज़िरी सबसे पतली किसकी है	book	staff	who	least	none	no	this_month
+hi	इस हफ्ते किस सेल्समैन को पर्ची नहीं थमाई अभी तक	book	order	who	none	none	yes	this_week
+hi	सबसे दूर की एक्सपायरी वाला बिस्कुट कौन सा है	book	expiry	which	most	none	no	none
+hi	आज गल्ले में किस किस मद से क्या आया गया	book	cash	which	none	none	no	today
+hi	फेवीकोल का आखिरी डिब्बा कौन ले उड़ा	book	sale	who	last	in	no	none
+hi	कफ सिरप के दो लॉट में पहले किसकी तारीख पूरी होगी	book	expiry	compare	first	none	no	none
+hi	इस महीने कितने रोज़ नुकसान में कटे	book	profit	count	none	none	no	this_month
+hi	सप्लायर को पिछली बारी खाते से कितना भेजा	book	payment	amount	last	out	no	none
+hi	कल शाम रोकड़ कम क्यों निकली	book	cash	reason	none	none	yes	yesterday
+hi	इस हफ्ते कितनी बार गल्ला बिना मिलाए शटर गिरा दिया	book	cash	count	none	none	yes	this_week
+hi	बंसल जी से हमने कितनी रकम देने की बात पक्की की है	book	promise	amount	none	out	no	none
+hi	सबसे पहले प्रेस किसने लौटाई थी	book	return	who	first	none	no	none
+hi	रिलायंस वाले डिस्ट्रीब्यूटर को आखिरी बार कब लिखवाया	book	order	date	last	none	no	none
+hi	टारगेट पूरा करके भी स्कीम क्यों नहीं मिली हमें	book	scheme	reason	none	none	no	none
+hi	कविता दीदी ने पहली किस्त किस दिन भरी थी	book	instalment	date	first	in	no	none
+hi	प्रदीप की कौन कौन सी किस्तें बीच में गायब हैं	book	instalment	which	none	in	yes	none
+hi	देनदारी में दूध डेयरी भारी है या आटा चक्की	book	balance	compare	none	out	no	none
+hi	सच बता, अपना लेना ज़्यादा है कि देना	book	balance	compare	none	none	no	none
+hi	खरीदार सबसे ज़्यादा किस बस्ती से आते हैं	book	customer	which	most	none	no	none
+hi	ओमप्रकाश का बकाया नीचे क्यों नहीं आ रहा	book	balance	reason	none	in	yes	none
+hi	इस महीने ड्राइवर कितनी बार पेशगी ले गया	book	staff	count	none	out	no	this_month
+hi	सहगल ब्रदर्स का हिसाब हमारी बही से मेल क्यों नहीं खाता	book	balance	reason	none	out	no	none
+hi	अपना ज़्यादातर ऑर्डर किस थोक वाले के पास जाता है	book	order	which	most	none	no	none
+hi	मीना जी का आखिरी बिल कितने का कटा था	book	sale	amount	last	in	no	none
+hi	ट्रांसपोर्ट वाले को पैसा कौन सी तारीख को पहुंचाया था	book	payment	date	none	out	no	none
+hi	किस कंपनी की स्कीम सबसे पहले पूरी बैठी थी	book	scheme	which	first	none	no	none
+hi	बची हुई स्कीमों में किस कंपनी की सबसे जल्दी निपट सकती है	book	scheme	which	least	none	no	none
+hi	आज पैसे लाने वालों में पहली बारी किसकी बनती है	book	promise	who	first	in	no	today
+hi	किस्त वालों में किसका पिंड सबसे पहले छूटने को है, सबसे कम बची	book	instalment	who	least	in	no	none
+hi	अरुण कल आने का बोल के गया था, आया क्यों नहीं रकम लेकर	book	promise	reason	none	in	yes	yesterday
+hi	सबसे मोटा ऑर्डर किस कंपनी को पकड़ाया हुआ है	book	order	who	most	none	no	none
+hi	पेंटर को तय से ज़्यादा रुपया क्यों दे डाला	book	payment	reason	none	out	no	none
+hi	कितने ग्राहक ऐसे हैं जिनका खाता चुकता है	book	balance	count	none	in	yes	none
+hi	पनीर पहली बारी किस दर पे बेचा था	book	price	rate	first	in	no	none
+hi	लड़कों की पगार मैं किस तारीख को बांटता हूं	book	staff	date	none	out	no	none
+hi	मुन्ना ने छुट्टी किस चक्कर में ली है	book	staff	reason	none	none	no	none
+hi	जिनका माल वापस आ गया पर पैसा अभी नहीं लौटाया वो कौन हैं	book	return	who	none	none	yes	none
+hi	गुड्डू की मम्मी इस महीने कुछ भी नहीं ले गईं, है ना	book	sale	yesno	none	in	yes	this_month
+hi	हरीश ने रकम नकद रखी थी या ऑनलाइन डाली	book	payment	which	none	in	no	none
+hi	कितनी चीज़ें हैं जिनका एक नग भी नहीं रहा	book	stock	count	none	none	yes	none
+hi	इस साल कौन कौन से महीने घाटे के निकले	book	profit	which	none	none	no	this_year
+hi	कल धंधा बढ़िया था फिर भी हाथ खाली क्यों रहा	book	profit	reason	none	none	yes	yesterday
+hi	सबसे पतली तनख्वाह किस लड़के की है	book	staff	who	least	out	no	none
+hi	खुले पड़े ऑर्डरों में सबसे पुराना वाला कौन सा है	book	order	which	first	none	no	none
+hi	इस महीने सबसे फायदे वाली स्कीम किस कंपनी की है	book	scheme	which	most	none	no	this_month
+hi	इस महीने फ्रिज की ईएमआई भर दी थी अपन ने?	book	instalment	yesno	none	out	no	this_month
+hi	पिछले महीने कितनी किस्तें आई ही नहीं	book	instalment	count	none	in	yes	last_month
+hi	पिंटू का पैसा कब बढ़ाया था मैंने	book	staff	date	none	none	no	none
+hi	दुकान का किराया आखिरी दफा कब चुकाया	book	payment	date	last	out	no	none
+hi	किनके चेक बिना तारीख के रखे हैं	book	cheque	which	none	in	yes	none
+hi	माचिस हमें कोटा वाले से सस्ती पड़ती है या जयपुर वाले से	book	price	compare	none	out	no	none
+hi	किस्तों का सबसे मोटा हिस्सा किस ग्राहक पर बाकी है	book	instalment	who	most	in	no	none
+hi	दूध पाउडर का कौन सा डिब्बा सबसे आख़िर में खराब होगा	book	expiry	which	last	none	no	none
+hi	स्टेट बैंक के जो चेक आए हुए हैं सब निकालो	book	cheque	list	none	in	no	none
+hi	रहीम चाचा का उधार किस तारीख से चला आ रहा है	book	balance	date	first	in	no	none
+hi	आज पूरे स्टाफ़ में कौन आया कौन नहीं, सबकी हाज़िरी दिखा	book	staff	list	none	none	no	today
+hi	ग्राहकों के चेक में सबसे पहले पास होने वाला कौन सा है	book	cheque	which	first	in	no	none
+hi	किस थोक वाले को अब एक धेला भी नहीं देना	book	balance	who	none	out	yes	none
+hi	सबसे लंबे वक़्त से धूल खा रहा सामान कौन सा है	book	stock	which	first	none	no	none
+hi	किनको हमने भुगतान की तारीख पकड़ा रखी है	book	promise	who	none	out	no	none
+hi	अपनी गाड़ी के लोन की कितनी किस्तें और रह गईं	book	instalment	count	none	out	no	none
+hi	इस साल हमने किस महीने की ईएमआई गोल कर दी	book	instalment	which	none	out	yes	this_year
+hi	अभी अभी काउंटर से आखिरी चीज़ क्या निकली	book	sale	which	last	in	no	today
+hi	मंगाए हुए पंखों में से कितने पहुंचने बाकी हैं	book	order	quantity	none	none	yes	none
+hi	कल का पहला खर्चा क्या चढ़ाया था	book	expense	which	first	out	no	yesterday
+hi	इस महीने सबसे ज़्यादा कमाई किस गिराहक से हुई	book	profit	who	most	none	no	this_month
+hi	ठाकुर साहब पर ये बकाया कितने दिनों से चल रहा है	book	balance	date	none	in	no	none
+hi	ग्राहक वार बताओ किससे कितनी बचत हुई	book	profit	list	none	none	no	none
+hi	किस इलाके के खरीदार सबसे गिने चुने हैं	book	customer	which	least	none	no	none
+hi	कल किस सप्लायर को कुछ भी नहीं दिया	book	payment	who	none	out	yes	yesterday
+hi	सबसे मामूली बकाया हमें किस कंपनी को चुकाना है	book	balance	who	least	out	no	none
+hi	मिश्रा ऑयल को अब तक कितनी टुकड़ियों में चुकाया	book	payment	count	none	out	no	none
+hi	बीस रुपए के अंदर बिकने वाला क्या क्या है	book	price	which	none	in	no	none
+hi	जगदीश हर दफा नई तारीख क्यों पकड़ा देता है	book	promise	reason	none	in	no	none
+hi	कमलेश ने शुरू में पहली बार पैसा कब दिया था	book	payment	date	first	in	no	none
+hi	पिछले महीने दिवाली वाली बख्शीश किस किस को दी	book	staff	who	none	out	no	last_month
+hi	किन लोगों पर कोई बकाया नहीं बचा	book	balance	who	none	in	yes	none
+hi	किस ग्राहक का एडवांस मेरे पास फालतू जमा है	book	balance	who	none	out	no	none
+hi	इस हफ्ते किस रोज़ गल्ले में सबसे कम माया थी	book	cash	which	least	none	no	this_week
+hi	सबसे पुराना नौकर कौन है अपने यहां	book	staff	who	first	none	no	none
+hi	पूजा कल किस कारण नहीं आई	book	staff	reason	none	none	yes	yesterday
+hi	इस महीने सबसे ज़्यादा छुट्टियां किसने झाड़ीं	book	staff	who	most	none	no	this_month
+hi	ग्राहक ने सबसे हाल में माल कब लौटाया	book	return	date	last	none	no	none
+hi	सबसे कम कीमत वाला साबुन कौन सा रखा है	book	price	which	least	in	no	none
+hi	दूध का बेचने वाला दाम पिछली दफा कब बदला	book	price	date	last	in	no	none
+hi	नंदू पनवाड़ी सबसे पहले हमसे क्या लेकर गया था	book	sale	which	first	in	no	none
+hi	सामने वाली पार्टी के बैंक ने हमारा चेक लौटाया किस लिए	book	cheque	reason	none	out	no	none
+hi	दुकान पे आने वाले घट क्यों रहे हैं	book	customer	reason	none	none	no	none
+hi	बही में सबसे ताज़ा कौन सा ग्राहक जोड़ा गया	book	customer	who	last	none	no	none
+hi	चायपत्ती का पाव हमें नब्बे का पड़ता है ना	book	price	yesno	none	out	no	none
+hi	रोकड़ की आखिरी मिलान किस तारीख की है	book	cash	date	last	none	no	none
+hi	किस कंपनी का माल सबसे कम वापस आता है	book	return	which	least	none	no	none
+hi	हमारे खाते का सबसे पहला ग्राहक कौन था	book	customer	who	first	none	no	none
+hi	इरफ़ान मिस्त्री को बही में कब चढ़ाया	book	customer	date	none	none	no	none
+hi	विनोद ने इस दफा दो महीने की किस्त एक साथ क्यों थमा दी	book	instalment	reason	none	in	no	none
+hi	आज दिन की पहली जमा किसने कराई	book	payment	who	first	in	no	today
+hi	सिर्फ़ मुंह से तारीख बोलकर गए जितने हैं सब दिखाओ	book	promise	list	none	in	no	none
+hi	रिन साबुन किस तारीख को पूरा ख़त्म हुआ	book	stock	date	none	none	yes	none
+hi	डिलीवरी वाला लड़का किस महीने से लगा था	book	staff	date	first	none	no	none
+hi	इस महीने किस दिन कोई भी पैसा नहीं आया	book	payment	which	none	in	yes	this_month
+hi	अचार के कितने किस्म के जार रखे हैं	book	stock	count	none	none	no	none
+hi	बनियान किन किन साइज़ में पड़ी हैं	book	stock	which	none	none	no	none
+hi	गुप्ता ने आज कितना दिया	book	payment	amount	none	in	no	today
+hi	गुप्ता को आज कितना दिया	book	payment	amount	none	out	no	today
+hi	कल पैसा किनसे आया	book	payment	who	none	in	no	yesterday
+hi	कल पैसा किनको गया	book	payment	who	none	out	no	yesterday
+hi	महीने भर में ग्राहकों से कितनी वसूली हुई	book	payment	amount	none	in	no	this_month
+hi	महीने भर में थोक वालों को कितना चुकाया	book	payment	amount	none	out	no	this_month
+hi	संजय से पिछली बार रकम कब मिली	book	payment	date	last	in	no	none
+hi	संजय को पिछली बार रकम कब दी	book	payment	date	last	out	no	none
+hi	आज राधे के पैसे आ गए क्या	book	payment	yesno	none	in	no	today
+hi	आज राधे को पैसे चले गए क्या	book	payment	yesno	none	out	no	today
+hi	पिछले हफ्ते कन्हैया ने कितनी दफा जमा किया	book	payment	count	none	in	no	last_week
+hi	पिछले हफ्ते कन्हैया को कितनी दफा भरा	book	payment	count	none	out	no	last_week
+hi	हफ्ते की जितनी जमा हैं सब खोलो	book	payment	list	none	in	no	this_week
+hi	हफ्ते के जितने भुगतान हैं सब खोलो	book	payment	list	none	out	no	this_week
+hi	किशन से आखिरी बार कितने लिए थे	book	payment	amount	last	in	no	none
+hi	किशन को आखिरी बार कितने दिए थे	book	payment	amount	last	out	no	none
+hi	पिछले महीने सबसे ज़्यादा रुपया किसने थमाया	book	payment	who	most	in	no	last_month
+hi	पिछले महीने सबसे ज़्यादा रुपया किसे थमाया	book	payment	who	most	out	no	last_month
+hi	पिछले के मुकाबले इस महीने उगाही कैसी है, ज़्यादा या कम	book	payment	compare	none	in	no	this_month
+hi	पिछले के मुकाबले इस महीने भुगतान कैसा है, ज़्यादा या कम	book	payment	compare	none	out	no	this_month
+hi	इस साल जैन साहब से कुल कितना मिला	book	payment	amount	none	in	no	this_year
+hi	इस साल जैन साहब को कुल कितना दिया	book	payment	amount	none	out	no	this_year
+hi	प्रकाश से पैसा किस रास्ते आया, फ़ोन से या हाथ में	book	payment	which	none	in	no	none
+hi	प्रकाश को पैसा किस रास्ते भेजा, फ़ोन से या हाथ में	book	payment	which	none	out	no	none
+hi	आज पहली वसूली किससे हुई	book	payment	who	first	in	no	today
+hi	आज पहला भुगतान किसको हुआ	book	payment	who	first	out	no	today
+hi	हफ्ते में सबसे तगड़ी जमा कितने की थी	book	payment	amount	most	in	no	this_week
+hi	हफ्ते में सबसे तगड़ा भुगतान कितने का था	book	payment	amount	most	out	no	this_week
+hi	पंद्रह हज़ार बिट्टू से किस तारीख को आए थे	book	payment	date	none	in	no	none
+hi	पंद्रह हज़ार बिट्टू को किस तारीख को गए थे	book	payment	date	none	out	no	none
+hi	भैया पान वाले ने कल क्या दिया	book	payment	amount	none	in	no	yesterday
+hi	भैया पान वाले को कल क्या दिया	book	payment	amount	none	out	no	yesterday
+hi	मोहन से कितना वसूलना बाकी है	book	balance	amount	none	in	no	none
+hi	मोहन का कितना चुकाना बाकी है	book	balance	amount	none	out	no	none
+hi	किस पर अपना सबसे ज़्यादा चढ़ा है	book	balance	who	most	in	no	none
+hi	अपने पर सबसे ज़्यादा किसका चढ़ा है	book	balance	who	most	out	no	none
+hi	बाज़ार से कुल कितना आना है	book	balance	amount	none	in	no	none
+hi	बाज़ार को कुल कितना देना है	book	balance	amount	none	out	no	none
+hi	जिनसे लेने हैं वो सारे नाम निकालो	book	balance	list	none	in	no	none
+hi	जिनको देने हैं वो सारे नाम निकालो	book	balance	list	none	out	no	none
+hi	कितनों पर हमारी उधारी है	book	balance	count	none	in	no	none
+hi	कितनों की हम पर उधारी है	book	balance	count	none	out	no	none
+hi	सबसे पुराना लेना किस तारीख का पड़ा है	book	balance	date	first	in	no	none
+hi	सबसे पुराना देना किस तारीख का पड़ा है	book	balance	date	first	out	no	none
+hi	चौहान जी पर कुछ बचा है अपना	book	balance	yesno	none	in	no	none
+hi	चौहान जी का कुछ बचा है अपने ऊपर	book	balance	yesno	none	out	no	none
+hi	इस महीने जितने चेक मिले सब दिखाओ	book	cheque	list	none	in	no	this_month
+hi	इस महीने जितने चेक काटे सब दिखाओ	book	cheque	list	none	out	no	this_month
+hi	तिवारी वाला चेक जो आया उसमें कितना है	book	cheque	amount	none	in	no	none
+hi	तिवारी वाला चेक जो दिया उसमें कितना है	book	cheque	amount	none	out	no	none
+hi	मनीष का मिला चेक बैंक में कब डालना है	book	cheque	date	none	in	no	none
+hi	मनीष को दिया चेक खाते से कब कटेगा	book	cheque	date	none	out	no	none
+hi	हफ्ते में कितने चेक आए हमारे पास	book	cheque	count	none	in	no	this_week
+hi	हफ्ते में कितने चेक गए हमारे पास से	book	cheque	count	none	out	no	this_week
+hi	आज चेक किसने दिया अपने को	book	cheque	who	none	in	no	today
+hi	आज चेक किसको दिया अपन ने	book	cheque	who	none	out	no	today
+hi	अशोक की अगली किस्त किस दिन आएगी	book	instalment	date	none	in	no	none
+hi	अशोक को हमारी अगली किस्त किस दिन जाएगी	book	instalment	date	none	out	no	none
+hi	इस महीने किस्तों से कितना हाथ आना है	book	instalment	amount	none	in	no	this_month
+hi	इस महीने किस्तों में कितना हाथ से जाना है	book	instalment	amount	none	out	no	this_month
+hi	राकेश से और कितनी किस्तें लेनी बची हैं	book	instalment	count	none	in	no	none
+hi	राकेश को और कितनी किस्तें देनी बची हैं	book	instalment	count	none	out	no	none
+hi	आज कौन पैसा लेकर आने वाला है	book	promise	who	none	in	no	today
+hi	आज किसके पास पैसा लेकर जाना है	book	promise	who	none	out	no	today
+hi	नीरज ने रुपए लौटाने का कौन सा दिन बोला है	book	promise	date	none	in	no	none
+hi	नीरज को रुपए लौटाने का कौन सा दिन बोला है	book	promise	date	none	out	no	none
+hi	इस हफ्ते जिन्होंने हमें तारीख दी है उनकी सूची	book	promise	list	none	in	no	this_week
+hi	इस हफ्ते जिनको हमने तारीख दी है उनकी सूची	book	promise	list	none	out	no	this_week
+hi	देसी घी का किलो हम कितने में देते हैं	book	price	rate	none	in	no	none
+hi	देसी घी का किलो हमें कितने में बैठता है	book	price	rate	none	out	no	none
+hi	सीमेंट पिछली बार किस भाव निकाला था	book	price	rate	last	in	no	none
+hi	सीमेंट पिछली बार किस भाव भरा था	book	price	rate	last	out	no	none
+hi	बैटरी का बिकवाली दाम ऊपर गया है क्या	book	price	yesno	none	in	no	none
+hi	बैटरी का ख़रीद दाम ऊपर गया है क्या	book	price	yesno	none	out	no	none
+hi	कल कितने का सामान बेचा	book	sale	amount	none	in	no	yesterday
+hi	कल कितने का सामान उठाया	book	purchase	amount	none	out	no	yesterday
+hi	श्याम स्टोर को इस महीने क्या क्या दिया	book	sale	list	none	in	no	this_month
+hi	श्याम स्टोर से इस महीने क्या क्या लिया	book	purchase	list	none	out	no	this_month
+hi	छाता आखिरी बार कब बिका	book	sale	date	last	in	no	none
+hi	छाता आखिरी बार कब मंगाया	book	purchase	date	last	out	no	none
+hi	इस हफ्ते मैदा कितनी बोरी निकली	book	sale	quantity	none	in	no	this_week
+hi	इस हफ्ते मैदा कितनी बोरी उतरी	book	purchase	quantity	none	out	no	this_week
+hi	इस साल हमसे सबसे ज़्यादा माल कौन उठा ले गया	book	sale	who	most	in	no	this_year
+hi	इस साल हमने सबसे ज़्यादा माल किससे उठाया	book	purchase	who	most	out	no	this_year
+hi	आज हमने कितनी पर्चियां काटीं	book	sale	count	none	in	no	today
+hi	आज हमारे नाम कितनी पर्चियां कटीं	book	purchase	count	none	out	no	today
+hi	लक्ष्मण से छह सौ लिए, चढ़ा लो	do	none	none	none	in	no	none
+hi	लक्ष्मण को छह सौ दिए, चढ़ा लो	do	none	none	none	out	no	none
+hi	पिंकी के ढाई हज़ार जमा करो	do	none	none	none	in	no	none
+hi	पिंकी के नाम ढाई हज़ार लिखो	do	none	none	none	out	no	none
+hi	कुलदीप भैया दो सौ पकड़ा गए हैं, एंट्री डाल	do	none	none	none	in	no	none
+hi	कुलदीप भैया को दो सौ पकड़ाए हैं, एंट्री डाल	do	none	none	none	out	no	none
+hi	मुकेश ने चार हज़ार भेजे, रसीद बनाओ	do	none	none	none	in	no	none
+hi	मुकेश को चार हज़ार भेजे, दर्ज करो	do	none	none	none	out	no	none
+hi	अब तक भगवान दास ने कितना भर दिया	book	payment	amount	none	in	no	none
+hi	अब तक भगवान दास को कितना भर दिया हमने	book	payment	amount	none	out	no	none
+hi	कल खन्ना के यहां से कुछ आया था क्या	book	payment	yesno	none	in	no	yesterday
+hi	कल खन्ना के यहां कुछ गया था क्या	book	payment	yesno	none	out	no	yesterday
+hi	इस सीज़न किसानों से कितना बटोरा	book	payment	amount	none	in	no	season
+hi	इस सीज़न खाद कंपनी को कितना झोंका	book	payment	amount	none	out	no	season
+hi	सबसे आखिर में रकम किसकी आई	book	payment	who	last	in	no	none
+hi	सबसे आखिर में रकम किसको गई	book	payment	who	last	out	no	none
+hi	हफ्ते की सबसे पिद्दी वसूली कितने की थी	book	payment	amount	least	in	no	this_week
+hi	हफ्ते का सबसे पिद्दी भुगतान कितने का था	book	payment	amount	least	out	no	this_week
+hi	साल में किस महीने रुपया सबसे ज़्यादा अंदर आया	book	payment	which	most	in	no	this_year
+hi	साल में किस महीने रुपया सबसे ज़्यादा बाहर गया	book	payment	which	most	out	no	this_year
+hi	सरोज बहन से महीने में कितनी बार पैसे आए	book	payment	count	none	in	no	this_month
+hi	सरोज बहन को महीने में कितनी बार पैसे गए	book	payment	count	none	out	no	this_month
+hi	छोटू पर अपना कितना बनता है	book	balance	amount	none	in	no	none
+hi	अपने पर छोटू का कितना बनता है	book	balance	amount	none	out	no	none
+hi	सबसे कम किसकी तरफ़ रह गया है अपना	book	balance	who	least	in	no	none
+hi	सबसे कम किसका रह गया है अपनी तरफ़	book	balance	who	least	out	no	none
+hi	जितेंद्र पर ज़्यादा उधार है या सुभाष पर	book	balance	compare	none	in	no	none
+hi	जितेंद्र का हम पर ज़्यादा है या सुभाष का	book	balance	compare	none	out	no	none
+hi	ये रकम हेमंत कब से दबाए बैठा है	book	balance	date	none	in	no	none
+hi	हेमंत की ये रकम हम कब से दबाए बैठे हैं	book	balance	date	none	out	no	none
+hi	महीने में जो चेक आए उनका जोड़ कितना	book	cheque	amount	none	in	no	this_month
+hi	महीने में जो चेक काटे उनका जोड़ कितना	book	cheque	amount	none	out	no	this_month
+hi	पिछला चेक अपने को किस दिन मिला	book	cheque	date	last	in	no	none
+hi	पिछला चेक अपन ने किस दिन काटा	book	cheque	date	last	out	no	none
+hi	इस हफ्ते किस किस से किस्त लेनी है	book	instalment	who	none	in	no	this_week
+hi	इस हफ्ते कौन सी किस्त चुकानी है	book	instalment	which	none	out	no	this_week
+hi	ग्राहकों वाली सारी चालू किस्तें खोलो	book	instalment	list	none	in	no	none
+hi	अपने ऊपर वाली सारी चालू किस्तें खोलो	book	instalment	list	none	out	no	none
+hi	गणेश ने कितना देने की हामी भरी	book	promise	amount	none	in	no	none
+hi	गणेश को कितना देने की हामी भरी हमने	book	promise	amount	none	out	no	none
+hi	हफ्ते में कितने ग्राहक पैसा लाने को बोले हैं	book	promise	count	none	in	no	this_week
+hi	हफ्ते में कितनों को पैसा पहुंचाने को बोला है	book	promise	count	none	out	no	this_week
+hi	दर्जन केले गिराहक को कितने के लगाते हैं	book	price	amount	none	in	no	none
+hi	दर्जन केले मंडी से कितने के पड़ते हैं	book	price	amount	none	out	no	none
+hi	कोल्ड ड्रिंक का अपना काउंटर रेट पहले से चढ़ा है या वही	book	price	compare	none	in	no	none
+hi	कोल्ड ड्रिंक का कंपनी वाला रेट पहले से चढ़ा है या वही	book	price	compare	none	out	no	none
+hi	रोहित ने खाते में हमें कितने डाले	book	payment	amount	none	in	no	none
+hi	रोहित के खाते में हमने कितने डाले	book	payment	amount	none	out	no	none
+hi	अमर सिंह से पहली रकम किस तारीख को आई	book	payment	date	first	in	no	none
+hi	अमर सिंह को पहली रकम किस तारीख को दी	book	payment	date	first	out	no	none
+hi	कल जिनसे पैसा मिला, नाम के साथ सुनाओ	book	payment	list	none	in	no	yesterday
+hi	कल जिनको पैसा दिया, नाम के साथ सुनाओ	book	payment	list	none	out	no	yesterday
+hi	बालाजी को पिछला बिल कितने का बनाकर दिया	book	sale	amount	last	in	no	none
+hi	बालाजी से पिछला बिल कितने का बनकर आया	book	purchase	amount	last	out	no	none
+hi	क्या पप्पन पर अब भी अपना पैसा निकलता है	book	balance	yesno	none	in	no	none
+hi	क्या अपने पर अब भी पप्पन का पैसा निकलता है	book	balance	yesno	none	out	no	none
+hi	आज सबसे भारी जमा किसकी रही	book	payment	who	most	in	no	today
+hi	आज सबसे भारी भुगतान किसे गया	book	payment	who	most	out	no	today
+hi	पिछले हफ्ते से इस हफ्ते आवक बढ़ी क्या रुपए की	book	payment	compare	none	in	no	this_week
+hi	पिछले हफ्ते से इस हफ्ते निकासी बढ़ी क्या भुगतान की	book	payment	compare	none	out	no	this_week
+hi	लेनदारी वाले खाते बड़े से छोटे दिखाओ	book	balance	list	none	in	no	none
+hi	देनदारी वाले खाते बड़े से छोटे दिखाओ	book	balance	list	none	out	no	none
+hi	पिछले महीने फिरोज़ की तरफ़ से क्या आया	book	payment	amount	none	in	no	last_month
+hi	पिछले महीने फिरोज़ की तरफ़ क्या गया	book	payment	amount	none	out	no	last_month
+hi	गुड़ शुरू में किस रेट पर बेचा था	book	price	rate	first	in	no	none
+hi	गुड़ शुरू में किस रेट पर ख़रीदा था	book	price	rate	first	out	no	none
+hi	ये तीस हज़ार का चेक हमें किसने दिया	book	cheque	who	none	in	no	none
+hi	ये तीस हज़ार का चेक हमने किसे दिया	book	cheque	who	none	out	no	none
+hi	रेखा से पिछली किस्त कितने की आई	book	instalment	amount	last	in	no	none
+hi	रेखा को पिछली किस्त कितने की गई	book	instalment	amount	last	out	no	none
+hi	देवेंद्र कब तक पैसा पहुंचाने को कह गया	book	promise	date	none	in	no	none
+hi	देवेंद्र को कब तक पैसा पहुंचाने को कहा है	book	promise	date	none	out	no	none
+hi	इस महीने किन खातेदारों ने पैसा जमा किया	book	payment	who	none	in	no	this_month
+hi	इस महीने किन खातेदारों ने पैसा जमा नहीं किया	book	payment	who	none	in	yes	this_month
+hi	पिछले हफ्ते किन कंपनियों को भुगतान गया	book	payment	who	none	out	no	last_week
+hi	पिछले हफ्ते किन कंपनियों को भुगतान नहीं गया	book	payment	who	none	out	yes	last_week
+hi	आज कितने जने रकम दे गए	book	payment	count	none	in	no	today
+hi	आज कितने जने रकम नहीं दे गए	book	payment	count	none	in	yes	today
+hi	इस हफ्ते क्या क्या सामान बिका	book	sale	which	none	in	no	this_week
+hi	इस हफ्ते क्या क्या सामान बिल्कुल नहीं बिका	book	sale	which	none	in	yes	this_week
+hi	महीने में जो आइटम चले उनकी लिस्ट	book	sale	list	none	in	no	this_month
+hi	महीने में जो आइटम हिले तक नहीं उनकी लिस्ट	book	sale	list	none	in	yes	this_month
+hi	कल कौन कौन खरीदारी कर गया	book	sale	who	none	in	no	yesterday
+hi	कल रोज़ वालों में से कौन खरीदने नहीं आया	book	sale	who	none	in	yes	yesterday
+hi	आज कौन कौन काम पे हाज़िर है	book	staff	who	none	none	no	today
+hi	आज कौन कौन काम से गैरहाज़िर है	book	staff	who	none	none	yes	today
+hi	गोपाल इस महीने कितने रोज़ आया	book	staff	count	none	none	no	this_month
+hi	गोपाल इस महीने कितने रोज़ नहीं आया	book	staff	count	none	none	yes	this_month
+hi	ऑर्डर वाले सामान में से क्या क्या आ गया	book	order	which	none	none	no	none
+hi	ऑर्डर वाले सामान में से क्या क्या नहीं आया	book	order	which	none	none	yes	none
+hi	मिले हुए चेकों में कौन से पास हो चुके	book	cheque	which	none	in	no	none
+hi	मिले हुए चेकों में कौन से पास नहीं हुए	book	cheque	which	none	in	yes	none
+hi	महीने में किस किस की किस्त जमा हो गई	book	instalment	who	none	in	no	this_month
+hi	महीने में किस किस की किस्त जमा नहीं हुई	book	instalment	who	none	in	yes	this_month
+hi	इस हफ्ते किसने अपनी बोली तारीख पर पैसे दिए	book	promise	who	none	in	no	this_week
+hi	इस हफ्ते किसने अपनी बोली तारीख पर पैसे नहीं दिए	book	promise	who	none	in	yes	this_week
+hi	कौन से तेल के डिब्बे अभी रखे हैं	book	stock	which	none	none	no	none
+hi	कौन से तेल के डिब्बे निपट चुके	book	stock	which	none	none	yes	none
+hi	इस महीने बिजली का पैसा भर दिया गया	book	expense	yesno	none	out	no	this_month
+hi	इस महीने बिजली का पैसा भरना बाकी है क्या	book	expense	yesno	none	out	yes	this_month
+hi	इस सीज़न किन कंपनियों का टारगेट बन गया	book	scheme	which	none	none	no	season
+hi	इस सीज़न किन कंपनियों का टारगेट नहीं बन पाया	book	scheme	which	none	none	yes	season
+hi	आज शक्कर का कोई कट्टा बेचा क्या	book	sale	yesno	none	in	no	today
+hi	आज शक्कर का कोई कट्टा ख़रीदा क्या	book	purchase	yesno	none	out	no	today

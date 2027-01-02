@@ -1,0 +1,505 @@
+id	janji paling gede dari Bu Ratna minggu ini berapa	book	promise	amount	most	in	no	this_week
+id	giro Pak Joko sama giro Bu Sri, mana yang cair duluan?	book	cheque	compare	first	in	no	none
+id	siapa janji bayar lebih awal, Dedi apa Wawan?	book	promise	compare	first	in	no	none
+id	kenapa ya minggu lalu tanggal yang kita janjikan ke Sumber Jaya diundur	book	promise	reason	none	out	no	last_week
+id	bulan ini utang janji terbesar kita tuh ke siapa sih	book	promise	who	most	out	no	this_month
+id	cicilan terakhir yang harus kita lunasi jatuhnya bulan apa?	book	instalment	which	last	out	no	none
+id	minggu ini angsuran mana aja yg mesti kita setor	book	instalment	which	none	out	no	this_week
+id	Bulan ini kita paling duluan janji setor ke siapa yang jatuh temponya?	book	promise	who	first	out	no	this_month
+id	bulan ini giro ke Makmur Abadi lebih gede apa ke Hendra	book	cheque	compare	none	out	no	this_month
+id	pesanan paling gede yang kita pasang musim ini nilainya brp	book	order	amount	most	none	no	season
+id	langganan paling baru yang masuk bulan ini orang kampung mana	book	customer	which	last	none	no	this_month
+id	anak mana yang minggu ini paling sering bolos	book	staff	who	most	none	yes	this_week
+id	bulan lalu yang lebih jarang absen Rizky atau Bayu?	book	staff	compare	least	none	yes	last_month
+id	terakhir minyak goreng ludes kapan ya	book	stock	date	last	none	yes	none
+id	setoran paling kecil yang masuk hari ini berapa	book	payment	amount	least	in	no	today
+id	tahun ini untung paling tipis dari jualan beras tuh berapa	book	profit	amount	least	none	no	this_year
+id	cicilan kita yang nominalnya paling enteng yang mana	book	instalment	which	least	out	no	none
+id	janji paling receh bulan ini nilainya berapaan	book	promise	amount	least	in	no	this_month
+id	kemarin siapa aja karyawan yg gak masuk, sebutin namanya	book	staff	list	none	none	yes	yesterday
+id	sejak kapan kita ngutang ke Toko Rejeki	book	balance	date	none	out	no	none
+id	bulan ini supplier mana yang belum dikasih sepeser pun	book	payment	which	none	out	yes	this_month
+id	tahun ini order kita yang nilainya paling kecil berapa rupiah	book	order	amount	least	none	no	this_year
+id	pengeluaran yg barusan aku catat hari ini apa	book	expense	which	last	out	no	today
+id	cicilan sepuluh kali punya Pak Agus sekarang udah angsuran ke berapa	book	instalment	which	none	in	no	none
+id	tampilkan pelanggan yang nomor hpnya kosong	book	customer	list	none	none	yes	none
+id	sejak lebaran ada berapa pemasok yang belum dibayar	book	payment	count	none	out	yes	other
+id	angsuran kulkas yang pertama kita bayar tanggal berapa	book	instalment	date	first	out	no	none
+id	giro paling mini yang pernah kita keluarin nominalnya brp	book	cheque	amount	least	out	no	none
+id	laba yang terakhir tercatat minggu ini berapa ya	book	profit	amount	last	none	no	this_week
+id	barang apa yang harga kulakannya paling murah	book	price	which	least	out	no	none
+id	barang yang hari ini kosong apaan	book	stock	which	last	none	yes	today
+id	kasih daftar semua yang stoknya nol	book	stock	list	none	none	yes	none
+id	kenapa Haji Salim dicatat tanpa nomor telepon	book	customer	reason	none	none	yes	none
+id	kapan Yanto pertama kali kasbon	book	staff	date	first	out	no	none
+id	hari terakhir Lina nggak masuk itu kapan	book	staff	date	last	none	yes	none
+id	janji paling besar kita ke agen jumlahnya berapa	book	promise	amount	most	out	no	none
+id	angsuran bank bulan lalu itu dibayar berapa persisnya	book	instalment	amount	last	out	no	last_month
+id	giro terakhir dari Koh Aling itu tanggal berapa	book	cheque	date	last	in	no	none
+id	knp cicilan motor bulan lalu gak kebayar	book	instalment	reason	none	out	yes	last_month
+id	per hari ini utang kita paling numpuk di PT mana	book	balance	which	most	out	no	today
+id	cariin nota Cahaya Timur paling lama yang belum kita lunasi	book	balance	which	first	out	yes	none
+id	bon paling lawas Mang Udin yang belum dibayar yg mana	book	balance	which	first	in	yes	none
+id	penjualan paling kecil hari ini nilainya berapa	book	sale	amount	least	in	no	today
+id	ngapain dulu terakhir ambil barang mahal dari Indo Sentosa	book	purchase	reason	last	out	no	none
+id	ada berapa macam barang yang sisanya di bawah lima	book	stock	count	least	none	no	none
+id	tagihan listrik yang terakhir kok bengkak banget, kenapa	book	expense	reason	last	out	no	none
+id	paling dikit kita beli kain sekali ambil berapa meter	book	purchase	quantity	least	out	no	none
+id	tahun lalu barang dari supplier mana yang paling sering kadaluarsa	book	expiry	who	most	none	no	last_year
+id	hitungin pesanan kita yang belum dikirim-kirim	book	order	count	none	none	yes	none
+id	musim ini pabrik mana yang hadiah programnya paling royal	book	scheme	who	most	none	no	season
+id	giro nilainya paling kecil yang saya teken itu buat siapa	book	cheque	who	least	out	no	none
+id	cek terakhir yang kita terima kemarin berapa duit	book	cheque	amount	last	in	no	yesterday
+id	kok kamper belum diisi harga jualnya	book	price	reason	none	in	yes	none
+id	kiriman dari Berkah Mandiri belum datang juga, harusnya hari apa	book	order	date	none	none	yes	none
+id	aku kelupaan bayar wifi bulan ini ya?	book	expense	yesno	none	out	yes	this_month
+id	hari sabtu kemarin tutup buku kasnya kelewat nggak	book	cash	yesno	none	none	yes	other
+id	bulan ini pembeli mana yang untungnya paling seuprit buat saya	book	profit	who	least	none	no	this_month
+id	liatin semua yang minggu ini ingkar janji bayar	book	promise	list	none	in	yes	this_week
+id	sejak lebaran daerah mana paling banyak orang yang mangkir dari janjinya	book	promise	which	most	in	yes	other
+id	pertama kalinya yoghurt basi di toko kita kapan	book	expiry	date	first	none	no	none
+id	order paling baru dikirim ke siapa	book	order	who	last	none	no	none
+id	tahun ini siapa juaranya nunggak cicilan	book	instalment	who	most	in	yes	this_year
+id	desa mana yang belum ada satu pun pelanggan kita	book	customer	which	none	none	yes	none
+id	minggu lalu hari apa karyawan paling banyak nggak masuk	book	staff	which	most	none	no	last_week
+id	bulan lalu pelanggan mana yang sama sekali gak ngasih untung	book	profit	who	none	none	yes	last_month
+id	bacain piutang sama utang dua-duanya sekalian	book	balance	list	none	none	no	none
+id	tahun ini duit paling banyak lari ke perusahaan mana	book	payment	which	most	out	no	this_year
+id	kita udah sepakat tanggal bayar sama perusahaan mana aja	book	promise	which	none	out	no	none
+id	omzet tertinggi sehari di musim ini tembus berapa	book	sale	amount	most	in	no	season
+id	penglaris kemarin pagi berapa rupiah	book	sale	amount	first	in	no	yesterday
+id	bikinin daftar barang yang udah mau habis	book	stock	list	least	none	no	none
+id	kalau grosir ambil sepuluh karung biasanya kupotong berapa	book	price	amount	none	in	no	none
+id	siapa yang terakhir ngubah harga baterai hari ini	book	price	who	last	in	no	today
+id	kapan terakhir kita nambah pelanggan baru	book	customer	date	last	none	no	none
+id	kenapa tagihan dari Sukamaju bulan ini paling seret	book	payment	reason	least	in	no	this_month
+id	tanggal berapa aja Wati nggak hadir bulan ini	book	staff	date	none	none	yes	this_month
+id	munculin giro masuk yang paling anyar	book	cheque	list	last	in	no	none
+id	bener ya Pak Roni sama Pak Eko dua-duanya belum bayar cicilan bulan ini?	book	instalment	yesno	none	in	yes	this_month
+id	minggu ini nggak ada giro yang bisa dicairkan sama sekali?	book	cheque	yesno	none	in	yes	this_week
+id	THR tambahan buat anak-anak masing-masing kukasih berapa, jabarin	book	staff	list	none	out	no	other
+id	bon utang paling baru atas nama siapa	book	balance	who	last	in	no	none
+id	minggu kemarin grosir mana yang kita bayar paling banyak	book	payment	who	most	out	no	last_week
+id	setoran paling seiprit dari Dodi itu kapan	book	payment	date	least	in	no	none
+id	kemarin lusa aku nggak transfer apa-apa ke Tirta Jaya kan?	book	payment	yesno	none	out	yes	other
+id	tiga bulan ke depan gak ada barang yang expired kan	book	expiry	yesno	none	none	yes	other
+id	emang dari kampung Melati nggak ada pembeli kita satu pun?	book	customer	yesno	none	none	yes	none
+id	gula paling murah dulu kita dapet dari siapa	book	price	who	least	out	no	none
+id	dari giro yang kita buka, yang mana cair duluan	book	cheque	which	first	out	no	none
+id	kok angsuran kita kena denda sih	book	instalment	reason	none	out	no	none
+id	order paling lama yang sampe sekarang belum nongol yg mana	book	order	which	first	none	yes	none
+id	tanggal satu januari di laci ada duit berapa	book	cash	amount	first	none	no	other
+id	terakhir dapet bingkisan program dari perusahaan apa	book	scheme	who	last	none	no	none
+id	kenapa Pak Harun nggak kita bayar pas tanggal yang dijanjikan	book	promise	reason	none	out	yes	none
+id	kemarin nggak ada barang balik sama sekali ya?	book	return	yesno	none	none	yes	yesterday
+id	minggu ini siapa yang janjinya paling kecil nominalnya	book	promise	who	least	in	no	this_week
+id	giro terakhir bulan ini aku tulis buat PT apa	book	cheque	who	last	out	no	this_month
+id	kemarin ada berapa pihak yang kita kasih tanggal pembayaran	book	promise	count	none	out	no	yesterday
+id	order paling kecil bulan kemarin isinya apa	book	order	which	least	none	no	last_month
+id	toko pertama kali rugi itu kapan	book	profit	date	first	none	no	none
+id	barang apa yang hari ini paling akhir dipajang di rak	book	stock	which	last	none	no	today
+id	bulan Maret perusahaan terakhir yang kita lunasi siapa	book	payment	who	last	out	no	other
+id	hari ini yang pertama nerima uang dari kita siapa	book	payment	who	first	out	no	today
+id	tanggal paling akhir yang kujanjikan ke agen itu kapan	book	promise	date	last	out	no	none
+id	giro terakhirku ke Mitra Usaha bulan lalu nilainya brp	book	cheque	amount	last	out	no	last_month
+id	hitungan kas terakhir kemarin hasilnya berapa	book	cash	amount	last	none	no	yesterday
+id	minggu ini ada berapa hari yang gak dapet untung	book	profit	count	none	none	yes	this_week
+id	musim ini berapa pelanggan yang nol pembayaran	book	payment	count	none	in	yes	season
+id	stok opname terakhir kapan dilakukan	book	stock	date	last	none	no	none
+id	udah berapa lama laci gak dihitung, terakhir kapan	book	cash	date	last	none	yes	none
+id	dari warga Cikopo siapa yang paling jarang retur	book	return	who	least	none	no	none
+id	faktur belanja terakhir minggu ini dari Sinar Baru isinya apa	book	purchase	which	last	out	no	this_week
+id	hadiah target yang pertama kali cair hari apa	book	scheme	date	first	none	no	none
+id	giro paling jumbo yang kita keluarkan tahun ini angkanya berapa	book	cheque	amount	most	out	no	this_year
+id	bulan ini pegawai mana yang absennya paling sedikit	book	staff	who	least	none	yes	this_month
+id	batch obat mana yang sisa harinya paling mepet	book	expiry	which	least	none	no	none
+id	kita masih punya utang ke berapa perusahaan	book	balance	count	none	out	no	none
+id	jam dinding kita harganya mulai dari berapa	book	price	rate	least	in	no	none
+id	giro kita berikutnya yang harus disiapin dananya yang mana	book	cheque	which	none	out	no	none
+id	per hari ini sebutin semua pemasok yang utang kita di atas sejuta	book	balance	list	none	out	no	today
+id	tagihan pemasok yang paling lama nggantung punya siapa	book	balance	who	first	out	no	none
+id	siapa yang kita kasih harga paling miring	book	price	who	least	in	no	none
+id	kapan pertama kali saya ngitung kas di aplikasi ini	book	cash	date	first	none	no	none
+id	tahun ini siapa yang pertama giro-nya ditolak bank	book	cheque	who	first	in	no	this_year
+id	sejak kapan Mak Ijah nggak belanja lagi	book	sale	date	last	in	yes	none
+id	ada nggak sih orang yang bener-bener gak punya utang ke kita	book	balance	yesno	none	in	yes	none
+id	pelanggan siapa yang kita pasangin harga khusus	book	price	who	none	in	no	none
+id	Asep udah tiga hari gak keliatan, betul?	book	staff	yesno	none	none	yes	other
+id	barang cacat yang dikirim balik sebelum natal berapa biji yang belum diganti	book	return	quantity	none	none	yes	other
+id	kenapa giro Sumber Jaya belum kepotong dari rekening kita	book	cheque	reason	none	out	yes	none
+id	berapa orang yang bulan lalu belanja tapi bulan ini ngilang	book	sale	count	none	in	yes	this_month
+id	susu bubuk itu kenapa gak laku sampe lewat tanggal	book	expiry	reason	none	none	yes	none
+id	hari ini kampung mana yang utangnya ke kita paling dikit	book	balance	which	least	in	no	today
+id	waktu pertama kali Bang Ucok bayar berapa	book	payment	amount	first	in	no	none
+id	terakhir pesan sabun berapa dus dan yang nyampe berapa	book	purchase	quantity	last	out	no	none
+id	kurir toko terakhir masuk kerja kapan	book	staff	date	last	none	no	none
+id	musim ini orang paling banyak nyicil barang apa di kita	book	instalment	which	most	in	no	season
+id	setoran angsuran terakhir Bu Yuni berapa	book	instalment	amount	last	in	no	none
+id	bonus paling akhir dari program tahun lalu berupa apa nilainya	book	scheme	amount	last	none	no	last_year
+id	kenapa kita berhenti ambil dari Anugerah Sejahtera	book	purchase	reason	none	out	yes	none
+id	tagihan PDAM bulan ini kok belum dibayar, alasannya?	book	expense	reason	none	out	yes	this_month
+id	cicilan ke dealer terakhir kita setor tanggal berapa	book	instalment	date	last	out	no	none
+id	siapa yang ngasih tanggal bayar paling jauh	book	promise	who	last	in	no	none
+id	pas kita buatin cicilan buat Pak Jamal, DP-nya berapa	book	instalment	amount	first	in	no	none
+id	giro yang tanggalnya paling mundur punya siapa	book	cheque	who	last	in	no	none
+id	pesanan baterai yang paling dikit bulan ini ke siapa tuh	book	order	who	least	none	no	this_month
+id	musim ini cashback program terakhir masuk kapan	book	scheme	date	last	none	no	season
+id	janji kita yang mana yang batal sama Mitra Usaha	book	promise	which	none	out	yes	none
+id	pipa paralon kok kosong melulu bulan ini	book	stock	reason	none	none	yes	this_month
+id	bayar ke Pak Darto itu dari laci apa dari bank	book	payment	which	none	out	no	none
+id	tahun lalu hari paling cuan kita tuh kapan	book	profit	date	most	none	no	last_year
+id	kipas angin ini pertama kita kulak harga berapaan	book	price	rate	first	out	no	none
+id	tunjukin semua transferan ke supplier minggu lalu	book	payment	list	none	out	no	last_week
+id	tadi pagi aku buka laci kas jam berapa	book	cash	date	none	none	no	today
+id	Pak Gunawan terdaftar di kita dari tahun berapa	book	customer	date	first	none	no	none
+id	isi bensin motor yang terakhir habis berapa	book	expense	amount	last	out	no	none
+id	kok minggu lalu uang Berkah Mandiri gak kita kirim	book	payment	reason	none	out	yes	last_week
+id	giro di laci yang belum disetor ke bank ada berapa lembar	book	cheque	count	none	in	yes	none
+id	giro yang kita pegang paling kecil berapa	book	cheque	amount	least	in	no	none
+id	tahun ini bulan apa pertama kali kita untung lumayan	book	profit	which	first	none	no	this_year
+id	nota cat pertama itu dari perusahaan mana	book	purchase	which	first	out	no	none
+id	kemarin siapa yang terakhir ngitung duit laci	book	cash	who	last	none	no	yesterday
+id	daftar pesenan bulan lalu yang barangnya belum sampai	book	order	list	none	none	yes	last_month
+id	plang toko pertama kali diservis kapan	book	expense	date	first	out	no	none
+id	musim ini nggak ada perusahaan yang kasih target ya?	book	scheme	yesno	none	none	yes	season
+id	barang yang hari ini dibalikin pembeli paling akhir apa	book	return	which	last	none	no	today
+id	minggu ini terakhir Bu Dewi bayarnya tunai atau transfer	book	payment	which	last	in	no	this_week
+id	beras yang ada kira-kira cukup sampai tanggal berapa	book	stock	date	none	none	no	none
+id	berarti barang Anugerah udah gak ada sisa sama sekali?	book	stock	yesno	none	none	yes	none
+id	retur lampu pertama kali itu kapan	book	return	date	first	none	no	none
+id	tahun ini kapan pertama kita kasih uang muka ke Makmur Abadi	book	payment	date	first	out	no	this_year
+id	Rahmat terakhir nyetor cicilan tanggal berapa	book	instalment	date	last	in	no	none
+id	biskuit pesenan Bu Endang minggu lalu kenapa belum nyampe	book	order	reason	none	none	yes	last_week
+id	Pak Slamet itu dia utang ke kita apa kita ke dia, berapa	book	balance	amount	none	none	no	none
+id	kemarin lusa kita kirim uang ke siapa aja	book	payment	who	none	out	no	other
+id	siapa aja yang megang giro dari kita	book	cheque	who	none	out	no	none
+id	kenapa Fajar mandek bayar cicilannya	book	instalment	reason	none	in	yes	none
+id	tahun ini giro terbesarku jatuh ke siapa	book	cheque	who	most	out	no	this_year
+id	tanggal paling dekat aku harus ke bank bawa giro kapan	book	cheque	date	first	in	no	none
+id	yang lebih sering libur Iwan apa Budi	book	staff	compare	none	none	yes	none
+id	tahun ini karyawan yang paling baru kurekrut siapa	book	staff	who	last	none	no	this_year
+id	hari apa minggu ini tagihan masuknya paling seret	book	payment	which	least	in	no	this_week
+id	gedean mana, angsuran bank atau arisan motor kantor	book	instalment	compare	none	out	no	none
+id	bulan lalu terakhir order odol ke Indo Sentosa berapa lusin	book	order	quantity	last	none	no	last_month
+id	Pak Bambang kok berhenti nyetor sama sekali	book	payment	reason	none	in	yes	none
+id	faktur paling baru minggu ini dari Sumber Jaya totalnya berapa	book	purchase	amount	last	out	no	this_week
+id	bulan ini siapa yang cicilannya udah yang terakhir	book	instalment	who	last	in	no	this_month
+id	kita pernah janji bayar ke siapa tapi gak ditepati	book	promise	who	none	out	yes	none
+id	musim kemarin toko mana aja yang dapet hadiah dari program Makmur	book	scheme	who	none	none	no	other
+id	sebutkan nomor giro yang kita serahkan ke Berkah Mandiri bulan Juni	book	cheque	list	none	out	no	other
+id	sales Sinar Baru bulan ini nggak nurunin barang kan?	book	purchase	yesno	none	out	yes	this_month
+id	margarin minggu ini kok modalnya naik ya	book	price	reason	none	out	no	this_week
+id	gembok tahun lalu terakhir kita ambil dari siapa	book	purchase	who	last	out	no	last_year
+id	uang sewa ruko bulan lalu kuserahkan ke siapa	book	expense	who	none	out	no	last_month
+id	keluarin semua giro yang belum cair	book	cheque	list	none	in	yes	none
+id	ke Tirta Jaya minggu ini belum jadi order ya?	book	order	yesno	none	none	yes	this_week
+id	rekening utang kita di Pak Harun kebuka sejak tanggal berapa	book	balance	date	first	out	no	none
+id	pemasok pertama kita dulu siapa	book	purchase	who	first	out	no	none
+id	terakhir buang bedak kadaluarsa kapan	book	expiry	date	last	none	no	none
+id	bulan ini kapan terakhir kali toko ada untung	book	profit	date	last	none	no	this_month
+id	cicilan siapa yang paling dekat jatuh temponya	book	instalment	who	first	in	no	none
+id	nota retur paling baru minggu ini atas nama siapa	book	return	who	last	none	no	this_week
+id	berapa pelanggan yang alamatnya belum diisi	book	customer	count	none	none	yes	none
+id	hari ini siapa yang kasih saya giro paling kecil	book	cheque	who	least	in	no	today
+id	kapan kita pertama kali nulis giro buat Anugerah	book	cheque	date	first	out	no	none
+id	Ujang pertama kali bilang mau bayar tanggal berapa	book	promise	date	first	in	no	none
+id	tanggal terakhir yang disebut Pak Rudi apa	book	promise	date	last	in	no	none
+id	retur paling lama tahun ini atas nama Bu Nining yang mana	book	return	which	first	none	no	this_year
+id	barang yang paling baru kita order minggu ini apaan	book	order	which	last	none	no	this_week
+id	order perdana ke Indo Sentosa tanggal berapa	book	order	date	first	none	no	none
+id	program bonus paling anyar musim ini dari Mitra Usaha yang mana	book	scheme	which	last	none	no	season
+id	bayar ke supplier bulan ini naik apa turun dibanding bulan kemarin	book	payment	compare	none	out	no	this_month
+id	kemarin uang yang paling akhir masuk dari siapa	book	payment	who	last	in	no	yesterday
+id	angsuran ke Sinar Baru kita bayarnya tiap tanggal brp	book	instalment	date	none	out	no	none
+id	minggu ini siapa paling dikit masuk kerjanya	book	staff	who	least	none	no	this_week
+id	bulan ini pemasok mana aja yang belum kita orderin	book	order	who	none	none	yes	this_month
+id	susu mana yang tanggal kadaluarsanya masih paling lama	book	expiry	which	most	none	no	none
+id	hari apa laci kas tekor	book	cash	which	none	none	no	none
+id	yang terakhir beli tabung gas siapa	book	sale	who	last	in	no	none
+id	jus ada dua batch, yang mana basi duluan	book	expiry	compare	first	none	no	none
+id	bulan ini rugi berapa hari	book	profit	count	none	none	no	this_month
+id	transferan terakhir bulan lalu ke Toko Rejeki berapa	book	payment	amount	last	out	no	last_month
+id	kemarin kok uang laci nggak cocok	book	cash	reason	none	none	yes	yesterday
+id	bulan ini berapa malam aku lupa tutup buku	book	cash	count	none	none	yes	this_month
+id	kita udah janji mau bayar berapa ke Berkah Mandiri minggu depan	book	promise	amount	none	out	no	other
+id	bulan ini orang pertama yang balikin blender siapa	book	return	who	first	none	no	this_month
+id	terakhir kita order ke Tirta Jaya kapan	book	order	date	last	none	no	none
+id	target program kita kok lebih kecil dari dulu	book	scheme	reason	none	none	no	none
+id	Sari bayar angsuran bulanan perdananya kapan	book	instalment	date	first	in	no	none
+id	angsuran yang mana yang dilewat Pak Hendra	book	instalment	which	none	in	yes	none
+id	sampai hari ini utang saya lebih gede ke agen gas apa ke Sinar Baru	book	balance	compare	none	out	no	today
+id	jujur aja, piutangku lebih banyak apa utangku	book	balance	compare	none	none	no	none
+id	pelanggan kita paling banyak dari desa mana	book	customer	which	most	none	no	none
+id	kenapa utang Mbak Tia akhir-akhir ini gak berkurang	book	balance	reason	none	in	yes	none
+id	tahun ini udah berapa kali tukang dikasih kasbon	book	staff	count	none	out	no	this_year
+id	catatan Sumber Jaya kok beda sama punya adminnya	book	balance	reason	none	out	no	none
+id	tahun lalu kita paling rajin order ke pabrik mana	book	order	which	most	none	no	last_year
+id	nota terakhir Bu Lastri bulan ini totalnya berapa	book	sale	amount	last	in	no	this_month
+id	bulan lalu kapan uang buat Pak Harun kita kirim	book	payment	date	none	out	no	last_month
+id	hadiah perusahaan mana yang duluan dipastikan	book	scheme	which	first	none	no	none
+id	target paling gampang yang belum kecapai punya siapa, yg ambil barangnya dikit	book	scheme	which	least	none	no	none
+id	hari ini janji siapa yang paling duluan jatuh	book	promise	who	first	in	no	today
+id	pelanggan mana yang sisa angsurannya tinggal paling dikit	book	instalment	who	least	in	no	none
+id	Deni bilang kemarin mau datang, kok nggak jadi	book	promise	reason	none	in	yes	yesterday
+id	minggu ini siapa yang pesanannya paling banyak ke kita	book	order	who	most	none	no	this_week
+id	kenapa kemarin Anugerah kita bayar segede itu	book	payment	reason	none	out	no	yesterday
+id	berapa pelanggan yang udah bersih gak ada tunggakan	book	balance	count	none	in	yes	none
+id	termos waktu pertama dijual kita pasang harga berapa	book	price	rate	first	in	no	none
+id	gajian biasanya kukasih tanggal berapa	book	staff	date	none	out	no	none
+id	sopir izin libur gara-gara apa	book	staff	reason	none	none	no	none
+id	siapa yang barangnya udah balik tapi duitnya belum kita kembalikan	book	return	who	none	none	yes	none
+id	Bu Siti udah dua bulan gak belanja, iya?	book	sale	yesno	none	in	yes	other
+id	Pak Yusuf hari ini bayarnya pakai giro apa cash	book	payment	which	none	in	no	today
+id	sekarang berapa jenis barang yang kosong	book	stock	count	none	none	yes	none
+id	tahun ini bulan apa aja aku sampe nombok pake uang rumah	book	profit	which	none	none	no	this_year
+id	kemarin jualan rame tapi kok gak ada sisanya	book	profit	reason	none	none	yes	yesterday
+id	gaji paling rendah itu siapa	book	staff	who	least	out	no	none
+id	pesanan paling tua yang masih gantung yang mana	book	order	which	first	none	no	none
+id	program perusahaan mana yang jalannya paling bagus	book	scheme	which	most	none	no	none
+id	cicilan freezer bulan ini udah disetor belum ya	book	instalment	yesno	none	out	no	this_month
+id	tahun lalu berapa angsuran yang gak masuk	book	instalment	count	none	in	yes	last_year
+id	gaji Yanto kunaikin kapan	book	staff	date	none	none	no	none
+id	Mitra Usaha terakhir terima duit dari kita kapan	book	payment	date	last	out	no	none
+id	giro pelanggan mana yang belum ada tanggalnya	book	cheque	which	none	in	yes	none
+id	bulan ini sabun lebih murah ambil di Indo Sentosa atau Makmur	book	price	compare	none	out	no	this_month
+id	bulan ini siapa yang sisa cicilannya paling gede	book	instalment	who	most	in	no	this_month
+id	botol sirup yang expirednya paling belakangan yang mana	book	expiry	which	last	none	no	none
+id	tampilin giro BRI yang kita terima minggu ini semua	book	cheque	list	none	in	no	this_week
+id	utang Lik Parman udah jalan dari kapan	book	balance	date	first	in	no	none
+id	absensi semua pegawai toko minggu ini dong	book	staff	list	none	none	no	this_week
+id	giro yang kita terima minggu ini, mana yang harus cair duluan	book	cheque	which	first	in	no	this_week
+id	pemasok mana yang saya gak utang sepeser pun	book	balance	who	none	out	yes	none
+id	barang paling jadul yang membusuk di gudang apa	book	stock	which	first	none	no	none
+id	perusahaan mana aja yang udah kita kasih tanggal pelunasan	book	promise	who	none	out	no	none
+id	pinjaman toko tinggal berapa kali angsuran lagi	book	instalment	count	none	out	no	none
+id	cicilan bentor bulan apa yang belum kita bayar	book	instalment	which	none	out	yes	none
+id	barusan banget barang apa yang keluar	book	sale	which	last	in	no	none
+id	dari yang kita pesan, berapa macam yang belum dateng	book	order	quantity	none	none	yes	none
+id	pengeluaran pertama minggu lalu apa	book	expense	which	first	out	no	last_week
+id	tahun lalu pelanggan mana paling nguntungin	book	profit	who	most	none	no	last_year
+id	rekening Pak Wiryo ini udah kebuka berapa hari	book	balance	date	none	in	no	none
+id	rinci untung bulan lalu per pelanggan	book	profit	list	none	none	no	last_month
+id	bulan ini desa mana yang pembelinya paling sedikit	book	customer	which	least	none	no	this_month
+id	bulan ini perusahaan mana yang gak kebagian duit sama sekali	book	payment	who	none	out	yes	this_month
+id	di antara supplier, ke siapa utang kita paling kecil	book	balance	who	least	out	no	none
+id	tahun ini ke Sumber Jaya udah kucicil berapa kali	book	payment	count	none	out	no	this_year
+id	barang kita yang harganya di bawah lima ribu apa aja	book	price	which	none	in	no	none
+id	kenapa Mbak Rina ganti-ganti tanggal bayar terus	book	promise	reason	none	in	no	none
+id	Herman pertama kali bayar ke kita kapan	book	payment	date	first	in	no	none
+id	anak mana aja yang kukasih bonus	book	staff	who	none	out	no	none
+id	pelanggan mana yang tidak punya tunggakan apa pun	book	balance	who	none	in	yes	none
+id	per hari ini ada duit lebih punya pelanggan yang nyangkut di saya gak, siapa	book	balance	who	none	out	no	today
+id	minggu lalu hari apa aja laci hampir kosong melompong	book	cash	which	least	none	no	last_week
+id	pegawai yang ikut saya dari awal siapa	book	staff	who	first	none	no	none
+id	kemarin Ilham kenapa gak nongol	book	staff	reason	none	none	yes	yesterday
+id	bulan lalu siapa yang paling banyak ambil libur	book	staff	who	most	none	no	last_month
+id	kita sendiri terakhir balikin barang ke Anugerah kapan	book	return	date	last	none	no	none
+id	teh paling murah yang kita jual merek apa	book	price	which	least	in	no	none
+id	harga semen terakhir berubah kapan	book	price	date	last	in	no	none
+id	Bu Marni pertama kali belanja di sini beli apa	book	sale	which	first	in	no	none
+id	giro kita dibalikin Sumber Jaya gara-gara apa	book	cheque	reason	none	out	no	none
+id	kok musim ini pelanggan makin sepi ya	book	customer	reason	none	none	no	season
+id	orang baru yang terakhir kumasukin hari ini siapa	book	customer	who	last	none	no	today
+id	anti gores modalnya lima ribu kan?	book	price	yesno	none	out	no	none
+id	kapan terakhir aku hitung uang kas	book	cash	date	last	none	no	none
+id	tahun ini barang pabrik mana yang paling jarang diretur	book	return	which	least	none	no	this_year
+id	pelanggan paling lawas kita siapa	book	customer	who	first	none	no	none
+id	Pak Dani dimasukin ke daftar kapan	book	customer	date	none	none	no	none
+id	kok kemarin Pak Wahyu setor dua angsuran sekaligus	book	instalment	reason	none	in	no	yesterday
+id	hari ini yang bayar paling pagi siapa	book	payment	who	first	in	no	today
+id	kumpulin semua yang minggu ini cuma janji lisan mau bayar	book	promise	list	none	in	no	this_week
+id	korek api habisnya kapan	book	stock	date	none	none	yes	none
+id	pertama kali kita pekerjakan tukang sapu kapan	book	staff	date	first	none	no	none
+id	hari apa kita gak nagih apa-apa sama sekali	book	payment	which	none	in	yes	none
+id	lipstik di etalase ada berapa varian	book	stock	count	none	none	no	none
+id	ember yang ada ukurannya apa aja	book	stock	which	none	none	no	none
+id	hari ini Pak Arif bayar ke saya berapa	book	payment	amount	none	in	no	today
+id	hari ini saya bayar ke Pak Arif berapa	book	payment	amount	none	out	no	today
+id	siapa yang nransfer ke kita kemarin	book	payment	who	none	in	no	yesterday
+id	siapa yang kita transfer kemarin	book	payment	who	none	out	no	yesterday
+id	kapan terakhir Gilang ngasih duit	book	payment	date	last	in	no	none
+id	kapan terakhir Gilang dikasih duit	book	payment	date	last	out	no	none
+id	Toko Maju udah bayar kita minggu ini belum	book	payment	yesno	none	in	no	this_week
+id	kita udah bayar Toko Maju minggu ini belum	book	payment	yesno	none	out	no	this_week
+id	bulan ini berapa kali setoran dari Bu Wulan	book	payment	count	none	in	no	this_month
+id	bulan ini berapa kali setoran ke Bu Wulan	book	payment	count	none	out	no	this_month
+id	penerimaan paling gede bulan kemarin berapa	book	payment	amount	most	in	no	last_month
+id	pengiriman uang paling gede bulan kemarin berapa	book	payment	amount	most	out	no	last_month
+id	list uang masuk hari ini	book	payment	list	none	in	no	today
+id	list uang keluar ke pemasok hari ini	book	payment	list	none	out	no	today
+id	lebih banyak terima dari Anto apa dari Beni	book	payment	compare	none	in	no	none
+id	lebih banyak bayar ke Anto apa ke Beni	book	payment	compare	none	out	no	none
+id	pembayaran pertama dari Warung Barokah nilainya berapa	book	payment	amount	first	in	no	none
+id	pembayaran pertama ke Warung Barokah nilainya berapa	book	payment	amount	first	out	no	none
+id	dari senin sampe sekarang ketagih berapa	book	payment	amount	none	in	no	other
+id	dari senin sampe sekarang kita nyetor ke pemasok berapa	book	payment	amount	none	out	no	other
+id	Mpok Leha ngelunasin ke kita tanggal berapa	book	payment	date	none	in	no	none
+id	kita ngelunasin Mpok Leha yang nitip barang tanggal berapa	book	payment	date	none	out	no	none
+id	transferan dari Yogi udah masuk belum	book	payment	yesno	none	in	no	none
+id	transferan ke Yogi udah terkirim belum	book	payment	yesno	none	out	no	none
+id	cek QRIS yang masuk bulan ini	book	payment	list	none	in	no	this_month
+id	cek pembayaran kita lewat QRIS bulan ini	book	payment	list	none	out	no	this_month
+id	tahun lalu ada duit masuk dari CV Nusantara gak	book	payment	yesno	none	in	no	last_year
+id	tahun lalu ada duit kita ke CV Nusantara gak	book	payment	yesno	none	out	no	last_year
+id	tagihan yang masuk minggu ini lebih bagus dari minggu lalu?	book	payment	compare	none	in	no	this_week
+id	setoran ke agen minggu ini lebih banyak dari minggu lalu?	book	payment	compare	none	out	no	this_week
+id	total piutang saya di pelanggan berapa	book	balance	amount	none	in	no	none
+id	total utang saya ke pemasok berapa	book	balance	amount	none	out	no	none
+id	siapa pengutang paling gede ke kita	book	balance	who	most	in	no	none
+id	kita paling gede ngutang ke siapa	book	balance	who	most	out	no	none
+id	berapa orang yang ngutang ke kita di atas lima ratus ribu	book	balance	count	none	in	no	none
+id	ke berapa orang kita ngutang di atas lima ratus ribu	book	balance	count	none	out	no	none
+id	Pak Tarno masih ada utang ke saya?	book	balance	yesno	none	in	no	none
+id	saya masih ada utang ke Pak Tarno?	book	balance	yesno	none	out	no	none
+id	daftar orang yang harus bayar ke kita	book	balance	list	none	in	no	none
+id	daftar orang yang harus kita bayar	book	balance	list	none	out	no	none
+id	giro yang kita terima minggu ini apa aja	book	cheque	list	none	in	no	this_week
+id	giro yang kita buka minggu ini apa aja	book	cheque	list	none	out	no	this_week
+id	giro dari Kurnia cairnya kapan	book	cheque	date	none	in	no	none
+id	giro buat Kurnia cairnya kapan	book	cheque	date	none	out	no	none
+id	Pak Lukman udah kasih berapa lembar giro	book	cheque	count	none	in	no	none
+id	Pak Lukman udah kita kasih berapa lembar giro	book	cheque	count	none	out	no	none
+id	bulan ini ada giro pelanggan yang ditolak?	book	cheque	yesno	none	in	no	this_month
+id	bulan ini ada giro kita yang ditolak?	book	cheque	yesno	none	out	no	this_month
+id	cicilan bulanan Bu Ani ke kita berapa	book	instalment	amount	none	in	no	none
+id	cicilan bulanan kita ke Bu Ani berapa	book	instalment	amount	none	out	no	none
+id	minggu depan siapa aja yang harus nyicil ke kita	book	instalment	who	none	in	no	other
+id	minggu depan kita harus nyicil ke siapa aja	book	instalment	who	none	out	no	other
+id	Feri udah nyicil berapa kali ke kita	book	instalment	count	none	in	no	none
+id	kita udah nyicil berapa kali ke Feri	book	instalment	count	none	out	no	none
+id	siapa yang janji bayar hari jumat	book	promise	who	none	in	no	other
+id	ke siapa kita janji bayar hari jumat	book	promise	who	none	out	no	other
+id	Irfan janji tanggal berapa	book	promise	date	none	in	no	none
+id	kita janjiin Irfan tanggal berapa	book	promise	date	none	out	no	none
+id	hari ini ada yang janji mau setor ke kita?	book	promise	yesno	none	in	no	today
+id	hari ini ada janji setor yang harus kita penuhi?	book	promise	yesno	none	out	no	today
+id	telur satu tray kita jual berapa	book	price	rate	none	in	no	none
+id	telur satu tray kita kulak berapa	book	price	rate	none	out	no	none
+id	harga jual selimut yang terakhir	book	price	rate	last	in	no	none
+id	harga beli selimut yang terakhir	book	price	rate	last	out	no	none
+id	harga jual saringan solar tahun ini naik?	book	price	yesno	none	in	no	this_year
+id	harga modal saringan solar tahun ini naik?	book	price	yesno	none	out	no	this_year
+id	barang yang kita jual paling mahal apa	book	price	which	most	in	no	none
+id	barang yang kita beli paling mahal apa	book	price	which	most	out	no	none
+id	bulan ini penjualan berapa	book	sale	amount	none	in	no	this_month
+id	bulan ini belanja barang berapa	book	purchase	amount	none	out	no	this_month
+id	kemarin tepung keluar berapa sak	book	sale	quantity	none	in	no	yesterday
+id	kemarin tepung masuk berapa sak	book	purchase	quantity	none	out	no	yesterday
+id	nota penjualan minggu lalu tampilin	book	sale	list	none	in	no	last_week
+id	nota pembelian minggu lalu tampilin	book	purchase	list	none	out	no	last_week
+id	catat terima dua ratus dari Rina	do	none	none	none	in	no	none
+id	catat kasih dua ratus ke Rina	do	none	none	none	out	no	none
+id	Bang Jali setor 75 ribu ke saya, tulis ya	do	none	none	none	in	no	none
+id	saya setor 75 ribu ke Bang Jali, tulis ya	do	none	none	none	out	no	none
+id	masukin giro 3 juta dari Pak Hasan	do	none	none	none	in	no	none
+id	masukin giro 3 juta untuk Pak Hasan	do	none	none	none	out	no	none
+id	tulis Maman udah balikin 100 ribu ke kita	do	none	none	none	in	no	none
+id	tulis kita udah balikin 100 ribu ke Maman	do	none	none	none	out	no	none
+id	cicilan Tuti 250 ribu udah masuk, input	do	none	none	none	in	no	none
+id	cicilan ke Tuti 250 ribu udah dibayar, input	do	none	none	none	out	no	none
+id	inputkan Pak Surya transfer 900 ribu ke kita	do	none	none	none	in	no	none
+id	inputkan kita transfer 900 ribu ke Pak Surya	do	none	none	none	out	no	none
+id	minggu ini siapa aja yang bayar	book	payment	who	none	in	no	this_week
+id	minggu ini siapa aja yang belum bayar	book	payment	who	none	in	yes	this_week
+id	barang apa yang laku hari ini	book	sale	which	none	in	no	today
+id	barang apa yang gak laku sama sekali hari ini	book	sale	which	none	in	yes	today
+id	bulan ini pelanggan mana yang datang belanja	book	sale	who	none	in	no	this_month
+id	bulan ini pelanggan mana yang gak datang belanja	book	sale	who	none	in	yes	this_month
+id	bulan ini berapa supplier yang udah kita bayar	book	payment	count	none	out	no	this_month
+id	bulan ini berapa supplier yang belum kita bayar	book	payment	count	none	out	yes	this_month
+id	giro yang udah cair mana aja	book	cheque	list	none	in	no	none
+id	giro yang belum cair mana aja	book	cheque	list	none	in	yes	none
+id	Nanda masuk kerja hari apa aja	book	staff	date	none	none	no	none
+id	Nanda gak masuk hari apa aja	book	staff	date	none	none	yes	none
+id	kiriman Indo Sentosa udah datang?	book	order	yesno	none	none	no	none
+id	pesanan Indo Sentosa mana yang belum datang	book	order	which	none	none	yes	none
+id	kemarin siapa yang nepatin janji bayarnya	book	promise	who	none	in	no	yesterday
+id	kemarin siapa yang gak nepatin janji bayarnya	book	promise	who	none	in	yes	yesterday
+id	bulan ini cicilan siapa yang udah masuk	book	instalment	who	none	in	no	this_month
+id	bulan ini cicilan siapa yang belum masuk	book	instalment	who	none	in	yes	this_month
+id	hari ini berapa anak yang hadir	book	staff	count	none	none	no	today
+id	hari ini berapa anak yang nggak hadir	book	staff	count	none	none	yes	today
+id	siapa yang udah balikin galon pinjaman	book	return	who	none	none	no	none
+id	siapa yang belum balikin galon pinjaman	book	return	who	none	none	yes	none
+id	Rudi kemarin masuk?	book	staff	yesno	none	none	no	yesterday
+id	Rudi kemarin bolos?	book	staff	yesno	none	none	yes	yesterday
+id	musim lalu target mana yang tembus	book	scheme	which	none	none	no	other
+id	musim lalu target mana yang gagal tembus	book	scheme	which	none	none	yes	other
+id	dari orderan ke Makmur apa aja yang udah sampai	book	order	which	none	none	no	none
+id	dari orderan ke Makmur apa aja yang masih kurang	book	order	which	none	none	yes	none
+id	Bu Fitri minggu lalu ada bayar utangnya?	book	payment	yesno	none	in	no	last_week
+id	minggu lalu kita ada bayar utang ke Bu Fitri?	book	payment	yesno	none	out	no	last_week
+id	semua duit yang kita terima dari UD Lestari	book	payment	list	none	in	no	none
+id	semua duit yang kita kirim ke UD Lestari	book	payment	list	none	out	no	none
+id	uang 5 juta dari Wahid masuknya tanggal berapa	book	payment	date	none	in	no	none
+id	uang 5 juta buat Wahid keluarnya tanggal berapa	book	payment	date	none	out	no	none
+id	kemarin pembeli nyetor tunai berapa	book	payment	amount	none	in	no	yesterday
+id	kemarin kita nyetor tunai ke sales berapa	book	payment	amount	none	out	no	yesterday
+id	yang terakhir bayar ke kita siapa	book	payment	who	last	in	no	none
+id	yang terakhir kita bayar siapa	book	payment	who	last	out	no	none
+id	tahun ini Darman udah bayar berapa kali	book	payment	count	none	in	no	this_year
+id	tahun ini Darman udah kita bayar berapa kali	book	payment	count	none	out	no	this_year
+id	bulan apa tagihan paling banyak kekumpul	book	payment	which	most	in	no	none
+id	bulan apa pembayaran ke pemasok paling banyak	book	payment	which	most	out	no	none
+id	duit dari tukang daging udah nyampe ke saya?	book	payment	yesno	none	in	no	none
+id	duit dari saya udah nyampe ke tukang daging?	book	payment	yesno	none	out	no	none
+id	setoran terakhir Koh Beni ke kita berapa	book	payment	amount	last	in	no	none
+id	setoran terakhir kita ke Koh Beni berapa	book	payment	amount	last	out	no	none
+id	musim ini yang lebih banyak bayar Agung apa Bowo	book	payment	compare	none	in	no	season
+id	musim ini yang lebih banyak dibayar Agung apa Bowo	book	payment	compare	none	out	no	season
+id	dari pagi udah ada yang transfer ke kita?	book	payment	yesno	none	in	no	today
+id	dari pagi kita udah transfer ke siapa pun belum?	book	payment	yesno	none	out	no	today
+id	akun Bu Yati, dia yang ngutang?	book	balance	yesno	none	in	no	none
+id	akun Bu Yati, kita yang ngutang?	book	balance	yesno	none	out	no	none
+id	piutang paling lama yang belum dibayar punya siapa	book	balance	who	first	in	no	none
+id	utang paling lama yang belum kita bayar ke siapa	book	balance	who	first	out	no	none
+id	total giro masuk bulan depan	book	cheque	amount	none	in	no	other
+id	total giro keluar bulan depan	book	cheque	amount	none	out	no	other
+id	giro tanggal 15 yang kita pegang dari siapa	book	cheque	who	none	in	no	other
+id	giro tanggal 15 yang kita keluarin dipegang siapa	book	cheque	who	none	out	no	other
+id	sofa satu set kita lepas berapa	book	price	rate	none	in	no	none
+id	sofa satu set kita dapetnya berapa	book	price	rate	none	out	no	none
+id	minggu lalu Haji Mansur ambil apa di kita	book	sale	which	none	in	no	last_week
+id	minggu lalu kita ambil apa di grosir Haji Mansur	book	purchase	which	none	out	no	last_week
+id	terima 150 dari Mbak penjahit, catet	do	none	none	none	in	no	none
+id	kasih 150 ke Mbak penjahit, catet	do	none	none	none	out	no	none
+id	utang Joni ke kita udah berapa lama	book	balance	date	none	in	no	none
+id	utang kita ke Joni udah berapa lama	book	balance	date	none	out	no	none
+id	giro paling gede yang masuk tahun ini	book	cheque	amount	most	in	no	this_year
+id	giro paling gede yang kita tulis tahun ini	book	cheque	amount	most	out	no	this_year
+id	sisa berapa kali lagi Seno nyicil ke kita	book	instalment	count	none	in	no	none
+id	sisa berapa kali lagi kita nyicil ke Seno	book	instalment	count	none	out	no	none
+id	jatuh tempo angsuran Bu Ningsih ke kita kapan	book	instalment	date	none	in	no	none
+id	jatuh tempo angsuran kita ke Bu Ningsih kapan	book	instalment	date	none	out	no	none
+id	siapa aja yang udah janji ke kita buat minggu depan	book	promise	list	none	in	no	other
+id	kita udah janji ke siapa aja buat minggu depan	book	promise	list	none	out	no	other
+id	Galih sanggupnya bayar berapa	book	promise	amount	none	in	no	none
+id	kita nyanggupin bayar Galih berapa	book	promise	amount	none	out	no	none
+id	Ibu Ratih punya tagihan ke kita sebesar apa, cek giro jatuh temponya kapan	book	cheque	date	none	in	no	none
+id	kita punya giro ke Ibu Ratih, cek jatuh temponya kapan	book	cheque	date	none	out	no	none
+id	gerobak dorong sekarang jualnya berapa	book	price	rate	none	in	no	none
+id	gerobak dorong sekarang ambilnya dari sales berapa	book	price	rate	none	out	no	none
+id	bulan mei Pak Darwin belanja apa di kita	book	sale	which	none	in	no	other
+id	bulan mei kita belanja apa ke Pak Darwin	book	purchase	which	none	out	no	other
+id	faktur terakhir yang kita buat buat CV Horizon	book	sale	amount	last	in	no	none
+id	faktur terakhir yang CV Horizon buat untuk kita	book	purchase	amount	last	out	no	none
+id	Dina bayar tunai 60 ribu, bukukan	do	none	none	none	in	no	none
+id	bayar tunai 60 ribu ke Dina, bukukan	do	none	none	none	out	no	none
+id	omzet sandal musim ini berapa	book	sale	amount	none	in	no	season
+id	kulakan sandal musim ini habis berapa	book	purchase	amount	none	out	no	season
+id	pertama kali Bagus bayar ke kita kapan	book	payment	date	first	in	no	none
+id	pertama kali kita bayar ke Bagus kapan	book	payment	date	first	out	no	none
+id	hari ini ada uang piutang yang masuk?	book	payment	yesno	none	in	no	today
+id	hari ini ada uang utang yang kita keluarkan?	book	payment	yesno	none	out	no	today
+id	berapa pembeli yang hari ini melunasi ke kita	book	payment	count	none	in	no	today
+id	berapa pemasok yang hari ini kita lunasi	book	payment	count	none	out	no	today
+id	cicilan paling kecil yang kita terima dari siapa	book	instalment	who	least	in	no	none
+id	cicilan paling kecil yang kita setor ke siapa	book	instalment	who	least	out	no	none
+id	bandingin setoran pelanggan bulan ini sama bulan lalu	book	payment	compare	none	in	no	this_month
+id	bandingin setoran ke pemasok bulan ini sama bulan lalu	book	payment	compare	none	out	no	this_month
+id	bon siapa paling gede yang belum dia lunasin ke kita	book	balance	who	most	in	no	none
+id	bon kita paling gede yang belum dilunasin itu di toko mana	book	balance	who	most	out	no	none
+id	hadiah giliran arisan, uang masuk dari Bu Endah berapa	book	payment	amount	none	in	no	none
+id	uang arisan yang saya serahkan ke Bu Endah berapa	book	payment	amount	none	out	no	none
+id	tahun ini barang apa aja yang kejual	book	sale	which	none	in	no	this_year
+id	tahun ini barang apa aja yang gak kejual-kejual	book	sale	which	none	in	yes	this_year

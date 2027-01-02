@@ -1,0 +1,505 @@
+fa	بزرگترین قولی که خانم رضایی این هفته داده چقدره	book	promise	amount	most	in	no	this_week
+fa	چک آقا مرتضی زودتر سررسید میشه یا چک حاج قاسم؟	book	cheque	compare	first	in	no	none
+fa	کی گفته زودتر پول میده، سعید یا نادر؟	book	promise	compare	first	in	no	none
+fa	چرا هفته پیش تاریخی که به پخش البرز داده بودیم عقب انداختیم	book	promise	reason	none	out	no	last_week
+fa	این ماه سنگین‌ترین قول پرداختی که گردنمونه مال کیه	book	promise	who	most	out	no	this_month
+fa	آخرین قسطی که باید بدیم می‌افته کدوم ماه؟	book	instalment	which	last	out	no	none
+fa	این هفته کدوم قسطو باید بریزیم	book	instalment	which	none	out	no	this_week
+fa	این ماه اول از همه به کی قول پول دادیم که نوبتش برسه	book	promise	who	first	out	no	this_month
+fa	این ماه برای پخش سپهر بیشتر چک کشیدیم یا برای کریمی؟	book	cheque	compare	none	out	no	this_month
+fa	بزرگترین سفارشی که این فصل دادیم چند تومنه	book	order	amount	most	none	no	season
+fa	آخرین مشتری تازه‌ای که این ماه ثبت شد اهل کدوم روستاست	book	customer	which	last	none	no	this_month
+fa	کدوم شاگرد این هفته از همه بیشتر نیومده	book	staff	who	most	none	yes	this_week
+fa	ماه پیش امیر کمتر غیبت داشت یا پویا؟	book	staff	compare	least	none	yes	last_month
+fa	آخرین بار کی روغن ته کشید	book	stock	date	last	none	yes	none
+fa	کمترین پولی که امروز اومد دستمون چقدر بود	book	payment	amount	least	in	no	today
+fa	امسال کم‌سودترین فروش برنج چقدر برامون داشت	book	profit	amount	least	none	no	this_year
+fa	کدوم قسطی که می‌دم از همه کمتره	book	instalment	which	least	out	no	none
+fa	کوچیک‌ترین قولی که این ماه بهمون دادن چقدره	book	promise	amount	least	in	no	this_month
+fa	اسم کارگرایی که دیروز نیومدن بیار	book	staff	list	none	none	yes	yesterday
+fa	از کی تا حالا به فروشگاه نگین بدهکاریم	book	balance	date	none	out	no	none
+fa	این ماه به کدوم تأمین‌کننده هیچی ندادیم	book	payment	which	none	out	yes	this_month
+fa	امسال کم‌مبلغ‌ترین سفارشمون چقدر شد	book	order	amount	least	none	no	this_year
+fa	آخرین خرجی که امروز زدم چی بود	book	expense	which	last	out	no	today
+fa	قسطای ده ماهه‌ی بهرام الان رو چندمیه	book	instalment	which	none	in	no	none
+fa	مشتریایی که شماره ندارن رو نشونم بده	book	customer	list	none	none	yes	none
+fa	از عید تا حالا چند تا فروشنده پولشونو نگرفتن	book	payment	count	none	out	yes	other
+fa	اولین قسط یخچال ویترینی رو کی دادیم	book	instalment	date	first	out	no	none
+fa	ریزترین چکی که دادیم دست کسی چند بود	book	cheque	amount	least	out	no	none
+fa	آخرین سودی که این هفته ثبت شده چقدره	book	profit	amount	last	none	no	this_week
+fa	کدوم جنس خرید برامون از همه ارزون‌تر درمیاد	book	price	which	least	out	no	none
+fa	امروز چی تموم شده تو مغازه	book	stock	which	last	none	yes	today
+fa	هرچی موجودیش صفره برام لیست کن	book	stock	list	none	none	yes	none
+fa	چرا حاج رحیم بی شماره تلفن ثبت شده	book	customer	reason	none	none	yes	none
+fa	اولین باری که فرهاد مساعده گرفت کی بود	book	staff	date	first	out	no	none
+fa	آخرین روزی که مهسا سر کار نیومد کی بود	book	staff	date	last	none	yes	none
+fa	بالاترین مبلغی که به یه بنکدار قول دادیم چقدر بود	book	promise	amount	most	out	no	none
+fa	قسط ماه پیش بانک چقدر شد	book	instalment	amount	last	out	no	last_month
+fa	آخرین چکی که از آقای صادقی گرفتیم مال چه تاریخی بود	book	cheque	date	last	in	no	none
+fa	چرا قسط وانت ماه پیش پرداخت نشد	book	instalment	reason	none	out	yes	last_month
+fa	تا امروز بیشتر از همه به کدوم شرکت بدهکاریم	book	balance	which	most	out	no	today
+fa	قدیمی‌ترین فاکتور پخش آریا که هنوز ندادیم کدومه	book	balance	which	first	out	yes	none
+fa	کهنه‌ترین فاکتور اصغر آقا که تسویه نکرده رو بیار	book	balance	which	first	in	yes	none
+fa	کوچیک‌ترین فروش امروز چند شد	book	sale	amount	least	in	no	today
+fa	دفعه آخر چرا از شرکت بهار اون جنس گرونو برداشتیم	book	purchase	reason	last	out	no	none
+fa	چند قلم جنس زیر پنج تا مونده	book	stock	count	least	none	no	none
+fa	قبض برق دفعه قبل چرا اونقدر زیاد اومده بود	book	expense	reason	last	out	no	none
+fa	کمترین پارچه‌ای که یه‌جا خریدیم چند متر بوده	book	purchase	quantity	least	out	no	none
+fa	پارسال جنس کدوم پخشی بیشتر از بقیه تاریخ‌گذشته شد	book	expiry	who	most	none	no	last_year
+fa	چند تا از چیزایی که سفارش دادیم هنوز نرسیده	book	order	count	none	none	yes	none
+fa	این فصل کدوم شرکت دست‌ودلبازتر بوده تو جایزه دادن	book	scheme	who	most	none	no	season
+fa	کم‌مبلغ‌ترین چکی که امضا کردم به اسم کی بود	book	cheque	who	least	out	no	none
+fa	چک آخری که دیروز بهمون دادن چقدر بود	book	cheque	amount	last	in	no	yesterday
+fa	چرا برای اسپند قیمت فروش نذاشتیم	book	price	reason	none	in	yes	none
+fa	بار پخش کوثر هنوز نیومده، قرار بود چه روزی برسه	book	order	date	none	none	yes	none
+fa	پول اینترنتو این ماه ندادم یعنی؟	book	expense	yesno	none	out	yes	this_month
+fa	شنبه بستن صندوق از قلم افتاد؟	book	cash	yesno	none	none	yes	other
+fa	این ماه از کدوم مشتری کمتر از همه گیرم اومد	book	profit	who	least	none	no	this_month
+fa	هر کی این هفته زده زیر قولش نشون بده	book	promise	list	none	in	yes	this_week
+fa	از عید به بعد تو کدوم محله بیشتر از همه بدقولی کردن	book	promise	which	most	in	yes	other
+fa	ماست اولین بار کی تو مغازه‌مون تاریخش گذشت	book	expiry	date	first	none	no	none
+fa	آخرین سفارشو به کی دادیم	book	order	who	last	none	no	none
+fa	امسال کی از همه بیشتر قسط عقب انداخته	book	instalment	who	most	in	yes	this_year
+fa	کدوم روستاست که ازش هیچ مشتری نداریم	book	customer	which	none	none	yes	none
+fa	هفته پیش کدوم روز بیشتر کارگرا نیومدن	book	staff	which	most	none	no	last_week
+fa	کدوم مشتریا بودن که ماه پیش ازشون هیچی برام نموند	book	profit	who	none	none	yes	last_month
+fa	طلب و بدهی رو با هم برام بخون	book	balance	list	none	none	no	none
+fa	امسال بیشترین پولمون رفت تو جیب کدوم شرکت	book	payment	which	most	out	no	this_year
+fa	با کدوم شرکتا روز پرداخت گذاشتیم	book	promise	which	none	out	no	none
+fa	رکورد فروش یه روزمون تو این فصل چقدره	book	sale	amount	most	in	no	season
+fa	دشت اول دیروز چند بود	book	sale	amount	first	in	no	yesterday
+fa	لیست جنسایی که دارن تموم میشن دربیار	book	stock	list	least	none	no	none
+fa	عمده‌ای ده کیسه ببرن چقدر کم می‌کنم	book	price	amount	none	in	no	none
+fa	قیمت باتری قلمی رو امروز آخرین بار کی دست زده	book	price	who	last	in	no	today
+fa	آخرین مشتری جدید رو کی اضافه کردیم	book	customer	date	last	none	no	none
+fa	چرا این ماه از ده بالا کمتر از همه وصول شده	book	payment	reason	least	in	no	this_month
+fa	این ماه نگار چه تاریخایی نبوده	book	staff	date	none	none	yes	this_month
+fa	تازه‌ترین چکای دریافتی رو بیار بالا	book	cheque	list	last	in	no	none
+fa	درسته که هم کامران هم شهرام قسط این ماهو ندادن؟	book	instalment	yesno	none	in	yes	this_month
+fa	یعنی این هفته هیچ چکی نیست که وصول کنیم؟	book	cheque	yesno	none	in	yes	this_week
+fa	عیدی شاگردا رو به هر کدوم چقدر دادم، لیستش کن	book	staff	list	none	out	no	other
+fa	تازه‌ترین نسیه رو کی برده	book	balance	who	last	in	no	none
+fa	هفته پیش بیشترین پول رو به کدوم عمده‌فروش دادیم	book	payment	who	most	out	no	last_week
+fa	کمترین پولی که جواد ریخته مال کی بود	book	payment	date	least	in	no	none
+fa	من پریروز چیزی برای پخش ستاره نفرستادم، درسته؟	book	payment	yesno	none	out	yes	other
+fa	تا سه ماه دیگه هیچی تاریخش تموم نمیشه که؟	book	expiry	yesno	none	none	yes	other
+fa	از کوچه گلستان حتی یه مشتری هم نداریم؟	book	customer	yesno	none	none	yes	none
+fa	شکر رو کی از همه ارزون‌تر بهمون داد	book	price	who	least	out	no	none
+fa	از چکای خودمون کدوم اول پاس میشه	book	cheque	which	first	out	no	none
+fa	چرا جریمه دیرکرد خورد به قسطمون	book	instalment	reason	none	out	no	none
+fa	کدوم سفارش از همه قدیمی‌تره و هنوز نرسیده	book	order	which	first	none	yes	none
+fa	روز اول سال تو دخل چقدر پول بود	book	cash	amount	first	none	no	other
+fa	آخرین بار کدوم شرکت بهمون هدیه طرح داد	book	scheme	who	last	none	no	none
+fa	چرا روزی که قول داده بودیم پول رستمی رو ندادیم	book	promise	reason	none	out	yes	none
+fa	دیروز هیچی مرجوع نشد، آره؟	book	return	yesno	none	none	yes	yesterday
+fa	این هفته کی کمترین مبلغ رو قول داده	book	promise	who	least	in	no	this_week
+fa	آخرین چک این ماه رو در وجه کدوم شرکت کشیدم	book	cheque	who	last	out	no	this_month
+fa	دیروز به چند جا تاریخ پرداخت دادیم	book	promise	count	none	out	no	yesterday
+fa	ریزترین سفارش ماه گذشته چی بود	book	order	which	least	none	no	last_month
+fa	اولین دفعه‌ای که ضرر دادیم کی بود	book	profit	date	first	none	no	none
+fa	آخرین جنسی که امروز چیدیم تو قفسه چی بود	book	stock	which	last	none	no	today
+fa	فروردین آخر از همه با کدوم پخش تسویه کردیم	book	payment	who	last	out	no	other
+fa	امروز اول از همه پول کیو دادیم	book	payment	who	first	out	no	today
+fa	آخرین تاریخی که به بنکدار وعده دادم چندمه	book	promise	date	last	out	no	none
+fa	چک آخر ماه پیشم برای پخش مهر چند تومن بود	book	cheque	amount	last	out	no	last_month
+fa	شمارش آخر صندوق دیروز چقدر دراومد	book	cash	amount	last	none	no	yesterday
+fa	این هفته چند روز هیچ سودی نداشتیم	book	profit	count	none	none	yes	this_week
+fa	این فصل چند تا مشتری یه قرون هم ندادن	book	payment	count	none	in	yes	season
+fa	آخرین بار کی انبارگردانی کردیم	book	stock	date	last	none	no	none
+fa	چند وقته دخلو نشمردیم، دفعه آخرش کی بود که جا ننداختیم	book	cash	date	last	none	yes	none
+fa	از بچه‌های سرآسیاب کی کمتر از همه جنس پس میاره	book	return	who	least	none	no	none
+fa	تو آخرین خرید این هفته از پخش پارس چی بود	book	purchase	which	last	out	no	this_week
+fa	اولین جایزه تارگت چه روزی بهمون رسید	book	scheme	date	first	none	no	none
+fa	درشت‌ترین چکی که امسال کشیدم مبلغش چقدر بود	book	cheque	amount	most	out	no	this_year
+fa	این ماه کدوم کارمند کمترین غیبت رو داشته	book	staff	who	least	none	yes	this_month
+fa	کدوم سری دارو کمترین روز رو داره	book	expiry	which	least	none	no	none
+fa	به چند تا شرکت هنوز بدهکاریم	book	balance	count	none	out	no	none
+fa	قیمت ساعت دیواریامون از چند شروع میشه	book	price	rate	least	in	no	none
+fa	چک بعدی خودمون کدومه که باید حسابو پر کنم	book	cheque	which	none	out	no	none
+fa	همه پخشیایی که تا امروز بالای ده میلیون بهشون بدهکاریم بشمر	book	balance	list	none	out	no	today
+fa	کدوم طلبکار حسابش از همه قدیمی‌تر مونده	book	balance	who	first	out	no	none
+fa	به کی از همه ارزون‌تر میدیم	book	price	who	least	in	no	none
+fa	اولین دفعه که تو برنامه صندوق شمردم کی بود	book	cash	date	first	none	no	none
+fa	امسال اولین نفری که چکش برگشت خورد کی بود	book	cheque	who	first	in	no	this_year
+fa	از کی به بعد ننه زهرا چیزی نخریده	book	sale	date	last	in	yes	none
+fa	کسی هست که یه ریال هم بهمون بدهکار نباشه؟	book	balance	yesno	none	in	yes	none
+fa	برای کسی نرخ جدا گذاشتیم؟ کیه	book	price	who	none	in	no	none
+fa	مسعود سه روزه پیداش نیست، درسته؟	book	staff	yesno	none	none	yes	other
+fa	از خرابیایی که قبل محرم پس فرستادیم چند تاش برنگشت	book	return	quantity	none	none	yes	other
+fa	چرا چک پخش البرز هنوز از حسابمون کم نشده	book	cheque	reason	none	out	yes	none
+fa	چند نفر ماه پیش خرید کردن و این ماه نیومدن	book	sale	count	none	in	yes	this_month
+fa	چرا شیرخشکا قبل تموم شدن تاریخ فروش نرفت	book	expiry	reason	none	none	yes	none
+fa	امروز کدوم ده کمترین بدهی رو به ما داره	book	balance	which	least	in	no	today
+fa	حسن آقا دفعه اول چقدر داد	book	payment	amount	first	in	no	none
+fa	آخرین سفارش صابون چند کارتن بود و چند تاش اومد	book	purchase	quantity	last	out	no	none
+fa	پیک مغازه آخرین بار کی اومد سر کار	book	staff	date	last	none	no	none
+fa	این فصل مردم بیشتر چی رو قسطی ازمون بردن	book	instalment	which	most	in	no	season
+fa	قسط آخر خانم شریفی چقدر بود	book	instalment	amount	last	in	no	none
+fa	جایزه آخر طرح پارسال چی بود	book	scheme	amount	last	none	no	last_year
+fa	چرا دیگه از پخش نیلوفر خرید نمی‌کنیم	book	purchase	reason	none	out	yes	none
+fa	قبض آب این ماه چرا پرداخت نشده	book	expense	reason	none	out	yes	this_month
+fa	قسط آخر نمایشگاه رو چه تاریخی دادیم	book	instalment	date	last	out	no	none
+fa	کی دورترین تاریخ رو داده برای پول دادن	book	promise	who	last	in	no	none
+fa	وقتی برای کیوان قسط بستیم اول کار چقدر نقد داد	book	instalment	amount	first	in	no	none
+fa	چکی که تاریخش از همه دیرتره مال کیه	book	cheque	who	last	in	no	none
+fa	کم‌ترین سفارش باتری این ماه دست کدوم شرکته	book	order	who	least	none	no	this_month
+fa	این فصل پول برگشتی طرح آخرین بار کی واریز شد	book	scheme	date	last	none	no	season
+fa	کدوم قولی که به پخش مهر داده بودیم زدیم زیرش	book	promise	which	none	out	yes	none
+fa	لوله پلیکا چرا کل این ماه نداشتیم	book	stock	reason	none	none	yes	this_month
+fa	پول رحمانی رو از دخل دادیم یا از کارت	book	payment	which	none	out	no	none
+fa	پرسودترین روز پارسالمون کی بود	book	profit	date	most	none	no	last_year
+fa	این پنکه‌ها رو اولین بار دونه‌ای چند خریدیم	book	price	rate	first	out	no	none
+fa	پولایی که هفته قبل برای شرکتا زدیم همه‌شو نشون بده	book	payment	list	none	out	no	last_week
+fa	امروز صبح ساعت چند دخل رو باز کردم	book	cash	date	none	none	no	today
+fa	آقای موسوی از چه سالی مشتریمون ثبت شده	book	customer	date	first	none	no	none
+fa	آخرین بنزینی که برای موتور زدیم چقدر شد	book	expense	amount	last	out	no	none
+fa	هفته پیش چرا پول پخش کوثر رو نریختیم	book	payment	reason	none	out	yes	last_week
+fa	چند تا چک تو کشو مونده که نخوابوندیم	book	cheque	count	none	in	yes	none
+fa	کم‌ترین چکی که دستمونه چقدره	book	cheque	amount	least	in	no	none
+fa	امسال اولین بار کدوم ماه یه سود درست و حسابی کردیم	book	profit	which	first	none	no	this_year
+fa	اولین فاکتور رنگ از کدوم شرکت اومده بود	book	purchase	which	first	out	no	none
+fa	دیروز صندوق رو آخرین بار کی شمرد	book	cash	who	last	none	no	yesterday
+fa	سفارشای ماه پیش که هنوز نرسیده رو لیست کن	book	order	list	none	none	yes	last_month
+fa	تابلو مغازه رو اولین بار کی دادیم تعمیر	book	expense	date	first	out	no	none
+fa	یعنی این فصل هیچ شرکتی تارگت نداده بهمون؟	book	scheme	yesno	none	none	yes	season
+fa	آخرین چیزی که امروز مشتری پس آورد چی بود	book	return	which	last	none	no	today
+fa	مریم خانم این هفته دفعه آخر نقد داد یا کارت کشید	book	payment	which	last	in	no	this_week
+fa	برنجی که داریم تقریباً تا چه تاریخی می‌کشه	book	stock	date	none	none	no	none
+fa	یعنی از جنس پخش نیلوفر هیچی نمونده؟	book	stock	yesno	none	none	yes	none
+fa	اولین مرجوعی لامپا مال کی بود، چه تاریخی	book	return	date	first	none	no	none
+fa	امسال اولین بار کی به پخش سپهر پیش‌پرداخت دادیم	book	payment	date	first	out	no	this_year
+fa	رضا آخرین قسطشو چه روزی داد	book	instalment	date	last	in	no	none
+fa	بیسکویتی که خانم احمدی هفته پیش سفارش داد چرا نرسیده	book	order	reason	none	none	yes	last_week
+fa	بابک به ما بدهکاره یا ما بهش، چقدر	book	balance	amount	none	none	no	none
+fa	پریروز پول کیا رو زدیم	book	payment	who	none	out	no	other
+fa	چک ما دست کیاست	book	cheque	who	none	out	no	none
+fa	چرا داود دیگه قسط نمیده	book	instalment	reason	none	in	yes	none
+fa	امسال بزرگ‌ترین چکمو کی گرفت	book	cheque	who	most	out	no	this_year
+fa	زودترین تاریخی که باید چک ببرم بانک کیه	book	cheque	date	first	in	no	none
+fa	علی بیشتر مرخصی رفته یا محسن	book	staff	compare	none	none	yes	none
+fa	امسال آخرین نفری که استخدام کردم کی بود	book	staff	who	last	none	no	this_year
+fa	کدوم روز این هفته از همه کمتر پول جمع شد	book	payment	which	least	in	no	this_week
+fa	قسط بانک سنگین‌تره یا قسط صندوق قرض‌الحسنه	book	instalment	compare	none	out	no	none
+fa	ماه پیش آخرین بار از بهار چند تا جعبه خمیردندون سفارش دادیم	book	order	quantity	last	none	no	last_month
+fa	چرا فریبرز دیگه پول نمیاره	book	payment	reason	none	in	yes	none
+fa	مبلغ فاکتور آخر این هفته‌ی پخش البرز چنده	book	purchase	amount	last	out	no	this_week
+fa	این ماه قسط آخر کیه که تموم کنه	book	instalment	who	last	in	no	this_month
+fa	به کی قول پرداخت دادیم و عمل نکردیم	book	promise	who	none	out	yes	none
+fa	فصل پیش کدوم مغازه‌دارا از طرح سپهر جایزه بردن	book	scheme	who	none	none	no	other
+fa	شماره چکایی که خرداد به پخش کوثر دادیم رو بده	book	cheque	list	none	out	no	other
+fa	ویزیتور پارس این ماه هیچ باری نیاورده، آره؟	book	purchase	yesno	none	out	yes	this_month
+fa	رب این هفته چرا گرون‌تر برامون تموم شد	book	price	reason	none	out	no	this_week
+fa	قفلا رو پارسال آخرین بار از کی برداشتیم	book	purchase	who	last	out	no	last_year
+fa	اجاره ماه پیش رو دادم دست کی	book	expense	who	none	out	no	last_month
+fa	چکای پاس‌نشده رو همه‌شو نشون بده	book	cheque	list	none	in	yes	none
+fa	این هفته هنوز به پخش ستاره سفارش ندادیم؟	book	order	yesno	none	none	yes	this_week
+fa	حسابمون با رستمی از چه تاریخی باز مونده	book	balance	date	first	out	no	none
+fa	اولین پخشی‌ای که باهاش کار کردیم کی بود	book	purchase	who	first	out	no	none
+fa	آخرین بار کی پنکیک تاریخ‌گذشته ریختیم دور	book	expiry	date	last	none	no	none
+fa	آخرین دفعه‌ای که این ماه سود داشتیم کی بود	book	profit	date	last	none	no	this_month
+fa	قسط بعدی کی زودتر از همه می‌رسه	book	instalment	who	first	in	no	none
+fa	آخرین برگه مرجوعی این هفته به اسم کیه	book	return	who	last	none	no	this_week
+fa	چند تا مشتری آدرسشون خالیه	book	customer	count	none	none	yes	none
+fa	امروز کی کوچیک‌ترین چک رو بهم داده	book	cheque	who	least	in	no	today
+fa	اولین چک پخش نیلوفر رو کی نوشتیم	book	cheque	date	first	out	no	none
+fa	قاسم اولین بار گفت چه روزی پول میده	book	promise	date	first	in	no	none
+fa	آخرین تاریخی که وحید داد چی بود	book	promise	date	last	in	no	none
+fa	قدیمی‌ترین مرجوعی امسالِ اعظم خانم کدومه	book	return	which	first	none	no	this_year
+fa	آخرین چیزی که این هفته سفارش دادیم چی بود	book	order	which	last	none	no	this_week
+fa	اولین سفارشمون به بهار کی بود	book	order	date	first	none	no	none
+fa	آخرین طرح پاداش این فصل پخش مهر کدومه	book	scheme	which	last	none	no	season
+fa	این ماه به پخشیا بیشتر دادیم یا ماه قبلش	book	payment	compare	none	out	no	this_month
+fa	دیروز آخرین پولی که اومد از طرف کی بود	book	payment	who	last	in	no	yesterday
+fa	قسط پخش پارس رو چندم باید بدیم	book	instalment	date	none	out	no	none
+fa	این هفته کی کمتر از همه اومد سر کار	book	staff	who	least	none	no	this_week
+fa	این ماه به کدوم شرکتا هنوز سفارش ندادیم	book	order	who	none	none	yes	this_month
+fa	کدوم شیر تاریخش از همه دورتره	book	expiry	which	most	none	no	none
+fa	چه روزی دخل کم آورد	book	cash	which	none	none	no	none
+fa	آخرین کپسول گاز رو کی برد	book	sale	who	last	in	no	none
+fa	دو سری آبمیوه داریم، کدوم زودتر خراب میشه	book	expiry	compare	first	none	no	none
+fa	این ماه چند روز تو ضرر بودیم	book	profit	count	none	none	no	this_month
+fa	آخرین واریزی ماه پیش به فروشگاه نگین چقدر بود	book	payment	amount	last	out	no	last_month
+fa	دیروز چرا دخل نخوند	book	cash	reason	none	none	yes	yesterday
+fa	این ماه چند شب دفترو نبستم	book	cash	count	none	none	yes	this_month
+fa	به پخش کوثر قول دادیم هفته بعد چقدر بدیم	book	promise	amount	none	out	no	other
+fa	این ماه اول از همه کی مخلوط‌کن پس آورد	book	return	who	first	none	no	this_month
+fa	آخرین سفارش به پخش ستاره مال کیه، چه روزی	book	order	date	last	none	no	none
+fa	چرا تارگت طرح ما کمتر از قبله	book	scheme	reason	none	none	no	none
+fa	لیلا اولین قسط ماهانه‌شو کی داد	book	instalment	date	first	in	no	none
+fa	کدوم قسط رو ابراهیم نداده	book	instalment	which	none	in	yes	none
+fa	تا امروز به نمایندگی گاز بیشتر بدهکارم یا به پخش پارس	book	balance	compare	none	out	no	today
+fa	رک بگو، طلبم بیشتره یا بدهیم	book	balance	compare	none	none	no	none
+fa	بیشتر مشتریامون مال کدوم روستان	book	customer	which	most	none	no	none
+fa	چرا حساب آقا نصرت این روزا پایین نمیاد	book	balance	reason	none	in	yes	none
+fa	امسال چند بار به اوستا مساعده دادم	book	staff	count	none	out	no	this_year
+fa	چرا حساب پخش البرز با دفتر حسابدارشون نمی‌خونه	book	balance	reason	none	out	no	none
+fa	پارسال بیشتر از کدوم شرکت سفارش دادیم	book	order	which	most	none	no	last_year
+fa	فاکتور آخر این ماه خانم کاظمی چقدر شد	book	sale	amount	last	in	no	this_month
+fa	ماه پیش کی برای رستمی پول زدیم	book	payment	date	none	out	no	last_month
+fa	اول جایزه کدوم شرکت قطعی شد	book	scheme	which	first	none	no	none
+fa	راحت‌ترین تارگت باقی‌مونده مال کیه، که جنس کمتری بخواد	book	scheme	which	least	none	no	none
+fa	امروز قول کی اول از همه سر می‌رسه	book	promise	who	first	in	no	today
+fa	قسطای کدوم مشتری کمتر از بقیه مونده	book	instalment	who	least	in	no	none
+fa	سهراب گفت دیروز میاد، چرا نیومد	book	promise	reason	none	in	yes	yesterday
+fa	این هفته بیشترین سفارشو کی داره پیشمون	book	order	who	most	none	no	this_week
+fa	چرا دیروز به پخش نیلوفر اینقدر پول دادیم	book	payment	reason	none	out	no	yesterday
+fa	چند تا مشتری حسابشون صافه	book	balance	count	none	in	yes	none
+fa	کتری رو دفعه اول که فروختیم چند قیمت زدیم	book	price	rate	first	in	no	none
+fa	حقوقا رو معمولاً چندم میدم	book	staff	date	none	out	no	none
+fa	راننده برای چی مرخصی گرفته	book	staff	reason	none	none	no	none
+fa	کیا جنس پس دادن ولی هنوز پولشونو ندادیم	book	return	who	none	none	yes	none
+fa	طاهره خانم دو ماهه چیزی نبرده، درسته؟	book	sale	yesno	none	in	yes	other
+fa	یاسر امروز چک داد یا نقد	book	payment	which	none	in	no	today
+fa	الان چند قلم جنس صفر شده	book	stock	count	none	none	yes	none
+fa	امسال کدوم ماه‌ها مجبور شدم از جیب خونه بذارم	book	profit	which	none	none	no	this_year
+fa	دیروز فروش خوب بود ولی چیزی نموند، چرا	book	profit	reason	none	none	yes	yesterday
+fa	حقوق کی از همه پایین‌تره	book	staff	who	least	out	no	none
+fa	قدیمی‌ترین سفارشی که هنوز بازه کدومه	book	order	which	first	none	no	none
+fa	طرح کدوم شرکت الان برامون بهتر داره پیش میره	book	scheme	which	most	none	no	none
+fa	قسط فریزر این ماه رو دادیم؟	book	instalment	yesno	none	out	no	this_month
+fa	پارسال چند تا قسط اصلاً نیومد	book	instalment	count	none	in	yes	last_year
+fa	حقوق فرهاد رو کی بالا بردم	book	staff	date	none	none	no	none
+fa	پخش مهر آخرین بار کی ازمون پول گرفت	book	payment	date	last	out	no	none
+fa	کدوم چکای مشتریا تاریخ ندارن	book	cheque	which	none	in	yes	none
+fa	صابون این ماه از بهار ارزون‌تر می‌افته یا از سپهر	book	price	compare	none	out	no	this_month
+fa	این ماه کی هنوز بیشترین مبلغ قسطی رو باید بده	book	instalment	who	most	in	no	this_month
+fa	کدوم شیشه شربت دیرتر از همه منقضی میشه	book	expiry	which	last	none	no	none
+fa	همه چکای بانک ملت که این هفته گرفتیم رو ببینم	book	cheque	list	none	in	no	this_week
+fa	نسیه‌ی مش قربون از کی مونده	book	balance	date	first	in	no	none
+fa	حضور غیاب همه بچه‌های مغازه این هفته رو نشون بده	book	staff	list	none	none	no	this_week
+fa	از چکایی که این هفته گرفتیم کدوم باید اول وصول شه	book	cheque	which	first	in	no	this_week
+fa	به کدوم پخشی یه قرون هم بدهکار نیستم	book	balance	who	none	out	yes	none
+fa	کهنه‌ترین جنسی که ته انبار داره می‌پوسه چیه	book	stock	which	first	none	no	none
+fa	به کدوم شرکتا تاریخ تسویه دادیم	book	promise	who	none	out	no	none
+fa	از وام مغازه چند تا قسط مونده بدیم	book	instalment	count	none	out	no	none
+fa	قسط موتور سه‌چرخ کدوم ماهو ندادیم	book	instalment	which	none	out	yes	none
+fa	همین الان آخرین چی از مغازه رفت	book	sale	which	last	in	no	none
+fa	از اقلامی که سفارش دادیم چند تاش هنوز تحویل نشده	book	order	quantity	none	none	yes	none
+fa	اولین خرجی که هفته پیش زدیم چی بود	book	expense	which	first	out	no	last_week
+fa	پارسال از کدوم مشتری بیشتر سود بردیم	book	profit	who	most	none	no	last_year
+fa	این حساب آقا جعفر چند روزه بازه	book	balance	date	none	in	no	none
+fa	سود ماه پیش رو به تفکیک هر مشتری بگو	book	profit	list	none	none	no	last_month
+fa	این ماه از کدوم ده کمترین آدم اومده	book	customer	which	least	none	no	this_month
+fa	به کدوم شرکت این ماه یه ریال هم نرسید	book	payment	who	none	out	yes	this_month
+fa	بین پخشیا به کی کمتر از همه بدهکاریم	book	balance	who	least	out	no	none
+fa	امسال پول پخش البرز رو تو چند نوبت دادم	book	payment	count	none	out	no	this_year
+fa	چیا داریم که زیر پنجاه تومن می‌فروشیم	book	price	which	none	in	no	none
+fa	چرا سمیرا هی تاریخ پول دادنو عوض می‌کنه	book	promise	reason	none	in	no	none
+fa	یوسف اولین بار کی بهمون پول داد	book	payment	date	first	in	no	none
+fa	به کدوم از پسرا عیدی دادم	book	staff	who	none	out	no	none
+fa	کدوم مشتریا هیچ بدهی ندارن	book	balance	who	none	in	yes	none
+fa	تا امروز پول اضافه‌ی کدوم مشتری پیشم مونده	book	balance	who	none	out	no	today
+fa	هفته پیش چه روزایی صندوق تقریباً خالی بود	book	cash	which	least	none	no	last_week
+fa	کدوم کارگر از اول با من بوده	book	staff	who	first	none	no	none
+fa	دیروز امین چرا نیومد	book	staff	reason	none	none	yes	yesterday
+fa	ماه پیش کی بیشتر از همه مرخصی رفت	book	staff	who	most	none	no	last_month
+fa	خودمون آخرین بار کی به پخش پارس جنس برگردوندیم	book	return	date	last	none	no	none
+fa	ارزون‌ترین چایی که داریم کدومه	book	price	which	least	in	no	none
+fa	قیمت سیمان آخرین بار کی عوض شده	book	price	date	last	in	no	none
+fa	خانم نوری اولین بار چی ازمون خرید	book	sale	which	first	in	no	none
+fa	چرا پخش کوثر چکمونو برگردوند	book	cheque	reason	none	out	no	none
+fa	چرا این فصل مشتری کم شده	book	customer	reason	none	none	no	season
+fa	آخرین آدم جدیدی که امروز وارد کردم کی بود	book	customer	who	last	none	no	today
+fa	گلس گوشی برامون پنجاه تومن درمیاد دیگه؟	book	price	yesno	none	out	no	none
+fa	آخرین بار کی پول صندوق رو شمردم	book	cash	date	last	none	no	none
+fa	امسال جنس کدوم شرکت کمتر از همه برگشته	book	return	which	least	none	no	this_year
+fa	قدیمی‌ترین مشتریمون کیه	book	customer	who	first	none	no	none
+fa	آقا کریم رو کی وارد کردیم	book	customer	date	none	none	no	none
+fa	چرا پیمان دیروز دو تا قسط رو یه‌جا داد	book	instalment	reason	none	in	no	yesterday
+fa	امروز کی اول پول آورد	book	payment	who	first	in	no	today
+fa	همه اونایی که این هفته فقط زبونی قول دادن رو بیار	book	promise	list	none	in	no	this_week
+fa	کبریت کی تموم شد	book	stock	date	none	none	yes	none
+fa	اولین بار کی پسر نظافتچی گرفتیم	book	staff	date	first	none	no	none
+fa	کدوم روز هیچی وصول نشد	book	payment	which	none	in	yes	none
+fa	چند جور رژ لب روی پیشخونه	book	stock	count	none	none	no	none
+fa	سطلا چه سایزایی دارن	book	stock	which	none	none	no	none
+fa	امروز سیامک چقدر بهم داد	book	payment	amount	none	in	no	today
+fa	امروز به سیامک چقدر دادم	book	payment	amount	none	out	no	today
+fa	دیروز کی برامون پول ریخت	book	payment	who	none	in	no	yesterday
+fa	دیروز برای کی پول ریختیم	book	payment	who	none	out	no	yesterday
+fa	آخرین بار کی فرامرز پول داد	book	payment	date	last	in	no	none
+fa	آخرین بار کی به فرامرز پول دادیم	book	payment	date	last	out	no	none
+fa	پخش نور این هفته بهمون واریز کرده؟	book	payment	yesno	none	in	no	this_week
+fa	این هفته به پخش نور واریز کردیم؟	book	payment	yesno	none	out	no	this_week
+fa	این ماه از داریوش چند تا واریزی داشتیم	book	payment	count	none	in	no	this_month
+fa	این ماه به داریوش چند تا واریزی داشتیم	book	payment	count	none	out	no	this_month
+fa	بیشترین دریافتی ماه قبل چقدر بود	book	payment	amount	most	in	no	last_month
+fa	بیشترین پرداختی ماه قبل چقدر بود	book	payment	amount	most	out	no	last_month
+fa	دریافتیای امروز رو لیست کن	book	payment	list	none	in	no	today
+fa	پرداختیای امروز رو لیست کن	book	payment	list	none	out	no	today
+fa	از ایرج بیشتر پول گرفتیم یا از تورج	book	payment	compare	none	in	no	none
+fa	به ایرج بیشتر پول دادیم یا به تورج	book	payment	compare	none	out	no	none
+fa	اولین پولی که از سوپر امید گرفتیم چقدر بود	book	payment	amount	first	in	no	none
+fa	اولین پولی که به سوپر امید دادیم چقدر بود	book	payment	amount	first	out	no	none
+fa	از شنبه تا حالا چقدر وصول شده	book	payment	amount	none	in	no	other
+fa	از شنبه تا حالا چقدر تسویه کردیم با فروشنده‌ها	book	payment	amount	none	out	no	other
+fa	اکبر آقا چه تاریخی باهامون تسویه کرد	book	payment	date	none	in	no	none
+fa	ما چه تاریخی با اکبر آقا که بارمونو میاره تسویه کردیم	book	payment	date	none	out	no	none
+fa	کارت به کارت نیما رسیده بهم؟	book	payment	yesno	none	in	no	none
+fa	کارت به کارتم برای نیما رفته؟	book	payment	yesno	none	out	no	none
+fa	واریزای کارتخوان این ماه رو ببینم	book	payment	list	none	in	no	this_month
+fa	واریزای کارتی خودمون این ماه رو ببینم	book	payment	list	none	out	no	this_month
+fa	پارسال از پخش زاگرس چیزی دستمون اومد؟	book	payment	yesno	none	in	no	last_year
+fa	پارسال از ما چیزی دست پخش زاگرس رفت؟	book	payment	yesno	none	out	no	last_year
+fa	این هفته وصولی بهتر بوده یا هفته پیش	book	payment	compare	none	in	no	this_week
+fa	این هفته خرج تسویه با پخشیا بیشتر شده یا هفته پیش	book	payment	compare	none	out	no	this_week
+fa	کلاً چقدر از مشتریا طلب دارم	book	balance	amount	none	in	no	none
+fa	کلاً چقدر به پخشیا بدهی دارم	book	balance	amount	none	out	no	none
+fa	بزرگترین بدهکار ما کیه	book	balance	who	most	in	no	none
+fa	بزرگترین طلبکار ما کیه	book	balance	who	most	out	no	none
+fa	چند نفر بالای پنج میلیون بهمون بدهکارن	book	balance	count	none	in	no	none
+fa	به چند نفر بالای پنج میلیون بدهکاریم	book	balance	count	none	out	no	none
+fa	از فریدون چیزی طلب دارم؟	book	balance	yesno	none	in	no	none
+fa	به فریدون چیزی بدهکارم؟	book	balance	yesno	none	out	no	none
+fa	کیا باید به ما پول بدن، لیست کن	book	balance	list	none	in	no	none
+fa	ما باید به کیا پول بدیم، لیست کن	book	balance	list	none	out	no	none
+fa	چکایی که این هفته گرفتیم کدوماست	book	cheque	list	none	in	no	this_week
+fa	چکایی که این هفته کشیدیم کدوماست	book	cheque	list	none	out	no	this_week
+fa	چک فرشید به ما کی پاس میشه	book	cheque	date	none	in	no	none
+fa	چک ما به فرشید کی پاس میشه	book	cheque	date	none	out	no	none
+fa	بهنام چند برگ چک بهمون داده	book	cheque	count	none	in	no	none
+fa	چند برگ چک به بهنام دادیم	book	cheque	count	none	out	no	none
+fa	این ماه چک مشتری برگشت خورده؟	book	cheque	yesno	none	in	no	this_month
+fa	این ماه چک خودمون برگشت خورده؟	book	cheque	yesno	none	out	no	this_month
+fa	قسط ماهیانه‌ای که حاج محمود به ما میده چقدره	book	instalment	amount	none	in	no	none
+fa	قسط ماهیانه‌ای که ما به حاج محمود میدیم چقدره	book	instalment	amount	none	out	no	none
+fa	هفته بعد کیا باید قسط بیارن	book	instalment	who	none	in	no	other
+fa	هفته بعد باید قسط کیو بدیم	book	instalment	who	none	out	no	other
+fa	شاهین تا حالا چند قسط داده	book	instalment	count	none	in	no	none
+fa	تا حالا چند قسط به شاهین دادیم	book	instalment	count	none	out	no	none
+fa	کی قول داده پنجشنبه پول بیاره	book	promise	who	none	in	no	other
+fa	به کی قول دادیم پنجشنبه پول بدیم	book	promise	who	none	out	no	other
+fa	رامین گفت چندم میده	book	promise	date	none	in	no	none
+fa	به رامین گفتیم چندم میدیم	book	promise	date	none	out	no	none
+fa	امروز کسی وعده داده پول بیاره؟	book	promise	yesno	none	in	no	today
+fa	امروز به کسی وعده دادیم پول ببریم؟	book	promise	yesno	none	out	no	today
+fa	شونه تخم‌مرغ رو چند می‌فروشیم	book	price	rate	none	in	no	none
+fa	شونه تخم‌مرغ رو چند می‌خریم	book	price	rate	none	out	no	none
+fa	پتو رو آخرین بار چند فروختیم	book	price	rate	last	in	no	none
+fa	پتو رو آخرین بار چند خریدیم	book	price	rate	last	out	no	none
+fa	قیمت فروش فیلتر گازوئیل امسال رفته بالا؟	book	price	yesno	none	in	no	this_year
+fa	قیمت خرید فیلتر گازوئیل امسال رفته بالا؟	book	price	yesno	none	out	no	this_year
+fa	گرون‌ترین چیزی که می‌فروشیم چیه	book	price	which	most	in	no	none
+fa	گرون‌ترین چیزی که می‌خریم چیه	book	price	which	most	out	no	none
+fa	این ماه چقدر فروختیم	book	sale	amount	none	in	no	this_month
+fa	این ماه چقدر خرید کردیم	book	purchase	amount	none	out	no	this_month
+fa	دیروز چند کیسه آرد رفت	book	sale	quantity	none	in	no	yesterday
+fa	دیروز چند کیسه آرد اومد	book	purchase	quantity	none	out	no	yesterday
+fa	فاکتورای فروش هفته پیش رو بیار	book	sale	list	none	in	no	last_week
+fa	فاکتورای خرید هفته پیش رو بیار	book	purchase	list	none	out	no	last_week
+fa	بنویس دو میلیون از علی گرفتم	do	none	none	none	in	no	none
+fa	بنویس دو میلیون به علی دادم	do	none	none	none	out	no	none
+fa	سحر خانم هفتصد تومن بهم داد، ثبتش کن	do	none	none	none	in	no	none
+fa	هفتصد تومن به سحر خانم دادم، ثبتش کن	do	none	none	none	out	no	none
+fa	چک دوازده میلیونی که مجید بهم داد وارد کن	do	none	none	none	in	no	none
+fa	چک دوازده میلیونی که به مجید دادم وارد کن	do	none	none	none	out	no	none
+fa	یادداشت کن سیصد تومن از حمید پس گرفتم	do	none	none	none	in	no	none
+fa	یادداشت کن سیصد تومن به حمید پس دادم	do	none	none	none	out	no	none
+fa	قسط نهصدی میلاد اومد، بزنش	do	none	none	none	in	no	none
+fa	قسط نهصدی میلاد رو دادیم، بزنش	do	none	none	none	out	no	none
+fa	ثبت کن بهروز چهار و نیم برامون زد	do	none	none	none	in	no	none
+fa	ثبت کن برای بهروز چهار و نیم زدیم	do	none	none	none	out	no	none
+fa	این هفته کیا پول دادن	book	payment	who	none	in	no	this_week
+fa	این هفته کیا پول ندادن	book	payment	who	none	in	yes	this_week
+fa	امروز چیا فروش رفت	book	sale	which	none	in	no	today
+fa	امروز چیا اصلاً فروش نرفت	book	sale	which	none	in	yes	today
+fa	این ماه کدوم مشتریا سر زدن و خرید کردن	book	sale	who	none	in	no	this_month
+fa	این ماه کدوم مشتریا اصلاً نیومدن خرید	book	sale	who	none	in	yes	this_month
+fa	این ماه پول چند تا پخشی رو دادیم	book	payment	count	none	out	no	this_month
+fa	این ماه پول چند تا پخشی رو ندادیم	book	payment	count	none	out	yes	this_month
+fa	چکایی که پاس شده رو نشون بده	book	cheque	list	none	in	no	none
+fa	چکایی که هنوز پاس نشده رو نشون بده	book	cheque	list	none	in	yes	none
+fa	ترانه چه روزایی اومده	book	staff	date	none	none	no	none
+fa	ترانه چه روزایی نیومده	book	staff	date	none	none	yes	none
+fa	بار پخش پارس رسیده؟	book	order	yesno	none	none	no	none
+fa	کدوم سفارشای پخش پارس هنوز نرسیده	book	order	which	none	none	yes	none
+fa	دیروز کی سر قولش وایساد	book	promise	who	none	in	no	yesterday
+fa	دیروز کی زد زیر قولش	book	promise	who	none	in	yes	yesterday
+fa	این ماه قسط کیا اومده	book	instalment	who	none	in	no	this_month
+fa	این ماه قسط کیا نیومده	book	instalment	who	none	in	yes	this_month
+fa	امروز چند تا از بچه‌ها سر کارن	book	staff	count	none	none	no	today
+fa	امروز چند تا از بچه‌ها غایبن	book	staff	count	none	none	yes	today
+fa	کی سبدای امانتی رو پس آورده	book	return	who	none	none	no	none
+fa	کی سبدای امانتی رو هنوز پس نیاورده	book	return	who	none	none	yes	none
+fa	دیروز پوریا اومد سر کار؟	book	staff	yesno	none	none	no	yesterday
+fa	دیروز پوریا غیبت داشت؟	book	staff	yesno	none	none	yes	yesterday
+fa	فصل پیش کدوم تارگتا رو زدیم	book	scheme	which	none	none	no	other
+fa	فصل پیش کدوم تارگتا رو نتونستیم بزنیم	book	scheme	which	none	none	yes	other
+fa	از سفارشمون به سپهر چیا رسیده	book	order	which	none	none	no	none
+fa	از سفارشمون به سپهر چیا هنوز کمه	book	order	which	none	none	yes	none
+fa	عطا هفته پیش چیزی از حسابش داد؟	book	payment	yesno	none	in	no	last_week
+fa	هفته پیش چیزی از حساب عطا که ازش جنس می‌گیریم دادیم؟	book	payment	yesno	none	out	no	last_week
+fa	همه پولایی که از نمایندگی آفتاب گرفتیم	book	payment	list	none	in	no	none
+fa	همه پولایی که به نمایندگی آفتاب دادیم	book	payment	list	none	out	no	none
+fa	هشت میلیونِ کاوه چه روزی اومد	book	payment	date	none	in	no	none
+fa	هشت میلیون برای کاوه چه روزی رفت	book	payment	date	none	out	no	none
+fa	دیروز مشتریا چقدر نقد آوردن	book	payment	amount	none	in	no	yesterday
+fa	دیروز به فروشنده‌ها چقدر نقد دادیم	book	payment	amount	none	out	no	yesterday
+fa	آخرین کسی که بهمون پول داد کی بود	book	payment	who	last	in	no	none
+fa	آخرین کسی که بهش پول دادیم کی بود	book	payment	who	last	out	no	none
+fa	امسال صفر چند دفعه پول آورده	book	payment	count	none	in	no	this_year
+fa	امسال چند دفعه برای صفر پول بردیم	book	payment	count	none	out	no	this_year
+fa	کدوم ماه بیشتر از همه پول اومد	book	payment	which	most	in	no	none
+fa	کدوم ماه بیشتر از همه پول رفت	book	payment	which	most	out	no	none
+fa	پول قصابی دستم رسیده؟	book	payment	yesno	none	in	no	none
+fa	پولم دست قصابی رسیده؟	book	payment	yesno	none	out	no	none
+fa	آخرین واریزی اسماعیل به ما چند بود	book	payment	amount	last	in	no	none
+fa	آخرین واریزی ما به اسماعیل چند بود	book	payment	amount	last	out	no	none
+fa	این فصل رحیم بیشتر داده یا کریم	book	payment	compare	none	in	no	season
+fa	این فصل رحیم بیشتر گرفته یا کریم	book	payment	compare	none	out	no	season
+fa	از صبح کسی برامون پول زده؟	book	payment	yesno	none	in	no	today
+fa	از صبح برای کسی پول زدیم؟	book	payment	yesno	none	out	no	today
+fa	حساب خانم اکبری، اون بدهکاره؟	book	balance	yesno	none	in	no	none
+fa	حساب خانم اکبری، ما بدهکاریم؟	book	balance	yesno	none	out	no	none
+fa	قدیمی‌ترین طلب وصول‌نشده‌مون دست کیه	book	balance	who	first	in	no	none
+fa	قدیمی‌ترین بدهی ندادمون به کیه	book	balance	who	first	out	no	none
+fa	جمع چکای ماه بعد که گرفتیم	book	cheque	amount	none	in	no	other
+fa	جمع چکای ماه بعد که دادیم	book	cheque	amount	none	out	no	other
+fa	چک پونزدهمی که دستمونه مال کیه	book	cheque	who	none	in	no	other
+fa	چک پونزدهمی که کشیدیم دست کیه	book	cheque	who	none	out	no	other
+fa	سرویس مبل رو چند رد می‌کنیم	book	price	rate	none	in	no	none
+fa	سرویس مبل برامون چند تموم میشه	book	price	rate	none	out	no	none
+fa	هفته قبل جلال از ما چی برد	book	sale	which	none	in	no	last_week
+fa	هفته قبل از عمده‌فروشی جلال چی آوردیم	book	purchase	which	none	out	no	last_week
+fa	صد و پنجاه از خانم خیاط گرفتم، یادداشت کن	do	none	none	none	in	no	none
+fa	صد و پنجاه دادم به خانم خیاط، یادداشت کن	do	none	none	none	out	no	none
+fa	بدهی ناصر به ما از کی مونده	book	balance	date	none	in	no	none
+fa	بدهی ما به ناصر از کی مونده	book	balance	date	none	out	no	none
+fa	امسال درشت‌ترین چکی که گرفتیم	book	cheque	amount	most	in	no	this_year
+fa	امسال درشت‌ترین چکی که نوشتیم	book	cheque	amount	most	out	no	this_year
+fa	اصغر چند قسط دیگه باید به ما بده	book	instalment	count	none	in	no	none
+fa	چند قسط دیگه باید به اصغر بدیم	book	instalment	count	none	out	no	none
+fa	موعد قسط خانم زمانی به ما کیه	book	instalment	date	none	in	no	none
+fa	موعد قسط ما به خانم زمانی کیه	book	instalment	date	none	out	no	none
+fa	کیا برای هفته بعد بهمون قول دادن	book	promise	list	none	in	no	other
+fa	برای هفته بعد به کیا قول دادیم	book	promise	list	none	out	no	other
+fa	منوچهر قبول کرده چقدر بیاره	book	promise	amount	none	in	no	none
+fa	قبول کردیم چقدر برای منوچهر ببریم	book	promise	amount	none	out	no	none
+fa	فرغون الان فروشش چنده	book	price	rate	none	in	no	none
+fa	فرغون الان خریدش چنده	book	price	rate	none	out	no	none
+fa	اردیبهشت به کیومرث چی فروختیم	book	sale	which	none	in	no	other
+fa	اردیبهشت از کیومرث چی خریدیم	book	purchase	which	none	out	no	other
+fa	آخرین فاکتوری که برای پخش افق زدیم چقدر شد	book	sale	amount	last	in	no	none
+fa	آخرین فاکتوری که پخش افق برامون زد چقدر شد	book	purchase	amount	last	out	no	none
+fa	مینا شصت تومن نقد داد، وارد دفتر کن	do	none	none	none	in	no	none
+fa	شصت تومن نقد دادم به مینا، وارد دفتر کن	do	none	none	none	out	no	none
+fa	اضافه کن فرزاد پنج تومن آنلاین زد برامون	do	none	none	none	in	no	none
+fa	اضافه کن پنج تومن آنلاین زدیم برای فرزاد	do	none	none	none	out	no	none
+fa	فروش کتونی این فصل چقدر شده	book	sale	amount	none	in	no	season
+fa	خرید کتونی این فصل چقدر شده	book	purchase	amount	none	out	no	season
+fa	اولین باری که بیژن بهمون پول داد کی بود	book	payment	date	first	in	no	none
+fa	اولین باری که به بیژن پول دادیم کی بود	book	payment	date	first	out	no	none
+fa	امروز پولی بابت طلبمون اومده	book	payment	yesno	none	in	no	today
+fa	امروز پولی بابت بدهیمون رفته	book	payment	yesno	none	out	no	today
+fa	چند تا مشتری امروز حساب کردن باهامون	book	payment	count	none	in	no	today
+fa	امروز با چند تا پخشی حساب کردیم	book	payment	count	none	out	no	today
+fa	چک کی زودتر از همه دستمون میرسه برای وصول	book	cheque	who	first	in	no	none
+fa	چک ما که زودتر از همه باید پاس کنیم دست کیه	book	cheque	who	first	out	no	none
+fa	کم‌ترین قسطی که می‌گیریم از کیه	book	instalment	who	least	in	no	none
+fa	کم‌ترین قسطی که می‌دیم به کیه	book	instalment	who	least	out	no	none
+fa	وصولی این ماه رو با ماه قبل مقایسه کن	book	payment	compare	none	in	no	this_month
+fa	پرداخت به طلبکارا رو این ماه با ماه قبل مقایسه کن	book	payment	compare	none	out	no	this_month
+fa	بیشترین نسیه رو از ما کی داره	book	balance	who	most	in	no	none
+fa	بیشترین نسیه رو ما از کی داریم	book	balance	who	most	out	no	none
+fa	امسال کدوم جنس‌ها فروش رفته	book	sale	which	none	in	no	this_year
+fa	امسال کدوم جنس‌ها رو دست مونده و نرفته	book	sale	which	none	in	yes	this_year

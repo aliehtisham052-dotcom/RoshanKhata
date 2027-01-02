@@ -1,0 +1,505 @@
+ar	أكبر مبلغ وعدتني فيه أم خالد هالأسبوع كم؟	book	promise	amount	most	in	no	this_week
+ar	شيك أبو فادي ولا شيك الحجة منى، أنهي يستحق قبل؟	book	cheque	compare	first	in	no	none
+ar	مين قال بيدفع قبل، سامر ولا أبو النور؟	book	promise	compare	first	in	no	none
+ar	ليه أجلنا الأسبوع الماضي الميعاد اللي اديناه لشركة الهدى؟	book	promise	reason	none	out	no	last_week
+ar	هالشهر أكبر التزام دفع علينا لمين؟	book	promise	who	most	out	no	this_month
+ar	القسط الأخير اللي علينا بأي شهر؟	book	instalment	which	last	out	no	none
+ar	وش القسط اللي لازم نسدده هالأسبوع	book	instalment	which	none	out	no	this_week
+ar	أول واحد مستني فلوسه مننا حسب الوعد مين الشهر ده	book	promise	who	first	out	no	this_month
+ar	هالشهر كتبنا شيكات لمؤسسة الريان أكثر ولا لأبو سعود؟	book	cheque	compare	none	out	no	this_month
+ar	أضخم طلبية طلبناها هالموسم قيمتها قديش	book	order	amount	most	none	no	season
+ar	آخر زبون جديد سجلناه هالشهر من أي ضيعة؟	book	customer	which	last	none	no	this_month
+ar	مين من الصبيان أكتر واحد غاب هالجمعة	book	staff	who	most	none	yes	this_week
+ar	مين غيابه أقل الشهر اللي فات، كريم ولا وليد؟	book	staff	compare	least	none	yes	last_month
+ar	إمتى آخر مرة الزيت خلص خالص؟	book	stock	date	last	none	yes	none
+ar	أصغر دفعة وصلتنا اليوم كم كانت	book	payment	amount	least	in	no	today
+ar	السنة دي أقل ربح طلعنا فيه من بيعة رز قديه	book	profit	amount	least	none	no	this_year
+ar	أصغر قسط أنا بدفعه أنهي واحد؟	book	instalment	which	least	out	no	none
+ar	أقل مبلغ أحد وعدنا فيه هالشهر كم	book	promise	amount	least	in	no	this_month
+ar	طلعلي أسامي الموظفين اللي ما داوموا أمس	book	staff	list	none	none	yes	yesterday
+ar	من متى وحنا مديونين لمحلات النخيل؟	book	balance	date	none	out	no	none
+ar	مين من الموردين ما دفعنالوش ولا مليم الشهر ده	book	payment	which	none	out	yes	this_month
+ar	أقل طلبية طلبناها السنة دي كانت بكام	book	order	amount	least	none	no	this_year
+ar	شو آخر مصروف سجلته اليوم؟	book	expense	which	last	out	no	today
+ar	أقساط ياسر العشرة، هو هلق بأي قسط؟	book	instalment	which	none	in	no	none
+ar	ورجيني الزباين اللي ما إلهم رقم تلفون	book	customer	list	none	none	yes	none
+ar	كم مورد للحين ما سددناه من بعد رمضان	book	payment	count	none	out	yes	other
+ar	أول قسط دفعناه على التلاجة العرض كان يوم إيه	book	instalment	date	first	out	no	none
+ar	أصغر شيك طلع من دفترنا بكام	book	cheque	amount	least	out	no	none
+ar	آخر ربح مسجل هالأسبوع كم كان	book	profit	amount	last	none	no	this_week
+ar	شو أرخص صنف علينا بالشراء؟	book	price	which	least	out	no	none
+ar	ايش آخر شي نفد من المحل اليوم	book	stock	which	last	none	yes	today
+ar	طلعلي كل اللي رصيده صفر على الرفوف	book	stock	list	none	none	yes	none
+ar	ليش أبو حسين متسجل من غير رقم؟	book	customer	reason	none	none	yes	none
+ar	أحمد أخد أول سلفة مني امتى	book	staff	date	first	out	no	none
+ar	آخر يوم ما جا فيه سلطان متى كان	book	staff	date	last	none	yes	none
+ar	أكبر وعد قطعناه لتاجر الجملة كم مبلغه	book	promise	amount	most	out	no	none
+ar	قسط البنك تبع الشهر اللي فات كان قديش	book	instalment	amount	last	out	no	last_month
+ar	آخر شيك استلمناه من أبو راشد بأي تاريخ	book	cheque	date	last	in	no	none
+ar	ليه قسط العربية ما اتدفعش الشهر اللي فات	book	instalment	reason	none	out	yes	last_month
+ar	لغاية النهارده أنهي شركة ليها عندنا أكتر فلوس؟	book	balance	which	most	out	no	today
+ar	هات أقدم فاتورة لشركة البركة لسه ما دفعناها	book	balance	which	first	out	yes	none
+ar	أقدم فاتورة على جارنا فؤاد ما سددها، أي وحدة؟	book	balance	which	first	in	yes	none
+ar	أصغر بيعة اليوم كانت بكم	book	sale	amount	least	in	no	today
+ar	ليش أخدنا البضاعة الغالية هديك من شركة الأرز آخر مرة	book	purchase	reason	last	out	no	none
+ar	كم صنف باقي منه أقل من خمس حبات	book	stock	count	least	none	no	none
+ar	فاتورة الكهربا آخر مرة طلعت عالية قوي، ليه؟	book	expense	reason	last	out	no	none
+ar	أقل كمية قماش اشتريناها بمرة وحدة كم توب	book	purchase	quantity	least	out	no	none
+ar	السنة اللي فاتت بضاعة أي مورد انتهت صلاحيتها عندنا أكتر شي؟	book	expiry	who	most	none	no	last_year
+ar	عد لي الطلبات اللي للحين ما وصلتنا	book	order	count	none	none	yes	none
+ar	مين أكرم شركة بجوايز العروض هالموسم؟	book	scheme	who	most	none	no	season
+ar	الشيك اللي بأقل مبلغ وقعته لمين؟	book	cheque	who	least	out	no	none
+ar	آخر شيك جانا امبارح كان بكام	book	cheque	amount	last	in	no	yesterday
+ar	ليه مفيش سعر بيع محطوط للشمع	book	price	reason	none	in	yes	none
+ar	طلبية شركة الوادي لسا ما وصلت، أي يوم كان موعدها؟	book	order	date	none	none	yes	none
+ar	نسيت أدفع النت هالشهر ولا إيش؟	book	expense	yesno	none	out	yes	this_month
+ar	يوم السبت فاتني أسكر الصندوق؟	book	cash	yesno	none	none	yes	other
+ar	أي زبون كسبت من وراه أقل إشي هالشهر	book	profit	who	least	none	no	this_month
+ar	اعرض كل الناس اللي خلفوا بوعدهم هالأسبوع	book	promise	list	none	in	yes	this_week
+ar	من بعد العيد أنهي حتة أكتر ناس فيها ضحكوا علينا ومدفعوش في الميعاد	book	promise	which	most	in	yes	other
+ar	أول مرة اللبن انتهت صلاحيته عندنا كانت امتى	book	expiry	date	first	none	no	none
+ar	آخر طلبية بعتناها لمين	book	order	who	last	none	no	none
+ar	مين اللي مكسر أكتر أقساط السنة هاي؟	book	instalment	who	most	in	yes	this_year
+ar	في قرية ما عندنا منها ولا زبون؟ أيها	book	customer	which	none	none	yes	none
+ar	أي يوم بالأسبوع الماضي أكتر موظفين غابوا فيه	book	staff	which	most	none	no	last_week
+ar	مين الزباين اللي ما طلع منهم ولا قرش ربح الشهر اللي فات	book	profit	who	none	none	yes	last_month
+ar	سمعني الحساب كله، اللي لنا واللي علينا	book	balance	list	none	none	no	none
+ar	أكتر شركة راحت لها فلوسنا السنة دي	book	payment	which	most	out	no	this_year
+ar	أي شركات متفقين معهم على موعد دفع؟	book	promise	which	none	out	no	none
+ar	أعلى بيع بيوم واحد هالموسم وصل كام	book	sale	amount	most	in	no	season
+ar	استفتاحة امبارح كانت بكام	book	sale	amount	first	in	no	yesterday
+ar	اعمل لي قايمة بالحاجات اللي قربت تخلص	book	stock	list	least	none	no	none
+ar	لما حدا ياخد عشر شوالات جملة قديش بنزلله	book	price	amount	none	in	no	none
+ar	مين آخر واحد غير سعر البطاريات اليوم؟	book	price	who	last	in	no	today
+ar	متى آخر مرة ضفنا زبون جديد	book	customer	date	last	none	no	none
+ar	ليه التحصيل من منطقة الجبل أضعف حاجة الشهر ده	book	payment	reason	least	in	no	this_month
+ar	أي أيام ما حضر فيها عماد هالشهر؟	book	staff	date	none	none	yes	this_month
+ar	طلعلي آخر الشيكات اللي وصلتنا	book	cheque	list	last	in	no	none
+ar	صحيح إن مازن ورامي الاتنين ما دفعوا قسطهم هالشهر؟	book	instalment	yesno	none	in	yes	this_month
+ar	هالأسبوع ما في ولا شيك لازم ينصرف إلنا؟	book	cheque	yesno	none	in	yes	this_week
+ar	اديت الصبيان كام كل واحد عيدية زيادة، هاتهم	book	staff	list	none	out	no	other
+ar	مين آخر واحد اتسجل عليه دين	book	balance	who	last	in	no	none
+ar	أي تاجر أخد منا أكبر مبلغ الأسبوع الماضي	book	payment	who	most	out	no	last_week
+ar	أقل دفعة دفعها فهد متى كانت	book	payment	date	least	in	no	none
+ar	أنا ما أرسلت شي لمؤسسة الفجر أول أمس، صح؟	book	payment	yesno	none	out	yes	other
+ar	ولا شي رح تنتهي صلاحيته بالتلات شهور الجاية؟	book	expiry	yesno	none	none	yes	other
+ar	ما عندنا ولا زبون من حي الورود؟	book	customer	yesno	none	none	yes	none
+ar	مين عطانا أرخص سعر للسكر	book	price	who	least	out	no	none
+ar	من الشيكات اللي كتبناها أنهي هيتصرف الأول	book	cheque	which	first	out	no	none
+ar	ليه اتحسبت علينا غرامة على القسط	book	instalment	reason	none	out	no	none
+ar	أقدم طلبية لسه مجتش أنهي	book	order	which	first	none	yes	none
+ar	كم كان بالدرج أول يوم بالسنة	book	cash	amount	first	none	no	other
+ar	آخر شركة بعتتلنا هدية العرض مين	book	scheme	who	last	none	no	none
+ar	ليش ما دفعنا لأبو جهاد باليوم اللي وعدناه؟	book	promise	reason	none	out	yes	none
+ar	ما رجع شي من البضاعة أمس، ولا؟	book	return	yesno	none	none	yes	yesterday
+ar	مين وعد بأقل مبلغ هالأسبوع	book	promise	who	least	in	no	this_week
+ar	آخر شيك كتبته هالشهر كان لأي جهة	book	cheque	who	last	out	no	this_month
+ar	امبارح كم شخص عطيناه موعد ندفعله فيه	book	promise	count	none	out	no	yesterday
+ar	أصغر طلبية الشهر اللي راح أيها	book	order	which	least	none	no	last_month
+ar	أول مرة المحل خسر كانت إيمتى	book	profit	date	first	none	no	none
+ar	آخر بضاعة رصيناها عالرف اليوم شو هي	book	stock	which	last	none	no	today
+ar	آخر شركة صفينا معها الحساب بشهر آذار مين	book	payment	who	last	out	no	other
+ar	مين أول واحد قبض منا النهارده	book	payment	who	first	out	no	today
+ar	آخر ميعاد وعدت بيه تاجر الجملة يوم كام	book	promise	date	last	out	no	none
+ar	آخر شيك مني لشركة السلام الشهر الماضي كان بكم	book	cheque	amount	last	out	no	last_month
+ar	آخر جرد للكاش امبارح طلع قديه	book	cash	amount	last	none	no	yesterday
+ar	كم يوم هالأسبوع ما ربحنا شي	book	profit	count	none	none	yes	this_week
+ar	كم زبون ما دفع ولا ريال هالموسم	book	payment	count	none	in	yes	season
+ar	متى آخر مرة جردنا المخزن	book	stock	date	last	none	no	none
+ar	من إمتى ما عديناش الدرج، آخر مرة كانت يوم إيه لأننا فوتنا	book	cash	date	last	none	yes	none
+ar	مين من أهل الكرمة أقل واحد بيرجع بضاعة	book	return	who	least	none	no	none
+ar	آخر فاتورة من شركة النور هالأسبوع شو كان فيها	book	purchase	which	last	out	no	this_week
+ar	أول جايزة تارجت وصلتنا أي يوم	book	scheme	date	first	none	no	none
+ar	أكبر شيك طلعته السنة دي كان مبلغه كام	book	cheque	amount	most	out	no	this_year
+ar	أي عامل غيابه أقل من الكل هالشهر	book	staff	who	least	none	yes	this_month
+ar	أي دفعة من الأدوية باقي عليها أيام أقل	book	expiry	which	least	none	no	none
+ar	كم شركة لسا إلها مصاري عنا	book	balance	count	none	out	no	none
+ar	ساعات الحيط عنا بتبدا من قديش	book	price	rate	least	in	no	none
+ar	أي شيك من تبعنا جاي دوره ولازم أغطيه	book	cheque	which	none	out	no	none
+ar	لحد اليوم عدد لي كل مورد علينا له فوق الألف	book	balance	list	none	out	no	today
+ar	أقدم مورد حسابه معلق وما تصفى مين	book	balance	who	first	out	no	none
+ar	لمين بنبيع بأرخص سعر	book	price	who	least	in	no	none
+ar	أول مرة جردت فيها الصندوق عالتطبيق متى	book	cash	date	first	none	no	none
+ar	مين أول واحد رجع شيكه السنة هاي	book	cheque	who	first	in	no	this_year
+ar	من إمتى أم سعيد ما اشترتش حاجة	book	sale	date	last	in	yes	none
+ar	في حد ما عليهوش ولا قرش لينا خالص؟	book	balance	yesno	none	in	yes	none
+ar	في زبون حاطينله سعر خاص؟ مين هو	book	price	who	none	in	no	none
+ar	وائل صار له تلات أيام ما بين، صح؟	book	staff	yesno	none	none	yes	other
+ar	كم حبة من التالف اللي رجعناه قبل العيد ما وصل بدالها	book	return	quantity	none	none	yes	other
+ar	ليش شيك شركة الهدى للحين ما انخصم من حسابنا	book	cheque	reason	none	out	yes	none
+ar	كم زبون كان يجي الشهر الفائت وهالشهر ما شفناه	book	sale	count	none	in	yes	this_month
+ar	ليه علب الحليب البودرة ما اتصرفتش قبل ما تنتهي	book	expiry	reason	none	none	yes	none
+ar	أي قرية علينا منها أقل دين لليوم	book	balance	which	least	in	no	today
+ar	أبو عمر أول دفعة دفعها كم كانت	book	payment	amount	first	in	no	none
+ar	آخر مرة طلبنا كم كرتونة صابون وكم وصل منهن	book	purchase	quantity	last	out	no	none
+ar	صبي التوصيل آخر مرة داوم إيمتى	book	staff	date	last	none	no	none
+ar	شو أكتر غرض الناس أخدته منا بالتقسيط هالموسم	book	instalment	which	most	in	no	season
+ar	آخر قسط سدده نايف قديش	book	instalment	amount	last	in	no	none
+ar	آخر مكافأة طلعتلنا من العرض السنة اللي فاتت كانت إيه	book	scheme	amount	last	none	no	last_year
+ar	ليش وقفنا ناخد من شركة الواحة	book	purchase	reason	none	out	yes	none
+ar	فاتورة المي هالشهر ليه ما اندفعت؟	book	expense	reason	none	out	yes	this_month
+ar	آخر قسط دفعناه للمعرض كان متى	book	instalment	date	last	out	no	none
+ar	مين اللي ضارب أبعد تاريخ للدفع	book	promise	who	last	in	no	none
+ar	رانيا دفعت كاش قد إيه في الأول لما قسطنالها	book	instalment	amount	first	in	no	none
+ar	مين صاحب الشيك اللي تاريخه أبعد واحد	book	cheque	who	last	in	no	none
+ar	أصغر طلبية بطاريات هالشهر عند مين	book	order	who	least	none	no	this_month
+ar	هالموسم آخر كاش باك من العرض إمتى نزل	book	scheme	date	last	none	no	season
+ar	أي وعد إلنا انكسر مع شركة الفجر	book	promise	which	none	out	yes	none
+ar	ليه مواسير البلاستيك مقطوعة طول الشهر	book	stock	reason	none	none	yes	this_month
+ar	دفعنا لأبو زيد من الدرج ولا من البنك	book	payment	which	none	out	no	none
+ar	أحسن يوم ربح السنة الماضية متى كان	book	profit	date	most	none	no	last_year
+ar	المراوح دي أول ما جبناها كانت بكام الواحدة	book	price	rate	first	out	no	none
+ar	وريني كل المبالغ اللي حولناها للموردين الأسبوع اللي عدى	book	payment	list	none	out	no	last_week
+ar	أنا فتحت الصندوق الصبح الساعة كام	book	cash	date	none	none	no	today
+ar	الأستاذ نبيل مسجل عندنا من أي سنة	book	customer	date	first	none	no	none
+ar	آخر تعباية بنزين للموتور كلفت قديش	book	expense	amount	last	out	no	none
+ar	ليش ما حولنا فلوس شركة الوادي الأسبوع الماضي	book	payment	reason	none	out	yes	last_week
+ar	كم شيك بالجارور لسا ما أودعناه بالبنك	book	cheque	count	none	in	yes	none
+ar	أصغر شيك ماسكينه بإيدنا كم	book	cheque	amount	least	in	no	none
+ar	أول مرة السنة دي عملنا فيها ربح محترم بأنهي شهر	book	profit	which	first	none	no	this_year
+ar	أول فاتورة دهان إجتنا كانت من أي شركة	book	purchase	which	first	out	no	none
+ar	مين آخر واحد عد الدرج امبارح	book	cash	who	last	none	no	yesterday
+ar	طلعلي اللي طلبناه الشهر الفائت ولسا ما إجا	book	order	list	none	none	yes	last_month
+ar	أول مرة صلحنا يافطة المحل كانت امتى	book	expense	date	first	out	no	none
+ar	ولا شركة حطتلنا تارجت الموسم ده؟	book	scheme	yesno	none	none	yes	season
+ar	آخر حاجة رجعها زبون اليوم كانت إيه	book	return	which	last	none	no	today
+ar	حنان كيف دفعت آخر مرة هالأسبوع، كاش ولا تحويل	book	payment	which	last	in	no	this_week
+ar	الرز اللي عندنا يكفي لين أي تاريخ تقريباً	book	stock	date	none	none	no	none
+ar	يعني ما بقي عنا ولا قطعة من بضاعة الواحة؟	book	stock	yesno	none	none	yes	none
+ar	أول مرتجع لمبات كان امتى	book	return	date	first	none	no	none
+ar	أول مرة هالسنة دفعنا عربون لمؤسسة الريان متى	book	payment	date	first	out	no	this_year
+ar	حمدي آخر قسط دفعه يوم إيه	book	instalment	date	last	in	no	none
+ar	طلبية البسكوت اللي طلبتها أم ياسين الأسبوع الماضي ليش ما وصلت	book	order	reason	none	none	yes	last_week
+ar	أبو طارق لنا عنده ولا له عندنا، وكم	book	balance	amount	none	none	no	none
+ar	لمين بعتنا مصاري أول مبارح	book	payment	who	none	out	no	other
+ar	مين ماسك شيكات من عندنا	book	cheque	who	none	out	no	none
+ar	ليه شريف بطل يدفع أقساطه	book	instalment	reason	none	in	yes	none
+ar	مين أخد مني أكبر شيك السنة دي	book	cheque	who	most	out	no	this_year
+ar	أقرب تاريخ لازم أودي فيه شيك عالبنك إيمتى	book	cheque	date	first	in	no	none
+ar	مين غاب أكتر، جمال ولا سيف	book	staff	compare	none	none	yes	none
+ar	آخر واحد اشتغل عندي جديد هالسنة مين	book	staff	who	last	none	no	this_year
+ar	أي يوم هالأسبوع كان التحصيل أضعف	book	payment	which	least	in	no	this_week
+ar	قسط البنك أكبر ولا قسط الجمعية	book	instalment	compare	none	out	no	none
+ar	آخر طلبية معجون أسنان من شركة الأرز الشهر اللي فات كانت كم علبة	book	order	quantity	last	none	no	last_month
+ar	ليه منصور وقف دفع خالص	book	payment	reason	none	in	yes	none
+ar	آخر فاتورة من شركة الهدى هالأسبوع قيمتها قديه	book	purchase	amount	last	out	no	this_week
+ar	مين هالشهر عليه آخر قسط وبيخلص	book	instalment	who	last	in	no	this_month
+ar	وعدنا مين بالدفع وما وفينا	book	promise	who	none	out	yes	none
+ar	أي محلات طلعلهم جايزة من عرض الريان الموسم اللي فات	book	scheme	who	none	none	no	other
+ar	هات أرقام الشيكات اللي أعطيناها لشركة الوادي بشهر ستة	book	cheque	list	none	out	no	other
+ar	مندوب شركة النور ما نزلنا بضاعة هالشهر، صح؟	book	purchase	yesno	none	out	yes	this_month
+ar	السمنة ليه جاتنا أغلى هالأسبوع	book	price	reason	none	out	no	this_week
+ar	الأقفال آخر مرة السنة الماضية أخدناها من مين	book	purchase	who	last	out	no	last_year
+ar	إيجار الشهر اللي فات سلمته لمين	book	expense	who	none	out	no	last_month
+ar	اعرض الشيكات اللي لسه ما اتصرفتش	book	cheque	list	none	in	yes	none
+ar	ما طلبنا من مؤسسة السلام هالأسبوع لسا؟	book	order	yesno	none	none	yes	this_week
+ar	من أي تاريخ وحساب أبو جهاد علينا مفتوح	book	balance	date	first	out	no	none
+ar	أول مورد تعاملنا معه مين	book	purchase	who	first	out	no	none
+ar	آخر مرة رمينا بودرة وجه منتهية إيمتى	book	expiry	date	last	none	no	none
+ar	متى آخر مرة طلع عندنا ربح هالشهر	book	profit	date	last	none	no	this_month
+ar	مين قسطه الجاي أقرب واحد	book	instalment	who	first	in	no	none
+ar	آخر وصل مرتجع هالأسبوع باسم مين	book	return	who	last	none	no	this_week
+ar	كم زبون خانة العنوان عنده فاضية	book	customer	count	none	none	yes	none
+ar	مين عطاني أصغر شيك اليوم	book	cheque	who	least	in	no	today
+ar	أول شيك كتبناه لشركة الواحة كان متى	book	cheque	date	first	out	no	none
+ar	عبود أول مرة قال هيدفع يوم كام	book	promise	date	first	in	no	none
+ar	آخر تاريخ حدده نزار شو هو	book	promise	date	last	in	no	none
+ar	أقدم مرتجع مسجل لأم رامي هالسنة أي واحد	book	return	which	first	none	no	this_year
+ar	شو آخر غرض طلبناه من المورد هالأسبوع	book	order	which	last	none	no	this_week
+ar	أول طلبية لشركة الأرز كانت إيمتى	book	order	date	first	none	no	none
+ar	آخر عرض بونص من شركة السلام هالموسم أي واحد	book	scheme	which	last	none	no	season
+ar	دفعنا للموردين هالشهر أكتر من الشهر اللي قبله ولا أقل	book	payment	compare	none	out	no	this_month
+ar	آخر واحد دخلنا منه مصاري امبارح مين	book	payment	who	last	in	no	yesterday
+ar	قسط شركة النور اللي علينا موعده أي يوم	book	instalment	date	none	out	no	none
+ar	مين أقل واحد داوم هالأسبوع	book	staff	who	least	none	no	this_week
+ar	أي موردين ما طلبنا منهم شي لهلق هالشهر	book	order	who	none	none	yes	this_month
+ar	أي لبن تاريخه أطول شي	book	expiry	which	most	none	no	none
+ar	أي يوم طلع الصندوق ناقص	book	cash	which	none	none	no	none
+ar	مين آخر واحد أخد أنبوبة غاز	book	sale	who	last	in	no	none
+ar	عندي وجبتين عصير، أنهي بتنتهي الأول	book	expiry	compare	first	none	no	none
+ar	كم يوم طلعنا خسرانين هالشهر	book	profit	count	none	none	no	this_month
+ar	آخر حوالة لمحلات النخيل الشهر الماضي كانت قديش	book	payment	amount	last	out	no	last_month
+ar	ليه الكاش ما ظبطش امبارح	book	cash	reason	none	none	yes	yesterday
+ar	كم ليلة ما سكرت الدفتر هالشهر	book	cash	count	none	none	yes	this_month
+ar	قديش وعدنا ندفع لشركة الوادي الأسبوع الجاي	book	promise	amount	none	out	no	other
+ar	مين أول واحد رجع خلاط هالشهر	book	return	who	first	none	no	this_month
+ar	آخر مرة طلبنا من مؤسسة الفجر متى	book	order	date	last	none	no	none
+ar	ليه تارجت العرض حقنا أصغر من قبل	book	scheme	reason	none	none	no	none
+ar	سماح دفعت أول قسط شهري امتى	book	instalment	date	first	in	no	none
+ar	أي قسط فوته عدنان	book	instalment	which	none	in	yes	none
+ar	لغاية اليوم أنا مديون لوكالة الغاز أكتر ولا لشركة النور	book	balance	compare	none	out	no	today
+ar	بصراحة اللي إلي برا أكتر ولا اللي علي؟	book	balance	compare	none	none	no	none
+ar	من أي منطقة معظم زبايننا	book	customer	which	most	none	no	none
+ar	ليه حساب أبو كمال ما عم ينزل هالفترة	book	balance	reason	none	in	yes	none
+ar	المعلم كم مرة أخد سلفة مني هالسنة	book	staff	count	none	out	no	this_year
+ar	ليه حساب شركة الأرز مش مطابق لكلام محاسبهم	book	balance	reason	none	out	no	none
+ar	أكتر شركة طلبنا منها السنة اللي فاتت أنهي	book	order	which	most	none	no	last_year
+ar	آخر فاتورة لأم فهد هالشهر كانت بكم	book	sale	amount	last	in	no	this_month
+ar	حولنا لأبو جهاد متى الشهر اللي فات	book	payment	date	none	out	no	last_month
+ar	أول جايزة تأكدت كانت من أي شركة	book	scheme	which	first	none	no	none
+ar	أسهل تارجت باقي لأي شركة، اللي بدو أقل بضاعة	book	scheme	which	least	none	no	none
+ar	وعد مين بيستحق أول واحد اليوم	book	promise	who	first	in	no	today
+ar	أي زبون باقيله أقل عدد أقساط	book	instalment	who	least	in	no	none
+ar	طلال قال بيجي امبارح، ليه ما جاش	book	promise	reason	none	in	yes	yesterday
+ar	مين إله عنا أكبر طلبية هالأسبوع	book	order	who	most	none	no	this_week
+ar	ليه دفعنا لشركة الواحة هالقد امبارح	book	payment	reason	none	out	no	yesterday
+ar	كم زبون حسابه صافي ما عليه شي	book	balance	count	none	in	yes	none
+ar	الغلاية أول ما بعناها كم حطينا سعرها	book	price	rate	first	in	no	none
+ar	بعطي الرواتب أي يوم بالشهر عادة	book	staff	date	none	out	no	none
+ar	السواق ليه أخد إجازة	book	staff	reason	none	none	no	none
+ar	مين لسا ما رجعنا له فلوس البضاعة اللي رجعها	book	return	who	none	none	yes	none
+ar	أم جورج صار لها شهرين ما أخدت شي، مزبوط؟	book	sale	yesno	none	in	yes	other
+ar	بسام دفع اليوم بشيك ولا نقدي	book	payment	which	none	in	no	today
+ar	كم صنف واصل للصفر هلق	book	stock	count	none	none	yes	none
+ar	بأي شهور هالسنة اضطريت أحط من جيبة البيت	book	profit	which	none	none	no	this_year
+ar	البيع امبارح كان تمام بس ما فضل شي، ليه	book	profit	reason	none	none	yes	yesterday
+ar	مين أقل واحد راتبه	book	staff	who	least	out	no	none
+ar	أقدم طلبية لسه مفتوحة أنهي	book	order	which	first	none	no	none
+ar	عرض أي شركة ماشي معنا أحسن شي	book	scheme	which	most	none	no	none
+ar	قسط الفريزر اندفع هالشهر؟	book	instalment	yesno	none	out	no	this_month
+ar	كم قسط ما وصلنا السنة الماضية	book	instalment	count	none	in	yes	last_year
+ar	زودت معاش ربيع امتى	book	staff	date	none	none	no	none
+ar	آخر مرة شركة السلام أخدت منا مصاري متى	book	payment	date	last	out	no	none
+ar	أي شيكات من الزباين ما مكتوب عليها تاريخ	book	cheque	which	none	in	yes	none
+ar	الصابون هالشهر بيوقف علينا أرخص من شركة الأرز ولا من الريان	book	price	compare	none	out	no	this_month
+ar	هالشهر مين لسه عليه أكبر مبلغ أقساط	book	instalment	who	most	in	no	this_month
+ar	أنهي علبة شراب تاريخها آخر واحد	book	expiry	which	last	none	no	none
+ar	ورجيني كل شيكات بنك الإنماء اللي وصلتنا هالأسبوع	book	cheque	list	none	in	no	this_week
+ar	دين الأسطى حسن ماشي من إمتى	book	balance	date	first	in	no	none
+ar	حضور كل العمال هالأسبوع لو سمحت	book	staff	list	none	none	no	this_week
+ar	من الشيكات اللي استلمناها هالأسبوع أنهي لازم ينصرف الأول	book	cheque	which	first	in	no	this_week
+ar	أي مورد ما إله عندي ولا ليرة	book	balance	who	none	out	yes	none
+ar	أقدم بضاعة مكدسة جوا وعم تخرب شو هي	book	stock	which	first	none	no	none
+ar	لأي شركات عطينا تاريخ للدفع	book	promise	who	none	out	no	none
+ar	كم قسط باقي علينا على قرض المحل	book	instalment	count	none	out	no	none
+ar	قسط التكتك بتاع أنهي شهر ما دفعناه	book	instalment	which	none	out	yes	none
+ar	آخر شي طلع من المحل قبل شوي شو هو	book	sale	which	last	in	no	none
+ar	من الأغراض اللي وصينا عليها كم واحد لسا ما نزل	book	order	quantity	none	none	yes	none
+ar	أول مصروف انكتب الأسبوع اللي مضى شو كان	book	expense	which	first	out	no	last_week
+ar	أي زبون ربحنا منه أكتر السنة اللي فاتت	book	profit	who	most	none	no	last_year
+ar	حساب أبو ليلى ده مفتوح بقاله كام يوم	book	balance	date	none	in	no	none
+ar	قولي الربح زبون زبون للشهر اللي فات	book	profit	list	none	none	no	last_month
+ar	من أي ضيعة إجا أقل ناس هالشهر	book	customer	which	least	none	no	this_month
+ar	أي مورد ما وصله منا شي هالشهر	book	payment	who	none	out	yes	this_month
+ar	أقل مورد له فلوس عندنا مين	book	balance	who	least	out	no	none
+ar	على كم دفعة سددت لشركة الوادي هالسنة	book	payment	count	none	out	no	this_year
+ar	شو عنا بضاعة سعرها تحت العشرين	book	price	which	none	in	no	none
+ar	ليش ديما كل شوي تغير موعد الدفع	book	promise	reason	none	in	no	none
+ar	أول مرة فيصل دفعلنا كانت امتى	book	payment	date	first	in	no	none
+ar	لمين من الشباب أعطيت عيدية	book	staff	who	none	out	no	none
+ar	أي زباين ما عليهم شي	book	balance	who	none	in	yes	none
+ar	لليوم في زبون إله مصاري زيادة عندي؟ مين	book	balance	who	none	out	no	today
+ar	أي أيام الأسبوع الماضي كان الدرج شبه فاضي	book	cash	which	least	none	no	last_week
+ar	مين الموظف اللي معي من البداية	book	staff	who	first	none	no	none
+ar	ليه شادي ما جاش امبارح	book	staff	reason	none	none	yes	yesterday
+ar	مين أكتر واحد أخد إجازات الشهر اللي فات	book	staff	who	most	none	no	last_month
+ar	آخر مرة رجعنا بضاعة لشركة الواحة متى	book	return	date	last	none	no	none
+ar	أرخص شاي عندنا أنهو	book	price	which	least	in	no	none
+ar	سعر الإسمنت آخر مرة تغير إيمتى	book	price	date	last	in	no	none
+ar	هالة أول مرة شو اشترت من عنا	book	sale	which	first	in	no	none
+ar	ليش شركة الهدى رجعتلنا الشيك	book	cheque	reason	none	out	no	none
+ar	ليه الزباين بقت قليلة هالموسم	book	customer	reason	none	none	no	season
+ar	آخر واحد ضفته جديد اليوم مين	book	customer	who	last	none	no	today
+ar	لزقة الشاشة بتكلفنا خمسة ريال، مو؟	book	price	yesno	none	out	no	none
+ar	متى آخر مرة عديت الكاش	book	cash	date	last	none	no	none
+ar	بضاعة أي شركة أقل شي رجعت هالسنة	book	return	which	least	none	no	this_year
+ar	أقدم زبون عندنا مين	book	customer	who	first	none	no	none
+ar	ضفنا الأستاذ مروان امتى	book	customer	date	none	none	no	none
+ar	ليه لؤي دفع امبارح قسطين مرة وحدة	book	instalment	reason	none	in	no	yesterday
+ar	مين أول من دفع اليوم	book	payment	who	first	in	no	today
+ar	جيبلي كل اللي طمنونا بالكلام هالأسبوع إنهم هيدفعوا	book	promise	list	none	in	no	this_week
+ar	الكبريت خلص متى	book	stock	date	none	none	yes	none
+ar	متى أول مرة شغلنا ولد للتنظيف	book	staff	date	first	none	no	none
+ar	أي يوم ما حصلنا فيه ولا فلس	book	payment	which	none	in	yes	none
+ar	كم نوع أحمر شفايف عالكاونتر	book	stock	count	none	none	no	none
+ar	السطول اللي عنا شو مقاساتها	book	stock	which	none	none	no	none
+ar	كم دفع لي أبو سمير اليوم	book	payment	amount	none	in	no	today
+ar	كم دفعت لأبو سمير اليوم	book	payment	amount	none	out	no	today
+ar	مين حولنا فلوس امبارح	book	payment	who	none	in	no	yesterday
+ar	لمين حولنا فلوس امبارح	book	payment	who	none	out	no	yesterday
+ar	متى آخر مرة عادل عطانا مصاري	book	payment	date	last	in	no	none
+ar	متى آخر مرة عطينا عادل مصاري	book	payment	date	last	out	no	none
+ar	شركة النجمة دفعتلنا هالأسبوع؟	book	payment	yesno	none	in	no	this_week
+ar	دفعنا لشركة النجمة هالأسبوع؟	book	payment	yesno	none	out	no	this_week
+ar	كم دفعة جاتنا من ماجد هالشهر	book	payment	count	none	in	no	this_month
+ar	كم دفعة راحت لماجد هالشهر	book	payment	count	none	out	no	this_month
+ar	أكبر مبلغ قبضناه الشهر اللي فات	book	payment	amount	most	in	no	last_month
+ar	أكبر مبلغ صرفناه لمورد الشهر اللي فات	book	payment	amount	most	out	no	last_month
+ar	هات كل المقبوضات بتاعة النهارده	book	payment	list	none	in	no	today
+ar	هات كل المدفوعات بتاعة النهارده	book	payment	list	none	out	no	today
+ar	من مين وصلنا أكتر، من هاني ولا من شوقي	book	payment	compare	none	in	no	none
+ar	لمين دفعنا أكتر، هاني ولا شوقي	book	payment	compare	none	out	no	none
+ar	أول مبلغ استلمناه من محل الأمانة كم كان	book	payment	amount	first	in	no	none
+ar	أول مبلغ سلمناه لمحل الأمانة كم كان	book	payment	amount	first	out	no	none
+ar	مجموع التحصيل من يوم الأحد	book	payment	amount	none	in	no	other
+ar	مجموع اللي سددناه من يوم الأحد	book	payment	amount	none	out	no	other
+ar	أم علاء سددتنا بأي تاريخ	book	payment	date	none	in	no	none
+ar	أم علاء سددناها بأي تاريخ	book	payment	date	none	out	no	none
+ar	حوالة إبراهيم وصلتني ولا لأ	book	payment	yesno	none	in	no	none
+ar	حوالتي لإبراهيم وصلت ولا لأ	book	payment	yesno	none	out	no	none
+ar	اعرض التحويلات البنكية الواردة هالشهر	book	payment	list	none	in	no	this_month
+ar	اعرض التحويلات البنكية الصادرة هالشهر	book	payment	list	none	out	no	this_month
+ar	إجانا شي من مؤسسة الزيتون السنة الماضية؟	book	payment	yesno	none	in	no	last_year
+ar	راح شي منا لمؤسسة الزيتون السنة الماضية؟	book	payment	yesno	none	out	no	last_year
+ar	التحصيل هالأسبوع أحسن ولا اللي قبله	book	payment	compare	none	in	no	this_week
+ar	الدفع للموردين هالأسبوع أكتر ولا اللي قبله	book	payment	compare	none	out	no	this_week
+ar	كم إلنا عند الزباين كلهم	book	balance	amount	none	in	no	none
+ar	كم علينا للموردين كلهم	book	balance	amount	none	out	no	none
+ar	مين أكبر واحد مديون لنا	book	balance	who	most	in	no	none
+ar	مين أكبر واحد احنا مديونين له	book	balance	who	most	out	no	none
+ar	كم واحد عليه لنا فوق الألفين	book	balance	count	none	in	no	none
+ar	كم واحد له علينا فوق الألفين	book	balance	count	none	out	no	none
+ar	لي شي عند فارس؟	book	balance	yesno	none	in	no	none
+ar	فارس له شي عندي؟	book	balance	yesno	none	out	no	none
+ar	قايمة الناس اللي لازم يدفعولنا	book	balance	list	none	in	no	none
+ar	قايمة الناس اللي لازم ندفعلهم	book	balance	list	none	out	no	none
+ar	ورني الشيكات اللي استلمناها هالأسبوع	book	cheque	list	none	in	no	this_week
+ar	ورني الشيكات اللي كتبناها هالأسبوع	book	cheque	list	none	out	no	this_week
+ar	شيك مؤسسة القمة لنا متى ينصرف	book	cheque	date	none	in	no	none
+ar	شيكنا لمؤسسة القمة متى ينصرف	book	cheque	date	none	out	no	none
+ar	كم شيك عطانا أبو مهند	book	cheque	count	none	in	no	none
+ar	كم شيك عطينا أبو مهند	book	cheque	count	none	out	no	none
+ar	ارتد علينا شيك من زبون هالشهر؟	book	cheque	yesno	none	in	no	this_month
+ar	ارتد شيك من شيكاتنا هالشهر؟	book	cheque	yesno	none	out	no	this_month
+ar	القسط الشهري اللي بيدفعه لنا الحاج سالم كم	book	instalment	amount	none	in	no	none
+ar	القسط الشهري اللي بندفعه للحاج سالم كم	book	instalment	amount	none	out	no	none
+ar	مين عليه يدفعلنا قسط الأسبوع الجاي	book	instalment	who	none	in	no	other
+ar	لمين علينا ندفع قسط الأسبوع الجاي	book	instalment	who	none	out	no	other
+ar	كم قسط دفع لنا معاذ	book	instalment	count	none	in	no	none
+ar	كم قسط دفعنا لمعاذ	book	instalment	count	none	out	no	none
+ar	مين وعدنا يدفع يوم الخميس	book	promise	who	none	in	no	other
+ar	مين وعدناه ندفعله يوم الخميس	book	promise	who	none	out	no	other
+ar	رشيد ادانا ميعاد يوم كام	book	promise	date	none	in	no	none
+ar	ادينا رشيد ميعاد يوم كام	book	promise	date	none	out	no	none
+ar	في حد واعدنا يدفع اليوم؟	book	promise	yesno	none	in	no	today
+ar	في حد واعدينه ندفعله اليوم؟	book	promise	yesno	none	out	no	today
+ar	كرتونة البيض بنبيعها بكم	book	price	rate	none	in	no	none
+ar	كرتونة البيض بنشتريها بكم	book	price	rate	none	out	no	none
+ar	آخر سعر بعنا فيه البطانية	book	price	rate	last	in	no	none
+ar	آخر سعر أخدنا فيه البطانية	book	price	rate	last	out	no	none
+ar	سعر بيع فلتر الديزل زاد السنة دي؟	book	price	yesno	none	in	no	this_year
+ar	سعر شرا فلتر الديزل زاد السنة دي؟	book	price	yesno	none	out	no	this_year
+ar	أغلى صنف عندنا بالبيع أيه	book	price	which	most	in	no	none
+ar	أغلى صنف علينا بالشرا أيه	book	price	which	most	out	no	none
+ar	كم بعنا هالشهر	book	sale	amount	none	in	no	this_month
+ar	كم اشترينا هالشهر	book	purchase	amount	none	out	no	this_month
+ar	كم شوال طحين طلع امبارح	book	sale	quantity	none	in	no	yesterday
+ar	كم شوال طحين دخل امبارح	book	purchase	quantity	none	out	no	yesterday
+ar	فواتير البيع للأسبوع الماضي	book	sale	list	none	in	no	last_week
+ar	فواتير الشرا للأسبوع الماضي	book	purchase	list	none	out	no	last_week
+ar	سجل استلمت من سعيد ميتين	do	none	none	none	in	no	none
+ar	سجل سلمت سعيد ميتين	do	none	none	none	out	no	none
+ar	أم ريم أعطتني 150 قيدها	do	none	none	none	in	no	none
+ar	أعطيت أم ريم 150 قيدها	do	none	none	none	out	no	none
+ar	دخل شيك من نادر بخمس آلاف ضيفه	do	none	none	none	in	no	none
+ar	طلع شيك لنادر بخمس آلاف ضيفه	do	none	none	none	out	no	none
+ar	اكتب إن جلال رجعلي 300	do	none	none	none	in	no	none
+ar	اكتب إني رجعت لجلال 300	do	none	none	none	out	no	none
+ar	قسط مدحت 400 وصل، سجله	do	none	none	none	in	no	none
+ar	دفعنا لمدحت قسطه 400، سجله	do	none	none	none	out	no	none
+ar	زكريا حولنا 900 دونها	do	none	none	none	in	no	none
+ar	حولنا لزكريا 900 دونها	do	none	none	none	out	no	none
+ar	أبو ماهر دفع شي من حسابه الأسبوع اللي فات؟	book	payment	yesno	none	in	no	last_week
+ar	دفعنا شي من حساب أبو ماهر الأسبوع اللي فات؟	book	payment	yesno	none	out	no	last_week
+ar	كل المبالغ اللي جتنا من وكالة الصفا	book	payment	list	none	in	no	none
+ar	كل المبالغ اللي ودّيناها لوكالة الصفا	book	payment	list	none	out	no	none
+ar	الثمانية آلاف من سلمان وصلت أي يوم	book	payment	date	none	in	no	none
+ar	الثمانية آلاف لسلمان راحت أي يوم	book	payment	date	none	out	no	none
+ar	الزباين ادونا كاش قد ايه امبارح	book	payment	amount	none	in	no	yesterday
+ar	ادينا التجار كاش قد ايه امبارح	book	payment	amount	none	out	no	yesterday
+ar	مين آخر واحد دفعلنا	book	payment	who	last	in	no	none
+ar	مين آخر واحد دفعنا له	book	payment	who	last	out	no	none
+ar	كم مرة قاسم دفع هالسنة	book	payment	count	none	in	no	this_year
+ar	كم مرة دفعنا لقاسم هالسنة	book	payment	count	none	out	no	this_year
+ar	أي شهر حصلنا فيه أكتر شي	book	payment	which	most	in	no	none
+ar	أي شهر دفعنا فيه أكتر شي	book	payment	which	most	out	no	none
+ar	الملحمة وصلني مصاريها؟	book	payment	yesno	none	in	no	none
+ar	الملحمة وصلها مصاريي؟	book	payment	yesno	none	out	no	none
+ar	آخر دفعة من أبو يزن لنا قديه	book	payment	amount	last	in	no	none
+ar	آخر دفعة منا لأبو يزن قديه	book	payment	amount	last	out	no	none
+ar	مين دفع أكتر هالموسم، فراس ولا وسيم	book	payment	compare	none	in	no	season
+ar	مين قبض منا أكتر هالموسم، فراس ولا وسيم	book	payment	compare	none	out	no	season
+ar	من الصبح لهلق حدا بعتلنا مصاري؟	book	payment	yesno	none	in	no	today
+ar	من الصبح لهلق بعتنا لحدا مصاري؟	book	payment	yesno	none	out	no	today
+ar	أي قرية دفعت لنا أكثر السنة ذي	book	payment	which	most	in	no	this_year
+ar	أي شركة دفعنا لها أكثر السنة ذي	book	payment	which	most	out	no	this_year
+ar	حساب أم نواف، هي اللي مديونة؟	book	balance	yesno	none	in	no	none
+ar	حساب أم نواف، احنا اللي مديونين؟	book	balance	yesno	none	out	no	none
+ar	أقدم دين لنا لسه ما تسدد عند مين	book	balance	who	first	in	no	none
+ar	أقدم دين علينا لسه ما سددناه لمين	book	balance	who	first	out	no	none
+ar	مجموع شيكات الشهر الجاي اللي لنا	book	cheque	amount	none	in	no	other
+ar	مجموع شيكات الشهر الجاي اللي علينا	book	cheque	amount	none	out	no	other
+ar	شيك يوم خمسطعش اللي معنا من مين	book	cheque	who	none	in	no	other
+ar	شيك يوم خمسطعش اللي طلعناه مع مين	book	cheque	who	none	out	no	other
+ar	أبعد تاريخ زبون حدده للدفع	book	promise	date	last	in	no	none
+ar	أبعد تاريخ حددناه لمورد ندفعله	book	promise	date	last	out	no	none
+ar	طقم الكنب بنطلعه بكام	book	price	rate	none	in	no	none
+ar	طقم الكنب بيجيلنا بكام	book	price	rate	none	out	no	none
+ar	شو أخد منا جميل الأسبوع الماضي	book	sale	which	none	in	no	last_week
+ar	شو أخدنا من عند جميل الأسبوع الماضي	book	purchase	which	none	out	no	last_week
+ar	أخدت من الخياطة مية وخمسين دونها	do	none	none	none	in	no	none
+ar	عطيت الخياطة مية وخمسين دونها	do	none	none	none	out	no	none
+ar	دين حمزة لنا صار له قديش	book	balance	date	none	in	no	none
+ar	دين حمزة علينا صار له قديش	book	balance	date	none	out	no	none
+ar	جانا شيك اليوم؟	book	cheque	yesno	none	in	no	today
+ar	طلع منا شيك اليوم؟	book	cheque	yesno	none	out	no	today
+ar	أكبر شيك استلمناه السنة	book	cheque	amount	most	in	no	this_year
+ar	أكبر شيك كتبناه السنة	book	cheque	amount	most	out	no	this_year
+ar	كم قسط باقي لنا عند عصام	book	instalment	count	none	in	no	none
+ar	كم قسط باقي علينا لعصام	book	instalment	count	none	out	no	none
+ar	قسط هيثم لنا موعده متى	book	instalment	date	none	in	no	none
+ar	قسطنا لهيثم موعده متى	book	instalment	date	none	out	no	none
+ar	مين كلهم عطونا كلمة للأسبوع الجاي	book	promise	list	none	in	no	other
+ar	مين كلهم عطيناهم كلمة للأسبوع الجاي	book	promise	list	none	out	no	other
+ar	صلاح التزم يدفع كم	book	promise	amount	none	in	no	none
+ar	احنا التزمنا ندفع لصلاح كم	book	promise	amount	none	out	no	none
+ar	عرباية اليد سعر بيعها هلق	book	price	rate	none	in	no	none
+ar	عرباية اليد سعر شراها هلق	book	price	rate	none	out	no	none
+ar	بشو بعنا لمنير بشهر أيار	book	sale	which	none	in	no	other
+ar	شو اشترينا من منير بشهر أيار	book	purchase	which	none	out	no	other
+ar	آخر فاتورة عملناها لشركة الأفق	book	sale	amount	last	in	no	none
+ar	آخر فاتورة عملتها لنا شركة الأفق	book	purchase	amount	last	out	no	none
+ar	نهى دفعت ستين نقدي، رحلها	do	none	none	none	in	no	none
+ar	دفعت لنهى ستين نقدي، رحلها	do	none	none	none	out	no	none
+ar	مبيعات الكوتشيات كلها الموسم ده	book	sale	amount	none	in	no	season
+ar	مشتريات الكوتشيات كلها الموسم ده	book	purchase	amount	none	out	no	season
+ar	أنهي فواتير الزباين سددوها النهارده	book	sale	which	none	in	no	today
+ar	أنهي فواتير الزباين ما سددوهاش النهارده	book	sale	which	none	in	yes	today
+ar	مين دفع هالأسبوع	book	payment	who	none	in	no	this_week
+ar	مين ما دفع هالأسبوع	book	payment	who	none	in	yes	this_week
+ar	شو انباع اليوم	book	sale	which	none	in	no	today
+ar	شو ما انباع منه ولا حبة اليوم	book	sale	which	none	in	yes	today
+ar	أي زباين مروا علينا يشتروا هالشهر	book	sale	who	none	in	no	this_month
+ar	أي زباين ما مروا علينا ولا مرة هالشهر	book	sale	who	none	in	yes	this_month
+ar	كم مورد قبض منا هالشهر	book	payment	count	none	out	no	this_month
+ar	كم مورد ما قبض منا هالشهر	book	payment	count	none	out	yes	this_month
+ar	الشيكات اللي انصرفت وريني ياها	book	cheque	list	none	in	no	none
+ar	الشيكات اللي لسا ما انصرفت وريني ياها	book	cheque	list	none	in	yes	none
+ar	سلمى داومت أي أيام	book	staff	date	none	none	no	none
+ar	سلمى غابت أي أيام	book	staff	date	none	none	yes	none
+ar	طلبية شركة الأرز وصلت؟	book	order	yesno	none	none	no	none
+ar	أي طلبيات شركة الأرز لسه ما وصلت	book	order	which	none	none	yes	none
+ar	مين التزم بوعده امبارح	book	promise	who	none	in	no	yesterday
+ar	مين ما التزمش بوعده امبارح	book	promise	who	none	in	yes	yesterday
+ar	قسط مين وصل هالشهر	book	instalment	who	none	in	no	this_month
+ar	قسط مين ما وصلش هالشهر	book	instalment	who	none	in	yes	this_month
+ar	كم شغيل حضر اليوم	book	staff	count	none	none	no	today
+ar	كم شغيل غايب اليوم	book	staff	count	none	none	yes	today
+ar	مين رجع الصناديق الفاضية	book	return	who	none	none	no	none
+ar	مين لسا ما رجع الصناديق الفاضية	book	return	who	none	none	yes	none
+ar	أنس داوم امبارح؟	book	staff	yesno	none	none	no	yesterday
+ar	أنس كان غايب امبارح؟	book	staff	yesno	none	none	yes	yesterday
+ar	أي تارجت حققناه الموسم اللي فات	book	scheme	which	none	none	no	other
+ar	أي تارجت ما قدرنا نحققه الموسم اللي فات	book	scheme	which	none	none	yes	other
+ar	شو وصل من طلبيتنا من شركة الريان	book	order	which	none	none	no	none
+ar	شو لسا ناقص من طلبيتنا من شركة الريان	book	order	which	none	none	yes	none
+ar	كم عربون دفعه لنا الزبون مصطفى	book	payment	amount	none	in	no	none
+ar	كم عربون دفعناه للمورد مصطفى	book	payment	amount	none	out	no	none
+ar	إلنا دين عند محل الربيع من أي تاريخ	book	balance	date	none	in	no	none
+ar	علينا دين لمحل الربيع من أي تاريخ	book	balance	date	none	out	no	none
+ar	زبون حاسبني على خمسمية، سجلها	do	none	none	none	in	no	none
+ar	حاسبت المورد على خمسمية، سجلها	do	none	none	none	out	no	none
+ar	كمبيالات التقسيط اللي لنا هالشهر وريني إياها	book	instalment	list	none	in	no	this_month
+ar	كمبيالات التقسيط اللي علينا هالشهر وريني إياها	book	instalment	list	none	out	no	this_month
+ar	مين الزباين اللي جددوا اشتراكهم معنا وجابوا طلب	book	sale	who	none	in	no	none
+ar	مين الزباين اللي بطلوا يجيبوا طلب	book	sale	who	none	in	yes	none

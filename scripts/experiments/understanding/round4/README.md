@@ -21,3 +21,9 @@ Two equal trainings of 900 steps from round 4; the second with 40% talk built on
 - Without: singles 220/300 (three 264), turns 125/200, all 345. With: 222 (260), turns 137, all 359 (71.8%). Act right 168 -> 180. Gate was 160 turns.
 - Causes read from every mistake: 20 of 78 wrong singles are the 17 pages held back on purpose; 17 have the money side wrong; 196 of 539 kinds of question have under 5 sentences; payment in 1,150 rows, out 175; in a turn the model must rebuild the whole meaning though one part changed.
 - Next: teach all pages, fill the thin kinds and opposite sides, model names only what changed, bigger teacher, one training that stops itself at a quarter (singles under 80%, turns under 75%).
+
+## Three things tested apart, 2 Jan 2027
+- Earlier meaning added to the new turn's odds (keep.py): 137 -> 139 of 200, weight tuned on the other half. Dropped. The app remembering its own offer: 142.
+- e5-large with linear heads on 15,891 lessons, mixed with ours (mix.py): exam 4 book+do 136 -> 129..136 of 170, exam 3 337 -> 331..338 of 384. Dropped.
+- 5,369 sentences for thin kinds and opposite sides (gap/, written by Sonnet; probe of 360 written apart by Opus), 900 steps: probe 260 -> 285, side wrong 56 -> 42; bar was 289, so just missed. Nothing else fell (exam 4 singles 222 -> 224, turns 137 -> 134, exam 3 450 -> 447).
+- Straight answers on exam 3 at sure >= 0.8: 370 of 500, 7 wrong, 0 side wrong (model "real"; exam already seen, cut chosen afterwards).

@@ -1,0 +1,506 @@
+bn	এই মাসে সবচেয়ে মোটা অঙ্কের টাকা দেওয়ার কথা যেটা হইছে, সেটা কত	book	promise	amount	most	in	no	this_month
+bn	করিম ভাইয়ের চেক আর সেলিমের চেক, কোনটা আগে ব্যাংকে যাবে	book	cheque	compare	first	in	no	none
+bn	রতন আর মানিক দুইজনেই তারিখ দিছে, কারটা আগে পড়ে	book	promise	compare	first	in	no	none
+bn	যমুনা ট্রেডার্সরে যে দিন কইছিলাম সেইটা আমরা পিছাইলাম ক্যান	book	promise	reason	none	out	no	none
+bn	আমরা সবথেকে বড় টাকার কথা দিছি কোন মহাজনরে	book	promise	who	most	out	no	none
+bn	আমাদের লোনের শেষ কিস্তিটা কোন মাসে পড়ছে	book	instalment	which	last	out	no	none
+bn	এই সপ্তাহে আমাগো কোন কোন কিস্তি শোধ দিতে হবে	book	instalment	which	none	out	no	this_week
+bn	যাদের তারিখ দিছি তাদের মধ্যে সবার আগে কার পালা	book	promise	who	first	out	no	none
+bn	গত মাসে আমাদের চেক পদ্মা কোম্পানির নামে বেশি কাটছে নাকি মেঘনার নামে	book	cheque	compare	none	out	no	last_month
+bn	এ বছরের সবচেয়ে ভারী অর্ডারটা কত টাকার ছিল	book	order	amount	most	none	no	this_year
+bn	একদম শেষে যে নতুন কাস্টমার তুললাম সে কোন পাড়ার	book	customer	which	last	none	no	none
+bn	এই মাসে কোন ছেলেটা সবচাইতে বেশি কামাই দিল	book	staff	who	most	none	yes	this_month
+bn	গত সপ্তাহে কম কামাই কার, সুমন না রাজু	book	staff	compare	least	none	yes	last_week
+bn	সয়াবিন তেল শেষবার কবে ফুরাইছিল	book	stock	date	last	none	yes	none
+bn	আজ যা আদায় হইল তার মধ্যে সবচেয়ে ছোট টাকাটা কত	book	payment	amount	least	in	no	today
+bn	গত মাসে কোনো একটা মালে সবচেয়ে কম লাভ কত হইছিল	book	profit	amount	least	none	no	last_month
+bn	আমরা যে কিস্তিগুলা দেই তার মধ্যে ছোটটা কোনটা	book	instalment	which	least	out	no	none
+bn	এই সপ্তাহে যারা দিবে বলছে, সবচেয়ে কম অঙ্কটা কত	book	promise	amount	least	in	no	this_week
+bn	কালকে কে কে আসে নাই নামগুলা বলেন	book	staff	list	none	none	yes	yesterday
+bn	শাপলা ফ্লাওয়ার মিলের টাকা কবে থেইকা আমরা আটকায়া রাখছি	book	balance	date	none	out	no	none
+bn	এই মাসে কোন কোম্পানিরে একটা টাকাও দেই নাই	book	payment	which	none	out	yes	this_month
+bn	গত মাসের সবচেয়ে ছোট অর্ডার কত টাকার গেছিল	book	order	amount	least	none	no	last_month
+bn	আজকে শেষ যে খরচটা উঠাইলাম ওইটা কিসের	book	expense	which	last	out	no	today
+bn	হাজী সাহেবের এখন কত নম্বর কিস্তি চলতেছে, কোনটা	book	instalment	which	none	in	no	none
+bn	যেসব কাস্টমারের মোবাইল নম্বর তোলা নাই ওদের দেখান	book	customer	list	none	none	yes	none
+bn	এই মাসে কয়টা পার্টি এখনও টাকা পায় নাই আমাদের থেকে	book	payment	count	none	out	yes	this_month
+bn	ফ্রিজওয়ালারে প্রথম কিস্তি দিছিলাম কোন তারিখে	book	instalment	date	first	out	no	none
+bn	এই বছরে আমরা সবচেয়ে কম টাকার চেক কত দিছি	book	cheque	amount	least	out	no	this_year
+bn	সবশেষ যে লাভটা ধরা হইছে সেটা কত ছিল	book	profit	amount	last	none	no	none
+bn	কিনতে সবচেয়ে সস্তা পড়ে কোন কোম্পানির ডাল	book	price	which	least	out	no	none
+bn	এই সপ্তাহে একদম শেষে কোন মালটা খতম হইল	book	stock	which	last	none	yes	this_week
+bn	যেগুলা একেবারে নাই হয়ে গেছে সব লিস্টি দেন	book	stock	list	none	none	yes	none
+bn	বাবুল দর্জির ঠিকানা খাতায় লেখা নাই কিয়ের লাইগা	book	customer	reason	none	none	yes	none
+bn	মিঠুরে জীবনের প্রথম অগ্রিম দিছিলাম কবে	book	staff	date	first	out	no	none
+bn	হাবিব শেষ কোন দিন দোকানে আসে নাই	book	staff	date	last	none	yes	none
+bn	কোনো মহাজনরে আমরা সর্বোচ্চ কত টাকা দিমু বলছি	book	promise	amount	most	out	no	none
+bn	ভ্যানের শেষ কিস্তিতে কত দিলাম	book	instalment	amount	last	out	no	none
+bn	মাস্টার সাহেবের শেষ চেকটা কোন তারিখে পাইছিলাম	book	cheque	date	last	in	no	none
+bn	গত মাসে ব্যাংকের কিস্তিটা আমাদের দেওয়া হয় নাই কেন	book	instalment	reason	none	out	yes	last_month
+bn	সবচেয়ে বেশি দেনা আমাদের কোন কোম্পানির কাছে	book	balance	which	most	out	no	none
+bn	প্রাণ কোম্পানির সবচেয়ে পুরান কোন বিলটা আমরা এখনও শোধ করি নাই	book	balance	which	first	out	yes	none
+bn	কাশেম মিস্ত্রির সবার আগের কোন বিলের টাকা সে দেয় নাই	book	balance	which	first	in	yes	none
+bn	আজকের সবচেয়ে ছোট বেচাটা কত টাকার	book	sale	amount	least	in	no	today
+bn	শেষবার আকিজ থেকে এত চড়া দামে মাল তুললাম ক্যান	book	purchase	reason	last	out	no	none
+bn	কয়টা জিনিস আছে যেগুলা প্রায় শেষের পথে	book	stock	count	least	none	no	none
+bn	গতবার গাড়ি ভাড়ায় এত বেশি গেল কিসের জন্য	book	expense	reason	last	out	no	none
+bn	চালের বস্তা আমরা একবারে সবচেয়ে কম কয়টা আনাইছি	book	purchase	quantity	least	out	no	none
+bn	কোন সাপ্লায়ারের মাল সবচেয়ে বেশি ডেট ফেল হয়	book	expiry	who	most	none	no	none
+bn	এই মাসের কয়টা অর্ডার অহনও দোকানে পৌঁছায় নাই	book	order	count	none	none	yes	this_month
+bn	এই সিজনে সবচেয়ে ভালো গিফট দিতেছে কোন কোম্পানি	book	scheme	who	most	none	no	season
+bn	সবচেয়ে কম টাকার চেকটা কার নামে কাটছি	book	cheque	who	least	out	no	none
+bn	শেষে যে চেকটা হাতে পাইলাম ওইটা কত টাকার	book	cheque	amount	last	in	no	none
+bn	নতুন বিস্কুটের বেচার দাম এখনো বসাই নাই কেন	book	price	reason	none	in	yes	none
+bn	ফ্রেশ কোম্পানির গাড়ি তো আসলো না, কোন দিন আসার কথা ছিল	book	order	date	none	none	yes	none
+bn	এই মাসে দোকান ভাড়া দিতে ভুলে গেছি নাকি	book	expense	yesno	none	out	yes	this_month
+bn	কাল রাতে ক্যাশ বন্ধ করা বাদ পড়ছিল কি	book	cash	yesno	none	none	yes	yesterday
+bn	কোন খদ্দের থেইকা আমার লাভ সবচেয়ে কম থাকে	book	profit	who	least	none	no	none
+bn	যারা কথা দিয়া টাকা দেয় নাই তাদের সবার নাম বাইর করেন	book	promise	list	none	in	yes	none
+bn	ওয়াদা খেলাপ করা লোক সবচেয়ে বেশি কোন গ্রামের	book	promise	which	most	in	yes	none
+bn	দুধের প্যাকেট প্রথম কবে ডেট পার হইছিল	book	expiry	date	first	none	no	none
+bn	সবার শেষে অর্ডারটা কারে দিলাম	book	order	who	last	none	no	none
+bn	কিস্তি ফাঁকি দেওয়ায় এক নম্বর কোন কাস্টমার	book	instalment	who	most	in	yes	none
+bn	কোন কোন গ্রাম থেকে আমাদের একজন খরিদ্দারও নাই	book	customer	which	none	none	yes	none
+bn	গত মাসে কোন বারে সবচেয়ে বেশি লোক আসে নাই	book	staff	which	most	none	no	last_month
+bn	কোন কোন কাস্টমার থেকে আমার এক পয়সাও থাকে না	book	profit	who	none	none	yes	none
+bn	পাওনা আর দেনা দুইটাই একলগে শোনান	book	balance	list	none	none	no	none
+bn	এই বছরে সবচেয়ে বেশি টাকা গেল কোন কোম্পানির ঘরে	book	payment	which	most	out	no	this_year
+bn	কোন কোন পার্টিরে টাকা দেওয়ার তারিখ দিয়া রাখছি	book	promise	which	none	out	no	none
+bn	এই মাসে একদিনে সবচেয়ে বেশি বেচা কত হইছে	book	sale	amount	most	in	no	this_month
+bn	আজকের বউনি কত টাকার হইল	book	sale	amount	first	in	no	today
+bn	যেই মালগুলা ফুরায়া আসতেছে সেগুলার ফর্দ পড়েন	book	stock	list	least	none	no	none
+bn	এক বস্তা পুরা নিলে আমি কত টাকা কম রাখি	book	price	amount	none	in	no	none
+bn	আলুর বিক্রির দর শেষবার কে বদলাইছে	book	price	who	last	in	no	none
+bn	নতুন কাস্টমারের খাতা শেষ কবে খোলা হইছে	book	customer	date	last	none	no	none
+bn	এই মাসে চরপাড়া থেকে আদায় এত কম ক্যান	book	payment	reason	least	in	no	this_month
+bn	লেবাররে রোজ কত রেটে মজুরি দেই	book	staff	rate	none	out	no	none
+bn	এই মাসে জাহিদ কোন কোন তারিখে আসে নাই	book	staff	date	none	none	yes	this_month
+bn	কাস্টমারদের থেকে একদম শেষে পাওয়া চেকগুলা দেখান	book	cheque	list	last	in	no	none
+bn	রহিমা খালা এই মাসের কিস্তি এখনো দেয় নাই, তাই না	book	instalment	yesno	none	in	yes	this_month
+bn	এই হপ্তায় কোনো চেক ভাঙানোর নাই, ঠিক তো	book	cheque	yesno	none	in	yes	this_week
+bn	এই মাসে কোন কর্মচারী কত অ্যাডভান্স নিছে সব বলেন	book	staff	list	none	out	no	this_month
+bn	সবশেষে বাকি লেখাইল কে	book	balance	who	last	in	no	none
+bn	এই সপ্তাহে ক্যাশ থেকে সবচেয়ে বেশি কারে দিলাম	book	payment	who	most	out	no	this_week
+bn	নাসির তার সবচেয়ে ছোট জমাটা কবে দিছিল	book	payment	date	least	in	no	none
+bn	গতকাল গ্যাসওয়ালারে কিছুই দেই নাই, ঠিক মনে আছে তো	book	payment	yesno	none	out	yes	yesterday
+bn	সামনের মাসের মধ্যে কোনো ওষুধের ডেট যাইতেছে না তো	book	expiry	yesno	none	none	yes	other
+bn	নদীর ওইপারে আমাদের একটা কাস্টমারও নাই নাকি	book	customer	yesno	none	none	yes	none
+bn	মসুর ডাল সবচেয়ে কম দরে কার কাছে পাইছিলাম	book	price	who	least	out	no	none
+bn	আমাদের দেওয়া চেকগুলার মধ্যে কোনটা আগে ব্যাংক থেকে কাটবে	book	cheque	which	first	out	no	none
+bn	আমাদের কিস্তিতে জরিমানা ধরল কোন কারণে	book	instalment	reason	none	out	no	none
+bn	সবচেয়ে পুরান কোন অর্ডারটা এখনও আসে নাই	book	order	which	first	none	yes	none
+bn	খাতা চালু করার পয়লা দিন বাক্সে কত টাকা ছিল	book	cash	amount	first	none	no	none
+bn	শেষবার উপহার দিছিল কোন কোম্পানি	book	scheme	who	last	none	no	none
+bn	বিসমিল্লাহ স্টোরের মহাজনরে তারিখ দিয়াও টাকা দিলাম না কেন	book	promise	reason	none	out	yes	none
+bn	কালকে কোনো মাল ফেরত আসে নাই তো	book	return	yesno	none	none	yes	yesterday
+bn	সবচেয়ে অল্প টাকা দিবে বলছে কোন লোকটা	book	promise	who	least	in	no	none
+bn	চেক বইয়ের শেষ পাতাটা কার নামে গেল	book	cheque	who	last	out	no	none
+bn	আমরা কয়জনরে টাকা দেওয়ার ওয়াদা করছি	book	promise	count	none	out	no	none
+bn	গত মাসের সবচেয়ে ছোট অর্ডার কোন মালের ছিল	book	order	which	least	none	no	last_month
+bn	দোকানে প্রথম লস খাইছিলাম কবে	book	profit	date	first	none	no	none
+bn	গুদামে সবার শেষে কোন মালটা ঢুকাইছি	book	stock	which	last	none	no	none
+bn	আগেরবার কোন কোম্পানির টাকা মিটাইছিলাম	book	payment	who	last	out	no	none
+bn	আজ সকালে মালের টাকা সবার আগে কারে দিলাম	book	payment	who	first	out	no	today
+bn	শেষবার আমরা কাউরে টাকা দেওয়ার কোন দিন বলছি	book	promise	date	last	out	no	none
+bn	স্কয়ারের লোকরে আগের যে চেক দিলাম সেটা কত টাকার	book	cheque	amount	last	out	no	none
+bn	শেষবার টাকা গুনে বাক্সে কত পাইছিলাম	book	cash	amount	last	none	no	none
+bn	এই সপ্তাহে কয়দিন গেল যেদিন কিছুই লাভ হয় নাই	book	profit	count	none	none	yes	this_week
+bn	এই মৌসুমে কয়জন এক টাকাও জমা দেয় নাই	book	payment	count	none	in	yes	season
+bn	মাল গুনতি শেষ কবে করছিলাম	book	stock	date	last	none	no	none
+bn	কতদিন ধইরা ক্যাশ মিলানো হয় না	book	cash	date	last	none	yes	none
+bn	নতুন বাজারের লোকদের মধ্যে কে সবচেয়ে কম মাল ফেরত দিছে	book	return	who	least	none	no	none
+bn	সরকার ডিস্ট্রিবিউটর থেকে শেষ চালানে কী কী আসছিল	book	purchase	which	last	out	no	none
+bn	টার্গেটের পয়লা পুরস্কার পাইছিলাম কোন তারিখে	book	scheme	date	first	none	no	none
+bn	এ বছর আমাদের কাটা সবচেয়ে বড় চেক কত টাকার	book	cheque	amount	most	out	no	this_year
+bn	এই মাসে কামাই সবচেয়ে কম দিছে কে	book	staff	who	least	none	yes	this_month
+bn	কোন লটের মেয়াদ শেষ হইতে সবচেয়ে কম দিন বাকি	book	expiry	which	least	none	no	none
+bn	কয়টা কোম্পানি আমাদের কাছে টাকা পায়	book	balance	count	none	out	no	none
+bn	আমাদের এখানে লুঙ্গি কমপক্ষে কত টাকায় বেচি	book	price	rate	least	in	no	none
+bn	সামনে আমাদের কোন চেকটা পড়বে যার টাকা জোগাড় রাখা লাগে	book	cheque	which	none	out	no	none
+bn	যাদের যাদের টাকা দিতে হবে পুরা ফর্দ খুলেন	book	balance	list	none	out	no	none
+bn	সবচেয়ে পুরান দেনা আমাদের কোন সাপ্লায়ারের কাছে	book	balance	who	first	out	no	none
+bn	কোন কাস্টমারের জন্য সবচেয়ে কম দর রাখছি	book	price	who	least	in	no	none
+bn	প্রথমবার দিন শেষে টাকা গুনছিলাম কবে	book	cash	date	first	none	no	none
+bn	এ বছর প্রথম চেকটা কোন খদ্দের দিল	book	cheque	who	first	in	no	this_year
+bn	ডাক্তার বাবু কবে থেইকা দোকানে কিছু নিতে আসে না	book	sale	date	last	in	yes	none
+bn	এমন কেউ কি আছে যার কাছে আমাদের কিছুই পাওনা নাই	book	balance	yesno	none	in	yes	none
+bn	কার কার জন্য আমি আলাদা দাম ঠিক করা রাখছি	book	price	who	none	in	no	none
+bn	লিটন এই সপ্তাহে একবারও মুখ দেখায় নাই, ঠিক কি	book	staff	yesno	none	none	yes	this_week
+bn	গত মাসে কোম্পানিতে ফেরত পাঠানো কার্টনের কয়টা বদলে আসে নাই	book	return	quantity	none	none	yes	last_month
+bn	ইস্পাহানিরে দেওয়া আমাদের চেকটা এখনও ভাঙায় নাই ক্যান	book	cheque	reason	none	out	yes	none
+bn	গত মাসে আসছিল কিন্তু এই মাসে আর আসে নাই এমন খদ্দের কয়জন	book	sale	count	none	in	yes	this_month
+bn	পাউরুটি ডেট থাকতে থাকতে বেচা গেল না কেন	book	expiry	reason	none	none	yes	none
+bn	কোন পাড়ায় বাকি সবচেয়ে কম পড়ে আছে	book	balance	which	least	in	no	none
+bn	জরিনা বু পয়লাবার কত টাকা জমা দিছিল	book	payment	amount	first	in	no	none
+bn	সিমেন্ট শেষবার কয় বস্তা আনাইছিলাম	book	purchase	quantity	last	out	no	none
+bn	ঝাড়ু দেওয়ার পোলাটা শেষ কবে আসছিল	book	staff	date	last	none	no	none
+bn	মানুষ কিস্তিতে সবচেয়ে বেশি কী জিনিস নেয়	book	instalment	which	most	in	no	none
+bn	মতিন চাচা শেষ কিস্তিতে কত দিল	book	instalment	amount	last	in	no	none
+bn	স্কিমের শেষ যে পুরস্কার আসছে ওটার দাম কত	book	scheme	amount	last	none	no	none
+bn	সিটি গ্রুপ থেকে মাল নেওয়া বন্ধ করছিলাম কিসের জন্য	book	purchase	reason	none	out	yes	none
+bn	এই মাসে কারেন্ট বিল দেওয়া হইল না কেন	book	expense	reason	none	out	yes	this_month
+bn	মোটরসাইকেলের শেষ কিস্তি কবে জমা দিছি	book	instalment	date	last	out	no	none
+bn	সবচেয়ে লম্বা সময় নিয়া টাকার তারিখ দিছে কে	book	promise	who	last	in	no	none
+bn	শিউলি আপা মেশিন নেওয়ার সময় পয়লা কিস্তিতে কত দিছিল	book	instalment	amount	first	in	no	none
+bn	হাতের চেকগুলার মধ্যে সবচেয়ে পরের তারিখেরটা কার	book	cheque	who	last	in	no	none
+bn	সাবানের সবচেয়ে ছোট অর্ডারটা কারে দিছিলাম	book	order	who	least	none	no	none
+bn	গত স্কিমের টাকা ফেরত কবে আসছিল	book	scheme	date	last	none	no	none
+bn	কোন পার্টির সাথে আমাদের দেওয়া কথা রাখতে পারি নাই	book	promise	which	none	out	yes	none
+bn	এই মাসে চিনি বারবার শেষ হয়ে যায় ক্যান	book	stock	reason	none	none	yes	this_month
+bn	দুধওয়ালারে ক্যাশ থেকে দিছিলাম না বিকাশে	book	payment	which	none	out	no	none
+bn	কোন দিন সবচেয়ে বেশি লাভ হইছিল	book	profit	date	most	none	no	none
+bn	আটা শুরুর দিকে কত দরে কিনছিলাম	book	price	rate	first	out	no	none
+bn	গত সপ্তাহে কোম্পানিগুলারে যত টাকা গেছে সব দেখান	book	payment	list	none	out	no	last_week
+bn	আজ সকালে ক্যাশ কয়টায় খুলছিলাম	book	cash	date	none	none	no	today
+bn	আমেনা খালা আমাদের খাতায় কোন সন থেকে আছে	book	customer	date	first	none	no	none
+bn	চা নাস্তায় শেষবার কত গেল	book	expense	amount	last	out	no	none
+bn	এই সপ্তাহে মুরগির ফিডওয়ালারে টাকা পাঠাই নাই কেন	book	payment	reason	none	out	yes	this_week
+bn	কাস্টমারের দেওয়া কয়টা চেক এখনও ভাঙানো বাকি	book	cheque	count	none	in	yes	none
+bn	এই মাসে পাওয়া সবচেয়ে ছোট চেকটা কত টাকার	book	cheque	amount	least	in	no	this_month
+bn	ভালো লাভের মুখ প্রথম দেখছিলাম কোন মাসে	book	profit	which	first	none	no	none
+bn	শাড়ি সবার আগে কোন মহাজনের ঘর থেকে আনছিলাম	book	purchase	which	first	out	no	none
+bn	গতকাল রাতে বাক্সের টাকা শেষে কে গুনল	book	cash	who	last	none	no	yesterday
+bn	রাস্তায় আটকা যত অর্ডার আছে একবার দেখান	book	order	list	none	none	yes	none
+bn	দোকান রং করানোর খরচ পয়লা কবে হইছিল	book	expense	date	first	out	no	none
+bn	এই সিজনে কোনো কোম্পানি টার্গেট দেয় নাই নাকি	book	scheme	yesno	none	none	yes	season
+bn	আজ সবার শেষে কোন জিনিসটা ফেরত আসলো	book	return	which	last	none	no	today
+bn	আলমগীর শেষবার টাকা নগদে দিছিল না ব্যাংকে	book	payment	which	last	in	no	none
+bn	ঘরে যে চাল আছে তা কোন তারিখ পর্যন্ত চলবে	book	stock	date	none	none	no	none
+bn	রাঁধুনির একটা প্যাকেটও আর নাই নাকি	book	stock	yesno	none	none	yes	none
+bn	ফ্যান প্রথম কবে ফেরত আসছিল	book	return	date	first	none	no	none
+bn	ঠিকাদাররে পয়লা টাকা দিছিলাম কোন দিন	book	payment	date	first	out	no	none
+bn	সোহেল তার শেষ কিস্তি কবে দিল	book	instalment	date	last	in	no	none
+bn	গত সপ্তাহে বলা তেলের ড্রাম এখনো নামলো না ক্যান	book	order	reason	none	none	yes	last_week
+bn	ইদ্রিস ফলওয়ালার সাথে হিসাবটা কী, পাবো না দিবো, কত	book	balance	amount	none	none	no	none
+bn	গতকাল কারে কারে টাকা দিলাম	book	payment	who	none	out	no	yesterday
+bn	আমাদের দেওয়া চেক এখন কার কার হাতে আছে	book	cheque	who	none	out	no	none
+bn	ফারুক হঠাৎ কিস্তি দেওয়া থামাইল কেন	book	instalment	reason	none	in	yes	none
+bn	এই মাসে সবচেয়ে মোটা চেকটা কার নামে লিখছি	book	cheque	who	most	out	no	this_month
+bn	কাস্টমারের কোন চেক সবার আগে ব্যাংকে দিতে হবে, কবে	book	cheque	date	first	in	no	none
+bn	এই মাসে বেশি কামাই করছে কে, তুহিন না রুবেল	book	staff	compare	none	none	yes	this_month
+bn	দোকানে সবার পরে কে কাজে ঢুকছে	book	staff	who	last	none	no	none
+bn	এই সপ্তাহে কোন দিন আদায় সবচেয়ে কম হইছে	book	payment	which	least	in	no	this_week
+bn	আমরা যে ভ্যানের আর ফ্রিজের কিস্তি দেই, কোনটা বড়	book	instalment	compare	none	out	no	none
+bn	টুথপেস্ট শেষ অর্ডারে কয় ডজন বলছিলাম	book	order	quantity	last	none	no	none
+bn	গফুর ভাই টাকা দিতে গড়িমসি করে কেন	book	payment	reason	none	in	yes	none
+bn	ইউনিলিভারের শেষ বিলটা কত টাকার ছিল	book	purchase	amount	last	out	no	none
+bn	এই মাসে কোন কাস্টমারের শেষ কিস্তি আসার কথা	book	instalment	who	last	in	no	this_month
+bn	কোন কোম্পানিরে কথা দিয়া আমরা রাখি নাই	book	promise	who	none	out	yes	none
+bn	বেঙ্গলের স্কিমের গিফট কোন কোন দোকানদার পাইছে	book	scheme	who	none	none	no	none
+bn	তানভীর এজেন্সিরে দেওয়া চেকের নম্বর আর টাকা দেখান	book	cheque	list	none	out	no	none
+bn	কাল কোকের গাড়ি মাল না দিয়াই গেল, তাই না	book	purchase	yesno	none	out	yes	yesterday
+bn	গুঁড়া দুধ এইবার আমাদের এত দাম পড়ল ক্যান	book	price	reason	none	out	no	none
+bn	লবণের মাল শেষবার কার থেকে আনছি	book	purchase	who	last	out	no	none
+bn	এই মাসে কুলি খরচের টাকাটা কে পাইল	book	expense	who	none	out	no	this_month
+bn	যে চেকগুলা এখনো ক্লিয়ার হয় নাই সব দেখান	book	cheque	list	none	in	yes	none
+bn	কালকে ওষুধ কোম্পানিরে অর্ডার দিতে ভুলছি নাকি	book	order	yesno	none	none	yes	yesterday
+bn	মোল্লা ব্রাদার্সের টাকা আমাদের কাছে কবে থেকে আটকা	book	balance	date	first	out	no	none
+bn	দোকান চালুর সময় সবার আগে মাল দিছিল কে	book	purchase	who	first	out	no	none
+bn	দই শেষবার কবে নষ্ট হয়ে ফালাইতে হইল	book	expiry	date	last	none	no	none
+bn	আগেরবার লাভ উঠছিল কোন দিন	book	profit	date	last	none	no	none
+bn	কিস্তি দেওয়ার পালা সবার আগে কোন খদ্দেরের	book	instalment	who	first	in	no	none
+bn	শেষ ফেরতের রসিদটা কার নামে	book	return	who	last	none	no	none
+bn	কয়জন কাস্টমারের বাড়ির ঠিকানা খালি রয়ে গেছে	book	customer	count	none	none	yes	none
+bn	এই মাসে সবচেয়ে কম টাকার চেক কে ধরাইল	book	cheque	who	least	in	no	this_month
+bn	দোকানের মালিকরে প্রথম চেক দিছিলাম কবে	book	cheque	date	first	out	no	none
+bn	হালিম প্রথমবার টাকা দেওয়ার কোন দিন বলছিল	book	promise	date	first	in	no	none
+bn	নূরু মিয়া শেষবার কোন তারিখের কথা কইয়া গেল	book	promise	date	last	in	no	none
+bn	পারভীন আপা সবার আগে কী ফেরত দিছিল	book	return	which	first	none	no	none
+bn	শেষ যে অর্ডার দিলাম তাতে কী কী ছিল	book	order	which	last	none	no	none
+bn	নেসলেরে পয়লা অর্ডার দিছিলাম কোন তারিখে	book	order	date	first	none	no	none
+bn	গতবারের স্কিমটা কোন মালের উপর ছিল	book	scheme	which	last	none	no	none
+bn	এই মাসে মহাজনদের গতমাসের চেয়ে বেশি দিছি না কম	book	payment	compare	none	out	no	this_month
+bn	আজকে সবশেষে টাকা জমা দিল কে	book	payment	who	last	in	no	today
+bn	ব্যাংক লোনের কিস্তি মাসের কত তারিখে দিতে হয়	book	instalment	date	none	out	no	none
+bn	এই সপ্তাহে কোন কর্মচারী সবচেয়ে কম দিন আসছে	book	staff	who	least	none	no	this_week
+bn	এই মাসে কোন সেলসম্যানরে এখনও অর্ডার দেই নাই	book	order	who	none	none	yes	this_month
+bn	সবচেয়ে বেশি দিন মেয়াদ আছে কোন জুসের	book	expiry	which	most	none	no	none
+bn	আজ বাক্সে কোন কোন খাতে টাকা ঢুকল আর বাইর হইল	book	cash	which	none	none	no	today
+bn	গমের ভুসির শেষ বস্তাটা কে নিয়া গেল	book	sale	who	last	in	no	none
+bn	সিরাপের দুই লটের কোনটার ডেট আগে শেষ হবে	book	expiry	compare	first	none	no	none
+bn	এই বছরে কয় মাস লস গেছে	book	profit	count	none	none	no	this_year
+bn	কোম্পানিরে শেষবার ব্যাংক থেকে কত পাঠাইলাম	book	payment	amount	last	out	no	none
+bn	কাল সন্ধ্যায় ক্যাশে টাকা কম পড়ল ক্যান	book	cash	reason	none	none	yes	yesterday
+bn	এই মাসে কয়দিন হিসাব না মিলাইয়াই দোকান বন্ধ করছি	book	cash	count	none	none	yes	this_month
+bn	সাহা বাবুরে কত টাকা দিব বইলা রাখছি	book	promise	amount	none	out	no	none
+bn	সবার আগে ইস্ত্রি ফেরত দিছিল কে	book	return	who	first	none	no	none
+bn	আরএফএলরে শেষ কবে অর্ডার লেখাইছি	book	order	date	last	none	no	none
+bn	টার্গেট পূরণ কইরাও পুরস্কার পাইলাম না কেন	book	scheme	reason	none	none	no	none
+bn	নাজমা আপা সেলাই মেশিনের প্রথম কিস্তি কবে দিছিল	book	instalment	date	first	in	no	none
+bn	আনোয়ারের কোন কোন কিস্তি মাঝখানে বাদ রইছে	book	instalment	which	none	in	yes	none
+bn	দুধের ডেইরি বেশি পায় নাকি আটার মিল	book	balance	compare	none	out	no	none
+bn	সত্যি কইরা কন, পাওনা বেশি না দেনা বেশি	book	balance	compare	none	none	no	none
+bn	আমাদের কাস্টমার সবচেয়ে বেশি আসে কোন গ্রাম থেকে	book	customer	which	most	none	no	none
+bn	মজিদের বাকির অঙ্ক কমতেছে না কেন	book	balance	reason	none	in	yes	none
+bn	এ বছর ড্রাইভার কয়বার আগাম টাকা নিছে	book	staff	count	none	out	no	this_year
+bn	হক ট্রেডার্সের হিসাব আমাদের খাতার লগে মিলে না কেন	book	balance	reason	none	out	no	none
+bn	আমরা বেশিরভাগ অর্ডার কোন ডিলাররে দেই	book	order	which	most	none	no	none
+bn	চেয়ারম্যান সাহেবের শেষ বিল কত টাকার হইছিল	book	sale	amount	last	in	no	none
+bn	ট্রান্সপোর্টওয়ালারে টাকা পৌঁছাইছিলাম কোন তারিখে	book	payment	date	none	out	no	none
+bn	কোন কোম্পানির স্কিম সবার আগে জিতছিলাম	book	scheme	which	first	none	no	none
+bn	বাকি স্কিমগুলার মধ্যে কোন কোম্পানিরটা সবচেয়ে সহজে পুরা হবে	book	scheme	which	least	none	no	none
+bn	আজ যারা টাকা দিবে বলছে, সবার আগে কার পালা	book	promise	who	first	in	no	today
+bn	কার কিস্তি আর সবচেয়ে কম বাকি আছে	book	instalment	who	least	in	no	none
+bn	বাদশা কাল আসবে বইলা টাকা নিয়া আসলো না কেন	book	promise	reason	none	in	yes	yesterday
+bn	সবচেয়ে বড় অর্ডারটা কোন পার্টির কাছে গেছে	book	order	who	most	none	no	none
+bn	ইলেকট্রিক মিস্ত্রিরে এত বেশি টাকা দিয়া দিলাম কেন	book	payment	reason	none	out	no	none
+bn	কয়টা খাতা একদম পরিষ্কার, কিছুই বাকি নাই	book	balance	count	none	in	yes	none
+bn	ডিম পয়লাবার কত দরে বেচছিলাম	book	price	rate	first	in	no	none
+bn	কর্মচারীগো বেতন আমি মাসের কয় তারিখে দেই	book	staff	date	none	out	no	none
+bn	জসিম ছুটি নিছে কী কারণে	book	staff	reason	none	none	no	none
+bn	যাদের ফেরত মালের টাকা এখনো দেই নাই তারা কারা	book	return	who	none	none	yes	none
+bn	মিনু ভাবি এই মাসে কিচ্ছু নেয় নাই, ঠিক না	book	sale	yesno	none	in	yes	this_month
+bn	শফিক টাকা হাতে দিছিল না বিকাশে পাঠাইছিল	book	payment	which	none	in	no	none
+bn	কয়টা আইটেম আছে যার একটা পিসও নাই	book	stock	count	none	none	yes	none
+bn	এ বছর কোন কোন মাসে লোকসান হইছে	book	profit	which	none	none	no	this_year
+bn	কাল বেচাকেনা ভালো ছিল তবু লাভ হইল না ক্যান	book	profit	reason	none	none	yes	yesterday
+bn	সবচেয়ে কম বেতন কোন ছেলেটার	book	staff	who	least	out	no	none
+bn	খোলা অর্ডারগুলার মধ্যে সবার আগে কোনটা দিছিলাম	book	order	which	first	none	no	none
+bn	এই সিজনে সবচেয়ে লাভের স্কিম কোন কোম্পানির	book	scheme	which	most	none	no	season
+bn	এই মাসে ফ্রিজের কিস্তি আমরা দিয়া দিছি তো	book	instalment	yesno	none	out	no	this_month
+bn	এ বছর কাস্টমারদের কয়টা কিস্তি মিস গেছে	book	instalment	count	none	in	yes	this_year
+bn	শাহীনের বেতন বাড়াইছিলাম কবে	book	staff	date	none	none	no	none
+bn	গ্যাস বিল শেষ কবে দিছি	book	payment	date	last	out	no	none
+bn	কোন কোন চেকে তারিখ বসানো হয় নাই	book	cheque	which	none	in	yes	none
+bn	ব্যাটারি আমাদের বগুড়ার পার্টি থেকে সস্তা পড়ে না ঢাকার পার্টি থেকে	book	price	compare	none	out	no	none
+bn	কোন লোকের কিস্তির টাকা সবচেয়ে বেশি বাকি	book	instalment	who	most	in	no	none
+bn	ক্রিমের কোন কৌটার মেয়াদ সবার শেষে ফুরাবে	book	expiry	which	last	none	no	none
+bn	সোনালী ব্যাংকের যত চেক পাইছি সব বাইর করেন	book	cheque	list	none	in	no	none
+bn	কুদ্দুস মাঝির বাকি কবে থেইকা চলতেছে	book	balance	date	first	in	no	none
+bn	এই সপ্তাহে কে আসলো কে আসলো না, সব স্টাফের হাজিরা খুলেন	book	staff	list	none	none	no	this_week
+bn	জমা রাখা চেকগুলার মধ্যে কোনটা আগে পাশ হবে	book	cheque	which	first	in	no	none
+bn	কোন কোন সাপ্লায়ারের আর একটা টাকাও দিতে হবে না	book	balance	who	none	out	yes	none
+bn	দোকানে সবচেয়ে বেশি দিন ধইরা পইড়া থাকা মাল কোনটা	book	stock	which	first	none	no	none
+bn	কারে কারে আমি টাকা দেওয়ার তারিখ দিছি	book	promise	who	none	out	no	none
+bn	দোকানের লোনের আর কয়টা কিস্তি আমাদের টানতে হবে	book	instalment	count	none	out	no	none
+bn	এ বছর কোন মাসের কিস্তি আমরা দিতেই পারি নাই	book	instalment	which	none	out	yes	this_year
+bn	এইমাত্র সবশেষে কোন জিনিসটা বেচা হইল	book	sale	which	last	in	no	today
+bn	অর্ডার দেওয়া চেয়ারের কয়টা এখনও আসে নাই	book	order	quantity	none	none	yes	none
+bn	এই মাসের পয়লা খরচটা কিসের লিখছিলাম	book	expense	which	first	out	no	this_month
+bn	সারা বছরে কোন কাস্টমার থেকে লাভ সবচেয়ে বেশি আসছে	book	profit	who	most	none	no	this_year
+bn	তালুকদার সাবের এই টাকা কতদিন ধইরা পইড়া আছে	book	balance	date	none	in	no	none
+bn	কার থেকে কত লাভ হইল নাম ধইরা ধইরা দেখান	book	profit	list	none	none	no	none
+bn	কোন মহল্লা থেকে কাস্টমার সবচেয়ে কম আসে	book	customer	which	least	none	no	none
+bn	গতকাল কোন মহাজন এক টাকাও পায় নাই আমাদের থেকে	book	payment	who	none	out	yes	yesterday
+bn	কোম্পানিগুলার মধ্যে কার পাওনা আমাদের কাছে সবচেয়ে অল্প	book	balance	who	least	out	no	none
+bn	রাইস মিলরে এ পর্যন্ত কয় দফায় টাকা দিলাম	book	payment	count	none	out	no	none
+bn	দশ টাকার নিচে বেচি কী কী জিনিস	book	price	which	none	in	no	none
+bn	বক্কর মিয়া বারবার নতুন তারিখ দেয় কিয়ের জন্য	book	promise	reason	none	in	no	none
+bn	হাসিনা ভাবি পয়লা কোন দিন টাকা দিছিল	book	payment	date	first	in	no	none
+bn	গত মাসে ঈদের বকশিশ কারে কারে দিলাম	book	staff	who	none	out	no	last_month
+bn	কার কার খাতায় এক পয়সাও বাকি নাই	book	balance	who	none	in	yes	none
+bn	কোন খদ্দেরের বাড়তি টাকা আমার কাছে জমা পইড়া আছে	book	balance	who	none	out	no	none
+bn	এই সপ্তাহে কোন দিন বাক্সে সবচেয়ে কম টাকা ছিল	book	cash	which	least	none	no	this_week
+bn	আমার দোকানের সবচেয়ে পুরান কর্মচারী কে	book	staff	who	first	none	no	none
+bn	কালকে রিপন আসে নাই কেন	book	staff	reason	none	none	yes	yesterday
+bn	গত মাসে সবচেয়ে বেশি ছুটি কাটাইছে কে	book	staff	who	most	none	no	last_month
+bn	কাস্টমারের কাছ থেকে শেষ কবে মাল ফেরত আসছে	book	return	date	last	none	no	none
+bn	আমাদের সবচেয়ে কম দামের চানাচুর কোনটা	book	price	which	least	in	no	none
+bn	চালের বেচার দর শেষ কবে পাল্টাইছে	book	price	date	last	in	no	none
+bn	নিতাই কাকা পয়লা দিন আমাদের থেকে কী নিছিল	book	sale	which	first	in	no	none
+bn	পার্টির ব্যাংক আমাদের দেওয়া চেক ফেরত পাঠাইল কেন	book	cheque	reason	none	out	no	none
+bn	এই মাসে দোকানে লোক কম আসতেছে ক্যান	book	customer	reason	none	none	no	this_month
+bn	খাতায় সবার শেষে কোন লোকের নাম উঠছে	book	customer	who	last	none	no	none
+bn	দিয়াশলাইয়ের ডজন আমাদের কেনা পড়ে আঠারো টাকা, তাই তো	book	price	yesno	none	out	no	none
+bn	ক্যাশ শেষ গোনা হইছিল কোন দিন	book	cash	date	last	none	no	none
+bn	কোন কোম্পানির মাল সবচেয়ে কম ফেরত আসে	book	return	which	least	none	no	none
+bn	আমাদের দোকানের পয়লা কাস্টমার হিসাবে কার নাম আছে	book	customer	who	first	none	no	none
+bn	আজিজ মিয়ারে খাতায় তুলছিলাম কবে	book	customer	date	none	none	no	none
+bn	রুমা আপা এইবার দুই কিস্তি একসাথে দিল কেন	book	instalment	reason	none	in	no	none
+bn	আজ সকালে সবার আগে টাকা জমা দিল কে	book	payment	who	first	in	no	today
+bn	খালি মুখে মুখে তারিখ দিয়া গেছে যারা, সবাইরে সামনে আনেন	book	promise	list	none	in	no	none
+bn	হলুদের গুঁড়া কবে একদম শেষ হইছিল	book	stock	date	none	none	yes	none
+bn	চা আনার পিচ্চিটারে কবে রাখছিলাম	book	staff	date	first	none	no	none
+bn	এই মাসে কোন তারিখে একটা টাকাও আদায় হয় নাই	book	payment	which	none	in	yes	this_month
+bn	শ্যাম্পু কয় রকমের রাখা আছে	book	stock	count	none	none	no	none
+bn	স্যান্ডেল কোন কোন সাইজের পড়ে আছে	book	stock	which	none	none	no	none
+bn	মামুন আজকে কত দিল	book	payment	amount	none	in	no	today
+bn	মামুনরে আজকে কত দিলাম	book	payment	amount	none	out	no	today
+bn	কালকে কার কার থেকে টাকা আসলো	book	payment	who	none	in	no	yesterday
+bn	কালকে কার কার কাছে টাকা গেল	book	payment	who	none	out	no	yesterday
+bn	এই মাসে কাস্টমার থেকে মোট কত উঠল	book	payment	amount	none	in	no	this_month
+bn	এই মাসে কোম্পানিতে মোট কত শোধ দিলাম	book	payment	amount	none	out	no	this_month
+bn	দেলোয়ার শেষ কবে টাকা দিছে	book	payment	date	last	in	no	none
+bn	দেলোয়াররে শেষ কবে টাকা দিছি	book	payment	date	last	out	no	none
+bn	সবুজের টাকাটা আজ আসছে	book	payment	yesno	none	in	no	today
+bn	সবুজের টাকাটা আজ গেছে	book	payment	yesno	none	out	no	today
+bn	গত সপ্তাহে বশির কয়বার জমা দিল	book	payment	count	none	in	no	last_week
+bn	গত সপ্তাহে বশিররে কয়বার দিলাম	book	payment	count	none	out	no	last_week
+bn	এই সপ্তাহের সব আদায় দেখান	book	payment	list	none	in	no	this_week
+bn	এই সপ্তাহের সব পরিশোধ দেখান	book	payment	list	none	out	no	this_week
+bn	শাহ আলমের কাছ থেকে আগেরবার কত নিছিলাম	book	payment	amount	last	in	no	none
+bn	শাহ আলমের হাতে আগেরবার কত দিছিলাম	book	payment	amount	last	out	no	none
+bn	গত মাসে সবচেয়ে বেশি টাকা কে দিল	book	payment	who	most	in	no	last_month
+bn	গত মাসে সবচেয়ে বেশি টাকা কারে দিলাম	book	payment	who	most	out	no	last_month
+bn	আদায় গত মাসের থেইকা এই মাসে বাড়ছে না কমছে	book	payment	compare	none	in	no	this_month
+bn	শোধ দেওয়া গত মাসের থেইকা এই মাসে বাড়ছে না কমছে	book	payment	compare	none	out	no	this_month
+bn	এ বছর গনি মিয়ার থেকে কত পাইলাম	book	payment	amount	none	in	no	this_year
+bn	এ বছর গনি মিয়ারে কত দিলাম	book	payment	amount	none	out	no	this_year
+bn	কবির টাকা কিসে পাঠাইল, নগদে না ব্যাংকে	book	payment	which	none	in	no	none
+bn	কবিররে টাকা কিসে পাঠাইলাম, নগদে না ব্যাংকে	book	payment	which	none	out	no	none
+bn	আজ পয়লা আদায় কার থেকে	book	payment	who	first	in	no	today
+bn	আজ পয়লা পরিশোধ কারে	book	payment	who	first	out	no	today
+bn	সপ্তাহের সবচেয়ে বড় যে টাকা ঢুকল	book	payment	amount	most	in	no	this_week
+bn	সপ্তাহের সবচেয়ে বড় যে টাকা বাইর হইল	book	payment	amount	most	out	no	this_week
+bn	পাঁচ হাজার টাকা হারুনের থেকে কোন তারিখে পাইছি	book	payment	date	none	in	no	none
+bn	পাঁচ হাজার টাকা হারুনরে কোন তারিখে দিছি	book	payment	date	none	out	no	none
+bn	জলিলের কাছে আমি কত পাই	book	balance	amount	none	in	no	none
+bn	জলিল আমার কাছে কত পায়	book	balance	amount	none	out	no	none
+bn	সবচেয়ে বেশি কার কাছে পাওনা	book	balance	who	most	in	no	none
+bn	সবচেয়ে বেশি কার কাছে দেনা	book	balance	who	most	out	no	none
+bn	বাজারে আমাদের মোট কত বাকি পড়ে আছে	book	balance	amount	none	in	no	none
+bn	বাজারে আমাদের মোট কত দেনা হয়ে আছে	book	balance	amount	none	out	no	none
+bn	যাদের কাছে টাকা পাই সবার নাম	book	balance	list	none	in	no	none
+bn	যারা আমাদের কাছে টাকা পায় সবার নাম	book	balance	list	none	out	no	none
+bn	কয়জনের কাছে আমরা টাকা পাই	book	balance	count	none	in	no	none
+bn	কয়জন আমাদের কাছে টাকা পায়	book	balance	count	none	out	no	none
+bn	সবচেয়ে পুরান পাওনাটা কবেকার	book	balance	date	first	in	no	none
+bn	সবচেয়ে পুরান দেনাটা কবেকার	book	balance	date	first	out	no	none
+bn	ভূঁইয়া সাহেবের কাছে কিছু পাই আমরা	book	balance	yesno	none	in	no	none
+bn	ভূঁইয়া সাহেব কিছু পায় আমাদের কাছে	book	balance	yesno	none	out	no	none
+bn	এই মাসে যত চেক পাইছি দেখান	book	cheque	list	none	in	no	this_month
+bn	এই মাসে যত চেক দিছি দেখান	book	cheque	list	none	out	no	this_month
+bn	রফিক যে চেকটা দিল ওটা কত টাকার	book	cheque	amount	none	in	no	none
+bn	রফিকরে যে চেকটা দিলাম ওটা কত টাকার	book	cheque	amount	none	out	no	none
+bn	সাত্তারের দেওয়া চেক কবে ব্যাংকে ফেলব	book	cheque	date	none	in	no	none
+bn	সাত্তাররে দেওয়া চেক কবে আমাদের অ্যাকাউন্ট থেকে কাটবে	book	cheque	date	none	out	no	none
+bn	এই সপ্তাহে কয়টা চেক হাতে আসছে	book	cheque	count	none	in	no	this_week
+bn	এই সপ্তাহে কয়টা চেক হাত থেকে গেছে	book	cheque	count	none	out	no	this_week
+bn	আজ আমাদের চেক দিল কে	book	cheque	who	none	in	no	today
+bn	আজ আমরা চেক দিলাম কারে	book	cheque	who	none	out	no	today
+bn	শেষ চেক পাইছিলাম কবে	book	cheque	date	last	in	no	none
+bn	শেষ চেক কাটছিলাম কবে	book	cheque	date	last	out	no	none
+bn	মনিরের থেকে পরের কিস্তি কবে আসবে	book	instalment	date	none	in	no	none
+bn	মনিরের কাছে আমাদের পরের কিস্তি কবে যাবে	book	instalment	date	none	out	no	none
+bn	এই মাসে কিস্তি থেকে কত আসবে	book	instalment	amount	none	in	no	this_month
+bn	এই মাসে কিস্তিতে কত বাইর হবে	book	instalment	amount	none	out	no	this_month
+bn	খোকনের থেকে আর কয়টা কিস্তি পাবো	book	instalment	count	none	in	no	none
+bn	খোকনরে আর কয়টা কিস্তি দিবো	book	instalment	count	none	out	no	none
+bn	কাস্টমারদের চলতি সব কিস্তি দেখান	book	instalment	list	none	in	no	none
+bn	আমাদের ঘাড়ের চলতি সব কিস্তি দেখান	book	instalment	list	none	out	no	none
+bn	এই সপ্তাহে কার কার থেকে কিস্তি তুলতে হবে	book	instalment	who	none	in	no	this_week
+bn	এই সপ্তাহে কোন কিস্তিটা আমাদের ভরতে হবে	book	instalment	which	none	out	no	this_week
+bn	আজ কার টাকা নিয়া আসার কথা	book	promise	who	none	in	no	today
+bn	আজ কার কাছে টাকা নিয়া যাওয়ার কথা	book	promise	who	none	out	no	today
+bn	আক্তার কোন দিন টাকা দিবে বলছে	book	promise	date	none	in	no	none
+bn	আক্তাররে কোন দিন টাকা দিব বলছি	book	promise	date	none	out	no	none
+bn	এই সপ্তাহে যারা আমাদের তারিখ দিছে ওদের লিস্টি	book	promise	list	none	in	no	this_week
+bn	এই সপ্তাহে যাদের আমরা তারিখ দিছি ওদের লিস্টি	book	promise	list	none	out	no	this_week
+bn	শামীম কত টাকা দিবে বইলা গেছে	book	promise	amount	none	in	no	none
+bn	শামীমরে কত টাকা দিমু বইলা আসছি	book	promise	amount	none	out	no	none
+bn	এই সপ্তাহে কয়জন খদ্দের টাকা আনবে কইছে	book	promise	count	none	in	no	this_week
+bn	এই সপ্তাহে কয়টা পার্টিরে টাকা পাঠামু কইছি	book	promise	count	none	out	no	this_week
+bn	খাঁটি ঘি আমরা কত করে বেচি	book	price	rate	none	in	no	none
+bn	খাঁটি ঘি আমাদের কত করে কেনা পড়ে	book	price	rate	none	out	no	none
+bn	সার আগেরবার কী দরে ছাড়ছিলাম	book	price	rate	last	in	no	none
+bn	সার আগেরবার কী দরে তুলছিলাম	book	price	rate	last	out	no	none
+bn	টর্চের বিক্রির দাম কি বাড়ছে	book	price	yesno	none	in	no	none
+bn	টর্চের কেনা দাম কি বাড়ছে	book	price	yesno	none	out	no	none
+bn	এক হালি ডিম কাস্টমারের কাছে কত রাখি	book	price	amount	none	in	no	none
+bn	এক হালি ডিম আড়ত থেকে কততে আসে	book	price	amount	none	out	no	none
+bn	কালকে কত টাকার মাল বেচলাম	book	sale	amount	none	in	no	yesterday
+bn	কালকে কত টাকার মাল কিনলাম	book	purchase	amount	none	out	no	yesterday
+bn	ভাই ভাই হোটেলরে এই মাসে কী কী দিছি	book	sale	list	none	in	no	this_month
+bn	ভাই ভাই হোটেল থেকে এই মাসে কী কী নিছি	book	purchase	list	none	out	no	this_month
+bn	ছাতা শেষ কবে বেচা হইছে	book	sale	date	last	in	no	none
+bn	ছাতা শেষ কবে আনাইছি	book	purchase	date	last	out	no	none
+bn	এই সপ্তাহে ময়দা কয় বস্তা গেল	book	sale	quantity	none	in	no	this_week
+bn	এই সপ্তাহে ময়দা কয় বস্তা আসলো	book	purchase	quantity	none	out	no	this_week
+bn	এ বছর আমাদের থেকে সবচেয়ে বেশি মাল কে নিছে	book	sale	who	most	in	no	this_year
+bn	এ বছর আমরা সবচেয়ে বেশি মাল কার থেকে নিছি	book	purchase	who	most	out	no	this_year
+bn	আজকে আমরা কয়টা মেমো কাটছি	book	sale	count	none	in	no	today
+bn	আজকে আমাদের নামে কয়টা মেমো আসছে	book	purchase	count	none	out	no	today
+bn	আবুলের থেকে সাতশ পাইলাম, তুইলা রাখেন	do	none	none	none	in	no	none
+bn	আবুলরে সাতশ দিলাম, তুইলা রাখেন	do	none	none	none	out	no	none
+bn	সালমা আপার দুই হাজার জমা করেন	do	none	none	none	in	no	none
+bn	সালমা আপার নামে দুই হাজার বাকি লেখেন	do	none	none	none	out	no	none
+bn	তিনশ টাকা নজরুল দিয়া গেল, এন্ট্রি দেন	do	none	none	none	in	no	none
+bn	তিনশ টাকা নজরুল নিয়া গেল, এন্ট্রি দেন	do	none	none	none	out	no	none
+bn	ইমরান চার হাজার পাঠাইছে, রসিদ বানান	do	none	none	none	in	no	none
+bn	ইমরানরে চার হাজার পাঠাইছি, খরচের দিকে তোলেন	do	none	none	none	out	no	none
+bn	এই মাসে কোন কোন কাস্টমার টাকা জমা দিছে	book	payment	who	none	in	no	this_month
+bn	এই মাসে কোন কোন কাস্টমার টাকা জমা দেয় নাই	book	payment	who	none	in	yes	this_month
+bn	গত সপ্তাহে কোন মহাজনরা টাকা পাইছে	book	payment	who	none	out	no	last_week
+bn	গত সপ্তাহে কোন মহাজনরা টাকা পায় নাই	book	payment	who	none	out	yes	last_week
+bn	আজ কয়জন টাকা দিয়া গেল	book	payment	count	none	in	no	today
+bn	আজ কয়জন টাকা না দিয়াই গেল	book	payment	count	none	in	yes	today
+bn	এই সপ্তাহে কী কী মাল চলছে	book	sale	which	none	in	no	this_week
+bn	এই সপ্তাহে কী কী মাল একদম চলে নাই	book	sale	which	none	in	yes	this_week
+bn	এই মাসে যেসব মাল বিকাইছে তার লিস্টি	book	sale	list	none	in	no	this_month
+bn	এই মাসে যেসব মাল পইড়াই রইছে তার লিস্টি	book	sale	list	none	in	yes	this_month
+bn	কালকে কে কে সদাই নিয়া গেল	book	sale	who	none	in	no	yesterday
+bn	কালকে রোজকার খদ্দেরের মধ্যে কে সদাই নিতে আসে নাই	book	sale	who	none	in	yes	yesterday
+bn	আজ কে কে কাজে আসছে	book	staff	who	none	none	no	today
+bn	আজ কে কে কাজে আসে নাই	book	staff	who	none	none	yes	today
+bn	টিপু এই মাসে কয়দিন আসছে	book	staff	count	none	none	no	this_month
+bn	টিপু এই মাসে কয়দিন আসে নাই	book	staff	count	none	none	yes	this_month
+bn	অর্ডারের মালের মধ্যে কোনগুলা পৌঁছাইছে	book	order	which	none	none	no	none
+bn	অর্ডারের মালের মধ্যে কোনগুলা পৌঁছায় নাই	book	order	which	none	none	yes	none
+bn	পাওয়া চেকের কোনগুলা পাশ হইছে	book	cheque	which	none	in	no	none
+bn	পাওয়া চেকের কোনগুলা পাশ হয় নাই	book	cheque	which	none	in	yes	none
+bn	এই মাসে কার কার কিস্তি আসছে	book	instalment	who	none	in	no	this_month
+bn	এই মাসে কার কার কিস্তি আসে নাই	book	instalment	who	none	in	yes	this_month
+bn	এই সপ্তাহে কে কথা মতো তারিখে টাকা দিছে	book	promise	who	none	in	no	this_week
+bn	এই সপ্তাহে কে কথা মতো তারিখে টাকা দেয় নাই	book	promise	who	none	in	yes	this_week
+bn	কোন কোন ডাল এখনও বস্তায় আছে	book	stock	which	none	none	no	none
+bn	কোন কোন ডালের বস্তা খালি হয়ে গেছে	book	stock	which	none	none	yes	none
+bn	এই মাসের কারেন্ট বিল দেওয়া হইছে	book	expense	yesno	none	out	no	this_month
+bn	এই মাসের কারেন্ট বিল দেওয়া বাকি রইছে নাকি	book	expense	yesno	none	out	yes	this_month
+bn	এই সিজনে কোন কোন কোম্পানির টার্গেট পূরণ হইল	book	scheme	which	none	none	no	season
+bn	এই সিজনে কোন কোন কোম্পানির টার্গেট পূরণ হইল না	book	scheme	which	none	none	yes	season
+bn	এ পর্যন্ত আলী হোসেন কত শোধ করছে	book	payment	amount	none	in	no	none
+bn	এ পর্যন্ত আলী হোসেনরে কত শোধ করছি	book	payment	amount	none	out	no	none
+bn	কাল পাল বাবুর ঘর থেকে কিছু আসছিল	book	payment	yesno	none	in	no	yesterday
+bn	কাল পাল বাবুর ঘরে কিছু গেছিল	book	payment	yesno	none	out	no	yesterday
+bn	এই সিজনে চাষিদের থেকে কত তুললাম	book	payment	amount	none	in	no	season
+bn	এই সিজনে সার কোম্পানিরে কত ঢাললাম	book	payment	amount	none	out	no	season
+bn	সবশেষে আমাদের টাকা দিল কে	book	payment	who	last	in	no	none
+bn	সবশেষে আমরা টাকা দিলাম কারে	book	payment	who	last	out	no	none
+bn	হপ্তার সবচেয়ে টুকরা আদায়টা কত ছিল	book	payment	amount	least	in	no	this_week
+bn	হপ্তার সবচেয়ে টুকরা পরিশোধটা কত ছিল	book	payment	amount	least	out	no	this_week
+bn	বছরে কোন মাসে টাকা ঢুকছে সবচেয়ে বেশি	book	payment	which	most	in	no	this_year
+bn	বছরে কোন মাসে টাকা বাইর হইছে সবচেয়ে বেশি	book	payment	which	most	out	no	this_year
+bn	শিরিন আপার থেকে এই মাসে কয়বার টাকা পাইছি	book	payment	count	none	in	no	this_month
+bn	শিরিন আপারে এই মাসে কয়বার টাকা দিছি	book	payment	count	none	out	no	this_month
+bn	সবচেয়ে অল্প টাকা কার কাছে পাই	book	balance	who	least	in	no	none
+bn	সবচেয়ে অল্প টাকা কে পায় আমার কাছে	book	balance	who	least	out	no	none
+bn	রহমানের কাছে বেশি পাই না সালামের কাছে	book	balance	compare	none	in	no	none
+bn	রহমান বেশি পায় না সালাম বেশি পায়	book	balance	compare	none	out	no	none
+bn	এই টাকাটা জব্বার কবে থেইকা আটকায়া রাখছে	book	balance	date	none	in	no	none
+bn	জব্বারের এই টাকাটা আমরা কবে থেইকা আটকায়া রাখছি	book	balance	date	none	out	no	none
+bn	পাওনার খাতাগুলা বড় অঙ্ক থেকে সাজাইয়া দেখান	book	balance	list	none	in	no	none
+bn	দেনার খাতাগুলা বড় অঙ্ক থেকে সাজাইয়া দেখান	book	balance	list	none	out	no	none
+bn	এই মাসে পাওয়া চেকগুলা মিলায়া কত	book	cheque	amount	none	in	no	this_month
+bn	এই মাসে লেখা চেকগুলা মিলায়া কত	book	cheque	amount	none	out	no	this_month
+bn	এই ত্রিশ হাজারের চেকটা আমাদের কে দিছে	book	cheque	who	none	in	no	none
+bn	এই ত্রিশ হাজারের চেকটা আমরা কারে দিছি	book	cheque	who	none	out	no	none
+bn	ফাতেমা খালার থেকে শেষ কিস্তি কত আসছিল	book	instalment	amount	last	in	no	none
+bn	ফাতেমা খালারে শেষ কিস্তি কত গেছিল	book	instalment	amount	last	out	no	none
+bn	রাজ্জাক কবের মধ্যে টাকা পৌঁছাইবে বলছে	book	promise	date	none	in	no	none
+bn	রাজ্জাকরে কবের মধ্যে টাকা পৌঁছাইমু বলছি	book	promise	date	none	out	no	none
+bn	গুড় প্রথমদিকে কত দরে বেচা ধরছিলাম	book	price	rate	first	in	no	none
+bn	গুড় প্রথমদিকে কত দরে কেনা ধরছিলাম	book	price	rate	first	out	no	none
+bn	ঠান্ডা বোতলে আমাদের বেচার দাম আগের চেয়ে চড়ছে না একই আছে	book	price	compare	none	in	no	none
+bn	ঠান্ডা বোতলে কোম্পানির দাম আগের চেয়ে চড়ছে না একই আছে	book	price	compare	none	out	no	none
+bn	সততা স্টোররে আগেরবার কত টাকার মেমো দিলাম	book	sale	amount	last	in	no	none
+bn	সততা স্টোর থেকে আগেরবার কত টাকার মেমো আসলো	book	purchase	amount	last	out	no	none
+bn	আজ চিনির কোনো বস্তা বেচা হইছে	book	sale	yesno	none	in	no	today
+bn	আজ চিনির কোনো বস্তা কেনা হইছে	book	purchase	yesno	none	out	no	today
+bn	গত মাসে নবী হোসেনের দিক থেকে কী আসলো	book	payment	amount	none	in	no	last_month
+bn	গত মাসে নবী হোসেনের দিকে কী গেল	book	payment	amount	none	out	no	last_month
+bn	আজকে সবচেয়ে ভারী জমা কার	book	payment	who	most	in	no	today
+bn	আজকে সবচেয়ে ভারী টাকা কার হাতে দিলাম	book	payment	who	most	out	no	today
+bn	গত হপ্তার তুলনায় এই হপ্তায় উঠানো বেশি হইল কি	book	payment	compare	none	in	no	this_week
+bn	গত হপ্তার তুলনায় এই হপ্তায় দেওয়া বেশি হইল কি	book	payment	compare	none	out	no	this_week
+bn	মোস্তফার থেকে পয়লা টাকা কোন দিন পাইছিলাম	book	payment	date	first	in	no	none
+bn	মোস্তফারে পয়লা টাকা কোন দিন দিছিলাম	book	payment	date	first	out	no	none
+bn	গতকাল যাদের থেকে টাকা পাইলাম নাম আর অঙ্ক বলেন	book	payment	list	none	in	no	yesterday
+bn	গতকাল যাদের টাকা দিলাম নাম আর অঙ্ক বলেন	book	payment	list	none	out	no	yesterday
+bn	বেলাল বিকাশে আমাদের কত পাঠাইল	book	payment	amount	none	in	no	none
+bn	বেলালরে বিকাশে আমরা কত পাঠাইলাম	book	payment	amount	none	out	no	none
+bn	সেন্টু মিয়ার কাছে আমাদের আর কিছু রইছে কি	book	balance	yesno	none	in	no	none
+bn	সেন্টু মিয়ার আমাদের কাছে আর কিছু রইছে কি	book	balance	yesno	none	out	no	none
+bn	এই মাসে ওসমানের কিস্তি কত তারিখে পাওয়ার কথা	book	instalment	date	none	in	no	this_month
+bn	এই মাসে ওসমানের কিস্তি কত তারিখে দেওয়ার কথা	book	instalment	date	none	out	no	this_month
+bn	এই হপ্তায় সবার শেষে কার টাকা ঢুকল	book	payment	who	last	in	no	this_week
+bn	এই হপ্তায় সবার শেষে কার ঘরে টাকা গেল	book	payment	who	last	out	no	this_week
