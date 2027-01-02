@@ -35,6 +35,13 @@ running list is in CLAUDE.md ("Conventions, learned the hard way"); this file is
 - **A sign or a side is part of the figure.** A round-off of −0.40 printed as "Rs 0.40", and a balance without
   "you will pay / you will receive" lost which way it ran. Print the minus and the side's words.
 
+- **A learned reader never decides which way money runs.** "Lena" and "dena" are one letter and the whole answer apart. Where the
+  rules and the model differ on the side, or the model's two likeliest readings do, both are offered to tap, whatever the share of certainty; a tap
+  that taught one side is not proof for a like sentence either. The model opens no entry without one man, a side and an amount that the rules'
+  own readers find in the words.
+- **A figure's scale letter must end its word.** "5000 ki payment" was read as 5000 k, five million: the k of "ki". The test that gave the
+  sentence a hand-worked figure found it before a screen did.
+
 ## Input and screens
 
 - **Android's `numberDecimal` filter ignores the language** unless the box names its keyboard's locale: it passes

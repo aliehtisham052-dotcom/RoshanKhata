@@ -32,7 +32,9 @@ cd "$ROOT" || exit 2
 engine=$(ls "$MAIN"/Hudhud*.kt; grep -v '^\s*#' "$HERE/deps.txt" | grep -v '^\s*$')
 # The tests: every Hudhud*.kt and Voice*.kt of jvmSharedTest's data package (helpers such as HudhudShown included;
 # only files ending in Test.kt are run). HudhudWordsTest is a desktop test (it reads strings.xml) and is not here.
-tests=$(ls "$TESTS"/Hudhud*.kt "$TESTS"/Voice*.kt)
+# Left out: those that ask the answer cards themselves (Room; shared_tests_excluded.txt, each with its reason); CI runs them.
+tests=$(ls "$TESTS"/Hudhud*.kt "$TESTS"/Voice*.kt | grep -vF "$(grep -v '^#' "$HERE/shared_tests_excluded.txt" | cut -f1 | sed 's|^|/|')"
+  ls "$TESTS"/MessyBook.kt "$TESTS"/StringsFiles.kt)
 # Plus the desktopTest files that need only the engine (desktop_tests.txt); every other desktopTest Hudhud*/Voice* file
 # must be named in desktop_tests_excluded.txt, so a new test is never silently left out (BC-635).
 DESK=shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data

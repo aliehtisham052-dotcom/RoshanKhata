@@ -1,0 +1,4 @@
+# jvmSharedTest Hudhud/Voice files the harness cannot compile (they ask the answer cards, which need Room); CI runs them.
+HudhudAppFiguresTest.kt	needs AnswerKnowledge
+HudhudReplyRestateTest.kt	needs AnswerBook
+HudhudWaitsForChoiceTest.kt	needs AnswerBook
