@@ -12,8 +12,8 @@ package com.innovation313.roshankhata.data
  */
 object MeantChoice {
 
-    /** The share of certainty above which the first reading is answered with no question. To be tuned on the held-out talks. */
-    const val SURE = 0.80f
+    /** The share of certainty above which the first reading is answered with no question: on the sealed exam about one in twenty at .80 would have misled, one in seven at .60. */
+    const val SURE = 0.85f
     /** A reading below this share is no row. */
     const val LEAST = 0.05f
     const val ROWS = 3

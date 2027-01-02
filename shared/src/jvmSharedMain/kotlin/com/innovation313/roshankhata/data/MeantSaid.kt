@@ -37,8 +37,8 @@ class MeantSaid private constructor(
     val whose: Boolean
 ) {
 
-    /** Nobody and nothing of the book was named. */
-    val bare: Boolean get() = people.isEmpty() && goods.isEmpty() && staff.isEmpty() && company == null && village == null
+    /** A village or a company of the book was named. */
+    val place: Boolean get() = company != null || village != null
 
     /** [m] over the days the words say, where the rules can read them: a word is surer than a likeness. */
     fun timed(m: Meaning): Meaning {
@@ -100,8 +100,8 @@ class MeantSaid private constructor(
 
         internal fun nameOf(list: List<Hudhud.Name>, id: Long): String = list.firstOrNull { it.id == id }?.name.orEmpty()
 
-        /** [old]: the rules' own reading, whose name search also hears a name by its sound; used where no whole word names anybody. [talk]: the talk as it stands. */
-        fun of(heard: String, book: MeantBook, old: Hudhud.Ask, firm: Boolean, talk: HudhudDialogue.State, now: Long): MeantSaid {
+        /** [old]: the rules' own reading, whose name search also hears a name by its sound; used where no whole word names anybody. [talk]: the talk as it stands; [him]: the man of its last rows, where nobody is its own yet. */
+        fun of(heard: String, book: MeantBook, old: Hudhud.Ask, firm: Boolean, talk: HudhudDialogue.State, now: Long, him: Long? = null): MeantSaid {
             val sets = Hudhud.saidNames(heard, book.people, book.goods, people = true)
             var people = sets.flatten().distinct()
             var oneOf = sets.size == 1 && sets[0].size > 1
@@ -112,7 +112,7 @@ class MeantSaid private constructor(
             if (goods.isEmpty() && firm) HudhudDialogue.goodsOf(old)?.let { goods = it }
             var whose = false
             if (people.isEmpty() && goods.isEmpty() && staff.isEmpty() && HudhudDialogue.withMan(heard, "X", english = true) != null) {
-                val man = talk.person?.singleOrNull()
+                val man = talk.person?.singleOrNull() ?: him
                 val item = talk.product?.singleOrNull()
                 if (man != null) people = listOf(man) else if (item != null) goods = listOf(item) else whose = true
             }

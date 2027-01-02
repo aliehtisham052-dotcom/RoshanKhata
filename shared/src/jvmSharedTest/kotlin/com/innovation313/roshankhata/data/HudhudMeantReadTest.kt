@@ -271,7 +271,56 @@ class HudhudMeantReadTest {
     }
 
     @Test
+    fun whatTheRulesNamedIsNeverLeftOut() {
+        val all = Hudhud.Ask.Meant(book("expense", side = "out", w = "this_month"))
+        assertTrue(MeantRead.narrower(Hudhud.Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH, spent = true, kind = "kiraya"), all))
+        assertFalse(MeantRead.narrower(Hudhud.Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH, spent = true), all))
+        assertTrue(MeantRead.narrower(Hudhud.Ask.Parties(listOf(1)), all))
+        val s = "is mahine kiraya kitna diya"
+        assertEquals(rules(s), read(s, says(all.meaning to 0.97)))
+    }
+
+    @Test
+    fun oneMansAccountIsNoDoubtOfSides() {
+        // His account is told with the side it stands on: both readings are one answer.
+        assertEquals(rules("Bashir ka balance"), read("Bashir ka balance", says(book("balance", side = "in") to 0.55, book("balance", side = "out") to 0.42)))
+    }
+
+    @Test
+    fun aPointedAtManIsTheOneOfTheRowsOnShow() {
+        val rows = rowsOf(read("Zorak zxcv", says(book("payment", "count", side = "in") to 0.5, book("sale", "count") to 0.4)))
+        assertEquals(listOf(2L), (rows[0] as Hudhud.Ask.Meant).slots.people)
+        val next = read("us ne pichle mahine kitna diya", says(book("payment", "count", side = "in", w = "last_month") to 0.95)) as Hudhud.Ask.Meant
+        assertEquals(listOf(2L), next.slots.people)
+    }
+
+    @Test
+    fun moneyMovedWithNoSureSideIsAsked() {
+        // The rules give both ways; the model says "in" of a sentence that asks what went out.
+        val s = "aaj kitne paise gaye"
+        assertEquals(Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY), rules(s))
+        assertEquals(2, rowsOf(read(s, says(book("payment", side = "in", w = "today") to 0.97))).size)
+    }
+
+    @Test
+    fun aChangeWhileRowsStandKeepsTheManAndTheDoubt() {
+        read("Zorak zxcv", says(book("payment", "count", side = "in") to 0.5, book("sale", "count") to 0.4))
+        val next = rowsOf(read("aur pichle mahine", says(book("payment", "count", side = "in", w = "last_month") to 0.5, book("sale", "count", w = "last_month") to 0.4, act = "change")))
+        for (r in next.filterIsInstance<Hudhud.Ask.Meant>()) { assertEquals(listOf(2L), r.slots.people); assertEquals("last_month", r.meaning.`when`) }
+        assertTrue(next.size >= 2)
+    }
+
+    @Test
+    fun aVillageIsNobodysName() {
+        val s = "Kot Ali walon ka balance"
+        val a = read(s, says(book("balance", side = "in") to 0.95))
+        assertEquals("$a", "Kot Ali", (a as Hudhud.Ask.Meant).slots.village)
+    }
+
+    @Test
     fun forgettingIsDoneOnlyWhereItIsSure() {
+        for (s in listOf("jo tum ne seekha hai bhool jao", "forget what you learnt", "جو سیکھا ہے بھول جاؤ")) { fresh(); assertTrue(s, MeantRead.forgets(read(s, null))) }
+        for (s in listOf("jo seekha hai mat bhoolna", "jo sikhaya tha kya bhool gaye", "don't forget what you learnt")) { fresh(); assertFalse(s, MeantRead.forgets(read(s, null))) }
         val f = Meaning("talk", card = MeantRead.FORGET)
         assertTrue(MeantRead.forgets(read("jo seekha bhool jao", says(f to 0.95))))
         fresh()

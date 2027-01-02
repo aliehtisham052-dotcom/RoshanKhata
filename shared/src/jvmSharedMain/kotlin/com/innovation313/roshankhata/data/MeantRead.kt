@@ -15,7 +15,8 @@ import com.innovation313.roshankhata.data.MeantChoice.Choice
  * sentence firmly and both mean the same, their tested card answers. Where they differ the model needs [OVER_RULES], else both are offered.
  * Where they differ on the side of the money nothing is answered, whatever the share: both are offered.
  *
- * Nothing here writes. An entry the rules did not draft opens the form only with one man, a side and an amount ([entry]).
+ * Nothing here writes. An entry the rules did not draft opens the form, which shows its way, only from [OVER_RULES] up and with one man, a side and
+ * an amount ([entry]).
  */
 object MeantRead {
 
@@ -72,6 +73,17 @@ object MeantRead {
     fun forgets(a: Hudhud.Ask): Boolean = (a as? Hudhud.Ask.Meant)?.meaning?.card == FORGET
     internal const val FORGET = "t_forget_it"
 
+    private fun set(s: String) = s.split(' ').mapTo(HashSet()) { VoiceQuestion.normalise(it) }
+    private val GONE by lazy { set("bhool bhul bhula bhulao forget unlearn lupakan بھول بھلا وسار भूल भुला ভুলে ভোলো انس انسى فراموش") }
+    private val TAUGHT by lazy { set("seekha seekhi sikha sikhi sikhaya sikhayi learnt learned learn taught pelajari dipelajari سیکھا سیکھی سکھایا سکيو سيکاريو सीखा सीखी सिखाया শিখেছ শিখেছেন শেখা تعلمت تعلمته آموختی آموخته") }
+    private val UNSAID by lazy { set("mat na nahi nahin not dont never kya gaya gaye jangan مت نہ نہیں کیا گئے گیا मत नहीं क्या না কি لا هل نکن آیا") }
+
+    /** The plain words of it in any of the languages: known without the model, which has met few such sentences. Never a "do not" or a question. */
+    internal fun saysForget(heard: String): Boolean {
+        val w = VoiceQuestion.normalise(heard.replace("'", "")).split(' ')
+        return w.size <= 12 && heard.none { it == '?' || it == '؟' } && w.any { it in GONE } && w.any { it in TAUGHT } && w.none { it in UNSAID }
+    }
+
     // ------------------------------------------------------------------------------------------------- the same, or not
 
     /** What a reading of the rules asks, in the model's own fields; null where it has none that say it. For the same-or-not and for a row's words. */
@@ -127,12 +139,22 @@ object MeantRead {
         val a = asMeant(old) ?: return false
         val x = MeantRoute.settled(a.meaning, a.slots)
         val y = MeantRoute.settled(new.meaning, new.slots)
+        // The rules said "as it stands now" because they could not give the days; the model's answer has them.
+        if (old is Hudhud.Ask.Now && y.`when` != "none") return false
         if (y.door != "book" || x.about != y.about || x.not != y.not || x.pick != y.pick || asked(x) != asked(y)) return false
         if (x.side != y.side && x.side != "none" && y.side != "none") return false
         // The whole account is the same answer whichever day is said; for the rest the days are part of the question.
         if (x.about !in setOf("balance", "stock", "price") && x.`when` != y.`when`) return false
         return a.slots.people.toSet() == new.slots.people.toSet() && a.slots.goods.toSet() == new.slots.goods.toSet() &&
-            new.slots.copy(people = emptyList(), goods = emptyList(), oneOf = false, by = null) == MeantSlots()
+            new.slots.copy(people = emptyList(), goods = emptyList(), oneOf = false, by = new.slots.by.takeIf { it != BookEngine.By.WHO }) == MeantSlots()
+    }
+
+    /** The rules' reading names somebody, some goods or a kind of expense that the model's answer would leave out: a figure of everything is no answer to it. */
+    internal fun narrower(old: Hudhud.Ask, new: Hudhud.Ask.Meant): Boolean {
+        if (new.meaning.door != "book") return false
+        val kind = ((old as? Hudhud.Ask.Now)?.ask ?: old) as? Hudhud.Ask.Cashbook
+        return kind?.kind != null && new.slots.category == null || HudhudDialogue.peopleOf(old) != null && new.slots.people.isEmpty() && new.slots.company == null ||
+            HudhudDialogue.goodsOf(old) != null && new.slots.goods.isEmpty() && new.slots.company == null
     }
 
     private fun asked(m: Meaning) = when (m.want) { "who", "which", "list" -> "rows"; "amount", "quantity", "yesno", "rate", "none" -> "figure"; else -> m.want }
@@ -147,8 +169,12 @@ object MeantRead {
         else -> null
     }
 
-    /** The same kind of money, the other way. */
+    /**
+     * The same kind of money, the other way. The cashbook tells what came in and what went out together: the rules saw money move and no side they could
+     * be sure of, so one side alone from the model is as doubtful ("aaj kitne paise gaye", what went out, read as what came in with .91).
+     */
     internal fun opposed(old: Hudhud.Ask, new: Meaning): Boolean {
+        if (old is Hudhud.Ask.Cashbook && !old.spent && new.door == "book" && new.about == "payment") return true
         val a = asMeant(old)?.meaning?.let(::way) ?: return false
         val b = way(new) ?: return false
         return a.first == b.first && a.second != b.second
@@ -232,26 +258,30 @@ class MeantSession {
             if (old.ask in rows.options) { picked(old.ask); last = heard; return old }
             if (old.ask == rows) return old
         }
-        if (MeantRead.keeps(old.ask)) return rules()
+        if (MeantRead.saysForget(heard)) return rules().let { give(Hudhud.Ask.Meant(Meaning("talk", card = MeantRead.FORGET))) }
+        val firm = MeantRead.firm(old.ask) && !old.turn
+        // The man of the last answer, or of the rows still on show: "and what did he pay?" before any row is tapped.
+        val him = (before.last?.slots ?: before.offered.map { it.slots }.distinct().singleOrNull())?.people?.singleOrNull()
+        val here by lazy { MeantSaid.of(heard, book, old.ask, firm, said.talk, said.now, him) }
+        // "Kot walon" is nobody's name and a village of the book: the rules know people, goods and staff alone.
+        if (MeantRead.keeps(old.ask) && !(old.ask is Hudhud.Ask.NeedName && old.ask.heard != null && here.place)) return rules()
         // A question of the rules' own, answered by this turn.
         val nods = old.turn && old.ask == NOD
-        val after = said.talk.last is Hudhud.Ask.Meant && old.ask !is Hudhud.Ask.Meant
+        val after = said.talk.last is Hudhud.Ask.Meant && old.ask !is Hudhud.Ask.Meant || nods && before.last != null
         if (old.turn && rows == null && (!after || pending != null && (nods || old.ask in pending.options))) {
             leave(heard)
             (old.ask as? Hudhud.Ask.Meant)?.let { before = MeantTalk.Before(last = it) }
             return old
         }
-        val firm = MeantRead.firm(old.ask) && !old.turn
         if (sense.onlyUnsure && firm) return rules()
         val role = (said.talk.person ?: before.last?.slots?.people)?.singleOrNull()?.let(book.customer)?.let { if (it) "customer" else "supplier" }
             ?: if (before.last?.slots?.staff?.isNotEmpty() == true) "staff" else ""
         val r = sense.read(heard, last, offered, role, book.shopNames) ?: return rules()
         if (r.reads.isEmpty()) return rules()
-        val here = MeantSaid.of(heard, book, old.ask, firm, said.talk, said.now)
         if (here.muddled || here.whose) return rules()
         // "Acha", "theek" after an answer: he heard it; nothing is asked.
         if (nods && rows == null && r.act != "no" && r.act != "no_but" && r.act != "change") return rules()
-        val reads = r.reads.map { it.copy(meaning = here.timed(it.meaning)) }
+        val reads = oneAnswerOnce(r.reads.map { it.copy(meaning = here.timed(it.meaning)) }, here, said.now, book)
         fun ask(m: Meaning) = Hudhud.Ask.Meant(m, here.slots(m))
         last = heard
         fun talk(answer: Hudhud.Ask.Meant?, shown: List<Hudhud.Ask.Meant> = emptyList(), refused: Set<Meaning> = before.refused) {
@@ -259,7 +289,7 @@ class MeantSession {
             words = here
             this.rows = emptyList()
             nextGiven = false
-            before = MeantTalk.Before(answer, shown, reads.map { it.meaning }.filter { m -> m != answer?.meaning && shown.none { it.meaning == m } }, refused)
+            before = MeantTalk.Before(answer, shown, reads.filter { it.p >= MeantChoice.LEAST }.map { it.meaning }.filter { m -> m != answer?.meaning && shown.none { it.meaning == m } }, refused)
         }
         fun offer(list: List<Hudhud.Ask>): Hudhud.Ask {
             val few = list.distinct().take(MeantChoice.ROWS)
@@ -268,6 +298,21 @@ class MeantSession {
             return Hudhud.Ask.DidYouMean(few, Hudhud.Unsure.MEANT)
         }
 
+        /** Sure: answered, against the rules' reading. Not sure: rows. [of]: a meaning with the names of this sentence, or of the question it changes. */
+        fun decided(known: Meaning?, of: (Meaning) -> Hudhud.Ask.Meant): HudhudAliasRead.Result = give(when (val c = MeantChoice.of(reads, known)) {
+            is Choice.Nothing -> return rules()
+            is Choice.Straight -> settle(old.ask, firm, of(c.meaning), if (known != null && c.meaning.door != "do") 1f else share(reads), here, heard, said.now, book, ::offer, { talk(it) }, reads)
+            is Choice.Offer -> {
+                val rowsNow = c.meanings.map(of)
+                // The rules read it firmly and the model has it among its likeliest: two witnesses are enough, save for the money's side.
+                val side = rowsNow.drop(1).any { MeantChoice.sideOnly(it.meaning, rowsNow[0].meaning) }
+                val both = rowsNow.firstOrNull { MeantRead.same(old.ask, it, said.now, book.customer) }
+                if (firm && !side && known == null && both != null) { talk(both); old.ask }
+                else if (firm && both == null) offer(listOf(rowsNow[0], old.ask) + rowsNow.drop(1))
+                else offer(rowsNow)
+            }
+        })
+
         // What the sentence does to the talk before it.
         val first = reads[0].meaning
         val live = before.last != null || before.offered.isNotEmpty()
@@ -275,11 +320,13 @@ class MeantSession {
         val refusal = live && (r.act == "no" || cross || rows != null && nods && r.act != "stop")
         if (refusal) return give(sorry(before, null))
         if (live && first.card != MeantRead.FORGET) {
-            val step = MeantTalk.step(r.act, first, here.slots(first), before, HudhudDialogue.placeSaid(heard)?.minus(1))
+            // Rows still on show are about one man or one thing: "and this month?" is about him too.
+            val from = if (before.last == null && before.offered.map { it.slots }.distinct().size == 1) before.copy(last = before.offered.first()) else before
+            val step = MeantTalk.step(r.act, first, here.slots(first), if (r.act == "change") from else before, HudhudDialogue.placeSaid(heard)?.minus(1))
             val word = first.door == "talk"
             when {
                 step is MeantTalk.Step.Ask && (r.act == "yes" || r.act == "pick") -> { talk(step.ask); return give(step.ask) }
-                step is MeantTalk.Step.Ask -> return give(settle(old.ask, firm, step.ask, share(reads), here, heard, said.now, book, ::offer, { talk(it) }, reads))
+                step is MeantTalk.Step.Ask -> return decided(null) { m -> if (m == first) step.ask else MeantTalk.changed(m, here.slots(m), from) ?: ask(m) }
                 step is MeantTalk.Step.Sorry -> return give(sorry(before, step))
                 step is MeantTalk.Step.Again && word -> return give(Hudhud.Ask.Voice(Hudhud.VoiceChange.AGAIN))
                 step is MeantTalk.Step.Stop && word -> { leave(heard); return give(Hudhud.Ask.Chat(Hudhud.Talk.BYE)) }
@@ -288,19 +335,21 @@ class MeantSession {
         }
 
         // A sentence of its own.
-        val known = learnt?.invoke(r.vector)
-        return give(when (val c = MeantChoice.of(reads, known)) {
-            is Choice.Nothing -> return rules()
-            is Choice.Straight -> settle(old.ask, firm, ask(c.meaning), if (known != null && c.meaning.door != "do") 1f else share(reads), here, heard, said.now, book, ::offer, { talk(it) }, reads)
-            is Choice.Offer -> {
-                val rowsNow = c.meanings.map(::ask)
-                // Both readers put the same answer first and only the share is low: two witnesses are enough, save for the money's side.
-                val side = rowsNow.drop(1).any { MeantChoice.sideOnly(it.meaning, rowsNow[0].meaning) }
-                if (firm && !side && known == null && MeantRead.same(old.ask, rowsNow[0], said.now, book.customer)) { talk(rowsNow[0]); old.ask }
-                else if (firm && rowsNow.none { MeantRead.same(old.ask, it, said.now, book.customer) }) offer(listOf(rowsNow[0], old.ask) + rowsNow.drop(1))
-                else offer(rowsNow)
-            }
-        })
+        return decided(learnt?.invoke(r.vector), ::ask)
+    }
+
+    /**
+     * Readings that come to the very same answer with these names are one, with both shares: a named man's account is told with the side it really
+     * stands on, so "how much will I get from him" and "how much do I owe him" are no doubt to be asked about.
+     */
+    private fun oneAnswerOnce(reads: List<Meaning.Read>, here: MeantSaid, now: Long, book: MeantBook): List<Meaning.Read> {
+        val kept = ArrayList<Pair<MeantRoute.Route?, Meaning.Read>>()
+        for (r in reads) {
+            val route = if (r.meaning.door == "do") null else MeantRoute.of(r.meaning, here.slots(r.meaning), now, book.customer)
+            val at = if (route == null) -1 else kept.indexOfFirst { it.first == route }
+            if (at < 0) kept += route to r else kept[at] = route to kept[at].second.let { it.copy(p = it.p + r.p) }
+        }
+        return kept.map { it.second }.sortedByDescending { it.p }
     }
 
     /** The share of the first reading with its likes. */
@@ -314,7 +363,8 @@ class MeantSession {
         if (new.meaning.door == "do") {
             leave(heard)
             val other = reads.any { it.meaning.door == "do" && it.meaning.side != new.meaning.side && it.p >= MeantChoice.LEAST }
-            return if (p < MeantRead.OVER_RULES && firm) old else MeantRead.entry(old, new.meaning, other, new.slots, heard)
+            // Not even a form is opened on a doubtful reading.
+            return if (p < MeantRead.OVER_RULES) old else MeantRead.entry(old, new.meaning, other, new.slots, heard)
         }
         // Clearing what was learnt cannot be taken back: only where it is sure, or where the rules read it so too.
         if (new.meaning.card == MeantRead.FORGET) {
@@ -324,6 +374,7 @@ class MeantSession {
         if (firm) {
             if (MeantRead.opposed(old, new.meaning)) return offer(listOf(new, old))
             if (MeantRead.same(old, new, now, book.customer)) { talk(new); return old }
+            if (MeantRead.narrower(old, new)) { leave(heard); return old }
             if (p < MeantRead.OVER_RULES) return offer(listOf(new, old))
         }
         talk(new)
