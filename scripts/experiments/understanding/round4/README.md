@@ -15,3 +15,9 @@ Not measured: phone form and size, speed on a phone, together with the shipped e
 - Phone form, int8, cloud CPU one thread: whole vocabulary 118.3 MB / +162 MB RAM / 3.3 ms; 38,316 pieces 37.0 MB / +73 MB / 3.4 ms. 10 of 300 exam sentences lose a piece with the small one.
 - Sources opened: PRESTO (CC BY 4.0; hi 36,020, en 47,806 train rows; 19,096 corrections, 2,673 cancels), Hinglish-TOP (Apache 2.0; 10,896), MASSIVE (CC BY 4.0), Roman-Urdu pairs (about 6 of 18 sampled were faulty). Aya dropped (654 Urdu, essay prompts).
 - Gate for round 5: turns on exam 4 from 63% to at least 80% and book questions not lower, else no full training.
+
+## Gate for round 5, run 2 Jan 2027: NOT passed
+Two equal trainings of 900 steps from round 4; the second with 40% talk built on how real people correct and cancel (real.py).
+- Without: singles 220/300 (three 264), turns 125/200, all 345. With: 222 (260), turns 137, all 359 (71.8%). Act right 168 -> 180. Gate was 160 turns.
+- Causes read from every mistake: 20 of 78 wrong singles are the 17 pages held back on purpose; 17 have the money side wrong; 196 of 539 kinds of question have under 5 sentences; payment in 1,150 rows, out 175; in a turn the model must rebuild the whole meaning though one part changed.
+- Next: teach all pages, fill the thin kinds and opposite sides, model names only what changed, bigger teacher, one training that stops itself at a quarter (singles under 80%, turns under 75%).
