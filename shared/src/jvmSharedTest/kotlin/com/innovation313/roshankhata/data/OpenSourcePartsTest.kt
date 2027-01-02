@@ -44,6 +44,8 @@ class OpenSourcePartsTest {
                 assertTrue(p.name, p.licence in texts || p.licence == "Public Domain")
             assertTrue(texts.getValue(OpenSourceParts.APACHE).any { it.startsWith("9. Accepting Warranty") })
             assertTrue(texts.getValue(OpenSourceParts.OFL).any { "THE FONT SOFTWARE IS PROVIDED" in it })
+            assertTrue(texts.getValue(OpenSourceParts.MIT).any { "permission notice shall be included in all copies" in it })
+            assertTrue(texts.getValue(OpenSourceParts.CC_BY_4).any { "PRESTO" in it && "MASSIVE" in it })
             assertFalse(texts.values.flatten().any { it.isBlank() || '\n' in it })
         }
     }

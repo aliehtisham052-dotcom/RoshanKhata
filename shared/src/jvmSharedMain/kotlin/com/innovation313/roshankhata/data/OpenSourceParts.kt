@@ -15,6 +15,8 @@ object OpenSourceParts {
     const val APACHE = "Apache License 2.0"
     const val OFL = "SIL Open Font License 1.1"
     const val CC_BY_3 = "Creative Commons Attribution 3.0"
+    const val CC_BY_4 = "Creative Commons Attribution 4.0"
+    const val MIT = "MIT License"
     const val BSD = "BSD 3-Clause License"
     const val GPL = "GNU GPL version 2 with the Classpath Exception"
 
@@ -26,6 +28,10 @@ object OpenSourceParts {
         // The two open sets the assistant's first stage was taught with (shared/hudhud/mind/CREDITS.md); only learnt weights are in the app.
         Part("CLINC150 (oos-eval), Larson et al. 2019. Regrouped and used to teach", CC_BY_3, "github.com/clinc/oos-eval"),
         Part("Hinglish-TOP Dataset, Google Research. Regrouped and used to teach", APACHE, "github.com/google-research-datasets/Hinglish-TOP-Dataset"),
+        // The understanding model (assets/hudhud/meaning.bin): what it began as, and the open sets that helped to teach it (scripts/experiments/understanding/round4).
+        Part("multilingual-e5-small, Wang et al. Taught further for this app. Copyright (c) Microsoft Corporation", MIT, "huggingface.co/intfloat/multilingual-e5-small"),
+        Part("PRESTO, Google Research. Parts used to teach", CC_BY_4, "github.com/google-research-datasets/presto"),
+        Part("MASSIVE. Copyright Amazon.com Inc. or its affiliates. Parts used to teach", CC_BY_4, "github.com/alexa/massive"),
         Part("Material Components for Android", APACHE, "github.com/material-components/material-components-android", On.PHONE),
         Part("Filament", APACHE, "github.com/google/filament", On.PHONE),
         Part("OkHttp and Okio", APACHE, "github.com/square/okhttp", On.PHONE),
@@ -56,7 +62,7 @@ object OpenSourceParts {
 
     /** The licences the listed parts are under, each a heading and its paragraphs. */
     fun texts(computer: Boolean): List<Pair<String, List<String>>> = listOfNotNull(
-        APACHE to apache, OFL to ofl, CC_BY_3 to ccBy3,
+        APACHE to apache, OFL to ofl, CC_BY_3 to ccBy3, CC_BY_4 to ccBy4, MIT to mit,
         if (computer) BSD to bsd else null,
         if (computer) GPL to GplText.paragraphs else null,
         if (computer) "Apache PDFBox: NOTICE" to pdfBoxNotice else null
@@ -66,6 +72,15 @@ object OpenSourceParts {
     private val ccBy3 = listOf(
         "The licence in full: creativecommons.org/licenses/by/3.0/legalcode",
         "CLINC150 (oos-eval) was made by Stefan Larson and others, 2019. Its English sentences were regrouped and used to teach the assistant what kind of thing is said. No sentence of it is in this app."
+    )
+
+    private val ccBy4 = listOf(
+        "The licence in full: creativecommons.org/licenses/by/4.0/legalcode",
+        "PRESTO was made by Google Research. MASSIVE was made by Amazon from SLURP (github.com/pswietojanski/slurp), also under this licence. Some of their sentences and ways of correcting were picked, regrouped and used to teach the assistant. No sentence of them is in this app."
+    )
+
+    private val mit = listOf(
+        "The MIT License (MIT) Copyright (c) Microsoft Corporation Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
     )
 
     private val apache: List<String> = """
